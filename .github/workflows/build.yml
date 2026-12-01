@@ -136,9 +136,7 @@ jobs:
       - name: Build
         run: |
           mkdir -p dist
-          userlibs=()
-          [ ! -d userlibs ] || userlibs=(--userlibs-dir userlibs)
-          "$BLITZCC" "${userlibs[@]}" -o "dist/${{ matrix.exe }}" StrandedII.bb
+          "$BLITZCC" -o "dist/${{ matrix.exe }}" StrandedII.bb
 
       - name: Add the game data
         run: |
