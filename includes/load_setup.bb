@@ -77,7 +77,7 @@ TextureFilter("_sm",64)		;_sm = Spherical Reflection Map
 ;Camera + Listener
 cam=CreateCamera()
 CameraRange cam,1,3000
-listener=CreateListener(cam,0.02,1,1)
+listener=SfxCreateListener(cam)
 camxz=CreatePivot()
 
 ;Light

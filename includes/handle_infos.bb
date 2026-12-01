@@ -265,11 +265,11 @@ Function update_info()
 				;Play Everywhere
 				If Int(TCinfo\floats[0])=0.0 Then
 					If TCinfo\ints[1]=0 Then TCinfo\ints[1]=sfx(TCinfo\ints[0])
-				;Play Local
+				;Play Local (fades with distance, see SfxRangedPlay)
 				Else
 					dist#=EntityDistance(cam,TCinfo\h)
 					If dist#<=TCinfo\floats[0] Then
-						If TCinfo\ints[1]=0 Then TCinfo\ints[1]=sfx(TCinfo\ints[0])
+						If TCinfo\ints[1]=0 Then TCinfo\ints[1]=SfxRangedPlay(TCinfo\ints[0],EntityX(TCinfo\h,True),EntityY(TCinfo\h,True),EntityZ(TCinfo\h,True),TCinfo\floats[0])
 					Else
 						If TCinfo\ints[1]<>0 Then
 							StopChannel TCinfo\ints[1]

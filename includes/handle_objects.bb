@@ -366,7 +366,7 @@ Function update_object_behaviour()
 			EndIf
 			;Sound
 			If Not ChannelPlaying(TCobject\chan) Then
-				If EntityDistance(cam,TCobject\h)<200 Then
+				If SfxInRange(TCobject\h) Then
 					TCobject\chan=sfx_emit(sfx_fountain,TCobject\h)
 				EndIf
 			EndIf
