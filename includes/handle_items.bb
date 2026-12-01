@@ -32,9 +32,9 @@ Function set_item(id=-1,typ,x#=0,y#=0,z#=0,count=1,silent=0)
 	Titem\typ=typ
 	Local h
 	If Ditem_modelh(typ)<>0 Then
-		h=CopyEntity(Ditem_modelh(typ))
+		h=CopyEntity(Ditem_modelh(typ),sceneRoot)
 	Else
-		h=CopyEntity(game_defaultitemmodel)
+		h=CopyEntity(game_defaultitemmodel,sceneRoot)
 		EntityFX h,16
 	EndIf
 	Titem\h=h

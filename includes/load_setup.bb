@@ -74,14 +74,18 @@ TextureFilter("_h",256)		;_h = High Quality (Vram)
 TextureFilter("_hc",512)	;_hc = Highcolor
 TextureFilter("_sm",64)		;_sm = Spherical Reflection Map
 
+;Scene Root
+sceneRoot=CreatePivot()
+NameEntity sceneRoot,"scene"
+
 ;Camera + Listener
-cam=CreateCamera()
+cam=CreateCamera(sceneRoot)
 CameraRange cam,1,3000
 listener=CreateListener(cam,0.02,1,1)
-camxz=CreatePivot()
+camxz=CreatePivot(sceneRoot)
 
 ;Light
-env_light=CreateLight(1)
+env_light=CreateLight(1,sceneRoot)
 LightColor env_light,50,50,50
 ;LightColor env_light,255,50,50
 
