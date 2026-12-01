@@ -140,7 +140,7 @@ Function darkbuffer()
 End Function
 
 
-;### New Trim (because of error with "Umlaute" Ä.Ö.Ü in normal trim functions)
+;### New Trim (because of error with "Umlaute" Ã„.Ã–.Ãœ in normal trim functions)
 Function ntrim$(txt$)
 	While Right(txt$,1)=" "
 		txt$=Left(txt$,Len(txt$)-1)
@@ -150,25 +150,13 @@ End Function
 
 ;### Copy
 Function copy(txt$)
-	Local cb_TEXT=1
 	If txt$="" Then Return 
-	If OpenClipboard(0)
-		EmptyClipboard
-		SetClipboardData cb_TEXT,txt$
-		CloseClipboard
-	EndIf
+	SetClipboardData txt$
 End Function
 
 ;### Paste
 Function paste$()
-	Local cb_TEXT=1
-	Local txt$=""
-	If OpenClipboard(0)
-		If ExamineClipboard(cb_TEXT) 
-			txt$=GetClipboardData$(cb_TEXT)
-		EndIf
-		CloseClipboard
-	EndIf
+	Local txt$=GetClipboardData$()
 	For i=1 To Len(txt)
 		DebugLog Mid(txt,i,1)+" "+Asc(Mid(txt,i,1))
 	Next
@@ -715,10 +703,10 @@ Function cachedata(free=1,ot_skills=0,ot_items=0,ot_vars=0,ot_diary=0,ot_states=
 					Txc\typ=Tstate\typ
 					Txc\parent_class=Tstate\parent_class
 					Txc\parent_id=Tstate\parent_id
-					Txc\stuff$=Tstate\x#+"¿"+Tstate\y#+"¿"+Tstate\z#
-					Txc\stuff$=Txc\stuff$+"¿"+Tstate\fx#+"¿"+Tstate\fy#+"¿"+Tstate\fz#
-					Txc\stuff$=Txc\stuff$+"¿"+Tstate\value+"¿"+Tstate\value_f#+"¿"+Tstate\value_s$
-					Txc\stuff$=Txc\stuff$+"¿"+Tstate\r+"¿"+Tstate\g+"¿"+Tstate\b
+					Txc\stuff$=Tstate\x#+Chr$(191)+Tstate\y#+Chr$(191)+Tstate\z#
+					Txc\stuff$=Txc\stuff$+Chr$(191)+Tstate\fx#+Chr$(191)+Tstate\fy#+Chr$(191)+Tstate\fz#
+					Txc\stuff$=Txc\stuff$+Chr$(191)+Tstate\value+Chr$(191)+Tstate\value_f#+Chr$(191)+Tstate\value_s$
+					Txc\stuff$=Txc\stuff$+Chr$(191)+Tstate\r+Chr$(191)+Tstate\g+Chr$(191)+Tstate\b
 				EndIf
 			EndIf
 		Next

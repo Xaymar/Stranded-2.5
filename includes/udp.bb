@@ -5,7 +5,7 @@
 ;################################################# Unreal Software UDP Library
 
 ; Unreal Software UDP Library
-; ©by Unreal Software 2006
+; Â©by Unreal Software 2006
 ; www.unrealsoftware.de
 ;
 ; ICQ:	136125220

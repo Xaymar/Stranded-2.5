@@ -111,7 +111,7 @@ Function set_object(id=-1,typ,x#,z#,yaw#=0)
 	;Event: on:create
 	If tmp_loading=0 Then
 		set_parsecache(Cclass_object,Tobject\id,"create")
-		If Instr(Dobject_scriptk$(Tobject\typ),"¦create") Then
+		If Instr(Dobject_scriptk$(Tobject\typ),Chr$(166)+"create") Then
 			parse_task(Cclass_object,Tobject\id,"create","",Dobject_script(Tobject\typ))
 		EndIf
 	EndIf
@@ -204,7 +204,7 @@ Function use_object(id)
 		
 			;Event: on:use
 			set_parsecache(Cclass_object,Tobject\id,"use")
-			If Instr(Dobject_scriptk$(Tobject\typ),"¦use") Then
+			If Instr(Dobject_scriptk$(Tobject\typ),Chr$(166)+"use") Then
 				parse_task(Cclass_object,Tobject\id,"use","",Dobject_script(Tobject\typ))
 			EndIf
 			
@@ -388,7 +388,7 @@ Function update_object_behaviour()
 					If EntityDistance(g_cplayer\h,TCobject\h)<50 Then
 						;Event: on:trigger
 						set_parsecache(Cclass_object,TCobject\id,"trigger")
-						If Instr(Dobject_scriptk$(TCobject\typ),"¦trigger") Then
+						If Instr(Dobject_scriptk$(TCobject\typ),Chr$(166)+"trigger") Then
 							parse_task(Cclass_object,TCobject\id,"trigger","",Dobject_script(TCobject\typ))
 						EndIf
 					EndIf
@@ -423,7 +423,7 @@ Function damage_object(damage#,kill=0,pickcords=0)
 		Tkill.Tobject=TCobject
 		;Event: on:kill
 		set_parsecache(Cclass_object,TCobject\id,"kill")
-		If Instr(Dobject_scriptk$(TCobject\typ),"¦kill") Then
+		If Instr(Dobject_scriptk$(TCobject\typ),Chr$(166)+"kill") Then
 			parse_task(Cclass_object,TCobject\id,"kill","",Dobject_script(TCobject\typ))
 			;parse_sel(Cclass_object,TCobject\id,"kill")
 		EndIf

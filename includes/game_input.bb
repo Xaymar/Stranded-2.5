@@ -39,17 +39,17 @@ Function game_input_normal()
 				If game_scriptkey(i)<>0 Then
 					If game_scriptkeyn$(i)<>0 Then
 						If in_keyhit(i+21) Then
-							If Instr(game_scriptk$,"¦keyhit"+zerofill$(i,2)) Then
+							If Instr(game_scriptk$,Chr$(166)+"keyhit"+zerofill$(i,2)) Then
 								parse_task(0,0,"keyhit"+zerofill$(i,2),"",game_script$)
 							EndIf
 						EndIf
 						If in_keydown(i+21) Then
-							If Instr(game_scriptk$,"¦keydown"+zerofill$(i,2)) Then
+							If Instr(game_scriptk$,Chr$(166)+"keydown"+zerofill$(i,2)) Then
 								parse_task(0,0,"keydown"+zerofill$(i,2),"",game_script$)
 							EndIf
 						EndIf
 						If in_keyrelease(i+21) Then
-							If Instr(game_scriptk$,"¦keyrelease"+zerofill$(i,2)) Then
+							If Instr(game_scriptk$,Chr$(166)+"keyrelease"+zerofill$(i,2)) Then
 								parse_task(0,0,"keyrelease"+zerofill$(i,2),"",game_script$)
 							EndIf
 						EndIf

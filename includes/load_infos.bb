@@ -68,7 +68,7 @@ Function load_infos()
 									If val$="script=end" Then
 										Exit
 									Else
-										Dinfo_script$(i)=Dinfo_script$(i)+Trim(val$)+"¦"
+										Dinfo_script$(i)=Dinfo_script$(i)+Trim(val$)+Chr$(166)
 									EndIf
 								Wend
 								Dinfo_scripto$(i)=Dinfo_script$(i)
@@ -88,7 +88,7 @@ Function load_infos()
 									If val$="description=end" Then
 										Exit
 									Else
-										Dinfo_descr$(i)=Dinfo_descr$(i)+Trim(val$)+"¦"
+										Dinfo_descr$(i)=Dinfo_descr$(i)+Trim(val$)+Chr$(166)
 									EndIf
 								Wend
 							EndIf
