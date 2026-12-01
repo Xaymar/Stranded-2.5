@@ -1,0 +1,203 @@
+# Builds Stranded 2.5 for Windows, Linux and macOS with a prebuilt BlitzLLVM release, runs each build for a few seconds without a
+# window or GPU, and uploads one archive per platform: stranded-2.5-<commit>-<platform>.zip (Windows) or .tar.gz (Linux, macOS), with
+# the game, the libraries that BlitzLLVM puts next to it, the game data (core, mods) and the licenses of the libraries.
+#
+# Which BlitzLLVM is used: the 'blitzllvm' input of a manual run, else the repository variable BLITZLLVM_RELEASE, else 'nightly'.
+# 'latest' is the newest tagged release, anything else is a release tag such as 2026.11.27.28792. The Linux build needs the
+# linux-x64.tar.gz of BlitzLLVM, which the nightly release has (tagged releases up to 2026.11.27 only have Flatpaks).
+name: Build
+
+on:
+  push:
+    branches: [root]
+    paths-ignore:
+      - '**.md'
+      - '**.adoc'
+      - 'README.txt'
+      - 'previewreadme.txt'
+      - '.editorconfig'
+      - '*.code-workspace'
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - '**.adoc'
+      - 'README.txt'
+      - 'previewreadme.txt'
+      - '.editorconfig'
+      - '*.code-workspace'
+  workflow_dispatch:
+    inputs:
+      blitzllvm:
+        description: 'BlitzLLVM release to build with: nightly, latest, or a tag such as 2026.11.27.28792 (empty: the BLITZLLVM_RELEASE variable, else nightly)'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request cancels the build that is still running.
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  BLITZLLVM_RELEASE: ${{ inputs.blitzllvm || vars.BLITZLLVM_RELEASE || 'nightly' }}
+
+jobs:
+  build:
+    name: ${{ matrix.title }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64
+            title: Windows (x64)
+            os: windows-2025
+            asset: windows.zip
+            blitzcc: bin/x86_64/blitzcc.exe
+            exe: StrandedII.exe
+          # Ubuntu 22.04, so that the game runs with glibc 2.35 and newer, like the BlitzLLVM tarball.
+          - name: linux-x64
+            title: Linux (x64)
+            os: ubuntu-22.04
+            asset: linux-x64.tar.gz
+            blitzcc: bin/blitzcc
+            exe: StrandedII
+          - name: macos-arm64
+            title: macOS (Apple silicon)
+            os: macos-15
+            asset: macos-universal.pkg
+            blitzcc: bin/blitzcc
+            exe: StrandedII
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Download BlitzLLVM
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET: ${{ matrix.asset }}
+        run: |
+          tag="$BLITZLLVM_RELEASE"
+          if [ "$tag" = latest ]; then
+            tag=$(gh api repos/Xaymar/BlitzLLVM/releases/latest --jq .tag_name)
+          fi
+          echo "BlitzLLVM release: $tag"
+          dl="$RUNNER_TEMP/blitzllvm-download"
+          if ! gh release download "$tag" -R Xaymar/BlitzLLVM -p "blitzllvm-*-$ASSET" -D "$dl"; then
+            echo "::error::The BlitzLLVM release '$tag' has no '$ASSET' for ${{ matrix.title }}."
+            exit 1
+          fi
+          root="$RUNNER_TEMP/blitzllvm"
+          licenses="$root/licenses"
+          case "$ASSET" in
+            *.tar.gz)
+              mkdir -p "$root"
+              tar -xzf "$dl"/*"$ASSET" -C "$root" --strip-components=1
+              ;;
+            *.zip)
+              mkdir -p "$root"
+              unzip -q "$dl"/*"$ASSET" -d "$root"
+              ;;
+            *.pkg)
+              # Unpacked without installing it: the payload is the /usr/local prefix that the package would install.
+              pkgutil --expand-full "$dl"/*"$ASSET" "$RUNNER_TEMP/blitzllvm-pkg"
+              root=$(echo "$RUNNER_TEMP"/blitzllvm-pkg/*.pkg/Payload/usr/local)
+              licenses="$root/share/licenses/blitzllvm"
+              ;;
+          esac
+          echo "BLITZLLVM_LICENSES=$licenses" >> "$GITHUB_ENV"
+          echo "BLITZCC=$root/${{ matrix.blitzcc }}" >> "$GITHUB_ENV"
+
+      # BlitzLLVM needs clang 21 or newer on Linux; Ubuntu 22.04 has older ones. macOS uses Apple clang.
+      - name: Install clang 21 (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          wget -qO "$RUNNER_TEMP/llvm.sh" https://apt.llvm.org/llvm.sh
+          sudo bash "$RUNNER_TEMP/llvm.sh" 21
+          sudo apt-get install -y --no-install-recommends lld-21
+          echo "BLITZLLVM_CC=/usr/lib/llvm-21/bin/clang" >> "$GITHUB_ENV"
+
+      # The Windows runtime of BlitzLLVM comes with the compiler headers of clang 23 and libc++ for the MinGW target, which the LLVM of the
+      # runner (clang 20) can't compile. The same llvm-mingw that BlitzLLVM is built with (tools/build.cmake there) has both.
+      - name: Install llvm-mingw (Windows)
+        if: runner.os == 'Windows'
+        env:
+          LLVM_MINGW_VERSION: '20261020'
+          LLVM_MINGW_SHA256: fd5462b7f5d93b2ff981fcd3f9c7e427e47f3203c64ea91c27bcc444eebd74cd
+        run: |
+          name="llvm-mingw-$LLVM_MINGW_VERSION-ucrt-x86_64"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o "$name.zip" "https://github.com/mstorsjo/llvm-mingw/releases/download/$LLVM_MINGW_VERSION/$name.zip"
+          echo "$LLVM_MINGW_SHA256  $name.zip" | sha256sum -c -
+          unzip -q "$name.zip"
+          echo "$RUNNER_TEMP/$name/bin" >> "$GITHUB_PATH"
+          echo "BLITZLLVM_CC=$RUNNER_TEMP/$name/bin/clang.exe" >> "$GITHUB_ENV"
+
+      - name: Versions
+        run: |
+          "$BLITZCC" --version
+          "${BLITZLLVM_CC:-clang}" --version
+
+      - name: Build
+        run: |
+          mkdir -p dist
+          "$BLITZCC" -o "dist/${{ matrix.exe }}" StrandedII.bb
+
+      - name: Add the game data
+        run: |
+          cp -R core mods dist/
+          for doc in README.* LICENSE*; do
+            [ ! -f "$doc" ] || cp "$doc" dist/
+          done
+          cp -R "$BLITZLLVM_LICENSES" dist/licenses
+          {
+            echo "Stranded 2.5 ${GITHUB_SHA::7} for ${{ matrix.title }}"
+            echo "Built with $("$BLITZCC" --version) and $("${BLITZLLVM_CC:-clang}" --version | head -n 1)"
+          } > dist/BUILD.txt
+          cat dist/BUILD.txt
+
+      # The game starts and runs its main loop for 20 seconds without a window or GPU. Exiting on its own in that time is a failure.
+      - name: Smoke test
+        working-directory: dist
+        env:
+          BLITZLLVM_HEADLESS: '1'
+        run: |
+          "./${{ matrix.exe }}" > "$RUNNER_TEMP/smoke.log" 2>&1 &
+          pid=$!
+          sleep 20
+          if kill -0 "$pid" 2>/dev/null; then
+            kill "$pid" || true
+            echo "Still running after 20 seconds."
+          else
+            status=0
+            wait "$pid" || status=$?
+            cat "$RUNNER_TEMP/smoke.log"
+            echo "::error::The game exited within 20 seconds (exit code $status)."
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/smoke.log"
+
+      - name: Package
+        run: |
+          name="stranded-2.5-${GITHUB_SHA::7}-${{ matrix.name }}"
+          mv dist "$name"
+          if [ "$RUNNER_OS" = Windows ]; then
+            7z a -tzip -mx=9 "$name.zip" "$name" > /dev/null
+            echo "PACKAGE=$name.zip" >> "$GITHUB_ENV"
+          else
+            # A tarball keeps the executable bit, which a zipped artifact would lose.
+            tar -czf "$name.tar.gz" "$name"
+            echo "PACKAGE=$name.tar.gz" >> "$GITHUB_ENV"
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: ${{ env.PACKAGE }}
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
