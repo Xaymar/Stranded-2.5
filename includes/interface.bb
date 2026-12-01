@@ -675,7 +675,7 @@ Function interface()
 						;Event: on:drop
 						p_skipevent=0
 						If set_parsecache(Cclass_item,TCitem\id,"drop") Then parse()
-						If Instr(Ditem_scriptk$(TCitem\typ),"¦drop") Then
+						If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"drop") Then
 							parse_env(Cclass_item,TCitem\id,"drop")
 							loadstring_parsecache(Ditem_script(TCitem\typ))
 							parse()
@@ -698,7 +698,7 @@ Function interface()
 									;Event: on:drop
 									p_skipevent=0
 									If set_parsecache(Cclass_item,TCitem\id,"drop") Then parse()
-									If Instr(Ditem_scriptk$(TCitem\typ),"¦drop") Then
+									If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"drop") Then
 										parse_env(Cclass_item,TCitem\id,"drop")
 										loadstring_parsecache(Ditem_script(TCitem\typ))
 										parse()
@@ -720,7 +720,7 @@ Function interface()
 									;Event: on:drop
 									p_skipevent=0
 									If set_parsecache(Cclass_item,TCitem\id,"drop") Then parse()
-									If Instr(Ditem_scriptk$(TCitem\typ),"¦drop") Then
+									If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"drop") Then
 										parse_env(Cclass_item,TCitem\id,"drop")
 										loadstring_parsecache(Ditem_script(TCitem\typ))
 										parse()
@@ -2374,7 +2374,7 @@ Function interface()
 					
 					;Okay
 					If gui_ibutton(742,542,Cicon_ok, sm$(5)) Then
-						cheatscript$=gui_tb_savestring$("¦")
+						cheatscript$=gui_tb_savestring$(Chr$(166))
 						parse_task(0,0,"cheat","Cheat Script Execution",cheatscript$)
 						m_menu=0
 					EndIf
@@ -2913,7 +2913,7 @@ Function if_drop()
 				;Event: on:drop
 				p_skipevent=0
 				If set_parsecache(Cclass_item,TCitem\id,"drop") Then parse()
-				If Instr(Ditem_scriptk$(TCitem\typ),"¦drop") Then
+				If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"drop") Then
 					parse_env(Cclass_item,TCitem\id,"drop")
 					loadstring_parsecache(Ditem_script(TCitem\typ))
 					parse()

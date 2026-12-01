@@ -292,7 +292,7 @@ Function load_units()
 									If val$="script=end" Then
 										Exit
 									Else
-										Dunit_script$(i)=Dunit_script$(i)+Trim(val$)+"¦"
+										Dunit_script$(i)=Dunit_script$(i)+Trim(val$)+Chr$(166)
 									EndIf
 								Wend
 								Dunit_scripto$(i)=Dunit_script$(i)
@@ -334,7 +334,7 @@ Function load_units()
 									If val$="description=end" Then
 										Exit
 									Else
-										Dunit_descr$(i)=Dunit_descr$(i)+Trim(val$)+"¦"
+										Dunit_descr$(i)=Dunit_descr$(i)+Trim(val$)+Chr$(166)
 									EndIf
 								Wend
 							EndIf

@@ -418,7 +418,7 @@ Function editor()
 					
 					;Setscript
 					If gui_ibutton(5+37,538,Cicon_script,se$(226)) Then
-						gui_tb_loadstring(ed_setscript$,"¦")
+						gui_tb_loadstring(ed_setscript$,Chr$(166))
 						in_input(3)=-1
 						editor_setmenu(Cmenu_ed_scripts)
 					EndIf					
@@ -538,7 +538,7 @@ Function editor()
 					
 					;Setscript
 					If gui_ibutton(5+37,538,Cicon_script,se$(226)) Then
-						gui_tb_loadstring(ed_setscript$,"¦")
+						gui_tb_loadstring(ed_setscript$,Chr$(166))
 						in_input(3)=-1
 						editor_setmenu(Cmenu_ed_scripts)
 					EndIf	
@@ -645,7 +645,7 @@ Function editor()
 					
 					;Setscript
 					If gui_ibutton(5+37,538,Cicon_script,se$(226)) Then
-						gui_tb_loadstring(ed_setscript$,"¦")
+						gui_tb_loadstring(ed_setscript$,Chr$(166))
 						in_input(3)=-1
 						editor_setmenu(Cmenu_ed_scripts)
 					EndIf	
@@ -752,7 +752,7 @@ Function editor()
 					
 					;Setscript
 					If gui_ibutton(5+37,538,Cicon_script,se$(226)) Then
-						gui_tb_loadstring(ed_setscript$,"¦")
+						gui_tb_loadstring(ed_setscript$,Chr$(166))
 						in_input(3)=-1
 						editor_setmenu(Cmenu_ed_scripts)
 					EndIf	

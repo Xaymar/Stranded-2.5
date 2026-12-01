@@ -128,7 +128,7 @@ Function ai_ani(typ)
 			ani_unit(3,Dunit_ani_idle1(TCunit\typ,0),Dunit_ani_idle1(TCunit\typ,1))
 			;Event
 			set_parsecache(Cclass_unit,TCunit\id,"ai_idle1")
-			If Instr(Dunit_scriptk$(TCunit\typ),"地i_idle1") Then
+			If Instr(Dunit_scriptk$(TCunit\typ),Chr$(166)+"ai_idle1") Then
 				parse_task(Cclass_unit,TCunit\id,"ai_idle1","",Dunit_script(TCunit\typ))
 			EndIf
 		;Idle 2
@@ -137,7 +137,7 @@ Function ai_ani(typ)
 			ani_unit(3,Dunit_ani_idle2(TCunit\typ,0),Dunit_ani_idle2(TCunit\typ,1))
 			;Event
 			set_parsecache(Cclass_unit,TCunit\id,"ai_idle2")
-			If Instr(Dunit_scriptk$(TCunit\typ),"地i_idle2") Then
+			If Instr(Dunit_scriptk$(TCunit\typ),Chr$(166)+"ai_idle2") Then
 				parse_task(Cclass_unit,TCunit\id,"ai_idle2","",Dunit_script(TCunit\typ))
 			EndIf
 		;Idle 3
@@ -146,7 +146,7 @@ Function ai_ani(typ)
 			ani_unit(3,Dunit_ani_idle3(TCunit\typ,0),Dunit_ani_idle3(TCunit\typ,1))
 			;Event
 			set_parsecache(Cclass_unit,TCunit\id,"ai_idle3")
-			If Instr(Dunit_scriptk$(TCunit\typ),"地i_idle3") Then
+			If Instr(Dunit_scriptk$(TCunit\typ),Chr$(166)+"ai_idle3") Then
 				parse_task(Cclass_unit,TCunit\id,"ai_idle3","",Dunit_script(TCunit\typ))
 			EndIf
 		;Move
@@ -416,7 +416,7 @@ Function ai_check(attitude=0,landcheck=1,centercheck=1)
 												ai_mode(ai_attack)
 												;Event
 												set_parsecache(Cclass_unit,TCunit\id,"ai_attack")
-												If Instr(Dunit_scriptk$(TCunit\typ),"地i_attack") Then
+												If Instr(Dunit_scriptk$(TCunit\typ),Chr$(166)+"ai_attack") Then
 													parse_task(Cclass_unit,TCunit\id,"ai_attack","",Dunit_script(TCunit\typ))
 												EndIf
 												parse_sel(Cclass_unit,TCunit\id,"ai_attack")

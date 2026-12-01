@@ -256,7 +256,7 @@ Function game_use()
 		For Tunit.Tunit=Each Tunit
 			If Tunit\id=g_drive Then
 				set_parsecache(Cclass_unit,Tunit\id,"getoff")
-				If Instr(Dunit_scriptk$(Tunit\typ),"¦getoff") Then
+				If Instr(Dunit_scriptk$(Tunit\typ),Chr$(166)+"getoff") Then
 					parse_task(Cclass_unit,Tunit\id,"getoff","",Dunit_script(Tunit\typ))
 				EndIf
 				parse_sel(Cclass_unit,Tunit\id,"getoff")
@@ -335,7 +335,7 @@ Function game_use()
 		;Event: on:collect
 		p_skipevent=0
 		set_parsecache(Cclass_item,x,"collect")
-		If Instr(Ditem_scriptk$(TCitem\typ),"¦collect") Then
+		If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"collect") Then
 			parse_task(Cclass_item,x,"collect","",Ditem_script(TCitem\typ))
 		EndIf
 		parse_sel(Cclass_item,x,"collect")
@@ -398,7 +398,7 @@ Function game_use()
 							;Event: on:collect
 							p_skipevent=0
 							set_parsecache(Cclass_item,x2,"collect")
-							If Instr(Ditem_scriptk$(TCitem\typ),"¦collect") Then
+							If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"collect") Then
 								parse_task(Cclass_item,x2,"collect","",Ditem_script(TCitem\typ))
 							EndIf
 							parse_sel(Cclass_item,x2,"collect")
@@ -466,7 +466,7 @@ Function game_useasweapon(typ)
 					TCunit\player_ammo=0
 					game_ammo(g_player)
 					;inhand Event
-					If Instr(Ditem_scriptk$(typ),"¦inhand") Then
+					If Instr(Ditem_scriptk$(typ),Chr$(166)+"inhand") Then
 						parse_task(Cclass_item,Titem\id,"inhand","",Ditem_script(typ))
 					EndIf
 					Return 1
@@ -549,7 +549,7 @@ Function game_attack1()
 	If TCunit\player_weapon=0 Then
 		p_skipevent=0
 		set_parsecache(Cclass_unit,TCunit\id,"attack1")
-		If Instr(Dunit_scriptk$(TCunit\typ),"¦attack1") Then
+		If Instr(Dunit_scriptk$(TCunit\typ),Chr$(166)+"attack1") Then
 			parse_task(Cclass_unit,TCunit\id,"attack1","",Dunit_script(TCunit\typ))
 		EndIf
 		parse_sel(Cclass_unit,TCunit\id,"attack1")
@@ -582,7 +582,7 @@ Function game_attack1()
 		p_skipevent=0
 		If get_stored_item(TCunit\player_weapon,Cclass_unit,g_player) Then
 			set_parsecache(Cclass_item,TCitem\id,"attack1")
-			If Instr(Ditem_scriptk$(TCitem\typ),"¦attack1") Then
+			If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"attack1") Then
 				parse_task(Cclass_item,TCitem\id,"attack1","",Ditem_script(TCitem\typ))
 			EndIf
 			parse_sel(Cclass_item,TCitem\id,"attack1")
@@ -704,7 +704,7 @@ Function game_attack2()
 		p_skipevent=0
 		If get_stored_item(TCunit\player_weapon,Cclass_unit,g_player) Then
 			set_parsecache(Cclass_item,TCitem\id,"attack2")
-			If Instr(Ditem_scriptk$(TCitem\typ),"¦attack2") Then
+			If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"attack2") Then
 				parse_task(Cclass_item,TCitem\id,"attack2","",Ditem_script(TCitem\typ))
 			EndIf
 			parse_sel(Cclass_item,TCitem\id,"attack2")
@@ -914,7 +914,7 @@ Function game_damage(entity,damage#,causer,pickcords=0,bycollisionpivot=0)
 		If causer=g_player Then
 			;Event: on:hit
 			set_parsecache(Cclass_item,TCitem\id,"hit")
-			If Instr(Ditem_scriptk$(TCitem\typ),"¦hit") Then
+			If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"hit") Then
 				parse_task(Cclass_item,TCitem\id,"hit","",Ditem_script(TCitem\typ))
 			EndIf
 		EndIf
@@ -929,7 +929,7 @@ Function game_damage(entity,damage#,causer,pickcords=0,bycollisionpivot=0)
 		If causer=g_player Then
 			;Event: on:hit
 			set_parsecache(Cclass_unit,TCunit\id,"hit")
-			If Instr(Dunit_scriptk$(TCunit\typ),"¦hit") Then
+			If Instr(Dunit_scriptk$(TCunit\typ),Chr$(166)+"hit") Then
 				parse_task(Cclass_unit,TCunit\id,"hit","",Dunit_script(TCunit\typ))
 			EndIf
 		EndIf
@@ -944,7 +944,7 @@ Function game_damage(entity,damage#,causer,pickcords=0,bycollisionpivot=0)
 		If causer=g_player Then
 			;Event: on:hit
 			set_parsecache(Cclass_object,TCobject\id,"hit")
-			If Instr(Dobject_scriptk$(TCobject\typ),"¦hit") Then
+			If Instr(Dobject_scriptk$(TCobject\typ),Chr$(166)+"hit") Then
 				parse_task(Cclass_object,TCobject\id,"hit","",Dobject_script(TCobject\typ))
 			EndIf
 		EndIf
@@ -1105,7 +1105,7 @@ Function game_dig(range=100)
 	For Tobject.Tobject=Each Tobject
 		If EntityDistance(Tobject\h,cam)<range Then
 			skip=set_parsecache(Cclass_object,Tobject\id,"dig")
-			If Instr(Dobject_scriptk$(Tobject\typ),"¦dig") Then
+			If Instr(Dobject_scriptk$(Tobject\typ),Chr$(166)+"dig") Then
 				parse_task(Cclass_object,Tobject\id,"dig","",Dobject_script(Tobject\typ))
 				skip=1
 			EndIf
@@ -1116,7 +1116,7 @@ Function game_dig(range=100)
 	For Tunit.Tunit=Each Tunit
 		If EntityDistance(Tunit\h,cam)<range Then
 			skip=set_parsecache(Cclass_unit,Tunit\id,"dig")
-			If Instr(Dunit_scriptk$(Tunit\typ),"¦dig") Then
+			If Instr(Dunit_scriptk$(Tunit\typ),Chr$(166)+"dig") Then
 				parse_task(Cclass_unit,Tunit\id,"dig","",Dunit_script(Tunit\typ))
 				skip=1
 			EndIf
@@ -1128,7 +1128,7 @@ Function game_dig(range=100)
 		If Titem\parent_mode<>Cpm_in Then
 			If EntityDistance(Titem\h,cam)<range Then
 				skip=set_parsecache(Cclass_item,Titem\id,"dig")
-				If Instr(Ditem_scriptk$(Titem\typ),"¦dig") Then
+				If Instr(Ditem_scriptk$(Titem\typ),Chr$(166)+"dig") Then
 					parse_task(Cclass_item,Titem\id,"dig","",Ditem_script(Titem\typ))
 					skip=1
 				EndIf
@@ -1191,7 +1191,7 @@ Function game_fish(range=150)
 	For Tobject.Tobject=Each Tobject
 		If EntityDistance(Tobject\h,cam)<range Then
 			skip=set_parsecache(Cclass_object,Tobject\id,"fish")
-			If Instr(Dobject_scriptk$(Tobject\typ),"¦fish") Then
+			If Instr(Dobject_scriptk$(Tobject\typ),Chr$(166)+"fish") Then
 				parse_task(Cclass_object,Tobject\id,"fish","",Dobject_script(Tobject\typ))
 				skip=1
 			EndIf
@@ -1201,7 +1201,7 @@ Function game_fish(range=150)
 	For Tunit.Tunit=Each Tunit
 		If EntityDistance(Tunit\h,cam)<range Then
 			skip=set_parsecache(Cclass_unit,Tunit\id,"fish")
-			If Instr(Dunit_scriptk$(Tunit\typ),"¦fish") Then
+			If Instr(Dunit_scriptk$(Tunit\typ),Chr$(166)+"fish") Then
 				parse_task(Cclass_unit,Tunit\id,"fish","",Dunit_script(Tunit\typ))
 				skip=1
 			EndIf
@@ -1212,7 +1212,7 @@ Function game_fish(range=150)
 		If EntityDistance(Titem\h,cam)<range Then
 			If Titem\parent_mode<>Cpm_in Then
 				skip=set_parsecache(Cclass_item,Titem\id,"fish")
-				If Instr(Ditem_scriptk$(Titem\typ),"¦fish") Then
+				If Instr(Ditem_scriptk$(Titem\typ),Chr$(166)+"fish") Then
 					parse_task(Cclass_item,Titem\id,"fish","",Ditem_script(Titem\typ))
 					skip=1
 				EndIf
@@ -1305,7 +1305,7 @@ Function game_catch(range#=200)
 				Case Cclass_object
 					Tobject.Tobject=TCobject
 					skip=set_parsecache(Cclass_object,Tobject\id,"catch")
-					If Instr(Dobject_scriptk$(Tobject\typ),"¦catch") Then
+					If Instr(Dobject_scriptk$(Tobject\typ),Chr$(166)+"catch") Then
 						parse_task(Cclass_object,Tobject\id,"catch","",Dobject_script(Tobject\typ))
 						skip=1
 					EndIf
@@ -1314,7 +1314,7 @@ Function game_catch(range#=200)
 				Case Cclass_unit
 					Tunit.Tunit=TCunit
 					skip=set_parsecache(Cclass_unit,Tunit\id,"catch")
-					If Instr(Dunit_scriptk$(Tunit\typ),"¦catch") Then
+					If Instr(Dunit_scriptk$(Tunit\typ),Chr$(166)+"catch") Then
 						parse_task(Cclass_unit,Tunit\id,"catch","",Dunit_script(Tunit\typ))
 						skip=1
 					EndIf
@@ -1323,7 +1323,7 @@ Function game_catch(range#=200)
 				Case Cclass_item
 					Titem.Titem=TCitem
 					skip=set_parsecache(Cclass_item,Titem\id,"catch")
-					If Instr(Ditem_scriptk$(Titem\typ),"¦catch") Then
+					If Instr(Ditem_scriptk$(Titem\typ),Chr$(166)+"catch") Then
 						parse_task(Cclass_item,Titem\id,"catch","",Ditem_script(Titem\typ))
 						skip=1
 					EndIf

@@ -2326,7 +2326,7 @@ Function editor_setmenu(menu,param=-1)
 			;Fog
 			in_check(7)=map_fog(3)
 			;Briefing/Global Scripts
-			gui_tb_loadstring(map_briefing$,"¦")
+			gui_tb_loadstring(map_briefing$,Chr$(166))
 			
 		;Object Properties
 		Case Cmenu_ed_objects
@@ -2340,7 +2340,7 @@ Function editor_setmenu(menu,param=-1)
 					If Tx\parent_class=Cclass_object Then
 						If Tx\parent_id=Int(in_input(3)) Then
 							If Tx\mode=0 Then
-								gui_tb_loadstring(Tx\value$,"¦")
+								gui_tb_loadstring(Tx\value$,Chr$(166))
 							EndIf
 						EndIf
 					EndIf
@@ -2358,7 +2358,7 @@ Function editor_setmenu(menu,param=-1)
 					If Tx\parent_class=Cclass_unit Then
 						If Tx\parent_id=Int(in_input(3)) Then
 							If Tx\mode=0 Then
-								gui_tb_loadstring(Tx\value$,"¦")
+								gui_tb_loadstring(Tx\value$,Chr$(166))
 							EndIf
 						EndIf
 					EndIf
@@ -2376,7 +2376,7 @@ Function editor_setmenu(menu,param=-1)
 					If Tx\parent_class=Cclass_item Then
 						If Tx\parent_id=Int(in_input(3)) Then
 							If Tx\mode=0 Then
-								gui_tb_loadstring(Tx\value$,"¦")
+								gui_tb_loadstring(Tx\value$,Chr$(166))
 							EndIf
 						EndIf
 					EndIf
@@ -2446,7 +2446,7 @@ Function editor_setmenu(menu,param=-1)
 					If Tx\parent_class=Cclass_info Then
 						If Tx\parent_id=Int(in_input(3)) Then
 							If Tx\mode=0 Then
-								gui_tb_loadstring(Tx\value$,"¦")
+								gui_tb_loadstring(Tx\value$,Chr$(166))
 							EndIf
 						EndIf
 					EndIf
@@ -2459,15 +2459,15 @@ Function editor_setmenu(menu,param=-1)
 			;in_input(4)=Script Parent ID
 			gui_tb_loadstring("","")
 			If in_prevmenu=Cmenu_ed_settings
-				gui_tb_loadstring(map_briefing$,"¦")
+				gui_tb_loadstring(map_briefing$,Chr$(166))
 			ElseIf Int(in_input(3))=-1 Then
-				gui_tb_loadstring(ed_setscript$,"¦")
+				gui_tb_loadstring(ed_setscript$,Chr$(166))
 			Else
 				For Tx.Tx=Each Tx
 					If Tx\parent_class=Int(in_input(3)) Then
 						If Tx\parent_id=Int(in_input(4)) Then
 							If Tx\mode=0 Then
-								gui_tb_loadstring(Tx\value$,"¦")
+								gui_tb_loadstring(Tx\value$,Chr$(166))
 								Exit
 							EndIf
 						EndIf
@@ -2512,14 +2512,14 @@ Function editor_savescript(class,id=0)
 	;Global Scripts
 	If class=0 Then
 		If gui_tb_filled() Then
-			map_briefing$=gui_tb_savestring$("¦")
+			map_briefing$=gui_tb_savestring$(Chr$(166))
 		Else
 			map_briefing$=""
 		EndIf
 		Return 1
 	ElseIf class=-1 Then
 		If gui_tb_filled() Then
-			ed_setscript$=gui_tb_savestring$("¦")
+			ed_setscript$=gui_tb_savestring$(Chr$(166))
 		Else
 			ed_setscript$=""
 		EndIf
@@ -2531,7 +2531,7 @@ Function editor_savescript(class,id=0)
 			If Tx\parent_id=id Then
 				If Tx\mode=0 Then
 					If gui_tb_filled() Then
-						Tx\value$=gui_tb_savestring$("¦")
+						Tx\value$=gui_tb_savestring$(Chr$(166))
 						Return 1
 					Else
 						Delete Tx
@@ -2546,7 +2546,7 @@ Function editor_savescript(class,id=0)
 		Tx.Tx=New Tx
 		Tx\parent_class=class
 		Tx\parent_id=id
-		Tx\value$=gui_tb_savestring$("¦")
+		Tx\value$=gui_tb_savestring$(Chr$(166))
 		Return 1
 	Else
 		Return 0
@@ -2587,7 +2587,7 @@ Function editor_savesettings()
 	map_fog(3)=in_check(7)
 	;Briefing / Global Scripts
 	If gui_tb_filled() Then
-		map_briefing$=gui_tb_savestring$("¦")
+		map_briefing$=gui_tb_savestring$(Chr$(166))
 	Else
 		map_briefing$=""
 	EndIf

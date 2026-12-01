@@ -197,7 +197,7 @@ Function load_objects()
 									If val$="script=end" Then
 										Exit
 									Else
-										Dobject_script$(i)=Dobject_script$(i)+Trim(val$)+"¦"
+										Dobject_script$(i)=Dobject_script$(i)+Trim(val$)+Chr$(166)
 									EndIf
 								Wend
 								Dobject_scripto$(i)=Dobject_script$(i)
@@ -246,7 +246,7 @@ Function load_objects()
 									If val$="description=end" Then
 										Exit
 									Else
-										Dobject_descr$(i)=Dobject_descr$(i)+Trim(val$)+"¦"
+										Dobject_descr$(i)=Dobject_descr$(i)+Trim(val$)+Chr$(166)
 									EndIf
 								Wend
 							EndIf

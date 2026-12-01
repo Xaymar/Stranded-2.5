@@ -40,10 +40,10 @@ Function parse_dialogue(page$)
 	c=1
 	l=Len(in_dlg$)
 	For i=1 To l
-		If Mid(in_dlg$,i,1)="¦" Then c=c+1
+		If Mid(in_dlg$,i,1)=Chr$(166) Then c=c+1
 	Next
 	;Split Lines
-	split$(in_dlg$,"¦",c)
+	split$(in_dlg$,Chr$(166),c)
 	;Parse
 	bi=0				;Button Index
 	ti=0				;Trade Index
@@ -129,7 +129,7 @@ Function parse_dialogue(page$)
 								If val$="script=end" Then
 									Exit
 								Else
-									script$=script$+val$+"¦"
+									script$=script$+val$+Chr$(166)
 								EndIf
 								i=i+1
 							Wend
@@ -143,7 +143,7 @@ Function parse_dialogue(page$)
 								If val$="text=end" Then
 									Exit
 								Else
-									in_msgtext$=in_msgtext$+val$+"¦"
+									in_msgtext$=in_msgtext$+val$+Chr$(166)
 								EndIf
 								i=i+1
 							Wend
@@ -215,11 +215,11 @@ Function parse_dialogue(page$)
 		i=i+1
 	Wend
 	
-	;Clearup (Remove ¦)
-	While Left(in_msgtext$,1)="¦"
+	;Clearup (Remove Â¦)
+	While Left(in_msgtext$,1)=Chr$(166)
 		in_msgtext$=Right(in_msgtext$,Len(in_msgtext$)-1)
 	Wend
-	While Right(in_msgtext$,1)="¦"
+	While Right(in_msgtext$,1)=Chr$(166)
 		in_msgtext$=Left(in_msgtext$,Len(in_msgtext$)-1)
 	Wend
 	

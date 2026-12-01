@@ -295,7 +295,7 @@ Function dbugcmdchilds(class,id)
 				If Tx\parent_id=id Then
 					txt$=Tx\value$
 					Repeat
-						x=Instr(txt$,"¦")
+						x=Instr(txt$,Chr$(166))
 						If x<>0 Then
 							con_add(Left(txt$,x-1))
 							txt$=Mid(txt$,x+1)

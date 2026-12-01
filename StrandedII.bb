@@ -6,7 +6,7 @@
 ;
 ;Stranded II
 ;
-;©by Unreal Software 2004-2008
+;Â©by Unreal Software 2004-2008
 ;
 ;WWW:		www.unnrealsoftware.de
 ;ICQ:		136125220

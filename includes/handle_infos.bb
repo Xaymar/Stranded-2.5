@@ -294,14 +294,14 @@ End Function
 
 ;### Vars to String
 Function info_vts()
-	TCinfo\vars$=TCinfo\ints[0]+"¦"+TCinfo\ints[1]+"¦"+TCinfo\ints[2]+"¦"
-	TCinfo\vars$=TCinfo\vars$+TCinfo\floats#[0]+"¦"+TCinfo\floats#[1]+"¦"+TCinfo\floats#[2]+"¦"
-	TCinfo\vars$=TCinfo\vars$+TCinfo\strings$[0]+"¦"+TCinfo\strings$[1]+"¦"+TCinfo\strings$[2]+"¦"
+	TCinfo\vars$=TCinfo\ints[0]+Chr$(166)+TCinfo\ints[1]+Chr$(166)+TCinfo\ints[2]+Chr$(166)
+	TCinfo\vars$=TCinfo\vars$+TCinfo\floats#[0]+Chr$(166)+TCinfo\floats#[1]+Chr$(166)+TCinfo\floats#[2]+Chr$(166)
+	TCinfo\vars$=TCinfo\vars$+TCinfo\strings$[0]+Chr$(166)+TCinfo\strings$[1]+Chr$(166)+TCinfo\strings$[2]+Chr$(166)
 End Function
 
 ;### String to Vars
 Function info_stv()
-	split$(TCinfo\vars$, "¦",8)
+	split$(TCinfo\vars$, Chr$(166),8)
 	TCinfo\ints[0]=splits$(0)
 	TCinfo\ints[1]=splits$(1)
 	TCinfo\ints[2]=splits$(2)
@@ -367,7 +367,7 @@ Function info_spawncontrol(Tinfo.Tinfo,force=0)
 									RotateEntity TCobject\h,0,Rnd(360),0
 									;Event
 									set_parsecache(Cclass_object,TCobject\id,"spawn")
-									If Instr(Dobject_scriptk$(TCobject\typ),"¦spawn") Then
+									If Instr(Dobject_scriptk$(TCobject\typ),Chr$(166)+"spawn") Then
 										parse_task(Cclass_object,TCobject\id,"spawn","",Dobject_script(TCobject\typ))
 									EndIf
 									;FX
@@ -405,7 +405,7 @@ Function info_spawncontrol(Tinfo.Tinfo,force=0)
 									ai_ini()
 									;Event
 									set_parsecache(Cclass_unit,TCunit\id,"spawn")
-									If Instr(Dunit_scriptk$(TCunit\typ),"¦spawn") Then
+									If Instr(Dunit_scriptk$(TCunit\typ),Chr$(166)+"spawn") Then
 										parse_task(Cclass_unit,TCunit\id,"spawn","",Dunit_script(TCunit\typ))
 									EndIf
 									;FX
@@ -443,7 +443,7 @@ Function info_spawncontrol(Tinfo.Tinfo,force=0)
 									RotateEntity TCitem\h,0,Rnd(360),0
 									;Event
 									set_parsecache(Cclass_item,TCitem\id,"spawn")
-									If Instr(Ditem_scriptk$(TCitem\typ),"¦spawn") Then
+									If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"spawn") Then
 										parse_task(Cclass_item,TCitem\id,"spawn","",Ditem_script(TCitem\typ))
 									EndIf
 									;FX
