@@ -38,3 +38,12 @@
 *.inf		text
 *.cfg		text
 *.decls		text
+
+# Game data in Windows-1252 (see .editorconfig), kept as is.
+*.s2s		text
+
+# Binary files with text extensions; never convert line endings in them.
+core/menumap.template							-text
+core/model.template								-text
+mods/Stranded?II/sys/controls.cfg				-text
+mods/Stranded?II/sys/scriptcontrols.cfg			-text

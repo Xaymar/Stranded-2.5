@@ -25,7 +25,7 @@ End Function
 
 
 ;### String to Parse Cache
-Function loadstring_parsecache(txt$,sep$="¦",clear=1)
+Function loadstring_parsecache(txt$,sep$=Chr$(166),clear=1)
 	If clear Then clear_parsecache()
 	Local substr$=txt$
 	Local pos,temp$
@@ -63,7 +63,7 @@ Function set_parsecache(class,id,event$="",info$="")
 				If Tx\parent_id=id Then
 					;Event Check
 					If event$<>"" Then
-						If Instr(Tx\key$,"¦"+event$)=0 Then Return 0
+						If Instr(Tx\key$,Chr$(166)+event$)=0 Then Return 0
 					EndIf
 					;Add Parse Task
 					Tpt.Tpt=New Tpt
@@ -81,7 +81,7 @@ Function set_parsecache(class,id,event$="",info$="")
 	;Global Script
 	If class=0 Then
 		If id=0 Then
-			If Instr(map_briefing_key$,"¦"+event$) Then
+			If Instr(map_briefing_key$,Chr$(166)+event$) Then
 				;Add Parse Task
 				Tpt.Tpt=New Tpt
 				Tpt\class=0
@@ -99,7 +99,7 @@ End Function
 ;### Parse an Global Event
 Function parse_globalevent(event$,info$="")
 	;Game Script
-	If Instr(game_scriptk$,"¦"+event$) Then
+	If Instr(game_scriptk$,Chr$(166)+event$) Then
 		;Add Parse Task
 		Tpt.Tpt=New Tpt
 		Tpt\class=-1
@@ -109,7 +109,7 @@ Function parse_globalevent(event$,info$="")
 		Tpt\script$=game_script$
 	EndIf
 	;Global Script
-	If Instr(map_briefing_key$,"¦"+event$) Then
+	If Instr(map_briefing_key$,Chr$(166)+event$) Then
 		;Add Parse Task
 		Tpt.Tpt=New Tpt
 		Tpt\class=0
@@ -121,7 +121,7 @@ Function parse_globalevent(event$,info$="")
 	;Scripts
 	For Tx.Tx=Each Tx
 		If Tx\mode=0
-			If Instr(Tx\key$,"¦"+event$) Then
+			If Instr(Tx\key$,Chr$(166)+event$) Then
 				;Add Parse Task
 				Tpt.Tpt=New Tpt
 				Tpt\class=Tx\parent_class
@@ -134,7 +134,7 @@ Function parse_globalevent(event$,info$="")
 	Next
 	;Object Definitions
 	For i=1 To Cobject_count
-		If Instr(Dobject_scriptk$(i),"¦"+event$) Then
+		If Instr(Dobject_scriptk$(i),Chr$(166)+event$) Then
 			For Tobject.Tobject=Each Tobject
 				If Tobject\typ=i Then
 					;Add Parse Task
@@ -150,7 +150,7 @@ Function parse_globalevent(event$,info$="")
 	Next
 	;Unit Definitions
 	For i=1 To Cunit_count
-		If Instr(Dunit_scriptk$(i),"¦"+event$) Then
+		If Instr(Dunit_scriptk$(i),Chr$(166)+event$) Then
 			For Tunit.Tunit=Each Tunit
 				If Tunit\typ=i Then
 					;Add Parse Task
@@ -166,7 +166,7 @@ Function parse_globalevent(event$,info$="")
 	Next
 	;Item Definitions
 	For i=1 To Citem_count
-		If Instr(Ditem_scriptk$(i),"¦"+event$) Then
+		If Instr(Ditem_scriptk$(i),Chr$(166)+event$) Then
 			For Titem.Titem=Each Titem
 				If Titem\typ=i Then
 					;Add Parse Task
@@ -182,7 +182,7 @@ Function parse_globalevent(event$,info$="")
 	Next
 	;Info Definitions
 	For i=1 To Cinfo_count
-		If Instr(Dinfo_scriptk$(i),"¦"+event$) Then
+		If Instr(Dinfo_scriptk$(i),Chr$(166)+event$) Then
 			For Tinfo.Tinfo=Each Tinfo
 				If Tinfo\typ=i Then
 					;Add Parse Task
@@ -220,7 +220,7 @@ Function parse_all()
 		p_env_id=Tpt\id
 		p_env_event$=Tpt\event$
 		p_env_info$=Tpt\info$
-		loadstring_parsecache(Tpt\script$,"¦")
+		loadstring_parsecache(Tpt\script$,Chr$(166))
 		parse()
 		Delete Tpt
 	Next
@@ -254,7 +254,7 @@ Function parse_sel(class,id,event$)
 					p_env_id=Tpt\id
 					p_env_event$=Tpt\event$
 					p_env_info$=Tpt\info$
-					loadstring_parsecache(Tpt\script$,"¦")
+					loadstring_parsecache(Tpt\script$,Chr$(166))
 					If set_debug=1 Then con_add("PARSE (OBJECT,EVENT): "+p_env_event$+ " @ "+p_env_class+","+p_env_id+" "+p_env_info$,Cbmpf_yellow)
 					parse()
 					Delete Tpt
@@ -275,7 +275,7 @@ Function parse_sel_event(event$,noskip=0)
 			p_env_id=Tpt\id
 			p_env_event$=Tpt\event$
 			p_env_info$=Tpt\info$
-			loadstring_parsecache(Tpt\script$,"¦")
+			loadstring_parsecache(Tpt\script$,Chr$(166))
 			If set_debug=1 Then con_add("PARSE (EVENT): "+p_env_event$+ " @ "+p_env_class+","+p_env_id+" "+p_env_info$,Cbmpf_yellow)
 			parse(noskip)
 			Delete Tpt
@@ -290,25 +290,25 @@ Function parse_emuevent(class,id,event$,info$="")
 	Select class
 		Case Cclass_object
 			If con_object(id) Then
-				If Instr(Dobject_scriptk$(TCobject\typ),"¦"+event$) Then
+				If Instr(Dobject_scriptk$(TCobject\typ),Chr$(166)+event$) Then
 					parse_task(class,id,event$,info$,Dobject_script(TCobject\typ))
 				EndIf
 			EndIf
 		Case Cclass_unit
 			If con_unit(id) Then
-				If Instr(Dunit_scriptk$(TCunit\typ),"¦"+event$) Then
+				If Instr(Dunit_scriptk$(TCunit\typ),Chr$(166)+event$) Then
 					parse_task(class,id,event$,info$,Dunit_script(TCunit\typ))
 				EndIf
 			EndIf
 		Case Cclass_item
 			If con_item(id) Then
-				If Instr(Ditem_scriptk$(TCitem\typ),"¦"+event$) Then
+				If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+event$) Then
 					parse_task(class,id,event$,info$,Ditem_script(TCitem\typ))
 				EndIf
 			EndIf
 		Case Cclass_info
 			If con_info(id) Then
-				If Instr(Dinfo_scriptk$(TCinfo\typ),"¦"+event$) Then
+				If Instr(Dinfo_scriptk$(TCinfo\typ),Chr$(166)+event$) Then
 					parse_task(class,id,event$,info$,Dinfo_script(TCinfo\typ))
 				EndIf
 			EndIf
@@ -1160,7 +1160,7 @@ Function parse_loadscript$(file$,getstartl=1,startl$="")
 	;Normal Read
 	If startl$="" Then
 		While Not Eof(stream)
-			txt$=txt$+ReadLine(stream)+"¦"
+			txt$=txt$+ReadLine(stream)+Chr$(166)
 		Wend
 	;Partial Read
 	Else
@@ -1170,14 +1170,14 @@ Function parse_loadscript$(file$,getstartl=1,startl$="")
 			in$=ReadLine(stream)
 			If cacheit=1 Then
 				If Left(in$,3)="//~" Then Exit
-				txt$=txt$+in$+"¦"
+				txt$=txt$+in$+Chr$(166)
 			Else
 				If in$="//~"+startl$ Then cacheit=1
 			EndIf
 		Wend
 	EndIf
 	;Remove End Break
-	If Right(txt$,1)="¦" Then
+	If Right(txt$,1)=Chr$(166) Then
 		txt$=Left(txt$,Len(txt$)-1)
 	EndIf
 	;Close
@@ -1358,7 +1358,7 @@ Function parse_editorsetscript(class,id)
 		p_env_id=id
 		p_env_event$="edset"
 		p_env_info$="editor setscript"
-		loadstring_parsecache(ed_setscript$,"¦")
+		loadstring_parsecache(ed_setscript$,Chr$(166))
 		parse(1)
 	EndIf
 	;Edset-Event

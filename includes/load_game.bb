@@ -185,7 +185,7 @@ Function load_game()
 									If val$="script=end" Then
 										Exit
 									Else
-										game_script$=game_script$+Trim(val$)+"¦"
+										game_script$=game_script$+Trim(val$)+Chr$(166)
 									EndIf
 								Wend
 								game_scriptk$=preparse_string$(game_script$)

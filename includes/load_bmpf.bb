@@ -142,7 +142,7 @@ Function bmpf_trim$(txt$,id,maxlen)
 	Local strlen=Len(txt$)
 	Local x,i,sign
 	
-	;Länge ermitteln
+	;LÃ¤nge ermitteln
 	For i=1 To strlen
 		sign=Asc(Mid(txt$,i,1))
 		If sign<>32 Then
@@ -176,7 +176,7 @@ Function bmpf_txt_rect(x,y,w,h,txt$,id=0,scroll=0)
 	Local i,lastspace,sign,add
 	Local lastbreak=1
 	
-	;Alte Lines in Types löschen
+	;Alte Lines in Types lÃ¶schen
 	For Tbmpf_s.Tbmpf_s=Each Tbmpf_s
 		Delete Tbmpf_s
 	Next
@@ -222,7 +222,7 @@ Function bmpf_txt_rect(x,y,w,h,txt$,id=0,scroll=0)
 			;Image
 			If Mid(txt$,i,5)="$img=" Then
 				nomorecheck=1
-				pend=Instr(txt$,"¦",i+1)
+				pend=Instr(txt$,Chr$(166),i+1)
 				path$=Trim(Mid(txt$,i+5,pend-(i+5)))
 				found=0
 				For Tbmpf_img.Tbmpf_img=Each Tbmpf_img
@@ -246,14 +246,14 @@ Function bmpf_txt_rect(x,y,w,h,txt$,id=0,scroll=0)
 					imgh=Ceil(Float(imgh)/20.)-1
 					addstr$=""
 					For i=1 To imgh
-						addstr$=addstr$+"¦"
+						addstr$=addstr$+Chr$(166)
 					Next
 				EndIf
 				txt$=Left(txt$,pend)+addstr$+Mid(txt$,pend,-1)
 			EndIf
 			;Normal Vars (per Line)
 			If nomorecheck=0 Then
-				pend=Instr(txt$,"¦",i+1)
+				pend=Instr(txt$,Chr$(166),i+1)
 				If pend>0 Then
 					path$=Mid(txt$,i,pend-i)
 					path$=var_rep$(path$)
@@ -278,7 +278,7 @@ Function bmpf_txt_rect(x,y,w,h,txt$,id=0,scroll=0)
 	tmp_linesvisible=0
 	strlen=Len(txt$)
 	For i=1 To strlen
-		;Zeichenlänge
+		;ZeichenlÃ¤nge
 		sign=Asc(Mid(txt$,i,1))
 		If sign<>32 Then
 			x=x+bmpf_framesw(sign,id)
@@ -305,7 +305,7 @@ Function bmpf_txt_rect(x,y,w,h,txt$,id=0,scroll=0)
 				add=1
 			ElseIf sign=45 Then		;-
 				lastspace=i
-			ElseIf sign=182			;Forced Break (¶)
+			ElseIf sign=182			;Forced Break (Â¶)
 				lastspace=i
 				add=1
 			EndIf 
@@ -316,7 +316,7 @@ Function bmpf_txt_rect(x,y,w,h,txt$,id=0,scroll=0)
 	Tbmpf_s\s$=trimspace(Mid(txt$,lastbreak,-1))
 	tmp_lines=tmp_lines+1
 		
-	;Ausgeben unter Berücksichtigung des Scrolls
+	;Ausgeben unter BerÃ¼cksichtigung des Scrolls
 	x=rx
 	y=ry
 	i=0

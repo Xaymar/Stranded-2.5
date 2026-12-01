@@ -609,7 +609,7 @@ Function ha_pastechilds(class,id,vars=1,items=1,states=1,script=0)
 						For Tx.Tx=Each Tx
 							If Tx\parent_class=class Then
 								If Tx\parent_id=id Then
-									Tx\value$=Tx\value+"¦"+Tcopy\value_s$
+									Tx\value$=Tx\value+Chr$(166)+Tcopy\value_s$
 									Tx\key$=preparse_string$(Tx\value$)
 									found=1
 									Exit

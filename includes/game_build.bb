@@ -135,12 +135,12 @@ Function game_build()
 					Next
 					;Event: on:build_finish
 					If typ>0 Then
-						If Instr(Dobject_scriptk$(typ),"在uild_finish") Then
+						If Instr(Dobject_scriptk$(typ),Chr$(166)+"build_finish") Then
 							parse_task(Cclass_object,buildid,"build_finish","",Dobject_script$(typ))
 							parse_sel_event("build_finish")
 						EndIf
 					Else
-						If Instr(Dunit_scriptk$(Abs(typ)),"在uild_finish") Then
+						If Instr(Dunit_scriptk$(Abs(typ)),Chr$(166)+"build_finish") Then
 							parse_task(Cclass_unit,buildid,"build_finish","",Dunit_script$(typ))
 							parse_sel_event("build_finish")
 						EndIf
@@ -179,12 +179,12 @@ Function game_buildsetup_start(typ,changeh=0)
 	;Event: on:build_setup
 	p_skipevent=0
 	If typ>0 Then
-		If Instr(Dobject_scriptk$(typ),"在uild_setup") Then
+		If Instr(Dobject_scriptk$(typ),Chr$(166)+"build_setup") Then
 			parse_task(0,0,"build_setup","",Dobject_script$(typ))
 			parse_sel_event("build_setup")
 		EndIf
 	Else
-		If Instr(Dunit_scriptk$(Abs(typ)),"在uild_setup") Then
+		If Instr(Dunit_scriptk$(Abs(typ)),Chr$(166)+"build_setup") Then
 			parse_task(0,0,"build_setup","",Dunit_script$(Abs(typ)))
 			parse_sel_event("build_setup")
 		EndIf
@@ -393,12 +393,12 @@ Function game_buildplace(x#,z#,yaw#,typ)
 	;Event: on:build_start
 	p_skipevent=0
 	If typ>0 Then
-		If Instr(Dobject_scriptk$(typ),"在uild_start") Then
+		If Instr(Dobject_scriptk$(typ),Chr$(166)+"build_start") Then
 			parse_task(0,0,"build_start","",Dobject_script$(typ))
 			parse_sel_event("build_start")
 		EndIf
 	Else
-		If Instr(Dunit_scriptk$(Abs(typ)),"在uild_start") Then
+		If Instr(Dunit_scriptk$(Abs(typ)),Chr$(166)+"build_start") Then
 			parse_task(0,0,"build_start","",Dunit_script$(Abs(typ)))
 			parse_sel_event("build_start")
 		EndIf
