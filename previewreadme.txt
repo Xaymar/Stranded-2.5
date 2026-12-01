@@ -9,6 +9,6 @@ Controls:
 [mouse wheel]: zoom in/out
 [1]: set top left corner of image capture area (@mousepointer)
 [2]: set bottom right corner of image capture area (@mousepointer)
-[ENTER]: save image in caputre area as 40x40 pixel png!
+[ENTER]: save image in caputre area as 40x40 pixel lossless webp!
 
 !!! Warning: It can overwrite icons without asking as soon as you press enter !!!

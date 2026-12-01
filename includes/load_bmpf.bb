@@ -12,22 +12,22 @@ Dim bmpf_framesy(bmpf_count)
 Dim bmpf_framesw(255,bmpf_count)
 Dim bmpf_framesc(255,bmpf_count)
 
-Global gfx_bar=load_image("sys\gfx\progress.png")
+Global gfx_bar=load_image("sys\gfx\progress.webp")
 
-bmpf_load_font("sys\gfx\font_tiny.png","sys\gfx\font_tiny.bmpf",5)
+bmpf_load_font("sys\gfx\font_tiny.webp","sys\gfx\font_tiny.bmpf",5)
 bmpf_loadscreen("Loading Fonts",0)
 
-bmpf_load_font("sys\gfx\font_norm.png","sys\gfx\font_norm.bmpf",0)
+bmpf_load_font("sys\gfx\font_norm.webp","sys\gfx\font_norm.bmpf",0)
 bmpf_loadscreen("Loading Fonts",1)
-bmpf_load_font("sys\gfx\font_norm_over.png","sys\gfx\font_norm.bmpf",1)
+bmpf_load_font("sys\gfx\font_norm_over.webp","sys\gfx\font_norm.bmpf",1)
 bmpf_loadscreen("Loading Fonts",2)
-bmpf_load_font("sys\gfx\font_norm_dark.png","sys\gfx\font_norm.bmpf",2)
+bmpf_load_font("sys\gfx\font_norm_dark.webp","sys\gfx\font_norm.bmpf",2)
 bmpf_loadscreen("Loading Fonts",3)
-bmpf_load_font("sys\gfx\font_norm_bad.png","sys\gfx\font_norm.bmpf",3)
+bmpf_load_font("sys\gfx\font_norm_bad.webp","sys\gfx\font_norm.bmpf",3)
 bmpf_loadscreen("Loading Fonts",4)
-bmpf_load_font("sys\gfx\font_norm_good.png","sys\gfx\font_norm.bmpf",4)
+bmpf_load_font("sys\gfx\font_norm_good.webp","sys\gfx\font_norm.bmpf",4)
 bmpf_loadscreen("Loading Fonts",5)
-bmpf_load_font("sys\gfx\font_handwriting.png","sys\gfx\font_norm.bmpf",6)
+bmpf_load_font("sys\gfx\font_handwriting.webp","sys\gfx\font_norm.bmpf",6)
 
 ;### Rect Scroll Type
 Type Tbmpf_s

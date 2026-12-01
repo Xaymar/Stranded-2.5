@@ -7,7 +7,7 @@
 ;############################################ FUNCTIONS
 
 ;### Image Path
-;The pictures of the game are PNG (was BMP) and JPEG XL (was JPG) files. Maps, scripts and mods made for Stranded II still
+;The pictures of the game are lossless WebP (was BMP) and JPEG XL (was JPG) files. Maps, scripts and mods made for Stranded II still
 ;name the old files, so when the file of a path is not there, the first file with the same name and another picture
 ;extension is taken instead. A path whose file is there, or that has no other file, is returned as it is.
 Function image_path$(path$)
@@ -20,7 +20,7 @@ Function image_path$(path$)
 	Next
 	If dot=0 Then Return path$
 	Local stem$=Left(path$,dot)
-	Local exts$="png jxl webp jpg jpeg bmp tga "
+	Local exts$="webp png jxl jpg jpeg bmp tga "
 	Local p=1,q
 	Repeat
 		q=Instr(exts$," ",p)
