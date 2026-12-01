@@ -6,8 +6,34 @@
 
 ;############################################ FUNCTIONS
 
+;### Image Path
+;The pictures of the game are lossless WebP (was BMP) and JPEG XL (was JPG) files. Maps, scripts and mods made for Stranded II still
+;name the old files, so when the file of a path is not there, the first file with the same name and another picture
+;extension is taken instead. A path whose file is there, or that has no other file, is returned as it is.
+Function image_path$(path$)
+	If FileType(path$)=1 Then Return path$
+	Local dot=0,i,c$
+	For i=Len(path$) To 1 Step -1
+		c$=Mid(path$,i,1)
+		If c$="." Then dot=i:Exit
+		If c$="\" Or c$="/" Then Exit
+	Next
+	If dot=0 Then Return path$
+	Local stem$=Left(path$,dot)
+	Local exts$="webp png jxl jpg jpeg bmp tga "
+	Local p=1,q
+	Repeat
+		q=Instr(exts$," ",p)
+		If q=0 Then Exit
+		If FileType(stem$+Mid(exts$,p,q-p))=1 Then Return stem$+Mid(exts$,p,q-p)
+		p=q+1
+	Forever
+	Return path$
+End Function
+
 ;### Load Image
 Function load_image(path$,masked=1)
+	path$=image_path$(path$)
 	If set_debug Then con_add("Loading Image: "+path$)
 	Local image=LoadImage(path$)
 	If image=0 Then RuntimeError("Unable to load Image "+path$)
@@ -17,6 +43,7 @@ End Function
 
 ;### Load Anim Image
 Function load_animimage(path$,w,h,f,masked=1)
+	path$=image_path$(path$)
 	If set_debug Then con_add("Loading animated Image: "+path$)
 	Local image=LoadAnimImage(path$,w,h,0,f)
 	If image=0 Then RuntimeError("Unable to load Image "+path$)
@@ -26,6 +53,7 @@ End Function
 
 ;### Load Texture
 Function load_texture(path$,mode=1)
+	path$=image_path$(path$)
 	If set_debug Then con_add("Loading Texture: "+path$)
 	Local image=LoadTexture(path$,mode)
 	If image=0 Then RuntimeError("Unable to load Texture "+path$)

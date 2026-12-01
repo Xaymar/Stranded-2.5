@@ -91,7 +91,7 @@ Well, that stuff could be bloody useful.
 
 
 !1- Info -
-$img=tutorial\grain.bmp
+$img=tutorial\grain.webp
 1. Grain can be harvested per [$key_attack1].
 
 2. On usage in the inventory [$key_items], grains can be extracted from the bundles of crop.

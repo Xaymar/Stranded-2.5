@@ -7,7 +7,7 @@
 ;Läd ein Model welches danach in Pose gebracht werden kann,
 ;um ein Thumbnail/Preview Bild zu erstellen.
 ;
-;ACHTUNG:	Thumbnail wird unter dem Dateinamen + ".bmp" gespeichert
+;ACHTUNG:	Thumbnail wird unter dem Dateinamen + ".webp" gespeichert
 ;			Achte darauf, dass diese Datei nicht existiert sonst wird sie überschrieben
 ;
 ;
@@ -91,7 +91,7 @@ While Not KeyHit(1)
 		TFormFilter 0
 		ResizeImage image,40,40
 		;file$="coffeefruits"
-		SaveImage(image,path$+file$+".bmp")
+		SaveImage(image,path$+file$+".webp",0,"lossless")
 	EndIf
 	
 	If KeyDown(210) Then TurnEntity mesh,1,0,0

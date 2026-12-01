@@ -5,7 +5,7 @@
 ;############################################ Unreal Software
 
 Function unrealsoftware()
-	Local logotex=load_texture("sys\gfx\logo.bmp",256)
+	Local logotex=load_texture("sys\gfx\logo.webp",256)
 	Local logo=CreateSprite()
 	EntityTexture logo,logotex
 	Local a#=-0.3
