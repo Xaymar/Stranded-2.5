@@ -68,7 +68,7 @@ jobs:
           - name: macos-arm64
             title: macOS (Apple silicon)
             os: macos-15
-            asset: macos-universal.zip
+            asset: macos-universal.pkg
             blitzcc: bin/blitzcc
             exe: StrandedII
     defaults:
@@ -93,14 +93,24 @@ jobs:
             exit 1
           fi
           root="$RUNNER_TEMP/blitzllvm"
-          mkdir -p "$root"
+          licenses="$root/licenses"
           case "$ASSET" in
-            *.tar.gz) tar -xzf "$dl"/*"$ASSET" -C "$root" --strip-components=1 ;;
-            *.zip) unzip -q "$dl"/*"$ASSET" -d "$root" ;;
+            *.tar.gz)
+              mkdir -p "$root"
+              tar -xzf "$dl"/*"$ASSET" -C "$root" --strip-components=1
+              ;;
+            *.zip)
+              mkdir -p "$root"
+              unzip -q "$dl"/*"$ASSET" -d "$root"
+              ;;
+            *.pkg)
+              # Unpacked without installing it: the payload is the /usr/local prefix that the package would install.
+              pkgutil --expand-full "$dl"/*"$ASSET" "$RUNNER_TEMP/blitzllvm-pkg"
+              root=$(echo "$RUNNER_TEMP"/blitzllvm-pkg/*.pkg/Payload/usr/local)
+              licenses="$root/share/licenses/blitzllvm"
+              ;;
           esac
-          # The macOS zip of BlitzLLVM stores its programs without the executable bit.
-          [ "$RUNNER_OS" = Windows ] || chmod +x "$root"/bin/*
-          echo "BLITZLLVM=$root" >> "$GITHUB_ENV"
+          echo "BLITZLLVM_LICENSES=$licenses" >> "$GITHUB_ENV"
           echo "BLITZCC=$root/${{ matrix.blitzcc }}" >> "$GITHUB_ENV"
 
       # BlitzLLVM needs clang 21 or newer on Linux; Ubuntu 22.04 has older ones. macOS uses Apple clang.
@@ -144,7 +154,7 @@ jobs:
           for doc in README.* LICENSE*; do
             [ ! -f "$doc" ] || cp "$doc" dist/
           done
-          cp -R "$BLITZLLVM/licenses" dist/licenses
+          cp -R "$BLITZLLVM_LICENSES" dist/licenses
           {
             echo "Stranded 2.5 ${GITHUB_SHA::7} for ${{ matrix.title }}"
             echo "Built with $("$BLITZCC" --version) and $("${BLITZLLVM_CC:-clang}" --version | head -n 1)"
