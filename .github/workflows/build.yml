@@ -98,6 +98,8 @@ jobs:
             *.tar.gz) tar -xzf "$dl"/*"$ASSET" -C "$root" --strip-components=1 ;;
             *.zip) unzip -q "$dl"/*"$ASSET" -d "$root" ;;
           esac
+          # The macOS zip of BlitzLLVM stores its programs without the executable bit.
+          [ "$RUNNER_OS" = Windows ] || chmod +x "$root"/bin/*
           echo "BLITZLLVM=$root" >> "$GITHUB_ENV"
           echo "BLITZCC=$root/${{ matrix.blitzcc }}" >> "$GITHUB_ENV"
 
