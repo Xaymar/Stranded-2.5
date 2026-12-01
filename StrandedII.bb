@@ -40,6 +40,7 @@ Include "includes\load_states.bb"			;Load States
 Include "includes\load_lightcycle.bb"		;Load Lightcycle
 Include "includes\load_game.bb"				;Load Game
 Include "includes\load_groups.bb"			;Load Groups
+Include "includes\load_icons.bb"			;Render missing Icons
 
 load_progress_get()
 bmpf_loadscreen(s$(3),20)

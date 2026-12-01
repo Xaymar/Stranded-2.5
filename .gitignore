@@ -1,1 +1,4 @@
 build/
+
+# Icons the game rendered from models (see README.adoc)
+mods/*/sys/gfx/iconcache/
