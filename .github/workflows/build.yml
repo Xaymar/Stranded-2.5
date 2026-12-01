@@ -126,7 +126,10 @@ jobs:
 
       - name: Add the game data
         run: |
-          cp -R core mods README.txt dist/
+          cp -R core mods dist/
+          for doc in README.* LICENSE*; do
+            [ ! -f "$doc" ] || cp "$doc" dist/
+          done
           cp -R "$BLITZLLVM/licenses" dist/licenses
           {
             echo "Stranded 2.5 ${GITHUB_SHA::7} for ${{ matrix.title }}"
