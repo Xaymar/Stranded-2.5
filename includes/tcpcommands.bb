@@ -97,7 +97,7 @@ Function tcp_callscript(server$,path$)
 		;Read Content
 		While Not Eof(tcp)
 			in$=ReadLine(tcp)
-			pv_buffer$=pv_buffer$+in$+"¦"
+			pv_buffer$=pv_buffer$+in$+Chr$(166)
 		Wend
 		;Close Stream
 		CloseTCPStream tcp

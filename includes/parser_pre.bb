@@ -77,7 +77,7 @@ Function preparse_string$(txt$)
 				onend=parse_end(txt$,i)
 				sub$=Mid(txt$,i,onend-i)
 				;Add Key
-				key$=key$+"¦"+sub$
+				key$=key$+Chr$(166)+sub$
 			EndIf
 		Next
 	EndIf

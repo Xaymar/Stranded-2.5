@@ -227,7 +227,7 @@ Function gui_tb(rx,ry,w,rowsh,info=0,scripthelper=0)
 			Local key=in_key
 			Local changed=0
 			;INS
-			If (key>31 And key<127) Or (Instr("ÄäÖöÜüß",Chr(key))>0) Then
+			If (key>31 And key<127) Or (Instr(Chr$(196)+Chr$(228)+Chr$(214)+Chr$(246)+Chr$(220)+Chr$(252)+Chr$(223),Chr(key))>0) Then
 				cursorline$=gui_tb_act_ins$(cursorline$,in_tb_col,Chr(key))
 				changed=1
 				shu=1
@@ -567,18 +567,18 @@ Function gui_tb_tostrmarked$()
 		
 		;Add Row
 		If i>in_ms_row And i<in_me_row Then
-			full$=full$+"¦"+Ttbt\txt$
+			full$=full$+Chr$(166)+Ttbt\txt$
 		EndIf
 		
 		i=i+1
 	Next
 	
 	If full$="" Then
-		txt$=s$+"¦"+e$
+		txt$=s$+Chr$(166)+e$
 	Else
-		txt$=s$+full$+"¦"+e$
+		txt$=s$+full$+Chr$(166)+e$
 	EndIf
-	If endingbreak=1 Then txt$=txt$+"¦"
+	If endingbreak=1 Then txt$=txt$+Chr$(166)
 	
 	Return txt$
 End Function
@@ -586,8 +586,8 @@ End Function
 
 ;### Resplit (after Paste!)
 Function gui_tb_resplit()
-	tmp$=gui_tb_savestring("¦")
-	gui_tb_loadstring(tmp$,"¦",0)
+	tmp$=gui_tb_savestring(Chr$(166))
+	gui_tb_loadstring(tmp$,Chr$(166),0)
 End Function
 
 
@@ -672,7 +672,7 @@ End Function
 Function gui_tb_insert(txt$)
 	;Replace
 	txt$=Replace(txt$,Chr(9),"   ")			;Tabs
-	txt$=Replace(txt$,Chr(13)+Chr(10),"¦")	;Linebreaks
+	txt$=Replace(txt$,Chr(13)+Chr(10),Chr$(166))	;Linebreaks
 	
 	;DebugLog "insert: "+txt$
 	Local row=0
@@ -769,7 +769,7 @@ Function gui_tb_tr1$(t$)
 	;Tab
 	t$=Replace(t$,"   ",Chr(9))
 	;Break
-	t$=Replace(t$,"¦",Chr(13)+Chr(10))
+	t$=Replace(t$,Chr$(166),Chr(13)+Chr(10))
 	;Return
 	Return t$
 End Function
@@ -779,7 +779,7 @@ Function gui_tb_tr2$(t$)
 	;Tab
 	t$=Replace(t$,Chr(9),"   ")
 	;Break
-	t$=Replace(t$,Chr(13)+Chr(10),"¦")
+	t$=Replace(t$,Chr(13)+Chr(10),Chr$(166))
 	;Return
 	Return t$
 End Function

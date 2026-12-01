@@ -321,7 +321,7 @@ Function con_listscripts()
 		con_add("Script @ 0,0 (Map Script)")
 		txt$=map_briefing$
 		Repeat
-			x=Instr(txt$,"¦")
+			x=Instr(txt$,Chr$(166))
 			If x<>0 Then
 				con_add(Left(txt$,x-1))
 				txt$=Mid(txt$,x+1)
@@ -337,7 +337,7 @@ Function con_listscripts()
 				con_add("Script @ "+Tscr\parent_class+","+Tscr\parent_id,Cbmpf_yellow)
 				txt$=Tscr\value$
 				Repeat
-					x=Instr(txt$,"¦")
+					x=Instr(txt$,Chr$(166))
 					If x<>0 Then
 						con_add(Left(txt$,x-1))
 						txt$=Mid(txt$,x+1)
@@ -350,7 +350,7 @@ Function con_listscripts()
 				con_add("Script @ "+Tscr\parent_class+","+Tscr\parent_id+" - PARENT DOES NOT EXIST! -> DELETED",Cbmpf_red)
 				txt$=Tscr\value$
 				Repeat
-					x=Instr(txt$,"¦")
+					x=Instr(txt$,Chr$(166))
 					If x<>0 Then
 						con_add(Left(txt$,x-1))
 						txt$=Mid(txt$,x+1)

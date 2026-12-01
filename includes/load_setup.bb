@@ -51,7 +51,7 @@ Else
 		set_scry=768
 		set_scrbit=32
 	Else
-		RuntimeError("Unable to initiale Graphics"+Chr(13)+"Please check DirectX and GFX Drivers"+Chr(13)+Chr(13)+"Fehler beim Initialisieren der Grafik"+Chr(13)+"Bitte überprüfe DirectX und Grafiktreiber")
+		RuntimeError("Unable to initiale Graphics"+Chr(13)+"Please check DirectX and GFX Drivers"+Chr(13)+Chr(13)+"Fehler beim Initialisieren der Grafik"+Chr(13)+"Bitte "+Chr$(252)+"berpr"+Chr$(252)+"fe DirectX und Grafiktreiber")
 	EndIf
 EndIf
 

@@ -68,7 +68,7 @@ Function load_states()
 							If val$="script=end" Then
 								Exit
 							Else
-								Dstate_script$(i)=Dstate_script$(i)+Trim(val$)+"¦"
+								Dstate_script$(i)=Dstate_script$(i)+Trim(val$)+Chr$(166)
 							EndIf
 						Wend
 					EndIf

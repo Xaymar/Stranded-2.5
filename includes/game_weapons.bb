@@ -84,7 +84,7 @@ Function game_wpn_distance(player)
 		Else
 			;Noammo
 			If get_stored_item(g_cplayer\player_weapon,Cclass_unit,g_cplayer\id)
-				If Instr(Ditem_scriptk$(TCitem\typ),"¦noammo") Then
+				If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"noammo") Then
 					parse_task(Cclass_item,TCitem\id,"noammo","",Ditem_script(TCitem\typ))
 				EndIf
 			EndIf
@@ -225,13 +225,13 @@ Function game_wpn_distancef(player)
 					pv_impact_ground=1
 					If get_stored_item(g_cplayer\player_weapon,Cclass_unit,g_player) Then
 						set_parsecache(Cclass_item,TCitem\id,"impact")
-						If Instr(Ditem_scriptk$(TCitem\typ),"¦impact") Then
+						If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"impact") Then
 							parse_task(Cclass_item,TCitem\id,"impact","",Ditem_script(TCitem\typ))
 						EndIf
 					EndIf
 					If get_stored_item(g_cplayer\player_ammo,Cclass_unit,g_player) Then
 						set_parsecache(Cclass_item,TCitem\id,"impact")
-						If Instr(Ditem_scriptk$(TCitem\typ),"¦impact") Then
+						If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"impact") Then
 							parse_task(Cclass_item,TCitem\id,"impact","",Ditem_script(TCitem\typ))
 						EndIf
 					EndIf
@@ -261,13 +261,13 @@ Function game_wpn_distancef(player)
 						pv_impact_kill=tmp_kill
 						If get_stored_item(g_cplayer\player_weapon,Cclass_unit,g_player) Then
 							set_parsecache(Cclass_item,TCitem\id,"impact")
-							If Instr(Ditem_scriptk$(TCitem\typ),"¦impact") Then
+							If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"impact") Then
 								parse_task(Cclass_item,TCitem\id,"impact","",Ditem_script(TCitem\typ))
 							EndIf
 						EndIf
 						If get_stored_item(g_cplayer\player_ammo,Cclass_unit,g_player) Then
 							set_parsecache(Cclass_item,TCitem\id,"impact")
-							If Instr(Ditem_scriptk$(TCitem\typ),"¦impact") Then
+							If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"impact") Then
 								parse_task(Cclass_item,TCitem\id,"impact","",Ditem_script(TCitem\typ))
 							EndIf
 						EndIf
@@ -278,7 +278,7 @@ Function game_wpn_distancef(player)
 		Else
 			;Noammo
 			If get_stored_item(g_cplayer\player_weapon,Cclass_unit,g_cplayer\id)
-				If Instr(Ditem_scriptk$(TCitem\typ),"¦noammo") Then
+				If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"noammo") Then
 					parse_task(Cclass_item,TCitem\id,"noammo","",Ditem_script(TCitem\typ))
 				EndIf
 			EndIf
@@ -381,7 +381,7 @@ Function game_wpnfunc_pick(h,range#,damage#,player)
 			pv_impact_kill=tmp_kill
 			If get_stored_item(g_cplayer\player_weapon,Cclass_unit,g_player) Then
 				set_parsecache(Cclass_item,TCitem\id,"impact")
-				If Instr(Ditem_scriptk$(TCitem\typ),"¦impact") Then
+				If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"impact") Then
 					parse_task(Cclass_item,TCitem\id,"impact","",Ditem_script(TCitem\typ))
 				EndIf
 			EndIf

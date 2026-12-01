@@ -106,7 +106,7 @@ Function set_unit(id=-1,typ,x#,z#)
 	;Event: on:create
 	If tmp_loading=0 Then
 		set_parsecache(Cclass_unit,Tunit\id,"create")
-		If Instr(Dunit_scriptk$(Tunit\typ),"¦create") Then
+		If Instr(Dunit_scriptk$(Tunit\typ),Chr$(166)+"create") Then
 			parse_task(Cclass_unit,Tunit\id,"create","",Dunit_script(Tunit\typ))
 		EndIf
 	EndIf
@@ -231,7 +231,7 @@ Function use_unit(id)
 			;Event: on:use
 			p_skipevent=0
 			set_parsecache(Cclass_unit,Tunit\id,"use")
-			If Instr(Dunit_scriptk$(Tunit\typ),"¦use") Then
+			If Instr(Dunit_scriptk$(Tunit\typ),Chr$(166)+"use") Then
 				parse_task(Cclass_unit,Tunit\id,"use","",Dunit_script(Tunit\typ))
 			EndIf
 			parse_sel(Cclass_unit,Tunit\id,"use")
@@ -389,7 +389,7 @@ Function kill_unit()
 		spawn_unit_items(TCunit\id,TCunit\typ)
 		;Event: on:kill
 		set_parsecache(Cclass_unit,TCunit\id,"kill")
-		If Instr(Dunit_scriptk$(TCunit\typ),"¦kill") Then
+		If Instr(Dunit_scriptk$(TCunit\typ),Chr$(166)+"kill") Then
 			parse_task(Cclass_unit,TCunit\id,"kill","",Dunit_script(TCunit\typ))
 			;parse_sel(Cclass_unit,TCunit\id,"kill")
 		EndIf

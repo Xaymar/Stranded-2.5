@@ -104,7 +104,7 @@ Function editor_ini_sc()
 			in$=ReadLine(stream)
 			in$=Trim(in$)
 			If in$<>"" Then
-				split$(in$,"¦",3)
+				split$(in$,Chr$(166),3)
 				Tsc.Tsc=New Tsc
 				Tsc\cmd$=splits$(0)
 				Tsc\groups$=splits$(1)

@@ -471,12 +471,12 @@ Function pro_update()
 						;Impact Event at Weapon which fired projectile
 						If get_stored_item(pv_attack_weapon,Cclass_unit,g_player) Then
 							set_parsecache(Cclass_item,TCitem\id,"impact")
-							If Instr(Ditem_scriptk$(TCitem\typ),"¦impact") Then
+							If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"impact") Then
 								parse_task(Cclass_item,TCitem\id,"impact","",Ditem_script(TCitem\typ))
 							EndIf
 						Else
 							set_parsecache(-2,0,"impact")
-							If Instr(Ditem_scriptk$(pv_attack_weapon),"¦impact") Then
+							If Instr(Ditem_scriptk$(pv_attack_weapon),Chr$(166)+"impact") Then
 								parse_task(-2,0,"impact","",Ditem_script(pv_attack_weapon))
 							EndIf
 						EndIf
@@ -484,12 +484,12 @@ Function pro_update()
 						If pv_attack_ammo<>pv_attack_weapon Then
 							If get_stored_item(pv_attack_ammo,Cclass_unit,g_player) Then
 								set_parsecache(Cclass_item,TCitem\id,"impact")
-								If Instr(Ditem_scriptk$(TCitem\typ),"¦impact") Then
+								If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"impact") Then
 									parse_task(Cclass_item,TCitem\id,"impact","",Ditem_script(TCitem\typ))
 								EndIf
 							Else
 								set_parsecache(-2,0,"impact")
-								If Instr(Ditem_scriptk$(pv_attack_ammo),"¦impact") Then
+								If Instr(Ditem_scriptk$(pv_attack_ammo),Chr$(166)+"impact") Then
 									parse_task(-2,0,"impact","",Ditem_script(pv_attack_ammo))
 								EndIf
 							EndIf
@@ -512,24 +512,24 @@ Function pro_update()
 				pv_impact_ground=1
 				If get_stored_item(pv_attack_weapon,Cclass_unit,g_player) Then
 					set_parsecache(Cclass_item,TCitem\id,"impact")
-					If Instr(Ditem_scriptk$(TCitem\typ),"¦impact") Then
+					If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"impact") Then
 						parse_task(Cclass_item,TCitem\id,"impact","",Ditem_script(TCitem\typ))
 					EndIf
 				Else
 					set_parsecache(-2,0,"impact")
-					If Instr(Ditem_scriptk$(pv_attack_weapon),"¦impact") Then
+					If Instr(Ditem_scriptk$(pv_attack_weapon),Chr$(166)+"impact") Then
 						parse_task(-2,0,"impact","",Ditem_script(pv_attack_weapon))
 					EndIf
 				EndIf
 				If pv_attack_ammo<>pv_attack_weapon Then
 					If get_stored_item(pv_attack_ammo,Cclass_unit,g_player) Then
 						set_parsecache(Cclass_item,TCitem\id,"impact")
-						If Instr(Ditem_scriptk$(TCitem\typ),"¦impact") Then
+						If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"impact") Then
 							parse_task(Cclass_item,TCitem\id,"impact","",Ditem_script(TCitem\typ))
 						EndIf
 					Else
 						set_parsecache(-2,0,"impact")
-						If Instr(Ditem_scriptk$(pv_attack_ammo),"¦impact") Then
+						If Instr(Ditem_scriptk$(pv_attack_ammo),Chr$(166)+"impact") Then
 						parse_task(-2,0,"impact","",Ditem_script(pv_attack_ammo))
 						EndIf
 					EndIf
@@ -576,7 +576,7 @@ Function pro_update()
 					p_skipevent=0
 					If TCitem<>Null Then
 						If set_parsecache(Cclass_item,TCitem\id,"drop") Then parse()
-						If Instr(Ditem_scriptk$(TCitem\typ),"¦drop") Then
+						If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"drop") Then
 							parse_env(Cclass_item,TCitem\id,"drop")
 							loadstring_parsecache(Ditem_script(TCitem\typ))
 							parse()

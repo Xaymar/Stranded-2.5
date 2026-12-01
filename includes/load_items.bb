@@ -191,7 +191,7 @@ Function load_items()
 									If val$="script=end" Then
 										Exit
 									Else
-										Ditem_script$(i)=Ditem_script$(i)+Trim(val$)+"¦"
+										Ditem_script$(i)=Ditem_script$(i)+Trim(val$)+Chr$(166)
 									EndIf
 								Wend
 								Ditem_scripto$(i)=Ditem_script$(i)
@@ -209,7 +209,7 @@ Function load_items()
 									If val$="description=end" Then
 										Exit
 									Else
-										Ditem_descr$(i)=Ditem_descr$(i)+Trim(val$)+"¦"
+										Ditem_descr$(i)=Ditem_descr$(i)+Trim(val$)+Chr$(166)
 									EndIf
 								Wend
 							EndIf
