@@ -8,57 +8,57 @@
 
 ;### Buttons
 Dim gfx_bigbutton(1)
-gfx_bigbutton(0)=load_image("sys\gfx\bigbutton.bmp")
-gfx_bigbutton(1)=load_image("sys\gfx\bigbutton_over.bmp")
+gfx_bigbutton(0)=load_image("sys\gfx\bigbutton.png")
+gfx_bigbutton(1)=load_image("sys\gfx\bigbutton_over.png")
 
 Dim gfx_iconbutton(1)
-gfx_iconbutton(0)=load_image("sys\gfx\iconbutton.bmp")
-gfx_iconbutton(1)=load_image("sys\gfx\iconbutton_over.bmp")
+gfx_iconbutton(0)=load_image("sys\gfx\iconbutton.png")
+gfx_iconbutton(1)=load_image("sys\gfx\iconbutton_over.png")
 
 ;### Checkbox
 Dim gfx_check(2)
-gfx_check(0)=load_image("sys\gfx\check.bmp")
-gfx_check(1)=load_image("sys\gfx\check_over.bmp")
-gfx_check(2)=load_image("sys\gfx\check_sel.bmp")
+gfx_check(0)=load_image("sys\gfx\check.png")
+gfx_check(1)=load_image("sys\gfx\check_over.png")
+gfx_check(2)=load_image("sys\gfx\check_sel.png")
 
 ;### Option
 Dim gfx_opt(2)
-gfx_opt(0)=load_image("sys\gfx\opt.bmp")
-gfx_opt(1)=load_image("sys\gfx\opt_over.bmp")
-gfx_opt(2)=load_image("sys\gfx\opt_sel.bmp")
+gfx_opt(0)=load_image("sys\gfx\opt.png")
+gfx_opt(1)=load_image("sys\gfx\opt_over.png")
+gfx_opt(2)=load_image("sys\gfx\opt_sel.png")
 
 ;### Slider
 Dim gfx_slider(3)
-gfx_slider(0)=load_image("sys\gfx\slider.bmp")
-gfx_slider(1)=load_image("sys\gfx\slider_over.bmp")
-gfx_slider(2)=load_image("sys\gfx\slider_sel.bmp"):MidHandle gfx_slider(2)
-gfx_slider(3)=load_image("sys\gfx\slider_sec.bmp"):MidHandle gfx_slider(3)
+gfx_slider(0)=load_image("sys\gfx\slider.png")
+gfx_slider(1)=load_image("sys\gfx\slider_over.png")
+gfx_slider(2)=load_image("sys\gfx\slider_sel.png"):MidHandle gfx_slider(2)
+gfx_slider(3)=load_image("sys\gfx\slider_sec.png"):MidHandle gfx_slider(3)
 
 ;### Input
 Dim gfx_input(5)
-gfx_input(0)=load_image("sys\gfx\input_left.bmp")
-gfx_input(1)=load_image("sys\gfx\input_left_over.bmp")
-gfx_input(2)=load_image("sys\gfx\input_middle.bmp")
-gfx_input(3)=load_image("sys\gfx\input_middle_over.bmp")
-gfx_input(4)=load_image("sys\gfx\input_right.bmp")
-gfx_input(5)=load_image("sys\gfx\input_right_over.bmp")
+gfx_input(0)=load_image("sys\gfx\input_left.png")
+gfx_input(1)=load_image("sys\gfx\input_left_over.png")
+gfx_input(2)=load_image("sys\gfx\input_middle.png")
+gfx_input(3)=load_image("sys\gfx\input_middle_over.png")
+gfx_input(4)=load_image("sys\gfx\input_right.png")
+gfx_input(5)=load_image("sys\gfx\input_right_over.png")
 
 ;Scroll
 Dim gfx_scroll(1)
-gfx_scroll(0)=load_image("sys\gfx\scroll.bmp")
-gfx_scroll(1)=load_image("sys\gfx\scroll_over.bmp")
+gfx_scroll(0)=load_image("sys\gfx\scroll.png")
+gfx_scroll(1)=load_image("sys\gfx\scroll_over.png")
 Dim gfx_scroll_bar(2)
-gfx_scroll_bar(0)=load_image("sys\gfx\scroll_bar_top.bmp")
-gfx_scroll_bar(1)=load_image("sys\gfx\scroll_bar_middle.bmp")
-gfx_scroll_bar(2)=load_image("sys\gfx\scroll_bar_bottom.bmp")
-Global gfx_scrollspace=load_image("sys\gfx\edscrollspace.bmp")
+gfx_scroll_bar(0)=load_image("sys\gfx\scroll_bar_top.png")
+gfx_scroll_bar(1)=load_image("sys\gfx\scroll_bar_middle.png")
+gfx_scroll_bar(2)=load_image("sys\gfx\scroll_bar_bottom.png")
+Global gfx_scrollspace=load_image("sys\gfx\edscrollspace.png")
 
 bmpf_loadscreen(s$(1),8)
 
 ;### Icons
-Global gfx_icons=load_animimage("sys\gfx\icons.bmp",32,32,100)
+Global gfx_icons=load_animimage("sys\gfx\icons.png",32,32,100)
 Global gfx_icons_passive
-If  FileType("sys\gfx\icons_passive.bmp")<>1 Then
+If  FileType("sys\gfx\icons_passive.png")<>1 Then
 	gfx_icons_passive=CreateImage(32,32,100)
 	tempimg=CreateImage(32*100,32)
 	For i=0 To 99
@@ -93,19 +93,19 @@ If  FileType("sys\gfx\icons_passive.bmp")<>1 Then
 		SetBuffer ImageBuffer(tempimg)
 		DrawBlock gfx_icons_passive,i*32,0,i
 	Next
-	SaveImage(tempimg,"sys\gfx\icons_passive.bmp")
+	SaveImage(tempimg,"sys\gfx\icons_passive.png")
 	FreeImage tempimg
 Else
-	gfx_icons_passive=load_animimage("sys\gfx\icons_passive.bmp",32,32,100)
+	gfx_icons_passive=load_animimage("sys\gfx\icons_passive.png",32,32,100)
 EndIf
 MaskImage gfx_icons_passive,255,0,255
-Global gfx_defaulticon=load_image("sys\gfx\defaulticon.bmp",0)
+Global gfx_defaulticon=load_image("sys\gfx\defaulticon.png",0)
 
 ;### Borders
 Dim gfx_border(4)
-gfx_border(0)=load_image("sys\gfx\border_corn.bmp")
-gfx_border(1)=load_image("sys\gfx\border_hori.bmp")
-gfx_border(2)=load_image("sys\gfx\border_vert.bmp")
+gfx_border(0)=load_image("sys\gfx\border_corn.png")
+gfx_border(1)=load_image("sys\gfx\border_hori.png")
+gfx_border(2)=load_image("sys\gfx\border_vert.png")
 gfx_border(3)=CreateImage(set_scrx,16)
 SetBuffer ImageBuffer(gfx_border(3))
 TileBlock gfx_border(1)
@@ -117,19 +117,19 @@ MaskImage gfx_border(4),255,0,255
 
 ;### Cursor
 Dim gfx_cursor(6)
-gfx_cursor(0)=load_image("sys\gfx\cursor.bmp")
-gfx_cursor(1)=load_image("sys\gfx\cursor_height.bmp")
-gfx_cursor(2)=load_image("sys\gfx\cursor_move.bmp")
-gfx_cursor(3)=load_image("sys\gfx\cursor_paint.bmp")
-gfx_cursor(4)=load_image("sys\gfx\cursor_rotate.bmp")
-gfx_cursor(5)=load_image("sys\gfx\cursor_text.bmp"):HandleImage gfx_cursor(5),3,5
-gfx_cursor(6)=load_image("sys\gfx\cursor_crosshair.bmp"):MidHandle gfx_cursor(6)
+gfx_cursor(0)=load_image("sys\gfx\cursor.png")
+gfx_cursor(1)=load_image("sys\gfx\cursor_height.png")
+gfx_cursor(2)=load_image("sys\gfx\cursor_move.png")
+gfx_cursor(3)=load_image("sys\gfx\cursor_paint.png")
+gfx_cursor(4)=load_image("sys\gfx\cursor_rotate.png")
+gfx_cursor(5)=load_image("sys\gfx\cursor_text.png"):HandleImage gfx_cursor(5),3,5
+gfx_cursor(6)=load_image("sys\gfx\cursor_crosshair.png"):MidHandle gfx_cursor(6)
 
 ;### Background
 Dim gfx_bg(5)
-gfx_bg(0)=load_image("sys\gfx\woodback.bmp",0)
-gfx_bg(1)=load_image("sys\gfx\woodback_dark.bmp",0)
-Global gfx_paperback=load_image("sys\gfx\paperback.bmp")
+gfx_bg(0)=load_image("sys\gfx\woodback.png",0)
+gfx_bg(1)=load_image("sys\gfx\woodback_dark.png",0)
+Global gfx_paperback=load_image("sys\gfx\paperback.png")
 
 ;### Windows
 Global gfx_sidebar=CreateImage(210,set_scry)
@@ -161,54 +161,54 @@ MaskImage gfx_winbar,255,0,255
 bmpf_loadscreen(s$(1),10)
 
 ;### Bars
-Global gfx_bars=load_animimage("sys\gfx\progress_small.bmp",100,5,2)
-Global gfx_bar_hunger=load_animimage("sys\gfx\progress_hunger.bmp",100,5,2)
-Global gfx_bar_thirst=load_animimage("sys\gfx\progress_thirst.bmp",100,5,2)
-Global gfx_bar_exhaustion=load_animimage("sys\gfx\progress_exhaustion.bmp",100,5,2)
+Global gfx_bars=load_animimage("sys\gfx\progress_small.png",100,5,2)
+Global gfx_bar_hunger=load_animimage("sys\gfx\progress_hunger.png",100,5,2)
+Global gfx_bar_thirst=load_animimage("sys\gfx\progress_thirst.png",100,5,2)
+Global gfx_bar_exhaustion=load_animimage("sys\gfx\progress_exhaustion.png",100,5,2)
 
 ;### Interface
-Global gfx_if_barback=load_image("sys\gfx\if_barback.bmp")
-Global gfx_if_itemback=load_image("sys\gfx\if_itemback.bmp")
-Global gfx_if_itemshade=load_image("sys\gfx\if_itemshade.bmp")
-Global gfx_if_values=load_image("sys\gfx\if_values.bmp")
-Global gfx_if_weapon=load_image("sys\gfx\if_weapon.bmp")
-Global gfx_if_compass=load_image("sys\gfx\if_compass.bmp")
+Global gfx_if_barback=load_image("sys\gfx\if_barback.png")
+Global gfx_if_itemback=load_image("sys\gfx\if_itemback.png")
+Global gfx_if_itemshade=load_image("sys\gfx\if_itemshade.png")
+Global gfx_if_values=load_image("sys\gfx\if_values.png")
+Global gfx_if_weapon=load_image("sys\gfx\if_weapon.png")
+Global gfx_if_compass=load_image("sys\gfx\if_compass.png")
 
 ;### States
-Global gfx_state=load_animimage("sys\gfx\state.bmp",21,21,9)
-Global gfx_states=load_animimage("sys\gfx\states.bmp",21,21,30)
+Global gfx_state=load_animimage("sys\gfx\state.png",21,21,9)
+Global gfx_states=load_animimage("sys\gfx\states.png",21,21,30)
 
 ;### Arrows
-Global gfx_arrows=load_animimage("sys\gfx\arrows.bmp",16,16,12):MidHandle gfx_arrows
+Global gfx_arrows=load_animimage("sys\gfx\arrows.png",16,16,12):MidHandle gfx_arrows
 
 ;### Title
-Global gfx_title=load_image("sys\gfx\title.bmp"):MidHandle gfx_title
+Global gfx_title=load_image("sys\gfx\title.png"):MidHandle gfx_title
 
 ;### Editor
-Global gfx_ex=load_image("sys\gfx\editor_x.bmp"):MidHandle gfx_ex
-Global gfx_ey=load_image("sys\gfx\editor_y.bmp"):MidHandle gfx_ey
-Global gfx_ez=load_image("sys\gfx\editor_z.bmp"):MidHandle gfx_ez
-Global gfx_esel=load_image("sys\gfx\editor_sel.bmp"):MidHandle gfx_esel
+Global gfx_ex=load_image("sys\gfx\editor_x.png"):MidHandle gfx_ex
+Global gfx_ey=load_image("sys\gfx\editor_y.png"):MidHandle gfx_ey
+Global gfx_ez=load_image("sys\gfx\editor_z.png"):MidHandle gfx_ez
+Global gfx_esel=load_image("sys\gfx\editor_sel.png"):MidHandle gfx_esel
 
 ;### Tutor
-Global gfx_tutor=load_image("sys\gfx\tutor.bmp")
+Global gfx_tutor=load_image("sys\gfx\tutor.png")
 HandleImage gfx_tutor,1,ImageHeight(gfx_tutor)
 
 ;### Structure Tex.
-Global gfx_terstruc=load_texture("sys\gfx\terrainstructure.bmp",256+512)
+Global gfx_terstruc=load_texture("sys\gfx\terrainstructure.png",256+512)
 ScaleTexture gfx_terstruc,2,2
 TextureBlend gfx_terstruc,5
-Global gfx_struc=load_texture("sys\gfx\structure.bmp",256+512)
+Global gfx_struc=load_texture("sys\gfx\structure.png",256+512)
 ScaleTexture gfx_struc,2,2
 TextureBlend gfx_struc,5
 
 ;### Terrain Dirt Tex.
-Global gfx_terraindirt=load_texture("sys\gfx\terraindirt.bmp")
+Global gfx_terraindirt=load_texture("sys\gfx\terraindirt.png")
 ScaleTexture gfx_terraindirt,0.5,0.5
 TextureBlend gfx_terraindirt,5
 
 ;### Terrain Ground
-Global gfx_tergrounddirt=load_texture("sys\gfx\terraindirt.bmp")
+Global gfx_tergrounddirt=load_texture("sys\gfx\terraindirt.png")
 ScaleTexture gfx_tergrounddirt,30,30
 TextureBlend gfx_tergrounddirt,5
 
@@ -218,14 +218,14 @@ Global gfx_grasspreadtex=load_texture("gfx\grasspread_a.png")
 Global gfx_grasspread=load_mesh("gfx\grasspread.b3d"):HideEntity gfx_grasspread
 
 ;### Water
-Global gfx_water=load_texture("gfx\water.jpg",256+512+4096)
-Global gfx_waterimg=load_image("gfx\water.jpg")
+Global gfx_water=load_texture("gfx\water.jxl",256+512+4096)
+Global gfx_waterimg=load_image("gfx\water.jxl")
 Global gfx_waterimg_custom=0
 
 ;### Weather
-Global gfx_rain=load_texture("sys\gfx\rain_a.bmp")
+Global gfx_rain=load_texture("sys\gfx\rain_a.png")
 ScaleTexture gfx_rain,1,3
-Global gfx_snow=load_texture("sys\gfx\snow_a.bmp")
+Global gfx_snow=load_texture("sys\gfx\snow_a.png")
 
 
 bmpf_loadscreen(s$(1),12)
@@ -234,55 +234,55 @@ bmpf_loadscreen(s$(1),12)
 ;### Particles / Sprites
 Dim gfx_p_flare(2)
 For i=0 To 2
-	gfx_p_flare(i)=load_texture("sprites\flare"+i+"_a.bmp")
+	gfx_p_flare(i)=load_texture("sprites\flare"+i+"_a.png")
 Next
 Dim gfx_p_bubbles(1)
 For i=0 To 1
-	gfx_p_bubbles(i)=load_texture("sprites\bubbles"+i+"_a.bmp")
+	gfx_p_bubbles(i)=load_texture("sprites\bubbles"+i+"_a.png")
 Next
 Dim gfx_p_roundwave(0)
 For i=0 To 0
-	gfx_p_roundwave(i)=load_texture("sprites\roundwave"+i+"_a.bmp")
+	gfx_p_roundwave(i)=load_texture("sprites\roundwave"+i+"_a.png")
 Next
 Dim gfx_p_wave(0)
 For i=0 To 0
-	gfx_p_wave(i)=load_texture("sprites\wave"+i+"_a.bmp")
+	gfx_p_wave(i)=load_texture("sprites\wave"+i+"_a.png")
 Next
 Dim gfx_p_smoke(1)
 For i=0 To 1
-	gfx_p_smoke(i)=load_texture("sprites\smoke"+i+"_a.bmp")
+	gfx_p_smoke(i)=load_texture("sprites\smoke"+i+"_a.png")
 Next
 Dim gfx_p_spark(0)
 For i=0 To 0
-	gfx_p_spark(i)=load_texture("sprites\spark"+i+"_a.bmp")
+	gfx_p_spark(i)=load_texture("sprites\spark"+i+"_a.png")
 Next
 Dim gfx_p_splatter(2)
 For i=0 To 2
-	gfx_p_splatter(i)=load_texture("sprites\splatter"+i+"_a.bmp")
+	gfx_p_splatter(i)=load_texture("sprites\splatter"+i+"_a.png")
 Next
 Dim gfx_p_woodfrag(4)
 For i=0 To 4
-	gfx_p_woodfrag(i)=load_texture("sprites\woodfrag"+i+"_a.bmp")
+	gfx_p_woodfrag(i)=load_texture("sprites\woodfrag"+i+"_a.png")
 Next
 Dim gfx_p_flames(0)
 For i=0 To 0
 	;gfx_p_flames(0)=LoadAnimTexture("sprites\flames"+i+"_a.png",2,64,64,0,4)
 	gfx_p_flames(0)=load_texture("sprites\flames"+i+"_a.png")
 Next
-Global gfx_p_starflare=load_texture("sprites\starflare_a.bmp")
+Global gfx_p_starflare=load_texture("sprites\starflare_a.png")
 Dim gfx_p_puddle(0)
 For i=0 To 0
-	gfx_p_puddle(i)=load_texture("sprites\puddle"+i+"_a.bmp")
+	gfx_p_puddle(i)=load_texture("sprites\puddle"+i+"_a.png")
 Next
-Global gfx_p_shockwave=load_texture("sprites\shockwave_a.bmp")
+Global gfx_p_shockwave=load_texture("sprites\shockwave_a.png")
 Dim gfx_p_splash(0)
 For i=0 To 0
-	gfx_p_splash(i)=load_texture("sprites\splash"+i+"_a.bmp")
+	gfx_p_splash(i)=load_texture("sprites\splash"+i+"_a.png")
 Next
 
 Dim gfx_p_attack(1)
-gfx_p_attack(0)=load_texture("sprites\attack1_a.bmp")
-gfx_p_attack(1)=load_texture("sprites\attack2_a.bmp")
+gfx_p_attack(0)=load_texture("sprites\attack1_a.png")
+gfx_p_attack(1)=load_texture("sprites\attack2_a.png")
 
 ;### Moon
 Global gfx_moon=load_texture("sprites\moon_a.png")

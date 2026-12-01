@@ -1259,7 +1259,7 @@ Function gui_win_file_listdir(path$)
 						ext$=Lower(Mid(file$,extp+1,-1))
 						Select ext$
 							Case "wav","mp3","raw","ogg" Tfile\icon=Cicon_soundfile
-							Case "bmp","jpg","jpeg","png","pcx","tga","iff" Tfile\icon=Cicon_imagefile
+							Case "bmp","jpg","jpeg","png","jxl","webp","avif","pcx","tga","iff" Tfile\icon=Cicon_imagefile
 							Case "s2" Tfile\icon=Cicon_stranded
 							Case "s2s" Tfile\icon=Cicon_s2script
 							Default Tfile\icon=Cicon_file						

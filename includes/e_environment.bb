@@ -1030,6 +1030,7 @@ Function e_terrain(size,tex_color$)
 	If tex_color$<>"generated" Then
 		;Load
 		If ter_tex_color<>0 Then FreeTexture ter_tex_color
+		tex_color$=image_path$(tex_color$)
 		If (FileType(tex_color$)=1) Then
 			ter_tex_color=LoadTexture(tex_color$,1+4096)
 			EntityTexture ter,ter_tex_color,0,0
@@ -1117,7 +1118,7 @@ Function e_terrainhm(file$,scale#)
 	If scale#<-1. Then scale#=-1.
 	If scale>1. Then scale#=1.
 	bmpf_loadscreen("Loading Heightmap Image")
-	Local temp=LoadImage(file$)
+	Local temp=LoadImage(image_path$(file$))
 	If temp=0 Then Return 0
 	bmpf_loadscreen("Preparing Heightmap Image")
 	ResizeImage temp,ter_size,ter_size
@@ -1141,6 +1142,7 @@ End Function
 ;### Load Colormap
 Function e_terraincm(file$,loadscreen=1)
 	If loadscreen=1 Then bmpf_loadscreen("Loading Colormap")
+	file$=image_path$(file$)
 	If (FileType(file$)=1) Then
 		If ter_tex_color<>0 Then FreeTexture ter_tex_color
 		ter_tex_color=LoadTexture(file$,1+4096)
@@ -1384,7 +1386,11 @@ Function e_skybox(file$)
 	Next
 	;Get Extension
 	Local ext$=""
-	If FileType(file$+"_fr.jpg")=1 Then
+	If FileType(file$+"_fr.jxl")=1 Then
+		ext$="jxl"
+	ElseIf FileType(file$+"_fr.webp")=1 Then
+		ext$="webp"
+	ElseIf FileType(file$+"_fr.jpg")=1 Then
 		ext$="jpg"
 	ElseIf FileType(file$+"_fr.jpeg")=1 Then
 		ext$="jpeg"

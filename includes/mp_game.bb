@@ -29,7 +29,7 @@ Function game_mp()
 	
 	
 	If KeyHit(59) Then
-		SaveBuffer(BackBuffer(),"screen"+ms+".bmp")
+		SaveBuffer(BackBuffer(),"screen"+ms+".png")
 		;f#=0.3
 	EndIf
 	

@@ -8,6 +8,8 @@
 
 ;### Load Ressource
 Function load_res(path$,typ,mode=1)
+	;Pictures that are named by their old extension
+	If typ=Cres_image Or typ=Cres_texture Then path$=image_path$(path$)
 	;Link
 	If FileType(path$)=0 Then
 		Local dot=Instr(path$,".")

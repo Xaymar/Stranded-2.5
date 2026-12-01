@@ -423,7 +423,7 @@ Function save_map_image(mode$)
 			If Tinfo\typ=48 Then
 				;Load Image
 				If Tinfo\strings[0]<>"" Then
-					pvimg=LoadImage(Tinfo\strings[0])
+					pvimg=LoadImage(image_path$(Tinfo\strings[0]))
 				EndIf
 				;Set Cam Position and Rotation
 				PositionEntity cam,EntityX(Tinfo\h),EntityY(Tinfo\h),EntityZ(Tinfo\h)

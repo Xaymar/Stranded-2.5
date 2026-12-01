@@ -553,7 +553,7 @@ End Function
 
 
 Function brightness(file$,mr,mg,mb,c#)
-	img=LoadImage(file$)
+	img=LoadImage(image_path$(file$))
 	Local w,h
 	Local r,g,b
 	Local x,y
@@ -763,7 +763,7 @@ End Function
 Function screenshot(out=1)
 	Local id=1
 	Repeat
-		name$="screen_"+zerofill$(id,5)+".bmp"
+		name$="screen_"+zerofill$(id,5)+".png"
 		If FileType(name$)=0 Then
 			SaveBuffer(BackBuffer(),name$)
 			Exit
