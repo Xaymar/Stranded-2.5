@@ -1,0 +1,40 @@
+# Image Formats
+*.bmp	-text
+*.gif	-text
+*.png	-text
+*.jpg	-text
+*.jpeg	-text
+*.jxl	-text
+*.webp	-text
+*.dds	-text
+
+# Model Formats
+*.x		-text
+*.b3d	-text
+*.obj	-text
+*.fbx	-text
+*.blend	-text
+*.gltf	-text
+*.glb	-text
+
+# Audio Formats
+*.wav	-text
+*.wma	-text
+*.ogg	-text
+*.mp3	-text
+
+# Movie Formats
+*.mov	-text
+*.mp4	-text
+*.mkv	-text
+*.webm	-text
+*.wmv	-text
+
+# Text Formats
+*.bb		text
+*.txt		text
+*.template	text
+*.bkp		text
+*.inf		text
+*.cfg		text
+*.decls		text
