@@ -401,3 +401,4 @@ If unit_count=0 Then
 		load_units()
 	EndIf
 EndIf
+IconsRenderMissing(ICON_KIND_UNIT)

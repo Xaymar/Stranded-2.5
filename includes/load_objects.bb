@@ -301,6 +301,7 @@ Function load_objects()
 End Function
 
 load_objects()
+IconsRenderMissing(ICON_KIND_OBJECT)
 
 ;Load Object Model
 Function load_object_model(i)

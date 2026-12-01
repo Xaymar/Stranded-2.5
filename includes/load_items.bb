@@ -259,6 +259,7 @@ Function load_items()
 End Function
 
 load_items()
+IconsRenderMissing(ICON_KIND_ITEM)
 
 ;Load Item Model
 Function load_item_model(i)

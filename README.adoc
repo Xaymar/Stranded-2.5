@@ -21,7 +21,6 @@ This repository starts from that release: the source code of Stranded II 1.0.0.1
 | `includes/` | The game, the editor, the GUI, the loaders and the scripting language. `includes/ai/` holds the AI behaviors of the units.
 | `core/` | Templates for new maps, games and models, and the lists of script commands and events.
 | `mods/Stranded II/` | The game data of the default mod: models and textures (`gfx/`), sounds (`sfx/`), skies, sprites, maps, saves, the tutorial and the definitions in `sys/` (objects, units, items, combinations, strings and settings).
-| `previewimagecapturer.bb` | A small tool that made the 40×40 icon images of Stranded II (see <<preview-image-capturer>>).
 |===
 
 == Building and running
@@ -58,22 +57,12 @@ You need Blitz3D 1.98 or higher; the demo version can't compile it. Blitz3D has 
 | `-mod <name>` | Load the mod in `mods/<name>/` instead of `Stranded II`. Put the name in quotes when it contains spaces.
 |===
 
-[#preview-image-capturer]
-== Preview image capturer
+[#icons]
+== Icons
 
-`previewimagecapturer.bb` is the tool that made the icon images of Stranded II. Put it in the game folder, set the source file in its code, and compile and run it.
+Objects, units and items show a 40×40 icon in the inventory, the editor and other menus. The `icon=` line of a definition in `sys/*.inf` names the picture to use, and every hand-made icon of the default mod is kept that way.
 
-[cols="1,3"]
-|===
-| Left mouse button, held and moved | Move the model.
-| Right mouse button, held and moved | Rotate the model.
-| Mouse wheel | Zoom in and out.
-| kbd:[1] | Set the top left corner of the capture area at the mouse pointer.
-| kbd:[2] | Set the bottom right corner of the capture area at the mouse pointer.
-| kbd:[Enter] | Save the capture area as a 40×40 pixel BMP.
-|===
-
-WARNING: kbd:[Enter] overwrites existing icons without asking.
+When a definition has a `model=` but no `icon=` line, or its icon file doesn't exist, the game renders the icon from the model while it loads. It poses the model at an angle from above and in front, turns long, flat models such as tools diagonally, and crops the picture to what is visible. Rendered icons are cached as lossless WebP files in `sys/gfx/iconcache/` of the mod, and are rendered again when the model file or the size, color, `fx`, `alpha`, `shine` or `blend` of the definition changes. Deleting the folder renders them all again on the next start.
 
 == License and credits
 
