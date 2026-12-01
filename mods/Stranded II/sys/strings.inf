@@ -264,6 +264,13 @@ m202=Exchange with $1
 
 m203=sell $1 $2 ($3 in rucksack)
 m204=buy $1 $2 ($3 in rucksack)
+m205=Window Mode
+m206=Window
+m207=Borderless Window
+m208=Fullscreen
+m209=native
+m210=Keep these display settings?
+m211=Going back in $1 seconds
 
 
 ############################################# Editor
