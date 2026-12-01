@@ -150,25 +150,13 @@ End Function
 
 ;### Copy
 Function copy(txt$)
-	Local cb_TEXT=1
 	If txt$="" Then Return 
-	If OpenClipboard(0)
-		EmptyClipboard
-		SetClipboardData cb_TEXT,txt$
-		CloseClipboard
-	EndIf
+	SetClipboardData txt$
 End Function
 
 ;### Paste
 Function paste$()
-	Local cb_TEXT=1
-	Local txt$=""
-	If OpenClipboard(0)
-		If ExamineClipboard(cb_TEXT) 
-			txt$=GetClipboardData$(cb_TEXT)
-		EndIf
-		CloseClipboard
-	EndIf
+	Local txt$=GetClipboardData$()
 	For i=1 To Len(txt)
 		DebugLog Mid(txt,i,1)+" "+Asc(Mid(txt,i,1))
 	Next
