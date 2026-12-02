@@ -27,7 +27,7 @@ Function set_object(id=-1,typ,x#,z#,yaw#=0)
 	Tobject.Tobject=New Tobject
 	Tobject\id=id
 	Tobject\typ=typ
-	Local h=CopyEntity(Dobject_modelh(typ))
+	Local h=CopyEntity(Dobject_modelh(typ),sceneRoot)
 	Tobject\h=h
 	
 	;Adjust
@@ -85,7 +85,7 @@ Function set_object(id=-1,typ,x#,z#,yaw#=0)
 		;1 / 4
 		If Dobject_col(typ)=1 Or Dobject_col(typ)=4 Then
 			If Dobject_swayspeed#(typ)<>0. Then
-				Tobject\ch=CopyEntity(Dobject_modelh(typ))
+				Tobject\ch=CopyEntity(Dobject_modelh(typ),sceneRoot)
 				ScaleEntity Tobject\ch,Dobject_size#(typ,0),Dobject_size#(typ,1),Dobject_size#(typ,2)
 				EntityAlpha Tobject\ch,0.0
 				EntityType Tobject\ch,Cworld_col
@@ -96,7 +96,7 @@ Function set_object(id=-1,typ,x#,z#,yaw#=0)
 			EndIf
 		;3
 		ElseIf Dobject_col(typ)=3 Then
-			Tobject\ch=CopyEntity(Dobject_modelh(typ))
+			Tobject\ch=CopyEntity(Dobject_modelh(typ),sceneRoot)
 			ScaleEntity Tobject\ch,Dobject_size#(typ,0),Dobject_size#(typ,1),Dobject_size#(typ,2)
 			EntityAlpha Tobject\ch,0.0
 			EntityType Tobject\ch,Cworld_col

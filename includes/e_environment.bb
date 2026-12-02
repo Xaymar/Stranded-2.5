@@ -13,13 +13,13 @@ Function e_environment(update=1)
 
 	;Sea 1
 	If env_sea<>0 Then FreeEntity env_sea
-	env_sea=CreatePlane(10)
+	env_sea=CreatePlane(10,sceneRoot)
 	EntityColor env_sea, 80,255,240
 	EntityAlpha env_sea,0.25
 	PositionEntity env_sea,0,1,0
 	;Sea 2
 	If env_sea2<>0 Then FreeEntity env_sea2
-	env_sea2=CreatePlane()
+	env_sea2=CreatePlane(1,sceneRoot)
 	EntityTexture env_sea2,gfx_water
 	;ScaleTexture gfx_water,0.001,0.001
 	ScaleTexture gfx_water,200,200
@@ -48,7 +48,7 @@ Function e_environment(update=1)
 	scale# = 2.0/set_scrx
 	ScaleEntity env_lenspivot, scale, -scale, scale
 	If env_lenssun<>0 Then FreeEntity env_lenssun
-	env_lenssun=CreateCube()
+	env_lenssun=CreateCube(sceneRoot)
 	ScaleEntity env_lenssun,30,30,30
 	EntityAlpha env_lenssun,0
 	EntityRadius env_lenssun,30
@@ -65,14 +65,14 @@ Function e_environment(update=1)
 	
 	;Moon
 	If env_moon<>0 Then FreeEntity env_moon
-	env_moon=CreateSprite()
+	env_moon=CreateSprite(sceneRoot)
 	EntityTexture env_moon,gfx_moon
 	ScaleSprite env_moon,200,200
 	EntityFX env_moon,1+8
 	
 	;Weatherbox
 	If env_wbox<>0 Then FreeEntity env_wbox
-	env_wbox=CreateCube()
+	env_wbox=CreateCube(sceneRoot)
 	ScaleMesh env_wbox,1000,1000,1000
 	EntityColor env_wbox,100,100,100
 	FlipMesh env_wbox
@@ -82,7 +82,7 @@ Function e_environment(update=1)
 	
 	;Ground
 	If env_ground<>0 Then FreeEntity env_ground
-	env_ground=CreatePlane(1)
+	env_ground=CreatePlane(1,sceneRoot)
 	EntityColor env_ground,255,0,0
 	EntityFX env_ground,16
 	;EntityTexture env_ground,gfx_terstruc,0,2
@@ -778,7 +778,7 @@ Function e_environment_setup_water()
 		EndIf
 		;Cam
 		If env_watercam=0 Then
-			env_watercam=CreateCamera()
+			env_watercam=CreateCamera(sceneRoot)
 			CameraRange env_watercam,1,1500
 			HideEntity env_watercam
 		EndIf
@@ -885,7 +885,7 @@ Function e_environment_setup_water()
 				Twave\z#=-os+(z*sizef)+(sizef/2)
 				
 				;c=CreateCube()
-				c=CreatePivot()
+				c=CreatePivot(sceneRoot)
 				;PositionEntity c,Twave\x#,0,Twave\z#
 				;ScaleEntity c,3,20,15
 				;EntityColor c,0,0,255
@@ -1009,7 +1009,7 @@ Function e_terrain(size,tex_color$)
 
 	;Build Terrain
 	If ter<>0 Then FreeEntity ter
-	ter=CreateTerrain(ter_size)
+	ter=CreateTerrain(ter_size,sceneRoot)
 	;DebugLog "ter in e_terrain: "+ter
 	Select set_ter
 		Case 0 TerrainDetail ter,5000,1
@@ -1404,7 +1404,7 @@ Function e_skybox(file$)
 		ext$="png"
 	EndIf
 	;Mesh
-	m=CreateMesh()
+	m=CreateMesh(sceneRoot)
 	;FRont face
 	env_skytex(0)=LoadTexture(file$+"_fr."+ext$,49)
 	b=CreateBrush()

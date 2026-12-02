@@ -23,14 +23,14 @@ Function set_info(id=-1,typ,x#,y#,z#)
 	
 	;Adjust
 	If m_section=Csection_editor Then
-		Tinfo\h=CreateCube()
+		Tinfo\h=CreateCube(sceneRoot)
 		ScaleEntity Tinfo\h,5,5,5
 		EntityBlend Tinfo\h,3
 		EntityColor Tinfo\h,0,255,0
 		EntityAutoFade Tinfo\h,5000,5500
 		EntityPickMode Tinfo\h,2,1
 	Else
-		Tinfo\h=CreatePivot()
+		Tinfo\h=CreatePivot(sceneRoot)
 		HideEntity Tinfo\h
 	EndIf
 	
@@ -474,7 +474,7 @@ Function info_setupsprite(i.Tinfo)
 		Local tex=load_res(i\strings[0],Cres_texture)
 		If tex<>0 Then
 			;Sprite
-			i\h=CreateSprite()
+			i\h=CreateSprite(sceneRoot)
 			EntityTexture i\h,tex
 			ScaleSprite i\h,i\floats[0],i\floats[1]
 			EntityColor i\h,i\ints[0],i\ints[1],i\ints[2]
@@ -490,7 +490,7 @@ Function info_setupsprite(i.Tinfo)
 			Local temp=i\h
 			NameEntity temp,"model"
 			If m_section=Csection_editor Then
-				i\h=CreateCube()
+				i\h=CreateCube(sceneRoot)
 				ScaleEntity i\h,5,5,5
 				EntityBlend i\h,3
 				EntityColor i\h,0,255,0
@@ -503,14 +503,14 @@ Function info_setupsprite(i.Tinfo)
 	EndIf
 	If usesprite=0 Then
 		If m_section=Csection_editor Then
-			i\h=CreateCube()
+			i\h=CreateCube(sceneRoot)
 			ScaleEntity i\h,5,5,5
 			EntityBlend i\h,3
 			EntityColor i\h,0,255,0
 			EntityAutoFade i\h,5000,5500
 			EntityPickMode i\h,2,1
 		Else
-			i\h=CreatePivot()
+			i\h=CreatePivot(sceneRoot)
 			HideEntity i\h
 		EndIf
 	EndIf

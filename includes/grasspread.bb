@@ -24,7 +24,7 @@ Function grass_map()
 	Dim grass_h(grass_c,grass_c)
 	For x=0 To grass_c
 		For y=0 To grass_c
-			grass_h(x,y)=CopyEntity(gfx_grasspread)
+			grass_h(x,y)=CopyEntity(gfx_grasspread,sceneRoot)
 			ShowEntity grass_h(x,y)
 			EntityFX grass_h(x,y),16
 			EntityColor grass_h(x,y),0,200,0

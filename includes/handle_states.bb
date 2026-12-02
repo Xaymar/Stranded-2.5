@@ -91,7 +91,7 @@ Function set_state(typ,parent_class,parent_id)
 			EndIf
 			;Light
 			If parent_stateposstatic(parent_class,parent_id)=1 Then
-				Tstate\light=CreateLight(2)
+				Tstate\light=CreateLight(2,sceneRoot)
 				LightColor Tstate\light,255,255,0
 				LightRange Tstate\light,50
 				parent_statepos(parent_class,parent_id)
@@ -160,7 +160,7 @@ Function set_state(typ,parent_class,parent_id)
 			Tstate\value_f#=Tstate\value_f#-3.
 			;Light
 			If parent_stateposstatic(parent_class,parent_id)=1 Then
-				Tstate\light=CreateLight(2)
+				Tstate\light=CreateLight(2,sceneRoot)
 				LightColor Tstate\light,255,255,0
 				LightRange Tstate\light,50
 				parent_statepos(parent_class,parent_id)
@@ -190,7 +190,7 @@ Function set_state(typ,parent_class,parent_id)
 		;Electro Shock
 		Case Cstate_electroshock
 			;Light
-			Tstate\light=CreateLight(2)
+			Tstate\light=CreateLight(2,sceneRoot)
 			LightColor Tstate\light,0,0,255
 			LightRange Tstate\light,75
 			parent_stateposvertex(parent_class,parent_id)
@@ -202,7 +202,7 @@ Function set_state(typ,parent_class,parent_id)
 		
 		;Flare
 		Case Cstate_flare
-			Tstate\h=CreateSprite()
+			Tstate\h=CreateSprite(sceneRoot)
 			Tstate\value=50
 			ScaleSprite Tstate\h,Tstate\value,Tstate\value
 			EntityTexture Tstate\h,gfx_p_flare(0)
@@ -215,7 +215,7 @@ Function set_state(typ,parent_class,parent_id)
 			
 		;Light
 		Case Cstate_light
-			Tstate\h=CreateLight(2)
+			Tstate\h=CreateLight(2,sceneRoot)
 			parent_statepos(parent_class,parent_id)
 			PositionEntity Tstate\h,tmp_x#,tmp_y#,tmp_z#
 			Tstate\value_s$="255,255,255"
