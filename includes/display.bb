@@ -13,6 +13,8 @@ Const WINDOW_MODE_WINDOW=2				;A window with a border
 Const WINDOW_MODE_BORDERLESS=4			;A window without a border
 
 Const DISPLAY_DEPTH=30					;R10G10B10A2 buffers: less banding in skies and fog than 8 bits per channel
+Const WINDOW_FRAME_WIDTH=16				;Room a window with a border needs around its picture: the frame, and in height
+Const WINDOW_FRAME_HEIGHT=80			;also the title bar and a taskbar (BlitzLLVM can't tell the usable area of a display)
 Const DISPLAY_MIN_WIDTH=800				;The interface is laid out for at least this
 Const DISPLAY_MIN_HEIGHT=600
 
@@ -140,7 +142,7 @@ Function DisplayModeFits(width,height,mode)
 		Case WINDOW_MODE_BORDERLESS
 			Return width<=DisplayWidth(display) And height<=DisplayHeight(display)
 	End Select
-	Return width<DisplayWidth(display) And height<DisplayHeight(display)
+	Return width<=DisplayWidth(display)-WINDOW_FRAME_WIDTH And height<=DisplayHeight(display)-WINDOW_FRAME_HEIGHT
 End Function
 
 

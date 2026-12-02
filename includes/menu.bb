@@ -401,7 +401,7 @@ Function menu()
 					bmpf_txt(436,63,WindowModeName$(WindowModeFromIndex(in_slider(1))))
 					
 					;Resolution (the list depends on the window mode: a window can't be larger than the display)
-					MenuDisplayModeChooser(83)
+					MenuDisplayModeChooser(95)
 					
 					bmpf_txt(236,123,sm$(78)+":")
 					gui_slider(636,123,4,2)
