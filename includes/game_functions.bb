@@ -348,7 +348,7 @@ Function game_use()
 				stored=store_item(x,Cclass_unit,g_player)
 				count=countstored_items(Cclass_unit,g_player,itemtyp,0)
 				If stored<>0 Then
-					p_add2d(set_scrx/2,set_scry/2,-2,itemtyp)
+					p_add2d(uiWidth/2,uiHeight/2,-2,itemtyp)
 					if_msg(ss$(sm$(180),Ditem_name$(itemtyp),(count-oldcount)) ,Cbmpf_green)
 					sfx sfx_collect
 				Else
@@ -411,7 +411,7 @@ Function game_use()
 									stored=store_item(x2,Cclass_unit,g_player)
 									count=countstored_items(Cclass_unit,g_player,itemtyp,0)
 									If stored<>0 Then
-										p_add2d(set_scrx/2,set_scry/2,-2,itemtyp)
+										p_add2d(uiWidth/2,uiHeight/2,-2,itemtyp)
 										if_msg(ss$(sm$(180),Ditem_name$(itemtyp),(count-oldcount)),Cbmpf_green)
 										sfx sfx_collect
 									Else
@@ -1077,7 +1077,7 @@ Function game_dig(range=100)
 							itemtyp=TCitem\typ
 							count=TCitem\count
 							If store_item(TCitem\id,Cclass_unit,g_player)<>0 Then
-								p_add2d(set_scrx/2,set_scry/2,-2,itemtyp)
+								p_add2d(uiWidth/2,uiHeight/2,-2,itemtyp)
 								if_msg(ss$(sm$(180),Ditem_name$(itemtyp),count),Cbmpf_green)
 								sfx sfx_collect
 								stored=1
@@ -1176,7 +1176,7 @@ Function game_fish(range=150)
 							itemtyp=TCitem\typ
 							count=TCitem\count
 							If store_item(TCitem\id,Cclass_unit,g_player)<>0 Then
-								p_add2d(set_scrx/2,set_scry/2,-2,itemtyp)
+								p_add2d(uiWidth/2,uiHeight/2,-2,itemtyp)
 								if_msg(ss$(sm$(180),Ditem_name$(itemtyp),count),Cbmpf_green)
 								sfx sfx_collect
 								stored=1

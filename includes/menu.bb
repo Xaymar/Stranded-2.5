@@ -172,7 +172,7 @@ Function menu_set(menu,save=1)
 			
 		;Credits
 		Case Cmenu_credits
-			in_input(0)=set_scry
+			in_input(0)=uiHeight
 			For Ttbt.Ttbt=Each Ttbt
 				Delete Ttbt
 			Next
@@ -233,7 +233,7 @@ Function menu()
 		Case Cmenu_main
 			
 			;Title, centered over the scene right of the buttons
-			DrawImage gfx_title,200+((set_scrx-200)/2),200+uiOriginY
+			UiDrawImage gfx_title,200+((uiWidth-200)/2),200+uiOriginY
 			
 			y=0
 			
@@ -280,32 +280,32 @@ Function menu()
 			EndIf
 			
 			;Settings
-			If gui_button(5,(set_scry/2)-25,sm$(44)) Then menu_set(Cmenu_set_in)
+			If gui_button(5,(uiHeight/2)-25,sm$(44)) Then menu_set(Cmenu_set_in)
 			
 			;Editor
 			If game_m_editor=1 Then
-				If gui_button(5,(set_scry/2)+25,sm$(45)) Then editor_ini():m_section=Csection_editor
+				If gui_button(5,(uiHeight/2)+25,sm$(45)) Then editor_ini():m_section=Csection_editor
 			EndIf
 			
 			;Credits
 			If game_m_credits=1 Then
-				If gui_button(5,(set_scry/2)+75,sm$(46)) Then menu_set(Cmenu_credits)
+				If gui_button(5,(uiHeight/2)+75,sm$(46)) Then menu_set(Cmenu_credits)
 			EndIf
 			
 			;Quit
-			If gui_button(5,(set_scry)-50,sm$(47),1,Cicon_x) Or in_escape Then
+			If gui_button(5,(uiHeight)-50,sm$(47),1,Cicon_x) Or in_escape Then
 				If gui_msgdecide( ss$(sm$(48),set_moddir$) ,Cbmpf_red,sm$(2),sm$(1)) Then
 					m_performquit=1
 				EndIf
 			EndIf
 			
 			;Version
-			bmpf_txt_r(set_scrx-3,set_scry-17,Cversion$,Cbmpf_tiny)
+			bmpf_txt_r(uiWidth-3,uiHeight-17,Cversion$,Cbmpf_tiny)
 			
 			
 			;Rightclick Explode Fun Stuff ;D
 			If in_mhit(2)=1 Then
-				pick=CameraPick(cam,in_mx,in_my)
+				pick=UiCameraPick(cam,in_mx,in_my)
 				game_explosion(PickedX(),PickedY(),PickedZ(),50.,10.,1)
 			EndIf
 			
@@ -323,13 +323,13 @@ Function menu()
 				If gui_button(5,105,sm$(51)) Then menu_set(Cmenu_set_sfx)
 			EndIf
 			
-			If gui_button(5,(set_scry)-100,sm$(3),1,Cicon_x) Then
+			If gui_button(5,(uiHeight)-100,sm$(3),1,Cicon_x) Then
 				menu_set(Cmenu_main,0)
 				load_settings()
 				prepare_cache_viewranges()
 				set_reboot=0
 			EndIf
-			If gui_button(5,(set_scry)-50,sm$(4),1,Cicon_ok) Then
+			If gui_button(5,(uiHeight)-50,sm$(4),1,Cicon_ok) Then
 				menu_set(Cmenu_main)
 				;New resolution or window mode: applied now (display.bb). Fullscreen never changes the mode of the display, so
 				;there is nothing a monitor could fail to show and no need to ask whether to keep it.
@@ -346,14 +346,14 @@ Function menu()
 			Select m_menu
 				;Controls
 				Case Cmenu_set_in
-					DrawImage gfx_win,215,0
-					DrawImage gfx_icons,236,5,Cicon_options
+					UiDrawImage gfx_win,215,0
+					UiDrawImage gfx_icons,236,5,Cicon_options
 					If game_scriptkeys>0 Then
 						bmpf_txt(236+37,10,sm$(49)+" (1)")
 					Else
 						bmpf_txt(236+37,10,sm$(49))
 					EndIf
-					DrawImage gfx_winbar,215,42
+					UiDrawImage gfx_winbar,215,42
 					
 					bmpf_txt(236,63,sm$(52)+":",2)
 					bmpf_txt(506,63,sm$(53)+":",2)
@@ -393,10 +393,10 @@ Function menu()
 					
 				;Graphics
 				Case Cmenu_set_gfx
-					DrawImage gfx_win,215,0
-					DrawImage gfx_icons,236,5,Cicon_options
+					UiDrawImage gfx_win,215,0
+					UiDrawImage gfx_icons,236,5,Cicon_options
 					bmpf_txt(236+37,10,sm$(50))
-					DrawImage gfx_winbar,215,42
+					UiDrawImage gfx_winbar,215,42
 					
 					;Window Mode
 					bmpf_txt(236,63,StringOr$(sm$(205),"Window Mode")+":")
@@ -486,10 +486,10 @@ Function menu()
 				;Sounds & MP
 				Case Cmenu_set_sfx
 					;Sounds
-					DrawImage gfx_win,215,0
-					DrawImage gfx_icons,236,5,Cicon_options
+					UiDrawImage gfx_win,215,0
+					UiDrawImage gfx_icons,236,5,Cicon_options
 					bmpf_txt(236+37,10,sm$(110))
-					DrawImage gfx_winbar,215,42
+					UiDrawImage gfx_winbar,215,42
 					
 					bmpf_txt(236,63,sm$(111)+":")
 					gui_slider(636,63,100,0)
@@ -510,10 +510,10 @@ Function menu()
 					;Multiplayer
 					If game_m_multiplayer=1 Then
 					
-						DrawImage gfx_winbar,215,200
-						DrawImage gfx_icons,236,221,Cicon_options
+						UiDrawImage gfx_winbar,215,200
+						UiDrawImage gfx_icons,236,221,Cicon_options
 						bmpf_txt(236+37,226,sm$(43))
-						DrawImage gfx_winbar,215,258
+						UiDrawImage gfx_winbar,215,258
 						
 						bmpf_txt(236,279,sm$(114)+":")
 						gui_input(436,279,256,0)
@@ -526,14 +526,14 @@ Function menu()
 				
 				;Controls Script
 				Case Cmenu_set_inscript
-					DrawImage gfx_win,215,0
-					DrawImage gfx_icons,236,5,Cicon_options
+					UiDrawImage gfx_win,215,0
+					UiDrawImage gfx_icons,236,5,Cicon_options
 					If game_scriptkeys>0 Then
 						bmpf_txt(236+37,10,sm$(49)+" (2)")
 					Else
 						bmpf_txt(236+37,10,sm$(49))
 					EndIf
-					DrawImage gfx_winbar,215,42
+					UiDrawImage gfx_winbar,215,42
 					
 					bmpf_txt(236,63,sm$(52)+":",2)
 					bmpf_txt(506,63,sm$(53)+":",2)
@@ -554,14 +554,14 @@ Function menu()
 			
 			;Window
 			UiWindowBegin()
-			DrawImage gfx_win,215,0
-			DrawImage gfx_icons,236,5,Cicon_options
+			UiDrawImage gfx_win,215,0
+			UiDrawImage gfx_icons,236,5,Cicon_options
 			bmpf_txt(236+37,10,sm$(42))
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 					
 			;List Maps
-			Color 0,0,0
-			Rect 236,195,500,379,1
+			UiColor 0,0,0
+			UiRect 236,195,500,379,1
 			i=0:j=0
 			y=0
 			For Tsg.Tsg=Each Tsg
@@ -601,11 +601,11 @@ Function menu()
 				EndIf
 			Next
 			If loadtemp$="" Then
-				Color 0,0,0
-				Rect 236,63,96,72,1
+				UiColor 0,0,0
+				UiRect 236,63,96,72,1
 				bmpf_txt(336,63,sm$(156),Cbmpf_red)
 			Else
-				If map_image<>0 Then DrawBlock map_image,236,63
+				If map_image<>0 Then UiDrawBlock map_image,236,63
 				bmpf_txt(336,63,sm$(33)+":")
 				bmpf_txt(450,63,loadtemp$)
 				bmpf_txt(336,83,sm$(158)+":")
@@ -632,21 +632,21 @@ Function menu()
 				load_map("maps\"+loadtemp$+".s2","")
 			EndIf
 			
-			If gui_button(5,(set_scry)-50,sm$(131),1,Cicon_x) Then menu_set(Cmenu_main)
+			If gui_button(5,(uiHeight)-50,sm$(131),1,Cicon_x) Then menu_set(Cmenu_main)
 
 		;Singleplayer Load
 		Case Cmenu_sp_load
 			
 			;Window
 			UiWindowBegin()
-			DrawImage gfx_win,215,0
-			DrawImage gfx_icons,236,5,Cicon_load
+			UiDrawImage gfx_win,215,0
+			UiDrawImage gfx_icons,236,5,Cicon_load
 			bmpf_txt(236+37,10,sm$(154))
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;List Savegames
-			Color 0,0,0
-			Rect 236,195,500,379,1
+			UiColor 0,0,0
+			UiRect 236,195,500,379,1
 			i=0:j=0
 			y=0
 			For Tsg.Tsg=Each Tsg
@@ -687,11 +687,11 @@ Function menu()
 				EndIf
 			Next
 			If loadtemp$="" Then
-				Color 0,0,0
-				Rect 236,63,96,72,1
+				UiColor 0,0,0
+				UiRect 236,63,96,72,1
 				bmpf_txt(336,63,sm$(156),Cbmpf_red)
 			Else
-				If map_image<>0 Then DrawBlock map_image,236,63
+				If map_image<>0 Then UiDrawBlock map_image,236,63
 				bmpf_txt(336,63,sm$(157)+":")
 				bmpf_txt(450,63,loadtemp$)
 				bmpf_txt(336,83,sm$(158)+":")
@@ -727,17 +727,17 @@ Function menu()
 				load_map(userFolders\saves$+loadtemp$+".sav","")
 			EndIf
 			
-			If gui_button(5,(set_scry)-50,sm$(131),1,Cicon_x) Then menu_set(Cmenu_main)
+			If gui_button(5,(uiHeight)-50,sm$(131),1,Cicon_x) Then menu_set(Cmenu_main)
 		
 		;Random Map Settings
 		Case Cmenu_random
 			
 			;Window
 			UiWindowBegin()
-			DrawImage gfx_win,215,0
-			DrawImage gfx_icons,236,5,Cicon_all
+			UiDrawImage gfx_win,215,0
+			UiDrawImage gfx_icons,236,5,Cicon_all
 			bmpf_txt(236+37,10,sm$(41))
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;Size
 			bmpf_txt(236,63,se$(30)+":")
@@ -757,8 +757,8 @@ Function menu()
 			;Profile
 			bmpf_txt(236,283,se$(129)+":")
 			y=0
-			Color 0,0,0
-			Rect 431,278,306,298,1
+			UiColor 0,0,0
+			UiRect 431,278,306,298,1
 			j=0
 			y=0
 			For i=1 To Crandom_c
@@ -804,7 +804,7 @@ Function menu()
 				randommapcreate()
 			EndIf
 			
-			If gui_button(5,(set_scry)-50,sm$(131),1,Cicon_x) Then menu_set(Cmenu_main)
+			If gui_button(5,(uiHeight)-50,sm$(131),1,Cicon_x) Then menu_set(Cmenu_main)
 		
 		;Multiplayer
 		Case Cmenu_mp
@@ -814,14 +814,14 @@ Function menu()
 			If gui_button(5,5+50,sm$(126),0) Then menu_set(Cmenu_mp_lan)
 			If gui_button(5,5+100,sm$(127)) Then menu_set(Cmenu_mp_create)
 			
-			If gui_button(5,(set_scry)-50,sm$(131),1,Cicon_x) Then menu_set(Cmenu_main)
+			If gui_button(5,(uiHeight)-50,sm$(131),1,Cicon_x) Then menu_set(Cmenu_main)
 			
 			;Window
 			UiWindowBegin()
-			DrawImage gfx_win,215,0
-			DrawImage gfx_icons,236,5,Cicon_options
+			UiDrawImage gfx_win,215,0
+			UiDrawImage gfx_icons,236,5,Cicon_options
 			bmpf_txt(236+37,10,sm$(125))
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;Scrolltext
 			bmpf_txt_scroll(236,60,in_usgn_msg$,0,740,in_usgn_msgscr#)
@@ -839,8 +839,8 @@ Function menu()
 			bmpf_txt(690,80,sm$(130),Cbmpf_dark)
 			
 			;Black Rect
-			Color 0,0,0
-			Rect 236,100,500,473,1
+			UiColor 0,0,0
+			UiRect 236,100,500,473,1
 			
 			;List Servers
 			i=0:j=0
@@ -869,9 +869,9 @@ Function menu()
 						;Password
 						If Tserver\password=1 Then
 							If over Then
-								DrawImage gfx_icons,233,99+(i*20),Cicon_pw
+								UiDrawImage gfx_icons,233,99+(i*20),Cicon_pw
 							Else
-								DrawImage gfx_icons_passive,233,99+(i*20),Cicon_pw
+								UiDrawImage gfx_icons_passive,233,99+(i*20),Cicon_pw
 							EndIf
 						EndIf
 						
@@ -926,14 +926,14 @@ Function menu()
 			If gui_button(5,5+50,sm$(126),0) Then menu_set(Cmenu_mp_lan)
 			If gui_button(5,5+100,sm$(127)) Then menu_set(Cmenu_mp_create)
 			
-			If gui_button(5,(set_scry)-50,sm$(131),1,Cicon_x) Then menu_set(Cmenu_main)
+			If gui_button(5,(uiHeight)-50,sm$(131),1,Cicon_x) Then menu_set(Cmenu_main)
 			
 			;Window
 			UiWindowBegin()
-			DrawImage gfx_win,215,0
-			DrawImage gfx_icons,236,5,Cicon_options
+			UiDrawImage gfx_win,215,0
+			UiDrawImage gfx_icons,236,5,Cicon_options
 			bmpf_txt(236+37,10,sm$(127))
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;Server Name
 			bmpf_txt(236,63,sm$(133)+":")
@@ -948,11 +948,11 @@ Function menu()
 			
 			If in_win_map$="" Then
 				bmpf_txt(436,133,sm$(134),Cbmpf_red)
-				Color 0,0,0
-				Rect 436,163,96,72,1
+				UiColor 0,0,0
+				UiRect 436,163,96,72,1
 			Else
 				bmpf_txt(436,133,in_win_map$)
-				If map_image<>0 Then DrawBlock map_image,436,163
+				If map_image<>0 Then UiDrawBlock map_image,436,163
 			EndIf
 			
 			;Browse
@@ -999,19 +999,19 @@ Function menu()
 			;Draw
 			y=in_input(0)
 			For Ttbt.Ttbt=Each Ttbt
-				If (y+20)>0 And y<set_scry Then
+				If (y+20)>0 And y<uiHeight Then
 					If Left(Ttbt\txt$,1)="!" Then
-						bmpf_txt_c(set_scrx/2,y,Mid(Ttbt\txt$,4,-1),Int(Mid(Ttbt\txt$,2,1)))
+						bmpf_txt_c(uiWidth/2,y,Mid(Ttbt\txt$,4,-1),Int(Mid(Ttbt\txt$,2,1)))
 					Else
-						bmpf_txt_c(set_scrx/2,y,Ttbt\txt$)
+						bmpf_txt_c(uiWidth/2,y,Ttbt\txt$)
 					EndIf
 				EndIf
 				y=y+20
 			Next
-			If y<0 Then in_input(0)=set_scry
+			If y<0 Then in_input(0)=uiHeight
 			
 			;Quit Button
-			If gui_button(5,(set_scry)-50,sm$(131),1,Cicon_x) Then
+			If gui_button(5,(uiHeight)-50,sm$(131),1,Cicon_x) Then
 				menu_set(Cmenu_main)
 			EndIf
 		

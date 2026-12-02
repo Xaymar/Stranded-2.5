@@ -1308,7 +1308,7 @@ Function parse_commands(jumptosemi=1,internal=0)
 		;watertexture
 		Case "watertexture"
 			path$=params()							;Path
-			If gfx_waterimg_custom<>0 Then FreeImage gfx_waterimg_custom
+			If gfx_waterimg_custom<>0 Then UiFreeImage gfx_waterimg_custom
 			gfx_waterimg_custom=0
 			gfx_waterimg_custom=load_image(path$)
 			If gfx_waterimg_custom<>0 Then
@@ -1317,13 +1317,13 @@ Function parse_commands(jumptosemi=1,internal=0)
 						ResizeImage gfx_waterimg_custom,TextureWidth(gfx_water),TextureHeight(gfx_water)
 					EndIf
 				EndIf
-				SetBuffer TextureBuffer(gfx_water)
-				DrawBlock gfx_waterimg_custom,0,0
+				UiSetBuffer TextureBuffer(gfx_water)
+				UiDrawBlock gfx_waterimg_custom,0,0
 				GetColor 0,0
 				env_wcol(0)=255-ColorRed()
 				env_wcol(1)=255-ColorGreen()
 				env_wcol(2)=255-ColorBlue()
-				SetBuffer BackBuffer()
+				UiSetBuffer BackBuffer()
 			Else
 				parse_error("unable to load water texture '"+path$+"'")
 			EndIf
@@ -2179,7 +2179,7 @@ Function parse_commands(jumptosemi=1,internal=0)
 			EndIf
 			id=set_item(-1,typ,EntityX(cam),EntityY(cam),EntityZ(cam),count)
 			store_item(id,Cclass_unit,1)
-			p_add2d(set_scrx/2,set_scry/2,-2,typ)
+			p_add2d(uiWidth/2,uiHeight/2,-2,typ)
 			if_msg(ss$(sm$(180),Ditem_name$(typ),(count)),Cbmpf_green)
 			sfx sfx_collect
 		
@@ -2567,7 +2567,7 @@ Function parse_commands(jumptosemi=1,internal=0)
 			If id>=0 And id<39 Then
 				;Setup interface image
 				If in_siimg(id)<>0 Then
-					FreeImage in_siimg(id)
+					UiFreeImage in_siimg(id)
 					in_siimg(id)=0
 				EndIf
 				parse_comma(1)
@@ -2631,11 +2631,11 @@ Function parse_commands(jumptosemi=1,internal=0)
 		;Clickscreen
 		Case "cscr"
 			If in_clickscreenimage<>0 Then
-				FreeImage in_clickscreenimage
+				UiFreeImage in_clickscreenimage
 				in_clickscreenimage=0
 			EndIf
 			For Tcscr.Tcscr=Each Tcscr
-				If Tcscr\image<>0 Then FreeImage Tcscr\image
+				If Tcscr\image<>0 Then UiFreeImage Tcscr\image
 				Delete Tcscr
 			Next
 			in_clickscreenx=1
@@ -5349,8 +5349,8 @@ Function parse_commands(jumptosemi=1,internal=0)
 			p_return$=0
 			class$=param()
 			Select class$
-				Case "xres" p_return$=set_scrx
-				Case "yres" p_return$=set_scry
+				Case "xres" p_return$=uiWidth
+				Case "yres" p_return$=uiHeight
 				Case "depth" p_return$=set_scrbit
 				Case "debug" p_return$=set_debug
 				Case "viewrange" p_return$=set_viewrange

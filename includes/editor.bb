@@ -44,7 +44,7 @@ Function editor()
 	Else
 		
 		ClsColor 0,0,0
-		Cls
+		UiCls
 	
 	EndIf
 	
@@ -68,7 +68,7 @@ Function editor()
 	;### Mouse
 	If in_mrelease(1) Then in_turnh=0
 	If (in_mx>210 Or in_editor_sidebar=0 ) And m_menu=0 Then
-		If in_mx>37 Or in_my<set_scry-37 Then
+		If in_mx>37 Or in_my<uiHeight-37 Then
 		
 			;Rotate Cam
 			If in_mdown(2)=1 Then
@@ -95,7 +95,7 @@ Function editor()
 				RotateEntity in_turnh,EntityPitch(in_turnh),EntityYaw(in_turnh)-(in_mxs#*f#),EntityRoll(in_turnh)
 				CameraProject cam,EntityX(in_turnh),EntityY(in_turnh),EntityZ(in_turnh)
 				MoveMouse ProjectedX(),ProjectedY()
-				in_mx=MouseX():in_my=MouseY()
+				in_mx=UiFromScreen(MouseX())-uiActiveX:in_my=UiFromScreen(MouseY())-uiActiveY
 				drawaxes(in_turnh,20)
 			EndIf
 			
@@ -117,7 +117,7 @@ Function editor()
 			;Perform Pick!
 			If x=1 Then
 				in_pe=0
-				CameraPick(cam,in_mx,in_my)
+				UiCameraPick(cam,in_mx,in_my)
 				in_px#=PickedX()
 				in_py#=PickedY()
 				in_pz#=PickedZ()
@@ -133,7 +133,7 @@ Function editor()
 	;### Menu (SIDEBAR)
 	If in_editor_sidebar=1 Then
 	
-		DrawImage gfx_sidebar,0,0
+		UiDrawImage gfx_sidebar,0,0
 		
 		;Main Options (New,Load,Save,Settings,Quit)
 		If gui_ibutton(5,5,Cicon_new,se$(1)+"...") Then editor_setmenu(Cmenu_ed_new)
@@ -142,8 +142,8 @@ Function editor()
 		If gui_ibutton(5+37+37+37,5,Cicon_options,se$(4)+"...") Then editor_setmenu(Cmenu_ed_settings)
 		If gui_ibutton(5+37+37+37+37,5,Cicon_x,se$(5)+"...") Then editor_setmenu(Cmenu_ed_quit)
 		
-		DrawImage gfx_border(1),-40,32+5+5
-		DrawImage gfx_border(0),194,32+5+5
+		UiDrawImage gfx_border(1),-40,32+5+5
+		UiDrawImage gfx_border(0),194,32+5+5
 		
 		;Sections (Terrain,Objects,Units,Items,Infos)
 		If gui_opt(5,63,se$(6),0,0) Then editor_setmode(0)
@@ -170,8 +170,8 @@ Function editor()
 		EndIf
 		
 		;Borders
-		DrawImage gfx_border(1),-40,165
-		DrawImage gfx_border(0),194,165
+		UiDrawImage gfx_border(1),-40,165
+		UiDrawImage gfx_border(0),194,165
 		
 	EndIf
 	
@@ -203,11 +203,11 @@ Function editor()
 				If gui_ibutton(5+37+37,186+37+37,Cicon_border,se$(21),m_menu=0) Then e_terrainborder(TerrainHeight(ter,0,0))
 				
 				;Terrain Instant Editing Brush
-				Color 56,34,0
+				UiColor 56,34,0
 				size=10+(in_edbrush)
-				Oval 100-1-size/2,380-1-size/2, size+2,size+2,1
-				Color 0,0,0
-				Oval 100-size/2,380-size/2, size,size,1
+				UiOval 100-1-size/2,380-1-size/2, size+2,size+2,1
+				UiColor 0,0,0
+				UiOval 100-size/2,380-size/2, size,size,1
 				over=0
 				If in_mx>5 Then
 					If in_mx<200 Then
@@ -278,7 +278,7 @@ Function editor()
 				;EntityColor TCp\h,0,255,0
 				;EntityOrder TCp\h,-1
 				;Brush 2D Visualization
-				Color 0,Abs(255.*Cos(in_ca#)),0
+				UiColor 0,Abs(255.*Cos(in_ca#)),0
 				For i=(10.*(in_ca#/360.)) To 360 Step 10
 					visx1#=in_px#+(Sin(i)*(Cworld_size*(in_edbrush+1)))
 					visz1#=in_pz#+(Cos(i)*(Cworld_size*(in_edbrush+1)))
@@ -287,14 +287,14 @@ Function editor()
 					visz2#=in_pz#+(Cos(i+5)*(Cworld_size*(in_edbrush+1)))
 					visy2#=e_tery(visx2#,visz2#)
 					CameraProject(cam,visx1#,visy1#,visz1#)
-					lx1=ProjectedX()
+					lx1=UiProjectedX()
 					If lx1>210 Or in_editor_sidebar=0 Then
-						ly1=ProjectedY()
+						ly1=UiProjectedY()
 						CameraProject(cam,visx2#,visy2#,visz2#)
-						lx2=ProjectedX()
+						lx2=UiProjectedX()
 						If lx2>210 Or in_editor_sidebar=0 Then
-							ly2=ProjectedY()
-							Line lx1,ly1,lx2,ly2
+							ly2=UiProjectedY()
+							UiLine lx1,ly1,lx2,ly2
 						EndIf
 					EndIf
 				Next
@@ -380,7 +380,7 @@ Function editor()
 					j=j+1
 					If j>in_object_scr Then
 						If in_editor_sidebar=1 Then
-							DrawBlock gfx_if_itemback,5+x,223+y
+							UiDrawBlock gfx_if_itemback,5+x,223+y
 							If gui_iconbox(5+x,223+y,Dobject_iconh(i),Dobject_name$(i)+" ("+i+")",i=in_object_sel) Then
 								;p_pixelizeeat(5+x,223+y,Dobject_iconh(i))
 								in_object_sel=i
@@ -405,7 +405,7 @@ Function editor()
 						in_object_scr=in_object_scr-4
 						If in_object_scr<0 Then in_object_scr=0
 					EndIf
-					DrawBlock gfx_scrollspace,194,223
+					UiDrawBlock gfx_scrollspace,194,223
 					in_object_scr=gui_scrollbar(158+16,228,528-228,Ceil(ed_current_c/4.),in_object_scr/4,28/4)*4
 					If gui_ibutton(5+37+37+37+37,538,Cicon_down,sm$(30),tmp_slideend) Then
 						in_object_scr=in_object_scr+4
@@ -499,7 +499,7 @@ Function editor()
 					j=j+1
 					If j>in_unit_scr Then
 						If in_editor_sidebar=1 Then
-							DrawBlock gfx_if_itemback,5+x,223+y
+							UiDrawBlock gfx_if_itemback,5+x,223+y
 							If gui_iconbox(5+x,223+y,Dunit_iconh(i),Dunit_name$(i)+" ("+i+")",i=in_unit_sel) Then
 								;p_pixelizeeat(5+x,223+y,Dunit_iconh(i))
 								in_unit_sel=i
@@ -525,7 +525,7 @@ Function editor()
 						in_unit_scr=in_unit_scr-4
 						If in_unit_scr<0 Then in_unit_scr=0
 					EndIf
-					DrawBlock gfx_scrollspace,194,223
+					UiDrawBlock gfx_scrollspace,194,223
 					in_unit_scr=gui_scrollbar(158+16,228,528-228,ed_current_c/4,in_unit_scr/4,28/4)*4
 					If gui_ibutton(5+37+37+37+37,538,Cicon_down,sm$(30),tmp_slideend) Then
 						in_unit_scr=in_unit_scr+4
@@ -607,7 +607,7 @@ Function editor()
 					j=j+1
 					If j>in_item_scr Then
 						If in_editor_sidebar=1 Then
-							DrawBlock gfx_if_itemback,5+x,223+y
+							UiDrawBlock gfx_if_itemback,5+x,223+y
 							If gui_iconbox(5+x,223+y,Ditem_iconh(i),Ditem_name$(i)+" ("+i+")",i=in_item_sel) Then
 								;p_pixelizeeat(5+x,223+y,Ditem_iconh(i))
 								in_item_sel=i
@@ -632,7 +632,7 @@ Function editor()
 						in_item_scr=in_item_scr-4
 						If in_item_scr<0 Then in_item_scr=0
 					EndIf
-					DrawBlock gfx_scrollspace,194,223
+					UiDrawBlock gfx_scrollspace,194,223
 					in_item_scr=gui_scrollbar(158+16,228,528-228,ed_current_c/4,in_item_scr/4,28/4)*4
 					If gui_ibutton(5+37+37+37+37,538,Cicon_down,sm$(30),tmp_slideend) Then
 						in_item_scr=in_item_scr+4
@@ -711,14 +711,14 @@ Function editor()
 					j=j+1
 					If j>in_info_scr Then
 						If in_editor_sidebar=1 Then
-							DrawBlock gfx_if_itemback,5+x,223+y
+							UiDrawBlock gfx_if_itemback,5+x,223+y
 							If gui_iconbox(5+x,223+y,0,Dinfo_name$(i)+" ("+i+")",i=in_info_sel) Then
 								in_info_sel=i
 								editor_setdummy(Cclass_info,i)
 								in_frapdown=0
 								in_fraph=0
 							EndIf
-							DrawImage gfx_icons,5+x+4,223+y+4,(Dinfo_frame(i))
+							UiDrawImage gfx_icons,5+x+4,223+y+4,(Dinfo_frame(i))
 						EndIf
 						x=x+45
 						If x>=180 Then
@@ -736,7 +736,7 @@ Function editor()
 						in_info_scr=in_info_scr-4
 						If in_info_scr<0 Then in_info_scr=0
 					EndIf
-					DrawBlock gfx_scrollspace,194,223
+					UiDrawBlock gfx_scrollspace,194,223
 					in_info_scr=gui_scrollbar(158+16,228,528-228,ed_current_c/4,in_info_scr/4,28/4)*4
 					If gui_ibutton(5+37+37+37+37,538,Cicon_down,sm$(30),tmp_slideend) Then
 						in_info_scr=in_info_scr+4
@@ -818,12 +818,12 @@ Function editor()
 					j=j+1
 					If j>in_state_scr Then
 						If in_editor_sidebar=1 Then
-							DrawBlock gfx_if_itemback,5+x,223+y
+							UiDrawBlock gfx_if_itemback,5+x,223+y
 							If gui_iconbox(5+x,223+y,0,Dstate_name$(i)+" ("+i+")",i=in_state_sel) Then
 								in_state_sel=i
 							EndIf
-							DrawImage gfx_states,5+x+10,223+y+10,(Dstate_frame(i))
-							DrawImage gfx_state,5+x+10,223+y+10,in_statefxf
+							UiDrawImage gfx_states,5+x+10,223+y+10,(Dstate_frame(i))
+							UiDrawImage gfx_state,5+x+10,223+y+10,in_statefxf
 						EndIf
 						x=x+45
 						If x>=180 Then
@@ -845,7 +845,7 @@ Function editor()
 				If gui_ibutton(5+37+37+37+37,538,Cicon_down,sm$(30),y>=315) Then
 					in_state_scr=in_state_scr+4
 				EndIf
-				DrawBlock gfx_scrollspace,194,223
+				UiDrawBlock gfx_scrollspace,194,223
 				If m_menu=0 Then
 					in_state_scr=gui_scrollbar(158+16,228,528-228,state_count/4,in_state_scr/4,28/4)*4
 				EndIf
@@ -860,12 +860,12 @@ Function editor()
 	If in_editor_sidebar=1 Then	
 		;Hide Sidebar
 		;If gui_ibutton(5+73,set_scry-37,Cicon_dec,se$(217)) Then
-		If gui_txtb(5,set_scry-18,se$(217)) Then
+		If gui_txtb(5,uiHeight-18,se$(217)) Then
 			in_editor_sidebar=0
 		EndIf
 	Else
 		;Show Sidebar
-		If gui_ibutton(5,set_scry-37,Cicon_inc,se$(218)) Then
+		If gui_ibutton(5,uiHeight-37,Cicon_inc,se$(218)) Then
 			in_editor_sidebar=1
 		EndIf
 	EndIf
@@ -923,11 +923,11 @@ Function editor()
 	If m_menu=0 Then
 		;Over Info
 		If in_edoverinfo$<>"" Then
-			bmpf_txt(212,set_scry-17-12,in_edoverinfo$,Cbmpf_tiny)
+			bmpf_txt(212,uiHeight-17-12,in_edoverinfo$,Cbmpf_tiny)
 		EndIf
 	
 		;Cam Info
-		bmpf_txt(212,set_scry-17,"Camera Position (X: "+Int(EntityX(cam))+" | Y: "+Int(EntityY(cam))+" | Z: "+Int(EntityZ(cam))+" ) Angle (Yaw: "+Int(EntityYaw(cam))+" )",Cbmpf_tiny)
+		bmpf_txt(212,uiHeight-17,"Camera Position (X: "+Int(EntityX(cam))+" | Y: "+Int(EntityY(cam))+" | Z: "+Int(EntityZ(cam))+" ) Angle (Yaw: "+Int(EntityYaw(cam))+" )",Cbmpf_tiny)
 	EndIf
 	
 			

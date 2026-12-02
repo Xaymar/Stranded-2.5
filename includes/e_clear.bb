@@ -70,10 +70,10 @@ Function e_clear()
 		env_sea2=0
 	EndIf
 	If gfx_waterimg_custom<>0 Then
-		FreeImage gfx_waterimg_custom
-		SetBuffer TextureBuffer(gfx_water)
-		DrawBlock gfx_waterimg,0,0
-		SetBuffer BackBuffer()
+		UiFreeImage gfx_waterimg_custom
+		UiSetBuffer TextureBuffer(gfx_water)
+		UiDrawBlock gfx_waterimg,0,0
+		UiSetBuffer BackBuffer()
 		gfx_waterimg_custom=0
 	EndIf
 	env_wcol(0)=220
@@ -212,7 +212,7 @@ Function e_clear()
 	EndIf
 	Dim seq_msg$(2,1)
 	If seq_img<>0 Then
-		FreeImage seq_img
+		UiFreeImage seq_img
 		seq_img=0
 	EndIf
 	seq_flw_class=0
@@ -317,11 +317,11 @@ Function e_clear()
 	in_blockclose=0
 	in_jumprehit=0
 	If in_clickscreenimage<>0 Then
-		FreeImage in_clickscreenimage
+		UiFreeImage in_clickscreenimage
 		in_clickscreenimage=0
 	EndIf
 	For Tcscr.Tcscr=Each Tcscr
-		If Tcscr\image<>0 Then FreeImage Tcscr\image
+		If Tcscr\image<>0 Then UiFreeImage Tcscr\image
 		Delete Tcscr
 	Next
 	
@@ -356,7 +356,7 @@ Function e_clear()
 	
 	;Map Image
 	If map_mapimage<>0 Then
-		FreeImage map_mapimage
+		UiFreeImage map_mapimage
 		map_mapimage=0
 	EndIf
 	
@@ -422,14 +422,14 @@ Function e_clear()
 	Dim in_sb(9)
 	Dim in_sitxt(19)
 	For i=0 To 39
-		If in_siimg(i)<>0 Then FreeImage in_siimg(i)
+		If in_siimg(i)<>0 Then UiFreeImage in_siimg(i)
 	Next
 	Dim in_siimg(39)
 	
 	;Bmpf Scroll Images
 	For Tbmpf_img.Tbmpf_img=Each Tbmpf_img
 		If Tbmpf_img\h<>0 Then
-			FreeImage Tbmpf_img\h
+			UiFreeImage Tbmpf_img\h
 		EndIf
 		Delete Tbmpf_img
 	Next

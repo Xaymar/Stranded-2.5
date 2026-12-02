@@ -51,7 +51,7 @@ Function save_map(path$,mode$,pw$,s_skills=1,s_items=1,s_vars=1,s_diary=1,s_stat
 	
 	;Image
 	save_map_image(mode$)
-	SetBuffer ImageBuffer(map_image)
+	UiSetBuffer ImageBuffer(map_image)
 	LockBuffer ImageBuffer(map_image)
 	For x=0 To 96-1
 		For y=0 To 72-1
@@ -62,7 +62,7 @@ Function save_map(path$,mode$,pw$,s_skills=1,s_items=1,s_vars=1,s_diary=1,s_stat
 		Next
 	Next
 	UnlockBuffer ImageBuffer(map_image)
-	SetBuffer BackBuffer()
+	UiSetBuffer BackBuffer()
 	
 	;Password Header
 	Local pwkey=Rand(5,250)
@@ -99,7 +99,7 @@ Function save_map(path$,mode$,pw$,s_skills=1,s_items=1,s_vars=1,s_diary=1,s_stat
 	bmpf_loadscreen(s$(11),20)
 	h=TextureHeight(ter_tex_color)						;Colortexture Size
 	WriteInt(stream,h)
-	SetBuffer TextureBuffer(ter_tex_color)
+	UiSetBuffer TextureBuffer(ter_tex_color)
 	LockBuffer TextureBuffer(ter_tex_color)
 	For x=0 To h-1
 		For y=0 To h-1
@@ -110,7 +110,7 @@ Function save_map(path$,mode$,pw$,s_skills=1,s_items=1,s_vars=1,s_diary=1,s_stat
 		Next
 	Next
 	UnlockBuffer TextureBuffer(ter_tex_color)
-	SetBuffer BackBuffer()
+	UiSetBuffer BackBuffer()
 	
 	;Heightmap
 	bmpf_loadscreen(s$(12),30)
@@ -415,7 +415,7 @@ Function save_map_image(mode$)
 	o1#=EntityPitch(cam)
 	o2#=EntityYaw(cam)
 	;Create Image
-	If map_image<>0 Then FreeImage(map_image)
+	If map_image<>0 Then UiFreeImage(map_image)
 	map_image=CreateImage(set_scrx,set_scry)
 	;Get Previewimage Info
 	If mode$="map" Then
@@ -451,10 +451,10 @@ Function save_map_image(mode$)
 		If ImageWidth(pvimg)<>96 Or ImageHeight(pvimg)<>72 Then
 			ResizeImage pvimg,96,72
 		EndIf
-		SetBuffer ImageBuffer(map_image)
-		DrawImage pvimg,0,0
-		SetBuffer BackBuffer()
-		FreeImage pvimg
+		UiSetBuffer ImageBuffer(map_image)
+		UiDrawImage pvimg,0,0
+		UiSetBuffer BackBuffer()
+		UiFreeImage pvimg
 	EndIf
 	PositionEntity cam,ox#,oy#,oz#
 	RotateEntity cam,o1#,o2#,0

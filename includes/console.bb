@@ -10,7 +10,7 @@ Function console()
 	If KeyHit(41) Then con_toggle()
 	;Draw Console
 	If in_console=0 Then Return 0
-	TileBlock gfx_bg(1)
+	UiTileBlock gfx_bg(1)
 	Tcon.Tcon=Last Tcon
 	If in_conscroll>0 Then
 		For i=1 To in_conscroll
@@ -18,7 +18,7 @@ Function console()
 			If Handle(Tcon)=0 Then in_conscroll=in_conscroll-1:Exit
 		Next
 	EndIf
-	For y=(set_scry-40) To 0 Step -15
+	For y=(uiHeight-40) To 0 Step -15
 		If Handle(Tcon)=0 Then Exit
 		If Left(Tcon\txt$,1)="!" Then
 			Bmpf_txt(2,y-2,">",Int(Mid(Tcon\txt$,2,1)))
@@ -51,9 +51,9 @@ Function console()
 	If Left(in_conin$,1)="^" Then in_conin$=Mid(in_conin$,2,-1)
 	;Draw Input
 	If in_cursor Then
-		bmpf_txt(2,set_scry-15,in_conin$+"|",Cbmpf_tiny)
+		bmpf_txt(2,uiHeight-15,in_conin$+"|",Cbmpf_tiny)
 	Else
-		bmpf_txt(2,set_scry-15,in_conin$,Cbmpf_tiny)
+		bmpf_txt(2,uiHeight-15,in_conin$,Cbmpf_tiny)
 	EndIf
 End Function
 

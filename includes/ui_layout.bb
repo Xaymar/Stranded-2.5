@@ -9,8 +9,8 @@
 ; UiWindowEnd moves them back. Anything that has to be on the screen as a whole in between (a message box with its own loop)
 ; uses UiScreenBegin/UiScreenEnd. getinput gives in_mx/in_my relative to the origin in use, so a loop of its own works too.
 
-Const UI_BASE_WIDTH=800					;The resolution the interface coordinates are written for
-Const UI_BASE_HEIGHT=600
+Const UI_LAYOUT_WIDTH=800				;The resolution the interface coordinates are written for
+Const UI_LAYOUT_HEIGHT=600
 Const UI_WINDOW_X=215					;Where the window is at that resolution
 Const UI_WINDOW_RIGHT=795
 Const UI_WINDOW_BOTTOM=595
@@ -28,8 +28,8 @@ Dim uiStackY(UI_ORIGIN_STACK)
 
 ;### Where the window goes for the resolution in use
 Function UpdateUiLayout()
-	uiOriginX=(set_scrx-UI_BASE_WIDTH)/2
-	uiOriginY=(set_scry-UI_BASE_HEIGHT)/2
+	uiOriginX=(uiWidth-UI_LAYOUT_WIDTH)/2
+	uiOriginY=(uiHeight-UI_LAYOUT_HEIGHT)/2
 	If uiOriginX<0 Then uiOriginX=0
 	If uiOriginY<0 Then uiOriginY=0
 End Function

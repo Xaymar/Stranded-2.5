@@ -283,7 +283,6 @@ Global in_editor_dummy						;Dummy Model for Editor
 Global in_editor_buffer						;Editor Image Buffer
 Global in_editor_bufferx					;Buffer X Pos
 Global in_editor_buffery					;Buffer Y Pos
-Global in_editor_bufferz					;Editor Image Buffer Zoomed
 Global in_editor_sidebar					;Editor Sidebar?
 
 Global in_buildsetup_dummy					;Dummy Model for Buildsetup

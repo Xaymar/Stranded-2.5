@@ -383,7 +383,7 @@ Function editor_gencolormap(updatecolorset=1)
 				e_tercol(game_tercol(6,3),game_tercol(7,3),game_tercol(8,3),2)
 		End Select
 	EndIf
-	SetBuffer TextureBuffer(ter_tex_color)
+	UiSetBuffer TextureBuffer(ter_tex_color)
 	Local h#
 	Local a#,r,g,b
 	Local r2,g2,b2
@@ -456,7 +456,7 @@ Function editor_gencolormap(updatecolorset=1)
 		Next
 	Next
 	
-	SetBuffer BackBuffer()
+	UiSetBuffer BackBuffer()
 End Function
 
 
@@ -571,7 +571,7 @@ End Function
 ;############################################ Fill Buffer with Texture
 Function editor_textobuffer(tex)
 	Local size=TextureHeight(tex)
-	If in_editor_buffer<>0 Then FreeImage in_editor_buffer
+	If in_editor_buffer<>0 Then UiFreeImage in_editor_buffer
 	in_editor_buffer=CreateImage(size,size)
 	LockBuffer TextureBuffer(tex)
 	LockBuffer ImageBuffer(in_editor_buffer)
@@ -582,6 +582,7 @@ Function editor_textobuffer(tex)
 	Next
 	UnlockBuffer TextureBuffer(tex)
 	UnlockBuffer ImageBuffer(in_editor_buffer)
+	UiImageChanged(in_editor_buffer)
 End Function
 
 
@@ -603,7 +604,7 @@ End Function
 ;############################################ Buffer to Heightmap
 Function editor_buffertoheightmap()
 	Local size=ImageHeight(in_editor_buffer)
-	SetBuffer ImageBuffer(in_editor_buffer)
+	UiSetBuffer ImageBuffer(in_editor_buffer)
 	LockBuffer ImageBuffer(in_editor_buffer)
 	For x=0 To size-1
 		For y=0 To size-1
@@ -614,14 +615,14 @@ Function editor_buffertoheightmap()
 		Next
 	Next
 	UnlockBuffer ImageBuffer(in_editor_buffer)
-	SetBuffer BackBuffer()
+	UiSetBuffer BackBuffer()
 End Function
 
 
 ;############################################ Heightmap to Buffer
 Function editor_heightmaptobuffer()
 	Local size=TerrainSize(ter)
-	If in_editor_buffer<>0 Then FreeImage in_editor_buffer
+	If in_editor_buffer<>0 Then UiFreeImage in_editor_buffer
 	in_editor_buffer=CreateImage(size,size)
 	LockBuffer ImageBuffer(in_editor_buffer)
 	For x=0 To size-1
@@ -633,12 +634,13 @@ Function editor_heightmaptobuffer()
 		Next
 	Next
 	UnlockBuffer ImageBuffer(in_editor_buffer)
+	UiImageChanged(in_editor_buffer)
 End Function
 
 ;############################################ Grassmap to Buffer
 Function editor_grassmaptobuffer()
 	;Update Grassmap Colors
-	SetBuffer TextureBuffer(ter_tex_color)
+	UiSetBuffer TextureBuffer(ter_tex_color)
 	LockBuffer TextureBuffer(ter_tex_color)
 	For x=0 To grass_mapsize-1
 		For y=0 To grass_mapsize-1
@@ -651,9 +653,9 @@ Function editor_grassmaptobuffer()
 	UnlockBuffer TextureBuffer(ter_tex_color)
 	;Save to Buffer
 	Local size=grass_mapsize
-	If in_editor_buffer<>0 Then FreeImage in_editor_buffer
+	If in_editor_buffer<>0 Then UiFreeImage in_editor_buffer
 	in_editor_buffer=CreateImage(size,size)
-	SetBuffer ImageBuffer(in_editor_buffer)
+	UiSetBuffer ImageBuffer(in_editor_buffer)
 	LockBuffer ImageBuffer(in_editor_buffer)
 	For x=0 To size-1
 		For y=0 To size-1
@@ -669,41 +671,21 @@ Function editor_grassmaptobuffer()
 		Next
 	Next
 	UnlockBuffer ImageBuffer(in_editor_buffer)
-	SetBuffer BackBuffer()
+	UiSetBuffer BackBuffer()
 End Function
 
 
 ;############################################ Buffer Win
 Function editor_bufferwin(x,y,w,h)
 	Local mx,my
-	Color 0,0,0
-	Rect x-1,y-1,w+2,h+2,1
+	UiColor 0,0,0
+	UiRect x-1,y-1,w+2,h+2,1
 	Local size=ImageHeight(in_editor_buffer)
-	;Zoomed or normal?
+	;Zoomed or normal? Zoomed, the part of the buffer is just drawn larger (ui_render.bb)
 	If in_edzoom>1 Then
-		;Setup Zoom Buffer
-		If in_editor_bufferz=0 Then
-			in_editor_bufferz=CreateImage(size*in_edzoom,size*in_edzoom)
-		ElseIf ImageHeight(in_editor_bufferz)<>size*in_edzoom Then
-			FreeImage in_editor_bufferz
-			in_editor_bufferz=CreateImage(size*in_edzoom,size*in_edzoom)
-		EndIf
-		;Zoom!
-		For zx=0 To size
-			For i=0 To in_edzoom
-				CopyRect zx,0,1,size,zx*in_edzoom+i,0,ImageBuffer(in_editor_buffer),ImageBuffer(in_editor_bufferz)
-			Next
-		Next
-		For zy=size To 0 Step -1
-			For i=0 To in_edzoom
-				CopyRect 0,zy,size*in_edzoom,1,0,zy*in_edzoom+i,ImageBuffer(in_editor_bufferz),ImageBuffer(in_editor_bufferz)
-			Next
-		Next
-		;Draw Zoomed
-		DrawBlockRect in_editor_bufferz,x,y,in_editor_bufferx,in_editor_buffery,w,h
+		UiDrawBlockZoomed(in_editor_buffer,x,y,in_editor_bufferx,in_editor_buffery,w,h,in_edzoom)
 	Else
-		;Draw Normal
-		DrawBlockRect in_editor_buffer,x,y,in_editor_bufferx,in_editor_buffery,w,h
+		UiDrawBlockRect in_editor_buffer,x,y,in_editor_bufferx,in_editor_buffery,w,h
 	EndIf
 	;Cache
 	Local brush=in_edbrush
@@ -729,8 +711,8 @@ Function editor_bufferwin(x,y,w,h)
 						in_editor_buffery=in_editor_buffery-in_mys
 					Else
 						in_cursorf=-1
-						Color 255,255,255
-						Oval in_mx-((brush/2)*in_edzoom),in_my-((brush/2)*in_edzoom),brush*in_edzoom,brush*in_edzoom,0
+						UiColor 255,255,255
+						UiOval in_mx-((brush/2)*in_edzoom),in_my-((brush/2)*in_edzoom),brush*in_edzoom,brush*in_edzoom,0
 					EndIf
 					
 					;Stuff
@@ -786,7 +768,7 @@ End Function
 ;############################################ Buffer Paint
 Function editor_bufferpaint(x,y,size,r,g,b,spray=0,a#)
 	Local bsize=ImageHeight(in_editor_buffer)
-	SetBuffer ImageBuffer(in_editor_buffer)
+	UiSetBuffer ImageBuffer(in_editor_buffer)
 	LockBuffer ImageBuffer(in_editor_buffer)
 	Local rad=size/2
 	Local sx=x-rad
@@ -826,13 +808,13 @@ Function editor_bufferpaint(x,y,size,r,g,b,spray=0,a#)
 		Next
 	Next
 	UnlockBuffer ImageBuffer(in_editor_buffer)
-	SetBuffer BackBuffer()
+	UiSetBuffer BackBuffer()
 End Function
 
 
 ;############################################ Buffer Getcolor
 Function editor_buffergetcolor(x,y)
-	SetBuffer ImageBuffer(in_editor_buffer)	
+	UiSetBuffer ImageBuffer(in_editor_buffer)	
 	GetColor x,y
 	r=ColorRed()
 	g=ColorGreen()
@@ -846,13 +828,13 @@ Function editor_buffergetcolor(x,y)
 		in_slider(0)=Float(r)/2.55
 	EndIf
 	
-	SetBuffer BackBuffer()
+	UiSetBuffer BackBuffer()
 End Function
 
 ;############################################ Buffer Gamma
 Function editor_buffergamma(x,y,size,mode,power#=10.)
 	Local bsize=ImageHeight(in_editor_buffer)
-	SetBuffer ImageBuffer(in_editor_buffer)
+	UiSetBuffer ImageBuffer(in_editor_buffer)
 	LockBuffer ImageBuffer(in_editor_buffer)
 	Local rad=size/2
 	Local sx=x-rad
@@ -905,14 +887,14 @@ Function editor_buffergamma(x,y,size,mode,power#=10.)
 		Next
 	Next
 	UnlockBuffer ImageBuffer(in_editor_buffer)
-	SetBuffer BackBuffer()
+	UiSetBuffer BackBuffer()
 End Function
 
 
 ;############################################ Buffer Paint Grassmap
 Function editor_bufferpaintgrassmap(x,y,size)
 	Local bsize=ImageHeight(in_editor_buffer)
-	SetBuffer ImageBuffer(in_editor_buffer)
+	UiSetBuffer ImageBuffer(in_editor_buffer)
 	LockBuffer ImageBuffer(in_editor_buffer)
 	Local rad=size/2
 	Local sx=x-rad
@@ -956,7 +938,7 @@ Function editor_bufferpaintgrassmap(x,y,size)
 		Next
 	Next
 	UnlockBuffer ImageBuffer(in_editor_buffer)
-	SetBuffer BackBuffer()
+	UiSetBuffer BackBuffer()
 End Function
 
 
@@ -1043,7 +1025,7 @@ End Function
 ;############################################ Editor Range
 Function editor_range(rx#,ry#,rz#,range)
 	If range=0 Then Return
-	Color 0,Abs(255.*Cos(in_ca#)),0
+	UiColor 0,Abs(255.*Cos(in_ca#)),0
 	Local lx1,ly1,lx2,ly2
 	Local p=CreatePivot()
 	For i=(20.*(in_ca#/360.)) To 360 Step 20
@@ -1051,19 +1033,19 @@ Function editor_range(rx#,ry#,rz#,range)
 		RotateEntity p,0,i,0
 		MoveEntity p,0,0,range
 		CameraProject(cam,EntityX(p),EntityY(p),EntityZ(p))
-		lx1=ProjectedX()
+		lx1=UiProjectedX()
 		If lx1>210 Then
-			ly1=ProjectedY()
+			ly1=UiProjectedY()
 			If ly1>0 Then
 				PositionEntity p,rx#,ry#,rz#
 				RotateEntity p,0,i+5,0
 				MoveEntity p,0,0,range
 				CameraProject(cam,EntityX(p),EntityY(p),EntityZ(p))
-				lx2=ProjectedX()
+				lx2=UiProjectedX()
 				If lx2>210 Then
-					ly2=ProjectedY()
+					ly2=UiProjectedY()
 					If ly2>0 Then
-						Line lx1,ly1,lx2,ly2
+						UiLine lx1,ly1,lx2,ly2
 					EndIf
 				EndIf
 			EndIf
@@ -1085,7 +1067,7 @@ Function editor_paintcm(x3d#,z3d#,size,r,g,b)
 	
 	;Paint
 	Local bsize=Int(sc2d#)
-	SetBuffer TextureBuffer(ter_tex_color)
+	UiSetBuffer TextureBuffer(ter_tex_color)
 	LockBuffer TextureBuffer(ter_tex_color)
 	Local rad=size/2
 	Local sx=x-rad
@@ -1124,7 +1106,7 @@ Function editor_paintcm(x3d#,z3d#,size,r,g,b)
 		Next
 	Next
 	UnlockBuffer TextureBuffer(ter_tex_color)
-	SetBuffer BackBuffer()	
+	UiSetBuffer BackBuffer()	
 End Function
 
 

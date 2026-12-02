@@ -36,6 +36,7 @@ Include "includes\load_functions.bb"		;Load Functions
 Include "includes\display.bb"				;Display Modes (before the settings, which fill its globals)
 Include "includes\transparency.bb"			;Order Independent Transparency and Soft Edges (before the settings)
 Include "includes\ui_layout.bb"			;Interface Layout for any Resolution
+Include "includes\ui_render.bb"			;Interface drawn in 3D, scaled from 1920x1080
 Include "includes\load_settings.bb"			;Load Settings
 Include "includes\load_strings.bb"			;Load Strings
 Include "includes\load_setup.bb"			;Load & Setup Graphics, Title, Camera, Random
@@ -234,7 +235,7 @@ While Not m_performquit
 	;Everywhere
 	gframe=gframe+1
 	console()
-	Flip
+	UiFlip
 	
 Wend
 

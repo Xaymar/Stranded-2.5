@@ -756,7 +756,7 @@ Function draw_item()
 	If EntityInView(Titem\h,cam) Then
 		;Name
 		CameraProject(cam,EntityX(Titem\h),EntityY(Titem\h),EntityZ(Titem\h))
-		bmpf_txt_c(ProjectedX(),ProjectedY()-30,"#"+Titem\id+" "+Ditem_name$(Titem\typ)+" "+Titem\count+"x",Cbmpf_tiny)
+		bmpf_txt_c(UiProjectedX(),UiProjectedY()-30,"#"+Titem\id+" "+Ditem_name$(Titem\typ)+" "+Titem\count+"x",Cbmpf_tiny)
 		;Free Rotation and Position
 		If KeyHit(57) Then
 			in_fraph=Titem\h
@@ -955,8 +955,8 @@ Function frap_item()
 	Local ry#=EntityY(h)
 	Local rz#=EntityZ(h)
 	CameraProject(cam,rx#,ry#,rz#)
-	Local rx2d=ProjectedX()
-	Local ry2d=ProjectedY()
+	Local rx2d=UiProjectedX()
+	Local ry2d=UiProjectedY()
 	Local px
 	Local py
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
@@ -970,24 +970,24 @@ Function frap_item()
 			If ry2d>0 Then
 				
 				;(1) Red Pitch
-				Color 255,0,0
+				UiColor 255,0,0
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,size#,0,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=ProjectedX()
-				py=ProjectedY()
+				px=UiProjectedX()
+				py=UiProjectedY()
 				If px>210 Then
 					If py>0 Then
 				
-						Line rx2d,ry2d,px,py
-						DrawImage gfx_ex,px,py
+						UiLine rx2d,ry2d,px,py
+						UiDrawImage gfx_ex,px,py
 						
 						If in_frapdown=0 Then
 							If in_mx>px-5 Then
 								If in_my>py-5 Then
 									If in_mx<px+5 Then
 										If in_my<py+5 Then
-											DrawImage gfx_esel,px,py
+											UiDrawImage gfx_esel,px,py
 											If in_mdown(1) Then
 												in_mx=px
 												in_mxo=in_mx
@@ -1002,7 +1002,7 @@ Function frap_item()
 								EndIf
 							EndIf
 						ElseIf in_frapdown=1 Then
-							DrawImage gfx_esel,px,py
+							UiDrawImage gfx_esel,px,py
 							If in_mdown(1) Then
 								in_mx=px
 								in_mxo=in_mx
@@ -1018,24 +1018,24 @@ Function frap_item()
 				EndIf
 					
 				;(2) Green Yaw
-				Color 0,255,0
+				UiColor 0,255,0
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,0,size#,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=ProjectedX()
-				py=ProjectedY()
+				px=UiProjectedX()
+				py=UiProjectedY()
 				If px>(in_editor_sidebar*210) Then
 					If py>0 Then
 				
-						Line rx2d,ry2d,px,py
-						DrawImage gfx_ey,px,py
+						UiLine rx2d,ry2d,px,py
+						UiDrawImage gfx_ey,px,py
 						
 						If in_frapdown=0 Then
 							If in_mx>px-5 Then
 								If in_my>py-5 Then
 									If in_mx<px+5 Then
 										If in_my<py+5 Then
-											DrawImage gfx_esel,px,py
+											UiDrawImage gfx_esel,px,py
 											If in_mdown(1) Then
 												in_mx=px
 												in_mxo=in_mx
@@ -1050,7 +1050,7 @@ Function frap_item()
 								EndIf
 							EndIf
 						ElseIf in_frapdown=2 Then
-							DrawImage gfx_esel,px,py
+							UiDrawImage gfx_esel,px,py
 							If in_mdown(1) Then
 								in_mx=px
 								in_mxo=in_mx
@@ -1066,24 +1066,24 @@ Function frap_item()
 				EndIf
 				
 				;(3) Blue Roll
-				Color 0,0,255
+				UiColor 0,0,255
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,0,0,size#
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=ProjectedX()
-				py=ProjectedY()
+				px=UiProjectedX()
+				py=UiProjectedY()
 				If px>(in_editor_sidebar*210) Then
 					If py>0 Then
 						
-						Line rx2d,ry2d,px,py
-						DrawImage gfx_ez,px,py
+						UiLine rx2d,ry2d,px,py
+						UiDrawImage gfx_ez,px,py
 						
 						If in_frapdown=0 Then
 							If in_mx>px-5 Then
 								If in_my>py-5 Then
 									If in_mx<px+5 Then
 										If in_my<py+5 Then
-											DrawImage gfx_esel,px,py
+											UiDrawImage gfx_esel,px,py
 											If in_mdown(1) Then
 												in_mx=px
 												in_mxo=in_mx
@@ -1098,7 +1098,7 @@ Function frap_item()
 								EndIf
 							EndIf
 						ElseIf in_frapdown=3 Then
-							DrawImage gfx_esel,px,py
+							UiDrawImage gfx_esel,px,py
 							If in_mdown(1) Then
 								in_mx=px
 								in_mxo=in_mx
@@ -1116,14 +1116,14 @@ Function frap_item()
 				;(4) Green Center Position
 				px=rx2d
 				py=ry2d
-				DrawImage gfx_ey,px,py
+				UiDrawImage gfx_ey,px,py
 				
 				If in_frapdown=0 Then
 					If in_mx>px-5 Then
 						If in_my>py-5 Then
 							If in_mx<px+5 Then
 								If in_my<py+5 Then
-									DrawImage gfx_esel,px,py
+									UiDrawImage gfx_esel,px,py
 									If in_mdown(1) Then
 										in_mx=px
 										in_mxo=in_mx
@@ -1144,7 +1144,7 @@ Function frap_item()
 						EndIf
 					EndIf
 				ElseIf in_frapdown=4 Then
-					DrawImage gfx_esel,px,py
+					UiDrawImage gfx_esel,px,py
 					If in_mdown(1) Then
 						in_mx=px
 						in_mxo=in_mx
@@ -1165,7 +1165,7 @@ Function frap_item()
 				;Name
 				If in_frapdown=0 Then
 					CameraProject(cam,EntityX(Titem\h),EntityY(Titem\h),EntityZ(Titem\h))
-					bmpf_txt_c(ProjectedX(),ProjectedY()-30,"#"+Titem\id+" "+Ditem_name$(Titem\typ),Cbmpf_tiny)
+					bmpf_txt_c(UiProjectedX(),UiProjectedY()-30,"#"+Titem\id+" "+Ditem_name$(Titem\typ),Cbmpf_tiny)
 				EndIf
 				
 				;Info
