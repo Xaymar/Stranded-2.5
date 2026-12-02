@@ -34,6 +34,7 @@ Include "includes\load_commandline.bb"		;Load Commandline
 Include "includes\user_folders.bb"			;Folders of the user for settings, saves and caches
 Include "includes\load_functions.bb"		;Load Functions
 Include "includes\display.bb"				;Display Modes (before the settings, which fill its globals)
+Include "includes\transparency.bb"			;Order Independent Transparency and Soft Edges (before the settings)
 Include "includes\ui_layout.bb"			;Interface Layout for any Resolution
 Include "includes\load_settings.bb"			;Load Settings
 Include "includes\load_strings.bb"			;Load Strings

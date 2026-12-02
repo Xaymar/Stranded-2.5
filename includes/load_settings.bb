@@ -57,6 +57,7 @@ Function load_settings()
 		set_hwmultitex=1
 		set_mb=1
 		set_mb_alpha#=0.35
+		transparencyQuality=TRANSPARENCY_NORMAL
 	Else
 		;Load
 		ReadLine(stream)
@@ -84,6 +85,8 @@ Function load_settings()
 		;Added by Stranded 2.5; older files end before it and get fullscreen
 		windowModeChoice=Int(ReadLine(stream))
 		If Not IsWindowMode(windowModeChoice) Then windowModeChoice=WINDOW_MODE_FULLSCREEN
+		;Added by Stranded 2.5; older files end before it and get Normal
+		transparencyQuality=ValidTransparencyQuality(Int(ReadLine(stream)))
 		CloseFile(stream)
 	EndIf
 	
@@ -159,9 +162,12 @@ Function save_settings()
 	WriteLine(stream,set_mb)
 	WriteLine(stream,set_mb_alpha#)
 	WriteLine(stream,windowModeChoice)
+	WriteLine(stream,transparencyQuality)
 	CloseFile(stream)
 	
 	;Setup
+	
+	;Order Independent Transparency: applied before the next frame (PostFxBegin)
 	
 	;Viewrange
 	Select set_viewrange
