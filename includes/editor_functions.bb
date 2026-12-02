@@ -768,7 +768,7 @@ End Function
 ;############################################ Buffer Paint
 Function editor_bufferpaint(x,y,size,r,g,b,spray=0,a#)
 	Local bsize=ImageHeight(in_editor_buffer)
-	UiSetBuffer ImageBuffer(in_editor_buffer)
+	SetBuffer ImageBuffer(in_editor_buffer)		;Not UiSetBuffer: only the part painted is copied to the texture again
 	LockBuffer ImageBuffer(in_editor_buffer)
 	Local rad=size/2
 	Local sx=x-rad
@@ -808,13 +808,14 @@ Function editor_bufferpaint(x,y,size,r,g,b,spray=0,a#)
 		Next
 	Next
 	UnlockBuffer ImageBuffer(in_editor_buffer)
+	UiImageRegionChanged(in_editor_buffer,sx,sy,ex-sx+1,ey-sy+1)
 	UiSetBuffer BackBuffer()
 End Function
 
 
 ;############################################ Buffer Getcolor
 Function editor_buffergetcolor(x,y)
-	UiSetBuffer ImageBuffer(in_editor_buffer)	
+	SetBuffer ImageBuffer(in_editor_buffer)		;Only read, the texture stays
 	GetColor x,y
 	r=ColorRed()
 	g=ColorGreen()
@@ -834,7 +835,7 @@ End Function
 ;############################################ Buffer Gamma
 Function editor_buffergamma(x,y,size,mode,power#=10.)
 	Local bsize=ImageHeight(in_editor_buffer)
-	UiSetBuffer ImageBuffer(in_editor_buffer)
+	SetBuffer ImageBuffer(in_editor_buffer)		;Not UiSetBuffer: only the part painted is copied to the texture again
 	LockBuffer ImageBuffer(in_editor_buffer)
 	Local rad=size/2
 	Local sx=x-rad
@@ -887,6 +888,7 @@ Function editor_buffergamma(x,y,size,mode,power#=10.)
 		Next
 	Next
 	UnlockBuffer ImageBuffer(in_editor_buffer)
+	UiImageRegionChanged(in_editor_buffer,sx,sy,ex-sx+1,ey-sy+1)
 	UiSetBuffer BackBuffer()
 End Function
 
@@ -894,7 +896,7 @@ End Function
 ;############################################ Buffer Paint Grassmap
 Function editor_bufferpaintgrassmap(x,y,size)
 	Local bsize=ImageHeight(in_editor_buffer)
-	UiSetBuffer ImageBuffer(in_editor_buffer)
+	SetBuffer ImageBuffer(in_editor_buffer)		;Not UiSetBuffer: only the part painted is copied to the texture again
 	LockBuffer ImageBuffer(in_editor_buffer)
 	Local rad=size/2
 	Local sx=x-rad
@@ -938,6 +940,7 @@ Function editor_bufferpaintgrassmap(x,y,size)
 		Next
 	Next
 	UnlockBuffer ImageBuffer(in_editor_buffer)
+	UiImageRegionChanged(in_editor_buffer,sx,sy,ex-sx+1,ey-sy+1)
 	UiSetBuffer BackBuffer()
 End Function
 

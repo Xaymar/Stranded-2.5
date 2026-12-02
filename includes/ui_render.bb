@@ -58,6 +58,8 @@ Type UiImage
 	Field frameW,frameH,frames,columns
 	Field texW#,texH#
 	Field stale							;The image changed since the texture was made
+	Field dirtyLeft,dirtyTop			;A part of the image that changed since, copied alone (UiImageRegionChanged)
+	Field dirtyRight,dirtyBottom
 	Field batch.UiBatch
 End Type
 
@@ -210,6 +212,76 @@ End Function
 
 
 ;### Put the image into a texture: every frame in a grid, the mask color cut out
+Function UiPrepareTexture(entry.UiImage)
+	If entry\stale Or entry\texture=0 Then
+		UiBuildTexture(entry)
+	ElseIf entry\dirtyRight>entry\dirtyLeft Then
+		UiCopyPixels(entry,0,entry\dirtyLeft,entry\dirtyTop,entry\dirtyRight,entry\dirtyBottom)
+		entry\dirtyLeft=0
+		entry\dirtyRight=0
+	EndIf
+End Function
+
+
+;### Copy a part of a frame of the image into the texture (left/top inclusive, right/bottom exclusive). The mask color
+;### is cut out; black becomes nearly black, because a masked texture leaves out black.
+Function UiCopyPixels(entry.UiImage,frame,left,top,right,bottom)
+	If left<0 Then left=0
+	If top<0 Then top=0
+	If right>entry\frameW Then right=entry\frameW
+	If bottom>entry\frameH Then bottom=entry\frameH
+	If right<=left Or bottom<=top Then Return
+	Local mask=(entry\maskR Shl 16) Or (entry\maskG Shl 8) Or entry\maskB
+	Local target=TextureBuffer(entry\texture)
+	Local source=ImageBuffer(entry\image,frame)
+	Local ox=(frame Mod entry\columns)*entry\frameW
+	Local oy=(frame/entry\columns)*entry\frameH
+	Local x,y,rgb
+	LockBuffer target
+	LockBuffer source
+	For y=top To bottom-1
+		For x=left To right-1
+			rgb=ReadPixelFast(x,y,source) And $FFFFFF
+			If entry\block=0 Then
+				If rgb=mask Then
+					WritePixelFast ox+x,oy+y,0,target
+				ElseIf rgb=0 Then
+					WritePixelFast ox+x,oy+y,$FF010101,target
+				Else
+					WritePixelFast ox+x,oy+y,$FF000000 Or rgb,target
+				EndIf
+			Else
+				WritePixelFast ox+x,oy+y,$FF000000 Or rgb,target
+			EndIf
+		Next
+	Next
+	UnlockBuffer source
+	UnlockBuffer target
+End Function
+
+
+;### A part of the first frame of the image was drawn into (with SetBuffer, not UiSetBuffer): only that part of the
+;### texture is copied again when it is drawn next. For small changes to a large image, like painting in the editor.
+Function UiImageRegionChanged(image,x,y,width,height)
+	If image=0 Or width<=0 Or height<=0 Then Return
+	Local block,entry.UiImage
+	For block=0 To 1
+		entry=UiImageOf(image,block)
+		If entry\dirtyRight>entry\dirtyLeft Then
+			If x<entry\dirtyLeft Then entry\dirtyLeft=x
+			If y<entry\dirtyTop Then entry\dirtyTop=y
+			If x+width>entry\dirtyRight Then entry\dirtyRight=x+width
+			If y+height>entry\dirtyBottom Then entry\dirtyBottom=y+height
+		Else
+			entry\dirtyLeft=x
+			entry\dirtyTop=y
+			entry\dirtyRight=x+width
+			entry\dirtyBottom=y+height
+		EndIf
+	Next
+End Function
+
+
 Function UiBuildTexture(entry.UiImage)
 	Local image=entry\image
 	entry\frameW=ImageWidth(image)
@@ -235,38 +307,13 @@ Function UiBuildTexture(entry.UiImage)
 	If entry\texture=0 Then entry\texture=CreateTexture(width,height,flags)
 	entry\texW#=Float(width)
 	entry\texH#=Float(height)
-	;Copy the pixels, cut out what has the mask color; black becomes nearly black, because a masked texture leaves out black
-	Local mask=(entry\maskR Shl 16) Or (entry\maskG Shl 8) Or entry\maskB
-	Local target=TextureBuffer(entry\texture)
-	Local buffer=GraphicsBuffer()
-	LockBuffer target
-	Local frame,source,ox,oy,x,y,rgb
+	Local frame
 	For frame=0 To entry\frames-1
-		source=ImageBuffer(image,frame)
-		LockBuffer source
-		ox=(frame Mod entry\columns)*entry\frameW
-		oy=(frame/entry\columns)*entry\frameH
-		For y=0 To entry\frameH-1
-			For x=0 To entry\frameW-1
-				rgb=ReadPixelFast(x,y,source) And $FFFFFF
-				If entry\block=0 Then
-					If rgb=mask Then
-						WritePixelFast ox+x,oy+y,0,target
-					ElseIf rgb=0 Then
-						WritePixelFast ox+x,oy+y,$FF010101,target
-					Else
-						WritePixelFast ox+x,oy+y,$FF000000 Or rgb,target
-					EndIf
-				Else
-					WritePixelFast ox+x,oy+y,$FF000000 Or rgb,target
-				EndIf
-			Next
-		Next
-		UnlockBuffer source
+		UiCopyPixels(entry,frame,0,0,entry\frameW,entry\frameH)
 	Next
-	UnlockBuffer target
-	SetBuffer buffer
 	entry\stale=0
+	entry\dirtyLeft=0
+	entry\dirtyRight=0
 	;The batch draws this texture
 	Local brush=CreateBrush()
 	BrushTexture brush,entry\texture
@@ -303,7 +350,7 @@ End Function
 
 ;### Add a quad: corners clockwise from the top left, in interface pixels; the part u0,v0-u1,v1 of the texture (in pixels)
 Function UiQuad(entry.UiImage,x0#,y0#,x1#,y1#,x2#,y2#,x3#,y3#,u0#,v0#,u1#,v1#,argb)
-	If entry\stale Or entry\texture=0 Then UiBuildTexture(entry)
+	UiPrepareTexture(entry)
 	Local batch.UiBatch=entry\batch
 	Local z#=UI_DEPTH_FAR-1.0-Float(uiDrawIndex)*uiZStep
 	If uiDrawIndex<UI_MAX_QUADS Then uiDrawIndex=uiDrawIndex+1
@@ -516,7 +563,7 @@ End Function
 
 ;### A part of a frame of an image at x,y (interface pixels, relative to the origin)
 Function UiDrawPart(entry.UiImage,x,y,rx,ry,rw,rh,frame)
-	If entry\stale Or entry\texture=0 Then UiBuildTexture(entry)
+	UiPrepareTexture(entry)
 	;The part has to be inside the frame
 	If rx<0 Then x=x-rx:rw=rw+rx:rx=0
 	If ry<0 Then y=y-ry:rh=rh+ry:ry=0
@@ -726,7 +773,7 @@ End Function
 Function UiDrawScreenImage(image)
 	If image=0 Then Return
 	Local entry.UiImage=UiImageOf(image,1)
-	If entry\stale Or entry\texture=0 Then UiBuildTexture(entry)
+	UiPrepareTexture(entry)
 	Local right#=Float(uiWidth),bottom#=Float(uiHeight)
 	UiQuad(entry,0,0,right,0,right,bottom,0,bottom,0,0,Float(entry\frameW),Float(entry\frameH),$FFFFFFFF)
 End Function
@@ -759,7 +806,7 @@ End Function
 Function UiDrawBlockZoomed(image,x,y,rx,ry,rw,rh,zoom)
 	If image=0 Or zoom<1 Then Return
 	Local entry.UiImage=UiImageOf(image,1)
-	If entry\stale Or entry\texture=0 Then UiBuildTexture(entry)
+	UiPrepareTexture(entry)
 	Local u0#=Float(rx)/Float(zoom),v0#=Float(ry)/Float(zoom)
 	Local u1#=Float(rx+rw)/Float(zoom),v1#=Float(ry+rh)/Float(zoom)
 	If u1>Float(entry\frameW) Then u1=Float(entry\frameW)
@@ -779,7 +826,7 @@ Function UiTileBlock(image,x=0,y=0,frame=0)
 	EndIf
 	If image=0 Then Return
 	Local entry.UiImage=UiImageOf(image,1)
-	If entry\stale Or entry\texture=0 Then UiBuildTexture(entry)
+	UiPrepareTexture(entry)
 	Local w=entry\frameW,h=entry\frameH
 	If w<1 Or h<1 Then Return
 	;The first tile at or left of and above the edge of the screen (coordinates are relative to the origin)
