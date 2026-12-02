@@ -194,10 +194,10 @@ Function game_buildsetup_start(typ,changeh=0)
 		;Dummy Model
 		If typ>0 Then
 			load_object_model(typ)
-			in_buildsetup_dummy=CopyEntity(Dobject_modelh(typ))
+			in_buildsetup_dummy=CopyEntity(Dobject_modelh(typ),sceneRoot)
 			ScaleEntity in_buildsetup_dummy,Dobject_size#(typ,0),Dobject_size#(typ,1),Dobject_size#(typ,2)
 		Else
-			in_buildsetup_dummy=CopyEntity(Dunit_modelh(Abs(typ)))
+			in_buildsetup_dummy=CopyEntity(Dunit_modelh(Abs(typ)),sceneRoot)
 			ScaleEntity in_buildsetup_dummy,Dunit_size#(Abs(typ),0),Dunit_size#(Abs(typ),1),Dunit_size#(Abs(typ),2)
 		EndIf
 		EntityBlend in_buildsetup_dummy,3

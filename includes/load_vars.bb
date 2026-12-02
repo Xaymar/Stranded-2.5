@@ -134,6 +134,16 @@ Global set_sv_pw$
 Global set_sv_playerlimit
 
 
+;############################################ SCENE
+
+;Every entity of the game world (terrain, environment, objects, units, items, infos, states,
+;particles, projectiles, the camera and its light) is a child of this pivot. It always stays
+;at the origin, unturned, unscaled and visible, so that local and global coordinates of the
+;world stay the same. Resources that are only copied (models, templates) and helper pivots
+;that are freed again right away stay outside of it.
+Global sceneRoot
+
+
 ;############################################ CAM
 
 Global cam									;Camera

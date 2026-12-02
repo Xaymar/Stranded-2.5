@@ -1476,7 +1476,7 @@ Function game_renderweapon()
 								If env_cweather<1 Or env_cweather>2 Then
 									free=0
 									;GFX
-									If env_itemlight=0 Then env_itemlight=CreateLight(2)
+									If env_itemlight=0 Then env_itemlight=CreateLight(2,sceneRoot)
 									LightColor env_itemlight,70,Rnd(45,70),0
 									LightRange env_itemlight,Rnd(300,305)
 									PositionEntity env_itemlight,tmp_x#,tmp_y#,tmp_z#

@@ -3721,7 +3721,7 @@ Function parse_commands(jumptosemi=1,internal=0)
 								If Dunit_col(Tunit\typ)>0 Then
 									EntityRadius Tunit\h,Dunit_colxr#(Tunit\typ)*sx#,Dunit_colyr#(Tunit\typ)*sy#
 									If set_debug Then
-										EntityParent Tunit\mh,0
+										EntityParent Tunit\mh,sceneRoot
 										ScaleEntity Tunit\h,Dunit_colxr#(Tunit\typ)*sx#,Dunit_colyr#(Tunit\typ)*sy#,Dunit_colxr#(Tunit\typ)*sx#
 										EntityParent Tunit\mh,Tunit\h
 									EndIf
@@ -3823,7 +3823,7 @@ Function parse_commands(jumptosemi=1,internal=0)
 								FreeEntity TCobject\ch
 								TCobject\ch=0
 							EndIf
-							TCobject\h=CopyEntity(newmodel)
+							TCobject\h=CopyEntity(newmodel,sceneRoot)
 							PositionEntity TCobject\h,tmp_x#,tmp_y#,tmp_z#
 							RotateEntity TCobject\h,0,tmp_yaw#,0
 							If Dobject_col(TCobject\typ)>0 Then EntityPickMode TCobject\h,2,1
@@ -3834,7 +3834,7 @@ Function parse_commands(jumptosemi=1,internal=0)
 							;1 / 4
 							If Dobject_col(TCobject\typ)=1 Or Dobject_col(TCobject\typ)=4 Then
 								If Dobject_swayspeed#(TCobject\typ)<>0. Then
-									TCobject\ch=CopyEntity(newmodel)
+									TCobject\ch=CopyEntity(newmodel,sceneRoot)
 									PositionEntity TCobject\ch,tmp_x#,tmp_y#,tmp_z#
 									RotateEntity TCobject\ch,0,tmp_yaw#,0
 									EntityAlpha TCobject\ch,0.0
@@ -3844,7 +3844,7 @@ Function parse_commands(jumptosemi=1,internal=0)
 								EndIf
 							;3
 							ElseIf Dobject_col(TCobject\typ)=3 Then
-								TCobject\ch=CopyEntity(newmodel)
+								TCobject\ch=CopyEntity(newmodel,sceneRoot)
 								PositionEntity TCobject\ch,tmp_x#,tmp_y#,tmp_z#
 								RotateEntity TCobject\ch,0,tmp_yaw#,0
 								EntityAlpha TCobject\ch,0.0
@@ -3853,7 +3853,7 @@ Function parse_commands(jumptosemi=1,internal=0)
 						;Item
 						ElseIf modelclass=Cclass_item Then
 							con_item(modelid)
-							TCitem\h=CopyEntity(newmodel)
+							TCitem\h=CopyEntity(newmodel,sceneRoot)
 							PositionEntity TCitem\h,tmp_x#,tmp_y#,tmp_z#
 							RotateEntity TCobject\h,0,tmp_yaw#,0
 							If Ditem_radius#(TCitem\typ)=0. Then

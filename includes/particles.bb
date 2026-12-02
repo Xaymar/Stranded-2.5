@@ -8,7 +8,7 @@
 Function p_add(x#,y#,z#,typ,size#=1.,a#=1.)
 	Tp.Tp=New Tp
 	If typ<101 Then
-		Tp\h=CreateSprite()
+		Tp\h=CreateSprite(sceneRoot)
 		PositionEntity Tp\h,x#,y#,z#
 	EndIf
 	Tp\typ=typ
@@ -197,7 +197,7 @@ Function p_add(x#,y#,z#,typ,size#=1.,a#=1.)
 			FreeEntity Tp\h
 			
 			r=Rand(360)			
-			m=CreateMesh()
+			m=CreateMesh(sceneRoot)
 			PositionEntity m,x,0,z
 			surf=CreateSurface(m)
 
@@ -277,7 +277,7 @@ Function p_add(x#,y#,z#,typ,size#=1.,a#=1.)
 		;45 - Explode
 		Case Cp_explode
 			FreeEntity Tp\h
-			Tp\h=CreateSphere()
+			Tp\h=CreateSphere(8,sceneRoot)
 			PositionEntity Tp\h,x#,y#,z#
 			EntityTexture Tp\h,gfx_p_smoke(Rand(0,1))
 			;ScaleSprite Tp\h,size#,size#
@@ -1363,7 +1363,7 @@ End Function
 
 ;### Projectile (Stuck)
 Function p_projectile(oldh,typ,parent_class,parent_id)
-	Local h=CopyEntity(Ditem_modelh(typ))
+	Local h=CopyEntity(Ditem_modelh(typ),sceneRoot)
 	;Adjust
 	ScaleEntity h,Ditem_size#(typ,0),Ditem_size#(typ,1),Ditem_size#(typ,2)
 	EntityColor h,Ditem_color(typ,0),Ditem_color(typ,1),Ditem_color(typ,2)
@@ -1400,7 +1400,7 @@ Function p_fragment(h)
 			If v0<=verts And v1<=verts And v2<=verts Then
 				con_add("addmesh")
 				;Create New
-				nh=CreateMesh()
+				nh=CreateMesh(sceneRoot)
 				ns=CreateSurface(nh)
 				nv0=AddVertex(ns,VertexNX(surf,v0),VertexNY(surf,v0),VertexNZ(surf,v0))
 				nv1=AddVertex(ns,VertexNX(surf,v1),VertexNY(surf,v1),VertexNZ(surf,v1))

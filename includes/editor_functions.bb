@@ -491,21 +491,21 @@ Function editor_setdummy(class,typ)
 	Select class
 		Case Cclass_object
 			load_object_model(typ)
-			in_editor_dummy=CopyEntity(Dobject_modelh(typ))
+			in_editor_dummy=CopyEntity(Dobject_modelh(typ),sceneRoot)
 			ScaleEntity in_editor_dummy,Dobject_size#(typ,0),Dobject_size#(typ,1),Dobject_size#(typ,2)
 		Case Cclass_unit
-			in_editor_dummy=CopyEntity(Dunit_modelh(typ))
+			in_editor_dummy=CopyEntity(Dunit_modelh(typ),sceneRoot)
 			ScaleEntity in_editor_dummy,Dunit_size#(typ,0),Dunit_size#(typ,1),Dunit_size#(typ,2)		
 		Case Cclass_item
 			load_item_model(typ)
 			If Ditem_modelh(typ)<>0 Then
-				in_editor_dummy=CopyEntity(Ditem_modelh(typ))
+				in_editor_dummy=CopyEntity(Ditem_modelh(typ),sceneRoot)
 			Else
-				in_editor_dummy=CopyEntity(game_defaultitemmodel)
+				in_editor_dummy=CopyEntity(game_defaultitemmodel,sceneRoot)
 			EndIf
 			ScaleEntity in_editor_dummy,Ditem_size#(typ,0),Ditem_size#(typ,1),Ditem_size#(typ,2)
 		Case Cclass_info
-			in_editor_dummy=CreateCube()
+			in_editor_dummy=CreateCube(sceneRoot)
 			ScaleEntity in_editor_dummy,5,5,5
 	End Select
 	EntityFX in_editor_dummy,16
