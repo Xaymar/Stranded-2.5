@@ -41,7 +41,7 @@ An executable built with `-o` uses its own folder as the game folder, so either 
 
 === Where the game keeps your files
 
-The game doesn't write into its own folder, which may not be writable once it is installed. It uses the folders of the user that BlitzLLVM's `SystemProperty$` names, below `Stranded 2.5/<mod>/` (such as `Stranded 2.5/Stranded II/`):
+The game doesn't write into its own folder, which may not be writable once it is installed. It uses the folders of the user that BlitzLLVM's `SystemProperty$` names, below `Xaymar/Stranded 2.5/<mod>/` (publisher, game and mod, such as `Xaymar/Stranded 2.5/Stranded II/`):
 
 [cols="1,2,2,2,3"]
 |===
