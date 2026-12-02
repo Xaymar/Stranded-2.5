@@ -88,6 +88,8 @@ Function UiRenderInit()
 	CameraProjMode uiCamera,2
 	CameraRange uiCamera,UI_DEPTH_NEAR,UI_DEPTH_FAR
 	CameraClsMode uiCamera,0,1				;Over the picture of the world, with a depth buffer of its own
+	CameraAntiAlias uiCamera,0				;Sharp: no SMAA over the interface
+	CameraDither uiCamera,0					;Flat colors: no 3D noise on the interface (the shown picture still follows Dither)
 	CameraFogMode uiCamera,0
 	uiCanvas=CreatePivot(uiPivot)
 	uiMesh=CreateMesh(uiCanvas)
