@@ -7,6 +7,7 @@
 ;Graphics: the saved resolution and window mode, native fullscreen when there are none (see display.bb)
 ResolveStartDisplay()
 Graphics3D set_scrx,set_scry,DISPLAY_DEPTH,windowMode,True
+ApplyRenderQuality()
 UpdateUiLayout()
 
 ;Title + Pointer
