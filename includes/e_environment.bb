@@ -152,7 +152,9 @@ End Function
 ;- Sun/Moon (Position, color, sun or moon?)
 ;- Light (Position at Sun/Moon)
 ;- Timer
-Function e_environment_update()
+;### Clock of the day: one minute of game time per Cworld_minute_ms of gt. Part of the simulation, so the game calls it
+;in every tick (GameSimTick); the menu calls it once per frame.
+Function e_environment_tick()
 	
 	;Time
 	If m_section<>Csection_editor Then
@@ -195,6 +197,10 @@ Function e_environment_update()
 			EndIf
 		EndIf
 	EndIf
+	
+End Function
+
+Function e_environment_update()
 	
 	;Sky
 	PositionEntity env_sky,EntityX(cam),EntityY(cam),EntityZ(cam)

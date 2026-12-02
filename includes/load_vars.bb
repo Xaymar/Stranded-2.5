@@ -184,25 +184,24 @@ Global in_px#,in_py#,in_pz#,in_pe			;Picking
 Global in_ca#								;"Color Angle" (0-360) for Color with sin/cos/tan
 Global in_wa#								;Water Angle for Water Wobble
 
-Global in_t50,in_t50go						;Timer 50 MS
-Global in_t100,in_t100go					;Timer 100 MS
-Global in_t500,in_t500go					;Timer 500 MS
-Global in_t1000,in_t1000go					;Timer 1000 MS
-Global in_t2000,in_t2000go					;Timer 2000 MS
-Global in_t3000,in_t3000go					;Timer 3000 MS
-Global in_t5000,in_t5000go					;Timer 5000 MS
-Global in_t10000,in_t10000go				;Timer 10000 MS
+Global in_t50go								;Timer 50 ms (ticks, sim_clock.bb)
+Global in_t100go							;Timer 100 ms (ticks, sim_clock.bb)
+Global in_t500go							;Timer 500 ms (ticks, sim_clock.bb)
+Global in_t1000go							;Timer 1000 ms (ticks, sim_clock.bb)
+Global in_t2000go							;Timer 2000 ms (ticks, sim_clock.bb)
+Global in_t3000go							;Timer 3000 ms (ticks, sim_clock.bb)
+Global in_t5000go							;Timer 5000 ms (ticks, sim_clock.bb)
+Global in_t10000go						;Timer 10000 ms (ticks, sim_clock.bb)
 
 Global in_tgametime							;Timer Gametime (InGame Gametime Clock)
 
-Global in_gt20,in_gt20go					;GT 20 MS
-Global in_gt50,in_gt50go					;GT 50 MS
-Global in_gt100,in_gt100go					;GT 100 MS
-Global in_gt500,in_gt500go					;GT 500 MS
-Global in_gt1000,in_gt1000go				;GT 1000 MS
-Global in_gt5000,in_gt5000go				;GT 5000 MS
+Global in_gt20go							;GT 20 ms (sim_clock.bb)
+Global in_gt50go							;GT 50 ms (sim_clock.bb)
+Global in_gt100go							;GT 100 ms (sim_clock.bb)
+Global in_gt500go							;GT 500 ms (sim_clock.bb)
+Global in_gt1000go						;GT 1000 ms (sim_clock.bb)
+Global in_gt5000go						;GT 5000 ms (sim_clock.bb)
 
-Global in_gtmod#=1							;GT Modifier
 
 Global in_turnh								;Turn Handle (Editor)
 Global in_object_scr						;Object Scroll

@@ -181,50 +181,9 @@ Function getinput(gametimer=1)
 	;Water Angle
 	in_wa#=(in_wa#+3.*f#) Mod 360
 	
-	;Timers
-	in_t50go=0
-	If ms-in_t50>=50 Then in_t50=ms:in_t50go=1
-	in_t100go=0
-	If ms-in_t100>=100 Then in_t100=ms:in_t100go=1
-	in_t500go=0
-	If ms-in_t500>=500 Then in_t500=ms:in_t500go=1
-	in_t1000go=0
-	in_t2000go=0
-	in_t3000go=0
-	in_t5000go=0
-	in_t10000go=0
-	If ms-in_t1000>=1000 Then
-		in_t1000=ms:in_t1000go=1
-		in_t2000=in_t2000+1
-		If in_t2000=2 Then in_t2000=0:in_t2000go=1
-		in_t3000=in_t3000+1
-		If in_t3000=3 Then in_t3000=0:in_t3000go=1
-		in_t5000=in_t5000+1
-		If in_t5000=5 Then in_t5000=0:in_t5000go=1
-		in_t10000=in_t10000+1
-		If in_t10000=10 Then in_t10000=0:in_t10000go=1
-	EndIf
-	
-	;Game Timer
-	If gametimer=1 Then
-		If lastms<>0 Then
-			gt=gt+(in_gtmod#*Float(ms-lastms))
-		EndIf
-	EndIf
-	
-	;Game Time Timer
-	in_gt20go=0
-	If gt-in_gt20>=20 Then in_gt20=gt:in_gt20go=1
-	in_gt50go=0
-	If gt-in_gt50>=50 Then in_gt50=gt:in_gt50go=1
-	in_gt100go=0
-	If gt-in_gt100>=100 Then in_gt100=gt:in_gt100go=1
-	in_gt500go=0
-	If gt-in_gt500>=500 Then in_gt500=gt:in_gt500go=1
-	in_gt1000go=0
-	If gt-in_gt1000>=1000 Then in_gt1000=gt:in_gt1000go=1
-	in_gt5000go=0
-	If gt-in_gt5000>=5000 Then in_gt5000=gt:in_gt5000go=1
+	;Timers (in_t*go every n ms) and game time (gt, in_gt*go), counted in ticks of the simulation clock (sim_clock.bb).
+	;The game advances them in its ticks instead (GameSimTick), so it passes 0 here.
+	SimClockFrameTimers(gametimer)
 	
 	;Statefx
 	If ms-in_statefxt>100 Then
@@ -312,8 +271,8 @@ Function endinput(tooltip=1,cursor=1,scripthelper=1)
 	EndIf
 	fpsf=fpsf+1
 	
-	;FPS Factor
-	calcfpsfactor()
+	;Wait for the next tick of the simulation clock (sets f# and the ticks of the next frame)
+	SimClockWaitFrame()
 	UiScreenEnd()
 End Function
 

@@ -237,20 +237,13 @@ Function e_clear()
 	;GT
 	gt=0
 	in_tgametime=0
-	in_gtmod=1.
 	
 	;GT Timers
-	in_gt20=0
 	in_gt20go=0
-	in_gt50=0
 	in_gt50go=0
-	in_gt100=0
 	in_gt100go=0
-	in_gt500=0
 	in_gt500go=0
-	in_gt1000=0
 	in_gt1000go=0
-	in_gt5000=0
 	in_gt5000go=0
 	in_waverate=0
 	

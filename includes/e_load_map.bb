@@ -553,6 +553,7 @@ Function load_map(path$,pw$)
 	lastms=MilliSecs()
 	ms=lastms
 	gt=0
+	SimClockResync()						;Don't catch up on the time loading took
 	
 	;Setcam
 	m=m_menu

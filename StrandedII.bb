@@ -66,7 +66,7 @@ load_progress_set()
 Include "includes\load_combinations.bb"		;Load Combinations
 Include "includes\load_buildings.bb"		;Load Buildings
 
-Include "includes\load_fps.bb"				;FPS Factor Data
+Include "includes\sim_clock.bb"				;Fixed 60 Hz simulation clock
 
 Include "includes\handle_objects.bb"		;Object Functions
 Include "includes\handle_units.bb"			;Unit Functions
@@ -181,6 +181,7 @@ EndIf
 
 ;############################################ START
 
+SimClockStart()
 con_welcome()
 unrealsoftware()
 
@@ -195,8 +196,6 @@ unrealsoftware()
 menu_start()
 
 While Not m_performquit
-	
-	loopspeedlimit=MilliSecs()
 	
 	
 	;Stuff
@@ -224,9 +223,6 @@ While Not m_performquit
 	;Everywhere
 	gframe=gframe+1
 	console()
-	;While (MilliSecs()-loopspeedlimit)<19
-	;	Delay 1
-	;Wend
 	Flip
 	
 Wend
