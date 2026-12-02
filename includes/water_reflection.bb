@@ -21,7 +21,6 @@ Type WaterReflection
 	Field size								;Width and height of a cube face in pixels
 	Field interval							;Milliseconds between two updates (0 = every frame)
 	Field lastUpdate						;MilliSecs() of the last update
-	Field sea								;env_sea that has the cube map (env_sea is made again with the map)
 End Type
 Global waterReflection.WaterReflection
 
@@ -70,8 +69,20 @@ Function SetupWaterReflection()
 	waterReflection\interval=interval
 	waterReflection\lastUpdate=MilliSecs()-interval-1
 
-	waterReflection\sea=0
-	If env_sea<>0 Then ShowEntity env_sea
+	AttachWaterReflection()
+End Function
+
+
+;### Give env_sea the cube map, or hide it without a reflection. e_environment makes env_sea again with every map, and
+;the new entity can get the handle of the old one, so this is called there and not decided by comparing handles.
+Function AttachWaterReflection()
+	If env_sea=0 Then Return
+	If waterReflection=Null Then
+		HideEntity env_sea
+		Return
+	EndIf
+	EntityTexture env_sea,waterReflection\texture
+	ShowEntity env_sea
 End Function
 
 
@@ -91,10 +102,6 @@ Function UpdateWaterReflection(forced=0)
 	Local now=MilliSecs()
 	If forced=0 And (now-waterReflection\lastUpdate)<waterReflection\interval Then Return
 	waterReflection\lastUpdate=now
-	If waterReflection\sea<>env_sea Then
-		EntityTexture env_sea,waterReflection\texture
-		waterReflection\sea=env_sea
-	EndIf
 
 	Local camera=waterReflection\camera
 	Local level#=EntityY(env_sea,True)

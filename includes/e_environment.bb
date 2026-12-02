@@ -22,6 +22,7 @@ Function e_environment(update=1)
 	EntityAlpha env_sea,0.4
 	EntityDepthFade env_sea,DEPTH_FADE_SEA	;Soft shore line (transparency.bb)
 	PositionEntity env_sea,0,1,0
+	AttachWaterReflection()				;Cube map reflection (water_reflection.bb)
 	;Sea 2
 	If env_sea2<>0 Then FreeEntity env_sea2
 	env_sea2=CreatePlane(1,sceneRoot)
