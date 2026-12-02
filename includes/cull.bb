@@ -204,21 +204,21 @@ Function cull()
 				Case 1
 					Delete Tin_quicksave
 					If game_m_loadsave=1 Then
-						save_map("saves\QUICKSAVE.sav","sav","")
+						save_map(userFolders\saves$+"QUICKSAVE.sav","sav","")
 					EndIf
 				;Quickload
 				Case 2
 					Delete Tin_quicksave
-					If FileType("saves\QUICKSAVE.sav")=1 Then
+					If FileType(userFolders\saves$+"QUICKSAVE.sav")=1 Then
 						If game_m_loadsave=1 Then
-							load_map("saves\QUICKSAVE.sav","")
+							load_map(userFolders\saves$+"QUICKSAVE.sav","")
 						EndIf
 					EndIf
 				;Autosave
 				Case 3
 					Delete Tin_quicksave
 					If game_m_loadsave=1 Then
-						save_map("saves\AUTOSAVE.sav","sav","")
+						save_map(userFolders\saves$+"AUTOSAVE.sav","sav","")
 						For Tp.Tp=Each Tp
 							If Tp\typ=-1 Then Delete Tp
 						Next
@@ -226,9 +226,9 @@ Function cull()
 				;Autoload
 				Case 4
 					Delete Tin_quicksave
-					If FileType("saves\AUTOSAVE.sav")=1 Then
+					If FileType(userFolders\saves$+"AUTOSAVE.sav")=1 Then
 						If game_m_loadsave=1 Then
-							load_map("saves\AUTOSAVE.sav","")
+							load_map(userFolders\saves$+"AUTOSAVE.sav","")
 						EndIf
 					EndIf
 				;Loadmap

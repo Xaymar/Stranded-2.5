@@ -5,7 +5,7 @@
 ;############################################ Load Icons
 ; Objects, units and items that have a model but no icon file get an icon rendered from that model.
 ; The icon of an icon= line that exists is always used, so hand-made icons override rendered ones.
-; Rendered icons are cached in ICON_CACHE_DIR$ and are rendered again when the model file or the
+; Rendered icons are cached in userFolders\icons$ (see user_folders.bb) and are rendered again when the model file or the
 ; look of the definition (size, color, fx, alpha, shine, blend) changes.
 
 Const ICON_SIZE=40						;Size of an icon in pixels
@@ -18,7 +18,6 @@ Const ICON_LONG#=1.8					;Models this many times wider than high are turned diag
 Const ICON_DIAGONAL_ROLL#=-45.0			;...by rolling the camera, like the hand-made icons of tools
 Const ICON_AMBIENT=255					;Lighting of the old preview image capturer: full ambient light
 Const ICON_AMBIENT_DEFAULT=127			;Ambient light before the environment sets its own
-Const ICON_CACHE_DIR$="sys\gfx\iconcache\"
 Const ICON_CACHE_VERSION=1				;Raise when the rendering changes, so all cached icons are made again
 
 Const ICON_KIND_OBJECT=1
@@ -139,7 +138,7 @@ End Function
 ;### Load the cached icon, or render and cache it
 Function IconLoadOrRender(kind,id)
 	Local prefix$=IconKindName$(kind)+id+"_"
-	Local file$=ICON_CACHE_DIR$+prefix$+Hex$(IconHash(IconSignature$(kind,id)))+".webp"
+	Local file$=userFolders\icons$+prefix$+Hex$(IconHash(IconSignature$(kind,id)))+".webp"
 	Local image
 	If FileType(file$)=1 Then
 		image=LoadImage(file$)
@@ -154,14 +153,14 @@ End Function
 ;### Save an icon to the cache, replacing older icons of the same definition
 Function IconCacheStore(image,prefix$,file$)
 	Local dir,name$
-	If FileType(ICON_CACHE_DIR$)<>2 Then CreateDir(ICON_CACHE_DIR$)
-	If FileType(ICON_CACHE_DIR$)<>2 Then Return
-	dir=ReadDir(ICON_CACHE_DIR$)
+	If FileType(userFolders\icons$)<>2 Then CreateDir(userFolders\icons$)
+	If FileType(userFolders\icons$)<>2 Then Return
+	dir=ReadDir(userFolders\icons$)
 	If dir<>0 Then
 		Repeat
 			name$=NextFile(dir)
 			If name$="" Then Exit
-			If Left(name$,Len(prefix$))=prefix$ Then DeleteFile(ICON_CACHE_DIR$+name$)
+			If Left(name$,Len(prefix$))=prefix$ Then DeleteFile(userFolders\icons$+name$)
 		Forever
 		CloseDir(dir)
 	EndIf

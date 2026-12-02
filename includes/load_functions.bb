@@ -107,8 +107,9 @@ Function load_progress_get()
 	load_objects_c=255
 	load_units_c=255
 	load_items_c=255
-	If FileType("sys\load.cache")=1 Then
-		Local stream=ReadFile("sys\load.cache")
+	Local file$=UserFile$(userFolders\cache$+"load.cache","sys\load.cache")
+	If FileType(file$)=1 Then
+		Local stream=ReadFile(file$)
 		If stream<>0 Then
 			load_objects_c=ReadShort(stream)
 			load_units_c=ReadShort(stream)
@@ -119,7 +120,7 @@ Function load_progress_get()
 End Function
 
 Function load_progress_set()
-	Local stream=WriteFile("sys\load.cache")
+	Local stream=WriteFile(userFolders\cache$+"load.cache")
 	If stream<>0 Then
 		WriteShort stream,object_count
 		WriteShort stream,unit_count

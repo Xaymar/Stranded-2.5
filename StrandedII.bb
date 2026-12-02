@@ -31,6 +31,7 @@ Const Cversion$="1.0.0.1"
 Include "includes\load_const.bb"			;Load Constants
 Include "includes\load_vars.bb"				;Load Vars
 Include "includes\load_commandline.bb"		;Load Commandline
+Include "includes\user_folders.bb"			;Folders of the user for settings, saves and caches
 Include "includes\load_functions.bb"		;Load Functions
 Include "includes\display.bb"				;Display Modes (before the settings, which fill its globals)
 Include "includes\ui_layout.bb"			;Interface Layout for any Resolution
