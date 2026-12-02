@@ -47,7 +47,7 @@ Function load_res(path$,typ,mode=1)
 	Select typ
 		Case Cres_image Tres\h=load_image(path$,mode)
 		Case Cres_texture Tres\h=load_texture(path$)
-		Case Cres_sound Tres\h=Load3DSound(path$)
+		Case Cres_sound Tres\h=SfxLoad3D(path$)
 		Case Cres_mesh Tres\h=load_mesh(path$)
 		Case Cres_animmesh Tres\h=load_animmesh(path$)
 		Case Cres_music Tres\h=LoadSound(path$)

@@ -153,6 +153,8 @@ Global camxz								;Camera XZ Pivot
 ;############################################ LISTENER
 
 Global listener
+Global sfxWorldBus							;Audio bus of the sounds in the world (3D), see SfxCreateListener
+Global sfxWaterFilter						;Low-pass on it that muffles the world under water
 
 
 ;############################################ MENU (m_)
