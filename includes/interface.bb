@@ -2417,6 +2417,10 @@ Function interface()
 		Else
 			Select m_menu
 				
+				;Script Dialogs (script_dialogs.bb)
+				Case Cmenu_if_dialog
+					ScriptDialogDraw()
+				
 				;Clickscreen
 				Case Cmenu_if_clickscreen
 					ClsColor 0,0,0

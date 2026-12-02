@@ -473,6 +473,8 @@ Global p_env_class							;Parse Environment Class
 Global p_env_id								;Parse Environment ID
 Global p_env_event$							;Parse Environment Event
 Global p_env_info$							;Parse Environment Info
+Global p_env_result$						;Parse Environment Answer of a Script Dialog (dialogresult())
+Global p_env_script$						;Parse Environment Script (for the event of a script dialog)
 
 Global p_skipevent							;Parse Skip Event Action
 
@@ -1101,6 +1103,7 @@ Type Tpt
 	Field event$							;Event which has been triggered
 	Field info$								;Info
 	Field script$							;Script which has to be parsed
+	Field result$							;Answer of a script dialog (dialogresult())
 End Type
 
 ;Parse Loop Jump

@@ -100,9 +100,9 @@ rename¦variables¦ "Variable" "Name"
 quicksave¦misc¦
 quickload¦misc¦
 loadmap¦misc¦ "Map"[,Skills][,Items][,Variablen][,Tagebuch][,States][,Buildlocks]
-msgwin¦interface¦ "Text" [,Schrift][,"Bild"]
-imagewin¦interface¦ "Bild"
-decisionwin¦interface, return¦ "Text" [,Schrift] [,"Abbruch"] [,"Okay"] [,"Bild"]
+msgwin¦interface¦ "Text" [,Schrift][,"Bild"][,"Ereignis"]
+imagewin¦interface¦ "Bild" [,"Ereignis"]
+decisionwin¦interface¦ "Text" [,Schrift] [,"Abbruch"] [,"Okay"] [,"Bild"] [,"Ereignis"]
 echo¦misc¦ "Text"
 alteritem¦items¦ Anzahl, Typ [, neue Anzahl] [, neuer Typ]
 setskill¦skills, player¦ "Skill" [,Wert] [,"Bezeichnung"]
@@ -317,7 +317,8 @@ extendscript¦objects¦ "Klasse", ID, "Quelle"
 behaviour¦objects, return¦ "Klasse",Typ-ID
 name¦objects, return¦ "Klasse", Typ-ID
 debug¦misc, return¦ "Klasse/Modus" [,ID]
-inputwin¦interface, return, strings¦ "Text" [,Schrift] [,"Abbruch"] [,"Okay"] [,"Bild"]
+inputwin¦interface, strings¦ "Text" [,Schrift] [,"Abbruch"] [,"Okay"] [,"Bild"] [,"Ereignis"]
+dialogresult¦interface, return¦
 length¦strings, return¦ "String"
 trim¦strings, return¦ "String"
 replace¦strings, return¦ "String","Von","Zu"

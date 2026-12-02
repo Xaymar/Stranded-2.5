@@ -55,9 +55,13 @@ script=start
 		$raptors=count("unit",2);
 		if ($raptors==0){
 			speech "positive",0,1;
-			msgwin "You won!",4;
-			quit;
+			msgwin "You won!",4,"","won";
 		}
+	}
+
+	// msgwin doesn't wait for the player, its event comes once the window is closed
+	on:won {
+		quit;
 	}
 script=end
 

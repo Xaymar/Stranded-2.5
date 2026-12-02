@@ -6,6 +6,9 @@
 
 Function game_mp()
 	
+	;Script Dialogs take over the screen (script_dialogs.bb)
+	ScriptDialogUpdateMenu()
+	
 	;Input
 	getinput()
 	If m_menu=0 Then MoveMouse set_scrx/2,set_scry/2

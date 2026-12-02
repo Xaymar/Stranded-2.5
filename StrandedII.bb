@@ -101,6 +101,7 @@ Include "includes\parser_vars.bb"			;Parser Variables
 Include "includes\parser_math.bb"			;Parser Math
 Include "includes\parser_dialogue.bb"		;Parser Dialogue
 Include "includes\parser_loop.bb"			;Parser Loop
+Include "includes\script_dialogs.bb"		;Script Dialogs (msgwin, decisionwin, inputwin, ...)
 
 Include "includes\editor.bb"				;Editor
 Include "includes\editor_menus.bb"			;Editor Menus
@@ -204,7 +205,12 @@ While Not m_performquit
 	
 		Case Csection_menu
 			
-			menu()
+			;Script dialogs (script_dialogs.bb) are shown instead of the menu and the editor
+			If ScriptDialogActive() Then
+				ScriptDialogFrame()
+			Else
+				menu()
+			EndIf
 	
 		Case Csection_game_sp
 			
@@ -216,7 +222,11 @@ While Not m_performquit
 		
 		Case Csection_editor
 			
-			editor()
+			If ScriptDialogActive() Then
+				ScriptDialogFrame()
+			Else
+				editor()
+			EndIf
 					
 	End Select
 
