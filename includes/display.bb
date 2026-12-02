@@ -251,10 +251,8 @@ Function RebuildScreenResources()
 	SetBuffer BackBuffer()
 	HidePointer()
 	CreateScreenImages()
-	;Motion blur
-	If mb_sprite<>0 Then FreeEntity mb_sprite:mb_sprite=0
-	If mb_tex<>0 Then FreeTexture mb_tex:mb_tex=0
-	mb_setup()
+	;Post processing (motion blur, dive wobble)
+	PostFxSetup()
 	;Lens flares
 	LayoutLensflares()
 	;Interface positions

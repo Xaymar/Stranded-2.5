@@ -209,10 +209,10 @@ Function menu()
 	
 	e_environment_update_water()
 	set_debug_rt_render=MilliSecs()
+	PostFxBegin()
 	RenderWorld()
+	PostFxEnd()
 	set_debug_rt_render=MilliSecs()-set_debug_rt_render
-	mb_update()
-	e_environment_water2dfx()
 	
 	;Update
 	cull()

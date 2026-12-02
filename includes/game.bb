@@ -62,7 +62,9 @@ Function game()
 	
 	;Render
 	set_debug_rt_render=MilliSecs()
+	PostFxBegin()											;Motion Blur, Water 2D FX (Dive)
 	RenderWorld()											;Render
+	PostFxEnd()
 	set_debug_rt_render=MilliSecs()-set_debug_rt_render
 	If KeyHit(59) Then screenshot()							;F1 -> Screenshot
 
@@ -70,8 +72,6 @@ Function game()
 	ct=MilliSecs()
 	
 	;Environment Stuff (Post Render)
-	mb_update()												;Motion Blur
-	e_environment_water2dfx()								;Water 2D FX (Dive)
 	grass_spread()											;Grass
 	focus_update()											;Focus (Process etc)
 	update_state()											;States

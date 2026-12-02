@@ -86,7 +86,7 @@ Include "includes\functions.bb"				;Functions
 Include "includes\ressources.bb"			;Ressources
 Include "includes\parentchild.bb"			;Parent/Child Stuff
 Include "includes\grasspread.bb"			;Grass Spread
-Include "includes\motionblur.bb"			;Motionblur
+Include "includes\postfx.bb"				;Post Processing (Motion Blur, Dive Wobble)
 
 Include "includes\menu.bb"					;Menu
 

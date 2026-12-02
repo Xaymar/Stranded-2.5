@@ -14,9 +14,9 @@ Function game_mp()
 	UpdateWorld(f#)
 	game_setcam()
 	e_environment_update_water()	
+	PostFxBegin()
 	RenderWorld()
-	mb_update()
-	e_environment_water2dfx()
+	PostFxEnd()
 	
 	;Update
 	cull()

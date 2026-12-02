@@ -50,7 +50,7 @@ SeedRnd(MilliSecs())
 SetBuffer BackBuffer()
 
 ;Motionblur
-mb_setup()
+PostFxSetup()
 
 ;Check Directories
 If FileType("saves")<>2 Then CreateDir("saves")
