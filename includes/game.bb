@@ -85,7 +85,7 @@ Function game()
 	;Crosshair
 	If m_menu=0 Then
 		If set_drawinterface=1 Then
-			DrawImage gfx_cursor(6),set_scrx/2,set_scry/2
+			UiDrawImage gfx_cursor(6),uiWidth/2,uiHeight/2
 		EndIf
 	EndIf
 	

@@ -266,9 +266,9 @@ End Function
 Function mp_scoreboard()
 	UiWindowBegin()		;In window coordinates (ui_layout.bb)
 	;Window
-	DrawImage gfx_win,215,0
-	DrawImage gfx_icons,236,5,Cicon_globe
-	DrawImage gfx_winbar,215,42
+	UiDrawImage gfx_win,215,0
+	UiDrawImage gfx_icons,236,5,Cicon_globe
+	UiDrawImage gfx_winbar,215,42
 	
 	;Name
 	bmpf_txt(236+37,10,set_sv_name$)

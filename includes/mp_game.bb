@@ -61,7 +61,7 @@ Function game_mp()
 	EndIf
 
 	;Crosshair
-	If m_menu=0 Then DrawImage gfx_cursor(6),set_scrx/2,set_scry/2
+	If m_menu=0 Then UiDrawImage gfx_cursor(6),uiWidth/2,uiHeight/2
 	
 	;Scoreboard
 	If KeyDown(15) Then

@@ -102,14 +102,14 @@ Function ScriptDialogDraw()
 
 	UiScreenBegin()
 	ClsColor 0,0,0
-	Cls
-	Local centerX=set_scrx/2
-	Local centerY=set_scry/2
+	UiCls
+	Local centerX=uiWidth/2
+	Local centerY=uiHeight/2
 	If dialog\image<>0 Then
 		If dialog\kind=SCRIPT_DIALOG_IMAGE Then
-			DrawImage dialog\image,centerX,centerY
+			UiDrawImage dialog\image,centerX,centerY
 		Else
-			DrawBlock dialog\image,centerX,centerY
+			UiDrawBlock dialog\image,centerX,centerY
 		EndIf
 	EndIf
 
@@ -123,7 +123,7 @@ Function ScriptDialogDraw()
 
 		;Image: okay button
 		Case SCRIPT_DIALOG_IMAGE
-			If gui_ibutton(centerX-16,set_scry-37,Cicon_ok,sm$(5),1,0,28) Then ScriptDialogAnswer(dialog,"1")
+			If gui_ibutton(centerX-16,uiHeight-37,Cicon_ok,sm$(5),1,0,28) Then ScriptDialogAnswer(dialog,"1")
 
 		;Decision and exec: cancel or okay
 		Case SCRIPT_DIALOG_DECISION,SCRIPT_DIALOG_EXEC
@@ -179,7 +179,7 @@ Function ScriptDialogAnswer(dialog.ScriptDialog,result$)
 		ScriptDialogSendEvent(dialog,result$)
 	EndIf
 
-	If dialog\image<>0 Then FreeImage dialog\image
+	If dialog\image<>0 Then UiFreeImage dialog\image
 	Delete dialog
 
 	;Last one: back to the menu the game was in
@@ -218,7 +218,7 @@ End Function
 Function ScriptDialogClear()
 	Local dialog.ScriptDialog
 	For dialog=Each ScriptDialog
-		If dialog\image<>0 Then FreeImage dialog\image
+		If dialog\image<>0 Then UiFreeImage dialog\image
 		Delete dialog
 	Next
 	If m_menu=Cmenu_if_dialog Then m_menu=0

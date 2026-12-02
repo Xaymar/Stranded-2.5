@@ -124,7 +124,7 @@ Function load_items()
 						Case "icon"
 							Ditem_icon$(i)=val$
 							If Ditem_iconh(i)<>0 Then
-								If Ditem_iconh(i)<>gfx_defaulticon Then FreeImage Ditem_iconh(i):Ditem_iconh(i)=0
+								If Ditem_iconh(i)<>gfx_defaulticon Then UiFreeImage Ditem_iconh(i):Ditem_iconh(i)=0
 							EndIf
 							Ditem_iconh(i)=load_res(Ditem_icon$(i),Cres_image,0)
 						Case "model"

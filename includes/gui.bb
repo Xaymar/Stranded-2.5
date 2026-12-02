@@ -11,12 +11,12 @@ Function gui_tt(x,y,txt$)
 	;Kept in screen coordinates, endinput draws it (ui_layout.bb)
 	x=x+uiActiveX
 	y=y+uiActiveY
-	If (x+20)<(set_scrx-bmpf_len(txt$,5)) Then
+	If (x+20)<(uiWidth-bmpf_len(txt$,5)) Then
 		in_ttx=x+20
 	Else
 		in_ttx=x-5-bmpf_len(txt$,5)
 	EndIf
-	If (y+25)<(set_scry) Then
+	If (y+25)<(uiHeight) Then
 		in_tty=y+5
 	Else
 		in_tty=y-15
@@ -39,13 +39,13 @@ Function gui_button(x,y,txt$,active=1,icon=-1)
 				EndIf
 			EndIf
 		EndIf
-		DrawImage gfx_bigbutton(over),x,y
+		UiDrawImage gfx_bigbutton(over),x,y
 		;Icon
 		If icon>-1 Then
 			If over And in_mdown(1) Then
-				DrawImage gfx_icons,x+5+1,y+6+1,icon
+				UiDrawImage gfx_icons,x+5+1,y+6+1,icon
 			Else
-				DrawImage gfx_icons,x+5,y+6,icon
+				UiDrawImage gfx_icons,x+5,y+6,icon
 			EndIf
 		EndIf
 		;Text
@@ -68,8 +68,8 @@ Function gui_button(x,y,txt$,active=1,icon=-1)
 		Return 0
 	Else
 		;Passive
-		DrawImage gfx_bigbutton(0),x,y
-		If icon>-1 Then DrawImage gfx_icons_passive,x+5,y+6,icon
+		UiDrawImage gfx_bigbutton(0),x,y
+		If icon>-1 Then UiDrawImage gfx_icons_passive,x+5,y+6,icon
 		x=x+(190/2)
 		y=y+(45/2)-bmpf_framesy(0)/2
 		bmpf_txt_c(x,y,txt$,2)
@@ -99,14 +99,14 @@ Function gui_ibutton(x,y,icon,txt$,active=1,forceover=0,hotkey=0)
 			EndIf
 		EndIf
 		If forceover Then
-			DrawImage gfx_iconbutton(1),x,y
+			UiDrawImage gfx_iconbutton(1),x,y
 		Else
-			DrawImage gfx_iconbutton(over),x,y
+			UiDrawImage gfx_iconbutton(over),x,y
 		EndIf
 		If over And in_mdown(1) Then
-			DrawImage gfx_icons,x+1,y+1,icon
+			UiDrawImage gfx_icons,x+1,y+1,icon
 		Else
-			DrawImage gfx_icons,x,y,icon
+			UiDrawImage gfx_icons,x,y,icon
 		EndIf
 	
 		;Click
@@ -125,8 +125,8 @@ Function gui_ibutton(x,y,icon,txt$,active=1,forceover=0,hotkey=0)
 		Return 0
 	Else
 		;Passive
-		DrawImage gfx_iconbutton(0),x,y
-		DrawImage gfx_icons_passive,x,y,icon
+		UiDrawImage gfx_iconbutton(0),x,y
+		UiDrawImage gfx_icons_passive,x,y,icon
 		Return 0
 	EndIf
 End Function
@@ -153,14 +153,14 @@ Function gui_ibuttona(x,y,icon,txt$,active=1,forceover=0,hotkey=0)
 			EndIf
 		EndIf
 		If forceover Then
-			DrawImage gfx_iconbutton(1),x,y
+			UiDrawImage gfx_iconbutton(1),x,y
 		Else
-			DrawImage gfx_iconbutton(over),x,y
+			UiDrawImage gfx_iconbutton(over),x,y
 		EndIf
 		If over And in_mdown(1) Then
-			DrawImage icon,x+1,y+1
+			UiDrawImage icon,x+1,y+1
 		Else
-			DrawImage icon,x,y
+			UiDrawImage icon,x,y
 		EndIf
 	
 		;Click
@@ -179,8 +179,8 @@ Function gui_ibuttona(x,y,icon,txt$,active=1,forceover=0,hotkey=0)
 		Return 0
 	Else
 		;Passive
-		DrawImage gfx_iconbutton(0),x,y
-		DrawImage icon,x,y
+		UiDrawImage gfx_iconbutton(0),x,y
+		UiDrawImage icon,x,y
 		Return 0
 	EndIf
 End Function
@@ -200,8 +200,8 @@ Function gui_check(x,y,txt$,id,active=1)
 				EndIf
 			EndIf
 		EndIf
-		DrawImage gfx_check(over),x,y
-		If in_check(id) Then DrawImage gfx_check(2),x,y
+		UiDrawImage gfx_check(over),x,y
+		If in_check(id) Then UiDrawImage gfx_check(2),x,y
 		x=x+16+3
 		y=y+(8)-bmpf_framesy(0)/2
 		bmpf_txt(x,y,txt$,over)
@@ -217,8 +217,8 @@ Function gui_check(x,y,txt$,id,active=1)
 		Return 0
 	Else
 		;Passive
-		DrawImage gfx_check(0),x,y
-		If in_check(id) Then DrawImage gfx_check(2),x,y
+		UiDrawImage gfx_check(0),x,y
+		If in_check(id) Then UiDrawImage gfx_check(2),x,y
 		x=x+16+3
 		y=y+(8)-bmpf_framesy(0)/2
 		bmpf_txt(x,y,txt$,2)
@@ -241,8 +241,8 @@ Function gui_opt(x,y,txt$,id,groupid,active=1)
 				EndIf
 			EndIf
 		EndIf
-		DrawImage gfx_opt(over),x,y
-		If in_opt(groupid)=id Then DrawImage gfx_opt(2),x,y 
+		UiDrawImage gfx_opt(over),x,y
+		If in_opt(groupid)=id Then UiDrawImage gfx_opt(2),x,y 
 		x=x+16+3
 		y=y+(8)-bmpf_framesy(0)/2
 		bmpf_txt(x,y,txt$,over)
@@ -258,8 +258,8 @@ Function gui_opt(x,y,txt$,id,groupid,active=1)
 		Return 0
 	Else
 		;Passive
-		DrawImage gfx_opt(0),x,y
-		If in_opt(groupid)=id Then DrawImage gfx_opt(2),x,y 
+		UiDrawImage gfx_opt(0),x,y
+		If in_opt(groupid)=id Then UiDrawImage gfx_opt(2),x,y 
 		x=x+16+3
 		y=y+(8)-bmpf_framesy(0)/2
 		bmpf_txt(x,y,txt$,2)
@@ -310,7 +310,7 @@ End Function
 Function gui_slider(x,y,steps,id,active=1)
 	If steps<31 Then
 		For i=0 To steps
-			DrawImage gfx_slider(3),x+(i*(100/steps)),y+8
+			UiDrawImage gfx_slider(3),x+(i*(100/steps)),y+8
 		Next
 	EndIf
 	If active Then
@@ -339,11 +339,11 @@ Function gui_slider(x,y,steps,id,active=1)
 			EndIf
 		EndIf
 		If in_slidefocus<>id Then over=0
-		DrawImage gfx_slider(over),x,y
-		DrawImage gfx_slider(2),x+in_slider(id)*(100/steps),y+8
+		UiDrawImage gfx_slider(over),x,y
+		UiDrawImage gfx_slider(2),x+in_slider(id)*(100/steps),y+8
 	Else
 		;Passive
-		DrawImage gfx_slider(0),x,y
+		UiDrawImage gfx_slider(0),x,y
 	EndIf	
 End Function
 
@@ -407,15 +407,15 @@ Function gui_input(x,y,w,id,active=1,tt$="")
 		Select ds
 			;0 - Left
 			Case 0
-				DrawImage gfx_input(0+over),dw,y
+				UiDrawImage gfx_input(0+over),dw,y
 				ds=1
 			;1 - Middle
 			Case 1
-				DrawImage gfx_input(2+over),dw,y
+				UiDrawImage gfx_input(2+over),dw,y
 				If (x+w)-dw<=8 Then ds=2
 			;2 - Right
 			Case 2
-				DrawImage gfx_input(4+over),dw,y
+				UiDrawImage gfx_input(4+over),dw,y
 		End Select
 	Next
 	If active Then
@@ -440,22 +440,22 @@ Function gui_colorbox(r,g,b,x,y,w,h,txt$="")
 	Local dif1=80
 	Local dif2=180
 	;Mainrect
-	Color r,g,b
-	Rect x+1,y+1,w-2,h-2,1
+	UiColor r,g,b
+	UiRect x+1,y+1,w-2,h-2,1
 	;Highlight
 	r2=r+dif1:If r2>255 Then r2=255
 	g2=g+dif1:If g2>255 Then g2=255
 	b2=b+dif1:If b2>255 Then b2=255
-	Color r2,g2,b2
-	Rect x,y,w,1,1
-	Rect x,y,1,h,1
+	UiColor r2,g2,b2
+	UiRect x,y,w,1,1
+	UiRect x,y,1,h,1
 	;Shadow
 	r2=r-dif2:If r2<0 Then r2=0
 	g2=g-dif2:If g2<0 Then g2=0
 	b2=b-dif2:If b2<0 Then b2=0
-	Color r2,g2,b2
-	Rect x,y+h-1,w,1,1
-	Rect x+w-1,y,1,h,1
+	UiColor r2,g2,b2
+	UiRect x,y+h-1,w,1,1
+	UiRect x+w-1,y,1,h,1
 	;Click
 	If in_mx>=x Then
 		If in_my>=y Then 
@@ -498,15 +498,15 @@ Function gui_iconbox(x,y,img,txt$,sel)
 	;Draw
 	If over Then
 		If in_mdown(1) Or in_mdown(2) Then
-			If img<>0 Then DrawImageRect img,x+1,y+1,0,0,39,39
-			If sel Then Color 0,Abs(255.*Sin(in_ca#)),0:Rect x,y,40,40,0
+			If img<>0 Then UiDrawImageRect img,x+1,y+1,0,0,39,39
+			If sel Then UiColor 0,Abs(255.*Sin(in_ca#)),0:UiRect x,y,40,40,0
 		Else
-			If img<>0 Then DrawImage img,x,y
-			If sel Then Color 0,Abs(255.*Sin(in_ca#)),0:Rect x,y,40,40,0
+			If img<>0 Then UiDrawImage img,x,y
+			If sel Then UiColor 0,Abs(255.*Sin(in_ca#)),0:UiRect x,y,40,40,0
 		EndIf
 	Else
-		If img<>0 Then DrawImage img,x,y
-		If sel Then Color 0,Abs(255.*Sin(in_ca#)),0:Rect x,y,40,40,0
+		If img<>0 Then UiDrawImage img,x,y
+		If sel Then UiColor 0,Abs(255.*Sin(in_ca#)),0:UiRect x,y,40,40,0
 	EndIf
 	;Click / Down
 	If over Then
@@ -562,15 +562,15 @@ Function gui_healthbar#(x,y,current#,max#,blink=1,image=0)
 	If image=0 Then image=gfx_bars
 	;Draw
 	perc=(current#/max#)*100.
-	DrawBlock gfx_if_barback,x,y
+	UiDrawBlock gfx_if_barback,x,y
 	If blink=1 Then
 		If perc<=30 Then
-			DrawBlockRect image,x+1,y+1,0,0,perc,5,in_cursor
+			UiDrawBlockRect image,x+1,y+1,0,0,perc,5,in_cursor
 		Else
-			DrawBlockRect image,x+1,y+1,0,0,perc,5
+			UiDrawBlockRect image,x+1,y+1,0,0,perc,5
 		EndIf
 	Else
-		DrawBlockRect image,x+1,y+1,0,0,perc,5
+		UiDrawBlockRect image,x+1,y+1,0,0,perc,5
 	EndIf
 	;Action
 	If in_mx>=x-10 Then
@@ -634,22 +634,22 @@ Function gui_classselbox(x,y,class,in)
 	If img=0 Then
 		If over Then
 			If in_mdown(1) Then
-				DrawImage gfx_states,x+11,y+11,Dstate_frame(Int(in_input$(in)))
+				UiDrawImage gfx_states,x+11,y+11,Dstate_frame(Int(in_input$(in)))
 			Else
-				DrawImage gfx_states,x+10,y+10,Dstate_frame(Int(in_input$(in)))
+				UiDrawImage gfx_states,x+10,y+10,Dstate_frame(Int(in_input$(in)))
 			EndIf
 		Else
-			DrawImage gfx_states,x+10,y+10,Dstate_frame(Int(in_input$(in)))
+			UiDrawImage gfx_states,x+10,y+10,Dstate_frame(Int(in_input$(in)))
 		EndIf
 	Else
 		If over Then
 			If in_mdown(1) Then
-				DrawImageRect img,x+1,y+1,0,0,39,39
+				UiDrawImageRect img,x+1,y+1,0,0,39,39
 			Else
-				DrawImage img,x,y
+				UiDrawImage img,x,y
 			EndIf
 		Else
-			DrawImage img,x,y
+			UiDrawImage img,x,y
 		EndIf
 	EndIf
 	;Click / Down
@@ -777,11 +777,11 @@ Function gui_ttb(x,y,txt$,forceover=0,tt$="")
 		EndIf
 	EndIf
 	If over Or forceover Then
-		Color 84,51,0
+		UiColor 84,51,0
 	Else
-		Color 0,0,0
+		UiColor 0,0,0
 	EndIf
-	Rect x,y,l,18,1
+	UiRect x,y,l,18,1
 	bmpf_txt(x+1,y,txt$,Cbmpf_tiny)
 	;Click
 	If over Then
@@ -813,11 +813,11 @@ Function gui_msg_loop(txt$,col=0,image$="")
 	If image$<>"" Then img=load_image(image$,0)
 	If img<>0 Then MidHandle img
 	ClsColor 0,0,0
-	Cls
-	If img<>0 Then DrawBlock img,set_scrx/2,set_scry/2
-	bmpf_txt_c(set_scrx/2,set_scry/2-10,txt$,col)
-	bmpf_txt_c(set_scrx/2,set_scry/2+15,sm$(14),Cbmpf_tiny)
-	Flip
+	UiCls
+	If img<>0 Then UiDrawBlock img,uiWidth/2,uiHeight/2
+	bmpf_txt_c(uiWidth/2,uiHeight/2-10,txt$,col)
+	bmpf_txt_c(uiWidth/2,uiHeight/2+15,sm$(14),Cbmpf_tiny)
+	UiFlip
 	If in_conlastloadmsg$<>txt$ Then
 		in_conlastloadmsg$=txt$
 		con_add(txt$,col)
@@ -829,7 +829,7 @@ Function gui_msg_loop(txt$,col=0,image$="")
 		If key<>0 Or mouse<>0 Then Exit
 	Forever
 	flushinput()
-	If img<>0 Then FreeImage(img)
+	If img<>0 Then UiFreeImage(img)
 	p_rectscreen()
 End Function
 
@@ -853,28 +853,28 @@ Function gui_msginput_loop$(txt$,col=0,cancel$="",okay$="",image$="",id=9)
 	Repeat
 		getinput(0)
 		ClsColor 0,0,0
-		Cls
-		If img<>0 Then DrawBlock img,set_scrx/2,set_scry/2
-		bmpf_txt_c(set_scrx/2,set_scry/2-45,txt$,col)
-		gui_input(set_scrx/2-128,set_scry/2-22,256,id)
+		UiCls
+		If img<>0 Then UiDrawBlock img,uiWidth/2,uiHeight/2
+		bmpf_txt_c(uiWidth/2,uiHeight/2-45,txt$,col)
+		gui_input(uiWidth/2-128,uiHeight/2-22,256,id)
 		
 		;Cancel
-		If gui_ibutton(set_scrx/2-32-3,set_scry/2+5,Cicon_x,cancel$,1,0,1) Then
+		If gui_ibutton(uiWidth/2-32-3,uiHeight/2+5,Cicon_x,cancel$,1,0,1) Then
 			flushinput()
 			Return ""
 		EndIf
 		;Okay
-		If gui_ibutton(set_scrx/2+3,set_scry/2+5,Cicon_ok,okay$,1,0,28) Then
+		If gui_ibutton(uiWidth/2+3,uiHeight/2+5,Cicon_ok,okay$,1,0,28) Then
 			flushinput()
 			Return in_input(id)
 		EndIf
 		
 		endinput(1,1,0)
 		console()
-		Flip
+		UiFlip
 	Forever
 	flushinput()
-	If img<>0 Then FreeImage(img)
+	If img<>0 Then UiFreeImage(img)
 	p_rectscreen()
 End Function
 
@@ -897,27 +897,27 @@ Function gui_msgdecide_loop(txt$,col=0,cancel$="",okay$="",image$="")
 	Repeat
 		getinput(0)
 		ClsColor 0,0,0
-		Cls
-		If img<>0 Then DrawBlock img,set_scrx/2,set_scry/2
-		bmpf_txt_c(set_scrx/2,set_scry/2-20,txt$,col)
+		UiCls
+		If img<>0 Then UiDrawBlock img,uiWidth/2,uiHeight/2
+		bmpf_txt_c(uiWidth/2,uiHeight/2-20,txt$,col)
 		
 		;Cancel
-		If gui_ibutton(set_scrx/2-32-3,set_scry/2+5,Cicon_x,cancel$,1,0,1) Then
+		If gui_ibutton(uiWidth/2-32-3,uiHeight/2+5,Cicon_x,cancel$,1,0,1) Then
 			flushinput()
 			Return 0
 		EndIf
 		;Okay
-		If gui_ibutton(set_scrx/2+3,set_scry/2+5,Cicon_ok,okay$,1,0,28) Then
+		If gui_ibutton(uiWidth/2+3,uiHeight/2+5,Cicon_ok,okay$,1,0,28) Then
 			flushinput()
 			Return 1
 		EndIf
 		
 		endinput(1,1,0)
 		console()
-		Flip
+		UiFlip
 	Forever
 	flushinput()
-	If img<>0 Then FreeImage(img)
+	If img<>0 Then UiFreeImage(img)
 	p_rectscreen()
 End Function
 
@@ -935,10 +935,10 @@ End Function
 Function gui_win_color_loop()
 	Local gt
 	Local temp=CreateImage(set_scrx,set_scry)
-	SetBuffer FrontBuffer():GrabImage temp,0,0
+	UiSetBuffer FrontBuffer():GrabImage temp,0,0
 	;Generate Colorboard
 	Local colorboard=CreateImage(300,256)
-	SetBuffer ImageBuffer(colorboard):LockBuffer ImageBuffer(colorboard)
+	UiSetBuffer ImageBuffer(colorboard):LockBuffer ImageBuffer(colorboard)
 	i=0
 	For y=0 To 255
 		st=0
@@ -961,26 +961,26 @@ Function gui_win_color_loop()
 			WritePixelFast x,y,rgb
 		Next
 	Next
-	UnlockBuffer ImageBuffer(colorboard):SetBuffer BackBuffer()
+	UnlockBuffer ImageBuffer(colorboard):UiSetBuffer BackBuffer()
 	Origin uiActiveX,uiActiveY		;SetBuffer resets the origin of the window (ui_layout.bb)
 	;Loop
 	Local quit=0,ret=0
 	While quit=0
 		getinput(0)
 		If KeyHit(1) Then quit=1
-		DrawBlock temp,-uiActiveX,-uiActiveY		;The screen from before, behind the window
+		UiDrawScreenImage(temp)		;The screen from before, behind the window
 		
 		;Head
-		DrawImage gfx_win,215,0
+		UiDrawImage gfx_win,215,0
 		If gui_ibutton(742,5,Cicon_x,sm$(15)) Then quit=1
-		DrawImage gfx_icons,236,5,Cicon_colormap
+		UiDrawImage gfx_icons,236,5,Cicon_colormap
 		bmpf_txt(236+37,10,sm$(16))
-		DrawImage gfx_winbar,215,42
+		UiDrawImage gfx_winbar,215,42
 		
 		;Colorboard
-		Color 0,0,0
-		Rect 236,63,302,258,0
-		DrawBlock colorboard,237,64
+		UiColor 0,0,0
+		UiRect 236,63,302,258,0
+		UiDrawBlock colorboard,237,64
 		If in_mx>=237 Then
 			If in_my>=64 Then
 				If in_mx<=237+300 Then
@@ -1105,11 +1105,11 @@ Function gui_win_color_loop()
 		
 		endinput(1,1,0)
 		console()
-		Flip
+		UiFlip
 	Wend
 	;End
-	FreeImage temp
-	FreeImage colorboard
+	UiFreeImage temp
+	UiFreeImage colorboard
 	;Return
 	flushinput()
 	Return ret
@@ -1127,7 +1127,7 @@ End Function
 
 Function gui_win_file_loop(info$="",startdir$="",startfile$="",lockeddir=0,save=0)
 	Local temp=CreateImage(set_scrx,set_scry)
-	SetBuffer FrontBuffer():GrabImage temp,0,0:SetBuffer BackBuffer()
+	UiSetBuffer FrontBuffer():GrabImage temp,0,0:UiSetBuffer BackBuffer()
 	Origin uiActiveX,uiActiveY		;SetBuffer resets the origin of the window (ui_layout.bb)
 	gui_win_file_listdir(startdir$)
 	If FileType(in_win_path$+startfile$)=2 Then
@@ -1140,14 +1140,14 @@ Function gui_win_file_loop(info$="",startdir$="",startfile$="",lockeddir=0,save=
 	While quit=0
 		getinput(0)
 		If KeyHit(1) Then quit=1
-		DrawBlock temp,-uiActiveX,-uiActiveY		;The screen from before, behind the window
+		UiDrawScreenImage(temp)		;The screen from before, behind the window
 		
 		;Head
-		DrawImage gfx_win,215,0
+		UiDrawImage gfx_win,215,0
 		If gui_ibutton(742,5,Cicon_x,sm$(15)) Then quit=1
-		DrawImage gfx_icons,236,5,Cicon_dir
+		UiDrawImage gfx_icons,236,5,Cicon_dir
 		bmpf_txt(236+37,10,info$)
-		DrawImage gfx_winbar,215,42
+		UiDrawImage gfx_winbar,215,42
 		
 		;Path
 		If in_win_path$<>"" Then
@@ -1162,8 +1162,8 @@ Function gui_win_file_loop(info$="",startdir$="",startfile$="",lockeddir=0,save=
 		EndIf
 		
 		;Black Rect
-		Color 0,0,0
-		Rect 236,100,537,435,1
+		UiColor 0,0,0
+		UiRect 236,100,537,435,1
 		
 		;List Files
 		Local x=0,y=0,j=0
@@ -1209,9 +1209,9 @@ Function gui_win_file_loop(info$="",startdir$="",startfile$="",lockeddir=0,save=
 				EndIf
 				;Draw Icon
 				If over=0 Then
-					DrawImage gfx_icons_passive,236+(x*165),100+(y*20),Tfile\icon
+					UiDrawImage gfx_icons_passive,236+(x*165),100+(y*20),Tfile\icon
 				Else
-					DrawImage gfx_icons,236+(x*165),100+(y*20),Tfile\icon
+					UiDrawImage gfx_icons,236+(x*165),100+(y*20),Tfile\icon
 				EndIf
 				
 				;Name
@@ -1261,13 +1261,13 @@ Function gui_win_file_loop(info$="",startdir$="",startfile$="",lockeddir=0,save=
 		
 		endinput(1,1,0)
 		console()
-		Flip
+		UiFlip
 	Wend
 	;End
-	FreeImage temp
+	UiFreeImage temp
 	;Return
 	flushinput()
-	MoveMouse 742+16,542-4
+	UiMoveMouse 742+16,542-4
 	Return ret
 End Function
 
@@ -1381,7 +1381,7 @@ End Function
 
 Function gui_win_map_loop(mp=0,jumpto$="")
 	Local temp=CreateImage(set_scrx,set_scry)
-	SetBuffer FrontBuffer():GrabImage temp,0,0:SetBuffer BackBuffer()
+	UiSetBuffer FrontBuffer():GrabImage temp,0,0:UiSetBuffer BackBuffer()
 	Origin uiActiveX,uiActiveY		;SetBuffer resets the origin of the window (ui_layout.bb)
 	;Load Maps
 	load_maps(1,mp)
@@ -1402,19 +1402,19 @@ Function gui_win_map_loop(mp=0,jumpto$="")
 	While quit=0
 		getinput(0)
 		If KeyHit(1) Then quit=1
-		DrawBlock temp,-uiActiveX,-uiActiveY		;The screen from before, behind the window
+		UiDrawScreenImage(temp)		;The screen from before, behind the window
 		
 		;Head
-		DrawImage gfx_win,215,0
+		UiDrawImage gfx_win,215,0
 		If gui_ibutton(742,5,Cicon_x,sm$(15)) Then quit=1
-		DrawImage gfx_icons,236,5,Cicon_dir
+		UiDrawImage gfx_icons,236,5,Cicon_dir
 		bmpf_txt(236+37,10,sm$(28))
-		DrawImage gfx_winbar,215,42
+		UiDrawImage gfx_winbar,215,42
 		
 		;List Maps
 		Local forceok=0
-		Color 0,0,0
-		Rect 236,195,500,379,1
+		UiColor 0,0,0
+		UiRect 236,195,500,379,1
 		i=0:j=0
 		y=0
 		For Tsg.Tsg=Each Tsg
@@ -1452,15 +1452,15 @@ Function gui_win_map_loop(mp=0,jumpto$="")
 			EndIf
 		Next
 		If loadtemp$="" Then
-			Color 0,0,0
-			Rect 236,63,96,72,1
+			UiColor 0,0,0
+			UiRect 236,63,96,72,1
 			If mp=0 Then
 				bmpf_txt(336,63,sm$(31),Cbmpf_red)
 			Else
 				bmpf_txt(336,63,sm$(32),Cbmpf_red)
 			EndIf
 		Else
-			DrawBlock map_image,236,63
+			UiDrawBlock map_image,236,63
 			bmpf_txt(336,63,sm$(33)+":")
 			bmpf_txt(450,63,loadtemp$)
 			bmpf_txt(336,83,sm$(34)+":")
@@ -1477,10 +1477,10 @@ Function gui_win_map_loop(mp=0,jumpto$="")
 			
 		endinput(1,1,0)
 		console()
-		Flip
+		UiFlip
 	Wend
 	;End
-	FreeImage temp
+	UiFreeImage temp
 	;Return
 	flushinput()
 	Return ret
@@ -1506,11 +1506,11 @@ Function gui_win_command_loop()
 	Local group$=""
 	Repeat
 		getinput(0)
-		TileBlock gfx_bg(1)
+		UiTileBlock gfx_bg(1)
 		bmpf_txt(5,5,se$(179))
 		
 		;Border
-		DrawImage gfx_border(3),0,25
+		UiDrawImage gfx_border(3),0,25
 		
 		;Letters
 		Local x=5
@@ -1525,7 +1525,7 @@ Function gui_win_command_loop()
 		Next
 		
 		;Border
-		DrawImage gfx_border(3),0,68
+		UiDrawImage gfx_border(3),0,68
 		
 		;Groups
 		x=5
@@ -1544,7 +1544,7 @@ Function gui_win_command_loop()
 		Next
 		
 		;Border
-		DrawImage gfx_border(3),0,yo+23
+		UiDrawImage gfx_border(3),0,yo+23
 		
 		
 		;Commands
@@ -1604,7 +1604,7 @@ Function gui_win_command_loop()
 		;Update
 		If set_inbb=1 Then
 			updated=1
-			If gui_ibutton(5,set_scry-37,Cicon_update,sm$(171),updated=1) Then
+			If gui_ibutton(5,uiHeight-37,Cicon_update,sm$(171),updated=1) Then
 				con_open()
 				con_add("")
 				con_add("Updating...")
@@ -1650,7 +1650,7 @@ Function gui_win_command_loop()
 									EndIf
 								EndIf
 							;EndIf
-							Flip
+							UiFlip
 						Wend
 						CloseTCPStream(tcp)
 						If loadedlines=0 Then
@@ -1674,20 +1674,20 @@ Function gui_win_command_loop()
 				editor_ini_sc()
 				;End
 				console()
-				Flip
+				UiFlip
 				Delay 1500
 				con_close()
 			EndIf
 		EndIf
 		
 		;Cancel
-		If gui_ibutton(set_scrx-37,set_scry-37,Cicon_x,sm$(3),1,0,1) Then
+		If gui_ibutton(uiWidth-37,uiHeight-37,Cicon_x,sm$(3),1,0,1) Then
 			Return 0
 		EndIf
 		
 		endinput(1,1,0)
 		console()
-		Flip
+		UiFlip
 	Forever
 	flushinput()
 	p_rectscreen()
@@ -1749,11 +1749,11 @@ Function gui_win_defvars_loop(class,typ,id)
 	;Draw
 	Repeat
 		getinput(0)
-		TileBlock gfx_bg(1)
+		UiTileBlock gfx_bg(1)
 		bmpf_txt(5,5,se$(223))
 		
 		;Border
-		DrawImage gfx_border(3),0,25
+		UiDrawImage gfx_border(3),0,25
 		
 		;List
 		i=10
@@ -1776,9 +1776,9 @@ Function gui_win_defvars_loop(class,typ,id)
 					;Local / Global Var
 					bmpf_txt(620,y,"$"+Tdefvar\key$,Cbmpf_tiny)
 					If Tdefvar\isglobal=0 Then
-						bmpf_txt_r(set_scrx-5,y,"L",Cbmpf_yellow)
+						bmpf_txt_r(uiWidth-5,y,"L",Cbmpf_yellow)
 					Else
-						bmpf_txt_r(set_scrx-5,y,"G",Cbmpf_red)
+						bmpf_txt_r(uiWidth-5,y,"G",Cbmpf_red)
 					EndIf
 					i=i+1
 					y=y+25
@@ -1788,7 +1788,7 @@ Function gui_win_defvars_loop(class,typ,id)
 		Next
 		
 		;Okay
-		If gui_ibutton(set_scrx-37,set_scry-37,Cicon_ok,sm$(4),1,0,1) Then
+		If gui_ibutton(uiWidth-37,uiHeight-37,Cicon_ok,sm$(4),1,0,1) Then
 			;Save
 			i=10
 			For Tdefvar.Tdefvar=Each Tdefvar
@@ -1833,13 +1833,13 @@ Function gui_win_defvars_loop(class,typ,id)
 		EndIf
 						
 		;Cancel
-		If gui_ibutton(set_scrx-37-37,set_scry-37,Cicon_x,sm$(3),1,0,1) Then
+		If gui_ibutton(uiWidth-37-37,uiHeight-37,Cicon_x,sm$(3),1,0,1) Then
 			Return 0
 		EndIf
 		
 		endinput(1,1,0)
 		console()
-		Flip
+		UiFlip
 	Forever
 	flushinput()
 	p_rectscreen()
@@ -1868,24 +1868,24 @@ Function gui_win_image_loop(path$,inimage=0)
 	Repeat
 		getinput(0)
 		ClsColor 0,0,0
-		Cls
+		UiCls
 		
 		;Image
 		If image<>0 Then
-			DrawImage image,set_scrx/2,set_scry/2
+			UiDrawImage image,uiWidth/2,uiHeight/2
 		EndIf
 
 		;Okay
-		If gui_ibutton(set_scrx/2-16,set_scry-37,Cicon_ok,sm$(5),1,0,28) Then
+		If gui_ibutton(uiWidth/2-16,uiHeight-37,Cicon_ok,sm$(5),1,0,28) Then
 			Return 1
 		EndIf
 		
 		endinput(1,1,0)
 		console()
-		Flip
+		UiFlip
 	Forever
 	flushinput()
-	If image<>0 Then FreeImage(image)
+	If image<>0 Then UiFreeImage(image)
 	p_rectscreen()
 End Function
 
@@ -1906,25 +1906,25 @@ Function gui_win_text_loop(txt$)
 	Repeat
 		getinput(0)
 		ClsColor 0,0,0
-		Cls
+		UiCls
 		
 		;Description
-		scrolldown=bmpf_txt_rect(5,5,set_scrx-15-32,set_scry-10,txt$,2,scr)
-		If gui_ibutton(set_scrx-37,5,Cicon_up,sm$(29),scr>0) Then
+		scrolldown=bmpf_txt_rect(5,5,uiWidth-15-32,uiHeight-10,txt$,2,scr)
+		If gui_ibutton(uiWidth-37,5,Cicon_up,sm$(29),scr>0) Then
 			scr=scr-1
 		EndIf
-		If gui_ibutton(set_scrx-37,set_scry-37-37,Cicon_down,sm$(30),scrolldown=0) Then
+		If gui_ibutton(uiWidth-37,uiHeight-37-37,Cicon_down,sm$(30),scrolldown=0) Then
 			scr=scr+1
 		EndIf		
 		
 		;Okay
-		If gui_ibutton(set_scrx-37,set_scry-37,Cicon_ok,sm$(5),1,0,28) Then
+		If gui_ibutton(uiWidth-37,uiHeight-37,Cicon_ok,sm$(5),1,0,28) Then
 			Return 1
 		EndIf
 		
 		endinput(1,1,0)
 		console()
-		Flip
+		UiFlip
 	Forever
 	flushinput()
 End Function
@@ -2011,9 +2011,9 @@ Function gui_scrollbar(x,y,h,total,offset,visible)
 		;Color 0,0,0
 	EndIf
 	;Rect x+8,slidey,16,slideh
-	DrawImage gfx_scroll_bar(0),x+8,slidey
+	UiDrawImage gfx_scroll_bar(0),x+8,slidey
 	drawy(gfx_scroll_bar(1),x+8,slidey+4,slideh-8)
-	DrawImage gfx_scroll_bar(2),x+8,slidey+slideh-4
+	UiDrawImage gfx_scroll_bar(2),x+8,slidey+slideh-4
 	If in_sticktoslide=1 Then
 		If in_sticktoslidex>=x And in_sticktoslidex<=x+32 Then
 			in_my=slidey+(slideh/2)

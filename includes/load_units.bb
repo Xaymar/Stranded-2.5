@@ -158,7 +158,7 @@ Function load_units()
 						Case "icon"
 							Dunit_icon$(i)=val$
 							If Dunit_iconh(i)<>0 Then
-								If Dunit_iconh(i)<>gfx_defaulticon Then FreeImage Dunit_iconh(i):Dunit_iconh(i)=0
+								If Dunit_iconh(i)<>gfx_defaulticon Then UiFreeImage Dunit_iconh(i):Dunit_iconh(i)=0
 							EndIf
 							Dunit_iconh(i)=load_res(Dunit_icon$(i),Cres_image,0)
 						Case "model"

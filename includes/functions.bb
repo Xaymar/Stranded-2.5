@@ -18,27 +18,27 @@ Function drawaxes(h,size#=20)
 	Local ry#=EntityY(h)
 	Local rz#=EntityZ(h)
 	CameraProject(cam,rx#,ry#,rz#)
-	Local rx2d=ProjectedX()
-	Local ry2d=ProjectedY()
+	Local rx2d=UiProjectedX()
+	Local ry2d=UiProjectedY()
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
 	;Red Pitch
-	Color 255,0,0
+	UiColor 255,0,0
 	PositionEntity piv,rx#,ry#,rz#
 	MoveEntity piv,size#,0,0
 	CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-	Line rx2d,ry2d,ProjectedX(),ProjectedY()
+	UiLine rx2d,ry2d,UiProjectedX(),UiProjectedY()
 	;Blue Roll
-	Color 0,0,255
+	UiColor 0,0,255
 	PositionEntity piv,rx#,ry#,rz#
 	MoveEntity piv,0,0,size#
 	CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-	Line rx2d,ry2d,ProjectedX(),ProjectedY()
+	UiLine rx2d,ry2d,UiProjectedX(),UiProjectedY()
 	;Green Yaw
-	Color 0,255,0
+	UiColor 0,255,0
 	PositionEntity piv,rx#,ry#,rz#
 	MoveEntity piv,0,size#,0
 	CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-	Line rx2d,ry2d,ProjectedX(),ProjectedY()
+	UiLine rx2d,ry2d,UiProjectedX(),UiProjectedY()
 End Function
 
 
@@ -120,7 +120,7 @@ End Function
 ;### Dark Backbuffer
 Function darkbuffer()
 	Local x,y,rgb,r,g,b
-	SetBuffer FrontBuffer()
+	UiSetBuffer FrontBuffer()
 	LockBuffer FrontBuffer()
 	For x=0 To set_scrx-1
 		For y=0 To set_scry-1
@@ -136,7 +136,7 @@ Function darkbuffer()
 		Next
 	Next
 	UnlockBuffer FrontBuffer()
-	SetBuffer BackBuffer()
+	UiSetBuffer BackBuffer()
 End Function
 
 
@@ -340,13 +340,13 @@ Function genmap(size=256)
 
 	;Free
 	If map_mapimage<>0 Then
-		FreeImage map_mapimage
+		UiFreeImage map_mapimage
 		map_mapimage=0
 	EndIf
 	
 	;Create
 	map_mapimage=CreateImage(size,size)
-	SetBuffer ImageBuffer(map_mapimage)
+	UiSetBuffer ImageBuffer(map_mapimage)
 	LockBuffer ImageBuffer(map_mapimage)
 	
 	For x=0 To size-1
@@ -380,7 +380,7 @@ Function genmap(size=256)
 	Next
 	
 	UnlockBuffer ImageBuffer(map_mapimage)
-	SetBuffer BackBuffer()
+	UiSetBuffer BackBuffer()
 End Function
 
 
@@ -498,11 +498,11 @@ Function drawy(img,x,y,h)
 	pos=y
 	rest=h Mod ysize
 	While pos<(y+h-rest)
-		DrawImage img,x,pos
+		UiDrawImage img,x,pos
 		pos=pos+ysize
 	Wend
 	If rest<>0 Then
-		DrawImageRect img,x,y+h-rest,0,0,xsize,rest
+		UiDrawImageRect img,x,y+h-rest,0,0,xsize,rest
 	EndIf
 End Function
 
@@ -547,7 +547,7 @@ Function brightness(file$,mr,mg,mb,c#)
 	Local x,y
 	w=ImageWidth(img)
 	h=ImageHeight(img)
-	SetBuffer ImageBuffer(img)
+	UiSetBuffer ImageBuffer(img)
 	For x=0 To w
 		For y=0 To h
 			GetColor(x,y)
@@ -564,32 +564,32 @@ Function brightness(file$,mr,mg,mb,c#)
 				If r<0 Then r=0
 				If g<0 Then g=0
 				If b<0 Then b=0
-				Color r,g,b
-				Plot x,y
+				UiColor r,g,b
+				UiPlot x,y
 			EndIf
 		Next
 	Next
-	SetBuffer BackBuffer()
-	Cls
-	DrawImage img,200,200
-	Color 255,255,255
-	Text 200,250,"brlvl: "+br
-	Flip
+	UiSetBuffer BackBuffer()
+	UiCls
+	UiDrawImage img,200,200
+	UiColor 255,255,255
+	UiText 200,250,"brlvl: "+br
+	UiFlip
 	x=WaitKey()
 	If x=43 Then
 		br=br+0.1
 		brightness(file$,0,0,0,br)
-		FreeImage img
+		UiFreeImage img
 		Return
 	EndIf
 	If x=45 Then
 		br=br-0.1
 		brightness(file$,0,0,0,br)
-	    FreeImage img
+	    UiFreeImage img
 		Return
 	EndIf
-	If x=32 Then SaveImage(img,file$): FreeImage img: Return 
-	If x=120 Then  FreeImage img: Return 
+	If x=32 Then SaveImage(img,file$): UiFreeImage img: Return 
+	If x=120 Then  UiFreeImage img: Return 
 End Function
 
 

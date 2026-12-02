@@ -15,11 +15,11 @@ Function editor_menus()
 		
 		;New
 		Case Cmenu_ed_new
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0
-			DrawImage gfx_icons,236,5,Cicon_new
+			UiDrawImage gfx_icons,236,5,Cicon_new
 			bmpf_txt(236+37,10,se$(1)+"...")
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;Size
 			bmpf_txt(236,63,se$(30)+":")
@@ -77,11 +77,11 @@ Function editor_menus()
 			
 		;Settings
 		Case Cmenu_ed_settings
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0
-			DrawImage gfx_icons,236,5,Cicon_options
+			UiDrawImage gfx_icons,236,5,Cicon_options
 			bmpf_txt(236+37,10,se$(4)+"...")
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;Time
 			bmpf_txt(236,63,se$(52)+":")
@@ -176,11 +176,11 @@ Function editor_menus()
 			
 		;Infolist
 		Case Cmenu_ed_infolist
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0
-			DrawImage gfx_icons,236,5,Cicon_list
+			UiDrawImage gfx_icons,236,5,Cicon_list
 			bmpf_txt(236+37,10,se$(74))
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;Size (Terrain)
 			bmpf_txt(236,63,se$(77)+":")
@@ -231,11 +231,11 @@ Function editor_menus()
 			
 		;Options
 		Case Cmenu_ed_options
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0
-			DrawImage gfx_icons,236,5,Cicon_options
+			UiDrawImage gfx_icons,236,5,Cicon_options
 			bmpf_txt(236+37,10,se$(73))
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;Health
 			If gui_ibutton(236,63,Cicon_ok,se$(84)) Then
@@ -375,15 +375,15 @@ Function editor_menus()
 			
 		;Attachments
 		Case Cmenu_ed_attachments
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0
-			DrawImage gfx_icons,236,5,Cicon_dir
+			UiDrawImage gfx_icons,236,5,Cicon_dir
 			bmpf_txt(236+37,10,se$(186))
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;Black Rect
-			Color 0,0,0
-			Rect 236,63,537,435+37,1
+			UiColor 0,0,0
+			UiRect 236,63,537,435+37,1
 			
 			;List Attachments
 			Local y=0
@@ -426,11 +426,11 @@ Function editor_menus()
 		
 		;Random
 		Case Cmenu_ed_random
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0
-			DrawImage gfx_icons,236,5,Cicon_all
+			UiDrawImage gfx_icons,236,5,Cicon_all
 			bmpf_txt(236+37,10,se$(216))
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;Amount
 			bmpf_txt(236,63,se$(143)+":")
@@ -445,8 +445,8 @@ Function editor_menus()
 			;Profile
 			bmpf_txt(236,283,se$(129)+":")
 			y=0
-			Color 0,0,0
-			Rect 431,278,306,298,1
+			UiColor 0,0,0
+			UiRect 431,278,306,298,1
 			j=0
 			y=0
 			For i=1 To Crandom_c
@@ -491,11 +491,11 @@ Function editor_menus()
 		
 		;Quit
 		Case Cmenu_ed_quit
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0
-			DrawImage gfx_icons,236,5,Cicon_x
+			UiDrawImage gfx_icons,236,5,Cicon_x
 			bmpf_txt(236+37,10,se$(5)+"...")
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;Text
 			bmpf_txt(236,63,se$(102))
@@ -510,11 +510,11 @@ Function editor_menus()
 			
 		;Load
 		Case Cmenu_ed_load
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0
-			DrawImage gfx_icons,236,5,Cicon_load
+			UiDrawImage gfx_icons,236,5,Cicon_load
 			bmpf_txt(236+37,10,se$(2)+"...")
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;Name/PW
 			bmpf_txt(236,63,se$(104)+":")
@@ -577,11 +577,11 @@ Function editor_menus()
 			
 		;Save
 		Case Cmenu_ed_save
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0
-			DrawImage gfx_icons,236,5,Cicon_save
+			UiDrawImage gfx_icons,236,5,Cicon_save
 			bmpf_txt(236+37,10,se$(3)+"...")
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;Name/PW
 			bmpf_txt(236,63,se$(104)+":")
@@ -663,11 +663,11 @@ Function editor_menus()
 		
 		;Heightmap
 		Case Cmenu_ed_heightmap
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0
-			DrawImage gfx_icons,236,5,Cicon_heightmap
+			UiDrawImage gfx_icons,236,5,Cicon_heightmap
 			bmpf_txt(236+37,10,se$(11)+"...")
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;Map/Scale
 			bmpf_txt(236,63,se$(109)+":")
@@ -696,7 +696,7 @@ Function editor_menus()
 			EndIf
 			
 			;Bar
-			DrawImage gfx_winbar,215,140
+			UiDrawImage gfx_winbar,215,140
 			
 			;Bufferwin
 			editor_bufferwin(236,160,500,375)
@@ -747,11 +747,11 @@ Function editor_menus()
 		
 		;Colormap
 		Case Cmenu_ed_colormap
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0
-			DrawImage gfx_icons,236,5,Cicon_colormap
+			UiDrawImage gfx_icons,236,5,Cicon_colormap
 			bmpf_txt(236+37,10,se$(12)+"...")
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;Map/Scale
 			bmpf_txt(236,63,se$(120)+":")
@@ -785,7 +785,7 @@ Function editor_menus()
 			EndIf
 			
 			;Bar
-			DrawImage gfx_winbar,215,140
+			UiDrawImage gfx_winbar,215,140
 			
 			;Bufferwin
 			editor_bufferwin(236,160,500,375)
@@ -884,14 +884,14 @@ Function editor_menus()
 		
 		;Grassmap
 		Case Cmenu_ed_grassmap
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0
-			DrawImage gfx_icons,236,5,Cicon_grassmap
+			UiDrawImage gfx_icons,236,5,Cicon_grassmap
 			bmpf_txt(236+37,10,se$(13)+"...")
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 					
 			;Bar
-			DrawImage gfx_winbar,215,140
+			UiDrawImage gfx_winbar,215,140
 			
 			;Bufferwin
 			editor_bufferwin(236,160,500,375)
@@ -934,11 +934,11 @@ Function editor_menus()
 			
 		;Object Properties
 		Case Cmenu_ed_objects
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0:in_opt(0)=Cclass_object:editor_setmode(Cclass_object)
-			DrawImage gfx_icons,236,5,Cicon_options
+			UiDrawImage gfx_icons,236,5,Cicon_options
 			bmpf_txt(236+37,10,se$(133))
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;ID
 			bmpf_txt(236,63,se$(137)+":")
@@ -955,8 +955,8 @@ Function editor_menus()
 					
 					bmpf_txt(236,93,se$(138)+":")
 					typ=Tobject\typ
-					DrawBlock gfx_if_itemback,450,93
-					DrawImage Dobject_iconh(typ),450,93
+					UiDrawBlock gfx_if_itemback,450,93
+					UiDrawImage Dobject_iconh(typ),450,93
 					bmpf_txt(495,93,Dobject_name$(typ)+" ("+typ+")")
 					h=Tobject\h
 					
@@ -1054,11 +1054,11 @@ Function editor_menus()
 		
 		;Unit Properties
 		Case Cmenu_ed_units
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0:in_opt(0)=Cclass_unit:editor_setmode(Cclass_unit)
-			DrawImage gfx_icons,236,5,Cicon_options
+			UiDrawImage gfx_icons,236,5,Cicon_options
 			bmpf_txt(236+37,10,se$(134))
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;ID
 			bmpf_txt(236,63,se$(137)+":")
@@ -1075,8 +1075,8 @@ Function editor_menus()
 					
 					bmpf_txt(236,93,se$(138)+":")
 					typ=Tunit\typ
-					DrawBlock gfx_if_itemback,450,93
-					DrawImage Dunit_iconh(typ),450,93
+					UiDrawBlock gfx_if_itemback,450,93
+					UiDrawImage Dunit_iconh(typ),450,93
 					bmpf_txt(495,93,Dunit_name$(typ)+" ("+typ+")")
 					h=Tunit\h
 					
@@ -1160,11 +1160,11 @@ Function editor_menus()
 			
 		;Item Properties
 		Case Cmenu_ed_items
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0:in_opt(0)=3:editor_picking(Cclass_item)
-			DrawImage gfx_icons,236,5,Cicon_options
+			UiDrawImage gfx_icons,236,5,Cicon_options
 			bmpf_txt(236+37,10,se$(135))
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;ID
 			bmpf_txt(236,63,se$(137)+":")
@@ -1182,8 +1182,8 @@ Function editor_menus()
 					;Item
 					bmpf_txt(236,93,se$(138)+":")
 					typ=Titem\typ
-					DrawBlock gfx_if_itemback,450,93
-					DrawImage Ditem_iconh(typ),450,93
+					UiDrawBlock gfx_if_itemback,450,93
+					UiDrawImage Ditem_iconh(typ),450,93
 					bmpf_txt(495,93,Ditem_name$(typ)+" ("+typ+")")
 					h=Titem\h
 					If Titem\parent_class<>0 Then
@@ -1314,11 +1314,11 @@ Function editor_menus()
 			
 		;Info Properties
 		Case Cmenu_ed_infos
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0
-			DrawImage gfx_icons,236,5,Cicon_options
+			UiDrawImage gfx_icons,236,5,Cicon_options
 			bmpf_txt(236+37,10,se$(136))
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;ID
 			bmpf_txt(236,63,se$(137)+":")
@@ -1335,8 +1335,8 @@ Function editor_menus()
 					
 					bmpf_txt(236,93,se$(138)+":")
 					typ=Tinfo\typ
-					DrawBlock gfx_if_itemback,450,93
-					DrawImage gfx_icons,450+4,93+4,Dinfo_frame(typ)
+					UiDrawBlock gfx_if_itemback,450,93
+					UiDrawImage gfx_icons,450+4,93+4,Dinfo_frame(typ)
 					bmpf_txt(495,93,Dinfo_name$(typ)+" ("+typ+")")
 					h=Tinfo\h
 					
@@ -1408,7 +1408,7 @@ Function editor_menus()
 							Else
 								bmpf_txt(236,240,se$(138)+":",Cbmpf_dark)
 							EndIf
-							DrawBlock gfx_if_itemback,450,240
+							UiDrawBlock gfx_if_itemback,450,240
 							gui_classselbox(450,240,in_opt(3),4)
 							
 							bmpf_txt(236,287,se$(143)+":")
@@ -1470,7 +1470,7 @@ Function editor_menus()
 							gui_input(450,220,64,4,in_opt(3)>0)
 							
 							bmpf_txt(236,245,se$(168)+":")
-							DrawBlock gfx_if_itemback,450,245
+							UiDrawBlock gfx_if_itemback,450,245
 							gui_classselbox(450,245,Cclass_item,5)
 							
 							bmpf_txt(236,292,se$(143)+":")
@@ -1483,10 +1483,10 @@ Function editor_menus()
 						;Map Indication
 						Case 36
 							bmpf_txt(236,140,se$(190)+":")
-							gui_opt(450,140,"      ",0,3):DrawImage gfx_arrows,475,147,0
-							gui_opt(450,160,"      ",9,3):DrawImage gfx_arrows,475,167,9
-							gui_opt(450,180,"      ",10,3):DrawImage gfx_arrows,475,187,10
-							gui_opt(450,200,"      ",11,3):DrawImage gfx_arrows,475,207,11
+							gui_opt(450,140,"      ",0,3):UiDrawImage gfx_arrows,475,147,0
+							gui_opt(450,160,"      ",9,3):UiDrawImage gfx_arrows,475,167,9
+							gui_opt(450,180,"      ",10,3):UiDrawImage gfx_arrows,475,187,10
+							gui_opt(450,200,"      ",11,3):UiDrawImage gfx_arrows,475,207,11
 							
 							bmpf_txt(236,225,se$(144)+":")
 							gui_input(450,225,256,4)
@@ -1533,7 +1533,7 @@ Function editor_menus()
 								in_input$(5)=0
 							EndIf
 							
-							DrawBlock gfx_if_itemback,450,240
+							UiDrawBlock gfx_if_itemback,450,240
 							img=0
 							Select in_opt(3)
 								Case Cclass_object img=Dobject_iconh(Int(in_input$(5)))
@@ -1692,11 +1692,11 @@ Function editor_menus()
 			
 		;Script Editor
 		Case Cmenu_ed_scripts
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0
-			DrawImage gfx_icons,236,5,Cicon_options
+			UiDrawImage gfx_icons,236,5,Cicon_options
 			bmpf_txt(236+37,10,se$(71))
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;Focus
 			in_inputfocus=1337
@@ -1792,11 +1792,11 @@ Function editor_menus()
 
 		;State Properties
 		Case Cmenu_ed_states
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0:in_opt(0)=3
-			DrawImage gfx_icons,236,5,Cicon_options
+			UiDrawImage gfx_icons,236,5,Cicon_options
 			bmpf_txt(236+37,10,se$(192))
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 						
 			;Exists?
 			i=0
@@ -1813,9 +1813,9 @@ Function editor_menus()
 							
 							bmpf_txt(236,63,se$(138)+":")
 							typ=Tstate\typ
-							DrawBlock gfx_if_itemback,450,63
-							DrawImage gfx_states,450+10,63+10,(Dstate_frame(Tstate\typ))
-							DrawImage gfx_state,450+10,63+10,in_statefxf
+							UiDrawBlock gfx_if_itemback,450,63
+							UiDrawImage gfx_states,450+10,63+10,(Dstate_frame(Tstate\typ))
+							UiDrawImage gfx_state,450+10,63+10,in_statefxf
 							
 							bmpf_txt(495,63,Dstate_name$(typ)+" ("+typ+")")
 							
@@ -1885,11 +1885,11 @@ Function editor_menus()
 
 		;List
 		Case Cmenu_ed_list
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0
-			DrawImage gfx_icons,236,5,Cicon_list
+			UiDrawImage gfx_icons,236,5,Cicon_list
 			bmpf_txt(236+37,10,se$(201))
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 			
 			;Groups
 			If gui_opt(236,63,se$(7),Cclass_object,3) Then in_scr_scr=0
@@ -1899,7 +1899,7 @@ Function editor_menus()
 			If gui_opt(236+400,63,se$(80),Cclass_state,3) Then in_scr_scr=0
 			If gui_opt(236+400,63+20,se$(81),100,3) Then in_scr_scr=0
 			
-			DrawImage gfx_winbar,215,63+40
+			UiDrawImage gfx_winbar,215,63+40
 			
 			y=103+16+5
 			scrolldown=0
@@ -1927,8 +1927,8 @@ Function editor_menus()
 							EndIf
 							;Output
 							typ=Tobject\typ
-							DrawBlock gfx_if_itemback,236,y
-							DrawImage Dobject_iconh(typ),236,y
+							UiDrawBlock gfx_if_itemback,236,y
+							UiDrawImage Dobject_iconh(typ),236,y
 							bmpf_txt(236+45,y,"#"+Tobject\id+" "+Dobject_name$(typ)+" ("+typ+")",over)
 							;Action
 							If over Then
@@ -1970,8 +1970,8 @@ Function editor_menus()
 							EndIf
 							;Output
 							typ=Tunit\typ
-							DrawBlock gfx_if_itemback,236,y
-							DrawImage Dunit_iconh(typ),236,y
+							UiDrawBlock gfx_if_itemback,236,y
+							UiDrawImage Dunit_iconh(typ),236,y
 							bmpf_txt(236+45,y,"#"+Tunit\id+" "+Dunit_name$(typ)+" ("+typ+")",over)
 							;Action
 							If over Then
@@ -2013,8 +2013,8 @@ Function editor_menus()
 							EndIf
 							;Output
 							typ=Titem\typ
-							DrawBlock gfx_if_itemback,236,y
-							DrawImage Ditem_iconh(typ),236,y
+							UiDrawBlock gfx_if_itemback,236,y
+							UiDrawImage Ditem_iconh(typ),236,y
 							bmpf_txt(236+45,y,"#"+Titem\id+" "+Ditem_name$(typ)+" ("+typ+")",over)
 							If Titem\parent_class=0 Then
 								bmpf_txt(236+45,y+18,Titem\count+"x",Cbmpf_dark)
@@ -2061,8 +2061,8 @@ Function editor_menus()
 							EndIf
 							;Output
 							typ=Tinfo\typ
-							DrawBlock gfx_if_itemback,236,y
-							DrawImage gfx_icons,236+4,y+4,Dinfo_frame(typ)
+							UiDrawBlock gfx_if_itemback,236,y
+							UiDrawImage gfx_icons,236+4,y+4,Dinfo_frame(typ)
 							bmpf_txt(236+45,y,"#"+Tinfo\id+" "+Dinfo_name$(typ)+" ("+typ+")",over)
 							;Action
 							If over Then
@@ -2104,9 +2104,9 @@ Function editor_menus()
 							EndIf
 							;Output
 							typ=Tstate\typ
-							DrawBlock gfx_if_itemback,236,y
-							DrawImage gfx_states,236+10,y+10,Dstate_frame(typ)
-							DrawImage gfx_state,236+10,y+10,in_statefxf
+							UiDrawBlock gfx_if_itemback,236,y
+							UiDrawImage gfx_states,236+10,y+10,Dstate_frame(typ)
+							UiDrawImage gfx_state,236+10,y+10,in_statefxf
 							bmpf_txt(236+45,y,Dstate_name$(typ)+" ("+typ+")",over)
 							Select Tstate\parent_class
 								Case Cclass_object bmpf_txt(236+45,y+18,"@ "+se$(165)+" #"+Tstate\parent_id,Cbmpf_dark) 
@@ -2158,33 +2158,33 @@ Function editor_menus()
 									EndIf
 								EndIf
 								;Output
-								DrawBlock gfx_if_itemback,236,y
+								UiDrawBlock gfx_if_itemback,236,y
 								bmpf_txt(236+45,y,"Script",over)
 								Select Tx\parent_class
 									Case Cclass_object
 										bmpf_txt(236+45,y+18,"@ "+se$(165)+" #"+Tx\parent_id,Cbmpf_dark) 
 										If con_object(Tx\parent_id) Then
-											DrawImage Dobject_iconh(TCobject\typ),236,y
+											UiDrawImage Dobject_iconh(TCobject\typ),236,y
 										EndIf
 									Case Cclass_unit
 										bmpf_txt(236+45,y+18,"@ "+se$(166)+" #"+Tx\parent_id,Cbmpf_dark)
 										If con_unit(Tx\parent_id) Then
-											DrawImage Dunit_iconh(TCunit\typ),236,y
+											UiDrawImage Dunit_iconh(TCunit\typ),236,y
 										EndIf
 									Case Cclass_item
 										bmpf_txt(236+45,y+18,"@ "+se$(168)+" #"+Tx\parent_id,Cbmpf_dark)
 										If con_item(Tx\parent_id) Then
-											DrawImage Ditem_iconh(TCitem\typ),236,y
+											UiDrawImage Ditem_iconh(TCitem\typ),236,y
 										EndIf
 									Case Cclass_info
 										bmpf_txt(236+45,y+18,"@ "+se$(167)+" #"+Tx\parent_id,Cbmpf_dark)
 										If con_info(Tx\parent_id) Then
-											DrawImage gfx_icons,236+4,y+4,Dinfo_frame(TCinfo\typ)
+											UiDrawImage gfx_icons,236+4,y+4,Dinfo_frame(TCinfo\typ)
 										EndIf
 									Default
 										bmpf_txt(236+45,y+18,"Global",Cbmpf_dark)
 								End Select
-								DrawImage gfx_icons,236,y,Cicon_script
+								UiDrawImage gfx_icons,236,y,Cicon_script
 								;Action
 								If over Then
 									If in_mrelease(1) Then
@@ -2228,9 +2228,9 @@ Function editor_menus()
 			
 		;Map
 		Case Cmenu_ed_map
-			DrawImage gfx_win,215,0
+			UiDrawImage gfx_win,215,0
 			If gui_ibutton(742,5,Cicon_x,sm$(15),1,0,1) Then m_menu=0
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_winbar,215,42
 				
 			if_map()
 			
@@ -2501,7 +2501,7 @@ Function editor_setmenu(menu,param=-1)
 		;Map
 		Case Cmenu_ed_map
 			If map_mapimage<>0 Then
-				FreeImage map_mapimage
+				UiFreeImage map_mapimage
 				map_mapimage=0
 			EndIf
 			
@@ -2616,7 +2616,7 @@ Function editor_childs(pclass,pid,states=1,items=1,scripts=1)
 				If Tstate\parent_id=pid Then
 					j=j+1
 					If j>in_scr_scr Then
-						DrawBlock gfx_if_itemback,x,390
+						UiDrawBlock gfx_if_itemback,x,390
 						ret=gui_iconbox(x,390,0,se$(181),0)
 						If ret=1 Then
 							free_state(Tstate\typ,Tstate\parent_class,Tstate\parent_id)
@@ -2627,8 +2627,8 @@ Function editor_childs(pclass,pid,states=1,items=1,scripts=1)
 							in_input(5)=pid
 							editor_setmenu(Cmenu_ed_states)
 						Else
-							DrawImage gfx_states,x+10,390+10,(Dstate_frame(Tstate\typ))
-							DrawImage gfx_state,x+10,390+10,in_statefxf
+							UiDrawImage gfx_states,x+10,390+10,(Dstate_frame(Tstate\typ))
+							UiDrawImage gfx_state,x+10,390+10,in_statefxf
 						EndIf
 						x=x+45
 						If x>(450+45*3) Then Exit
@@ -2664,7 +2664,7 @@ Function editor_childs(pclass,pid,states=1,items=1,scripts=1)
 				If Titem\parent_id=pid Then
 					j=j+1
 					If j>in_scr_scr2 Then
-						DrawBlock gfx_if_itemback,x,440
+						UiDrawBlock gfx_if_itemback,x,440
 						ret=gui_iconbox(x,440,Ditem_iconh(Titem\typ),se$(181),0)
 						If ret=1 Then
 							free_item(Titem\id)

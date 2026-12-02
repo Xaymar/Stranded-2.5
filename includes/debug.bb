@@ -14,9 +14,9 @@ Function debug()
 		draw_units_debug()
 		
 		;FPS
-		bmpf_txt_r(set_scrx-3,0,fps+" FPS",5)
+		bmpf_txt_r(uiWidth-3,0,fps+" FPS",5)
 		;FPS Factor
-		bmpf_txt_r(set_scrx-3,12,Left(f#,5)+" Factor ("+simClock\frameTicks+" ticks)",5)
+		bmpf_txt_r(uiWidth-3,12,Left(f#,5)+" Factor ("+simClock\frameTicks+" ticks)",5)
 		
 		
 		;Pitch	
@@ -31,7 +31,7 @@ Function debug()
 		;UDP
 		y=450
 		For Tudp_con.Tudp_con=Each Tudp_con
-			bmpf_txt_r(set_scrx-3,y,DottedIP(Tudp_con\ip)+":"+Tudp_con\port)
+			bmpf_txt_r(uiWidth-3,y,DottedIP(Tudp_con\ip)+":"+Tudp_con\port)
 			y=y+15
 		Next
 		
@@ -40,27 +40,27 @@ Function debug()
 		
 		;Debug Times
 		If set_debug_rt Then
-			bmpf_txt_r(set_scrx-3,y,set_debug_rt_regions$,5):y=y+12
-			bmpf_txt_r(set_scrx-3,y,set_debug_rt_objects$,5):y=y+12
-			bmpf_txt_r(set_scrx-3,y,set_debug_rt_units$,5):y=y+12
-			bmpf_txt_r(set_scrx-3,y,set_debug_rt_items$,5):y=y+12
-			bmpf_txt_r(set_scrx-3,y,set_debug_rt_infos$,5):y=y+12
-			bmpf_txt_r(set_scrx-3,y,set_debug_rt_states$,5):y=y+12
-			bmpf_txt_r(set_scrx-3,y,set_debug_rt_particles$,5):y=y+12
-			bmpf_txt_r(set_scrx-3,y,set_debug_rt_cull$,5):y=y+12
-			bmpf_txt_r(set_scrx-3,y,set_debug_rt_poststuff$,5):y=y+12
-			bmpf_txt_r(set_scrx-3,y,set_debug_rt_updateworld$,5):y=y+12
-			bmpf_txt_r(set_scrx-3,y,set_debug_rt_render+" ms Rendertime",5):y=y+12
-			bmpf_txt_r(set_scrx-3,y,(MilliSecs()-debugtime)+" ms Debug",5):y=y+12
+			bmpf_txt_r(uiWidth-3,y,set_debug_rt_regions$,5):y=y+12
+			bmpf_txt_r(uiWidth-3,y,set_debug_rt_objects$,5):y=y+12
+			bmpf_txt_r(uiWidth-3,y,set_debug_rt_units$,5):y=y+12
+			bmpf_txt_r(uiWidth-3,y,set_debug_rt_items$,5):y=y+12
+			bmpf_txt_r(uiWidth-3,y,set_debug_rt_infos$,5):y=y+12
+			bmpf_txt_r(uiWidth-3,y,set_debug_rt_states$,5):y=y+12
+			bmpf_txt_r(uiWidth-3,y,set_debug_rt_particles$,5):y=y+12
+			bmpf_txt_r(uiWidth-3,y,set_debug_rt_cull$,5):y=y+12
+			bmpf_txt_r(uiWidth-3,y,set_debug_rt_poststuff$,5):y=y+12
+			bmpf_txt_r(uiWidth-3,y,set_debug_rt_updateworld$,5):y=y+12
+			bmpf_txt_r(uiWidth-3,y,set_debug_rt_render+" ms Rendertime",5):y=y+12
+			bmpf_txt_r(uiWidth-3,y,(MilliSecs()-debugtime)+" ms Debug",5):y=y+12
 		EndIf
 
 		
 		;Debug Sequences
 		If set_debug_seq Then
-			bmpf_txt_r(set_scrx-3,y,"SEQ T: "+(MilliSecs()-seq_start)+" CAM: "+seq_cpoint,5):y=y+12
+			bmpf_txt_r(uiWidth-3,y,"SEQ T: "+(MilliSecs()-seq_start)+" CAM: "+seq_cpoint,5):y=y+12
 			i=0
 			For Tseq.Tseq=Each Tseq
-				bmpf_txt_r(set_scrx-3,y,Tseq\t+" "+Tseq\event$,5)
+				bmpf_txt_r(uiWidth-3,y,Tseq\t+" "+Tseq\event$,5)
 				y=y+12
 				i=i+1
 				If i>10 Then Exit
@@ -68,9 +68,9 @@ Function debug()
 		EndIf
 		
 		;Cam Position
-		bmpf_txt_r(set_scrx-3,y,"cam: "+Int(EntityX(cam))+"|"+Int(EntityY(cam))+"|"+Int(EntityZ(cam)),5):y=y+12
+		bmpf_txt_r(uiWidth-3,y,"cam: "+Int(EntityX(cam))+"|"+Int(EntityY(cam))+"|"+Int(EntityZ(cam)),5):y=y+12
 		;Cam Rotation
-		bmpf_txt_r(set_scrx-3,y,"pitch: "+Int(EntityPitch(cam))+" yaw: "+Int(EntityYaw(cam)),5):y=y+12
+		bmpf_txt_r(uiWidth-3,y,"pitch: "+Int(EntityPitch(cam))+" yaw: "+Int(EntityYaw(cam)),5):y=y+12
 	
 	EndIf
 	
@@ -78,7 +78,7 @@ Function debug()
 	If set_debug_testmap=1 Then
 		If m_section=Csection_game_sp Then
 			If set_drawinterface=1 Then
-				bmpf_txt_c(set_scrx/2,set_scry-20,se$(204),in_cursor)
+				bmpf_txt_c(uiWidth/2,uiHeight-20,se$(204),in_cursor)
 			EndIf
 			;F12 -> Testmap
 			If KeyHit(88) Then
@@ -124,18 +124,18 @@ Function debug_map()
 		z=(camz#-EntityZ(Tunit\h))*sc#
 		If Abs(x)<bx Then
 			If Abs(z)<bz Then
-				Color 150,150,150
-				Line cx+x,cz+z,cx+((camx#-Tunit\ai_cx#)*sc#),cz+((camz#-Tunit\ai_cz#)*sc#)
-				Color 0,0,0
-				Rect cx+x-2,cz+z-2,4,4,1
-				Color 255,255,0
-				Rect cx+x-1,cz+z-1,2,2,1
+				UiColor 150,150,150
+				UiLine cx+x,cz+z,cx+((camx#-Tunit\ai_cx#)*sc#),cz+((camz#-Tunit\ai_cz#)*sc#)
+				UiColor 0,0,0
+				UiRect cx+x-2,cz+z-2,4,4,1
+				UiColor 255,255,0
+				UiRect cx+x-1,cz+z-1,2,2,1
 			EndIf
 		EndIf
 	Next
 	;Center
-	Color 255,0,0
-	Rect cx-1,cz-1,2,2,1
+	UiColor 255,0,0
+	UiRect cx-1,cz-1,2,2,1
 End Function
 
 

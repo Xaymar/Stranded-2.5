@@ -59,7 +59,7 @@ Function bmpf_load_font(bmp$,bmpf$,id)
 	Next
 	;Image laden
 	bmpf_image(id)=LoadAnimImage(image_path$(bmp$),bmpf_framesx(id),bmpf_framesy(id),0,bmpf_frames(id))
-	MaskImage bmpf_image(id),255,0,255
+	UiMaskImage bmpf_image(id),255,0,255
 	;Ok
 	Return 1
 End Function
@@ -72,7 +72,7 @@ Function bmpf_txt(x,y,txt$,id=0)
 	For i=1 To strlen
 		sign=Asc(Mid(txt$,i,1))
 		If sign<>32 Then
-			DrawImage bmpf_image(id),x,y,bmpf_framesc(sign,id)
+			UiDrawImage bmpf_image(id),x,y,bmpf_framesc(sign,id)
 			x=x+bmpf_framesw(sign,id)
 		Else
 			x=x+bmpf_framesx(id)/2
@@ -97,7 +97,7 @@ Function bmpf_txt_c(x,y,txt$,id=0)
 	For i=1 To strlen
 		sign=Asc(Mid(txt$,i,1))
 		If sign<>32 Then
-			DrawImage bmpf_image(id),x,y,bmpf_framesc(sign,id)
+			UiDrawImage bmpf_image(id),x,y,bmpf_framesc(sign,id)
 			x=x+bmpf_framesw(sign,id)
 		Else
 			x=x+bmpf_framesx(id)/2
@@ -114,7 +114,7 @@ Function bmpf_txt_r(x,y,txt$,id=0)
 		sign=Asc(Mid(txt$,i,1))
 		If sign<>32 Then
 			x=x-bmpf_framesw(sign,id)
-			DrawImage bmpf_image(id),x,y,bmpf_framesc(sign,id)
+			UiDrawImage bmpf_image(id),x,y,bmpf_framesc(sign,id)
 		Else
 			x=x-bmpf_framesx(id)/2
 		EndIf
@@ -328,7 +328,7 @@ Function bmpf_txt_rect(x,y,w,h,txt$,id=0,scroll=0)
 				path$=Trim(Mid(Tbmpf_s\s$,6,-1))
 				For Tbmpf_img.Tbmpf_img=Each Tbmpf_img
 					If Tbmpf_img\file$=path$ Then
-						DrawImageRect Tbmpf_img\h,x,y,0,0,w,(ry+h)-y
+						UiDrawImageRect Tbmpf_img\h,x,y,0,0,w,(ry+h)-y
 						Exit
 					EndIf
 				Next
@@ -370,7 +370,7 @@ Function bmpf_txt_scroll(x#,y,txt$,id=0,ml,scroll#)
 		sign=Asc(Mid(txt$,i,1))
 		If sign<>32 Then
 			If x#>=sx# And x#+20<ml Then
-				DrawImage bmpf_image(id),x,y,bmpf_framesc(sign,id)
+				UiDrawImage bmpf_image(id),x,y,bmpf_framesc(sign,id)
 			EndIf
 			x#=x#+bmpf_framesw(sign,id)
 		Else
@@ -382,10 +382,10 @@ End Function
 
 ;############################################ Loadscreen
 Function bmpf_loadscreen(txt$,percent=-1)
-	SetBuffer BackBuffer()
+	UiSetBuffer BackBuffer()
 	ClsColor 0,0,0
-	Cls
-	bmpf_txt_c(set_scrx/2,set_scry/2-20,txt$,5)
+	UiCls
+	bmpf_txt_c(uiWidth/2,uiHeight/2-20,txt$,5)
 	;Local stripes$=""
 	;For i=1 To percent
 	;	stripes$=stripes$+"|"
@@ -394,14 +394,14 @@ Function bmpf_loadscreen(txt$,percent=-1)
 	
 	If percent>-1 Then
 		If percent>100 Then percent=100
-		Color 60,60,60
-		Rect set_scrx/2-300,set_scry/2+5,600,5,1
-		DrawImageRect gfx_bar,set_scrx/2-300,set_scry/2+5,0,0,percent*6,5
+		UiColor 60,60,60
+		UiRect uiWidth/2-300,uiHeight/2+5,600,5,1
+		UiDrawImageRect gfx_bar,uiWidth/2-300,uiHeight/2+5,0,0,percent*6,5
 	
-		bmpf_txt_c(set_scrx/2,set_scry/2+20,percent+"%",5)
+		bmpf_txt_c(uiWidth/2,uiHeight/2+20,percent+"%",5)
 	EndIf	
 	
-	Flip
+	UiFlip
 	If in_conlastloadmsg$<>txt$ Then
 		in_conlastloadmsg$=txt$
 		con_add(txt$)
@@ -418,7 +418,7 @@ Function bmpf_txt_ml(x,y,txt$,id,maxlen)
 		sign=Asc(Mid(txt$,i,1))
 		If (sign<>32)
 			If (x+bmpf_framesw(sign,id))>maxlen Then Return 0
-			DrawImage bmpf_image(id),x,y,bmpf_framesc(sign,id)
+			UiDrawImage bmpf_image(id),x,y,bmpf_framesc(sign,id)
 			x=x+bmpf_framesw(sign,id)
 		Else
 			x=x+bmpf_framesx(id)/2
@@ -448,7 +448,7 @@ End Function
 
 ;############################################ Draw Font Marked (left, maxlength)
 Function bmpf_txt_ml_marked(x,y,txt$,id,maxlen,ms,me)
-	Color 84,51,0
+	UiColor 84,51,0
 	Local strlen=Len(txt$)
 	Local i,sign
 	For i=1 To strlen
@@ -456,13 +456,13 @@ Function bmpf_txt_ml_marked(x,y,txt$,id,maxlen,ms,me)
 		If (sign<>32)
 			If (x+bmpf_framesw(sign,id))>maxlen Then Return 0
 			If i>ms And i<=me Then
-				Rect x-1,y+1,bmpf_framesw(sign,id)+2,14,1
+				UiRect x-1,y+1,bmpf_framesw(sign,id)+2,14,1
 			EndIf
-			DrawImage bmpf_image(id),x,y,bmpf_framesc(sign,id)
+			UiDrawImage bmpf_image(id),x,y,bmpf_framesc(sign,id)
 			x=x+bmpf_framesw(sign,id)
 		Else
 			If i>ms And i<=me Then
-				Rect x-1,y+1,(bmpf_framesx(id)/2)+2,14,1
+				UiRect x-1,y+1,(bmpf_framesx(id)/2)+2,14,1
 			EndIf
 			x=x+bmpf_framesx(id)/2
 		EndIf

@@ -38,7 +38,7 @@ Function grass_map()
 	;Generate Colormap Array (grass_rgb) out of the Terrain Color Texture (ter_tex_color)
 	grass_mapsize=TextureHeight(ter_tex_color)
 	Dim grass_rgb(grass_mapsize,grass_mapsize,3)
-	SetBuffer TextureBuffer(ter_tex_color)
+	UiSetBuffer TextureBuffer(ter_tex_color)
 	LockBuffer TextureBuffer(ter_tex_color)
 	For x=0 To grass_mapsize-1
 		For y=0 To grass_mapsize-1
@@ -50,7 +50,7 @@ Function grass_map()
 		Next
 	Next
 	UnlockBuffer TextureBuffer(ter_tex_color)
-	SetBuffer BackBuffer()
+	UiSetBuffer BackBuffer()
 	;Calculate Value needed to get the Colormap Position
 	grass_f#=Float(Float(Float(ter_size)/Float(grass_mapsize))*Float(Cworld_size))
 	;Perform spread

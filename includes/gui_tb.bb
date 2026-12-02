@@ -8,8 +8,8 @@
 Function gui_tb(rx,ry,w,rowsh,info=0,scripthelper=0)
 	Local h=rowsh*15
 	;BG
-	Color 0,0,0
-	Rect rx,ry,w,h	
+	UiColor 0,0,0
+	UiRect rx,ry,w,h	
 	;Text
 	Local y=ry
 	Local i
@@ -54,16 +54,16 @@ Function gui_tb(rx,ry,w,rowsh,info=0,scripthelper=0)
 		;Is Line in visible Area?
 		If i>=in_tb_scry And y<=(ry+h-15) Then
 			;Darkback
-			Color 28,17,0
-			Rect rx+1,y+1,w-2,14,1
+			UiColor 28,17,0
+			UiRect rx+1,y+1,w-2,14,1
 			
 			;Markback if marked
 			If in_mark>0 Then
 				If i>ms_row And i<me_row Then
-					Color 84,51,0
+					UiColor 84,51,0
 					markbacklen=bmpf_txt_ml_len(rx+2,y,Mid(Ttbt\txt$,in_tb_scrx+1,-1),Cbmpf_tiny,rx+w-3)+2
 					If markbacklen>(w-2) Then markbacklen=w-2
-					Rect rx+1,y+1,markbacklen,14,1
+					UiRect rx+1,y+1,markbacklen,14,1
 				EndIf
 			EndIf
 			

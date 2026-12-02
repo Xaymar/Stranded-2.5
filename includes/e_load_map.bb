@@ -44,9 +44,9 @@ Function load_map(path$,pw$)
 	ReadLine(stream)							;###
 	
 	;Image
-	If map_image<>0 Then FreeImage(map_image)
+	If map_image<>0 Then UiFreeImage(map_image)
 	map_image=CreateImage(96,72)
-	SetBuffer ImageBuffer(map_image)
+	UiSetBuffer ImageBuffer(map_image)
 	LockBuffer ImageBuffer(map_image)
 	For x=0 To 96-1
 		For y=0 To 72-1
@@ -58,7 +58,7 @@ Function load_map(path$,pw$)
 		Next
 	Next
 	UnlockBuffer ImageBuffer(map_image)
-	SetBuffer BackBuffer()
+	UiSetBuffer BackBuffer()
 	;Debug Show Map Image
 	If set_debug_load=1 Then
 		gui_win_image("",map_image)
@@ -135,7 +135,7 @@ Function load_map(path$,pw$)
 	bmpf_loadscreen(s$(22),20)					
 	h=ReadInt(stream)									;Colortexture Size
 	ter_tex_color=CreateTexture(h,h,256+4096)
-	SetBuffer TextureBuffer(ter_tex_color)
+	UiSetBuffer TextureBuffer(ter_tex_color)
 	LockBuffer TextureBuffer(ter_tex_color)
 	For x=0 To h-1
 		For y=0 To h-1
@@ -147,7 +147,7 @@ Function load_map(path$,pw$)
 		Next
 	Next
 	UnlockBuffer TextureBuffer(ter_tex_color)
-	SetBuffer BackBuffer()
+	UiSetBuffer BackBuffer()
 	
 	;Debug
 	If set_debug_load=1 Then gui_msg("Colormap loaded ("+h+"x"+h+")")
@@ -610,9 +610,9 @@ Function load_map_header(path$,image=1)
 	
 	;Image
 	If image=1 Then
-		If map_image<>0 Then FreeImage(map_image)
+		If map_image<>0 Then UiFreeImage(map_image)
 		map_image=CreateImage(96,72)
-		SetBuffer ImageBuffer(map_image)
+		UiSetBuffer ImageBuffer(map_image)
 		LockBuffer ImageBuffer(map_image)
 		For x=0 To 96-1
 			For y=0 To 72-1
@@ -624,8 +624,8 @@ Function load_map_header(path$,image=1)
 			Next
 		Next
 		UnlockBuffer ImageBuffer(map_image)
-		SetBuffer BackBuffer()
-		MaskImage map_image,255,0,255
+		UiSetBuffer BackBuffer()
+		UiMaskImage map_image,255,0,255
 	Else
 		For x=0 To 96-1
 			For y=0 To 72-1
@@ -683,7 +683,7 @@ Function load_savegames(loadfirst=1)
 	EndIf
 	;Loadfirst
 	If loadfirst Then
-		If map_image<>0 Then FreeImage map_image:map_image=0
+		If map_image<>0 Then UiFreeImage map_image:map_image=0
 		For Tsg.Tsg=Each Tsg
 			load_map_header(userFolders\saves$+Tsg\name$+".sav")
 			in_opt(0)=1
@@ -737,7 +737,7 @@ Function load_maps(loadfirst=1,mponly=0)
 	EndIf
 	;Loadfirst
 	If loadfirst Then
-		If map_image<>0 Then FreeImage map_image:map_image=0
+		If map_image<>0 Then UiFreeImage map_image:map_image=0
 		For Tsg.Tsg=Each Tsg
 			load_map_header("maps\"+Tsg\name$+".s2")
 			in_opt(0)=1
