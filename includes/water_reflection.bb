@@ -59,6 +59,9 @@ Function SetupWaterReflection()
 		waterReflection\camera=CreateCamera(sceneRoot)
 		HideEntity waterReflection\camera
 		CameraClsMode waterReflection\camera,1,1
+		;No dither or smoothing: the cube map is only seen blended into the sea, whose camera does both
+		CameraDither waterReflection\camera,0
+		CameraAntiAlias waterReflection\camera,0
 		SetCameraClipPlaneEnabled waterReflection\camera,0,1
 	EndIf
 	SetCameraBuffer waterReflection\camera,TextureBuffer(waterReflection\texture)
@@ -148,8 +151,7 @@ End Function
 
 
 ;### Fog of the reflection, the same as above water on the main camera (see e_environment_update_water).
-;The faces of the cube map look in different directions, so the fog uses the distance along the ray (mode 2): with the
-;depth of each face, the fog would differ at the edges of the faces.
+;Ray-distance fog also keeps the faces of the cube map seamless; plane-depth fog would differ at their edges.
 Function UpdateWaterReflectionFog()
 	Local camera=waterReflection\camera
 	Local r=env_col(0), g=env_col(1), b=env_col(2)
@@ -157,7 +159,7 @@ Function UpdateWaterReflectionFog()
 		r=env_col(0)-(255-map_fog(0)):If r<0 Then r=0
 		g=env_col(1)-(255-map_fog(1)):If g<0 Then g=0
 		b=env_col(2)-(255-map_fog(2)):If b<0 Then b=0
-		CameraFogMode camera,2
+		CameraFogMode camera,FOG_MODE_RAY
 		CameraFogRange camera,(500.*set_viewfac#)-250,WaterReflectionFar()
 		CameraFogColor camera,r,g,b
 	Else
