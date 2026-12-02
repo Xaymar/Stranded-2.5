@@ -91,11 +91,6 @@ Global set_sky								;Sky Details
 Global set_effects							;Effects
 Global set_grass							;Grass
 
-Global set_water_texsize					;Water Texsize
-Global set_water_updaterate					;Water Updaterate
-Global set_water_updatet					;Water Update Timer
-Global set_water_updatestep					;Water Update Step
-
 Global set_2dfx								;2D Effects?
 Global set_lightfx							;Light Effects?
 Global set_windsway							;Windsway?
@@ -614,9 +609,6 @@ Global env_cweather							;Current Weather
 Global env_weatherchan						;Weatherchan (for Weather SFX)
 Global env_wbox								;Weather Box (Makes Sky Grey)
 Global env_wa#								;Weather Alpha
-
-Global env_watertex							;Water Texture (Cubemapping Stuff)
-Global env_watercam							;Water Camera (Cubemapping Stuff)
 
 Dim env_col(2)								;Environment Colors
 Dim env_wcol(2)								;Water Color Reduction
