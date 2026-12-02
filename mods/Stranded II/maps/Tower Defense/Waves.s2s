@@ -135,7 +135,11 @@ on:wave_020 {
 
 on:wave_021 {
 	speech "positive";
-	msgwin "You win! Congratulations!",4;
+	msgwin "You win! Congratulations!",4,"","won";
+}
+
+// msgwin doesn't wait for the player, its event comes once the window is closed
+on:won {
 	quit;
 }
 

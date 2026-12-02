@@ -42,6 +42,7 @@ Function e_clear()
 	tmp_tarz#=0
 	
 	;### Menu
+	ScriptDialogClear()
 	m_menu=0
 	
 	;### TERRAIN

@@ -6,6 +6,9 @@
 
 Function game()
 	
+	;Script Dialogs take over the screen (script_dialogs.bb)
+	ScriptDialogUpdateMenu()
+	
 	;Unpaused?
 	g_unpaused=(m_menu=0) Or (m_menu>=Cmenu_if_movie)
 	
@@ -90,7 +93,7 @@ Function game()
 	seq_blend()
 	
 	;Endinput
-	x=((m_menu>0 And m_menu<Cmenu_if_quit)Or(m_menu>=Cmenu_if_buildsetup)Or(m_menu=Cmenu_if_clickscreen))
+	x=((m_menu>0 And m_menu<Cmenu_if_quit)Or(m_menu>=Cmenu_if_buildsetup)Or(m_menu=Cmenu_if_clickscreen)Or(m_menu=Cmenu_if_dialog))
 	endinput(x,x,0)
 	
 	;Debug Times

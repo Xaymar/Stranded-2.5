@@ -163,12 +163,7 @@ Function parse_commands(jumptosemi=1,internal=0)
 		;Exec
 		Case "exec"
 			exec$=params()
-			If gui_msgdecide("Execute '"+exec$+"'?",Cbmpf_yellow) Then
-				con_add("Executing '"+exec$+"' ...",Cbmpf_yellow)
-				ExecFile(exec$)
-			Else
-				con_add("Permission denied to execute '"+exec$+"'.",Cbmpf_red)
-			EndIf
+			ScriptDialogOpen(SCRIPT_DIALOG_EXEC,exec$)						;Asks the player, then runs it (script_dialogs.bb)
 						
 		;Definition Extend
 		Case "def_extend"
@@ -2326,48 +2321,61 @@ Function parse_commands(jumptosemi=1,internal=0)
 			in_msgtext$=Replace(in_msgtext$,txt$,title$)
 		
 			
+		;Script dialogs don't wait for the player: they are queued, and once the player answers, the event (last parameter,
+		;"closewin", "decision" or "input" if left out) goes to this script with the answer in dialogresult() (script_dialogs.bb).
+		
 		;Message Win
 		Case "msgwin"
 			col=0
+			image$=""
+			event$="closewin"
 			title$=params()												;Title
 			If parse_comma(0) Then col=param()								;Color
 			If parse_comma(0) Then image$=params()							;Image
-			gui_msg(title$,col,image$)
+			If parse_comma(0) Then event$=params()							;Event
+			ScriptDialogOpen(SCRIPT_DIALOG_MESSAGE,title$,col,"","",image$,event$)
 			
 		;Image Win
 		Case "imagewin"
+			event$="closewin"
 			image$=params()												;Image
-			gui_win_image(image$)
+			If parse_comma(0) Then event$=params()							;Event
+			ScriptDialogOpen(SCRIPT_DIALOG_IMAGE,"",0,"","",image$,event$)
 			
 		;Decision Win
 		Case "decisionwin"
-			;con_add("DECISIONWIN",Cbmpf_green)
 			col=0
 			cancel$=""
 			okay$=""
+			image$=""
+			event$="decision"
 			title$=params()												;Title
-			;con_add("TITLE: "+title$)
 			If parse_comma(0) Then col=param()								;Color
-			If parse_comma(0) Then cancel$=params()							;Cancle Text
+			If parse_comma(0) Then cancel$=params()							;Cancel Text
 			If parse_comma(0) Then okay$=params()							;Okay Text
 			If parse_comma(0) Then image$=params()							;Image
-			p_return$=gui_msgdecide(title$,col,cancel$,okay$,image$)
-			;con_add("RETURN: "+p_return$)
+			If parse_comma(0) Then event$=params()							;Event
+			ScriptDialogOpen(SCRIPT_DIALOG_DECISION,title$,col,cancel$,okay$,image$,event$)
 			
 		;Input Win
 		Case "inputwin"
-			;con_add("DECISIONWIN",Cbmpf_green)
 			col=0
 			cancel$=""
 			okay$=""
+			image$=""
+			event$="input"
 			title$=params()												;Title
-			;con_add("TITLE: "+title$)
 			If parse_comma(0) Then col=param()								;Color
-			If parse_comma(0) Then cancel$=params()							;Cancle Text
+			If parse_comma(0) Then cancel$=params()							;Cancel Text
 			If parse_comma(0) Then okay$=params()							;Okay Text
 			If parse_comma(0) Then image$=params()							;Image
-			p_return$=gui_msginput(title$,col,cancel$,okay$,image$)
-			;con_add("RETURN: "+p_return$)			
+			If parse_comma(0) Then event$=params()							;Event
+			ScriptDialogOpen(SCRIPT_DIALOG_INPUT,title$,col,cancel$,okay$,image$,event$)
+			
+		;Dialog Result (the answer of the script dialog whose event runs)
+		Case "dialogresult"
+			p_return$=p_env_result$
+			
 			
 		;Button
 		Case "button"
