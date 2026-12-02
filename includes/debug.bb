@@ -16,7 +16,7 @@ Function debug()
 		;FPS
 		bmpf_txt_r(set_scrx-3,0,fps+" FPS",5)
 		;FPS Factor
-		bmpf_txt_r(set_scrx-3,12,Left(f#,5)+" Factor",5)
+		bmpf_txt_r(set_scrx-3,12,Left(f#,5)+" Factor ("+simClock\frameTicks+" ticks)",5)
 		
 		
 		;Pitch	

@@ -472,6 +472,8 @@ End Function
 
 ;### Particle Update
 Function p_update()
+	;Damping of 0.96 per 20 ms, for a frame of any length
+	Local damping#=0.96^f#
 	c=0
 	ct=MilliSecs()
 	For Tp.Tp=Each Tp
@@ -629,8 +631,8 @@ Function p_update()
 				Tp\rot=Tp\rot#+(Tp\fadein#*f#)
 				RotateSprite Tp\h,Tp\rot#
 				;Move
-				Tp\fx#=Tp\fx#*0.96
-				Tp\fz#=Tp\fz#*0.96
+				Tp\fx#=Tp\fx#*damping#
+				Tp\fz#=Tp\fz#*damping#
 				TranslateEntity Tp\h,Float(Tp\fx#*(2.5*f#)),Float(Tp\fy#*(2.5*f#)),Float(Tp\fz#*(2.5*f#))
 				;Fade
 				Tp\a#=Tp\a#-(0.025*f#)
@@ -665,9 +667,9 @@ Function p_update()
 				
 			;22 Splatter
 			Case Cp_splatter
-				Tp\fx#=Tp\fx#*0.96
+				Tp\fx#=Tp\fx#*damping#
 				Tp\fy#=Tp\fy#-(0.3*f#)
-				Tp\fz#=Tp\fz#*0.96
+				Tp\fz#=Tp\fz#*damping#
 				;Surface
 				If EntityY(Tp\h)>-2 Then
 					Tp\a#=Tp\a#-(0.05*f#)
@@ -1002,7 +1004,7 @@ Function p_update()
 					DrawImage Ditem_iconh(Int(Tp\a#)),Tp\x#,Tp\y#
 				EndIf
 				Tp\fy#=Tp\fy#+(1.*f#)
-				Tp\fx#=Tp\fx#*0.96
+				Tp\fx#=Tp\fx#*damping#
 				Tp\y#=Tp\y#+Float(Tp\fy#*(2.5*f#))
 				Tp\x#=Tp\x#+Float(Tp\fx#*(2.5*f#))
 				If Tp\y>set_scry Then Delete Tp
@@ -1083,6 +1085,8 @@ End Function
 
 ;### Particle Update 2D
 Function p_update_2d()
+	;Damping of 0.96 per 20 ms, for a frame of any length
+	Local damping#=0.96^f#
 	For Tp.Tp=Each Tp
 		If Tp\typ<0 Then
 			Select Tp\typ
@@ -1104,7 +1108,7 @@ Function p_update_2d()
 						DrawImage Ditem_iconh(Int(Tp\a#)),Tp\x#,Tp\y#
 					EndIf
 					Tp\fy#=Tp\fy#+(1.*f#)
-					Tp\fx#=Tp\fx#*0.96
+					Tp\fx#=Tp\fx#*damping#
 					Tp\y#=Tp\y#+Float(Tp\fy#*(2.5*f#))
 					Tp\x#=Tp\x#+Float(Tp\fx#*(2.5*f#))
 					If Tp\y>set_scry Then Delete Tp

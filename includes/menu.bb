@@ -220,6 +220,7 @@ Function menu()
 	cull()
 	
 	grass_spread()
+	e_environment_tick()
 	e_environment_update()
 	update_state()
 	sfx_update()

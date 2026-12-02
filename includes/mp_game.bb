@@ -22,6 +22,7 @@ Function game_mp()
 	cull()
 	
 	grass_spread()
+	e_environment_tick()
 	e_environment_update()
 	focus_update()
 	update_state()
