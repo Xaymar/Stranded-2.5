@@ -267,11 +267,11 @@ Function update_info()
 				;Play Everywhere
 				If Int(TCinfo\floats[0])=0.0 Then
 					If TCinfo\ints[1]=0 Then TCinfo\ints[1]=sfx(TCinfo\ints[0])
-				;Play Local (3D from the info, fades out at the range, see SfxRangedEmit)
+				;Play Local (3D from the info, silent from the range on, see SfxEmitRanged)
 				Else
 					dist#=EntityDistance(cam,TCinfo\h)
 					If dist#<=TCinfo\floats[0] Then
-						If TCinfo\ints[1]=0 Then TCinfo\ints[1]=SfxRangedEmit(TCinfo\ints[0],TCinfo\h,TCinfo\floats[0])
+						If TCinfo\ints[1]=0 Then TCinfo\ints[1]=SfxEmitRanged(TCinfo\ints[0],TCinfo\h,TCinfo\floats[0])
 					Else
 						If TCinfo\ints[1]<>0 Then
 							StopChannel TCinfo\ints[1]
