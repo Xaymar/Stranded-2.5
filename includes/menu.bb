@@ -1186,11 +1186,12 @@ Function MenuDisplayModeChooser(y)
 	EndIf
 	bmpf_txt(236,y,sm$(76)+":")
 	Local picked.DisplayMode=DisplayModeAt(displayModeChoiceIndex)
-	If picked<>Null Then bmpf_txt(436,y,DisplayModeLabel$(picked\width,picked\height))
-	If gui_ibutton(636,y-8,Cicon_left,"",displayModeChoiceIndex>0) Then
+	;Arrows first, the label after them: "1920x1080 (16:9, native)" is wider than the slider column
+	If gui_ibutton(436,y-8,Cicon_left,"",displayModeChoiceIndex>0) Then
 		displayModeChoiceIndex=displayModeChoiceIndex-1
 	EndIf
-	If gui_ibutton(636+37,y-8,Cicon_right,"",displayModeChoiceIndex<displayModeCount-1) Then
+	If gui_ibutton(436+37,y-8,Cicon_right,"",displayModeChoiceIndex<displayModeCount-1) Then
 		displayModeChoiceIndex=displayModeChoiceIndex+1
 	EndIf
+	If picked<>Null Then bmpf_txt(436+37+37+5,y,DisplayModeLabel$(picked\width,picked\height))
 End Function

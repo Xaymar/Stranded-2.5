@@ -129,6 +129,20 @@ Function AddDisplayMode(width,height)
 End Function
 
 
+;### Can a window mode show this size? Fullscreen scales any size to the display. A window with a border has to be smaller
+;than the display, or its title bar ends up off the screen; one without a border can be as large as the display.
+Function DisplayModeFits(width,height,mode)
+	Local display=PrimaryDisplay()
+	Select mode
+		Case WINDOW_MODE_FULLSCREEN
+			Return True
+		Case WINDOW_MODE_BORDERLESS
+			Return width<=DisplayWidth(display) And height<=DisplayHeight(display)
+	End Select
+	Return width<DisplayWidth(display) And height<DisplayHeight(display)
+End Function
+
+
 ;### Fill the list of resolutions for a window mode
 ;Fullscreen shows the picture over the whole display at any size, a window can't be larger than the display.
 Function RefreshDisplayModes(mode)
@@ -141,11 +155,12 @@ Function RefreshDisplayModes(mode)
 	For i=0 To CountDisplayModes(display)-1
 		Local width=DisplayModeWidth(display,i)
 		Local height=DisplayModeHeight(display,i)
-		If mode=WINDOW_MODE_FULLSCREEN Or (width<=nativeWidth And height<=nativeHeight) Then
-			AddDisplayMode(width,height)
-		EndIf
+		If DisplayModeFits(width,height,mode) Then AddDisplayMode(width,height)
 	Next
-	AddDisplayMode(nativeWidth,nativeHeight)
+	If DisplayModeFits(nativeWidth,nativeHeight,mode) Then AddDisplayMode(nativeWidth,nativeHeight)
+	;The size in use and the saved one, also when the display doesn't list them (a window can be any size)
+	If DisplayModeFits(set_scrx,set_scry,mode) Then AddDisplayMode(set_scrx,set_scry)
+	If DisplayModeFits(set_scrx_c,set_scry_c,mode) Then AddDisplayMode(set_scrx_c,set_scry_c)
 	;A display smaller than the interface still needs one entry
 	If displayModeCount=0 Then AddDisplayMode(DISPLAY_MIN_WIDTH,DISPLAY_MIN_HEIGHT)
 End Function
@@ -195,10 +210,14 @@ Function ResolveStartDisplay()
 		set_scrx=DisplayWidth(display)
 		set_scry=DisplayHeight(display)
 	EndIf
-	;A window has to fit on the display
-	If windowMode<>WINDOW_MODE_FULLSCREEN Then
-		If set_scrx>DisplayWidth(display) Then set_scrx=DisplayWidth(display)
-		If set_scry>DisplayHeight(display) Then set_scry=DisplayHeight(display)
+	;A window has to fit on the display: else the largest size that does
+	If Not DisplayModeFits(set_scrx,set_scry,windowMode) Then
+		set_scrx_c=0
+		set_scry_c=0
+		RefreshDisplayModes(windowMode)
+		Local largest.DisplayMode=Last DisplayMode
+		set_scrx=largest\width
+		set_scry=largest\height
 	EndIf
 	If set_scrx<DISPLAY_MIN_WIDTH Then set_scrx=DISPLAY_MIN_WIDTH
 	If set_scry<DISPLAY_MIN_HEIGHT Then set_scry=DISPLAY_MIN_HEIGHT
