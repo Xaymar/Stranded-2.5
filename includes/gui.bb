@@ -8,6 +8,9 @@
 
 ;### Tooltip
 Function gui_tt(x,y,txt$)
+	;Kept in screen coordinates, endinput draws it (ui_layout.bb)
+	x=x+uiActiveX
+	y=y+uiActiveY
 	If (x+20)<(set_scrx-bmpf_len(txt$,5)) Then
 		in_ttx=x+20
 	Else
@@ -798,6 +801,14 @@ End Function
 
 ;### GUI Message
 Function gui_msg(txt$,col=0,image$="")
+	;Runs its own loop over the whole screen, also when called from inside a window (ui_layout.bb)
+	UiScreenBegin()
+	Local result=gui_msg_loop(txt,col,image)
+	UiScreenEnd()
+	Return result
+End Function
+
+Function gui_msg_loop(txt$,col=0,image$="")
 	Local img
 	If image$<>"" Then img=load_image(image$,0)
 	If img<>0 Then MidHandle img
@@ -824,6 +835,14 @@ End Function
 
 ;### GUI Input
 Function gui_msginput$(txt$,col=0,cancel$="",okay$="",image$="",id=9)
+	;Runs its own loop over the whole screen, also when called from inside a window (ui_layout.bb)
+	UiScreenBegin()
+	Local result$=gui_msginput_loop$(txt,col,cancel,okay,image,id)
+	UiScreenEnd()
+	Return result
+End Function
+
+Function gui_msginput_loop$(txt$,col=0,cancel$="",okay$="",image$="",id=9)
 	in_input(id)=""
 	Local img
 	If image$<>"" Then img=load_image(image$,0)
@@ -861,6 +880,14 @@ End Function
 
 ;### GUI Decision
 Function gui_msgdecide(txt$,col=0,cancel$="",okay$="",image$="")
+	;Runs its own loop over the whole screen, also when called from inside a window (ui_layout.bb)
+	UiScreenBegin()
+	Local result=gui_msgdecide_loop(txt,col,cancel,okay,image)
+	UiScreenEnd()
+	Return result
+End Function
+
+Function gui_msgdecide_loop(txt$,col=0,cancel$="",okay$="",image$="")
 	Local img
 	If image$<>"" Then img=load_image(image$,0)
 	If img<>0 Then MidHandle img
@@ -898,6 +925,14 @@ End Function
 
 ;### Color Window
 Function gui_win_color()
+	;Runs its own loop, drawn in the window (ui_layout.bb)
+	UiWindowBegin()
+	Local result=gui_win_color_loop()
+	UiWindowEnd()
+	Return result
+End Function
+
+Function gui_win_color_loop()
 	Local gt
 	Local temp=CreateImage(set_scrx,set_scry)
 	SetBuffer FrontBuffer():GrabImage temp,0,0
@@ -927,12 +962,13 @@ Function gui_win_color()
 		Next
 	Next
 	UnlockBuffer ImageBuffer(colorboard):SetBuffer BackBuffer()
+	Origin uiActiveX,uiActiveY		;SetBuffer resets the origin of the window (ui_layout.bb)
 	;Loop
 	Local quit=0,ret=0
 	While quit=0
 		getinput(0)
 		If KeyHit(1) Then quit=1
-		DrawBlock temp,0,0
+		DrawBlock temp,-uiActiveX,-uiActiveY		;The screen from before, behind the window
 		
 		;Head
 		DrawImage gfx_win,215,0
@@ -1082,8 +1118,17 @@ End Function
 
 ;### File Window
 Function gui_win_file(info$="",startdir$="",startfile$="",lockeddir=0,save=0)
+	;Runs its own loop, drawn in the window (ui_layout.bb)
+	UiWindowBegin()
+	Local result=gui_win_file_loop(info,startdir,startfile,lockeddir,save)
+	UiWindowEnd()
+	Return result
+End Function
+
+Function gui_win_file_loop(info$="",startdir$="",startfile$="",lockeddir=0,save=0)
 	Local temp=CreateImage(set_scrx,set_scry)
 	SetBuffer FrontBuffer():GrabImage temp,0,0:SetBuffer BackBuffer()
+	Origin uiActiveX,uiActiveY		;SetBuffer resets the origin of the window (ui_layout.bb)
 	gui_win_file_listdir(startdir$)
 	If FileType(in_win_path$+startfile$)=2 Then
 		in_win_file$=startfile$
@@ -1095,7 +1140,7 @@ Function gui_win_file(info$="",startdir$="",startfile$="",lockeddir=0,save=0)
 	While quit=0
 		getinput(0)
 		If KeyHit(1) Then quit=1
-		DrawBlock temp,0,0
+		DrawBlock temp,-uiActiveX,-uiActiveY		;The screen from before, behind the window
 		
 		;Head
 		DrawImage gfx_win,215,0
@@ -1327,8 +1372,17 @@ End Function
 
 ;### Map Window
 Function gui_win_map(mp=0,jumpto$="")
+	;Runs its own loop, drawn in the window (ui_layout.bb)
+	UiWindowBegin()
+	Local result=gui_win_map_loop(mp,jumpto)
+	UiWindowEnd()
+	Return result
+End Function
+
+Function gui_win_map_loop(mp=0,jumpto$="")
 	Local temp=CreateImage(set_scrx,set_scry)
-	SetBuffer FrontBuffer():GrabImage temp,0,0
+	SetBuffer FrontBuffer():GrabImage temp,0,0:SetBuffer BackBuffer()
+	Origin uiActiveX,uiActiveY		;SetBuffer resets the origin of the window (ui_layout.bb)
 	;Load Maps
 	load_maps(1,mp)
 	;Jump to Map
@@ -1348,7 +1402,7 @@ Function gui_win_map(mp=0,jumpto$="")
 	While quit=0
 		getinput(0)
 		If KeyHit(1) Then quit=1
-		DrawBlock temp,0,0
+		DrawBlock temp,-uiActiveX,-uiActiveY		;The screen from before, behind the window
 		
 		;Head
 		DrawImage gfx_win,215,0
@@ -1434,6 +1488,14 @@ End Function
 
 ;### COMMAND WINDOW
 Function gui_win_command()
+	;Runs its own loop over the whole screen, also when called from inside a window (ui_layout.bb)
+	UiScreenBegin()
+	Local result=gui_win_command_loop()
+	UiScreenEnd()
+	Return result
+End Function
+
+Function gui_win_command_loop()
 	FlushKeys()
 	FlushMouse()
 	Local letter$="a"
@@ -1634,6 +1696,14 @@ End Function
 
 ;### GUI Window Defvars
 Function gui_win_defvars(class,typ,id)
+	;Runs its own loop over the whole screen, also when called from inside a window (ui_layout.bb)
+	UiScreenBegin()
+	Local result=gui_win_defvars_loop(class,typ,id)
+	UiScreenEnd()
+	Return result
+End Function
+
+Function gui_win_defvars_loop(class,typ,id)
 	FlushKeys()
 	FlushMouse()
 	Local i=0
@@ -1778,6 +1848,14 @@ End Function
 
 ;### GUI Window Image
 Function gui_win_image(path$,inimage=0)
+	;Runs its own loop over the whole screen, also when called from inside a window (ui_layout.bb)
+	UiScreenBegin()
+	Local result=gui_win_image_loop(path,inimage)
+	UiScreenEnd()
+	Return result
+End Function
+
+Function gui_win_image_loop(path$,inimage=0)
 	Local image
 	If inimage<>0 Then
 		image=inimage
@@ -1814,6 +1892,14 @@ End Function
 
 ;### GUI Window Text
 Function gui_win_text(txt$)
+	;Runs its own loop over the whole screen, also when called from inside a window (ui_layout.bb)
+	UiScreenBegin()
+	Local result=gui_win_text_loop(txt)
+	UiScreenEnd()
+	Return result
+End Function
+
+Function gui_win_text_loop(txt$)
 	FlushKeys()
 	FlushMouse()
 	Local scr=0

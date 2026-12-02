@@ -106,14 +106,6 @@ Dim gfx_border(4)
 gfx_border(0)=load_image("sys\gfx\border_corn.webp")
 gfx_border(1)=load_image("sys\gfx\border_hori.webp")
 gfx_border(2)=load_image("sys\gfx\border_vert.webp")
-gfx_border(3)=CreateImage(set_scrx,16)
-SetBuffer ImageBuffer(gfx_border(3))
-TileBlock gfx_border(1)
-MaskImage gfx_border(3),255,0,255
-gfx_border(4)=CreateImage(16,set_scry)
-SetBuffer ImageBuffer(gfx_border(4))
-TileBlock gfx_border(2)
-MaskImage gfx_border(4),255,0,255
 
 ;### Cursor
 Dim gfx_cursor(6)
@@ -132,12 +124,8 @@ gfx_bg(1)=load_image("sys\gfx\woodback_dark.webp",0)
 Global gfx_paperback=load_image("sys\gfx\paperback.webp")
 
 ;### Windows
-Global gfx_sidebar=CreateImage(210,set_scry)
-SetBuffer ImageBuffer(gfx_sidebar)
-TileBlock gfx_bg(1)
-Color 255,0,255:Rect 202,0,8,set_scry,1
-DrawImage gfx_border(4),194,0
-MaskImage gfx_sidebar,255,0,255
+Global gfx_sidebar
+CreateScreenImages()		;gfx_border(3), gfx_border(4) and gfx_sidebar, made again on a change of the resolution (display.bb)
 
 Global gfx_win=CreateImage(580,595)
 SetBuffer ImageBuffer(gfx_win)

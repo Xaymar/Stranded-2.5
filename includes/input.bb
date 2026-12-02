@@ -29,8 +29,8 @@ Function getinput(gametimer=1)
 	Next
 	in_mxo=in_mx
 	in_myo=in_my
-	in_mx=MouseX()
-	in_my=MouseY()
+	in_mx=MouseX()-uiActiveX			;Relative to the 2D origin in use (ui_layout.bb)
+	in_my=MouseY()-uiActiveY
 	If in_mxo=in_mx And in_myo=in_my Then
 		If in_mpt=-1 Then in_mpt=ms
 	Else
@@ -237,6 +237,8 @@ End Function
 
 ;### End Input
 Function endinput(tooltip=1,cursor=1,scripthelper=1)
+	;Tool tips, drag and drop and the cursor are in screen coordinates (ui_layout.bb)
+	UiScreenBegin()
 	
 	;Blackframe
 	If blackframe>0 Then
@@ -278,7 +280,7 @@ Function endinput(tooltip=1,cursor=1,scripthelper=1)
 				If in_dnd_show=1 Then
 					DrawImage Ditem_iconh(in_dnd_typ),in_mx-in_dnd_pivotx-1,in_my-in_dnd_pivoty-1
 					;Drop (Inventory only)
-					If in_mx<215 Or in_mx>795 Or in_my>595 Then
+					If Not UiInWindow(in_mx,in_my) Then
 						If in_dnd_src=0 Then
 							DrawImage gfx_icons,in_mx+6,in_my-10,Cicon_x
 						EndIf
@@ -312,7 +314,7 @@ Function endinput(tooltip=1,cursor=1,scripthelper=1)
 	
 	;FPS Factor
 	calcfpsfactor()
-	
+	UiScreenEnd()
 End Function
 
 ;Key Hit?

@@ -43,10 +43,7 @@ Function e_environment(update=1)
 	Next
 	If env_lenspivot<>0 Then FreeEntity env_lenspivot
 	env_lenspivot=CreatePivot(cam)
-	quot# = Float(set_scry)/set_scrx
-	PositionEntity env_lenspivot, -1, quot, 1
-	scale# = 2.0/set_scrx
-	ScaleEntity env_lenspivot, scale, -scale, scale
+	LayoutLensflares()
 	If env_lenssun<>0 Then FreeEntity env_lenssun
 	env_lenssun=CreateCube(sceneRoot)
 	ScaleEntity env_lenssun,30,30,30
@@ -1560,4 +1557,14 @@ Function e_addflare(sprite,scale#,alpha#,order,offset#)
 	fl\ra#=alpha#
 	fl\ca#=0
 	fl\offset#=offset#
+End Function
+
+
+;### Lens flares: the pivot maps screen pixels to the camera, so it follows the resolution
+Function LayoutLensflares()
+	If env_lenspivot=0 Then Return
+	Local quot#=Float(set_scry)/Float(set_scrx)
+	PositionEntity env_lenspivot,-1,quot,1
+	Local scale#=2.0/Float(set_scrx)
+	ScaleEntity env_lenspivot,scale,-scale,scale
 End Function
