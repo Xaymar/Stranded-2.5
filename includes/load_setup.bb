@@ -35,6 +35,7 @@ NameEntity sceneRoot,"scene"
 ;Camera + Listener
 cam=CreateCamera(sceneRoot)
 CameraRange cam,1,3000
+CameraCulling cam,1					;Frustum culling of whole meshes by BlitzLLVM
 listener=SfxCreateListener(cam)
 camxz=CreatePivot(sceneRoot)
 
