@@ -8,16 +8,17 @@
 ;One unit of the world is about a tenth of a meter (the player's eyes are 16 units up), which sets the distances that 3D sounds fade
 ;over and how strong the doppler shift is.
 Const SFX_METERS_PER_UNIT#=0.1
-;The falloff curve of BlitzLLVM for 3D sounds: 2 is full volume up to a meter, then 1 / (1 + rolloff * (meters - 1)).
-Const SFX_FALLOFF_CURVE=2
-;How fast 3D sounds fade: half volume at about 4 m (40 units), a quarter at 11 m, 8% at 40 m.
-Const SFX_ROLLOFF#=0.3
+;The falloff curve of BlitzLLVM for 3D sounds: 0 is its own curve, 1 / (1 + rolloff * meters * 0.05).
+Const SFX_FALLOFF_CURVE=0
+;How fast 3D sounds fade: half volume at 10 m (100 units), a quarter at 30 m, 9% at 100 m.
+Const SFX_ROLLOFF#=2.0
 Const SFX_DOPPLER#=1.0
-;Sounds that the game only starts near the player start within this many units, where the curve has them at about 8% already, so
+;Sounds that the game only starts near the player start within this many units, where the curve has them at about 9% already, so
 ;that they fade in instead of switching on.
-Const SFX_EMIT_RANGE#=400.0
+Const SFX_EMIT_RANGE#=1000.0
 
-;2D sounds that fade with the distance to a point, down to silence at their range (loudspeaker infos).
+;3D sounds that the game stops beyond a range (loudspeaker infos): they fade out to silence just before it, on top of the falloff
+;curve of the listener, so that leaving the range is not heard as a cut.
 Type TSfxRanged
 	Field chan
 	Field x#,y#,z#
@@ -42,26 +43,31 @@ End Function
 
 
 ;### Range Gain
-;Volume of a sound at a distance that fades out to silence at its range: an S curve (1 - smoothstep) that starts and ends flat, so
-;that it is near full volume close by, half at half the range and reaches 0 without a step at the range.
+;How much of the last part of a range a ranged sound fades out over.
+Const SFX_RANGE_FADE#=0.25
+
+;Extra volume of a ranged sound at a distance: full up to the last quarter of the range, then an S curve (1 - smoothstep) down to
+;silence at the range, flat at both ends so that it has no step. The listener's falloff curve does the rest.
 Function SfxRangeGain#(distance#,range#)
 	If range#<=0. Then Return 1.
 	If distance#>=range# Then Return 0.
-	Local t#=distance#/range#
+	Local fadeStart#=range#*(1.-SFX_RANGE_FADE#)
+	If distance#<=fadeStart# Then Return 1.
+	Local t#=(distance#-fadeStart#)/(range#-fadeStart#)
 	Return 1.-t#*t#*(3.-2.*t#)
 End Function
 
 
-;### Ranged Play
-;Plays a 2D sound whose volume follows the distance of the camera to a point, see SfxRangeGain. Returns the channel.
-Function SfxRangedPlay(sound,x#,y#,z#,range#,volume#=1.)
-	Local chan=PlaySound(sound)
+;### Ranged Emit
+;Plays a 3D sound from an entity that does not move, which fades out to silence at a range, see SfxRangeGain. Returns the channel.
+Function SfxRangedEmit(sound,entity,range#,volume#=1.)
+	Local chan=EmitSound(sound,entity)
 	If chan=0 Then Return 0
 	Local ranged.TSfxRanged=New TSfxRanged
 	ranged\chan=chan
-	ranged\x#=x#
-	ranged\y#=y#
-	ranged\z#=z#
+	ranged\x#=EntityX(entity,True)
+	ranged\y#=EntityY(entity,True)
+	ranged\z#=EntityZ(entity,True)
 	ranged\range#=range#
 	ranged\volume#=volume#
 	SfxRangedApply(ranged)
@@ -122,7 +128,7 @@ Function sfx_update()
 		ChannelVolume mfx_chan,mfx_vol#*set_musicvolume#
 	EndIf
 	
-	;Ranged 2D sounds: volume by distance, every frame
+	;Ranged sounds: fade out at the end of their range, every frame
 	Local ranged.TSfxRanged
 	For ranged.TSfxRanged=Each TSfxRanged
 		If ChannelPlaying(ranged\chan) Then

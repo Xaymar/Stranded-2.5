@@ -265,11 +265,11 @@ Function update_info()
 				;Play Everywhere
 				If Int(TCinfo\floats[0])=0.0 Then
 					If TCinfo\ints[1]=0 Then TCinfo\ints[1]=sfx(TCinfo\ints[0])
-				;Play Local (fades with distance, see SfxRangedPlay)
+				;Play Local (3D from the info, fades out at the range, see SfxRangedEmit)
 				Else
 					dist#=EntityDistance(cam,TCinfo\h)
 					If dist#<=TCinfo\floats[0] Then
-						If TCinfo\ints[1]=0 Then TCinfo\ints[1]=SfxRangedPlay(TCinfo\ints[0],EntityX(TCinfo\h,True),EntityY(TCinfo\h,True),EntityZ(TCinfo\h,True),TCinfo\floats[0])
+						If TCinfo\ints[1]=0 Then TCinfo\ints[1]=SfxRangedEmit(TCinfo\ints[0],TCinfo\h,TCinfo\floats[0])
 					Else
 						If TCinfo\ints[1]<>0 Then
 							StopChannel TCinfo\ints[1]
@@ -521,9 +521,18 @@ End Function
 ;### Setup Info Loudspeaker
 Function info_setuploudspeaker(i.Tinfo)
 	If i\strings[0]<>"" Then
-		;Loadsound
+		;Stop and free what played before, the file or range may have changed
+		If i\ints[1]<>0 Then StopChannel i\ints[1]
+		If i\ints[0]<>0 Then FreeSound i\ints[0]
+		i\ints[0]=0
+		i\ints[1]=0
+		;Loadsound (2D when it plays everywhere, 3D from the info when it has a range)
 		If FileType(i\strings[0])=1 Then
-			i\ints[0]=LoadSound(i\strings[0])
+			If i\floats[0]=0.0 Then
+				i\ints[0]=LoadSound(i\strings[0])
+			Else
+				i\ints[0]=Load3DSound(i\strings[0])
+			EndIf
 			If i\ints[0]<>0 Then
 				LoopSound(i\ints[0])
 				;Play?

@@ -576,8 +576,9 @@ Function e_environment_update_water(forced=0)
 			If gt-in_waverate>game_waverate Then
 				in_waverate=gt
 				If g_unpaused Then
-					;Nearest wave within 300 units, for the volume of the wave sound
+					;Nearest wave within 300 units, which the wave sound comes from
 					Local waveDistance#=300.
+					Local waveEntity=0
 					;Waves?
 					If set_effects>0 Then
 						;Smome
@@ -587,7 +588,7 @@ Function e_environment_update_water(forced=0)
 									dist=EntityDistance(cam,Twave\h)
 									If dist<1000
 										If dist<300 Then
-											If dist<waveDistance# Then waveDistance#=dist
+											If dist<waveDistance# Then waveDistance#=dist:waveEntity=Twave\h
 											p_add(Twave\x,0,Twave\z,Cp_wave,Rand(20,30),Twave\dir)
 										ElseIf EntityInView(Twave\h,cam) Then
 											p_add(Twave\x,0,Twave\z,Cp_wave,Rand(20,30),Twave\dir)
@@ -601,7 +602,7 @@ Function e_environment_update_water(forced=0)
 								dist=EntityDistance(cam,Twave\h)
 								If dist<1500
 									If dist<300 Then
-										If dist<waveDistance# Then waveDistance#=dist
+										If dist<waveDistance# Then waveDistance#=dist:waveEntity=Twave\h
 										p_add(Twave\x,0,Twave\z,Cp_wave,Rand(20,30),Twave\dir)
 									ElseIf EntityInView(Twave\h,cam) Then
 										p_add(Twave\x,0,Twave\z,Cp_wave,Rand(20,30),Twave\dir)
@@ -611,8 +612,8 @@ Function e_environment_update_water(forced=0)
 						EndIf
 					EndIf
 					;Wave SFX
-					If waveDistance#<300. Then
-						sfx(sfx_wave(Rand(0,2)),Rnd(0.3,0.6)*SfxRangeGain(waveDistance#,300.))
+					If waveEntity<>0 Then
+						sfx_emit(sfx_wave(Rand(0,2)),waveEntity,Rnd(0.3,0.6))
 					EndIf
 				EndIf
 			EndIf
