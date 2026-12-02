@@ -264,6 +264,7 @@ End Function
 
 ;### Scoreboard
 Function mp_scoreboard()
+	UiWindowBegin()		;In window coordinates (ui_layout.bb)
 	;Window
 	DrawImage gfx_win,215,0
 	DrawImage gfx_icons,236,5,Cicon_globe
@@ -305,5 +306,5 @@ Function mp_scoreboard()
 		
 		EndIf
 	Next
-	
+	UiWindowEnd()
 End Function

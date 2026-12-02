@@ -374,7 +374,8 @@ Function interface()
 			;Close
 			If gui_button(5,(set_scry)-50,sm$(15),1,Cicon_x) Then m_menu=0
 			
-			;Draw Window
+			;Draw Window (everything up to the end of this Select is in window coordinates, ui_layout.bb)
+			UiWindowBegin()
 			DrawImage gfx_win,215,0
 			DrawImage gfx_winbar,215,42
 			If gui_ibutton(742,5,Cicon_x,sm$(15)) Then m_menu=0
@@ -527,8 +528,8 @@ Function interface()
 										in_dnd_pivoty=in_my-(63+y)
 										in_dnd_src=0
 										in_dnd_typ=typ
-										in_dnd_x=in_mx
-										in_dnd_y=in_my
+										in_dnd_x=in_mx+uiActiveX	;Screen coordinates, endinput compares them
+										in_dnd_y=in_my+uiActiveY
 										in_dnd_show=0
 									EndIf
 									;Iconcount
@@ -1842,8 +1843,8 @@ Function interface()
 										in_dnd_pivoty=in_my-(63+y)
 										in_dnd_src=0
 										in_dnd_typ=typ
-										in_dnd_x=in_mx
-										in_dnd_y=in_my
+										in_dnd_x=in_mx+uiActiveX	;Screen coordinates, endinput compares them
+										in_dnd_y=in_my+uiActiveY
 										in_dnd_show=0
 									EndIf
 									;Restricted
@@ -1923,8 +1924,8 @@ Function interface()
 										in_dnd_pivoty=in_my-(347+y)
 										in_dnd_src=1
 										in_dnd_typ=typ
-										in_dnd_x=in_mx
-										in_dnd_y=in_my
+										in_dnd_x=in_mx+uiActiveX	;Screen coordinates, endinput compares them
+										in_dnd_y=in_my+uiActiveY
 										in_dnd_show=0
 									EndIf
 									;Restricted
@@ -2409,6 +2410,7 @@ Function interface()
 					
 					
 			End Select
+			UiWindowEnd()
 		
 		
 		;### Special Menus
@@ -2478,8 +2480,9 @@ Function interface()
 				
 				;Buildsetup
 				Case Cmenu_if_buildsetup
+					UiWindowBegin(0)
 					DrawImage gfx_win,215,-537
-					If gui_ibutton(742,5,Cicon_x,sm$(3)) Then game_buildsetup_end()
+					Local buildsetupClose=gui_ibutton(742,5,Cicon_x,sm$(3))
 					DrawImage gfx_icons,236,5,Cicon_build
 					;Object (Positive Type)
 					If in_buildsetup_typ>0 Then
@@ -2488,16 +2491,21 @@ Function interface()
 					Else
 						bmpf_txt(236+37,10, ss$(sm$(161),Dunit_name$(Abs(in_buildsetup_typ))))
 					EndIf
+					UiWindowEnd()
+					If buildsetupClose Then game_buildsetup_end()
 					
 					;Update Position Stuff
 					game_buildsetup_update()
 				
 				;Select Place
 				Case Cmenu_if_selplace
+					UiWindowBegin(0)
 					DrawImage gfx_win,215,-537
 					DrawImage gfx_icons,236,5,Cicon_select
 					bmpf_txt(236+37,10,pc_sp_txt$)
-					If gui_ibutton(742,5,Cicon_x,sm$(3)) Then
+					Local selplaceClose=gui_ibutton(742,5,Cicon_x,sm$(3))
+					UiWindowEnd()
+					If selplaceClose Then
 						m_menu=0
 					Else
 						If in_mhit(1) Then
@@ -2514,10 +2522,12 @@ Function interface()
 				
 				;Debug
 				Case Cmenu_if_debug
+					UiWindowBegin(0)
 					DrawImage gfx_win,215,-537
 					If gui_ibutton(742,5,Cicon_x,sm$(3)) Then m_menu=0
 					DrawImage gfx_icons,236,5,Cicon_zoom
 					bmpf_txt(236+37,10,"Debug")
+					UiWindowEnd()
 				
 					Select set_debug_menu
 						Case 1
@@ -2905,8 +2915,11 @@ End Function
 
 ;Interface Drop
 Function if_drop()
+	;in_mx/in_my are still those of the last frame, in the coordinates of its origin: these are of the window (ui_layout.bb)
+	Local winX=in_mx+uiActiveX-uiOriginX
+	Local winY=in_my+uiActiveY-uiOriginY
 	;Drop
-	If in_mx<215 Or in_mx>795 Or in_my>595 Then
+	If Not UiInWindow(in_mx+uiActiveX,in_my+uiActiveY) Then
 		If in_dnd_src=0 Then
 			If get_stored_item(in_dnd_typ,Cclass_unit,g_player) Then
 			
@@ -2934,7 +2947,7 @@ Function if_drop()
 	;Exchange
 	If m_menu=Cmenu_if_exchange Then
 		;To Player
-		If in_mx>=236 And in_mx<=725 And in_my>=63 And in_my<=282 Then
+		If winX>=236 And winX<=725 And winY>=63 And winY<=282 Then
 			If in_dnd_src=1 Then
 				
 				If get_stored_item(in_dnd_typ,in_ex_class,in_ex_id) Then
@@ -2966,7 +2979,7 @@ Function if_drop()
 			
 			EndIf
 		;To Object
-		ElseIf in_mx>=236 And in_mx<=725 And in_my>=347 And in_my<=521 Then
+		ElseIf winX>=236 And winX<=725 And winY>=347 And winY<=521 Then
 			If in_dnd_src=0 Then
 				
 				If get_stored_item(in_dnd_typ,Cclass_unit,g_player)

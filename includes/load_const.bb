@@ -42,7 +42,6 @@ Const Cmenu_main=0							;Main
 Const Cmenu_set_in=50						;Settings Input
 Const Cmenu_set_gfx=51						;Settings GFX
 Const Cmenu_set_sfx=52						;Settings SFX
-Const Cmenu_reboot=53						;Reboot
 Const Cmenu_set_inscript=54					;Settings Input for Scriptkeys
 Const Cmenu_sp=60							;Singleplayer
 Const Cmenu_sp_load=61						;Singleplayer Load
