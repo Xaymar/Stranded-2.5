@@ -61,6 +61,7 @@ Function set_unit(id=-1,typ,x#,z#)
 	If Dunit_fx(typ)<>0 Then EntityFX h,Dunit_fx(typ)
 	If Dunit_autofade(typ)<>0 Then EntityAutoFade h,Float(Dunit_autofade(typ))*set_viewfac#,(Float(Dunit_autofade(typ))*set_viewfac#)+300
 	EntityAlpha h,Dunit_alpha#(typ)
+	EntityDepthFade h,DEPTH_FADE_MODEL	;Soft edges for see-through units (transparency.bb)
 	If Dunit_shininess#(typ)>0.0 EntityShininess h,Dunit_shininess#(typ)
 	
 	;Vehicle Model

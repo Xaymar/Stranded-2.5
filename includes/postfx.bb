@@ -118,6 +118,8 @@ End Function
 
 ;############################################ Before RenderWorld
 Function PostFxBegin()
+	;A new transparency setting (transparency.bb), only safe before the frame is recorded
+	ApplyTransparencyQuality()
 	If postFx=Null Then Return
 	;Script Motionblur?
 	If in_scriptblur#>0. Then mb_override(in_scriptblur#)

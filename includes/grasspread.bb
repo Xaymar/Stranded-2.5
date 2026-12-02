@@ -30,6 +30,7 @@ Function grass_map()
 			EntityColor grass_h(x,y),0,200,0
 			EntityAutoFade grass_h(x,y),fade_start,grass_dist*(grass_c/2)
 			EntityAlpha grass_h(x,y),alpha
+			EntityDepthFade grass_h(x,y),DEPTH_FADE_MODEL	;Soft where the grass meets the ground (transparency.bb)
 			EntityTexture grass_h(x,y),gfx_grasspreadtex
 			HideEntity grass_h(x,y)
 		Next

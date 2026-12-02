@@ -211,6 +211,7 @@ Function set_state(typ,parent_class,parent_id)
 			PositionEntity Tstate\h,tmp_x#,tmp_y#,tmp_z#
 			;EntityParent Tstate\h,parent_h(parent_class,parent_id)
 			EntityAlpha Tstate\h,0.25
+			SoftEdgeSprite(Tstate\h,Float(Tstate\value))	;Soft edges (transparency.bb)
 			Tstate\value_s$="255,255,255"
 			
 		;Light

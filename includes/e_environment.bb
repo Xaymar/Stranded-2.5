@@ -20,6 +20,7 @@ Function e_environment(update=1)
 	env_sea=CreatePlane(10,sceneRoot)
 	EntityColor env_sea, 80,255,240
 	EntityAlpha env_sea,0.25
+	EntityDepthFade env_sea,DEPTH_FADE_SEA	;Soft shore line (transparency.bb)
 	PositionEntity env_sea,0,1,0
 	;Sea 2
 	If env_sea2<>0 Then FreeEntity env_sea2

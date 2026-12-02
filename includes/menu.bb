@@ -52,6 +52,7 @@ Function menu_set(menu,save=1)
 				set_hwmultitex=in_check(4)
 				set_mb=in_check(5)
 				set_mb_alpha#=Float(in_slider(8))/100.
+				transparencyQuality=ValidTransparencyQuality(in_slider(9))
 				;Display changed? It is applied with OK
 				If set_scrx<>set_scrx_c Or set_scry<>set_scry_c Or windowMode<>windowModeChoice Then
 					set_reboot=1
@@ -125,6 +126,7 @@ Function menu_set(menu,save=1)
 			in_check(4)=set_hwmultitex
 			in_check(5)=set_mb
 			in_slider(8)=set_mb_alpha#*100.
+			in_slider(9)=transparencyQuality
 		;Settings SFX
 		Case Cmenu_set_sfx
 			in_slider(0)=set_musicvolume#*100.
@@ -458,6 +460,11 @@ Function menu()
 						Case 3 bmpf_txt(436,243,sm$(99))
 						Case 4 bmpf_txt(436,243,sm$(100))
 					End Select
+					
+					;Order Independent Transparency (transparency.bb)
+					bmpf_txt(236,263,StringOr$(sm$(210),"Transparency")+":")
+					gui_slider(636,263,1,9)
+					bmpf_txt(436,263,TransparencyQualityName$(in_slider(9)))
 					
 					bmpf_txt(236,283,sm$(101)+":")
 					gui_check(436,283,sm$(102),0)
