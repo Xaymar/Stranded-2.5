@@ -70,6 +70,9 @@ Function set_item(id=-1,typ,x#=0,y#=0,z#=0,count=1,silent=0)
 		EntityType h,Cworld_itemcol
 	EndIf
 		
+	;Region
+	RegionRefreshItem(Titem)
+
 	;Event: on:create
 	If silent=0 Then
 		If tmp_loading=0 Then
@@ -229,6 +232,7 @@ Function store_item(id,parentclass,parentid,parentmode=Cpm_in,x#=0,y#=0,z#=0)
 				RotateEntity Titem\h,-90,Rand(360),0
 				TCitem.Titem=Titem
 			EndIf
+			RegionRefreshItem(Titem)
 			
 			Return 1
 		EndIf
@@ -268,6 +272,7 @@ Function unstore_item(id,count=1,atparent=0,x#=0,y#=0,z#=0)
 				Titem\phy_pause=0
 				PositionEntity Titem\h,x#,y#,z#
 				ShowEntity Titem\h
+				RegionRefreshItem(Titem)
 				TCitem.Titem=Titem
 			EndIf
 			
@@ -591,6 +596,7 @@ Function exchange_item(class,id,count)
 		TCitem\parent_class=class
 		TCitem\parent_id=id
 		Insert TCitem After Last Titem
+		RegionRefreshItem(TCitem)
 		Return 1
 	Else
 		;Only Some are stored!
@@ -771,6 +777,7 @@ Function free_item(id,count=-1)
 				free_childs(Cclass_item,id)
 				;Delete
 				If Titem\h<>0 Then FreeEntity Titem\h
+				RegionDetachItem(Titem)
 				Delete Titem
 				;Ok
 				Return 1
@@ -835,6 +842,7 @@ Function damage_item(damage#,kill=0,pickcords=0)
 				If p_skipevent=0 Then
 					TCitem\parent_class=0
 					TCitem\parent_id=0
+					RegionRefreshItem(TCitem)
 					Return 0
 				EndIf
 			EndIf

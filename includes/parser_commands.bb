@@ -400,7 +400,10 @@ Function parse_commands(jumptosemi=1,internal=0)
 			skip=0
 			c=0
 			;Objects
-			For Tobject.Tobject=Each Tobject
+			;Only the regions the range touches (regions.bb)
+			Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(tempp,True),EntityZ(tempp,True),range)
+			While RegionCursorNext(rgnCursor)
+				Tobject.Tobject=rgnCursor\object
 				If EntityDistance(Tobject\h,tempp)<range Then
 					skip=set_parsecache(Cclass_object,Tobject\id,event$)
 					If Instr(Dobject_scriptk$(Tobject\typ),Chr$(166)+event$) Then
@@ -412,10 +415,14 @@ Function parse_commands(jumptosemi=1,internal=0)
 						If c>=eventlimit And eventlimit>0 Then Exit
 					EndIf
 				EndIf
-			Next
+			Wend
+			RegionCursorEnd(rgnCursor)
 			;Units
 			If c<eventlimit Or eventlimit=0 Then
-				For Tunit.Tunit=Each Tunit
+				;Only the regions the range touches (regions.bb)
+				rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(tempp,True),EntityZ(tempp,True),range)
+				While RegionCursorNext(rgnCursor)
+					Tunit.Tunit=rgnCursor\unit
 					If EntityDistance(Tunit\h,tempp)<range Then
 						skip=set_parsecache(Cclass_unit,Tunit\id,event$)
 						If Instr(Dunit_scriptk$(Tunit\typ),Chr$(166)+event$) Then
@@ -427,11 +434,15 @@ Function parse_commands(jumptosemi=1,internal=0)
 							If c>=eventlimit And eventlimit>0 Then Exit
 						EndIf
 					EndIf
-				Next
+				Wend
+				RegionCursorEnd(rgnCursor)
 			EndIf
 			;Items
 			If c<eventlimit Or eventlimit=0 Then
-				For Titem.Titem=Each Titem
+				;Only the regions the range touches (regions.bb)
+				rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,EntityX(tempp,True),EntityZ(tempp,True),range)
+				While RegionCursorNext(rgnCursor)
+					Titem.Titem=rgnCursor\item
 					If Titem\parent_mode=Cpm_out Then
 						If EntityDistance(Titem\h,tempp)<range Then
 							skip=set_parsecache(Cclass_item,Titem\id,event$)
@@ -445,11 +456,15 @@ Function parse_commands(jumptosemi=1,internal=0)
 							EndIf
 						EndIf
 					EndIf
-				Next
+				Wend
+				RegionCursorEnd(rgnCursor)
 			EndIf
 			;Infos
 			If c<eventlimit Or eventlimit=0 Then
-				For Tinfo.Tinfo=Each Tinfo
+				;Only the regions the range touches (regions.bb)
+				rgnCursor=RegionCursorBox(REGION_CLASS_INFO,EntityX(tempp,True),EntityZ(tempp,True),range)
+				While RegionCursorNext(rgnCursor)
+					Tinfo.Tinfo=rgnCursor\info
 					If EntityDistance(Tinfo\h,tempp)<range Then
 						skip=set_parsecache(Cclass_info,Tinfo\id,event$)
 						If Instr(Dinfo_scriptk$(Tinfo\typ),Chr$(166)+event$) Then
@@ -461,7 +476,8 @@ Function parse_commands(jumptosemi=1,internal=0)
 							If c>=eventlimit And eventlimit>0 Then Exit
 						EndIf
 					EndIf
-				Next
+				Wend
+				RegionCursorEnd(rgnCursor)
 			EndIf
 			FreeEntity tempp
 			
@@ -1730,7 +1746,10 @@ Function parse_commands(jumptosemi=1,internal=0)
 					parse_comma()
 					found=0
 					lowdist=Int(param())+1
-					For Tunit.Tunit=Each Tunit
+					;Only the regions the range touches (regions.bb)
+					rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(p,True),EntityZ(p,True),lowdist)
+					While RegionCursorNext(rgnCursor)
+						Tunit.Tunit=rgnCursor\unit
 						If Tunit\id>=100 Then
 							If Tunit\health>0 Then
 								If EntityDistance(Tunit\h,p)<lowdist Then
@@ -1740,7 +1759,8 @@ Function parse_commands(jumptosemi=1,internal=0)
 								EndIf
 							EndIf
 						EndIf
-					Next
+					Wend
+					RegionCursorEnd(rgnCursor)
 					If parse_comma(0) Then
 						offset=param()
 					EndIf
@@ -1765,7 +1785,10 @@ Function parse_commands(jumptosemi=1,internal=0)
 					parse_comma()
 					found=0
 					lowdist=Int(param())+1
-					For Tunit.Tunit=Each Tunit
+					;Only the regions the range touches (regions.bb)
+					rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(p,True),EntityZ(p,True),lowdist)
+					While RegionCursorNext(rgnCursor)
+						Tunit.Tunit=rgnCursor\unit
 						If Tunit\id>=100 Then
 							If Tunit\health>0 Then
 								If EntityDistance(Tunit\h,p)<lowdist Then
@@ -1785,7 +1808,8 @@ Function parse_commands(jumptosemi=1,internal=0)
 								EndIf
 							EndIf
 						EndIf
-					Next
+					Wend
+					RegionCursorEnd(rgnCursor)
 					If parse_comma(0) Then
 						offset=param()
 					EndIf
@@ -2078,7 +2102,10 @@ Function parse_commands(jumptosemi=1,internal=0)
 		;Player Spotted
 		Case "playerspotted"
 			p_return$=0
-			For Tunit.Tunit=Each Tunit
+			;Only the regions the range touches (regions.bb)
+			rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(cam,True),EntityZ(cam,True),300)
+			While RegionCursorNext(rgnCursor)
+				Tunit.Tunit=rgnCursor\unit
 				If ai_agressive(Dunit_behaviour(Tunit\typ))=1 Then
 					If Tunit\ai_mode=ai_movetarget Or Tunit\ai_mode=ai_attack Then
 						If Tunit\health>0. Then
@@ -2089,7 +2116,8 @@ Function parse_commands(jumptosemi=1,internal=0)
 						EndIf
 					EndIf			
 				EndIf
-			Next
+			Wend
+			RegionCursorEnd(rgnCursor)
 		
 		;Get Player Value
 		Case "getplayervalue"
@@ -4075,23 +4103,35 @@ Function parse_commands(jumptosemi=1,internal=0)
 			EndIf
 			tempp=CreatePivot()
 			PositionEntity tempp,x#,y#,z#
-			For Tobject.Tobject=Each Tobject
+			;Only the regions the range touches (regions.bb)
+			rgnCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(tempp,True),EntityZ(tempp,True),range)
+			While RegionCursorNext(rgnCursor)
+				Tobject.Tobject=rgnCursor\object
 				If EntityDistance(Tobject\h,tempp)<range Then
 					set_state(stateint,Cclass_object,Tobject\id)
 				EndIf
-			Next
-			For Tunit.Tunit=Each Tunit
+			Wend
+			RegionCursorEnd(rgnCursor)
+			;Only the regions the range touches (regions.bb)
+			rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(tempp,True),EntityZ(tempp,True),range)
+			While RegionCursorNext(rgnCursor)
+				Tunit.Tunit=rgnCursor\unit
 				If EntityDistance(Tunit\h,tempp)<range Then
 					set_state(stateint,Cclass_unit,Tunit\id)
 				EndIf
-			Next
-			For Titem.Titem=Each Titem
+			Wend
+			RegionCursorEnd(rgnCursor)
+			;Only the regions the range touches (regions.bb)
+			rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,EntityX(tempp,True),EntityZ(tempp,True),range)
+			While RegionCursorNext(rgnCursor)
+				Titem.Titem=rgnCursor\item
 				If Titem\parent_mode=Cpm_out Then
 					If EntityDistance(Titem\h,tempp)<range Then				
 						set_state(stateint,Cclass_item,Titem\id)
 					EndIf
 				EndIf
-			Next
+			Wend
+			RegionCursorEnd(rgnCursor)
 			FreeEntity tempp
 						
 
@@ -4464,34 +4504,46 @@ Function parse_commands(jumptosemi=1,internal=0)
 			Select classint
 				;Object
 				Case Cclass_object
-					For Tobject.Tobject=Each Tobject
+					;Only the regions the range touches (regions.bb)
+					rgnCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(countinrangehandle,True),EntityZ(countinrangehandle,True),range)
+					While RegionCursorNext(rgnCursor)
+						Tobject.Tobject=rgnCursor\object
 						If Dobject_behaviour$(Tobject\typ)=behaviour$ Then
 							If EntityDistance(countinrangehandle,Tobject\h)<=range Then
 								p_return$=Int(p_return$)+1
 							EndIf
 						EndIf
-					Next
+					Wend
+					RegionCursorEnd(rgnCursor)
 				;Unit
 				Case Cclass_unit	
 					behaviourint=ai_getbehaviour(behaviour$)
-					For Tunit.Tunit=Each Tunit
+					;Only the regions the range touches (regions.bb)
+					rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(countinrangehandle,True),EntityZ(countinrangehandle,True),range)
+					While RegionCursorNext(rgnCursor)
+						Tunit.Tunit=rgnCursor\unit
 						If Dunit_behaviour(Tunit\typ)=behaviourint Then
 							If EntityDistance(countinrangehandle,Tunit\h)<=range Then
 								p_return$=Int(p_return$)+1
 							EndIf
 						EndIf
-					Next
+					Wend
+					RegionCursorEnd(rgnCursor)
 				;Item
 				Case Cclass_item
-					For Titem.Titem=Each Titem
+					;Only the regions the range touches (regions.bb)
+					rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,EntityX(countinrangehandle,True),EntityZ(countinrangehandle,True),range)
+					While RegionCursorNext(rgnCursor)
+						Titem.Titem=rgnCursor\item
 						If Titem\parent_class=0 Then
-							If Ditem_behaviour$(Tunit\typ)=behaviour$ Then
-								If EntityDistance(countinrangehandle,Tunit\h)<=range Then
+							If Ditem_behaviour$(Titem\typ)=behaviour$ Then
+								If EntityDistance(countinrangehandle,Titem\h)<=range Then
 									p_return$=Int(p_return$)+1
 								EndIf
 							EndIf
 						EndIf
-					Next
+					Wend
+					RegionCursorEnd(rgnCursor)
 				;Default
 				Default 
 					parse_error("wrongclass",parse_getclasstxt$(classint))

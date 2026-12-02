@@ -109,6 +109,9 @@ Function set_object(id=-1,typ,x#,z#,yaw#=0)
 		EndIf
 	EndIf
 	
+	;Region
+	RegionRefreshObject(Tobject)
+
 	;Event: on:create
 	If tmp_loading=0 Then
 		set_parsecache(Cclass_object,Tobject\id,"create")
@@ -330,6 +333,7 @@ Function free_object(id,update=1,childs=1,entity=1)
 				EntityType tmp_h,0
 			EndIf
 			;Delete
+			RegionDetachObject(Tobject)
 			Delete Tobject
 			;Childs
 			If childs Then free_childs(Cclass_object,id)

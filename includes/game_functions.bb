@@ -1102,29 +1102,40 @@ Function game_dig(range=100)
 	Next
 	con_add("DIG NOINFO")
 	;Objects
-	For Tobject.Tobject=Each Tobject
+	;Only the regions the range touches (regions.bb)
+	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(cam,True),EntityZ(cam,True),range)
+	While RegionCursorNext(rgnCursor)
+		Tobject.Tobject=rgnCursor\object
 		If EntityDistance(Tobject\h,cam)<range Then
 			skip=set_parsecache(Cclass_object,Tobject\id,"dig")
 			If Instr(Dobject_scriptk$(Tobject\typ),Chr$(166)+"dig") Then
 				parse_task(Cclass_object,Tobject\id,"dig","",Dobject_script(Tobject\typ))
 				skip=1
 			EndIf
-			If skip Then Return 1
+			If skip Then RegionCursorEnd(rgnCursor):Return 1
 		EndIf
-	Next
+	Wend
+	RegionCursorEnd(rgnCursor)
 	con_add("DIG NOOBJECT")
-	For Tunit.Tunit=Each Tunit
+	;Only the regions the range touches (regions.bb)
+	rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(cam,True),EntityZ(cam,True),range)
+	While RegionCursorNext(rgnCursor)
+		Tunit.Tunit=rgnCursor\unit
 		If EntityDistance(Tunit\h,cam)<range Then
 			skip=set_parsecache(Cclass_unit,Tunit\id,"dig")
 			If Instr(Dunit_scriptk$(Tunit\typ),Chr$(166)+"dig") Then
 				parse_task(Cclass_unit,Tunit\id,"dig","",Dunit_script(Tunit\typ))
 				skip=1
 			EndIf
-			If skip Then Return 1
+			If skip Then RegionCursorEnd(rgnCursor):Return 1
 		EndIf
-	Next
+	Wend
+	RegionCursorEnd(rgnCursor)
 	con_add("DIG NOUNIT")
-	For Titem.Titem=Each Titem
+	;Only the regions the range touches (regions.bb)
+	rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,EntityX(cam,True),EntityZ(cam,True),range)
+	While RegionCursorNext(rgnCursor)
+		Titem.Titem=rgnCursor\item
 		If Titem\parent_mode<>Cpm_in Then
 			If EntityDistance(Titem\h,cam)<range Then
 				skip=set_parsecache(Cclass_item,Titem\id,"dig")
@@ -1132,10 +1143,11 @@ Function game_dig(range=100)
 					parse_task(Cclass_item,Titem\id,"dig","",Ditem_script(Titem\typ))
 					skip=1
 				EndIf
-				If skip Then Return 1
+				If skip Then RegionCursorEnd(rgnCursor):Return 1
 			EndIf
 		EndIf
-	Next
+	Wend
+	RegionCursorEnd(rgnCursor)
 	con_add("DIG NOITEM")
 	;Failure
 	parse_globalevent("dig_failure")
@@ -1188,27 +1200,38 @@ Function game_fish(range=150)
 		If skip Then Return 1
 	Next
 	;Objects
-	For Tobject.Tobject=Each Tobject
+	;Only the regions the range touches (regions.bb)
+	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(cam,True),EntityZ(cam,True),range)
+	While RegionCursorNext(rgnCursor)
+		Tobject.Tobject=rgnCursor\object
 		If EntityDistance(Tobject\h,cam)<range Then
 			skip=set_parsecache(Cclass_object,Tobject\id,"fish")
 			If Instr(Dobject_scriptk$(Tobject\typ),Chr$(166)+"fish") Then
 				parse_task(Cclass_object,Tobject\id,"fish","",Dobject_script(Tobject\typ))
 				skip=1
 			EndIf
-			If skip Then Return 1
+			If skip Then RegionCursorEnd(rgnCursor):Return 1
 		EndIf
-	Next
-	For Tunit.Tunit=Each Tunit
+	Wend
+	RegionCursorEnd(rgnCursor)
+	;Only the regions the range touches (regions.bb)
+	rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(cam,True),EntityZ(cam,True),range)
+	While RegionCursorNext(rgnCursor)
+		Tunit.Tunit=rgnCursor\unit
 		If EntityDistance(Tunit\h,cam)<range Then
 			skip=set_parsecache(Cclass_unit,Tunit\id,"fish")
 			If Instr(Dunit_scriptk$(Tunit\typ),Chr$(166)+"fish") Then
 				parse_task(Cclass_unit,Tunit\id,"fish","",Dunit_script(Tunit\typ))
 				skip=1
 			EndIf
-			If skip Then Return 1
+			If skip Then RegionCursorEnd(rgnCursor):Return 1
 		EndIf
-	Next
-	For Titem.Titem=Each Titem
+	Wend
+	RegionCursorEnd(rgnCursor)
+	;Only the regions the range touches (regions.bb)
+	rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,EntityX(cam,True),EntityZ(cam,True),range)
+	While RegionCursorNext(rgnCursor)
+		Titem.Titem=rgnCursor\item
 		If EntityDistance(Titem\h,cam)<range Then
 			If Titem\parent_mode<>Cpm_in Then
 				skip=set_parsecache(Cclass_item,Titem\id,"fish")
@@ -1216,10 +1239,11 @@ Function game_fish(range=150)
 					parse_task(Cclass_item,Titem\id,"fish","",Ditem_script(Titem\typ))
 					skip=1
 				EndIf
-				If skip Then Return 1
+				If skip Then RegionCursorEnd(rgnCursor):Return 1
 			EndIf
 		EndIf
-	Next
+	Wend
+	RegionCursorEnd(rgnCursor)
 	;Nothing - Check if there is Water
 	Local success=0
 	EntityPickMode g_cplayer\h,0
@@ -1342,26 +1366,38 @@ Function game_explosion(x#,y#,z#,range#=50.,damage#=50.,style=1)
 	Local p=CreatePivot()
 	PositionEntity p,x#,y#,z#
 	;Damage
-	For Tobject.Tobject=Each Tobject
+	;Only the regions the range touches (regions.bb)
+	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,x#,z#,range#)
+	While RegionCursorNext(rgnCursor)
+		Tobject.Tobject=rgnCursor\object
 		If EntityDistance(Tobject\h,p)<range# Then
 			TCobject=Tobject
 			damage_object(damage#,0,0)
 		EndIf
-	Next
-	For Tunit.Tunit=Each Tunit
+	Wend
+	RegionCursorEnd(rgnCursor)
+	;Only the regions the range touches (regions.bb)
+	rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,x#,z#,range#)
+	While RegionCursorNext(rgnCursor)
+		Tunit.Tunit=rgnCursor\unit
 		If EntityDistance(Tunit\h,p)<range# Then
 			TCunit=Tunit
 			hurt_unit(damage#,0,0)
 		EndIf
-	Next
-	For Titem.Titem=Each Titem
+	Wend
+	RegionCursorEnd(rgnCursor)
+	;Only the regions the range touches (regions.bb)
+	rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,x#,z#,range#)
+	While RegionCursorNext(rgnCursor)
+		Titem.Titem=rgnCursor\item
 		If EntityDistance(Titem\h,p)<range# Then
 			If Titem\parent_mode<>Cpm_in Then
 				TCitem=Titem
 				damage_item(damage#,0,0)
 			EndIf
 		EndIf
-	Next
+	Wend
+	RegionCursorEnd(rgnCursor)
 	;FX
 	size#=range#/10
 	Select style

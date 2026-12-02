@@ -59,6 +59,7 @@ Global set_debug_wireframe=0				;Wireframe Mode
 Global set_debug_testmap=0					;Test Map Mode?
 Global set_debug_testmapfile$				;Test Map File
 Global set_debug_rt							;Debug Rendertime?
+Global set_debug_rt_regions$				;Rendertime Regions
 Global set_debug_rt_objects$				;Rendertime Objects
 Global set_debug_rt_units$					;Rendertime Units
 Global set_debug_rt_items$					;Rendertime Items
@@ -757,6 +758,9 @@ Type Tobject
 	Field daytimer							;Daytimer
 	Field alpha#
 	Field chan
+	Field rgn.TRegion,rgnPrev.Tobject,rgnNext.Tobject	;Region it is filed in (regions.bb)
+	Field chunkX,chunkY,chunkZ			;Chunk of the position
+	Field relX#,relY#,relZ#				;Position inside the chunk
 End Type
 
 
@@ -808,6 +812,9 @@ Type Tunit
 	Field freeze							;Frozen?
 	
 	Field lastspot							;Last Spot/Hunt Start for Spot Sound
+	Field rgn.TRegion,rgnPrev.Tunit,rgnNext.Tunit	;Region it is filed in (regions.bb)
+	Field chunkX,chunkY,chunkZ			;Chunk of the position
+	Field relX#,relY#,relZ#				;Position inside the chunk
 End Type
 
 
@@ -831,6 +838,9 @@ Type Titem
 	Field parent_id
 	
 	Field if_sel							;Interface Selected?
+	Field rgn.TRegion,rgnPrev.Titem,rgnNext.Titem	;Region it is filed in (regions.bb)
+	Field chunkX,chunkY,chunkZ			;Chunk of the position
+	Field relX#,relY#,relZ#				;Position inside the chunk
 End Type
 
 
@@ -850,6 +860,9 @@ Type Tinfo
 	Field ints[2]							;Ints
 	Field floats#[2]						;Floats
 	Field strings$[2]						;Strings
+	Field rgn.TRegion,rgnPrev.Tinfo,rgnNext.Tinfo	;Region it is filed in (regions.bb)
+	Field chunkX,chunkY,chunkZ			;Chunk of the position
+	Field relX#,relY#,relZ#				;Position inside the chunk
 End Type
 
 

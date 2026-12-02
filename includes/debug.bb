@@ -40,6 +40,7 @@ Function debug()
 		
 		;Debug Times
 		If set_debug_rt Then
+			bmpf_txt_r(set_scrx-3,y,set_debug_rt_regions$,5):y=y+12
 			bmpf_txt_r(set_scrx-3,y,set_debug_rt_objects$,5):y=y+12
 			bmpf_txt_r(set_scrx-3,y,set_debug_rt_units$,5):y=y+12
 			bmpf_txt_r(set_scrx-3,y,set_debug_rt_items$,5):y=y+12

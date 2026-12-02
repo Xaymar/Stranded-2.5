@@ -74,6 +74,7 @@ Include "includes\handle_items.bb"			;Item Functions
 Include "includes\handle_infos.bb"			;Info Functions
 Include "includes\handle_states.bb"			;State Functions
 Include "includes\handle_all.bb"			;Handle All
+Include "includes\regions.bb"				;Regions (Chunks): Registry, active Set, Range Queries
 
 Include "includes\e_clear.bb"				;Engine Clear
 Include "includes\e_environment.bb"			;Engine Environment

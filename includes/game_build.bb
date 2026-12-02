@@ -12,11 +12,14 @@ Function game_build()
 	If gt-TCunit\player_lastattack<Ditem_rate(TCunit\player_weapon) Then Return 0
 	TCunit\player_lastattack=gt
 	;Scan for nearby buildplace
-	For Tobject.Tobject=Each Tobject
+	;Only the regions the range touches (regions.bb)
+	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(cam,True),EntityZ(cam,True),75)
+	While RegionCursorNext(rgnCursor)
+		Tobject.Tobject=rgnCursor\object
 		If EntityDistance(cam,Tobject\h)<75 Then
 			If get_state(Cstate_buildplace,Cclass_object,Tobject\id) Then
 				;Get State
-				If get_state(Cstate_buildplace,Cclass_object,Tobject\id)=0 Then Return 0
+				If get_state(Cstate_buildplace,Cclass_object,Tobject\id)=0 Then RegionCursorEnd(rgnCursor):Return 0
 				Local typ=TCstate\value
 				Local id=0
 				;Get Building Type ID
@@ -28,7 +31,7 @@ Function game_build()
 						EndIf
 					EndIf
 				Next
-				If id=0 Then Return 0
+				If id=0 Then RegionCursorEnd(rgnCursor):Return 0
 				;Scan Req. Stuff
 				Local total=0
 				Local complete=0
@@ -63,6 +66,7 @@ Function game_build()
 									pc_child=Tobject\id
 									in_focus=pc_typ
 									;Return
+									RegionCursorEnd(rgnCursor)
 									Return 1
 								EndIf
 							EndIf
@@ -148,6 +152,7 @@ Function game_build()
 					;Free Build Process State
 					free_state(Cstate_pc_build,Cclass_unit,g_player)
 					;Return
+					RegionCursorEnd(rgnCursor)
 					Return 1
 				Else
 					if_msg(sm$(174),Cbmpf_red)
@@ -158,10 +163,12 @@ Function game_build()
 					pc_child=Tobject\id
 					in_focus=pc_typ
 				EndIf
+				RegionCursorEnd(rgnCursor)
 				Return 0
 			EndIf
 		EndIf
-	Next
+	Wend
+	RegionCursorEnd(rgnCursor)
 	;Open Build Menu
 	in_buildg$=""
 	m_menu=Cmenu_if_build
