@@ -571,13 +571,7 @@ Function update_state()
 						parent_statepos(Tstate\parent_class,Tstate\parent_id)
 						PositionEntity Tstate\light,tmp_x#,tmp_y#,tmp_z#
 						If EntityDistance(cam,Tstate\light)<((300.*set_viewfac#)+300) Then
-							If EntityInView(Tstate\light,cam) Then
-								ShowEntity Tstate\light
-							ElseIf EntityDistance(cam,Tstate\light)<(500) Then
-								ShowEntity Tstate\light
-							Else
-								HideEntity Tstate\light
-							EndIf
+							ShowEntity Tstate\light
 						Else
 							HideEntity Tstate\light
 						EndIf
@@ -649,13 +643,7 @@ Function update_state()
 						parent_statepos(Tstate\parent_class,Tstate\parent_id)
 						PositionEntity Tstate\light,tmp_x#,tmp_y#,tmp_z#
 						If EntityDistance(cam,Tstate\light)<((300.*set_viewfac#)+300) Then
-							If EntityInView(Tstate\light,cam) Then
-								ShowEntity Tstate\light
-							ElseIf EntityDistance(cam,Tstate\light)<(500) Then
-								ShowEntity Tstate\light
-							Else
-								HideEntity Tstate\light
-							EndIf
+							ShowEntity Tstate\light
 						Else
 							HideEntity Tstate\light
 						EndIf
@@ -848,13 +836,7 @@ Function update_state()
 						parent_statepos(Tstate\parent_class,Tstate\parent_id)
 						PositionEntity Tstate\h,tmp_x#,tmp_y#,tmp_z#
 						If EntityDistance(cam,Tstate\h)<((300.*set_viewfac#)+300) Then
-							If EntityInView(Tstate\h,cam) Then
-								ShowEntity Tstate\h
-							ElseIf EntityDistance(cam,Tstate\h)<(500) Then
-								ShowEntity Tstate\h
-							Else
-								HideEntity Tstate\h
-							EndIf
+							ShowEntity Tstate\h
 						Else
 							HideEntity Tstate\h
 						EndIf
