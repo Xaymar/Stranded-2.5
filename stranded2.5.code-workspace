@@ -4,5 +4,11 @@
 			"path": "."
 		}
 	],
-	"settings": {}
+	"settings": {
+		"blitz.projects": [
+			"StrandedII.bb"
+		],
+		"blitz.compiler.arguments": [],
+		"blitz.userlibsDirectory": "userlibs/"
+	}
 }
