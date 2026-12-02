@@ -6,13 +6,19 @@
 
 ;Cache Viewrange
 Function prepare_cache_viewranges()
+	Local maxObjects#=0,maxUnits#=0,maxItems#=0
 	For i=0 To Cobject_count
 		Dobject_afc(i)=(Dobject_autofade(i)*set_viewfac#)+300
+		If Len(Dobject_name$(i))>0 And Dobject_afc(i)>maxObjects# Then maxObjects#=Dobject_afc(i)
 	Next
 	For i=0 To Cunit_count
 		Dunit_afc(i)=(Dunit_autofade(i)*set_viewfac#)+300
+		If Len(Dunit_name$(i))>0 And Dunit_afc(i)>maxUnits# Then maxUnits#=Dunit_afc(i)
 	Next
 	For i=0 To Citem_count
 		Ditem_afc(i)=(Ditem_autofade(i)*set_viewfac#)+300
+		If Len(Ditem_name$(i))>0 And Ditem_afc(i)>maxItems# Then maxItems#=Ditem_afc(i)
 	Next
+	;Regions that cull() has to look at around the camera
+	RegionsSetViewRanges(maxObjects#,maxUnits#,maxItems#)
 End Function

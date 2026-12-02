@@ -49,6 +49,7 @@ Function set_info(id=-1,typ,x#,y#,z#)
 		
 	;Position
 	PositionEntity Tinfo\h,x#,y#,z#
+	RegionRefreshInfo(Tinfo)
 	
 	;Defvars
 	If tmp_loading=0 Then defvar_oncreate(Cclass_info,id,typ)
@@ -95,6 +96,7 @@ Function free_info(id)
 				EndIf
 			EndIf
 			;Delete
+			RegionDetachInfo(Tinfo)
 			Delete Tinfo
 			;Ok
 			Return 1

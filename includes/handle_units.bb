@@ -104,6 +104,9 @@ Function set_unit(id=-1,typ,x#,z#)
 	;Pick
 	EntityPickMode Tunit\mh,2,1
 		
+	;Region
+	RegionRefreshUnit(Tunit)
+
 	;Event: on:create
 	If tmp_loading=0 Then
 		set_parsecache(Cclass_unit,Tunit\id,"create")
@@ -265,6 +268,7 @@ Function free_unit(id,update=1,childs=1)
 			;Delete
 			If Tunit\h<>0 Then FreeEntity Tunit\h
 			If Tunit\vh<>0 Then FreeEntity Tunit\vh
+			RegionDetachUnit(Tunit)
 			Delete Tunit
 			;Ok
 			Return 1

@@ -125,6 +125,7 @@ Function e_clear()
 	
 	
 	;### Stuff
+	RegionsClear()
 		
 	;OBJECT
 	For Tobject.Tobject=Each Tobject

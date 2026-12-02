@@ -530,6 +530,9 @@ Function load_map(path$,pw$)
 		Delete Txc
 	Next
 	
+	;Regions (positions and parents of items are set after creation)
+	RegionsRefreshAll()
+
 	;Parse Scripts
 	tmp_loading=0
 	If map_mode$="map" Then

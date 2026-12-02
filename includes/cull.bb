@@ -10,41 +10,44 @@ Function cull()
 	ccull=MilliSecs()
 	con_unit(g_player)
 	
+	;Regions: what is simulated (around players) and what is in view (around the camera)
+	Local cursor.TRegionCursor,r.TRegion
+	ct=MilliSecs()
+	If m_section<>Csection_editor Then
+		RegionsUpdate()
+	Else
+		RegionsRefreshAll()
+	EndIf
+	If set_debug_rt Then
+		set_debug_rt_regions$=(MilliSecs()-ct)+" ms Regions ("+regionWorld\activeCount+" active, "+regionWorld\listedCount+" visited)"
+	EndIf
+	
 	;Object
 	c=0
 	cv=0
 	ct=MilliSecs()
-	For TCobject.Tobject=Each Tobject
-		c=c+1
-		;Hide at large Distance (frustum culling is done by BlitzLLVM, see CameraCulling)
-		If EntityDistance(TCobject\h,cam)>Dobject_afc(TCobject\typ) Then
-			HideEntity TCobject\h
-			If TCobject\ch<>0 Then
-				If Dobject_col(TCobject\typ)<>3 Then HideEntity TCobject\ch
-			EndIf
-		Else
-			cv=cv+1
-			ShowEntity TCobject\h
-			If TCobject\ch=0 Then
-				EntityAlpha TCobject\h,TCobject\alpha#
-			Else
-				ShowEntity TCobject\ch
-			EndIf
-			;Windsway
-			If Dobject_swayspeed#(TCobject\typ)<>0. Then
-				If set_windsway Then
-					h=TCobject\h
-					angle#=TCobject\windsway#
-					angle#=(angle#+(Dobject_swayspeed#(TCobject\typ)*f#)) Mod 360
-					TCobject\windsway#=angle#
-					RotateEntity h,EntityPitch(h),EntityYaw(h),Sin(angle#)*Dobject_swaypower#(TCobject\typ)
+	If m_section<>Csection_editor Then
+		;Only the regions in view or simulated (frustum culling is done by BlitzLLVM, see CameraCulling)
+		cursor=RegionCursorListed(REGION_CLASS_OBJECT)
+		While RegionCursorNext(cursor)
+			TCobject.Tobject=cursor\object
+			r=cursor\region
+			c=c+1
+			cv=cv+cull_object(r\showObjects)
+			;Behaviour (simulation)
+			If r\active Then
+				If Dobject_active(TCobject\typ)=1 Then
+					update_object_behaviour()
 				EndIf
 			EndIf
-			If Dobject_active(TCobject\typ)=1 Then
-				update_object_behaviour()
-			EndIf
-		EndIf
-	Next
+		Wend
+		RegionCursorEnd(cursor)
+	Else
+		For TCobject.Tobject=Each Tobject
+			c=c+1
+			cv=cv+cull_object(1)
+		Next
+	EndIf
 	;Debug Times
 	If set_debug_rt Then
 		set_debug_rt_objects$=(MilliSecs()-ct)+" ms Objects ("+cv+"/"+c+")"
@@ -55,22 +58,32 @@ Function cull()
 	cv=0
 	ct=MilliSecs()
 	If m_section<>Csection_editor Then
-		For TCunit.Tunit=Each Tunit
+		cursor=RegionCursorListed(REGION_CLASS_UNIT)
+		While RegionCursorNext(cursor)
+			TCunit.Tunit=cursor\unit
+			r=cursor\region
 			c=c+1
 			If TCunit\id<>g_player Then
-				;Hide at large Distance
-				If EntityDistance(TCunit\h,cam)>Dunit_afc(TCunit\typ) Then
+				;Hide at large Distance or out of view
+				If r\showUnits=0 Then
+					HideEntity TCunit\h
+				ElseIf EntityDistance(TCunit\h,cam)>Dunit_afc(TCunit\typ) Then
 					HideEntity TCunit\h
 				;Show at short Distance
 				Else
 					cv=cv+1
 					ShowEntity TCunit\h
-					If g_unpaused Then update_unit()
 				EndIf
-			Else
-				If g_unpaused Then update_unit()
 			EndIf
-		Next
+			;Update (simulation, only in active regions)
+			If r\active Or TCunit\id=g_player Then
+				If g_unpaused Then
+					update_unit()
+					If cursor\unit<>Null Then RegionRefreshUnit(cursor\unit)
+				EndIf
+			EndIf
+		Wend
+		RegionCursorEnd(cursor)
 	Else
 		For TCunit.Tunit=Each Tunit
 			c=c+1
@@ -202,122 +215,86 @@ Function cull()
 End Function
 
 
+;### Show/hide one object (TCobject) by camera distance, sway it in the wind; 1 when shown
+Function cull_object(inView)
+	;Hide at large Distance (frustum culling is done by BlitzLLVM, see CameraCulling)
+	Local hide=1-inView
+	If hide=0 Then
+		If EntityDistance(TCobject\h,cam)>Dobject_afc(TCobject\typ) Then hide=1
+	EndIf
+	If hide Then
+		HideEntity TCobject\h
+		If TCobject\ch<>0 Then
+			If Dobject_col(TCobject\typ)<>3 Then HideEntity TCobject\ch
+		EndIf
+		Return 0
+	Else
+		ShowEntity TCobject\h
+		If TCobject\ch=0 Then
+			EntityAlpha TCobject\h,TCobject\alpha#
+		Else
+			ShowEntity TCobject\ch
+		EndIf
+		;Windsway
+		If Dobject_swayspeed#(TCobject\typ)<>0. Then
+			If set_windsway Then
+				Local h=TCobject\h
+				Local angle#=TCobject\windsway#
+				angle#=(angle#+(Dobject_swayspeed#(TCobject\typ)*f#)) Mod 360
+				TCobject\windsway#=angle#
+				RotateEntity h,EntityPitch(h),EntityYaw(h),Sin(angle#)*Dobject_swaypower#(TCobject\typ)
+			EndIf
+		EndIf
+		Return 1
+	EndIf
+End Function
+
+
 Function cull_items()
 	;Items
 	c=0
 	cv=0
 	ct=MilliSecs()
-	;InGame Culling
+	;InGame Culling (only the regions in view or simulated; stored items have no region and stay hidden)
 	If m_section<>Csection_editor Then
-		For Titem.Titem=Each Titem
+		Local cursor.TRegionCursor=RegionCursorListed(REGION_CLASS_ITEM)
+		Local r.TRegion
+		While RegionCursorNext(cursor)
+			Titem.Titem=cursor\item
+			r=cursor\region
 			c=c+1
-			;Update and show only Items which are NOT stored inside
-			If Titem\parent_class=0 Or Titem\parent_mode=Cp_out Then
-				;Hide at large Distance
-				If EntityDistance(Titem\h,cam)>Ditem_afc(Titem\typ) Then
-					HideEntity Titem\h
-					Titem\phy_fall=gt
-				Else
-					;Update and Show at Short Distance
-					
-					;Unstored Items
-					If Titem\parent_class=0 Then
-						cv=cv+1
-						ShowEntity Titem\h
-						
-						;Game Unpaused
-						If g_unpaused Then
-							
-							;Physics Unpaused
-							If Titem\phy_pause<=0 Then
-							
-								;Fall!
-								par=gt-Titem\phy_fall
-								If par>Cworld_facct Then par=Cworld_facct
-								tot=Cworld_facct
-								perc#=Float(Float(par)/Float(tot))
-								swim=Dmat_swim(Ditem_mat(Titem\typ))
-								If swim<>0 Then
-									;Swim
-									If swim=1 Then
-										;Position
-										If EntityY(Titem\h)>-1 Then
-											;Fall
-											TranslateEntity Titem\h,0,-(Cworld_g#*f#*(1.5*perc#)),0
-										ElseIf EntityY(Titem\h)<>-1 Then
-											;Escalate
-											TranslateEntity Titem\h,0,0.45*f#,0
-											If EntityY(Titem\h)>-1 Then
-												PositionEntity Titem\h,EntityX(Titem\h),-1,EntityZ(Titem\h)
-												Titem\phy_fall=gt
-											EndIf
-										Else
-											;Wooble
-											RotateEntity Titem\h,Sin(in_wa#+(Titem\id*20)),EntityYaw(Titem\h),Cos(in_wa#+(Titem\id*20))
-										EndIf
-									;Hover
-									ElseIf swim=2 Then
-										;Position
-										If EntityY(Titem\h)>-1 Then
-											;Fall
-											TranslateEntity Titem\h,0,-(Cworld_g#*f#*(1.5*perc#)),0
-										Else
-											;Hover
-											Titem\phy_fall=gt
-											;Wooble
-											RotateEntity Titem\h,Sin(in_wa#+(Titem\id*20)),EntityYaw(Titem\h),Cos(in_wa#+(Titem\id*20))
-										EndIf
-									EndIf
-								Else
-									;Just Fall!
-									TranslateEntity Titem\h,0,-(Cworld_g#*f#*(1.5*perc#)),0
-								EndIf
-								
-								;On Ground (prevent Item from falling through the earth)
-								tery#=e_tery(EntityX(Titem\h),EntityZ(Titem\h))
-								If EntityY(Titem\h)<(tery#+3) Then
-									PositionEntity Titem\h,EntityX(Titem\h),tery#+1.,EntityZ(Titem\h)
-									Titem\phy_fall=gt
-									If swim=0 Then
-										Titem\phy_pause=1
-									EndIf
-								EndIf
-								
-								;Collisions
-								If EntityCollided(Titem\h,Cworld_col)<>0 Then
-									Titem\phy_fall=gt
-									If swim=0 Then
-										If Titem\phy_pause>=0 Then
-											Titem\phy_pause=1
-										Else
-											Titem\phy_pause=Titem\phy_pause+1
-										EndIf
-									EndIf
-								EndIf
-							
-							EndIf
-						
-						EndIf
-					;Hanging Item
-					Else
-						cv=cv+1
-						ShowEntity Titem\h
-						Titem\phy_fall=gt
-					EndIf
-	
-				EndIf
-			;Item stored Inside -> Hide
-			Else
+			;Hide at large Distance or out of view
+			If r\showItems=0 Then
 				HideEntity Titem\h
 				Titem\phy_fall=gt
+			ElseIf EntityDistance(Titem\h,cam)>Ditem_afc(Titem\typ) Then
+				HideEntity Titem\h
+				Titem\phy_fall=gt
+			Else
+				;Show at short Distance
+				cv=cv+1
+				ShowEntity Titem\h
+				If Titem\parent_class=0 Then
+					;Unstored Items fall (only while shown: hidden entities don't collide)
+					If g_unpaused And r\active Then
+						If Titem\phy_pause<=0 Then
+							item_physics(Titem)
+							If cursor\item<>Null Then RegionRefreshItem(cursor\item)
+						EndIf
+					EndIf
+				Else
+					;Hanging Item
+					Titem\phy_fall=gt
+				EndIf
 			EndIf
-		Next
+		Wend
+		RegionCursorEnd(cursor)
 	;Editor Culling
 	Else
 		For Titem.Titem=Each Titem
 			c=c+1
 			;Update and show only Items which are NOT stored inside
-			If Titem\parent_class=0 Or Titem\parent_mode=Cp_out Then
+			If Titem\parent_class=0 Or Titem\parent_mode=Cpm_out Then
 				;Hide at large Distance
 				If EntityDistance(Titem\h,cam)>Ditem_afc(Titem\typ) Then
 					HideEntity Titem\h
@@ -345,5 +322,78 @@ Function cull_items()
 	;Debug Times
 	If set_debug_rt Then
 		set_debug_rt_items$=(MilliSecs()-ct)+" ms Items ("+cv+"/"+c+")"
+	EndIf
+End Function
+
+
+;### Let an unstored item fall, swim or hover
+Function item_physics(Titem.Titem)
+	;Physics Unpaused
+	If Titem\phy_pause<=0 Then
+	
+		;Fall!
+		par=gt-Titem\phy_fall
+		If par>Cworld_facct Then par=Cworld_facct
+		tot=Cworld_facct
+		perc#=Float(Float(par)/Float(tot))
+		swim=Dmat_swim(Ditem_mat(Titem\typ))
+		If swim<>0 Then
+			;Swim
+			If swim=1 Then
+				;Position
+				If EntityY(Titem\h)>-1 Then
+					;Fall
+					TranslateEntity Titem\h,0,-(Cworld_g#*f#*(1.5*perc#)),0
+				ElseIf EntityY(Titem\h)<>-1 Then
+					;Escalate
+					TranslateEntity Titem\h,0,0.45*f#,0
+					If EntityY(Titem\h)>-1 Then
+						PositionEntity Titem\h,EntityX(Titem\h),-1,EntityZ(Titem\h)
+						Titem\phy_fall=gt
+					EndIf
+				Else
+					;Wooble
+					RotateEntity Titem\h,Sin(in_wa#+(Titem\id*20)),EntityYaw(Titem\h),Cos(in_wa#+(Titem\id*20))
+				EndIf
+			;Hover
+			ElseIf swim=2 Then
+				;Position
+				If EntityY(Titem\h)>-1 Then
+					;Fall
+					TranslateEntity Titem\h,0,-(Cworld_g#*f#*(1.5*perc#)),0
+				Else
+					;Hover
+					Titem\phy_fall=gt
+					;Wooble
+					RotateEntity Titem\h,Sin(in_wa#+(Titem\id*20)),EntityYaw(Titem\h),Cos(in_wa#+(Titem\id*20))
+				EndIf
+			EndIf
+		Else
+			;Just Fall!
+			TranslateEntity Titem\h,0,-(Cworld_g#*f#*(1.5*perc#)),0
+		EndIf
+		
+		;On Ground (prevent Item from falling through the earth)
+		tery#=e_tery(EntityX(Titem\h),EntityZ(Titem\h))
+		If EntityY(Titem\h)<(tery#+3) Then
+			PositionEntity Titem\h,EntityX(Titem\h),tery#+1.,EntityZ(Titem\h)
+			Titem\phy_fall=gt
+			If swim=0 Then
+				Titem\phy_pause=1
+			EndIf
+		EndIf
+		
+		;Collisions
+		If EntityCollided(Titem\h,Cworld_col)<>0 Then
+			Titem\phy_fall=gt
+			If swim=0 Then
+				If Titem\phy_pause>=0 Then
+					Titem\phy_pause=1
+				Else
+					Titem\phy_pause=Titem\phy_pause+1
+				EndIf
+			EndIf
+		EndIf
+	
 	EndIf
 End Function

@@ -562,11 +562,15 @@ Function pro_update()
 				;Damage
 				game_explosion(EntityX(Tpro\h),EntityY(Tpro\h),EntityZ(Tpro\h),100,pv_attack_damage#,0)
 				;Intoxication State
-				For Tunit.Tunit=Each Tunit
+				;Only the regions the range touches (regions.bb)
+				Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(Tpro\h,True),EntityZ(Tpro\h,True),100)
+				While RegionCursorNext(rgnCursor)
+					Tunit.Tunit=rgnCursor\unit
 					If EntityDistance(Tunit\h,Tpro\h)<100 Then
 						set_state(Cstate_intoxication,Cclass_unit,Tunit\id)
 					EndIf
-				Next
+				Wend
+				RegionCursorEnd(rgnCursor)
 			;Throw
 			ElseIf Left(b$,5)="throw" Then
 				;Spawn Item
