@@ -950,38 +950,6 @@ Function e_environment_setup_water()
 End Function
 
 
-;### Water 2D FX
-;Use sinus to create a 2d wave watereffect while diving
-Function e_environment_water2dfx()
-	If set_2dfx Then
-		If EntityY(cam)<0 Then
-			env_watersin#=env_watersin#+(6.*f#)
-			ws#=env_watersin#
-			Select set_water
-				;Low Steprate
-				Case 0,1
-					For y=0 To set_scry Step 20
-						CopyRect 0,y,set_scrx,20,Sin(ws#)*6.,y
-						ws#=ws#+20.
-					Next
-				;Normal Steprate
-				Case 2,3,4
-					For y=0 To set_scry Step 10
-						CopyRect 0,y,set_scrx,10,Sin(ws#)*6.,y
-						ws#=ws#+15.
-					Next
-				;High Steprate
-				Case 5,6
-					For y=0 To set_scry Step 5
-						CopyRect 0,y,set_scrx,10,Sin(ws#)*6.,y
-						ws#=ws#+7.
-					Next
-			End Select
-		EndIf
-	EndIf
-End Function
-
-
 ;### Set Weather
 Function e_environment_setweather(weather)
 	env_cweather=weather

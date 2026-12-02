@@ -52,7 +52,7 @@ SeedRnd(MilliSecs())
 SetBuffer BackBuffer()
 
 ;Motionblur
-mb_setup()
+PostFxSetup()
 
 ;Check Directories
 If FileType("maps")<>2 Then CreateDir("maps")
