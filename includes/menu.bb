@@ -328,15 +328,10 @@ Function menu()
 			EndIf
 			If gui_button(5,(set_scry)-50,sm$(4),1,Cicon_ok) Then
 				menu_set(Cmenu_main)
-				;New resolution or window mode: applied now, kept only when confirmed (display.bb)
+				;New resolution or window mode: applied now (display.bb). Fullscreen never changes the mode of the display, so
+				;there is nothing a monitor could fail to show and no need to ask whether to keep it.
 				If set_reboot=1 Then
-					Local oldWidth=set_scrx,oldHeight=set_scry,oldMode=windowMode
 					ApplyDisplayMode(set_scrx_c,set_scry_c,windowModeChoice)
-					If ConfirmDisplayMode(oldWidth,oldHeight,oldMode)=0 Then
-						set_scrx_c=set_scrx
-						set_scry_c=set_scry
-						windowModeChoice=windowMode
-					EndIf
 					set_reboot=0
 				EndIf
 				save_settings()

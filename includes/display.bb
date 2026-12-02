@@ -14,7 +14,6 @@ Const WINDOW_MODE_BORDERLESS=4			;A window without a border
 
 Const DISPLAY_MIN_WIDTH=800				;The interface is laid out for at least this
 Const DISPLAY_MIN_HEIGHT=600
-Const DISPLAY_CONFIRM_SECONDS=15		;How long the "keep these settings?" question waits before going back
 
 Global windowMode=WINDOW_MODE_FULLSCREEN	;The window mode in use
 Global windowModeChoice=WINDOW_MODE_FULLSCREEN	;The window mode picked in the settings, applied with them
@@ -263,30 +262,4 @@ Function CreateScreenImages()
 	DrawImage gfx_border(4),194,0
 	MaskImage gfx_sidebar,255,0,255
 	SetBuffer buffer
-End Function
-
-
-;### Ask whether to keep a new resolution, and go back to the old one if not answered in time
-Function ConfirmDisplayMode(oldWidth,oldHeight,oldMode)
-	Local endTime=MilliSecs()+DISPLAY_CONFIRM_SECONDS*1000
-	Local keep=-1
-	flushinput()
-	Repeat
-		getinput(0)
-		Local secondsLeft=(endTime-MilliSecs()+999)/1000
-		If secondsLeft<=0 Then keep=0
-		RenderWorld()
-		Local x=set_scrx/2,y=set_scry/2
-		Color 0,0,0
-		Rect x-200,y-50,400,100,1
-		bmpf_txt_c(x,y-40,StringOr$(sm$(210),"Keep these display settings?"))
-		bmpf_txt_c(x,y-20,ss$(StringOr$(sm$(211),"Going back in $1 seconds"),secondsLeft),Cbmpf_tiny)
-		If gui_ibutton(x-32-3,y+5,Cicon_x,sm$(3),1,0,1) Then keep=0
-		If gui_ibutton(x+3,y+5,Cicon_ok,sm$(5),1,0,28) Then keep=1
-		endinput(1,1,0)
-		Flip
-	Until keep>=0
-	flushinput()
-	If keep=0 Then ApplyDisplayMode(oldWidth,oldHeight,oldMode)
-	Return keep
 End Function
