@@ -557,7 +557,7 @@ Function update_state()
 				;SFX
 				If Not ChannelPlaying(Tstate\chan) Then
 					h=parent_h(Tstate\parent_class,Tstate\parent_id)
-					If EntityDistance(cam,h)<100 Then
+					If SfxInRange(h) Then
 						Tstate\chan=sfx_emit(sfx_fire,h)
 					EndIf
 				EndIf
@@ -635,7 +635,7 @@ Function update_state()
 				;SFX
 				If Not ChannelPlaying(Tstate\chan) Then
 					h=parent_h(Tstate\parent_class,Tstate\parent_id)
-					If EntityDistance(cam,h)<100 Then
+					If SfxInRange(h) Then
 						Tstate\chan=sfx_emit(sfx_fire,h)
 					EndIf
 				EndIf

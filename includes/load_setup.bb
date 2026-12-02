@@ -35,7 +35,7 @@ NameEntity sceneRoot,"scene"
 ;Camera + Listener
 cam=CreateCamera(sceneRoot)
 CameraRange cam,1,3000
-listener=CreateListener(cam,0.02,1,1)
+listener=SfxCreateListener(cam)
 camxz=CreatePivot(sceneRoot)
 
 ;Light
