@@ -29,13 +29,13 @@ Function set_unit(id=-1,typ,x#,z#)
 	;Create Collision Pivot (Type:h, Local:ch)
 	Local ch
 	If set_debug Then
-		ch=CreateSphere()
+		ch=CreateSphere(8,sceneRoot)
 		Tunit\h_pivot=0
 		EntityAlpha ch,0.1
 		ScaleEntity ch,Dunit_colxr#(typ),Dunit_colyr#(typ),Dunit_colxr#(typ)
 		EntityBlend ch,3
 	Else
-		ch=CreatePivot()
+		ch=CreatePivot(sceneRoot)
 		Tunit\h_pivot=1
 	EndIf
 	PositionEntity ch,x#,y#+Dunit_colyr#(typ),z#
@@ -46,7 +46,7 @@ Function set_unit(id=-1,typ,x#,z#)
 	Tunit\h=ch
 	
 	;Create Model (Type:mh, Local:h)
-	Local h=CopyEntity(Dunit_modelh(typ))
+	Local h=CopyEntity(Dunit_modelh(typ),sceneRoot)
 	PositionEntity h,x#,y#,z#
 	Tunit\mh=h
 	
@@ -66,7 +66,7 @@ Function set_unit(id=-1,typ,x#,z#)
 	;Vehicle Model
 	If Dunit_behaviour(typ)>499 Then
 		If Dunit_behaviour(typ)<>502 Then
-			vh=CopyEntity(Dunit_modelh(typ))
+			vh=CopyEntity(Dunit_modelh(typ),sceneRoot)
 			ScaleEntity vh,Dunit_size#(typ,0),Dunit_size#(typ,1),Dunit_size#(typ,2)
 			If set_debug=1 Then
 				EntityAlpha vh,0.5
@@ -89,7 +89,7 @@ Function set_unit(id=-1,typ,x#,z#)
 	;AI
 	Tunit\ai_cx#=x#
 	Tunit\ai_cz#=z#
-	Tunit\ai_ch=CreatePivot()
+	Tunit\ai_ch=CreatePivot(sceneRoot)
 	
 	;Parent
 	EntityParent h,ch

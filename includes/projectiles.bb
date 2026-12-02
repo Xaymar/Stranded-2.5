@@ -24,7 +24,7 @@ Function pro_add(spawner,typ,pitch#,yaw#)
 	Tpro.Tpro=New Tpro
 	Tpro\spawner=spawner
 	Tpro\typ=typ
-	Local h=CopyEntity(Ditem_modelh(typ))
+	Local h=CopyEntity(Ditem_modelh(typ),sceneRoot)
 	Tpro\mh=h
 	Tpro\age=gt
 	Tpro\wc=0
@@ -53,7 +53,7 @@ Function pro_add(spawner,typ,pitch#,yaw#)
 	EndIf
 	
 	;Pivot for Movement
-	Tpro\h=CreatePivot()
+	Tpro\h=CreatePivot(sceneRoot)
 	PositionEntity Tpro\h,EntityX(Tpro\mh),EntityY(Tpro\mh),EntityZ(Tpro\mh)
 	RotateEntity Tpro\h,pitch#,yaw#,0
 	EntityParent Tpro\mh,Tpro\h
@@ -344,7 +344,7 @@ Function pro_update()
 							;Adjustable Resize Fade Tail
 							Case Cpro_aresfade
 								ft=0
-								ft=CopyEntity(Tpro\mh)
+								ft=CopyEntity(Tpro\mh,sceneRoot)
 								If ft<>0 Then
 									PositionEntity ft,EntityX(Tpro\h),EntityY(Tpro\h),EntityZ(Tpro\h)
 									TurnEntity ft,EntityPitch(Tpro\h),EntityYaw(Tpro\h),EntityRoll(Tpro\mh),1
@@ -363,7 +363,7 @@ Function pro_update()
 					Else
 						;Model Tail
 						ft=0
-						ft=CopyEntity(Tpro\mh)
+						ft=CopyEntity(Tpro\mh,sceneRoot)
 						If ft<>0 Then
 							PositionEntity ft,EntityX(Tpro\h),EntityY(Tpro\h),EntityZ(Tpro\h)
 							TurnEntity ft,EntityPitch(Tpro\h),EntityYaw(Tpro\h),EntityRoll(Tpro\mh),1
@@ -631,7 +631,7 @@ Function pro_add_script(typ,x#,y#,z#,pitch#,yaw#,offset,weapon=0,speed#=1,damage
 		EntityType TCpro\h,0
 		
 		;Positioning/Rotating
-		EntityParent TCpro\mh,0
+		EntityParent TCpro\mh,sceneRoot
 		PositionEntity TCpro\mh,x#,y#,z#
 		RotateEntity TCpro\mh,pitch#,yaw#,0
 		PositionEntity TCpro\h,x#,y#,z#

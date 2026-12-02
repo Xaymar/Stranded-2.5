@@ -223,7 +223,7 @@ Function meshline(x1#,y1#,z1#,x2#,y2#,z2#,thick#=0.3)
 	MoveEntity c,0,0,dist#/2
 	
 	;Cube
-	h=CreateCube()
+	h=CreateCube(sceneRoot)
 	ScaleEntity h,thick#,thick#,dist#/2.
 	PositionEntity h,EntityX(c),EntityY(c),EntityZ(c)
 	PointEntity(h,e)
