@@ -87,7 +87,8 @@ Function PostFxSetup()
 	PositionEntity mb_sprite,0,0,10
 	EntityOrder mb_sprite,-200
 	ScaleSprite mb_sprite,10.,ratio#*10.
-	EntityFX mb_sprite,1+8
+	;Lit by the scene like in Stranded II (no EntityFX): the light darkens the last picture a little every frame, which keeps the
+	;trail short (a few frames). Fullbright made strong blur (dizzy, script blur) trail for many frames and look like it never ends.
 	EntityAlpha mb_sprite,set_mb_alpha#
 	If set_mb_alpha#>Cpeakblur# Then EntityAlpha mb_sprite,Cpeakblur#
 	HideEntity mb_sprite
