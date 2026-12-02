@@ -152,7 +152,9 @@ End Function
 ;- Sun/Moon (Position, color, sun or moon?)
 ;- Light (Position at Sun/Moon)
 ;- Timer
-Function e_environment_update()
+;### Clock of the day: one minute of game time per Cworld_minute_ms of gt. Part of the simulation, so the game calls it
+;in every tick (GameSimTick); the menu calls it once per frame.
+Function e_environment_tick()
 	
 	;Time
 	If m_section<>Csection_editor Then
@@ -195,6 +197,10 @@ Function e_environment_update()
 			EndIf
 		EndIf
 	EndIf
+	
+End Function
+
+Function e_environment_update()
 	
 	;Sky
 	PositionEntity env_sky,EntityX(cam),EntityY(cam),EntityZ(cam)
@@ -509,11 +515,11 @@ Function e_environment_update_water(forced=0)
 	;Water Textur
 	size=TextureHeight(gfx_water)
 	isin=env_seasinus#
-	SetBuffer TextureBuffer(gfx_water)
+	UiSetBuffer TextureBuffer(gfx_water)
 	If gfx_waterimg_custom<>0 Then
-		DrawBlock gfx_waterimg_custom,0,0
+		UiDrawBlock gfx_waterimg_custom,0,0
 	Else
-		DrawBlock gfx_waterimg,0,0
+		UiDrawBlock gfx_waterimg,0,0
 	EndIf
 	Select set_water
 		Case 1
@@ -538,7 +544,7 @@ Function e_environment_update_water(forced=0)
 				CopyRect 0,y,size,1,Sin(isin+Float(Float(y)*2.8125))*3.,y
 			Next
 	End Select	
-	SetBuffer BackBuffer()
+	UiSetBuffer BackBuffer()
 	
 	;Over Water
 	If EntityY(cam)>0 Then
@@ -992,7 +998,7 @@ Function e_terrainhm(file$,scale#)
 	bmpf_loadscreen("Preparing Heightmap Image")
 	ResizeImage temp,ter_size,ter_size
 	bmpf_loadscreen("Creating Terrain")
-	SetBuffer ImageBuffer(temp)
+	UiSetBuffer ImageBuffer(temp)
 	LockBuffer ImageBuffer(temp)
 	For x=0 To ter_size-1
 		For y=0 To ter_size-1
@@ -1002,8 +1008,8 @@ Function e_terrainhm(file$,scale#)
 		Next
 	Next
 	UnlockBuffer ImageBuffer(temp)
-	SetBuffer BackBuffer()
-	FreeImage temp
+	UiSetBuffer BackBuffer()
+	UiFreeImage temp
 	Return 1
 End Function
 

@@ -98,6 +98,7 @@ Const Cmenu_if_debugmenu_script=42
 Const Cmenu_if_quit=50
 
 Const Cmenu_if_clickscreen=60				;Menus with Nothing (Game paused)
+Const Cmenu_if_dialog=61					;Script dialogs (script_dialogs.bb)
 
 
 Const Cmenu_if_movie=100					;Menus with Nothing (Game unpaused)

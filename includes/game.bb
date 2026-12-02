@@ -6,11 +6,14 @@
 
 Function game()
 	
+	;Script Dialogs take over the screen (script_dialogs.bb)
+	ScriptDialogUpdateMenu()
+	
 	;Unpaused?
 	g_unpaused=(m_menu=0) Or (m_menu>=Cmenu_if_movie)
 	
-	;Input
-	getinput(g_unpaused)
+	;Input (once per frame; game time advances in the ticks)
+	getinput(0)
 	If m_menu=0 Then
 		MoveMouse set_scrx/2,set_scry/2				;Ingame Mouse Reset
 	ElseIf m_menu=Cmenu_if_movie Then
@@ -19,39 +22,16 @@ Function game()
 		EndIf
 	EndIf
 	
-	;Update Items
-	cull_items()
-	
-	;Update World
-	ct=MilliSecs()
-	UpdateWorld(f#)
-	If set_debug_rt Then
-		set_debug_rt_updateworld$=(MilliSecs()-ct)+" ms Update"
-	EndIf
+	;Simulation: the fixed 60 Hz ticks that are due (sim_clock.bb), f# is one tick in each of them
+	SimClockBeginTicks()
+	Local tick:Int
+	For tick=1 To simClock\frameTicks
+		GameSimTick()
+	Next
+	SimClockEndTicks()
 	
 	;Set Camera
 	game_setcam()
-	
-	;Player Collision
-	If m_menu=0 Then
-		If g_drive=0 Then
-			If Handle(g_cplayer) Then
-				TCunit.Tunit=g_cplayer.Tunit
-				col_player()
-			EndIf
-		EndIf
-	EndIf
-	
-	;Teleport
-	If in_tpforce>0 Then
-		in_tpforce=in_tpforce-1
-		If Handle(g_cplayer) Then
-			PositionEntity g_cplayer\h,in_tp#(0),in_tp#(1),in_tp#(2)
-		EndIf
-	EndIf
-
-	;Update Objects / Units / Infos / Timer / Parse Scripts
-	cull()
 	
 	;Environment Stuff (Pre Render)
 	e_environment_update_water()							;Water
@@ -74,9 +54,7 @@ Function game()
 	;Environment Stuff (Post Render)
 	grass_spread()											;Grass
 	focus_update()											;Focus (Process etc)
-	update_state()											;States
 	sfx_update()											;SFX
-	up_update()												;Unitpaths
 	
 	;Interface
 	interface()
@@ -97,10 +75,9 @@ Function game()
 		If KeyHit(87) Then game_cd():if_msg("< change day >",Cbmpf_yellow)	;F11 -> Changeday
 	EndIf
 			
-	;Particles & Projectiles
+	;Particles (projectiles move in the ticks)
 	If g_unpaused Then
 		p_update()
-		pro_update()
 	Else
 		p_update_2d()
 	EndIf
@@ -108,7 +85,7 @@ Function game()
 	;Crosshair
 	If m_menu=0 Then
 		If set_drawinterface=1 Then
-			DrawImage gfx_cursor(6),set_scrx/2,set_scry/2
+			UiDrawImage gfx_cursor(6),uiWidth/2,uiHeight/2
 		EndIf
 	EndIf
 	
@@ -116,7 +93,7 @@ Function game()
 	seq_blend()
 	
 	;Endinput
-	x=((m_menu>0 And m_menu<Cmenu_if_quit)Or(m_menu>=Cmenu_if_buildsetup)Or(m_menu=Cmenu_if_clickscreen))
+	x=((m_menu>0 And m_menu<Cmenu_if_quit)Or(m_menu>=Cmenu_if_buildsetup)Or(m_menu=Cmenu_if_clickscreen)Or(m_menu=Cmenu_if_dialog))
 	endinput(x,x,0)
 	
 	;Debug Times
@@ -124,4 +101,52 @@ Function game()
 		set_debug_rt_poststuff$=(MilliSecs()-ct)+" ms Poststuff"
 	EndIf
 	
+End Function
+
+
+;### One fixed 60 Hz tick of the game simulation (sim_clock.bb). f# is SIM_TICK_F# here.
+;Player movement from input, the camera, rendering, particles and the interface run once per frame in game().
+Function GameSimTick()
+	SimClockBeginTick(g_unpaused)
+	
+	;Update Items
+	cull_items()
+	
+	;Update World
+	Local ct=MilliSecs()
+	UpdateWorld(f#)
+	If set_debug_rt Then
+		set_debug_rt_updateworld$=(MilliSecs()-ct)+" ms Update"
+	EndIf
+	
+	;Player Collision
+	If m_menu=0 Then
+		If g_drive=0 Then
+			If Handle(g_cplayer) Then
+				TCunit.Tunit=g_cplayer.Tunit
+				col_player()
+			EndIf
+		EndIf
+	EndIf
+	
+	;Teleport
+	If in_tpforce>0 Then
+		in_tpforce=in_tpforce-1
+		If Handle(g_cplayer) Then
+			PositionEntity g_cplayer\h,in_tp#(0),in_tp#(1),in_tp#(2)
+		EndIf
+	EndIf
+	
+	;Update Objects / Units / Infos / Timer / Parse Scripts
+	cull()
+	
+	;Clock of the day
+	e_environment_tick()
+	
+	;States, Unitpaths, Projectiles
+	update_state()
+	up_update()
+	If g_unpaused Then
+		pro_update()
+	EndIf
 End Function

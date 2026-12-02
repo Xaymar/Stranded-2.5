@@ -12,11 +12,14 @@ Function game_build()
 	If gt-TCunit\player_lastattack<Ditem_rate(TCunit\player_weapon) Then Return 0
 	TCunit\player_lastattack=gt
 	;Scan for nearby buildplace
-	For Tobject.Tobject=Each Tobject
+	;Only the regions the range touches (regions.bb)
+	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(cam,True),EntityZ(cam,True),75)
+	While RegionCursorNext(rgnCursor)
+		Tobject.Tobject=rgnCursor\object
 		If EntityDistance(cam,Tobject\h)<75 Then
 			If get_state(Cstate_buildplace,Cclass_object,Tobject\id) Then
 				;Get State
-				If get_state(Cstate_buildplace,Cclass_object,Tobject\id)=0 Then Return 0
+				If get_state(Cstate_buildplace,Cclass_object,Tobject\id)=0 Then RegionCursorEnd(rgnCursor):Return 0
 				Local typ=TCstate\value
 				Local id=0
 				;Get Building Type ID
@@ -28,7 +31,7 @@ Function game_build()
 						EndIf
 					EndIf
 				Next
-				If id=0 Then Return 0
+				If id=0 Then RegionCursorEnd(rgnCursor):Return 0
 				;Scan Req. Stuff
 				Local total=0
 				Local complete=0
@@ -53,7 +56,7 @@ Function game_build()
 								If get_stored_item(Tbui\typ,Cclass_unit,g_player) Then
 									free_item(TCitem\id,1)
 									set_item(-1,Tbui\typ)
-									p_add2d(set_scrx/2,set_scry/2,-2,Tbui\typ)
+									p_add2d(uiWidth/2,uiHeight/2,-2,Tbui\typ)
 									store_item(TCitem\id,Cclass_object,Tobject\id)
 									if_msg(ss$(sm$(172),Ditem_name$(Tbui\typ)),Cbmpf_green)
 									sfx_emit sfx_build,cam
@@ -63,6 +66,7 @@ Function game_build()
 									pc_child=Tobject\id
 									in_focus=pc_typ
 									;Return
+									RegionCursorEnd(rgnCursor)
 									Return 1
 								EndIf
 							EndIf
@@ -148,6 +152,7 @@ Function game_build()
 					;Free Build Process State
 					free_state(Cstate_pc_build,Cclass_unit,g_player)
 					;Return
+					RegionCursorEnd(rgnCursor)
 					Return 1
 				Else
 					if_msg(sm$(174),Cbmpf_red)
@@ -158,10 +163,12 @@ Function game_build()
 					pc_child=Tobject\id
 					in_focus=pc_typ
 				EndIf
+				RegionCursorEnd(rgnCursor)
 				Return 0
 			EndIf
 		EndIf
-	Next
+	Wend
+	RegionCursorEnd(rgnCursor)
 	;Open Build Menu
 	in_buildg$=""
 	m_menu=Cmenu_if_build
@@ -293,7 +300,7 @@ Function game_buildsetup_update()
 		;1 - Position (on move)
 		If Not in_mdown(1) Then
 			If in_mrelease(1)=0 Then
-				CameraPick(cam,in_mx,in_my)
+				UiCameraPick(cam,in_mx,in_my)
 				Local x2#=PickedX()
 				Local z2#=PickedZ()
 				PositionEntity in_buildsetup_dummy,x2#,e_tery(x2#,z2#),z2#
@@ -339,7 +346,7 @@ Function game_buildsetup_update()
 				in_cursorf=4
 				RotateEntity h,EntityPitch(h),EntityYaw(h)-(in_mxs#*f#*0.5),EntityRoll(h)
 				CameraProject cam,EntityX(h),EntityY(h),EntityZ(h)
-				in_mx=ProjectedX():in_my=ProjectedY()
+				in_mx=UiProjectedX():in_my=UiProjectedY()
 				If set_debug=1 Then drawaxes(h,20)
 				If in_buildsetup_space=6 Then 
 					EntityColor in_buildsetup_dummy,0,255,0
@@ -554,7 +561,7 @@ Function game_buildfocus(buildplaceid)
 	If get_state(Cstate_buildplace,Cclass_object,buildplaceid)
 		typ=TCstate\value
 		;Buildplace Name
-		in_fo_x=set_scrx/2:in_fo_y=35
+		in_fo_x=uiWidth/2:in_fo_y=35
 		If typ>0 Then
 			bmpf_txt_c(in_fo_x,in_fo_y, ss$(sm$(177),Dobject_name$(typ)))
 		Else
@@ -599,7 +606,7 @@ Function game_buildfocus(buildplaceid)
 		;Draw Req. Stuff
 		Local uncomplete=total-complete
 		Local x,y,inline
-		x=set_scrx/2-51
+		x=uiWidth/2-51
 		y=55
 		gui_healthbar#(x,y,completec,totalc)
 		Local itemcount
@@ -609,7 +616,7 @@ Function game_buildfocus(buildplaceid)
 		Else
 			inline=uncomplete
 		EndIf
-		x=set_scrx/2-((inline*45)/2)
+		x=uiWidth/2-((inline*45)/2)
 		For Tbui.Tbui=Each Tbui
 			If Tbui\id=id Then
 				If Tbui\mode=0 Then
@@ -628,18 +635,18 @@ Function game_buildfocus(buildplaceid)
 					EndIf
 					;Draw
 					If ok=0 Then
-						DrawBlock gfx_if_itemback,x,y
-						DrawImage Ditem_iconh(Tbui\typ),x,y		
+						UiDrawBlock gfx_if_itemback,x,y
+						UiDrawImage Ditem_iconh(Tbui\typ),x,y		
 						gui_iconboxc(x,y,Tbui\count-itemcount)
 						uncomplete=uncomplete-1
 						x=x+45
-						If x>=((set_scrx/2)+((8*45)/2))
+						If x>=((uiWidth/2)+((8*45)/2))
 							If uncomplete>=8 Then
 								inline=8
 							Else
 								inline=uncomplete
 							EndIf
-							x=set_scrx/2-((inline*45)/2)
+							x=uiWidth/2-((inline*45)/2)
 							y=y+45
 						EndIf		
 					EndIf

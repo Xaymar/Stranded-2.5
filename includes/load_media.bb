@@ -64,8 +64,8 @@ If FileType(iconsPassiveFile$)<>1 Then
 	gfx_icons_passive=CreateImage(32,32,100)
 	tempimg=CreateImage(32*100,32)
 	For i=0 To 99
-		SetBuffer ImageBuffer(gfx_icons_passive,i)
-		DrawBlock gfx_icons,0,0,i
+		UiSetBuffer ImageBuffer(gfx_icons_passive,i)
+		UiDrawBlock gfx_icons,0,0,i
 		LockBuffer ImageBuffer(gfx_icons_passive,i)
 		If 0=2
 		For y=0 To 31
@@ -92,15 +92,15 @@ If FileType(iconsPassiveFile$)<>1 Then
 			Next
 		Next
 		UnlockBuffer ImageBuffer(gfx_icons_passive,i)
-		SetBuffer ImageBuffer(tempimg)
-		DrawBlock gfx_icons_passive,i*32,0,i
+		UiSetBuffer ImageBuffer(tempimg)
+		UiDrawBlock gfx_icons_passive,i*32,0,i
 	Next
 	SaveImage(tempimg,userFolders\cache$+"icons_passive.webp",0,"lossless")
-	FreeImage tempimg
+	UiFreeImage tempimg
 Else
 	gfx_icons_passive=load_animimage(iconsPassiveFile$,32,32,100)
 EndIf
-MaskImage gfx_icons_passive,255,0,255
+UiMaskImage gfx_icons_passive,255,0,255
 Global gfx_defaulticon=load_image("sys\gfx\defaulticon.webp",0)
 
 ;### Borders
@@ -130,23 +130,23 @@ Global gfx_sidebar
 CreateScreenImages()		;gfx_border(3), gfx_border(4) and gfx_sidebar, made again on a change of the resolution (display.bb)
 
 Global gfx_win=CreateImage(580,595)
-SetBuffer ImageBuffer(gfx_win)
+UiSetBuffer ImageBuffer(gfx_win)
 TileBlock gfx_bg(1)
-Color 255,0,255:Rect 0,0,8,595,1
-Rect 572,0,8,595,1:Rect 0,587,580,8,1
-DrawImage gfx_border(3),0,579
-DrawImage gfx_border(4),0,0
-DrawImage gfx_border(4),564,0
-DrawImage gfx_border(0),0,579
-DrawImage gfx_border(0),564,579
-MaskImage gfx_win,255,0,255
+UiColor 255,0,255:UiRect 0,0,8,595,1
+UiRect 572,0,8,595,1:UiRect 0,587,580,8,1
+UiDrawImage gfx_border(3),0,579
+UiDrawImage gfx_border(4),0,0
+UiDrawImage gfx_border(4),564,0
+UiDrawImage gfx_border(0),0,579
+UiDrawImage gfx_border(0),564,579
+UiMaskImage gfx_win,255,0,255
 
 Global gfx_winbar=CreateImage(580,16)
-SetBuffer ImageBuffer(gfx_winbar)
-DrawBlock gfx_border(3),0,0
-DrawImage gfx_border(0),0,0
-DrawImage gfx_border(0),564,0
-MaskImage gfx_winbar,255,0,255
+UiSetBuffer ImageBuffer(gfx_winbar)
+UiDrawBlock gfx_border(3),0,0
+UiDrawImage gfx_border(0),0,0
+UiDrawImage gfx_border(0),564,0
+UiMaskImage gfx_winbar,255,0,255
 
 bmpf_loadscreen(s$(1),10)
 
@@ -413,8 +413,8 @@ Function makedark(image,darkf#=4.5)
 	;If img=0 Then Return image
 	w=w-1
 	h=h-1
-	SetBuffer ImageBuffer(img)
-	DrawBlock image,0,0
+	UiSetBuffer ImageBuffer(img)
+	UiDrawBlock image,0,0
 	LockBuffer ImageBuffer(img)
 	For x=0 To w
 		For y=0 To h
@@ -444,4 +444,4 @@ End Function
 
 
 ;### Buffer
-SetBuffer BackBuffer()
+UiSetBuffer BackBuffer()

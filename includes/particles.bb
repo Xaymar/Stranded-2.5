@@ -472,6 +472,8 @@ End Function
 
 ;### Particle Update
 Function p_update()
+	;Damping of 0.96 per 20 ms, for a frame of any length
+	Local damping#=0.96^f#
 	c=0
 	ct=MilliSecs()
 	For Tp.Tp=Each Tp
@@ -629,8 +631,8 @@ Function p_update()
 				Tp\rot=Tp\rot#+(Tp\fadein#*f#)
 				RotateSprite Tp\h,Tp\rot#
 				;Move
-				Tp\fx#=Tp\fx#*0.96
-				Tp\fz#=Tp\fz#*0.96
+				Tp\fx#=Tp\fx#*damping#
+				Tp\fz#=Tp\fz#*damping#
 				TranslateEntity Tp\h,Float(Tp\fx#*(2.5*f#)),Float(Tp\fy#*(2.5*f#)),Float(Tp\fz#*(2.5*f#))
 				;Fade
 				Tp\a#=Tp\a#-(0.025*f#)
@@ -665,9 +667,9 @@ Function p_update()
 				
 			;22 Splatter
 			Case Cp_splatter
-				Tp\fx#=Tp\fx#*0.96
+				Tp\fx#=Tp\fx#*damping#
 				Tp\fy#=Tp\fy#-(0.3*f#)
-				Tp\fz#=Tp\fz#*0.96
+				Tp\fz#=Tp\fz#*damping#
 				;Surface
 				If EntityY(Tp\h)>-2 Then
 					Tp\a#=Tp\a#-(0.05*f#)
@@ -987,8 +989,8 @@ Function p_update()
 			
 			;-1 Black Rect
 			Case Cp2d_blackrect
-				Color 0,0,0
-				Rect Tp\x#,Tp\y#,Tp\a#,Tp\a#,1
+				UiColor 0,0,0
+				UiRect Tp\x#,Tp\y#,Tp\a#,Tp\a#,1
 				Tp\x#=Tp\x#+1.*f#
 				Tp\y#=Tp\y#+1.*f#
 				Tp\a#=Tp\a#-2.*f#
@@ -999,13 +1001,13 @@ Function p_update()
 			;-2 Itemcollect
 			Case Cp2d_item
 				If Ditem_iconh(Int(Tp\a#))<>0 Then
-					DrawImage Ditem_iconh(Int(Tp\a#)),Tp\x#,Tp\y#
+					UiDrawImage Ditem_iconh(Int(Tp\a#)),Tp\x#,Tp\y#
 				EndIf
 				Tp\fy#=Tp\fy#+(1.*f#)
-				Tp\fx#=Tp\fx#*0.96
+				Tp\fx#=Tp\fx#*damping#
 				Tp\y#=Tp\y#+Float(Tp\fy#*(2.5*f#))
 				Tp\x#=Tp\x#+Float(Tp\fx#*(2.5*f#))
-				If Tp\y>set_scry Then Delete Tp
+				If Tp\y>uiHeight Then Delete Tp
 				
 			;-3 Dot
 			Case Cp2d_dot
@@ -1014,8 +1016,8 @@ Function p_update()
 				LockBuffer BackBuffer()
 				If Tp\x>1 Then
 					If Tp\y>1 Then
-						If Tp\x<(set_scrx-2)
-							If Tp\y<(set_scry-2)
+						If Tp\x<(uiWidth-2)
+							If Tp\y<(uiHeight-2)
 								WritePixelFast Tp\x,Tp\y,Tp\age
 								If Tp\frame Then
 									WritePixelFast Tp\x+1,Tp\y,Tp\age
@@ -1044,8 +1046,8 @@ Function p_update()
 				LockBuffer BackBuffer()
 				If Tp\x>1 Then
 					If Tp\y>1 Then
-						If Tp\x<(set_scrx-2)
-							If Tp\y<(set_scry-2)
+						If Tp\x<(uiWidth-2)
+							If Tp\y<(uiHeight-2)
 								WritePixelFast Tp\x,Tp\y,Tp\age
 								If Tp\frame Then
 									WritePixelFast Tp\x+1,Tp\y,Tp\age
@@ -1083,14 +1085,16 @@ End Function
 
 ;### Particle Update 2D
 Function p_update_2d()
+	;Damping of 0.96 per 20 ms, for a frame of any length
+	Local damping#=0.96^f#
 	For Tp.Tp=Each Tp
 		If Tp\typ<0 Then
 			Select Tp\typ
 				
 				;-1 Black Rect
 				Case Cp2d_blackrect
-					Color 0,0,0
-					Rect Tp\x#,Tp\y#,Tp\a#,Tp\a#,1
+					UiColor 0,0,0
+					UiRect Tp\x#,Tp\y#,Tp\a#,Tp\a#,1
 					Tp\x#=Tp\x#+1.*f#
 					Tp\y#=Tp\y#+1.*f#
 					Tp\a#=Tp\a#-2.*f#
@@ -1101,13 +1105,13 @@ Function p_update_2d()
 				;-2 Itemcollect
 				Case Cp2d_item
 					If Ditem_iconh(Int(Tp\a#))<>0 Then
-						DrawImage Ditem_iconh(Int(Tp\a#)),Tp\x#,Tp\y#
+						UiDrawImage Ditem_iconh(Int(Tp\a#)),Tp\x#,Tp\y#
 					EndIf
 					Tp\fy#=Tp\fy#+(1.*f#)
-					Tp\fx#=Tp\fx#*0.96
+					Tp\fx#=Tp\fx#*damping#
 					Tp\y#=Tp\y#+Float(Tp\fy#*(2.5*f#))
 					Tp\x#=Tp\x#+Float(Tp\fx#*(2.5*f#))
-					If Tp\y>set_scry Then Delete Tp
+					If Tp\y>uiHeight Then Delete Tp
 					
 				;-3 Dot
 				Case Cp2d_dot
@@ -1116,8 +1120,8 @@ Function p_update_2d()
 					LockBuffer BackBuffer()
 					If Tp\x>1 Then
 						If Tp\y>1 Then
-							If Tp\x<(set_scrx-2)
-								If Tp\y<(set_scry-2)
+							If Tp\x<(uiWidth-2)
+								If Tp\y<(uiHeight-2)
 									WritePixelFast Tp\x,Tp\y,Tp\age
 									If Tp\frame Then
 										WritePixelFast Tp\x+1,Tp\y,Tp\age
@@ -1146,8 +1150,8 @@ Function p_update_2d()
 					LockBuffer BackBuffer()
 					If Tp\x>1 Then
 						If Tp\y>1 Then
-							If Tp\x<(set_scrx-2)
-								If Tp\y<(set_scry-2)
+							If Tp\x<(uiWidth-2)
+								If Tp\y<(uiHeight-2)
 									WritePixelFast Tp\x,Tp\y,Tp\age
 									If Tp\frame Then
 										WritePixelFast Tp\x+1,Tp\y,Tp\age
@@ -1185,8 +1189,8 @@ Function p_rectscreen()
 	For Tp.Tp=Each Tp
 		If Tp\typ=Cp2d_blackrect Then Delete Tp
 	Next
-	For x=0 To (set_scrx+50) Step 50
-		For y=0 To (set_scry+50) Step 50
+	For x=0 To (uiWidth+50) Step 50
+		For y=0 To (uiHeight+50) Step 50
 			p_add2d(x,y,Cp2d_blackrect)
 		Next
 	Next
@@ -1211,7 +1215,7 @@ Function p_pixelizeeat(rx,ry,img,er=0,eg=1,eb=0)
 	Local r,g,b,rgb,f
 	w=ImageWidth(img)-1
 	h=ImageHeight(img)-1
-	SetBuffer ImageBuffer(img)
+	UiSetBuffer ImageBuffer(img)
 	LockBuffer ImageBuffer(img)
 	For x=0 To w Step 2
 		For y=0 To h Step 2
@@ -1243,7 +1247,7 @@ Function p_pixelizeeat(rx,ry,img,er=0,eg=1,eb=0)
 		Next
 	Next
 	UnlockBuffer ImageBuffer(img)
-	SetBuffer BackBuffer()
+	UiSetBuffer BackBuffer()
 End Function
 
 

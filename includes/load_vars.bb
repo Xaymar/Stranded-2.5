@@ -59,6 +59,7 @@ Global set_debug_wireframe=0				;Wireframe Mode
 Global set_debug_testmap=0					;Test Map Mode?
 Global set_debug_testmapfile$				;Test Map File
 Global set_debug_rt							;Debug Rendertime?
+Global set_debug_rt_regions$				;Rendertime Regions
 Global set_debug_rt_objects$				;Rendertime Objects
 Global set_debug_rt_units$					;Rendertime Units
 Global set_debug_rt_items$					;Rendertime Items
@@ -179,25 +180,24 @@ Global in_px#,in_py#,in_pz#,in_pe			;Picking
 Global in_ca#								;"Color Angle" (0-360) for Color with sin/cos/tan
 Global in_wa#								;Water Angle for Water Wobble
 
-Global in_t50,in_t50go						;Timer 50 MS
-Global in_t100,in_t100go					;Timer 100 MS
-Global in_t500,in_t500go					;Timer 500 MS
-Global in_t1000,in_t1000go					;Timer 1000 MS
-Global in_t2000,in_t2000go					;Timer 2000 MS
-Global in_t3000,in_t3000go					;Timer 3000 MS
-Global in_t5000,in_t5000go					;Timer 5000 MS
-Global in_t10000,in_t10000go				;Timer 10000 MS
+Global in_t50go								;Timer 50 ms (ticks, sim_clock.bb)
+Global in_t100go							;Timer 100 ms (ticks, sim_clock.bb)
+Global in_t500go							;Timer 500 ms (ticks, sim_clock.bb)
+Global in_t1000go							;Timer 1000 ms (ticks, sim_clock.bb)
+Global in_t2000go							;Timer 2000 ms (ticks, sim_clock.bb)
+Global in_t3000go							;Timer 3000 ms (ticks, sim_clock.bb)
+Global in_t5000go							;Timer 5000 ms (ticks, sim_clock.bb)
+Global in_t10000go						;Timer 10000 ms (ticks, sim_clock.bb)
 
 Global in_tgametime							;Timer Gametime (InGame Gametime Clock)
 
-Global in_gt20,in_gt20go					;GT 20 MS
-Global in_gt50,in_gt50go					;GT 50 MS
-Global in_gt100,in_gt100go					;GT 100 MS
-Global in_gt500,in_gt500go					;GT 500 MS
-Global in_gt1000,in_gt1000go				;GT 1000 MS
-Global in_gt5000,in_gt5000go				;GT 5000 MS
+Global in_gt20go							;GT 20 ms (sim_clock.bb)
+Global in_gt50go							;GT 50 ms (sim_clock.bb)
+Global in_gt100go							;GT 100 ms (sim_clock.bb)
+Global in_gt500go							;GT 500 ms (sim_clock.bb)
+Global in_gt1000go						;GT 1000 ms (sim_clock.bb)
+Global in_gt5000go						;GT 5000 ms (sim_clock.bb)
 
-Global in_gtmod#=1							;GT Modifier
 
 Global in_turnh								;Turn Handle (Editor)
 Global in_object_scr						;Object Scroll
@@ -278,7 +278,6 @@ Global in_editor_dummy						;Dummy Model for Editor
 Global in_editor_buffer						;Editor Image Buffer
 Global in_editor_bufferx					;Buffer X Pos
 Global in_editor_buffery					;Buffer Y Pos
-Global in_editor_bufferz					;Editor Image Buffer Zoomed
 Global in_editor_sidebar					;Editor Sidebar?
 
 Global in_buildsetup_dummy					;Dummy Model for Buildsetup
@@ -468,6 +467,8 @@ Global p_env_class							;Parse Environment Class
 Global p_env_id								;Parse Environment ID
 Global p_env_event$							;Parse Environment Event
 Global p_env_info$							;Parse Environment Info
+Global p_env_result$						;Parse Environment Answer of a Script Dialog (dialogresult())
+Global p_env_script$						;Parse Environment Script (for the event of a script dialog)
 
 Global p_skipevent							;Parse Skip Event Action
 
@@ -749,6 +750,9 @@ Type Tobject
 	Field daytimer							;Daytimer
 	Field alpha#
 	Field chan
+	Field rgn.TRegion,rgnPrev.Tobject,rgnNext.Tobject	;Region it is filed in (regions.bb)
+	Field chunkX,chunkY,chunkZ			;Chunk of the position
+	Field relX#,relY#,relZ#				;Position inside the chunk
 End Type
 
 
@@ -800,6 +804,9 @@ Type Tunit
 	Field freeze							;Frozen?
 	
 	Field lastspot							;Last Spot/Hunt Start for Spot Sound
+	Field rgn.TRegion,rgnPrev.Tunit,rgnNext.Tunit	;Region it is filed in (regions.bb)
+	Field chunkX,chunkY,chunkZ			;Chunk of the position
+	Field relX#,relY#,relZ#				;Position inside the chunk
 End Type
 
 
@@ -823,6 +830,9 @@ Type Titem
 	Field parent_id
 	
 	Field if_sel							;Interface Selected?
+	Field rgn.TRegion,rgnPrev.Titem,rgnNext.Titem	;Region it is filed in (regions.bb)
+	Field chunkX,chunkY,chunkZ			;Chunk of the position
+	Field relX#,relY#,relZ#				;Position inside the chunk
 End Type
 
 
@@ -842,6 +852,9 @@ Type Tinfo
 	Field ints[2]							;Ints
 	Field floats#[2]						;Floats
 	Field strings$[2]						;Strings
+	Field rgn.TRegion,rgnPrev.Tinfo,rgnNext.Tinfo	;Region it is filed in (regions.bb)
+	Field chunkX,chunkY,chunkZ			;Chunk of the position
+	Field relX#,relY#,relZ#				;Position inside the chunk
 End Type
 
 
@@ -1093,6 +1106,7 @@ Type Tpt
 	Field event$							;Event which has been triggered
 	Field info$								;Info
 	Field script$							;Script which has to be parsed
+	Field result$							;Answer of a script dialog (dialogresult())
 End Type
 
 ;Parse Loop Jump

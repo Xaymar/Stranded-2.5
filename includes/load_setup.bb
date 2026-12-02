@@ -8,6 +8,7 @@
 ResolveStartDisplay()
 Graphics3D set_scrx,set_scry,DISPLAY_DEPTH,windowMode,True
 ApplyRenderQuality()
+UiRenderInit()
 UpdateUiLayout()
 
 ;Title + Pointer
@@ -49,7 +50,7 @@ LightColor env_light,50,50,50
 SeedRnd(MilliSecs())
 
 ;Backbuffer
-SetBuffer BackBuffer()
+UiSetBuffer BackBuffer()
 
 ;Motionblur
 PostFxSetup()

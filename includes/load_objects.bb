@@ -117,7 +117,7 @@ Function load_objects()
 						Case "icon"
 							Dobject_icon$(i)=val$
 							If Dobject_iconh(i)<>0 Then
-								If Dobject_iconh(i)<>gfx_defaulticon Then FreeImage Dobject_iconh(i):Dobject_iconh(i)=0
+								If Dobject_iconh(i)<>gfx_defaulticon Then UiFreeImage Dobject_iconh(i):Dobject_iconh(i)=0
 							EndIf
 							Dobject_iconh(i)=load_res(Dobject_icon$(i),Cres_image,0)
 						Case "model"

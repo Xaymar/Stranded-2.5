@@ -26,7 +26,11 @@ End Function
 
 ;### String to Parse Cache
 Function loadstring_parsecache(txt$,sep$=Chr$(166),clear=1)
-	If clear Then clear_parsecache()
+	If clear Then
+		clear_parsecache()
+		p_env_script$=txt$				;For the event of a script dialog (script_dialogs.bb)
+		p_env_result$=""
+	EndIf
 	Local substr$=txt$
 	Local pos,temp$
 	While Instr(substr$,sep$)
@@ -200,7 +204,7 @@ End Function
 
 
 ;### Add a Parse Task
-Function parse_task(class,id,event$,info$,script$)
+Function parse_task(class,id,event$,info$,script$,result$="")
 	;Add Parse Task
 	Tpt.Tpt=New Tpt
 	Tpt\class=class
@@ -208,6 +212,7 @@ Function parse_task(class,id,event$,info$,script$)
 	Tpt\event$=event$
 	Tpt\info$=info$
 	Tpt\script$=script$
+	Tpt\result$=result$
 End Function
 
 
@@ -221,6 +226,7 @@ Function parse_all()
 		p_env_event$=Tpt\event$
 		p_env_info$=Tpt\info$
 		loadstring_parsecache(Tpt\script$,Chr$(166))
+		p_env_result$=Tpt\result$
 		parse()
 		Delete Tpt
 	Next
@@ -255,6 +261,7 @@ Function parse_sel(class,id,event$)
 					p_env_event$=Tpt\event$
 					p_env_info$=Tpt\info$
 					loadstring_parsecache(Tpt\script$,Chr$(166))
+					p_env_result$=Tpt\result$
 					If set_debug=1 Then con_add("PARSE (OBJECT,EVENT): "+p_env_event$+ " @ "+p_env_class+","+p_env_id+" "+p_env_info$,Cbmpf_yellow)
 					parse()
 					Delete Tpt
@@ -276,6 +283,7 @@ Function parse_sel_event(event$,noskip=0)
 			p_env_event$=Tpt\event$
 			p_env_info$=Tpt\info$
 			loadstring_parsecache(Tpt\script$,Chr$(166))
+			p_env_result$=Tpt\result$
 			If set_debug=1 Then con_add("PARSE (EVENT): "+p_env_event$+ " @ "+p_env_class+","+p_env_id+" "+p_env_info$,Cbmpf_yellow)
 			parse(noskip)
 			Delete Tpt

@@ -36,6 +36,7 @@ Include "includes\load_functions.bb"		;Load Functions
 Include "includes\display.bb"				;Display Modes (before the settings, which fill its globals)
 Include "includes\transparency.bb"			;Order Independent Transparency and Soft Edges (before the settings)
 Include "includes\ui_layout.bb"			;Interface Layout for any Resolution
+Include "includes\ui_render.bb"			;Interface drawn in 3D, scaled from 1920x1080
 Include "includes\load_settings.bb"			;Load Settings
 Include "includes\load_strings.bb"			;Load Strings
 Include "includes\load_setup.bb"			;Load & Setup Graphics, Title, Camera, Random
@@ -66,7 +67,7 @@ load_progress_set()
 Include "includes\load_combinations.bb"		;Load Combinations
 Include "includes\load_buildings.bb"		;Load Buildings
 
-Include "includes\load_fps.bb"				;FPS Factor Data
+Include "includes\sim_clock.bb"				;Fixed 60 Hz simulation clock
 
 Include "includes\handle_objects.bb"		;Object Functions
 Include "includes\handle_units.bb"			;Unit Functions
@@ -74,6 +75,7 @@ Include "includes\handle_items.bb"			;Item Functions
 Include "includes\handle_infos.bb"			;Info Functions
 Include "includes\handle_states.bb"			;State Functions
 Include "includes\handle_all.bb"			;Handle All
+Include "includes\regions.bb"				;Regions (Chunks): Registry, active Set, Range Queries
 
 Include "includes\e_clear.bb"				;Engine Clear
 Include "includes\e_environment.bb"			;Engine Environment
@@ -102,6 +104,7 @@ Include "includes\parser_vars.bb"			;Parser Variables
 Include "includes\parser_math.bb"			;Parser Math
 Include "includes\parser_dialogue.bb"		;Parser Dialogue
 Include "includes\parser_loop.bb"			;Parser Loop
+Include "includes\script_dialogs.bb"		;Script Dialogs (msgwin, decisionwin, inputwin, ...)
 
 Include "includes\editor.bb"				;Editor
 Include "includes\editor_menus.bb"			;Editor Menus
@@ -182,6 +185,7 @@ EndIf
 
 ;############################################ START
 
+SimClockStart()
 con_welcome()
 unrealsoftware()
 
@@ -197,15 +201,18 @@ menu_start()
 
 While Not m_performquit
 	
-	loopspeedlimit=MilliSecs()
-	
 	
 	;Stuff
 	Select m_section
 	
 		Case Csection_menu
 			
-			menu()
+			;Script dialogs (script_dialogs.bb) are shown instead of the menu and the editor
+			If ScriptDialogActive() Then
+				ScriptDialogFrame()
+			Else
+				menu()
+			EndIf
 	
 		Case Csection_game_sp
 			
@@ -217,7 +224,11 @@ While Not m_performquit
 		
 		Case Csection_editor
 			
-			editor()
+			If ScriptDialogActive() Then
+				ScriptDialogFrame()
+			Else
+				editor()
+			EndIf
 					
 	End Select
 
@@ -225,10 +236,7 @@ While Not m_performquit
 	;Everywhere
 	gframe=gframe+1
 	console()
-	;While (MilliSecs()-loopspeedlimit)<19
-	;	Delay 1
-	;Wend
-	Flip
+	UiFlip
 	
 Wend
 

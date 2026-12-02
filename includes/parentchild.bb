@@ -354,6 +354,7 @@ Function drop_childs(parentclass,parentid,in=0,h=0)
 					Titem\parent_class=0
 					Titem\parent_id=0
 					Titem\phy_pause=0
+					RegionRefreshItem(Titem)
 				EndIf
 			EndIf
 		EndIf
@@ -372,6 +373,7 @@ Function drop_childs(parentclass,parentid,in=0,h=0)
 						Titem\parent_class=0
 						Titem\parent_id=0
 						Titem\phy_pause=0
+						RegionRefreshItem(Titem)
 					EndIf
 				EndIf
 			EndIf

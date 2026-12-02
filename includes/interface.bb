@@ -15,7 +15,7 @@ Function interface()
 	EndIf
 	If alive=0 Then
 		;Dead Message
-		bmpf_txt_c(set_scrx/2,set_scry/2-50,sm$(140),Cbmpf_red)
+		bmpf_txt_c(uiWidth/2,uiHeight/2-50,sm$(140),Cbmpf_red)
 		
 		;Dead Blur
 		mb_override(0.96)
@@ -31,7 +31,7 @@ Function interface()
 					If EntityDistance(t3dh,cam)<t3d\range Then
 						If EntityInView(t3dh,cam) Then
 							CameraProject cam,EntityX(t3dh),EntityY(t3dh)+t3d\offset,EntityZ(t3dh)
-							bmpf_txt_c(ProjectedX()-10,ProjectedY(),t3d\txt$,t3d\typ)
+							bmpf_txt_c(UiProjectedX()-10,UiProjectedY(),t3d\txt$,t3d\typ)
 						EndIf
 					EndIf
 				Else
@@ -44,7 +44,7 @@ Function interface()
 	;Messages
 	If m_menu=0 Or m_menu>=Cmenu_if_buildsetup Then
 		;Normal
-		y=set_scry/2
+		y=uiHeight/2
 		For Tmsg.Tmsg=Each Tmsg
 			If y<55 Then
 				Delete Tmsg
@@ -64,9 +64,9 @@ Function interface()
 				;Images
 				If in_siimg(i)<>0 Then
 					If in_siimg_mask(i)=0 Then
-						DrawBlock in_siimg(i),in_siimg_x(i),in_siimg_y(i)
+						UiDrawBlock in_siimg(i),in_siimg_x(i),in_siimg_y(i)
 					Else
-						DrawImage in_siimg(i),in_siimg_x(i),in_siimg_y(i)
+						UiDrawImage in_siimg(i),in_siimg_x(i),in_siimg_y(i)
 					EndIf
 				EndIf
 			Next
@@ -82,41 +82,41 @@ Function interface()
 			Local perc
 			con_unit(g_player)
 			Local typ=TCunit\typ
-			DrawImage gfx_if_values,0,0
+			UiDrawImage gfx_if_values,0,0
 			
 			;Health
 			perc=(TCunit\health#/TCunit\health_max#)*100.
 			If perc<=30 Then
-				DrawBlockRect gfx_bars,5,4,0,0,perc,5,in_cursor
+				UiDrawBlockRect gfx_bars,5,4,0,0,perc,5,in_cursor
 			Else
-				DrawBlockRect gfx_bars,5,4,0,0,perc,5,0
+				UiDrawBlockRect gfx_bars,5,4,0,0,perc,5,0
 			EndIf
 		
 			;Hunger
 			If game_healthsystem>=2 Then
 				perc=(TCunit\hunger#/Dunit_store#(typ))*100.
 				If perc>=70 Then
-					DrawBlockRect gfx_bar_hunger,5,12,0,0,perc,5,in_cursor
+					UiDrawBlockRect gfx_bar_hunger,5,12,0,0,perc,5,in_cursor
 				Else
-					DrawBlockRect gfx_bar_hunger,5,12,0,0,perc,5,1
+					UiDrawBlockRect gfx_bar_hunger,5,12,0,0,perc,5,1
 				EndIf
 		
 				;Thirst
 				If game_healthsystem>=3 Then
 					perc=(TCunit\thirst#/Dunit_store#(typ))*100.
 					If perc>=70 Then
-						DrawBlockRect gfx_bar_thirst,5,20,0,0,perc,5,in_cursor
+						UiDrawBlockRect gfx_bar_thirst,5,20,0,0,perc,5,in_cursor
 					Else
-						DrawBlockRect gfx_bar_thirst,5,20,0,0,perc,5,1
+						UiDrawBlockRect gfx_bar_thirst,5,20,0,0,perc,5,1
 					EndIf
 			
 					;Exhaustion
 					If game_healthsystem>=4 Then
 						perc=(TCunit\exhaustion#/Dunit_store#(typ))*100.
 						If perc>=70 Then
-							DrawBlockRect gfx_bar_exhaustion,5,28,0,0,perc,5,in_cursor
+							UiDrawBlockRect gfx_bar_exhaustion,5,28,0,0,perc,5,in_cursor
 						Else
-							DrawBlockRect gfx_bar_exhaustion,5,28,0,0,perc,5,1
+							UiDrawBlockRect gfx_bar_exhaustion,5,28,0,0,perc,5,1
 						EndIf
 						
 					EndIf
@@ -130,8 +130,8 @@ Function interface()
 					If Tstate\parent_class=Cclass_unit Then
 						If Tstate\parent_id=g_player Then
 							If Tstate\typ<50 Then
-								DrawImage gfx_state,x,2,in_statefxf
-								DrawImage gfx_states,x,2,Dstate_frame(Tstate\typ)
+								UiDrawImage gfx_state,x,2,in_statefxf
+								UiDrawImage gfx_states,x,2,Dstate_frame(Tstate\typ)
 								x=x+26
 							EndIf
 						EndIf
@@ -141,9 +141,9 @@ Function interface()
 					
 			;######################### Weapons
 			If m_menu=0 Or m_menu>=Cmenu_if_buildsetup Then
-				DrawImage gfx_if_weapon,set_scrx-137,set_scry-60
+				UiDrawImage gfx_if_weapon,uiWidth-137,uiHeight-60
 				;Weapon
-				DrawBlock gfx_if_itemback,set_scrx-5-45-40,set_scry-5-40
+				UiDrawBlock gfx_if_itemback,uiWidth-5-45-40,uiHeight-5-40
 				If TCunit\player_weapon<>0 Then
 					
 					;Timer
@@ -155,21 +155,21 @@ Function interface()
 					If tperc#>0. Then
 						in_wpnrdy=0
 						in_wpnrdyg#=0.
-						Color 255.*tperc#,0,0
-						Rect set_scrx-5-45-40,set_scry-5-40,39,39,0
+						UiColor 255.*tperc#,0,0
+						UiRect uiWidth-5-45-40,uiHeight-5-40,39,39,0
 					ElseIf in_wpnrdy=0 Then
 						in_wpnrdy=1
 						in_wpnrdyg#=255
 					EndIf
 					;Cooldown finished
 					If in_wpnrdyg#>0. Then
-						Color 0,in_wpnrdyg#,0
-						Rect set_scrx-5-45-40,set_scry-5-40,39,39,0
+						UiColor 0,in_wpnrdyg#,0
+						UiRect uiWidth-5-45-40,uiHeight-5-40,39,39,0
 						in_wpnrdyg#=in_wpnrdyg#-(15.*f#)
 					EndIf
 					
 					;Weapon Icon
-					DrawImage Ditem_iconh(TCunit\player_weapon),set_scrx-5-45-40,set_scry-5-40
+					UiDrawImage Ditem_iconh(TCunit\player_weapon),uiWidth-5-45-40,uiHeight-5-40
 					
 					;Count
 					Local weaponc=0
@@ -182,13 +182,13 @@ Function interface()
 							EndIf
 						EndIf
 					Next
-					gui_iconboxc(set_scrx-5-45-40,set_scry-5-40,weaponc,1)
+					gui_iconboxc(uiWidth-5-45-40,uiHeight-5-40,weaponc,1)
 					
 				EndIf
 				
 				;Ammo
 				Local ammo=0
-				DrawBlock gfx_if_itemback,set_scrx-5-40,set_scry-5-40
+				UiDrawBlock gfx_if_itemback,uiWidth-5-40,uiHeight-5-40
 				If TCunit\player_ammo<>0 Then
 					For Titem.Titem=Each Titem
 						If Titem\parent_class=Cclass_unit Then
@@ -199,11 +199,11 @@ Function interface()
 							EndIf
 						EndIf
 					Next
-					DrawImage Ditem_iconh(TCunit\player_ammo),set_scrx-5-40,set_scry-5-40
-					gui_iconboxc(set_scrx-5-40,set_scry-5-40,ammo,1)
+					UiDrawImage Ditem_iconh(TCunit\player_ammo),uiWidth-5-40,uiHeight-5-40
+					gui_iconboxc(uiWidth-5-40,uiHeight-5-40,ammo,1)
 					If ammo=0 Then
-						Color Abs(255.*Sin(in_ca#)),0,0
-						Rect set_scrx-5-40,set_scry-5-40,40,40,0
+						UiColor Abs(255.*Sin(in_ca#)),0,0
+						UiRect uiWidth-5-40,uiHeight-5-40,40,40,0
 					EndIf
 				EndIf
 				
@@ -214,9 +214,9 @@ Function interface()
 					If set_drawinterface=1 Then
 						;Compass
 						If in_compass=1 Then
-							cox=set_scrx-46
+							cox=uiWidth-46
 							coy=20
-							DrawImage gfx_if_compass,cox,coy
+							UiDrawImage gfx_if_compass,cox,coy
 							a#=EntityYaw(cam)
 							bmpf_txt_c(cox+2-Sin(a)*34,coy+14+Cos(a)*34,s$(40),Cbmpf_red)
 							bmpf_txt_c(cox+2-Sin(a+90)*34,coy+14+Cos(a+90)*34,s$(41),0)
@@ -244,14 +244,14 @@ Function interface()
 				If game_divetime<>-1 Then
 					;No more Air
 					If (gt-g_airtimer)>=game_divetime Then
-						bmpf_txt_c(set_scrx/2,35,sm$(168),Cbmpf_red)
+						bmpf_txt_c(uiWidth/2,35,sm$(168),Cbmpf_red)
 						If in_cursor Then
-							gui_healthbar#(set_scrx/2-51,55,0,1,1,gfx_bar_thirst)
+							gui_healthbar#(uiWidth/2-51,55,0,1,1,gfx_bar_thirst)
 						EndIf
 					;Air
 					Else
-						bmpf_txt_c(set_scrx/2,35,sm$(168))
-						gui_healthbar#(set_scrx/2-51,55,game_divetime-(gt-g_airtimer),game_divetime,1,gfx_bar_thirst)
+						bmpf_txt_c(uiWidth/2,35,sm$(168))
+						gui_healthbar#(uiWidth/2-51,55,game_divetime-(gt-g_airtimer),game_divetime,1,gfx_bar_thirst)
 					EndIf
 				EndIf
 			EndIf
@@ -263,9 +263,9 @@ Function interface()
 		For i=20 To 39
 			If in_siimg(i)<>0 Then
 				If in_siimg_mask(i)=0 Then
-					DrawBlock in_siimg(i),in_siimg_x(i),in_siimg_y(i)
+					UiDrawBlock in_siimg(i),in_siimg_x(i),in_siimg_y(i)
 				Else
-					DrawImage in_siimg(i),in_siimg_x(i),in_siimg_y(i)
+					UiDrawImage in_siimg(i),in_siimg_x(i),in_siimg_y(i)
 				EndIf
 			EndIf
 		Next
@@ -280,7 +280,7 @@ Function interface()
 			If in_sitxt(i)=1 Then
 				;Texts
 				If in_sitxt_align(i)=-1 Then
-					bmpf_txt_r(set_scrx-3,y,in_sitxt_txt$(i),in_sitxt_font(i))
+					bmpf_txt_r(uiWidth-3,y,in_sitxt_txt$(i),in_sitxt_font(i))
 					y=y+16
 				Else
 					Select in_sitxt_align(i)
@@ -325,7 +325,7 @@ Function interface()
 			
 			If game_m_loadsave=1 Then
 				;Load
-				If gui_button(5,(set_scry/2),sm$(144),1,Cicon_load) Then
+				If gui_button(5,(uiHeight/2),sm$(144),1,Cicon_load) Then
 					If m_menu=Cmenu_if_loadgame Then
 						loadtemp$=""
 						i=0
@@ -349,7 +349,7 @@ Function interface()
 				EndIf
 				
 				;Save
-				If gui_button(5,(set_scry/2)+50,sm$(145),alive,Cicon_save) Then
+				If gui_button(5,(uiHeight/2)+50,sm$(145),alive,Cicon_save) Then
 					If m_menu=Cmenu_if_savegame Then
 						loadtemp$=in_input$(0)
 						If loadtemp$<>"" Then
@@ -365,19 +365,19 @@ Function interface()
 			EndIf
 			
 			;Return to Main Menu
-			If gui_button(5,(set_scry)-100,sm$(47),1,Cicon_x) Then
+			If gui_button(5,(uiHeight)-100,sm$(47),1,Cicon_x) Then
 				If gui_msgdecide(sm$(191),Cbmpf_red,sm$(2),sm$(1)) Then
 					menu_start()
 				EndIf
 			EndIf
 			
 			;Close
-			If gui_button(5,(set_scry)-50,sm$(15),1,Cicon_x) Then m_menu=0
+			If gui_button(5,(uiHeight)-50,sm$(15),1,Cicon_x) Then m_menu=0
 			
 			;Draw Window (everything up to the end of this Select is in window coordinates, ui_layout.bb)
 			UiWindowBegin()
-			DrawImage gfx_win,215,0
-			DrawImage gfx_winbar,215,42
+			UiDrawImage gfx_win,215,0
+			UiDrawImage gfx_winbar,215,42
 			If gui_ibutton(742,5,Cicon_x,sm$(15)) Then m_menu=0
 					
 			;Switch to Loadgame Menu if Menu is not available for dead players ;)
@@ -396,34 +396,34 @@ Function interface()
 				;Char
 				Case Cmenu_if_char
 				
-					DrawImage gfx_icons,236,5,Cicon_figure
+					UiDrawImage gfx_icons,236,5,Cicon_figure
 					bmpf_txt(236+37,10,sm$(141))
 					
 					bmpf_txt(236,63,sm$(146)+":")
 					perc=(TCunit\health#/TCunit\health_max#)*100.
-					DrawBlock gfx_if_barback,435,69
-					DrawBlockRect gfx_bars,436,70,0,0,perc,5
+					UiDrawBlock gfx_if_barback,435,69
+					UiDrawBlockRect gfx_bars,436,70,0,0,perc,5
 					bmpf_txt(546,63,Int(perc)+"% ("+Int(TCunit\health#)+"/"+Int(TCunit\health_max#)+")")
 					
 					If game_healthsystem>=2 Then
 						bmpf_txt(236,83,sm$(147)+":")
 						perc=(TCunit\hunger#/Dunit_store#(typ))*100.
-						DrawBlock gfx_if_barback,435,89
-						DrawBlockRect gfx_bar_hunger,436,90,0,0,perc,5
+						UiDrawBlock gfx_if_barback,435,89
+						UiDrawBlockRect gfx_bar_hunger,436,90,0,0,perc,5
 						bmpf_txt(546,83,Int(perc)+"%")
 					
 						If game_healthsystem>=3 Then
 							bmpf_txt(236,103,sm$(148)+":")
 							perc=(TCunit\thirst#/Dunit_store#(typ))*100.
-							DrawBlock gfx_if_barback,435,109
-							DrawBlockRect gfx_bar_thirst,436,110,0,0,perc,5
+							UiDrawBlock gfx_if_barback,435,109
+							UiDrawBlockRect gfx_bar_thirst,436,110,0,0,perc,5
 							bmpf_txt(546,103,Int(perc)+"%")
 							
 							If game_healthsystem>=4 Then
 								bmpf_txt(236,123,sm$(149)+":")
 								perc=(TCunit\exhaustion#/Dunit_store#(typ))*100.
-								DrawBlock gfx_if_barback,435,129
-								DrawBlockRect gfx_bar_exhaustion,436,130,0,0,perc,5
+								UiDrawBlock gfx_if_barback,435,129
+								UiDrawBlockRect gfx_bar_exhaustion,436,130,0,0,perc,5
 								bmpf_txt(546,123,Int(perc)+"%")
 							EndIf
 						EndIf
@@ -438,8 +438,8 @@ Function interface()
 							If Tstate\parent_id=g_player Then
 								If Tstate\typ<50 Then
 									;Draw
-									DrawImage gfx_state,236+x,150,in_statefxf
-									DrawImage gfx_states,236+x,150,Dstate_frame(Tstate\typ)
+									UiDrawImage gfx_state,236+x,150,in_statefxf
+									UiDrawImage gfx_states,236+x,150,Dstate_frame(Tstate\typ)
 									;Check Mouse Over
 									If in_mx>=236+x Then
 										If in_my>=150 Then 
@@ -462,7 +462,7 @@ Function interface()
 					For Tx.Tx=Each Tx
 						If Tx\mode=5 Then
 							If Tx\stuff$<>"" Then
-								DrawImage gfx_check(2),236,191+y
+								UiDrawImage gfx_check(2),236,191+y
 								If Tx\value$<>0 Then
 									If gui_txtb(255,190+y,Tx\stuff$+" ("+Tx\value$+")") Then
 										parse_globalevent("skill_"+Replace(Tx\key$," ","_"),"menu click at skill")
@@ -495,13 +495,13 @@ Function interface()
 				
 				;Inventory (Items)
 				Case Cmenu_if_items			
-					DrawImage gfx_icons,236,5,Cicon_bag
+					UiDrawImage gfx_icons,236,5,Cicon_bag
 					bmpf_txt(236+37,10,sm$(142))
 					
 					;List
 					For x=0 To 10
 						For y=0 To 4
-							DrawBlock gfx_if_itemback,236+x*45,63+y*45
+							UiDrawBlock gfx_if_itemback,236+x*45,63+y*45
 						Next
 					Next
 					x=0:y=0:j=0:selcount=0
@@ -601,8 +601,8 @@ Function interface()
 					bmpf_txt(236,285,ss$(sm$(150),numsep$(x),numsep$(total),numsep$(total-x)),Cbmpf_tiny)
 					
 					perc=(Float(x)/Float(total))*100.
-					DrawBlock gfx_if_barback,500,289
-					DrawBlockRect gfx_bars,501,290,0,0,100-perc,5
+					UiDrawBlock gfx_if_barback,500,289
+					UiDrawBlockRect gfx_bars,501,290,0,0,100-perc,5
 					
 
 					;Weight Infos				
@@ -756,7 +756,7 @@ Function interface()
 					
 				;Diary
 				Case Cmenu_if_diary
-					DrawImage gfx_icons,236,5,Cicon_dialog
+					UiDrawImage gfx_icons,236,5,Cicon_dialog
 					bmpf_txt(236+37,10,sm$(143))
 								
 					;List Quests/Entries
@@ -784,10 +784,10 @@ Function interface()
 					EndIf
 					
 					;Bar
-					DrawImage gfx_winbar,215,163
+					UiDrawImage gfx_winbar,215,163
 					
 					;Paperback
-					DrawImage gfx_paperback,231,163+16
+					UiDrawImage gfx_paperback,231,163+16
 					
 					;Quest Text
 					i=0:j=0:y=0
@@ -821,12 +821,12 @@ Function interface()
 				
 				;Loadgame
 				Case Cmenu_if_loadgame
-					DrawImage gfx_icons,236,5,Cicon_load
+					UiDrawImage gfx_icons,236,5,Cicon_load
 					bmpf_txt(236+37,10,sm$(154))
 					
 					;List Savegames
-					Color 0,0,0
-					Rect 236,195,500,379,1
+					UiColor 0,0,0
+					UiRect 236,195,500,379,1
 					i=0:j=0
 					y=0
 					For Tsg.Tsg=Each Tsg
@@ -867,11 +867,11 @@ Function interface()
 						EndIf
 					Next
 					If loadtemp$="" Then
-						Color 0,0,0
-						Rect 236,63,96,72,1
+						UiColor 0,0,0
+						UiRect 236,63,96,72,1
 						bmpf_txt(336,63,sm$(156),Cbmpf_red)
 					Else
-						DrawBlock map_image,236,63
+						UiDrawBlock map_image,236,63
 						bmpf_txt(336,63,sm$(157)+":")
 						bmpf_txt(450,63,loadtemp$)
 						bmpf_txt(336,83,sm$(158)+":")
@@ -899,7 +899,7 @@ Function interface()
 					
 				;Savegame
 				Case Cmenu_if_savegame
-					DrawImage gfx_icons,236,5,Cicon_save
+					UiDrawImage gfx_icons,236,5,Cicon_save
 					bmpf_txt(236+37,10,sm$(155))
 					
 					;Input
@@ -924,8 +924,8 @@ Function interface()
 					EndIf
 					
 					;List Savegames
-					Color 0,0,0
-					Rect 236,195,500,379,1
+					UiColor 0,0,0
+					UiRect 236,195,500,379,1
 					i=0:j=0
 					y=0
 					For Tsg.Tsg=Each Tsg
@@ -968,8 +968,8 @@ Function interface()
 					Next
 					If loadtemp$="" Then
 						loadtemp$=in_input$(0)
-						Color 0,0,0
-						Rect 236,63,96,72,1
+						UiColor 0,0,0
+						UiRect 236,63,96,72,1
 						bmpf_txt(336,63,sm$(157)+":")
 						bmpf_txt(450,63,loadtemp$,Cbmpf_over)
 						bmpf_txt(336,83,sm$(158)+":")
@@ -977,7 +977,7 @@ Function interface()
 						bmpf_txt(336,103,sm$(35)+":")
 						bmpf_txt(450,103,CurrentTime()+" "+sm$(36))
 					Else
-						DrawBlock map_image,236,63
+						UiDrawBlock map_image,236,63
 						bmpf_txt(336,63,sm$(157)+":")
 						bmpf_txt(450,63,loadtemp$)
 						bmpf_txt(336,83,sm$(158)+":")
@@ -1004,7 +1004,7 @@ Function interface()
 				
 				;Messagebox
 				Case Cmenu_if_msg
-					DrawImage gfx_icons,236,5,Cicon_dialog
+					UiDrawImage gfx_icons,236,5,Cicon_dialog
 					bmpf_txt(236+37,10,in_msgtitle$)
 					
 					;Script Buttons
@@ -1060,7 +1060,7 @@ Function interface()
 
 				;Dialogue
 				Case Cmenu_if_dlg
-					DrawImage gfx_icons,236,5,Cicon_dialog
+					UiDrawImage gfx_icons,236,5,Cicon_dialog
 					bmpf_txt(236+37,10,in_msgtitle$)
 					
 					;Dialogue Buttons
@@ -1094,8 +1094,8 @@ Function interface()
 									For Trd2.Ttrade=Each Ttrade
 										If Trd2\id=Trd\id Then
 											If Trd2\mode=1 Then
-												DrawBlock gfx_if_itemback,x,y
-												DrawImage Ditem_iconh(Trd2\typ),x,y
+												UiDrawBlock gfx_if_itemback,x,y
+												UiDrawImage Ditem_iconh(Trd2\typ),x,y
 												
 												exc=countstored_items(Cclass_unit,g_player,Trd2\typ)
 												If exc>=Trd2\count Then
@@ -1124,8 +1124,8 @@ Function interface()
 									For Trd2.Ttrade=Each Ttrade
 										If Trd2\id=Trd\id Then
 											If Trd2\mode=2 Then
-												DrawBlock gfx_if_itemback,x,y
-												DrawImage Ditem_iconh(Trd2\typ),x,y
+												UiDrawBlock gfx_if_itemback,x,y
+												UiDrawImage Ditem_iconh(Trd2\typ),x,y
 												gui_iconboxc(x,y,Trd2\count,1)
 												
 												;Tooltip
@@ -1148,9 +1148,9 @@ Function interface()
 										EndIf
 									EndIf
 									If over=0 Then
-										DrawImage gfx_icons_passive,236+250-16,y+4,Cicon_right
+										UiDrawImage gfx_icons_passive,236+250-16,y+4,Cicon_right
 									Else
-										DrawImage gfx_icons,236+250-16,y+4,Cicon_right
+										UiDrawImage gfx_icons,236+250-16,y+4,Cicon_right
 										If in_mrelease(1) Then
 											play(sfx_click)
 											over=1
@@ -1249,7 +1249,7 @@ Function interface()
 	
 				;Build
 				Case Cmenu_if_build
-					DrawImage gfx_icons,236,5,Cicon_build
+					UiDrawImage gfx_icons,236,5,Cicon_build
 					bmpf_txt(236+37,10,sm$(159))
 					
 					x=0:y=0:j=0:selcount=0
@@ -1367,15 +1367,15 @@ Function interface()
 												;Building Stuff
 												typ=Tbui\typ
 												id=Tbui\id
-												DrawBlock gfx_if_itemback,236,63+y
+												UiDrawBlock gfx_if_itemback,236,63+y
 												starty=y
 												;List required Items
 												x=0
 												For Tbuireq.Tbui=Each Tbui
 													If Tbuireq\id=Tbui\id Then
 														If Tbuireq\mode=0 Then
-															DrawBlock gfx_if_itemback,436+x,63+y
-															DrawImage Ditem_iconh(Tbuireq\typ),436+x,63+y
+															UiDrawBlock gfx_if_itemback,436+x,63+y
+															UiDrawImage Ditem_iconh(Tbuireq\typ),436+x,63+y
 															gui_iconboxc(436+x,63+y,Tbuireq\count)
 															x=x+45
 															If x>=270 Then
@@ -1407,8 +1407,8 @@ Function interface()
 													EndIf
 												EndIf
 												If set_debug=1 Then
-													Color 100,100,100
-													Rect 236,63+starty,738-236,(y+45+63)-(63+starty),0
+													UiColor 100,100,100
+													UiRect 236,63+starty,738-236,(y+45+63)-(63+starty),0
 												EndIf
 												;Object (Positive Type)
 												If typ>0 Then
@@ -1489,15 +1489,15 @@ Function interface()
 										;Building Stuff
 										typ=Tbui\typ
 										id=Tbui\id
-										DrawBlock gfx_if_itemback,236,63+y
+										UiDrawBlock gfx_if_itemback,236,63+y
 										starty=y
 										;List required Items
 										x=0
 										For Tbuireq.Tbui=Each Tbui
 											If Tbuireq\id=Tbui\id Then
 												If Tbuireq\mode=0 Then
-													DrawBlock gfx_if_itemback,436+x,63+y
-													DrawImage Ditem_iconh(Tbuireq\typ),436+x,63+y
+													UiDrawBlock gfx_if_itemback,436+x,63+y
+													UiDrawImage Ditem_iconh(Tbuireq\typ),436+x,63+y
 													gui_iconboxc(436+x,63+y,Tbuireq\count)
 													x=x+45
 													If x>=270 Then
@@ -1528,8 +1528,8 @@ Function interface()
 											EndIf
 										EndIf
 										If set_debug=1 Then
-											Color 100,100,100
-											Rect 236,63+starty,738-236,(y+45+63)-(63+starty),0
+											UiColor 100,100,100
+											UiRect 236,63+starty,738-236,(y+45+63)-(63+starty),0
 										EndIf
 										;Object (Positive Type)
 										If typ>0 Then
@@ -1573,7 +1573,7 @@ Function interface()
 				
 				;Combine
 				Case Cmenu_if_combine
-					DrawImage gfx_icons,236,5,Cicon_inc
+					UiDrawImage gfx_icons,236,5,Cicon_inc
 					bmpf_txt(236+37,10,sm$(152))
 					
 					x=0:y=0:j=0
@@ -1603,8 +1603,8 @@ Function interface()
 										If Tgen\id=Tcom\id Then
 											If Tgen\mode=1 Then
 												;Draw
-												DrawBlock gfx_if_itemback,236+x,83+y
-												DrawImage Ditem_iconh(Tgen\typ),236+x,83+y
+												UiDrawBlock gfx_if_itemback,236+x,83+y
+												UiDrawImage Ditem_iconh(Tgen\typ),236+x,83+y
 												gui_iconboxc(236+x,63+y,Tgen\count)
 												x=x+45
 												c=c+1
@@ -1626,8 +1626,8 @@ Function interface()
 									Next
 								Else
 									txt$=Tcom\genname$
-									DrawBlock gfx_if_itemback,236+x,83+y
-									DrawImage gfx_icons,236+x+4,83+y+4,Cicon_options
+									UiDrawBlock gfx_if_itemback,236+x,83+y
+									UiDrawImage gfx_icons,236+x+4,83+y+4,Cicon_options
 									x=x+45
 									c=999
 								EndIf
@@ -1669,8 +1669,8 @@ Function interface()
 											exc=countstored_items(Cclass_unit,g_player,Treq\typ)
 											
 											;Draw
-											DrawBlock gfx_if_itemback,436+x,83+y
-											DrawImage Ditem_iconh(Treq\typ),436+x,83+y
+											UiDrawBlock gfx_if_itemback,436+x,83+y
+											UiDrawImage Ditem_iconh(Treq\typ),436+x,83+y
 											
 											If exc>=Treq\count Then
 												gui_iconboxc(436+x,83+y,Treq\count,1)
@@ -1748,15 +1748,15 @@ Function interface()
 				
 				;Search
 				Case Cmenu_if_find
-					DrawImage gfx_icons,236,5,Cicon_zoom
+					UiDrawImage gfx_icons,236,5,Cicon_zoom
 					bmpf_txt(236+37,10,"Suchen")
 					
 					typ=in_input$(0)
 					
 					
 					;Icon
-					DrawBlock gfx_if_itemback,236,63
-					DrawImage Dobject_iconh(typ),236,63
+					UiDrawBlock gfx_if_itemback,236,63
+					UiDrawImage Dobject_iconh(typ),236,63
 					;Name
 					bmpf_txt(236+45,63,Dobject_name$(typ),Cbmpf_norm)
 					;Health
@@ -1764,7 +1764,7 @@ Function interface()
 						gui_healthbar#(236+45,63+20,TCobject\health#,TCobject\health_max#)
 					EndIf
 					
-					DrawImage gfx_winbar,215,108
+					UiDrawImage gfx_winbar,215,108
 					
 					y=40+5+16+5
 					
@@ -1772,7 +1772,7 @@ Function interface()
 						If Tfind\parent=typ Then
 							
 							;Icon
-							DrawBlock gfx_if_itemback,236,63+y
+							UiDrawBlock gfx_if_itemback,236,63+y
 							If gui_iconbox(236,63+y,Ditem_iconh(Tfind\typ),"Nach "+Ditem_name$(Tfind\typ)+" suchen",0) Then
 								search_object(Int(in_input$(1)),Tfind\typ)
 							EndIf
@@ -1802,7 +1802,7 @@ Function interface()
 					
 				;Exchange
 				Case Cmenu_if_exchange
-					DrawImage gfx_icons,236,5,Cicon_bag
+					UiDrawImage gfx_icons,236,5,Cicon_bag
 					Select in_ex_class
 						Case Cclass_object
 							If con_object(in_ex_id) Then
@@ -1819,7 +1819,7 @@ Function interface()
 					;List PLAYER Items
 					For x=0 To 10
 						For y=0 To 4
-							DrawBlock gfx_if_itemback,236+x*45,63+y*45
+							UiDrawBlock gfx_if_itemback,236+x*45,63+y*45
 						Next
 					Next
 					x=0:y=0:j=0
@@ -1850,10 +1850,10 @@ Function interface()
 									;Restricted
 									If restrictedex=1 Then
 										If Instr(in_ex_only,"|"+typ+"|")=0 Then
-											DrawBlock gfx_if_itemback,236+x,63+y
+											UiDrawBlock gfx_if_itemback,236+x,63+y
 											If Ditem_icondh(typ)=0 Then Ditem_icondh(typ)=makedark(Ditem_iconh(typ))
-											DrawImage Ditem_icondh(typ),236+x,63+y
-											If id=in_ex_sel Then Color Abs(255.*Sin(in_ca#)),0,0:Rect 236+x,63+y,40,40,0
+											UiDrawImage Ditem_icondh(typ),236+x,63+y
+											If id=in_ex_sel Then UiColor Abs(255.*Sin(in_ca#)),0,0:UiRect 236+x,63+y,40,40,0
 										EndIf
 									EndIf
 									;Iconcount
@@ -1895,14 +1895,14 @@ Function interface()
 					bmpf_txt(236,285,ss$(sm$(150),numsep$(x),numsep$(total),numsep$(total-x)),Cbmpf_tiny)
 					
 					perc=(Float(x)/Float(total))*100.
-					DrawBlock gfx_if_barback,500,289
-					DrawBlockRect gfx_bars,501,290,0,0,100-perc,5
+					UiDrawBlock gfx_if_barback,500,289
+					UiDrawBlockRect gfx_bars,501,290,0,0,100-perc,5
 					
 
 					;List OBJECT Items
 					For x=0 To 10
 						For y=0 To 3
-							DrawBlock gfx_if_itemback,236+x*45,347+y*45
+							UiDrawBlock gfx_if_itemback,236+x*45,347+y*45
 						Next
 					Next
 					x=0:y=0:j=0
@@ -1931,10 +1931,10 @@ Function interface()
 									;Restricted
 									If restrictedex=1 Then
 										If Instr(in_ex_only,"|"+typ+"|")=0 Then
-											DrawBlock gfx_if_itemback,236+x,347+y
+											UiDrawBlock gfx_if_itemback,236+x,347+y
 											If Ditem_icondh(typ)=0 Then Ditem_icondh(typ)=makedark(Ditem_iconh(typ))
-											DrawImage Ditem_icondh(typ),236+x,347+y
-											If id=in_ex_sel Then Color Abs(255.*Sin(in_ca#)),0,0:Rect 236+x,347+y,40,40,0
+											UiDrawImage Ditem_icondh(typ),236+x,347+y
+											If id=in_ex_sel Then UiColor Abs(255.*Sin(in_ca#)),0,0:UiRect 236+x,347+y,40,40,0
 										EndIf
 									EndIf
 									;Iconcount
@@ -1999,8 +1999,8 @@ Function interface()
 					End Select
 					
 					perc=(Float(x)/Float(total))*100.
-					DrawBlock gfx_if_barback,500,528
-					DrawBlockRect gfx_bars,501,529,0,0,100-perc,5
+					UiDrawBlock gfx_if_barback,500,528
+					UiDrawBlockRect gfx_bars,501,529,0,0,100-perc,5
 					
 									
 					;EXCHANGE!
@@ -2079,7 +2079,7 @@ Function interface()
 					
 				;Crack Lock
 				Case Cmenu_if_cracklock
-					DrawImage gfx_icons,236,5,Cicon_bag
+					UiDrawImage gfx_icons,236,5,Cicon_bag
 					bmpf_txt(236+37,10,pl_cl_title$)
 					
 					keyin$=""
@@ -2144,7 +2144,7 @@ Function interface()
 				
 				;Debugmenu
 				Case Cmenu_if_debugmenu
-					DrawImage gfx_icons,236,5,Cicon_zoom
+					UiDrawImage gfx_icons,236,5,Cicon_zoom
 					bmpf_txt(236+37,10,"Debug")
 					
 					;DEBUG
@@ -2308,7 +2308,7 @@ Function interface()
 				
 				;Debugmenu Items
 				Case Cmenu_if_debugmenu_items
-					DrawImage gfx_icons,236,5,Cicon_zoom
+					UiDrawImage gfx_icons,236,5,Cicon_zoom
 					bmpf_txt(236+37,10,"Cheat - Give Item")
 					
 					;List
@@ -2319,7 +2319,7 @@ Function interface()
 						If Ditem_name$(i)<>"" Then
 							j=j+1
 							If j>in_item_scr Then
-								DrawBlock gfx_if_itemback,5+x,y
+								UiDrawBlock gfx_if_itemback,5+x,y
 								click=gui_iconbox(5+x,y,Ditem_iconh(i),Ditem_name$(i)+" ("+i+") -> left click +1 / right click +10",i=in_item_sel)
 								If click>0 Then
 									;left click -> +1
@@ -2364,7 +2364,7 @@ Function interface()
 				
 				;Debugmenu Script
 				Case Cmenu_if_debugmenu_script
-					DrawImage gfx_icons,236,5,Cicon_zoom
+					UiDrawImage gfx_icons,236,5,Cicon_zoom
 					bmpf_txt(236+37,10,"Cheat - Execute Script")
 					
 					;Focus
@@ -2417,13 +2417,17 @@ Function interface()
 		Else
 			Select m_menu
 				
+				;Script Dialogs (script_dialogs.bb)
+				Case Cmenu_if_dialog
+					ScriptDialogDraw()
+				
 				;Clickscreen
 				Case Cmenu_if_clickscreen
 					ClsColor 0,0,0
-					Cls
+					UiCls
 					
 					If in_clickscreenimage<>0 Then
-						DrawImage in_clickscreenimage,(set_scrx/2)-(ImageWidth(in_clickscreenimage)/2),(set_scry/2)-(ImageHeight(in_clickscreenimage)/2)
+						UiDrawImage in_clickscreenimage,(uiWidth/2)-(ImageWidth(in_clickscreenimage)/2),(uiHeight/2)-(ImageHeight(in_clickscreenimage)/2)
 					EndIf
 				
 					For Tcscr.Tcscr=Each Tcscr
@@ -2446,7 +2450,7 @@ Function interface()
 							;Image
 							Case 2
 								If Tcscr\image<>0 Then
-									DrawImage Tcscr\image,Tcscr\x,Tcscr\y
+									UiDrawImage Tcscr\image,Tcscr\x,Tcscr\y
 									If in_mx>=Tcscr\x Then
 										If in_my>=Tcscr\y Then 
 											If in_mx<=Tcscr\x+ImageWidth(Tcscr\image) Then
@@ -2473,7 +2477,7 @@ Function interface()
 					
 					;Close
 					If in_clickscreenx Then
-						If gui_ibutton(set_scrx-37,5,Cicon_x,sm$(3),1,0,1) Then
+						If gui_ibutton(uiWidth-37,5,Cicon_x,sm$(3),1,0,1) Then
 							m_menu=0
 						EndIf
 					EndIf
@@ -2481,9 +2485,9 @@ Function interface()
 				;Buildsetup
 				Case Cmenu_if_buildsetup
 					UiWindowBegin(0)
-					DrawImage gfx_win,215,-537
+					UiDrawImage gfx_win,215,-537
 					Local buildsetupClose=gui_ibutton(742,5,Cicon_x,sm$(3))
-					DrawImage gfx_icons,236,5,Cicon_build
+					UiDrawImage gfx_icons,236,5,Cicon_build
 					;Object (Positive Type)
 					If in_buildsetup_typ>0 Then
 						bmpf_txt(236+37,10, ss$(sm$(161),Dobject_name$(in_buildsetup_typ)))
@@ -2500,8 +2504,8 @@ Function interface()
 				;Select Place
 				Case Cmenu_if_selplace
 					UiWindowBegin(0)
-					DrawImage gfx_win,215,-537
-					DrawImage gfx_icons,236,5,Cicon_select
+					UiDrawImage gfx_win,215,-537
+					UiDrawImage gfx_icons,236,5,Cicon_select
 					bmpf_txt(236+37,10,pc_sp_txt$)
 					Local selplaceClose=gui_ibutton(742,5,Cicon_x,sm$(3))
 					UiWindowEnd()
@@ -2509,7 +2513,7 @@ Function interface()
 						m_menu=0
 					Else
 						If in_mhit(1) Then
-							CameraPick(cam,in_mx,in_my)
+							UiCameraPick(cam,in_mx,in_my)
 							;Vars
 							pc_sp_x#=PickedX()
 							pc_sp_y#=PickedY()
@@ -2523,9 +2527,9 @@ Function interface()
 				;Debug
 				Case Cmenu_if_debug
 					UiWindowBegin(0)
-					DrawImage gfx_win,215,-537
+					UiDrawImage gfx_win,215,-537
 					If gui_ibutton(742,5,Cicon_x,sm$(3)) Then m_menu=0
-					DrawImage gfx_icons,236,5,Cicon_zoom
+					UiDrawImage gfx_icons,236,5,Cicon_zoom
 					bmpf_txt(236+37,10,"Debug")
 					UiWindowEnd()
 				
@@ -2539,7 +2543,7 @@ Function interface()
 				;Chat
 				Case Cmenu_if_chat
 					;Input
-					bmpf_txt(5,(set_scry/2)+25,sm$(162)+": "+in_chat$,Cbmpf_yellow)
+					bmpf_txt(5,(uiHeight/2)+25,sm$(162)+": "+in_chat$,Cbmpf_yellow)
 					in_chat$=gui_inputstr$(in_chat$,350)
 					
 					;Chat
@@ -2734,9 +2738,9 @@ Function if_centerpos()
 	in_mdown(1)=0
 	in_mrelease(1)=0
 	;Set Positon
-	x=set_scrx/2
-	y=set_scry/2
-	MoveMouse x,y
+	x=uiWidth/2
+	y=uiHeight/2
+	UiMoveMouse x,y
 	in_mx=x
 	in_my=y
 End Function
@@ -2744,7 +2748,7 @@ End Function
 
 ;### Map Menu
 Function if_map()
-	DrawImage gfx_icons,236,5,Cicon_map
+	UiDrawImage gfx_icons,236,5,Cicon_map
 		bmpf_txt(236+37,10,sm$(169))
 		
 		;Map
@@ -2755,10 +2759,10 @@ Function if_map()
 		Local cx=236+15+256
 		Local cy=50+256
 		If m_section=Csection_editor Then
-			Color 0,0,0
-			Rect cx-(128+64),cy-(128+64),256+128,256+128,1
+			UiColor 0,0,0
+			UiRect cx-(128+64),cy-(128+64),256+128,256+128,1
 		EndIf
-		DrawBlock map_mapimage,cx-128,cy-128
+		UiDrawBlock map_mapimage,cx-128,cy-128
 		
 		;Factor
 		fac#=Float(Float(ter_size*Cworld_size)/Float(256))
@@ -2772,7 +2776,7 @@ Function if_map()
 					px=Float(EntityX(Tinfo\h)/-fac#)
 					py=Float(EntityZ(Tinfo\h)/fac#)
 					;Draw
-					DrawImage gfx_arrows,cx+px,cy+py,Tinfo\ints[0]
+					UiDrawImage gfx_arrows,cx+px,cy+py,Tinfo\ints[0]
 				EndIf
 			EndIf
 		Next
@@ -2817,15 +2821,15 @@ Function if_map()
 					End Select
 			End Select
 			
-			DrawImage gfx_arrows,cx+px,cy+py,frame
+			UiDrawImage gfx_arrows,cx+px,cy+py,frame
 		Else
-			DrawImage gfx_arrows,cx+px,cy+py,0
+			UiDrawImage gfx_arrows,cx+px,cy+py,0
 		EndIf
 		
 		;Player Direction
 		If in_compass=1 Then
-			Color 0,230,0
-			Line cx+px,cy+py,(cx+px)+Sin(EntityYaw(cam))*10,(cy+py)+Cos(EntityYaw(cam))*10
+			UiColor 0,230,0
+			UiLine cx+px,cy+py,(cx+px)+Sin(EntityYaw(cam))*10,(cy+py)+Cos(EntityYaw(cam))*10
 		EndIf
 		
 		
@@ -2884,7 +2888,7 @@ Function if_tutorial()
 	If m_menu=0 Or m_menu>=Cmenu_if_buildsetup Then
 		hide=0
 	Else
-		If in_my>=set_scry-150 Then hide=1
+		If in_my>=uiHeight-150 Then hide=1
 	EndIf
 	If hide=1 Then
 		in_tut_y#=in_tut_y#+(10.*f#)
@@ -2894,9 +2898,9 @@ Function if_tutorial()
 		If in_tut_y<0. Then in_tut_y#=0.
 	EndIf
 	;Draw Tutor
-	DrawImage gfx_tutor,0,set_scry+in_tut_y#
+	UiDrawImage gfx_tutor,0,uiHeight+in_tut_y#
 	;Tutorial Text
-	bmpf_txt_rect(200,set_scry-120+in_tut_y#,set_scrx-200-140,120,in_tut_txt$,1,0)
+	bmpf_txt_rect(200,uiHeight-120+in_tut_y#,uiWidth-200-140,120,in_tut_txt$,1,0)
 End Function
 
 

@@ -163,12 +163,7 @@ Function parse_commands(jumptosemi=1,internal=0)
 		;Exec
 		Case "exec"
 			exec$=params()
-			If gui_msgdecide("Execute '"+exec$+"'?",Cbmpf_yellow) Then
-				con_add("Executing '"+exec$+"' ...",Cbmpf_yellow)
-				ExecFile(exec$)
-			Else
-				con_add("Permission denied to execute '"+exec$+"'.",Cbmpf_red)
-			EndIf
+			ScriptDialogOpen(SCRIPT_DIALOG_EXEC,exec$)						;Asks the player, then runs it (script_dialogs.bb)
 						
 		;Definition Extend
 		Case "def_extend"
@@ -400,7 +395,10 @@ Function parse_commands(jumptosemi=1,internal=0)
 			skip=0
 			c=0
 			;Objects
-			For Tobject.Tobject=Each Tobject
+			;Only the regions the range touches (regions.bb)
+			Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(tempp,True),EntityZ(tempp,True),range)
+			While RegionCursorNext(rgnCursor)
+				Tobject.Tobject=rgnCursor\object
 				If EntityDistance(Tobject\h,tempp)<range Then
 					skip=set_parsecache(Cclass_object,Tobject\id,event$)
 					If Instr(Dobject_scriptk$(Tobject\typ),Chr$(166)+event$) Then
@@ -412,10 +410,14 @@ Function parse_commands(jumptosemi=1,internal=0)
 						If c>=eventlimit And eventlimit>0 Then Exit
 					EndIf
 				EndIf
-			Next
+			Wend
+			RegionCursorEnd(rgnCursor)
 			;Units
 			If c<eventlimit Or eventlimit=0 Then
-				For Tunit.Tunit=Each Tunit
+				;Only the regions the range touches (regions.bb)
+				rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(tempp,True),EntityZ(tempp,True),range)
+				While RegionCursorNext(rgnCursor)
+					Tunit.Tunit=rgnCursor\unit
 					If EntityDistance(Tunit\h,tempp)<range Then
 						skip=set_parsecache(Cclass_unit,Tunit\id,event$)
 						If Instr(Dunit_scriptk$(Tunit\typ),Chr$(166)+event$) Then
@@ -427,11 +429,15 @@ Function parse_commands(jumptosemi=1,internal=0)
 							If c>=eventlimit And eventlimit>0 Then Exit
 						EndIf
 					EndIf
-				Next
+				Wend
+				RegionCursorEnd(rgnCursor)
 			EndIf
 			;Items
 			If c<eventlimit Or eventlimit=0 Then
-				For Titem.Titem=Each Titem
+				;Only the regions the range touches (regions.bb)
+				rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,EntityX(tempp,True),EntityZ(tempp,True),range)
+				While RegionCursorNext(rgnCursor)
+					Titem.Titem=rgnCursor\item
 					If Titem\parent_mode=Cpm_out Then
 						If EntityDistance(Titem\h,tempp)<range Then
 							skip=set_parsecache(Cclass_item,Titem\id,event$)
@@ -445,11 +451,15 @@ Function parse_commands(jumptosemi=1,internal=0)
 							EndIf
 						EndIf
 					EndIf
-				Next
+				Wend
+				RegionCursorEnd(rgnCursor)
 			EndIf
 			;Infos
 			If c<eventlimit Or eventlimit=0 Then
-				For Tinfo.Tinfo=Each Tinfo
+				;Only the regions the range touches (regions.bb)
+				rgnCursor=RegionCursorBox(REGION_CLASS_INFO,EntityX(tempp,True),EntityZ(tempp,True),range)
+				While RegionCursorNext(rgnCursor)
+					Tinfo.Tinfo=rgnCursor\info
 					If EntityDistance(Tinfo\h,tempp)<range Then
 						skip=set_parsecache(Cclass_info,Tinfo\id,event$)
 						If Instr(Dinfo_scriptk$(Tinfo\typ),Chr$(166)+event$) Then
@@ -461,7 +471,8 @@ Function parse_commands(jumptosemi=1,internal=0)
 							If c>=eventlimit And eventlimit>0 Then Exit
 						EndIf
 					EndIf
-				Next
+				Wend
+				RegionCursorEnd(rgnCursor)
 			EndIf
 			FreeEntity tempp
 			
@@ -1297,7 +1308,7 @@ Function parse_commands(jumptosemi=1,internal=0)
 		;watertexture
 		Case "watertexture"
 			path$=params()							;Path
-			If gfx_waterimg_custom<>0 Then FreeImage gfx_waterimg_custom
+			If gfx_waterimg_custom<>0 Then UiFreeImage gfx_waterimg_custom
 			gfx_waterimg_custom=0
 			gfx_waterimg_custom=load_image(path$)
 			If gfx_waterimg_custom<>0 Then
@@ -1306,13 +1317,13 @@ Function parse_commands(jumptosemi=1,internal=0)
 						ResizeImage gfx_waterimg_custom,TextureWidth(gfx_water),TextureHeight(gfx_water)
 					EndIf
 				EndIf
-				SetBuffer TextureBuffer(gfx_water)
-				DrawBlock gfx_waterimg_custom,0,0
+				UiSetBuffer TextureBuffer(gfx_water)
+				UiDrawBlock gfx_waterimg_custom,0,0
 				GetColor 0,0
 				env_wcol(0)=255-ColorRed()
 				env_wcol(1)=255-ColorGreen()
 				env_wcol(2)=255-ColorBlue()
-				SetBuffer BackBuffer()
+				UiSetBuffer BackBuffer()
 			Else
 				parse_error("unable to load water texture '"+path$+"'")
 			EndIf
@@ -1730,7 +1741,10 @@ Function parse_commands(jumptosemi=1,internal=0)
 					parse_comma()
 					found=0
 					lowdist=Int(param())+1
-					For Tunit.Tunit=Each Tunit
+					;Only the regions the range touches (regions.bb)
+					rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(p,True),EntityZ(p,True),lowdist)
+					While RegionCursorNext(rgnCursor)
+						Tunit.Tunit=rgnCursor\unit
 						If Tunit\id>=100 Then
 							If Tunit\health>0 Then
 								If EntityDistance(Tunit\h,p)<lowdist Then
@@ -1740,7 +1754,8 @@ Function parse_commands(jumptosemi=1,internal=0)
 								EndIf
 							EndIf
 						EndIf
-					Next
+					Wend
+					RegionCursorEnd(rgnCursor)
 					If parse_comma(0) Then
 						offset=param()
 					EndIf
@@ -1765,7 +1780,10 @@ Function parse_commands(jumptosemi=1,internal=0)
 					parse_comma()
 					found=0
 					lowdist=Int(param())+1
-					For Tunit.Tunit=Each Tunit
+					;Only the regions the range touches (regions.bb)
+					rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(p,True),EntityZ(p,True),lowdist)
+					While RegionCursorNext(rgnCursor)
+						Tunit.Tunit=rgnCursor\unit
 						If Tunit\id>=100 Then
 							If Tunit\health>0 Then
 								If EntityDistance(Tunit\h,p)<lowdist Then
@@ -1785,7 +1803,8 @@ Function parse_commands(jumptosemi=1,internal=0)
 								EndIf
 							EndIf
 						EndIf
-					Next
+					Wend
+					RegionCursorEnd(rgnCursor)
 					If parse_comma(0) Then
 						offset=param()
 					EndIf
@@ -2078,7 +2097,10 @@ Function parse_commands(jumptosemi=1,internal=0)
 		;Player Spotted
 		Case "playerspotted"
 			p_return$=0
-			For Tunit.Tunit=Each Tunit
+			;Only the regions the range touches (regions.bb)
+			rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(cam,True),EntityZ(cam,True),300)
+			While RegionCursorNext(rgnCursor)
+				Tunit.Tunit=rgnCursor\unit
 				If ai_agressive(Dunit_behaviour(Tunit\typ))=1 Then
 					If Tunit\ai_mode=ai_movetarget Or Tunit\ai_mode=ai_attack Then
 						If Tunit\health>0. Then
@@ -2089,7 +2111,8 @@ Function parse_commands(jumptosemi=1,internal=0)
 						EndIf
 					EndIf			
 				EndIf
-			Next
+			Wend
+			RegionCursorEnd(rgnCursor)
 		
 		;Get Player Value
 		Case "getplayervalue"
@@ -2156,7 +2179,7 @@ Function parse_commands(jumptosemi=1,internal=0)
 			EndIf
 			id=set_item(-1,typ,EntityX(cam),EntityY(cam),EntityZ(cam),count)
 			store_item(id,Cclass_unit,1)
-			p_add2d(set_scrx/2,set_scry/2,-2,typ)
+			p_add2d(uiWidth/2,uiHeight/2,-2,typ)
 			if_msg(ss$(sm$(180),Ditem_name$(typ),(count)),Cbmpf_green)
 			sfx sfx_collect
 		
@@ -2298,48 +2321,61 @@ Function parse_commands(jumptosemi=1,internal=0)
 			in_msgtext$=Replace(in_msgtext$,txt$,title$)
 		
 			
+		;Script dialogs don't wait for the player: they are queued, and once the player answers, the event (last parameter,
+		;"closewin", "decision" or "input" if left out) goes to this script with the answer in dialogresult() (script_dialogs.bb).
+		
 		;Message Win
 		Case "msgwin"
 			col=0
+			image$=""
+			event$="closewin"
 			title$=params()												;Title
 			If parse_comma(0) Then col=param()								;Color
 			If parse_comma(0) Then image$=params()							;Image
-			gui_msg(title$,col,image$)
+			If parse_comma(0) Then event$=params()							;Event
+			ScriptDialogOpen(SCRIPT_DIALOG_MESSAGE,title$,col,"","",image$,event$)
 			
 		;Image Win
 		Case "imagewin"
+			event$="closewin"
 			image$=params()												;Image
-			gui_win_image(image$)
+			If parse_comma(0) Then event$=params()							;Event
+			ScriptDialogOpen(SCRIPT_DIALOG_IMAGE,"",0,"","",image$,event$)
 			
 		;Decision Win
 		Case "decisionwin"
-			;con_add("DECISIONWIN",Cbmpf_green)
 			col=0
 			cancel$=""
 			okay$=""
+			image$=""
+			event$="decision"
 			title$=params()												;Title
-			;con_add("TITLE: "+title$)
 			If parse_comma(0) Then col=param()								;Color
-			If parse_comma(0) Then cancel$=params()							;Cancle Text
+			If parse_comma(0) Then cancel$=params()							;Cancel Text
 			If parse_comma(0) Then okay$=params()							;Okay Text
 			If parse_comma(0) Then image$=params()							;Image
-			p_return$=gui_msgdecide(title$,col,cancel$,okay$,image$)
-			;con_add("RETURN: "+p_return$)
+			If parse_comma(0) Then event$=params()							;Event
+			ScriptDialogOpen(SCRIPT_DIALOG_DECISION,title$,col,cancel$,okay$,image$,event$)
 			
 		;Input Win
 		Case "inputwin"
-			;con_add("DECISIONWIN",Cbmpf_green)
 			col=0
 			cancel$=""
 			okay$=""
+			image$=""
+			event$="input"
 			title$=params()												;Title
-			;con_add("TITLE: "+title$)
 			If parse_comma(0) Then col=param()								;Color
-			If parse_comma(0) Then cancel$=params()							;Cancle Text
+			If parse_comma(0) Then cancel$=params()							;Cancel Text
 			If parse_comma(0) Then okay$=params()							;Okay Text
 			If parse_comma(0) Then image$=params()							;Image
-			p_return$=gui_msginput(title$,col,cancel$,okay$,image$)
-			;con_add("RETURN: "+p_return$)			
+			If parse_comma(0) Then event$=params()							;Event
+			ScriptDialogOpen(SCRIPT_DIALOG_INPUT,title$,col,cancel$,okay$,image$,event$)
+			
+		;Dialog Result (the answer of the script dialog whose event runs)
+		Case "dialogresult"
+			p_return$=p_env_result$
+			
 			
 		;Button
 		Case "button"
@@ -2531,7 +2567,7 @@ Function parse_commands(jumptosemi=1,internal=0)
 			If id>=0 And id<39 Then
 				;Setup interface image
 				If in_siimg(id)<>0 Then
-					FreeImage in_siimg(id)
+					UiFreeImage in_siimg(id)
 					in_siimg(id)=0
 				EndIf
 				parse_comma(1)
@@ -2595,11 +2631,11 @@ Function parse_commands(jumptosemi=1,internal=0)
 		;Clickscreen
 		Case "cscr"
 			If in_clickscreenimage<>0 Then
-				FreeImage in_clickscreenimage
+				UiFreeImage in_clickscreenimage
 				in_clickscreenimage=0
 			EndIf
 			For Tcscr.Tcscr=Each Tcscr
-				If Tcscr\image<>0 Then FreeImage Tcscr\image
+				If Tcscr\image<>0 Then UiFreeImage Tcscr\image
 				Delete Tcscr
 			Next
 			in_clickscreenx=1
@@ -4075,23 +4111,35 @@ Function parse_commands(jumptosemi=1,internal=0)
 			EndIf
 			tempp=CreatePivot()
 			PositionEntity tempp,x#,y#,z#
-			For Tobject.Tobject=Each Tobject
+			;Only the regions the range touches (regions.bb)
+			rgnCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(tempp,True),EntityZ(tempp,True),range)
+			While RegionCursorNext(rgnCursor)
+				Tobject.Tobject=rgnCursor\object
 				If EntityDistance(Tobject\h,tempp)<range Then
 					set_state(stateint,Cclass_object,Tobject\id)
 				EndIf
-			Next
-			For Tunit.Tunit=Each Tunit
+			Wend
+			RegionCursorEnd(rgnCursor)
+			;Only the regions the range touches (regions.bb)
+			rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(tempp,True),EntityZ(tempp,True),range)
+			While RegionCursorNext(rgnCursor)
+				Tunit.Tunit=rgnCursor\unit
 				If EntityDistance(Tunit\h,tempp)<range Then
 					set_state(stateint,Cclass_unit,Tunit\id)
 				EndIf
-			Next
-			For Titem.Titem=Each Titem
+			Wend
+			RegionCursorEnd(rgnCursor)
+			;Only the regions the range touches (regions.bb)
+			rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,EntityX(tempp,True),EntityZ(tempp,True),range)
+			While RegionCursorNext(rgnCursor)
+				Titem.Titem=rgnCursor\item
 				If Titem\parent_mode=Cpm_out Then
 					If EntityDistance(Titem\h,tempp)<range Then				
 						set_state(stateint,Cclass_item,Titem\id)
 					EndIf
 				EndIf
-			Next
+			Wend
+			RegionCursorEnd(rgnCursor)
 			FreeEntity tempp
 						
 
@@ -4464,34 +4512,46 @@ Function parse_commands(jumptosemi=1,internal=0)
 			Select classint
 				;Object
 				Case Cclass_object
-					For Tobject.Tobject=Each Tobject
+					;Only the regions the range touches (regions.bb)
+					rgnCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(countinrangehandle,True),EntityZ(countinrangehandle,True),range)
+					While RegionCursorNext(rgnCursor)
+						Tobject.Tobject=rgnCursor\object
 						If Dobject_behaviour$(Tobject\typ)=behaviour$ Then
 							If EntityDistance(countinrangehandle,Tobject\h)<=range Then
 								p_return$=Int(p_return$)+1
 							EndIf
 						EndIf
-					Next
+					Wend
+					RegionCursorEnd(rgnCursor)
 				;Unit
 				Case Cclass_unit	
 					behaviourint=ai_getbehaviour(behaviour$)
-					For Tunit.Tunit=Each Tunit
+					;Only the regions the range touches (regions.bb)
+					rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(countinrangehandle,True),EntityZ(countinrangehandle,True),range)
+					While RegionCursorNext(rgnCursor)
+						Tunit.Tunit=rgnCursor\unit
 						If Dunit_behaviour(Tunit\typ)=behaviourint Then
 							If EntityDistance(countinrangehandle,Tunit\h)<=range Then
 								p_return$=Int(p_return$)+1
 							EndIf
 						EndIf
-					Next
+					Wend
+					RegionCursorEnd(rgnCursor)
 				;Item
 				Case Cclass_item
-					For Titem.Titem=Each Titem
+					;Only the regions the range touches (regions.bb)
+					rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,EntityX(countinrangehandle,True),EntityZ(countinrangehandle,True),range)
+					While RegionCursorNext(rgnCursor)
+						Titem.Titem=rgnCursor\item
 						If Titem\parent_class=0 Then
-							If Ditem_behaviour$(Tunit\typ)=behaviour$ Then
-								If EntityDistance(countinrangehandle,Tunit\h)<=range Then
+							If Ditem_behaviour$(Titem\typ)=behaviour$ Then
+								If EntityDistance(countinrangehandle,Titem\h)<=range Then
 									p_return$=Int(p_return$)+1
 								EndIf
 							EndIf
 						EndIf
-					Next
+					Wend
+					RegionCursorEnd(rgnCursor)
 				;Default
 				Default 
 					parse_error("wrongclass",parse_getclasstxt$(classint))
@@ -5289,8 +5349,8 @@ Function parse_commands(jumptosemi=1,internal=0)
 			p_return$=0
 			class$=param()
 			Select class$
-				Case "xres" p_return$=set_scrx
-				Case "yres" p_return$=set_scry
+				Case "xres" p_return$=uiWidth
+				Case "yres" p_return$=uiHeight
 				Case "depth" p_return$=set_scrbit
 				Case "debug" p_return$=set_debug
 				Case "viewrange" p_return$=set_viewrange

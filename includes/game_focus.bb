@@ -63,7 +63,7 @@ Function focus_draw()
 			Case 1
 				bmpf_txt_c(in_fo_x,in_fo_y,in_fo_txt$)
 				If in_perc>-1 Then
-					x=set_scrx/2-51
+					x=uiWidth/2-51
 					y=55
 					;DrawBlock gfx_if_barback,x,y
 					;DrawBlockRect gfx_bars,x+1,y+1,0,0,in_fo_perc,5
@@ -78,11 +78,11 @@ Function focus_draw()
 				
 			;Process Dig
 			Case Cstate_pc_dig
-				bmpf_txt_c(set_scrx/2,35,sm$(178))
-				x=set_scrx/2-51:y=55
+				bmpf_txt_c(uiWidth/2,35,sm$(178))
+				x=uiWidth/2-51:y=55
 				perc=Float(Float(gt-pc_gt)/Float(game_digtime))*100.
-				DrawBlock gfx_if_barback,x,y
-				DrawBlockRect gfx_bars,x+1,y+1,0,0,perc,5
+				UiDrawBlock gfx_if_barback,x,y
+				UiDrawBlockRect gfx_bars,x+1,y+1,0,0,perc,5
 				If in_t500go Then sfx sfx_dig
 				If (gt-pc_gt)>=game_digtime Then
 					pc_typ=0:in_focus=0
@@ -91,11 +91,11 @@ Function focus_draw()
 			
 			;Process Fish
 			Case Cstate_pc_fish
-				bmpf_txt_c(set_scrx/2,35,sm$(179))
-				x=set_scrx/2-51:y=55
+				bmpf_txt_c(uiWidth/2,35,sm$(179))
+				x=uiWidth/2-51:y=55
 				perc=Float(Float(gt-pc_gt)/Float(game_fishtime))*100.
-				DrawBlock gfx_if_barback,x,y
-				DrawBlockRect gfx_bars,x+1,y+1,0,0,perc,5
+				UiDrawBlock gfx_if_barback,x,y
+				UiDrawBlockRect gfx_bars,x+1,y+1,0,0,perc,5
 				If (gt-pc_gt)>=game_fishtime Then
 					pc_typ=0:in_focus=0
 					game_fish()
@@ -103,11 +103,11 @@ Function focus_draw()
 				
 			;Process Custom
 			Case Cstate_pc_custom
-				bmpf_txt_c(set_scrx/2,35,in_pc_custom$)
-				x=set_scrx/2-51:y=55
+				bmpf_txt_c(uiWidth/2,35,in_pc_custom$)
+				x=uiWidth/2-51:y=55
 				perc=Float(Float(gt-pc_gt)/Float(in_pc_customt))*100.
-				DrawBlock gfx_if_barback,x,y
-				DrawBlockRect gfx_bars,x+1,y+1,0,0,perc,5
+				UiDrawBlock gfx_if_barback,x,y
+				UiDrawBlockRect gfx_bars,x+1,y+1,0,0,perc,5
 				If (gt-pc_gt)>=in_pc_customt Then
 					;Quit Process
 					pc_typ=0
@@ -115,7 +115,7 @@ Function focus_draw()
 					;Return to Menu
 					If in_pc_menu<>0 Then
 						m_menu=in_pc_menu
-						MoveMouse(in_pc_menu_x,in_pc_menu_y)
+						UiMoveMouse(in_pc_menu_x,in_pc_menu_y)
 						in_pc_menu=0
 					EndIf
 					;Event

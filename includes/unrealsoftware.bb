@@ -13,7 +13,6 @@ Function unrealsoftware()
 	PositionEntity logo,((set_scrx/2)*2)-set_scrx,-((set_scry/2)*2)+set_scry,set_scrx
 	EntityBlend logo,3
 	Local fade=0
-	Local ms
 	PositionEntity cam,0,0,0
 	
 	FlushKeys()
@@ -22,23 +21,18 @@ Function unrealsoftware()
 	
 	Repeat
 		
-		ms=MilliSecs()		
-		
 		If fade=0 Then
-			a#=a#+0.025
+			a#=a#+(0.025*f#)
 			If a#>2.5 Then fade=1
 		Else
-			a#=a#-0.025
+			a#=a#-(0.025*f#)
 			If a#<-0.5 Then Exit
 		EndIf
 		EntityAlpha logo,a#
 		RenderWorld()
 		
-		Flip
-				
-		While MilliSecs()-ms<20
-		 	Delay 1
-		Wend		
+		SimClockWaitFrame()				;Sets f# for the next frame
+		UiFlip
 		
 		If KeyDown(31) Then
 			a#=1.5 fade=0

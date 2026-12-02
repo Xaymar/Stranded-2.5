@@ -23,16 +23,23 @@ Function ha_inrange(h,range,class,typ=0)
 			EndIf
 		;Object
 		Case Cclass_object
-			For Tobject.Tobject=Each Tobject
+			;Only the regions the range touches (regions.bb)
+			Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(h,True),EntityZ(h,True),range)
+			While RegionCursorNext(rgnCursor)
+				Tobject.Tobject=rgnCursor\object
 				If Tobject\typ=typ Then
 					If EntityDistance(h,Tobject\h)<=range Then
 						c=c+1
 					EndIf
 				EndIf
-			Next
+			Wend
+			RegionCursorEnd(rgnCursor)
 		;Unit
 		Case Cclass_unit
-			For Tunit.Tunit=Each Tunit
+			;Only the regions the range touches (regions.bb)
+			rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(h,True),EntityZ(h,True),range)
+			While RegionCursorNext(rgnCursor)
+				Tunit.Tunit=rgnCursor\unit
 				If Tunit\typ=typ Then
 					If Tunit\health#>0. Then
 						If EntityDistance(h,Tunit\h)<=range Then
@@ -40,10 +47,14 @@ Function ha_inrange(h,range,class,typ=0)
 						EndIf
 					EndIf
 				EndIf
-			Next
+			Wend
+			RegionCursorEnd(rgnCursor)
 		;Item
 		Case Cclass_item
-			For Titem.Titem=Each Titem
+			;Only the regions the range touches (regions.bb)
+			rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,EntityX(h,True),EntityZ(h,True),range)
+			While RegionCursorNext(rgnCursor)
+				Titem.Titem=rgnCursor\item
 				If Titem\parent_class=0 Then
 					If Titem\typ=typ Then
 						If EntityDistance(h,Titem\h)<=range Then
@@ -51,16 +62,21 @@ Function ha_inrange(h,range,class,typ=0)
 						EndIf
 					EndIf
 				EndIf
-			Next
+			Wend
+			RegionCursorEnd(rgnCursor)
 		;Info
 		Case Cclass_info
-			For Tinfo.Tinfo=Each Tinfo
+			;Only the regions the range touches (regions.bb)
+			rgnCursor=RegionCursorBox(REGION_CLASS_INFO,EntityX(h,True),EntityZ(h,True),range)
+			While RegionCursorNext(rgnCursor)
+				Tinfo.Tinfo=rgnCursor\info
 				If Tinfo\typ=typ Then
 					If EntityDistance(h,Tinfo\h)<=range Then
 						c=c+1
 					EndIf
 				EndIf
-			Next
+			Wend
+			RegionCursorEnd(rgnCursor)
 		;State
 		Case Cclass_state
 			Local stateh
@@ -298,41 +314,61 @@ Function ha_freespace(x#,y#,z#,range=300,objects=1,units=1,items=1,infos=0)
 	PositionEntity h,x#,y#,z#
 	;Objects
 	If objects=1 Then
-		For Tobject.Tobject=Each Tobject
+		;Only the regions the range touches (regions.bb)
+		Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,x#,z#,range)
+		While RegionCursorNext(rgnCursor)
+			Tobject.Tobject=rgnCursor\object
 			If EntityDistance(h,Tobject\h)<range Then
 				FreeEntity h
+				RegionCursorEnd(rgnCursor)
 				Return 0
 			EndIf
-		Next
+		Wend
+		RegionCursorEnd(rgnCursor)
 	EndIf
 	;Units
 	If units=1 Then
-		For Tunit.Tunit=Each Tunit
+		;Only the regions the range touches (regions.bb)
+		rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,x#,z#,range)
+		While RegionCursorNext(rgnCursor)
+			Tunit.Tunit=rgnCursor\unit
 			If EntityDistance(h,Tunit\h)<range Then
 				FreeEntity h
+				RegionCursorEnd(rgnCursor)
 				Return 0
 			EndIf
-		Next
+		Wend
+		RegionCursorEnd(rgnCursor)
 	EndIf
 	;Items
 	If items=1 Then
-		For Titem.Titem=Each Titem
+		;Only the regions the range touches (regions.bb)
+		rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,x#,z#,range)
+		While RegionCursorNext(rgnCursor)
+			Titem.Titem=rgnCursor\item
 			If Titem\parent_mode=0 Then
 				If EntityDistance(h,Titem\h)<range Then
 					FreeEntity h
+					RegionCursorEnd(rgnCursor)
 					Return 0
 				EndIf
 			EndIf
-		Next
+		Wend
+		RegionCursorEnd(rgnCursor)
 	EndIf
 	;Infos
 	If infos=1 Then
-		For Tinfo.Tinfo=Each Tinfo
+		;Only the regions the range touches (regions.bb)
+		rgnCursor=RegionCursorBox(REGION_CLASS_INFO,x#,z#,range)
+		While RegionCursorNext(rgnCursor)
+			Tinfo.Tinfo=rgnCursor\info
 			If EntityDistance(h,Tinfo\h)<range Then
 				FreeEntity h
+				RegionCursorEnd(rgnCursor)
 				Return 0
 			EndIf
-		Next
+		Wend
+		RegionCursorEnd(rgnCursor)
 	EndIf
 	;Nothing
 	Return 1
@@ -513,6 +549,8 @@ Function ha_setpos(setph,classint,id,setpx$,setpy$,setpz$)
 			TCitem\phy_pause=0
 		EndIf
 	EndIf
+	;Region
+	RegionRefreshById(classint,id)
 	;Player Teleport Bug FIX
 	If classint=Cclass_unit Then
 		If id=g_player Then

@@ -29,8 +29,8 @@ Function getinput(gametimer=1)
 	Next
 	in_mxo=in_mx
 	in_myo=in_my
-	in_mx=MouseX()-uiActiveX			;Relative to the 2D origin in use (ui_layout.bb)
-	in_my=MouseY()-uiActiveY
+	in_mx=UiFromScreen(MouseX())-uiActiveX		;In interface pixels (ui_render.bb), relative to the 2D origin in use (ui_layout.bb)
+	in_my=UiFromScreen(MouseY())-uiActiveY
 	If in_mxo=in_mx And in_myo=in_my Then
 		If in_mpt=-1 Then in_mpt=ms
 	Else
@@ -47,7 +47,7 @@ Function getinput(gametimer=1)
 				If in_mdown(1)=0 Then
 					in_frapdown=0
 					If in_mrelease(1) Then
-						MoveMouse in_mxo,in_myo
+						UiMoveMouse in_mxo,in_myo
 					EndIf
 				Else
 					If in_frapdown<>0 Then
@@ -144,7 +144,7 @@ Function getinput(gametimer=1)
 		If in_sticktoslide=1 Then
 			in_sticktoslide=0
 			in_mrelease(1)=0
-			MoveMouse in_sticktoslidex,in_sticktoslidey
+			UiMoveMouse in_sticktoslidex,in_sticktoslidey
 			in_mx=in_sticktoslidex
 			in_my=in_sticktoslidey
 		EndIf
@@ -153,7 +153,7 @@ Function getinput(gametimer=1)
 		If in_sticktoslide=1 Then
 			in_sticktoslide=0
 			in_mrelease(1)=0
-			MoveMouse in_sticktoslidex,in_sticktoslidey
+			UiMoveMouse in_sticktoslidex,in_sticktoslidey
 			in_mx=in_sticktoslidex
 			in_my=in_sticktoslidey
 		EndIf
@@ -181,50 +181,9 @@ Function getinput(gametimer=1)
 	;Water Angle
 	in_wa#=(in_wa#+3.*f#) Mod 360
 	
-	;Timers
-	in_t50go=0
-	If ms-in_t50>=50 Then in_t50=ms:in_t50go=1
-	in_t100go=0
-	If ms-in_t100>=100 Then in_t100=ms:in_t100go=1
-	in_t500go=0
-	If ms-in_t500>=500 Then in_t500=ms:in_t500go=1
-	in_t1000go=0
-	in_t2000go=0
-	in_t3000go=0
-	in_t5000go=0
-	in_t10000go=0
-	If ms-in_t1000>=1000 Then
-		in_t1000=ms:in_t1000go=1
-		in_t2000=in_t2000+1
-		If in_t2000=2 Then in_t2000=0:in_t2000go=1
-		in_t3000=in_t3000+1
-		If in_t3000=3 Then in_t3000=0:in_t3000go=1
-		in_t5000=in_t5000+1
-		If in_t5000=5 Then in_t5000=0:in_t5000go=1
-		in_t10000=in_t10000+1
-		If in_t10000=10 Then in_t10000=0:in_t10000go=1
-	EndIf
-	
-	;Game Timer
-	If gametimer=1 Then
-		If lastms<>0 Then
-			gt=gt+(in_gtmod#*Float(ms-lastms))
-		EndIf
-	EndIf
-	
-	;Game Time Timer
-	in_gt20go=0
-	If gt-in_gt20>=20 Then in_gt20=gt:in_gt20go=1
-	in_gt50go=0
-	If gt-in_gt50>=50 Then in_gt50=gt:in_gt50go=1
-	in_gt100go=0
-	If gt-in_gt100>=100 Then in_gt100=gt:in_gt100go=1
-	in_gt500go=0
-	If gt-in_gt500>=500 Then in_gt500=gt:in_gt500go=1
-	in_gt1000go=0
-	If gt-in_gt1000>=1000 Then in_gt1000=gt:in_gt1000go=1
-	in_gt5000go=0
-	If gt-in_gt5000>=5000 Then in_gt5000=gt:in_gt5000go=1
+	;Timers (in_t*go every n ms) and game time (gt, in_gt*go), counted in ticks of the simulation clock (sim_clock.bb).
+	;The game advances them in its ticks instead (GameSimTick), so it passes 0 here.
+	SimClockFrameTimers(gametimer)
 	
 	;Statefx
 	If ms-in_statefxt>100 Then
@@ -244,7 +203,7 @@ Function endinput(tooltip=1,cursor=1,scripthelper=1)
 	If blackframe>0 Then
 		blackframe=blackframe-1
 		ClsColor 0,0,0
-		Cls
+		UiCls
 	EndIf
 	
 	;Tool Tip
@@ -252,8 +211,8 @@ Function endinput(tooltip=1,cursor=1,scripthelper=1)
 		If in_mpt>-1 Then
 			If ms-in_mpt>500 Then
 				If in_ttt$<>"" Then
-					Color 0,0,0
-					Rect in_ttx,in_tty,bmpf_len(in_ttt$,Cbmpf_tiny)+2,18,1
+					UiColor 0,0,0
+					UiRect in_ttx,in_tty,bmpf_len(in_ttt$,Cbmpf_tiny)+2,18,1
 					bmpf_txt(in_ttx+1,in_tty,in_ttt$,Cbmpf_tiny)
 				EndIf
 			EndIf
@@ -265,8 +224,8 @@ Function endinput(tooltip=1,cursor=1,scripthelper=1)
 		If m_section=Csection_editor Then
 			If m_menu=Cmenu_ed_scripts Then
 				If in_sh=1 Then					
-					Color 100,60,10
-					Rect in_sh_x,in_sh_y,bmpf_len(in_sh_txt$,Cbmpf_tiny)+4,18,1
+					UiColor 100,60,10
+					UiRect in_sh_x,in_sh_y,bmpf_len(in_sh_txt$,Cbmpf_tiny)+4,18,1
 					bmpf_txt(in_sh_x+3,in_sh_y,in_sh_txt$,Cbmpf_tiny)
 				EndIf
 			EndIf
@@ -278,11 +237,11 @@ Function endinput(tooltip=1,cursor=1,scripthelper=1)
 		If m_menu=Cmenu_if_items Or m_menu=Cmenu_if_exchange Then
 			If Ditem_iconh(in_dnd_typ)<>0 Then
 				If in_dnd_show=1 Then
-					DrawImage Ditem_iconh(in_dnd_typ),in_mx-in_dnd_pivotx-1,in_my-in_dnd_pivoty-1
+					UiDrawImage Ditem_iconh(in_dnd_typ),in_mx-in_dnd_pivotx-1,in_my-in_dnd_pivoty-1
 					;Drop (Inventory only)
 					If Not UiInWindow(in_mx,in_my) Then
 						If in_dnd_src=0 Then
-							DrawImage gfx_icons,in_mx+6,in_my-10,Cicon_x
+							UiDrawImage gfx_icons,in_mx+6,in_my-10,Cicon_x
 						EndIf
 					EndIf
 				Else
@@ -298,7 +257,7 @@ Function endinput(tooltip=1,cursor=1,scripthelper=1)
 	
 	;Cursor
 	If cursor Then
-		If in_cursorf>=0 Then DrawImage gfx_cursor(in_cursorf),in_mx,in_my	
+		If in_cursorf>=0 Then UiDrawImage gfx_cursor(in_cursorf),in_mx,in_my	
 	EndIf
 		
 	;Debug Outputs (FPS etc.)
@@ -312,8 +271,8 @@ Function endinput(tooltip=1,cursor=1,scripthelper=1)
 	EndIf
 	fpsf=fpsf+1
 	
-	;FPS Factor
-	calcfpsfactor()
+	;Wait for the next tick of the simulation clock (sets f# and the ticks of the next frame)
+	SimClockWaitFrame()
 	UiScreenEnd()
 End Function
 

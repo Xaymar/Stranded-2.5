@@ -21,31 +21,31 @@ Function seq_blend()
 	;CLS
 	If seq_cls=1 Then
 		ClsColor seq_cls_r,seq_cls_g,seq_cls_b
-		Cls
+		UiCls
 		ClsColor 0,0,0
 	EndIf
 	;Image
 	If seq_img<>0 Then
 		If seq_img_masked=1 Then
-			DrawImage seq_img,set_scrx/2,set_scry/2
+			UiDrawImage seq_img,uiWidth/2,uiHeight/2
 		Else
-			DrawBlock seq_img,set_scrx/2,set_scry/2
+			UiDrawBlock seq_img,uiWidth/2,uiHeight/2
 		EndIf
 	EndIf
 	;Draw Blend?
 	If Int(seq_blendp#)>0 Then
-		Color 0,0,0
+		UiColor 0,0,0
 		;Top Blend
-		Rect 0,0,set_scrx,seq_blendp#,1
+		UiRect 0,0,uiWidth,seq_blendp#,1
 		;Bottom Blend
-		Rect 0,set_scry-seq_blendp#,set_scrx,seq_blendp#,1
+		UiRect 0,uiHeight-seq_blendp#,uiWidth,seq_blendp#,1
 	EndIf
 	;Draw Messages
 	If m_section=Csection_game_sp Then 
 		If m_menu=Cmenu_if_movie
-			If seq_msg$(0,0)<>"" Then bmpf_txt_c(set_scrx/2,set_scry-50,seq_msg$(0,0),seq_msg$(0,1))
-			If seq_msg$(1,0)<>"" Then bmpf_txt_c(set_scrx/2,30,seq_msg$(1,0),seq_msg$(1,1))
-			If seq_msg$(2,0)<>"" Then bmpf_txt_c(set_scrx/2,set_scry/2-10,seq_msg$(2,0),seq_msg$(2,1))
+			If seq_msg$(0,0)<>"" Then bmpf_txt_c(uiWidth/2,uiHeight-50,seq_msg$(0,0),seq_msg$(0,1))
+			If seq_msg$(1,0)<>"" Then bmpf_txt_c(uiWidth/2,30,seq_msg$(1,0),seq_msg$(1,1))
+			If seq_msg$(2,0)<>"" Then bmpf_txt_c(uiWidth/2,uiHeight/2-10,seq_msg$(2,0),seq_msg$(2,1))
 		EndIf
 	EndIf
 End Function
@@ -84,7 +84,7 @@ Function seq_start()
 	seq_flw_class=0
 	;Image
 	If seq_img<>0 Then
-		FreeImage seq_img
+		UiFreeImage seq_img
 		seq_img=0
 	EndIf
 	;Old Seq Stuff
@@ -254,7 +254,7 @@ Function seq_update()
 					
 				;Image
 				Case "image"
-					If seq_img<>0 Then FreeImage seq_img
+					If seq_img<>0 Then UiFreeImage seq_img
 					If Tseq\txt$[0]="0" Or Tseq\txt$[0]="" Then
 						seq_img=0
 					Else
@@ -268,7 +268,7 @@ Function seq_update()
 				;itxt
 				Case "itxt"
 					If seq_img<>0 Then
-						SetBuffer ImageBuffer(seq_img)
+						UiSetBuffer ImageBuffer(seq_img)
 						Select Tseq\in[3]
 							;0 - left
 							Case 0
@@ -283,7 +283,7 @@ Function seq_update()
 							Default
 								con_add("seqimagetext invalid alignment (only 0,1,2 allowed)",Cbmpf_red)
 						End Select
-						SetBuffer BackBuffer()
+						UiSetBuffer BackBuffer()
 					EndIf
 				;Camfollow
 				Case "camfollow"

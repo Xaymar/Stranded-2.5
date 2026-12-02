@@ -10,7 +10,10 @@ Function ai_signal(class,id,mode,range=300)
 	Local target=parent_h(class,id)
 	If target<>0 Then
 		;Check Units
-		For Tunit.Tunit=Each Tunit
+		;Only the regions the range touches (regions.bb)
+		Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(target,True),EntityZ(target,True),range)
+		While RegionCursorNext(rgnCursor)
+			Tunit.Tunit=rgnCursor\unit
 			;Living?
 			If Tunit\health>0 Then
 				;In Range?
@@ -43,7 +46,8 @@ Function ai_signal(class,id,mode,range=300)
 				
 				EndIf
 			EndIf
-		Next
+		Wend
+		RegionCursorEnd(rgnCursor)
 	EndIf
 	;Uncache
 	TCunit.Tunit=oldunit
@@ -58,7 +62,10 @@ Function ai_typesignal(class,id,mode,typ,range=300)
 	Local target=parent_h(class,id)
 	If target<>0 Then
 		;Check Units
-		For Tunit.Tunit=Each Tunit
+		;Only the regions the range touches (regions.bb)
+		Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(target,True),EntityZ(target,True),range)
+		While RegionCursorNext(rgnCursor)
+			Tunit.Tunit=rgnCursor\unit
 			;Living?
 			If Tunit\health>0 Then
 				;Correct Type?
@@ -94,7 +101,8 @@ Function ai_typesignal(class,id,mode,typ,range=300)
 					EndIf
 				EndIf
 			EndIf
-		Next
+		Wend
+		RegionCursorEnd(rgnCursor)
 	EndIf
 	;Uncache
 	TCunit.Tunit=oldunit
@@ -109,7 +117,10 @@ Function ai_behavioursignal(class,id,mode,typ,range=300)
 	Local target=parent_h(class,id)
 	If target<>0 Then
 		;Check Units
-		For Tunit.Tunit=Each Tunit
+		;Only the regions the range touches (regions.bb)
+		Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(target,True),EntityZ(target,True),range)
+		While RegionCursorNext(rgnCursor)
+			Tunit.Tunit=rgnCursor\unit
 			;Living?
 			If Tunit\health>0 Then
 				;Correct Behaviour?
@@ -149,7 +160,8 @@ Function ai_behavioursignal(class,id,mode,typ,range=300)
 					EndIf
 				EndIf
 			EndIf
-		Next
+		Wend
+		RegionCursorEnd(rgnCursor)
 	EndIf
 	;Uncache
 	TCunit.Tunit=oldunit

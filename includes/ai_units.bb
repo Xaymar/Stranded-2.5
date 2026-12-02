@@ -351,7 +351,10 @@ Function ai_check(attitude=0,landcheck=1,centercheck=1)
 			;1 - Shy
 			Case 1
 				If TCunit\ai_mode<>ai_flee Then
-					For Tunit.Tunit=Each Tunit
+					;Only the regions the range touches (regions.bb)
+					Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(TCunit\h,True),EntityZ(TCunit\h,True),100)
+					While RegionCursorNext(rgnCursor)
+						Tunit.Tunit=rgnCursor\unit
 						If Tunit\id=g_player Then
 							If EntityDistance (Tunit\h,TCunit\h)<100 Then
 								ai_mode(ai_flee,10000)
@@ -359,7 +362,8 @@ Function ai_check(attitude=0,landcheck=1,centercheck=1)
 								TCunit\ai_target_id=g_player
 							EndIf
 						EndIf
-					Next
+					Wend
+					RegionCursorEnd(rgnCursor)
 				Else
 					TCunit\ai_duration=10000
 					TCunit\ai_timer=gt
