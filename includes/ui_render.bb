@@ -80,7 +80,7 @@ End Type
 ;### Make the camera and the mesh, once after Graphics3D
 Function UiRenderInit()
 	uiPivot=CreatePivot()
-	PositionEntity uiPivot,0,-20000,0		;Far below the world: the camera of the world (range 3000) never sees it
+	PositionEntity uiPivot,0,-40000,0		;Far below the world (camera range 3000) and away from the post camera (postfx.bb, -20000)
 	uiCamera=CreateCamera(uiPivot)
 	HideEntity uiCamera						;RenderWorld leaves it out, UiFlip draws it with RenderCamera
 	CameraProjMode uiCamera,2
