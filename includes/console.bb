@@ -10,6 +10,13 @@ Function console()
 	If KeyHit(41) Then con_toggle()
 	;Draw Console
 	If in_console=0 Then Return 0
+	;The console covers the whole screen, also when a window is open (ui_layout.bb)
+	UiScreenBegin()
+	ConsoleDraw()
+	UiScreenEnd()
+End Function
+
+Function ConsoleDraw()
 	UiTileBlock gfx_bg(1)
 	Tcon.Tcon=Last Tcon
 	If in_conscroll>0 Then
