@@ -724,8 +724,8 @@ Function gui_tb_scripthelper(txt$,col,x,y)
 		If Tsc\cmd$=cmd$ Then
 			in_sh=1
 			in_sh_txt$=Tsc\cmd$+Tsc\params$ ;+" ("+Tsc\groups$+")"
-			in_sh_x=x+20
-			in_sh_y=y-20
+			in_sh_x=x+20+uiActiveX		;Screen coordinates, endinput draws it
+			in_sh_y=y-20+uiActiveY
 			Exit
 		EndIf
 	Next

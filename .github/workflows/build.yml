@@ -104,9 +104,15 @@ jobs:
               unzip -q "$dl"/*"$ASSET" -d "$root"
               ;;
             *.pkg)
-              # Unpacked without installing it: the payload is the /usr/local prefix that the package would install.
+              # Unpacked without installing it. The prefix inside the payload has changed between nightlies
+              # (usr/local, .local/opt/blitzllvm), so the prefix is wherever bin/blitzcc is.
               pkgutil --expand-full "$dl"/*"$ASSET" "$RUNNER_TEMP/blitzllvm-pkg"
-              root=$(echo "$RUNNER_TEMP"/blitzllvm-pkg/*.pkg/Payload/usr/local)
+              compiler=$(find "$RUNNER_TEMP"/blitzllvm-pkg/*.pkg/Payload -path '*/bin/blitzcc' -type f | head -n 1)
+              if [ -z "$compiler" ]; then
+                echo "::error::The BlitzLLVM package '$ASSET' has no bin/blitzcc."
+                exit 1
+              fi
+              root=$(dirname "$(dirname "$compiler")")
               licenses="$root/share/licenses/blitzllvm"
               ;;
           esac

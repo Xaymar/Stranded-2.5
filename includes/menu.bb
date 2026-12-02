@@ -31,18 +31,14 @@ Function menu_set(menu,save=1)
 				
 			;Settings GFX
 			Case Cmenu_set_gfx
-				Select in_slider(0)
-					Case 0 set_scrx_c=800:set_scry_c=600
-					Case 1 set_scrx_c=1024:set_scry_c=768
-					Case 2 set_scrx_c=1152:set_scry_c=864
-					Case 3 set_scrx_c=1280:set_scry_c=960
-					Case 4 set_scrx_c=1600:set_scry_c=1200
-				End Select
-				Select in_slider(1)
-					Case 0 set_scrbit_c=16
-					Case 1 set_scrbit_c=24
-					Case 2 set_scrbit_c=32
-				End Select
+				;Display (display.bb)
+				windowModeChoice=WindowModeFromIndex(in_slider(1))
+				Local chosenMode.DisplayMode=DisplayModeAt(displayModeChoiceIndex)
+				If chosenMode<>Null Then
+					set_scrx_c=chosenMode\width
+					set_scry_c=chosenMode\height
+				EndIf
+				set_scrbit_c=32
 				set_viewrange=in_slider(2)
 				set_terrain=in_slider(3)
 				set_water=in_slider(4)
@@ -56,8 +52,8 @@ Function menu_set(menu,save=1)
 				set_hwmultitex=in_check(4)
 				set_mb=in_check(5)
 				set_mb_alpha#=Float(in_slider(8))/100.
-				;Reboot?
-				If set_scrx<>set_scrx_c Or set_scry<>set_scry_c Or set_scrbit<>set_scrbit_c Then
+				;Display changed? It is applied with OK
+				If set_scrx<>set_scrx_c Or set_scry<>set_scry_c Or windowMode<>windowModeChoice Then
 					set_reboot=1
 				Else
 					set_reboot=0
@@ -110,18 +106,12 @@ Function menu_set(menu,save=1)
 			
 		;Settings GFX
 		Case Cmenu_set_gfx
-			Select set_scrx_c
-				Case 800 in_slider(0)=0
-				Case 1024 in_slider(0)=1
-				Case 1152 in_slider(0)=2
-				Case 1280 in_slider(0)=3
-				Case 1600 in_slider(0)=4
-			End Select
-			Select set_scrbit_c
-				Case 16 in_slider(1)=0
-				Case 24 in_slider(1)=1
-				Case 32 in_slider(1)=2
-			End Select
+			;Display (display.bb)
+			in_slider(0)=0
+			in_slider(1)=WindowModeIndex(windowModeChoice)
+			RefreshDisplayModes(windowModeChoice)
+			displayModeListMode=windowModeChoice
+			displayModeChoiceIndex=DisplayModeIndex(set_scrx_c,set_scry_c)
 			in_slider(2)=set_viewrange
 			in_slider(3)=set_terrain
 			in_slider(4)=set_water
@@ -239,8 +229,8 @@ Function menu()
 		;Main
 		Case Cmenu_main
 			
-			;Title
-			DrawImage gfx_title,200+((set_scrx-200)/2),200
+			;Title, centered over the scene right of the buttons
+			DrawImage gfx_title,200+((set_scrx-200)/2),200+uiOriginY
 			
 			y=0
 			
@@ -338,15 +328,18 @@ Function menu()
 			EndIf
 			If gui_button(5,(set_scry)-50,sm$(4),1,Cicon_ok) Then
 				menu_set(Cmenu_main)
+				;New resolution or window mode: applied now (display.bb). Fullscreen never changes the mode of the display, so
+				;there is nothing a monitor could fail to show and no need to ask whether to keep it.
+				If set_reboot=1 Then
+					ApplyDisplayMode(set_scrx_c,set_scry_c,windowModeChoice)
+					set_reboot=0
+				EndIf
 				save_settings()
 				prepare_cache_viewranges()
-				;Reboot
-				If set_reboot=1 Then
-					menu_set(Cmenu_reboot)
-				EndIf
 			EndIf
 			
 			;Window
+			UiWindowBegin()
 			Select m_menu
 				;Controls
 				Case Cmenu_set_in
@@ -402,25 +395,13 @@ Function menu()
 					bmpf_txt(236+37,10,sm$(50))
 					DrawImage gfx_winbar,215,42
 					
-					;Resolution
-					bmpf_txt(236,63,sm$(76)+":")
-					gui_slider(636,63,4,0)
-					Select in_slider(0)
-						Case 0 bmpf_txt(436,63,"800x600")
-						Case 1 bmpf_txt(436,63,"1024x768")
-						Case 2 bmpf_txt(436,63,"1152x864")
-						Case 3 bmpf_txt(436,63,"1280x960")
-						Case 4 bmpf_txt(436,63,"1600x1200")
-					End Select
+					;Window Mode
+					bmpf_txt(236,63,StringOr$(sm$(205),"Window Mode")+":")
+					gui_slider(636,63,2,1)
+					bmpf_txt(436,63,WindowModeName$(WindowModeFromIndex(in_slider(1))))
 					
-					;Color Depth
-					bmpf_txt(236,83,sm$(77)+":")
-					gui_slider(636,83,2,1)
-					Select in_slider(1)
-						Case 0 bmpf_txt(436,83,"16 Bit")
-						Case 1 bmpf_txt(436,83,"24 Bit")
-						Case 2 bmpf_txt(436,83,"32 Bit")
-					End Select
+					;Resolution (the list depends on the window mode: a window can't be larger than the display)
+					MenuDisplayModeChooser(95)
 					
 					bmpf_txt(236,123,sm$(78)+":")
 					gui_slider(636,123,4,2)
@@ -557,29 +538,14 @@ Function menu()
 				
 					
 			End Select
+			UiWindowEnd()
 			
 		;Reboot
-		Case Cmenu_reboot
-			
-			If gui_button(5,(set_scry)-50,sm$(47),1,Cicon_ok) Then
-				m_performquit=1
-			EndIf
-			
-			;Window
-			DrawImage gfx_win,215,0
-			DrawImage gfx_icons,236,5,Cicon_options
-			bmpf_txt(236+37,10,sm$(120))
-			DrawImage gfx_winbar,215,42
-					
-			bmpf_txt(236,63,sm$(121))
-			bmpf_txt(236,63+20,sm$(122))
-			bmpf_txt(236,63+60,sm$(123))
-			bmpf_txt(236,63+80,sm$(124))
-			
 		;Singleplayer
 		Case Cmenu_sp
 			
 			;Window
+			UiWindowBegin()
 			DrawImage gfx_win,215,0
 			DrawImage gfx_icons,236,5,Cicon_options
 			bmpf_txt(236+37,10,sm$(42))
@@ -648,6 +614,8 @@ Function menu()
 				load_map("maps\"+loadtemp$+".s2","")
 			EndIf
 			
+			UiWindowEnd()
+			
 			;Buttons
 			If gui_button(5,5,sm$(5),loadtemp$<>"") Then
 				m_section=Csection_game_sp
@@ -662,6 +630,7 @@ Function menu()
 		Case Cmenu_sp_load
 			
 			;Window
+			UiWindowBegin()
 			DrawImage gfx_win,215,0
 			DrawImage gfx_icons,236,5,Cicon_load
 			bmpf_txt(236+37,10,sm$(154))
@@ -740,6 +709,8 @@ Function menu()
 				load_map("saves\"+loadtemp$+".sav","")
 			EndIf
 
+			UiWindowEnd()
+			
 			;Buttons
 			If gui_button(5,5,sm$(5),loadtemp$<>"") Then
 				m_section=Csection_game_sp
@@ -754,6 +725,7 @@ Function menu()
 		Case Cmenu_random
 			
 			;Window
+			UiWindowBegin()
 			DrawImage gfx_win,215,0
 			DrawImage gfx_icons,236,5,Cicon_all
 			bmpf_txt(236+37,10,sm$(41))
@@ -816,6 +788,8 @@ Function menu()
 				randommapcreate()
 			EndIf
 			
+			UiWindowEnd()
+			
 			;Buttons
 			If gui_button(5,5,sm$(5)) Then
 				load_randommap(in_opt(5))
@@ -827,18 +801,19 @@ Function menu()
 		;Multiplayer
 		Case Cmenu_mp
 			
-			;Window
-			DrawImage gfx_win,215,0
-			DrawImage gfx_icons,236,5,Cicon_options
-			bmpf_txt(236+37,10,sm$(125))
-			DrawImage gfx_winbar,215,42
-			
 			;Buttons
 			If gui_button(5,5,sm$(125)) Then menu_set(Cmenu_mp)
 			If gui_button(5,5+50,sm$(126),0) Then menu_set(Cmenu_mp_lan)
 			If gui_button(5,5+100,sm$(127)) Then menu_set(Cmenu_mp_create)
 			
 			If gui_button(5,(set_scry)-50,sm$(131),1,Cicon_x) Then menu_set(Cmenu_main)
+			
+			;Window
+			UiWindowBegin()
+			DrawImage gfx_win,215,0
+			DrawImage gfx_icons,236,5,Cicon_options
+			bmpf_txt(236+37,10,sm$(125))
+			DrawImage gfx_winbar,215,42
 			
 			;Scrolltext
 			bmpf_txt_scroll(236,60,in_usgn_msg$,0,740,in_usgn_msgscr#)
@@ -928,6 +903,8 @@ Function menu()
 				in_scr_scr=in_scr_scr+1
 			EndIf
 			
+			UiWindowEnd()
+			
 			;Update Net Stuff
 			If udp<>0 Then
 				usgn_update()
@@ -936,18 +913,19 @@ Function menu()
 		;Multiplayer Create Game
 		Case Cmenu_mp_create
 		
-			;Window
-			DrawImage gfx_win,215,0
-			DrawImage gfx_icons,236,5,Cicon_options
-			bmpf_txt(236+37,10,sm$(127))
-			DrawImage gfx_winbar,215,42
-			
 			;Buttons
 			If gui_button(5,5,sm$(125)) Then menu_set(Cmenu_mp)
 			If gui_button(5,5+50,sm$(126),0) Then menu_set(Cmenu_mp_lan)
 			If gui_button(5,5+100,sm$(127)) Then menu_set(Cmenu_mp_create)
 			
 			If gui_button(5,(set_scry)-50,sm$(131),1,Cicon_x) Then menu_set(Cmenu_main)
+			
+			;Window
+			UiWindowBegin()
+			DrawImage gfx_win,215,0
+			DrawImage gfx_icons,236,5,Cicon_options
+			bmpf_txt(236+37,10,sm$(127))
+			DrawImage gfx_winbar,215,42
 			
 			;Server Name
 			bmpf_txt(236,63,sm$(133)+":")
@@ -1001,6 +979,7 @@ Function menu()
 				menu_set(Cmenu_main)
 				usgn_hostserver(set_sv_port)
 			EndIf
+			UiWindowEnd()
 		
 						
 		;Credits
@@ -1188,4 +1167,31 @@ Function menu_keysettingscript(y,name$,id)
 			play(sfx_click)
 		EndIf
 	EndIf
+End Function
+
+;### Resolution of the graphics settings: the size in use, < and > to go through the list (display.bb)
+Function MenuDisplayModeChooser(y)
+	Local mode=WindowModeFromIndex(in_slider(1))
+	;Another window mode offers other resolutions: stay as close to the one picked as possible
+	If mode<>displayModeListMode Then
+		Local current.DisplayMode=DisplayModeAt(displayModeChoiceIndex)
+		Local width=set_scrx_c,height=set_scry_c
+		If current<>Null Then
+			width=current\width
+			height=current\height
+		EndIf
+		RefreshDisplayModes(mode)
+		displayModeListMode=mode
+		displayModeChoiceIndex=DisplayModeIndex(width,height)
+	EndIf
+	bmpf_txt(236,y,sm$(76)+":")
+	Local picked.DisplayMode=DisplayModeAt(displayModeChoiceIndex)
+	;Arrows first, the label after them: "1920x1080 (16:9, native)" is wider than the slider column
+	If gui_ibutton(436,y-8,Cicon_left,"",displayModeChoiceIndex>0) Then
+		displayModeChoiceIndex=displayModeChoiceIndex-1
+	EndIf
+	If gui_ibutton(436+37,y-8,Cicon_right,"",displayModeChoiceIndex<displayModeCount-1) Then
+		displayModeChoiceIndex=displayModeChoiceIndex+1
+	EndIf
+	If picked<>Null Then bmpf_txt(436+37+37+5,y,DisplayModeLabel$(picked\width,picked\height))
 End Function

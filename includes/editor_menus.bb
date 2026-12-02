@@ -6,6 +6,8 @@
 
 Function editor_menus()
 
+	;Every menu of the editor is a window (ui_layout.bb)
+	UiWindowBegin()
 	Select m_menu
 			
 		;Blank
@@ -2234,6 +2236,7 @@ Function editor_menus()
 			
 
 	End Select
+	UiWindowEnd()
 	
 End Function
 
