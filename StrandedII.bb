@@ -31,8 +31,10 @@ Const Cversion$="1.0.0.1"
 Include "includes\load_const.bb"			;Load Constants
 Include "includes\load_vars.bb"				;Load Vars
 Include "includes\load_commandline.bb"		;Load Commandline
+Include "includes\user_folders.bb"			;Folders of the user for settings, saves and caches
 Include "includes\load_functions.bb"		;Load Functions
 Include "includes\display.bb"				;Display Modes (before the settings, which fill its globals)
+Include "includes\transparency.bb"			;Order Independent Transparency and Soft Edges (before the settings)
 Include "includes\ui_layout.bb"			;Interface Layout for any Resolution
 Include "includes\load_settings.bb"			;Load Settings
 Include "includes\load_strings.bb"			;Load Strings
@@ -87,7 +89,7 @@ Include "includes\functions.bb"				;Functions
 Include "includes\ressources.bb"			;Ressources
 Include "includes\parentchild.bb"			;Parent/Child Stuff
 Include "includes\grasspread.bb"			;Grass Spread
-Include "includes\motionblur.bb"			;Motionblur
+Include "includes\postfx.bb"				;Post Processing (Motion Blur, Dive Wobble)
 
 Include "includes\menu.bb"					;Menu
 

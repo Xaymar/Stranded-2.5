@@ -7,6 +7,7 @@
 ;Graphics: the saved resolution and window mode, native fullscreen when there are none (see display.bb)
 ResolveStartDisplay()
 Graphics3D set_scrx,set_scry,DISPLAY_DEPTH,windowMode,True
+ApplyRenderQuality()
 UpdateUiLayout()
 
 ;Title + Pointer
@@ -35,6 +36,7 @@ NameEntity sceneRoot,"scene"
 ;Camera + Listener
 cam=CreateCamera(sceneRoot)
 CameraRange cam,1,3000
+CameraCulling cam,1					;Frustum culling of whole meshes by BlitzLLVM
 listener=SfxCreateListener(cam)
 camxz=CreatePivot(sceneRoot)
 
@@ -50,8 +52,7 @@ SeedRnd(MilliSecs())
 SetBuffer BackBuffer()
 
 ;Motionblur
-mb_setup()
+PostFxSetup()
 
 ;Check Directories
-If FileType("saves")<>2 Then CreateDir("saves")
 If FileType("maps")<>2 Then CreateDir("maps")

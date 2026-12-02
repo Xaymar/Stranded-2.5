@@ -52,6 +52,7 @@ Function menu_set(menu,save=1)
 				set_hwmultitex=in_check(4)
 				set_mb=in_check(5)
 				set_mb_alpha#=Float(in_slider(8))/100.
+				transparencyQuality=ValidTransparencyQuality(in_slider(9))
 				;Display changed? It is applied with OK
 				If set_scrx<>set_scrx_c Or set_scry<>set_scry_c Or windowMode<>windowModeChoice Then
 					set_reboot=1
@@ -125,6 +126,7 @@ Function menu_set(menu,save=1)
 			in_check(4)=set_hwmultitex
 			in_check(5)=set_mb
 			in_slider(8)=set_mb_alpha#*100.
+			in_slider(9)=transparencyQuality
 		;Settings SFX
 		Case Cmenu_set_sfx
 			in_slider(0)=set_musicvolume#*100.
@@ -209,10 +211,10 @@ Function menu()
 	
 	e_environment_update_water()
 	set_debug_rt_render=MilliSecs()
+	PostFxBegin()
 	RenderWorld()
+	PostFxEnd()
 	set_debug_rt_render=MilliSecs()-set_debug_rt_render
-	mb_update()
-	e_environment_water2dfx()
 	
 	;Update
 	cull()
@@ -459,6 +461,11 @@ Function menu()
 						Case 4 bmpf_txt(436,243,sm$(100))
 					End Select
 					
+					;Order Independent Transparency (transparency.bb)
+					bmpf_txt(236,263,StringOr$(sm$(210),"Transparency")+":")
+					gui_slider(636,263,1,9)
+					bmpf_txt(436,263,TransparencyQualityName$(in_slider(9)))
+					
 					bmpf_txt(236,283,sm$(101)+":")
 					gui_check(436,283,sm$(102),0)
 					gui_check(436,303,sm$(103),1)
@@ -645,7 +652,7 @@ Function menu()
 				j=j+1
 				If j>in_scr_scr Then
 					If gui_opt(236+5,200+i*20,Tsg\name$,j,0) Then
-						load_map_header("saves\"+Tsg\name$+".sav")
+						load_map_header(userFolders\saves$+Tsg\name$+".sav")
 					EndIf
 					i=i+1
 					If i>18 Then Exit
@@ -695,7 +702,7 @@ Function menu()
 			;Delete
 			If gui_ibutton(742,542-37,Cicon_x,sm$(189),loadtemp$<>"") Then
 				If gui_msgdecide(ss$(sm$(190),loadtemp$),Cbmpf_red,sm$(2),sm$(1)) Then
-					DeleteFile("saves\"+loadtemp$+".sav")
+					DeleteFile(userFolders\saves$+loadtemp$+".sav")
 					load_savegames()
 					in_scr_scr=0
 				EndIf
@@ -706,7 +713,7 @@ Function menu()
 				m_section=Csection_game_sp
 				m_menu=0
 				set_debug_testmap=0
-				load_map("saves\"+loadtemp$+".sav","")
+				load_map(userFolders\saves$+loadtemp$+".sav","")
 			EndIf
 
 			UiWindowEnd()
@@ -716,7 +723,7 @@ Function menu()
 				m_section=Csection_game_sp
 				m_menu=0
 				set_debug_testmap=0
-				load_map("saves\"+loadtemp$+".sav","")
+				load_map(userFolders\saves$+loadtemp$+".sav","")
 			EndIf
 			
 			If gui_button(5,(set_scry)-50,sm$(131),1,Cicon_x) Then menu_set(Cmenu_main)

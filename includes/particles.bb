@@ -422,6 +422,16 @@ Function p_add(x#,y#,z#,typ,size#=1.,a#=1.)
 			
 	End Select
 	
+	;Soft edges where particles meet the ground or walls (transparency.bb). Not for the overlays in front of the camera, the
+	;puddle decal lying just above the ground, or the entities of other things that are handed in (101 and up).
+	If Tp<>Null Then
+		Select typ
+			Case Cp_attack,Cp_debug,Cp_puddle,Cp_fade,Cp_seqfade,Cp_flash
+			Default
+				If typ<101 Then SoftEdgeSprite(Tp\h,size#)
+		End Select
+	EndIf
+	
 	TCp.Tp=Tp
 End Function
 

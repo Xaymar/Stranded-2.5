@@ -485,6 +485,8 @@ Function info_setupsprite(i.Tinfo)
 			If Int(i\strings[2])=1 Then
 				SpriteViewMode i\h,4
 			EndIf
+			;Soft edges (transparency.bb)
+			If i\floats[0]>i\floats[1] Then SoftEdgeSprite(i\h,i\floats[0]) Else SoftEdgeSprite(i\h,i\floats[1])
 			EntityAutoFade i\h,(500.*set_viewfac#),(500.*set_viewfac#)+300
 			;Create Handle in order to make info clickable (Editor only)
 			Local temp=i\h

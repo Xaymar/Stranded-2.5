@@ -440,8 +440,10 @@ Function save_map_image(mode$)
 			HideEntity Tinfo\h
 		Next
 	EndIf
-	RenderWorld()
-	GrabImage map_image,0,0
+	If PostFxRenderToImage(map_image)=False Then
+		RenderWorld()
+		GrabImage map_image,0,0
+	EndIf
 	;Resize Image
 	ResizeImage map_image,96,72
 	;Add Previewimage

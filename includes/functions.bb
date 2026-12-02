@@ -751,7 +751,7 @@ End Function
 Function screenshot(out=1)
 	Local id=1
 	Repeat
-		name$="screen_"+zerofill$(id,5)+".png"
+		name$=userFolders\screenshots$+"screen_"+zerofill$(id,5)+".png"
 		If FileType(name$)=0 Then
 			SaveBuffer(BackBuffer(),name$)
 			Exit

@@ -244,6 +244,7 @@ Function con_save()
 	name$="CON_D_"+CurrentDate()+"_T_"+CurrentTime()+".txt"
 	name$=Replace(name$," ","_")
 	name$=Replace(name$,":","_")
+	name$=userFolders\cache$+name$
 	stream=WriteFile(name$)
 	If stream<>0 Then
 		For Tcon.Tcon=Each Tcon

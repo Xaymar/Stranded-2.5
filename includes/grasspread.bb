@@ -30,6 +30,7 @@ Function grass_map()
 			EntityColor grass_h(x,y),0,200,0
 			EntityAutoFade grass_h(x,y),fade_start,grass_dist*(grass_c/2)
 			EntityAlpha grass_h(x,y),alpha
+			EntityDepthFade grass_h(x,y),DEPTH_FADE_MODEL	;Soft where the grass meets the ground (transparency.bb)
 			EntityTexture grass_h(x,y),gfx_grasspreadtex
 			HideEntity grass_h(x,y)
 		Next
@@ -139,12 +140,7 @@ Function grass_spread()
 						If grass_rgb(gcx,gcy,3)=1 Then
 							;Assign Color
 							EntityColor grass_h(x,y),grass_rgb(gcx,gcy,0),grass_rgb(gcx,gcy,1),grass_rgb(gcx,gcy,2)
-							;In View?
-							If EntityInView(grass_h(x,y),cam) Then
-								ShowEntity(grass_h(x,y))
-							Else
-								HideEntity(grass_h(x,y))
-							EndIf
+							ShowEntity(grass_h(x,y))
 						Else
 							HideEntity(grass_h(x,y))
 						EndIf
@@ -171,12 +167,7 @@ Function grass_spread()
 						If gcx>=0 And gcx<=grass_mapsize And gcy>=0 And gcy<=grass_mapsize Then
 							;Show?
 							If grass_rgb(gcx,gcy,3)=1 Then
-								;In View?
-								If EntityInView(grass_h(x,y),cam) Then
-									ShowEntity(grass_h(x,y))
-								Else
-									HideEntity(grass_h(x,y))
-								EndIf
+								ShowEntity(grass_h(x,y))
 							Else
 								HideEntity(grass_h(x,y))
 							EndIf

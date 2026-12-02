@@ -647,7 +647,6 @@ Dim grass_h(grass_c,grass_c)				;Grass Handles
 ;############################################ MOTIONBLUR (mb_)
 
 Global mb_sprite							;Motionblur Sprite
-Global mb_tex								;Motionblur Texture
 
 
 ;############################################ GAME (g_)

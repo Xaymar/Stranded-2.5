@@ -46,6 +46,7 @@ Function set_item(id=-1,typ,x#=0,y#=0,z#=0,count=1,silent=0)
 	If Ditem_fx(typ)<>0 Then EntityFX h,Ditem_fx(typ)
 	If Ditem_autofade(typ)<>0 Then EntityAutoFade h,Float(Ditem_autofade(typ))*set_viewfac#,(Float(Ditem_autofade(typ))*set_viewfac#)+50
 	EntityAlpha h,Ditem_alpha#(typ)
+	EntityDepthFade h,DEPTH_FADE_MODEL	;Soft edges for see-through items (transparency.bb)
 	If Ditem_shininess#(typ)>0.0 EntityShininess h,Ditem_shininess#(typ)
 	If Ditem_blend(typ)<>0 Then EntityBlend h,Ditem_blend(typ)
 	

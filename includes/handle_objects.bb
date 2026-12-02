@@ -37,6 +37,7 @@ Function set_object(id=-1,typ,x#,z#,yaw#=0)
 	range=Float(Float(Dobject_autofade(typ))*set_viewfac#)
 	If Dobject_autofade(typ)<>0 Then EntityAutoFade h,range,range+300
 	EntityAlpha h,Dobject_alpha#(typ)
+	EntityDepthFade h,DEPTH_FADE_MODEL	;Soft edges for see-through objects (transparency.bb)
 	Tobject\alpha#=Dobject_alpha#(typ)
 	If Dobject_shininess#(typ)>0.0 EntityShininess h,Dobject_shininess#(typ)
 	Tobject\windsway#=Rand(0,360)

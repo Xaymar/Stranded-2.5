@@ -17,6 +17,8 @@ Const WINDOW_FRAME_WIDTH=16				;Room a window with a border needs around its pic
 Const WINDOW_FRAME_HEIGHT=80			;also the title bar and a taskbar (BlitzLLVM can't tell the usable area of a display)
 Const DISPLAY_MIN_WIDTH=800				;The interface is laid out for at least this
 Const DISPLAY_MIN_HEIGHT=600
+Const RENDER_DITHER=1					;Dither: noise instead of bands in gradients (sky, fog)
+Const RENDER_ANTIALIAS=2				;AntiAlias: SMAA T2x on what the cameras draw to the BackBuffer
 
 Global windowMode=WINDOW_MODE_FULLSCREEN	;The window mode in use
 Global windowModeChoice=WINDOW_MODE_FULLSCREEN	;The window mode picked in the settings, applied with them
@@ -242,7 +244,17 @@ Function ApplyDisplayMode(width,height,mode)
 	set_scry=height
 	set_scrbit=DISPLAY_DEPTH
 	windowMode=mode
+	ApplyRenderQuality()
 	RebuildScreenResources()
+End Function
+
+
+;### Dither and AntiAlias for the 3D picture
+;Graphics3D with keep=True keeps both, but without keep it resets them, so they are set after every call. AntiAlias leaves 2D
+;drawing alone; Dither applies to the whole shown picture until the interface is drawn into a texture of its own.
+Function ApplyRenderQuality()
+	Dither RENDER_DITHER
+	AntiAlias RENDER_ANTIALIAS
 End Function
 
 
@@ -251,10 +263,8 @@ Function RebuildScreenResources()
 	SetBuffer BackBuffer()
 	HidePointer()
 	CreateScreenImages()
-	;Motion blur
-	If mb_sprite<>0 Then FreeEntity mb_sprite:mb_sprite=0
-	If mb_tex<>0 Then FreeTexture mb_tex:mb_tex=0
-	mb_setup()
+	;Post processing (motion blur, dive wobble)
+	PostFxSetup()
 	;Lens flares
 	LayoutLensflares()
 	;Interface positions
