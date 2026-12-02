@@ -16,7 +16,8 @@
 
 Const UI_BASE_WIDTH#=1920.0				;The screen size that is drawn without scaling
 Const UI_BASE_HEIGHT#=1080.0
-Const UI_DEPTH_NEAR#=1.0				;Range of the interface camera
+Const UI_DEPTH_NEAR#=10.0				;Range of the interface camera (CameraZoom is at least 0.001, so the near plane has
+										;to be far enough that 2*near/width stays above that on wide screens)
 Const UI_DEPTH_FAR#=1000.0
 Const UI_MAX_QUADS=200000				;Quads that get a depth of their own in one frame (more share the nearest one)
 Const UI_QUAD_BYTES=56					;A quad in a batch bank: 4 corners (8 floats), depth, u0,v0,u1,v1, color
@@ -28,7 +29,7 @@ Global uiWidth=800						;Size of the screen in interface pixels
 Global uiHeight=600
 Global uiPivot							;Far below the world, holds the camera and the quads
 Global uiCamera
-Global uiCanvas							;Interface pixel 0,0 at the top left of the screen, scaled by uiScale
+Global uiCanvas							;Interface pixel 0,0 at the top left of the screen
 Global uiMesh							;One surface per texture
 Global uiDrawIndex						;Quads drawn this frame, gives each its depth
 Global uiFrame							;Frames since the start
@@ -114,7 +115,11 @@ Function UiRenderResize()
 	CameraViewport uiCamera,0,0,set_scrx,set_scry
 	CameraZoom uiCamera,2.0*UI_DEPTH_NEAR/Float(set_scrx)
 	PositionEntity uiCanvas,-Float(set_scrx)/2.0,Float(set_scry)/2.0,0
-	ScaleEntity uiCanvas,uiScale,uiScale,1
+	;The scale goes into the vertices (UiBuildSurfaces): a scaled canvas loses quads near the edges of the screen
+	Local batch.UiBatch
+	For batch=Each UiBatch
+		batch\dirty=1
+	Next
 End Function
 
 
@@ -373,7 +378,7 @@ End Function
 ;### Build the surfaces whose quads changed
 Function UiBuildSurfaces()
 	Local batch.UiBatch,i,offset,v,bank,surface,argb
-	Local r#,g#,b#,z#,u0#,v0#,u1#,v1#
+	Local r#,g#,b#,z#,u0#,v0#,u1#,v1#,scale#=uiScale
 	For batch=Each UiBatch
 		If batch\dirty Or batch\count<>batch\built Then
 			surface=batch\surface
@@ -388,14 +393,14 @@ Function UiBuildSurfaces()
 				r#=Float((argb Shr 16) And 255)
 				g#=Float((argb Shr 8) And 255)
 				b#=Float(argb And 255)
-				;Y of the interface points down, the one of the canvas up
-				v=AddVertex(surface,PeekFloat(bank,offset),-PeekFloat(bank,offset+4),z,u0,v0)
+				;In pixels of the screen; Y of the interface points down, the one of the canvas up
+				v=AddVertex(surface,PeekFloat(bank,offset)*scale,-PeekFloat(bank,offset+4)*scale,z,u0,v0)
 				VertexColor surface,v,r,g,b
-				AddVertex(surface,PeekFloat(bank,offset+8),-PeekFloat(bank,offset+12),z,u1,v0)
+				AddVertex(surface,PeekFloat(bank,offset+8)*scale,-PeekFloat(bank,offset+12)*scale,z,u1,v0)
 				VertexColor surface,v+1,r,g,b
-				AddVertex(surface,PeekFloat(bank,offset+16),-PeekFloat(bank,offset+20),z,u1,v1)
+				AddVertex(surface,PeekFloat(bank,offset+16)*scale,-PeekFloat(bank,offset+20)*scale,z,u1,v1)
 				VertexColor surface,v+2,r,g,b
-				AddVertex(surface,PeekFloat(bank,offset+24),-PeekFloat(bank,offset+28),z,u0,v1)
+				AddVertex(surface,PeekFloat(bank,offset+24)*scale,-PeekFloat(bank,offset+28)*scale,z,u0,v1)
 				VertexColor surface,v+3,r,g,b
 				AddTriangle surface,v,v+1,v+2
 				AddTriangle surface,v,v+2,v+3
