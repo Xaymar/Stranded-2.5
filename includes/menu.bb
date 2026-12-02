@@ -676,7 +676,7 @@ Function menu()
 				j=j+1
 				If j>in_scr_scr Then
 					If gui_opt(236+5,200+i*20,Tsg\name$,j,0) Then
-						load_map_header("saves\"+Tsg\name$+".sav")
+						load_map_header(userFolders\saves$+Tsg\name$+".sav")
 					EndIf
 					i=i+1
 					If i>18 Then Exit
@@ -726,7 +726,7 @@ Function menu()
 			;Delete
 			If gui_ibutton(742,542-37,Cicon_x,sm$(189),loadtemp$<>"") Then
 				If gui_msgdecide(ss$(sm$(190),loadtemp$),Cbmpf_red,sm$(2),sm$(1)) Then
-					DeleteFile("saves\"+loadtemp$+".sav")
+					DeleteFile(userFolders\saves$+loadtemp$+".sav")
 					load_savegames()
 					in_scr_scr=0
 				EndIf
@@ -737,7 +737,7 @@ Function menu()
 				m_section=Csection_game_sp
 				m_menu=0
 				set_debug_testmap=0
-				load_map("saves\"+loadtemp$+".sav","")
+				load_map(userFolders\saves$+loadtemp$+".sav","")
 			EndIf
 
 			;Buttons
@@ -745,7 +745,7 @@ Function menu()
 				m_section=Csection_game_sp
 				m_menu=0
 				set_debug_testmap=0
-				load_map("saves\"+loadtemp$+".sav","")
+				load_map(userFolders\saves$+loadtemp$+".sav","")
 			EndIf
 			
 			If gui_button(5,(set_scry)-50,sm$(131),1,Cicon_x) Then menu_set(Cmenu_main)

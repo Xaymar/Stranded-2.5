@@ -8,7 +8,7 @@
 Function load_settings()
 	;Controls
 	Dim in_keys(20)
-	Local stream=ReadFile("sys\controls.cfg")
+	Local stream=ReadFile(UserFile$(userFolders\config$+"controls.cfg","sys\controls.cfg"))
 	If stream=0 Then
 		;Failed? Set Defaults!
 		set_msens#=0.2
@@ -27,7 +27,7 @@ Function load_settings()
 	EndIf
 	;Scriptcontrols
 	Dim game_scriptkey(20)
-	stream=ReadFile("sys\scriptcontrols.cfg")
+	stream=ReadFile(UserFile$(userFolders\config$+"scriptcontrols.cfg","sys\scriptcontrols.cfg"))
 	If stream<>0 Then
 		ReadLine(stream)
 		For i=0 To 20
@@ -36,7 +36,7 @@ Function load_settings()
 		CloseFile(stream)
 	EndIf
 	;Settings
-	stream=ReadFile("sys\settings.cfg")
+	stream=ReadFile(UserFile$(userFolders\config$+"settings.cfg","sys\settings.cfg"))
 	If stream=0 Then
 		;Failed? Set Defaults!
 		set_scrx=800
@@ -97,8 +97,8 @@ load_settings()
 ;### Save Settings
 Function save_settings()
 	;Controls
-	Local stream=WriteFile("sys\controls.cfg")
-	If stream=0 Then RuntimeError("Unable to write sys\controls.cfg")
+	Local stream=WriteFile(userFolders\config$+"controls.cfg")
+	If stream=0 Then RuntimeError("Unable to write "+userFolders\config$+"controls.cfg")
 	WriteLine(stream,"### "+set_moddir$+" Control Settings (Warning: Editing this File may cause Errors)")
 	For i=0 To 20
 		WriteShort(stream,in_keys(i))
@@ -109,8 +109,8 @@ Function save_settings()
 	CloseFile(stream)
 	;Scriptcontrols
 	If game_scriptkeys>0 Then
-		stream=WriteFile("sys\scriptcontrols.cfg")
-		If stream=0 Then RuntimeError("Unable to write sys\scriptcontrols.cfg")
+		stream=WriteFile(userFolders\config$+"scriptcontrols.cfg")
+		If stream=0 Then RuntimeError("Unable to write "+userFolders\config$+"scriptcontrols.cfg")
 		WriteLine(stream,"### "+set_moddir$+" Script Control Settings (Warning: Editing this File may cause Errors)")
 		For i=0 To 20
 			WriteShort(stream,game_scriptkey(i))
@@ -118,8 +118,8 @@ Function save_settings()
 		CloseFile(stream)
 	EndIf
 	;Settings
-	stream=WriteFile("sys\settings.cfg")
-	If stream=0 Then RuntimeError("Unable to write sys\settings.cfg")
+	stream=WriteFile(userFolders\config$+"settings.cfg")
+	If stream=0 Then RuntimeError("Unable to write "+userFolders\config$+"settings.cfg")
 	WriteLine(stream,"### "+set_moddir$+" Settings (Warning: Editing this File may cause Errors)")
 	WriteLine(stream,set_scrx_c)
 	WriteLine(stream,set_scry_c)

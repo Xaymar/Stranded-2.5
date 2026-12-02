@@ -20,7 +20,7 @@ This repository starts from that release: the source code of Stranded II 1.0.0.1
 | `StrandedII.bb` | The main source file, which includes everything else.
 | `includes/` | The game, the editor, the GUI, the loaders and the scripting language. `includes/ai/` holds the AI behaviors of the units.
 | `core/` | Templates for new maps, games and models, and the lists of script commands and events.
-| `mods/Stranded II/` | The game data of the default mod: models and textures (`gfx/`), sounds (`sfx/`), skies, sprites, maps, saves, the tutorial and the definitions in `sys/` (objects, units, items, combinations, strings and settings).
+| `mods/Stranded II/` | The game data of the default mod: models and textures (`gfx/`), sounds (`sfx/`), skies, sprites, maps, the tutorial and the definitions in `sys/` (objects, units, items, combinations, strings and the default settings).
 |===
 
 == Building and running
@@ -38,6 +38,21 @@ blitzcc -o build/StrandedII StrandedII.bb   # only build build/StrandedII.exe
 ----
 
 An executable built with `-o` uses its own folder as the game folder, so either move it into the root of the repository or start it with `-inbb` from there. The port to BlitzLLVM is in progress, so not everything may work yet.
+
+=== Where the game keeps your files
+
+The game doesn't write into its own folder, which may not be writable once it is installed. It uses the folders of the user that BlitzLLVM's `SystemProperty$` names, below `Stranded 2.5/<mod>/` (such as `Stranded 2.5/Stranded II/`):
+
+[cols="1,2,2,2,3"]
+|===
+| Folder | Windows | Linux | macOS | What
+
+| Settings | `%LOCALAPPDATA%` | `$XDG_CONFIG_HOME` or `~/.config` | `~/Library/Application Support` | `settings.cfg`, `controls.cfg`, `scriptcontrols.cfg` and the recently opened maps of the editor. Stays on this machine.
+| Data | `%APPDATA%` | `$XDG_DATA_HOME` or `~/.local/share` | `~/Library/Application Support` | `saves/` and `screenshots/`. Roams with the user on Windows.
+| Cache | `%USERPROFILE%\AppData\LocalLow` | `$XDG_CACHE_HOME` or `~/.cache` | `~/Library/Caches` | Rendered icons, the loading progress, `debug.txt` and saved console output. Can be deleted.
+|===
+
+Settings that haven't been saved yet are read from `sys/` of the mod, which holds the defaults. Saved games of older versions are moved from `saves/` of the mod into the data folder on the first start. Maps stay in `maps/` of the mod, since the editor, scripts and multiplayer address them there. With a BlitzLLVM older than the 2026-12-02 nightly, which doesn't know these folders, the game writes into the mod folder as before.
 
 === With the original Blitz3D
 
@@ -62,7 +77,7 @@ You need Blitz3D 1.98 or higher; the demo version can't compile it. Blitz3D has 
 
 Objects, units and items show a 40×40 icon in the inventory, the editor and other menus. The `icon=` line of a definition in `sys/*.inf` names the picture to use, and every hand-made icon of the default mod is kept that way.
 
-When a definition has a `model=` but no `icon=` line, or its icon file doesn't exist, the game renders the icon from the model while it loads. It poses the model at an angle from above and in front, turns long, flat models such as tools diagonally, and crops the picture to what is visible. Rendered icons are cached as lossless WebP files in `sys/gfx/iconcache/` of the mod, and are rendered again when the model file or the size, color, `fx`, `alpha`, `shine` or `blend` of the definition changes. Deleting the folder renders them all again on the next start.
+When a definition has a `model=` but no `icon=` line, or its icon file doesn't exist, the game renders the icon from the model while it loads. It poses the model at an angle from above and in front, turns long, flat models such as tools diagonally, and crops the picture to what is visible. Rendered icons are cached as lossless WebP files in `iconcache/` of the cache folder (see <<Where the game keeps your files>>), and are rendered again when the model file or the size, color, `fx`, `alpha`, `shine` or `blend` of the definition changes. Deleting the folder renders them all again on the next start.
 
 == License and credits
 

@@ -58,7 +58,9 @@ bmpf_loadscreen(s$(1),8)
 ;### Icons
 Global gfx_icons=load_animimage("sys\gfx\icons.webp",32,32,100)
 Global gfx_icons_passive
-If  FileType("sys\gfx\icons_passive.webp")<>1 Then
+;Mods without their own grayed out icons get them made once and kept in the cache
+Local iconsPassiveFile$=UserFile$(image_path$("sys\gfx\icons_passive.webp"),userFolders\cache$+"icons_passive.webp")
+If FileType(iconsPassiveFile$)<>1 Then
 	gfx_icons_passive=CreateImage(32,32,100)
 	tempimg=CreateImage(32*100,32)
 	For i=0 To 99
@@ -93,10 +95,10 @@ If  FileType("sys\gfx\icons_passive.webp")<>1 Then
 		SetBuffer ImageBuffer(tempimg)
 		DrawBlock gfx_icons_passive,i*32,0,i
 	Next
-	SaveImage(tempimg,"sys\gfx\icons_passive.webp",0,"lossless")
+	SaveImage(tempimg,userFolders\cache$+"icons_passive.webp",0,"lossless")
 	FreeImage tempimg
 Else
-	gfx_icons_passive=load_animimage("sys\gfx\icons_passive.webp",32,32,100)
+	gfx_icons_passive=load_animimage(iconsPassiveFile$,32,32,100)
 EndIf
 MaskImage gfx_icons_passive,255,0,255
 Global gfx_defaulticon=load_image("sys\gfx\defaulticon.webp",0)

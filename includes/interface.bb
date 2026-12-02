@@ -337,7 +337,7 @@ Function interface()
 							EndIf
 						Next
 						If loadtemp$<>"" Then
-							load_map("saves\"+loadtemp$+".sav","")
+							load_map(userFolders\saves$+loadtemp$+".sav","")
 							m_menu=0
 							set_debug_testmap=0
 						EndIf
@@ -353,7 +353,7 @@ Function interface()
 					If m_menu=Cmenu_if_savegame Then
 						loadtemp$=in_input$(0)
 						If loadtemp$<>"" Then
-							save_map("saves\"+loadtemp$+".sav","sav","")
+							save_map(userFolders\saves$+loadtemp$+".sav","sav","")
 							m_menu=0
 						EndIf
 					Else
@@ -832,7 +832,7 @@ Function interface()
 						j=j+1
 						If j>in_scr_scr Then
 							If gui_opt(236+5,200+i*20,Tsg\name$,j,0) Then
-								load_map_header("saves\"+Tsg\name$+".sav")
+								load_map_header(userFolders\saves$+Tsg\name$+".sav")
 							EndIf
 							i=i+1
 							If i>18 Then Exit
@@ -882,7 +882,7 @@ Function interface()
 					;Delete
 					If gui_ibutton(742,542-37,Cicon_x,sm$(189),loadtemp$<>"") Then
 						If gui_msgdecide(ss$(sm$(190),loadtemp$),Cbmpf_red,sm$(2),sm$(1)) Then
-							DeleteFile("saves\"+loadtemp$+".sav")
+							DeleteFile(userFolders\saves$+loadtemp$+".sav")
 							load_savegames()
 							in_scr_scr=0
 						EndIf
@@ -890,7 +890,7 @@ Function interface()
 					
 					;Load
 					If gui_ibutton(742,542,Cicon_load,sm$(154),loadtemp$<>"") Then
-						load_map("saves\"+loadtemp$+".sav","")
+						load_map(userFolders\saves$+loadtemp$+".sav","")
 						m_menu=0
 						set_debug_testmap=0
 					EndIf
@@ -914,7 +914,7 @@ Function interface()
 							matched=1
 							If in_opt(0)<>i Then
 								in_opt(0)=i
-								load_map_header("saves\"+Tsg\name$+".sav")
+								load_map_header(userFolders\saves$+Tsg\name$+".sav")
 							EndIf
 						EndIf
 					Next
@@ -931,7 +931,7 @@ Function interface()
 						j=j+1
 						If j>in_scr_scr Then
 							If gui_opt(236+5,200+i*20,Tsg\name$,j,0) Then
-								load_map_header("saves\"+Tsg\name$+".sav")
+								load_map_header(userFolders\saves$+Tsg\name$+".sav")
 								in_input$(0)=Tsg\name$
 							EndIf
 							i=i+1
@@ -988,7 +988,7 @@ Function interface()
 					;Delete
 					If gui_ibutton(742,542-37,Cicon_x,sm$(189),in_opt(0)<>0) Then
 						If gui_msgdecide(ss$(sm$(190),loadtemp$),Cbmpf_red,sm$(2),sm$(1)) Then
-							DeleteFile("saves\"+loadtemp$+".sav")
+							DeleteFile(userFolders\saves$+loadtemp$+".sav")
 							load_savegames()
 							in_scr_scr=0
 						EndIf
@@ -996,7 +996,7 @@ Function interface()
 					
 					;Save
 					If gui_ibutton(742,542,Cicon_save,sm$(155),loadtemp$<>"") Then
-						save_map("saves\"+loadtemp$+".sav","sav","")
+						save_map(userFolders\saves$+loadtemp$+".sav","sav","")
 						m_menu=0
 					EndIf
 					

@@ -99,5 +99,4 @@ SetBuffer BackBuffer()
 mb_setup()
 
 ;Check Directories
-If FileType("saves")<>2 Then CreateDir("saves")
 If FileType("maps")<>2 Then CreateDir("maps")

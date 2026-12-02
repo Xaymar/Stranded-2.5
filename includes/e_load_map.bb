@@ -660,13 +660,13 @@ Function load_savegames(loadfirst=1)
 		Delete Tsg
 	Next
 	;Find
-	Local dir=ReadDir("saves")
+	Local dir=ReadDir(userFolders\saves$)
 	Local file$
 	If dir<>0 Then
 		Repeat
 			file$=NextFile(dir)
 			If file$="" Then Exit
-			If FileType("saves\"+file$)=1 Then
+			If FileType(userFolders\saves$+file$)=1 Then
 				If Right(file$,4)=".sav" Then
 					Tsg.Tsg=New Tsg
 					Tsg\name$=Left(file$,Len(file$)-4)
@@ -681,7 +681,7 @@ Function load_savegames(loadfirst=1)
 	If loadfirst Then
 		If map_image<>0 Then FreeImage map_image
 		For Tsg.Tsg=Each Tsg
-			load_map_header("saves\"+Tsg\name$+".sav")
+			load_map_header(userFolders\saves$+Tsg\name$+".sav")
 			in_opt(0)=1
 			in_input$(0)=""
 			Return
@@ -864,7 +864,7 @@ Function load_recent(add$="")
 	Next
 	Local update=0
 	Local limit=0
-	Local file=ReadFile("sys/recent.cache")
+	Local file=ReadFile(UserFile$(userFolders\config$+"recent.cache","sys\recent.cache"))
 	If file<>0 Then
 		;Add
 		If add$<>"" Then
@@ -896,7 +896,7 @@ Function load_recent(add$="")
 	;Write
 	If update=1 Then
 		limit=0
-		file=WriteFile("sys/recent.cache")
+		file=WriteFile(userFolders\config$+"recent.cache")
 		If file<>0 Then
 			For Trecent.Trecent=Each Trecent
 				limit=limit+1

@@ -141,10 +141,10 @@ End Function
 ;### Debug Log
 Function dlog(txt$)
 	Local stream
-	If FileType(set_rootdir$+"debug.txt")<>1 Then
-		stream=WriteFile(set_rootdir$+"debug.txt")
+	If FileType(userFolders\cache$+"debug.txt")<>1 Then
+		stream=WriteFile(userFolders\cache$+"debug.txt")
 	Else
-		stream=OpenFile(set_rootdir$+"debug.txt")
+		stream=OpenFile(userFolders\cache$+"debug.txt")
 	EndIf
 	If stream<>0 Then
 		WriteLine stream,txt$
