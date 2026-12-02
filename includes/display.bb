@@ -12,6 +12,7 @@ Const WINDOW_MODE_FULLSCREEN=1			;Borderless over the whole primary display, the
 Const WINDOW_MODE_WINDOW=2				;A window with a border
 Const WINDOW_MODE_BORDERLESS=4			;A window without a border
 
+Const DISPLAY_DEPTH=30					;R10G10B10A2 buffers: less banding in skies and fog than 8 bits per channel
 Const DISPLAY_MIN_WIDTH=800				;The interface is laid out for at least this
 Const DISPLAY_MIN_HEIGHT=600
 
@@ -221,7 +222,7 @@ Function ResolveStartDisplay()
 	EndIf
 	If set_scrx<DISPLAY_MIN_WIDTH Then set_scrx=DISPLAY_MIN_WIDTH
 	If set_scry<DISPLAY_MIN_HEIGHT Then set_scry=DISPLAY_MIN_HEIGHT
-	set_scrbit=32
+	set_scrbit=DISPLAY_DEPTH
 	set_scrx_c=set_scrx
 	set_scry_c=set_scry
 	set_scrbit_c=32
@@ -234,10 +235,10 @@ Function ApplyDisplayMode(width,height,mode)
 	If Not IsWindowMode(mode) Then mode=WINDOW_MODE_FULLSCREEN
 	If width<DISPLAY_MIN_WIDTH Then width=DISPLAY_MIN_WIDTH
 	If height<DISPLAY_MIN_HEIGHT Then height=DISPLAY_MIN_HEIGHT
-	Graphics3D width,height,32,mode,True
+	Graphics3D width,height,DISPLAY_DEPTH,mode,True
 	set_scrx=width
 	set_scry=height
-	set_scrbit=32
+	set_scrbit=DISPLAY_DEPTH
 	windowMode=mode
 	RebuildScreenResources()
 End Function
