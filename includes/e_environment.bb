@@ -71,7 +71,7 @@ Function e_environment(update=1)
 	EntityColor env_wbox,100,100,100
 	FlipMesh env_wbox
 	EntityFX env_wbox,1+8
-	EntityOrder env_wbox,3
+	EntityOrder env_wbox,2					;Over sky and clouds, behind the world
 	PositionEntity env_wbox,0,500,0
 	
 	;Ground
@@ -1224,7 +1224,7 @@ Function e_sky_create()
 	SkyDomeFree(skyDome)
 	skyDome=SkyDomeCreate(sceneRoot)
 	env_sky=skyDome\mesh
-	EntityOrder env_sky,3
+	EntityOrder env_sky,10					;Behind the clouds (sky_clouds.bb, 8 to 5) and the weather box (2)
 	PositionEntity env_sky,0,500,0
 	skyClouds=SkyCloudsCreate(env_sky,SKY_CLOUD_COVER_CLEAR)
 	SkyCloudsWeather(skyClouds,env_cweather<>0,1)
