@@ -366,6 +366,22 @@ Function WeatherSetPart(w.Weather, part, value#)
 End Function
 
 
+;### Name of a value (WEATHER_PART_*), for scripts and the console
+Function WeatherPartName$(part)
+	Select part
+		Case WEATHER_PART_COVER Return "cover"
+		Case WEATHER_PART_RAIN Return "rain"
+		Case WEATHER_PART_HAIL Return "hail"
+		Case WEATHER_PART_SNOW Return "snow"
+		Case WEATHER_PART_FOG Return "fog"
+		Case WEATHER_PART_LIGHT Return "light"
+		Case WEATHER_PART_THUNDER Return "thunder"
+		Case WEATHER_PART_WIND Return "wind"
+	End Select
+	Return ""
+End Function
+
+
 ;### One value as it is now (set on its own or from the kinds)
 Function WeatherGetPart#(w.Weather, part)
 	Select part
