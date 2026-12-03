@@ -70,6 +70,8 @@ You need Blitz3D 1.98 or higher; the demo version can't compile it. Blitz3D has 
 | `-debug` | Turn on debug mode.
 | `-setup` | Delete `core/mods.inf`, so that the list of mods is created again when the game starts.
 | `-mod <name>` | Load the mod in `mods/<name>/` instead of `Stranded II`. Put the name in quotes when it contains spaces.
+| `-server` | Run as the server of a session: no window, no sound, controlled over standard input and output. The game starts itself this way for every single-player game and ends it with the game; see `includes/server_main.bb`.
+| `-port <n>` | UDP port of `-server`. Without it the system picks a free one.
 |===
 
 [#icons]
