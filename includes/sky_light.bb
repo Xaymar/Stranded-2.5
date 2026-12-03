@@ -31,6 +31,8 @@ Const SKY_MOON_G# = 48.
 Const SKY_MOON_B# = 80.
 Const SKY_BOUNCE# = 0.2						;Strength of the light thrown back from the opposite side
 Const SKY_AMBIENT_SHARE# = 0.3				;Part of the light cycle color that is ambient light
+Const SKY_OVERCAST_SUN# = 0.85				;How much of the sun light thick clouds take away (weather.bb, overcast 1)
+Const SKY_OVERCAST_AMBIENT# = 0.5			;How much more ambient light thick clouds give (light spread by the clouds)
 Const SKY_DUSK# = 6.						;Degrees below the horizon at which the last daylight is gone (fog is black then)
 Const SKY_BODY_DISTANCE# = 2400.			;Distance of the sun (lens flare) and moon sprite from the camera
 
@@ -43,6 +45,7 @@ Type SkyLight
 	Field moonFactor#						;0 to 1: how much the moon is up
 	Field daylight#							;0 to 1: daylight in the air, 0 from SKY_DUSK below the horizon (night fog is black)
 	Field lightR#, lightG#, lightB#			;Color of the sun or moon light now, 0 to 255 (clouds are lit with it)
+	Field overcast#							;0 to 1: how much the clouds hold back the light (set by the weather)
 End Type
 
 
@@ -111,15 +114,16 @@ Function SkyLightUpdate(s.SkyLight, minute#, r#, g#, b#)
 		Local cycle# = r
 		If g > cycle Then cycle = g
 		If b > cycle Then cycle = b
-		Local strength# = 255. * SKY_SUN_STRENGTH * s\sunFactor * SkyClamp(cycle) / 255.
+		Local strength# = 255. * SKY_SUN_STRENGTH * s\sunFactor * SkyClamp(cycle) / 255. * (1. - SKY_OVERCAST_SUN * s\overcast)
 		lr = (s\sunR[degree] + (s\sunR[degree + 1] - s\sunR[degree]) * part) * strength
 		lg = (s\sunG[degree] + (s\sunG[degree + 1] - s\sunG[degree]) * part) * strength
 		lb = (s\sunB[degree] + (s\sunB[degree + 1] - s\sunB[degree]) * part) * strength
 		dx = -s\sunX : dy = -s\sunY : dz = -s\sunZ
 	Else
-		lr = SKY_MOON_R * s\moonFactor
-		lg = SKY_MOON_G * s\moonFactor
-		lb = SKY_MOON_B * s\moonFactor
+		Local moon# = s\moonFactor * (1. - SKY_OVERCAST_SUN * s\overcast)
+		lr = SKY_MOON_R * moon
+		lg = SKY_MOON_G * moon
+		lb = SKY_MOON_B * moon
 		dx = s\sunX : dy = s\sunY : dz = s\sunZ
 	EndIf
 	RotateEntity s\light, VectorPitch(dx, dy, dz), VectorYaw(dx, dy, dz), 0
@@ -128,7 +132,8 @@ Function SkyLightUpdate(s.SkyLight, minute#, r#, g#, b#)
 	;Light thrown back: the same color, weaker, from exactly the opposite side
 	RotateEntity s\bounce, VectorPitch(-dx, -dy, -dz), VectorYaw(-dx, -dy, -dz), 0
 	LightColor s\bounce, SkyClamp(lr * SKY_BOUNCE), SkyClamp(lg * SKY_BOUNCE), SkyClamp(lb * SKY_BOUNCE)
-	AmbientLight r * SKY_AMBIENT_SHARE, g * SKY_AMBIENT_SHARE, b * SKY_AMBIENT_SHARE
+	Local ambient# = SKY_AMBIENT_SHARE * (1. + SKY_OVERCAST_AMBIENT * s\overcast)
+	AmbientLight r * ambient, g * ambient, b * ambient
 End Function
 
 

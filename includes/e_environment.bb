@@ -64,16 +64,6 @@ Function e_environment(update=1)
 	ScaleSprite env_moon,200,200
 	EntityFX env_moon,1+8
 	
-	;Weatherbox
-	If env_wbox<>0 Then FreeEntity env_wbox
-	env_wbox=CreateCube(sceneRoot)
-	ScaleMesh env_wbox,1000,1000,1000
-	EntityColor env_wbox,100,100,100
-	FlipMesh env_wbox
-	EntityFX env_wbox,1+8
-	EntityOrder env_wbox,2					;Over sky and clouds, behind the world
-	PositionEntity env_wbox,0,500,0
-	
 	;Ground
 	If env_ground<>0 Then FreeEntity env_ground
 	env_ground=CreatePlane(1,sceneRoot)
@@ -102,28 +92,10 @@ Function e_environment(update=1)
 	;Set Gametime Timer Cache Var
 	in_tgametime=gt
 	
-	;Weather
-	;If env_weather<>0 Then FreeEntity env_weather
-	;env_weather=CreateSphere(8)
-	;FlipMesh env_weather
-	;EntityBlend env_weather,3
-	;ScaleEntity env_weather,5,5,5
-	;PositionEntity env_weather,EntityX(cam),EntityY(cam),EntityZ(cam)
-	;EntityParent env_weather,cam
-	Select map_climate
-		Case 0
-		Case 1
-		Case 2 env_cweather=0
-		Case 3 env_cweather=1
-		Case 4 env_cweather=2
-		Case 5 env_cweather=3
-	End Select
-	If env_cweather<>0 Then
-		env_wa#=0.75
-	Else
-		env_wa#=0.
-	EndIf
-	SkyCloudsWeather(skyClouds,env_cweather<>0,1)
+	;Weather: a kind of the climate of the map right away (weather.bb)
+	WeatherStart(weather,map_climate,map_rainratio,map_snowratio)
+	env_cweather=WeatherOldNumber(weather)
+	SkyCloudsSetCover(skyClouds,weather\cover)
 	
 	
 	;Update
@@ -174,6 +146,7 @@ Function e_environment_tick()
 				EndIf
 				in_tgametime=gt
 				map_minute=map_minute+1
+				e_weather_minute()
 				;Inc. Hour
 				If map_minute>=60 Then
 					map_minute=0
@@ -197,119 +170,13 @@ Function e_environment_update()
 	
 	;Sky
 	PositionEntity env_sky,EntityX(cam),EntityY(cam),EntityZ(cam)
-	SkyCloudsMove(skyClouds,f#,EntityX(cam,True),EntityZ(cam,True))
+	SkyCloudsMove(skyClouds,f#,EntityX(cam,True),EntityZ(cam,True),weather\windX,weather\windZ,weather\wind)
 	
-	;Greybox
-	PositionEntity env_wbox,EntityX(cam),EntityY(cam),EntityZ(cam)
-	If env_cweather<>0 Then
-		env_wa#=env_wa#+(0.002*f#)
-		If env_wa#>0.75 Then env_wa#=0.75
-	Else
-		env_wa#=env_wa#-(0.002*f#)
-		If env_wa#<0.0 Then env_wa#=0.0
-	EndIf
-	If env_wa#<=0. Then
-		HideEntity env_wbox
-	Else
-		ShowEntity env_wbox
-		EntityAlpha env_wbox,env_wa#
-	EndIf
-	
-	
-	;Weather
+	;Weather (weather.bb): rain, hail and snow around the camera, the sound of the rain and thunder
 	;Over Water
-	lensaf#=1.0
-	If g_dive=0 Then	
-		Select env_cweather
-			;0 - None
-			Case 0
-				If env_weatherchan<>0 Then
-					If ChannelPlaying(env_weatherchan) Then
-						StopChannel env_weatherchan
-						env_weatherchan=0
-					EndIf
-				EndIf
-			;1 - Rain
-			Case 1
-				lensaf#=0.35
-				
-				;SFX
-				If env_weatherchan=0 Then
-					env_weatherchan=sfx_emit(sfx_rain,cam)
-				Else
-					If ChannelPlaying(env_weatherchan)=0 Then
-						env_weatherchan=sfx(sfx_rain)
-					EndIf
-				EndIf
-				;Thunder
-				If g_unpaused=1 Then
-					If in_t2000go=1 Then
-						If Rand(10)=1 Then
-							sfx(sfx_thunder(Rand(0,2)))
-							If Rand(5)<>1 Then
-								p_add(0,0,0,Cp_flash,Rnd(0.1,0.3),Rnd(0.5,1))
-								EntityColor TCp\h,255,255,255
-								EntityBlend TCp\h,3
-							EndIf
-						EndIf
-					EndIf
-				EndIf
-					
-				;Particles
-				If g_unpaused=1 Then
-					If in_gt20go Then
-						For i=1 To 3
-							p_add(EntityX(cam)+Rand(-150,150),0,EntityZ(cam)+Rand(-100,100),Cp_rain,Rnd(20,30))
-						Next
-					EndIf
-				EndIf
-					
-			;2 - Snow
-			Case 2
-				lensaf#=0.35
-			
-				If env_weatherchan<>0 Then
-					If ChannelPlaying(env_weatherchan) Then
-						StopChannel env_weatherchan
-						env_weatherchan=0
-					EndIf
-				EndIf
-				
-				;Particles
-				If g_unpaused=1 Then
-					If in_gt20go Then
-						For i=1 To 2
-							p_add(EntityX(cam)+Rand(-200,200),0,EntityZ(cam)+Rand(-100,100),Cp_snow,Rnd(30,50))
-						Next
-					EndIf
-				EndIf
-					
-			;3 - Thunder
-			Case 3
-				lensaf#=0.4
-			
-				If env_weatherchan<>0 Then
-					If ChannelPlaying(env_weatherchan) Then
-						StopChannel env_weatherchan
-						env_weatherchan=0
-					EndIf
-				EndIf
-				
-				;Thunderclap
-				If g_unpaused=1 Then
-					If in_t1000go=1 Then
-						If Rand(5)=1 Then
-							sfx sfx_thunder(Rand(0,2))
-							If Rand(5)<>1 Then
-								p_add(0,0,0,Cp_flash,Rnd(0.08,0.3),Rnd(0.6,1.3))
-								EntityColor TCp\h,255,255,255
-								EntityBlend TCp\h,3
-							EndIf
-						EndIf
-					EndIf
-				EndIf
-					
-		End Select
+	lensaf#=1.0-0.7*weather\cover*weather\cover
+	If g_dive=0 Then
+		e_weather_fall()
 	;Under Water	
 	Else
 		lensaf#=0.3
@@ -324,7 +191,7 @@ Function e_environment_update()
 	
 	;Moon: opposite the sun, fades in as it rises (sky_light.bb)
 	If skyLight\moonFactor>0.0 Then
-		EntityAlpha env_moon,skyLight\moonFactor
+		EntityAlpha env_moon,skyLight\moonFactor*(1.-0.9*weather\cover*weather\cover)	;Behind the clouds
 		SkyPositionBody(skyLight,env_moon,cam,1)
 		ShowEntity env_moon
 	Else
@@ -453,14 +320,11 @@ Function e_environment_update_light()
 	env_col(1)=gf
 	env_col(2)=bf
 	;Sun or moon light and ambient light (sky_light.bb)
+	;Clouds hold back the light by the weather (weather.bb)
+	skyLight\overcast=1.-weather\light
 	SkyLightUpdate(skyLight,map_hour*60+map_minute,rf,gf,bf)
-	SkyCloudsWeather(skyClouds,env_cweather<>0,0)
+	SkyCloudsSetCover(skyClouds,weather\cover)
 	e_sky_colors()
-	;Greybox
-	grey=(rf+gf+bf)/3
-	grey=grey-85
-	If grey<0 Then grey=0
-	EntityColor env_wbox,grey,grey,grey
 End Function
 
 
@@ -514,7 +378,6 @@ Function e_environment_update_water(forced=0)
 		RotateEntity env_sea2,0,0,0
 		EntityFX env_sky,SKY_DOME_FX
 		SkyCloudsFog(skyClouds,0)
-		EntityFX env_wbox,1+8
 		
 		;Dive
 		If g_dive=1 Then
@@ -528,15 +391,12 @@ Function e_environment_update_water(forced=0)
 		;Air Timer
 		g_airtimer=gt
 			
-		;Fog
+		;Fog: the color of the horizon (e_sky_colors: black at night, grey under clouds), closer in bad weather
 		If set_fog=1 Or map_fog(3)>0 Then
+			Local fogFar#=((500.*set_viewfac#)+350)*e_weather_fog_scale()
 			CameraFogMode cam,FOG_MODE_RAY
-			CameraFogRange cam,(500.*set_viewfac#)-250,(500.*set_viewfac#)+600-250
-			wr=env_col(0)-(255-map_fog(0)):If wr<0 Then wr=0
-			wg=env_col(1)-(255-map_fog(1)):If wg<0 Then wg=0
-			wb=env_col(2)-(255-map_fog(2)):If wb<0 Then wb=0
-			;No daylight, no light in the fog: black at night (sky_light.bb)
-			CameraFogColor cam,wr*skyLight\daylight,wg*skyLight\daylight,wb*skyLight\daylight
+			CameraFogRange cam,fogFar*WEATHER_FOG_NEAR,fogFar
+			CameraFogColor cam,weather\fogR,weather\fogG,weather\fogB
 		Else
 			CameraFogMode cam,0
 		EndIf
@@ -600,7 +460,6 @@ Function e_environment_update_water(forced=0)
 		RotateEntity env_sea2,0,0,-180
 		EntityFX env_sky,SKY_DOME_FX-8	;Fogged under water
 		SkyCloudsFog(skyClouds,1)
-		EntityFX env_wbox,1
 		
 		;Dive
 		If g_dive=0 Then
@@ -818,17 +677,100 @@ Function e_environment_setup_water()
 End Function
 
 
-;### Set Weather
-Function e_environment_setweather(weather)
-	env_cweather=weather
-	;Deplete Fire on Rain / Snow
-	If weather=1 Or weather=2 Then
+;### Set the weather the old way (scripts): 0 sun, 1 rain, 2 snow, 3 thunder
+Function e_environment_setweather(oldNumber)
+	e_weather_set(WeatherFromOldNumber(oldNumber))
+End Function
+
+
+;### Set a kind of weather at once (scripts, weather.bb)
+Function e_weather_set(kind)
+	WeatherSet(weather,kind,0.)
+	e_weather_changed()
+	SkyCloudsSetCover(skyClouds,weather\cover)
+End Function
+
+
+;### One game minute of weather (weather.bb), with the clock of the day (e_environment_tick)
+Function e_weather_minute()
+	WeatherMinute(weather,map_climate)
+	e_weather_changed()
+End Function
+
+
+;### The weather number of old scripts follows the weather; when it starts to rain or snow, fires go out
+Function e_weather_changed()
+	Local old=env_cweather
+	env_cweather=WeatherOldNumber(weather)
+	If env_cweather<>old And (env_cweather=1 Or env_cweather=2) Then
 		For Tstate.Tstate=Each Tstate
 			If Tstate\typ=Cstate_fire Then
 				free_state(Tstate\typ,Tstate\parent_class,Tstate\parent_id)
 			EndIf
 		Next
 	EndIf
+End Function
+
+
+;### A new climate (script): new weights, and a weather of the climate at once if the current one doesn't happen there
+Function e_weather_climate(climate)
+	map_climate=climate
+	WeatherClimateDefaults(weather,map_rainratio,map_snowratio)
+	If Not WeatherInClimate(weather,climate,weather\toKind) Then e_weather_set(WeatherPick(weather,climate))
+End Function
+
+
+;### Rain, hail and snow around the camera, the sound of rain and hail and thunder (every frame, over water)
+Function e_weather_fall()
+	;Rain and hail sound as loud as they fall
+	Local wet#=weather\rain+weather\hail
+	If wet>0.05 Then
+		If env_weatherchan=0 Then
+			env_weatherchan=sfx_emit(sfx_rain,cam)
+		ElseIf ChannelPlaying(env_weatherchan)=0 Then
+			env_weatherchan=sfx(sfx_rain)
+		EndIf
+		If wet>1. Then wet=1.
+		If env_weatherchan<>0 Then ChannelVolume env_weatherchan,set_fxvolume#*(0.3+0.7*wet)
+	ElseIf env_weatherchan<>0 Then
+		If ChannelPlaying(env_weatherchan) Then StopChannel env_weatherchan
+		env_weatherchan=0
+	EndIf
+	If g_unpaused=0 Then Return
+
+	;Thunder: a chance every second, some with a flash
+	If in_t1000go=1 And weather\thunder>0. Then
+		If Rnd(1.)<weather\thunder*WEATHER_THUNDER_CHANCE Then
+			sfx(sfx_thunder(Rand(0,2)))
+			If Rand(5)<>1 Then
+				p_add(0,0,0,Cp_flash,Rnd(0.08,0.3),Rnd(0.5,1.3))
+				EntityColor TCp\h,255,255,255
+				EntityBlend TCp\h,3
+			EndIf
+		EndIf
+	EndIf
+
+	;Drops and flakes every 20 ms of game time
+	If in_gt20go Then
+		e_weather_drops(Cp_rain,weather\rain*WEATHER_RAIN_DROPS,150,20,30)
+		e_weather_drops(Cp_snow,weather\snow*WEATHER_SNOW_FLAKES,200,30,50)
+		e_weather_drops(Cp_hail,weather\hail*WEATHER_HAIL_STONES,150,10,16)
+	EndIf
+End Function
+Const WEATHER_THUNDER_CHANCE#=0.25			;Thunder per second at full thunder
+Const WEATHER_RAIN_DROPS#=5.				;Rain drops per 20 ms at full rain (the old rain had 3)
+Const WEATHER_SNOW_FLAKES#=3.				;Snow flakes per 20 ms at full snow (the old snow had 2)
+Const WEATHER_HAIL_STONES#=3.				;Hail stones per 20 ms at full hail
+
+
+;### Some drops of one kind around the camera: count may have a fraction, which falls by chance
+Function e_weather_drops(typ,count#,spread,sizeMin#,sizeMax#)
+	If count<=0. Then Return
+	Local n=Int(Floor(count)),i
+	If Rnd(1.)<count-n Then n=n+1
+	For i=1 To n
+		p_add(EntityX(cam)+Rand(-spread,spread),0,EntityZ(cam)+Rand(-100,100),typ,Rnd(sizeMin,sizeMax))
+	Next
 End Function
 
 
@@ -1224,10 +1166,9 @@ Function e_sky_create()
 	SkyDomeFree(skyDome)
 	skyDome=SkyDomeCreate(sceneRoot)
 	env_sky=skyDome\mesh
-	EntityOrder env_sky,10					;Behind the clouds (sky_clouds.bb, 8 to 5) and the weather box (2)
+	EntityOrder env_sky,10					;Behind the clouds (sky_clouds.bb, 8 to 5)
 	PositionEntity env_sky,0,500,0
-	skyClouds=SkyCloudsCreate(env_sky,SKY_CLOUD_COVER_CLEAR)
-	SkyCloudsWeather(skyClouds,env_cweather<>0,1)
+	skyClouds=SkyCloudsCreate(env_sky,weather\cover)
 	e_sky_colors()
 End Function
 
@@ -1238,9 +1179,25 @@ Function e_sky_colors()
 	Local hg#=env_col(1)-(255-map_fog(1)):If hg<0 Then hg=0
 	Local hb#=env_col(2)-(255-map_fog(2)):If hb<0 Then hb=0
 	hr=hr*skyLight\daylight : hg=hg*skyLight\daylight : hb=hb*skyLight\daylight
+	;Under thick clouds the horizon and the fog are grey and darker (weather.bb)
+	Local grey#=(hr+hg+hb)/3., overcast#=skyLight\overcast
+	hr=(hr+(grey-hr)*overcast*WEATHER_FOG_GREY)*(1.-WEATHER_FOG_DARK*overcast)
+	hg=(hg+(grey-hg)*overcast*WEATHER_FOG_GREY)*(1.-WEATHER_FOG_DARK*overcast)
+	hb=(hb+(grey-hb)*overcast*WEATHER_FOG_GREY)*(1.-WEATHER_FOG_DARK*overcast)
+	weather\fogR=hr : weather\fogG=hg : weather\fogB=hb
 	SkyDomeUpdate(skyDome,skyLight,hr,hg,hb,env_col(0),env_col(1),env_col(2))
 	SkyCloudsUpdate(skyClouds,skyLight,hr,hg,hb)
 End Function
+
+
+;### How far the fog reaches in this weather, as a part of the clear view
+Function e_weather_fog_scale#()
+	Return 1.-WEATHER_FOG_CLOSER*weather\fog
+End Function
+Const WEATHER_FOG_GREY#=0.8					;How grey the horizon and fog get under full cover
+Const WEATHER_FOG_DARK#=0.35				;How much darker they get
+Const WEATHER_FOG_CLOSER#=0.75				;How much closer the fog comes at full weather fog
+Const WEATHER_FOG_NEAR#=0.3					;Where the fog starts, as a part of where it is full
 
 
 ;### Terrain Y

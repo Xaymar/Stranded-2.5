@@ -240,9 +240,10 @@ Function cull_object(inView)
 			If set_windsway Then
 				Local h=TCobject\h
 				Local angle#=TCobject\windsway#
-				angle#=(angle#+(Dobject_swayspeed#(TCobject\typ)*f#)) Mod 360
+				;Faster and further in strong wind (weather.bb)
+				angle#=(angle#+(Dobject_swayspeed#(TCobject\typ)*(0.6+weather\wind)*f#)) Mod 360
 				TCobject\windsway#=angle#
-				RotateEntity h,EntityPitch(h),EntityYaw(h),Sin(angle#)*Dobject_swaypower#(TCobject\typ)
+				RotateEntity h,EntityPitch(h),EntityYaw(h),Sin(angle#)*Dobject_swaypower#(TCobject\typ)*(0.4+1.6*weather\wind)
 			EndIf
 		EndIf
 		Return 1

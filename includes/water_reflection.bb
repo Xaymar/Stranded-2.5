@@ -10,7 +10,7 @@
 ;terrain under water) out of the reflection.
 ;The cube map is a render target (flag 4096) that a hidden camera draws into with RenderCamera, so the reflection is no
 ;longer limited to the size of the screen and never touches the back buffer.
-;Each face is drawn twice: first the sky and weather box alone without the clip plane, then the world with it. The mirrored
+;Each face is drawn twice: first the sky (with its clouds) alone without the clip plane, then the world with it. The mirrored
 ;camera is below the water, so the clip plane would also cut away the sky close to the horizon (everything the camera sees
 ;at less than atan(2 * height / sky size) above it), and the far sea would reflect the clear color instead of the sky.
 ;The sea itself is a disc around the camera (CreateSeaSurface) that is not fogged: the reflection camera already fogs what it
@@ -19,7 +19,7 @@
 
 Const WATER_REFLECTION_FACES = 5			;-X, +Z, +X, -Z, +Y. -Y is never read while the camera is above the water.
 Const WATER_REFLECTION_RANGE# = 3000.		;Far plane of the reflection without fog, as the main camera
-Const WATER_REFLECTION_SKY# = 0.5			;Sky and weather box size in parts of the far plane (corners stay inside it)
+Const WATER_REFLECTION_SKY# = 0.5			;Sky size in parts of the far plane (corners stay inside it)
 
 Const SEA_SURFACE_RINGS = 48				;Rings of vertices around the camera, each SEA_SURFACE_GROWTH times as far as the one before
 Const SEA_SURFACE_SEGMENTS = 64				;Vertices per ring
@@ -202,13 +202,11 @@ Function UpdateWaterReflection(forced=0)
 	SetCameraClipPlane camera,0,0,1,0,-level#
 	UpdateWaterReflectionFog()
 
-	;Sky and weather box surround the mirrored camera. They are drawn behind everything (EntityOrder) and must stay inside
-	;the far plane, also with their corners. Both meshes are 1000 big.
+	;The sky (and its clouds) surrounds the mirrored camera. It is drawn behind everything (EntityOrder) and must stay inside
+	;the far plane. The dome is 1000 big.
 	Local skyScale#=WaterReflectionFar()*WATER_REFLECTION_SKY#/1000.
 	PositionEntity env_sky,x#,y#,z#
 	ScaleEntity env_sky,skyScale#,skyScale#,skyScale#
-	PositionEntity env_wbox,x#,y#,z#
-	ScaleEntity env_wbox,skyScale#,skyScale#,skyScale#
 
 	;The camera hides its children (weapon, lens flares), the sea is what shows the reflection
 	HideEntity cam
@@ -233,33 +231,26 @@ Function UpdateWaterReflection(forced=0)
 	ShowEntity env_sea2
 	PositionEntity env_sky,EntityX(cam,True),EntityY(cam,True),EntityZ(cam,True)
 	ScaleEntity env_sky,1,1,1
-	PositionEntity env_wbox,EntityX(cam,True),EntityY(cam,True),EntityZ(cam,True)
-	ScaleEntity env_wbox,1,1,1
 End Function
 
 
 ;### One face of the cube map: the sky without the clip plane, then the world with it over the sky. For the sky pass the
-;sky and weather box leave sceneRoot for a moment, so that hiding sceneRoot hides everything else.
+;sky leaves sceneRoot for a moment, so that hiding sceneRoot hides everything else.
 Function RenderWaterReflectionFace(camera)
 	EntityParent env_sky,0
-	EntityParent env_wbox,0
 	HideEntity sceneRoot
 	SetCameraClipPlaneEnabled camera,0,0
 	CameraClsMode camera,1,1
 	RenderCamera camera
 	ShowEntity sceneRoot
 	EntityParent env_sky,sceneRoot
-	EntityParent env_wbox,sceneRoot
 
-	;The world keeps the sky where it draws nothing: the sky is hidden and the color is not cleared. The weather box is only
-	;shown in bad weather (e_environment_update).
+	;The world keeps the sky where it draws nothing: the sky is hidden and the color is not cleared.
 	HideEntity env_sky
-	HideEntity env_wbox
 	SetCameraClipPlaneEnabled camera,0,1
 	CameraClsMode camera,0,1
 	RenderCamera camera
 	ShowEntity env_sky
-	If env_wa#>0. Then ShowEntity env_wbox
 End Function
 
 
@@ -276,13 +267,11 @@ Function UpdateWaterReflectionFog()
 	Local camera=waterReflection\camera
 	Local r=env_col(0), g=env_col(1), b=env_col(2)
 	If set_fog=1 Or map_fog(3)>0 Then
-		r=env_col(0)-(255-map_fog(0)):If r<0 Then r=0
-		g=env_col(1)-(255-map_fog(1)):If g<0 Then g=0
-		b=env_col(2)-(255-map_fog(2)):If b<0 Then b=0
-		;Black at night like the fog of the main camera (sky_light.bb)
-		r=r*skyLight\daylight : g=g*skyLight\daylight : b=b*skyLight\daylight
+		;The color of the fog of the main camera: black at night, grey under clouds (e_sky_colors), closer in bad weather
+		r=weather\fogR : g=weather\fogG : b=weather\fogB
+		Local scale#=e_weather_fog_scale()
 		CameraFogMode camera,FOG_MODE_RAY
-		CameraFogRange camera,(500.*set_viewfac#)-250,WaterReflectionFar()
+		CameraFogRange camera,((500.*set_viewfac#)-250)*scale,WaterReflectionFar()*scale
 		CameraFogColor camera,r,g,b
 	Else
 		CameraFogMode camera,0
