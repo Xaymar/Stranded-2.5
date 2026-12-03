@@ -83,6 +83,7 @@ Function e_clear()
 	env_wcol(1)=110
 	env_wcol(2)=90
 	;Environment Sky
+	SkyCloudsFree(skyClouds) : skyClouds=Null
 	SkyDomeFree(skyDome)
 	skyDome=Null
 	env_sky=0

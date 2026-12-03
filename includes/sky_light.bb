@@ -42,6 +42,7 @@ Type SkyLight
 	Field sunFactor#						;0 to 1: how much the sun is up (0 below the horizon)
 	Field moonFactor#						;0 to 1: how much the moon is up
 	Field daylight#							;0 to 1: daylight in the air, 0 from SKY_DUSK below the horizon (night fog is black)
+	Field lightR#, lightG#, lightB#			;Color of the sun or moon light now, 0 to 255 (clouds are lit with it)
 End Type
 
 
@@ -122,7 +123,8 @@ Function SkyLightUpdate(s.SkyLight, minute#, r#, g#, b#)
 		dx = s\sunX : dy = s\sunY : dz = s\sunZ
 	EndIf
 	RotateEntity s\light, VectorPitch(dx, dy, dz), VectorYaw(dx, dy, dz), 0
-	LightColor s\light, SkyClamp(lr), SkyClamp(lg), SkyClamp(lb)
+	s\lightR = SkyClamp(lr) : s\lightG = SkyClamp(lg) : s\lightB = SkyClamp(lb)
+	LightColor s\light, s\lightR, s\lightG, s\lightB
 	;Light thrown back: the same color, weaker, from exactly the opposite side
 	RotateEntity s\bounce, VectorPitch(-dx, -dy, -dz), VectorYaw(-dx, -dy, -dz), 0
 	LightColor s\bounce, SkyClamp(lr * SKY_BOUNCE), SkyClamp(lg * SKY_BOUNCE), SkyClamp(lb * SKY_BOUNCE)

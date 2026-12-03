@@ -607,6 +607,7 @@ Global env_sea,env_sea2,env_seascr#			;Sea Handle and Stuff
 Global env_seasinus#						;Sea Sinus
 Global env_sky								;Sky Handle (mesh of skyDome)
 Global skyDome.SkyDome						;Generated sky (sky_dome.bb)
+Global skyClouds.SkyClouds					;Clouds under the sky (sky_clouds.bb)
 Global env_ground							;Ground Handle
 Global env_light							;Light Handle (Sun/Moon Light)
 Global skyLight.SkyLight					;Sun and Moon (sky_light.bb)
