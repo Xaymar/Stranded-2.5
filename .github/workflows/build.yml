@@ -216,6 +216,25 @@ jobs:
           [ "$status" = 0 ] || { echo "::error::The server ended with exit code $status after its input closed."; exit 1; }
           grep -q "^bye the game is gone" "$RUNNER_TEMP/server-eof.log" || { echo "::error::The server did not notice that its input closed."; exit 1; }
 
+      # The world generator (-worldgen, see includes/worldgen_main.bb) runs headless and prints a hash of the height layer.
+      # The same seed has to give the same world twice. The hashes go to the job summary, so that the platforms can be
+      # compared: they should match, but float rounding may differ between CPUs, which is why the server sends the world.
+      - name: World generation test
+        working-directory: dist
+        run: |
+          {
+            echo "### World generation (${{ matrix.name }})"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          for preset in 0 2 5; do
+            first=$("./${{ matrix.exe }}" -worldgen 12345 256 $preset | grep '^worldgen ')
+            second=$("./${{ matrix.exe }}" -worldgen 12345 256 $preset | grep '^worldgen ')
+            echo "$first"
+            [ -n "$first" ] || { echo "::error::-worldgen printed nothing for preset $preset."; exit 1; }
+            [ "${first%% ms=*}" = "${second%% ms=*}" ] || { echo "::error::The same seed gave two different worlds: $first / $second"; exit 1; }
+            echo "- \`${first%% ms=*}\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+
       - name: Package
         run: |
           name="stranded-2.5-${GITHUB_SHA::7}-${{ matrix.name }}"
