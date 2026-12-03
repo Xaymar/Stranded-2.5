@@ -9,6 +9,9 @@ Function e_clear()
 	;Frame
 	frame=0
 	
+	;World seed (set again by editor_genmap)
+	map_seed=0
+	
 	;### Temp
 	tmp_x#=0
 	tmp_y#=0

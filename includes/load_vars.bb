@@ -56,6 +56,10 @@ Global blackframe							;Blackframe (countdown)
 Global set_debug							;Debug Mode
 Global set_server=0						;-server: run as the server of a session (server_main.bb)
 Global set_server_port=0					;-port: UDP port of the server, 0 lets the system pick one
+Global set_worldgen=0						;-worldgen: generate a world headless and end (worldgen_main.bb)
+Global set_worldgen_seed=0					;Its seed, 0 picks one
+Global set_worldgen_size=256				;Its size in terrain cells
+Global set_worldgen_preset=0				;Its preset (WORLDGEN_PRESET_*)
 Global set_debug_menu
 Global set_debug_wireframe=0				;Wireframe Mode
 Global set_debug_testmap=0					;Test Map Mode?
@@ -604,6 +608,7 @@ Global env_seasinus#						;Sea Sinus
 Global env_sky								;Sky Handle
 Global env_ground							;Ground Handle
 Global env_light							;Light Handle (Sun/Moon Light)
+Global skyLight.SkyLight					;Sun and Moon (sky_light.bb)
 ;Global env_weather							;Weather Entity
 Global env_weathery#						;Weather Scroll
 Global env_cweather							;Current Weather
@@ -695,6 +700,7 @@ Global map_freezetime						;Map Time frozen?
 Global map_skybox$,map_skyboxh				;Map Skybox
 Global map_multiplayer						;Map Multiplayer
 Global map_climate							;Map Climate
+Global map_seed								;Seed the map was generated from (worldgen.bb), 0 if it was not
 Global map_music$,map_musich$				;Map Music
 Global map_briefing$						;Map Briefing (Map Script)
 Global map_briefing_key$					;Map Briefing Keys (Script Preparsing)

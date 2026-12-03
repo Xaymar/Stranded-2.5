@@ -11,8 +11,8 @@
 ;The server ends when the game sends quit, or when its std:in reaches its end (the game closed it or is gone). The
 ;game also starts it tied to itself (BB_PROCESS_TIED), so the system ends it when the game crashes.
 ;
-;It doesn't load or simulate the world yet; that comes with the server module (co-op plan, item 1.2), and players
-;connect over UDP once the network layer (item 1.1) is in.
+;Players connect over UDP through the network layer (net.bb) and must show the session token. It doesn't load or
+;simulate the world yet; that comes with the server module (co-op plan, item 1.2).
 ;
 ;Never query displays here: headless BlitzLLVM then starts SDL, which ignores SIGTERM (BlitzLLVM #895).
 
@@ -21,7 +21,7 @@ Type TServerMain
 	Field controlOut					;std:out, to the game: control messages only
 	Field logOut						;std:err, to the game: log lines
 	Field logPath$						;server.log in the cache folder, "" if it can't be written
-	Field udp							;UDP stream the players connect to
+	Field net.TNetHost					;Where the players connect (UDP)
 	Field port							;Its port
 	Field token$						;Session token from the game
 	Field timer							;Paces the ticks
@@ -63,6 +63,9 @@ Function ServerReadControl(sv.TServerMain)
 		Select kind$
 			Case SERVER_MSG_TOKEN$
 				sv\token$=ServerMsgText(line$)
+				;Players are let in once there is a token to check
+				sv\net\token$=sv\token$
+				sv\net\accepting=(sv\token$<>"")
 				ServerLog(sv,"Got the session token")
 			Case SERVER_MSG_PING$
 				ServerSend(sv,SERVER_MSG_PONG$,ServerMsgText(line$))
@@ -77,13 +80,21 @@ Function ServerReadControl(sv.TServerMain)
 	If sv\quit$="" And Eof(sv\controlIn) Then sv\quit$="the game is gone"
 End Function
 
-;Takes what players sent. Until the network layer (co-op plan, item 1.1) is in, nothing is expected, so it is dropped.
-Function ServerReadNetwork(sv.TServerMain)
-	While RecvUDPMsg(sv\udp)<>0
-		While ReadAvail(sv\udp)>0
-			ReadByte(sv\udp)
-		Wend
-	Wend
+;Takes what players sent and sends what is due. Players only come and go for now: there is no world to send them
+;yet (co-op plan, item 1.2), so their messages are dropped.
+Function ServerUpdateNetwork(sv.TServerMain)
+	NetHostUpdate(sv\net)
+	Local ev.TNetEvent
+	Repeat
+		ev=NetHostNextEvent(sv\net)
+		If ev=Null Then Exit
+		Select ev\kind
+			Case NET_EVENT_CONNECTED
+				ServerLog(sv,"Player '"+ev\peer\name$+"' joined from "+ev\peer\address$+":"+ev\peer\port+" in slot "+ev\peer\index)
+			Case NET_EVENT_DISCONNECTED
+				If ev\peer<>Null Then ServerLog(sv,"Player '"+ev\peer\name$+"' left ("+NetReasonText(ev\reason)+")")
+		End Select
+	Forever
 End Function
 
 ;Runs the server until it ends, then ends the program
@@ -101,14 +112,15 @@ Function ServerMain(modDir$,port,logFolder$)
 
 	ServerLog(sv,"Stranded 2.5 server "+Cversion$+", mod '"+modDir$+"', BlitzLLVM "+SystemProperty("runtime"))
 
-	UDPTimeouts(0)
-	sv\udp=CreateUDPStream(port)
-	If sv\udp=0 Then
+	Local transport.TNetTransport=NetTransportUDP(port)
+	If transport=Null Then
 		ServerLog(sv,"Unable to listen on UDP port "+port)
 		ServerSend(sv,SERVER_MSG_BYE$,"no port")
 		End
 	EndIf
-	sv\port=UDPStreamPort(sv\udp)
+	sv\net=NetHostCreate(transport,True)
+	sv\net\accepting=0
+	sv\port=NetHostPort(sv\net)
 	sv\timer=CreateTimer(SERVER_TICK_RATE)
 	ServerLog(sv,"Listening on UDP port "+sv\port)
 	ServerSend(sv,SERVER_MSG_READY$,sv\port)
@@ -116,13 +128,14 @@ Function ServerMain(modDir$,port,logFolder$)
 	While sv\quit$=""
 		WaitTimer(sv\timer)
 		ServerReadControl(sv)
-		ServerReadNetwork(sv)
+		ServerUpdateNetwork(sv)
 		sv\ticks=sv\ticks+1
 	Wend
 
 	ServerLog(sv,"Stopping: "+sv\quit$+", after "+sv\ticks+" ticks")
 	ServerSend(sv,SERVER_MSG_BYE$,sv\quit$)
-	CloseUDPStream(sv\udp)
+	;Tells the players that the server is gone
+	NetHostDestroy(sv\net)
 	FreeTimer(sv\timer)
 	End
 End Function
