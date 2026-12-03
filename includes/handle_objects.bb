@@ -34,8 +34,6 @@ Function set_object(id=-1,typ,x#,z#,yaw#=0)
 	ScaleEntity h,Dobject_size#(typ,0),Dobject_size#(typ,1),Dobject_size#(typ,2)
 	EntityColor h,Dobject_color(typ,0),Dobject_color(typ,1),Dobject_color(typ,2)
 	If Dobject_fx(typ)<>0 Then EntityFX h,Dobject_fx(typ)
-	range=Float(Float(Dobject_autofade(typ))*set_viewfac#)
-	If Dobject_autofade(typ)<>0 Then EntityAutoFade h,range,range+300
 	EntityAlpha h,Dobject_alpha#(typ)
 	EntityDepthFade h,DEPTH_FADE_MODEL	;Soft edges for see-through objects (transparency.bb)
 	Tobject\alpha#=Dobject_alpha#(typ)

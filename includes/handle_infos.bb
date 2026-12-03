@@ -27,7 +27,6 @@ Function set_info(id=-1,typ,x#,y#,z#)
 		ScaleEntity Tinfo\h,5,5,5
 		EntityBlend Tinfo\h,3
 		EntityColor Tinfo\h,0,255,0
-		EntityAutoFade Tinfo\h,5000,5500
 		EntityPickMode Tinfo\h,2,1
 	Else
 		Tinfo\h=CreatePivot(sceneRoot)
@@ -489,7 +488,6 @@ Function info_setupsprite(i.Tinfo)
 			EndIf
 			;Soft edges (transparency.bb)
 			If i\floats[0]>i\floats[1] Then SoftEdgeSprite(i\h,i\floats[0]) Else SoftEdgeSprite(i\h,i\floats[1])
-			EntityAutoFade i\h,(500.*set_viewfac#),(500.*set_viewfac#)+300
 			;Create Handle in order to make info clickable (Editor only)
 			Local temp=i\h
 			NameEntity temp,"model"
@@ -498,7 +496,6 @@ Function info_setupsprite(i.Tinfo)
 				ScaleEntity i\h,5,5,5
 				EntityBlend i\h,3
 				EntityColor i\h,0,255,0
-				EntityAutoFade i\h,5000,5500
 				EntityPickMode i\h,2,1		
 				EntityParent temp,i\h
 			EndIf
@@ -511,7 +508,6 @@ Function info_setupsprite(i.Tinfo)
 			ScaleEntity i\h,5,5,5
 			EntityBlend i\h,3
 			EntityColor i\h,0,255,0
-			EntityAutoFade i\h,5000,5500
 			EntityPickMode i\h,2,1
 		Else
 			i\h=CreatePivot(sceneRoot)
