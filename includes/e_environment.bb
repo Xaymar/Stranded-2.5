@@ -17,9 +17,8 @@ Function e_environment(update=1)
 
 	;Sea 1
 	If env_sea<>0 Then FreeEntity env_sea
-	env_sea=CreatePlane(32,sceneRoot)	;Fine grid: the cube map reflection is worked out per vertex
+	env_sea=CreateSeaSurface(sceneRoot)	;Disc around the camera, alpha and no fog (water_reflection.bb)
 	EntityColor env_sea,255,255,255	;The reflection is not tinted: the water color comes from env_sea2
-	EntityAlpha env_sea,0.4
 	EntityDepthFade env_sea,DEPTH_FADE_SEA	;Soft shore line (transparency.bb)
 	PositionEntity env_sea,0,1,0
 	AttachWaterReflection()				;Cube map reflection (water_reflection.bb)
