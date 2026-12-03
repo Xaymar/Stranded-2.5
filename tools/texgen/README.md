@@ -73,3 +73,15 @@ From the waterline upwards, matching the biomes of the world generation plan:
 
 To change a material, edit its recipe and bump `GENERATOR_VERSION` when the
 output of existing materials changes.
+
+## In-engine preview
+
+`preview_scene.bb` renders every material on a hilly 60 m patch in BlitzLLVM
+with a low sun, per-pixel lighting, normal map, diffuse and AO, one PNG each:
+
+```sh
+blitzcc -o preview_scene tools/texgen/preview_scene.bb
+./preview_scene "mods/Stranded II/gfx/terrain/" out/ wet_sand:2,beach_sand:2,snow:3
+```
+
+The number after each name is its tile size in metres (from `terrain.json`).

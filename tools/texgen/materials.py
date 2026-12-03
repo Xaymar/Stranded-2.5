@@ -35,12 +35,14 @@ def sand_base(cv, rng, ripple_m, ripple_h, colours, grain_amp=0.06, undulate_h=0
 	rip = np.sin(phase) + 0.35 * np.sin(2 * phase + 0.6)
 	rip_mask = smoothstep(-0.4, 0.5, perlin(S, 3, 3, rng) + 0.3 * mid)
 	grain = fbm(S, S // 6, 2, rng)
-	cv.h = undulate_h * low + ripple_h * rip * rip_mask * 0.5 + 0.0006 * grain
+	soft = fbm(S, 6, 4, rng)  # gentle wind-shaped bumps, no lines
+	cv.h = undulate_h * low + 0.25 * undulate_h * soft + ripple_h * rip * rip_mask * 0.5 + 0.0006 * grain
 	t = normalize(low * 0.6 + mid * 0.4)
 	cv.c = ramp(t, colours)
 	# Darker heavy minerals collect in ripple troughs.
-	trough = smoothstep(0.2, -1.0, rip) * rip_mask
-	cv.c = cv.c * (1.0 - 0.10 * trough[..., None])
+	if ripple_h > 0:
+		trough = smoothstep(0.2, -1.0, rip) * rip_mask
+		cv.c = cv.c * (1.0 - 0.10 * trough[..., None])
 	cv.c = cv.c * (1.0 + grain_amp * grain[..., None])
 	# Dark mineral grains and light shell grit.
 	speck = perlin(S, S // 4, S // 4, rng)
@@ -52,25 +54,25 @@ def sand_base(cv, rng, ripple_m, ripple_h, colours, grain_amp=0.06, undulate_h=0
 
 
 def soil_base(cv, rng, colours, clod_m=0.05, clod_h=0.012, grain=0.06):
-	"""Bare earth: clods, crumbs and small organic bits."""
+	"""Bare earth: soft crumbly lumps from noise, colour taken from the same
+	height so the normal map and the diffuse agree."""
 	S = cv.size
-	cells = max(2, int(round(cv.tile_m / clod_m)))
-	f1, f2, cid = worley(S, cells, rng, jitter=1.0)
-	dx = fbm(S, cells // 2 + 1, 3, rng) * (S / cells) * 0.35
-	dy = fbm(S, cells // 2 + 1, 3, rng) * (S / cells) * 0.35
-	clod = smoothstep(0.0, 0.5, warp(f2 - f1, dx, dy)) * smoothstep(-0.3, 0.3, perlin(S, 8, 8, rng))
-	clod = clod * (0.7 + 0.3 * fbm(S, S // 16, 2, rng))
+	f = max(2, int(round(cv.tile_m / clod_m)))
 	low = fbm(S, 2, 4, rng)
+	dx = fbm(S, f // 2 + 1, 3, rng) * (S / f) * 0.5
+	dy = fbm(S, f // 2 + 1, 3, rng) * (S / f) * 0.5
+	lumps = warp(fbm(S, f, 3, rng, gain=0.45), dx, dy)
+	crumbs = fbm(S, f * 4, 2, rng)
 	fine = fbm(S, S // 16, 3, rng)
-	ids = (cid * 2654435761 % 1000) / 1000.0
-	cv.h = clod_h * (clod * (0.6 + 0.4 * ids)) + 0.02 * low + 0.002 * fine
-	t = normalize(low * 0.6 + (ids - 0.5) * 0.15 + fine * 0.3)
+	clod = normalize(lumps)
+	cv.h = clod_h * (lumps + 0.35 * crumbs) + 0.02 * low + 0.0015 * fine
+	# Higher, drier lumps are lighter; hollows are darker and damper.
+	t = normalize(0.5 * low + 0.35 * lumps + 0.15 * crumbs)
 	cv.c = ramp(t, colours)
-	cv.c = cv.c * (0.94 + 0.08 * clod[..., None])
 	cv.c = cv.c * (1.0 + grain * fine[..., None])
 	bits = smoothstep(0.6, 0.8, perlin(S, S // 8, S // 8, rng))
-	cv.c = mix(cv.c, cv.c * 0.5, bits * 0.6)
-	cv.r[:] = 0.92 - 0.06 * clod
+	cv.c = mix(cv.c, cv.c * 0.6, bits * 0.5)
+	cv.r[:] = np.clip(0.9 - 0.08 * (1 - clod), 0, 1)
 	return low
 
 
@@ -150,8 +152,8 @@ def grass_field(cv, rng, count, len_m, wid_m, palette, dead_palette, dead_ratio,
 
 def beach_sand(S, rng):
 	cv = Canvas(S, 2.0)
-	sand_base(cv, rng, ripple_m=0.09, ripple_h=0.006, colours=[
-		(0.0, (206, 186, 146)), (0.5, (222, 205, 166)), (1.0, (234, 220, 186))], ripple_dir=0.3)
+	sand_base(cv, rng, ripple_m=0.09, ripple_h=0.0, colours=[
+		(0.0, (206, 186, 146)), (0.5, (222, 205, 166)), (1.0, (234, 220, 186))], undulate_h=0.02)
 	# A few broken shells and bits of driftwood.
 	pal = [(240, 232, 220), (226, 206, 190), (250, 246, 238), (205, 190, 175)]
 	scatter_stones(cv, rng, 140, 0.003, 0.012, pal, 0.55, h_scale=0.25, bury=0.4,
@@ -165,10 +167,12 @@ def wet_sand(S, rng):
 	rip, low, mid = sand_base(cv, rng, ripple_m=0.07, ripple_h=0.004, colours=[
 		(0.0, (128, 110, 82)), (0.5, (146, 126, 95)), (1.0, (160, 140, 108))],
 		grain_amp=0.04, undulate_h=0.008, ripple_dir=1.2)
-	# Water film in the lowest spots: flat, darker, glossy.
-	puddle = smoothstep(0.25, 0.05, normalize(cv.h))
-	cv.h = np.maximum(cv.h, np.percentile(cv.h, 14))
-	cv.c = mix(cv.c, cv.c * 0.78, puddle)
+	# Left-over water sits in the ripple troughs of the lower ground: thin,
+	# soft-edged glossy streaks that follow the ripples, not one dark blob.
+	lowland = smoothstep(0.55, 0.2, normalize(low))
+	trough = smoothstep(-0.2, -0.9, rip)
+	puddle = blur(trough * lowland, cv.px(0.003))
+	cv.c = mix(cv.c, cv.c * 0.86, puddle)
 	cv.r = np.clip(0.42 - 0.08 * mid - 0.32 * puddle + 0.05 * perlin(S, 64, 64, rng), 0.04, 1)
 	# Drying crests are a bit lighter and rougher.
 	crest = smoothstep(0.75, 1.0, normalize(rip)) * (1 - puddle)
@@ -179,9 +183,9 @@ def wet_sand(S, rng):
 
 def desert_sand(S, rng):
 	cv = Canvas(S, 3.0)
-	sand_base(cv, rng, ripple_m=0.16, ripple_h=0.012, colours=[
+	sand_base(cv, rng, ripple_m=0.16, ripple_h=0.0, colours=[
 		(0.0, (196, 146, 92)), (0.5, (214, 166, 108)), (1.0, (228, 186, 130))],
-		undulate_h=0.03, ripple_dir=0.9)
+		undulate_h=0.035)
 	cv.r = np.clip(0.9 + 0.05 * perlin(S, 64, 64, rng), 0, 1)
 	return cv
 
@@ -207,14 +211,11 @@ def mud(S, rng):
 	dy = fbm(S, 4, 3, rng) * 25
 	smear = warp(fbm(S, 24, 3, rng, aspect=3.0), dx, dy)
 	cv.h = 0.03 * low + 0.004 * smear + 0.0008 * fbm(S, S // 8, 2, rng)
-	wetness = smoothstep(0.42, 0.15, normalize(cv.h))
-	water = smoothstep(0.18, 0.08, normalize(cv.h))
-	cv.h = np.maximum(cv.h, np.percentile(cv.h, 8))
+	wetness = smoothstep(0.45, 0.15, normalize(cv.h))
 	t = normalize(low * 0.6 + smear * 0.3)
 	cv.c = ramp(t, [(0.0, (70, 54, 38)), (0.5, (92, 72, 50)), (1.0, (122, 100, 74))])
-	cv.c = mix(cv.c, cv.c * 0.7, wetness)
-	cv.c = mix(cv.c, rgb((48, 42, 32)), water * 0.7)
-	cv.r = np.clip(0.75 - 0.45 * wetness - 0.25 * water + 0.05 * smear, 0.04, 1)
+	cv.c = mix(cv.c, cv.c * 0.88, wetness)
+	cv.r = np.clip(0.72 - 0.4 * wetness + 0.05 * smear, 0.12, 1)
 	# A few rotting grass stalks and twigs pressed into the mud.
 	vl = VectorLayer(cv)
 	top = cv.h.max()
@@ -355,11 +356,11 @@ def dry_cracked(S, rng):
 	width = 0.035 + 0.03 * normalize(fbm(S, 8, 2, rng))
 	crack = smoothstep(width, width * 0.3, edge)
 	crack2 = smoothstep(0.05, 0.015, edge2) * smoothstep(-0.2, 0.4, perlin(S, 6, 6, rng))
-	plate = 1.0 - np.maximum(crack, crack2 * 0.6)
-	curl = smoothstep(0.0, 0.25, edge) * (1 - smoothstep(0.25, 0.6, edge))  # raised plate rims
+	plate = smoothstep(width * 0.3, width * 3.0, edge) * (1.0 - crack2 * 0.6)
+	curl = smoothstep(width, width * 3.0, edge) * (1 - smoothstep(0.2, 0.6, edge))  # raised plate rims
 	fine = fbm(S, S // 16, 3, rng)
 	low = fbm(S, 2, 3, rng)
-	cv.h = 0.012 * plate + 0.002 * curl + 0.0008 * fine + 0.006 * low
+	cv.h = 0.02 * plate + 0.005 * curl + 0.0012 * fine + 0.006 * low
 	t = normalize(low * 0.5 + fine * 0.3 + ((cid * 2654435761 % 101) / 101.0 - 0.5) * 0.2)
 	cv.c = ramp(t, [(0.0, (176, 150, 112)), (0.5, (196, 172, 132)), (1.0, (212, 192, 154))])
 	cv.c = mix(cv.c, rgb((92, 74, 54)), np.maximum(crack, crack2 * 0.5) * 0.9)
@@ -415,18 +416,27 @@ def rock_mountain(S, rng):
 	cv = Canvas(S, 4.0)
 	dx = fbm(S, 4, 3, rng) * cv.px(0.15)
 	dy = fbm(S, 4, 3, rng) * cv.px(0.15)
-	f1, f2, cid = worley(S, 5, rng, jitter=0.85)
-	crack = smoothstep(0.04, 0.0, warp(f2 - f1, dx, dy)) * smoothstep(-0.1, 0.45, fbm(S, 4, 3, rng) + 0.1)
-	g1, g2, _ = worley(S, 13, rng, jitter=0.85)
-	crack2 = smoothstep(0.035, 0.0, warp(g2 - g1, dx, dy)) * smoothstep(-0.1, 0.4, perlin(S, 5, 5, rng))
-	ids = (cid * 2654435761 % 1013) / 1013.0
-	ridge = ridged(S, 6, 6, rng)
+	# Blocks are Voronoi cells: every cell edge is a joint, each block gets its
+	# own height and tilt and a rounded, weathered rim.
+	X, Y = coords(S)
+	f1, f2, cid = worley(S, 6, rng, jitter=0.85)
+	edge = warp(f2 - f1, dx * 0.3, dy * 0.3)
+	nb = int(cid.max()) + 1
+	cell_h = rng.random(nb)[cid]
+	ph_x = (rng.random(nb) * 2 * math.pi)[cid]
+	ph_y = (rng.random(nb) * 2 * math.pi)[cid]
+	tilt = np.sin(2 * math.pi * X / S + ph_x) + np.sin(2 * math.pi * Y / S + ph_y)
+	ids = cell_h
+	crack = smoothstep(0.035, 0.012, edge)
+	crack2 = np.zeros_like(crack)
+	bevel = smoothstep(0.0, 0.22, edge) ** 0.7
+	dome = bevel
+	ridge = ridged(S, 8, 5, rng)
 	fine = fbm(S, S // 16, 3, rng)
-	dome = np.clip(warp(f2 - f1, dx, dy) * 3.0, 0, 1) ** 0.4  # blocks rounded at their edges
-	dome = 1.0 - (1.0 - dome) * np.maximum(crack, 0.25)
-	macro = fbm(S, 3, 6, rng)
-	cv.h = 0.04 * dome + 0.10 * macro + 0.07 * ridge + 0.003 * fine - 0.04 * crack2 - 0.03 * crack
-	ids = blur(ids, cv.px(0.2))
+	macro = fbm(S, 4, 5, rng)
+	cv.h = (0.05 * cell_h + 0.025 * tilt + 0.06 * bevel) * (0.85 + 0.15 * macro) \
+			+ 0.012 * ridge + 0.0025 * fine - 0.015 * crack
+	cv.h = blur(cv.h, 1.2 * S / 1024)
 	base = ramp(normalize(ridge * 0.6 + ids * 0.4),
 			[(0.0, (98, 98, 98)), (0.5, (124, 122, 118)), (1.0, (148, 144, 138))])
 	# Granite grains: dark mica, pink feldspar, white quartz.
@@ -451,12 +461,11 @@ def snow(S, rng):
 	cv = Canvas(S, 3.0)
 	X, Y = coords(S)
 	low = fbm(S, 2, 4, rng)
-	waves = 18
-	bend = fbm(S, 3, 3, rng) * 1.2
-	sastrugi = np.abs(np.sin(2 * math.pi * (waves * Y / S) + bend * 2 * math.pi)) ** 1.5
-	smask = smoothstep(-0.2, 0.6, perlin(S, 3, 3, rng))
+	bumps = fbm(S, 8, 4, rng)
+	smask = np.zeros_like(low)
+	sastrugi = np.zeros_like(low)
 	fine = fbm(S, S // 16, 3, rng)
-	cv.h = 0.05 * low + 0.01 * sastrugi * smask + 0.0015 * fine
+	cv.h = 0.05 * low + 0.008 * bumps + 0.0015 * fine
 	t = normalize(cv.h)
 	cv.c = ramp(t, [(0.0, (214, 224, 236)), (0.5, (232, 238, 244)), (1.0, (246, 248, 250))])
 	cv.c = cv.c * (1 + 0.02 * fine[..., None])

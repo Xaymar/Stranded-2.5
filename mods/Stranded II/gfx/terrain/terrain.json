@@ -1,5 +1,5 @@
 {
- "generator_version": 1,
+ "generator_version": 4,
  "seed": 2026,
  "size": 1024,
  "game_size": 1024,
@@ -10,12 +10,12 @@
    "title": "Wet sand",
    "biome": "Beach: waterline and shallow sea floor",
    "tile_m": 2.0,
-   "depth_m": 0.00805,
-   "mean_roughness": 0.46,
+   "depth_m": 0.01284,
+   "mean_roughness": 0.436,
    "mean_albedo_srgb": [
-    142,
-    123,
-    92
+    144,
+    125,
+    94
    ]
   },
   {
@@ -23,12 +23,12 @@
    "title": "Beach sand",
    "biome": "Beach / shore above the waterline",
    "tile_m": 2.0,
-   "depth_m": 0.02074,
+   "depth_m": 0.01895,
    "mean_roughness": 0.879,
    "mean_albedo_srgb": [
-    218,
-    201,
-    164
+    221,
+    204,
+    166
    ]
   },
   {
@@ -36,11 +36,11 @@
    "title": "Shore pebbles",
    "biome": "Rocky shore, river beds and banks",
    "tile_m": 1.5,
-   "depth_m": 0.11088,
-   "mean_roughness": 0.58,
+   "depth_m": 0.08878,
+   "mean_roughness": 0.579,
    "mean_albedo_srgb": [
     132,
-    123,
+    122,
     110
    ]
   },
@@ -49,12 +49,12 @@
    "title": "Mud",
    "biome": "Swamp, riverbank, lake shore",
    "tile_m": 2.0,
-   "depth_m": 0.02481,
-   "mean_roughness": 0.685,
+   "depth_m": 0.03345,
+   "mean_roughness": 0.652,
    "mean_albedo_srgb": [
-    88,
-    69,
-    49
+    93,
+    74,
+    52
    ]
   },
   {
@@ -62,11 +62,11 @@
    "title": "Moss",
    "biome": "Swamp, damp forest, north faces near water",
    "tile_m": 1.5,
-   "depth_m": 0.02896,
+   "depth_m": 0.02719,
    "mean_roughness": 0.82,
    "mean_albedo_srgb": [
     89,
-    108,
+    107,
     38
    ]
   },
@@ -75,11 +75,11 @@
    "title": "Lush grass",
    "biome": "Plains (mid humidity)",
    "tile_m": 1.5,
-   "depth_m": 0.06861,
-   "mean_roughness": 0.702,
+   "depth_m": 0.0643,
+   "mean_roughness": 0.685,
    "mean_albedo_srgb": [
-    85,
-    100,
+    86,
+    101,
     42
    ]
   },
@@ -88,12 +88,12 @@
    "title": "Dry grass",
    "biome": "Dry area / savanna",
    "tile_m": 1.5,
-   "depth_m": 0.06072,
-   "mean_roughness": 0.845,
+   "depth_m": 0.06217,
+   "mean_roughness": 0.816,
    "mean_albedo_srgb": [
-    150,
-    129,
-    87
+    154,
+    132,
+    89
    ]
   },
   {
@@ -101,12 +101,12 @@
    "title": "Soil",
    "biome": "Bare earth, paths, fields, under-layer for grass",
    "tile_m": 2.0,
-   "depth_m": 0.02848,
-   "mean_roughness": 0.908,
+   "depth_m": 0.04429,
+   "mean_roughness": 0.859,
    "mean_albedo_srgb": [
-    99,
-    77,
-    54
+    104,
+    81,
+    57
    ]
   },
   {
@@ -114,8 +114,8 @@
    "title": "Forest floor",
    "biome": "Dense forest",
    "tile_m": 2.0,
-   "depth_m": 0.04717,
-   "mean_roughness": 0.804,
+   "depth_m": 0.05493,
+   "mean_roughness": 0.774,
    "mean_albedo_srgb": [
     65,
     45,
@@ -127,12 +127,12 @@
    "title": "Cracked dry earth",
    "biome": "Dry area flats, desert preset, dried river beds",
    "tile_m": 2.0,
-   "depth_m": 0.01893,
+   "depth_m": 0.03,
    "mean_roughness": 0.926,
    "mean_albedo_srgb": [
-    187,
-    163,
-    125
+    188,
+    164,
+    126
    ]
   },
   {
@@ -140,12 +140,12 @@
    "title": "Desert sand",
    "biome": "Desert preset, dunes",
    "tile_m": 3.0,
-   "depth_m": 0.03733,
+   "depth_m": 0.03703,
    "mean_roughness": 0.9,
    "mean_albedo_srgb": [
-    212,
+    213,
     166,
-    110
+    109
    ]
   },
   {
@@ -153,12 +153,12 @@
    "title": "Rocky ground",
    "biome": "Rocky hills (moderate slope), scree",
    "tile_m": 2.0,
-   "depth_m": 0.06137,
-   "mean_roughness": 0.831,
+   "depth_m": 0.09189,
+   "mean_roughness": 0.803,
    "mean_albedo_srgb": [
-    120,
-    109,
-    94
+    125,
+    113,
+    98
    ]
   },
   {
@@ -166,12 +166,12 @@
    "title": "Layered rock",
    "biome": "Rocky hills steep slopes, cliffs",
    "tile_m": 4.0,
-   "depth_m": 0.16627,
+   "depth_m": 0.17424,
    "mean_roughness": 0.82,
    "mean_albedo_srgb": [
     147,
     132,
-    110
+    109
    ]
   },
   {
@@ -179,11 +179,11 @@
    "title": "Mountain rock",
    "biome": "Mountains, bare peaks",
    "tile_m": 4.0,
-   "depth_m": 0.20066,
+   "depth_m": 0.18695,
    "mean_roughness": 0.779,
    "mean_albedo_srgb": [
     121,
-    119,
+    118,
     115
    ]
   },
@@ -192,11 +192,11 @@
    "title": "Snow",
    "biome": "Snow caps when cold, snow preset",
    "tile_m": 3.0,
-   "depth_m": 0.05843,
-   "mean_roughness": 0.688,
+   "depth_m": 0.05567,
+   "mean_roughness": 0.7,
    "mean_albedo_srgb": [
-    231,
-    237,
+    232,
+    238,
     244
    ]
   }
