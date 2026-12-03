@@ -279,6 +279,8 @@ Function UpdateWaterReflectionFog()
 		r=env_col(0)-(255-map_fog(0)):If r<0 Then r=0
 		g=env_col(1)-(255-map_fog(1)):If g<0 Then g=0
 		b=env_col(2)-(255-map_fog(2)):If b<0 Then b=0
+		;Black at night like the fog of the main camera (sky_light.bb)
+		r=r*skyLight\daylight : g=g*skyLight\daylight : b=b*skyLight\daylight
 		CameraFogMode camera,FOG_MODE_RAY
 		CameraFogRange camera,(500.*set_viewfac#)-250,WaterReflectionFar()
 		CameraFogColor camera,r,g,b

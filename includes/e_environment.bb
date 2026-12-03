@@ -540,7 +540,8 @@ Function e_environment_update_water(forced=0)
 			wr=env_col(0)-(255-map_fog(0)):If wr<0 Then wr=0
 			wg=env_col(1)-(255-map_fog(1)):If wg<0 Then wg=0
 			wb=env_col(2)-(255-map_fog(2)):If wb<0 Then wb=0
-			CameraFogColor cam,wr,wg,wb
+			;No daylight, no light in the fog: black at night (sky_light.bb)
+			CameraFogColor cam,wr*skyLight\daylight,wg*skyLight\daylight,wb*skyLight\daylight
 		Else
 			CameraFogMode cam,0
 		EndIf
@@ -617,7 +618,7 @@ Function e_environment_update_water(forced=0)
 		wr=env_col(0)-env_wcol(0):If wr<0 Then wr=0
 		wg=env_col(1)-env_wcol(1):If wg<0 Then wg=0
 		wb=env_col(2)-env_wcol(2):If wb<0 Then wb=0
-		CameraFogColor cam,wr,wg,wb
+		CameraFogColor cam,wr*skyLight\daylight,wg*skyLight\daylight,wb*skyLight\daylight
 		
 		;Bubbles + Stuff
 		If g_unpaused Then
