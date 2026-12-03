@@ -1,0 +1,218 @@
+{
+ "generator_version": 1,
+ "seed": 2026,
+ "size": 1024,
+ "game_size": 1024,
+ "normal_convention": "OpenGL (+Y up), TextureBlend 6",
+ "materials": [
+  {
+   "name": "wet_sand",
+   "title": "Wet sand",
+   "biome": "Beach: waterline and shallow sea floor",
+   "tile_m": 2.0,
+   "depth_m": 0.00805,
+   "mean_roughness": 0.46,
+   "mean_albedo_srgb": [
+    142,
+    123,
+    92
+   ],
+   "seconds": 16.7
+  },
+  {
+   "name": "beach_sand",
+   "title": "Beach sand",
+   "biome": "Beach / shore above the waterline",
+   "tile_m": 2.0,
+   "depth_m": 0.02074,
+   "mean_roughness": 0.879,
+   "mean_albedo_srgb": [
+    218,
+    201,
+    164
+   ],
+   "seconds": 17.9
+  },
+  {
+   "name": "shore_pebbles",
+   "title": "Shore pebbles",
+   "biome": "Rocky shore, river beds and banks",
+   "tile_m": 1.5,
+   "depth_m": 0.11088,
+   "mean_roughness": 0.58,
+   "mean_albedo_srgb": [
+    132,
+    123,
+    110
+   ],
+   "seconds": 16.8
+  },
+  {
+   "name": "mud",
+   "title": "Mud",
+   "biome": "Swamp, riverbank, lake shore",
+   "tile_m": 2.0,
+   "depth_m": 0.02481,
+   "mean_roughness": 0.685,
+   "mean_albedo_srgb": [
+    88,
+    69,
+    49
+   ],
+   "seconds": 15.7
+  },
+  {
+   "name": "moss",
+   "title": "Moss",
+   "biome": "Swamp, damp forest, north faces near water",
+   "tile_m": 1.5,
+   "depth_m": 0.02896,
+   "mean_roughness": 0.82,
+   "mean_albedo_srgb": [
+    89,
+    108,
+    38
+   ],
+   "seconds": 13.1
+  },
+  {
+   "name": "grass_lush",
+   "title": "Lush grass",
+   "biome": "Plains (mid humidity)",
+   "tile_m": 1.5,
+   "depth_m": 0.06861,
+   "mean_roughness": 0.702,
+   "mean_albedo_srgb": [
+    85,
+    100,
+    42
+   ],
+   "seconds": 13.8
+  },
+  {
+   "name": "grass_dry",
+   "title": "Dry grass",
+   "biome": "Dry area / savanna",
+   "tile_m": 1.5,
+   "depth_m": 0.06072,
+   "mean_roughness": 0.845,
+   "mean_albedo_srgb": [
+    150,
+    129,
+    87
+   ],
+   "seconds": 15.7
+  },
+  {
+   "name": "soil",
+   "title": "Soil",
+   "biome": "Bare earth, paths, fields, under-layer for grass",
+   "tile_m": 2.0,
+   "depth_m": 0.02848,
+   "mean_roughness": 0.908,
+   "mean_albedo_srgb": [
+    99,
+    77,
+    54
+   ],
+   "seconds": 17.3
+  },
+  {
+   "name": "forest_floor",
+   "title": "Forest floor",
+   "biome": "Dense forest",
+   "tile_m": 2.0,
+   "depth_m": 0.04717,
+   "mean_roughness": 0.804,
+   "mean_albedo_srgb": [
+    65,
+    45,
+    28
+   ],
+   "seconds": 14.1
+  },
+  {
+   "name": "dry_cracked",
+   "title": "Cracked dry earth",
+   "biome": "Dry area flats, desert preset, dried river beds",
+   "tile_m": 2.0,
+   "depth_m": 0.01893,
+   "mean_roughness": 0.926,
+   "mean_albedo_srgb": [
+    187,
+    163,
+    125
+   ],
+   "seconds": 15.8
+  },
+  {
+   "name": "desert_sand",
+   "title": "Desert sand",
+   "biome": "Desert preset, dunes",
+   "tile_m": 3.0,
+   "depth_m": 0.03733,
+   "mean_roughness": 0.9,
+   "mean_albedo_srgb": [
+    212,
+    166,
+    110
+   ],
+   "seconds": 18.6
+  },
+  {
+   "name": "rocky_soil",
+   "title": "Rocky ground",
+   "biome": "Rocky hills (moderate slope), scree",
+   "tile_m": 2.0,
+   "depth_m": 0.06137,
+   "mean_roughness": 0.831,
+   "mean_albedo_srgb": [
+    120,
+    109,
+    94
+   ],
+   "seconds": 16.3
+  },
+  {
+   "name": "rock_cliff",
+   "title": "Layered rock",
+   "biome": "Rocky hills steep slopes, cliffs",
+   "tile_m": 4.0,
+   "depth_m": 0.16627,
+   "mean_roughness": 0.82,
+   "mean_albedo_srgb": [
+    147,
+    132,
+    110
+   ],
+   "seconds": 16.2
+  },
+  {
+   "name": "rock_mountain",
+   "title": "Mountain rock",
+   "biome": "Mountains, bare peaks",
+   "tile_m": 4.0,
+   "depth_m": 0.20066,
+   "mean_roughness": 0.779,
+   "mean_albedo_srgb": [
+    121,
+    119,
+    115
+   ],
+   "seconds": 20.7
+  },
+  {
+   "name": "snow",
+   "title": "Snow",
+   "biome": "Snow caps when cold, snow preset",
+   "tile_m": 3.0,
+   "depth_m": 0.05843,
+   "mean_roughness": 0.688,
+   "mean_albedo_srgb": [
+    231,
+    237,
+    244
+   ]
+  }
+ ]
+}
