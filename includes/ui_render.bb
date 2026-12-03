@@ -245,10 +245,9 @@ Function UiCopyPixels(entry.UiImage,frame,left,top,right,bottom)
 		For x=left To right-1
 			rgb=ReadPixelFast(x,y,source) And $FFFFFF
 			If entry\block=0 Then
+				;Masking is the alpha of the texture alone (BlitzLLVM #935), so black that is not the mask stays black
 				If rgb=mask Then
 					WritePixelFast ox+x,oy+y,0,target
-				ElseIf rgb=0 Then
-					WritePixelFast ox+x,oy+y,$FF010101,target
 				Else
 					WritePixelFast ox+x,oy+y,$FF000000 Or rgb,target
 				EndIf

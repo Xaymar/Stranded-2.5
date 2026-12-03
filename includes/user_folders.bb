@@ -27,16 +27,8 @@ Global userFolders.UserFolders=New UserFolders
 
 ;### Create a folder and the folders above it. 1 if it is there afterwards.
 Function MakeFolders(path$)
-	Local i,c$,part$
-	For i=2 To Len(path$)
-		c$=Mid(path$,i,1)
-		If c$="\" Or c$="/" Then
-			part$=Left(path$,i-1)
-			If Right(part$,1)<>":" And FileType(part$)<>2 Then CreateDir(part$)
-		EndIf
-	Next
 	If Right(path$,1)="\" Or Right(path$,1)="/" Then path$=Left(path$,Len(path$)-1)
-	If FileType(path$)<>2 Then CreateDir(path$)
+	If FileType(path$)<>2 Then CreateDir(path$,True)
 	Return FileType(path$)=2
 End Function
 
