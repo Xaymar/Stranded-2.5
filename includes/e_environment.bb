@@ -123,6 +123,7 @@ Function e_environment(update=1)
 	Else
 		env_wa#=0.
 	EndIf
+	SkyCloudsWeather(skyClouds,env_cweather<>0,1)
 	
 	
 	;Update
@@ -196,6 +197,7 @@ Function e_environment_update()
 	
 	;Sky
 	PositionEntity env_sky,EntityX(cam),EntityY(cam),EntityZ(cam)
+	SkyCloudsMove(skyClouds,f#,EntityX(cam,True),EntityZ(cam,True))
 	
 	;Greybox
 	PositionEntity env_wbox,EntityX(cam),EntityY(cam),EntityZ(cam)
@@ -452,6 +454,7 @@ Function e_environment_update_light()
 	env_col(2)=bf
 	;Sun or moon light and ambient light (sky_light.bb)
 	SkyLightUpdate(skyLight,map_hour*60+map_minute,rf,gf,bf)
+	SkyCloudsWeather(skyClouds,env_cweather<>0,0)
 	e_sky_colors()
 	;Greybox
 	grey=(rf+gf+bf)/3
@@ -510,6 +513,7 @@ Function e_environment_update_water(forced=0)
 		;Surface + Sky
 		RotateEntity env_sea2,0,0,0
 		EntityFX env_sky,SKY_DOME_FX
+		SkyCloudsFog(skyClouds,0)
 		EntityFX env_wbox,1+8
 		
 		;Dive
@@ -595,6 +599,7 @@ Function e_environment_update_water(forced=0)
 		;Surface + Sky
 		RotateEntity env_sea2,0,0,-180
 		EntityFX env_sky,SKY_DOME_FX-8	;Fogged under water
+		SkyCloudsFog(skyClouds,1)
 		EntityFX env_wbox,1
 		
 		;Dive
@@ -1212,13 +1217,17 @@ Function e_tercol(r,g,b,id)
 End Function
 
 
-;### Sky: make the generated sky dome (sky_dome.bb). map_skybox$ (skytexture) is kept in maps but not drawn any more.
+;### Sky: make the generated sky dome (sky_dome.bb) with its clouds (sky_clouds.bb). map_skybox$ (skytexture) is kept in
+;maps but not drawn any more.
 Function e_sky_create()
+	SkyCloudsFree(skyClouds)					;Before the dome, whose child it is
 	SkyDomeFree(skyDome)
 	skyDome=SkyDomeCreate(sceneRoot)
 	env_sky=skyDome\mesh
 	EntityOrder env_sky,3
 	PositionEntity env_sky,0,500,0
+	skyClouds=SkyCloudsCreate(env_sky,SKY_CLOUD_COVER_CLEAR)
+	SkyCloudsWeather(skyClouds,env_cweather<>0,1)
 	e_sky_colors()
 End Function
 
@@ -1228,7 +1237,9 @@ Function e_sky_colors()
 	Local hr#=env_col(0)-(255-map_fog(0)):If hr<0 Then hr=0
 	Local hg#=env_col(1)-(255-map_fog(1)):If hg<0 Then hg=0
 	Local hb#=env_col(2)-(255-map_fog(2)):If hb<0 Then hb=0
-	SkyDomeUpdate(skyDome,skyLight,hr*skyLight\daylight,hg*skyLight\daylight,hb*skyLight\daylight,env_col(0),env_col(1),env_col(2))
+	hr=hr*skyLight\daylight : hg=hg*skyLight\daylight : hb=hb*skyLight\daylight
+	SkyDomeUpdate(skyDome,skyLight,hr,hg,hb,env_col(0),env_col(1),env_col(2))
+	SkyCloudsUpdate(skyClouds,skyLight,hr,hg,hb)
 End Function
 
 
