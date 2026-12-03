@@ -42,7 +42,7 @@ End Type
 Global serverProcess.TServerProcess=New TServerProcess
 
 ;Where the executable of the game is. BlitzLLVM gives its folder (appdir) but not yet its own path (requested as
-;SystemProperty("appfile")), so until then it is the name the build gives it: StrandedII, StrandedII.exe on Windows. A
+;SystemProperty("appfile"), BlitzLLVM #915), so until then it is the name the build gives it: StrandedII, StrandedII.exe on Windows. A
 ;program that blitzcc runs from a temporary folder has a random name, so there the server can't be found yet.
 Function ServerExecutable$()
 	Local exe$=SystemProperty("appfile")

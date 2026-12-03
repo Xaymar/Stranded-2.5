@@ -42,7 +42,7 @@ End Function
 Function ServerLog(sv.TServerMain,text$)
 	ServerSend(sv,SERVER_MSG_LOG$,text$)
 	If sv\logPath$="" Then Return
-	;Opened and closed for every line: BlitzLLVM has no command to flush a file, and the server can end at any moment
+	;Opened and closed for every line: BlitzLLVM has no command to flush a file (requested as #916), and the server can end at any moment
 	;(SIGTERM when the game ends, KillProcess), which would lose what is still buffered
 	Local file=OpenFile(sv\logPath$)
 	If file=0 Then Return
