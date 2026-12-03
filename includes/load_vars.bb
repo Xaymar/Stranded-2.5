@@ -605,7 +605,8 @@ Global ter_groundy#							;Terrain Ground Y
 
 Global env_sea,env_sea2,env_seascr#			;Sea Handle and Stuff
 Global env_seasinus#						;Sea Sinus
-Global env_sky								;Sky Handle
+Global env_sky								;Sky Handle (mesh of skyDome)
+Global skyDome.SkyDome						;Generated sky (sky_dome.bb)
 Global env_ground							;Ground Handle
 Global env_light							;Light Handle (Sun/Moon Light)
 Global skyLight.SkyLight					;Sun and Moon (sky_light.bb)
@@ -628,7 +629,6 @@ Global env_watersin#						;Water Sinus
 Dim env_wavematrix(0,0)						;Wave Matrix! Yeah!
 Dim env_wavematrixy#(0,0)					;Wave Matrix Heights
 
-Dim env_skytex(5)							;Skytextures
 
 Global env_itemlight						;Itemlight (Light Handle)
 Global env_itemchan							;Itemchannel (Item SFX)

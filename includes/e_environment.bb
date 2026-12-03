@@ -31,15 +31,7 @@ Function e_environment(update=1)
 	RotateEntity env_sea2,0,0,0
 	
 	;Sky
-	If env_sky<>0 Then FreeEntity env_sky
-	If map_skybox$="" Then
-		env_sky=e_skybox("skies\sky")
-	Else
-		env_sky=e_skybox("skies\"+map_skybox$)
-	EndIf
-	EntityFX env_sky,1+8
-	EntityOrder env_sky,3
-	PositionEntity env_sky,0,500,0
+	e_sky_create()
 	
 	;Lensflares
 	For Tlensf.Tlensf=Each Tlensf
@@ -458,10 +450,9 @@ Function e_environment_update_light()
 	env_col(0)=rf
 	env_col(1)=gf
 	env_col(2)=bf
-	;Use Colors!
-	EntityColor env_sky,rf,gf,bf
 	;Sun or moon light and ambient light (sky_light.bb)
 	SkyLightUpdate(skyLight,map_hour*60+map_minute,rf,gf,bf)
+	e_sky_colors()
 	;Greybox
 	grey=(rf+gf+bf)/3
 	grey=grey-85
@@ -518,7 +509,7 @@ Function e_environment_update_water(forced=0)
 		
 		;Surface + Sky
 		RotateEntity env_sea2,0,0,0
-		EntityFX env_sky,1+8
+		EntityFX env_sky,SKY_DOME_FX
 		EntityFX env_wbox,1+8
 		
 		;Dive
@@ -603,7 +594,7 @@ Function e_environment_update_water(forced=0)
 		
 		;Surface + Sky
 		RotateEntity env_sea2,0,0,-180
-		EntityFX env_sky,1
+		EntityFX env_sky,SKY_DOME_FX-8	;Fogged under water
 		EntityFX env_wbox,1
 		
 		;Dive
@@ -1221,101 +1212,23 @@ Function e_tercol(r,g,b,id)
 End Function
 
 
-;### Skybox (Borrowed from Blitz 3D Castle Sample... ;) - and slightly modified)
-Function e_skybox(file$)
-	;Free old Texture
-	For i=0 To 5
-		If env_skytex(i)<>0 Then FreeTexture env_skytex(i)
-	Next
-	;Get Extension
-	Local ext$=""
-	If FileType(file$+"_fr.jxl")=1 Then
-		ext$="jxl"
-	ElseIf FileType(file$+"_fr.webp")=1 Then
-		ext$="webp"
-	ElseIf FileType(file$+"_fr.jpg")=1 Then
-		ext$="jpg"
-	ElseIf FileType(file$+"_fr.jpeg")=1 Then
-		ext$="jpeg"
-	ElseIf FileType(file$+"_fr.bmp")=1 Then
-		ext$="bmp"
-	ElseIf FileType(file$+"_fr.tga")=1 Then
-		ext$="tga"
-	ElseIf FileType(file$+"_fr.png")=1 Then
-		ext$="png"
-	EndIf
-	;Mesh
-	m=CreateMesh(sceneRoot)
-	;FRont face
-	env_skytex(0)=LoadTexture(file$+"_fr."+ext$,49)
-	b=CreateBrush()
-	If env_skytex(0)<>0 Then
-		BrushTexture b,env_skytex(0)
-	EndIf
-	sf=CreateSurface( m,b )
-	AddVertex sf,-1,+1,-1,0,0:AddVertex sf,+1,+1,-1,1,0
-	AddVertex sf,+1,-1,-1,1,1:AddVertex sf,-1,-1,-1,0,1
-	AddTriangle sf,0,1,2:AddTriangle sf,0,2,3
-	FreeBrush b
-	;LeFt face
-	env_skytex(1)=LoadTexture(file$+"_lf."+ext$,49)
-	b=CreateBrush()
-	If env_skytex(1)<>0 Then
-		BrushTexture b,env_skytex(1)
-	EndIf
-	sf=CreateSurface( m,b )
-	AddVertex sf,+1,+1,-1,0,0:AddVertex sf,+1,+1,+1,1,0
-	AddVertex sf,+1,-1,+1,1,1:AddVertex sf,+1,-1,-1,0,1
-	AddTriangle sf,0,1,2:AddTriangle sf,0,2,3
-	FreeBrush b
-	;BacK face
-	env_skytex(2)=LoadTexture(file$+"_bk."+ext$,49)
-	b=CreateBrush()
-	If env_skytex(2)<>0 Then
-		BrushTexture b,env_skytex(2)
-	EndIf
-	sf=CreateSurface( m,b )
-	AddVertex sf,+1,+1,+1,0,0:AddVertex sf,-1,+1,+1,1,0
-	AddVertex sf,-1,-1,+1,1,1:AddVertex sf,+1,-1,+1,0,1
-	AddTriangle sf,0,1,2:AddTriangle sf,0,2,3
-	FreeBrush b
-	;RighT face
-	env_skytex(3)=LoadTexture(file$+"_rt."+ext$,49)
-	b=CreateBrush()
-	If env_skytex(3)<>0 Then
-		BrushTexture b,env_skytex(3)
-	EndIf
-	sf=CreateSurface( m,b )
-	AddVertex sf,-1,+1,+1,0,0:AddVertex sf,-1,+1,-1,1,0
-	AddVertex sf,-1,-1,-1,1,1:AddVertex sf,-1,-1,+1,0,1
-	AddTriangle sf,0,1,2:AddTriangle sf,0,2,3
-	FreeBrush b
-	;top face (UP)
-	env_skytex(4)=LoadTexture(file$+"_up."+ext$,49)
-	b=CreateBrush()
-	If env_skytex(4)<>0 Then
-		BrushTexture b,env_skytex(4)
-	EndIf
-	sf=CreateSurface( m,b )
-	AddVertex sf,-1,+1,+1,0,1:AddVertex sf,+1,+1,+1,0,0
-	AddVertex sf,+1,+1,-1,1,0:AddVertex sf,-1,+1,-1,1,1
-	AddTriangle sf,0,1,2:AddTriangle sf,0,2,3
-	FreeBrush b
-	;bottom face (DowN)	
-	env_skytex(5)=LoadTexture(file$+"_dn."+ext$,49)
-	b=CreateBrush()
-	If env_skytex(5)<>0 Then
-		BrushTexture b,env_skytex(5)
-	EndIf
-	sf=CreateSurface( m,b )
-	AddVertex sf,-1,-1,-1,1,0:AddVertex sf,+1,-1,-1,1,1
-	AddVertex sf,+1,-1,+1,0,1:AddVertex sf,-1,-1,+1,0,0
-	AddTriangle sf,0,1,2:AddTriangle sf,0,2,3
-	FreeBrush b
-	;Setup
-	ScaleMesh m,1000,1000,1000
-	FlipMesh m
-	Return m
+;### Sky: make the generated sky dome (sky_dome.bb). map_skybox$ (skytexture) is kept in maps but not drawn any more.
+Function e_sky_create()
+	SkyDomeFree(skyDome)
+	skyDome=SkyDomeCreate(sceneRoot)
+	env_sky=skyDome\mesh
+	EntityOrder env_sky,3
+	PositionEntity env_sky,0,500,0
+	e_sky_colors()
+End Function
+
+;### Sky colors from the light cycle color (env_col) and the sun: the horizon has the color of the fog above water
+;(e_environment_update_water), the glow around the sun that of the light
+Function e_sky_colors()
+	Local hr#=env_col(0)-(255-map_fog(0)):If hr<0 Then hr=0
+	Local hg#=env_col(1)-(255-map_fog(1)):If hg<0 Then hg=0
+	Local hb#=env_col(2)-(255-map_fog(2)):If hb<0 Then hb=0
+	SkyDomeUpdate(skyDome,skyLight,hr*skyLight\daylight,hg*skyLight\daylight,hb*skyLight\daylight,env_col(0),env_col(1),env_col(2))
 End Function
 
 
