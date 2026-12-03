@@ -216,6 +216,58 @@ jobs:
           [ "$status" = 0 ] || { echo "::error::The server ended with exit code $status after its input closed."; exit 1; }
           grep -q "^bye the game is gone" "$RUNNER_TEMP/server-eof.log" || { echo "::error::The server did not notice that its input closed."; exit 1; }
 
+      # The world generator (-worldgen, see includes/worldgen_main.bb) runs headless and prints a hash of the height layer.
+      # The same seed has to give the same world twice. The hashes go to the job summary, so that the platforms can be
+      # compared: they should match, but float rounding may differ between CPUs, which is why the server sends the world.
+      - name: World generation test
+        working-directory: dist
+        run: |
+          {
+            echo "### World generation (${{ matrix.name }})"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          for preset in 0 2 5; do
+            first=$("./${{ matrix.exe }}" -worldgen 12345 256 $preset | grep '^worldgen ')
+            second=$("./${{ matrix.exe }}" -worldgen 12345 256 $preset | grep '^worldgen ')
+            echo "$first"
+            [ -n "$first" ] || { echo "::error::-worldgen printed nothing for preset $preset."; exit 1; }
+            [ "${first%% ms=*}" = "${second%% ms=*}" ] || { echo "::error::The same seed gave two different worlds: $first / $second"; exit 1; }
+            echo "- \`${first%% ms=*}\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      # The network layer (includes/net.bb, see tools/net-test/net_test.bb): its own tests over loopback (also with loss
+      # and latency) and UDP, then a player connecting to the real server process with the right and a wrong token.
+      - name: Network test
+        run: |
+          exe=net_test
+          [ "$RUNNER_OS" != Windows ] || exe=net_test.exe
+          mkdir -p "$RUNNER_TEMP/net-test"
+          "$BLITZCC" -o "$RUNNER_TEMP/net-test/$exe" tools/net-test/net_test.bb
+          net_test="$RUNNER_TEMP/net-test/$exe"
+          BLITZLLVM_HEADLESS=1 "$net_test" | tee "$RUNNER_TEMP/net-test.log"
+          if grep -q '^FAIL' "$RUNNER_TEMP/net-test.log"; then echo "::error::The network test failed."; exit 1; fi
+          grep -q ' passed, 0 failed$' "$RUNNER_TEMP/net-test.log" || { echo "::error::The network test did not finish."; exit 1; }
+
+          cd dist
+          log="$RUNNER_TEMP/server-net.log"
+          { echo "token ci-token"; sleep 15; echo "quit"; sleep 5; } | "./${{ matrix.exe }}" -server > "$log" 2>&1 &
+          pid=$!
+          port=""
+          for i in $(seq 1 100); do
+            port=$(sed -n 's/^ready \([0-9]*\).*/\1/p' "$log" | head -n 1)
+            [ -z "$port" ] || break
+            sleep 0.1
+          done
+          [ -n "$port" ] || { cat "$log"; echo "::error::The server did not get ready."; exit 1; }
+          BLITZLLVM_HEADLESS=1 "$net_test" -connect "$port" ci-token || { cat "$log"; echo "::error::The player could not join the server."; exit 1; }
+          if BLITZLLVM_HEADLESS=1 "$net_test" -connect "$port" wrong-token; then
+            cat "$log"; echo "::error::The server let in a player with a wrong token."; exit 1
+          fi
+          wait "$pid" || true
+          cat "$log"
+          grep -q "^log Player 'net_test' joined" "$log" || { echo "::error::The server did not log the player joining."; exit 1; }
+          grep -q "^log Player 'net_test' left" "$log" || { echo "::error::The server did not log the player leaving."; exit 1; }
+
       - name: Package
         run: |
           name="stranded-2.5-${GITHUB_SHA::7}-${{ matrix.name }}"

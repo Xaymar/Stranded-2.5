@@ -15,6 +15,9 @@
 ;	2. KillProcess, when it didn't end SERVER_STOP_TIMEOUT_MS after quit (SIGTERM; on Windows that ends it at once)
 ;	3. KillProcess with force, SERVER_STOP_TIMEOUT_MS after that (SIGKILL, for a server that hangs)
 ;	4. BB_PROCESS_TIED, so the system ends it when the game crashes or is killed
+;
+;Once the server is ready, the game connects to it as a player over UDP (net.bb) with the session token. The world
+;doesn't go over that connection yet (co-op plan, items 1.2 and 1.3); for now it shows that the two find each other.
 
 Include "<process.bb>"
 
@@ -39,6 +42,10 @@ Type TServerProcess
 	Field failed						;The server of this session failed, don't start another one until the session ends
 	Field random						;CreateRandom generator for the tokens
 	Field debug							;Show the server's log in the console (-debug)
+	Field playerName$					;Name the game connects with
+	Field net.TNetHost					;The game's end of the connection to the server, Null when there is none
+	Field connection.TNetPeer			;Its connection
+	Field connected						;The server accepted the game
 End Type
 
 Global serverProcess.TServerProcess=New TServerProcess
@@ -106,6 +113,7 @@ End Function
 Function ServerProcessStop(sp.TServerProcess,wait=False)
 	If sp\state=SERVER_STATE_STOPPED Then Return
 	If sp\state<>SERVER_STATE_STOPPING Then
+		ServerDisconnect(sp)
 		WriteLine sp\controlIn,SERVER_MSG_QUIT$
 		sp\state=SERVER_STATE_STOPPING
 		sp\kills=0
@@ -139,6 +147,7 @@ Function ServerProcessReadAll(sp.TServerProcess)
 					sp\port=Int(ServerMsgText(line$))
 					sp\state=SERVER_STATE_RUNNING
 					If sp\debug Then con_add("SERVER: Ready on UDP port "+sp\port,Cbmpf_green)
+					ServerConnect(sp)
 				EndIf
 			Case SERVER_MSG_PONG$
 			Case SERVER_MSG_BYE$
@@ -167,6 +176,7 @@ Function ServerProcessEnded(sp.TServerProcess)
 	ElseIf code<>0 Then
 		con_add("SERVER: Ended with exit code "+code,Cbmpf_red)
 	EndIf
+	ServerDisconnect(sp)
 	CloseFile(sp\controlIn)
 	CloseFile(sp\controlOut)
 	CloseFile(sp\errorOut)
@@ -180,10 +190,53 @@ Function ServerProcessEnded(sp.TServerProcess)
 	sp\token$=""
 End Function
 
+;Connects the game to its server as a player
+Function ServerConnect(sp.TServerProcess)
+	ServerDisconnect(sp)
+	Local transport.TNetTransport=NetTransportUDP(0)
+	If transport=Null Then
+		con_add("SERVER: Unable to open a UDP port to connect",Cbmpf_red)
+		Return
+	EndIf
+	sp\net=NetHostCreate(transport,False)
+	sp\connection=NetHostConnect(sp\net,"127.0.0.1",sp\port,sp\token$,sp\playerName$)
+	sp\connected=0
+End Function
+
+;Leaves the server (it is told) and closes the connection
+Function ServerDisconnect(sp.TServerProcess)
+	If sp\net=Null Then Return
+	NetHostDestroy(sp\net)
+	sp\net=Null
+	sp\connection=Null
+	sp\connected=0
+End Function
+
+;Once per frame: what came from the server over the network. Nothing but the connection itself yet.
+Function ServerConnectionUpdate(sp.TServerProcess)
+	If sp\net=Null Then Return
+	NetHostUpdate(sp\net)
+	Local ev.TNetEvent
+	Repeat
+		ev=NetHostNextEvent(sp\net)
+		If ev=Null Then Exit
+		Select ev\kind
+			Case NET_EVENT_CONNECTED
+				sp\connected=1
+				If sp\debug Then con_add("SERVER: Connected as player "+ev\peer\remoteIndex+", round trip "+Int(NetPeerRttMs(ev\peer))+" ms",Cbmpf_green)
+			Case NET_EVENT_DISCONNECTED
+				;The process ending is reported by ServerProcessEnded; this is the connection alone
+				If sp\state=SERVER_STATE_RUNNING Then con_add("SERVER: Connection lost ("+NetReasonText(ev\reason)+")",Cbmpf_red)
+				sp\connected=0
+		End Select
+	Forever
+End Function
+
 ;Once per frame: reads the server's lines, notices its end and the timeouts
 Function ServerProcessUpdate(sp.TServerProcess)
 	If sp\state=SERVER_STATE_STOPPED Then Return
 	ServerProcessReadAll(sp)
+	ServerConnectionUpdate(sp)
 	If ProcessRunning(sp\process)=0 Then
 		ServerProcessReadAll(sp)
 		ServerProcessEnded(sp)
@@ -205,8 +258,9 @@ Function ServerProcessUpdate(sp.TServerProcess)
 End Function
 
 ;Once per frame in the main loop: a session (wanted, a single-player game) has a server, everything else doesn't.
-;rootDir$ is the game folder with -inbb, "" otherwise.
-Function ServerSessionUpdate(sp.TServerProcess,wanted,modDir$,debug,rootDir$="")
+;rootDir$ is the game folder with -inbb, "" otherwise. playerName$ is what the game connects to it with.
+Function ServerSessionUpdate(sp.TServerProcess,wanted,modDir$,debug,rootDir$="",playerName$="")
+	sp\playerName$=playerName$
 	If wanted Then
 		If sp\state=SERVER_STATE_STOPPED And sp\failed=0 Then ServerProcessStart(sp,modDir$,debug,rootDir$)
 	Else

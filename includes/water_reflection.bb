@@ -10,10 +10,23 @@
 ;terrain under water) out of the reflection.
 ;The cube map is a render target (flag 4096) that a hidden camera draws into with RenderCamera, so the reflection is no
 ;longer limited to the size of the screen and never touches the back buffer.
+;Each face is drawn twice: first the sky and weather box alone without the clip plane, then the world with it. The mirrored
+;camera is below the water, so the clip plane would also cut away the sky close to the horizon (everything the camera sees
+;at less than atan(2 * height / sky size) above it), and the far sea would reflect the clear color instead of the sky.
+;The sea itself is a disc around the camera (CreateSeaSurface) that is not fogged: the reflection camera already fogs what it
+;reflects by the length of the reflected ray, and the sky is never fogged, so the sea reflects it up to the horizon. How much
+;of the reflection shows grows toward the horizon like real water does (Fresnel, Schlick's approximation), per ring of vertices.
 
 Const WATER_REFLECTION_FACES = 5			;-X, +Z, +X, -Z, +Y. -Y is never read while the camera is above the water.
 Const WATER_REFLECTION_RANGE# = 3000.		;Far plane of the reflection without fog, as the main camera
 Const WATER_REFLECTION_SKY# = 0.5			;Sky and weather box size in parts of the far plane (corners stay inside it)
+
+Const SEA_SURFACE_RINGS = 48				;Rings of vertices around the camera, each SEA_SURFACE_GROWTH times as far as the one before
+Const SEA_SURFACE_SEGMENTS = 64				;Vertices per ring
+Const SEA_SURFACE_FIRST# = 1.0				;Radius of the first ring
+Const SEA_SURFACE_RADIUS# = 3000.			;Radius of the last ring: the far plane of the main camera
+Const SEA_SURFACE_NEAR_ALPHA# = 0.4			;Reflection looking straight down
+Const SEA_SURFACE_FAR_ALPHA# = 0.95			;Reflection at the horizon (the water below never quite disappears)
 
 Type WaterReflection
 	Field camera							;Hidden camera that renders the cube map
@@ -21,6 +34,7 @@ Type WaterReflection
 	Field size								;Width and height of a cube face in pixels
 	Field interval							;Milliseconds between two updates (0 = every frame)
 	Field lastUpdate						;MilliSecs() of the last update
+	Field seaHeight#						;Camera height above the sea that the alpha of the sea surface was made for (-1 = none)
 End Type
 Global waterReflection.WaterReflection
 
@@ -57,11 +71,9 @@ Function SetupWaterReflection()
 	If waterReflection\camera=0 Then
 		waterReflection\camera=CreateCamera(sceneRoot)
 		HideEntity waterReflection\camera
-		CameraClsMode waterReflection\camera,1,1
 		;No dither or smoothing: the cube map is only seen blended into the sea, whose camera does both
 		CameraDither waterReflection\camera,0
 		CameraAntiAlias waterReflection\camera,0
-		SetCameraClipPlaneEnabled waterReflection\camera,0,1
 	EndIf
 	SetCameraBuffer waterReflection\camera,TextureBuffer(waterReflection\texture)
 	CameraViewport waterReflection\camera,0,0,size,size
@@ -83,6 +95,81 @@ Function AttachWaterReflection()
 	EndIf
 	EntityTexture env_sea,waterReflection\texture
 	ShowEntity env_sea
+	waterReflection\seaHeight#=-1
+End Function
+
+
+;### The sea surface that shows the reflection: a disc of rings around its center, which follows the camera. The rings get
+;wider with the distance, so close to the camera there are enough vertices for the reflection, which is worked out per
+;vertex, and far away the triangles stay few. The center vertex is first, then ring after ring, starting at the angle 0.
+Function CreateSeaSurface(parent)
+	Local mesh=CreateMesh(parent)
+	Local surface=CreateSurface(mesh)
+	Local growth#=(SEA_SURFACE_RADIUS#/SEA_SURFACE_FIRST#)^(1.0/Float(SEA_SURFACE_RINGS-1))
+	Local radius#=SEA_SURFACE_FIRST#
+	Local ring, segment, angle#
+
+	AddVertex surface,0,0,0
+	For ring=0 To SEA_SURFACE_RINGS-1
+		For segment=0 To SEA_SURFACE_SEGMENTS-1
+			angle#=360.0*Float(segment)/Float(SEA_SURFACE_SEGMENTS)
+			AddVertex surface,Cos(angle#)*radius#,0,Sin(angle#)*radius#
+		Next
+		radius#=radius#*growth#
+	Next
+
+	;Triangles face up (clockwise seen from above)
+	Local inner, outer, nextSegment
+	For segment=0 To SEA_SURFACE_SEGMENTS-1
+		nextSegment=(segment+1) Mod SEA_SURFACE_SEGMENTS
+		AddTriangle surface,0,1+nextSegment,1+segment
+	Next
+	For ring=0 To SEA_SURFACE_RINGS-2
+		inner=1+(ring*SEA_SURFACE_SEGMENTS)
+		outer=inner+SEA_SURFACE_SEGMENTS
+		For segment=0 To SEA_SURFACE_SEGMENTS-1
+			nextSegment=(segment+1) Mod SEA_SURFACE_SEGMENTS
+			AddTriangle surface,inner+segment,inner+nextSegment,outer+nextSegment
+			AddTriangle surface,inner+segment,outer+nextSegment,outer+segment
+		Next
+	Next
+	UpdateNormals mesh
+
+	;Vertex colors and alpha (2), no fog (8), always blended (32)
+	EntityFX mesh,2+8+32
+	Return mesh
+End Function
+
+
+;### Keep the sea surface under the camera, and make the alpha of its rings for the height of the camera: the flatter the
+;view ray meets the water, the more of the reflection shows (Schlick: F = F0 + (1 - F0) * (1 - cos)^5).
+Function UpdateSeaSurface()
+	Local level#=EntityY(env_sea,True)
+	PositionEntity env_sea,EntityX(cam,True),level#,EntityZ(cam,True),True
+
+	Local height#=EntityY(cam,True)-level#
+	If height#<0.1 Then height#=0.1
+	If Abs(height#-waterReflection\seaHeight#)<0.05*height# Then Return
+	waterReflection\seaHeight#=height#
+
+	Local surface=GetSurface(env_sea,1)
+	Local growth#=(SEA_SURFACE_RADIUS#/SEA_SURFACE_FIRST#)^(1.0/Float(SEA_SURFACE_RINGS-1))
+	Local radius#=0
+	Local ring, segment, vertex, grazing#, alpha#
+	For ring=-1 To SEA_SURFACE_RINGS-1
+		grazing#=1.0-(height#/Sqr((height#*height#)+(radius#*radius#)))
+		alpha#=SEA_SURFACE_NEAR_ALPHA#+((SEA_SURFACE_FAR_ALPHA#-SEA_SURFACE_NEAR_ALPHA#)*(grazing#^5))
+		If ring<0 Then
+			VertexColor surface,0,255,255,255,alpha#
+			radius#=SEA_SURFACE_FIRST#
+		Else
+			vertex=1+(ring*SEA_SURFACE_SEGMENTS)
+			For segment=0 To SEA_SURFACE_SEGMENTS-1
+				VertexColor surface,vertex+segment,255,255,255,alpha#
+			Next
+			radius#=radius#*growth#
+		EndIf
+	Next
 End Function
 
 
@@ -99,6 +186,7 @@ End Function
 ;### Update: render the cube map (only while the camera is above the water)
 Function UpdateWaterReflection(forced=0)
 	If waterReflection=Null Or env_sea=0 Then Return
+	UpdateSeaSurface()
 	Local now=MilliSecs()
 	If forced=0 And (now-waterReflection\lastUpdate)<waterReflection\interval Then Return
 	waterReflection\lastUpdate=now
@@ -114,8 +202,8 @@ Function UpdateWaterReflection(forced=0)
 	SetCameraClipPlane camera,0,0,1,0,-level#
 	UpdateWaterReflectionFog()
 
-	;Sky and weather box surround the mirrored camera. They are drawn behind everything (EntityOrder), but the clip plane
-	;still applies to them, so they are made big enough to reach above the water. Both meshes are 1000 big.
+	;Sky and weather box surround the mirrored camera. They are drawn behind everything (EntityOrder) and must stay inside
+	;the far plane, also with their corners. Both meshes are 1000 big.
 	Local skyScale#=WaterReflectionFar()*WATER_REFLECTION_SKY#/1000.
 	PositionEntity env_sky,x#,y#,z#
 	ScaleEntity env_sky,skyScale#,skyScale#,skyScale#
@@ -137,7 +225,7 @@ Function UpdateWaterReflection(forced=0)
 			Case 3 RotateEntity camera,0,180,0		;-Z
 			Case 4 RotateEntity camera,-90,0,0		;+Y
 		End Select
-		RenderCamera camera
+		RenderWaterReflectionFace(camera)
 	Next
 
 	ShowEntity cam
@@ -147,6 +235,31 @@ Function UpdateWaterReflection(forced=0)
 	ScaleEntity env_sky,1,1,1
 	PositionEntity env_wbox,EntityX(cam,True),EntityY(cam,True),EntityZ(cam,True)
 	ScaleEntity env_wbox,1,1,1
+End Function
+
+
+;### One face of the cube map: the sky without the clip plane, then the world with it over the sky. For the sky pass the
+;sky and weather box leave sceneRoot for a moment, so that hiding sceneRoot hides everything else.
+Function RenderWaterReflectionFace(camera)
+	EntityParent env_sky,0
+	EntityParent env_wbox,0
+	HideEntity sceneRoot
+	SetCameraClipPlaneEnabled camera,0,0
+	CameraClsMode camera,1,1
+	RenderCamera camera
+	ShowEntity sceneRoot
+	EntityParent env_sky,sceneRoot
+	EntityParent env_wbox,sceneRoot
+
+	;The world keeps the sky where it draws nothing: the sky is hidden and the color is not cleared. The weather box is only
+	;shown in bad weather (e_environment_update).
+	HideEntity env_sky
+	HideEntity env_wbox
+	SetCameraClipPlaneEnabled camera,0,1
+	CameraClsMode camera,0,1
+	RenderCamera camera
+	ShowEntity env_sky
+	If env_wa#>0. Then ShowEntity env_wbox
 End Function
 
 
