@@ -15,6 +15,7 @@ Const POSTFX_HEIGHT#=-20000.				;Height of the post camera and its mesh, far awa
 Const POSTFX_WOBBLE_PIXELS#=6.				;Wobble amplitude in pixels at a screen height of 600
 Const POSTFX_WOBBLE_STEP#=1.5				;Degrees of the wobble wave per pixel of screen height
 Const POSTFX_TARGET_FLAGS=1+16+32+4096		;Color, clamped U/V, render target
+Const POSTFX_BLUR_KEEP#=0.7					;Share of the blur strength that the last picture keeps (see PostFxBegin)
 
 Type PostFxState
 	Field camera							;Draws the picture onto the BackBuffer (hidden, only RenderCamera draws it)
@@ -138,7 +139,10 @@ Function PostFxBegin()
 	;Blend in the last Picture
 	If postFx\blur And postFx\historyValid Then
 		EntityTexture mb_sprite,postFx\target[1-postFx\current]
-		EntityAlpha mb_sprite,alpha#
+		;Stranded II lit the blur sprite by the scene (no EntityFX), which by accident faded the last picture every frame and kept
+		;the trail to a few frames, but also darkened the picture depending on the time of day. Blending in less of the last picture
+		;gives the same short trail without the darkening: 0.7 was picked by comparing with Stranded II (0.6 too weak, 0.8 too strong).
+		EntityAlpha mb_sprite,alpha#*POSTFX_BLUR_KEEP#
 		ShowEntity mb_sprite
 	Else
 		HideEntity mb_sprite
