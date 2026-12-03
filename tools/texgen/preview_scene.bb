@@ -1,5 +1,6 @@
 ; Renders each terrain material on a hilly 3D patch: sun light, per-pixel
-; lighting, normal map (blend 6) layer 0, diffuse layer 1, AO multiply layer 2.
+; lighting, normal map (blend 6) layer 0, diffuse layer 1, AO multiply layer 2,
+; large scale colour variation (macro, multiply x2, 64 m) layer 3.
 ; Usage: scene <texture dir> <out dir> name:tile_m,name:tile_m,...
 Graphics3D 960, 540, 0, 2
 SetBuffer BackBuffer()
@@ -17,23 +18,23 @@ CameraClsColor cam, 150, 180, 215
 CameraFogMode cam, 1
 CameraFogRange cam, 400, 1600
 CameraFogColor cam, 150, 180, 215
-PositionEntity cam, 0, 17, -10
-RotateEntity cam, 32, 0, 0
+PositionEntity cam, 0, 25, -10
+RotateEntity cam, 22, 0, 0
 AmbientLight 80, 84, 96
 Local sun = CreateLight(1)
 RotateEntity sun, 28, -55, 0
 LightColor sun, 255, 236, 205
 
-; Hilly ground mesh, 60 x 60 m, 1 vertex per 0.5 m.
+; Hilly ground mesh, 160 x 160 m, 1 vertex per 0.8 m.
 Local mesh = CreateMesh()
 Local surf = CreateSurface(mesh)
-Local n = 120, x, z
-Local size# = 60.0 * UNITS
+Local n = 200, x, z
+Local size# = 160.0 * UNITS
 For z = 0 To n
 	For x = 0 To n
 		Local wx# = (Float(x) / n - 0.5) * size
-		Local wz# = (Float(z) / n) * size - 60.0
-		Local h# = Sin(wx * 0.9) * 8 + Sin(wz * 0.7 + 40) * 10 + Sin((wx + wz) * 2.3) * 2.5 + Sin(wx * 4.1 - wz * 3.3) * 0.8
+		Local wz# = (Float(z) / n) * size - 100.0
+		Local h# = Sin(wx * 0.35) * 20 + Sin(wz * 0.28 + 40) * 25 + Sin((wx + wz) * 0.9) * 6 + Sin(wx * 2.1 - wz * 1.7) * 1.5
 		AddVertex surf, wx, h, wz, wx / UNITS, -wz / UNITS
 	Next
 Next
@@ -57,6 +58,9 @@ While list$ <> ""
 	Local tn = LoadTexture(dir$ + name$ + "_normal.dds", 1)
 	Local td = LoadTexture(dir$ + name$ + "_diffuse.dds", 1)
 	Local ta = LoadTexture(dir$ + name$ + "_ao.dds", 1)
+	Local tm = LoadTexture(dir$ + name$ + "_macro.dds", 1)
+	TextureBlend tm, 5
+	ScaleTexture tm, 64, 64
 	TextureBlend tn, 6
 	TextureBlend td, 2
 	TextureBlend ta, 2
@@ -66,10 +70,11 @@ While list$ <> ""
 	EntityTexture mesh, tn, 0, 0
 	EntityTexture mesh, td, 0, 1
 	EntityTexture mesh, ta, 0, 2
+	EntityTexture mesh, tm, 0, 3
 	RenderWorld
 	RenderWorld
 	SaveBuffer BackBuffer(), outdir$ + name$ + ".png"
 	Flip
-	FreeTexture tn : FreeTexture td : FreeTexture ta
+	FreeTexture tn : FreeTexture td : FreeTexture ta : FreeTexture tm
 Wend
 End

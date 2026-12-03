@@ -21,11 +21,20 @@ Game files, committed, in `mods/Stranded II/gfx/terrain/`:
 | `<name>_normal.dds` | BC7, 1024 px, full mip chain (renormalised) | layer 0, `TextureBlend 6` (OpenGL, green up). Load without flag 2048. |
 | `<name>_diffuse.dds` | BC7, 1024 px, full mip chain averaged in linear light | layer 1, multiply |
 | `<name>_ao.dds` | BC4, 512 px, full mip chain | layer 2, multiply |
-| `terrain.json` | manifest | tile size in metres, relief depth, biome |
+| `<name>_macro.dds` | BC7, 256 px, covers 64 m | layer 3, `TextureBlend 5` (multiply x2): large scale colour variation |
+| `macro_noise.dds` | BC4, 256 px, covers 64 m | the shared noise behind the macro textures, for other uses |
+| `terrain.json` | manifest | tile size in metres, relief depth, biome, macro colours |
+
+The tiles are made tonally neutral (tone changes larger than an eighth of the
+tile are removed), so the repeat does not show. Large scale variation comes
+from the macro layer instead: one tileable noise mapped between a dark and a
+light colour multiplier per material (`macro_dark`/`macro_light` in the
+manifest). With splatting in a later shader renderer, the same noise and
+colours can be applied there.
 
 All three stay block compressed on the GPU (BC5 would be decoded on load, so
 normals use BC7). One material costs about 3.5 MB of video memory with mips,
-all fifteen about 50 MB.
+all sixteen about 55 MB.
 
 PBR masters, not committed (rebuild with the command above), in `tools/texgen/out/<name>/`:
 `basecolor` (sRGB), `normal` (OpenGL), `height` (16 bit, 0..1 = 0..`depth_m`),
@@ -39,13 +48,14 @@ from the normal map and tiled 2x2 to show the seams are gone.
 
 ## Materials
 
-From the waterline upwards, matching the biomes of the world generation plan:
+From the waterline upwards (16 materials), matching the biomes of the world generation plan:
 
 | Name | Tile | Biome |
 |---|---|---|
 | wet_sand | 2 m | beach waterline, shallow sea floor |
 | beach_sand | 2 m | beach above the waterline |
 | shore_pebbles | 1.5 m | rocky shore, river beds and banks |
+| gravel_bank | 2 m | river bed, dirt beach, gravel paths |
 | mud | 2 m | swamp, riverbank, lake shore |
 | moss | 1.5 m | swamp, damp forest |
 | grass_lush | 1.5 m | plains |
@@ -54,7 +64,7 @@ From the waterline upwards, matching the biomes of the world generation plan:
 | forest_floor | 2 m | dense forest |
 | dry_cracked | 2 m | dry flats, desert preset, dried river beds |
 | desert_sand | 3 m | desert preset, dunes |
-| rocky_soil | 2 m | rocky hills (moderate slope), scree |
+| rocky_ground | 4 m | rocky hills (moderate slope), bedrock and scree |
 | rock_cliff | 4 m | rocky hills steep slopes, cliffs |
 | rock_mountain | 4 m | mountains, bare peaks |
 | snow | 3 m | snow caps, snow preset |
@@ -76,8 +86,9 @@ output of existing materials changes.
 
 ## In-engine preview
 
-`preview_scene.bb` renders every material on a hilly 60 m patch in BlitzLLVM
-with a low sun, per-pixel lighting, normal map, diffuse and AO, one PNG each:
+`preview_scene.bb` renders every material on a hilly 160 m patch in BlitzLLVM
+with a low sun, per-pixel lighting, normal map, diffuse, AO and macro
+variation, one PNG each:
 
 ```sh
 blitzcc -o preview_scene tools/texgen/preview_scene.bb

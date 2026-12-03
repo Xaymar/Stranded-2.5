@@ -163,21 +163,17 @@ def beach_sand(S, rng):
 
 
 def wet_sand(S, rng):
+	"""Smoothed-out wet sand: no ripples, a thin water film, glossy."""
 	cv = Canvas(S, 2.0)
-	rip, low, mid = sand_base(cv, rng, ripple_m=0.07, ripple_h=0.004, colours=[
+	rip, low, mid = sand_base(cv, rng, ripple_m=0.07, ripple_h=0.0, colours=[
 		(0.0, (128, 110, 82)), (0.5, (146, 126, 95)), (1.0, (160, 140, 108))],
-		grain_amp=0.04, undulate_h=0.008, ripple_dir=1.2)
-	# Left-over water sits in the ripple troughs of the lower ground: thin,
-	# soft-edged glossy streaks that follow the ripples, not one dark blob.
-	lowland = smoothstep(0.55, 0.2, normalize(low))
-	trough = smoothstep(-0.2, -0.9, rip)
-	puddle = blur(trough * lowland, cv.px(0.003))
-	cv.c = mix(cv.c, cv.c * 0.86, puddle)
-	cv.r = np.clip(0.42 - 0.08 * mid - 0.32 * puddle + 0.05 * perlin(S, 64, 64, rng), 0.04, 1)
-	# Drying crests are a bit lighter and rougher.
-	crest = smoothstep(0.75, 1.0, normalize(rip)) * (1 - puddle)
-	cv.c = mix(cv.c, cv.c * 1.12, crest * 0.6)
-	cv.r = np.clip(cv.r + 0.25 * crest, 0, 1)
+		grain_amp=0.03, undulate_h=0.006)
+	cv.h = blur(cv.h, cv.px(0.002))
+	# The water film is a little deeper in the low ground: darker and glossier,
+	# blended softly so it never forms a visible patch.
+	film = smoothstep(0.7, 0.1, normalize(blur(cv.h, cv.px(0.03))))
+	cv.c = mix(cv.c, cv.c * 0.9, film * 0.6)
+	cv.r = np.clip(0.4 - 0.06 * mid - 0.2 * film + 0.04 * perlin(S, 64, 64, rng), 0.08, 1)
 	return cv
 
 
@@ -231,24 +227,28 @@ def mud(S, rng):
 
 
 def moss(S, rng):
+	"""Moss carpet: many small cushions of mixed size, little tone change
+	across the tile so the repeat does not show (macro colour comes later)."""
 	cv = Canvas(S, 1.5)
-	f1, f2, cid = worley(S, 16, rng, jitter=1.0)
 	dx = fbm(S, 12, 3, rng) * cv.px(0.02)
 	dy = fbm(S, 12, 3, rng) * cv.px(0.02)
-	ids = (cid * 2654435761 % 997) / 997.0
-	cushion = blur(np.clip(1.0 - warp(f1, dx, dy) * (0.95 + 0.3 * ids), 0, 1), cv.px(0.006)) ** 0.5
+	a1, _, ca = worley(S, 22, rng, jitter=1.0)
+	b1, _, cb = worley(S, 37, rng, jitter=1.0)
+	ia = (ca * 2654435761 % 997) / 997.0
+	ib = (cb * 2654435761 % 997) / 997.0
+	big = np.clip(1.0 - warp(a1, dx, dy) * (0.9 + 0.3 * ia), 0, 1)
+	small = np.clip(1.0 - warp(b1, dx, dy) * (0.9 + 0.3 * ib), 0, 1) * 0.8
+	cushion = blur(np.maximum(big, small), cv.px(0.004)) ** 0.5
 	fuzz = fbm(S, S // 6, 2, rng) + 0.5 * fbm(S, S // 16, 2, rng)
-	low = fbm(S, 3, 3, rng)
-	cv.h = 0.02 * cushion + 0.003 * fuzz * cushion + 0.01 * low
-	ids = blur(ids, cv.px(0.01))
-	t = normalize(ids * 0.5 + low * 0.3 + fuzz * 0.2)
-	cv.c = ramp(t, [(0.0, (58, 74, 28)), (0.4, (82, 102, 36)), (0.75, (108, 124, 44)), (1.0, (132, 138, 58))])
-	gap = smoothstep(0.25, 0.0, cushion)
-	cv.c = mix(cv.c, rgb((44, 36, 26)), gap * 0.85)
-	cv.c = cv.c * (1.0 + 0.12 * fuzz[..., None])
+	cv.h = 0.015 * cushion + 0.003 * fuzz * cushion + 0.002 * fbm(S, 3, 3, rng)
+	t = np.clip(0.5 + 0.18 * (blur(np.where(big >= small, ia, ib), cv.px(0.006)) - 0.5) + 0.25 * fuzz, 0, 1)
+	cv.c = ramp(t, [(0.0, (62, 80, 30)), (0.5, (86, 106, 38)), (1.0, (112, 128, 48))])
+	gap = smoothstep(0.2, 0.0, cushion)
+	cv.c = mix(cv.c, rgb((52, 46, 30)), gap * 0.7)
+	cv.c = cv.c * (1.0 + 0.10 * fuzz[..., None])
 	# Tiny sporophyte tips: light specks on top of the cushions.
-	tips = smoothstep(0.7, 0.9, perlin(S, S // 4, S // 4, rng)) * (1 - gap)
-	cv.c = mix(cv.c, rgb((170, 160, 80)), tips * 0.6)
+	tips = smoothstep(0.72, 0.9, perlin(S, S // 4, S // 4, rng)) * (1 - gap)
+	cv.c = mix(cv.c, rgb((160, 150, 76)), tips * 0.5)
 	cv.r = np.clip(0.82 + 0.08 * fuzz - 0.1 * gap, 0, 1)
 	return cv
 
@@ -369,7 +369,36 @@ def dry_cracked(S, rng):
 	return cv
 
 
-def rocky_soil(S, rng):
+def rocky_ground(S, rng):
+	"""Rocky hills: thin dry soil with bedrock breaking through, angular
+	rocks of all sizes and loose chips."""
+	cv = Canvas(S, 4.0)
+	soil_base(cv, rng, [(0.0, (116, 100, 80)), (1.0, (138, 120, 96))], clod_m=0.06, clod_h=0.006)
+	# Bedrock: broad, slightly ridged slabs where a noise field is high.
+	field = fbm(S, 4, 5, rng)
+	mask = smoothstep(0.05, 0.3, field)
+	slab = ridged(S, 10, 4, rng)
+	f1, f2, _ = worley(S, 9, rng, jitter=0.9)
+	joint = smoothstep(0.04, 0.01, f2 - f1)
+	rock_h = 0.05 * mask + 0.025 * slab * mask - 0.012 * joint * mask
+	rock = mask > 0.02
+	cv.h = np.where(rock, np.maximum(cv.h, cv.h.mean() + rock_h), cv.h)
+	tone = 0.5 + 0.25 * slab + 0.1 * fbm(S, S // 16, 2, rng)
+	rock_c = ramp(np.clip(tone, 0, 1), [(0.0, (104, 100, 94)), (0.5, (128, 124, 116)), (1.0, (150, 146, 138))])
+	rock_c = mix(rock_c, rock_c * 0.6, joint)
+	w = smoothstep(0.02, 0.15, mask)
+	cv.c = mix(cv.c, rock_c, w)
+	cv.r = cv.r * (1 - w) + 0.8 * w
+	detail = fbm(S, S // 32, 3, rng)
+	pal = [(126, 122, 116), (110, 106, 100), (144, 138, 128), (98, 94, 88)]
+	scatter_stones(cv, rng, 140, 0.04, 0.22, pal, 0.8, h_scale=0.45, bury=0.45,
+			angularity=0.95, roundness=0.2, aspect_max=1.7, detail=detail, skew=2.0)
+	scatter_stones(cv, rng, 1400, 0.004, 0.02, pal, 0.85, h_scale=0.5, bury=0.4,
+			angularity=0.95, roundness=0.25, aspect_max=1.8, detail=detail, skew=1.5)
+	return cv
+
+
+def gravel_bank(S, rng):
 	cv = Canvas(S, 2.0)
 	soil_base(cv, rng, [(0.0, (112, 96, 76)), (1.0, (140, 124, 102))], clod_m=0.05, clod_h=0.006)
 	detail = fbm(S, S // 32, 3, rng)
@@ -393,6 +422,7 @@ def rock_cliff(S, rng):
 	f1, f2, cid = worley(S, 6, rng, jitter=0.8, aspect=0.45)
 	joint = smoothstep(0.05, 0.0, warp(f2 - f1, dx * 0.3, dy * 0.3))
 	joint = joint * smoothstep(0.0, 0.5, fbm(S, 5, 3, rng) + 0.15)
+	joint = joint * 0.0  # no cracks: the strata carry the look (review 2026-12-03)
 	block = blur(normalize((cid * 2654435761 % 1013) / 1013.0 + 0.0 * X), cv.px(0.05)) * 0.5
 	rough_s = ridged(S, 8, 5, rng)
 	fine = fbm(S, S // 16, 3, rng)
@@ -429,12 +459,16 @@ def rock_mountain(S, rng):
 	ids = cell_h
 	crack = smoothstep(0.035, 0.012, edge)
 	crack2 = np.zeros_like(crack)
-	bevel = smoothstep(0.0, 0.22, edge) ** 0.7
+	# Rounded over the whole block: rises from the joint to the middle.
+	# A spherical cap around each block's seed, softened towards the joint,
+	# so blocks are rounded right into the middle without ridge lines.
+	cap = np.clip(1.0 - (warp(f1, dx * 0.3, dy * 0.3) / 0.85) ** 2, 0, 1) ** 0.5
+	bevel = cap * smoothstep(0.0, 0.14, edge)
 	dome = bevel
 	ridge = ridged(S, 8, 5, rng)
 	fine = fbm(S, S // 16, 3, rng)
 	macro = fbm(S, 4, 5, rng)
-	cv.h = (0.05 * cell_h + 0.025 * tilt + 0.06 * bevel) * (0.85 + 0.15 * macro) \
+	cv.h = (0.035 * cell_h + 0.015 * tilt + 0.12 * bevel) * (0.85 + 0.15 * macro) \
 			+ 0.012 * ridge + 0.0025 * fine - 0.015 * crack
 	cv.h = blur(cv.h, 1.2 * S / 1024)
 	base = ramp(normalize(ridge * 0.6 + ids * 0.4),
@@ -483,34 +517,36 @@ def snow(S, rng):
 # Order runs from the waterline up to the peaks.
 
 MATERIALS = [
-	dict(name="wet_sand", fn=wet_sand, title="Wet sand",
+	dict(name="wet_sand", macro=((0.88, 0.88, 0.90), (1.06, 1.05, 1.02)), fn=wet_sand, title="Wet sand",
 		biome="Beach: waterline and shallow sea floor", ao=0.6, normal=1.0),
-	dict(name="beach_sand", fn=beach_sand, title="Beach sand",
+	dict(name="beach_sand", macro=((0.90, 0.89, 0.88), (1.06, 1.05, 1.02)), fn=beach_sand, title="Beach sand",
 		biome="Beach / shore above the waterline", ao=0.6, normal=1.0),
 	dict(name="shore_pebbles", fn=shore_pebbles, title="Shore pebbles",
 		biome="Rocky shore, river beds and banks", ao=1.0, normal=1.0),
+	dict(name="gravel_bank", fn=gravel_bank, title="Gravel bank",
+		biome="River bed, dirt beach, gravel paths", ao=1.0, normal=1.0),
 	dict(name="mud", fn=mud, title="Mud",
 		biome="Swamp, riverbank, lake shore", ao=0.6, normal=1.0),
-	dict(name="moss", fn=moss, title="Moss",
+	dict(name="moss", macro=((0.82, 0.90, 0.84), (1.12, 1.08, 0.90)), fn=moss, title="Moss",
 		biome="Swamp, damp forest, north faces near water", ao=0.9, normal=1.0),
-	dict(name="grass_lush", fn=grass_lush, title="Lush grass",
+	dict(name="grass_lush", macro=((0.80, 0.90, 0.86), (1.12, 1.08, 0.86)), fn=grass_lush, title="Lush grass",
 		biome="Plains (mid humidity)", ao=0.45, normal=0.3, normal_blur=1.2),
-	dict(name="grass_dry", fn=grass_dry, title="Dry grass",
+	dict(name="grass_dry", macro=((0.86, 0.88, 0.86), (1.10, 1.06, 0.94)), fn=grass_dry, title="Dry grass",
 		biome="Dry area / savanna", ao=0.45, normal=0.3, normal_blur=1.2),
 	dict(name="soil", fn=soil, title="Soil",
 		biome="Bare earth, paths, fields, under-layer for grass", ao=0.8, normal=1.0),
-	dict(name="forest_floor", fn=forest_floor, title="Forest floor",
+	dict(name="forest_floor", macro=((0.80, 0.82, 0.82), (1.14, 1.08, 1.00)), fn=forest_floor, title="Forest floor",
 		biome="Dense forest", ao=1.0, normal=0.5, normal_blur=1.0),
 	dict(name="dry_cracked", fn=dry_cracked, title="Cracked dry earth",
 		biome="Dry area flats, desert preset, dried river beds", ao=0.9, normal=1.0),
-	dict(name="desert_sand", fn=desert_sand, title="Desert sand",
+	dict(name="desert_sand", macro=((0.88, 0.86, 0.86), (1.08, 1.06, 1.00)), fn=desert_sand, title="Desert sand",
 		biome="Desert preset, dunes", ao=0.6, normal=1.0),
-	dict(name="rocky_soil", fn=rocky_soil, title="Rocky ground",
+	dict(name="rocky_ground", fn=rocky_ground, title="Rocky ground",
 		biome="Rocky hills (moderate slope), scree", ao=1.0, normal=1.0),
-	dict(name="rock_cliff", fn=rock_cliff, title="Layered rock",
+	dict(name="rock_cliff", macro=((0.84, 0.82, 0.80), (1.12, 1.08, 1.02)), fn=rock_cliff, title="Layered rock",
 		biome="Rocky hills steep slopes, cliffs", ao=1.0, normal=1.0),
-	dict(name="rock_mountain", fn=rock_mountain, title="Mountain rock",
+	dict(name="rock_mountain", macro=((0.82, 0.82, 0.84), (1.12, 1.10, 1.06)), fn=rock_mountain, title="Mountain rock",
 		biome="Mountains, bare peaks", ao=1.0, normal=1.0),
-	dict(name="snow", fn=snow, title="Snow",
+	dict(name="snow", macro=((0.94, 0.96, 1.00), (1.03, 1.03, 1.02)), fn=snow, title="Snow",
 		biome="Snow caps when cold, snow preset", ao=0.5, normal=1.0),
 ]

@@ -44,7 +44,7 @@ from noise import blur  # noqa: E402
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 GAME_DIR = os.path.join(REPO, "mods", "Stranded II", "gfx", "terrain")
 OUT_DIR = os.path.join(HERE, "out")
-GENERATOR_VERSION = 4
+GENERATOR_VERSION = 7
 
 
 # ------------------------------------------------------------------ derived maps
@@ -94,6 +94,54 @@ def ambient_occlusion(h, px_m, strength=1.0):
 	occ /= dirs
 	ao = np.clip(1.0 - occ * 2.0 * strength, 0.0, 1.0)
 	return blur(ao, 0.6 * S / 1024)
+
+
+# ------------------------------------------------------------------ macro variation
+# The tiles are kept tonally neutral, so their repeat does not show. Large scale
+# variation comes from one big tileable noise, mapped per material between a
+# dark and a light colour multiplier and multiplied on top (TextureBlend 5).
+
+MACRO_TILE_M = 64.0
+MACRO_SIZE = 512
+MACRO_GAME_SIZE = 256
+MACRO_DEFAULT = ((0.86, 0.86, 0.88), (1.10, 1.08, 1.04))
+
+
+def neutralise(albedo, sigma_px):
+	"""Remove tone changes larger than sigma_px, keep the mean colour."""
+	if sigma_px <= 0:
+		return albedo
+	lin = srgb_to_linear(albedo)
+	local = blur(lin, sigma_px)
+	mean = lin.reshape(-1, 3).mean(0)
+	return linear_to_srgb(np.clip(lin / np.maximum(local, 1e-4) * mean, 0, 1))
+
+
+def macro_noise(seed):
+	from noise import fbm, normalize
+	rng = np.random.default_rng(material_seed(seed, "macro"))
+	n = fbm(MACRO_SIZE, 3, 6, rng, gain=0.55)
+	n = normalize(n)
+	# Spread the values so both colours show up, but keep soft transitions.
+	return np.clip((n - 0.5) * 1.4 + 0.5, 0, 1)
+
+
+def write_macro(seed, write_game):
+	n = macro_noise(seed)
+	Image.fromarray(to8(n)).save(os.path.join(OUT_DIR, "macro_noise.png"), optimize=True)
+	if not write_game:
+		return
+	os.makedirs(GAME_DIR, exist_ok=True)
+	skip = int(round(math.log2(MACRO_SIZE / MACRO_GAME_SIZE)))
+	write_dds(os.path.join(GAME_DIR, "macro_noise.dds"), mip_chain(n, "linear")[skip:], "bc4")
+	for m in MATERIALS:
+		dark, light = m.get("macro", MACRO_DEFAULT)
+		dark = np.array(dark)
+		light = np.array(light)
+		mul = dark + (light - dark) * n[..., None]
+		# TextureBlend 5 multiplies by twice the texel, so 0.5 is neutral.
+		levels = mip_chain(np.clip(mul * 0.5, 0, 1), "linear")
+		write_dds(os.path.join(GAME_DIR, f"{m['name']}_macro.dds"), levels[skip:], "bc7")
 
 
 # ------------------------------------------------------------------ colour space
@@ -214,7 +262,7 @@ def build(args):
 	h = cv.h - cv.h.min()
 	depth = float(h.max())
 	h01 = h / max(depth, 1e-9)
-	albedo = np.clip(cv.c, 0, 1)
+	albedo = neutralise(np.clip(cv.c, 0, 1), m.get("neutral_sigma", 0.125) * size)
 	rough = np.clip(cv.r, 0, 1)
 	# A slight blur keeps drawn shapes (blades, leaves) from turning into
 	# one-pixel cliffs, which alias and block compress badly.
@@ -248,6 +296,7 @@ def build(args):
 	info = dict(name=name, title=m["title"], biome=m["biome"], tile_m=cv.tile_m,
 			depth_m=round(depth, 5), mean_roughness=round(float(rough.mean()), 3),
 			mean_albedo_srgb=[int(v) for v in to8(albedo.reshape(-1, 3).mean(0))],
+			macro_dark=list(m.get("macro", MACRO_DEFAULT)[0]), macro_light=list(m.get("macro", MACRO_DEFAULT)[1]),
 			seconds=round(time.time() - t0, 1))
 	return info
 
@@ -386,6 +435,7 @@ def main():
 		jobs = [(i, args.size, args.seed, args.game_size, not args.no_game) for i in idx]
 		with ProcessPoolExecutor(max_workers=args.jobs) as ex:
 			results = list(ex.map(build, jobs))
+		write_macro(args.seed, not args.no_game)
 		for r in results:
 			print(f"{r['name']:>14}: relief {r['depth_m'] * 100:5.1f} cm, roughness {r['mean_roughness']:.2f}, "
 					f"{r['seconds']} s")
@@ -400,6 +450,8 @@ def main():
 			old[r["name"]] = r
 		manifest = dict(generator_version=GENERATOR_VERSION, seed=args.seed, size=args.size,
 				game_size=args.game_size, normal_convention="OpenGL (+Y up), TextureBlend 6",
+				macro=dict(tile_m=MACRO_TILE_M, file="<name>_macro.dds", blend=5,
+					noise="macro_noise.dds"),
 				materials=[old[n] for n in names if n in old])
 		with open(man_path, "w") as f:
 			json.dump(manifest, f, indent=1)
