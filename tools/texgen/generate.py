@@ -392,6 +392,8 @@ def main():
 		old = {}
 		if os.path.exists(man_path):
 			old = {m["name"]: m for m in json.load(open(man_path)).get("materials", [])}
+			for m in old.values():
+				m.pop("seconds", None)
 		for r in results:
 			r = dict(r)
 			r.pop("seconds")  # keep the manifest reproducible
