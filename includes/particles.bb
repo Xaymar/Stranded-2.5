@@ -922,7 +922,7 @@ Function p_update()
 			
 			;99 - Sequence Fade
 			Case Cp_seqfade
-				time=(MilliSecs()-seq_start)+1
+				time=(SimClockRunMs()-seq_start)+1
 				If time>Int(Tp\y#) Then
 					FreeEntity Tp\h
 					Delete Tp
@@ -1229,6 +1229,18 @@ Function p_kill2d()
 	For Tp.Tp=Each Tp
 		If Tp\typ<0 Then
 			Delete Tp
+		EndIf
+	Next
+End Function
+
+
+;### Kill the fades of a sequence (Cp_seqfade)
+Function p_killseqfade()
+	Local fade.Tp
+	For fade=Each Tp
+		If fade\typ=Cp_seqfade Then
+			FreeEntity fade\h
+			Delete fade
 		EndIf
 	Next
 End Function

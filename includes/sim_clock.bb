@@ -45,6 +45,7 @@ Type TSimClock
 	Field simTicks:Int						;Ticks the game has simulated (drives the in_t* timers in the game)
 	Field gtRemainder:Int					;Game time left over from the last ticks, in 1/60 ms (keeps gt exact)
 	Field frameFlags:Int					;SIM_FLAG_* that fired in any tick of the current frame
+	Field ranTicks:UInt64					;Ticks that frames ran, without the dropped ones (see SimClockRunMs)
 End Type
 
 Global simClock.TSimClock
@@ -68,7 +69,15 @@ Function SimClockWaitFrame()
 	simClock\lastFrameTicksElapsed=simClock\ticksElapsed
 	simClock\ticksElapsed=due
 	simClock\frameTicks=ticks
+	simClock\ranTicks=simClock\ranTicks+ticks
 	f#=Float(ticks)*SIM_TICK_F#
+End Function
+
+;Milliseconds that frames ran since the clock started. Unlike MilliSecs() it leaves out the time that was dropped:
+;after a hitch, and while the program waited in the background (a fullscreen program is suspended while it is not in
+;front). Use it for anything timed that plays along with the frames, such as sequences, so that it doesn't jump ahead.
+Function SimClockRunMs:Int()
+	Return Int(simClock\ranTicks*1000/SIM_TICK_RATE)
 End Function
 
 ;Forgets the ticks that are due, after something that took long on purpose (loading a map).
