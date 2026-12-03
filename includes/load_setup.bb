@@ -41,10 +41,9 @@ CameraCulling cam,1					;Frustum culling of whole meshes by BlitzLLVM
 listener=SfxCreateListener(cam)
 camxz=CreatePivot(sceneRoot)
 
-;Light
-env_light=CreateLight(1,sceneRoot)
-LightColor env_light,50,50,50
-;LightColor env_light,255,50,50
+;Light: sun by day, moon by night (sky_light.bb)
+skyLight=SkyLightCreate(sceneRoot)
+env_light=skyLight\light
 
 ;Random
 SeedRnd(MilliSecs())

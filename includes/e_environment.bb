@@ -329,26 +329,10 @@ Function e_environment_update()
 		EndIf
 	EndIf
 	
-	;Moon
-	If map_hour>=19 Then
-		If map_hour=19 Then
-			a#=Float(map_minute)/60.0
-			EntityAlpha env_moon,a#
-		Else
-			a#=1.0
-			EntityAlpha env_moon,a#
-		EndIf
-		PositionEntity env_moon,EntityX(cam)-2000,EntityY(cam)+1000,EntityZ(cam)-1500
-		ShowEntity env_moon
-	ElseIf map_hour<=7 Then
-		If map_hour=7 Then
-			a#=Float(60-map_minute)/60.0
-			EntityAlpha env_moon,a#
-		Else
-			a#=1.0
-			EntityAlpha env_moon,a#
-		EndIf
-		PositionEntity env_moon,EntityX(cam)-2000,EntityY(cam)+1000,EntityZ(cam)-1500
+	;Moon: opposite the sun, fades in as it rises (sky_light.bb)
+	If skyLight\moonFactor>0.0 Then
+		EntityAlpha env_moon,skyLight\moonFactor
+		SkyPositionBody(skyLight,env_moon,cam,1)
 		ShowEntity env_moon
 	Else
 		HideEntity env_moon
@@ -358,29 +342,14 @@ Function e_environment_update()
 	ShowEntity env_lenssun
 	If set_lightfx=1 And set_flarefx=1 Then
 	
-		;Disable Lensflares at night
-		If map_hour>=18 Then
-			If map_hour=18 Then
-				a#=Float(60-map_minute)/60.0
-				lensaf#=lensaf#*a#
-			Else
-				lensaf#=0.0
-			EndIf
-		EndIf
-		If map_hour<=7 Then
-			If map_hour=7 Then
-				a#=Float(map_minute)/60.0
-				lensaf#=lensaf#*a#
-			Else
-				lensaf#=0.0
-			EndIf
-		EndIf
+		;Lensflares fade with the sun near the horizon and are off at night (sky_light.bb)
+		lensaf#=lensaf#*skyLight\sunFactor
 		
 		;Show?
 		showf=0
 		
 		;Setup Virtual Sun
-		PositionEntity env_lenssun,EntityX(cam)-2000,EntityY(cam)+1000,EntityZ(cam)-1500
+		SkyPositionBody(skyLight,env_lenssun,cam,0)
 		
 		;Check
 		If EntityInView(env_lenssun,cam) Then
@@ -492,10 +461,8 @@ Function e_environment_update_light()
 	env_col(2)=bf
 	;Use Colors!
 	EntityColor env_sky,rf,gf,bf
-	ra=rf-55:If ra<0 Then ra=0
-	ga=gf-55:If ga<0 Then ga=0
-	ba=bf-55:If ba<0 Then ba=0
-	AmbientLight ra,ga,ba
+	;Sun or moon light and ambient light (sky_light.bb)
+	SkyLightUpdate(skyLight,map_hour*60+map_minute,rf,gf,bf)
 	;Greybox
 	grey=(rf+gf+bf)/3
 	grey=grey-85

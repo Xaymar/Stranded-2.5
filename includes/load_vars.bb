@@ -608,6 +608,7 @@ Global env_seasinus#						;Sea Sinus
 Global env_sky								;Sky Handle
 Global env_ground							;Ground Handle
 Global env_light							;Light Handle (Sun/Moon Light)
+Global skyLight.SkyLight					;Sun and Moon (sky_light.bb)
 ;Global env_weather							;Weather Entity
 Global env_weathery#						;Weather Scroll
 Global env_cweather							;Current Weather

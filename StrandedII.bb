@@ -43,6 +43,7 @@ Include "includes\ui_layout.bb"			;Interface Layout for any Resolution
 Include "includes\ui_render.bb"			;Interface drawn in 3D, scaled from 1920x1080
 Include "includes\load_settings.bb"			;Load Settings
 Include "includes\load_strings.bb"			;Load Strings
+Include "includes\sky_light.bb"				;Sun and Moon Light that follows the Clock
 Include "includes\load_setup.bb"			;Load & Setup Graphics, Title, Camera, Random
 Include "includes\load_bmpf.bb"				;Load Bitmapfonts
 bmpf_loadscreen(s$(1),6)
