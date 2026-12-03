@@ -12,11 +12,17 @@
 ;	ping <n>		Asks for a pong with the same n
 ;	quit			Save what has to be saved and end
 ;
-;Server to game (the server's std:out, and std:err, which comes out of the same stream):
+;Server to game (std:out):
 ;	ready <port>	The server listens for players on this UDP port
-;	log <text>		A line for the console and the log of the game
 ;	pong <n>		Answer to ping
 ;	bye <reason>	The server is about to end
+;
+;Server log (std:err):
+;	log <text>		A line for the console and the log of the game
+;
+;The game's CreateProcess stream merges std:out and std:err today, so both are read as one and the log prefix tells
+;them apart. A coming BlitzLLVM nightly reads them separately (ReadProcessStream/WriteProcessStream); then the game
+;reads the control messages from std:out alone and everything on std:err is log.
 
 Const SERVER_MSG_TOKEN$="token"
 Const SERVER_MSG_PING$="ping"

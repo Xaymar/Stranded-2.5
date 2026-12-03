@@ -18,7 +18,8 @@
 
 Type TServerMain
 	Field controlIn						;std:in, from the game
-	Field controlOut					;std:out, to the game
+	Field controlOut					;std:out, to the game: control messages only
+	Field logOut						;std:err, to the game: log lines
 	Field logPath$						;server.log in the cache folder, "" if it can't be written
 	Field udp							;UDP stream the players connect to
 	Field port							;Its port
@@ -40,7 +41,9 @@ End Function
 
 ;Logs a line to the game and to server.log
 Function ServerLog(sv.TServerMain,text$)
-	ServerSend(sv,SERVER_MSG_LOG$,text$)
+	;Log lines go to std:err, so that std:out holds only control messages. The game reads both from one merged
+	;stream today, hence the log prefix; once it reads them apart (ReadProcessStream) the prefix can go.
+	If sv\logOut<>0 Then WriteLine sv\logOut,SERVER_MSG_LOG$+" "+text$
 	If sv\logPath$="" Then Return
 	;Opened and closed for every line: BlitzLLVM has no command to flush a file (requested as #916), and the server can end at any moment
 	;(SIGTERM when the game ends, KillProcess), which would lose what is still buffered
@@ -89,6 +92,7 @@ Function ServerMain(modDir$,port,logFolder$)
 	Local sv.TServerMain=New TServerMain
 	sv\controlIn=ReadFile("std:in")
 	sv\controlOut=WriteFile("std:out")
+	sv\logOut=WriteFile("std:err")
 	Local file=WriteFile(logFolder$+"server.log")
 	If file<>0 Then
 		CloseFile(file)
