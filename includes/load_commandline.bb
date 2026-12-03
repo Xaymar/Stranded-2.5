@@ -52,6 +52,26 @@ Function parse_commandline()
 					Case "-win"
 						con_add("COMMANDLINE: Using windowed mode",Cbmpf_green):set_scrwin=2
 						pp=pp+Len(cmd$)
+					;server
+					Case "-server"
+						set_server=1
+						pp=pp+Len(cmd$)
+					;port of the server
+					Case "-port"
+						pp=pp+Len(cmd$)
+						While pp<=plen And Mid(set_cmd$,pp,1)=" "
+							pp=pp+1
+						Wend
+						param$=""
+						While pp<=plen And Mid(set_cmd$,pp,1)<>" "
+							param$=param$+Mid(set_cmd$,pp,1)
+							pp=pp+1
+						Wend
+						set_server_port=Int(param$)
+						If set_server_port<0 Or set_server_port>65535 Or (set_server_port=0 And param$<>"0") Then
+							con_add("COMMANDLINE: '"+param$+"' is no valid port",Cbmpf_red)
+							set_server_port=0
+						EndIf
 					;setup
 					Case "-setup"
 						setupmods=1

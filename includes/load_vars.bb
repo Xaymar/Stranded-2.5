@@ -54,6 +54,8 @@ Global blackframe							;Blackframe (countdown)
 ;############################################ SETTING VARS (set_)
 
 Global set_debug							;Debug Mode
+Global set_server=0						;-server: run as the server of a session (server_main.bb)
+Global set_server_port=0					;-port: UDP port of the server, 0 lets the system pick one
 Global set_debug_menu
 Global set_debug_wireframe=0				;Wireframe Mode
 Global set_debug_testmap=0					;Test Map Mode?

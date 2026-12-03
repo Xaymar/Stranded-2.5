@@ -188,6 +188,34 @@ jobs:
           fi
           cat "$RUNNER_TEMP/smoke.log"
 
+      # The server process (-server, see includes/server_main.bb) talks to the game over its standard input and output.
+      # It has to report its port, answer a ping, end on quit, and end on its own when its standard input closes.
+      - name: Server process test
+        working-directory: dist
+        run: |
+          # Runs the server with the given input for at most 30 seconds (macOS has no 'timeout'), sets status to its exit code.
+          run_server() {
+            local feed=$1 log=$2
+            $feed | "./${{ matrix.exe }}" -server > "$log" 2>&1 &
+            local pid=$!
+            ( sleep 30; kill -9 "$pid" 2>/dev/null ) &
+            local watchdog=$!
+            status=0
+            wait "$pid" || status=$?
+            kill "$watchdog" 2>/dev/null || true
+            cat "$log"
+          }
+          feed_quit() { echo "token ci"; echo "ping 1"; sleep 2; echo "quit"; sleep 5; }
+          feed_eof() { echo "token ci"; sleep 2; }
+          run_server feed_quit "$RUNNER_TEMP/server.log"
+          [ "$status" = 0 ] || { echo "::error::The server ended with exit code $status after quit."; exit 1; }
+          for line in "ready " "pong 1" "bye asked to quit"; do
+            grep -q "^$line" "$RUNNER_TEMP/server.log" || { echo "::error::The server did not write '$line'."; exit 1; }
+          done
+          run_server feed_eof "$RUNNER_TEMP/server-eof.log"
+          [ "$status" = 0 ] || { echo "::error::The server ended with exit code $status after its input closed."; exit 1; }
+          grep -q "^bye the game is gone" "$RUNNER_TEMP/server-eof.log" || { echo "::error::The server did not notice that its input closed."; exit 1; }
+
       - name: Package
         run: |
           name="stranded-2.5-${GITHUB_SHA::7}-${{ matrix.name }}"

@@ -32,6 +32,8 @@ Include "includes\load_const.bb"			;Load Constants
 Include "includes\load_vars.bb"				;Load Vars
 Include "includes\load_commandline.bb"		;Load Commandline
 Include "includes\user_folders.bb"			;Folders of the user for settings, saves and caches
+Include "includes\server_control.bb"		;Control channel between the game and its server process
+Include "includes\server_main.bb"			;-server: the server process branches off here and never comes back
 Include "includes\load_functions.bb"		;Load Functions
 Include "includes\display.bb"				;Display Modes (before the settings, which fill its globals)
 Include "includes\transparency.bb"			;Order Independent Transparency and Soft Edges (before the settings)
@@ -150,6 +152,8 @@ Include "includes\mp_usgn.bb"				;Multiplayer USGN Stuff
 Include "includes\mp_game.bb"				;Multiplayer Game Loop
 Include "includes\mp_game_functions.bb"		;Multiplayer Game Functions
 
+Include "includes\server_process.bb"		;Starts and ends the server process of a session
+
 Include "includes\mods.bb"
 
 Include "includes\randommap.bb"
@@ -199,6 +203,10 @@ unrealsoftware()
 
 menu_start()
 
+;Game folder the server process starts in with -inbb (server_process.bb)
+Global serverRootDir$=""
+If set_inbb Then serverRootDir$=set_rootdir$
+
 While Not m_performquit
 	
 	
@@ -234,6 +242,7 @@ While Not m_performquit
 
 
 	;Everywhere
+	ServerSessionUpdate(serverProcess,m_section=Csection_game_sp,set_moddir$,set_debug,serverRootDir$)
 	gframe=gframe+1
 	console()
 	UiFlip
@@ -244,6 +253,7 @@ Wend
 
 ;############################################ SHUTDOWN
 
+ServerProcessStop(serverProcess,True)
 e_clear()
 EndGraphics()
 End
