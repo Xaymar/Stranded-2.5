@@ -6,23 +6,38 @@
 ;One directional light that is the sun by day and the moon by night. It follows the clock of the map: the sun rises in
 ;the east (+X) at SKY_SUNRISE_MINUTE, crosses the sky tilted towards -Z by SKY_TILT degrees and sets in the west (-X) at
 ;SKY_SUNSET_MINUTE. The moon stands opposite the sun, so it is up exactly while the sun is down.
-;Its color is the color of the light cycle (sys\lightcycle.inf, after sky overrides): a share of it lights the side
-;that faces the sun or moon, a share of it is the ambient light that every side gets. Close to the horizon the light
-;fades out, so the change from sun to moon at dusk and dawn has no jump.
+;The sun has the color of a 5800 K black body, reddened and dimmed by the air it shines through: the longer the way
+;through the air (low sun), the more blue, then green, is scattered out. That color is worked out per degree of
+;elevation once at the start (SkyLightCreate) and interpolated. The moon has a fixed faint blue. A second, weak light
+;shines from the opposite side, as if the ground and the sea threw some of the light back, so the shaded side of a
+;model isn't flat. The ambient light is a small share of the light cycle color (sys\lightcycle.inf, after sky
+;overrides), which also dims the sun when a script makes the sky darker. Close to the horizon sun and moon fade out,
+;so the change from sun to moon at dusk and dawn has no jump.
 
 Const SKY_SUNRISE_MINUTE = 390				;6:30
 Const SKY_SUNSET_MINUTE = 1230				;20:30
 Const SKY_DAY_MINUTES = 1440
 Const SKY_TILT# = 35.						;Degrees the path leans from straight overhead towards -Z (noon sun at 55 degrees)
 Const SKY_TWILIGHT# = 8.					;Degrees above the horizon over which sun and moon light fade in
-Const SKY_SUN_SHARE# = 0.55					;Part of the light cycle color that comes from the sun (directional)
-Const SKY_MOON_SHARE# = 1.5					;Part of the (dark, blue) night color that comes from the moon
-Const SKY_AMBIENT_SHARE# = 0.5				;Part of the light cycle color that is ambient light
+Const SKY_SUN_STRENGTH# = 0.85				;Brightness of the sun light at noon (0 to 1 of full white)
+Const SKY_SUN_KELVIN_R# = 255.				;Color of the sun outside the air: a 5800 K black body
+Const SKY_SUN_KELVIN_G# = 243.
+Const SKY_SUN_KELVIN_B# = 233.
+Const SKY_AIR_DEPTH_R# = 0.05				;Optical depth of the air straight up, per color: blue scatters most
+Const SKY_AIR_DEPTH_G# = 0.09
+Const SKY_AIR_DEPTH_B# = 0.18
+Const SKY_MOON_R# = 40.						;Moon light at its full height
+Const SKY_MOON_G# = 48.
+Const SKY_MOON_B# = 80.
+Const SKY_BOUNCE# = 0.2						;Strength of the light thrown back from the opposite side
+Const SKY_AMBIENT_SHARE# = 0.3				;Part of the light cycle color that is ambient light
 Const SKY_DUSK# = 6.						;Degrees below the horizon at which the last daylight is gone (fog is black then)
 Const SKY_BODY_DISTANCE# = 2400.			;Distance of the sun (lens flare) and moon sprite from the camera
 
 Type SkyLight
 	Field light								;Directional light (sun or moon)
+	Field bounce							;Directional light from the opposite side (light thrown back)
+	Field sunR#[90], sunG#[90], sunB#[90]	;Sun color at the ground per degree of elevation (0 to 90), 0 to 1
 	Field sunX#, sunY#, sunZ#				;Unit vector from the world towards the sun (the moon is the opposite)
 	Field sunFactor#						;0 to 1: how much the sun is up (0 below the horizon)
 	Field moonFactor#						;0 to 1: how much the moon is up
@@ -34,11 +49,26 @@ End Type
 Function SkyLightCreate.SkyLight(parent)
 	Local s.SkyLight = New SkyLight
 	s\light = CreateLight(1, parent)
+	s\bounce = CreateLight(1, parent)
+	SkySunColorTable(s)
 	s\sunY = 1.
 	s\sunFactor = 1.
 	s\daylight = 1.
 	SkyLightUpdate(s, 12 * 60, 255, 255, 255)
 	Return s
+End Function
+
+
+;### Sun color at the ground for every degree of elevation: transmittance exp(-depth * air mass) per color, with the air
+;mass of Kasten and Young (1989), relative to the sun straight up, so noon is the plain 5800 K color
+Function SkySunColorTable(s.SkyLight)
+	Local degree, airMass#
+	For degree = 0 To 90
+		airMass = 1. / (Sin(degree) + 0.50572 * (degree + 6.07995) ^ -1.6364) - 1.
+		s\sunR[degree] = SKY_SUN_KELVIN_R / 255. * Exp(-SKY_AIR_DEPTH_R * airMass)
+		s\sunG[degree] = SKY_SUN_KELVIN_G / 255. * Exp(-SKY_AIR_DEPTH_G * airMass)
+		s\sunB[degree] = SKY_SUN_KELVIN_B / 255. * Exp(-SKY_AIR_DEPTH_B * airMass)
+	Next
 End Function
 
 
@@ -72,16 +102,30 @@ Function SkyLightUpdate(s.SkyLight, minute#, r#, g#, b#)
 	s\daylight = SkySmooth((elevation + SKY_DUSK) / (SKY_DUSK + SKY_TWILIGHT))
 
 	;The light comes from whichever is up and points away from it
-	Local share#, dx#, dy#, dz#
+	Local lr#, lg#, lb#, dx#, dy#, dz#
 	If s\sunY >= 0. Then
-		share = SKY_SUN_SHARE * s\sunFactor
+		;Interpolated sun color, dimmed when a sky override makes the light cycle darker than full
+		Local degree = Int(Floor(elevation)), part# = elevation - degree
+		If degree >= 90 Then degree = 89 : part = 1.
+		Local cycle# = r
+		If g > cycle Then cycle = g
+		If b > cycle Then cycle = b
+		Local strength# = 255. * SKY_SUN_STRENGTH * s\sunFactor * SkyClamp(cycle) / 255.
+		lr = (s\sunR[degree] + (s\sunR[degree + 1] - s\sunR[degree]) * part) * strength
+		lg = (s\sunG[degree] + (s\sunG[degree + 1] - s\sunG[degree]) * part) * strength
+		lb = (s\sunB[degree] + (s\sunB[degree + 1] - s\sunB[degree]) * part) * strength
 		dx = -s\sunX : dy = -s\sunY : dz = -s\sunZ
 	Else
-		share = SKY_MOON_SHARE * s\moonFactor
+		lr = SKY_MOON_R * s\moonFactor
+		lg = SKY_MOON_G * s\moonFactor
+		lb = SKY_MOON_B * s\moonFactor
 		dx = s\sunX : dy = s\sunY : dz = s\sunZ
 	EndIf
 	RotateEntity s\light, VectorPitch(dx, dy, dz), VectorYaw(dx, dy, dz), 0
-	LightColor s\light, SkyClamp(r * share), SkyClamp(g * share), SkyClamp(b * share)
+	LightColor s\light, SkyClamp(lr), SkyClamp(lg), SkyClamp(lb)
+	;Light thrown back: the same color, weaker, from exactly the opposite side
+	RotateEntity s\bounce, VectorPitch(-dx, -dy, -dz), VectorYaw(-dx, -dy, -dz), 0
+	LightColor s\bounce, SkyClamp(lr * SKY_BOUNCE), SkyClamp(lg * SKY_BOUNCE), SkyClamp(lb * SKY_BOUNCE)
 	AmbientLight r * SKY_AMBIENT_SHARE, g * SKY_AMBIENT_SHARE, b * SKY_AMBIENT_SHARE
 End Function
 
