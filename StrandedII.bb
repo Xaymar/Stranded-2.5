@@ -166,6 +166,7 @@ Include "includes\randommap.bb"
 Include "includes\speech.bb"
 
 Include "includes\prepare.bb"
+Include "includes\zz_bench.bb"
 
 
 ;############################################ PREPARE
@@ -207,6 +208,7 @@ unrealsoftware()
 ;############################################ RUNTIME
 
 menu_start()
+BenchRun()
 
 ;Game folder the server process starts in with -inbb (server_process.bb)
 Global serverRootDir$=""
