@@ -379,7 +379,11 @@ def rocky_ground(S, rng):
 	mask = smoothstep(0.05, 0.3, field)
 	slab = ridged(S, 10, 4, rng)
 	f1, f2, _ = worley(S, 9, rng, jitter=0.9)
-	joint = smoothstep(0.04, 0.01, f2 - f1)
+	# Distorted cell edges read as natural cracks rather than paving joints.
+	wx = fbm(S, 6, 4, rng) * cv.px(0.12) + fbm(S, 24, 2, rng) * cv.px(0.02)
+	wy = fbm(S, 6, 4, rng) * cv.px(0.12) + fbm(S, 24, 2, rng) * cv.px(0.02)
+	cw = 0.025 + 0.025 * normalize(fbm(S, 10, 2, rng))
+	joint = smoothstep(cw, cw * 0.25, warp(f2 - f1, wx, wy))
 	rock_h = 0.05 * mask + 0.025 * slab * mask - 0.012 * joint * mask
 	rock = mask > 0.02
 	cv.h = np.where(rock, np.maximum(cv.h, cv.h.mean() + rock_h), cv.h)
@@ -462,15 +466,17 @@ def rock_mountain(S, rng):
 	# Rounded over the whole block: rises from the joint to the middle.
 	# A spherical cap around each block's seed, softened towards the joint,
 	# so blocks are rounded right into the middle without ridge lines.
-	cap = np.clip(1.0 - (warp(f1, dx * 0.3, dy * 0.3) / 0.85) ** 2, 0, 1) ** 0.5
-	bevel = cap * smoothstep(0.0, 0.14, edge)
+	# Height is simply the distance to the nearest joint, so every block rises
+	# from its edges all the way to its middle; smoothed afterwards so the
+	# inner ridge lines of the distance field soften.
+	bevel = np.clip(edge / np.percentile(edge, 98), 0, 1) ** 0.8
 	dome = bevel
 	ridge = ridged(S, 8, 5, rng)
 	fine = fbm(S, S // 16, 3, rng)
 	macro = fbm(S, 4, 5, rng)
 	cv.h = (0.035 * cell_h + 0.015 * tilt + 0.12 * bevel) * (0.85 + 0.15 * macro) \
 			+ 0.012 * ridge + 0.0025 * fine - 0.015 * crack
-	cv.h = blur(cv.h, 1.2 * S / 1024)
+	cv.h = blur(cv.h, 3.0 * S / 1024)
 	base = ramp(normalize(ridge * 0.6 + ids * 0.4),
 			[(0.0, (98, 98, 98)), (0.5, (124, 122, 118)), (1.0, (148, 144, 138))])
 	# Granite grains: dark mica, pink feldspar, white quartz.

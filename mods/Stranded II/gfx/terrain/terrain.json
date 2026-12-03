@@ -1,5 +1,5 @@
 {
- "generator_version": 7,
+ "generator_version": 8,
  "seed": 2026,
  "size": 1024,
  "game_size": 1024,
@@ -292,11 +292,11 @@
    "title": "Rocky ground",
    "biome": "Rocky hills (moderate slope), scree",
    "tile_m": 4.0,
-   "depth_m": 0.14819,
+   "depth_m": 0.1681,
    "mean_roughness": 0.829,
    "mean_albedo_srgb": [
-    126,
-    116,
+    125,
+    115,
     101
    ],
    "macro_dark": [
@@ -338,7 +338,7 @@
    "title": "Mountain rock",
    "biome": "Mountains, bare peaks",
    "tile_m": 4.0,
-   "depth_m": 0.18685,
+   "depth_m": 0.18002,
    "mean_roughness": 0.779,
    "mean_albedo_srgb": [
     119,

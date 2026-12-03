@@ -44,7 +44,7 @@ from noise import blur  # noqa: E402
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 GAME_DIR = os.path.join(REPO, "mods", "Stranded II", "gfx", "terrain")
 OUT_DIR = os.path.join(HERE, "out")
-GENERATOR_VERSION = 7
+GENERATOR_VERSION = 8
 
 
 # ------------------------------------------------------------------ derived maps
