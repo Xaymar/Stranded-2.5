@@ -72,6 +72,27 @@ Function parse_commandline()
 							con_add("COMMANDLINE: '"+param$+"' is no valid port",Cbmpf_red)
 							set_server_port=0
 						EndIf
+					;worldgen: generate a world headless, write its layers and hash, and end (worldgen_main.bb)
+					Case "-worldgen"
+						set_worldgen=1
+						pp=pp+Len(cmd$)
+						;Up to three numbers: seed, size in cells, preset
+						For i=0 To 2
+							While pp<=plen And Mid(set_cmd$,pp,1)=" "
+								pp=pp+1
+							Wend
+							param$=""
+							While pp<=plen And Instr("0123456789",Mid(set_cmd$,pp,1))>0
+								param$=param$+Mid(set_cmd$,pp,1)
+								pp=pp+1
+							Wend
+							If param$="" Then Exit
+							Select i
+								Case 0 set_worldgen_seed=Int(param$)
+								Case 1 set_worldgen_size=Int(param$)
+								Case 2 set_worldgen_preset=Int(param$)
+							End Select
+						Next
 					;setup
 					Case "-setup"
 						setupmods=1

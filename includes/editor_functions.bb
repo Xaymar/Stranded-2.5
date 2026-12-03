@@ -220,127 +220,15 @@ Function editor_genmap(ctexsize=128)
 	e_terrain(size,"generated")
 	e_environment()
 	
-	;### Generate Hills
+	;### Generate the Island (worldgen.bb)
 	bmpf_loadscreen("Generating Terrain")
-	;Set Seaground
-	Local seaground#=0.45
-	For x=0 To size
-		For z=0 To size
-			ModifyTerrain ter,x,z,seaground#
-		Next
-	Next
-	;Set Landground
-	Local landground#=0.55
-	Local hdif#=landground#-seaground#
-	Local dist
-	Local perc#
-	Local c=(size/2)
-	Local h=(size/2)-2
-	Local coast=h
-	Select size
-		Case 16 coast=coast-1
-		Case 32 coast=coast-3
-		Case 64 coast=coast-5
-		Default coast=coast-7
-	End Select
-	For x=2 To size-2
-		For z=2 To size-2
-			;Distance
-			dist=Sqr((c-x)^2+(c-z)^2)
-			;Land Cirlce?
-			If dist<h Then
-				;Coast Area? -> slope
-				If dist>coast Then
-					perc#=Float(dist-coast)/Float(h-coast)
-					perc#=1.-perc#
-					ModifyTerrain ter,x,z,seaground#+(perc#*hdif#)
-				;Mainland
-				Else		
-					ModifyTerrain ter,x,z,landground#
-				EndIf
-			EndIf
-		Next
-	Next
-	;General Island Transforming
-	Local transc=Rand(15,25)
-	Local transmin=h/5
-	Local transmax=h/2
-	For i=1 To transc
-		angle#=Rnd(0,360)
-		x=c+Sin(angle#)*coast
-		z=c-Cos(angle#)*coast
-		If Rand(1,2)=1 Then
-			editor_genmap_hill(x,z,Rand(transmin,transmax),size,landground#)
-		Else
-			editor_genmap_hill(x,z,Rand(transmin,transmax),size,seaground#)
-		EndIf
-	Next
-	e_terraindistort(0.05)
-	
-	;Modifications Based on Landscape Type
-	Select in_opt(4)
-		;Normal
-		Case 0
-			For x=1 To size-1
-				For z=1 To size-1
-					If Rand(3)=1 Then e_terrainrandom(x,z,0.03)
-				Next
-			Next
-			For i=1 To 5:e_terrainsmooth():Next
-		;Hilly/Desert/Snow
-		Case 1,3,4
-			For i=1 To 3:e_terrainsmooth():Next
-			For x=1 To size-1
-				For z=1 To size-1
-					If Rand(3)=1 Then e_terrainrandom(x,z,0.05)
-				Next
-			Next
-			For i=1 To 3:e_terrainsmooth():Next
-		;Mountains
-		Case 2
-			For x=4 To size-4
-				For z=4 To size-4
-					ModifyTerrain ter,x,z,0.6
-				Next
-			Next
-			For i=1 To 5:e_terrainsmooth():Next
-			For x=1 To size-1
-				For z=1 To size-1
-					If Rand(3)=1 Then e_terrainrandom(x,z,0.25)
-				Next
-			Next
-			For i=1 To 3:e_terrainsmooth():Next
-		;Swamp
-		Case 5
-			For x=1 To size-1
-				For z=1 To size-1
-					If Rand(3)=1 Then e_terrainrandom(x,z,0.05)
-				Next
-			Next
-			For x=1 To size-1
-				For z=1 To size-1
-					If Rand(5)=1 Then e_terrainrandom(x,z,0.2,-1)
-				Next
-			Next
-			For i=1 To 2:e_terrainsmooth():Next
-	End Select
-End Function
-
-Function editor_genmap_hill(cx,cz,size,tersize,h#)
-	size=size/2
-	If size<1 Then size=1
-	For x=cx-size To cx+size
-		For z=cz-size To cz+size
-			If x>=2 And x<=tersize-2 Then
-				If z>=2 And z<=tersize-2 Then
-					dist=Sqr((cx-x)^2+(cz-z)^2)
-					If dist<size Then
-						ModifyTerrain ter,x,z,h#
-					EndIf
-				EndIf
-			EndIf
-		Next
-	Next
+	;Landscape type of the menus = preset of the generator; a new seed every time
+	Local wg.TWorldGen=WorldGenCreate(0,size,in_opt(4))
+	WorldGenHeight(wg)
+	WorldGenApplyTerrain(wg,ter)
+	map_seed=wg\seed
+	con_add("World seed "+wg\seed+" ("+size+" cells, preset "+in_opt(4)+", "+(wg\genMicros/1000)+" ms)")
+	WorldGenFree(wg)
 End Function
 
 ;############################################ Generate Color Map
