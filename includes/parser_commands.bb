@@ -3864,8 +3864,6 @@ Function parse_commands(jumptosemi=1,internal=0)
 							RotateEntity TCobject\h,0,tmp_yaw#,0
 							If Dobject_col(TCobject\typ)>0 Then EntityPickMode TCobject\h,2,1
 							If Dobject_col(TCobject\typ)=1 Then EntityType TCobject\h,Cworld_col
-							range=Float(Float(Dobject_autofade(TCobject\typ))*set_viewfac#)
-							If Dobject_autofade(TCobject\typ)<>0 Then EntityAutoFade TCobject\h,range,range+300	
 							;Collisions
 							;1 / 4
 							If Dobject_col(TCobject\typ)=1 Or Dobject_col(TCobject\typ)=4 Then
@@ -3901,7 +3899,6 @@ Function parse_commands(jumptosemi=1,internal=0)
 								EntityPickMode TCitem\h,1,1
 								EntityType TCitem\h,Cworld_col
 							EndIf
-							If Ditem_autofade(TCitem\typ)<>0 Then EntityAutoFade TCitem\h,Float(Ditem_autofade(TCitem\typ))*set_viewfac#,(Float(Ditem_autofade(TCitem\typ))*set_viewfac#)+50
 						EndIf
 					EndIf
 				Else
