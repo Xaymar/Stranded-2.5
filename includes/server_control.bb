@@ -20,9 +20,9 @@
 ;Server log (std:err):
 ;	log <text>		A line for the console and the log of the game
 ;
-;The game's CreateProcess stream merges std:out and std:err today, so both are read as one and the log prefix tells
-;them apart. A coming BlitzLLVM nightly reads them separately (ReadProcessStream/WriteProcessStream); then the game
-;reads the control messages from std:out alone and everything on std:err is log.
+;The game starts the server with BB_PROCESS_ERRORS and reads std:out and std:err apart (ReadProcessStream), so std:out
+;holds only control messages. The log prefix on std:err tells the server's own lines from errors of the runtime or the
+;system, which the game always shows.
 
 Const SERVER_MSG_TOKEN$="token"
 Const SERVER_MSG_PING$="ping"

@@ -13,8 +13,7 @@
 ;The server is ended in these ways, from nice to hard:
 ;	1. quit over its std:in, so it can save (once it has something to save)
 ;	2. KillProcess, when it didn't end SERVER_STOP_TIMEOUT_MS after quit (SIGTERM; on Windows that ends it at once)
-;	3. KillProcess with force, SERVER_STOP_TIMEOUT_MS after that (SIGKILL; a headless program that queried a
-;	   display ignores SIGTERM, BlitzLLVM #895)
+;	3. KillProcess with force, SERVER_STOP_TIMEOUT_MS after that (SIGKILL, for a server that hangs)
 ;	4. BB_PROCESS_TIED, so the system ends it when the game crashes or is killed
 
 Include "<process.bb>"
@@ -28,7 +27,10 @@ Const SERVER_STATE_RUNNING=2			;Ready for players
 Const SERVER_STATE_STOPPING=3			;Asked to quit, waiting for the end
 
 Type TServerProcess
-	Field process						;CreateProcess stream, 0 when there is none
+	Field process						;CreateProcess stream, 0 when there is none; only for the process commands
+	Field controlIn						;The server's std:in (WriteProcessStream): control messages to it
+	Field controlOut					;The server's std:out (ReadProcessStream): control messages from it
+	Field errorOut						;The server's std:err (ReadProcessStream): its log lines, and errors of the runtime or system
 	Field state
 	Field port							;UDP port the server listens on, once running
 	Field token$						;Session token
@@ -41,9 +43,8 @@ End Type
 
 Global serverProcess.TServerProcess=New TServerProcess
 
-;Where the executable of the game is. BlitzLLVM gives its folder (appdir) but not yet its own path (requested as
-;SystemProperty("appfile"), BlitzLLVM #915), so until then it is the name the build gives it: StrandedII, StrandedII.exe on Windows. A
-;program that blitzcc runs from a temporary folder has a random name, so there the server can't be found yet.
+;Where the executable of the game is: SystemProperty("appfile"), also when blitzcc runs it from a temporary folder. Only
+;if the system can't tell (appfile is empty) it is the name the build gives it: StrandedII, StrandedII.exe on Windows.
 Function ServerExecutable$()
 	Local exe$=SystemProperty("appfile")
 	If exe$<>"" Then Return exe$
@@ -81,15 +82,18 @@ Function ServerProcessStart(sp.TServerProcess,modDir$,debug,rootDir$="")
 		currentDir$=CurrentDir()
 		ChangeDir(rootDir$)
 	EndIf
-	sp\process=CreateProcess(command$,BB_PROCESS_TIED)
+	sp\process=CreateProcess(command$,BB_PROCESS_TIED Or BB_PROCESS_ERRORS)
 	If currentDir$<>"" Then ChangeDir(currentDir$)
 	If sp\process=0 Then
 		con_add("SERVER: Unable to start '"+command$+"'",Cbmpf_red)
 		sp\failed=1
 		Return False
 	EndIf
+	sp\controlIn=WriteProcessStream(sp\process,"std:in")
+	sp\controlOut=ReadProcessStream(sp\process,"std:out")
+	sp\errorOut=ReadProcessStream(sp\process,"std:err")
 	sp\token$=ServerNewToken(sp)
-	WriteLine sp\process,SERVER_MSG_TOKEN$+" "+sp\token$
+	WriteLine sp\controlIn,SERVER_MSG_TOKEN$+" "+sp\token$
 	sp\state=SERVER_STATE_STARTING
 	sp\port=0
 	sp\deadlineUs=Microseconds()+SERVER_START_TIMEOUT_MS*1000
@@ -102,7 +106,7 @@ End Function
 Function ServerProcessStop(sp.TServerProcess,wait=False)
 	If sp\state=SERVER_STATE_STOPPED Then Return
 	If sp\state<>SERVER_STATE_STOPPING Then
-		WriteLine sp\process,SERVER_MSG_QUIT$
+		WriteLine sp\controlIn,SERVER_MSG_QUIT$
 		sp\state=SERVER_STATE_STOPPING
 		sp\kills=0
 		sp\deadlineUs=Microseconds()+SERVER_STOP_TIMEOUT_MS*1000
@@ -123,11 +127,11 @@ Function ServerProcessStop(sp.TServerProcess,wait=False)
 	EndIf
 End Function
 
-;Takes the control lines that the server wrote, without waiting
+;Takes the control and log lines that the server wrote, without waiting
 Function ServerProcessReadAll(sp.TServerProcess)
 	Local line$,kind$
-	While ReadAvail(sp\process)>0
-		line$=ReadLine(sp\process)
+	While ReadAvail(sp\controlOut)>0
+		line$=ReadLine(sp\controlOut)
 		kind$=ServerMsgKind(line$)
 		Select kind$
 			Case SERVER_MSG_READY$
@@ -136,15 +140,21 @@ Function ServerProcessReadAll(sp.TServerProcess)
 					sp\state=SERVER_STATE_RUNNING
 					If sp\debug Then con_add("SERVER: Ready on UDP port "+sp\port,Cbmpf_green)
 				EndIf
-			Case SERVER_MSG_LOG$
-				If sp\debug Then con_add("SERVER: "+ServerMsgText(line$))
 			Case SERVER_MSG_PONG$
 			Case SERVER_MSG_BYE$
 				If sp\debug Then con_add("SERVER: Ends ("+ServerMsgText(line$)+")")
 			Default
-				;Not a control line: an error of the runtime or the system (std:err), show it
-				If Trim(line$)<>"" Then con_add("SERVER: "+line$,Cbmpf_red)
+				If Trim(line$)<>"" Then con_add("SERVER: Unknown control message '"+line$+"'",Cbmpf_red)
 		End Select
+	Wend
+	While ReadAvail(sp\errorOut)>0
+		line$=ReadLine(sp\errorOut)
+		If ServerMsgKind(line$)=SERVER_MSG_LOG$ Then
+			If sp\debug Then con_add("SERVER: "+ServerMsgText(line$))
+		ElseIf Trim(line$)<>"" Then
+			;Not a log line of the server: an error of the runtime or the system, always shown
+			con_add("SERVER: "+line$,Cbmpf_red)
+		EndIf
 	Wend
 End Function
 
@@ -157,7 +167,13 @@ Function ServerProcessEnded(sp.TServerProcess)
 	ElseIf code<>0 Then
 		con_add("SERVER: Ended with exit code "+code,Cbmpf_red)
 	EndIf
+	CloseFile(sp\controlIn)
+	CloseFile(sp\controlOut)
+	CloseFile(sp\errorOut)
 	CloseFile(sp\process)
+	sp\controlIn=0
+	sp\controlOut=0
+	sp\errorOut=0
 	sp\process=0
 	sp\state=SERVER_STATE_STOPPED
 	sp\port=0

@@ -13,14 +13,12 @@
 ;
 ;It doesn't load or simulate the world yet; that comes with the server module (co-op plan, item 1.2), and players
 ;connect over UDP once the network layer (item 1.1) is in.
-;
-;Never query displays here: headless BlitzLLVM then starts SDL, which ignores SIGTERM (BlitzLLVM #895).
 
 Type TServerMain
 	Field controlIn						;std:in, from the game
 	Field controlOut					;std:out, to the game: control messages only
 	Field logOut						;std:err, to the game: log lines
-	Field logPath$						;server.log in the cache folder, "" if it can't be written
+	Field logFile						;server.log in the cache folder, 0 if it can't be written
 	Field udp							;UDP stream the players connect to
 	Field port							;Its port
 	Field token$						;Session token from the game
@@ -41,17 +39,13 @@ End Function
 
 ;Logs a line to the game and to server.log
 Function ServerLog(sv.TServerMain,text$)
-	;Log lines go to std:err, so that std:out holds only control messages. The game reads both from one merged
-	;stream today, hence the log prefix; once it reads them apart (ReadProcessStream) the prefix can go.
+	;Log lines go to std:err, so that std:out holds only control messages. The prefix tells them from errors of the
+	;runtime or the system there (server_control.bb).
 	If sv\logOut<>0 Then WriteLine sv\logOut,SERVER_MSG_LOG$+" "+text$
-	If sv\logPath$="" Then Return
-	;Opened and closed for every line: BlitzLLVM has no command to flush a file (requested as #916), and the server can end at any moment
-	;(SIGTERM when the game ends, KillProcess), which would lose what is still buffered
-	Local file=OpenFile(sv\logPath$)
-	If file=0 Then Return
-	SeekFile(file,FileSize(sv\logPath$))
-	WriteLine file,"["+Right("0000000000"+sv\ticks,10)+"] "+text$
-	CloseFile(file)
+	If sv\logFile=0 Then Return
+	WriteLine sv\logFile,"["+Right("0000000000"+sv\ticks,10)+"] "+text$
+	;Flushed for every line: the server can end at any moment (SIGTERM when the game ends, KillProcess)
+	FlushFile(sv\logFile)
 End Function
 
 ;Reads what the game sent, without waiting
@@ -93,11 +87,7 @@ Function ServerMain(modDir$,port,logFolder$)
 	sv\controlIn=ReadFile("std:in")
 	sv\controlOut=WriteFile("std:out")
 	sv\logOut=WriteFile("std:err")
-	Local file=WriteFile(logFolder$+"server.log")
-	If file<>0 Then
-		CloseFile(file)
-		sv\logPath$=logFolder$+"server.log"
-	EndIf
+	sv\logFile=WriteFile(logFolder$+"server.log")
 
 	ServerLog(sv,"Stranded 2.5 server "+Cversion$+", mod '"+modDir$+"', BlitzLLVM "+SystemProperty("runtime"))
 
@@ -124,6 +114,7 @@ Function ServerMain(modDir$,port,logFolder$)
 	ServerSend(sv,SERVER_MSG_BYE$,sv\quit$)
 	CloseUDPStream(sv\udp)
 	FreeTimer(sv\timer)
+	If sv\logFile<>0 Then CloseFile(sv\logFile)
 	End
 End Function
 
