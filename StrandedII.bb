@@ -33,6 +33,7 @@ Include "includes\load_vars.bb"				;Load Vars
 Include "includes\load_commandline.bb"		;Load Commandline
 Include "includes\user_folders.bb"			;Folders of the user for settings, saves and caches
 Include "includes\server_control.bb"		;Control channel between the game and its server process
+Include "includes\net.bb"					;Network layer: connections, channels, LAN discovery
 Include "includes\server_main.bb"			;-server: the server process branches off here and never comes back
 Include "includes\worldgen.bb"				;World Generation (seeded layers, no graphics)
 Include "includes\worldgen_main.bb"		;-worldgen: generates a world headless, writes its layers and ends here
@@ -244,7 +245,7 @@ While Not m_performquit
 
 
 	;Everywhere
-	ServerSessionUpdate(serverProcess,m_section=Csection_game_sp,set_moddir$,set_debug,serverRootDir$)
+	ServerSessionUpdate(serverProcess,m_section=Csection_game_sp,set_moddir$,set_debug,serverRootDir$,set_name$)
 	gframe=gframe+1
 	console()
 	UiFlip
