@@ -159,6 +159,7 @@ getplayerammo¦player, return¦
 climate¦weather¦ "Klima"
 weather¦weather¦ "Wetter"
 getweather¦weather, return¦
+getweathername¦weather, return¦
 fry¦effects, player¦
 rainratio¦weather¦ Prozent
 snowratio¦weather¦ Prozent

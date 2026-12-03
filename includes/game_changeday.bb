@@ -23,25 +23,7 @@ Function game_cd()
 		game_cd_item()
 	Next
 	
-	;Weather
-	Select map_climate
-		Case 0
-			If Rand(1,100)<=map_rainratio Then
-				e_environment_setweather(1)
-			Else
-				e_environment_setweather(0)
-			EndIf
-		Case 1
-			If Rand(1,100)<=map_snowratio Then
-				e_environment_setweather(2)
-			Else
-				e_environment_setweather(0)
-			EndIf
-		Case 2 e_environment_setweather(0)
-		Case 3 e_environment_setweather(1)
-		Case 4 e_environment_setweather(2)
-		Case 5 e_environment_setweather(3)
-	End Select
+	;Weather: changes by itself through the day (weather.bb, e_weather_minute)
 	
 	;Spawn Control
 	For Tinfo.Tinfo=Each Tinfo

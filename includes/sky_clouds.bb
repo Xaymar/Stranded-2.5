@@ -31,18 +31,16 @@ Const SKY_CLOUD_SEGMENTS = 32				;Vertices around each ring
 Const SKY_CLOUD_RINGS = 9					;Rings from the middle to the rim, radii in SkyCloudsRingRadius
 Const SKY_CLOUD_TILE# = 1900.				;Size of one repeat of the texture on the bowl: the whole bowl, so no repeat shows
 Const SKY_CLOUD_WORLD_HEIGHT# = 1600.		;Height of the clouds in the world: the higher, the less they move with the camera
-Const SKY_CLOUD_WIND_U# = 0.00001			;Drift of the clouds per frame step (f#), in repeats of the texture
-Const SKY_CLOUD_WIND_V# = 0.0000045
+Const SKY_CLOUD_DRIFT# = 0.000005			;Drift of the clouds per frame step (f#) in calm air, in repeats of the texture
+Const SKY_CLOUD_DRIFT_WIND# = 0.00004		;Drift added by full wind
 Const SKY_CLOUD_SOFT# = 0.13				;Density over which the edge of a cloud goes from clear to solid
 Const SKY_CLOUD_SHADE# = 0.3				;How much darker the thick middle of a cloud is than its edge
 Const SKY_CLOUD_AMBIENT# = 0.6				;Share of the horizon (sky) color in the color of the clouds
 Const SKY_CLOUD_LIGHT# = 0.75				;Share of the sun or moon light
 Const SKY_CLOUD_GLOW# = 0.5					;Extra light of the clouds close to the sun
-Const SKY_CLOUD_OVERCAST_DARK# = 0.55		;How much darker full cover makes the clouds
+Const SKY_CLOUD_OVERCAST_DARK# = 0.35		;How much darker full cover makes the clouds
+Const SKY_CLOUD_OVERCAST_AMBIENT# = 0.4	;More of the sky color when the clouds hold back the sun (s\overcast): they glow grey
 Const SKY_CLOUD_OVERCAST_GREY# = 0.7		;How much of the color of the sky full cover takes out of the clouds (grey)
-Const SKY_CLOUD_COVER_CLEAR# = 0.5			;Cover in good weather
-Const SKY_CLOUD_COVER_BAD# = 0.92			;Cover in rain, snow and storm
-Const SKY_CLOUD_COVER_STEP# = 0.05			;Cover change per game minute towards the weather
 Const SKY_CLOUD_FX = 1+2+8+16+32			;Full bright, vertex colors, no fog, both sides, alpha of the vertices
 
 Type SkyClouds
@@ -199,26 +197,14 @@ Function SkyCloudsCut(c.SkyClouds, layer, threshold#)
 End Function
 
 
-;### Move the cover a step towards the weather (once per game minute); now=1 jumps right there (map start)
-Function SkyCloudsWeather(c.SkyClouds, badWeather, now)
+;### Drift with the wind (windX,windZ: its direction, wind: its strength 0 to 1, weather.bb) and keep the clouds in place
+;in the world when the camera (x,z) moves. The bowl moves with the camera, so the texture moves the other way, scaled
+;down as if the clouds were SKY_CLOUD_WORLD_HEIGHT high.
+Function SkyCloudsMove(c.SkyClouds, frameStep#, cameraX#, cameraZ#, windX#, windZ#, wind#)
 	If c = Null Then Return
-	Local target# = SKY_CLOUD_COVER_CLEAR
-	If badWeather Then target = SKY_CLOUD_COVER_BAD
-	Local cover# = target
-	If Not now Then
-		If c\cover < target - SKY_CLOUD_COVER_STEP Then cover = c\cover + SKY_CLOUD_COVER_STEP
-		If c\cover > target + SKY_CLOUD_COVER_STEP Then cover = c\cover - SKY_CLOUD_COVER_STEP
-	EndIf
-	SkyCloudsSetCover(c, cover)
-End Function
-
-
-;### Drift with the wind and keep the clouds in place in the world when the camera (x,z) moves. The bowl moves with the
-;camera, so the texture moves the other way, scaled down as if the clouds were SKY_CLOUD_WORLD_HEIGHT high.
-Function SkyCloudsMove(c.SkyClouds, frameStep#, cameraX#, cameraZ#)
-	If c = Null Then Return
-	c\windU = (c\windU + SKY_CLOUD_WIND_U * frameStep) Mod 1.
-	c\windV = (c\windV + SKY_CLOUD_WIND_V * frameStep) Mod 1.
+	Local drift# = (SKY_CLOUD_DRIFT + SKY_CLOUD_DRIFT_WIND * wind) * frameStep
+	c\windU = (c\windU + windX * drift) Mod 1.
+	c\windV = (c\windV + windZ * drift) Mod 1.
 	Local parallax# = SKY_CLOUD_HEIGHT / (SKY_CLOUD_WORLD_HEIGHT * SKY_CLOUD_TILE)
 	Local u# = (c\windU - cameraX * parallax) Mod 1., v# = (c\windV - cameraZ * parallax) Mod 1., layer
 	For layer = 0 To SKY_CLOUD_LAYERS - 1
@@ -243,6 +229,7 @@ Function SkyCloudsUpdate(c.SkyClouds, s.SkyLight, hr#, hg#, hb#)
 	If c = Null Then Return
 	Local layer, count, i, x#, y#, z#, length#, cosSun#, glow#, fade#, r#, g#, b#, grey#
 	Local dark# = 1. - SKY_CLOUD_OVERCAST_DARK * c\cover * c\cover
+	Local ambient# = SKY_CLOUD_AMBIENT + SKY_CLOUD_OVERCAST_AMBIENT * s\overcast
 	Local greyShare# = SKY_CLOUD_OVERCAST_GREY * c\cover * c\cover
 	;The side of the sky the light comes from: the sun by day, the moon (opposite) by night
 	Local sign# = 1.
@@ -266,9 +253,9 @@ Function SkyCloudsUpdate(c.SkyClouds, s.SkyLight, hr#, hg#, hb#)
 				glow = cosSun * cosSun
 				glow = glow * glow * glow * glow * SKY_CLOUD_GLOW
 			EndIf
-			r = (hr * SKY_CLOUD_AMBIENT + s\lightR * (SKY_CLOUD_LIGHT + glow)) * layerDark
-			g = (hg * SKY_CLOUD_AMBIENT + s\lightG * (SKY_CLOUD_LIGHT + glow)) * layerDark
-			b = (hb * SKY_CLOUD_AMBIENT + s\lightB * (SKY_CLOUD_LIGHT + glow)) * layerDark
+			r = (hr * ambient + s\lightR * (SKY_CLOUD_LIGHT + glow)) * layerDark
+			g = (hg * ambient + s\lightG * (SKY_CLOUD_LIGHT + glow)) * layerDark
+			b = (hb * ambient + s\lightB * (SKY_CLOUD_LIGHT + glow)) * layerDark
 			;Thick cover is grey, not tinted by the sky
 			grey = (r + g + b) / 3.
 			r = r + (grey - r) * greyShare

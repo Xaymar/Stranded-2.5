@@ -86,7 +86,8 @@ Function SkyDomeFree(d.SkyDome)
 End Function
 
 
-;### Color the dome: horizon color (hr,hg,hb, the fog color), sun color (sr,sg,sb, the light cycle color) and the sun
+;### Color the dome: horizon color (hr,hg,hb, the fog color), sun color (sr,sg,sb, the light cycle color) and the sun.
+;Under thick clouds (s\overcast) the sky is one color, as the clouds spread the light, and the sun hardly glows.
 Function SkyDomeUpdate(d.SkyDome, s.SkyLight, hr#, hg#, hb#, sr#, sg#, sb#)
 	If d = Null Then Return
 	Local count = CountVertices(d\surface)
@@ -95,6 +96,10 @@ Function SkyDomeUpdate(d.SkyDome, s.SkyLight, hr#, hg#, hb#, sr#, sg#, sb#)
 	Local zr# = hr * SKY_ZENITH_R + SKY_NIGHT_R * (1. - s\daylight)
 	Local zg# = hg * SKY_ZENITH_G + SKY_NIGHT_G * (1. - s\daylight)
 	Local zb# = hb * SKY_ZENITH_B + SKY_NIGHT_B * (1. - s\daylight)
+	zr = zr + (hr - zr) * s\overcast
+	zg = zg + (hg - zg) * s\overcast
+	zb = zb + (hb - zb) * s\overcast
+	Local glowShare# = s\daylight * (1. - s\overcast)
 	For i = 0 To count - 1
 		x = VertexX(d\surface, i) / SKY_DOME_RADIUS
 		y = VertexY(d\surface, i) / SKY_DOME_RADIUS
@@ -112,7 +117,7 @@ Function SkyDomeUpdate(d.SkyDome, s.SkyLight, hr#, hg#, hb#, sr#, sg#, sb#)
 			glow = cosSun * cosSun
 			glow = glow * glow
 			glow = SKY_GLOW_WIDE * glow * glow + SKY_GLOW_NEAR * glow ^ 16.
-			glow = glow * s\daylight
+			glow = glow * glowShare
 			r = r + sr * glow
 			g = g + sg * glow
 			b = b + sb * glow

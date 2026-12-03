@@ -768,7 +768,13 @@ Function load_map_extensions()
 						TCunit\ani=0
 					EndIf
 				;Weather
-				Case "env_cweather" env_cweather=Int(Tx\value$)
+				Case "weather"
+					WeatherLoad(weather,Tx\value$)
+					env_cweather=WeatherOldNumber(weather)
+					SkyCloudsSetCover(skyClouds,weather\cover)
+				Case "env_cweather"
+					;Saves from before weather.bb
+					e_environment_setweather(Int(Tx\value$))
 				;Current Weapon/Ammo
 				Case "w/a"
 					If con_unit(1) Then

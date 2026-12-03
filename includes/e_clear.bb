@@ -98,15 +98,14 @@ Function e_clear()
 	;	env_light=0
 	;EndIf
 	;Environment Weather
+	WeatherSet(weather,WEATHER_SUN,0.)
 	env_cweather=0
-	env_weathery#=0
 	If env_weatherchan<>0 Then
 		If ChannelPlaying(env_weatherchan) Then
 			StopChannel env_weatherchan
 			env_weatherchan=0
 		EndIf
 	EndIf
-	env_wa#=0
 	;Itemlight
 	If env_itemlight<>0 Then
 		FreeEntity env_itemlight

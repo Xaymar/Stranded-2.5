@@ -608,19 +608,16 @@ Global env_seasinus#						;Sea Sinus
 Global env_sky								;Sky Handle (mesh of skyDome)
 Global skyDome.SkyDome						;Generated sky (sky_dome.bb)
 Global skyClouds.SkyClouds					;Clouds under the sky (sky_clouds.bb)
+Global weather.Weather						;Weather of the world (weather.bb)
 Global env_ground							;Ground Handle
 Global env_light							;Light Handle (Sun/Moon Light)
 Global skyLight.SkyLight					;Sun and Moon (sky_light.bb)
-;Global env_weather							;Weather Entity
-Global env_weathery#						;Weather Scroll
 Global env_cweather							;Current Weather
 											;0 - Normal
 											;1 - Rain
 											;2 - Snow
 											;3 - Thunder
 Global env_weatherchan						;Weatherchan (for Weather SFX)
-Global env_wbox								;Weather Box (Makes Sky Grey)
-Global env_wa#								;Weather Alpha
 
 Dim env_col(2)								;Environment Colors
 Dim env_wcol(2)								;Water Color Reduction

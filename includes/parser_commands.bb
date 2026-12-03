@@ -1103,59 +1103,46 @@ Function parse_commands(jumptosemi=1,internal=0)
 			EndIf
 			g_drive=0
 			
-		;Climate
+		;Climate: the weather of the climate (weather.bb)
 		Case "climate"
 			newclimate$=param()
 			Select newclimate$
-				Case 0,"normal"
-					map_climate=0
-					If env_cweather>1 Then
-						e_environment_setweather(Rand(0,1))
-					EndIf
-				Case 1,"arctic"
-					map_climate=1
-					If env_cweather<>0 And env_cweather<>2 Then
-						e_environment_setweather(Rand(0,1)*2)
-					EndIf
-				Case 2,"sun"
-					map_climate=2
-					e_environment_setweather(0)
-				Case 3,"rain"
-					map_climate=3
-					e_environment_setweather(1)
-				Case 4,"snow"
-					map_climate=4
-					e_environment_setweather(2)
-				Case 5,"thunder"
-					map_climate=5
-					e_environment_setweather(3)
+				Case 0,"normal" e_weather_climate(0)
+				Case 1,"arctic" e_weather_climate(1)
+				Case 2,"sun" e_weather_climate(2)
+				Case 3,"rain" e_weather_climate(3)
+				Case 4,"snow" e_weather_climate(4)
+				Case 5,"thunder" e_weather_climate(5)
 				Default
 					parse_error("'"+newclimate$+"' is no valid climate")
 			End Select
 			
-		;Weather
+		;Weather: the old numbers or names (sun, rain, snow, thunder) or a kind of weather.bb by its name
 		Case "weather"
 			newclimate$=param()
 			Select newclimate$
-				Case 0,"sun"
-					e_environment_setweather(0)
-				Case 1,"rain"
-					e_environment_setweather(1)
-				Case 2,"snow"
-					e_environment_setweather(2)
-				Case 3,"thunder"
-					e_environment_setweather(3)
+				Case 0 e_environment_setweather(0)
+				Case 1 e_environment_setweather(1)
+				Case 2 e_environment_setweather(2)
+				Case 3,"thunder" e_environment_setweather(3)
 				Default
-					parse_error("'"+newclimate$+"' is no valid weather")
+					newweather=WeatherFind(weather,newclimate$)
+					If newweather<0 Then
+						parse_error("'"+newclimate$+"' is no valid weather")
+					Else
+						e_weather_set(newweather)
+					EndIf
 			End Select
 			
 		;Rainratio
 		Case "rainratio"
 			map_rainratio=param()
+			WeatherClimateDefaults(weather,map_rainratio,map_snowratio)
 		
 		;Snowratio
 		Case "snowratio"
 			map_snowratio=param()
+			WeatherClimateDefaults(weather,map_rainratio,map_snowratio)
 			
 		;Timer
 		Case "timer"
@@ -4939,6 +4926,8 @@ Function parse_commands(jumptosemi=1,internal=0)
 		;Weather
 		Case "getweather"
 			p_return$=env_cweather
+		Case "getweathername"
+			p_return$=weather\kind[weather\toKind]\name$
 			
 		;Freespace
 		Case "freespace"

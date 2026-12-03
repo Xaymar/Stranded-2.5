@@ -344,6 +344,7 @@ Const Cp_spawn=51
 Const Cp_impact=60
 Const Cp_rain=70
 Const Cp_snow=71
+Const Cp_hail=72
 Const Cp_fade=98
 Const Cp_seqfade=99
 Const Cp_flash=100

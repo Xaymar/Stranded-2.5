@@ -472,11 +472,11 @@ Function save_map_extensions(mode$="",s_items=1)
 		Tx\mode=6
 		Tx\key$="g_drive"
 		Tx\value$=g_drive
-		;Weather
+		;Weather (weather.bb)
 		Tx.Tx=New Tx
 		Tx\mode=6
-		Tx\key$="env_cweather"
-		Tx\value$=env_cweather
+		Tx\key$="weather"
+		Tx\value$=WeatherSave(weather)
 	EndIf
 	;Timer 
 	For Ttimer.Ttimer=Each Ttimer
