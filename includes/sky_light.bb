@@ -18,6 +18,7 @@ Const SKY_TWILIGHT# = 8.					;Degrees above the horizon over which sun and moon 
 Const SKY_SUN_SHARE# = 0.55					;Part of the light cycle color that comes from the sun (directional)
 Const SKY_MOON_SHARE# = 1.5					;Part of the (dark, blue) night color that comes from the moon
 Const SKY_AMBIENT_SHARE# = 0.5				;Part of the light cycle color that is ambient light
+Const SKY_DUSK# = 6.						;Degrees below the horizon at which the last daylight is gone (fog is black then)
 Const SKY_BODY_DISTANCE# = 2400.			;Distance of the sun (lens flare) and moon sprite from the camera
 
 Type SkyLight
@@ -25,6 +26,7 @@ Type SkyLight
 	Field sunX#, sunY#, sunZ#				;Unit vector from the world towards the sun (the moon is the opposite)
 	Field sunFactor#						;0 to 1: how much the sun is up (0 below the horizon)
 	Field moonFactor#						;0 to 1: how much the moon is up
+	Field daylight#							;0 to 1: daylight in the air, 0 from SKY_DUSK below the horizon (night fog is black)
 End Type
 
 
@@ -34,6 +36,7 @@ Function SkyLightCreate.SkyLight(parent)
 	s\light = CreateLight(1, parent)
 	s\sunY = 1.
 	s\sunFactor = 1.
+	s\daylight = 1.
 	SkyLightUpdate(s, 12 * 60, 255, 255, 255)
 	Return s
 End Function
@@ -66,6 +69,7 @@ Function SkyLightUpdate(s.SkyLight, minute#, r#, g#, b#)
 	Local elevation# = ASin(s\sunY)
 	s\sunFactor = SkySmooth(elevation / SKY_TWILIGHT)
 	s\moonFactor = SkySmooth(-elevation / SKY_TWILIGHT)
+	s\daylight = SkySmooth((elevation + SKY_DUSK) / (SKY_DUSK + SKY_TWILIGHT))
 
 	;The light comes from whichever is up and points away from it
 	Local share#, dx#, dy#, dz#
