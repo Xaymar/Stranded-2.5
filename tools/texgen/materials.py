@@ -378,12 +378,12 @@ def rocky_ground(S, rng):
 	field = fbm(S, 4, 5, rng)
 	mask = smoothstep(0.05, 0.3, field)
 	slab = ridged(S, 10, 4, rng)
-	f1, f2, _ = worley(S, 9, rng, jitter=0.9)
 	# Distorted cell edges read as natural cracks rather than paving joints.
-	wx = fbm(S, 6, 4, rng) * cv.px(0.12) + fbm(S, 24, 2, rng) * cv.px(0.02)
-	wy = fbm(S, 6, 4, rng) * cv.px(0.12) + fbm(S, 24, 2, rng) * cv.px(0.02)
+	wx = fbm(S, 4, 3, rng) * cv.px(0.3) + fbm(S, 16, 3, rng) * cv.px(0.05)
+	wy = fbm(S, 4, 3, rng) * cv.px(0.3) + fbm(S, 16, 3, rng) * cv.px(0.05)
+	f1, f2, _ = worley(S, 9, rng, jitter=0.9, wx=wx, wy=wy)
 	cw = 0.025 + 0.025 * normalize(fbm(S, 10, 2, rng))
-	joint = smoothstep(cw, cw * 0.25, warp(f2 - f1, wx, wy))
+	joint = smoothstep(cw, cw * 0.25, f2 - f1)
 	rock_h = 0.05 * mask + 0.025 * slab * mask - 0.012 * joint * mask
 	rock = mask > 0.02
 	cv.h = np.where(rock, np.maximum(cv.h, cv.h.mean() + rock_h), cv.h)
@@ -396,9 +396,9 @@ def rocky_ground(S, rng):
 	detail = fbm(S, S // 32, 3, rng)
 	pal = [(126, 122, 116), (110, 106, 100), (144, 138, 128), (98, 94, 88)]
 	scatter_stones(cv, rng, 140, 0.04, 0.22, pal, 0.8, h_scale=0.45, bury=0.45,
-			angularity=0.95, roundness=0.2, aspect_max=1.7, detail=detail, skew=2.0)
+			angularity=0.5, roundness=0.25, aspect_max=1.7, detail=detail, skew=2.0)
 	scatter_stones(cv, rng, 1400, 0.004, 0.02, pal, 0.85, h_scale=0.5, bury=0.4,
-			angularity=0.95, roundness=0.25, aspect_max=1.8, detail=detail, skew=1.5)
+			angularity=0.5, roundness=0.255, aspect_max=1.8, detail=detail, skew=1.5)
 	return cv
 
 
@@ -453,8 +453,11 @@ def rock_mountain(S, rng):
 	# Blocks are Voronoi cells: every cell edge is a joint, each block gets its
 	# own height and tilt and a rounded, weathered rim.
 	X, Y = coords(S)
-	f1, f2, cid = worley(S, 6, rng, jitter=0.85)
-	edge = warp(f2 - f1, dx * 0.3, dy * 0.3)
+	# Warp the lookup at two scales so joints bend and wobble, never straight.
+	wx = fbm(S, 3, 3, rng) * cv.px(0.35) + fbm(S, 12, 3, rng) * cv.px(0.06)
+	wy = fbm(S, 3, 3, rng) * cv.px(0.35) + fbm(S, 12, 3, rng) * cv.px(0.06)
+	f1, f2, cid = worley(S, 6, rng, jitter=0.85, wx=wx, wy=wy)
+	edge = f2 - f1
 	nb = int(cid.max()) + 1
 	cell_h = rng.random(nb)[cid]
 	ph_x = (rng.random(nb) * 2 * math.pi)[cid]

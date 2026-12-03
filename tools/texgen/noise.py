@@ -115,10 +115,11 @@ def warp(img, dx, dy):
 	return sample(img, X + dx, Y + dy)
 
 
-def worley(size, cells, rng, jitter=1.0, aspect=1.0):
+def worley(size, cells, rng, jitter=1.0, aspect=1.0, wx=None, wy=None):
 	"""Periodic cellular noise on a cells by cells grid of jittered points.
 
 	Returns F1, F2 (distances in cell units) and the cell id of the nearest point.
+	wx, wy: optional periodic offsets in pixels added to the lookup position.
 	aspect > 1 stretches cells along x."""
 	n = max(1, int(cells))
 	ny = n
@@ -126,6 +127,11 @@ def worley(size, cells, rng, jitter=1.0, aspect=1.0):
 	jx = 0.5 + (rng.random((ny, nx)) - 0.5) * jitter
 	jy = 0.5 + (rng.random((ny, nx)) - 0.5) * jitter
 	X, Y = coords(size)
+	# Optional domain warp (pixels, periodic): bends the cell edges.
+	if wx is not None:
+		X = X + wx
+	if wy is not None:
+		Y = Y + wy
 	px = (X + 0.5) * nx / size
 	py = (Y + 0.5) * ny / size
 	cx = np.floor(px).astype(np.int64)
