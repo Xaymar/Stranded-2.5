@@ -79,6 +79,7 @@ Include "includes\regions.bb"				;Regions (Chunks): Registry, active Set, Range 
 
 Include "includes\e_clear.bb"				;Engine Clear
 Include "includes\e_environment.bb"			;Engine Environment
+Include "includes\water_reflection.bb"		;Water Reflection
 Include "includes\e_save_map.bb"			;Map Save
 Include "includes\e_load_map.bb"			;Map Load
 

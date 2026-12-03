@@ -17,11 +17,12 @@ Function e_environment(update=1)
 
 	;Sea 1
 	If env_sea<>0 Then FreeEntity env_sea
-	env_sea=CreatePlane(10,sceneRoot)
-	EntityColor env_sea, 80,255,240
-	EntityAlpha env_sea,0.25
+	env_sea=CreatePlane(32,sceneRoot)	;Fine grid: the cube map reflection is worked out per vertex
+	EntityColor env_sea,255,255,255	;The reflection is not tinted: the water color comes from env_sea2
+	EntityAlpha env_sea,0.4
 	EntityDepthFade env_sea,DEPTH_FADE_SEA	;Soft shore line (transparency.bb)
 	PositionEntity env_sea,0,1,0
+	AttachWaterReflection()				;Cube map reflection (water_reflection.bb)
 	;Sea 2
 	If env_sea2<>0 Then FreeEntity env_sea2
 	env_sea2=CreatePlane(1,sceneRoot)
@@ -627,79 +628,8 @@ Function e_environment_update_water(forced=0)
 			EndIf
 		EndIf
 		
-		;Cubemap Stuff?
-		If set_water_texsize>0
-			;Update Time?
-			If ((ms-set_water_updatet)>=set_water_updaterate) Or forced=1 Then
-				set_water_updatet=ms
-				
-				;In View?
-				If 1=1
-					
-					;Hide/Show
-					HideEntity env_sea
-					HideEntity env_sea2
-					HideEntity cam
-					ShowEntity env_watercam
-					
-					;Setup Cam
-					PositionEntity env_watercam,EntityX(cam),-EntityY(cam),EntityZ(cam)
-					size=TextureHeight(env_watertex)
-					CameraClsMode env_watercam,1,1
-				   	CameraViewport env_watercam,0,0,size,size
-					
-					;Update 2 Sites
-					;Select set_water_updatestep
-						;Case 0
-							;left
-							SetCubeFace env_watertex,0
-							RotateEntity env_watercam,0,90,0
-							RenderWorld
-							CopyRect 0,0,size,size,0,0,BackBuffer(),TextureBuffer(env_watertex)
-							;front
-							SetCubeFace env_watertex,1
-							RotateEntity env_watercam,0,0,0
-							RenderWorld
-							CopyRect 0,0,size,size,0,0,BackBuffer(),TextureBuffer(env_watertex)
-						;Case 1
-							;right
-							SetCubeFace env_watertex,2
-							RotateEntity env_watercam,0,-90,0
-							RenderWorld
-							CopyRect 0,0,size,size,0,0,BackBuffer(),TextureBuffer(env_watertex)
-							;back
-							SetCubeFace env_watertex,3
-							RotateEntity env_watercam,0,180,0
-							RenderWorld
-							CopyRect 0,0,size,size,0,0,BackBuffer(),TextureBuffer(env_watertex)
-						;Case 2
-							;top
-							SetCubeFace env_watertex,4
-							RotateEntity env_watercam,-90,0,0
-							RenderWorld
-							CopyRect 0,0,size,size,0,0,BackBuffer(),TextureBuffer(env_watertex)
-							;bottom
-							SetCubeFace env_watertex,5
-							RotateEntity env_watercam,90,0,0
-							RenderWorld
-				   			CopyRect 0,0,size,size,0,0,BackBuffer(),TextureBuffer(env_watertex)
-					;End Select
-					set_water_updatestep=set_water_updatestep+1
-					If set_water_updatestep>2 Then set_water_updatestep=0
-				
-					;Assign
-					EntityTexture env_sea,env_watertex
-					
-					;Show/Hide
-					ShowEntity env_sea
-					ShowEntity env_sea2
-					ShowEntity cam
-					HideEntity env_watercam
-					
-				EndIf
-				
-			EndIf
-		EndIf
+		;Reflection (water_reflection.bb)
+		UpdateWaterReflection(forced)
 		
 	;Under Water
 	Else
@@ -762,40 +692,8 @@ End Function
 
 ;### Setup Waterstuff
 Function e_environment_setup_water()
-	;Setup Values
-	Select set_water
-		Case 0 set_water_texsize=0
-		Case 1 set_water_texsize=0
-		Case 2 set_water_texsize=0
-		Case 3 set_water_texsize=0
-		Case 4 set_water_texsize=64 : set_water_updaterate=2
-		Case 5 set_water_texsize=128 : set_water_updaterate=1
-		Case 6 set_water_texsize=256 : set_water_updaterate=0
-	End Select
-	;Setup Texture / Cam
-	If set_water_texsize>0 Then
-		ShowEntity env_sea
-		;Texture
-		If env_watertex=0 Then
-			env_watertex=CreateTexture(set_water_texsize,set_water_texsize,1+128+256)
-		Else
-			If TextureHeight(env_watertex)<>set_water_texsize Then
-				FreeTexture env_watertex
-				env_watertex=CreateTexture(set_water_texsize,set_water_texsize,1+128+256)
-			EndIf
-		EndIf
-		;Cam
-		If env_watercam=0 Then
-			env_watercam=CreateCamera(sceneRoot)
-			CameraRange env_watercam,1,1500
-			HideEntity env_watercam
-		EndIf
-	Else
-		HideEntity env_sea
-		;Free Texture & Cam when unused
-		If env_watertex<>0 Then FreeTexture env_watertex:env_watertex=0
-		If env_watercam<>0 Then FreeEntity env_watercam:env_watercam=0
-	EndIf
+	;Reflection
+	SetupWaterReflection()
 	
 	;The Wavematrix
 	For Twave.Twave=Each Twave
