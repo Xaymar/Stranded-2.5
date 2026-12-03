@@ -64,7 +64,7 @@ End Function
 Function load_mesh(path$)
 	If set_debug Then con_add("Loading Mesh: "+path$)
 	Local mesh
-	mesh=LoadMesh(path$)
+	mesh=LoadFoliageMesh(path$,False)	;Leaves and grass masked and solid (foliage.bb)
 	If mesh=0 Then RuntimeError("Unable to load Model "+path$)
 	Return mesh
 End Function
@@ -73,7 +73,7 @@ End Function
 Function load_animmesh(path$)
 	If set_debug Then con_add("Loading animated Mesh: "+path$)
 	Local mesh
-	mesh=LoadAnimMesh(path$)
+	mesh=LoadFoliageMesh(path$,True)	;Leaves and grass masked and solid (foliage.bb)
 	If mesh=0 Then RuntimeError("Unable to load (animated) Model "+path$)
 	Return mesh
 End Function
