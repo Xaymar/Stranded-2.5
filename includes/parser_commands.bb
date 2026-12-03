@@ -1134,6 +1134,18 @@ Function parse_commands(jumptosemi=1,internal=0)
 					EndIf
 			End Select
 			
+		;Weatherpart: one value of the weather on its own, 0 to 1, or -1 to let the weather decide it again (weather.bb)
+		Case "weatherpart"
+			newclimate$=param()
+			parse_comma(1)
+			newweatherpart#=Float(param())
+			newweather=WeatherPartFind(newclimate$)
+			If newweather<0 Then
+				parse_error("'"+newclimate$+"' is no part of the weather (cover, rain, hail, snow, fog, light, thunder, wind)")
+			Else
+				e_weather_part(newweather,newweatherpart#)
+			EndIf
+			
 		;Rainratio
 		Case "rainratio"
 			map_rainratio=param()
@@ -4931,6 +4943,14 @@ Function parse_commands(jumptosemi=1,internal=0)
 			p_return$=env_cweather
 		Case "getweathername"
 			p_return$=weather\kind[weather\toKind]\name$
+		Case "getweatherpart"
+			newclimate$=param()
+			newweather=WeatherPartFind(newclimate$)
+			If newweather<0 Then
+				parse_error("'"+newclimate$+"' is no part of the weather (cover, rain, hail, snow, fog, light, thunder, wind)")
+			Else
+				p_return$=WeatherGetPart(weather,newweather)
+			EndIf
 			
 		;Freespace
 		Case "freespace"
