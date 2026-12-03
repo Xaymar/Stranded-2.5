@@ -83,10 +83,9 @@ Function e_clear()
 	env_wcol(1)=110
 	env_wcol(2)=90
 	;Environment Sky
-	If env_sky<>0 Then
-		FreeEntity env_sky
-		env_sky=0
-	EndIf
+	SkyDomeFree(skyDome)
+	skyDome=Null
+	env_sky=0
 	;Ground
 	If env_ground<>0 Then
 		FreeEntity env_ground

@@ -161,15 +161,7 @@ Function editor_menus()
 				editor_savesettings()
 				m_menu=0
 				;Sky
-				If env_sky<>0 Then FreeEntity env_sky
-				If map_skybox$="" Then
-					env_sky=e_skybox("skies\sky")
-				Else
-					env_sky=e_skybox("skies\"+map_skybox$)
-				EndIf
-				EntityFX env_sky,1+8
-				EntityOrder env_sky,3
-				PositionEntity env_sky,0,500,0
+				e_sky_create()
 				e_environment_update_light()
 			EndIf
 			If gui_ibutton(742-37,542,Cicon_x,sm$(3)) Then m_menu=0

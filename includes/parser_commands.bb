@@ -1383,15 +1383,7 @@ Function parse_commands(jumptosemi=1,internal=0)
 		Case "skytexture"
 			path$=params()							;Path
 			map_skybox$=path$
-			If env_sky<>0 Then FreeEntity env_sky
-			If map_skybox$="" Then
-				env_sky=e_skybox("skies\sky")
-			Else
-				env_sky=e_skybox("skies\"+map_skybox$)
-			EndIf
-			EntityFX env_sky,1+8
-			EntityOrder env_sky,3
-			PositionEntity env_sky,0,500,0
+			e_sky_create()
 			
 		;grasscolor
 		Case "grasscolor"
