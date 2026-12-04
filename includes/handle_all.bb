@@ -26,9 +26,9 @@ Function HaInrange(h,range,class,typ=0)
 			;Only the regions the range touches (regions.bb)
 			Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(h,True),EntityZ(h,True),range)
 			While RegionCursorNext(rgnCursor)
-				TObject.TObject=rgnCursor\object
-				If TObject\typ=typ Then
-					If EntityDistance(h,TObject\h)<=range Then
+				tObject.TObject=rgnCursor\object
+				If tObject\typ=typ Then
+					If EntityDistance(h,tObject\h)<=range Then
 						c=c+1
 					EndIf
 				EndIf
@@ -80,9 +80,9 @@ Function HaInrange(h,range,class,typ=0)
 		;State
 		Case CLASS_STATE
 			Local stateh
-			For TState.TState=Each TState
-				If TState\typ=typ Then
-					stateh=ParentH(TState\parentClass,TState\parentID)
+			For tState.TState=Each TState
+				If tState\typ=typ Then
+					stateh=ParentH(tState\parentClass,tState\parentID)
 					If stateh<>0 Then
 						If EntityDistance(h,stateh)<=range Then
 							c=c+1
@@ -130,9 +130,9 @@ Function HaIdinrange(h,range,class,id)
 			Return 0
 		;Object
 		Case CLASS_OBJECT
-			For TObject.TObject=Each TObject
-				If TObject\id=id Then
-					If EntityDistance(h,TObject\h)<=range Then
+			For tObject.TObject=Each TObject
+				If tObject\id=id Then
+					If EntityDistance(h,tObject\h)<=range Then
 						Return 1
 					EndIf
 				EndIf
@@ -270,8 +270,8 @@ Function HaKilled(class,id)
 	Select class
 		;Object
 		Case CLASS_OBJECT
-			For TObject.TObject=Each TObject
-				If TObject\id=id Then
+			For tObject.TObject=Each TObject
+				If tObject\id=id Then
 					Return 0
 				EndIf
 			Next
@@ -317,8 +317,8 @@ Function HaFreespace(x#,y#,z#,range=300,objects=1,UNITS=1,items=1,infos=0)
 		;Only the regions the range touches (regions.bb)
 		Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,x#,z#,range)
 		While RegionCursorNext(rgnCursor)
-			TObject.TObject=rgnCursor\object
-			If EntityDistance(h,TObject\h)<range Then
+			tObject.TObject=rgnCursor\object
+			If EntityDistance(h,tObject\h)<range Then
 				FreeEntity h
 				RegionCursorEnd(rgnCursor)
 				Return 0
@@ -380,9 +380,9 @@ Function HaHealth#(class,id)
 	Select class
 		;Object
 		Case CLASS_OBJECT
-			For TObject.TObject=Each TObject
-				If TObject\id=id Then
-					Return TObject\health#
+			For tObject.TObject=Each TObject
+				If tObject\id=id Then
+					Return tObject\health#
 				EndIf
 			Next
 		;Unit
@@ -409,9 +409,9 @@ Function HaType(class,id)
 	Select class
 		;Object
 		Case CLASS_OBJECT
-			For TObject.TObject=Each TObject
-				If TObject\id=id Then
-					Return TObject\typ
+			For tObject.TObject=Each TObject
+				If tObject\id=id Then
+					Return tObject\typ
 				EndIf
 			Next
 		;Unit
@@ -466,10 +466,10 @@ Function HaIntersect(class,id)
 	h=ParentH(class,id)
 	collide=0
 	;Objects
-	For TObject.TObject=Each TObject
-		If class<>CLASS_OBJECT Or id<>TObject\id Then
-			If EntityDistance(h,TObject\h)<3000 Then
-				If MeshesIntersect(h,TObject\h) Then Return 1
+	For tObject.TObject=Each TObject
+		If class<>CLASS_OBJECT Or id<>tObject\id Then
+			If EntityDistance(h,tObject\h)<3000 Then
+				If MeshesIntersect(h,tObject\h) Then Return 1
 			EndIf
 		EndIf
 	Next
@@ -514,33 +514,33 @@ Function HaSetpos(setph,classint,id,setpx$,setpy$,setpz$)
 		Next
 	;Update FRAP Data
 	ElseIf classint=CLASS_OBJECT Then
-		For TObject.TObject=Each TObject
-			If TObject\id=id Then
-				If TObject\ch<>0 Then
-					PositionEntity TObject\ch,Float(setpx$),Float(setpy$),Float(setpz$)
+		For tObject.TObject=Each TObject
+			If tObject\id=id Then
+				If tObject\ch<>0 Then
+					PositionEntity tObject\ch,Float(setpx$),Float(setpy$),Float(setpz$)
 				EndIf
 				Exit
 			EndIf
 		Next
 		update=0
-		For TFrap.TFrap=Each TFrap
-			If TFrap\parentClass=CLASS_OBJECT Then
-				If TFrap\parentID=id Then
-					TFrap\y#=EntityY(setph)
-					TFrap\pitch#=EntityPitch(setph)
-					TFrap\roll#=EntityRoll(setph)
+		For tFrap.TFrap=Each TFrap
+			If tFrap\parentClass=CLASS_OBJECT Then
+				If tFrap\parentID=id Then
+					tFrap\y#=EntityY(setph)
+					tFrap\pitch#=EntityPitch(setph)
+					tFrap\roll#=EntityRoll(setph)
 					update=1
 					Exit
 				EndIf
 			EndIf
 		Next
 		If update=0 Then
-			TFrap.TFrap=New TFrap
-			TFrap\parentClass=CLASS_OBJECT
-			TFrap\parentID=id
-			TFrap\y#=EntityY(setph)
-			TFrap\pitch#=EntityPitch(setph)
-			TFrap\roll#=EntityRoll(setph)
+			tFrap.TFrap=New TFrap
+			tFrap\parentClass=CLASS_OBJECT
+			tFrap\parentID=id
+			tFrap\y#=EntityY(setph)
+			tFrap\pitch#=EntityPitch(setph)
+			tFrap\roll#=EntityRoll(setph)
 		EndIf
 		ItemPhyreset()
 	;Update Item Freeze
@@ -567,8 +567,8 @@ End Function
 Function HaCopychilds(class,id,vars=1,items=1,states=1,script=0,addtocache=0)
 	;Delete
 	If addtocache=0 Then
-		For TCopy.TCopy=Each TCopy
-			Delete TCopy
+		For tCopy.TCopy=Each TCopy
+			Delete tCopy
 		Next
 	EndIf
 	;Add Script / Local Vars
@@ -578,17 +578,17 @@ Function HaCopychilds(class,id,vars=1,items=1,states=1,script=0,addtocache=0)
 				;Script
 				If tx\mode=0 Then
 					If script=1 Then
-						TCopy.TCopy=New TCopy
-						TCopy\typ=0
-						TCopy\valueS$=tx\value$
+						tCopy.TCopy=New TCopy
+						tCopy\typ=0
+						tCopy\valueS$=tx\value$
 					EndIf
 				;Local Var
 				ElseIf tx\mode=4 Then
 					If vars=1 Then
-						TCopy.TCopy=New TCopy
-						TCopy\typ=1
-						TCopy\key$=tx\key$
-						TCopy\valueS$=tx\value$
+						tCopy.TCopy=New TCopy
+						tCopy\typ=1
+						tCopy\key$=tx\key$
+						tCopy\valueS$=tx\value$
 					EndIf
 				EndIf
 			EndIf
@@ -600,34 +600,34 @@ Function HaCopychilds(class,id,vars=1,items=1,states=1,script=0,addtocache=0)
 			If tItem\parentID=id Then		
 				If tItem\parentMode=PM_IN Then
 					;Item
-					TCopy.TCopy=New TCopy
-					TCopy\typ=2
-					TCopy\id=tItem\typ
-					TCopy\value=tItem\count
+					tCopy.TCopy=New TCopy
+					tCopy\typ=2
+					tCopy\id=tItem\typ
+					tCopy\value=tItem\count
 				EndIf
 			EndIf
 		EndIf	
 	Next
 	;Add State
-	For TState.TState=Each TState
-		If TState\parentClass=class Then
-			If TState\parentID=id Then
+	For tState.TState=Each TState
+		If tState\parentClass=class Then
+			If tState\parentID=id Then
 				;State
-				TCopy.TCopy=New TCopy
-				TCopy\typ=3
-				TCopy\id=TState\typ
-				TCopy\x#=TState\x#
-				TCopy\y#=TState\y#
-				TCopy\z#=TState\z#
-				TCopy\fx#=TState\fx#
-				TCopy\fy#=TState\fy#
-				TCopy\fz#=TState\fz#
-				TCopy\value=TState\value
-				TCopy\valueF#=TState\valueF#
-				TCopy\valueS$=TState\valueS$
-				TCopy\r=TState\r
-				TCopy\g=TState\g
-				TCopy\b=TState\b
+				tCopy.TCopy=New TCopy
+				tCopy\typ=3
+				tCopy\id=tState\typ
+				tCopy\x#=tState\x#
+				tCopy\y#=tState\y#
+				tCopy\z#=tState\z#
+				tCopy\fx#=tState\fx#
+				tCopy\fy#=tState\fy#
+				tCopy\fz#=tState\fz#
+				tCopy\value=tState\value
+				tCopy\valueF#=tState\valueF#
+				tCopy\valueS$=tState\valueS$
+				tCopy\r=tState\r
+				tCopy\g=tState\g
+				tCopy\b=tState\b
 			EndIf
 		EndIf
 	Next
@@ -638,8 +638,8 @@ Function HaPastechilds(class,id,vars=1,items=1,states=1,script=0)
 	If class=CLASS_ITEM Then items=0
 	If HaType(class,id)<>0 Then
 		;Paste
-		For TCopy.TCopy=Each TCopy
-			Select TCopy\typ
+		For tCopy.TCopy=Each TCopy
+			Select tCopy\typ
 				;0 Script
 				Case 0
 					If script=1 Then
@@ -647,7 +647,7 @@ Function HaPastechilds(class,id,vars=1,items=1,states=1,script=0)
 						For tx.TX=Each TX
 							If tx\parentClass=class Then
 								If tx\parentID=id Then
-									tx\value$=tx\value+Chr$(166)+TCopy\valueS$
+									tx\value$=tx\value+Chr$(166)+tCopy\valueS$
 									tx\key$=PreparseString$(tx\value$)
 									found=1
 									Exit
@@ -658,7 +658,7 @@ Function HaPastechilds(class,id,vars=1,items=1,states=1,script=0)
 							tx.TX=New TX
 							tx\parentClass=class
 							tx\parentID=id
-							tx\value$=TCopy\valueS$
+							tx\value$=tCopy\valueS$
 							tx\key$=PreparseString$(tx\value$)
 						EndIf
 					EndIf
@@ -670,8 +670,8 @@ Function HaPastechilds(class,id,vars=1,items=1,states=1,script=0)
 							If tx\mode=4 Then
 								If tx\parentClass=class Then
 									If tx\parentID=id Then
-										If tx\key$=TCopy\key$ Then
-											tx\value$=TCopy\valueS$
+										If tx\key$=tCopy\key$ Then
+											tx\value$=tCopy\valueS$
 											found=1
 											Exit
 										EndIf
@@ -682,8 +682,8 @@ Function HaPastechilds(class,id,vars=1,items=1,states=1,script=0)
 						If found=0 Then
 							tx.TX=New TX
 							tx\mode=4
-							tx\key$=TCopy\key$
-							tx\value$=TCopy\valueS$
+							tx\key$=tCopy\key$
+							tx\value$=tCopy\valueS$
 							tx\parentClass=class
 							tx\parentID=id
 						EndIf
@@ -691,24 +691,24 @@ Function HaPastechilds(class,id,vars=1,items=1,states=1,script=0)
 				;2 Items
 				Case 2
 					If items=1 Then
-						newItemID=SetItem(-1,TCopy\id,0,0,0,TCopy\value)
+						newItemID=SetItem(-1,tCopy\id,0,0,0,tCopy\value)
 						StoreItem(newItemID,class,id)
 					EndIf
 				;3 States
 				Case 3
 					If states=1 Then
-						SetState(TCopy\id,class,id)
-						For TState.TState=Each TState
-							If TState\parentClass=class Then
-								If TState\parentID=id Then
-									If TState\typ=TCopy\id Then
-										TState\value=TCopy\value
-										TState\valueF#=TCopy\valueF#
-										TState\valueS$=TCopy\valueS$
-										TState\r=TCopy\r
-										TState\g=TCopy\g
-										TState\b=TCopy\b
-										tcState=TState
+						SetState(tCopy\id,class,id)
+						For tState.TState=Each TState
+							If tState\parentClass=class Then
+								If tState\parentID=id Then
+									If tState\typ=tCopy\id Then
+										tState\value=tCopy\value
+										tState\valueF#=tCopy\valueF#
+										tState\valueS$=tCopy\valueS$
+										tState\r=tCopy\r
+										tState\g=tCopy\g
+										tState\b=tCopy\b
+										tcState=tState
 										LookState()
 										Exit
 									EndIf

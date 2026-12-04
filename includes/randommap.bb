@@ -8,8 +8,8 @@
 
 Function LoadRandommap(loadid=0)
 	;Delete
-	For TRan.TRan=Each TRan
-		Delete TRan
+	For tRan.TRan=Each TRan
+		Delete tRan
 	Next
 	;Load
 	Local stream
@@ -27,16 +27,16 @@ Function LoadRandommap(loadid=0)
 	If dir=0 Then RuntimeError("Unable to read sys dir")
 	Repeat
 		file$=NextFile(dir)
-		If left(file$,6)="random" Then	
+		If Left(file$,6)="random" Then	
 			stream=ReadFile("sys\"+file$)
 			If stream=0 Then RuntimeError("Unable to read sys\"+file$)
 	
 			While Not Eof(stream)
 				in$=ReadLine(stream)
 				equal=Instr(in$,"=")
-				If left(in$,1)="#" Then equal=0
+				If Left(in$,1)="#" Then equal=0
 				If equal>0 Then
-					var$=Trim(left(in$,equal-1))
+					var$=Trim(Left(in$,equal-1))
 					val$=Trim(Mid(in$,equal+1,-1))
 					Select var$
 						Case "id"
@@ -103,12 +103,12 @@ Function LoadRandommap(loadid=0)
 								EndIf
 								For i=0 To c
 									If Int(splits$(i))>0 Then
-										TRan.TRan=New TRan
-										TRan\r1#=r1#
-										TRan\r2#=r2#
-										TRan\a=a
-										TRan\class=CLASS_OBJECT
-										TRan\id=Int(splits$(i))
+										tRan.TRan=New TRan
+										tRan\r1#=r1#
+										tRan\r2#=r2#
+										tRan\a=a
+										tRan\class=CLASS_OBJECT
+										tRan\id=Int(splits$(i))
 									EndIf
 								Next
 							EndIf
@@ -124,12 +124,12 @@ Function LoadRandommap(loadid=0)
 								EndIf
 								For i=0 To c
 									If Int(splits$(i))>0 Then
-										TRan.TRan=New TRan
-										TRan\r1#=r1#
-										TRan\r2#=r2#
-										TRan\a=a
-										TRan\class=CLASS_UNIT
-										TRan\id=Int(splits$(i))
+										tRan.TRan=New TRan
+										tRan\r1#=r1#
+										tRan\r2#=r2#
+										tRan\a=a
+										tRan\class=CLASS_UNIT
+										tRan\id=Int(splits$(i))
 									EndIf
 								Next
 							EndIf
@@ -145,12 +145,12 @@ Function LoadRandommap(loadid=0)
 								EndIf
 								For i=0 To c
 									If Int(splits$(i))>0 Then
-										TRan.TRan=New TRan
-										TRan\r1#=r1#
-										TRan\r2#=r2#
-										TRan\a=a
-										TRan\class=CLASS_ITEM
-										TRan\id=Int(splits$(i))
+										tRan.TRan=New TRan
+										tRan\r1#=r1#
+										tRan\r2#=r2#
+										tRan\a=a
+										tRan\class=CLASS_ITEM
+										tRan\id=Int(splits$(i))
 									EndIf
 								Next
 							EndIf
@@ -199,17 +199,17 @@ Function Randommap(stuffcount,objects=1,UNITS=1,items=0)
 	
 	;Count
 	Local t=0
-	For TRan.TRan=Each TRan
-		Select TRan\class
+	For tRan.TRan=Each TRan
+		Select tRan\class
 			;Objects
 			Case CLASS_OBJECT
-				If objects=1 Then t=t+TRan\a
+				If objects=1 Then t=t+tRan\a
 			;Units
 			Case CLASS_UNIT
-				If UNITS=1 Then t=t+TRan\a
+				If UNITS=1 Then t=t+tRan\a
 			;Items
 			Case CLASS_ITEM
-				If items=1 Then t=t+TRan\a
+				If items=1 Then t=t+tRan\a
 		End Select
 	Next
 	
@@ -222,31 +222,31 @@ Function Randommap(stuffcount,objects=1,UNITS=1,items=0)
 	Dim dRpool(t)
 		
 	Local i=0
-	For TRan.TRan=Each TRan
-		Select TRan\class
+	For tRan.TRan=Each TRan
+		Select tRan\class
 			;Objects
 			Case CLASS_OBJECT
 				If objects=1 Then
-					For j=i To i+TRan\a-1
-						dRpool(j)=handle(TRan)
+					For j=i To i+tRan\a-1
+						dRpool(j)=Handle(tRan)
 					Next
-					i=i+TRan\a
+					i=i+tRan\a
 				EndIf
 			;Units
 			Case CLASS_UNIT
 				If UNITS=1 Then
-					For j=i To i+TRan\a-1
-						dRpool(j)=handle(TRan)
+					For j=i To i+tRan\a-1
+						dRpool(j)=Handle(tRan)
 					Next
-					i=i+TRan\a
+					i=i+tRan\a
 				EndIf
 			;Items
 			Case CLASS_ITEM
 				If items=1 Then
-					For j=i To i+TRan\a-1
-						dRpool(j)=handle(TRan)
+					For j=i To i+tRan\a-1
+						dRpool(j)=Handle(tRan)
 					Next
-					i=i+TRan\a
+					i=i+tRan\a
 				EndIf
 		End Select
 	Next
@@ -258,7 +258,7 @@ Function Randommap(stuffcount,objects=1,UNITS=1,items=0)
 		
 		;Select Thingy
 		rid=Rand(0,t-1)
-		TRan.TRan=Object.TRan(dRpool(rid))
+		tRan.TRan=Object.TRan(dRpool(rid))
 		;If Tran<>Null Then
 		
 			;Set it
@@ -271,35 +271,35 @@ Function Randommap(stuffcount,objects=1,UNITS=1,items=0)
 				
 				;Can be Set here?
 				y#=ETery(x#,z#)
-				If y#>=TRan\r1# Then
-					If y#<=TRan\r2# Then
+				If y#>=tRan\r1# Then
+					If y#<=tRan\r2# Then
 				
 						;All Okay! Set!
-						Select TRan\class
+						Select tRan\class
 				
 							;Object
 							Case CLASS_OBJECT
-								SetObject(-1,TRan\id,x#,z#,yaw#)
-								DefvarOncreate(CLASS_OBJECT,tcObject\id,TRan\id)
+								SetObject(-1,tRan\id,x#,z#,yaw#)
+								DefvarOncreate(CLASS_OBJECT,tcObject\id,tRan\id)
 								
 								
 							;Unit
 							Case CLASS_UNIT
-								SetUnit(-1,TRan\id,x#,z#)
-								DefvarOncreate(CLASS_UNIT,tcUnit\id,TRan\id)
+								SetUnit(-1,tRan\id,x#,z#)
+								DefvarOncreate(CLASS_UNIT,tcUnit\id,tRan\id)
 								RotateEntity tcUnit\h,0,yaw#,0
 								If mSection<>SECTION_EDITOR Then AIIni()
 							
 							;Item
 							Case CLASS_ITEM
-								SetItem(-1,TRan\id,x#,y#,z#)
-								DefvarOncreate(CLASS_ITEM,tcItem\id,TRan\id)
+								SetItem(-1,tRan\id,x#,y#,z#)
+								DefvarOncreate(CLASS_ITEM,tcItem\id,tRan\id)
 								RotateEntity tcItem\h,0,yaw#,0
 								
 							;Info	
 							Case CLASS_INFO
 								SetInfo(-1,typ,x#,y#,z#)
-								DefvarOncreate(CLASS_INFO,tcInfo\id,TRan\id)
+								DefvarOncreate(CLASS_INFO,tcInfo\id,tRan\id)
 						
 						End Select
 						

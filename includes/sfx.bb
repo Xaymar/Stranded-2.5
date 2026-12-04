@@ -99,8 +99,8 @@ Function SFXUpdate()
 			Local perc#
 			If mfxFade=1 Then
 				;In
-				perc#=Float(gt-mfxFadestart)/Float(mfxFadeend)
-				If (gt-mfxFadestart)>=mfxFadeend Then
+				perc#=Float(gt-mfxFadeStart)/Float(mfxFadeend)
+				If (gt-mfxFadeStart)>=mfxFadeend Then
 					mfxVol#=mfxPeakvol#*setMusicvolume#
 					mfxFade=0
 				Else
@@ -108,8 +108,8 @@ Function SFXUpdate()
 				EndIf
 			Else
 				;Out
-				perc#=1.-Float(gt-mfxFadestart)/Float(mfxFadeend)
-				If (gt-mfxFadestart)>=mfxFadeend Then
+				perc#=1.-Float(gt-mfxFadeStart)/Float(mfxFadeend)
+				If (gt-mfxFadeStart)>=mfxFadeend Then
 					mfxFade=0
 					FreeSound(mfxFile)
 					mfxFile=0
@@ -128,10 +128,10 @@ Function SFXUpdate()
 	EndIf
 	
 	;SFXs (free played sfx)
-	For TSFX.TSFX=Each TSFX
-		If Not ChannelPlaying(TSFX\chan) Then
-			FreeSound TSFX\file
-			Delete TSFX
+	For tSFX.TSFX=Each TSFX
+		If Not ChannelPlaying(tSFX\chan) Then
+			FreeSound tSFX\file
+			Delete tSFX
 		EndIf
 	Next
 	
@@ -174,17 +174,17 @@ End Function
 ;### Play
 Function SFXPlay(file$,vol#=1.,pan#=1.,pitch=0)
 	;con_add("play "+file$+" vol:"+vol+" pan:"+pan+" pitch:"+pitch)
-	TSFX.TSFX=New TSFX
-	TSFX\file=LoadSound("sfx\"+file$)
-	If TSFX\file=0 Then
-		Delete TSFX
+	tSFX.TSFX=New TSFX
+	tSFX\file=LoadSound("sfx\"+file$)
+	If tSFX\file=0 Then
+		Delete tSFX
 		Return 0
 	EndIf
-	TSFX\chan=PlaySound(TSFX\file)
-	ChannelVolume TSFX\chan,vol#*setFxvolume#
-	ChannelPan TSFX\chan,pan#
+	tSFX\chan=PlaySound(tSFX\file)
+	ChannelVolume tSFX\chan,vol#*setFxvolume#
+	ChannelPan tSFX\chan,pan#
 	If pitch<>0 Then
-		ChannelPitch TSFX\chan,pitch
+		ChannelPitch tSFX\chan,pitch
 	EndIf
 End Function
 
@@ -206,9 +206,9 @@ End Function
 
 ;### Stopsounds
 Function Stopsounds()
-	For TSFX.TSFX=Each TSFX
-		FreeSound TSFX\file
-		Delete TSFX
+	For tSFX.TSFX=Each TSFX
+		FreeSound tSFX\file
+		Delete tSFX
 	Next
 End Function
 

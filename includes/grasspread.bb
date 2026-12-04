@@ -102,18 +102,18 @@ Function GrassSpread()
 	;Grass Activated?
 	If setGrass>0 Then
 		Local half=-(grassC/2)
-		Local camx=EntityX(cam)
-		Local camz=EntityZ(cam)
+		Local camX=EntityX(cam)
+		Local camZ=EntityZ(cam)
 		Local terhalf=(terSize/2)*WORLD_SIZE
 		;Update necessary? (position changed)
 		;1 - Gras Position Update (caused by cam movement)
 		;2 - Gras Visibility Update (caused by cam rotation)
 		Local update=0
 		;X Change?
-		If grassX<>((Int(camx)/grassDist)+half)*grassDist Then
+		If grassX<>((Int(camX)/grassDist)+half)*grassDist Then
 			update=1
 		;Y Change?
-		ElseIf grassY<>((Int(camz)/grassDist)+half)*grassDist Then
+		ElseIf grassY<>((Int(camZ)/grassDist)+half)*grassDist Then
 			update=1
 		;Yaw Change?
 		ElseIf Abs(EntityYaw(cam)-grassYaw)>0 Then
@@ -121,13 +121,13 @@ Function GrassSpread()
 		EndIf
 		;Instant Update
 		If update=1 Then
-			grassX=((Int(camx)/grassDist)+half)*grassDist
-			grassY=((Int(camz)/grassDist)+half)*grassDist
+			grassX=((Int(camX)/grassDist)+half)*grassDist
+			grassY=((Int(camZ)/grassDist)+half)*grassDist
 			For x=0 To grassC
 				For y=0 To grassC
 					;Position
-					gx#=((Int(camx)/grassDist)+half+x)*grassDist
-					gz#=((Int(camz)/grassDist)+half+y)*grassDist
+					gx#=((Int(camX)/grassDist)+half+x)*grassDist
+					gz#=((Int(camZ)/grassDist)+half+y)*grassDist
 					If Int(gx#) Mod 2=0 Then gx#=gx#+grassDist/2
 					If Int(gz#) Mod 2=0 Then gz#=gz#+grassDist/2
 					gy#=TerrainFieldY(terrain,gx#,gz#)
@@ -152,13 +152,13 @@ Function GrassSpread()
 		;Timed Update
 		ElseIf update=2 Then
 			If inT100Go Then
-				grassX=((Int(camx)/grassDist)+half)*grassDist
-				grassY=((Int(camz)/grassDist)+half)*grassDist
+				grassX=((Int(camX)/grassDist)+half)*grassDist
+				grassY=((Int(camZ)/grassDist)+half)*grassDist
 				For x=0 To grassC
 					For y=0 To grassC
 						;Position
-						gx#=((Int(camx)/grassDist)+half+x)*grassDist
-						gz#=((Int(camz)/grassDist)+half+y)*grassDist
+						gx#=((Int(camX)/grassDist)+half+x)*grassDist
+						gz#=((Int(camZ)/grassDist)+half+y)*grassDist
 						If Int(gx#) Mod 2=0 Then gx#=gx#+grassDist/2
 						If Int(gz#) Mod 2=0 Then gz#=gz#+grassDist/2
 						gcx=((gx+terhalf)/grassF#)

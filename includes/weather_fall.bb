@@ -222,7 +222,7 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 	If w\hidden Then Return
 
 	;Where the camera is and which way it looks (flat), for the box and for how the wind leans the drops on screen
-	Local camx# = EntityX(camera, True), camY# = EntityY(camera, True), camz# = EntityZ(camera, True)
+	Local camX# = EntityX(camera, True), camY# = EntityY(camera, True), camZ# = EntityZ(camera, True)
 	TFormVector 0, 0, 1, camera, 0
 	Local forwardX# = TFormedX(), forwardZ# = TFormedZ()
 	Local length# = Sqr(forwardX * forwardX + forwardZ * forwardZ)
@@ -278,8 +278,8 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 	For d = Each WeatherDrop
 		k = w\kind[d\kind]
 		half = k\radius
-		centerX = camx + forwardX * k\ahead
-		centerZ = camz + forwardZ * k\ahead
+		centerX = camX + forwardX * k\ahead
+		centerZ = camZ + forwardZ * k\ahead
 		If d\falling Then
 			If moving Then
 				d\y = d\y - d\speed * f
@@ -343,7 +343,7 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 	a = rain
 	If a < 0. Then a = 0.
 	If a > 1. Then a = 1.
-	WeatherMarksUpdate(w\marks, f, moving, a, quality, k\r, k\g, k\b, fogR, fogG, fogB, camx + forwardX * WEATHER_MARK_AHEAD, camz + forwardZ * WEATHER_MARK_AHEAD, camY)
+	WeatherMarksUpdate(w\marks, f, moving, a, quality, k\r, k\g, k\b, fogR, fogG, fogB, camX + forwardX * WEATHER_MARK_AHEAD, camZ + forwardZ * WEATHER_MARK_AHEAD, camY)
 End Function
 
 

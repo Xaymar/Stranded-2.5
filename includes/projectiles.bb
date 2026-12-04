@@ -106,27 +106,27 @@ Function ProAdd(spawner,typ,pitch#,yaw#)
 	EndIf
 	;by Behaviour
 	b$=dItemBehaviour$(tPro\typ)
-	If left(b$,6)="notail" Then
+	If Left(b$,6)="notail" Then
 		tPro\tail=0
-	ElseIf left(b$,6)="rocket" Then
+	ElseIf Left(b$,6)="rocket" Then
 		tPro\tail=PRO_FIRE
-	ElseIf left(b$,11)="toxicrocket" Then
+	ElseIf Left(b$,11)="toxicrocket" Then
 		tPro\tail=PRO_FIRE
-	ElseIf left(b$,6)="poison" Then
+	ElseIf Left(b$,6)="poison" Then
 		tPro\tail=PRO_POISON
-	ElseIf left(b$,5)="smoke" Then
+	ElseIf Left(b$,5)="smoke" Then
 		tPro\tail=PRO_SMOKE
-	ElseIf left(b$,6)="asmoke" Then
+	ElseIf Left(b$,6)="asmoke" Then
 		tPro\tail=PRO_ASMOKE
 		ProAddStyle(tPro,6)
-	ElseIf left(b$,8)="asparkle" Then
+	ElseIf Left(b$,8)="asparkle" Then
 		tPro\tail=PRO_ASPARKLE
 		ProAddStyle(tPro,8)
-	ElseIf left(b$,13)="asupersparkle" Then
+	ElseIf Left(b$,13)="asupersparkle" Then
 		tPro\tail=PRO_ASUPERSPARKLE
 		ProAddStyle(tPro,13)
 		If tPro\tset#[0]<=0 Then tPro\tset#[0]=3
-	ElseIf left(b$,8)="aresfade" Then
+	ElseIf Left(b$,8)="aresfade" Then
 		tPro\tail=PRO_ARESFADE
 		ProAddStyle(tPro,8)
 		If tPro\tset#[0]<=0. Then tPro\tset#[0]=0.15
@@ -158,7 +158,7 @@ End Function
 Function ProAddStyle(tPro.TPro,offset)
 	txt$=Mid(dItemBehaviour$(tPro\typ),offset+1,-1)
 	If txt$="" Then Return
-	If left(txt$,1)=":" Then
+	If Left(txt$,1)=":" Then
 		txt$=Mid(txt$,2,-1)
 		;DebugLog "get colors out of "+txt$
 		Split$(txt$,",",5)
@@ -244,8 +244,8 @@ Function ProUpdate()
 						tPro\tail=PRO_SMOKE
 						SFXEmit(sfxFizzle,tPro\h)
 						PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_SMOKE,Rnd(3,5),Rnd(0.6,0.9))
-						EntityColor tcp\h,240,240,240
-						EntityBlend tcp\h,3
+						EntityColor tcP\h,240,240,240
+						EntityBlend tcP\h,3
 					EndIf
 				EndIf
 			;Under Water
@@ -261,7 +261,7 @@ Function ProUpdate()
 				If EntityY(tPro\h)>0 Then
 					tPro\water=0
 					PAdd(EntityX(tPro\h),1,EntityZ(tPro\h),P_RWAVE,Rnd(5,10),Rnd(0.9,1.5))
-					SFXEmit(sfxBlubb,tcp\h)
+					SFXEmit(sfxBlubb,tcP\h)
 				EndIf
 			EndIf
 			
@@ -273,7 +273,7 @@ Function ProUpdate()
 							;Smoke Tail
 							Case PRO_SMOKE
 								PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_SMOKE,Rnd(1,5),Rnd(0.6,0.9))
-								tcp\r#=0.025
+								tcP\r#=0.025
 							;Fire Tail
 							Case PRO_FIRE
 								If setEffects=2 Then
@@ -282,15 +282,15 @@ Function ProUpdate()
 									EndIf
 								EndIf
 								PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_SMOKE,Rnd(3,5),Rnd(0.9,1.5))
-								EntityColor tcp\h,255,Rand(50,255),0
-								EntityBlend tcp\h,3
-								tcp\r#=0.04
+								EntityColor tcP\h,255,Rand(50,255),0
+								EntityBlend tcP\h,3
+								tcP\r#=0.04
 							;Poision Tail
 							Case PRO_POISON
 								PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_SMOKE,Rnd(1,5),Rnd(0.9,1.5))
-								EntityColor tcp\h,0,Rand(150,255),0
-								EntityBlend tcp\h,3
-								tcp\r#=0.02
+								EntityColor tcP\h,0,Rand(150,255),0
+								EntityBlend tcP\h,3
+								tcP\r#=0.02
 							;Blood Tail
 							Case PRO_BLOOD
 								PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_SUBSPLATTER,Rnd(1,5),Rnd(0.9,1.5))
@@ -304,40 +304,40 @@ Function ProUpdate()
 							;Healing
 							Case PRO_HEALING
 								PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_STARFLARE,Rnd(1,5),Rnd(0.4,1))
-								TranslateEntity tcp\h,Rnd(-5,5),Rnd(-5,5),Rnd(-5,5)
-								EntityColor tcp\h,Rand(0,100),255,0
+								TranslateEntity tcP\h,Rnd(-5,5),Rnd(-5,5),Rnd(-5,5)
+								EntityColor tcP\h,Rand(0,100),255,0
 							;Tame
 							Case PRO_TAME
 								PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_STARFLARE,Rnd(1,5),Rnd(0.4,1))
-								TranslateEntity tcp\h,Rnd(-5,5),Rnd(-5,5),Rnd(-5,5)
-								EntityColor tcp\h,255,75,Rnd(100,200)
+								TranslateEntity tcP\h,Rnd(-5,5),Rnd(-5,5),Rnd(-5,5)
+								EntityColor tcP\h,255,75,Rnd(100,200)
 							;Adjustable Smoke
 							Case PRO_ASMOKE
 								PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_SMOKE,Rnd(1,5),Rnd(0.6,0.9))
-								EntityColor tcp\h,tPro\tcol[0],tPro\tcol[1],tPro\tcol[2]
+								EntityColor tcP\h,tPro\tcol[0],tPro\tcol[1],tPro\tcol[2]
 								Select tPro\tfx<>0
-									Case 0 EntityBlend tcp\h,1
-									Case 1 EntityBlend tcp\h,3
+									Case 0 EntityBlend tcP\h,1
+									Case 1 EntityBlend tcP\h,3
 								End Select
 							;Adjustable Sparkle
 							Case PRO_ASPARKLE
 								PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_STARFLARE,Rnd(1,5),Rnd(0.9,1.4))
-								tcp\r#=Rnd(0.01,0.02)
-								EntityColor tcp\h,tPro\tcol[0],tPro\tcol[1],tPro\tcol[2]
+								tcP\r#=Rnd(0.01,0.02)
+								EntityColor tcP\h,tPro\tcol[0],tPro\tcol[1],tPro\tcol[2]
 								Select tPro\tfx<>0
-									Case 0 EntityBlend tcp\h,1
-									Case 1 EntityBlend tcp\h,3
+									Case 0 EntityBlend tcP\h,1
+									Case 1 EntityBlend tcP\h,3
 								End Select
 							;Adjustable SUPER Sparkle! YAY!
 							Case PRO_ASUPERSPARKLE
 								For i=1 To Int(tPro\tset#[0])
 									PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_STARFLARE,Rnd(1,5),Rnd(0.9,1.4))
-									tcp\r#=Rnd(0.02,0.04)
-									TranslateEntity tcp\h,Rnd(-5,5),Rnd(-5,5),Rnd(-5,5)
-									EntityColor tcp\h,tPro\tcol[0],tPro\tcol[1],tPro\tcol[2]
+									tcP\r#=Rnd(0.02,0.04)
+									TranslateEntity tcP\h,Rnd(-5,5),Rnd(-5,5),Rnd(-5,5)
+									EntityColor tcP\h,tPro\tcol[0],tPro\tcol[1],tPro\tcol[2]
 									Select tPro\tfx<>0
-										Case 0 EntityBlend tcp\h,1
-										Case 1 EntityBlend tcp\h,3
+										Case 0 EntityBlend tcP\h,1
+										Case 1 EntityBlend tcP\h,3
 									End Select
 								Next
 							;Adjustable Resize Fade Tail
@@ -350,13 +350,13 @@ Function ProUpdate()
 									;Fadespeed based on Effect Settings
 									tmpPh=ft
 									PAdd(0,tPro\tset#[0],tPro\tset#[1],P_RESFADE)
-									EntityColor tcp\h,tPro\tcol[0],tPro\tcol[1],tPro\tcol[2]
-									EntityAlpha tcp\h,dItemAlpha#(tPro\typ)
-									tcp\a#=dItemAlpha#(tPro\typ)
-									tcp\fx#=dItemSize#(tPro\typ,0)
-									tcp\fy#=dItemSize#(tPro\typ,1)
-									tcp\fz#=dItemSize#(tPro\typ,2)
-									ScaleEntity tcp\h,tcp\fx#,tcp\fy#,tcp\fz#
+									EntityColor tcP\h,tPro\tcol[0],tPro\tcol[1],tPro\tcol[2]
+									EntityAlpha tcP\h,dItemAlpha#(tPro\typ)
+									tcP\a#=dItemAlpha#(tPro\typ)
+									tcP\fx#=dItemSize#(tPro\typ,0)
+									tcP\fy#=dItemSize#(tPro\typ,1)
+									tcP\fz#=dItemSize#(tPro\typ,2)
+									ScaleEntity tcP\h,tcP\fx#,tcP\fy#,tcP\fz#
 								EndIf
 						End Select
 					Else
@@ -409,9 +409,9 @@ Function ProUpdate()
 			inPz#=EntityZ(tPro\h)
 			;No Impact Damage?
 			noimpactdamage=0
-			If left(b$,6)="rocket" Then
+			If Left(b$,6)="rocket" Then
 				noimpactdamage=1
-			ElseIf left(b$,11)="toxicrocket" Then
+			ElseIf Left(b$,11)="toxicrocket" Then
 				noimpactdamage=1
 			EndIf
 			;Scan Collisions
@@ -540,23 +540,23 @@ Function ProUpdate()
 			
 			;Behaviour Stuff
 			;Rocket			
-			If left(b$,6)="rocket" Then
+			If Left(b$,6)="rocket" Then
 				;FX / Damage
 				GameExplosion(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),100,pvAttackDamage#,1)
 			;Toxicrocket
-			ElseIf left(b$,11)="toxicrocket" Then
+			ElseIf Left(b$,11)="toxicrocket" Then
 				;FX
 				For i=1 To 3
 					PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_EXPLODE,Rnd(2,5),Rnd(1,1.5))
-					EntityColor tcp\h,0,Rand(150,255),0
+					EntityColor tcP\h,0,Rand(150,255),0
 				Next
 				For i=0 To Rand(3,5)
 					PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_SPARK,Rand(1,2),3)
-					EntityColor tcp\h,0,255,0
+					EntityColor tcP\h,0,255,0
 				Next
 				PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_SMOKE,Rnd(3,5),Rnd(1,1.5))
-				EntityColor tcp\h,0,Rand(150,255),0
-				EntityBlend tcp\h,3
+				EntityColor tcP\h,0,Rand(150,255),0
+				EntityBlend tcP\h,3
 				SFX3D(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),sfxExplode(Rand(0,3)))
 				;Damage
 				GameExplosion(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),100,pvAttackDamage#,0)
@@ -571,7 +571,7 @@ Function ProUpdate()
 				Wend
 				RegionCursorEnd(rgnCursor)
 			;Throw
-			ElseIf left(b$,5)="throw" Then
+			ElseIf Left(b$,5)="throw" Then
 				;Spawn Item
 				If pSkipevent=0 Then
 					SetItem(-1,tPro\typ,EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),1)
@@ -587,7 +587,7 @@ Function ProUpdate()
 					EndIf
 				EndIf
 			;Kill Throw
-			ElseIf left(b$,9)="killthrow" Then
+			ElseIf Left(b$,9)="killthrow" Then
 				;Nothing!
 			EndIf
 			

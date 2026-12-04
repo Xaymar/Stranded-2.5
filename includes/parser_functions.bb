@@ -7,8 +7,8 @@
 
 ;### Clear Parse Cache
 Function ClearParsecache()
-	For TPc.TPc=Each TPc
-		Delete TPc
+	For tPc.TPc=Each TPc
+		Delete tPc
 	Next
 End Function
 
@@ -17,9 +17,9 @@ End Function
 Function AddParsecache(txt$)
 	txt$=Trim(txt$)
 	If txt$="" Then Return 0
-	If left(txt$="//",2) Then Return 0
-	TPc.TPc=New TPc
-	TPc\txt$=txt$
+	If Left(txt$="//",2) Then Return 0
+	tPc.TPc=New TPc
+	tPc\txt$=txt$
 	Return 1
 End Function
 
@@ -35,17 +35,17 @@ Function LoadstringParsecache(txt$,sep$=Chr$(166),clear=1)
 	Local pos,temp$
 	While Instr(substr$,sep$)
 		pos=Instr(substr$,sep$)
-		temp$=left(substr$,pos-1)
+		temp$=Left(substr$,pos-1)
 		temp$=Trim(temp$)
 		If temp$<>"" Then
-			TPc.TPc=New TPc
-			TPc\txt$=temp$
+			tPc.TPc=New TPc
+			tPc\txt$=temp$
 		EndIf
 		substr$=Mid(substr$,pos+1,-1)
 	Wend
 	If substr$<>"" Then
-		TPc.TPc=New TPc
-		TPc\txt$=substr$
+		tPc.TPc=New TPc
+		tPc\txt$=substr$
 	EndIf
 End Function
 
@@ -70,12 +70,12 @@ Function SetParsecache(class,id,event$="",info$="")
 						If Instr(tx\key$,Chr$(166)+event$)=0 Then Return 0
 					EndIf
 					;Add Parse Task
-					TPt.TPt=New TPt
-					TPt\class=class
-					TPt\id=id
-					TPt\event$=event$
-					TPt\info$=info$
-					TPt\script$=tx\value$
+					tPt.TPt=New TPt
+					tPt\class=class
+					tPt\id=id
+					tPt\event$=event$
+					tPt\info$=info$
+					tPt\script$=tx\value$
 					;K!
 					Return 1
 				EndIf
@@ -87,12 +87,12 @@ Function SetParsecache(class,id,event$="",info$="")
 		If id=0 Then
 			If Instr(mapBriefingKey$,Chr$(166)+event$) Then
 				;Add Parse Task
-				TPt.TPt=New TPt
-				TPt\class=0
-				TPt\id=0
-				TPt\event$=event$
-				TPt\info$=info$
-				TPt\script$=mapBriefing$
+				tPt.TPt=New TPt
+				tPt\class=0
+				tPt\id=0
+				tPt\event$=event$
+				tPt\info$=info$
+				tPt\script$=mapBriefing$
 			EndIf
 		EndIf
 	EndIf
@@ -105,49 +105,49 @@ Function ParseGlobalevent(event$,info$="")
 	;Game Script
 	If Instr(gameScriptk$,Chr$(166)+event$) Then
 		;Add Parse Task
-		TPt.TPt=New TPt
-		TPt\class=-1
-		TPt\id=0
-		TPt\event$=event$
-		TPt\info$=info$
-		TPt\script$=gameScript$
+		tPt.TPt=New TPt
+		tPt\class=-1
+		tPt\id=0
+		tPt\event$=event$
+		tPt\info$=info$
+		tPt\script$=gameScript$
 	EndIf
 	;Global Script
 	If Instr(mapBriefingKey$,Chr$(166)+event$) Then
 		;Add Parse Task
-		TPt.TPt=New TPt
-		TPt\class=0
-		TPt\id=0
-		TPt\event$=event$
-		TPt\info$=info$
-		TPt\script$=mapBriefing$
+		tPt.TPt=New TPt
+		tPt\class=0
+		tPt\id=0
+		tPt\event$=event$
+		tPt\info$=info$
+		tPt\script$=mapBriefing$
 	EndIf
 	;Scripts
 	For tx.TX=Each TX
 		If tx\mode=0
 			If Instr(tx\key$,Chr$(166)+event$) Then
 				;Add Parse Task
-				TPt.TPt=New TPt
-				TPt\class=tx\parentClass
-				TPt\id=tx\parentID
-				TPt\event$=event$
-				TPt\info$=info$
-				TPt\script$=tx\value$
+				tPt.TPt=New TPt
+				tPt\class=tx\parentClass
+				tPt\id=tx\parentID
+				tPt\event$=event$
+				tPt\info$=info$
+				tPt\script$=tx\value$
 			EndIf
 		EndIf
 	Next
 	;Object Definitions
 	For i=1 To cObjectCount
 		If Instr(dObjectScriptk$(i),Chr$(166)+event$) Then
-			For TObject.TObject=Each TObject
-				If TObject\typ=i Then
+			For tObject.TObject=Each TObject
+				If tObject\typ=i Then
 					;Add Parse Task
-					TPt.TPt=New TPt
-					TPt\class=CLASS_OBJECT
-					TPt\id=TObject\id
-					TPt\event$=event$
-					TPt\info$=info$
-					TPt\script$=dObjectScript$(i)
+					tPt.TPt=New TPt
+					tPt\class=CLASS_OBJECT
+					tPt\id=tObject\id
+					tPt\event$=event$
+					tPt\info$=info$
+					tPt\script$=dObjectScript$(i)
 				EndIf
 			Next
 		EndIf
@@ -158,12 +158,12 @@ Function ParseGlobalevent(event$,info$="")
 			For tUnit.TUnit=Each TUnit
 				If tUnit\typ=i Then
 					;Add Parse Task
-					TPt.TPt=New TPt
-					TPt\class=CLASS_UNIT
-					TPt\id=tUnit\id
-					TPt\event$=event$
-					TPt\info$=info$
-					TPt\script$=dUnitScript$(i)
+					tPt.TPt=New TPt
+					tPt\class=CLASS_UNIT
+					tPt\id=tUnit\id
+					tPt\event$=event$
+					tPt\info$=info$
+					tPt\script$=dUnitScript$(i)
 				EndIf
 			Next
 		EndIf
@@ -174,12 +174,12 @@ Function ParseGlobalevent(event$,info$="")
 			For tItem.TItem=Each TItem
 				If tItem\typ=i Then
 					;Add Parse Task
-					TPt.TPt=New TPt
-					TPt\class=CLASS_ITEM
-					TPt\id=tItem\id
-					TPt\event$=event$
-					TPt\info$=info$
-					TPt\script$=dItemScript$(i)
+					tPt.TPt=New TPt
+					tPt\class=CLASS_ITEM
+					tPt\id=tItem\id
+					tPt\event$=event$
+					tPt\info$=info$
+					tPt\script$=dItemScript$(i)
 				EndIf
 			Next
 		EndIf
@@ -190,12 +190,12 @@ Function ParseGlobalevent(event$,info$="")
 			For tInfo.TInfo=Each TInfo
 				If tInfo\typ=i Then
 					;Add Parse Task
-					TPt.TPt=New TPt
-					TPt\class=CLASS_INFO
-					TPt\id=tInfo\id
-					TPt\event$=event$
-					TPt\info$=info$
-					TPt\script$=dInfoScript$(i)
+					tPt.TPt=New TPt
+					tPt\class=CLASS_INFO
+					tPt\id=tInfo\id
+					tPt\event$=event$
+					tPt\info$=info$
+					tPt\script$=dInfoScript$(i)
 				EndIf
 			Next
 		EndIf
@@ -206,29 +206,29 @@ End Function
 ;### Add a Parse Task
 Function ParseTask(class,id,event$,info$,script$,result$="")
 	;Add Parse Task
-	TPt.TPt=New TPt
-	TPt\class=class
-	TPt\id=id
-	TPt\event$=event$
-	TPt\info$=info$
-	TPt\script$=script$
-	TPt\result$=result$
+	tPt.TPt=New TPt
+	tPt\class=class
+	tPt\id=id
+	tPt\event$=event$
+	tPt\info$=info$
+	tPt\script$=script$
+	tPt\result$=result$
 End Function
 
 
 ;### Parse All
 Function ParseAll()
 	;Parse All Parse Tasks
-	For TPt.TPt=Each TPt
+	For tPt.TPt=Each TPt
 		If setDebug=1 Then ConAdd("PARSE: "+pEnvEvent$+ " @ "+pEnvClass+","+pEnvID+" "+pEnvInfo$,BMPF_YELLOW)
-		pEnvClass=TPt\class
-		pEnvID=TPt\id
-		pEnvEvent$=TPt\event$
-		pEnvInfo$=TPt\info$
-		LoadstringParsecache(TPt\script$,Chr$(166))
-		pEnvResult$=TPt\result$
+		pEnvClass=tPt\class
+		pEnvID=tPt\id
+		pEnvEvent$=tPt\event$
+		pEnvInfo$=tPt\info$
+		LoadstringParsecache(tPt\script$,Chr$(166))
+		pEnvResult$=tPt\result$
 		Parse()
-		Delete TPt
+		Delete tPt
 	Next
 	;Dump Vars (Locals for Kill Events)
 	If tmpDumpvars=1 Then
@@ -242,9 +242,9 @@ Function ParseAll()
 		tmpDumpvars=0
 	EndIf
 	;Dump Kill Cache
-	For TPkill.TPkill=Each TPkill
-		FreeEntity TPkill\h
-		Delete TPkill
+	For tPkill.TPkill=Each TPkill
+		FreeEntity tPkill\h
+		Delete tPkill
 	Next
 End Function
 
@@ -252,19 +252,19 @@ End Function
 ;### Parse Selective
 Function ParseSel(class,id,event$)
 	tasks=0
-	For TPt.TPt=Each TPt
-		If TPt\class=class Then
-			If TPt\id=id Then
-				If TPt\event$=event$ Then
-					pEnvClass=TPt\class
-					pEnvID=TPt\id
-					pEnvEvent$=TPt\event$
-					pEnvInfo$=TPt\info$
-					LoadstringParsecache(TPt\script$,Chr$(166))
-					pEnvResult$=TPt\result$
+	For tPt.TPt=Each TPt
+		If tPt\class=class Then
+			If tPt\id=id Then
+				If tPt\event$=event$ Then
+					pEnvClass=tPt\class
+					pEnvID=tPt\id
+					pEnvEvent$=tPt\event$
+					pEnvInfo$=tPt\info$
+					LoadstringParsecache(tPt\script$,Chr$(166))
+					pEnvResult$=tPt\result$
 					If setDebug=1 Then ConAdd("PARSE (OBJECT,EVENT): "+pEnvEvent$+ " @ "+pEnvClass+","+pEnvID+" "+pEnvInfo$,BMPF_YELLOW)
 					Parse()
-					Delete TPt
+					Delete tPt
 					tasks=tasks+1
 				EndIf
 			EndIf
@@ -276,17 +276,17 @@ End Function
 
 ;### Parse Selective Event
 Function ParseSelEvent(event$,noskip=0)
-	For TPt.TPt=Each TPt
-		If TPt\event$=event$ Then
-			pEnvClass=TPt\class
-			pEnvID=TPt\id
-			pEnvEvent$=TPt\event$
-			pEnvInfo$=TPt\info$
-			LoadstringParsecache(TPt\script$,Chr$(166))
-			pEnvResult$=TPt\result$
+	For tPt.TPt=Each TPt
+		If tPt\event$=event$ Then
+			pEnvClass=tPt\class
+			pEnvID=tPt\id
+			pEnvEvent$=tPt\event$
+			pEnvInfo$=tPt\info$
+			LoadstringParsecache(tPt\script$,Chr$(166))
+			pEnvResult$=tPt\result$
 			If setDebug=1 Then ConAdd("PARSE (EVENT): "+pEnvEvent$+ " @ "+pEnvClass+","+pEnvID+" "+pEnvInfo$,BMPF_YELLOW)
 			Parse(noskip)
-			Delete TPt
+			Delete tPt
 		EndIf
 	Next
 End Function
@@ -418,7 +418,7 @@ Function Param$(rawvar=0)
 		pP=i+pend
 		
 		;Remove @
-		If left(txt$,1)="@" Then txt$=Mid(txt$,2,-1)
+		If Left(txt$,1)="@" Then txt$=Mid(txt$,2,-1)
 		
 		;Skip
 		If rawvar=2 Then Return txt$
@@ -527,7 +527,7 @@ Function Param$(rawvar=0)
 		EndIf
 		
 		;Remove @
-		If left(txt$,1)="@" Then txt$=Mid(txt$,2,-1)
+		If Left(txt$,1)="@" Then txt$=Mid(txt$,2,-1)
 		
 		;con_add("internal param raw text: '"+txt$+"' <- "+p_internaltxt$)
 		
@@ -958,12 +958,12 @@ End Function
 
 ;### Parser Set Jump Point
 Function ParseSetjp(l,pos,level,typ$,name$)
-	TPj.TPj=New TPj
-	TPj\l=l
-	TPj\pos=pos
-	TPj\level=level
-	TPj\typ$=typ$
-	TPj\name$=name$
+	tPj.TPj=New TPj
+	tPj\l=l
+	tPj\pos=pos
+	tPj\level=level
+	tPj\typ$=typ$
+	tPj\name$=name$
 End Function
 
 ;### Parser Free Last Jump Point
@@ -983,11 +983,11 @@ End Function
 ;### Get Bool of last Condition JP
 Function ParseGetjpbool(level)
 	Local bool=-1
-	For TPj.TPj=Each TPj
+	For tPj.TPj=Each TPj
 		;DebugLog "* Level: "+Tpj\level+" Typ: "+Tpj\typ$+" - Scanlevel: "+level
-		If TPj\level=level Then
-			If TPj\typ$="if" Or TPj\typ$="elseif" Then
-				bool=Int(TPj\name$)
+		If tPj\level=level Then
+			If tPj\typ$="if" Or tPj\typ$="elseif" Then
+				bool=Int(tPj\name$)
 			EndIf
 		EndIf
 	Next
@@ -1027,7 +1027,7 @@ End Function
 
 
 ;### Get State out of String
-Function ParseGetstate(txt$)
+Function ParseGetState(txt$)
 	Select txt$
 		Case "bleeding",STATE_BLEEDING Return STATE_BLEEDING
 		Case "intoxication",STATE_INTOXICATION Return STATE_INTOXICATION
@@ -1120,24 +1120,24 @@ End Function
 
 ;### Parse Kill Add
 Function ParseKillAdd(class,id,model,spawntimer=0)
-	TPkill.TPkill=New TPkill
-	TPkill\class=class
-	TPkill\id=id
-	TPkill\h=model
-	TPkill\spawntimer=spawntimer
+	tPkill.TPkill=New TPkill
+	tPkill\class=class
+	tPkill\id=id
+	tPkill\h=model
+	tPkill\spawntimer=spawntimer
 End Function
 
 
 ;### Parse Kill Get
 Function ParseKillGet(class,id,value=0)
-	For TPkill.TPkill=Each TPkill
-		If TPkill\class=class Then
-			If TPkill\id=id Then
+	For tPkill.TPkill=Each TPkill
+		If tPkill\class=class Then
+			If tPkill\id=id Then
 				Select value
 					;0 - Model
-					Case 0 Return TPkill\h
+					Case 0 Return tPkill\h
 					;1 - Spawntimer
-					Case 1 Return TPkill\spawntimer
+					Case 1 Return tPkill\spawntimer
 					;Default
 					Default Return 0
 				End Select
@@ -1177,7 +1177,7 @@ Function ParseLoadscript$(file$,getstartl=1,startl$="")
 		While Not Eof(stream)
 			in$=ReadLine(stream)
 			If cacheit=1 Then
-				If left(in$,3)="//~" Then Exit
+				If Left(in$,3)="//~" Then Exit
 				txt$=txt$+in$+Chr$(166)
 			Else
 				If in$="//~"+startl$ Then cacheit=1
@@ -1185,8 +1185,8 @@ Function ParseLoadscript$(file$,getstartl=1,startl$="")
 		Wend
 	EndIf
 	;Remove End Break
-	If right(txt$,1)=Chr$(166) Then
-		txt$=left(txt$,Len(txt$)-1)
+	If Right(txt$,1)=Chr$(166) Then
+		txt$=Left(txt$,Len(txt$)-1)
 	EndIf
 	;Close
 	CloseFile stream

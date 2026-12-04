@@ -7,18 +7,18 @@
 ;Send Message
 Function UDPSend(ip,port,msgid,reliable=1)
 	;Create new Message
-	TUDPMsg.TUDPMsg=New TUDPMsg
-	TUDPMsg\ip=ip
-	TUDPMsg\port=port
+	tUDPMsg.TUDPMsg=New TUDPMsg
+	tUDPMsg\ip=ip
+	tUDPMsg\port=port
 	;Reliability
-	TUDPMsg\reliable=reliable
+	tUDPMsg\reliable=reliable
 	;Bank
-	TUDPMsg\db=CreateBank()
+	tUDPMsg\db=CreateBank()
 	;Message ID
 	UDPWByte(msgid)
 	;Set to Start
 	If msgid>=UDP_SYS Then
-		TUDPMsg\system=1
+		tUDPMsg\system=1
 	EndIf
 End Function
 
@@ -27,59 +27,59 @@ End Function
 
 ;Write Byte
 Function UDPWByte(value)
-	TUDPMsg.TUDPMsg=Last TUDPMsg
-	size=BankSize(TUDPMsg\db)
-	ResizeBank TUDPMsg\db,size+UDP_SIZE_BYTE
-	PokeByte TUDPMsg\db,size,value
+	tUDPMsg.TUDPMsg=Last TUDPMsg
+	size=BankSize(tUDPMsg\db)
+	ResizeBank tUDPMsg\db,size+UDP_SIZE_BYTE
+	PokeByte tUDPMsg\db,size,value
 End Function
 
 ;Write Short
 Function UDPWShort(value)
-	TUDPMsg.TUDPMsg=Last TUDPMsg
-	size=BankSize(TUDPMsg\db)
-	ResizeBank TUDPMsg\db,size+UDP_SIZE_SHORT
-	PokeShort TUDPMsg\db,size,value
+	tUDPMsg.TUDPMsg=Last TUDPMsg
+	size=BankSize(tUDPMsg\db)
+	ResizeBank tUDPMsg\db,size+UDP_SIZE_SHORT
+	PokeShort tUDPMsg\db,size,value
 End Function
 
 ;Write Int
 Function UDPWInt(value)
-	TUDPMsg.TUDPMsg=Last TUDPMsg
-	size=BankSize(TUDPMsg\db)
-	ResizeBank TUDPMsg\db,size+UDP_SIZE_INT
-	PokeShort TUDPMsg\db,size,value
+	tUDPMsg.TUDPMsg=Last TUDPMsg
+	size=BankSize(tUDPMsg\db)
+	ResizeBank tUDPMsg\db,size+UDP_SIZE_INT
+	PokeShort tUDPMsg\db,size,value
 End Function
 
 ;Write Float
 Function UDPWFloat(value#)
-	TUDPMsg.TUDPMsg=Last TUDPMsg
-	size=BankSize(TUDPMsg\db)
-	ResizeBank TUDPMsg\db,size+UDP_SIZE_FLOAT
-	PokeFloat TUDPMsg\db,size,value#
+	tUDPMsg.TUDPMsg=Last TUDPMsg
+	size=BankSize(tUDPMsg\db)
+	ResizeBank tUDPMsg\db,size+UDP_SIZE_FLOAT
+	PokeFloat tUDPMsg\db,size,value#
 End Function
 
 ;Write Tiny Text
 Function UDPWTiny(value$)
-	TUDPMsg.TUDPMsg=Last TUDPMsg
-	size=BankSize(TUDPMsg\db)
+	tUDPMsg.TUDPMsg=Last TUDPMsg
+	size=BankSize(tUDPMsg\db)
 	l=Len(value$)
 	If l>255 Then l=255
-	ResizeBank TUDPMsg\db,size+UDP_SIZE_TINY+l
-	PokeByte TUDPMsg\db,size,l
+	ResizeBank tUDPMsg\db,size+UDP_SIZE_TINY+l
+	PokeByte tUDPMsg\db,size,l
 	For i=1 To l
-		PokeByte TUDPMsg\db,size+i,Asc(Mid(value$,i,1))
+		PokeByte tUDPMsg\db,size+i,Asc(Mid(value$,i,1))
 	Next
 End Function
 
 ;Write Text
 Function UDPWTxt(value$)
-	TUDPMsg.TUDPMsg=Last TUDPMsg
-	size=BankSize(TUDPMsg\db)
+	tUDPMsg.TUDPMsg=Last TUDPMsg
+	size=BankSize(tUDPMsg\db)
 	l=Len(value$)
 	If l>65535 Then l=65535
-	ResizeBank TUDPMsg\db,size+UDP_SIZE_TXT+l
-	PokeShort TUDPMsg\db,size,l
+	ResizeBank tUDPMsg\db,size+UDP_SIZE_TXT+l
+	PokeShort tUDPMsg\db,size,l
 	For i=1 To l
-		PokeByte TUDPMsg\db,size+i+1,Asc(Mid(value$,i,1))
+		PokeByte tUDPMsg\db,size+i+1,Asc(Mid(value$,i,1))
 	Next
 End Function
 

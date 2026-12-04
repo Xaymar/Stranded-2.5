@@ -7,7 +7,7 @@
 ;### Normal Game Input
 Function GameInputNormal()
 	tcUnit.TUnit=gCplayer
-	If handle(tcUnit)=0 Then RuntimeError("Missing Player Data (game_input_normal)")
+	If Handle(tcUnit)=0 Then RuntimeError("Missing Player Data (game_input_normal)")
 	h=tcUnit\h
 	
 	;Hurt
@@ -25,7 +25,7 @@ Function GameInputNormal()
 			EndIf
 			If damage#>0. Then
 				HurtUnit(damage#)
-				If handle(tcUnit)=0 Then Return
+				If Handle(tcUnit)=0 Then Return
 			EndIf
 		EndIf
 	EndIf
@@ -78,16 +78,16 @@ Function GameInputNormal()
 						;Move Speed Influence by States
 						speed#=dUnitSpeed#(tcUnit\typ)
 						If tcUnit\states=1 Then
-							For TState.TState=Each TState
-								If dStateA(TState\typ) Then
-									If TState\parentClass=CLASS_UNIT Then
-										If TState\parentID=1 Then
-											Select TState\typ
+							For tState.TState=Each TState
+								If dStateA(tState\typ) Then
+									If tState\parentClass=CLASS_UNIT Then
+										If tState\parentID=1 Then
+											Select tState\typ
 												Case STATE_FROSTBITE speed#=speed#*0.5
 												Case STATE_FRACTURE speed#=speed#*0.5
 												Case STATE_ELECTROSHOCK speed#=speed#*0.5
-												Case STATE_BLOODRUSH speed#=speed#*TState\valueF#
-												Case STATE_SPEEDMOD speed#=TState\valueF#
+												Case STATE_BLOODRUSH speed#=speed#*tState\valueF#
+												Case STATE_SPEEDMOD speed#=tState\valueF#
 											End Select
 										EndIf
 									EndIf
@@ -162,11 +162,11 @@ Function GameInputNormal()
 												;Collision? -> Sound depending on Object\Item Material
 												If EntityCollided(tcUnit\h,WORLD_COL) Then
 													If GetObject(CollisionEntity(tcUnit\h,1))<>-1 Then
-														If handle(tcObject) Then
+														If Handle(tcObject) Then
 															MaterialStepsfx(dObjectMat(tcObject\typ))	
 														EndIf
 													ElseIf GetItem(CollisionEntity(tcUnit\h,1))<>-1 Then
-														If handle(tcItem) Then
+														If Handle(tcItem) Then
 															MaterialStepsfx(dItemMat(tcItem\typ))	
 														EndIf
 													Else
@@ -462,8 +462,8 @@ Function GameInputMenu()
 				If seqSkipable=1 Then
 					Local time=(SimClockRunMs()-seqStart)+1
 					ht=0
-					For TSeq.TSeq=Each TSeq
-						Delete TSeq
+					For tSeq.TSeq=Each TSeq
+						Delete tSeq
 					Next
 					SeqEnd()
 					ParseGlobalevent("skipsequence","sequence skipped by user")

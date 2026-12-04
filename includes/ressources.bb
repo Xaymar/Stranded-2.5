@@ -14,7 +14,7 @@ Function LoadRes(path$,typ,mode=1)
 	If FileType(path$)=0 Then
 		Local dot=Instr(path$,".")
 		If dot=0 Then Return 0
-		path$=left(path$,dot-1)+".inf"
+		path$=Left(path$,dot-1)+".inf"
 		If FileType(path$)=1 Then
 			Local stream=ReadFile(path$)
 			Local in$
@@ -31,37 +31,37 @@ Function LoadRes(path$,typ,mode=1)
 		EndIf
 	EndIf
 	;Exists
-	For TRes.TRes=Each TRes
-		If TRes\typ=typ Then
-			If TRes\file$=path$ Then
-				Return TRes\h
+	For tRes.TRes=Each TRes
+		If tRes\typ=typ Then
+			If tRes\file$=path$ Then
+				Return tRes\h
 			EndIf
 		EndIf
 	Next
 	;Load
 	If setDebug Then ConAdd("Loading Res.: "+path$+" (Type: "+typ+", Mode: "+mode+")")
-	TRes.TRes=New TRes
-	TRes\file$=path$
-	TRes\typ=typ
+	tRes.TRes=New TRes
+	tRes\file$=path$
+	tRes\typ=typ
 	debug=setDebug:setDebug=0
 	Select typ
-		Case RES_IMAGE TRes\h=LoadImageChecked(path$,mode)
-		Case RES_TEXTURE TRes\h=LoadTextureChecked(path$)
-		Case RES_SOUND TRes\h=SFXLoad3D(path$)
-		Case RES_MESH TRes\h=LoadMeshChecked(path$)
-		Case RES_ANIMMESH TRes\h=LoadAnimMeshChecked(path$)
-		Case RES_MUSIC TRes\h=LoadSound(path$)
+		Case RES_IMAGE tRes\h=LoadImageChecked(path$,mode)
+		Case RES_TEXTURE tRes\h=LoadTextureChecked(path$)
+		Case RES_SOUND tRes\h=SFXLoad3D(path$)
+		Case RES_MESH tRes\h=LoadMeshChecked(path$)
+		Case RES_ANIMMESH tRes\h=LoadAnimMeshChecked(path$)
+		Case RES_MUSIC tRes\h=LoadSound(path$)
 	End Select
 	setDebug=debug
 	;Return
-	If TRes\h=0 Then
-		If left(path$,11)<>"sfx\speech\" Then
+	If tRes\h=0 Then
+		If Left(path$,11)<>"sfx\speech\" Then
 			ConAdd("ERROR: Unable to load "+path$,BMPF_RED)
 		EndIf
-		Delete TRes
+		Delete tRes
 		Return 0
 	Else
-		Return TRes\h
+		Return tRes\h
 	EndIf
 End Function
 
@@ -69,22 +69,22 @@ End Function
 ;### Load Soundset
 Function LoadSoundset(name$)
 	;Exists?
-	For TSoundset.TSoundset=Each TSoundset
-		If TSoundset\name$=name$ Then
+	For tSoundset.TSoundset=Each TSoundset
+		If tSoundset\name$=name$ Then
 			Return 1
 		EndIf
 	Next
 	;Load
-	TSoundset.TSoundset=New TSoundset
-	TSoundset\name$=name$
-	TSoundset\spot=LoadRes("sfx\"+name$+"_spot.wav",RES_SOUND)
-	TSoundset\attack=LoadRes("sfx\"+name$+"_attack.wav",RES_SOUND)
-	TSoundset\idle1=LoadRes("sfx\"+name$+"_idle1.wav",RES_SOUND)
-	TSoundset\idle2=LoadRes("sfx\"+name$+"_idle2.wav",RES_SOUND)
-	TSoundset\idle3=LoadRes("sfx\"+name$+"_idle3.wav",RES_SOUND)
-	TSoundset\die=LoadRes("sfx\"+name$+"_die.wav",RES_SOUND)
-	TSoundset\flee=LoadRes("sfx\"+name$+"_flee.wav",RES_SOUND)
-	TSoundset\move=LoadRes("sfx\"+name$+"_move.wav",RES_SOUND)
+	tSoundset.TSoundset=New TSoundset
+	tSoundset\name$=name$
+	tSoundset\spot=LoadRes("sfx\"+name$+"_spot.wav",RES_SOUND)
+	tSoundset\attack=LoadRes("sfx\"+name$+"_attack.wav",RES_SOUND)
+	tSoundset\idle1=LoadRes("sfx\"+name$+"_idle1.wav",RES_SOUND)
+	tSoundset\idle2=LoadRes("sfx\"+name$+"_idle2.wav",RES_SOUND)
+	tSoundset\idle3=LoadRes("sfx\"+name$+"_idle3.wav",RES_SOUND)
+	tSoundset\die=LoadRes("sfx\"+name$+"_die.wav",RES_SOUND)
+	tSoundset\flee=LoadRes("sfx\"+name$+"_flee.wav",RES_SOUND)
+	tSoundset\move=LoadRes("sfx\"+name$+"_move.wav",RES_SOUND)
 	;DebugLog "loadsoundset "+name$
 	Return 1
 End Function
@@ -93,18 +93,18 @@ End Function
 ;### Play Soundset Sound
 Function PlaySoundset(name$,sound,entity)
 	;Find
-	For TSoundset.TSoundset=Each TSoundset
-		If TSoundset\name$=name$ Then
+	For tSoundset.TSoundset=Each TSoundset
+		If tSoundset\name$=name$ Then
 			;DebugLog "playsoundset "+name$+" sound: "+sound
 			Select sound
-				Case SND_SPOT Return SFXEmit(TSoundset\spot,entity)
-				Case SND_ATTACK Return SFXEmit(TSoundset\attack,entity)
-				Case SND_IDLE1 Return SFXEmit(TSoundset\idle1,entity)
-				Case SND_IDLE2 Return SFXEmit(TSoundset\idle2,entity)
-				Case SND_IDLE3 Return SFXEmit(TSoundset\idle3,entity)
-				Case SND_DIE Return SFXEmit(TSoundset\die,entity)
-				Case SND_FLEE Return SFXEmit(TSoundset\flee,entity)
-				Case SND_MOVE Return SFXEmit(TSoundset\move,entity)
+				Case SND_SPOT Return SFXEmit(tSoundset\spot,entity)
+				Case SND_ATTACK Return SFXEmit(tSoundset\attack,entity)
+				Case SND_IDLE1 Return SFXEmit(tSoundset\idle1,entity)
+				Case SND_IDLE2 Return SFXEmit(tSoundset\idle2,entity)
+				Case SND_IDLE3 Return SFXEmit(tSoundset\idle3,entity)
+				Case SND_DIE Return SFXEmit(tSoundset\die,entity)
+				Case SND_FLEE Return SFXEmit(tSoundset\flee,entity)
+				Case SND_MOVE Return SFXEmit(tSoundset\move,entity)
 			End Select
 			Return 0
 		EndIf

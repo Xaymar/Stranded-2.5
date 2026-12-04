@@ -19,7 +19,7 @@ Function LoadMap(path$,pw$)
 	;Main Header
 	BmpfLoadscreen(s$(21),10)
 	in$=ReadLine(stream)
-	If left(in$,15)<>"### Stranded II" Then RuntimeError("Invalid Map! (Invalid Header)")
+	If Left(in$,15)<>"### Stranded II" Then RuntimeError("Invalid Map! (Invalid Header)")
 	ReadLine(stream)							;Version
 	mapID$=mapID$+ReadLine(stream)			;Date
 	mapID$=mapID$+ReadLine(stream)			;Time
@@ -373,43 +373,43 @@ Function LoadMap(path$,pw$)
 	
 	;Load Cached Extensions (loadmap command)
 	pvLoadmaploaded=0
-	For TXc.TXc=Each TXc
+	For tXc.TXc=Each TXc
 		pvLoadmaploaded=1
-		If TXc\mode<7 Then
+		If tXc\mode<7 Then
 			;Cleanup
-			Select TXc\mode
+			Select tXc\mode
 				;1 - Global Var
 				Case 1
 					For cx.TX=Each TX
-						If cx\mode=TXc\mode Then
-							If cx\key$=TXc\key$ Then Delete cx
+						If cx\mode=tXc\mode Then
+							If cx\key$=tXc\key$ Then Delete cx
 						EndIf
 					Next
 				;3 - Buildlocks
 				Case 3
 					For cx.TX=Each TX
-						If cx\mode=TXc\mode Then
-							If cx\key$=TXc\key$ Then Delete cx
+						If cx\mode=tXc\mode Then
+							If cx\key$=tXc\key$ Then Delete cx
 						EndIf
 					Next					
 				;5 - Skills
 				Case 5
 					For cx.TX=Each TX
-						If cx\mode=TXc\mode Then
-							If cx\key$=TXc\key$ Then Delete cx
+						If cx\mode=tXc\mode Then
+							If cx\key$=tXc\key$ Then Delete cx
 						EndIf
 					Next
 			End Select
 			;Create
 			tx.TX=New TX
-			tx\typ=TXc\typ
-			tx\parentClass=TXc\parentClass
-			tx\parentID=TXc\parentID
-			tx\mode=TXc\mode
-			tx\key$=TXc\key$
-			tx\value$=TXc\value$
-			tx\stuff$=TXc\stuff$
-			Delete TXc
+			tx\typ=tXc\typ
+			tx\parentClass=tXc\parentClass
+			tx\parentID=tXc\parentID
+			tx\mode=tXc\mode
+			tx\key$=tXc\key$
+			tx\value$=tXc\value$
+			tx\stuff$=tXc\stuff$
+			Delete tXc
 		EndIf
 	Next
 	
@@ -439,20 +439,20 @@ Function LoadMap(path$,pw$)
 	
 		;Attachments
 		If mapMode$="map" Then
-			For TAt.TAt=Each TAt
-				Delete TAt
+			For tAt.TAt=Each TAt
+				Delete tAt
 			Next
 			While Not Eof(stream)
 				atfile$=Strinv$(ReadLine(stream))
 				atsize=ReadInt(stream)
-				TAt.TAt=New TAt
-				TAt\path$=atfile$
-				If FileType(setRootdir$+"mods\"+setModdir$+"\"+atfile$)=1 Then
+				tAt.TAt=New TAt
+				tAt\path$=atfile$
+				If FileType(setRootDir$+"mods\"+setModDir$+"\"+atfile$)=1 Then
 					For i=1 To atsize
 						ReadByte(stream)
 					Next
 				Else
-					atstream=WriteFile(setRootdir$+"mods\"+setModdir$+"\"+atfile$)
+					atstream=WriteFile(setRootDir$+"mods\"+setModDir$+"\"+atfile$)
 					If atstream<>0 Then
 						For i=1 To atsize
 							byte=ReadByte(stream)
@@ -492,27 +492,27 @@ Function LoadMap(path$,pw$)
 	EndIf
 	
 	;Load Cached Items and Stuff (loadmap command)
-	For TXc.TXc=Each TXc
+	For tXc.TXc=Each TXc
 		;7 Player Item
-		If TXc\mode=7 Then
-			citem=SetItem(-1,TXc\typ,0,0,0,Int(TXc\value$))
+		If tXc\mode=7 Then
+			citem=SetItem(-1,tXc\typ,0,0,0,Int(tXc\value$))
 			If citem>-1 Then
 				StoreItem(citem,CLASS_UNIT,gPlayer)
 			EndIf
 		;8 Player Quickslot/Weapon/Ammo
-		ElseIf TXc\mode=8 Then
-			If TXc\typ<10 Then
-				inQuickslot(TXc\typ)=Int(TXc\value$)
-			ElseIf TXc\typ=10 Then
-				gCplayer\playerWeapon=Int(TXc\value$)
-			ElseIf TXc\typ=11 Then
-				gCplayer\playerAmmo=Int(TXc\value$)
+		ElseIf tXc\mode=8 Then
+			If tXc\typ<10 Then
+				inQuickslot(tXc\typ)=Int(tXc\value$)
+			ElseIf tXc\typ=10 Then
+				gCplayer\playerWeapon=Int(tXc\value$)
+			ElseIf tXc\typ=11 Then
+				gCplayer\playerAmmo=Int(tXc\value$)
 			EndIf
 		;9 Player State
-		ElseIf TXc\mode=9 Then
-			SetState(TXc\typ,TXc\parentClass,TXc\parentID)
-			If GetState(TXc\typ,TXc\parentClass,TXc\parentID)
-				Split$(TXc\stuff$,Chr$(191),15)
+		ElseIf tXc\mode=9 Then
+			SetState(tXc\typ,tXc\parentClass,tXc\parentID)
+			If GetState(tXc\typ,tXc\parentClass,tXc\parentID)
+				Split$(tXc\stuff$,Chr$(191),15)
 				tcState\x#=Float(splits(0))
 				tcState\y#=Float(splits(1))
 				tcState\z#=Float(splits(2))
@@ -528,7 +528,7 @@ Function LoadMap(path$,pw$)
 				LookState()
 			EndIf
 		EndIf
-		Delete TXc
+		Delete tXc
 	Next
 	
 	;Regions (positions and parents of items are set after creation)
@@ -596,7 +596,7 @@ Function LoadMapHeader(path$,image=1)
 	
 	;Main Header
 	in$=ReadLine(stream)
-	If left(in$,15)<>"### Stranded II" Then RuntimeError("Invalid Map! (Invalid Header)")
+	If Left(in$,15)<>"### Stranded II" Then RuntimeError("Invalid Map! (Invalid Header)")
 	ReadLine(stream)							;Version
 	sgDate$=ReadLine(stream)					;Date
 	sgTime$=ReadLine(stream)					;Time
@@ -661,8 +661,8 @@ End Function
 ;### LOAD SAVEGAMES
 Function LoadSavegames(loadfirst=1)
 	;Delete old
-	For TSg.TSg=Each TSg
-		Delete TSg
+	For tSg.TSg=Each TSg
+		Delete tSg
 	Next
 	;Find
 	Local dir=ReadDir(userFolders\saves$)
@@ -672,9 +672,9 @@ Function LoadSavegames(loadfirst=1)
 			file$=NextFile(dir)
 			If file$="" Then Exit
 			If FileType(userFolders\saves$+file$)=1 Then
-				If right(file$,4)=".sav" Then
-					TSg.TSg=New TSg
-					TSg\name$=left(file$,Len(file$)-4)
+				If Right(file$,4)=".sav" Then
+					tSg.TSg=New TSg
+					tSg\name$=Left(file$,Len(file$)-4)
 				EndIf
 			EndIf
 		Forever
@@ -685,8 +685,8 @@ Function LoadSavegames(loadfirst=1)
 	;Loadfirst
 	If loadfirst Then
 		If mapImage<>0 Then UIFreeImage mapImage:mapImage=0
-		For TSg.TSg=Each TSg
-			LoadMapHeader(userFolders\saves$+TSg\name$+".sav")
+		For tSg.TSg=Each TSg
+			LoadMapHeader(userFolders\saves$+tSg\name$+".sav")
 			inOpt(0)=1
 			inInput$(0)=""
 			Return
@@ -698,8 +698,8 @@ End Function
 ;### LOAD MAPS
 Function LoadMaps(loadfirst=1,mponly=0)
 	;Delete old
-	For TSg.TSg=Each TSg
-		Delete TSg
+	For tSg.TSg=Each TSg
+		Delete tSg
 	Next
 	;Find
 	Local dir=ReadDir("maps")
@@ -710,9 +710,9 @@ Function LoadMaps(loadfirst=1,mponly=0)
 			If file$="" Then Exit
 			;DebugLog file$
 			If FileType("maps\"+file$)=1 Then
-				If right(file$,3)=".s2" Then
-					TSg.TSg=New TSg
-					TSg\name$=left(file$,Len(file$)-3)
+				If Right(file$,3)=".s2" Then
+					tSg.TSg=New TSg
+					tSg\name$=Left(file$,Len(file$)-3)
 				EndIf
 			EndIf
 		Forever
@@ -722,27 +722,27 @@ Function LoadMaps(loadfirst=1,mponly=0)
 	EndIf
 	;Delete Maps which are no Multiplayer Maps
 	If mponly=1 Then
-		For TSg.TSg=Each TSg
-			LoadMapHeader("maps\"+TSg\name$+".s2",0)
+		For tSg.TSg=Each TSg
+			LoadMapHeader("maps\"+tSg\name$+".s2",0)
 			If sgMultiplayer=0 Then
-				Delete TSg
+				Delete tSg
 			EndIf
 		Next
 	ElseIf mponly=-1 Then
-		For TSg.TSg=Each TSg
-			LoadMapHeader("maps\"+TSg\name$+".s2",0)
+		For tSg.TSg=Each TSg
+			LoadMapHeader("maps\"+tSg\name$+".s2",0)
 			If sgMultiplayer=1 Then
-				Delete TSg
+				Delete tSg
 			EndIf
 		Next		
 	EndIf
 	;Loadfirst
 	If loadfirst Then
 		If mapImage<>0 Then UIFreeImage mapImage:mapImage=0
-		For TSg.TSg=Each TSg
-			LoadMapHeader("maps\"+TSg\name$+".s2")
+		For tSg.TSg=Each TSg
+			LoadMapHeader("maps\"+tSg\name$+".s2")
 			inOpt(0)=1
-			inWinMap$=TSg\name$
+			inWinMap$=tSg\name$
 			Return
 		Next
 	EndIf
@@ -787,52 +787,52 @@ Function LoadMapExtensions()
 					EndIf
 				;Timer 
 				Case "t"
-					TTimer.TTimer=New TTimer
-					TTimer\parentClass=tx\parentClass
-					TTimer\parentID=tx\parentID
+					tTimer.TTimer=New TTimer
+					tTimer\parentClass=tx\parentClass
+					tTimer\parentID=tx\parentID
 					Split(tx\value$,",",3)
-					TTimer\typ=splits$(0)
-					TTimer\duration=splits$(1)
-					TTimer\start=splits$(2)
-					TTimer\mode=splits$(3)
-					TTimer\scr$=tx\stuff$
+					tTimer\typ=splits$(0)
+					tTimer\duration=splits$(1)
+					tTimer\start=splits$(2)
+					tTimer\mode=splits$(3)
+					tTimer\scr$=tx\stuff$
 				;FRAP (free rotation and position)
 				Case "f"
-					TFrap.TFrap=New TFrap
-					TFrap\parentClass=tx\parentClass
-					TFrap\parentID=tx\parentID
+					tFrap.TFrap=New TFrap
+					tFrap\parentClass=tx\parentClass
+					tFrap\parentID=tx\parentID
 					Split(tx\value$,",",2)
-					TFrap\y#=Float(splits$(0))
-					TFrap\pitch#=Float(splits$(1))
-					TFrap\roll#=Float(splits$(2))
-					Select TFrap\parentClass
+					tFrap\y#=Float(splits$(0))
+					tFrap\pitch#=Float(splits$(1))
+					tFrap\roll#=Float(splits$(2))
+					Select tFrap\parentClass
 						;Object
 						Case CLASS_OBJECT
-							If ConObject(TFrap\parentID) Then
-								RotateEntity tcObject\h,TFrap\pitch#,EntityYaw(tcObject\h),TFrap\roll#
-								PositionEntity tcObject\h,EntityX(tcObject\h),TFrap\y#,EntityZ(tcObject\h)
+							If ConObject(tFrap\parentID) Then
+								RotateEntity tcObject\h,tFrap\pitch#,EntityYaw(tcObject\h),tFrap\roll#
+								PositionEntity tcObject\h,EntityX(tcObject\h),tFrap\y#,EntityZ(tcObject\h)
 								If tcObject\ch<>0 Then
-									RotateEntity tcObject\ch,TFrap\pitch#,EntityYaw(tcObject\h),TFrap\roll#
-									PositionEntity tcObject\ch,EntityX(tcObject\h),TFrap\y#,EntityZ(tcObject\h)
+									RotateEntity tcObject\ch,tFrap\pitch#,EntityYaw(tcObject\h),tFrap\roll#
+									PositionEntity tcObject\ch,EntityX(tcObject\h),tFrap\y#,EntityZ(tcObject\h)
 								EndIf
 							EndIf
 						;Unit
 						Case CLASS_UNIT
-							If ConUnit(TFrap\parentID) Then
-								PositionEntity tcUnit\h,EntityX(tcUnit\h),TFrap\y#,EntityZ(tcUnit\h)
+							If ConUnit(tFrap\parentID) Then
+								PositionEntity tcUnit\h,EntityX(tcUnit\h),tFrap\y#,EntityZ(tcUnit\h)
 							EndIf
 						;Item
 						Case CLASS_ITEM
-							If ConItem(TFrap\parentID) Then
-								PositionEntity tcItem\h,EntityX(tcItem\h),TFrap\y#,EntityZ(tcItem\h)
+							If ConItem(tFrap\parentID) Then
+								PositionEntity tcItem\h,EntityX(tcItem\h),tFrap\y#,EntityZ(tcItem\h)
 							EndIf
 					End Select
 				;Unit Path
 				Case "u"
-					TUp.TUp=New TUp
-					TUp\mode=tx\parentClass
-					TUp\info=tx\parentID
-					TUp\unit=Int(tx\value$)
+					tUp.TUp=New TUp
+					tUp\mode=tx\parentClass
+					tUp\info=tx\parentID
+					tUp\unit=Int(tx\value$)
 				;Freeze (Ice)
 				Case "i"
 					If tx\parentClass=CLASS_UNIT Then
@@ -845,14 +845,14 @@ Function LoadMapExtensions()
 					EndIf
 				;3D Texts
 				Case "t3d"	
-					T3D.T3D=New T3D
-					T3D\class=tx\parentClass
-					T3D\id=tx\parentID
-					T3D\txt$=tx\value$
+					t3D.T3D=New T3D
+					t3D\class=tx\parentClass
+					t3D\id=tx\parentID
+					t3D\txt$=tx\value$
 					Split(tx\stuff$,",",2)
-					T3D\typ=Int(splits$(0))
-					T3D\offset=Int(splits$(1))
-					T3D\range=Int(splits$(2))
+					t3D\typ=Int(splits$(0))
+					t3D\offset=Int(splits$(1))
+					t3D\range=Int(splits$(2))
 				;Last Time
 				Case "lasttime"
 					Split(tx\stuff$,",",2)
@@ -870,8 +870,8 @@ End Function
 ;Recent Stuff
 Function LoadRecent(add$="")
 	;Delete old
-	For TRecent.TRecent=Each TRecent
-		Delete TRecent
+	For tRecent.TRecent=Each TRecent
+		Delete tRecent
 	Next
 	Local update=0
 	Local limit=0
@@ -879,16 +879,16 @@ Function LoadRecent(add$="")
 	If file<>0 Then
 		;Add
 		If add$<>"" Then
-			TRecent.TRecent=New TRecent
-			TRecent\file$=add$
+			tRecent.TRecent=New TRecent
+			tRecent\file$=add$
 		EndIf
 		;Read
 		While Not Eof(file)
 			in$=ReadLine(file)
 			If in$<>"" Then
 				If in$<>add$ Then
-					TRecent.TRecent=New TRecent
-					TRecent\file$=in$
+					tRecent.TRecent=New TRecent
+					tRecent\file$=in$
 					limit=limit+1
 					If limit>=15 Then Exit
 				EndIf
@@ -899,8 +899,8 @@ Function LoadRecent(add$="")
 	Else
 		;Add
 		If add<>"" Then
-			TRecent.TRecent=New TRecent
-			TRecent\file$=add$
+			tRecent.TRecent=New TRecent
+			tRecent\file$=add$
 			update=1
 		EndIf
 	EndIf
@@ -909,9 +909,9 @@ Function LoadRecent(add$="")
 		limit=0
 		file=WriteFile(userFolders\config$+"recent.cache")
 		If file<>0 Then
-			For TRecent.TRecent=Each TRecent
+			For tRecent.TRecent=Each TRecent
 				limit=limit+1
-				WriteLine file,TRecent\file$
+				WriteLine file,tRecent\file$
 				If limit>=15 Then Exit
 			Next
 			CloseFile(file)

@@ -72,7 +72,7 @@ Function Game()
 	;Debug Hotkeys
 	If setDebug=1 Then
 		If KeyHit(67) Then setDebug=0:IfMsg("< debug off >",BMPF_YELLOW)	;F9  -> Debug Off
-		If KeyHit(68) Then ConDebugmenu()									;F10 -> Debug Menu
+		If KeyHit(68) Then ConDebugMenu()									;F10 -> Debug Menu
 		If KeyHit(87) Then GameCd():IfMsg("< change day >",BMPF_YELLOW)	;F11 -> Changeday
 	EndIf
 			
@@ -123,7 +123,7 @@ Function GameSimTick()
 	;Player Collision
 	If mMenu=0 Then
 		If gDrive=0 Then
-			If handle(gCplayer) Then
+			If Handle(gCplayer) Then
 				tcUnit.TUnit=gCplayer.TUnit
 				ColPlayer()
 			EndIf
@@ -133,7 +133,7 @@ Function GameSimTick()
 	;Teleport
 	If inTpforce>0 Then
 		inTpforce=inTpforce-1
-		If handle(gCplayer) Then
+		If Handle(gCplayer) Then
 			PositionEntity gCplayer\h,inTp#(0),inTp#(1),inTp#(2)
 		EndIf
 	EndIf

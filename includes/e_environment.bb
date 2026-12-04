@@ -34,9 +34,9 @@ Function EEnvironment(update=1)
 	ESkyCreate()
 	
 	;Lensflares
-	For TLensf.TLensf=Each TLensf
-		FreeEntity TLensf\h
-		Delete TLensf
+	For tLensf.TLensf=Each TLensf
+		FreeEntity tLensf\h
+		Delete tLensf
 	Next
 	If envLenspivot<>0 Then FreeEntity envLenspivot
 	envLenspivot=CreatePivot(cam)
@@ -93,7 +93,7 @@ Function EEnvironment(update=1)
 	inTgametime=gt
 	
 	;Weather: a kind of the climate of the map right away (weather.bb)
-	WeatherStart(weather,mapClimate,mapRainratio,mapSnowratio)
+	WeatherStart(weather,mapClimate,mapRainRatio,mapSnowRatio)
 	WeatherFallReset(weatherFall)
 	envCweather=WeatherOldNumber(weather)
 	SkyCloudsSetCover(skyClouds,weather\cover,True)
@@ -433,29 +433,29 @@ Function EEnvironmentUpdateWater(forced=0)
 					If setEffects>0 Then
 						;Smome
 						If setEffects=1 Then
-							For TWave.TWave=Each TWave
+							For tWave.TWave=Each TWave
 								If Rand(2)=1 Then
-									dist=EntityDistance(cam,TWave\h)
+									dist=EntityDistance(cam,tWave\h)
 									If dist<1000
 										If dist<300 Then
-											If dist<waveDistance# Then waveDistance#=dist:waveEntity=TWave\h
-											PAdd(TWave\x,0,TWave\z,P_WAVE,Rand(20,30),TWave\dir)
-										ElseIf EntityInView(TWave\h,cam) Then
-											PAdd(TWave\x,0,TWave\z,P_WAVE,Rand(20,30),TWave\dir)
+											If dist<waveDistance# Then waveDistance#=dist:waveEntity=tWave\h
+											PAdd(tWave\x,0,tWave\z,P_WAVE,Rand(20,30),tWave\dir)
+										ElseIf EntityInView(tWave\h,cam) Then
+											PAdd(tWave\x,0,tWave\z,P_WAVE,Rand(20,30),tWave\dir)
 										EndIf
 									EndIf
 								EndIf
 							Next
 						;Many
 						Else
-							For TWave.TWave=Each TWave
-								dist=EntityDistance(cam,TWave\h)
+							For tWave.TWave=Each TWave
+								dist=EntityDistance(cam,tWave\h)
 								If dist<1500
 									If dist<300 Then
-										If dist<waveDistance# Then waveDistance#=dist:waveEntity=TWave\h
-										PAdd(TWave\x,0,TWave\z,P_WAVE,Rand(20,30),TWave\dir)
-									ElseIf EntityInView(TWave\h,cam) Then
-										PAdd(TWave\x,0,TWave\z,P_WAVE,Rand(20,30),TWave\dir)
+										If dist<waveDistance# Then waveDistance#=dist:waveEntity=tWave\h
+										PAdd(tWave\x,0,tWave\z,P_WAVE,Rand(20,30),tWave\dir)
+									ElseIf EntityInView(tWave\h,cam) Then
+										PAdd(tWave\x,0,tWave\z,P_WAVE,Rand(20,30),tWave\dir)
 									EndIf
 								EndIf
 							Next
@@ -537,9 +537,9 @@ Function EEnvironmentSetupWater()
 	SetupWaterReflection()
 	
 	;The Wavematrix
-	For TWave.TWave=Each TWave
-		FreeEntity TWave\h
-		Delete TWave
+	For tWave.TWave=Each TWave
+		FreeEntity tWave\h
+		Delete tWave
 	Next
 	sizef=16
 	size=(terSize*WORLD_SIZE)/sizef
@@ -627,9 +627,9 @@ Function EEnvironmentSetupWater()
 			If envWavematrix(x,z)=1 Then
 				
 				;Create
-				TWave.TWave=New TWave
-				TWave\x#=-os+(x*sizef)+(sizef/2)
-				TWave\z#=-os+(z*sizef)+(sizef/2)
+				tWave.TWave=New TWave
+				tWave\x#=-os+(x*sizef)+(sizef/2)
+				tWave\z#=-os+(z*sizef)+(sizef/2)
 				
 				;c=CreateCube()
 				c=CreatePivot(sceneRoot)
@@ -637,14 +637,14 @@ Function EEnvironmentSetupWater()
 				;ScaleEntity c,3,20,15
 				;EntityColor c,0,0,255
 				HideEntity c
-				TWave\h=c
+				tWave\h=c
 				
 				;Direction
 				hdifa=0
 				hdifv#=0
 				For a=0 To 360 Step 30
 					RotateEntity c,0,a,0
-					PositionEntity c,TWave\x#,0,TWave\z#
+					PositionEntity c,tWave\x#,0,tWave\z#
 					MoveEntity c,0,0,8
 					h1#=TerrainFieldY(terrain,EntityX(c),EntityZ(c))
 					MoveEntity c,0,0,-(8*2)
@@ -657,24 +657,24 @@ Function EEnvironmentSetupWater()
 				If hdifv#<0. Then 
 					hdifa=hdifa+180
 				EndIf
-				PositionEntity c,TWave\x#,0,TWave\z#
+				PositionEntity c,tWave\x#,0,tWave\z#
 				RotateEntity c,0,hdifa,0
-				TWave\dir=hdifa
+				tWave\dir=hdifa
 				
 				cnt=cnt+1
 			EndIf
 		Next
 	Next
 	;Remove Waves in small Waters
-	For TWave.TWave=Each TWave
-		x=EntityX(TWave\h)
-		z=EntityZ(TWave\h)
+	For tWave.TWave=Each TWave
+		x=EntityX(tWave\h)
+		z=EntityZ(tWave\h)
 		free=0
 		;Scan
-		RotateEntity TWave\h,0,TWave\dir,0
+		RotateEntity tWave\h,0,tWave\dir,0
 		For i=0 To gameMinwavespace Step 10
-			MoveEntity TWave\h,0,0,-10
-			If ETery(EntityX(TWave\h),EntityZ(TWave\h))>0.0 Then
+			MoveEntity tWave\h,0,0,-10
+			If ETery(EntityX(tWave\h),EntityZ(tWave\h))>0.0 Then
 				free=1
 				Exit
 			EndIf
@@ -682,11 +682,11 @@ Function EEnvironmentSetupWater()
 		;Evaluate
 		If free=1 Then
 			;Free
-			FreeEntity TWave\h
-			Delete TWave
+			FreeEntity tWave\h
+			Delete tWave
 		Else
 			;Keep
-			PositionEntity TWave\h,x,0,z
+			PositionEntity tWave\h,x,0,z
 		EndIf
 	Next
 	;Free Arrays
@@ -749,9 +749,9 @@ Function EWeatherChanged()
 	Local old=envCweather
 	envCweather=WeatherOldNumber(weather)
 	If envCweather<>old And (envCweather=1 Or envCweather=2) Then
-		For TState.TState=Each TState
-			If TState\typ=STATE_FIRE Then
-				FreeState(TState\typ,TState\parentClass,TState\parentID)
+		For tState.TState=Each TState
+			If tState\typ=STATE_FIRE Then
+				FreeState(tState\typ,tState\parentClass,tState\parentID)
 			EndIf
 		Next
 	EndIf
@@ -761,7 +761,7 @@ End Function
 ;### A new climate (script): new weights, and a weather of the climate at once if the current one doesn't happen there
 Function EWeatherClimate(climate)
 	mapClimate=climate
-	WeatherClimateDefaults(weather,mapRainratio,mapSnowratio)
+	WeatherClimateDefaults(weather,mapRainRatio,mapSnowRatio)
 	If Not WeatherInClimate(weather,climate,weather\toKind) Then EWeatherSet(WeatherPick(weather,climate))
 End Function
 
@@ -793,8 +793,8 @@ Function EWeatherFall()
 			SFX(sfxThunder(Rand(0,2)))
 			If Rand(5)<>1 Then
 				PAdd(0,0,0,P_FLASH,Rnd(0.08,0.3),Rnd(0.5,1.3))
-				EntityColor tcp\h,255,255,255
-				EntityBlend tcp\h,3
+				EntityColor tcP\h,255,255,255
+				EntityBlend tcP\h,3
 			EndIf
 		EndIf
 	EndIf

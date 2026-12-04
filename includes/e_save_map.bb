@@ -135,21 +135,21 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	;Object
 	BmpfLoadscreen(s$(14),40)
 	c=0
-	For TObject.TObject=Each TObject:c=c+1:Next
+	For tObject.TObject=Each TObject:c=c+1:Next
 	WriteInt(stream,c)													;Count
-	For TObject.TObject=Each TObject
-		WriteInt(stream,TObject\id)										;ID
+	For tObject.TObject=Each TObject
+		WriteInt(stream,tObject\id)										;ID
 		If tfobject Then												;Typ
-			WriteShort(stream,TObject\typ)
+			WriteShort(stream,tObject\typ)
 		Else
-			WriteByte(stream,TObject\typ)
+			WriteByte(stream,tObject\typ)
 		EndIf
-		WriteFloat(stream,EntityX(TObject\h))							;X
-		WriteFloat(stream,EntityZ(TObject\h))							;Z
-		WriteFloat(stream,EntityYaw(TObject\h))							;Yaw
-		WriteFloat(stream,TObject\health#)								;Health
-		WriteFloat(stream,TObject\healthMax#)							;Health Max
-		WriteInt(stream,TObject\daytimer)								;Daytimer
+		WriteFloat(stream,EntityX(tObject\h))							;X
+		WriteFloat(stream,EntityZ(tObject\h))							;Z
+		WriteFloat(stream,EntityYaw(tObject\h))							;Yaw
+		WriteFloat(stream,tObject\health#)								;Health
+		WriteFloat(stream,tObject\healthMax#)							;Health Max
+		WriteInt(stream,tObject\daytimer)								;Daytimer
 	Next
 
 	;Unit
@@ -259,44 +259,44 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	BmpfLoadscreen(s$(18),92)
 	If sStates=1 Then
 		c=0
-		For TState.TState=Each TState:c=c+1:Next							
+		For tState.TState=Each TState:c=c+1:Next							
 		WriteInt(stream,c)													;Count
-		For TState.TState=Each TState
-			WriteByte(stream,TState\typ)									;Typ
-			WriteByte(stream,TState\parentClass)							;Parent Class
-			WriteInt(stream,TState\parentID)								;Parent ID
-			WriteFloat(stream,TState\x#)									;X
-			WriteFloat(stream,TState\y#)									;Y
-			WriteFloat(stream,TState\z#)									;Z
-			WriteFloat(stream,TState\fx#)									;FX
-			WriteFloat(stream,TState\fy#)									;FY
-			WriteFloat(stream,TState\fz#)									;FZ
-			WriteInt(stream,TState\value)									;Value
-			WriteFloat(stream,TState\valueF#)								;Value Float
-			WriteString(stream,TState\valueS$)								;Value String
+		For tState.TState=Each TState
+			WriteByte(stream,tState\typ)									;Typ
+			WriteByte(stream,tState\parentClass)							;Parent Class
+			WriteInt(stream,tState\parentID)								;Parent ID
+			WriteFloat(stream,tState\x#)									;X
+			WriteFloat(stream,tState\y#)									;Y
+			WriteFloat(stream,tState\z#)									;Z
+			WriteFloat(stream,tState\fx#)									;FX
+			WriteFloat(stream,tState\fy#)									;FY
+			WriteFloat(stream,tState\fz#)									;FZ
+			WriteInt(stream,tState\value)									;Value
+			WriteFloat(stream,tState\valueF#)								;Value Float
+			WriteString(stream,tState\valueS$)								;Value String
 		Next
 	Else
 		c=0
-		For TState.TState=Each TState
-			If TState\parentClass<>CLASS_UNIT Or TState\parentID<>1 Then
+		For tState.TState=Each TState
+			If tState\parentClass<>CLASS_UNIT Or tState\parentID<>1 Then
 				c=c+1
 			EndIf
 		Next
 		WriteInt(stream,c)													;Count
-		For TState.TState=Each TState
-			If TState\parentClass<>CLASS_UNIT Or TState\parentID<>1 Then
-				WriteByte(stream,TState\typ)								;Typ
-				WriteByte(stream,TState\parentClass)						;Parent Class
-				WriteInt(stream,TState\parentID)							;Parent ID
-				WriteFloat(stream,TState\x#)								;X
-				WriteFloat(stream,TState\y#)								;Y
-				WriteFloat(stream,TState\z#)								;Z
-				WriteFloat(stream,TState\fx#)								;FX
-				WriteFloat(stream,TState\fy#)								;FY
-				WriteFloat(stream,TState\fz#)								;FZ
-				WriteInt(stream,TState\value)								;Value
-				WriteFloat(stream,TState\valueF#)							;Value Float
-				WriteString(stream,TState\valueS$)							;Value String
+		For tState.TState=Each TState
+			If tState\parentClass<>CLASS_UNIT Or tState\parentID<>1 Then
+				WriteByte(stream,tState\typ)								;Typ
+				WriteByte(stream,tState\parentClass)						;Parent Class
+				WriteInt(stream,tState\parentID)							;Parent ID
+				WriteFloat(stream,tState\x#)								;X
+				WriteFloat(stream,tState\y#)								;Y
+				WriteFloat(stream,tState\z#)								;Z
+				WriteFloat(stream,tState\fx#)								;FX
+				WriteFloat(stream,tState\fy#)								;FY
+				WriteFloat(stream,tState\fz#)								;FZ
+				WriteInt(stream,tState\value)								;Value
+				WriteFloat(stream,tState\valueF#)							;Value Float
+				WriteString(stream,tState\valueS$)							;Value String
 			EndIf
 		Next		
 	EndIf
@@ -378,12 +378,12 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	
 	;Attachments
 	If mode$="map" Then
-		For TAt.TAt=Each TAt
-			If FileType(setRootdir$+"mods\"+setModdir$+"\"+TAt\path$)=1 Then
-				atstream=ReadFile(setRootdir$+"mods\"+setModdir$+"\"+TAt\path$)
+		For tAt.TAt=Each TAt
+			If FileType(setRootDir$+"mods\"+setModDir$+"\"+tAt\path$)=1 Then
+				atstream=ReadFile(setRootDir$+"mods\"+setModDir$+"\"+tAt\path$)
 				If atstream<>0 Then
-					WriteLine(stream,Strinv$(TAt\path$))
-					WriteInt(stream,FileSize(setRootdir$+"mods\"+setModdir$+"\"+TAt\path$))
+					WriteLine(stream,Strinv$(tAt\path$))
+					WriteInt(stream,FileSize(setRootDir$+"mods\"+setModDir$+"\"+tAt\path$))
 					While Not Eof(atstream)
 						byte=ReadByte(atstream)
 						byte=255-byte
@@ -479,16 +479,16 @@ Function SaveMapExtensions(mode$="",sItems=1)
 		tx\value$=WeatherSave(weather)
 	EndIf
 	;Timer 
-	For TTimer.TTimer=Each TTimer
+	For tTimer.TTimer=Each TTimer
 		tx.TX=New TX
 		tx\mode=6
 		tx\key$="t"
-		tx\parentClass=TTimer\parentClass
-		tx\parentID=TTimer\parentID
-		start=gt-TTimer\start
+		tx\parentClass=tTimer\parentClass
+		tx\parentID=tTimer\parentID
+		start=gt-tTimer\start
 		If start<0 Then start=0
-		tx\value$=TTimer\typ+","+TTimer\duration+","+start+","+TTimer\mode
-		tx\stuff$=TTimer\scr$	
+		tx\value$=tTimer\typ+","+tTimer\duration+","+start+","+tTimer\mode
+		tx\stuff$=tTimer\scr$	
 	Next
 	;Current Weapon/Ammo
 	If sItems=1 Then
@@ -502,33 +502,33 @@ Function SaveMapExtensions(mode$="",sItems=1)
 		EndIf
 	EndIf
 	;FRAPs (free rotation and position)
-	For TFrap.TFrap=Each TFrap
+	For tFrap.TFrap=Each TFrap
 		For c.TFrap=Each TFrap
-			If handle(TFrap)<>handle(c) Then
-				If TFrap\parentClass=c\parentClass Then
-					If TFrap\parentID=c\parentID Then
+			If Handle(tFrap)<>Handle(c) Then
+				If tFrap\parentClass=c\parentClass Then
+					If tFrap\parentID=c\parentID Then
 						Delete c
 					EndIf
 				EndIf
 			EndIf
 		Next
 	Next
-	For TFrap.TFrap=Each TFrap
+	For tFrap.TFrap=Each TFrap
 		tx.TX=New TX
 		tx\mode=6
 		tx\key$="f"
-		tx\parentClass=TFrap\parentClass
-		tx\parentID=TFrap\parentID
-		tx\value$=TFrap\y#+","+TFrap\pitch#+","+TFrap\roll#
+		tx\parentClass=tFrap\parentClass
+		tx\parentID=tFrap\parentID
+		tx\value$=tFrap\y#+","+tFrap\pitch#+","+tFrap\roll#
 	Next
 	;Unit Path
-	For TUp.TUp=Each TUp
+	For tUp.TUp=Each TUp
 		tx.TX=New TX
 		tx\mode=6
 		tx\key$="u"
-		tx\parentClass=TUp\mode
-		tx\parentID=TUp\info
-		tx\value$=TUp\unit
+		tx\parentClass=tUp\mode
+		tx\parentID=tUp\info
+		tx\value$=tUp\unit
 	Next
 	;Freezes (i for ice)
 	For tUnit.TUnit=Each TUnit
@@ -541,14 +541,14 @@ Function SaveMapExtensions(mode$="",sItems=1)
 		EndIf
 	Next
 	;3D Texts
-	For T3D.T3D=Each T3D
+	For t3D.T3D=Each T3D
 		tx.TX=New TX
 		tx\mode=6
 		tx\key$="t3d"
-		tx\value$=T3D\txt$
-		tx\stuff$=T3D\typ+","+T3D\offset+","+T3D\range
-		tx\parentClass=T3D\class
-		tx\parentID=T3D\id
+		tx\value$=t3D\txt$
+		tx\stuff$=t3D\typ+","+t3D\offset+","+t3D\range
+		tx\parentClass=t3D\class
+		tx\parentID=t3D\id
 	Next
 	;Last Time
 	tx.TX=New TX

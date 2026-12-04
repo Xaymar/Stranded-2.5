@@ -16,24 +16,24 @@ Function LoadStrings()
 	While Not Eof(stream)
 		in$=ReadLine(stream)
 		equal=Instr(in$,"=")
-		If left(in$,1)="#" Then equal=0
+		If Left(in$,1)="#" Then equal=0
 		If equal>0 Then
-			var$=Trim(left(in$,equal-1))
+			var$=Trim(Left(in$,equal-1))
 			val$=Mid(in$,equal+1,-1)
-			Select left(var$,1)
+			Select Left(var$,1)
 				Case "0"
 					If Int(var$)<0 Or Int(var$)>50 Then
 						RuntimeError "Invalid String ID '"+var$+"'
 					EndIf
 					s$(Int(var$))=val$
 				Case "m"
-					var$=right(var$,3)
+					var$=Right(var$,3)
 					If Int(var$)<0 Or Int(var$)>250 Then
 						RuntimeError "Invalid String ID '"+var$+"'
 					EndIf
 					sm$(Int(var$))=val$
 				Case "e"
-					var$=right(var$,3)
+					var$=Right(var$,3)
 					If Int(var$)<0 Or Int(var$)>300 Then
 						RuntimeError "Invalid String ID '"+var$+"'
 					EndIf

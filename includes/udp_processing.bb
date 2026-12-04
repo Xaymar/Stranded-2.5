@@ -137,9 +137,9 @@ Function UDPProcess(p.TUDPIpq)
 							EndIf
 						Next
 						If udpHost=1 Then
-							For TUDPCon.TUDPCon=Each TUDPCon
-								If TUDPCon\ip<>ip And TUDPCon\port<>port Then
-									UDPSend(TUDPCon\ip,TUDPCon\port,100,1)
+							For tUDPCon.TUDPCon=Each TUDPCon
+								If tUDPCon\ip<>ip And tUDPCon\port<>port Then
+									UDPSend(tUDPCon\ip,tUDPCon\port,100,1)
 									UDPWByte(1)
 									UDPWByte(playerid)
 									UDPWTxt(msg$)

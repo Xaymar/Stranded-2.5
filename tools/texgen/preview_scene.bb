@@ -7,7 +7,7 @@ SetBuffer BackBuffer()
 Local args$ = CommandLine$()
 Local p1 = Instr(args$, " ")
 Local p2 = Instr(args$, " ", p1 + 1)
-Local dir$ = left$(args$, p1 - 1)
+Local dir$ = Left$(args$, p1 - 1)
 Local outdir$ = Mid$(args$, p1 + 1, p2 - p1 - 1)
 Local list$ = Mid$(args$, p2 + 1)
 Const UNITS# = 10.0 ; units per metre
@@ -51,9 +51,9 @@ EntityLighting mesh, 1
 While list$ <> ""
 	Local c = Instr(list$, ",")
 	Local item$
-	If c = 0 Then item$ = list$ : list$ = "" Else item$ = left$(list$, c - 1) : list$ = Mid$(list$, c + 1)
+	If c = 0 Then item$ = list$ : list$ = "" Else item$ = Left$(list$, c - 1) : list$ = Mid$(list$, c + 1)
 	Local k = Instr(item$, ":")
-	Local name$ = left$(item$, k - 1)
+	Local name$ = Left$(item$, k - 1)
 	Local tile# = Float(Mid$(item$, k + 1))
 	Local tn = LoadTexture(dir$ + name$ + "_normal.dds", 1)
 	Local td = LoadTexture(dir$ + name$ + "_diffuse.dds", 1)

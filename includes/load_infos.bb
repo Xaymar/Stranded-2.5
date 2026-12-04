@@ -33,7 +33,7 @@ Function LoadInfos()
 	If dir=0 Then RuntimeError("Unable to read sys dir")
 	Repeat
 		file$=NextFile(dir)
-		If left(file$,5)="infos" And Lower(right(file$,4))=".inf" Then
+		If Left(file$,5)="infos" And Lower(Right(file$,4))=".inf" Then
 			
 			stream=ReadFile("sys\"+file$)
 			If stream=0 Then RuntimeError("Unable to read sys\"+file$)
@@ -41,9 +41,9 @@ Function LoadInfos()
 			While Not Eof(stream)
 				in$=ReadLine(stream)
 				equal=Instr(in$,"=")
-				If left(in$,1)="#" Then equal=0
+				If Left(in$,1)="#" Then equal=0
 				If equal>0 Then
-					var$=Trim(left(in$,equal-1))
+					var$=Trim(Left(in$,equal-1))
 					val$=Trimspace(Mid(in$,equal+1,-1))
 					Select var$
 						Case "id"

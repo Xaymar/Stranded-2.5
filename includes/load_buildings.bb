@@ -16,7 +16,7 @@ Function LoadBuildings()
 	If dir=0 Then RuntimeError("Unable to read sys dir")
 	Repeat
 		file$=NextFile(dir)
-		If left(file$,9)="buildings" And Lower(right(file$,4))=".inf" Then
+		If Left(file$,9)="buildings" And Lower(Right(file$,4))=".inf" Then
 
 			stream=ReadFile("sys\"+file$)
 			If stream=0 Then RuntimeError("Unable to read sys\"+file$)
@@ -24,53 +24,53 @@ Function LoadBuildings()
 			While Not Eof(stream)
 				in$=ReadLine(stream)
 				equal=Instr(in$,"=")
-				If left(in$,1)="#" Then equal=0
+				If Left(in$,1)="#" Then equal=0
 				If equal>0 Then
-					var$=Trim(left(in$,equal-1))
+					var$=Trim(Left(in$,equal-1))
 					val$=Trimspace(Mid(in$,equal+1,-1))
 					Select var$
 						Case "name" ;Skip (for Editor)
 						Case "id"
 							tBuiSerial=tBuiSerial+1
 							i=Int(val$)
-							For TBui.TBui=Each TBui
-								If TBui\mode=2 Then
-									If TBui\id=i Then
+							For tBui.TBui=Each TBui
+								If tBui\mode=2 Then
+									If tBui\id=i Then
 										RuntimeError("Building with ID "+i+" is already defined!")
 									EndIf
 								EndIf
 							Next
-							TBui.TBui=New TBui
-							TBui\id=i
-							TBui\mode=2
+							tBui.TBui=New TBui
+							tBui\id=i
+							tBui\mode=2
 						Case "const" ConstSet(val$,i)
 						
 						Case "objectid"
 							If HaTypeexists(CLASS_OBJECT,Int(val$)) Then
-								For TBui.TBui=Each TBui
-									If TBui\mode=2 Then
-										If TBui\id=i Then
-											TBui\typ=Int(val$)
+								For tBui.TBui=Each TBui
+									If tBui\mode=2 Then
+										If tBui\id=i Then
+											tBui\typ=Int(val$)
 											Exit
 										EndIf
 									EndIf
 								Next
 							Else
-								RuntimeError("Invalid OBJECT ID for BUILDING ("+TBui\typ+")")
+								RuntimeError("Invalid OBJECT ID for BUILDING ("+tBui\typ+")")
 							EndIf
 							
 						Case "unitid"
 							If HaTypeexists(CLASS_UNIT,Int(val$)) Then
-								For TBui.TBui=Each TBui
-									If TBui\mode=2 Then
-										If TBui\id=i Then
-											TBui\typ=-Int(val$)
+								For tBui.TBui=Each TBui
+									If tBui\mode=2 Then
+										If tBui\id=i Then
+											tBui\typ=-Int(val$)
 											Exit
 										EndIf
 									EndIf
 								Next
 							Else
-								RuntimeError("Invalid UNIT ID for BUILDING ("+TBui\typ+")")
+								RuntimeError("Invalid UNIT ID for BUILDING ("+tBui\typ+")")
 							EndIf
 							
 						Case "buildspace"
@@ -86,79 +86,79 @@ Function LoadBuildings()
 								Case "at object" typ=6
 								Default RuntimeError "Invalid BUILDSPACE for BUILDING '"+val$+"'"
 							End Select
-							For TBui.TBui=Each TBui
-								If TBui\mode=1 Then
-									If TBui\id=i Then
-										TBui\typ=typ
+							For tBui.TBui=Each TBui
+								If tBui\mode=1 Then
+									If tBui\id=i Then
+										tBui\typ=typ
 										set=1
 										Exit
 									EndIf
 								EndIf
 							Next
 							If set=0 Then
-								TBui.TBui=New TBui
-								TBui\mode=1
-								TBui\id=i
-								TBui\typ=typ
+								tBui.TBui=New TBui
+								tBui\mode=1
+								tBui\id=i
+								tBui\typ=typ
 							EndIf
 						
 						Case "buildingsite"
 							If HaTypeexists(CLASS_OBJECT,Int(val$)) Then
-								For TBui.TBui=Each TBui
-									If TBui\mode=4 Then
-										If TBui\id=i Then
-											TBui\typ=Int(val$)
+								For tBui.TBui=Each TBui
+									If tBui\mode=4 Then
+										If tBui\id=i Then
+											tBui\typ=Int(val$)
 											set=1
 											Exit
 										EndIf
 									EndIf
 								Next
 								If set=0 Then
-									TBui.TBui=New TBui
-									TBui\mode=4
-									TBui\id=i
-									TBui\typ=Int(val$)
+									tBui.TBui=New TBui
+									tBui\mode=4
+									tBui\id=i
+									tBui\typ=Int(val$)
 								EndIf
 							Else
-								RuntimeError("Invalid OBJECT ID for BUILDING buildplace ("+TBui\typ+")")
+								RuntimeError("Invalid OBJECT ID for BUILDING buildplace ("+tBui\typ+")")
 							EndIf
 
 						
 						Case "req"
-							TBui.TBui=New TBui
-							TBui\id=i
-							TBui\mode=0
+							tBui.TBui=New TBui
+							tBui\id=i
+							tBui\mode=0
 							Split$(val$,",",1)
 							;Typ
-							TBui\typ=Int(Trim(splits$(0)))
-							If HaTypeexists(CLASS_ITEM,TBui\typ)=0 Then
-								RuntimeError("Invalid REQ ITEM ID for BUILDING ("+TBui\typ+")")
+							tBui\typ=Int(Trim(splits$(0)))
+							If HaTypeexists(CLASS_ITEM,tBui\typ)=0 Then
+								RuntimeError("Invalid REQ ITEM ID for BUILDING ("+tBui\typ+")")
 							EndIf
 							;Count
 							splits$(1)=Trim(splits$(1))
 							If Int(splits$(1))<=0 Then splits$(1)=1
-							TBui\count=Int(splits$(1))
+							tBui\count=Int(splits$(1))
 							
 						Case "atobject"
 							If HaTypeexists(CLASS_OBJECT,Int(val$)) Then
-								TBui.TBui=New TBui
-								TBui\id=i
-								TBui\mode=3
-								TBui\typ=Int(val$)
+								tBui.TBui=New TBui
+								tBui\id=i
+								tBui\mode=3
+								tBui\typ=Int(val$)
 							Else
-								RuntimeError("Invalid AT OBJECT ID for BUILDING ("+TBui\typ+")")
+								RuntimeError("Invalid AT OBJECT ID for BUILDING ("+tBui\typ+")")
 							EndIf
 							
 						Case "script"
 							If val$="start" Then
-								For TBui.TBui=Each TBui
-									If TBui\mode=2 And TBui\id=i Then
+								For tBui.TBui=Each TBui
+									If tBui\mode=2 And tBui\id=i Then
 										While Not Eof(stream)
 											val$=ReadLine(stream)
 											If val$="script=end" Then
 												Exit
 											Else
-												TBui\script$=TBui\script$+Trim(val$)+Chr$(166)
+												tBui\script$=tBui\script$+Trim(val$)+Chr$(166)
 											EndIf
 										Wend
 										Exit
@@ -167,7 +167,7 @@ Function LoadBuildings()
 							EndIf
 							
 						Case "group"
-							TBui\group=GroupSet$(CLASS_UNIT,val$)
+							tBui\group=GroupSet$(CLASS_UNIT,val$)
 						
 						Default RuntimeError "Invalid BUILDING Property '"+var$+"'"
 					End Select

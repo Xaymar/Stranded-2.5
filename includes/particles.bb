@@ -156,7 +156,7 @@ Function PAdd(x#,y#,z#,typ,size#=1.,a#=1.)
 			tp\a#=a#
 			EntityBlend tp\h,3
 			EntityRadius tp\h,2
-			EntityType tp\h,WORLD_UNITCOL
+			EntityType tp\h,WORLD_UNIT_COL
 			
 		;22 Splatter
 		Case P_SPLATTER
@@ -190,7 +190,7 @@ Function PAdd(x#,y#,z#,typ,size#=1.,a#=1.)
 			tp\fz#=Rnd(-2,2)
 			tp\a#=a#
 			EntityRadius tp\h,2
-			EntityType tp\h,WORLD_UNITCOL
+			EntityType tp\h,WORLD_UNIT_COL
 			tp\fadeIn#=Rnd(-35,35)
 			
 		;25 Puddle
@@ -407,7 +407,7 @@ Function PAdd(x#,y#,z#,typ,size#=1.,a#=1.)
 		End Select
 	EndIf
 	
-	tcp.TP=tp
+	tcP.TP=tp
 End Function
 
 ;### Particle Add (2D)
@@ -440,7 +440,7 @@ Function PAdd2D(x,y,typ,size#=0)
 		Case P2_D_CDOT
 			;Created with p_combine Function
 	End Select
-	tcp.TP=tp
+	tcP.TP=tp
 	Return 1
 End Function
 
@@ -684,12 +684,12 @@ Function PUpdate()
 						If Rand(3)=1 Then
 							PAdd(EntityX(tp\h),0,EntityZ(tp\h),P_PUDDLE,Rnd(3,5),Rnd(0.3,0.5))
 							If tp\frame<>0 Then
-								EntityColor tcp\h,tp\r#,tp\g#,tp\b#
+								EntityColor tcP\h,tp\r#,tp\g#,tp\b#
 							EndIf
 						EndIf
 					Else
 						PAdd(EntityX(tp\h),0,EntityZ(tp\h),P_PUDDLE,Rnd(4,10),Rnd(0.5,0.8))
-						EntityColor tcp\h,tp\r#,tp\g#,tp\b#
+						EntityColor tcP\h,tp\r#,tp\g#,tp\b#
 					EndIf
 					FreeEntity tp\h
 					Delete tp
@@ -721,9 +721,9 @@ Function PUpdate()
 				If tp\a#<0.0 Or tp\size#<0.0 Then
 					If Rand(3)=1 Then
 						PAdd(EntityX(tp\h),EntityY(tp\h),EntityZ(tp\h),P_SMOKE,Rnd(3,5),Rnd(0.1,0.3))
-						tcp\r#=0.002
-						tcp\fx#=Rnd(0.1,0.2)
-						tcp\fy#=Rnd(0.4,0.6)
+						tcP\r#=0.002
+						tcP\fx#=Rnd(0.1,0.2)
+						tcP\fy#=Rnd(0.4,0.6)
 					EndIf
 					FreeEntity tp\h
 					Delete tp
@@ -1221,12 +1221,12 @@ Function PExplosion(x#,y#,z#,size#)
 	;Fire/Smoke Sprites
 	For i=1 To 10
 		PAdd(x#+Rnd(-size#*5.,size#*5.),y#+Rnd(size#*3.),z#+Rnd(-size#*3.,size#*3.),P_SMOKE,Rnd(10,30),Rnd(0.9,1.5))
-		EntityColor tcp\h,255,Rand(50,200),0
-		EntityBlend tcp\h,3
-		tcp\a#=tcp\fadeIn#
-		tcp\fadeIn#=0
+		EntityColor tcP\h,255,Rand(50,200),0
+		EntityBlend tcP\h,3
+		tcP\a#=tcP\fadeIn#
+		tcP\fadeIn#=0
 		If Rand(4)<>1 Then
-			EntityAlpha tcp\h,tcp\a#
+			EntityAlpha tcP\h,tcP\a#
 			PAdd(x#+Rnd(-size#*3.,size#*3.),y#+Rnd(size#,size#*3.),z#+Rnd(-size#*3.,size#*3.),P_SMOKE,Rnd(10,30),Rnd(0.9,1.5))
 		EndIf
 	Next
@@ -1350,8 +1350,8 @@ Function PProjectile(oldh,typ,parentClass,parentID)
 	;Setup Particle
 	tmpPh=h
 	PAdd(0,0,0,P_STUCK,1.,dItemAlpha#(typ))
-	tcp\age=parentClass
-	tcp\timer=parentID
+	tcP\age=parentClass
+	tcP\timer=parentID
 End Function
 
 

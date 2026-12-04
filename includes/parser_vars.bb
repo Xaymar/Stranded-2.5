@@ -157,7 +157,7 @@ End Function
 ;Cache Varname to p_varname$
 ;Return Operator
 Function VarParse$()
-	pVarname$=""
+	pVarName$=""
 	Local start=pP+1
 	Local equal=0
 	Local s
@@ -196,11 +196,11 @@ Function VarParse$()
 	Next
 	If equal=0 Then
 		ParseError("expect","variable assignment (=,+=,++,-=,--)")
-		pVarname$=""
+		pVarName$=""
 		Return ""
 	Else
 		;Get Name
-		pVarname$=Trim(Mid(pL$,start,equal-start))
+		pVarName$=Trim(Mid(pL$,start,equal-start))
 		pP=pP+Len(op$)
 		Return op$
 	EndIf
@@ -209,7 +209,7 @@ End Function
 
 ;### Var Extract
 Function VarExtract()
-	pVarname$=""
+	pVarName$=""
 	Local start=pP
 	Local gotdollar=0
 	Local s
@@ -269,7 +269,7 @@ Function VarRep$(txt$)
 			If var$="$" Then ParseError("$ without variable")
 			;Replace
 			If pos>1 Then
-				txtl$=left(txt$,pos-1)
+				txtl$=Left(txt$,pos-1)
 			Else
 				txtl$=""
 			EndIf
@@ -278,7 +278,7 @@ Function VarRep$(txt$)
 		Else
 			;Remove \
 			If pos>2 Then
-				txtl$=left(txt$,pos-2)
+				txtl$=Left(txt$,pos-2)
 			Else
 				txtl$=""
 			EndIf
@@ -300,7 +300,7 @@ Function VarModify$(name$,value$)
 	Local t1
 	Local t2
 	;-- = +
-	If left(value$,2)="--" Then
+	If Left(value$,2)="--" Then
 		value$=Mid(value$,3,-1)
 	EndIf
 	;Scan Local
@@ -348,7 +348,7 @@ End Function
 
 ;### Var Temp
 Function VarTemp(var$)
-	If left(var$,1)="$" Then
+	If Left(var$,1)="$" Then
 		var$=Mid(var$,2,-1)
 	EndIf
 	;Scan Local
@@ -380,7 +380,7 @@ End Function
 
 ;### Var Local
 Function VarLocal(var$)
-	If left(var$,1)="$" Then
+	If Left(var$,1)="$" Then
 		var$=Mid(var$,2,-1)
 	EndIf
 	;Scan Global
@@ -532,61 +532,61 @@ End Function
 Function DefvarSet(class,typ)
 	If splits$(0)="" Then RuntimeError("Invalid Def VAR definition (missing var name)")
 	If splits$(1)="" Then splits$(1)=splits$(0)
-	TDefvar.TDefvar=New TDefvar
-	TDefvar\class=class
-	TDefvar\typ=typ
-	TDefvar\key$=splits$(0)
-	TDefvar\descr$=splits$(1)
-	TDefvar\defaultval=splits$(2) ;Int(splits$(2))
-	TDefvar\isglobal=Int(splits$(3))
+	tDefvar.TDefvar=New TDefvar
+	tDefvar\class=class
+	tDefvar\typ=typ
+	tDefvar\key$=splits$(0)
+	tDefvar\descr$=splits$(1)
+	tDefvar\defaultval=splits$(2) ;Int(splits$(2))
+	tDefvar\isglobal=Int(splits$(3))
 End Function
 
 
 ;### Set all Def Vars on Start
 Function DefvarIni()
-	For TDefvar.TDefvar=Each TDefvar
-		Select TDefvar\class
+	For tDefvar.TDefvar=Each TDefvar
+		Select tDefvar\class
 			;Object
 			Case CLASS_OBJECT
-				For TObject.TObject=Each TObject
-					If TObject\typ=TDefvar\typ Then
-						If TDefvar\isglobal=0 Then
-							DefvarIniLocal(CLASS_OBJECT,TObject\id,TDefvar\key$,TDefvar\defaultval)
+				For tObject.TObject=Each TObject
+					If tObject\typ=tDefvar\typ Then
+						If tDefvar\isglobal=0 Then
+							DefvarIniLocal(CLASS_OBJECT,tObject\id,tDefvar\key$,tDefvar\defaultval)
 						Else
-							DefvarIniGlobal(TDefvar\key$,TDefvar\defaultval)
+							DefvarIniGlobal(tDefvar\key$,tDefvar\defaultval)
 						EndIf
 					EndIf
 				Next
 			;Unit
 			Case CLASS_UNIT
 				For tUnit.TUnit=Each TUnit
-					If tUnit\typ=TDefvar\typ Then
-						If TDefvar\isglobal=0 Then
-							DefvarIniLocal(CLASS_UNIT,tUnit\id,TDefvar\key$,TDefvar\defaultval)
+					If tUnit\typ=tDefvar\typ Then
+						If tDefvar\isglobal=0 Then
+							DefvarIniLocal(CLASS_UNIT,tUnit\id,tDefvar\key$,tDefvar\defaultval)
 						Else
-							DefvarIniGlobal(TDefvar\key$,TDefvar\defaultval)
+							DefvarIniGlobal(tDefvar\key$,tDefvar\defaultval)
 						EndIf
 					EndIf
 				Next
 			;Item
 			Case CLASS_ITEM
 				For tItem.TItem=Each TItem
-					If tItem\typ=TDefvar\typ Then
-						If TDefvar\isglobal=0 Then
-							DefvarIniLocal(CLASS_ITEM,tItem\id,TDefvar\key$,TDefvar\defaultval)
+					If tItem\typ=tDefvar\typ Then
+						If tDefvar\isglobal=0 Then
+							DefvarIniLocal(CLASS_ITEM,tItem\id,tDefvar\key$,tDefvar\defaultval)
 						Else
-							DefvarIniGlobal(TDefvar\key$,TDefvar\defaultval)
+							DefvarIniGlobal(tDefvar\key$,tDefvar\defaultval)
 						EndIf
 					EndIf
 				Next
 			;Info
 			Case CLASS_INFO
 				For tInfo.TInfo=Each TInfo
-					If tInfo\typ=TDefvar\typ Then
-						If TDefvar\isglobal=0 Then
-							DefvarIniLocal(CLASS_INFO,tInfo\id,TDefvar\key$,TDefvar\defaultval)
+					If tInfo\typ=tDefvar\typ Then
+						If tDefvar\isglobal=0 Then
+							DefvarIniLocal(CLASS_INFO,tInfo\id,tDefvar\key$,tDefvar\defaultval)
 						Else
-							DefvarIniGlobal(TDefvar\key$,TDefvar\defaultval)
+							DefvarIniGlobal(tDefvar\key$,tDefvar\defaultval)
 						EndIf
 					EndIf
 				Next
@@ -635,13 +635,13 @@ End Function
 
 ;### Create Defvars for one Object
 Function DefvarOncreate(class,id,typ)
-	For TDefvar.TDefvar=Each TDefvar
-		If TDefvar\class=class Then
-			If TDefvar\typ=typ Then
-				If TDefvar\isglobal=0 Then
-					DefvarIniLocal(class,id,TDefvar\key$,TDefvar\defaultval)
+	For tDefvar.TDefvar=Each TDefvar
+		If tDefvar\class=class Then
+			If tDefvar\typ=typ Then
+				If tDefvar\isglobal=0 Then
+					DefvarIniLocal(class,id,tDefvar\key$,tDefvar\defaultval)
 				Else
-					DefvarIniGlobal(TDefvar\key$,TDefvar\defaultval)
+					DefvarIniGlobal(tDefvar\key$,tDefvar\defaultval)
 				EndIf
 			EndIf
 		EndIf
@@ -651,25 +651,25 @@ End Function
 
 ;### Const Set
 Function ConstSet(n$,v)
-	If left(n$,1)="#" Then n$=Mid(n$,2,-1)
+	If Left(n$,1)="#" Then n$=Mid(n$,2,-1)
 	If n$<>"" Then
-		For TConst.TConst=Each TConst
-			If TConst\name$=n$ Then
-				TConst\value=v
+		For tConst.TConst=Each TConst
+			If tConst\name$=n$ Then
+				tConst\value=v
 				Return
 			EndIf
 		Next
-		TConst.TConst=New TConst
-		TConst\name$=n$
-		TConst\value=v
+		tConst.TConst=New TConst
+		tConst\name$=n$
+		tConst\value=v
 	EndIf
 End Function
 
 ;### Const Get
 Function ConstGet(n$)
-	For TConst.TConst=Each TConst
-		If TConst\name$=n$ Then
-			tmpConstv=TConst\value
+	For tConst.TConst=Each TConst
+		If tConst\name$=n$ Then
+			tmpConstv=tConst\value
 			Return 1
 		EndIf
 	Next

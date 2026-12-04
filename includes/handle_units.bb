@@ -180,9 +180,9 @@ Function DrawUnit()
 		;Free Rotation and Position
 		If KeyHit(57) Then
 			found=0
-			For TFrap.TFrap=Each TFrap
-				If TFrap\parentClass=CLASS_UNIT Then
-					If TFrap\parentID=tUnit\id Then
+			For tFrap.TFrap=Each TFrap
+				If tFrap\parentClass=CLASS_UNIT Then
+					If tFrap\parentID=tUnit\id Then
 						found=1
 						Exit
 					EndIf
@@ -190,12 +190,12 @@ Function DrawUnit()
 			Next
 			;New FRAP
 			If found=0 Then
-				TFrap.TFrap=New TFrap
-				TFrap\parentClass=CLASS_UNIT
-				TFrap\parentID=tUnit\id
-				TFrap\y#=EntityY(tUnit\h)
-				TFrap\pitch#=0.
-				TFrap\roll#=0.
+				tFrap.TFrap=New TFrap
+				tFrap\parentClass=CLASS_UNIT
+				tFrap\parentID=tUnit\id
+				tFrap\y#=EntityY(tUnit\h)
+				tFrap\pitch#=0.
+				tFrap\roll#=0.
 				inFraph=tUnit\h
 			;Existing FRAP
 			Else
@@ -241,7 +241,7 @@ Function UseUnit(id)
 			
 			;Behaviour based Actions / Looting
 			If pSkipevent=0 Then
-				If handle(tUnit)<>0 Then
+				If Handle(tUnit)<>0 Then
 					;Loot when dead
 					If tUnit\health#<=0. Then
 						IfExchange(CLASS_UNIT,id)
@@ -320,7 +320,7 @@ Function HurtUnit(damage#,kill=0,pickcords=0)
 	;Player? Redscreen
 	If tcUnit\id=gPlayer Then
 		PAdd(0,0,0,P_FLASH,0.06,0.75)
-		EntityColor tcp\h,255,0,0
+		EntityColor tcP\h,255,0,0
 	EndIf
 	;Kill?
 	If tcUnit\health#<=0 Or kill=1 Then
@@ -408,7 +408,7 @@ Function KillUnit()
 		tmpKillmodel=tmpKillpivot
 		ParseKillAdd(tmpKillclass,tmpKillid,tmpKillmodel)
 		;Play Death Animation
-		If handle(tKill)<>0 Then
+		If Handle(tKill)<>0 Then
 			tKill\freeze=0
 			If tKill\ani<>dUnitAniDie(tKill\typ,1) Then
 				tKill\ani=dUnitAniDie(tKill\typ,1)
@@ -421,15 +421,15 @@ Function KillUnit()
 		EndIf
 		tmpKill=1
 	EndIf
-	If handle(tKill)<>0 Then
+	If Handle(tKill)<>0 Then
 		;Modify Collision
 		EntityType tKill\h,0
 		EntityPickMode tKill\mh,2,1
 		;States
-		For TState.TState=Each TState
-			If TState\parentClass=CLASS_UNIT Then
-				If TState\parentID=tKill\id Then
-					FreeState(TState\typ,CLASS_UNIT,tKill\id)
+		For tState.TState=Each TState
+			If tState\parentClass=CLASS_UNIT Then
+				If tState\parentID=tKill\id Then
+					FreeState(tState\typ,CLASS_UNIT,tKill\id)
 				EndIf
 			EndIf
 		Next
@@ -467,10 +467,10 @@ End Function
 ;### Spawn Items at Unit
 Function SpawnUnitItems(unitid,unittyp)
 	;Spawn
-	For TFind.TFind=Each TFind
-		If TFind\class=CLASS_UNIT Then
-			If TFind\parent=unittyp Then
-				id=SetItem(-1,TFind\typ,0,0,0,TFind\max)
+	For tFind.TFind=Each TFind
+		If tFind\class=CLASS_UNIT Then
+			If tFind\parent=unittyp Then
+				id=SetItem(-1,tFind\typ,0,0,0,tFind\max)
 				If id<>0 Then
 					StoreItem(id,CLASS_UNIT,unitid)
 				EndIf
@@ -735,10 +735,10 @@ Function FrapUnit()
 	EndIf
 	
 	;Update FRAP Data
-	For TFrap.TFrap=Each TFrap
-		If TFrap\parentClass=CLASS_UNIT Then
-			If TFrap\parentID=tUnit\id Then
-				TFrap\y#=EntityY(tUnit\h)
+	For tFrap.TFrap=Each TFrap
+		If tFrap\parentClass=CLASS_UNIT Then
+			If tFrap\parentID=tUnit\id Then
+				tFrap\y#=EntityY(tUnit\h)
 				;Tfrap\pitch#=EntityPitch(Tunit\h)
 				;Tfrap\roll#=EntityRoll(Tunit\h)
 				Exit
@@ -771,17 +771,17 @@ End Function
 Function UnitSpeed#()
 	Local speed#=dUnitSpeed#(tcUnit\typ)
 	If tcUnit\states=1 Then
-		For TState.TState=Each TState
-			If TState\typ<=STATE_COUNT_MAX Then
-				If TState\parentClass=CLASS_UNIT Then
-					If TState\parentID=tcUnit\id Then
-						If dStateA(TState\typ) Then
-							Select TState\typ
+		For tState.TState=Each TState
+			If tState\typ<=STATE_COUNT_MAX Then
+				If tState\parentClass=CLASS_UNIT Then
+					If tState\parentID=tcUnit\id Then
+						If dStateA(tState\typ) Then
+							Select tState\typ
 								Case STATE_FROSTBITE speed#=speed#*0.5
 								Case STATE_FRACTURE speed#=speed#*0.5
 								Case STATE_ELECTROSHOCK speed#=speed#*0.5
-								Case STATE_BLOODRUSH speed#=speed#*TState\valueF#
-								Case STATE_SPEEDMOD speed#=TState\valueF# 
+								Case STATE_BLOODRUSH speed#=speed#*tState\valueF#
+								Case STATE_SPEEDMOD speed#=tState\valueF# 
 							End Select
 						EndIf
 					EndIf
@@ -796,10 +796,10 @@ End Function
 ;Loadani
 Function UnitLoadani(typ,f1,f2)
 	;Exists?
-	For TSani.TSani=Each TSani
-		If TSani\typ=typ
-			If TSani\f1=f1 Then
-				If TSani\f2=f2 Then
+	For tSani.TSani=Each TSani
+		If tSani\typ=typ
+			If tSani\f1=f1 Then
+				If tSani\f2=f2 Then
 					Return 1
 				EndIf
 			EndIf
@@ -807,12 +807,12 @@ Function UnitLoadani(typ,f1,f2)
 	Next
 	;Create New
 	If dUnitModelh(typ)<>0 Then
-		TSani.TSani=New TSani
-		TSani\typ=typ
-		TSani\f1=f1
-		TSani\f2=f2
-		TSani\h=ExtractAnimSeq(dUnitModelh(typ),f1,f2)
-		If TSani\h=0 Then
+		tSani.TSani=New TSani
+		tSani\typ=typ
+		tSani\f1=f1
+		tSani\f2=f2
+		tSani\h=ExtractAnimSeq(dUnitModelh(typ),f1,f2)
+		If tSani\h=0 Then
 			ParseError("Failed to load animation")
 			Return 0
 		Else
@@ -830,14 +830,14 @@ Function UnitScriptani(id,f1,f2,speed#,mode=3)
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id=id Then
 			;Exists?
-			For TSani.TSani=Each TSani
-				If TSani\typ=tUnit\typ
-					If TSani\f1=f1 Then
-						If TSani\f2=f2 Then
-							If TSani\h<>0 Then
+			For tSani.TSani=Each TSani
+				If tSani\typ=tUnit\typ
+					If tSani\f1=f1 Then
+						If tSani\f2=f2 Then
+							If tSani\h<>0 Then
 								Animate tUnit\mh,0
-								tUnit\ani=TSani\h
-								Animate tUnit\mh,mode,speed#,TSani\h,1.
+								tUnit\ani=tSani\h
+								Animate tUnit\mh,mode,speed#,tSani\h,1.
 								tUnit\aiMode=AI_SANI
 								tUnit\aiTimer=gt+10000
 								ConAdd("existing sani")
@@ -848,15 +848,15 @@ Function UnitScriptani(id,f1,f2,speed#,mode=3)
 				EndIf
 			Next
 			;Create
-			TSani.TSani=New TSani
-			TSani\typ=tUnit\typ
-			TSani\f1=f1
-			TSani\f2=f2
-			TSani\h=ExtractAnimSeq(dUnitModelh(tUnit\typ),f1,f2)
-			If TSani\h<>0 Then
+			tSani.TSani=New TSani
+			tSani\typ=tUnit\typ
+			tSani\f1=f1
+			tSani\f2=f2
+			tSani\h=ExtractAnimSeq(dUnitModelh(tUnit\typ),f1,f2)
+			If tSani\h<>0 Then
 				Animate tUnit\mh,0
-				tUnit\ani=TSani\h
-				Animate tUnit\mh,mode,speed#,TSani\h,1.
+				tUnit\ani=tSani\h
+				Animate tUnit\mh,mode,speed#,tSani\h,1.
 				tUnit\aiMode=AI_SANI
 				tUnit\aiTimer=gt+10000
 				ConAdd("new sani")

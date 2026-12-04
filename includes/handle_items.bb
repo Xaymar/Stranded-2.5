@@ -61,12 +61,12 @@ Function SetItem(id=-1,typ,x#=0,y#=0,z#=0,count=1,silent=0)
 		EntityPickMode h,2,1
 		EntityRadius h,0.1
 		;EntityType h,Cworld_col
-		EntityType h,WORLD_ITEMCOL
+		EntityType h,WORLD_ITEM_COL
 	Else
 		EntityRadius h,dItemRadius#(typ)
 		EntityPickMode h,1,1
 		;EntityType h,Cworld_col
-		EntityType h,WORLD_ITEMCOL
+		EntityType h,WORLD_ITEM_COL
 	EndIf
 		
 	;Region
@@ -657,7 +657,7 @@ Function UseItem(id)
 			
 			;Behaviour based Actions
 			If pSkipevent=0 Then
-				If handle(tItem)<>0 Then
+				If Handle(tItem)<>0 Then
 					Select dItemBehaviour$(tItem\typ)
 						Case "watch"
 							action=1
@@ -666,7 +666,7 @@ Function UseItem(id)
 								ParseGlobalevent("leet")
 								Parse()
 								PAdd(0,0,0,P_FLASH,0.06,0.75)
-								EntityColor tcp\h,0,255,0
+								EntityColor tcP\h,0,255,0
 								
 							Else
 								IfMsg(mapHour+":"+mapMinute+" "+sm$(36))

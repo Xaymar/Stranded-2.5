@@ -85,8 +85,8 @@ Function GameMP()
 	If ms-mpSendpostimer>mpSendposrate Then
 		mpSendpostimer=ms
 		;Send Position
-		For TUDPCon.TUDPCon=Each TUDPCon
-			UDPSend(TUDPCon\ip,TUDPCon\port,50,1)
+		For tUDPCon.TUDPCon=Each TUDPCon
+			UDPSend(tUDPCon\ip,tUDPCon\port,50,1)
 			UDPWByte(gPlayer)
 			UDPWFloat(EntityX(gCplayer\h))
 			UDPWFloat(EntityY(gCplayer\h))
@@ -98,8 +98,8 @@ Function GameMP()
 	;Send Ping
 	If ms-mpSendpingtimer>(5*1000) Then
 		mpSendpingtimer=ms
-		For TUDPCon.TUDPCon=Each TUDPCon
-			UDPSend(TUDPCon\ip,TUDPCon\port,5,1)
+		For tUDPCon.TUDPCon=Each TUDPCon
+			UDPSend(tUDPCon\ip,tUDPCon\port,5,1)
 			UDPWByte(1)
 			UDPWInt(MilliSecs())
 		Next

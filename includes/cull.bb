@@ -150,18 +150,18 @@ Function Cull()
 	
 	;Perform Quicksave/Quickload/Autosave/Autoload
 	If inQuicksave>0 Then
-		For TInQuicksave.TInQuicksave=Each TInQuicksave
-			tmpLoadmapcmdmap$=TInQuicksave\map$
-			Select TInQuicksave\mode
+		For tInQuicksave.TInQuicksave=Each TInQuicksave
+			tmpLoadmapcmdmap$=tInQuicksave\map$
+			Select tInQuicksave\mode
 				;Quicksave
 				Case 1
-					Delete TInQuicksave
+					Delete tInQuicksave
 					If gameMLoadsave=1 Then
 						SaveMap(userFolders\saves$+"QUICKSAVE.sav","sav","")
 					EndIf
 				;Quickload
 				Case 2
-					Delete TInQuicksave
+					Delete tInQuicksave
 					If FileType(userFolders\saves$+"QUICKSAVE.sav")=1 Then
 						If gameMLoadsave=1 Then
 							LoadMap(userFolders\saves$+"QUICKSAVE.sav","")
@@ -169,7 +169,7 @@ Function Cull()
 					EndIf
 				;Autosave
 				Case 3
-					Delete TInQuicksave
+					Delete tInQuicksave
 					If gameMLoadsave=1 Then
 						SaveMap(userFolders\saves$+"AUTOSAVE.sav","sav","")
 						For tp.TP=Each TP
@@ -178,7 +178,7 @@ Function Cull()
 					EndIf
 				;Autoload
 				Case 4
-					Delete TInQuicksave
+					Delete tInQuicksave
 					If FileType(userFolders\saves$+"AUTOSAVE.sav")=1 Then
 						If gameMLoadsave=1 Then
 							LoadMap(userFolders\saves$+"AUTOSAVE.sav","")
@@ -186,17 +186,17 @@ Function Cull()
 					EndIf
 				;Loadmap
 				Case 5
-					Delete TInQuicksave
+					Delete tInQuicksave
 					LoadMap(tmpLoadmapcmdmap$,"")
 				;Savemap
 				Case 6
-					If SaveMap(tmpLoadmapcmdmap$,"map","",TInQuicksave\skills,TInQuicksave\items,TInQuicksave\vars,TInQuicksave\diary,TInQuicksave\states,TInQuicksave\locks)=0 Then
+					If SaveMap(tmpLoadmapcmdmap$,"map","",tInQuicksave\skills,tInQuicksave\items,tInQuicksave\vars,tInQuicksave\diary,tInQuicksave\states,tInQuicksave\locks)=0 Then
 						ParseError("Failed to save "+tmpLoadmapcmdmap$)
 					EndIf
 					For tp.TP=Each TP
 						If tp\typ=-1 Then Delete tp
 					Next
-					Delete TInQuicksave
+					Delete tInQuicksave
 			End Select
 		Next
 		inQuicksave=0

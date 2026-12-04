@@ -7,16 +7,16 @@
 ;Setup new Unit Path Controller
 Function UpSetup(unit)
 	;Delete old nodes/controller
-	For TUp.TUp=Each TUp
-		If TUp\unit=unit Then
-			Delete TUp
+	For tUp.TUp=Each TUp
+		If tUp\unit=unit Then
+			Delete tUp
 		EndIf
 	Next
 	;Create
-	TUp.TUp=New TUp
-	TUp\unit=unit
-	TUp\info=1
-	TUp\mode=0
+	tUp.TUp=New TUp
+	tUp\unit=unit
+	tUp\info=1
+	tUp\mode=0
 End Function
 
 
@@ -24,22 +24,22 @@ End Function
 Function UpAddnode(unit,info)
 	;Count existing nodes
 	c=0
-	For TUp.TUp=Each TUp
-		If TUp\unit=unit Then
+	For tUp.TUp=Each TUp
+		If tUp\unit=unit Then
 			c=c+1
 		EndIf
 	Next
 	;Create
-	TUp.TUp=New TUp
-	TUp\unit=unit
-	TUp\info=info
-	TUp\mode=c
+	tUp.TUp=New TUp
+	tUp\unit=unit
+	tUp\info=info
+	tUp\mode=c
 	;Limit
 	If c>255 Then
 		If setDebug Then
 			ConAdd("ERROR: Unitpath nodes are limited to 256 per unit!",BMPF_RED)
 		EndIf
-		Delete TUp
+		Delete tUp
 	EndIf
 	;con_add("unitpath add "+unit+" -> "+info)
 End Function
@@ -47,9 +47,9 @@ End Function
 
 ;Free Unitpath
 Function UpFree(unit)
-	For TUp.TUp=Each TUp
-		If TUp\unit=unit Then
-			Delete TUp
+	For tUp.TUp=Each TUp
+		If tUp\unit=unit Then
+			Delete tUp
 		EndIf
 	Next
 End Function
@@ -57,9 +57,9 @@ End Function
 
 ;Unit has a Unitpath?
 Function UpControlled(unit)
-	For TUp.TUp=Each TUp
-		If TUp\unit=unit Then
-			If TUp\mode=0 Then
+	For tUp.TUp=Each TUp
+		If tUp\unit=unit Then
+			If tUp\mode=0 Then
 				Return 1
 			EndIf
 		EndIf

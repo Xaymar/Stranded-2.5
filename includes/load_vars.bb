@@ -56,10 +56,10 @@ Global blackframe							;Blackframe (countdown)
 Global setDebug							;Debug Mode
 Global setServer=0						;-server: run as the server of a session (server_main.bb)
 Global setServerListenPort=0					;-port: UDP port of the server, 0 lets the system pick one
-Global setWorldgen=0						;-worldgen: generate a world headless and end (worldgen_main.bb)
-Global setWorldgenSeed=0					;Its seed, 0 picks one
-Global setWorldgenSize=256				;Its size in terrain cells
-Global setWorldgenPreset=0				;Its preset (WORLDGEN_PRESET_*)
+Global setWorldGen=0						;-worldgen: generate a world headless and end (worldgen_main.bb)
+Global setWorldGenSeed=0					;Its seed, 0 picks one
+Global setWorldGenSize=256				;Its size in terrain cells
+Global setWorldGenPreset=0				;Its preset (WORLDGEN_PRESET_*)
 Global setDebugMenu
 Global setDebugWireframe=0				;Wireframe Mode
 Global setDebugTestmap=0					;Test Map Mode?
@@ -111,11 +111,11 @@ Global setMbAlphaOverride#				;Motionblur Override
 Global setMusicvolume#						;Music Volume
 Global setFxvolume#						;Sound FX Volume
 Global setName$							;Playername
-Global setServerport						;Serverport
+Global setServerPort						;Serverport
 
 Global setCmd$								;Commandline
-Global setRootdir$							;Stranded II Dir
-Global setModdir$							;Mod Dir
+Global setRootDir$							;Stranded II Dir
+Global setModDir$							;Mod Dir
 Global setInbb								;In Blitzbasic / Devmode
 
 Global setBuildplaceid						;ID of Building Site Object
@@ -313,7 +313,7 @@ Global inFoID								;Focus ID
 Global inFoTimer							;Focus Rescan Timer
 
 Global inMsgtitle$							;Messagebox Title
-Global inMsgtext$							;Messagebox Text
+Global inMsgText$							;Messagebox Text
 
 Dim inWinColor(2)							;Win Color
 Global inWinPath$							;Win Path
@@ -454,7 +454,7 @@ Global pBracemode							;Parse Bracemode (0=don't expect open,1=expect open)
 Global pBracetype$							;Parse current bracetype
 Global pBracepar$							;Parse current brace parameter (0/1)
 Global pElseif								;Parse ElseIF Root Bool
-Global pVarname$							;Parse Varname
+Global pVarName$							;Parse Varname
 
 Global pLoopmode							;Loop? 0 no / 1 yes
 Global pLooprow							;Loop Script Start Row
@@ -589,7 +589,7 @@ Global mfxFilename$						;Music Filename
 Global mfxPeakvol#							;Music Peak Volume
 Global mfxVol#								;Music Volume
 Global mfxFade								;Music Fade Mode (0=none, 1=in, -1=out)
-Global mfxFadestart						;Music Fade Start (gt)
+Global mfxFadeStart						;Music Fade Start (gt)
 Global mfxFadeend							;Music Fade End (gt)
 
 
@@ -715,10 +715,10 @@ Dim mapFog(3)								;Map Fog (R,G,B,Mode)
 
 Global mapID$								;Map Identification String
 
-Global mapRainratio						;Map Rainratio
-Global mapSnowratio						;Map Snowratio
+Global mapRainRatio						;Map Rainratio
+Global mapSnowRatio						;Map Snowratio
 
-Global mapMapimage							;Map Map Image
+Global mapMapImage							;Map Map Image
 
 Global sgDate$								;Savegame Date
 Global sgTime$								;Savegame Time
@@ -932,7 +932,7 @@ End Type
 
 ;############################################ PARTICLE
 
-Global tcp.TP								;Particle Container
+Global tcP.TP								;Particle Container
 
 Type TP
 	Field h									;Handle
@@ -1210,7 +1210,7 @@ Type TServer
 	Field name$								;Server Name
 	Field map$								;Server Map
 	Field players							;Server Players
-	Field maxplayers						;Server Maxplayers
+	Field maxPlayers						;Server Maxplayers
 	Field password							;Server Password
 	
 	Field ping								;Server Ping

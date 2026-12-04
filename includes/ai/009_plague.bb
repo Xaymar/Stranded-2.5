@@ -36,13 +36,13 @@ If inT3000Go=1 Then
 		
 		If tcUnit\aiMode<>AI_GETFOOD Then
 			;Objects
-			For TObject.TObject=Each TObject
-				dist=EntityDistance(TObject\h,tcUnit\h)
+			For tObject.TObject=Each TObject
+				dist=EntityDistance(tObject\h,tcUnit\h)
 				If dist<hdist Then
-					If dObjectBehaviour$(TObject\typ)="plague_target" Then
+					If dObjectBehaviour$(tObject\typ)="plague_target" Then
 						hdist=dist
 						tcUnit\aiTargetClass=CLASS_OBJECT
-						tcUnit\aiTargetID=TObject\id
+						tcUnit\aiTargetID=tObject\id
 						AIMode(AI_GETFOOD,20000)
 					EndIf
 				EndIf

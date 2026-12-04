@@ -1167,7 +1167,7 @@ Function GUIWinFileLoop(info$="",startdir$="",startfile$="",lockeddir=0,save=0)
 		
 		;List Files
 		Local x=0,y=0,j=0
-		For TFile.TFile=Each TFile
+		For tFile.TFile=Each TFile
 			j=j+1
 			If j>inScrScr Then
 				;Click / Over
@@ -1178,21 +1178,21 @@ Function GUIWinFileLoop(info$="",startdir$="",startfile$="",lockeddir=0,save=0)
 							If inMy<=100+(y*20)+19 Then
 								over=1
 								;Tooltip
-								GUITt(inMx,inMy,TFile\name$)
+								GUITt(inMx,inMy,tFile\name$)
 								;Klick
 								If inMhit(1) Then
-									If TFile\typ=2 Then
+									If tFile\typ=2 Then
 										If lockeddir=0 Then
-											GUIWinFileListdir(TFile\path$+TFile\name$)
+											GUIWinFileListdir(tFile\path$+tFile\name$)
 											inWinFile$=""
 											Exit
 										EndIf
 									Else
-										If inWinFile$=TFile\name$ Then
+										If inWinFile$=tFile\name$ Then
 											quit=1
 											ret=1
 										Else
-											inWinFile$=TFile\name$
+											inWinFile$=tFile\name$
 										EndIf
 									EndIf
 								EndIf
@@ -1200,22 +1200,22 @@ Function GUIWinFileLoop(info$="",startdir$="",startfile$="",lockeddir=0,save=0)
 						EndIf
 					EndIf
 				EndIf
-				If TFile\typ=1 Then
+				If tFile\typ=1 Then
 					If inWinFile$<>"" Then				
-						If TFile\name$=inWinFile$ Then
+						If tFile\name$=inWinFile$ Then
 							over=1
 						EndIf
 					EndIf
 				EndIf
 				;Draw Icon
 				If over=0 Then
-					UIDrawImage gfxIconsPassive,236+(x*165),100+(y*20),TFile\icon
+					UIDrawImage gfxIconsPassive,236+(x*165),100+(y*20),tFile\icon
 				Else
-					UIDrawImage gfxIcons,236+(x*165),100+(y*20),TFile\icon
+					UIDrawImage gfxIcons,236+(x*165),100+(y*20),tFile\icon
 				EndIf
 				
 				;Name
-				BmpfTxtMl(236+(x*165)+32,100+(y*20)+5,TFile\name$,over,236+(x*165)+32+140)	
+				BmpfTxtMl(236+(x*165)+32,100+(y*20)+5,tFile\name$,over,236+(x*165)+32+140)	
 				
 				;Pos
 				y=y+1
@@ -1278,13 +1278,13 @@ Function GUIWinFileListdir(path$)
 	If path$<>"" Then
 		path$=Ntrim$(path$)
 		path$=Replace(path$,"/","\")
-		If right(path$,1)<>"\" Then path$=path$+"\"
+		If Right(path$,1)<>"\" Then path$=path$+"\"
 		;Is Path?
 		If FileType(path$)=2 Then
 			;Delete Old
 			inScrScr=0
-			For TFile.TFile=Each TFile
-				Delete TFile
+			For tFile.TFile=Each TFile
+				Delete tFile
 			Next
 			;Set Path
 			inWinPath$=path$
@@ -1295,22 +1295,22 @@ Function GUIWinFileListdir(path$)
 				file$=NextFile(stream)
 				If Len(file$)>2 Then
 					;Add
-					TFile.TFile=New TFile
-					TFile\name$=file$
-					TFile\path$=path$
-					TFile\typ=FileType(path$+file$)
-					If TFile\typ=1 Then
+					tFile.TFile=New TFile
+					tFile\name$=file$
+					tFile\path$=path$
+					tFile\typ=FileType(path$+file$)
+					If tFile\typ=1 Then
 						extp=Instr(file$,".")
 						ext$=Lower(Mid(file$,extp+1,-1))
 						Select ext$
-							Case "wav","mp3","raw","ogg" TFile\icon=ICON_SOUNDFILE
-							Case "bmp","jpg","jpeg","png","jxl","webp","avif","pcx","tga","iff" TFile\icon=ICON_IMAGEFILE
-							Case "s2" TFile\icon=ICON_STRANDED
-							Case "s2s" TFile\icon=ICON_S2_SCRIPT
-							Default TFile\icon=ICON_FILE						
+							Case "wav","mp3","raw","ogg" tFile\icon=ICON_SOUNDFILE
+							Case "bmp","jpg","jpeg","png","jxl","webp","avif","pcx","tga","iff" tFile\icon=ICON_IMAGEFILE
+							Case "s2" tFile\icon=ICON_STRANDED
+							Case "s2s" tFile\icon=ICON_S2_SCRIPT
+							Default tFile\icon=ICON_FILE						
 						End Select
 					Else
-						TFile\icon=ICON_DIR
+						tFile\icon=ICON_DIR
 					EndIf
 				ElseIf file$="" Then
 					Exit
@@ -1327,19 +1327,19 @@ Function GUIWinFileListdir(path$)
 	Else
 		;Delete Old
 		inScrScr=0
-		For TFile.TFile=Each TFile
-			Delete TFile
+		For tFile.TFile=Each TFile
+			Delete tFile
 		Next
 		inWinPath$=""
 		;Add A: without scan because floppy disk drive noise is crap!
-		TFile.TFile=New TFile:TFile\name$="A:":TFile\typ=2:TFile\icon=ICON_DIR
+		tFile.TFile=New TFile:TFile\name$="A:":tFile\typ=2:tFile\icon=ICON_DIR
 		;Scan letters C to Z		
 		For driveasc=67 To 90
 			If FileType(Chr(driveasc)+":")=2 Then
-				TFile.TFile=New TFile
-				TFile\name$=Chr(driveasc)+":"
-				TFile\typ=2
-				TFile\icon=ICON_DIR
+				tFile.TFile=New TFile
+				tFile\name$=Chr(driveasc)+":"
+				tFile\typ=2
+				tFile\icon=ICON_DIR
 			EndIf
 		Next
 		;Okay
@@ -1363,7 +1363,7 @@ Function GUIWinFileParentdir()
 		If lastslash=0 Then
 			GUIWinFileListdir("")
 		Else
-			inWinPath$=left(inWinPath$,lastslash)
+			inWinPath$=Left(inWinPath$,lastslash)
 			GUIWinFileListdir(inWinPath$)
 		EndIf
 	EndIf
@@ -1388,10 +1388,10 @@ Function GUIWinMapLoop(mp=0,jumpto$="")
 	;Jump to Map
 	If jumpto$<>"" Then
 		j=0
-		For TSg.TSg=Each TSg
+		For tSg.TSg=Each TSg
 			j=j+1
-			If TSg\name$=jumpto$ Then
-				LoadMapHeader("maps\"+TSg\name$+".s2")
+			If tSg\name$=jumpto$ Then
+				LoadMapHeader("maps\"+tSg\name$+".s2")
 				inOpt(0)=j
 				Exit
 			EndIf
@@ -1417,13 +1417,13 @@ Function GUIWinMapLoop(mp=0,jumpto$="")
 		UIRect 236,195,500,379,1
 		i=0:j=0
 		y=0
-		For TSg.TSg=Each TSg
+		For tSg.TSg=Each TSg
 			j=j+1
 			If j>inScrScr Then
 				cache=inOpt(0)
 				;Click
-				If GUIOpt(236+5,200+i*20,TSg\name$,j,0) Then
-					LoadMapHeader("maps\"+TSg\name$+".s2")
+				If GUIOpt(236+5,200+i*20,tSg\name$,j,0) Then
+					LoadMapHeader("maps\"+tSg\name$+".s2")
 					;Click at already selected
 					If inOpt(0)=cache Then
 						forceok=1
@@ -1445,10 +1445,10 @@ Function GUIWinMapLoop(mp=0,jumpto$="")
 		;Determine & Show
 		loadtemp$=""
 		i=0
-		For TSg.TSg=Each TSg
+		For tSg.TSg=Each TSg
 			i=i+1
 			If i=inOpt(0) Then
-				loadtemp$=TSg\name$
+				loadtemp$=tSg\name$
 			EndIf
 		Next
 		If loadtemp$="" Then
@@ -1500,7 +1500,7 @@ Function GUIWinCommandLoop()
 	FlushMouse()
 	Local letter$="a"
 	If inShCmd$<>"" Then
-		letter$=Lower(left(inShCmd$,1))
+		letter$=Lower(Left(inShCmd$,1))
 	EndIf
 	Local updated=0
 	Local group$=""
@@ -1530,15 +1530,15 @@ Function GUIWinCommandLoop()
 		;Groups
 		x=5
 		yo=85
-		For TSgr.TSgr=Each TSgr
-			ble=BmpfLen(" "+TSgr\group$+" ",BMPF_TINY)+3
+		For tSgr.TSgr=Each TSgr
+			ble=BmpfLen(" "+tSgr\group$+" ",BMPF_TINY)+3
 			If x+ble>795 Then
 				x=5
 				yo=yo+19
 			EndIf
-			If GUITtb(x,yo," "+TSgr\group$+" ",group$=TSgr\group$) Then
+			If GUITtb(x,yo," "+tSgr\group$+" ",group$=tSgr\group$) Then
 				letter$="1"
-				group$=TSgr\group$
+				group$=tSgr\group$
 			EndIf
 			x=x+ble
 		Next
@@ -1558,29 +1558,29 @@ Function GUIWinCommandLoop()
 		Else
 			selmode=0
 		EndIf
-		For TSc.TSc=Each TSc
+		For tSc.TSc=Each TSc
 			sel=0
 			If selmode=0 Then
-				If left(TSc\cmd$,1)=letter$ Then sel=1
+				If Left(tSc\cmd$,1)=letter$ Then sel=1
 			Else
-				If Instr(TSc\groups$,group$) Then sel=1
+				If Instr(tSc\groups$,group$) Then sel=1
 			EndIf
 			If sel=1 Then
 				comc=comc+1
-				ble=BmpfLen(" "+TSc\cmd$+" ",BMPF_TINY)+3
+				ble=BmpfLen(" "+tSc\cmd$+" ",BMPF_TINY)+3
 				If x+ble>795 Then
 					x=5
 					y=y+1
 				EndIf
-				If GUITtb(x,yo+50+(y*19)," "+TSc\cmd$+" ",0,TSc\cmd$+TSc\params$) Then
+				If GUITtb(x,yo+50+(y*19)," "+tSc\cmd$+" ",0,tSc\cmd$+tSc\params$) Then
 					Local l=Len(inShCmd$)
 					If l=0 Then
-						GUITbInsert(TSc\cmd$)
+						GUITbInsert(tSc\cmd$)
 					Else
-						If left(TSc\cmd$,l)=inShCmd$ Then
-							GUITbInsert(Mid(TSc\cmd$,l+1,-1))
+						If Left(tSc\cmd$,l)=inShCmd$ Then
+							GUITbInsert(Mid(tSc\cmd$,l+1,-1))
 						Else
-							GUITbInsert(TSc\cmd$)
+							GUITbInsert(tSc\cmd$)
 						EndIf
 					EndIf
 					inSh=0
@@ -1609,32 +1609,32 @@ Function GUIWinCommandLoop()
 				ConAdd("")
 				ConAdd("Updating...")
 				Console()
-				Local tcp=OpenTCPStream("http://www.stranded.unrealsoftware.de",80)
+				Local tcP=OpenTCPStream("http://www.stranded.unrealsoftware.de",80)
 				CopyFile("..\..\core\scriptcommands.inf","..\..\core\scriptcommands.bkp")
 				Local stream=WriteFile("..\..\core\scriptcommands.inf")
 				Local loadedlines=0
 				If stream<>0 Then
-					If tcp Then
+					If tcP Then
 						If 0=0 Then
 							;Request A
-							WriteLine tcp,"GET http://stranded.unrealsoftware.de/int_rawcmdlist.php HTTP/1.1"
-							WriteLine tcp,"Host: stranded.unrealsoftware.de"
-							WriteLine tcp,"User-Agent: Stranded II"
-							WriteLine tcp,"Accept: */*"
-							WriteLine tcp,""
+							WriteLine tcP,"GET http://stranded.unrealsoftware.de/int_rawcmdlist.php HTTP/1.1"
+							WriteLine tcP,"Host: stranded.unrealsoftware.de"
+							WriteLine tcP,"User-Agent: Stranded II"
+							WriteLine tcP,"Accept: */*"
+							WriteLine tcP,""
 							;Header
 							Repeat
-								in$=ReadLine(tcp)
+								in$=ReadLine(tcP)
 								If in$="" Then Exit
 							Forever
 						Else
 							;Request B
-							WriteLine tcp,"GET http://stranded.unrealsoftware.de/int_rawcmdlist.php"
+							WriteLine tcP,"GET http://stranded.unrealsoftware.de/int_rawcmdlist.php"
 						EndIf
 						;Data
-						While Not Eof(tcp)
+						While Not Eof(tcP)
 							Console()
-							in$=ReadLine(tcp)
+							in$=ReadLine(tcP)
 							If setDebug=1 Then ConAdd(in$)
 							;If in$="" Then
 							;	Exit
@@ -1652,7 +1652,7 @@ Function GUIWinCommandLoop()
 							;EndIf
 							UIFlip
 						Wend
-						CloseTCPStream(tcp)
+						CloseTCPStream(tcP)
 						If loadedlines=0 Then
 							ConAdd("ERROR: Failed to read data",BMPF_RED)
 						Else
@@ -1712,17 +1712,17 @@ Function GUIWinDefvarsLoop(class,typ,id)
 		inInput$(i)=""
 	Next
 	i=10
-	For TDefvar.TDefvar=Each TDefvar
-		If TDefvar\class=class Then
-			If TDefvar\typ=typ Then
-				inInput$(i)=TDefvar\defaultval
+	For tDefvar.TDefvar=Each TDefvar
+		If tDefvar\class=class Then
+			If tDefvar\typ=typ Then
+				inInput$(i)=tDefvar\defaultval
 				;Local
-				If TDefvar\isglobal=0 Then
+				If tDefvar\isglobal=0 Then
 					For tx.TX=Each TX
 						If tx\mode=4 Then
 							If tx\parentClass=class Then
 								If tx\parentID=id Then
-									If tx\key$=TDefvar\key$ Then
+									If tx\key$=tDefvar\key$ Then
 										inInput$(i)=tx\value$
 										Exit
 									EndIf
@@ -1734,7 +1734,7 @@ Function GUIWinDefvarsLoop(class,typ,id)
 				Else
 					For tx.TX=Each TX
 						If tx\mode=1 Then
-							If tx\key$=TDefvar\key$ Then
+							If tx\key$=tDefvar\key$ Then
 								inInput$(i)=tx\value$
 								Exit
 							EndIf
@@ -1758,24 +1758,24 @@ Function GUIWinDefvarsLoop(class,typ,id)
 		;List
 		i=10
 		y=45
-		For TDefvar.TDefvar=Each TDefvar
-			If TDefvar\class=class Then
-				If TDefvar\typ=typ Then
+		For tDefvar.TDefvar=Each TDefvar
+			If tDefvar\class=class Then
+				If tDefvar\typ=typ Then
 					;Description
-					BmpfTxt(5,y,TDefvar\descr$+":")
+					BmpfTxt(5,y,tDefvar\descr$+":")
 					;Value Input
 					GUIInput(300,y,128,i)
 					;Show / Reset Default
-					If inInput$(i)<>TDefvar\defaultval$ Then
-						If GUITxtb(445,y,"Default: "+TDefvar\defaultval$) Then
-							inInput$(i)=TDefvar\defaultval$
+					If inInput$(i)<>tDefvar\defaultval$ Then
+						If GUITxtb(445,y,"Default: "+tDefvar\defaultval$) Then
+							inInput$(i)=tDefvar\defaultval$
 						EndIf
 					Else
-						BmpfTxt(445,y,"Default: "+TDefvar\defaultval$,BMPF_DARK)
+						BmpfTxt(445,y,"Default: "+tDefvar\defaultval$,BMPF_DARK)
 					EndIf
 					;Local / Global Var
-					BmpfTxt(620,y,"$"+TDefvar\key$,BMPF_TINY)
-					If TDefvar\isglobal=0 Then
+					BmpfTxt(620,y,"$"+tDefvar\key$,BMPF_TINY)
+					If tDefvar\isglobal=0 Then
 						BmpfTxtR(uiWidth-5,y,"L",BMPF_YELLOW)
 					Else
 						BmpfTxtR(uiWidth-5,y,"G",BMPF_RED)
@@ -1791,17 +1791,17 @@ Function GUIWinDefvarsLoop(class,typ,id)
 		If GUIIbutton(uiWidth-37,uiHeight-37,ICON_OK,sm$(4),1,0,1) Then
 			;Save
 			i=10
-			For TDefvar.TDefvar=Each TDefvar
-				If TDefvar\class=class Then
-					If TDefvar\typ=typ Then
+			For tDefvar.TDefvar=Each TDefvar
+				If tDefvar\class=class Then
+					If tDefvar\typ=typ Then
 						;Default - Delete Vars
-						If inInput$(i)=TDefvar\defaultval$ Then
-							If TDefvar\isglobal=0 Then
+						If inInput$(i)=tDefvar\defaultval$ Then
+							If tDefvar\isglobal=0 Then
 								For tx.TX=Each TX
 									If tx\mode=4 Then
 										If tx\parentClass=class Then
 											If tx\parentID=id Then
-												If tx\key$=TDefvar\key$ Then
+												If tx\key$=tDefvar\key$ Then
 													Delete tx
 												EndIf
 											EndIf
@@ -1811,7 +1811,7 @@ Function GUIWinDefvarsLoop(class,typ,id)
 							Else
 								For tx.TX=Each TX
 									If tx\mode=1 Then
-										If tx\key$=TDefvar\key$ Then
+										If tx\key$=tDefvar\key$ Then
 											Delete tx
 										EndIf
 									EndIf
@@ -1819,10 +1819,10 @@ Function GUIWinDefvarsLoop(class,typ,id)
 							EndIf
 						;Not Default - Create Vars
 						Else
-							If TDefvar\isglobal=0 Then
-								VarSetLocal(class,id,TDefvar\key$,Int(inInput$(i)))
+							If tDefvar\isglobal=0 Then
+								VarSetLocal(class,id,tDefvar\key$,Int(inInput$(i)))
 							Else
-								VarSet(TDefvar\key$,Int(inInput$(i)))
+								VarSet(tDefvar\key$,Int(inInput$(i)))
 							EndIf
 						EndIf
 						i=i+1
@@ -1931,7 +1931,7 @@ End Function
 
 
 ;### GUI Scrollbar
-Function GUIScrollbar(x,y,h,total,offset,visible)
+Function GUIScrollBar(x,y,h,total,offset,visible)
 	tmpSlideend=0
 	;No Scrollbar required
 	If total<visible Then

@@ -56,7 +56,7 @@ Function ServerExecutable$()
 	Local exe$=SystemProperty("appfile")
 	If exe$<>"" Then Return exe$
 	exe$=SystemProperty("appdir")+"StrandedII"
-	If left(SystemProperty("os"),7)="Windows" Then exe$=exe$+".exe"
+	If Left(SystemProperty("os"),7)="Windows" Then exe$=exe$+".exe"
 	Return exe$
 End Function
 
@@ -86,7 +86,7 @@ Function ServerProcessStart(sp.TServerProcess,modDir$,debug,rootDir$="")
 	Local currentDir$=""
 	If rootDir$<>"" Then
 		command$=command$+" -inbb"
-		currentDir$=currentDir()
+		currentDir$=CurrentDir()
 		ChangeDir(rootDir$)
 	EndIf
 	sp\process=CreateProcess(command$,BB_PROCESS_TIED Or BB_PROCESS_ERRORS)

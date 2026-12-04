@@ -7,12 +7,12 @@
 ;Set Collisions
 ColSet()
 Function ColSet()
-	Collisions WORLD_UNITCOL,WORLD_COL,2,3		;UNITS -> WORLD (Radius->Polygon, slide)
+	Collisions WORLD_UNIT_COL,WORLD_COL,2,3		;UNITS -> WORLD (Radius->Polygon, slide)
 	;Collisions Cworld_unitcol,Cworld_unitcol,1,3	;UNITS -> UNITS (Radius->Radius, slide)
 	Collisions WORLD_PROCOL,WORLD_COL,2,3			;PROJECTILES -> WORLD (Radius->Polygon, slide)
-	Collisions WORLD_PROCOL,WORLD_UNITCOL,1,3		;PROJECTILES -> UNITS (Radius->Radius, slide)
-	Collisions WORLD_PROCOL,WORLD_ITEMCOL,2,1		;PROJECTILES -> ITEMS (Radius->Polygon, stop)
-	Collisions WORLD_ITEMCOL,WORLD_COL,2,3		;ITEMS -> WORLD (Radius->Polygon, slide)
+	Collisions WORLD_PROCOL,WORLD_UNIT_COL,1,3		;PROJECTILES -> UNITS (Radius->Radius, slide)
+	Collisions WORLD_PROCOL,WORLD_ITEM_COL,2,1		;PROJECTILES -> ITEMS (Radius->Polygon, stop)
+	Collisions WORLD_ITEM_COL,WORLD_COL,2,3		;ITEMS -> WORLD (Radius->Polygon, slide)
 End Function
 
 

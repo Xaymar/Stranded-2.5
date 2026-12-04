@@ -9,7 +9,7 @@ setCmd$=Trim(CommandLine())
 ;### Scan Commandline
 Function ParseCommandline()
 	;Default Mod
-	setModdir$="Stranded II"
+	setModDir$="Stranded II"
 	;Locals
 	Local pP=1
 	Local pLen
@@ -32,10 +32,10 @@ Function ParseCommandline()
 				Else
 					cmd$=Mid(setCmd$,pP,-1)
 					partend=Instr(cmd$,"-",2)
-					cmd$=left(cmd$,partend-1)
+					cmd$=Left(cmd$,partend-1)
 				EndIf
 				If Instr(cmd$," ") Then
-						cmd$=left(cmd$,Instr(cmd$," ")-1)
+						cmd$=Left(cmd$,Instr(cmd$," ")-1)
 					EndIf
 				cmd$=Trim(Lower(cmd$))
 				Select cmd$
@@ -74,7 +74,7 @@ Function ParseCommandline()
 						EndIf
 					;worldgen: generate a world headless, write its layers and hash, and end (worldgen_main.bb)
 					Case "-worldgen"
-						setWorldgen=1
+						setWorldGen=1
 						pP=pP+Len(cmd$)
 						;Up to three numbers: seed, size in cells, preset
 						For i=0 To 2
@@ -88,9 +88,9 @@ Function ParseCommandline()
 							Wend
 							If param$="" Then Exit
 							Select i
-								Case 0 setWorldgenSeed=Int(param$)
-								Case 1 setWorldgenSize=Int(param$)
-								Case 2 setWorldgenPreset=Int(param$)
+								Case 0 setWorldGenSeed=Int(param$)
+								Case 1 setWorldGenSize=Int(param$)
+								Case 2 setWorldGenPreset=Int(param$)
 							End Select
 						Next
 					;setup
@@ -136,7 +136,7 @@ Function ParseCommandline()
 						;Get Mod
 						If modstart>0 And modstart<=pLen Then
 							If modstart<modend Then
-								setModdir$=Mid(setCmd$,modstart,modend-modstart)
+								setModDir$=Mid(setCmd$,modstart,modend-modstart)
 								pP=modend
 								If modquote=1 Then pP=pP+1
 								changed=1
@@ -160,29 +160,29 @@ Function ParseCommandline()
 	EndIf
 	;Root Dir
 	If inbb=1 Then
-		setRootdir$=currentDir()
+		setRootDir$=CurrentDir()
 	Else
-		setRootdir$=SystemProperty("APPDIR")
+		setRootDir$=SystemProperty("APPDIR")
 	EndIf
-	If right(setRootdir$,1)<>"\" Then setRootdir$=setRootdir$+"\"
+	If Right(setRootDir$,1)<>"\" Then setRootDir$=setRootDir$+"\"
 	;Mod Dir
-	If setModdir$<>"Stranded II"
-		If FileType(setRootdir$+"mods\"+setModdir$)<>2 Then
-			ConAdd( "COMMANDLINE: Mod '"+setModdir$+"' does not exist - loading Stranded II" ,BMPF_RED)
-			setModdir$="Stranded II"
+	If setModDir$<>"Stranded II"
+		If FileType(setRootDir$+"mods\"+setModDir$)<>2 Then
+			ConAdd( "COMMANDLINE: Mod '"+setModDir$+"' does not exist - loading Stranded II" ,BMPF_RED)
+			setModDir$="Stranded II"
 		Else
-			ConAdd( "COMMANDLINE: Loading mod '"+setModdir$+"'" ,BMPF_GREEN)
+			ConAdd( "COMMANDLINE: Loading mod '"+setModDir$+"'" ,BMPF_GREEN)
 		EndIf
 	EndIf
 	;Set Path
-	If FileType(setRootdir$+"mods\"+setModdir$)<>2 Then RuntimeError("Stranded II Mod dir/game files are missing")
-	ChangeDir(setRootdir$+"mods\"+setModdir$)
-	If setDebug Then ConAdd("Current Dir: "+currentDir())
+	If FileType(setRootDir$+"mods\"+setModDir$)<>2 Then RuntimeError("Stranded II Mod dir/game files are missing")
+	ChangeDir(setRootDir$+"mods\"+setModDir$)
+	If setDebug Then ConAdd("Current Dir: "+CurrentDir())
 	ConAdd()
 	;Check Mod
 	If setupmods=1 Then
-		If FileType(setRootdir$+"core\mods.inf")=1 Then
-			DeleteFile(setRootdir$+"core\mods.inf")
+		If FileType(setRootDir$+"core\mods.inf")=1 Then
+			DeleteFile(setRootDir$+"core\mods.inf")
 		EndIf
 	EndIf
 	ModCheck()

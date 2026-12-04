@@ -374,7 +374,7 @@ Function GameWpnfuncPick(h,range#,damage#,player)
 		If GameDamage(inPe,damage#,player,1) Then
 			;Impact FX
 			PAdd(inPx,inPy,inPz,P_IMPACT,Rnd(4.,12.),Rnd(0.4,0.6))
-			EntityOrder tcp\h,-1
+			EntityOrder tcP\h,-1
 			;Event
 			pvImpactClass=tmpClass
 			pvImpactID=tmpID

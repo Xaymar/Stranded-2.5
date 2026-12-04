@@ -6,7 +6,7 @@
 Function TCPLoadfile(server$,path$,localfile$)
 	pReturn$=0
 	Local file
-	Local tcp
+	Local tcP
 	Local in$,byte
 	Local size,gotsize
 	;Prepare
@@ -17,19 +17,19 @@ Function TCPLoadfile(server$,path$,localfile$)
 		Return 0
 	EndIf
 	;Connect
-	tcp=OpenTCPStream(server$,80)
-	If tcp<>0 Then
+	tcP=OpenTCPStream(server$,80)
+	If tcP<>0 Then
 		;Perform Get
-		WriteLine tcp,"GET http://"+server$+"/"+path$+" HTTP/1.1"
-		WriteLine tcp,"Host: "+server$
-		WriteLine tcp,"User-Agent: Stranded II"
-		WriteLine tcp,"Accept: */*"
-		WriteLine tcp,""
+		WriteLine tcP,"GET http://"+server$+"/"+path$+" HTTP/1.1"
+		WriteLine tcP,"Host: "+server$
+		WriteLine tcP,"User-Agent: Stranded II"
+		WriteLine tcP,"Accept: */*"
+		WriteLine tcP,""
 		;Read Header
-		While Not Eof(tcp)
-			in$=ReadLine(tcp)
+		While Not Eof(tcP)
+			in$=ReadLine(tcP)
 			;Get Size
-			If Lower(left(in$,15))="content-length:" Then
+			If Lower(Left(in$,15))="content-length:" Then
 				in$=Mid(in$,16,-1)
 				in$=Trim(in$)
 				size=Int(in$)
@@ -43,8 +43,8 @@ Function TCPLoadfile(server$,path$,localfile$)
 			file=WriteFile(localfile$)
 			If file<>0 Then
 				For i=1 To size
-					If Not Eof(tcp) Then
-						byte=ReadByte(tcp)
+					If Not Eof(tcP) Then
+						byte=ReadByte(tcP)
 						WriteByte file,byte
 					Else
 						ConAdd("ERROR: Unable to finish download of 'http://"+server$+"/"+path$+"' ("+i+" of "+size+" Bytes)",BMPF_RED)
@@ -63,7 +63,7 @@ Function TCPLoadfile(server$,path$,localfile$)
 			ConAdd("ERROR: Unable to download 'http://"+server$+"/"+path$+"' (file not found or invalid http header)",BMPF_RED)
 		EndIf
 		;Close Stream
-		CloseTCPStream tcp
+		CloseTCPStream tcP
 	Else
 		ConAdd("ERROR: Unable to connect to '"+server$+"'",BMPF_RED)
 	EndIf
@@ -73,34 +73,34 @@ End Function
 ;############################################ CALLSCRIPT
 Function TCPCallscript(server$,path$)
 	pReturn$=0
-	Local tcp
+	Local tcP
 	;Prepare
 	server$=Replace(server$,"\","/")
 	path$=Replace(path$,"\","/")
 	pvBuffer$=""
 	;Connect
-	tcp=OpenTCPStream(server$,80)
-	If tcp<>0 Then
+	tcP=OpenTCPStream(server$,80)
+	If tcP<>0 Then
 		;Perform Get
-		WriteLine tcp,"GET http://"+server$+"/"+path$+" HTTP/1.1"
-		WriteLine tcp,"Host: "+server$
-		WriteLine tcp,"User-Agent: Stranded II"
-		WriteLine tcp,"Accept: */*"
-		WriteLine tcp,""
+		WriteLine tcP,"GET http://"+server$+"/"+path$+" HTTP/1.1"
+		WriteLine tcP,"Host: "+server$
+		WriteLine tcP,"User-Agent: Stranded II"
+		WriteLine tcP,"Accept: */*"
+		WriteLine tcP,""
 		;Ok!
 		pReturn$=1
 		;Read Header
-		While Not Eof(tcp)
-			in$=ReadLine(tcp)
+		While Not Eof(tcP)
+			in$=ReadLine(tcP)
 			If in$="" Then Exit
 		Wend
 		;Read Content
-		While Not Eof(tcp)
-			in$=ReadLine(tcp)
+		While Not Eof(tcP)
+			in$=ReadLine(tcP)
 			pvBuffer$=pvBuffer$+in$+Chr$(166)
 		Wend
 		;Close Stream
-		CloseTCPStream tcp
+		CloseTCPStream tcP
 	Else
 		ConAdd("ERROR: Unable to connect to '"+server$+"'",BMPF_RED)
 	EndIf

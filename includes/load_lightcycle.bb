@@ -18,9 +18,9 @@ Function LoadLightcycle()
 	While Not Eof(stream)
 		in$=ReadLine(stream)
 		equal=Instr(in$,"=")
-		If left(in$,1)="#" Then equal=0
+		If Left(in$,1)="#" Then equal=0
 		If equal>0 Then
-			var$=Trim(left(in$,equal-1))
+			var$=Trim(Left(in$,equal-1))
 			val$=Trim(Mid(in$,equal+1,-1))
 			varint=Int(var)
 			If varint>=0 And varint<=23 Then

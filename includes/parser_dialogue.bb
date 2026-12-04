@@ -6,7 +6,7 @@ Function ParseDialogue(page$)
 	;Special Button Action?
 	Local dd=Instr(page$,":")
 	If dd>0 Then
-		Local action$=left(page$,dd-1)
+		Local action$=Left(page$,dd-1)
 		Local param$=Trim(Mid(page$,dd+1,-1))
 		Select action$
 			Case "action"
@@ -22,7 +22,7 @@ Function ParseDialogue(page$)
 	EndIf
 	
 	;Reset Text/Script/Scroll 
-	inMsgtext$=""
+	inMsgText$=""
 	script$=""
 	inScrScr=0
 	;Reset Buttons
@@ -56,9 +56,9 @@ Function ParseDialogue(page$)
 		
 		;Only Parse Lines wih Assignment (=) and without Comment (#)
 		equal=Instr(txt$,"=")
-		If left(txt$,1)="#" Then equal=0
+		If Left(txt$,1)="#" Then equal=0
 		If equal>0 Then
-			var$=Trim(left(txt$,equal-1))
+			var$=Trim(Left(txt$,equal-1))
 			val$=Trim(Mid(txt$,equal+1,-1))
 			
 			;Find Page
@@ -83,7 +83,7 @@ Function ParseDialogue(page$)
 								inSb(bi)=1
 								inSbIcon(bi)=ICON_OK
 								inSbTxt$(bi)=Trimspace(Mid(val$,co+1,-1))
-								inSbScr$(bi)=Trimspace(left(val$,co-1))
+								inSbScr$(bi)=Trimspace(Left(val$,co-1))
 								inSbHandle(bi)=0
 								bi=bi+1
 							Else
@@ -102,7 +102,7 @@ Function ParseDialogue(page$)
 								inSbTxt$(bi)=Trimspace(Mid(val$,co2+1,-1))
 								inSbScr$(bi)=Trimspace(Mid(val$,co+1,co2-(co+1)))
 								inSbHandle(bi)=0
-								frame$=Trim(left(val$,co-1))
+								frame$=Trim(Left(val$,co-1))
 								If Len(frame$)>2 Then
 									inSbHandle(bi)=LoadRes(frame$,RES_IMAGE,1)
 									If inSbHandle(bi)=0 Then
@@ -143,7 +143,7 @@ Function ParseDialogue(page$)
 								If val$="text=end" Then
 									Exit
 								Else
-									inMsgtext$=inMsgtext$+val$+Chr$(166)
+									inMsgText$=inMsgText$+val$+Chr$(166)
 								EndIf
 								i=i+1
 							Wend
@@ -169,9 +169,9 @@ Function ParseDialogue(page$)
 									Exit
 								Else
 									equal=Instr(txt$,"=")
-									If left(txt$,1)="#" Then equal=0
+									If Left(txt$,1)="#" Then equal=0
 									If equal>0 Then
-										var$=Trim(left(txt$,equal-1))
+										var$=Trim(Left(txt$,equal-1))
 										val$=Trim(Mid(txt$,equal+1,-1))
 										Select var$
 											Case "sell","buy"
@@ -188,7 +188,7 @@ Function ParseDialogue(page$)
 												EndIf
 												co=Instr(val$,",")
 												If co>0 Then	
-													tRd\typ=Abs(Int(Trimspace(left(val$,co-1))))
+													tRd\typ=Abs(Int(Trimspace(Left(val$,co-1))))
 													tRd\count=Abs(Int(Trimspace(Mid(val$,co+1,-1))))
 												Else
 													tRd\typ=Abs(Int(val$))
@@ -216,11 +216,11 @@ Function ParseDialogue(page$)
 	Wend
 	
 	;Clearup (Remove ¦)
-	While left(inMsgtext$,1)=Chr$(166)
-		inMsgtext$=right(inMsgtext$,Len(inMsgtext$)-1)
+	While Left(inMsgText$,1)=Chr$(166)
+		inMsgText$=Right(inMsgText$,Len(inMsgText$)-1)
 	Wend
-	While right(inMsgtext$,1)=Chr$(166)
-		inMsgtext$=left(inMsgtext$,Len(inMsgtext$)-1)
+	While Right(inMsgText$,1)=Chr$(166)
+		inMsgText$=Left(inMsgText$,Len(inMsgText$)-1)
 	Wend
 	
 	;Execute Script

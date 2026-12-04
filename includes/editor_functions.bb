@@ -94,21 +94,21 @@ End Function
 ;############################################ Editor Initialization Script Commands
 Function EditorIniSc()
 	;Script Commands
-	For TSc.TSc=Each TSc
-		Delete TSc
+	For tSc.TSc=Each TSc
+		Delete tSc
 	Next
 	Local in$,matchpos,match$
-	Local stream=ReadFile(setRootdir$+"core\scriptcommands.inf")
+	Local stream=ReadFile(setRootDir$+"core\scriptcommands.inf")
 	If stream<>0 Then
 		While Not Eof(stream)
 			in$=ReadLine(stream)
 			in$=Trim(in$)
 			If in$<>"" Then
 				Split$(in$,Chr$(166),3)
-				TSc.TSc=New TSc
-				TSc\cmd$=splits$(0)
-				TSc\groups$=splits$(1)
-				TSc\params$=splits$(2)
+				tSc.TSc=New TSc
+				tSc\cmd$=splits$(0)
+				tSc\groups$=splits$(1)
+				tSc\params$=splits$(2)
 			EndIf
 		Wend
 		CloseFile(stream)
@@ -116,24 +116,24 @@ Function EditorIniSc()
 		ConAdd("ERROR: Unable to load 'core\scriptcommands.inf'",BMPF_RED)
 	EndIf
 	;Script Groups
-	For TSgr.TSgr=Each TSgr
-		Delete TSgr
+	For tSgr.TSgr=Each TSgr
+		Delete tSgr
 	Next
-	For TSc.TSc=Each TSc
-		Split(TSc\groups$,",",5)
+	For tSc.TSc=Each TSc
+		Split(tSc\groups$,",",5)
 		For i=0 To 5
 			If splits$(i)<>"" Then
 				gexists=0
 				group$=Trim(splits$(i))
-				For TSgr.TSgr=Each TSgr
-					If TSgr\group$=group$ Then
+				For tSgr.TSgr=Each TSgr
+					If tSgr\group$=group$ Then
 						gexists=1
 						Exit
 					EndIf
 				Next
 				If gexists=0 Then
-					TSgr.TSgr=New TSgr
-					TSgr\group$=group$
+					tSgr.TSgr=New TSgr
+					tSgr\group$=group$
 				EndIf
 			EndIf
 		Next
@@ -144,12 +144,12 @@ End Function
 ;############################################ Editor Quit
 Function EditorQuit()
 	;Script Commands
-	For TSc.TSc=Each TSc
-		Delete TSc
+	For tSc.TSc=Each TSc
+		Delete tSc
 	Next
 	;Script Groups
-	For TSgr.TSgr=Each TSgr
-		Delete TSgr
+	For tSgr.TSgr=Each TSgr
+		Delete tSgr
 	Next
 	;Dummy
 	If inEditorDummy<>0 Then
@@ -173,8 +173,8 @@ Function EditorPicking(mode)
 		Case CLASS_INFO infos=1
 	End Select
 	;Objects
-	For TObject.TObject=Each TObject
-		EntityPickMode TObject\h,objects*2,1
+	For tObject.TObject=Each TObject
+		EntityPickMode tObject\h,objects*2,1
 	Next
 	;Units
 	For tUnit.TUnit=Each TUnit
@@ -642,7 +642,7 @@ Function EditorBufferwin(x,y,w,h)
 								End Select
 							EndIf
 						;Grassmap
-						Case MENU_ED_GRASSMAP
+						Case MENU_ED_GRASS_MAP
 							If ((inMdown(1) And ((inMxs<>0) Or (inMys<>0)))Or inMhit(1)) Then
 								EditorBufferpaintgrassmap(mx,my,brush)
 							EndIf
@@ -860,7 +860,7 @@ Function EditorGetskybox$(name$)
 		Return ""
 	;Yep!
 	Else
-		Return left(name$,s-1)
+		Return Left(name$,s-1)
 	EndIf
 End Function
 
@@ -869,10 +869,10 @@ Function EditorSettoterrain()
 	Local x#,z#
 	
 	;Objects
-	For TObject.TObject=Each TObject
-		x#=EntityX(TObject\h)
-		z#=EntityZ(TObject\h)
-		PositionEntity TObject\h,x#,ETery(x#,z#),z#
+	For tObject.TObject=Each TObject
+		x#=EntityX(tObject\h)
+		z#=EntityZ(tObject\h)
+		PositionEntity tObject\h,x#,ETery(x#,z#),z#
 	Next
 	
 	;Units
@@ -1011,7 +1011,7 @@ Function EditorJumpto(class,id,dist#=50)
 		PointEntity cam,h
 		For i=-10 To 10 Step 5
 			PAdd(EntityX(h),EntityY(h)+i,EntityZ(h),P_SHOCKWAVE,30-(Abs(i)*2),0.5)
-			EntityColor tcp\h,0,255,0
+			EntityColor tcP\h,0,255,0
 		Next
 	EndIf
 	mMenu=0
@@ -1022,7 +1022,7 @@ End Function
 Function EditorSetfx(h)
 	For i=-10 To 10 Step 5
 		PAdd(EntityX(h),EntityY(h)+i,EntityZ(h),P_SHOCKWAVE,30-(Abs(i)*2),0.5)
-		EntityColor tcp\h,0,255,0
+		EntityColor tcP\h,0,255,0
 	Next
 End Function
 
@@ -1086,8 +1086,8 @@ Function EditorList(class,group$)
 		edCurrentClass=class
 		edCurrentGroup=group
 		edCurrentC=0
-		For TGroupl.TGroupl=Each TGroupl
-			Delete TGroupl
+		For tGroupl.TGroupl=Each TGroupl
+			Delete tGroupl
 		Next
 		group$=group$+","
 		Local tmp$
@@ -1099,8 +1099,8 @@ Function EditorList(class,group$)
 							tmp$=dObjectGroup(i)+","
 							tmp$=Replace(tmp$," ","")
 							If Instr(tmp$,group$)>0 Or group$="," Then
-								TGroupl=New TGroupl
-								TGroupl\id=i
+								tGroupl=New TGroupl
+								tGroupl\id=i
 								edCurrentC=edCurrentC+1
 							EndIf
 						EndIf
@@ -1113,8 +1113,8 @@ Function EditorList(class,group$)
 							tmp$=dUnitGroup(i)+","
 							tmp$=Replace(tmp$," ","")
 							If Instr(tmp$,group$)>0 Or group$="," Then
-								TGroupl=New TGroupl
-								TGroupl\id=i
+								tGroupl=New TGroupl
+								tGroupl\id=i
 								edCurrentC=edCurrentC+1
 							EndIf
 						EndIf
@@ -1127,8 +1127,8 @@ Function EditorList(class,group$)
 							tmp$=dItemGroup(i)+","
 							tmp$=Replace(tmp$," ","")
 							If Instr(tmp$,group$)>0 Or group$="," Then
-								TGroupl=New TGroupl
-								TGroupl\id=i
+								tGroupl=New TGroupl
+								tGroupl\id=i
 								edCurrentC=edCurrentC+1
 							EndIf
 						EndIf
@@ -1140,8 +1140,8 @@ Function EditorList(class,group$)
 						tmp$=dInfoGroup(i)+","
 						tmp$=Replace(tmp$," ","")
 						If Instr(tmp$,group$)>0 Or group$="," Then
-							TGroupl=New TGroupl
-							TGroupl\id=i
+							tGroupl=New TGroupl
+							tGroupl\id=i
 							edCurrentC=edCurrentC+1
 						EndIf
 					EndIf

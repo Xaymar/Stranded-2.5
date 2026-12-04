@@ -12,10 +12,10 @@ UIRenderInit()
 UpdateUILayout()
 
 ;Title + Pointer
-If setModdir$="Stranded II" Then
+If setModDir$="Stranded II" Then
 	AppTitle("Stranded II")
 Else
-	AppTitle(setModdir$+" - Stranded II Mod")
+	AppTitle(setModDir$+" - Stranded II Mod")
 EndIf
 HidePointer()
 
@@ -35,7 +35,7 @@ camxz=CreatePivot(sceneRoot)
 
 ;Light: sun by day, moon by night (sky_light.bb)
 skyLight=SkyLightCreate(sceneRoot)
-weather=WeatherCreate(gameRainratio,gameSnowratio)
+weather=WeatherCreate(gameRainRatio,gameSnowRatio)
 weatherFall=WeatherFallCreate(sceneRoot)
 envLight=skyLight\light
 

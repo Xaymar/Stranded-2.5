@@ -18,8 +18,8 @@ Global gameFirerange=50
 Global gameDigtime=2500
 Global gameFishtime=2500
 Global gameJumptime=450
-Global gameRainratio=15
-Global gameSnowratio=45
+Global gameRainRatio=15
+Global gameSnowRatio=45
 Global gameJumpfac#=1.7
 
 Global gameJumptime2=gameJumptime
@@ -78,16 +78,16 @@ Function LoadGame()
 	If dir=0 Then RuntimeError("Unable to read sys dir")
 	Repeat
 		file$=NextFile(dir)
-		If left(file$,4)="game" And Lower(right(file$,4))=".inf" Then
+		If Left(file$,4)="game" And Lower(Right(file$,4))=".inf" Then
 		
 			stream=ReadFile("sys\"+file$)
 			If stream=0 Then RuntimeError("Unable to read sys\"+file$)
 			While Not Eof(stream)
 				in$=ReadLine(stream)
 				equal=Instr(in$,"=")
-				If left(in$,1)="#" Then equal=0
+				If Left(in$,1)="#" Then equal=0
 				If equal>0 Then
-					var$=Trim(left(in$,equal-1))
+					var$=Trim(Left(in$,equal-1))
 					val$=Trim(Mid(in$,equal+1,-1))
 					Select var$
 					
@@ -160,9 +160,9 @@ Function LoadGame()
 
 						
 						Case "rainratio"
-							gameRainratio=Int(val$)
+							gameRainRatio=Int(val$)
 						Case "snowratio"
-							gameSnowratio=Int(val$)
+							gameSnowRatio=Int(val$)
 						
 						Case "gore"
 							setGore=Int(val$)

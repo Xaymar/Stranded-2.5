@@ -27,7 +27,7 @@ Global userFolders.UserFolders=New UserFolders
 
 ;### Create a folder and the folders above it. 1 if it is there afterwards.
 Function MakeFolders(path$)
-	If right(path$,1)="\" Or right(path$,1)="/" Then path$=left(path$,Len(path$)-1)
+	If Right(path$,1)="\" Or Right(path$,1)="/" Then path$=Left(path$,Len(path$)-1)
 	If FileType(path$)<>2 Then CreateDir(path$,True)
 	Return FileType(path$)=2
 End Function
@@ -41,7 +41,7 @@ Function UserFolder$(property$,sub$="")
 		If sub$<>"" Then MakeFolders(sub$)
 		Return sub$
 	EndIf
-	Local path$=base$+USER_FOLDER_PUBLISHER$+"\"+USER_FOLDER_GAME$+"\"+setModdir$+"\"+sub$
+	Local path$=base$+USER_FOLDER_PUBLISHER$+"\"+USER_FOLDER_GAME$+"\"+setModDir$+"\"+sub$
 	If MakeFolders(path$)=0 Then
 		ConAdd("WARNING: Unable to create '"+path$+"', writing to the mod folder",BMPF_RED)
 		If sub$<>"" Then MakeFolders(sub$)
@@ -66,7 +66,7 @@ Function MoveOldSaves()
 	Repeat
 		file$=NextFile(dir)
 		If file$="" Then Exit
-		If Lower(right(file$,4))=".sav" And FileType("saves\"+file$)=1 Then
+		If Lower(Right(file$,4))=".sav" And FileType("saves\"+file$)=1 Then
 			If FileType(userFolders\saves$+file$)=0 Then
 				CopyFile("saves\"+file$,userFolders\saves$+file$)
 				If FileSize(userFolders\saves$+file$)=FileSize("saves\"+file$) Then

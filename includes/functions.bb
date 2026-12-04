@@ -142,8 +142,8 @@ End Function
 
 ;### New Trim (because of error with "Umlaute" Ä.Ö.Ü in normal trim functions)
 Function Ntrim$(txt$)
-	While right(txt$,1)=" "
-		txt$=left(txt$,Len(txt$)-1)
+	While Right(txt$,1)=" "
+		txt$=Left(txt$,Len(txt$)-1)
 	Wend
 	Return txt$
 End Function
@@ -167,7 +167,7 @@ End Function
 Function Stripext$(txt$)
 	p=Instr(txt$,".")
 	If p<>0 Then
-		Return(left(txt$,p-1))
+		Return(Left(txt$,p-1))
 	Else
 		Return(txt$)
 	EndIf
@@ -199,7 +199,7 @@ Function Path$(txt$)
 		l=Len(txt$)
 		For i=l To 1 Step -1
 			If Mid(txt$,i,1)="\" Then
-				Return left(txt$,i)
+				Return Left(txt$,i)
 			EndIf
 		Next
 	EndIf
@@ -316,9 +316,9 @@ End Function
 ;Remove one space on the left/right
 Function Trimtext$(txt$)
 	;Left
-	If left(txt$,1)=Chr(34) Then txt$=Mid(txt$,2,-1)
+	If Left(txt$,1)=Chr(34) Then txt$=Mid(txt$,2,-1)
 	;Right
-	If right(txt$,1)=Chr(34) Then txt$=left(txt$,Len(txt$)-1)
+	If Right(txt$,1)=Chr(34) Then txt$=Left(txt$,Len(txt$)-1)
 	;Return
 	Return txt$
 End Function
@@ -339,15 +339,15 @@ Function Genmap(size=256)
 	Local fac#=Float(Float(terSize*WORLD_SIZE)/Float(size-1))
 
 	;Free
-	If mapMapimage<>0 Then
-		UIFreeImage mapMapimage
-		mapMapimage=0
+	If mapMapImage<>0 Then
+		UIFreeImage mapMapImage
+		mapMapImage=0
 	EndIf
 	
 	;Create
-	mapMapimage=CreateImage(size,size)
-	UISetBuffer ImageBuffer(mapMapimage)
-	LockBuffer ImageBuffer(mapMapimage)
+	mapMapImage=CreateImage(size,size)
+	UISetBuffer ImageBuffer(mapMapImage)
+	LockBuffer ImageBuffer(mapMapImage)
 	
 	For x=0 To size-1
 		For y=0 To size-1
@@ -379,7 +379,7 @@ Function Genmap(size=256)
 		Next
 	Next
 	
-	UnlockBuffer ImageBuffer(mapMapimage)
+	UnlockBuffer ImageBuffer(mapMapImage)
 	UISetBuffer BackBuffer()
 End Function
 
@@ -396,9 +396,9 @@ Function Getfilename$(path$)
 	EndIf
 	If dot<>0 Then
 		If slash=0 Then
-			Return left(path$,dot-1)
+			Return Left(path$,dot-1)
 		Else
-			path$=left(path$,dot-1)
+			path$=Left(path$,dot-1)
 			path$=Mid(path$,slash+1,-1)
 			Return path$
 		EndIf
@@ -442,10 +442,10 @@ End Function
 
 ;### Trimspace
 Function Trimspace$(txt$)
-	While left(txt$,1)=" "
+	While Left(txt$,1)=" "
 		txt$=Mid(txt$,2,-1)
 	Wend
-	While right(txt$,1)=" "
+	While Right(txt$,1)=" "
 		txt$=Mid(txt$,1,Len(txt$)-1)
 	Wend
 	Return txt$
@@ -610,22 +610,22 @@ End Function
 Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otLocks=0)
 	;Free Old Caches
 	If free=1 Then
-		For TXc.TXc=Each TXc
-			Delete TXc
+		For tXc.TXc=Each TXc
+			Delete tXc
 		Next
 	EndIf
 	;Cache Player Skills?
 	If otSkills Then
 		For tx.TX=Each TX
 			If tx\mode=5 Then
-				TXc.TXc=New TXc
-				TXc\typ=tx\typ
-				TXc\parentClass=tx\parentClass
-				TXc\parentID=tx\parentID
-				TXc\mode=tx\mode
-				TXc\key$=tx\key$
-				TXc\value$=tx\value$
-				TXc\stuff$=tx\stuff$
+				tXc.TXc=New TXc
+				tXc\typ=tx\typ
+				tXc\parentClass=tx\parentClass
+				tXc\parentID=tx\parentID
+				tXc\mode=tx\mode
+				tXc\key$=tx\key$
+				tXc\value$=tx\value$
+				tXc\stuff$=tx\stuff$
 			EndIf
 		Next
 	EndIf
@@ -635,46 +635,46 @@ Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otL
 		For tItem.TItem=Each TItem
 			If tItem\parentClass=CLASS_UNIT Then
 				If tItem\parentID=gPlayer Then
-					TXc.TXc=New TXc
-					TXc\mode=7
-					TXc\typ=tItem\typ
-					TXc\value$=tItem\count
+					tXc.TXc=New TXc
+					tXc\mode=7
+					tXc\typ=tItem\typ
+					tXc\value$=tItem\count
 				EndIf
 			EndIf
 		Next
 		;Quickslot
 		For i=0 To 9
-			TXc.TXc=New TXc
-			TXc\typ=i
-			TXc\mode=8
-			TXc\value$=inQuickslot(i)
+			tXc.TXc=New TXc
+			tXc\typ=i
+			tXc\mode=8
+			tXc\value$=inQuickslot(i)
 		Next
 		;Weapon and Ammo
-		If handle(gCplayer) Then
+		If Handle(gCplayer) Then
 			;Weapon
-			TXc.TXc=New TXc
-			TXc\typ=10
-			TXc\mode=8
-			TXc\value$=gCplayer\playerWeapon
+			tXc.TXc=New TXc
+			tXc\typ=10
+			tXc\mode=8
+			tXc\value$=gCplayer\playerWeapon
 			;Ammo
-			TXc.TXc=New TXc
-			TXc\typ=11
-			TXc\mode=8
-			TXc\value$=gCplayer\playerAmmo
+			tXc.TXc=New TXc
+			tXc\typ=11
+			tXc\mode=8
+			tXc\value$=gCplayer\playerAmmo
 		EndIf
 	EndIf
 	;Cache Global Vars?
 	If otVars Then
 		For tx.TX=Each TX
 			If tx\mode=1 Then
-				TXc.TXc=New TXc
-				TXc\typ=tx\typ
-				TXc\parentClass=tx\parentClass
-				TXc\parentID=tx\parentID
-				TXc\mode=tx\mode
-				TXc\key$=tx\key$
-				TXc\value$=tx\value$
-				TXc\stuff$=tx\stuff$
+				tXc.TXc=New TXc
+				tXc\typ=tx\typ
+				tXc\parentClass=tx\parentClass
+				tXc\parentID=tx\parentID
+				tXc\mode=tx\mode
+				tXc\key$=tx\key$
+				tXc\value$=tx\value$
+				tXc\stuff$=tx\stuff$
 			EndIf
 		Next
 	EndIf
@@ -682,31 +682,31 @@ Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otL
 	If otDiary Then
 		For tx.TX=Each TX
 			If tx\mode=2 Then
-				TXc.TXc=New TXc
-				TXc\typ=tx\typ
-				TXc\parentClass=tx\parentClass
-				TXc\parentID=tx\parentID
-				TXc\mode=tx\mode
-				TXc\key$=tx\key$
-				TXc\value$=tx\value$
-				TXc\stuff$=tx\stuff$
+				tXc.TXc=New TXc
+				tXc\typ=tx\typ
+				tXc\parentClass=tx\parentClass
+				tXc\parentID=tx\parentID
+				tXc\mode=tx\mode
+				tXc\key$=tx\key$
+				tXc\value$=tx\value$
+				tXc\stuff$=tx\stuff$
 			EndIf
 		Next
 	EndIf
 	;Cache Player States
 	If otStates Then
-		For TState.TState=Each TState
-			If TState\parentClass=CLASS_UNIT Then
-				If TState\parentID=gPlayer Then
-					TXc.TXc=New TXc
-					TXc\mode=9
-					TXc\typ=TState\typ
-					TXc\parentClass=TState\parentClass
-					TXc\parentID=TState\parentID
-					TXc\stuff$=TState\x#+Chr$(191)+TState\y#+Chr$(191)+TState\z#
-					TXc\stuff$=TXc\stuff$+Chr$(191)+TState\fx#+Chr$(191)+TState\fy#+Chr$(191)+TState\fz#
-					TXc\stuff$=TXc\stuff$+Chr$(191)+TState\value+Chr$(191)+TState\valueF#+Chr$(191)+TState\valueS$
-					TXc\stuff$=TXc\stuff$+Chr$(191)+TState\r+Chr$(191)+TState\g+Chr$(191)+TState\b
+		For tState.TState=Each TState
+			If tState\parentClass=CLASS_UNIT Then
+				If tState\parentID=gPlayer Then
+					tXc.TXc=New TXc
+					tXc\mode=9
+					tXc\typ=tState\typ
+					tXc\parentClass=tState\parentClass
+					tXc\parentID=tState\parentID
+					tXc\stuff$=tState\x#+Chr$(191)+tState\y#+Chr$(191)+tState\z#
+					tXc\stuff$=tXc\stuff$+Chr$(191)+tState\fx#+Chr$(191)+tState\fy#+Chr$(191)+tState\fz#
+					tXc\stuff$=tXc\stuff$+Chr$(191)+tState\value+Chr$(191)+tState\valueF#+Chr$(191)+tState\valueS$
+					tXc\stuff$=tXc\stuff$+Chr$(191)+tState\r+Chr$(191)+tState\g+Chr$(191)+tState\b
 				EndIf
 			EndIf
 		Next
@@ -715,14 +715,14 @@ Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otL
 	If otLocks Then
 		For tx.TX=Each TX
 			If tx\mode=3 Then
-				TXc.TXc=New TXc
-				TXc\typ=tx\typ
-				TXc\parentClass=tx\parentClass
-				TXc\parentID=tx\parentID
-				TXc\mode=tx\mode
-				TXc\key$=tx\key$
-				TXc\value$=tx\value$
-				TXc\stuff$=tx\stuff$
+				tXc.TXc=New TXc
+				tXc\typ=tx\typ
+				tXc\parentClass=tx\parentClass
+				tXc\parentID=tx\parentID
+				tXc\mode=tx\mode
+				tXc\key$=tx\key$
+				tXc\value$=tx\value$
+				tXc\stuff$=tx\stuff$
 			EndIf
 		Next
 	EndIf
@@ -735,7 +735,7 @@ Function Reppart$(txt$,otxt$,start,ntxt$)
 	If start<=1 Then
 		lt$=""
 	Else
-		lt$=left(txt$,start-1)
+		lt$=Left(txt$,start-1)
 	EndIf
 	;Right Part
 	If (start+Len(otxt$)-1)>=Len(txt$) Then

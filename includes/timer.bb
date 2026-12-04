@@ -22,16 +22,16 @@ Function TimerAdd()
 		ParseComma(1)
 		id=Param()									;ID
 	EndIf
-	TTimer.TTimer=New TTimer
-	TTimer\parentClass=classint
-	TTimer\parentID=id
+	tTimer.TTimer=New TTimer
+	tTimer\parentClass=classint
+	tTimer\parentID=id
 	ParseComma(1)
-	TTimer\duration=Param()							;Duration
-	TTimer\start=gt
+	tTimer\duration=Param()							;Duration
+	tTimer\start=gt
 	
-	TTimer\mode=1									;Mode
+	tTimer\mode=1									;Mode
 	If ParseComma(0) Then
-		TTimer\mode=Param()
+		tTimer\mode=Param()
 	EndIf
 	
 	If ParseComma(0) Then							;Source
@@ -43,7 +43,7 @@ Function TimerAdd()
 				If tx\parentClass=CLASS_INFO Then
 					If tx\parentID=Int(source$) Then
 						txt$=tx\value$
-						TTimer\typ=1
+						tTimer\typ=1
 						Exit
 					EndIf
 				EndIf
@@ -51,26 +51,26 @@ Function TimerAdd()
 		Else
 			If Instr(txt$,".")>0 Then
 				txt$=ParseLoadscript$(source$)
-				TTimer\typ=1
+				tTimer\typ=1
 			EndIf
 		EndIf
 		If txt$=0 Or txt$="" Then
 			txt$=source$
-			TTimer\typ=0
+			tTimer\typ=0
 		EndIf
 	Else
 		txt$="timer"
-		TTimer\typ=0
+		tTimer\typ=0
 	EndIf
-	TTimer\scr$=txt$
+	tTimer\scr$=txt$
 	
 	;DebugLog "Timer "+Ttimer\duration+" ms @ "+Ttimer\parent_class+", "+Ttimer\parent_id+" typ: "+Ttimer\typ
 	
 	;Parent exists? Delete when not
-	If TTimer\parentClass<>0 Then
+	If tTimer\parentClass<>0 Then
 		If Not ParentCon(classint,id) Then
 			ParseError("object",id)
-			Delete TTimer
+			Delete tTimer
 		EndIf
 	EndIf
 End Function
@@ -78,13 +78,13 @@ End Function
 
 ;### Free Timer
 Function TimerFree(parentClass,parentID,mode$="")
-	For TTimer.TTimer=Each TTimer
-		If TTimer\parentClass=parentClass Then
-			If TTimer\parentID=parentID Then
+	For tTimer.TTimer=Each TTimer
+		If tTimer\parentClass=parentClass Then
+			If tTimer\parentID=parentID Then
 				If mode$="" Then
-					Delete TTimer
-				ElseIf TTimer\scr$=mode$ Then
-					Delete TTimer
+					Delete tTimer
+				ElseIf tTimer\scr$=mode$ Then
+					Delete tTimer
 				EndIf
 			EndIf
 		EndIf
@@ -94,9 +94,9 @@ End Function
 ;### Count Timers
 Function TimerCount(parentClass,parentID)
 	Local c
-	For TTimer.TTimer=Each TTimer
-		If TTimer\parentClass=parentClass Then
-			If TTimer\parentID=parentID Then
+	For tTimer.TTimer=Each TTimer
+		If tTimer\parentClass=parentClass Then
+			If tTimer\parentID=parentID Then
 				c=c+1
 			EndIf
 		EndIf
@@ -107,33 +107,33 @@ End Function
 
 ;### Timer Update
 Function TimerUpdate()
-	For TTimer.TTimer=Each TTimer
-		If gt-(TTimer\start+TTimer\duration)>0 Then
+	For tTimer.TTimer=Each TTimer
+		If gt-(tTimer\start+tTimer\duration)>0 Then
 			;Execute Timer
-			If TTimer\typ=0 Then
+			If tTimer\typ=0 Then
 				;Event
-				If TTimer\parentClass=0 Then
+				If tTimer\parentClass=0 Then
 					;Global Event
-					ParseGlobalevent(TTimer\scr$,"triggerd by timer")
+					ParseGlobalevent(tTimer\scr$,"triggerd by timer")
 				Else
 					;Local Event
-					ParseEmuevent(TTimer\parentClass,TTimer\parentID,TTimer\scr$,"triggered by timer")	
+					ParseEmuevent(tTimer\parentClass,tTimer\parentID,tTimer\scr$,"triggered by timer")	
 				EndIf
 			Else
 				;Script
-				ParseTask(TTimer\parentClass,TTimer\parentID,"timer","timer script",TTimer\scr$)
+				ParseTask(tTimer\parentClass,tTimer\parentID,"timer","timer script",tTimer\scr$)
 			EndIf
 			
 			;Mode
-			TTimer\mode=TTimer\mode-1
+			tTimer\mode=tTimer\mode-1
 			
 			;Free or Reset?
-			If TTimer\mode=0 Then
+			If tTimer\mode=0 Then
 				;Free Timer
-				Delete TTimer
+				Delete tTimer
 			Else
 				;Reset Timer
-				TTimer\start=gt
+				tTimer\start=gt
 			EndIf
 		EndIf
 	Next

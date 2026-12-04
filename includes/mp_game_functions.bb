@@ -10,7 +10,7 @@ Function MPCheckname$(name$,checkexistence=1)
 	Local s,i
 	name$=Trim(name$)
 	If Len(name$)>15 Then
-		name$=left(name$,15)
+		name$=Left(name$,15)
 	EndIf
 	For i=1 To Len(name$)
 		s=Asc(Mid(name$,i,1))

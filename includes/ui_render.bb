@@ -163,7 +163,7 @@ Function UIImageOf.UIImage(image,block=0)
 	entry\image=image
 	entry\block=block
 	entry\stale=1
-	uiImageSlot(slot)=handle(entry)
+	uiImageSlot(slot)=Handle(entry)
 	Return entry
 End Function
 
@@ -583,7 +583,7 @@ End Function
 ;### Rect, filled or as a frame of one pixel
 Function UIRect(x,y,w,h,solid=1)
 	If uiToScreen=0 Then
-		rect x,y,w,h,solid
+		Rect x,y,w,h,solid
 		Return
 	EndIf
 	If w<=0 Or h<=0 Then Return
@@ -610,7 +610,7 @@ End Function
 ;### Line of one interface pixel from the center of one pixel to the center of the other
 Function UILine(x0,y0,x1,y1)
 	If uiToScreen=0 Then
-		line x0,y0,x1,y1
+		Line x0,y0,x1,y1
 		Return
 	EndIf
 	Local ax#=Float(x0+uiActiveX)+0.5,ay#=Float(y0+uiActiveY)+0.5
@@ -667,7 +667,7 @@ End Function
 ;### Text with the font in use: a quad per character from an image of all characters, colored by UiColor
 Function UIText(x,y,txt$,centerX=0,centerY=0)
 	If uiToScreen=0 Then
-		text x,y,txt$,centerX,centerY
+		Text x,y,txt$,centerX,centerY
 		Return
 	EndIf
 	If txt$="" Then Return
@@ -717,7 +717,7 @@ Function UIFontOf.UIFont()
 	Cls
 	Color 255,255,255
 	For c=33 To 255
-		text (c Mod 16)*font\cellW,(c/16)*font\cellH,Chr(c)
+		Text (c Mod 16)*font\cellW,(c/16)*font\cellH,Chr(c)
 	Next
 	SetBuffer buffer
 	Color uiColorR,uiColorG,uiColorB

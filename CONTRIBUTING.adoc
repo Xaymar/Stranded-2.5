@@ -1,0 +1,31 @@
+= Contributing to Stranded 2.5
+
+== Code style
+
+Names in the `.bb` files follow one style:
+
+[cols="1,1,2"]
+|===
+| What | Style | Example
+
+| Functions and Types | PascalCase | `AIMode`, `LoadMap`, `TUnit`
+| Variables (Globals, Locals, parameters, Dim arrays) and fields | camelCase | `aiTimer`, `parentID`, `tcUnit`, `dUnitName$`
+| Consts | SCREAMING_SNAKE_CASE | `WORLD_SIZE`, `AI_MOVE`
+|===
+
+Abbreviations such as AI, ID, UI, GUI, SFX or UDP take the case of their first letter: `AIMode` and `parentID`, but `aiTimer`. The prefixes that Stranded II puts in front of names stay a word of their own: `T` for Types and their objects (`TUnit`, `tUnit`), `TC` for the current object (`tcUnit`) and `D` for the Dim arrays of the definitions (`dUnitName$`).
+
+=== Renaming with stylefix
+
+`tools/stylefix/stylefix.py` renames every name of the `.bb` files to that style:
+
+[source,sh]
+----
+python3 tools/stylefix/stylefix.py          # rename
+python3 tools/stylefix/stylefix.py --check  # only list the files that would change
+----
+
+* It leaves strings, comments and labels alone, and only changes what a name is called, never what it means.
+* Running it again changes nothing. A branch that was made before a rename can run it, commit, and then merge without conflicts over names.
+* It only removes an underscore or splits a word when the new name can't hit another one: a keyword, command or constant of BlitzLLVM (`tools/stylefix/keywords.txt`, from `blitzcc -k` and the Consts of its built-in includes), another Function, Const or Global, or a Local of the same Function. Names it picked by hand are in `OVERRIDES`, abbreviations in `ACRONYMS`.
+* Words that are written together in one name are split where another name already writes them apart: `set_worldgen` becomes `setWorldGen` because of `TWorldGen`.

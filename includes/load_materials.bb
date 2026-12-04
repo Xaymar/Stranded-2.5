@@ -65,7 +65,7 @@ Function MaterialFX(x#,y#,z#,material,sfx=1)
 		Case MAT_WOOD
 			If setEffects>0 Then 
 				PAdd(x#+Rnd(-3,3),y#+Rnd(-3,3),z#+Rnd(-3,3),P_SMOKE,Rnd(3,5),Rnd(0.3,0.7))
-				EntityColor tcp\h,Rand(65,100),50,0
+				EntityColor tcP\h,Rand(65,100),50,0
 				For i=1 To (setEffects*3)
 					PAdd(x#,y#,z#,P_WOOD,Rand(1,3),3)
 				Next
@@ -113,7 +113,7 @@ Function MaterialFX(x#,y#,z#,material,sfx=1)
 			If setEffects>0 Then
 				For i=1 To (setEffects*3)
 					PAdd(x,y,z,P_SPARK,Rand(1,2),3)
-					EntityColor tcp\h,Rand(230,240),Rand(230,240),255
+					EntityColor tcP\h,Rand(230,240),Rand(230,240),255
 				Next
 			EndIf
 			If sfx Then

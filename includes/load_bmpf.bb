@@ -155,13 +155,13 @@ Function BmpfTrim$(txt$,id,maxlen)
 	;Letztes Zeichen weg, bis maxlen erreicht
 	While x>maxlen
 		If Len(txt$)=0 Then Return ""
-		sign=Asc(right(txt$,1))
+		sign=Asc(Right(txt$,1))
 		If sign<>32 Then
 			x=x-bmpfFramesw(sign,id)
 		Else
 			x=x+bmpfFramesx(id)/2
 		EndIf
-		txt$=left(txt$,Len(txt$)-1)
+		txt$=Left(txt$,Len(txt$)-1)
 	Wend
 	
 	Return txt$
@@ -177,8 +177,8 @@ Function BmpfTxtRect(x,y,w,h,txt$,id=0,scroll=0)
 	Local lastbreak=1
 	
 	;Alte Lines in Types löschen
-	For TBmpfS.TBmpfS=Each TBmpfS
-		Delete TBmpfS
+	For tBmpfS.TBmpfS=Each TBmpfS
+		Delete tBmpfS
 	Next
 	
 	;String Keyvars Replacen
@@ -225,19 +225,19 @@ Function BmpfTxtRect(x,y,w,h,txt$,id=0,scroll=0)
 				pend=Instr(txt$,Chr$(166),i+1)
 				path$=Trim(Mid(txt$,i+5,pend-(i+5)))
 				found=0
-				For TBmpfImg.TBmpfImg=Each TBmpfImg
-					If TBmpfImg\file$=path$ Then
+				For tBmpfImg.TBmpfImg=Each TBmpfImg
+					If tBmpfImg\file$=path$ Then
 						found=1
-						imgh=ImageHeight(TBmpfImg\h)
+						imgh=ImageHeight(tBmpfImg\h)
 						Exit
 					EndIf
 				Next
 				If found=0 Then
-					TBmpfImg.TBmpfImg=New TBmpfImg
-					TBmpfImg\file$=path$
-					TBmpfImg\h=LoadImageChecked(path$,1)
-					If TBmpfImg\h<>0 Then
-						imgh=ImageHeight(TBmpfImg\h)
+					tBmpfImg.TBmpfImg=New TBmpfImg
+					tBmpfImg\file$=path$
+					tBmpfImg\h=LoadImageChecked(path$,1)
+					If tBmpfImg\h<>0 Then
+						imgh=ImageHeight(tBmpfImg\h)
 					Else
 						imgh=0
 					EndIf
@@ -249,7 +249,7 @@ Function BmpfTxtRect(x,y,w,h,txt$,id=0,scroll=0)
 						addstr$=addstr$+Chr$(166)
 					Next
 				EndIf
-				txt$=left(txt$,pend)+addstr$+Mid(txt$,pend,-1)
+				txt$=Left(txt$,pend)+addstr$+Mid(txt$,pend,-1)
 			EndIf
 			;Normal Vars (per Line)
 			If nomorecheck=0 Then
@@ -260,12 +260,12 @@ Function BmpfTxtRect(x,y,w,h,txt$,id=0,scroll=0)
 					If i=1 Then
 						txt$=path$+Mid(txt$,pend,-1)
 					Else
-						txt$=left(txt$,i-1)+path$+Mid(txt$,pend,-1)
+						txt$=Left(txt$,i-1)+path$+Mid(txt$,pend,-1)
 					EndIf
 				Else
 					path$=Mid(txt$,i,-1)
 					path$=VarRep$(path$)
-					txt$=left(txt$,i-1)+path$
+					txt$=Left(txt$,i-1)+path$
 				EndIf
 			EndIf
 		EndIf
@@ -291,8 +291,8 @@ Function BmpfTxtRect(x,y,w,h,txt$,id=0,scroll=0)
 			;Nextline
 			If lastspace=0 Then lastspace=i-1
 			x=0
-			TBmpfS.TBmpfS=New TBmpfS
-			TBmpfS\s$=Trimspace(Mid(txt$,lastbreak,lastspace-lastbreak))
+			tBmpfS.TBmpfS=New TBmpfS
+			tBmpfS\s$=Trimspace(Mid(txt$,lastbreak,lastspace-lastbreak))
 			i=lastspace
 			lastbreak=lastspace+add
 			lastspace=0
@@ -312,23 +312,23 @@ Function BmpfTxtRect(x,y,w,h,txt$,id=0,scroll=0)
 		EndIf
 	Next
 	;Lastline
-	TBmpfS.TBmpfS=New TBmpfS
-	TBmpfS\s$=Trimspace(Mid(txt$,lastbreak,-1))
+	tBmpfS.TBmpfS=New TBmpfS
+	tBmpfS\s$=Trimspace(Mid(txt$,lastbreak,-1))
 	tmpLines=tmpLines+1
 		
 	;Ausgeben unter Berücksichtigung des Scrolls
 	x=rx
 	y=ry
 	i=0
-	For TBmpfS.TBmpfS=Each TBmpfS
+	For tBmpfS.TBmpfS=Each TBmpfS
 		If i>=scroll Then
 			tmpLinesvisible=tmpLinesvisible+1
 			;Image
-			If left(TBmpfS\s$,5)="$img=" Then
-				path$=Trim(Mid(TBmpfS\s$,6,-1))
-				For TBmpfImg.TBmpfImg=Each TBmpfImg
-					If TBmpfImg\file$=path$ Then
-						UIDrawImageRect TBmpfImg\h,x,y,0,0,w,(ry+h)-y
+			If Left(tBmpfS\s$,5)="$img=" Then
+				path$=Trim(Mid(tBmpfS\s$,6,-1))
+				For tBmpfImg.TBmpfImg=Each TBmpfImg
+					If tBmpfImg\file$=path$ Then
+						UIDrawImageRect tBmpfImg\h,x,y,0,0,w,(ry+h)-y
 						Exit
 					EndIf
 				Next
@@ -336,13 +336,13 @@ Function BmpfTxtRect(x,y,w,h,txt$,id=0,scroll=0)
 				If y+18>ry+h Then Return 0
 			;Text
 			Else
-				If left(TBmpfS\s$,1)="!" Then
-					tid=Int(Mid(TBmpfS\s$,2,1))
+				If Left(tBmpfS\s$,1)="!" Then
+					tid=Int(Mid(tBmpfS\s$,2,1))
 					If tid<0 Then tid=id
 					If tid>6 Then tid=id
-					BmpfTxt(x,y,Mid(TBmpfS\s$,3,-1),tid)
+					BmpfTxt(x,y,Mid(tBmpfS\s$,3,-1),tid)
 				Else
-					BmpfTxt(x,y,TBmpfS\s$,id)
+					BmpfTxt(x,y,tBmpfS\s$,id)
 				EndIf
 				y=y+20
 				If y+18>ry+h Then Return 0

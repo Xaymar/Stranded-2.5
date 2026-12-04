@@ -180,7 +180,7 @@ Include "includes\prepare.bb"
 
 ;############################################ PREPARE
 
-PrepareCacheViewranges()
+PrepareCacheViewRanges()
 
 Global br#=1.0
 If 1=0
@@ -220,7 +220,7 @@ MenuStart()
 
 ;Game folder the server process starts in with -inbb (server_process.bb)
 Global serverRootDir$=""
-If setInbb Then serverRootDir$=setRootdir$
+If setInbb Then serverRootDir$=setRootDir$
 
 While Not mPerformquit
 	
@@ -257,7 +257,7 @@ While Not mPerformquit
 
 
 	;Everywhere
-	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,setModdir$,setDebug,serverRootDir$,setName$)
+	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,setModDir$,setDebug,serverRootDir$,setName$)
 	gframe=gframe+1
 	Console()
 	UIFlip

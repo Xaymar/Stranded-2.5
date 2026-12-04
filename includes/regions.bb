@@ -525,7 +525,7 @@ End Function
 ;Simulation follows the players, presentation follows the camera.
 Function RegionsUpdate()
 	Local r.TRegion,nextR.TRegion,oldFirst.TRegion,u.TUnit
-	Local camx#=EntityX(cam,True),camz#=EntityZ(cam,True)
+	Local camX#=EntityX(cam,True),camZ#=EntityZ(cam,True)
 
 	RegionCursorsReset()
 	RegionSweep()
@@ -551,12 +551,12 @@ Function RegionsUpdate()
 		Next
 	EndIf
 	;No player (the menu's background map): the world around the camera lives
-	If centers=0 Then RegionsMark(camx#,camz#,REGION_SIM_RANGE,1,0,0,0)
+	If centers=0 Then RegionsMark(camX#,camZ#,REGION_SIM_RANGE,1,0,0,0)
 
 	;Camera
-	RegionsMark(camx#,camz#,regionWorld\viewObjects#,0,1,0,0)
-	RegionsMark(camx#,camz#,regionWorld\viewUnits#,0,0,1,0)
-	RegionsMark(camx#,camz#,regionWorld\viewItems#,0,0,0,1)
+	RegionsMark(camX#,camZ#,regionWorld\viewObjects#,0,1,0,0)
+	RegionsMark(camX#,camZ#,regionWorld\viewUnits#,0,0,1,0)
+	RegionsMark(camX#,camZ#,regionWorld\viewItems#,0,0,0,1)
 
 	;Regions that dropped out of the list entirely
 	r=oldFirst

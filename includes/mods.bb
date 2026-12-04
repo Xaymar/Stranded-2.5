@@ -8,8 +8,8 @@
 ;############################################ Setup
 Function ModSetup()
 	;Set Source (src) and Target (tgt) Path
-	src$=setRootdir$+"mods\Stranded II\"
-	tgt$=setRootdir$+"mods\"+setModdir$+"\"
+	src$=setRootDir$+"mods\Stranded II\"
+	tgt$=setRootDir$+"mods\"+setModDir$+"\"
 	;Check Validity
 	If FileType(src$)<>2 Then Return
 	If FileType(tgt$)<>2 Then Return
@@ -36,7 +36,7 @@ Function ModSetup()
 	ModCopy(src$,tgt$,"sys\settings.cfg")
 	
 	;Copy Model
-	ModCopyTemplate("model.template",setRootdir$+"mods\"+setModdir$+"\","gfx\model.b3d")
+	ModCopyTemplate("model.template",setRootDir$+"mods\"+setModDir$+"\","gfx\model.b3d")
 	
 	;Copy Menu Map
 	ModCopyTemplate("menumap.template",tgt$,"maps\menu\menu.s2")
@@ -233,7 +233,7 @@ Function ModSetup()
 	Repeat
 		file$=NextFile(dir)
 		If file$="" Then Exit
-		If left(file$,4)="mat_" Then
+		If Left(file$,4)="mat_" Then
 			If FileType(src$+"sfx\"+file$)=1 Then
 				ModCopy(src$,tgt$,"sfx\"+file$)
 			EndIf
@@ -257,7 +257,7 @@ End Function
 ;############################################ Copy Template
 Function ModCopyTemplate(src$,tgt$,file$)
 	If FileType(tgt$+file$)=0 Then
-		CopyFile setRootdir$+"core\"+src$,tgt$+file$
+		CopyFile setRootDir$+"core\"+src$,tgt$+file$
 		ConAdd("Copying '"+file$+"' ...")
 	EndIf
 End Function
@@ -277,21 +277,21 @@ End Function
 ;############################################ Check Mod
 Function ModCheck()
 	;Create new Mods file
-	If FileType(setRootdir$+"core\mods.inf")=0 Then
-		stream=WriteFile(setRootdir$+"core\mods.inf")
+	If FileType(setRootDir$+"core\mods.inf")=0 Then
+		stream=WriteFile(setRootDir$+"core\mods.inf")
 		If stream<>0 Then
 			WriteLine stream,"### List of 'installed' mods (besides Stranded II):"
 			CloseFile stream
 		EndIf
 	EndIf
 	;Check Mods file
-	If setModdir$="Stranded II" Then Return
-	stream=ReadFile(setRootdir$+"core\mods.inf")
+	If setModDir$="Stranded II" Then Return
+	stream=ReadFile(setRootDir$+"core\mods.inf")
 	If stream<>0 Then
 		found=0
 		While Not Eof(stream)
 			cmod$=ReadLine(stream)
-			If cmod$=setModdir$ Then
+			If cmod$=setModDir$ Then
 				found=1
 				Exit
 			EndIf
@@ -299,11 +299,11 @@ Function ModCheck()
 		CloseFile stream
 		;Setup Mod
 		If found=0 Then
-			stream=OpenFile(setRootdir$+"core\mods.inf")
-			size=FileSize(setRootdir$+"core\mods.inf")
+			stream=OpenFile(setRootDir$+"core\mods.inf")
+			size=FileSize(setRootDir$+"core\mods.inf")
 			If stream<>0 Then
 				SeekFile stream,size
-				WriteLine stream,setModdir$
+				WriteLine stream,setModDir$
 				CloseFile stream
 			EndIf
 			ModSetup()

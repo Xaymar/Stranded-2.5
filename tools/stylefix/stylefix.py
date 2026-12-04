@@ -99,8 +99,11 @@ def Code(toks):
 # ---------------------------------------------------------------------------------------------------------------- names
 
 
-def Words(name):
-    """Splits a name into its words: at underscores, at lower to upper case and at the end of an upper case run."""
+# Words that other names spell as two or more words (TWorldGen, load_map): worldgen -> world, gen. Filled by Learn.
+COMPOUNDS = {}
+
+
+def RawWords(name):
     words = []
     for part in name.split("_"):
         if not part:
@@ -110,6 +113,39 @@ def Words(name):
         else:
             words += re.findall(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|[0-9]+", part)
     return words
+
+
+def Words(name):
+    """Splits a name into its words: at underscores, at lower to upper case, at the end of an upper case run and
+    where a word is a compound that other names split (worldgen -> world, gen)."""
+    words = []
+    for w in RawWords(name):
+        parts = COMPOUNDS.get(w.lower()) if (w.islower() or (w[0].isupper() and w[1:].islower())) else None
+        if parts:
+            first = parts[0]
+            words.append(first[0].upper() + first[1:] if w[0].isupper() else first)
+            words += parts[1:]
+        else:
+            words.append(w)
+    return words
+
+
+def Learn(names):
+    """Fills COMPOUNDS from the names that are spelled with their words apart. Each part has at least 3 letters, so
+    that in_fo_txt doesn't teach that info is in + fo."""
+    found = {}
+    for group in (names.functions, names.types, names.consts, names.variables, names.fields):
+        for spelling in group.values():
+            prefix, rest = SplitPrefix(spelling)
+            words = [w.lower() for w in RawWords(rest)]
+            for i in range(len(words)):
+                for j in range(i + 2, len(words) + 1):
+                    run = words[i:j]
+                    if all(len(w) >= 3 and w.isalpha() for w in run):
+                        found.setdefault("".join(run), set()).add(tuple(run))
+    COMPOUNDS.clear()
+    for joined, splits in found.items():
+        COMPOUNDS[joined] = list(max(splits, key=lambda t: (len(t), t)))
 
 
 # Abbreviations that are written in upper case inside a name: AISignal, tmpID, UDPSend. The first word of a camelCase
@@ -200,11 +236,25 @@ class Names:
         self.fields = {}
         self.fieldTypes = {}  # field -> Types that have it
         self.labels = set()
+        self.dims = set()  # Dim arrays: name(i) is the array, not a command of the same name
+        self.commands = {}  # lower -> spelling of the manual, for commands that a variable hides
         self.globalVariables = set()  # Variables that a Global or Dim declares somewhere
         self.scopes = {}  # Function (or "" for the main program) -> (names it uses, names it declares as Local/parameter)
 
     def IsType(self, lower):
         return lower in self.types or lower in self.builtinTypes
+
+
+def Detail(name):
+    """How much a spelling tells about the words of a name: maxPlayers tells more than maxplayers."""
+    return (name.count("_") + sum(c.isupper() for c in name[1:]), name)
+
+
+def Remember(target, name):
+    """Keeps the spelling of a name that tells the most about its words, whichever file comes first."""
+    low = name.lower()
+    if low not in target or Detail(name) > Detail(target[low]):
+        target[low] = name
 
 
 def SkipGroup(code, i):
@@ -227,7 +277,7 @@ def ParseDeclarator(names, code, i, target):
     if i >= len(code) or code[i].kind != "id":
         return len(code)
     name = code[i]
-    target.setdefault(name.text.lower(), name.text)
+    Remember(target, name.text)
     i += 1
     if i + 1 < len(code) and code[i].text in ".:" and code[i].kind == "op" and code[i + 1].kind == "id":
         if code[i].text == "." or names.IsType(code[i + 1].text.lower()):
@@ -265,7 +315,7 @@ def ScanTypes(names, lines):
         for k, t in enumerate(code):
             if t.kind == "id" and t.text.lower() == "type" and k + 1 < len(code) and code[k + 1].kind == "id":
                 if k == 0 or code[k - 1].text == ":":
-                    names.types.setdefault(code[k + 1].text.lower(), code[k + 1].text)
+                    Remember(names.types, code[k + 1].text)
 
 
 def ScanDeclarations(names, lines):
@@ -293,8 +343,12 @@ def ScanDeclarations(names, lines):
             if low in DECL_KEYWORDS and (statementStart or (k > 0 and code[k - 1].text.lower() in ("then", "else"))):
                 target = {"const": names.consts, "field": names.fields}.get(low, names.variables)
                 ParseDeclarationList(names, code, k + 1, target)
+                if low == "dim":
+                    declared = {}
+                    ParseDeclarationList(names, code, k + 1, declared)
+                    names.dims.update(declared)
             elif low == "function" and statementStart and k + 1 < len(code) and code[k + 1].kind == "id":
-                names.functions.setdefault(code[k + 1].text.lower(), code[k + 1].text)
+                Remember(names.functions, code[k + 1].text)
                 j = k + 2
                 while j < len(code) and not (code[j].kind == "op" and code[j].text == "("):
                     j += 1
@@ -328,6 +382,15 @@ def Classify(names, code, k):
         return None  # A label
     if prev is not None and prev.kind == "id" and prev.text.lower() in LABEL_FOLLOWERS:
         return None
+    if low in PARAM_MODIFIERS and nxt is not None and nxt.kind == "id":
+        return None  # In, Out, InOut in front of a parameter
+    if low in names.keywords and low not in names.functions and low not in names.dims:
+        # A command of BlitzLLVM that a variable shares its name with: Left(s$,1), Text x,y,s$ or VWait.
+        if nxt is not None and nxt.kind == "op" and nxt.text == "(" and not (prev is not None and prev.kind == "op" and prev.text in "\\."):
+            return "command"
+        statementStart = prev is None or (prev.kind == "op" and prev.text == ":") or prev.text.lower() in ("then", "else")
+        if statementStart and not (nxt is not None and nxt.kind == "op" and nxt.text in "=\\[.("):
+            return "command"
     if prev is not None and prev.kind == "id" and prev.text.lower() in TYPE_FOLLOWERS:
         return "type" if low in names.types else None
     if prev is not None and prev.kind == "op" and prev.text == ":" and low in names.types and prev2 is not None and prev2.kind == "id":
@@ -341,8 +404,6 @@ def Classify(names, code, k):
         return "variable"
     if low in names.functions:
         return "function"
-    if low in names.types:
-        return "type"
     return None
 
 
@@ -354,7 +415,7 @@ def ScanImplicit(names, lines):
             if t.kind != "id":
                 continue
             low = t.text.lower()
-            if low in names.keywords or names.IsType(low) or low in names.labels:
+            if low in names.keywords or low in names.builtinTypes or low in names.labels:
                 continue
             if Classify(names, code, k) is not None:
                 continue
@@ -365,7 +426,7 @@ def ScanImplicit(names, lines):
                 continue  # x:Type, a type this script doesn't know
             if k + 1 < len(code) and code[k + 1].text == "(":
                 continue  # A function of a userlib
-            names.variables.setdefault(low, t.text)
+            Remember(names.variables, t.text)
 
 
 def ScanScopes(names, lines):
@@ -516,6 +577,8 @@ def BuildRenames(names):
             kept.append((kind, low, proposed[(kind, low)], keep[(kind, low)]))
         else:
             renames[kind][low] = canon[(STYLE[kind], name.lower())]
+    # A command that a variable shares its name with gets the spelling of the manual where it is called.
+    renames["command"] = {low: names.keywords[low] for low in names.keywords if low in names.variables or low in names.consts}
     return renames, kept
 
 
@@ -544,8 +607,9 @@ def Rewrite(names, renames, text):
 
 
 def LoadKeywords(path):
+    """lower -> spelling of the manual"""
     with open(path, encoding="utf-8") as f:
-        return {w.strip().lower() for w in f if w.strip()}
+        return {w.strip().lower(): w.strip() for w in f if w.strip()}
 
 
 def Main(argv):
@@ -581,6 +645,7 @@ def Main(argv):
     ScanTypes(names, allLines)
     ScanDeclarations(names, allLines)
     ScanImplicit(names, allLines)
+    Learn(names)
     ScanScopes(names, allLines)
     renames, kept = BuildRenames(names)
 

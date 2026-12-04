@@ -65,7 +65,7 @@ Function MenuSet(menu,save=1)
 				setMusicvolume#=Float(inSlider(0))/100.
 				setFxvolume#=Float(inSlider(1))/100.
 				setName$=inInput(0)
-				setServerport=inInput(1)
+				setServerPort=inInput(1)
 				
 				If ambChan<>0 Then
 					ChannelVolume ambChan,setFxvolume#
@@ -86,8 +86,8 @@ Function MenuSet(menu,save=1)
 				
 			;Credits
 			Case MENU_CREDITS
-				For TTbt.TTbt=Each TTbt
-					Delete TTbt
+				For tTbt.TTbt=Each TTbt
+					Delete tTbt
 				Next
 				
 		End Select
@@ -132,7 +132,7 @@ Function MenuSet(menu,save=1)
 			inSlider(0)=setMusicvolume#*100.
 			inSlider(1)=setFxvolume#*100.
 			inInput(0)=setName$
-			inInput(1)=setServerport
+			inInput(1)=setServerPort
 		
 		;Singleplayer
 		Case MENU_SP
@@ -162,8 +162,8 @@ Function MenuSet(menu,save=1)
 		Case MENU_MP_CREATE
 			If setSvName$="" Then setSvName$=Ss$(sm$(39),setName$)
 			inInput(0)=setSvName$
-			If setSvPort=0 Then setSvPort=setServerport
-			inInput(1)=setServerport
+			If setSvPort=0 Then setSvPort=setServerPort
+			inInput(1)=setServerPort
 			inInput(2)=setSvPw$
 			If setSvPlayerlimit=0 Then setSvPlayerlimit=4
 			inInput(3)=setSvPlayerlimit
@@ -173,14 +173,14 @@ Function MenuSet(menu,save=1)
 		;Credits
 		Case MENU_CREDITS
 			inInput(0)=uiHeight
-			For TTbt.TTbt=Each TTbt
-				Delete TTbt
+			For tTbt.TTbt=Each TTbt
+				Delete tTbt
 			Next
 			Local stream=ReadFile("sys\credits.inf")
 			If stream=0 Then RuntimeError("Unable to read sys\credits.inf")
 			While Not Eof(stream)
-				TTbt.TTbt=New TTbt
-				TTbt\txt$=ReadLine(stream)
+				tTbt.TTbt=New TTbt
+				tTbt\txt$=ReadLine(stream)
 			Wend
 			CloseFile(stream)
 	End Select
@@ -295,7 +295,7 @@ Function Menu()
 			
 			;Quit
 			If GUIButton(5,(uiHeight)-50,sm$(47),1,ICON_X) Or inEscape Then
-				If GUIMsgdecide( Ss$(sm$(48),setModdir$) ,BMPF_RED,sm$(2),sm$(1)) Then
+				If GUIMsgdecide( Ss$(sm$(48),setModDir$) ,BMPF_RED,sm$(2),sm$(1)) Then
 					mPerformquit=1
 				EndIf
 			EndIf
@@ -327,7 +327,7 @@ Function Menu()
 			If GUIButton(5,(uiHeight)-100,sm$(3),1,ICON_X) Then
 				MenuSet(MENU_MAIN,0)
 				LoadSettings()
-				PrepareCacheViewranges()
+				PrepareCacheViewRanges()
 				setReboot=0
 			EndIf
 			If GUIButton(5,(uiHeight)-50,sm$(4),1,ICON_OK) Then
@@ -339,7 +339,7 @@ Function Menu()
 					setReboot=0
 				EndIf
 				SaveSettings()
-				PrepareCacheViewranges()
+				PrepareCacheViewRanges()
 			EndIf
 			
 			;Window
@@ -565,11 +565,11 @@ Function Menu()
 			UIRect 236,195,500,379,1
 			i=0:j=0
 			y=0
-			For TSg.TSg=Each TSg
+			For tSg.TSg=Each TSg
 				j=j+1
 				If j>inScrScr Then
-					If GUIOpt(236+5,200+i*20,TSg\name$,j,0) Then
-						LoadMapHeader("maps\"+TSg\name$+".s2")
+					If GUIOpt(236+5,200+i*20,tSg\name$,j,0) Then
+						LoadMapHeader("maps\"+tSg\name$+".s2")
 					EndIf
 					i=i+1
 					If i>18 Then Exit
@@ -587,18 +587,18 @@ Function Menu()
 			If inMzs#<0. And i>18 Then inScrScr=inScrScr+1
 			
 			c=0
-			For TSg.TSg=Each TSg
+			For tSg.TSg=Each TSg
 				c=c+1
 			Next
-			inScrScr=GUIScrollbar(742,237,500-237,c,inScrScr,19)
+			inScrScr=GUIScrollBar(742,237,500-237,c,inScrScr,19)
 					
 			;Determine & Show
 			loadtemp$=""
 			i=0
-			For TSg.TSg=Each TSg
+			For tSg.TSg=Each TSg
 				i=i+1
 				If i=inOpt(0) Then
-					loadtemp$=TSg\name$
+					loadtemp$=tSg\name$
 				EndIf
 			Next
 			If loadtemp$="" Then
@@ -650,11 +650,11 @@ Function Menu()
 			UIRect 236,195,500,379,1
 			i=0:j=0
 			y=0
-			For TSg.TSg=Each TSg
+			For tSg.TSg=Each TSg
 				j=j+1
 				If j>inScrScr Then
-					If GUIOpt(236+5,200+i*20,TSg\name$,j,0) Then
-						LoadMapHeader(userFolders\saves$+TSg\name$+".sav")
+					If GUIOpt(236+5,200+i*20,tSg\name$,j,0) Then
+						LoadMapHeader(userFolders\saves$+tSg\name$+".sav")
 					EndIf
 					i=i+1
 					If i>18 Then Exit
@@ -672,18 +672,18 @@ Function Menu()
 			If inMzs#<0. And i>18 Then inScrScr=inScrScr+1
 			
 			c=0
-			For TSg.TSg=Each TSg
+			For tSg.TSg=Each TSg
 				c=c+1
 			Next
-			inScrScr=GUIScrollbar(742,237,500-237-37,c,inScrScr,19)
+			inScrScr=GUIScrollBar(742,237,500-237-37,c,inScrScr,19)
 			
 			;Determine & Show
 			loadtemp$=""
 			i=0
-			For TSg.TSg=Each TSg
+			For tSg.TSg=Each TSg
 				i=i+1
 				If i=inOpt(0) Then
-					loadtemp$=TSg\name$
+					loadtemp$=tSg\name$
 					Exit
 				EndIf
 			Next
@@ -788,7 +788,7 @@ Function Menu()
 			For i=1 To cRandomC
 				If dRprofile$(i)<>"" Then c=c+1
 			Next
-			inScrScr=GUIScrollbar(742,320,180,c,inScrScr,14)
+			inScrScr=GUIScrollBar(742,320,180,c,inScrScr,14)
 			
 
 			;Load
@@ -845,8 +845,8 @@ Function Menu()
 			
 			;List Servers
 			i=0:j=0
-			For TServer.TServer=Each TServer
-				If TServer\name<>"" Then
+			For tServer.TServer=Each TServer
+				If tServer\name<>"" Then
 					j=j+1
 					If j>inScrScr Then
 						
@@ -857,10 +857,10 @@ Function Menu()
 								If inMx<=736 Then
 									If inMy<105+(i*20)+20 Then
 										over=1
-										GUITt(inMx,inMy,TServer\name$+" ("+DottedIP(TServer\ip)+":"+TServer\port+") "+sm$(132))
+										GUITt(inMx,inMy,tServer\name$+" ("+DottedIP(tServer\ip)+":"+tServer\port+") "+sm$(132))
 										;Click
 										If inMhit(1) Then
-											UsgnJoinserver(TServer\ip,TServer\port)
+											UsgnJoinserver(tServer\ip,tServer\port)
 										EndIf
 									EndIf
 								EndIf
@@ -868,7 +868,7 @@ Function Menu()
 						EndIf
 						
 						;Password
-						If TServer\password=1 Then
+						If tServer\password=1 Then
 							If over Then
 								UIDrawImage gfxIcons,233,99+(i*20),ICON_PW
 							Else
@@ -877,20 +877,20 @@ Function Menu()
 						EndIf
 						
 						;Name
-						BmpfTxtMl(260,105+(i*20),TServer\name$,over,450-5)
+						BmpfTxtMl(260,105+(i*20),tServer\name$,over,450-5)
 						
 						;Map
-						BmpfTxtMl(450,105+(i*20),TServer\map$,over,620-5)
+						BmpfTxtMl(450,105+(i*20),tServer\map$,over,620-5)
 						
 						;Players
 						col=BMPF_YELLOW
-						If TServer\players=TServer\maxplayers Then col=BMPF_RED
-						BmpfTxt(620,105+(i*20),TServer\players+"/"+TServer\maxplayers,col)
+						If tServer\players=tServer\maxPlayers Then col=BMPF_RED
+						BmpfTxt(620,105+(i*20),tServer\players+"/"+tServer\maxPlayers,col)
 						
 						
 						;Ping
-						If TServer\ping<>0 Then
-							ping=TServer\ping
+						If tServer\ping<>0 Then
+							ping=tServer\ping
 							col=BMPF_GREEN
 							If ping>100 Then col=BMPF_YELLOW
 							If ping>200 Then col=BMPF_RED
@@ -975,7 +975,7 @@ Function Menu()
 			If GUIIbutton(742,542,ICON_OK,sm$(127)) Then
 				;Cache Values
 				setSvName$=Trim(inInput$(0))
-				If Len(setSvName$)>20 Then setSvName$=Trim(left(setSvName$,20))
+				If Len(setSvName$)>20 Then setSvName$=Trim(Left(setSvName$,20))
 				If setSvName$="" Then setSvName$="Server"
 				setSvPort=Abs(Int(inInput$(1)))
 				setSvIP=0
@@ -999,12 +999,12 @@ Function Menu()
 			
 			;Draw
 			y=inInput(0)
-			For TTbt.TTbt=Each TTbt
+			For tTbt.TTbt=Each TTbt
 				If (y+20)>0 And y<uiHeight Then
-					If left(TTbt\txt$,1)="!" Then
-						BmpfTxtC(uiWidth/2,y,Mid(TTbt\txt$,4,-1),Int(Mid(TTbt\txt$,2,1)))
+					If Left(tTbt\txt$,1)="!" Then
+						BmpfTxtC(uiWidth/2,y,Mid(tTbt\txt$,4,-1),Int(Mid(tTbt\txt$,2,1)))
 					Else
-						BmpfTxtC(uiWidth/2,y,TTbt\txt$)
+						BmpfTxtC(uiWidth/2,y,tTbt\txt$)
 					EndIf
 				EndIf
 				y=y+20

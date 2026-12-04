@@ -7,7 +7,7 @@
 ;### Load Combinations
 Function LoadCombinations()
 	;Delete Old
-	For TCom.TCom=Each TCom:Delete TCom:Next
+	For tCom.TCom=Each TCom:Delete tCom:Next
 	
 	Local in$,var$,val$
 	Local i,equal
@@ -19,7 +19,7 @@ Function LoadCombinations()
 	If dir=0 Then RuntimeError("Unable to read sys dir")
 	Repeat
 		file$=NextFile(dir)
-		If left(file$,12)="combinations" And Lower(right(file$,4))=".inf" Then
+		If Left(file$,12)="combinations" And Lower(Right(file$,4))=".inf" Then
 	
 			;Read
 			stream=ReadFile("sys\"+file$)
@@ -28,25 +28,25 @@ Function LoadCombinations()
 			While Not Eof(stream)
 				in$=ReadLine(stream)
 				equal=Instr(in$,"=")
-				If left(in$,1)="#" Then equal=0
+				If Left(in$,1)="#" Then equal=0
 				If equal>0 Then
-					var$=Trim(left(in$,equal-1))
+					var$=Trim(Left(in$,equal-1))
 					val$=Trimspace(Mid(in$,equal+1,-1))
 					Select var$
 						Case "name" ;Skip (for Editor)
 						Case "combi"
 							If val$="start" Then
 								tComSerial=tComSerial+1
-								TCom.TCom=New TCom
-								TCom\id=tComSerial
-								TCom\mode=2
+								tCom.TCom=New TCom
+								tCom\id=tComSerial
+								tCom\mode=2
 							ElseIf val$="end"
 								head=0
 								req=0
 								gen=0
-								For TCom.TCom=Each TCom
-									If TCom\id=tComSerial Then
-										Select TCom\mode
+								For tCom.TCom=Each TCom
+									If tCom\id=tComSerial Then
+										Select tCom\mode
 											Case 0 req=req+1
 											Case 1 gen=gen+1
 											Case 2 head=head+1
@@ -62,61 +62,61 @@ Function LoadCombinations()
 						Case "const" ConstSet(val$,tComSerial)
 							
 						Case "req"
-							TCom.TCom=New TCom
-							TCom\id=tComSerial
-							TCom\mode=0
+							tCom.TCom=New TCom
+							tCom\id=tComSerial
+							tCom\mode=0
 							Split$(val$,",",2)
 							;Typ
-							TCom\typ=Int(Trim(splits$(0)))
-							If HaTypeexists(CLASS_ITEM,TCom\typ)=0 Then
-								RuntimeError("Invalid ITEM ID for COMBINATION ("+TCom\typ+")")
+							tCom\typ=Int(Trim(splits$(0)))
+							If HaTypeexists(CLASS_ITEM,tCom\typ)=0 Then
+								RuntimeError("Invalid ITEM ID for COMBINATION ("+tCom\typ+")")
 							EndIf
 							;Count
 							splits$(1)=Trim(splits$(1))
 							If Int(splits$(1))<=0 Then splits$(1)=1
-							TCom\count=Int(splits$(1))
+							tCom\count=Int(splits$(1))
 							;Del?
 							If Trim(splits$(2))="stay" Then
-								TCom\del=0
+								tCom\del=0
 							Else
-								TCom\del=1
+								tCom\del=1
 							EndIf
 							
 						Case "gen"
-							TCom.TCom=New TCom
-							TCom\id=tComSerial
-							TCom\mode=1
+							tCom.TCom=New TCom
+							tCom\id=tComSerial
+							tCom\mode=1
 							Split$(val$,",",1)
 							;Typ
-							TCom\typ=Int(Trim(splits$(0)))
-							If HaTypeexists(CLASS_ITEM,TCom\typ)=0 Then
-								RuntimeError("Invalid ITEM ID for COMBINATION ("+TCom\typ+")")
+							tCom\typ=Int(Trim(splits$(0)))
+							If HaTypeexists(CLASS_ITEM,tCom\typ)=0 Then
+								RuntimeError("Invalid ITEM ID for COMBINATION ("+tCom\typ+")")
 							EndIf
 							;Count
 							splits$(1)=Trim(splits$(1))
 							If Int(splits$(1))<=0 Then splits$(1)=1
-							TCom\count=Int(splits$(1))
+							tCom\count=Int(splits$(1))
 							
 						Case "genname"
-							For TCom.TCom=Each TCom
-								If TCom\id=tComSerial Then
-									If TCom\mode=2 Then
-										TCom\genname$=val$
+							For tCom.TCom=Each TCom
+								If tCom\id=tComSerial Then
+									If tCom\mode=2 Then
+										tCom\genname$=val$
 										Exit
 									EndIf
 								EndIf
 							Next
 							
 						Case "script"
-							For TCom.TCom=Each TCom
-								If TCom\id=tComSerial Then
-									If TCom\mode=2 Then
+							For tCom.TCom=Each TCom
+								If tCom\id=tComSerial Then
+									If tCom\mode=2 Then
 										While Not Eof(stream)
 											val$=ReadLine(stream)
 											If val$="script=end" Then
 												Exit
 											Else
-												TCom\script$=TCom\script$+Trim(val$)+Chr$(166)
+												tCom\script$=tCom\script$+Trim(val$)+Chr$(166)
 											EndIf
 										Wend
 									EndIf
@@ -125,10 +125,10 @@ Function LoadCombinations()
 							Next
 							
 						Case "id"
-							For TCom.TCom=Each TCom
-								If TCom\id=tComSerial Then
-									If TCom\mode=2 Then
-										TCom\aid$=val$
+							For tCom.TCom=Each TCom
+								If tCom\id=tComSerial Then
+									If tCom\mode=2 Then
+										tCom\aid$=val$
 										Exit
 									EndIf
 								EndIf

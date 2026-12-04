@@ -131,10 +131,10 @@ Function EClear()
 	RegionsClear()
 		
 	;OBJECT
-	For TObject.TObject=Each TObject
-		If TObject\ch<>0 Then FreeEntity TObject\ch
-		If TObject\h<>0 Then FreeEntity TObject\h
-		Delete TObject
+	For tObject.TObject=Each TObject
+		If tObject\ch<>0 Then FreeEntity tObject\ch
+		If tObject\h<>0 Then FreeEntity tObject\h
+		Delete tObject
 	Next
 	gObjectlistc=0
 	Dim gObjectlist(0)
@@ -174,10 +174,10 @@ Function EClear()
 	infoSerial=0
 	
 	;STATE
-	For TState.TState=Each TState
-		If TState\h<>0 Then FreeEntity TState\h
-		If TState\light<>0 Then FreeEntity TState\light
-		Delete TState
+	For tState.TState=Each TState
+		If tState\h<>0 Then FreeEntity tState\h
+		If tState\light<>0 Then FreeEntity tState\light
+		Delete tState
 	Next
 	
 	;EXTENSION
@@ -198,16 +198,16 @@ Function EClear()
 	Next
 	
 	;MSG
-	For TMsg.TMsg=Each TMsg
-		Delete TMsg
+	For tMsg.TMsg=Each TMsg
+		Delete tMsg
 	Next
 	
 	;SEQUENCES
 	seqBlend=0
 	seqBlendp#=0
 	seqStart=0
-	For TSeq.TSeq=Each TSeq
-		Delete TSeq
+	For tSeq.TSeq=Each TSeq
+		Delete tSeq
 	Next
 	If seqCpointP=0 Then 
 		seqCpointP=CreatePivot()
@@ -220,8 +220,8 @@ Function EClear()
 	seqFlwClass=0
 	
 	;PARSE TASKS
-	For TPt.TPt=Each TPt
-		Delete TPt
+	For tPt.TPt=Each TPt
+		Delete tPt
 	Next
 	
 	;Stuff
@@ -307,12 +307,12 @@ Function EClear()
 	inAccelerate#=0
 	inGetkey=-1
 	inMsgtitle$=""
-	inMsgtext$=""
+	inMsgText$=""
 	inChat$=""
 	inSticktoslide=0
 	inQuicksave=0
-	For TInQuicksave.TInQuicksave=Each TInQuicksave
-		Delete TInQuicksave
+	For tInQuicksave.TInQuicksave=Each TInQuicksave
+		Delete tInQuicksave
 	Next
 	inWpnrdy=1
 	inWpnrdyg#=0
@@ -322,9 +322,9 @@ Function EClear()
 		UIFreeImage inClickscreenimage
 		inClickscreenimage=0
 	EndIf
-	For TCscr.TCscr=Each TCscr
-		If TCscr\image<>0 Then UIFreeImage TCscr\image
-		Delete TCscr
+	For tCscr.TCscr=Each TCscr
+		If tCscr\image<>0 Then UIFreeImage tCscr\image
+		Delete tCscr
 	Next
 	
 	;Stop/Free AMB Channel and Sound
@@ -352,33 +352,33 @@ Function EClear()
 	mfxFilename$=""
 	
 	;Attachments
-	For TAt.TAt=Each TAt
-		Delete TAt
+	For tAt.TAt=Each TAt
+		Delete tAt
 	Next
 	
 	;Map Image
-	If mapMapimage<>0 Then
-		UIFreeImage mapMapimage
-		mapMapimage=0
+	If mapMapImage<>0 Then
+		UIFreeImage mapMapImage
+		mapMapImage=0
 	EndIf
 	
 	;Map Ratios
-	mapRainratio=gameRainratio
-	mapSnowratio=gameSnowratio
+	mapRainRatio=gameRainRatio
+	mapSnowRatio=gameSnowRatio
 	
 	;Timers
-	For TTimer.TTimer=Each TTimer
-		Delete TTimer
+	For tTimer.TTimer=Each TTimer
+		Delete tTimer
 	Next
 	
 	;FRAPs (free rotation and position)
-	For TFrap.TFrap=Each TFrap
-		Delete TFrap
+	For tFrap.TFrap=Each TFrap
+		Delete tFrap
 	Next
 	
 	;Unit Paths
-	For TUp.TUp=Each TUp
-		Delete TUp
+	For tUp.TUp=Each TUp
+		Delete tUp
 	Next
 	
 	;Reset Definition Scripts
@@ -429,16 +429,16 @@ Function EClear()
 	Dim inSiimg(39)
 	
 	;Bmpf Scroll Images
-	For TBmpfImg.TBmpfImg=Each TBmpfImg
-		If TBmpfImg\h<>0 Then
-			UIFreeImage TBmpfImg\h
+	For tBmpfImg.TBmpfImg=Each TBmpfImg
+		If tBmpfImg\h<>0 Then
+			UIFreeImage tBmpfImg\h
 		EndIf
-		Delete TBmpfImg
+		Delete tBmpfImg
 	Next
 	
 	;Text 3D
-	For T3D.T3D=Each T3D
-		Delete T3D
+	For t3D.T3D=Each T3D
+		Delete t3D
 	Next
 	
 	;Parse Vars
@@ -471,8 +471,8 @@ Function EClear()
 	PostFXClearHistory()
 	
 	;Clear Copy
-	For TCopy.TCopy=Each TCopy
-		Delete TCopy
+	For tCopy.TCopy=Each TCopy
+		Delete tCopy
 	Next
 	
 	;FPS Factor

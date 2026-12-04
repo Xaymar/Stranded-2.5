@@ -19,7 +19,7 @@ Function ImagePath$(path$)
 		If c$="\" Or c$="/" Then Exit
 	Next
 	If dot=0 Then Return path$
-	Local stem$=left(path$,dot)
+	Local stem$=Left(path$,dot)
 	Local exts$="webp png jxl jpg jpeg bmp tga "
 	Local p=1,q
 	Repeat
@@ -81,8 +81,8 @@ End Function
 ;### Load Mesh Primitives
 Function MeshPrimitives(path$)
 	p=Instr(path$,":")
-	DebugLog right(left(path$,p-1),9)
-	If right(left(path$,p-1),9)="primitive" Then
+	DebugLog Right(Left(path$,p-1),9)
+	If Right(Left(path$,p-1),9)="primitive" Then
 		typ$=Mid(path$,p+1,-1)
 		typ$=Trim(typ$)
 		Select typ$

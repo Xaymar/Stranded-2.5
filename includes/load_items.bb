@@ -77,16 +77,16 @@ Function LoadItems()
 	If dir=0 Then RuntimeError("Unable to read sys dir")
 	Repeat
 		file$=NextFile(dir)
-		If left(file$,5)="items" And Lower(right(file$,4))=".inf" Then
+		If Left(file$,5)="items" And Lower(Right(file$,4))=".inf" Then
 			
 			stream=ReadFile("sys\"+file$)
 			If stream=0 Then RuntimeError("Unable to read sys\"+file$)
 			While Not Eof(stream)
 				in$=ReadLine(stream)
 				equal=Instr(in$,"=")
-				If left(in$,1)="#" Then equal=0
+				If Left(in$,1)="#" Then equal=0
 				If equal>0 Then
-					var$=Trim(left(in$,equal-1))
+					var$=Trim(Left(in$,equal-1))
 					val$=Trimspace(Mid(in$,equal+1,-1))
 					Select var$
 						Case "id"
@@ -179,7 +179,7 @@ Function LoadItems()
 						Case "rate" dItemRate(i)=Int(val$)
 						Case "weaponstate"
 							If Int(val$)=0 Then
-								dItemWstate(i)=ParseGetstate(val$)
+								dItemWstate(i)=ParseGetState(val$)
 							Else
 								dItemWstate(i)=Int(val$)
 							EndIf
@@ -221,11 +221,11 @@ Function LoadItems()
 						;Def Param
 						Case "param"
 							Split(val$)
-							TDefparam.TDefparam=New TDefparam
-							TDefparam\class=CLASS_ITEM
-							TDefparam\typ=i
-							TDefparam\key$=splits$(0)
-							TDefparam\value=splits$(1) ;Int(splits$(1))
+							tDefparam.TDefparam=New TDefparam
+							tDefparam\class=CLASS_ITEM
+							tDefparam\typ=i
+							tDefparam\key$=splits$(0)
+							tDefparam\value=splits$(1) ;Int(splits$(1))
 							
 						;Var
 						Case "var"

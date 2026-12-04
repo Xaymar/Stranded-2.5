@@ -341,7 +341,7 @@ Function GameUse()
 		ParseSel(CLASS_ITEM,x,"collect")
 		;FX & Store
 		If pSkipevent=0 Then
-			If handle(tcItem)<>0 Then
+			If Handle(tcItem)<>0 Then
 				stored=0
 				itemtyp=tcItem\typ
 				oldcount=CountstoredItems(CLASS_UNIT,gPlayer,itemtyp,0)
@@ -404,7 +404,7 @@ Function GameUse()
 							ParseSel(CLASS_ITEM,x2,"collect")
 							;FX & Store
 							If pSkipevent=0 Then
-								If handle(tcItem)<>0 Then
+								If Handle(tcItem)<>0 Then
 									stored=0
 									itemtyp=tcItem\typ
 									oldcount=CountstoredItems(CLASS_UNIT,gPlayer,itemtyp,0)
@@ -763,8 +763,8 @@ Function GameAmmo(id)
 	ConUnit(id)
 	Local wpn$="ammo:"+Str(tcUnit\playerWeapon)
 	;Free Cache
-	For TCache.TCache=Each TCache
-		Delete TCache
+	For tCache.TCache=Each TCache
+		Delete tCache
 	Next
 	;Save matching stored Ammo to Cache
 	Local c=0
@@ -777,8 +777,8 @@ Function GameAmmo(id)
 					tmp$=Replace(tmp$,";",",")
 					tmp$=tmp$+","
 					If Instr(tmp$,wpn$+",")>0 Then
-						TCache.TCache=New TCache
-						TCache\id=tItem\typ
+						tCache.TCache=New TCache
+						tCache\id=tItem\typ
 						c=c+1
 					EndIf
 				EndIf
@@ -792,30 +792,30 @@ Function GameAmmo(id)
 	EndIf
 	;First in Cache
 	If tcUnit\playerAmmo=0 Then
-		TCache.TCache=First TCache
-		tcUnit\playerAmmo=TCache\id
+		tCache.TCache=First TCache
+		tcUnit\playerAmmo=tCache\id
 		Return 1
 	;Next in Cache
 	Else
 		;Only if current Ammo does not fit
 		If Instr(dItemBehaviour$(tcUnit\playerAmmo),wpn$)>0 Then
 			Local foundincache=0
-			For TCache.TCache=Each TCache
+			For tCache.TCache=Each TCache
 				If foundincache=1 Then
-					tcUnit\playerAmmo=TCache\id
+					tcUnit\playerAmmo=tCache\id
 					Return 1
 				Else
-					If TCache\id=tcUnit\playerAmmo Then foundincache=1
+					If tCache\id=tcUnit\playerAmmo Then foundincache=1
 				EndIf
 			Next
 		Else
-			TCache.TCache=First TCache
-			tcUnit\playerAmmo=TCache\id
+			tCache.TCache=First TCache
+			tcUnit\playerAmmo=tCache\id
 			Return 1
 		EndIf
 		;Failed? First!
-		TCache.TCache=First TCache
-		tcUnit\playerAmmo=TCache\id
+		tCache.TCache=First TCache
+		tcUnit\playerAmmo=tCache\id
 		Return 1
 	EndIf
 End Function
@@ -823,7 +823,7 @@ End Function
 
 ;### Set Ammo by Type
 Function GameAmmoBytype(typ)
-	If handle(gCplayer)<>0 Then
+	If Handle(gCplayer)<>0 Then
 		Local wpn$="ammo:"+Str(gCplayer\playerWeapon)
 		For tItem.TItem=Each TItem
 			If tItem\typ=typ Then
@@ -850,7 +850,7 @@ End Function
 
 ;### Set Weapon by Type
 Function GameWeaponBytype(typ)
-	If handle(gCplayer)<>0 Then
+	If Handle(gCplayer)<>0 Then
 		For tItem.TItem=Each TItem
 			If tItem\typ=typ Then
 				If tItem\parentClass=CLASS_UNIT Then
@@ -871,9 +871,9 @@ Function GamePicking(mode)
 	;Picking ON
 	If mode=1 Then
 		;Objects
-		For TObject.TObject=Each TObject
-			If dObjectCol(TObject\typ)>0 Then
-				EntityPickMode TObject\h,2,1
+		For tObject.TObject=Each TObject
+			If dObjectCol(tObject\typ)>0 Then
+				EntityPickMode tObject\h,2,1
 			EndIf
 		Next
 		;Units
@@ -891,8 +891,8 @@ Function GamePicking(mode)
 	;Picking OFF
 	Else
 		;Objects
-		For TObject.TObject=Each TObject
-			EntityPickMode TObject\h,0,0
+		For tObject.TObject=Each TObject
+			EntityPickMode tObject\h,0,0
 		Next
 		;Units
 		For tUnit.TUnit=Each TUnit
@@ -918,7 +918,7 @@ Function GameDamage(entity,damage#,causer,pickcords=0,bycollisionpivot=0)
 				ParseTask(CLASS_ITEM,tcItem\id,"hit","",dItemScript(tcItem\typ))
 			EndIf
 		EndIf
-		If handle(tcItem)<>0 Then
+		If Handle(tcItem)<>0 Then
 			tmpClass=CLASS_ITEM
 			tmpID=tcItem\id
 			DamageItem(damage#,0,pickcords)
@@ -933,7 +933,7 @@ Function GameDamage(entity,damage#,causer,pickcords=0,bycollisionpivot=0)
 				ParseTask(CLASS_UNIT,tcUnit\id,"hit","",dUnitScript(tcUnit\typ))
 			EndIf
 		EndIf
-		If handle(tcUnit)<>0 Then
+		If Handle(tcUnit)<>0 Then
 			tmpClass=CLASS_UNIT
 			tmpID=tcUnit\id
 			HurtUnit(damage#,0,pickcords)
@@ -948,7 +948,7 @@ Function GameDamage(entity,damage#,causer,pickcords=0,bycollisionpivot=0)
 				ParseTask(CLASS_OBJECT,tcObject\id,"hit","",dObjectScript(tcObject\typ))
 			EndIf
 		EndIf
-		If handle(tcObject)<>0 Then
+		If Handle(tcObject)<>0 Then
 			tmpClass=CLASS_OBJECT
 			tmpID=tcObject\id
 			DamageObject(damage#,0,pickcords)
@@ -1025,7 +1025,7 @@ Function GameSleep()
 					
 		;Fadesprite
 		PAdd(0,0,0,P_FLASH,0.01,1.5)
-		EntityColor tcp\h,0,0,0
+		EntityColor tcP\h,0,0,0
 		
 		;SFX
 		sfx sfxSleep
@@ -1073,7 +1073,7 @@ Function GameDig(range=100)
 					MoveEntity p,0,0,50
 					stored=0
 					If UnstoreItem(tcItem\id,1,0,EntityX(p),ETery(EntityX(p),EntityZ(p))+20,EntityZ(p))
-						If handle(tcItem)<>0 Then
+						If Handle(tcItem)<>0 Then
 							itemtyp=tcItem\typ
 							count=tcItem\count
 							If StoreItem(tcItem\id,CLASS_UNIT,gPlayer)<>0 Then
@@ -1105,11 +1105,11 @@ Function GameDig(range=100)
 	;Only the regions the range touches (regions.bb)
 	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(cam,True),EntityZ(cam,True),range)
 	While RegionCursorNext(rgnCursor)
-		TObject.TObject=rgnCursor\object
-		If EntityDistance(TObject\h,cam)<range Then
-			skip=SetParsecache(CLASS_OBJECT,TObject\id,"dig")
-			If Instr(dObjectScriptk$(TObject\typ),Chr$(166)+"dig") Then
-				ParseTask(CLASS_OBJECT,TObject\id,"dig","",dObjectScript(TObject\typ))
+		tObject.TObject=rgnCursor\object
+		If EntityDistance(tObject\h,cam)<range Then
+			skip=SetParsecache(CLASS_OBJECT,tObject\id,"dig")
+			If Instr(dObjectScriptk$(tObject\typ),Chr$(166)+"dig") Then
+				ParseTask(CLASS_OBJECT,tObject\id,"dig","",dObjectScript(tObject\typ))
 				skip=1
 			EndIf
 			If skip Then RegionCursorEnd(rgnCursor):Return 1
@@ -1172,7 +1172,7 @@ Function GameFish(range=150)
 					MoveEntity p,0,0,50
 					stored=0
 					If UnstoreItem(tcItem\id,1,0,EntityX(p),ETery(EntityX(p),EntityZ(p))+20,EntityZ(p))
-						If handle(tcItem)<>0 Then
+						If Handle(tcItem)<>0 Then
 							itemtyp=tcItem\typ
 							count=tcItem\count
 							If StoreItem(tcItem\id,CLASS_UNIT,gPlayer)<>0 Then
@@ -1203,11 +1203,11 @@ Function GameFish(range=150)
 	;Only the regions the range touches (regions.bb)
 	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(cam,True),EntityZ(cam,True),range)
 	While RegionCursorNext(rgnCursor)
-		TObject.TObject=rgnCursor\object
-		If EntityDistance(TObject\h,cam)<range Then
-			skip=SetParsecache(CLASS_OBJECT,TObject\id,"fish")
-			If Instr(dObjectScriptk$(TObject\typ),Chr$(166)+"fish") Then
-				ParseTask(CLASS_OBJECT,TObject\id,"fish","",dObjectScript(TObject\typ))
+		tObject.TObject=rgnCursor\object
+		If EntityDistance(tObject\h,cam)<range Then
+			skip=SetParsecache(CLASS_OBJECT,tObject\id,"fish")
+			If Instr(dObjectScriptk$(tObject\typ),Chr$(166)+"fish") Then
+				ParseTask(CLASS_OBJECT,tObject\id,"fish","",dObjectScript(tObject\typ))
 				skip=1
 			EndIf
 			If skip Then RegionCursorEnd(rgnCursor):Return 1
@@ -1327,10 +1327,10 @@ Function GameCatch(range#=200)
 			Select tmpClass
 				;Object
 				Case CLASS_OBJECT
-					TObject.TObject=tcObject
-					skip=SetParsecache(CLASS_OBJECT,TObject\id,"catch")
-					If Instr(dObjectScriptk$(TObject\typ),Chr$(166)+"catch") Then
-						ParseTask(CLASS_OBJECT,TObject\id,"catch","",dObjectScript(TObject\typ))
+					tObject.TObject=tcObject
+					skip=SetParsecache(CLASS_OBJECT,tObject\id,"catch")
+					If Instr(dObjectScriptk$(tObject\typ),Chr$(166)+"catch") Then
+						ParseTask(CLASS_OBJECT,tObject\id,"catch","",dObjectScript(tObject\typ))
 						skip=1
 					EndIf
 					If skip Then Return 1
@@ -1369,9 +1369,9 @@ Function GameExplosion(x#,y#,z#,range#=50.,damage#=50.,style=1)
 	;Only the regions the range touches (regions.bb)
 	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,x#,z#,range#)
 	While RegionCursorNext(rgnCursor)
-		TObject.TObject=rgnCursor\object
-		If EntityDistance(TObject\h,p)<range# Then
-			tcObject=TObject
+		tObject.TObject=rgnCursor\object
+		If EntityDistance(tObject\h,p)<range# Then
+			tcObject=tObject
 			DamageObject(damage#,0,0)
 		EndIf
 	Wend
@@ -1414,18 +1414,18 @@ Function GameExplosion(x#,y#,z#,range#=50.,damage#=50.,style=1)
 			For i=1 To 10
 				If Rand(3)=1 Then
 					PAdd(x#+Rnd(-size#*3.,size#*3.),y#+Rnd(size#*3.),z#+Rnd(-size#*3.,size#*3.),P_SMOKE,Rnd(10,30),Rnd(0.9,1.5))
-					EntityColor tcp\h,256,Rand(128,256),Rand(32,128)
+					EntityColor tcP\h,256,Rand(128,256),Rand(32,128)
 					;EntityBlend TCp\h,3
-					tcp\a#=tcp\fadeIn#
-					tcp\fadeIn#=0
-					EntityAlpha tcp\h,tcp\a#
+					tcP\a#=tcP\fadeIn#
+					tcP\fadeIn#=0
+					EntityAlpha tcP\h,tcP\a#
 				EndIf
 				PAdd(x#+Rnd(-size#*3.,size#*3.),y#+Rnd(size#*3.),z#+Rnd(-size#*3.,size#*3.),P_SPARK,Rand(2,3),3)
-				EntityColor tcp\h,128,Rand(64,128),Rand(0,64)
-				EntityBlend tcp\h,1
+				EntityColor tcP\h,128,Rand(64,128),Rand(0,64)
+				EntityBlend tcP\h,1
 				PAdd(x#+Rnd(-size#*3.,size#*3.),y#+Rnd(-size#*3.,size#*3.),z#+Rnd(-size#*3.,size#*3.),P_FIRESPARK,Rand(0.5,1.5),1)
-				EntityColor tcp\h,128,Rand(64,128),Rand(0,64)
-				EntityBlend tcp\h,1
+				EntityColor tcP\h,128,Rand(64,128),Rand(0,64)
+				EntityBlend tcP\h,1
 			Next
 			;SFX
 			SFX3D(x#,y#,z#,sfxPang)

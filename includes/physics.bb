@@ -7,10 +7,10 @@
 ;Set Physics
 Function PhySet(class,id,x#,y#,z#,mx#=1.,my#=1.,mz#=1.)
 	Local found=0
-	For TState.TState=Each TState
-		If TState\typ=STATE_PHY Then
-			If TState\parentClass=class Then
-				If TState\parentID=id Then
+	For tState.TState=Each TState
+		If tState\typ=STATE_PHY Then
+			If tState\parentClass=class Then
+				If tState\parentID=id Then
 					found=1
 					Exit
 				EndIf
@@ -18,15 +18,15 @@ Function PhySet(class,id,x#,y#,z#,mx#=1.,my#=1.,mz#=1.)
 		EndIf
 	Next
 	If found=0 Then
-		TState.TState=New TState
-		TState\parentClass=class
-		TState\parentID=id
-		TState\typ=STATE_PHY
+		tState.TState=New TState
+		tState\parentClass=class
+		tState\parentID=id
+		tState\typ=STATE_PHY
 	EndIf
-	TState\fx#=x#
-	TState\fy#=y#
-	TState\fz#=z#
-	TState\x#=x#
-	TState\y#=y#
-	TState\z#=z#
+	tState\fx#=x#
+	tState\fy#=y#
+	tState\fz#=z#
+	tState\x#=x#
+	tState\y#=y#
+	tState\z#=z#
 End Function

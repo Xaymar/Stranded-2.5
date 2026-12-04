@@ -263,7 +263,7 @@ Type TNetServerInfo
 	Field port
 	Field version
 	Field players
-	Field maxplayers
+	Field maxPlayers
 	Field password
 	Field name$
 	Field map$
@@ -438,7 +438,7 @@ Function NetPokeString(bank,offset,text$,maxLength=NET_MAX_STRING)
 	Return offset+2+count
 End Function
 
-Function NetPeekString$(bank,offset,size,out nextOffset,maxLength=NET_MAX_STRING)
+Function NetPeekString$(bank,offset,size,Out nextOffset,maxLength=NET_MAX_STRING)
 	nextOffset=-1
 	If offset+2>size Then Return ""
 	Local count=PeekShort(bank,offset)
@@ -1448,7 +1448,7 @@ Function NetHostReceiveInfo(host.TNetHost,bank,size,address$,port)
 	EndIf
 	info\version=PeekShort(bank,7)
 	info\players=PeekByte(bank,9)
-	info\maxplayers=PeekByte(bank,10)
+	info\maxPlayers=PeekByte(bank,10)
 	info\password=PeekByte(bank,11)
 	info\name$=name$
 	info\map$=map$
@@ -1585,7 +1585,7 @@ Function NetDiscover(host.TNetHost,port=NET_DEFAULT_PORT)
 		;Loopback (127.x) is covered above
 		If ((ip Shr 24) And 255)<>127 Then
 			network$=DottedIP(ip And $FFFFFF00)
-			network$=left(network$,Len(network$)-1)
+			network$=Left(network$,Len(network$)-1)
 			For hostPart=1 To 254
 				If hostPart<>(ip And 255) Then NetHostSendPacket(host,network$+hostPart,port,size)
 			Next

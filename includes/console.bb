@@ -18,22 +18,22 @@ End Function
 
 Function ConsoleDraw()
 	UITileBlock gfxBg(1)
-	TCon.TCon=Last TCon
+	tCon.TCon=Last TCon
 	If inConscroll>0 Then
 		For i=1 To inConscroll
-			TCon.TCon=Before TCon
-			If handle(TCon)=0 Then inConscroll=inConscroll-1:Exit
+			tCon.TCon=Before tCon
+			If Handle(tCon)=0 Then inConscroll=inConscroll-1:Exit
 		Next
 	EndIf
 	For y=(uiHeight-40) To 0 Step -15
-		If handle(TCon)=0 Then Exit
-		If left(TCon\txt$,1)="!" Then
-			BmpfTxt(2,y-2,">",Int(Mid(TCon\txt$,2,1)))
-			BmpfTxt(14,y,Mid(TCon\txt$,4,-1),BMPF_TINY)
+		If Handle(tCon)=0 Then Exit
+		If Left(tCon\txt$,1)="!" Then
+			BmpfTxt(2,y-2,">",Int(Mid(tCon\txt$,2,1)))
+			BmpfTxt(14,y,Mid(tCon\txt$,4,-1),BMPF_TINY)
 		Else
-			BmpfTxt(2,y,TCon\txt$,BMPF_TINY)
+			BmpfTxt(2,y,tCon\txt$,BMPF_TINY)
 		EndIf
-		TCon.TCon=Before TCon
+		tCon.TCon=Before tCon
 	Next
 	;Scroll
 	inConscroll=inConscroll+(inMzs*3)
@@ -55,7 +55,7 @@ Function ConsoleDraw()
 	EndIf
 	inKey=0
 	;Remove ^
-	If left(inConin$,1)="^" Then inConin$=Mid(inConin$,2,-1)
+	If Left(inConin$,1)="^" Then inConin$=Mid(inConin$,2,-1)
 	;Draw Input
 	If inCursor Then
 		BmpfTxt(2,uiHeight-15,inConin$+"|",BMPF_TINY)
@@ -67,19 +67,19 @@ End Function
 
 ;### Console Add Message
 Function ConAdd(txt$="",special=-1)
-	TCon.TCon=New TCon
+	tCon.TCon=New TCon
 	If special=-1 Then
-		TCon\txt$=txt$
+		tCon\txt$=txt$
 	Else
-		TCon\txt$="!"+special+" "+txt$
+		tCon\txt$="!"+special+" "+txt$
 	EndIf
 End Function
 
 
 ;### Console Clear
 Function ConClear()
-	For TCon.TCon=Each TCon
-		Delete TCon
+	For tCon.TCon=Each TCon
+		Delete tCon
 	Next
 End Function
 
@@ -123,9 +123,9 @@ End Function
 
 
 ;### Console Debugmenu
-Function ConDebugmenu()
+Function ConDebugMenu()
 	If mSection=SECTION_GAME_SP Then
-		mMenu=MENU_IF_DEBUGMENU
+		mMenu=MENU_IF_DEBUG_MENU
 		ConClose()
 	Else
 		ConAdd("Debug Menu is only available in-game")
@@ -186,7 +186,7 @@ End Function
 
 
 ;### Console Debug
-Function ConDebugmap()
+Function ConDebugMap()
 	If mSection=SECTION_GAME_SP Or mSection=SECTION_GAME_MP Then
 		setDebugMenu=1
 		mMenu=MENU_IF_DEBUG
@@ -208,7 +208,7 @@ End Function
 
 
 ;### Console Debug Load
-Function ConDebugload()
+Function ConDebugLoad()
 	setDebugLoad=1-setDebugLoad
 	ConAdd()
 	ConAdd("*** Debug Load ***",0)
@@ -254,8 +254,8 @@ Function ConSave()
 	name$=userFolders\cache$+name$
 	stream=WriteFile(name$)
 	If stream<>0 Then
-		For TCon.TCon=Each TCon
-			WriteLine(stream,TCon\txt$)
+		For tCon.TCon=Each TCon
+			WriteLine(stream,tCon\txt$)
 		Next
 		CloseFile(stream)
 		ConAdd("Console output saved to '"+name$+"'",BMPF_GREEN)
@@ -301,8 +301,8 @@ End Function
 Function ConListconst()
 	ConAdd()
 	ConAdd("*** Constants List ***",0)
-	For TConst.TConst=Each TConst
-		ConAdd("CONST #"+TConst\name$+" = "+TConst\value)
+	For tConst.TConst=Each TConst
+		ConAdd("CONST #"+tConst\name$+" = "+tConst\value)
 	Next
 End Function
 
@@ -331,7 +331,7 @@ Function ConListscripts()
 		Repeat
 			x=Instr(txt$,Chr$(166))
 			If x<>0 Then
-				ConAdd(left(txt$,x-1))
+				ConAdd(Left(txt$,x-1))
 				txt$=Mid(txt$,x+1)
 			Else
 				ConAdd(txt$)
@@ -347,7 +347,7 @@ Function ConListscripts()
 				Repeat
 					x=Instr(txt$,Chr$(166))
 					If x<>0 Then
-						ConAdd(left(txt$,x-1))
+						ConAdd(Left(txt$,x-1))
 						txt$=Mid(txt$,x+1)
 					Else
 						ConAdd(txt$)
@@ -360,7 +360,7 @@ Function ConListscripts()
 				Repeat
 					x=Instr(txt$,Chr$(166))
 					If x<>0 Then
-						ConAdd(left(txt$,x-1))
+						ConAdd(Left(txt$,x-1))
 						txt$=Mid(txt$,x+1)
 					Else
 						ConAdd(txt$)
@@ -378,7 +378,7 @@ End Function
 Function ConListfraps()
 	ConAdd()
 	ConAdd("*** FRAP List ***",0)
-	For TFrap.TFrap=Each TFrap
+	For tFrap.TFrap=Each TFrap
 		c=c+1
 	Next
 	ConAdd("FRAP Count: "+c)
@@ -403,7 +403,7 @@ End Function
 Function ConModinfo()
 	ConAdd()
 	ConAdd("*** Mod Info ***",0)
-	ConAdd("Name/Dir: "+setModdir$,1)
+	ConAdd("Name/Dir: "+setModDir$,1)
 	ConAdd("---------------",0)	
 	ConAdd("Objects: "+objectCount,1)
 	ConAdd("Units: "+unitCount,1)
@@ -411,13 +411,13 @@ Function ConModinfo()
 	ConAdd("Infos: "+infoCount,1)
 	ConAdd("---------------",0)	
 	Local c=0
-	For TBui.TBui=Each TBui
-		If TBui\mode=2 Then c=c+1
+	For tBui.TBui=Each TBui
+		If tBui\mode=2 Then c=c+1
 	Next
 	ConAdd("Buildings: "+c,1)
 	c=0
-	For TCom.TCom=Each TCom
-		If TCom\mode=2 Then c=c+1
+	For tCom.TCom=Each TCom
+		If tCom\mode=2 Then c=c+1
 	Next
 	ConAdd("Combinations: "+c,1)
 	ConAdd()
@@ -457,7 +457,7 @@ Function ConEnter()
 		Case "3d","tris"
 			Con3D()
 		Case "debugmenu","cheat","dm"
-			ConDebugmenu()
+			ConDebugMenu()
 		Case "debug"
 			ConDebug()
 		Case "t","debugtimes","times"
@@ -465,11 +465,11 @@ Function ConEnter()
 		Case "seq","debugsequences","debugseq","sequences"
 			ConDebugsequences()
 		Case "debugmap"
-			ConDebugmap()
+			ConDebugMap()
 		Case "debugscript"
 			ConDebugscript()
 		Case "debugload"
-			ConDebugload()
+			ConDebugLoad()
 		Case "online","ip","ping","net","www"
 			ConOnline()
 		Case "save"
@@ -641,7 +641,7 @@ Const WEATHER_CONSOLE_HOLD=1000000			;Game minutes 'weather hold' keeps a kind (
 ;### A value with two decimals
 Function ConFloat$(value#)
 	Local hundredths=Int(value*100.)	;Int rounds
-	Return (hundredths/100)+"."+right("0"+(hundredths Mod 100),2)
+	Return (hundredths/100)+"."+Right("0"+(hundredths Mod 100),2)
 End Function
 
 
@@ -650,7 +650,7 @@ Function ConTime(args$)
 	If args$<>"" Then
 		Local colon=Instr(args$,":")
 		If colon>0 Then
-			mapHour=Int(left(args$,colon-1))
+			mapHour=Int(Left(args$,colon-1))
 			mapMinute=Int(Mid(args$,colon+1))
 		Else
 			mapHour=Int(args$)
@@ -660,5 +660,5 @@ Function ConTime(args$)
 		If mapMinute<0 Or mapMinute>59 Then mapMinute=0
 		EEnvironmentUpdateLight()
 	EndIf
-	ConAdd("Time: day "+mapDay+", "+right("0"+mapHour,2)+":"+right("0"+mapMinute,2),BMPF_OVER)
+	ConAdd("Time: day "+mapDay+", "+Right("0"+mapHour,2)+":"+Right("0"+mapMinute,2),BMPF_OVER)
 End Function

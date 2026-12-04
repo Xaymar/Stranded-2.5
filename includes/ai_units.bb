@@ -260,17 +260,17 @@ End Function
 Function AIMove(speed#,diroff#,landcheck=0)
 	;Speed Mod.
 	If tcUnit\states=1 Then
-		For TState.TState=Each TState
-			If TState\typ<=STATE_COUNT_MAX Then
-				If TState\parentClass=CLASS_UNIT Then
-					If TState\parentID=tcUnit\id Then
-						If dStateA(TState\typ) Then
-							Select TState\typ
+		For tState.TState=Each TState
+			If tState\typ<=STATE_COUNT_MAX Then
+				If tState\parentClass=CLASS_UNIT Then
+					If tState\parentID=tcUnit\id Then
+						If dStateA(tState\typ) Then
+							Select tState\typ
 								Case STATE_FROSTBITE speed#=speed#*0.5
 								Case STATE_FRACTURE speed#=speed#*0.5
 								Case STATE_ELECTROSHOCK speed#=speed#*0.5
-								Case STATE_BLOODRUSH speed#=speed#*TState\valueF#
-								Case STATE_SPEEDMOD speed#=TState\valueF# 
+								Case STATE_BLOODRUSH speed#=speed#*tState\valueF#
+								Case STATE_SPEEDMOD speed#=tState\valueF# 
 							End Select
 						EndIf
 					EndIf
@@ -889,10 +889,10 @@ Function AIScanenv()
 		If EntityPick(p,300)=0 Then
 			RotateEntity tcUnit\h,0,angle,0
 			PAdd(EntityX(p),EntityY(p),EntityZ(p),P_DEBUG)
-			EntityColor tcp\h,0,255,0
+			EntityColor tcP\h,0,255,0
 		Else
 			PAdd(EntityX(p),EntityY(p),EntityZ(p),P_DEBUG)
-			EntityColor tcp\h,255,0,0
+			EntityColor tcP\h,255,0,0
 		EndIf
 	Next
 	TerrainMeshPickMode(terrainMesh,2,1)
@@ -1130,11 +1130,11 @@ Function UpdateUnit()
 									If gDrive=0 Then
 										If EntityCollided(tcUnit\h,WORLD_COL) Then
 											If GetObject(CollisionEntity(tcUnit\h,1))<>-1 Then
-												If handle(tcObject) Then
+												If Handle(tcObject) Then
 													MaterialStepsfx(dObjectMat(tcObject\typ))	
 												EndIf
 											ElseIf GetItem(CollisionEntity(tcUnit\h,1))<>-1 Then
-												If handle(tcItem) Then
+												If Handle(tcItem) Then
 													MaterialStepsfx(dItemMat(tcItem\typ))	
 												EndIf
 											Else

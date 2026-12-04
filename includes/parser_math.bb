@@ -79,7 +79,7 @@ Function ParseMath$(txt$)
 				If combracket=1 Then
 					combracket=0
 					If comstart>1 Then
-						txtleft$=left(txt$,comstart-1)
+						txtleft$=Left(txt$,comstart-1)
 					Else
 						txtleft$=""
 					EndIf
@@ -201,8 +201,8 @@ Function ParseMathSt$(txt$)
 		
 	;Extract Stuff
 	;Free Math Cache
-	For TPm.TPm=Each TPm
-		Delete TPm
+	For tPm.TPm=Each TPm
+		Delete tPm
 	Next
 	;Vars
 	Local pos
@@ -244,11 +244,11 @@ Function ParseMathSt$(txt$)
 				number$=Mid(txt$,ns,(ne+1)-(ns))
 				;Create Type
 				pos=pos+1
-				TPm.TPm=New TPm
-				TPm\typ=VarType(number$)
-				TPm\pos=pos
-				TPm\txt$=pMO$ ;Mid(txt$,ns,1)
-				TPm\value$=number$
+				tPm.TPm=New TPm
+				tPm\typ=VarType(number$)
+				tPm\pos=pos
+				tPm\txt$=pMO$ ;Mid(txt$,ns,1)
+				tPm\value$=number$
 				ns=0
 				;DebugLog "math part: "+p_m_o$+"  "+number$
 				;Exit on End
@@ -265,99 +265,99 @@ Function ParseMathSt$(txt$)
 	Local prevtype
 	
 	;Calc for * and / Operators
-	For TPm.TPm=Each TPm
-		Select TPm\txt$
+	For tPm.TPm=Each TPm
+		Select tPm\txt$
 			Case "*"
-				prev=ParseMathPrev(TPm\pos)
+				prev=ParseMathPrev(tPm\pos)
 				prevtype=VarType(prev)
-				valuetype=VarType(TPm\value)
+				valuetype=VarType(tPm\value)
 				ovaluetype=VarType(pMValue)
 				If pMBasec=0 Then
 					;DebugLog "Calc -> Operation: "+p_m_value#+"+"+prev#+"*"+Tpm\value#
 					If prevtype+valuetype+ovaluetype=0 Then
-						pMValue=Int(pMValue)+(Int(prev)*Int(TPm\value))
+						pMValue=Int(pMValue)+(Int(prev)*Int(tPm\value))
 					Else
-						pMValue=Float(pMValue)+(Float(prev)*Float(TPm\value))
+						pMValue=Float(pMValue)+(Float(prev)*Float(tPm\value))
 					EndIf
 				Else
 					;DebugLog "Calc -> Operation: "+p_m_value#+"*"+Tpm\value#
 					If prevtype+valuetype+ovaluetype=0 Then
-						pMValue=(Int(prev)*Int(TPm\value))
+						pMValue=(Int(prev)*Int(tPm\value))
 					Else
-						pMValue=(Float(prev)*Float(TPm\value))
+						pMValue=(Float(prev)*Float(tPm\value))
 					EndIf
 				EndIf
-				Delete TPm
+				Delete tPm
 			Case "/"
-				prev=ParseMathPrev(TPm\pos)
+				prev=ParseMathPrev(tPm\pos)
 				prevtype=VarType(prev)
-				valuetype=VarType(TPm\value)
+				valuetype=VarType(tPm\value)
 				ovaluetype=VarType(pMValue)
-				If TPm\value=0 Then ParseError("zerodiv","'"+prev+"/"+TPm\value+"'")
+				If tPm\value=0 Then ParseError("zerodiv","'"+prev+"/"+tPm\value+"'")
 				If pMBasec=0 Then
 					;DebugLog "Calc -> Operation: "+p_m_value#+"+"+prev#+"/"+Tpm\value#
 					If prevtype+valuetype+ovaluetype=0 Then
-						pMValue=Int(pMValue)+(Int(prev)/Int(TPm\value))
+						pMValue=Int(pMValue)+(Int(prev)/Int(tPm\value))
 					Else
-						pMValue=Float(pMValue)+(Float(prev)/Float(TPm\value))
+						pMValue=Float(pMValue)+(Float(prev)/Float(tPm\value))
 					EndIf
 				Else
 					;DebugLog "Calc -> Operation: "+prev#+"/"+Tpm\value#
 					If prevtype+valuetype+ovaluetype=0 Then
-						pMValue=(Int(prev)/Int(TPm\value))
+						pMValue=(Int(prev)/Int(tPm\value))
 					Else
-						pMValue=(Float(prev)/Float(TPm\value))
+						pMValue=(Float(prev)/Float(tPm\value))
 					EndIf
 				EndIf
-				Delete TPm
+				Delete tPm
 		End Select
 	Next
 	
 	;Calc for + and - Operators
-	For TPm.TPm=Each TPm
-		Select TPm\txt$
+	For tPm.TPm=Each TPm
+		Select tPm\txt$
 			Case "+"
-				valuetype=VarType(TPm\value)
+				valuetype=VarType(tPm\value)
 				ovaluetype=VarType(pMValue)
 				;DebugLog "Calc -> Operation: "+p_m_value#+"+"+Tpm\value#
 				If valuetype+ovaluetype=0 Then
 					;DebugLog "Calc -> INT Operation: "+p_m_value+"+"+Tpm\value
-					pMValue=Int(pMValue)+Int(TPm\value)
+					pMValue=Int(pMValue)+Int(tPm\value)
 				Else
 					If valuetype=2 Or ovaluetype=2 Then
 						;DebugLog "Calc -> STRING Operation: "+p_m_value+"+"+Tpm\value
-						pMValue=pMValue+TPm\value
+						pMValue=pMValue+tPm\value
 					Else
 						;DebugLog "Calc -> FLOAT Operation: "+p_m_value+"+"+Tpm\value
-						pMValue=Float(pMValue)+Float(TPm\value)
+						pMValue=Float(pMValue)+Float(tPm\value)
 					EndIf
 				EndIf
-				Delete TPm
+				Delete tPm
 			Case "-"
-				valuetype=VarType(TPm\value)
+				valuetype=VarType(tPm\value)
 				ovaluetype=VarType(pMValue)
 				;DebugLog "Calc -> Operation: "+p_m_value#+"-"+Tpm\value#
 				If valuetype+ovaluetype=0 Then
-					pMValue=Int(pMValue)-Int(TPm\value)
+					pMValue=Int(pMValue)-Int(tPm\value)
 				Else
-					pMValue=Float(pMValue)-Float(TPm\value)
+					pMValue=Float(pMValue)-Float(tPm\value)
 				EndIf
-				Delete TPm
+				Delete tPm
 		End Select
 	Next
 	
 	;Calc for logical Operators
-	For TPm.TPm=Each TPm
-		Select TPm\txt$
+	For tPm.TPm=Each TPm
+		Select tPm\txt$
 			Case "=="
 				;con_add "Calc -> Operation: "+p_m_value+" == "+Tpm\value
-				If pMValue=TPm\value Then
+				If pMValue=tPm\value Then
 					pMValue=1
 				Else
-					valuetype=VarType(TPm\value)
+					valuetype=VarType(tPm\value)
 					ovaluetype=VarType(pMValue)
 					If valuetype=1 Or ovaluetype=1 Then
-						If Float(pMValue)=Float(TPm\value) Then
+						If Float(pMValue)=Float(tPm\value) Then
 							pMValue=1
 						Else
 							pMValue=0
@@ -366,132 +366,132 @@ Function ParseMathSt$(txt$)
 						pMValue=0
 					EndIf
 				EndIf
-				Delete TPm
+				Delete tPm
 			Case "!="
 				;con_add "Calc -> Operation: "+p_m_value+" != "+Tpm\value
-				valuetype=VarType(TPm\value)
+				valuetype=VarType(tPm\value)
 				ovaluetype=VarType(pMValue)
 				If valuetype+ovaluetype=0 Then
-					If Int(pMValue)<>Int(TPm\value) Then
+					If Int(pMValue)<>Int(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
 					EndIf					
 				ElseIf valuetype=1 Or ovaluetype=1 Then
-					If Float(pMValue)<>Float(TPm\value) Then
+					If Float(pMValue)<>Float(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
 					EndIf
 				Else
-					If pMValue<>TPm\value Then
+					If pMValue<>tPm\value Then
 						pMValue=1
 					Else
 						pMValue=0
 					EndIf					
 				EndIf
-				Delete TPm
+				Delete tPm
 			Case ">"
-				valuetype=VarType(TPm\value)
+				valuetype=VarType(tPm\value)
 				ovaluetype=VarType(pMValue)
 				;con_add "Calc -> Operation: "+p_m_value+" > "+Tpm\value
 				If valuetype+ovaluetype=0 Then
-					If Int(pMValue)>Int(TPm\value) Then
+					If Int(pMValue)>Int(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
 					EndIf
 				Else
-					If Float(pMValue)>Float(TPm\value) Then
+					If Float(pMValue)>Float(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
 					EndIf					
 				EndIf
-				Delete TPm
+				Delete tPm
 			Case "<"
-				valuetype=VarType(TPm\value)
+				valuetype=VarType(tPm\value)
 				ovaluetype=VarType(pMValue)
 				;con_add "Calc -> Operation: "+p_m_value+" < "+Tpm\value
 				If valuetype+ovaluetype=0 Then
-					If Int(pMValue)<Int(TPm\value) Then
+					If Int(pMValue)<Int(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
 					EndIf
 				Else
-					If Float(pMValue)<Float(TPm\value) Then
+					If Float(pMValue)<Float(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
 					EndIf					
 				EndIf
-				Delete TPm
+				Delete tPm
 			Case ">=","=>"
-				valuetype=VarType(TPm\value)
+				valuetype=VarType(tPm\value)
 				ovaluetype=VarType(pMValue)
 				;con_add "Calc -> Operation: "+p_m_value+" >= "+Tpm\value
 				;dlog("Calc -> Operation: "+p_m_value+" >= "+Tpm\value)
 				If valuetype+ovaluetype=0 Then
-					If Int(pMValue)>=Int(TPm\value) Then
+					If Int(pMValue)>=Int(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
 					EndIf
 				Else
-					If Float(pMValue)>=Float(TPm\value) Then
+					If Float(pMValue)>=Float(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
 					EndIf					
 				EndIf
-				Delete TPm
+				Delete tPm
 			Case "<=","=<"
-				valuetype=VarType(TPm\value)
+				valuetype=VarType(tPm\value)
 				ovaluetype=VarType(pMValue)
 				;con_add "Calc -> Operation: "+p_m_value+" <= "+Tpm\value
 				;dlog("Calc -> Operation: "+p_m_value+" >= "+Tpm\value)
 				If valuetype+ovaluetype=0 Then
-					If Int(pMValue)<=Int(TPm\value) Then
+					If Int(pMValue)<=Int(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
 					EndIf
 				Else
-					If Float(pMValue)<=Float(TPm\value) Then
+					If Float(pMValue)<=Float(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
 					EndIf					
 				EndIf
-				Delete TPm
+				Delete tPm
 			Case "&&","and"
 				;con_add "Calc -> Operation: "+p_m_value+" and "+Tpm\value
-				If (Int(pMValue)<>0) And (Int(TPm\value)<>0) Then
+				If (Int(pMValue)<>0) And (Int(tPm\value)<>0) Then
 					pMValue=1
 				Else
 					pMValue=0
 				EndIf
-				Delete TPm
+				Delete tPm
 			Case "||","or"
 				;con_add "Calc -> Operation: "+p_m_value+" or "+Tpm\value
-				If (Int(pMValue)<>0) Or (Int(TPm\value)<>0) Then
+				If (Int(pMValue)<>0) Or (Int(tPm\value)<>0) Then
 					pMValue=1
 				Else
 					pMValue=0
 				EndIf
-				Delete TPm
+				Delete tPm
 			Case "xor"
 				;con_add "Calc -> Operation: "+p_m_value+" xor "+Tpm\value
-				If (Int(pMValue)<>0) Xor (Int(TPm\value)<>0) Then
+				If (Int(pMValue)<>0) Xor (Int(tPm\value)<>0) Then
 					pMValue=1
 				Else
 					pMValue=0
 				EndIf
-				Delete TPm	
+				Delete tPm	
 			Default
 				;DebugLog "Calc -> Operation: UNKNOWN! '"+Tpm\txt$+"'"
-				ParseError("'"+TPm\txt$+"' is no allowed mathematical or logical operator of SII script")
+				ParseError("'"+tPm\txt$+"' is no allowed mathematical or logical operator of SII script")
 		End Select
 	Next
 	
@@ -510,9 +510,9 @@ Function ParseMathOp(txt$,dir=1)
 	Local sub$
 	;Check Length 2
 	If dir=1 Then
-		sub$=left(txt$,2)
+		sub$=Left(txt$,2)
 	Else
-		sub$=right(txt$,2)
+		sub$=Right(txt$,2)
 	EndIf
 	pMO$=sub$
 	Select sub$
@@ -528,9 +528,9 @@ Function ParseMathOp(txt$,dir=1)
 	End Select
 	;Check Length 1
 	If dir=1 Then
-		sub$=left(txt$,1)
+		sub$=Left(txt$,1)
 	Else
-		sub$=right(txt$,1)
+		sub$=Right(txt$,1)
 	EndIf
 	pMO$=sub$
 	Select sub$
@@ -543,9 +543,9 @@ Function ParseMathOp(txt$,dir=1)
 	End Select
 	;Check Length 3
 	If dir=1 Then
-		sub$=left(txt$,3)
+		sub$=Left(txt$,3)
 	Else
-		sub$=right(txt$,3)
+		sub$=Right(txt$,3)
 	EndIf
 	pMO$=sub$
 	Select sub$
@@ -562,12 +562,12 @@ Function ParseMathPrev$(pos)
 	Local temp$
 	Local tpos=pos-1
 	;Use Sub Value 
-	For TPm.TPm=Each TPm
-		If TPm\typ=0 Then
-			If TPm\pos=tpos Then
+	For tPm.TPm=Each TPm
+		If tPm\typ=0 Then
+			If tPm\pos=tpos Then
 				pMBasec=0
-				temp=TPm\value
-				Delete TPm
+				temp=tPm\value
+				Delete tPm
 				Return temp
 			EndIf
 		EndIf

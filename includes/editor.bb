@@ -187,7 +187,7 @@ Function Editor()
 				If GUIIbutton(5,186,ICON_HEIGHTMAP,se$(11)+"...") Then EditorSetmenu(MENU_ED_HEIGHTMAP)
 				If GUIIbutton(5+37,186,ICON_COLORMAP,se$(12)+"...") Then EditorSetmenu(MENU_ED_COLORMAP)
 				;gui_ibutton(5+37+37,186,Cicon_stuffmap,"Objectmap bearbeiten...")
-				If GUIIbutton(5+37+37,186,ICON_GRASSMAP,se$(13)+"...") Then EditorSetmenu(MENU_ED_GRASSMAP) 
+				If GUIIbutton(5+37+37,186,ICON_GRASS_MAP,se$(13)+"...") Then EditorSetmenu(MENU_ED_GRASS_MAP) 
 				If GUIIbutton(5+37+37+37,186,ICON_ALL,se$(216)+"...") Then EditorSetmenu(MENU_ED_RANDOM)
 				
 				
@@ -335,9 +335,9 @@ Function Editor()
 				;Delete
 				If KeyHit(211) Then
 					;Delete Objects
-					For TObject.TObject=Each TObject
-						If Dist(inPx#,inPz#,EntityX(TObject\h),EntityZ(TObject\h))<(WORLD_SIZE*(inEdbrush+1)) Then
-							FreeObject(TObject\id)
+					For tObject.TObject=Each TObject
+						If Dist(inPx#,inPz#,EntityX(tObject\h),EntityZ(tObject\h))<(WORLD_SIZE*(inEdbrush+1)) Then
+							FreeObject(tObject\id)
 						EndIf
 					Next
 					;Delete Units
@@ -375,8 +375,8 @@ Function Editor()
 				;List
 				x=0:y=0:j=0
 				EditorList(CLASS_OBJECT,edGroupg(CLASS_OBJECT))
-				For TGroupl.TGroupl=Each TGroupl
-					i=TGroupl\id
+				For tGroupl.TGroupl=Each TGroupl
+					i=tGroupl\id
 					If inObjectSel=0 Then inObjectSel=i
 					j=j+1
 					If j>inObjectScr Then
@@ -407,7 +407,7 @@ Function Editor()
 						If inObjectScr<0 Then inObjectScr=0
 					EndIf
 					UIDrawBlock gfxScrollspace,194,223
-					inObjectScr=GUIScrollbar(158+16,228,528-228,Ceil(edCurrentC/4.),inObjectScr/4,28/4)*4
+					inObjectScr=GUIScrollBar(158+16,228,528-228,Ceil(edCurrentC/4.),inObjectScr/4,28/4)*4
 					If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),tmpSlideend) Then
 						inObjectScr=inObjectScr+4
 					EndIf
@@ -494,8 +494,8 @@ Function Editor()
 				;List
 				x=0:y=0:j=0
 				EditorList(CLASS_UNIT,edGroupg(CLASS_UNIT))
-				For TGroupl.TGroupl=Each TGroupl
-					i=TGroupl\id
+				For tGroupl.TGroupl=Each TGroupl
+					i=tGroupl\id
 					If inUnitSel=0 Then inUnitSel=i
 					j=j+1
 					If j>inUnitScr Then
@@ -527,7 +527,7 @@ Function Editor()
 						If inUnitScr<0 Then inUnitScr=0
 					EndIf
 					UIDrawBlock gfxScrollspace,194,223
-					inUnitScr=GUIScrollbar(158+16,228,528-228,edCurrentC/4,inUnitScr/4,28/4)*4
+					inUnitScr=GUIScrollBar(158+16,228,528-228,edCurrentC/4,inUnitScr/4,28/4)*4
 					If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),tmpSlideend) Then
 						inUnitScr=inUnitScr+4
 					EndIf
@@ -602,8 +602,8 @@ Function Editor()
 				;List
 				x=0:y=0:j=0
 				EditorList(CLASS_ITEM,edGroupg(CLASS_ITEM))
-				For TGroupl.TGroupl=Each TGroupl
-					i=TGroupl\id
+				For tGroupl.TGroupl=Each TGroupl
+					i=tGroupl\id
 					If inItemSel=0 Then inItemSel=i
 					j=j+1
 					If j>inItemScr Then
@@ -634,7 +634,7 @@ Function Editor()
 						If inItemScr<0 Then inItemScr=0
 					EndIf
 					UIDrawBlock gfxScrollspace,194,223
-					inItemScr=GUIScrollbar(158+16,228,528-228,edCurrentC/4,inItemScr/4,28/4)*4
+					inItemScr=GUIScrollBar(158+16,228,528-228,edCurrentC/4,inItemScr/4,28/4)*4
 					If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),tmpSlideend) Then
 						inItemScr=inItemScr+4
 					EndIf
@@ -706,8 +706,8 @@ Function Editor()
 				;List
 				x=0:y=0:j=0
 				EditorList(CLASS_INFO,edGroupg(CLASS_INFO))
-				For TGroupl.TGroupl=Each TGroupl
-					i=TGroupl\id
+				For tGroupl.TGroupl=Each TGroupl
+					i=tGroupl\id
 					If inInfoSel=0 Then inInfoSel=i
 					j=j+1
 					If j>inInfoScr Then
@@ -738,7 +738,7 @@ Function Editor()
 						If inInfoScr<0 Then inInfoScr=0
 					EndIf
 					UIDrawBlock gfxScrollspace,194,223
-					inInfoScr=GUIScrollbar(158+16,228,528-228,edCurrentC/4,inInfoScr/4,28/4)*4
+					inInfoScr=GUIScrollBar(158+16,228,528-228,edCurrentC/4,inInfoScr/4,28/4)*4
 					If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),tmpSlideend) Then
 						inInfoScr=inInfoScr+4
 					EndIf
@@ -848,7 +848,7 @@ Function Editor()
 				EndIf
 				UIDrawBlock gfxScrollspace,194,223
 				If mMenu=0 Then
-					inStateScr=GUIScrollbar(158+16,228,528-228,stateCount/4,inStateScr/4,28/4)*4
+					inStateScr=GUIScrollBar(158+16,228,528-228,stateCount/4,inStateScr/4,28/4)*4
 				EndIf
 				
 			EndIf

@@ -347,9 +347,9 @@ Function InfoSpawncontrol(tInfo.TInfo,force=0)
 				Select tInfo\ints[0]
 					;Spawn Objects
 					Case CLASS_OBJECT
-						For TObject.TObject=Each TObject
-							If TObject\typ=tInfo\ints[1] Then
-								If Dist#(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(TObject\h),EntityZ(TObject\h))<=tInfo\floats[0] Then
+						For tObject.TObject=Each TObject
+							If tObject\typ=tInfo\ints[1] Then
+								If Dist#(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(tObject\h),EntityZ(tObject\h))<=tInfo\floats[0] Then
 									c=c+1
 								EndIf
 							EndIf

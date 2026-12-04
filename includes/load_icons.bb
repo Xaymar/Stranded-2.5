@@ -160,7 +160,7 @@ Function IconCacheStore(image,prefix$,file$)
 		Repeat
 			name$=NextFile(dir)
 			If name$="" Then Exit
-			If left(name$,Len(prefix$))=prefix$ Then DeleteFile(userFolders\icons$+name$)
+			If Left(name$,Len(prefix$))=prefix$ Then DeleteFile(userFolders\icons$+name$)
 		Forever
 		CloseDir(dir)
 	EndIf

@@ -127,12 +127,12 @@ Function ParseCommands(jumptosemi=1,internal=0)
 						EndIf
 					Next
 				Case CLASS_OBJECT
-					For TObject.TObject=Each TObject
-						If TObject\id=id Then
-							TObject\healthMax#=TObject\healthMax#+value#
-							If TObject\healthMax#<0 Then TObject\healthMax#=0
-							If TObject\health#>TObject\healthMax# Then TObject\health#=TObject\healthMax#
-							pReturn$=TObject\healthMax#
+					For tObject.TObject=Each TObject
+						If tObject\id=id Then
+							tObject\healthMax#=tObject\healthMax#+value#
+							If tObject\healthMax#<0 Then tObject\healthMax#=0
+							If tObject\health#>tObject\healthMax# Then tObject\health#=tObject\healthMax#
+							pReturn$=tObject\healthMax#
 							Exit
 						EndIf
 					Next
@@ -302,12 +302,12 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			Select classint
 				Case CLASS_OBJECT
 					SetObject(-1,typ,xpos#,zpos#)
-					If handle(tcObject)<>0 Then
+					If Handle(tcObject)<>0 Then
 						pReturn$=tcObject\id
 					EndIf
 				Case CLASS_UNIT
 					SetUnit(-1,typ,xpos#,zpos#)
-					If handle(tcUnit)<>0 Then
+					If Handle(tcUnit)<>0 Then
 						pReturn$=tcUnit\id
 						AIIni()
 					EndIf
@@ -317,12 +317,12 @@ Function ParseCommands(jumptosemi=1,internal=0)
 						count=Param()
 					EndIf
 					SetItem(-1,typ,xpos#,ETery(xpos#,zpos#),zpos#,count)
-					If handle(tcItem)<>0 Then
+					If Handle(tcItem)<>0 Then
 						pReturn$=tcItem\id
 					EndIf
 				Case CLASS_INFO
 					SetInfo(-1,typ,xpos#,ETery(xpos#,zpos#),zpos#)
-					If handle(tcInfo)<>0 Then
+					If Handle(tcInfo)<>0 Then
 						pReturn$=tcInfo\id
 					EndIf
 				Default
@@ -398,11 +398,11 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			;Only the regions the range touches (regions.bb)
 			Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(tempp,True),EntityZ(tempp,True),range)
 			While RegionCursorNext(rgnCursor)
-				TObject.TObject=rgnCursor\object
-				If EntityDistance(TObject\h,tempp)<range Then
-					skip=SetParsecache(CLASS_OBJECT,TObject\id,event$)
-					If Instr(dObjectScriptk$(TObject\typ),Chr$(166)+event$) Then
-						ParseTask(CLASS_OBJECT,TObject\id,event$,"",dObjectScript(TObject\typ))
+				tObject.TObject=rgnCursor\object
+				If EntityDistance(tObject\h,tempp)<range Then
+					skip=SetParsecache(CLASS_OBJECT,tObject\id,event$)
+					If Instr(dObjectScriptk$(tObject\typ),Chr$(166)+event$) Then
+						ParseTask(CLASS_OBJECT,tObject\id,event$,"",dObjectScript(tObject\typ))
 						skip=1
 					EndIf
 					If skip Then
@@ -479,29 +479,29 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			
 		;Quicksave
 		Case "quicksave"
-			TInQuicksave.TInQuicksave=New TInQuicksave
-			TInQuicksave\mode=1
+			tInQuicksave.TInQuicksave=New TInQuicksave
+			tInQuicksave\mode=1
 			inQuicksave=1
 			;Quicksave performed in cull.bb (to avoid crossparsing)
 		
 		;Quickload
 		Case "quickload"
-			TInQuicksave.TInQuicksave=New TInQuicksave
-			TInQuicksave\mode=2
+			tInQuicksave.TInQuicksave=New TInQuicksave
+			tInQuicksave\mode=2
 			inQuicksave=2
 			;Quickload performed in cull.bb (to avoid crossparsing)
 			
 		;Autosave
 		Case "autosave"
-			TInQuicksave.TInQuicksave=New TInQuicksave
-			TInQuicksave\mode=3
+			tInQuicksave.TInQuicksave=New TInQuicksave
+			tInQuicksave\mode=3
 			inQuicksave=3
 			;Autosave performed in cull.bb (to avoid crossparsing)
 			
 		;Autoload
 		Case "autoload"
-			TInQuicksave.TInQuicksave=New TInQuicksave
-			TInQuicksave\mode=4
+			tInQuicksave.TInQuicksave=New TInQuicksave
+			tInQuicksave\mode=4
 			inQuicksave=4
 			;Autoload performed in cull.bb (to avoid crossparsing)
 			
@@ -536,9 +536,9 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			;Perform
 			tmpLoadmapcmdmap$=path$
 			inQuicksave=5
-			TInQuicksave.TInQuicksave=New TInQuicksave
-			TInQuicksave\mode=5
-			TInQuicksave\map=tmpLoadmapcmdmap$
+			tInQuicksave.TInQuicksave=New TInQuicksave
+			tInQuicksave\mode=5
+			tInQuicksave\map=tmpLoadmapcmdmap$
 			;Loadmap performed in cull.bb (to avoid crossparsing)
 			
 		;Loadmap Takeover
@@ -575,15 +575,15 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			;Perform
 			tmpLoadmapcmdmap$=path$
 			inQuicksave=6
-			TInQuicksave.TInQuicksave=New TInQuicksave
-			TInQuicksave\mode=6
-			TInQuicksave\map=tmpLoadmapcmdmap$
-			TInQuicksave\skills=otSkills
-			TInQuicksave\items=otItems
-			TInQuicksave\vars=otVars
-			TInQuicksave\diary=otDiary
-			TInQuicksave\states=otStates
-			TInQuicksave\locks=otLocks
+			tInQuicksave.TInQuicksave=New TInQuicksave
+			tInQuicksave\mode=6
+			tInQuicksave\map=tmpLoadmapcmdmap$
+			tInQuicksave\skills=otSkills
+			tInQuicksave\items=otItems
+			tInQuicksave\vars=otVars
+			tInQuicksave\diary=otDiary
+			tInQuicksave\states=otStates
+			tInQuicksave\locks=otLocks
 			;Savemap performed in cull.bb (to avoid crossparsing)
 			
 		;Echo
@@ -859,33 +859,33 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				RotateEntity setph,pitch$,yaw$,roll$
 				;Update FRAP Data
 				If classint=CLASS_OBJECT Then
-					For TObject.TObject=Each TObject
-						If TObject\id=id Then
-							If TObject\ch<>0 Then
-								RotateEntity TObject\ch,pitch$,yaw$,roll$
+					For tObject.TObject=Each TObject
+						If tObject\id=id Then
+							If tObject\ch<>0 Then
+								RotateEntity tObject\ch,pitch$,yaw$,roll$
 							EndIf
 							Exit
 						EndIf
 					Next
 					update=0
-					For TFrap.TFrap=Each TFrap
-						If TFrap\parentClass=CLASS_OBJECT Then
-							If TFrap\parentID=id Then
-								TFrap\y#=EntityY(setph)
-								TFrap\pitch#=EntityPitch(setph)
-								TFrap\roll#=EntityRoll(setph)
+					For tFrap.TFrap=Each TFrap
+						If tFrap\parentClass=CLASS_OBJECT Then
+							If tFrap\parentID=id Then
+								tFrap\y#=EntityY(setph)
+								tFrap\pitch#=EntityPitch(setph)
+								tFrap\roll#=EntityRoll(setph)
 								update=1
 								Exit
 							EndIf
 						EndIf
 					Next
 					If update=0 Then
-						TFrap.TFrap=New TFrap
-						TFrap\parentClass=CLASS_OBJECT
-						TFrap\parentID=id
-						TFrap\y#=EntityY(setph)
-						TFrap\pitch#=EntityPitch(setph)
-						TFrap\roll#=EntityRoll(setph)
+						tFrap.TFrap=New TFrap
+						tFrap\parentClass=CLASS_OBJECT
+						tFrap\parentID=id
+						tFrap\y#=EntityY(setph)
+						tFrap\pitch#=EntityPitch(setph)
+						tFrap\roll#=EntityRoll(setph)
 					EndIf
 				EndIf
 				;Player? -> Rotate Cam
@@ -1148,13 +1148,13 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			
 		;Rainratio
 		Case "rainratio"
-			mapRainratio=Param()
-			WeatherClimateDefaults(weather,mapRainratio,mapSnowratio)
+			mapRainRatio=Param()
+			WeatherClimateDefaults(weather,mapRainRatio,mapSnowRatio)
 		
 		;Snowratio
 		Case "snowratio"
-			mapSnowratio=Param()
-			WeatherClimateDefaults(weather,mapRainratio,mapSnowratio)
+			mapSnowRatio=Param()
+			WeatherClimateDefaults(weather,mapRainRatio,mapSnowRatio)
 			
 		;Timer
 		Case "timer"
@@ -1244,20 +1244,20 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			;Set
 			If ParseComma(0) Then
 				daytimervalue=Param()
-				For TObject.TObject=Each TObject
-					If TObject\id=id Then
-						TObject\daytimer=daytimervalue
-						GrowObject(TObject)
-						pReturn$=TObject\daytimer
+				For tObject.TObject=Each TObject
+					If tObject\id=id Then
+						tObject\daytimer=daytimervalue
+						GrowObject(tObject)
+						pReturn$=tObject\daytimer
 						;con_add("set daytimer "+daytimervalue)
 						Exit
 					EndIf
 				Next
 			;Get
 			Else
-				For TObject.TObject=Each TObject
-					If TObject\id=id Then
-						pReturn$=TObject\daytimer
+				For tObject.TObject=Each TObject
+					If tObject\id=id Then
+						pReturn$=tObject\daytimer
 						;con_add("get daytimer "+Tobject\daytimer)
 						Exit
 					EndIf
@@ -1334,7 +1334,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If ParseComma(0) Then
 				grass=Param()
 			EndIf
-			If left(path$,8)="generate" Then
+			If Left(path$,8)="generate" Then
 				inOpt(4)=0
 				If Len(path$)>8 Then
 					Select Mid(path$,10,-1)
@@ -1569,8 +1569,8 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			Select classint
 				Case CLASS_OBJECT
 					typ=0
-					For TObject.TObject=Each TObject
-						If TObject\id=id Then typ=TObject\typ:Exit
+					For tObject.TObject=Each TObject
+						If tObject\id=id Then typ=tObject\typ:Exit
 					Next
 					Select mode
 						Case 0 pReturn$=Capacity(classint,id,typ)
@@ -1879,16 +1879,16 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If ParseComma(0) Then z=Param()				;Range
 			If HaType(classint,id)>0 Then
 				found=0
-				For T3D.T3D=Each T3D
-					If T3D\class=classint Then
-						If T3D\id=id Then
+				For t3D.T3D=Each T3D
+					If t3D\class=classint Then
+						If t3D\id=id Then
 							If txt$<>"" Then
-								T3D\txt$=txt$
-								T3D\typ=col
-								T3D\offset=y
-								T3D\range=z
+								t3D\txt$=txt$
+								t3D\typ=col
+								t3D\offset=y
+								t3D\range=z
 							Else
-								Delete T3D
+								Delete t3D
 							EndIf
 							found=1
 							Exit
@@ -1896,13 +1896,13 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					EndIf
 				Next
 				If found=0 Then
-					T3D.T3D=New T3D
-					T3D\class=classint
-					T3D\id=id
-					T3D\txt$=txt$
-					T3D\typ=col
-					T3D\offset=y
-					T3D\range=z
+					t3D.T3D=New T3D
+					t3D\class=classint
+					t3D\id=id
+					t3D\txt$=txt$
+					t3D\typ=col
+					t3D\offset=y
+					t3D\range=z
 				EndIf
 			EndIf
 			
@@ -1989,7 +1989,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			class$=Param()
 			pReturn$=0
 			class$=Replace(class$,"/","\")
-			If right(class$,1)="\" Then class$=left(class$,Len(class$)-1)
+			If Right(class$,1)="\" Then class$=Left(class$,Len(class$)-1)
 			CreateDir(class$)
 			If FileType(class$)=2 Then
 				pReturn$=1
@@ -2108,7 +2108,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		;Get Player Value
 		Case "getplayervalue"
 			typ=Param()
-			If handle(gCplayer) Then
+			If Handle(gCplayer) Then
 				Select typ
 					Case 1 pReturn$=gCplayer\health#
 					Case 2 pReturn$=gCplayer\hunger#
@@ -2260,13 +2260,13 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				If txt$=0 Or txt$="" Then
 					ParseError("txtsource",source$)
 				Else
-					inMsgtext$=txt$
+					inMsgText$=txt$
 					If mSection<>SECTION_MENU Then
 						mMenu=MENU_IF_MSG
 					EndIf
 				EndIf
 			Else
-				inMsgtext$=pvBuffer$:pvBuffer$=""					;Use Buffer as Source
+				inMsgText$=pvBuffer$:pvBuffer$=""					;Use Buffer as Source
 				If mSection<>SECTION_MENU Then
 					mMenu=MENU_IF_MSG
 				EndIf
@@ -2298,10 +2298,10 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				If txt$=0 Or txt$="" Then
 					ParseError("txtsource",source$)
 				Else
-					inMsgtext$=inMsgtext$+Chr$(166)+txt$
+					inMsgText$=inMsgText$+Chr$(166)+txt$
 				EndIf
 			Else
-				inMsgtext$=inMsgtext$+Chr$(166)+pvBuffer$:pvBuffer$=""	;Use Buffer as Source
+				inMsgText$=inMsgText$+Chr$(166)+pvBuffer$:pvBuffer$=""	;Use Buffer as Source
 			EndIf
 			
 		;Message Replace
@@ -2309,7 +2309,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			txt$=Param()											;From
 			ParseComma()
 			title$=Param()											;To
-			inMsgtext$=Replace(inMsgtext$,txt$,title$)
+			inMsgText$=Replace(inMsgText$,txt$,title$)
 		
 			
 		;Script dialogs don't wait for the player: they are queued, and once the player answers, the event (last parameter,
@@ -2625,9 +2625,9 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				UIFreeImage inClickscreenimage
 				inClickscreenimage=0
 			EndIf
-			For TCscr.TCscr=Each TCscr
-				If TCscr\image<>0 Then UIFreeImage TCscr\image
-				Delete TCscr
+			For tCscr.TCscr=Each TCscr
+				If tCscr\image<>0 Then UIFreeImage tCscr\image
+				Delete tCscr
 			Next
 			inClickscreenx=1
 			image$=""
@@ -2644,22 +2644,22 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		
 		;Clickscreen Text
 		Case "cscr_text"
-			TCscr.TCscr=New TCscr
-			TCscr\typ=1
-			TCscr\txt$=Param()										;Text
+			tCscr.TCscr=New TCscr
+			tCscr\typ=1
+			tCscr\txt$=Param()										;Text
 			ParseComma(1)											;X
-			TCscr\x=Param()
+			tCscr\x=Param()
 			ParseComma(1)											;Y
-			TCscr\y=Param()
-			TCscr\col=-1
+			tCscr\y=Param()
+			tCscr\col=-1
 			If ParseComma(0) Then									;Col
-				TCscr\col=Param()
+				tCscr\col=Param()
 			EndIf
 			If ParseComma(0) Then
-				TCscr\align=Param()									;Alignment
+				tCscr\align=Param()									;Alignment
 			EndIf
 			If ParseComma(0) Then
-				TCscr\tooltip$=Param()								;Tooltip
+				tCscr\tooltip$=Param()								;Tooltip
 			EndIf
 			If ParseComma(0) Then									;Event
 				source$=Param()
@@ -2683,25 +2683,25 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					ParseError("txtsource",source$)
 				;Assign
 				Else
-					TCscr\event$=txt$
+					tCscr\event$=txt$
 				EndIf
 			Else
 				;Buffer Source
-				TCscr\event$=pvBuffer$:pvBuffer$=""					;Use Buffer as Source
+				tCscr\event$=pvBuffer$:pvBuffer$=""					;Use Buffer as Source
 			EndIf
 		
 		;Clickscreen Image
 		Case "cscr_image"
-			TCscr.TCscr=New TCscr
-			TCscr\typ=2
+			tCscr.TCscr=New TCscr
+			tCscr\typ=2
 			path$=Param()											;Image
-			TCscr\image=LoadImageChecked(path$)
+			tCscr\image=LoadImageChecked(path$)
 			ParseComma(1)											;X
-			TCscr\x=Param()
+			tCscr\x=Param()
 			ParseComma(1)											;Y
-			TCscr\y=Param()
+			tCscr\y=Param()
 			If ParseComma(0) Then
-				TCscr\tooltip$=Param()								;Tooltip
+				tCscr\tooltip$=Param()								;Tooltip
 			EndIf
 			If ParseComma(0) Then									;Event
 				source$=Param()
@@ -2725,11 +2725,11 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					ParseError("txtsource",source$)
 				;Assign
 				Else
-					TCscr\event$=txt$
+					tCscr\event$=txt$
 				EndIf
 			Else
 				;Buffer Source
-				TCscr\event$=pvBuffer$:pvBuffer$=""					;Use Buffer as Source
+				tCscr\event$=pvBuffer$:pvBuffer$=""					;Use Buffer as Source
 			EndIf
 		
 		;Savemapimage
@@ -2741,7 +2741,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			EndIf
 			If path$<>0 Then
 				Genmap(classint)
-				SaveImage mapMapimage,path$
+				SaveImage mapMapImage,path$
 				If classint<>256 Then Genmap(256)
 			EndIf
 			
@@ -2749,9 +2749,9 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "lockcombi"
 			combistring$=Params()
 			classint=0
-			For TCom.TCom=Each TCom
-				If TCom\mode=2 Then
-					If TCom\aid$=combistring$ Then
+			For tCom.TCom=Each TCom
+				If tCom\mode=2 Then
+					If tCom\aid$=combistring$ Then
 						classint=1
 						Exit
 					EndIf
@@ -2771,11 +2771,11 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			For tx.TX=Each TX
 				If tx\mode=50 Then Delete tx
 			Next
-			For TCom.TCom=Each TCom
-				If TCom\mode=2 Then
+			For tCom.TCom=Each TCom
+				If tCom\mode=2 Then
 					tx.TX=New TX
 					tx\mode=50
-					tx\key$=TCom\aid$
+					tx\key$=tCom\aid$
 				EndIf
 			Next
 			
@@ -3312,11 +3312,11 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			For tx.TX=Each TX
 				If tx\mode=3 Then Delete tx
 			Next
-			For TBui.TBui=Each TBui
-				If TBui\mode=2 Then
+			For tBui.TBui=Each TBui
+				If tBui\mode=2 Then
 					tx.TX=New TX
 					tx\mode=3
-					tx\key$=TBui\id
+					tx\key$=tBui\id
 				EndIf
 			Next
 		
@@ -3342,10 +3342,10 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			Else
 				id=Int(idstring$)
 			EndIf
-			For TState.TState=Each TState
-				If TState\typ=STATE_LINK Then
-					If TState\value=id Then
-						pReturn$=TState\parentID
+			For tState.TState=Each TState
+				If tState\typ=STATE_LINK Then
+					If tState\value=id Then
+						pReturn$=tState\parentID
 						Exit
 					EndIf
 				EndIf
@@ -3449,7 +3449,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If ParseComma(0) Then flasha#=Param()			;Alpha
 			PAdd(0,0,0,P_FLASH,flashspeed#,flasha#)
 			;DebugLog "Flash "+flashspeed#+" / "+flasha#
-			EntityColor tcp\h,r,g,b
+			EntityColor tcP\h,r,g,b
 			
 		;Corona
 		Case "corona"
@@ -3482,15 +3482,15 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				EndIf
 				For i=1 To 10+(setEffects*10)
 					PAdd(x#+Rnd(-size#,size#),y#+Rnd(-5.,5.),z#+Rnd(-size#,size#),P_SPAWN,Rnd(3,6),Rnd(0.5,2))
-					EntityColor tcp\h,r,g,b
-					tcp\fx#=speed#
-					If id>0 Then PParent(id,tcp)
+					EntityColor tcP\h,r,g,b
+					tcP\fx#=speed#
+					If id>0 Then PParent(id,tcP)
 				Next
 			Else
 				For i=1 To 10+(setEffects*10)
 					PAdd(x#+Rnd(-size#,size#),y#+Rnd(-5.,5.),z#+Rnd(-size#,size#),P_SPAWN,Rnd(3,6),Rnd(0.5,2))
-					tcp\fx#=speed#
-					If id>0 Then PParent(id,tcp)
+					tcP\fx#=speed#
+					If id>0 Then PParent(id,tcP)
 				Next
 			EndIf
 			
@@ -3498,8 +3498,8 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "thunder"
 			sfx sfxThunder(Rand(0,2))
 			PAdd(0,0,0,P_FLASH,Rnd(0.1,0.3),Rnd(1))
-			EntityColor tcp\h,255,255,255
-			EntityBlend tcp\h,3
+			EntityColor tcP\h,255,255,255
+			EntityBlend tcP\h,3
 		
 		;Explosion	
 		Case "explosion","explode"
@@ -3542,11 +3542,11 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If ConUnit(unitid) Then
 				For i=1 To 15
 					PAdd(EntityX(tcUnit\h)+Rnd(-5,5),EntityY(tcUnit\h)+Rnd(-5,5)+dUnitEyes#(tcUnit\typ),EntityZ(tcUnit\h)+Rnd(-5,5),P_SUBSPLATTER,Rnd(4,5),Rnd(0.9,3.))
-					tcp\frame=2
-					tcp\r#=Rnd(50,150)
-					tcp\g#=tcp\r#+Rnd(0,55)
-					tcp\b#=0
-					EntityColor tcp\h,tcp\r#,tcp\g#,tcp\b#
+					tcP\frame=2
+					tcP\r#=Rnd(50,150)
+					tcP\g#=tcP\r#+Rnd(0,55)
+					tcP\b#=0
+					EntityColor tcP\h,tcP\r#,tcP\g#,tcP\b#
 				Next
 			EndIf
 			
@@ -3576,9 +3576,9 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			g=Param()										;Green
 			ParseComma(1)
 			b=Param()										;Blue
-			If tcp<>Null Then
-				If tcp\h<>0 Then
-					EntityColor tcp\h,r,g,b
+			If tcP<>Null Then
+				If tcP\h<>0 Then
+					EntityColor tcP\h,r,g,b
 				EndIf
 			EndIf
 			
@@ -3612,7 +3612,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If ParseComma(0) Then							;Fade
 				fade=Param()
 				mfxFade=1
-				mfxFadestart=gt
+				mfxFadeStart=gt
 				mfxFadeend=Abs(fade)
 			EndIf
 			
@@ -3626,7 +3626,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "fademusic"
 			fade=Param()
 			mfxFade=-1
-			mfxFadestart=gt
+			mfxFadeStart=gt
 			mfxFadeend=Abs(fade)
 			
 		;Musicvolume
@@ -3729,14 +3729,14 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				Select classint
 					;Object
 					Case CLASS_OBJECT
-						For TObject.TObject=Each TObject
-							If TObject\id=id Then
-								sx#=sx#*dObjectSize#(TObject\typ,0)
-								sy#=sy#*dObjectSize#(TObject\typ,1)
-								sz#=sz#*dObjectSize#(TObject\typ,2)
+						For tObject.TObject=Each TObject
+							If tObject\id=id Then
+								sx#=sx#*dObjectSize#(tObject\typ,0)
+								sy#=sy#*dObjectSize#(tObject\typ,1)
+								sz#=sz#*dObjectSize#(tObject\typ,2)
 								;Scale Collisionmodel
-								If TObject\ch<>0 Then
-									ScaleEntity TObject\ch,sx#,sy#,sz#,1
+								If tObject\ch<>0 Then
+									ScaleEntity tObject\ch,sx#,sy#,sz#,1
 								EndIf
 								Exit
 							EndIf
@@ -3941,7 +3941,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			EndIf
 			ParseComma(1)
 			state$=Param()									;State
-			stateint=ParseGetstate(state$)
+			stateint=ParseGetState(state$)
 			If stateint<>0 Then
 				If ParentCon(classint,id) Then
 					pReturn$=SetState(stateint,classint,id)
@@ -3963,7 +3963,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			EndIf
 			ParseComma(1)
 			state$=Param()									;State
-			stateint=ParseGetstate(state$)
+			stateint=ParseGetState(state$)
 			ParseComma(1)
 			r=Param()										;R
 			ParseComma(1)
@@ -4000,7 +4000,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			EndIf
 			ParseComma(1)
 			state$=Param()									;State
-			stateint=ParseGetstate(state$)
+			stateint=ParseGetState(state$)
 			ParseComma(1)
 			size=Param()									;Size
 			If stateint<>0 Then
@@ -4030,7 +4030,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			EndIf
 			ParseComma(1)
 			state$=Param()									;State
-			stateint=ParseGetstate(state$)
+			stateint=ParseGetState(state$)
 			ParseComma(1)
 			statevalue#=Param()								;Value
 			If stateint<>0 Then
@@ -4059,7 +4059,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			EndIf
 			ParseComma(1)
 			state$=Param()									;State
-			stateint=ParseGetstate(state$)
+			stateint=ParseGetState(state$)
 			valuetype=0
 			If ParseComma(0) Then
 				valuetype=Param()
@@ -4086,7 +4086,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		;areal_state
 		Case "areal_state"
 			state$=Param()									;State
-			stateint=ParseGetstate(state$)
+			stateint=ParseGetState(state$)
 			ParseComma(1)
 			x#=Param()										;X
 			ParseComma(1)
@@ -4102,9 +4102,9 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			;Only the regions the range touches (regions.bb)
 			rgnCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(tempp,True),EntityZ(tempp,True),range)
 			While RegionCursorNext(rgnCursor)
-				TObject.TObject=rgnCursor\object
-				If EntityDistance(TObject\h,tempp)<range Then
-					SetState(stateint,CLASS_OBJECT,TObject\id)
+				tObject.TObject=rgnCursor\object
+				If EntityDistance(tObject\h,tempp)<range Then
+					SetState(stateint,CLASS_OBJECT,tObject\id)
 				EndIf
 			Wend
 			RegionCursorEnd(rgnCursor)
@@ -4220,13 +4220,13 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		;freevar
 		Case "freevar","unset"
 			var$=Param(1)
-			If left(var$,1)="$" Then
+			If Left(var$,1)="$" Then
 				var$=Mid(var$,2,-1)
 			EndIf
 			VarFree(var$)
 			While ParseComma(0)
 				var$=Param(1)
-				If left(var$,1)="$" Then
+				If Left(var$,1)="$" Then
 					var$=Mid(var$,2,-1)
 				EndIf
 				VarFree(var$)
@@ -4284,7 +4284,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			EndIf
 			If ParseComma(0) Then
 				state$=Param()									;State
-				stateint=ParseGetstate(state$)
+				stateint=ParseGetState(state$)
 				If stateint<>0 Then
 					If ParentCon(classint,id) Then
 						FreeState(stateint,classint,id)
@@ -4293,10 +4293,10 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					EndIf
 				EndIf
 			Else
-				For TState.TState=Each TState
-					If TState\parentClass=classint Then
-						If TState\parentID=id Then
-							FreeState(TState\typ,classint,id)
+				For tState.TState=Each TState
+					If tState\parentClass=classint Then
+						If tState\parentID=id Then
+							FreeState(tState\typ,classint,id)
 						EndIf
 					EndIf
 				Next
@@ -4503,9 +4503,9 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					;Only the regions the range touches (regions.bb)
 					rgnCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(countinrangehandle,True),EntityZ(countinrangehandle,True),range)
 					While RegionCursorNext(rgnCursor)
-						TObject.TObject=rgnCursor\object
-						If dObjectBehaviour$(TObject\typ)=behaviour$ Then
-							If EntityDistance(countinrangehandle,TObject\h)<=range Then
+						tObject.TObject=rgnCursor\object
+						If dObjectBehaviour$(tObject\typ)=behaviour$ Then
+							If EntityDistance(countinrangehandle,tObject\h)<=range Then
 								pReturn$=Int(pReturn$)+1
 							EndIf
 						EndIf
@@ -4650,12 +4650,12 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			EndIf
 			ParseComma(1)
 			state$=Param()									;State
-			stateint=ParseGetstate(state$)
+			stateint=ParseGetState(state$)
 			pReturn$=0
-			For TState.TState=Each TState
-				If TState\parentClass=classint Then
-					If TState\parentID=id Then
-						If TState\typ=stateint Then
+			For tState.TState=Each TState
+				If tState\parentClass=classint Then
+					If tState\parentID=id Then
+						If tState\typ=stateint Then
 							pReturn$=1
 							Exit
 						EndIf
@@ -4666,10 +4666,10 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		;Count States
 		Case "count_state"
 			state$=Param()									;State
-			stateint=ParseGetstate(state$)
+			stateint=ParseGetState(state$)
 			pReturn$=0
-			For TState.TState=Each TState
-				If TState\typ=stateint Then
+			For tState.TState=Each TState
+				If tState\typ=stateint Then
 					pReturn$=Int(pReturn$)+1
 				EndIf
 			Next
@@ -4929,11 +4929,11 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			
 		;Player Weapon
 		Case "getplayerweapon"
-			If handle(gCplayer)<>0 Then pReturn$=gCplayer\playerWeapon
+			If Handle(gCplayer)<>0 Then pReturn$=gCplayer\playerWeapon
 		
 		;Player Ammo
 		Case "getplayerammo"
-			If handle(gCplayer)<>0 Then pReturn$=gCplayer\playerAmmo
+			If Handle(gCplayer)<>0 Then pReturn$=gCplayer\playerAmmo
 			
 		;Weather
 		Case "getweather"
@@ -5064,12 +5064,12 @@ Function ParseCommands(jumptosemi=1,internal=0)
 						EndIf
 					Next
 				Case CLASS_OBJECT
-					For TObject.TObject=Each TObject
-						If TObject\id=id Then
-							TObject\health#=TObject\health#+value#
-							If TObject\health#<0 Then TObject\health#=0
-							If TObject\health#>TObject\healthMax# Then TObject\health#=TObject\healthMax#
-							pReturn$=TObject\health#
+					For tObject.TObject=Each TObject
+						If tObject\id=id Then
+							tObject\health#=tObject\health#+value#
+							If tObject\health#<0 Then tObject\health#=0
+							If tObject\health#>tObject\healthMax# Then tObject\health#=tObject\healthMax#
+							pReturn$=tObject\health#
 							Exit
 						EndIf
 					Next
@@ -5183,8 +5183,8 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			pReturn$=0
 			Select classint
 				Case CLASS_OBJECT
-					For TObject.TObject=Each TObject
-						If TObject\typ=id Then pReturn$=Int(pReturn$)+1
+					For tObject.TObject=Each TObject
+						If tObject\typ=id Then pReturn$=Int(pReturn$)+1
 					Next
 				Case CLASS_UNIT
 					For tUnit.TUnit=Each TUnit
@@ -5204,8 +5204,8 @@ Function ParseCommands(jumptosemi=1,internal=0)
 						If tInfo\typ=id Then pReturn$=Int(pReturn$)+1
 					Next
 				Case CLASS_STATE
-					For TState.TState=Each TState
-						If TState\typ=id Then pReturn$=Int(pReturn$)+1
+					For tState.TState=Each TState
+						If tState\typ=id Then pReturn$=Int(pReturn$)+1
 					Next
 			End Select
 		
@@ -5218,11 +5218,11 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			ParseComma(1)
 			file$=Param()
 			pReturn$=0
-			For TDefparam.TDefparam=Each TDefparam
-				If TDefparam\class=classint Then
-					If TDefparam\typ=id Then
-						If TDefparam\key$=file$ Then
-							pReturn$=TDefparam\value$
+			For tDefparam.TDefparam=Each TDefparam
+				If tDefparam\class=classint Then
+					If tDefparam\typ=id Then
+						If tDefparam\key$=file$ Then
+							pReturn$=tDefparam\value$
 							Exit
 						EndIf
 					EndIf
@@ -5263,7 +5263,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		;Var Exists
 		Case "varexists"
 			var$=Param(1)
-			If left(var$,1)="$" Then
+			If Left(var$,1)="$" Then
 				var$=Mid(var$,2,-1)
 			EndIf
 			pReturn$=VarExists(var$)
@@ -5271,7 +5271,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		;Rename
 		Case "rename"
 			var$=Param(1)
-			If left(var$,1)="$" Then
+			If Left(var$,1)="$" Then
 				var$=Mid(var$,2,-1)
 			EndIf
 			ParseComma(1)
@@ -5319,7 +5319,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			id=Param()										;ID
 			ParseComma(1)
 			var$=Param(1)									;Var
-			If left(var$,1)="$" Then
+			If Left(var$,1)="$" Then
 				var$=Mid(var$,2,-1)
 			EndIf
 			pReturn$=VarGetLocal(classint,id,var$)
@@ -5332,7 +5332,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			id=Param()										;ID
 			ParseComma(1)
 			var$=Param(1)									;Var
-			If left(var$,1)="$" Then
+			If Left(var$,1)="$" Then
 				var$=Mid(var$,2,-1)
 			EndIf
 			strvalue$=0

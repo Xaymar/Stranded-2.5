@@ -60,30 +60,30 @@ Function Parse(noskip=0)
 	
 	;Stuff
 	pElseif=0
-	pVarname$=""
+	pVarName$=""
 	
 	
 	;Free Jump Points
-	For TPj.TPj=Each TPj
-		Delete TPj
+	For tPj.TPj=Each TPj
+		Delete tPj
 	Next
 	
 	;Free Loop Jumps
-	For TPlj.TPlj=Each TPlj
-		Delete TPlj
+	For tPlj.TPlj=Each TPlj
+		Delete tPlj
 	Next
 	
 	;Cache Lines in Parse-Cache-Type (Tpc) to Array (Dpc)
 	pLines=0
-	For TPc.TPc=Each TPc
+	For tPc.TPc=Each TPc
 		pLines=pLines+1
 	Next
 	Dim dPc$(pLines-1)
-	For TPc.TPc=Each TPc
-		dPc$(i)=TPc\txt$
+	For tPc.TPc=Each TPc
+		dPc$(i)=tPc\txt$
 		;DebugLog zerofill$((i+1),3)+": "+Tpc\txt$
 		i=i+1
-		Delete TPc
+		Delete tPc
 	Next
 	
 	;Check all lines in Parse Cache
@@ -147,15 +147,15 @@ Function Parse(noskip=0)
 									Case "$"
 										Select VarParse$()
 											Case "="
-												VarSet(pVarname$,Param$())
+												VarSet(pVarName$,Param$())
 											Case "+="
-												VarModify$(pVarname$,Param$())
+												VarModify$(pVarName$,Param$())
 											Case "++"
-												VarModify$(pVarname$,1)
+												VarModify$(pVarName$,1)
 											Case "-="
-												VarModify$(pVarname$,("-"+Param$()))
+												VarModify$(pVarName$,("-"+Param$()))
 											Case "--"
-												VarModify$(pVarname$,-1)
+												VarModify$(pVarName$,-1)
 										End Select
 										ParseSemi()
 										

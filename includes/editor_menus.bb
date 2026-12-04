@@ -93,7 +93,7 @@ Function EditorMenus()
 			GUIInput(450,88,256,4,1,se$(55))
 			;Browse
 			If GUIIbutton(742,83,ICON_DIR,se$(75)) Then
-				If GUIWinFile(se$(56),setRootdir$+"mods\"+setModdir$+"\skies","",1) Then
+				If GUIWinFile(se$(56),setRootDir$+"mods\"+setModDir$+"\skies","",1) Then
 					inInput$(4)=EditorGetskybox$(inWinFile$)
 				EndIf
 			EndIf
@@ -116,7 +116,7 @@ Function EditorMenus()
 			GUIInput(450,225,256,5,1,se$(66))
 			;Browse
 			If GUIIbutton(742,220,ICON_DIR,se$(75)) Then
-				If GUIWinFile(se$(67),setRootdir$+"mods\"+setModdir$+"\sfx","",1) Then
+				If GUIWinFile(se$(67),setRootDir$+"mods\"+setModDir$+"\sfx","",1) Then
 					inInput$(5)=inWinFile$
 				EndIf
 			EndIf
@@ -158,7 +158,7 @@ Function EditorMenus()
 			
 			;Cancel/Okay
 			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
-				EditorSavesettings()
+				EditorSaveSettings()
 				mMenu=0
 				;Sky
 				ESkyCreate()
@@ -188,7 +188,7 @@ Function EditorMenus()
 			
 			;Counts
 			BmpfTxt(236,123,se$(7)+":")
-			c1=0:For TObject.TObject=Each TObject:c1=c1+1:Next
+			c1=0:For tObject.TObject=Each TObject:c1=c1+1:Next
 			BmpfTxt(450,123,c1)
 			BmpfTxt(236,143,se$(8)+":")
 			c2=0:For tUnit.TUnit=Each TUnit:c2=c2+1:Next
@@ -205,7 +205,7 @@ Function EditorMenus()
 			c4=0:For tInfo.TInfo=Each TInfo:c4=c4+1:Next
 			BmpfTxt(450,183,c4)
 			BmpfTxt(236,203,se$(80)+":")
-			c5=0:For TState.TState=Each TState:c5=c5+1:Next
+			c5=0:For tState.TState=Each TState:c5=c5+1:Next
 			BmpfTxt(450,203,c5)
 			BmpfTxt(236,223,se$(81)+":")
 			c6=0:For tx.TX=Each TX:c6=c6+1:Next
@@ -234,16 +234,16 @@ Function EditorMenus()
 				If GUIMsgdecide(se$(85))
 					Local objectfit
 					Local unitfit
-					For TObject.TObject=Each TObject
-						If TObject\healthMax#>dObjectHealth#(TObject\typ) Then
-							TObject\healthMax#=dObjectHealth#(TObject\typ)
-							If TObject\health#>TObject\healthMax# Then
-								TObject\health#=TObject\healthMax#
+					For tObject.TObject=Each TObject
+						If tObject\healthMax#>dObjectHealth#(tObject\typ) Then
+							tObject\healthMax#=dObjectHealth#(tObject\typ)
+							If tObject\health#>tObject\healthMax# Then
+								tObject\health#=tObject\healthMax#
 							EndIf
 							objectfit=objectfit+1
-						ElseIf TObject\healthMax#<dObjectHealth#(TObject\typ) Then
-							TObject\healthMax#=dObjectHealth#(TObject\typ)
-							TObject\health#=TObject\healthMax#
+						ElseIf tObject\healthMax#<dObjectHealth#(tObject\typ) Then
+							tObject\healthMax#=dObjectHealth#(tObject\typ)
+							tObject\health#=tObject\healthMax#
 							objectfit=objectfit+1
 						EndIf
 					Next
@@ -283,9 +283,9 @@ Function EditorMenus()
 					Local delcount
 					Select inOpt(0)
 						Case CLASS_OBJECT
-							For TObject.TObject=Each TObject
-								If TObject\typ=inObjectSel Then
-									FreeObject(TObject\id)
+							For tObject.TObject=Each TObject
+								If tObject\typ=inObjectSel Then
+									FreeObject(tObject\id)
 									delcount=delcount+1
 								EndIf
 							Next
@@ -330,8 +330,8 @@ Function EditorMenus()
 				Local scriptdel
 				Local itemdel
 				If GUIMsgdecide(se$(96)) Then
-					For TState.TState=Each TState
-						FreeState(TState\typ,TState\parentClass,TState\parentID)
+					For tState.TState=Each TState
+						FreeState(tState\typ,tState\parentClass,tState\parentID)
 						statedel=statedel+1
 					Next
 				EndIf
@@ -379,14 +379,14 @@ Function EditorMenus()
 			
 			;List Attachments
 			Local y=0
-			For TAt.TAt=Each TAt
+			For tAt.TAt=Each TAt
 				
 				;Name
-				BmpfTxt(236+37+5,63+(y*37)+12,TAt\path$)
+				BmpfTxt(236+37+5,63+(y*37)+12,tAt\path$)
 				
 				;Button
 				If GUIIbutton(236+5,63+(y*37)+5,ICON_X,se$(188)) Then
-					Delete TAt
+					Delete tAt
 				EndIf
 				
 				;Pos
@@ -399,12 +399,12 @@ Function EditorMenus()
 			
 			;Add
 			If GUIIbutton(236,542,ICON_INC,se$(187)+"...",y<>-1) Then
-				If GUIWinFile(se$(187)+"...",setRootdir$+"mods\"+setModdir$,"") Then
+				If GUIWinFile(se$(187)+"...",setRootDir$+"mods\"+setModDir$,"") Then
 				;gui_win_file(se$(67),set_rootdir$+"mods\"+set_moddir$+"\sfx","",1)
-					TAt.TAt=New TAt
-					If Instr(inWinPath$,setRootdir$+"mods\"+setModdir$+"\")=1 Then
-						inWinPath$=Replace(inWinPath$,setRootdir$+"mods\"+setModdir$+"\","")
-						TAt\path$=inWinPath$+inWinFile$
+					tAt.TAt=New TAt
+					If Instr(inWinPath$,setRootDir$+"mods\"+setModDir$+"\")=1 Then
+						inWinPath$=Replace(inWinPath$,setRootDir$+"mods\"+setModDir$+"\","")
+						tAt\path$=inWinPath$+inWinFile$
 					Else
 						GUIMsg(se$(189),BMPF_RED)
 					EndIf
@@ -467,7 +467,7 @@ Function EditorMenus()
 			For i=1 To cRandomC
 				If dRprofile$(i)<>"" Then c=c+1
 			Next
-			inScrScr=GUIScrollbar(742,320,180,c,inScrScr,14)
+			inScrScr=GUIScrollBar(742,320,180,c,inScrScr,14)
 			
 			
 			;Cancel/Okay
@@ -516,9 +516,9 @@ Function EditorMenus()
 			
 			;Browse
 			If GUIIbutton(742,63,ICON_DIR,se$(75)) Then
-				If GUIWinFile(se$(2)+"...",setRootdir$+"mods\"+setModdir$+"\maps","",0) Then
-					path$=Replace(inWinPath$,setRootdir$+"mods\"+setModdir$+"\maps","")
-					If left(path$,1)="\" Then path$=Mid(path$,2,-1)
+				If GUIWinFile(se$(2)+"...",setRootDir$+"mods\"+setModDir$+"\maps","",0) Then
+					path$=Replace(inWinPath$,setRootDir$+"mods\"+setModDir$+"\maps","")
+					If Left(path$,1)="\" Then path$=Mid(path$,2,-1)
 					inInput$(3)=path$+Stripext(inWinFile$)
 				EndIf
 			EndIf
@@ -526,10 +526,10 @@ Function EditorMenus()
 			;Recent
 			y=1
 			doload=0
-			For TRecent.TRecent=Each TRecent
-				If GUITxtb(236,110+(y*20),TRecent\file$) Then
-					inInput(3)=TRecent\file$
-					If left(inInput(3),5)="maps\" Or left(inInput(3),5)="maps/" Then
+			For tRecent.TRecent=Each TRecent
+				If GUITxtb(236,110+(y*20),tRecent\file$) Then
+					inInput(3)=tRecent\file$
+					If Left(inInput(3),5)="maps\" Or Left(inInput(3),5)="maps/" Then
 						inInput(3)=Mid(inInput(3),6,-1)
 					EndIf
 					doload=1
@@ -583,9 +583,9 @@ Function EditorMenus()
 			
 			;Browse
 			If GUIIbutton(742,63,ICON_DIR,se$(75)) Then
-				If GUIWinFile(se$(3)+"...",setRootdir$+"mods\"+setModdir$+"\maps","",0,1) Then
-					path$=Replace(inWinPath$,setRootdir$+"mods\"+setModdir$+"\maps","")
-					If left(path$,1)="\" Then path$=Mid(path$,2,-1)
+				If GUIWinFile(se$(3)+"...",setRootDir$+"mods\"+setModDir$+"\maps","",0,1) Then
+					path$=Replace(inWinPath$,setRootDir$+"mods\"+setModDir$+"\maps","")
+					If Left(path$,1)="\" Then path$=Mid(path$,2,-1)
 					inInput$(3)=path$+Stripext(inWinFile$)
 				EndIf
 			EndIf
@@ -593,10 +593,10 @@ Function EditorMenus()
 			;Recent
 			y=1
 			dosave=0
-			For TRecent.TRecent=Each TRecent
-				If GUITxtb(236,110+(y*20),TRecent\file$) Then
-					inInput(3)=TRecent\file$
-					If left(inInput(3),5)="maps\" Or left(inInput(3),5)="maps/" Then
+			For tRecent.TRecent=Each TRecent
+				If GUITxtb(236,110+(y*20),tRecent\file$) Then
+					inInput(3)=tRecent\file$
+					If Left(inInput(3),5)="maps\" Or Left(inInput(3),5)="maps/" Then
 						inInput(3)=Mid(inInput(3),6,-1)
 					EndIf
 					dosave=1
@@ -667,7 +667,7 @@ Function EditorMenus()
 							
 			;Import
 			If GUIIbutton(742-37,103,ICON_LOAD,se$(110)) Then
-				If GUIWinFile(se$(110),setRootdir$,"",0,0) Then
+				If GUIWinFile(se$(110),setRootDir$,"",0,0) Then
 					inInput$(3)=inWinPath$+inWinFile$
 					If ETerrainhm(inInput$(3),Float(inInput$(4))) Then
 						EditorHeightmaptobuffer()
@@ -678,7 +678,7 @@ Function EditorMenus()
 			EndIf
 			;Export
 			If GUIIbutton(742,103,ICON_SAVE,se$(111)) Then
-				If GUIWinFile(se$(111),setRootdir$,"",0,1) Then
+				If GUIWinFile(se$(111),setRootDir$,"",0,1) Then
 					inInput$(3)=inWinPath$+inWinFile$
 					If SaveImage(inEditorBuffer,inInput$(3)) Then
 					Else
@@ -754,7 +754,7 @@ Function EditorMenus()
 					
 			;Import
 			If GUIIbutton(742-37,103,ICON_LOAD,se$(122)) Then
-				If GUIWinFile(se$(122),setRootdir$,"",0,0) Then
+				If GUIWinFile(se$(122),setRootDir$,"",0,0) Then
 					inInput$(3)=inWinPath$+inWinFile$
 					If ETerraincm(inInput$(3)) Then
 						EditorTextobuffer(terTexColor)
@@ -767,7 +767,7 @@ Function EditorMenus()
 			EndIf
 			;Export
 			If GUIIbutton(742,103,ICON_SAVE,se$(123)) Then
-				If GUIWinFile(se$(123),setRootdir$,"",0,1) Then
+				If GUIWinFile(se$(123),setRootDir$,"",0,1) Then
 					inInput$(3)=inWinPath$+inWinFile$
 					If SaveImage(inEditorBuffer,inInput$(3)) Then
 					Else
@@ -875,10 +875,10 @@ Function EditorMenus()
 			
 		
 		;Grassmap
-		Case MENU_ED_GRASSMAP
+		Case MENU_ED_GRASS_MAP
 			UIDrawImage gfxWin,215,0
 			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0
-			UIDrawImage gfxIcons,236,5,ICON_GRASSMAP
+			UIDrawImage gfxIcons,236,5,ICON_GRASS_MAP
 			BmpfTxt(236+37,10,se$(13)+"...")
 			UIDrawImage gfxWinbar,215,42
 					
@@ -889,7 +889,7 @@ Function EditorMenus()
 			EditorBufferwin(236,160,500,375)
 			
 			;Grassmode
-			If GUIIbutton(236,542,ICON_GRASSMAP,se$(129),1,inEdgrassmode=1) Then
+			If GUIIbutton(236,542,ICON_GRASS_MAP,se$(129),1,inEdgrassmode=1) Then
 				inEdgrassmode=1-inEdgrassmode
 			EndIf
 			If inEdgrassmode=1 Then
@@ -936,21 +936,21 @@ Function EditorMenus()
 			BmpfTxt(236,63,se$(137)+":")
 			GUIInput(450,63,64,3)
 			inInput(3)=Int(inInput(3))
-			If Len(inInput(3))>6 Then inInput(3)=left(inInput(3),6)
+			If Len(inInput(3))>6 Then inInput(3)=Left(inInput(3),6)
 			If inInputfocus=3 Then EditorSetmenu(MENU_ED_OBJECTS,inInput(3))
 			
 			;Exists?
 			i=0
-			For TObject.TObject=Each TObject
-				If TObject\id=Int(inInput(3)) Then
+			For tObject.TObject=Each TObject
+				If tObject\id=Int(inInput(3)) Then
 					i=1
 					
 					BmpfTxt(236,93,se$(138)+":")
-					typ=TObject\typ
+					typ=tObject\typ
 					UIDrawBlock gfxIfItemback,450,93
 					UIDrawImage dObjectIconh(typ),450,93
 					BmpfTxt(495,93,dObjectName$(typ)+" ("+typ+")")
-					h=TObject\h
+					h=tObject\h
 					
 					BmpfTxt(236,140,se$(139)+":")
 					GUIInput(450,140,128,4)
@@ -974,7 +974,7 @@ Function EditorMenus()
 					
 					EditorChilds(CLASS_OBJECT,Int(inInput(3)))
 					
-					tcObject.TObject=TObject
+					tcObject.TObject=tObject
 					
 					Exit						
 				EndIf
@@ -1010,10 +1010,10 @@ Function EditorMenus()
 			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
 				If i Then
 					;Rotation
-					RotateEntity TObject\h,EntityPitch(TObject\h),Float(inInput(4)),EntityRoll(TObject\h)
+					RotateEntity tObject\h,EntityPitch(tObject\h),Float(inInput(4)),EntityRoll(tObject\h)
 					;Health
-					TObject\health#=Float(inInput(5))
-					TObject\healthMax#=Float(inInput(6))
+					tObject\health#=Float(inInput(5))
+					tObject\healthMax#=Float(inInput(6))
 					;Script
 					EditorSavescript(CLASS_OBJECT,Int(inInput(3)))
 				EndIf
@@ -1026,9 +1026,9 @@ Function EditorMenus()
 			;Defvars
 			defvars=0
 			If i Then
-				For TDefvar.TDefvar=Each TDefvar
-					If TDefvar\class=CLASS_OBJECT
-						If TDefvar\typ=typ Then
+				For tDefvar.TDefvar=Each TDefvar
+					If tDefvar\class=CLASS_OBJECT
+						If tDefvar\typ=typ Then
 							defvars=1
 							Exit
 						EndIf
@@ -1056,7 +1056,7 @@ Function EditorMenus()
 			BmpfTxt(236,63,se$(137)+":")
 			GUIInput(450,63,64,3)
 			inInput(3)=Int(inInput(3))
-			If Len(inInput(3))>6 Then inInput(3)=left(inInput(3),6)
+			If Len(inInput(3))>6 Then inInput(3)=Left(inInput(3),6)
 			If inInputfocus=3 Then EditorSetmenu(MENU_ED_UNITS,inInput(3))
 			
 			;Exists?
@@ -1131,9 +1131,9 @@ Function EditorMenus()
 			;Defvars
 			defvars=0
 			If i Then
-				For TDefvar.TDefvar=Each TDefvar
-					If TDefvar\class=CLASS_UNIT
-						If TDefvar\typ=typ Then
+				For tDefvar.TDefvar=Each TDefvar
+					If tDefvar\class=CLASS_UNIT
+						If tDefvar\typ=typ Then
 							defvars=1
 							Exit
 						EndIf
@@ -1162,7 +1162,7 @@ Function EditorMenus()
 			BmpfTxt(236,63,se$(137)+":")
 			GUIInput(450,63,64,3)
 			inInput(3)=Int(inInput(3))
-			If Len(inInput(3))>6 Then inInput(3)=left(inInput(3),6)
+			If Len(inInput(3))>6 Then inInput(3)=Left(inInput(3),6)
 			If inInputfocus=3 Then EditorSetmenu(MENU_ED_ITEMS,inInput(3))
 			
 			;Exists?
@@ -1286,9 +1286,9 @@ Function EditorMenus()
 			;Defvars
 			defvars=0
 			If i Then
-				For TDefvar.TDefvar=Each TDefvar
-					If TDefvar\class=CLASS_ITEM
-						If TDefvar\typ=typ Then
+				For tDefvar.TDefvar=Each TDefvar
+					If tDefvar\class=CLASS_ITEM
+						If tDefvar\typ=typ Then
 							defvars=1
 							Exit
 						EndIf
@@ -1316,7 +1316,7 @@ Function EditorMenus()
 			BmpfTxt(236,63,se$(137)+":")
 			GUIInput(450,63,64,3)
 			inInput(3)=Int(inInput(3))
-			If Len(inInput(3))>6 Then inInput(3)=left(inInput(3),6)
+			If Len(inInput(3))>6 Then inInput(3)=Left(inInput(3),6)
 			If inInputfocus=3 Then EditorSetmenu(MENU_ED_INFOS,inInput(3))
 						
 			;Exists?
@@ -1347,9 +1347,9 @@ Function EditorMenus()
 
 							;Browse
 							If GUIIbutton(742,140,ICON_DIR,se$(75)) Then
-								If GUIWinFile(se$(2)+"...",setRootdir$+"mods\"+setModdir$,"",0) Then
-									path$=Replace(inWinPath$,setRootdir$+"mods\"+setModdir$,"")
-									If left(path$,1)="\" Then path$=Mid(path$,2,-1)
+								If GUIWinFile(se$(2)+"...",setRootDir$+"mods\"+setModDir$,"",0) Then
+									path$=Replace(inWinPath$,setRootDir$+"mods\"+setModDir$,"")
+									If Left(path$,1)="\" Then path$=Mid(path$,2,-1)
 									inInput$(4)=path$+inWinFile$
 								EndIf
 							EndIf
@@ -1583,9 +1583,9 @@ Function EditorMenus()
 
 							;Browse
 							If GUIIbutton(742,140,ICON_DIR,se$(75)) Then
-								If GUIWinFile(se$(2)+"...",setRootdir$+"mods\"+setModdir$,"",0) Then
-									path$=Replace(inWinPath$,setRootdir$+"mods\"+setModdir$,"")
-									If left(path$,1)="\" Then path$=Mid(path$,2,-1)
+								If GUIWinFile(se$(2)+"...",setRootDir$+"mods\"+setModDir$,"",0) Then
+									path$=Replace(inWinPath$,setRootDir$+"mods\"+setModDir$,"")
+									If Left(path$,1)="\" Then path$=Mid(path$,2,-1)
 									inInput$(4)=path$+inWinFile$
 								EndIf
 							EndIf
@@ -1603,9 +1603,9 @@ Function EditorMenus()
 
 							;Browse
 							If GUIIbutton(742,140,ICON_DIR,se$(75)) Then
-								If GUIWinFile(se$(2)+"...",setRootdir$+"mods\"+setModdir$,"",0) Then
-									path$=Replace(inWinPath$,setRootdir$+"mods\"+setModdir$,"")
-									If left(path$,1)="\" Then path$=Mid(path$,2,-1)
+								If GUIWinFile(se$(2)+"...",setRootDir$+"mods\"+setModDir$,"",0) Then
+									path$=Replace(inWinPath$,setRootDir$+"mods\"+setModDir$,"")
+									If Left(path$,1)="\" Then path$=Mid(path$,2,-1)
 									inInput$(4)=path$+inWinFile$
 								EndIf
 							EndIf
@@ -1664,9 +1664,9 @@ Function EditorMenus()
 			;Defvars
 			defvars=0
 			If i Then
-				For TDefvar.TDefvar=Each TDefvar
-					If TDefvar\class=CLASS_INFO
-						If TDefvar\typ=typ Then
+				For tDefvar.TDefvar=Each TDefvar
+					If tDefvar\class=CLASS_INFO
+						If tDefvar\typ=typ Then
 							defvars=1
 							Exit
 						EndIf
@@ -1764,13 +1764,13 @@ Function EditorMenus()
 			
 			;Load
 			If GUIIbutton(236+37+37,542,ICON_LOAD,se$(177)) Then
-				If GUIWinFile(se$(177),setRootdir$,"",0,0) Then
+				If GUIWinFile(se$(177),setRootDir$,"",0,0) Then
 					GUITbLoadfile(inWinPath$+inWinFile$)
 				EndIf
 			EndIf
 			;Export
 			If GUIIbutton(236+37+37+37,542,ICON_SAVE,se$(178)) Then
-				If GUIWinFile(se$(178),setRootdir$,"",0,1) Then
+				If GUIWinFile(se$(178),setRootDir$,"",0,1) Then
 					GUITbSavefile(inWinPath$+inWinFile$)
 				EndIf
 			EndIf
@@ -1792,21 +1792,21 @@ Function EditorMenus()
 						
 			;Exists?
 			i=0
-			For TState.TState=Each TState
-				If TState\typ=Int(inInput(3)) Then
-					If TState\parentClass=Int(inInput(4)) Then
-						If TState\parentID=Int(inInput(5)) Then
+			For tState.TState=Each TState
+				If tState\typ=Int(inInput(3)) Then
+					If tState\parentClass=Int(inInput(4)) Then
+						If tState\parentID=Int(inInput(5)) Then
 							i=1
 							
 							;Jump to Parent
 							If GUIIbutton(742-37,5,ICON_CAM,se$(202)) Then
-								EditorJumpto(TState\parentClass,TState\parentID)
+								EditorJumpto(tState\parentClass,tState\parentID)
 							EndIf
 							
 							BmpfTxt(236,63,se$(138)+":")
-							typ=TState\typ
+							typ=tState\typ
 							UIDrawBlock gfxIfItemback,450,63
-							UIDrawImage gfxStates,450+10,63+10,(dStateFrame(TState\typ))
+							UIDrawImage gfxStates,450+10,63+10,(dStateFrame(tState\typ))
 							UIDrawImage gfxState,450+10,63+10,inStatefxf
 							
 							BmpfTxt(495,63,dStateName$(typ)+" ("+typ+")")
@@ -1816,7 +1816,7 @@ Function EditorMenus()
 							GUIInput(450,140,128,6)
 							
 							;Color
-							If TState\typ=STATE_FLARE Or TState\typ=STATE_LIGHT Or TState\typ=STATE_PARTICLES Then
+							If tState\typ=STATE_FLARE Or tState\typ=STATE_LIGHT Or tState\typ=STATE_PARTICLES Then
 								BmpfTxt(236,170,se$(194)+":")
 								If GUIColorbox(inScol(0),inScol(1),inScol(2),450,170,64,32) Then
 									inSlider(0)=Float(inScol(0))/2.55
@@ -1831,7 +1831,7 @@ Function EditorMenus()
 							EndIf
 							
 							;Size
-							If TState\typ=STATE_FLARE Or TState\typ=STATE_LIGHT Then
+							If tState\typ=STATE_FLARE Or tState\typ=STATE_LIGHT Then
 								BmpfTxt(236,210,se$(195)+":")
 								GUIInput(450,210,64,7)
 							EndIf
@@ -1854,17 +1854,17 @@ Function EditorMenus()
 			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
 				If i Then
 					;Value
-					TState\valueF#=Float(inInput$(6))
+					tState\valueF#=Float(inInput$(6))
 					;Color
-					If TState\typ=STATE_FLARE Or TState\typ=STATE_LIGHT Or TState\typ=STATE_PARTICLES Then
-						TState\valueS$=inScol(0)+","+inScol(1)+","+inScol(2)
+					If tState\typ=STATE_FLARE Or tState\typ=STATE_LIGHT Or tState\typ=STATE_PARTICLES Then
+						tState\valueS$=inScol(0)+","+inScol(1)+","+inScol(2)
 					EndIf
 					;Size
-					If TState\typ=STATE_FLARE Or TState\typ=STATE_LIGHT Then
-						TState\value=Int(inInput$(7))
+					If tState\typ=STATE_FLARE Or tState\typ=STATE_LIGHT Then
+						tState\value=Int(inInput$(7))
 					EndIf
 					;Look
-					tcState.TState=TState
+					tcState.TState=tState
 					LookState()
 				EndIf
 				mMenu=0
@@ -1903,7 +1903,7 @@ Function EditorMenus()
 				;Objects
 				Case CLASS_OBJECT
 					i=0
-					For TObject.TObject=Each TObject
+					For tObject.TObject=Each TObject
 						i=i+1
 						If inScrScr<i Then
 							;Over?
@@ -1918,14 +1918,14 @@ Function EditorMenus()
 								EndIf
 							EndIf
 							;Output
-							typ=TObject\typ
+							typ=tObject\typ
 							UIDrawBlock gfxIfItemback,236,y
 							UIDrawImage dObjectIconh(typ),236,y
-							BmpfTxt(236+45,y,"#"+TObject\id+" "+dObjectName$(typ)+" ("+typ+")",over)
+							BmpfTxt(236+45,y,"#"+tObject\id+" "+dObjectName$(typ)+" ("+typ+")",over)
 							;Action
 							If over Then
 								If inMrelease(1) Then
-									EditorSetmenu(MENU_ED_OBJECTS,TObject\id)
+									EditorSetmenu(MENU_ED_OBJECTS,tObject\id)
 								EndIf
 							EndIf
 							;Pos
@@ -1938,10 +1938,10 @@ Function EditorMenus()
 					Next
 					
 					c=0
-					For TObject.TObject=Each TObject
+					For tObject.TObject=Each TObject
 						c=c+1
 					Next
-					inScrScr=GUIScrollbar(742,161,500-161,c,inScrScr,10)					
+					inScrScr=GUIScrollBar(742,161,500-161,c,inScrScr,10)					
 					
 				;Units
 				Case CLASS_UNIT
@@ -1984,7 +1984,7 @@ Function EditorMenus()
 					For tUnit.TUnit=Each TUnit
 						c=c+1
 					Next
-					inScrScr=GUIScrollbar(742,161,500-161,c,inScrScr,10)
+					inScrScr=GUIScrollBar(742,161,500-161,c,inScrScr,10)
 				
 				;Items
 				Case CLASS_ITEM	
@@ -2032,7 +2032,7 @@ Function EditorMenus()
 					For tItem.TItem=Each TItem
 						c=c+1
 					Next
-					inScrScr=GUIScrollbar(742,161,500-161,c,inScrScr,10)
+					inScrScr=GUIScrollBar(742,161,500-161,c,inScrScr,10)
 				
 				;Infos
 				Case CLASS_INFO
@@ -2075,12 +2075,12 @@ Function EditorMenus()
 					For tInfo.TInfo=Each TInfo
 						c=c+1
 					Next
-					inScrScr=GUIScrollbar(742,161,500-161,c,inScrScr,10)
+					inScrScr=GUIScrollBar(742,161,500-161,c,inScrScr,10)
 					
 				;States
 				Case CLASS_STATE
 					i=0
-					For TState.TState=Each TState
+					For tState.TState=Each TState
 						i=i+1
 						If inScrScr<i Then
 							;Over?
@@ -2095,24 +2095,24 @@ Function EditorMenus()
 								EndIf
 							EndIf
 							;Output
-							typ=TState\typ
+							typ=tState\typ
 							UIDrawBlock gfxIfItemback,236,y
 							UIDrawImage gfxStates,236+10,y+10,dStateFrame(typ)
 							UIDrawImage gfxState,236+10,y+10,inStatefxf
 							BmpfTxt(236+45,y,dStateName$(typ)+" ("+typ+")",over)
-							Select TState\parentClass
-								Case CLASS_OBJECT BmpfTxt(236+45,y+18,"@ "+se$(165)+" #"+TState\parentID,BMPF_DARK) 
-								Case CLASS_UNIT BmpfTxt(236+45,y+18,"@ "+se$(166)+" #"+TState\parentID,BMPF_DARK)
-								Case CLASS_ITEM BmpfTxt(236+45,y+18,"@ "+se$(168)+" #"+TState\parentID,BMPF_DARK)
-								Case CLASS_INFO BmpfTxt(236+45,y+18,"@ "+se$(167)+" #"+TState\parentID,BMPF_DARK)
+							Select tState\parentClass
+								Case CLASS_OBJECT BmpfTxt(236+45,y+18,"@ "+se$(165)+" #"+tState\parentID,BMPF_DARK) 
+								Case CLASS_UNIT BmpfTxt(236+45,y+18,"@ "+se$(166)+" #"+tState\parentID,BMPF_DARK)
+								Case CLASS_ITEM BmpfTxt(236+45,y+18,"@ "+se$(168)+" #"+tState\parentID,BMPF_DARK)
+								Case CLASS_INFO BmpfTxt(236+45,y+18,"@ "+se$(167)+" #"+tState\parentID,BMPF_DARK)
 								Default  BmpfTxt(236+45,y+18,"Global",BMPF_DARK)
 							End Select
 							;Action
 							If over Then
 								If inMrelease(1) Then
-									inInput(3)=TState\typ
-									inInput(4)=TState\parentClass
-									inInput(5)=TState\parentID
+									inInput(3)=tState\typ
+									inInput(4)=tState\parentClass
+									inInput(5)=tState\parentID
 									EditorSetmenu(MENU_ED_STATES)
 								EndIf
 							EndIf
@@ -2126,10 +2126,10 @@ Function EditorMenus()
 					Next
 					
 					c=0
-					For TState.TState=Each TState
+					For tState.TState=Each TState
 						c=c+1
 					Next
-					inScrScr=GUIScrollbar(742,161,500-161,c,inScrScr,10)
+					inScrScr=GUIScrollBar(742,161,500-161,c,inScrScr,10)
 					
 				;Scripts
 				Case 100
@@ -2202,7 +2202,7 @@ Function EditorMenus()
 							c=c+1
 						EndIf
 					Next
-					inScrScr=GUIScrollbar(742,161,500-161,c,inScrScr,10)
+					inScrScr=GUIScrollBar(742,161,500-161,c,inScrScr,10)
 			
 			
 			End Select
@@ -2291,7 +2291,7 @@ Function EditorSetmenu(menu,param=-1)
 			inEdtool=0
 			inSlider(10)=100
 		;Grassmap
-		Case MENU_ED_GRASSMAP
+		Case MENU_ED_GRASS_MAP
 			EditorGrassmaptobuffer()
 			inEditorBufferx=-5
 			inEditorBuffery=-5
@@ -2475,13 +2475,13 @@ Function EditorSetmenu(menu,param=-1)
 			;in_input(3)=State Parent Type
 			;in_input(4)=State Parent Class
 			;in_input(5)=State Parent ID
-			For TState.TState=Each TState
-				If TState\typ=Int(inInput(3)) Then
-					If TState\parentClass=Int(inInput(4)) Then
-						If TState\parentID=Int(inInput(5)) Then
-							inInput$(6)=TState\valueF#
-							inInput$(7)=TState\value
-							Split(TState\valueS$,",",3)
+			For tState.TState=Each TState
+				If tState\typ=Int(inInput(3)) Then
+					If tState\parentClass=Int(inInput(4)) Then
+						If tState\parentID=Int(inInput(5)) Then
+							inInput$(6)=tState\valueF#
+							inInput$(7)=tState\value
+							Split(tState\valueS$,",",3)
 							inScol(0)=splits$(0)
 							inScol(1)=splits$(1)
 							inScol(2)=splits$(2)
@@ -2492,9 +2492,9 @@ Function EditorSetmenu(menu,param=-1)
 			
 		;Map
 		Case MENU_ED_MAP
-			If mapMapimage<>0 Then
-				UIFreeImage mapMapimage
-				mapMapimage=0
+			If mapMapImage<>0 Then
+				UIFreeImage mapMapImage
+				mapMapImage=0
 			EndIf
 			
 			
@@ -2550,7 +2550,7 @@ End Function
 
 
 ;Save Settings
-Function EditorSavesettings()
+Function EditorSaveSettings()
 	;Time
 	Local tstr$=inInput$(3)
 	mapDay=1
@@ -2603,23 +2603,23 @@ Function EditorChilds(pclass,pid,states=1,items=1,scripts=1)
 		x=0:y=0:j=0
 		BmpfTxt(236,390,se$(180)+":")
 		x=450
-		For TState.TState=Each TState
-			If TState\parentClass=pclass Then
-				If TState\parentID=pid Then
+		For tState.TState=Each TState
+			If tState\parentClass=pclass Then
+				If tState\parentID=pid Then
 					j=j+1
 					If j>inScrScr Then
 						UIDrawBlock gfxIfItemback,x,390
 						ret=GUIIconbox(x,390,0,se$(181),0)
 						If ret=1 Then
-							FreeState(TState\typ,TState\parentClass,TState\parentID)
+							FreeState(tState\typ,tState\parentClass,tState\parentID)
 							If inScrScr>0 Then inScrScr=inScrScr-1
 						ElseIf ret=2 Then
-							inInput(3)=TState\typ
+							inInput(3)=tState\typ
 							inInput(4)=pclass
 							inInput(5)=pid
 							EditorSetmenu(MENU_ED_STATES)
 						Else
-							UIDrawImage gfxStates,x+10,390+10,(dStateFrame(TState\typ))
+							UIDrawImage gfxStates,x+10,390+10,(dStateFrame(tState\typ))
 							UIDrawImage gfxState,x+10,390+10,inStatefxf
 						EndIf
 						x=x+45
@@ -2700,13 +2700,13 @@ Function EditorChilds(pclass,pid,states=1,items=1,scripts=1)
 			Select pclass
 				;Object
 				Case CLASS_OBJECT
-					For TObject.TObject=Each TObject
-						If TObject\id=pid Then
+					For tObject.TObject=Each TObject
+						If tObject\id=pid Then
 							;Rotation
-							RotateEntity TObject\h,EntityPitch(TObject\h),Float(inInput(4)),EntityRoll(TObject\h)
+							RotateEntity tObject\h,EntityPitch(tObject\h),Float(inInput(4)),EntityRoll(tObject\h)
 							;Health
-							TObject\health#=Float(inInput(5))
-							TObject\healthMax#=Float(inInput(6))
+							tObject\health#=Float(inInput(5))
+							tObject\healthMax#=Float(inInput(6))
 							;Script
 							EditorSavescript(CLASS_OBJECT,Int(inInput(3)))
 							Exit

@@ -16,7 +16,7 @@ Function Debug()
 		;FPS
 		BmpfTxtR(uiWidth-3,0,fps+" FPS",5)
 		;FPS Factor
-		BmpfTxtR(uiWidth-3,12,left(f#,5)+" Factor ("+simClock\frameTicks+" ticks)",5)
+		BmpfTxtR(uiWidth-3,12,Left(f#,5)+" Factor ("+simClock\frameTicks+" ticks)",5)
 		
 		
 		;Pitch	
@@ -30,8 +30,8 @@ Function Debug()
 				
 		;UDP
 		y=450
-		For TUDPCon.TUDPCon=Each TUDPCon
-			BmpfTxtR(uiWidth-3,y,DottedIP(TUDPCon\ip)+":"+TUDPCon\port)
+		For tUDPCon.TUDPCon=Each TUDPCon
+			BmpfTxtR(uiWidth-3,y,DottedIP(tUDPCon\ip)+":"+tUDPCon\port)
 			y=y+15
 		Next
 		
@@ -59,8 +59,8 @@ Function Debug()
 		If setDebugSeq Then
 			BmpfTxtR(uiWidth-3,y,"SEQ T: "+(SimClockRunMs()-seqStart)+" CAM: "+seqCpoint,5):y=y+12
 			i=0
-			For TSeq.TSeq=Each TSeq
-				BmpfTxtR(uiWidth-3,y,TSeq\t+" "+TSeq\event$,5)
+			For tSeq.TSeq=Each TSeq
+				BmpfTxtR(uiWidth-3,y,tSeq\t+" "+tSeq\event$,5)
 				y=y+12
 				i=i+1
 				If i>10 Then Exit
@@ -116,16 +116,16 @@ Function DebugMap()
 	Local cz=63+bz
 	;Calc Center Pos
 	Local x,z
-	Local camx#=EntityX(cam)
-	Local camz#=EntityZ(cam)
+	Local camX#=EntityX(cam)
+	Local camZ#=EntityZ(cam)
 	;Units
 	For tUnit.TUnit=Each TUnit
-		x=(camx#-EntityX(tUnit\h))*sc#
-		z=(camz#-EntityZ(tUnit\h))*sc#
+		x=(camX#-EntityX(tUnit\h))*sc#
+		z=(camZ#-EntityZ(tUnit\h))*sc#
 		If Abs(x)<bx Then
 			If Abs(z)<bz Then
 				UIColor 150,150,150
-				UILine cx+x,cz+z,cx+((camx#-tUnit\aiCx#)*sc#),cz+((camz#-tUnit\aiCz#)*sc#)
+				UILine cx+x,cz+z,cx+((camX#-tUnit\aiCx#)*sc#),cz+((camZ#-tUnit\aiCz#)*sc#)
 				UIColor 0,0,0
 				UIRect cx+x-2,cz+z-2,4,4,1
 				UIColor 255,255,0
@@ -175,12 +175,12 @@ Function Dbugcmd(p1$,p2$="")
 		
 		Case "object",CLASS_OBJECT
 			ConAdd("object #"+Int(p2$))
-			For TObject.TObject=Each TObject
-				If TObject\id=Int(p2$) Then
-					ConAdd("type: "+TObject\typ+" ("+dObjectName$(TObject\typ)+")")
-					ConAdd("health: "+TObject\health#+"/"+TObject\healthMax#)
-					ConAdd("position: "+Int(EntityX(TObject\h))+","+Int(EntityY(TObject\h))+","+Int(EntityZ(TObject\h)))
-					ConAdd("rotation: "+Int(EntityPitch(TObject\h))+","+Int(EntityYaw(TObject\h))+","+Int(EntityRoll(TObject\h)))
+			For tObject.TObject=Each TObject
+				If tObject\id=Int(p2$) Then
+					ConAdd("type: "+tObject\typ+" ("+dObjectName$(tObject\typ)+")")
+					ConAdd("health: "+tObject\health#+"/"+tObject\healthMax#)
+					ConAdd("position: "+Int(EntityX(tObject\h))+","+Int(EntityY(tObject\h))+","+Int(EntityZ(tObject\h)))
+					ConAdd("rotation: "+Int(EntityPitch(tObject\h))+","+Int(EntityYaw(tObject\h))+","+Int(EntityRoll(tObject\h)))
 					Dbugcmdchilds(p1C,Int(p2$))
 					Return
 				EndIf
@@ -252,10 +252,10 @@ Function Dbugcmdchilds(class,id)
 	Next
 	;States
 	ConAdd("* states: ",BMPF_RED)
-	For TState.TState=Each TState
-		If TState\parentClass=class Then
-			If TState\parentID=id Then
-				ConAdd(TState\typ+" ("+dStateName(TState\typ)+")")
+	For tState.TState=Each TState
+		If tState\parentClass=class Then
+			If tState\parentID=id Then
+				ConAdd(tState\typ+" ("+dStateName(tState\typ)+")")
 			EndIf
 		EndIf
 	Next
@@ -266,10 +266,10 @@ Function Dbugcmdchilds(class,id)
 			If tRoot\mode=0 Then
 				If tRoot\unit=id Then
 					ConAdd("rootnode - current node: "+tRoot\info)
-					For TUp.TUp=Each TUp
-						If TUp\unit=tRoot\unit Then
-							If TUp\mode>0 Then
-								ConAdd("node "+TUp\mode+" @ info "+TUp\info)
+					For tUp.TUp=Each TUp
+						If tUp\unit=tRoot\unit Then
+							If tUp\mode>0 Then
+								ConAdd("node "+tUp\mode+" @ info "+tUp\info)
 							EndIf
 						EndIf
 					Next
@@ -298,7 +298,7 @@ Function Dbugcmdchilds(class,id)
 					Repeat
 						x=Instr(txt$,Chr$(166))
 						If x<>0 Then
-							ConAdd(left(txt$,x-1))
+							ConAdd(Left(txt$,x-1))
 							txt$=Mid(txt$,x+1)
 						Else
 							ConAdd(txt$)

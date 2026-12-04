@@ -10,7 +10,7 @@ Global udpPort						;UDP Stream Port
 Global udpIP						;UDP Stream IP (own IP)
 Global udpHost						;UDP System is Host?
 Global udpHostip					;UDP Host IP
-Global udpHostport					;UDP Host Port
+Global udpHostPort					;UDP Host Port
 Global udpIndb						;UDP In Data Bank
 Global udpIndbp					;UDP In Data Bank Position
 Global udpIndbs					;UDP In Data Bank Size
