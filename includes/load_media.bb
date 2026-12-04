@@ -212,11 +212,6 @@ Global gfx_water=load_texture("gfx\water.jxl",256+512+4096)
 Global gfx_waterimg=load_image("gfx\water.jxl")
 Global gfx_waterimg_custom=0
 
-;### Weather
-Global gfx_rain=load_texture("sys\gfx\rain_a.webp")
-ScaleTexture gfx_rain,1,3
-Global gfx_snow=load_texture("sys\gfx\snow_a.webp")
-
 
 bmpf_loadscreen(s$(1),12)
 

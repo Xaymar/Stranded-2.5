@@ -609,6 +609,7 @@ Global env_sky								;Sky Handle (mesh of skyDome)
 Global skyDome.SkyDome						;Generated sky (sky_dome.bb)
 Global skyClouds.SkyClouds					;Clouds under the sky (sky_clouds.bb)
 Global weather.Weather						;Weather of the world (weather.bb)
+Global weatherFall.WeatherFall				;Rain, hail and snow around the camera (weather_fall.bb)
 Global env_ground							;Ground Handle
 Global env_light							;Light Handle (Sun/Moon Light)
 Global skyLight.SkyLight					;Sun and Moon (sky_light.bb)

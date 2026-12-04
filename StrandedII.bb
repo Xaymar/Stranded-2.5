@@ -52,6 +52,8 @@ Include "includes\sky_light.bb"				;Sun and Moon Light that follows the Clock
 Include "includes\sky_dome.bb"				;Generated Sky
 Include "includes\sky_clouds.bb"				;Generated Clouds under the Sky
 Include "includes\weather.bb"				;Weather: kinds, climates, wind
+Include "includes\weather_fall.bb"			;Rain, hail and snow around the camera, one sprite per drop
+Include "includes\weather_marks.bb"			;Rings, splashes and puddles where the rain lands
 Include "includes\load_setup.bb"			;Load & Setup Graphics, Title, Camera, Random
 Include "includes\load_bmpf.bb"				;Load Bitmapfonts
 bmpf_loadscreen(s$(1),6)
