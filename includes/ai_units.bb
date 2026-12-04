@@ -880,7 +880,7 @@ End Function
 Function AiScanenv()
 	p=CreatePivot()
 	HideEntity tcUnit\h
-	EntityPickMode ter,0
+	TerrainMeshPickMode(terrainMesh,0)
 	For angle=0 To 270 Step 45
 		PositionEntity p,EntityX(tcUnit\h),EntityY(tcUnit\h),EntityZ(tcUnit\h)
 		RotateEntity p,0,angle,0
@@ -895,7 +895,7 @@ Function AiScanenv()
 			EntityColor tcp\h,255,0,0
 		EndIf
 	Next
-	EntityPickMode ter,2,1
+	TerrainMeshPickMode(terrainMesh,2,1)
 	ShowEntity tcUnit\h
 	FreeEntity p
 End Function

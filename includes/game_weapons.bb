@@ -366,7 +366,7 @@ Function GameWpnfuncPick(h,range#,damage#,player)
 		pvImpactX#=inPx#
 		pvImpactY#=inPy#
 		pvImpactZ#=inPz#
-		If inPe=ter Then
+		If TerrainMeshOwns(terrainMesh,inPe) Then
 			pvImpactGround=1
 		Else
 			pvImpactGround=0

@@ -117,7 +117,7 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	WriteInt(stream,terSize)							;Terrain Size
 	For x=0 To terSize
 		For y=0 To terSize
-			WriteFloat(stream,TerrainHeight(ter,x,y))	;Height
+			WriteFloat(stream,TerrainFieldGet(terrain,x,y))	;Height
 		Next
 	Next
 	

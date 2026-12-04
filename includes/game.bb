@@ -34,6 +34,7 @@ Function Game()
 	GameSetcam()
 	
 	;Environment Stuff (Pre Render)
+	TerrainMeshUpdate(terrainMesh)							;Terrain chunks changed since the last frame
 	EEnvironmentUpdateWater()							;Water
 	EEnvironmentUpdate()									;Environemnt
 	

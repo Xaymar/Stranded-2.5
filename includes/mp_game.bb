@@ -16,6 +16,7 @@ Function GameMp()
 	;Renderstuff
 	UpdateWorld(f#)
 	GameSetcam()
+	TerrainMeshUpdate(terrainMesh)							;Terrain chunks changed since the last frame
 	EEnvironmentUpdateWater()	
 	PostFxBegin()
 	RenderWorld()

@@ -51,10 +51,10 @@ Function EClear()
 	;### TERRAIN
 	
 	;Terrain
-	If ter<>0 Then
-		FreeEntity(ter)
-		ter=0
-	EndIf
+	TerrainMeshFree(terrainMesh)
+	terrainMesh=Null
+	TerrainFieldFree(terrain)
+	terrain=Null
 	;Terrain Tex Color
 	If terTexColor<>0 Then
 		FreeTexture terTexColor

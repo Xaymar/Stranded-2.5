@@ -555,7 +555,7 @@ Function EEnvironmentSetupWater()
 	For x=-(terSize/2)*WORLD_SIZE To (terSize/2)*WORLD_SIZE Step 8
 		For z=-(terSize/2)*WORLD_SIZE To (terSize/2)*WORLD_SIZE Step 8
 			;Scan Height
-			h#=TerrainY(ter,x,0,z)
+			h#=TerrainFieldY(terrain,x,z)
 			envWavematrixy((x+os)/sizef,(z+os)/sizef)=h#
 			;Shore?
 			If Abs(h#)<5 Then
@@ -646,9 +646,9 @@ Function EEnvironmentSetupWater()
 					RotateEntity c,0,a,0
 					PositionEntity c,TWave\x#,0,TWave\z#
 					MoveEntity c,0,0,8
-					h1#=TerrainY(ter,EntityX(c),0,EntityZ(c))
+					h1#=TerrainFieldY(terrain,EntityX(c),EntityZ(c))
 					MoveEntity c,0,0,-(8*2)
-					h2#=TerrainY(ter,EntityX(c),0,EntityZ(c))
+					h2#=TerrainFieldY(terrain,EntityX(c),EntityZ(c))
 					If Abs(h1#-h2#)>Abs(hdifv#) Then
 						hdifa=a
 						hdifv#=h1#-h2#
@@ -814,24 +814,15 @@ Function ETerrain(size,texColor$)
 	If Int(sizecheck#)<>sizecheck# Or size<16 Then RuntimeError("'"+size+"' is an invalid Terrainsize! ")
 	terSize=size
 
-	;Build Terrain
-	If ter<>0 Then FreeEntity ter
-	ter=CreateTerrain(terSize,sceneRoot)
-	;DebugLog "ter in e_terrain: "+ter
-	Select setTer
-		Case 0 TerrainDetail ter,5000,1
-		Case 1 TerrainDetail ter,7500,1
-		Case 2 TerrainDetail ter,10000,1
-	End Select
-	ScaleEntity ter,WORLD_SIZE,WORLD_HEIGHT,WORLD_SIZE
-	PositionEntity ter,-(WORLD_SIZE*terSize/2),-(WORLD_HEIGHT/2),-(WORLD_SIZE*terSize/2)
-	EntityPickMode ter,2,1
-	TerrainShading ter,1
-	;EntityType ter,Cworld_col
+	;Build Terrain: heights (terrain_field.bb) and their chunk meshes (terrain_mesh.bb), which replace CreateTerrain
+	TerrainMeshFree(terrainMesh)
+	TerrainFieldFree(terrain)
+	terrain=TerrainFieldCreate(terSize)
+	terrainMesh=TerrainMeshCreate(terrain,sceneRoot)
 	For x=0 To terSize
 	For z=0 To terSize
-		ModifyTerrain(ter,x,z,Rnd(0.5,0.52))
-		If Rand(50)=1 ModifyTerrain(ter,x,z,1)
+		TerrainFieldSet(terrain,x,z,Rnd(0.5,0.52))
+		If Rand(50)=1 TerrainFieldSet(terrain,x,z,1)
 	Next
 	Next
 	
@@ -842,14 +833,14 @@ Function ETerrain(size,texColor$)
 		texColor$=ImagePath$(texColor$)
 		If (FileType(texColor$)=1) Then
 			terTexColor=LoadTexture(texColor$,1+4096)
-			EntityTexture ter,terTexColor,0,0
+			TerrainMeshTexture(terrainMesh,terTexColor,0)
 		Else
 			terTexColor=CreateTexture(64,64,1+4096)
-			EntityTexture ter,terTexColor,0,0
+			TerrainMeshTexture(terrainMesh,terTexColor,0)
 		EndIf
 	Else
 		;Use generated
-		EntityTexture ter,terTexColor,0,0
+		TerrainMeshTexture(terrainMesh,terTexColor,0)
 	EndIf
 	texsize=TextureHeight(terTexColor)
 	scalefac#=Float(Float(Float(terSize)/Float(texsize))*Float(WORLD_SIZE))*(Float(texsize)/Float(WORLD_SIZE))
@@ -858,15 +849,15 @@ Function ETerrain(size,texColor$)
 	;Texture Stuff
 	Select setTerrain
 		Case 0
-			EntityColor ter, 120,120,120
+			TerrainMeshColor(terrainMesh,120,120,120)
 			TextureBlend terTexColor,1
 		Case 1
-			EntityColor ter, 240,240,240
-			EntityTexture ter,gfxTerraindirt,0,1
+			TerrainMeshColor(terrainMesh,240,240,240)
+			TerrainMeshTexture(terrainMesh,gfxTerraindirt,1)
 		Case 2
-			EntityColor ter, 120,120,120
-			EntityTexture ter,gfxTerraindirt,0,1
-			EntityTexture ter,gfxTerstruc,0,2
+			TerrainMeshColor(terrainMesh,120,120,120)
+			TerrainMeshTexture(terrainMesh,gfxTerraindirt,1)
+			TerrainMeshTexture(terrainMesh,gfxTerstruc,2)
 	End Select
 	
 	;Grass
@@ -880,17 +871,17 @@ Function ETerrainsmooth()
 	Local h#
 	For x=1 To terSize-1
 		For z=1 To terSize-1
-			h#=TerrainHeight(ter,x,z)*8.
-			h#=h#+TerrainHeight(ter,x-1,z-1)
-			h#=h#+TerrainHeight(ter,x-1,z)*2.
-			h#=h#+TerrainHeight(ter,x-1,z+1)
-			h#=h#+TerrainHeight(ter,x+1,z-1)
-			h#=h#+TerrainHeight(ter,x+1,z)*2.
-			h#=h#+TerrainHeight(ter,x+1,z+1)
-			h#=h#+TerrainHeight(ter,x,z-1)*2.
-			h#=h#+TerrainHeight(ter,x,z+1)*2.
+			h#=TerrainFieldGet(terrain,x,z)*8.
+			h#=h#+TerrainFieldGet(terrain,x-1,z-1)
+			h#=h#+TerrainFieldGet(terrain,x-1,z)*2.
+			h#=h#+TerrainFieldGet(terrain,x-1,z+1)
+			h#=h#+TerrainFieldGet(terrain,x+1,z-1)
+			h#=h#+TerrainFieldGet(terrain,x+1,z)*2.
+			h#=h#+TerrainFieldGet(terrain,x+1,z+1)
+			h#=h#+TerrainFieldGet(terrain,x,z-1)*2.
+			h#=h#+TerrainFieldGet(terrain,x,z+1)*2.
 			h#=h#/20.
-			ModifyTerrain(ter,x,z,h#)
+			TerrainFieldSet(terrain,x,z,h#)
 		Next
 	Next
 End Function
@@ -902,9 +893,9 @@ Function ETerraindistort(power#)
 	For x=1 To terSize-1
 		For z=1 To terSize-1
 			If Rand(3)=1 Then
-				h#=TerrainHeight(ter,x,z)
+				h#=TerrainFieldGet(terrain,x,z)
 				h#=h#+Rnd(-power#,power#)
-				ModifyTerrain(ter,x,z,h#)
+				TerrainFieldSet(terrain,x,z,h#)
 			EndIf
 		Next
 	Next
@@ -913,11 +904,11 @@ End Function
 
 ;### Chance Height Randomly
 Function ETerrainrandom(x,z,max#=0.3,mode=0)
-	Local h#=TerrainHeight(ter,x,z)
+	Local h#=TerrainFieldGet(terrain,x,z)
 	Select mode
-		Case -1 ModifyTerrain(ter,x,z,h#-Rnd(0,max#))
-		Case 0 ModifyTerrain(ter,x,z,h#+Rnd(-max#,max#))
-		Case 1 ModifyTerrain(ter,x,z,h#+Rnd(0,max#))
+		Case -1 TerrainFieldSet(terrain,x,z,h#-Rnd(0,max#))
+		Case 0 TerrainFieldSet(terrain,x,z,h#+Rnd(-max#,max#))
+		Case 1 TerrainFieldSet(terrain,x,z,h#+Rnd(0,max#))
 	End Select
 End Function
 
@@ -938,7 +929,7 @@ Function ETerrainhm(file$,scale#)
 		For y=0 To terSize-1
 			rgb=ReadPixelFast(x,y)
 			r=(rgb And $FF0000)/$10000
-			ModifyTerrain(ter,x,y,scale#*Float(Float(r)/255.))
+			TerrainFieldSet(terrain,x,y,scale#*Float(Float(r)/255.))
 		Next
 	Next
 	UnlockBuffer ImageBuffer(temp)
@@ -955,7 +946,7 @@ Function ETerraincm(file$,loadscreen=1)
 	If (FileType(file$)=1) Then
 		If terTexColor<>0 Then FreeTexture terTexColor
 		terTexColor=LoadTexture(file$,1+4096)
-		EntityTexture ter,terTexColor,0,0
+		TerrainMeshTexture(terrainMesh,terTexColor,0)
 	Else
 		Return 0
 	EndIf
@@ -1003,7 +994,7 @@ Function ETerraincmscale(newscale)
 	texsize=TextureHeight(terTexColor)
 	scalefac#=Float(Float(Float(terSize)/Float(texsize))*Float(WORLD_SIZE))*(Float(texsize)/Float(WORLD_SIZE))
 	ScaleTexture terTexColor,scalefac#,-scalefac#
-	EntityTexture ter,terTexColor,0,0
+	TerrainMeshTexture(terrainMesh,terTexColor,0)
 	;Okay
 	Return newscale
 End Function
@@ -1013,11 +1004,11 @@ End Function
 Function ETerraincompleteh(change#)
 	For x=1 To terSize-1
 		For z=1 To terSize-1
-			h#=TerrainHeight(ter,x,z)
+			h#=TerrainFieldGet(terrain,x,z)
 			h#=h#+change#
 			If h#>1. Then h#=1.
 			If h#<0. Then h#=0.
-			ModifyTerrain(ter,x,z,h#)
+			TerrainFieldSet(terrain,x,z,h#)
 		Next
 	Next
 End Function
@@ -1028,22 +1019,22 @@ Function ETerrainborder(absh#,change#=0)
 	;Set Absolute
 	If absh#<>-1. Then
 		For x=0 To terSize		
-			ModifyTerrain(ter,x,0,absh#)
-			ModifyTerrain(ter,x,terSize,absh#)
-			ModifyTerrain(ter,0,x,absh#)
-			ModifyTerrain(ter,terSize,x,absh#)
+			TerrainFieldSet(terrain,x,0,absh#)
+			TerrainFieldSet(terrain,x,terSize,absh#)
+			TerrainFieldSet(terrain,0,x,absh#)
+			TerrainFieldSet(terrain,terSize,x,absh#)
 		Next
 	;Change
 	Else
-		h#=TerrainHeight(ter,0,0)
+		h#=TerrainFieldGet(terrain,0,0)
 		h#=h#+change#
 		If h#>1. Then h#=1.
 		If h#<0. Then h#=0.
 		For x=0 To terSize		
-			ModifyTerrain(ter,x,0,h#)
-			ModifyTerrain(ter,x,terSize,h#)
-			ModifyTerrain(ter,0,x,h#)
-			ModifyTerrain(ter,terSize,x,h#)
+			TerrainFieldSet(terrain,x,0,h#)
+			TerrainFieldSet(terrain,x,terSize,h#)
+			TerrainFieldSet(terrain,0,x,h#)
+			TerrainFieldSet(terrain,terSize,x,h#)
 		Next
 	EndIf
 End Function
@@ -1060,11 +1051,11 @@ Function ETerraintrans(rx,rz,change#,r=1)
 					If z>0 And z<terSize Then
 						perc#=(dist#/Float(r))
 						perc#=1.-perc#
-						h#=TerrainHeight(ter,x,z)
+						h#=TerrainFieldGet(terrain,x,z)
 						h#=h#+(change#*perc#)
 						If h#>1. Then h#=1.
 						If h#<0. Then h#=0.
-						ModifyTerrain(ter,x,z,h#)
+						TerrainFieldSet(terrain,x,z,h#)
 					EndIf
 				EndIf
 			EndIf
@@ -1076,7 +1067,7 @@ End Function
 ;### Terrain Flatten (with round brush)
 Function ETerrainflatten(rx,rz,r=1)
 	Local h#,perc#,dist#
-	Local c#=TerrainHeight(ter,rx,rz)
+	Local c#=TerrainFieldGet(terrain,rx,rz)
 	For x=(rx-r) To (rx+r)
 		For z=(rz-r) To (rz+r)
 			dist#=Sqr((x-rx)^2+(z-rz)^2)
@@ -1086,14 +1077,14 @@ Function ETerrainflatten(rx,rz,r=1)
 						perc#=(dist#/Float(r))
 						If perc#>1.0 Then perc#=1.0
 						;perc#=1.-perc#
-						h#=(TerrainHeight(ter,x,z))*perc#
+						h#=(TerrainFieldGet(terrain,x,z))*perc#
 						h#=h#+(c#*(1.-perc#))
 						If h#>1. Then h#=1.
 						If h#<0. Then h#=0.
 						If Abs(h#-c#)<0.002 Then
 							h#=c#
 						EndIf
-						ModifyTerrain(ter,x,z,h#)
+						TerrainFieldSet(terrain,x,z,h#)
 					EndIf
 				EndIf
 			EndIf
@@ -1111,17 +1102,17 @@ Function ETerrainsmoothp(rx,rz,r=1)
 			If dist#<r Then
 				If x>1 And x<terSize-1 Then
 					If z>1 And z<terSize-1 Then
-						h#=TerrainHeight(ter,x,z)*8.
-						h#=h#+TerrainHeight(ter,x-1,z-1)
-						h#=h#+TerrainHeight(ter,x-1,z)*2.
-						h#=h#+TerrainHeight(ter,x-1,z+1)
-						h#=h#+TerrainHeight(ter,x+1,z-1)
-						h#=h#+TerrainHeight(ter,x+1,z)*2.
-						h#=h#+TerrainHeight(ter,x+1,z+1)
-						h#=h#+TerrainHeight(ter,x,z-1)*2.
-						h#=h#+TerrainHeight(ter,x,z+1)*2.
+						h#=TerrainFieldGet(terrain,x,z)*8.
+						h#=h#+TerrainFieldGet(terrain,x-1,z-1)
+						h#=h#+TerrainFieldGet(terrain,x-1,z)*2.
+						h#=h#+TerrainFieldGet(terrain,x-1,z+1)
+						h#=h#+TerrainFieldGet(terrain,x+1,z-1)
+						h#=h#+TerrainFieldGet(terrain,x+1,z)*2.
+						h#=h#+TerrainFieldGet(terrain,x+1,z+1)
+						h#=h#+TerrainFieldGet(terrain,x,z-1)*2.
+						h#=h#+TerrainFieldGet(terrain,x,z+1)*2.
 						h#=h#/20.
-						ModifyTerrain(ter,x,z,h#)
+						TerrainFieldSet(terrain,x,z,h#)
 					EndIf
 				EndIf
 			EndIf
@@ -1141,11 +1132,11 @@ Function ETerraindistortp(rx,rz,change#,r=1)
 					If z>0 And z<terSize Then
 						perc#=(dist#/Float(r))
 						perc#=1.-perc#
-						h#=TerrainHeight(ter,x,z)
+						h#=TerrainFieldGet(terrain,x,z)
 						h#=h#+(Rnd(0,1)*(change#*perc#))
 						If h#>1. Then h#=1.
 						If h#<0. Then h#=0.
-						ModifyTerrain(ter,x,z,h#)
+						TerrainFieldSet(terrain,x,z,h#)
 					EndIf
 				EndIf
 			EndIf
@@ -1157,7 +1148,7 @@ End Function
 ;### Terrain Ground
 Function ETerrainground(fx=1)
 	;Position
-	terGroundy=TerrainY(ter,-((terSize/2)*WORLD_SIZE),0,-((terSize/2)*WORLD_SIZE))
+	terGroundy=TerrainFieldY(terrain,-((terSize/2)*WORLD_SIZE),-((terSize/2)*WORLD_SIZE))
 	PositionEntity envGround,0,terGroundy,0
 	;Color & Stuff
 	If fx=1 Then
@@ -1243,7 +1234,7 @@ Const WEATHER_FOG_NEAR_CLOSER#=0.95			;How much closer the start of the fog come
 
 ;### Terrain Y
 Function ETery#(x#,z#)
-	Local y#=TerrainY(ter,x#,0,z#)
+	Local y#=TerrainFieldY(terrain,x#,z#)
 	If y#<terGroundy# Then Return terGroundy#
 	Return y#
 End Function
@@ -1253,7 +1244,7 @@ Function EGc(h,add#)
 	;DEBUG
 	Return
 	;DEBUG
-	Local y#=TerrainY#(ter,EntityX#(h),0,EntityZ#(h))
+	Local y#=TerrainFieldY(terrain,EntityX#(h),EntityZ#(h))
 	If y#<terGroundy#+add# Then y#=terGroundy#
 	hy#=EntityY#(h)
 	If hy#<y#+add# Then

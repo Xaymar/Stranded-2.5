@@ -5,7 +5,7 @@
 ;############################################ WORLD GENERATION
 ;Seeded world generator (world generation plan, steps 1 and 2). It works on plain data grids ("layers") at terrain
 ;resolution, (cells+1)^2 points, so that it runs the same in the game and in a headless process: nothing here needs a
-;window, a texture or an entity, except WorldGenApplyTerrain at the very end.
+;window, a texture or an entity; WorldGenApplyTerrain writes into a terrain field, which has none either.
 ;
 ;Reproducible: the same seed, size, preset and WORLDGEN_VERSION give the same layers on the same build.
 ; - Every stage draws from a generator of its own (CreateRandom, PCG32), seeded from the world seed and the stage,
@@ -415,13 +415,13 @@ End Function
 
 ;############################################ Output
 
-;Writes the height layer into a terrain of the same size
-Function WorldGenApplyTerrain(wg.TWorldGen,terrain)
+;Writes the height layer into a terrain field (terrain_field.bb) of the same size
+Function WorldGenApplyTerrain(wg.TWorldGen,f.TTerrainField)
 	Local points=wg\points
 	Local x,z
 	For z=0 To points-1
 		For x=0 To points-1
-			ModifyTerrain(terrain,x,z,WorldGenGet(wg\height,points,x,z))
+			TerrainFieldSet(f,x,z,WorldGenGet(wg\height,points,x,z))
 		Next
 	Next
 End Function

@@ -106,7 +106,9 @@ Function ServerMain(modDir$,port,logFolder$)
 	If transport=Null Then
 		ServerLog(sv,"Unable to listen on UDP port "+port)
 		ServerSend(sv,SERVER_MSG_BYE$,"no port")
-		End
+		;Exit code 1, so the game (ProcessExitCode) and scripts see that it failed
+		If sv\logFile<>0 Then CloseFile(sv\logFile)
+		End 1
 	EndIf
 	sv\net=NetHostCreate(transport,True)
 	sv\net\accepting=0

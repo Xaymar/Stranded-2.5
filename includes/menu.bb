@@ -209,6 +209,7 @@ Function Menu()
 	UpdateWorld(f#)
 	SeqUpdate()
 	
+	TerrainMeshUpdate(terrainMesh)							;Terrain chunks changed since the last frame
 	EEnvironmentUpdateWater()
 	setDebugRtRender=MilliSecs()
 	PostFxBegin()

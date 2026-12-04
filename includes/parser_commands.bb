@@ -29,18 +29,18 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			z#=(zpos#+(terSize/2*WORLD_SIZE))/WORLD_SIZE
 			Select mode					
 				Case 0										;Get Height					
-					pReturn$=TerrainHeight(ter,x,z)*100.
+					pReturn$=TerrainFieldGet(terrain,x,z)*100.
 				Case 1										;Set Height
 					ParseComma(1)	
 					height#=Param()		
-					ModifyTerrain(ter,x,z,height#/100.)
+					TerrainFieldSet(terrain,x,z,height#/100.)
 				Case 2										;Modify Height								
 					ParseComma(1)	
 					height#=Param()
-					height#=(TerrainHeight(ter,x,z)*100)+height#
+					height#=(TerrainFieldGet(terrain,x,z)*100)+height#
 					If height#<0 Then height#=0
 					If height#>1000 Then height#=100
-					ModifyTerrain(ter,x,z,height#/100.)
+					TerrainFieldSet(terrain,x,z,height#/100.)
 				Case 3										;Terrain Matrix X
 					pReturn$=Int(x)
 				Case 4										;Terrain Matrix Z

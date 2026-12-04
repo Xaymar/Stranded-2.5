@@ -595,7 +595,8 @@ Global mfxFadeend							;Music Fade End (gt)
 
 ;############################################ TERRAIN VARS (ter_)
 
-Global ter									;Terrain Handle
+Global terrain.TTerrainField				;Terrain Heights (terrain_field.bb, also used by the server)
+Global terrainMesh.TTerrainMesh				;Terrain Chunk Meshes (terrain_mesh.bb)
 Global terSize								;Terrain Size
 Global terTexColor						;Terrain Colortexture
 Global terGroundy#							;Terrain Ground Y

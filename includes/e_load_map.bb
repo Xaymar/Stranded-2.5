@@ -159,9 +159,10 @@ Function LoadMap(path$,pw$)
 	ETerrain(terSize,"generated")
 	For x=0 To terSize
 		For y=0 To terSize
-			ModifyTerrain(ter,x,y,ReadFloat(stream))	;Height
+			TerrainFieldSet(terrain,x,y,ReadFloat(stream))	;Height
 		Next
 	Next
+	TerrainMeshUpdate(terrainMesh)						;Build the chunks, so that picks find the ground while loading
 	
 	;Debug
 	If setDebugLoad=1 Then GuiMsg("Heightmap loaded ("+terSize+"x"+terSize+")")
@@ -180,7 +181,7 @@ Function LoadMap(path$,pw$)
 	If setDebugLoad=1 Then GuiMsg("Grassmap loaded")
 	
 	;Ground Y
-	terGroundy=TerrainY(ter,-((terSize/2)*WORLD_SIZE),0,-((terSize/2)*WORLD_SIZE))
+	terGroundy=TerrainFieldY(terrain,-((terSize/2)*WORLD_SIZE),-((terSize/2)*WORLD_SIZE))
 
 	
 	;on:preload

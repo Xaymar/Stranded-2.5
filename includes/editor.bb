@@ -30,6 +30,7 @@ Function Editor()
 		;Update
 		Cull()
 		
+		TerrainMeshUpdate(terrainMesh)							;Terrain chunks changed since the last frame
 		EEnvironmentUpdateWater()
 		setDebugRtRender=MilliSecs()
 		PostFxBegin()
@@ -200,7 +201,7 @@ Function Editor()
 				;Terrain Border Options
 				If GuiIbutton(5,186+37+37,ICON_BORDERUP,se$(19),mMenu=0) Then ETerrainborder(-1,0.01)
 				If GuiIbutton(5+37,186+37+37,ICON_BORDERDOWN,se$(20),mMenu=0) Then ETerrainborder(-1,-0.01)
-				If GuiIbutton(5+37+37,186+37+37,ICON_BORDER,se$(21),mMenu=0) Then ETerrainborder(TerrainHeight(ter,0,0))
+				If GuiIbutton(5+37+37,186+37+37,ICON_BORDER,se$(21),mMenu=0) Then ETerrainborder(TerrainFieldGet(terrain,0,0))
 				
 				;Terrain Instant Editing Brush
 				UiColor 56,34,0
@@ -265,7 +266,7 @@ Function Editor()
 			
 			
 			;Transform
-			If inPe=ter Then
+			If TerrainMeshOwns(terrainMesh,inPe) Then
 				;Calc
 				x=(inPx#+(terSize/2*WORLD_SIZE))/WORLD_SIZE
 				z=(inPz#+(terSize/2*WORLD_SIZE))/WORLD_SIZE
@@ -273,7 +274,7 @@ Function Editor()
 				;in_edbrushangle#=(in_edbrushangle#+5.*f) Mod 360
 				;visx#=in_px#+(Sin(in_edbrushangle#)*(Cworld_size*(in_edbrush+1)))
 				;visz#=in_pz#+(Cos(in_edbrushangle#)*(Cworld_size*(in_edbrush+1)))
-				;visy#=TerrainY(ter,visx#,0,visz#)
+				;visy#=TerrainFieldY(terrain,visx#,visz#)
 				;p_add(visx#,visy#,visz#,Cp_risingflare,30,0.5)
 				;EntityColor TCp\h,0,255,0
 				;EntityOrder TCp\h,-1
@@ -433,7 +434,7 @@ Function Editor()
 				;Set/Select
 				If inMhit(1) And mMenu=0 Then
 					shift=KeyDown(42)+KeyDown(54)
-					If inPe=ter Or shift>0 Then
+					If TerrainMeshOwns(terrainMesh,inPe) Or shift>0 Then
 						SerialpeakObject()
 						If shift Then
 							If HaGetclass(inPe,0) Then
@@ -462,7 +463,7 @@ Function Editor()
 				EndIf
 				
 				;Draw Info Text
-				If inPe<>ter And inTurnh=0 Then
+				If TerrainMeshOwns(terrainMesh,inPe)=0 And inTurnh=0 Then
 					If GetObject(inPe)>-1 Then DrawObject()
 				EndIf
 				KeyHit(211)
@@ -553,7 +554,7 @@ Function Editor()
 				;Set/Select
 				If inMhit(1) And mMenu=0 Then
 					shift=KeyDown(42)+KeyDown(54)
-					If inPe=ter Or shift>0 Then
+					If TerrainMeshOwns(terrainMesh,inPe) Or shift>0 Then
 						SerialpeakUnit()
 						SetUnit(-1,inUnitSel,inPx#,inPz#)
 						RotateEntity tcUnit\h,0,inEdrot,0
@@ -570,7 +571,7 @@ Function Editor()
 				EndIf
 				
 				;Draw Info Text
-				If inPe<>ter And inTurnh=0 Then
+				If TerrainMeshOwns(terrainMesh,inPe)=0 And inTurnh=0 Then
 					If GetUnit(inPe)>-1 Then DrawUnit()
 				EndIf
 				KeyHit(211)
@@ -660,7 +661,7 @@ Function Editor()
 				;Set/Select
 				If inMhit(1) And mMenu=0 Then
 					shift=KeyDown(42)+KeyDown(54)
-					If inPe=ter Or shift>0 Then
+					If TerrainMeshOwns(terrainMesh,inPe) Or shift>0 Then
 						SerialpeakItem()
 						SetItem(-1,inItemSel,inPx#,inPy#,inPz#)
 						RotateEntity tcItem\h,0,inEdrot,0
@@ -677,7 +678,7 @@ Function Editor()
 				EndIf
 				
 				;Draw Info Text
-				If inPe<>ter And inTurnh=0 Then
+				If TerrainMeshOwns(terrainMesh,inPe)=0 And inTurnh=0 Then
 					If GetItem(inPe)>-1 Then DrawItem()
 				EndIf
 				KeyHit(211)
@@ -768,7 +769,7 @@ Function Editor()
 				;Set/Select
 				If inMhit(1) And mMenu=0 Then
 					shift=KeyDown(42)+KeyDown(54)
-					If inPe=ter Or shift>0 Then
+					If TerrainMeshOwns(terrainMesh,inPe) Or shift>0 Then
 						SerialpeakInfo()
 						SetInfo(-1,inInfoSel,inPx#,inPy#,inPz#)
 						inTurnh=tcInfo\h
@@ -783,7 +784,7 @@ Function Editor()
 				EndIf
 				
 				;Info
-				If inPe<>ter And inTurnh=0 Then
+				If TerrainMeshOwns(terrainMesh,inPe)=0 And inTurnh=0 Then
 					If GetInfo(inPe)>-1 Then
 						inEdoverinfo$=Ss$(se$(197),dInfoName$(tcInfo\typ))
 						If KeyHit(57) Then inFraph=tcInfo\h
@@ -884,7 +885,7 @@ Function Editor()
 					EndIf
 				EndIf
 				;If in_t100go Then
-					If inPe=ter And inTurnh=0 Then
+					If TerrainMeshOwns(terrainMesh,inPe) And inTurnh=0 Then
 						ShowEntity inEditorDummy
 						PositionEntity inEditorDummy,inPx#,ETery(inPx#,inPz#),inPz#
 						;Special Positioning / Hide in FRAP Mode
