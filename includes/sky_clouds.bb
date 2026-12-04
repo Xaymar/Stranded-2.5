@@ -8,8 +8,10 @@
 ;cloud layer itself, the ones below it show less and less of each cloud, more see-through and darker, so the clouds look
 ;thick with a soft, thinning underside. Their picture is noise that repeats seamlessly, made on the CPU once at the
 ;start (SkyCloudsCreate) and kept as a density per texel in a bank. How much of the sky is covered (0 clear to 1
-;overcast) cuts that density into the alpha of one texture per bowl, which is done again only when the cover changes
-;(SkyCloudsSetCover), so weather can drive it. The clouds drift with the wind and stay in place
+;overcast) cuts that density into the alpha of one texture per bowl (SkyCloudsSetCover), so weather can drive it. While
+;the weather changes, the cover changes a little every frame: then one bowl is cut again per frame, the one furthest
+;behind, and only once it is SKY_CLOUD_COVER_STEP behind, so the clouds grow and shrink smoothly without cutting all four
+;textures every frame. The clouds drift with the wind and stay in place
 ;in the world when the camera moves (PositionTexture), are lit by the sun or the moon and the sky with vertex colors,
 ;are brightest towards the sun and fade out towards the horizon, where the fog is.
 
@@ -42,11 +44,14 @@ Const SKY_CLOUD_OVERCAST_DARK# = 0.35		;How much darker full cover makes the clo
 Const SKY_CLOUD_OVERCAST_AMBIENT# = 0.4	;More of the sky color when the clouds hold back the sun (s\overcast): they glow grey
 Const SKY_CLOUD_OVERCAST_GREY# = 0.7		;How much of the color of the sky full cover takes out of the clouds (grey)
 Const SKY_CLOUD_FX = 1+2+8+16+32			;Full bright, vertex colors, no fog, both sides, alpha of the vertices
+Const SKY_CLOUD_COVER_STEP# = 0.004		;Change of the cover from which a bowl is cut again (a step of the edges too small to see)
 
 Type SkyClouds
 	Field mesh[3], surface[3], texture[3]	;Per bowl, from the top (0) down; 3 = SKY_CLOUD_LAYERS - 1
 	Field density							;Bank, one byte of noise (0 to 255) per texel
-	Field cover#							;0 to 1: part of the sky covered, as the texture shows it now
+	Field colors							;Bank, the pixel (ARGB) for each of the 256 densities, made per cut
+	Field cover#							;0 to 1: part of the sky covered now (the light of the clouds follows it at once)
+	Field layerCover#[3]					;Cover each bowl's texture was cut for (-1: not cut yet)
 	Field windU#, windV#					;Drift so far, in repeats of the texture
 End Type
 
@@ -63,14 +68,15 @@ End Function
 Function SkyCloudsCreate.SkyClouds(parent, cover#)
 	Local c.SkyClouds = New SkyClouds
 	c\density = CreateBank(SKY_CLOUD_SIZE * SKY_CLOUD_SIZE)
+	c\colors = CreateBank(256 * 4)
 	SkyCloudsNoise(c)
 	Local layer
 	For layer = 0 To SKY_CLOUD_LAYERS - 1
 		c\texture[layer] = CreateTexture(SKY_CLOUD_SIZE, SKY_CLOUD_SIZE, 1+2+8)
 		SkyCloudsBowl(c, layer, parent)
+		c\layerCover[layer] = -1.
 	Next
-	c\cover = -1.
-	SkyCloudsSetCover(c, cover)
+	SkyCloudsSetCover(c, cover, True)
 	Return c
 End Function
 
@@ -119,6 +125,7 @@ Function SkyCloudsFree(c.SkyClouds)
 		If c\texture[layer] <> 0 Then FreeTexture c\texture[layer]
 	Next
 	If c\density <> 0 Then FreeBank c\density
+	If c\colors <> 0 Then FreeBank c\colors
 	Delete c
 End Function
 
@@ -165,37 +172,52 @@ Function SkyCloudsNoise(c.SkyClouds)
 End Function
 
 
-;### Set how much of the sky is covered (0 to 1). The textures are made again only when the cover really changes.
-;Scripts can change the weather while a map loads, before the sky is made: then SkyCloudsCreate picks up the cover.
-Function SkyCloudsSetCover(c.SkyClouds, cover#)
+;### Set how much of the sky is covered (0 to 1). atOnce cuts every bowl that is behind right away (a new map, a script
+;that changes the weather at once); otherwise at most one bowl is cut per call, so call it every frame while the cover
+;changes. Scripts can change the weather while a map loads, before the sky is made: then SkyCloudsCreate picks up the cover.
+Function SkyCloudsSetCover(c.SkyClouds, cover#, atOnce = False)
 	If c = Null Then Return
 	If cover < 0. Then cover = 0.
 	If cover > 1. Then cover = 1.
-	If Abs(cover - c\cover) < 0.005 Then Return
 	c\cover = cover
-	;Layered noise is mostly around 0.5: no cover cuts at 0.75, full cover at 0.2. Each lower bowl cuts higher.
-	Local layer
+	Local layer, behind#, worst = -1, worstBehind# = SKY_CLOUD_COVER_STEP
 	For layer = 0 To SKY_CLOUD_LAYERS - 1
-		SkyCloudsCut(c, layer, 0.75 - 0.55 * cover + SKY_CLOUD_LAYER_THIN * layer)
+		behind = Abs(cover - c\layerCover[layer])
+		If atOnce Then
+			If behind > 0.0001 Then SkyCloudsCut(c, layer)
+		ElseIf behind >= worstBehind Then
+			worst = layer
+			worstBehind = behind
+		EndIf
 	Next
+	If worst >= 0 Then SkyCloudsCut(c, worst)
 End Function
 
 
-;### Cut the density into the texture of one bowl: clear below threshold, solid a little above, the thick middle darker
-Function SkyCloudsCut(c.SkyClouds, layer, threshold#)
+;### Cut the density into the texture of one bowl at the cover now: clear below the threshold, solid a little above, the
+;thick middle darker. Layered noise is mostly around 0.5: no cover cuts at 0.75, full cover at 0.2. Each lower bowl cuts
+;higher. The pixel of each of the 256 densities is worked out first, then the texture is filled from that table.
+Function SkyCloudsCut(c.SkyClouds, layer)
+	Local threshold# = 0.75 - 0.55 * c\cover + SKY_CLOUD_LAYER_THIN * layer
+	Local d, density#, alpha#, thick#, shade
+	For d = 0 To 255
+		density = d / 255.
+		alpha = SkySmooth((density - threshold) / SKY_CLOUD_SOFT)
+		thick = SkySmooth((density - threshold) / (3. * SKY_CLOUD_SOFT))
+		shade = Int(255. * (1. - SKY_CLOUD_SHADE * thick))
+		PokeInt c\colors, d Shl 2, (Int(alpha * 255.) Shl 24) Or (shade Shl 16) Or (shade Shl 8) Or shade
+	Next
 	Local buffer = TextureBuffer(c\texture[layer])
-	Local px, py, density#, alpha#, thick#, shade
+	Local px, py, row
 	LockBuffer buffer
 	For py = 0 To SKY_CLOUD_SIZE - 1
+		row = py * SKY_CLOUD_SIZE
 		For px = 0 To SKY_CLOUD_SIZE - 1
-			density = PeekByte(c\density, py * SKY_CLOUD_SIZE + px) / 255.
-			alpha = SkySmooth((density - threshold) / SKY_CLOUD_SOFT)
-			thick = SkySmooth((density - threshold) / (3. * SKY_CLOUD_SOFT))
-			shade = Int(255. * (1. - SKY_CLOUD_SHADE * thick))
-			WritePixelFast px, py, (Int(alpha * 255.) Shl 24) Or (shade Shl 16) Or (shade Shl 8) Or shade, buffer
+			WritePixelFast px, py, PeekInt(c\colors, PeekByte(c\density, row + px) Shl 2), buffer
 		Next
 	Next
 	UnlockBuffer buffer
+	c\layerCover[layer] = c\cover
 End Function
 
 

@@ -7,7 +7,8 @@
 ;values (WeatherKind): cloud cover, rain, hail, snow, fog, how much light the clouds let through and how often it
 ;thunders. The weather goes from one kind to the next over game minutes, the values blend smoothly on the way, and when
 ;a kind has lasted its time the next one is picked by the climate (WeatherClimate: which kinds happen how often). The
-;climates stand in for biomes until the world has them (worldgen).
+;climates stand in for biomes until the world has them (worldgen). A change starts from the values as they are at that
+;moment (start), so a new change in the middle of another one goes on from where the weather is, without a jump.
 ;
 ;The wind is its own part of the weather: a direction and a strength that wander slowly by themselves. A kind of weather
 ;only adds a gust on top (windBoost), so a storm is windy but a sunny day can be windy or calm.
@@ -15,9 +16,12 @@
 ;Each value can also be set on its own (WeatherSetPart, script weatherpart): it then stays at that value, whatever the
 ;kinds do, until it is let go again (-1). So it can rain from a clear sky.
 ;
-;WeatherMinute is the simulation: it runs once per game minute where the world is simulated (the server, once the world
-;runs there; co-op plan item 1.2) and WeatherWrite/WeatherRead carry the state to the players. Everything a player sees
-;(sky, light, fog, rain, sound) only reads the values (e_environment.bb, sky_*.bb), so it works the same on every player.
+;WeatherTick is the simulation: it runs every tick of the simulation (60 Hz) where the world is simulated (the server,
+;once the world runs there; co-op plan item 1.2), with the game minutes that passed in that tick, so the values change a
+;little every tick and never in steps. Things in the world that depend on the weather (rain filling barrels and basins)
+;read the values in their tick. WeatherWrite/WeatherRead carry the state to the players. Everything a player sees (sky,
+;light, fog, rain, sound) only reads the values once per frame (e_environment.bb, sky_*.bb), so it works the same on
+;every player.
 ;Old maps and scripts know four weathers (0 sun, 1 rain, 2 snow, 3 thunder): env_cweather keeps that number up to date
 ;from the kind (WeatherOldNumber) and e_environment_setweather turns it into a kind. Scripts change the weather at once,
 ;as they always did.
@@ -56,6 +60,7 @@ Const WEATHER_WET# = 0.3					;Rain, hail or snow from which fires go out and tor
 Const WEATHER_WIND_CHANGE_MIN = 60			;Game minutes until the wind picks a new strength and direction, at least
 Const WEATHER_WIND_CHANGE_MAX = 240			;and at most
 Const WEATHER_WIND_EASE# = 0.03				;Part of the way to its new strength and direction the wind goes per game minute
+											;(in a tick: the same rate, for the part of a game minute that passed)
 Const WEATHER_WIND_MAX_BASE# = 0.6			;Strongest wind without a storm
 Const WEATHER_WIND_START_MAX# = 0.4			;Strongest wind of the day at the start of a map
 
@@ -79,14 +84,16 @@ End Type
 Type Weather
 	Field kind.WeatherKind[12]				;All kinds, by number
 	Field climate.WeatherClimate[5]			;All climates, by map_climate
-	Field from, toKind						;Kind it comes from and goes to
-	Field mix#								;0 to 1: how far the change from 'from' to 'toKind' is
+	Field start.WeatherKind					;Values the current change starts from (the weather when it started)
+	Field from, toKind						;Kind the weather was closest to when the change started, kind it goes to
+	Field mix#								;0 to 1: how far the change from 'start' to 'toKind' is
 	Field changeMinutes#					;Game minutes the current change takes
-	Field holdMinutes						;Game minutes until the next kind is picked (after the change is done)
+	Field holdMinutes#						;Game minutes until the next kind is picked (after the change is done)
 	Field windDirection#, windBase#			;Wind of the day: direction it blows towards (degrees, 0 = +X, 90 = +Z), 0 to 1
 	Field windTargetDirection#, windTargetBase#
-	Field windMinutes						;Game minutes until the wind picks a new target
+	Field windMinutes#						;Game minutes until the wind picks a new target
 	Field part#[7]							;Values set on their own (WEATHER_PART_*), -1 where the kinds decide
+	Field gameTime							;Game time (gt) the weather was last run to (e_weather_tick)
 	;The values now, blended between the two kinds (read only for everyone else)
 	Field cover#, rain#, hail#, snow#, fog#, light#, thunder#
 	Field wind#								;Strength of the wind now, 0 to 1: wind of the day and the gust of the weather
@@ -113,6 +120,7 @@ Function WeatherCreate.Weather(rainRatio, snowRatio)
 	w\kind[10] = WeatherKindNew("hailsnow",        0.95, 0.,   0.4,  0.5,  0.5,  0.5,  0.,   0.3)
 	w\kind[11] = WeatherKindNew("snow",            0.9,  0.,   0.,   0.6,  0.5,  0.6,  0.,   0.15)
 	w\kind[12] = WeatherKindNew("snowstorm",       1.,   0.,   0.,   1.,   0.85, 0.35, 0.,   0.8)
+	w\start = WeatherKindNew("start",               0.,   0.,   0.,   0.,   0.,   1.,   0.,   0.)
 	Local c
 	For c = 0 To WEATHER_CLIMATE_COUNT - 1
 		w\climate[c] = New WeatherClimate
@@ -157,6 +165,7 @@ Function WeatherFree(w.Weather)
 	For i = 0 To WEATHER_CLIMATE_COUNT - 1
 		Delete w\climate[i]
 	Next
+	Delete w\start
 	Delete w
 End Function
 
@@ -207,22 +216,60 @@ Function WeatherFind(w.Weather, name$)
 End Function
 
 
-;### Go to a kind of weather over changeMinutes game minutes (0: right away), and stay a while
+;### Go to a kind of weather over changeMinutes game minutes (0: right away), and stay a while. The change starts from
+;the values as they are now, so it starts without a jump, also in the middle of another change.
 Function WeatherSet(w.Weather, kind, changeMinutes#)
 	If kind < 0 Or kind >= WEATHER_COUNT Then Return
 	If changeMinutes <= 0. Then
 		w\from = kind
 		w\mix = 1.
+		WeatherKindCopy(w\kind[kind], w\start)
 	Else
-		;Start the change from where the weather is now: the kind it is closest to
-		If w\mix < 0.5 Then w\toKind = w\from
-		w\from = w\toKind
+		;Start from the values now; 'from' is the kind it is closest to (for WeatherOldNumber)
+		WeatherBlendKinds(w, w\start)
+		If w\mix >= 0.5 Then w\from = w\toKind
 		w\mix = 0.
 	EndIf
 	w\toKind = kind
 	w\changeMinutes = changeMinutes
-	w\holdMinutes = Rand(WEATHER_HOLD_MIN, WEATHER_HOLD_MAX)
+	w\holdMinutes = Float(Rand(WEATHER_HOLD_MIN, WEATHER_HOLD_MAX))
 	WeatherBlend(w)
+End Function
+
+
+;### The change is done: the weather is the kind it went to
+Function WeatherSettle(w.Weather)
+	w\mix = 1.
+	w\from = w\toKind
+	WeatherKindCopy(w\kind[w\toKind], w\start)
+End Function
+
+
+;### Copy the values of one kind into another (not the name)
+Function WeatherKindCopy(source.WeatherKind, target.WeatherKind)
+	target\cover = source\cover
+	target\rain = source\rain
+	target\hail = source\hail
+	target\snow = source\snow
+	target\fog = source\fog
+	target\light = source\light
+	target\thunder = source\thunder
+	target\windBoost = source\windBoost
+End Function
+
+
+;### The values of the kinds now (without the values set on their own), into target
+Function WeatherBlendKinds(w.Weather, target.WeatherKind)
+	Local a.WeatherKind = w\start, b.WeatherKind = w\kind[w\toKind]
+	Local t# = SkySmooth(w\mix)
+	target\cover = a\cover + (b\cover - a\cover) * t
+	target\rain = a\rain + (b\rain - a\rain) * t
+	target\hail = a\hail + (b\hail - a\hail) * t
+	target\snow = a\snow + (b\snow - a\snow) * t
+	target\fog = a\fog + (b\fog - a\fog) * t
+	target\light = a\light + (b\light - a\light) * t
+	target\thunder = a\thunder + (b\thunder - a\thunder) * t
+	target\windBoost = a\windBoost + (b\windBoost - a\windBoost) * t
 End Function
 
 
@@ -260,41 +307,47 @@ Function WeatherStart(w.Weather, climate, rainRatio, snowRatio)
 End Function
 
 
-;### One game minute of weather (the simulation)
-Function WeatherMinute(w.Weather, climate)
-	If w = Null Then Return
+;### Run the weather on by some game minutes (the simulation, every tick: the part of a game minute that passed)
+Function WeatherTick(w.Weather, climate, minutes#)
+	If w = Null Or minutes <= 0. Then Return
 	;Change of the weather, then hold it, then pick the next kind
 	If w\mix < 1. Then
-		If w\changeMinutes <= 0. Then w\mix = 1. Else w\mix = w\mix + 1. / w\changeMinutes
-		If w\mix >= 1. Then w\mix = 1. : w\from = w\toKind
+		If w\changeMinutes <= 0. Then w\mix = 1. Else w\mix = w\mix + minutes / w\changeMinutes
+		If w\mix >= 1. Then WeatherSettle(w)
 	Else
-		w\holdMinutes = w\holdMinutes - 1
-		If w\holdMinutes <= 0 Then
-			Local nextKind = WeatherPick(w, climate)
-			If nextKind = w\toKind Then
-				w\holdMinutes = Rand(WEATHER_HOLD_MIN, WEATHER_HOLD_MAX)
-			Else
-				WeatherSet(w, nextKind, WEATHER_CHANGE_MINUTES)
-			EndIf
-		EndIf
+		w\holdMinutes = w\holdMinutes - minutes
+		If w\holdMinutes <= 0. Then WeatherNext(w, climate)
 	EndIf
 	;Wind of the day: wanders towards a new strength and direction now and then
-	w\windMinutes = w\windMinutes - 1
-	If w\windMinutes <= 0 Then
-		w\windMinutes = Rand(WEATHER_WIND_CHANGE_MIN, WEATHER_WIND_CHANGE_MAX)
+	w\windMinutes = w\windMinutes - minutes
+	If w\windMinutes <= 0. Then
+		w\windMinutes = Float(Rand(WEATHER_WIND_CHANGE_MIN, WEATHER_WIND_CHANGE_MAX))
 		w\windTargetBase = Rnd(0., WEATHER_WIND_MAX_BASE)
 		w\windDirection = w\windDirection Mod 360.
 		w\windTargetDirection = w\windDirection + Rnd(-90., 90.)
 	EndIf
-	w\windBase = w\windBase + (w\windTargetBase - w\windBase) * WEATHER_WIND_EASE
-	w\windDirection = w\windDirection + (w\windTargetDirection - w\windDirection) * WEATHER_WIND_EASE
+	;WEATHER_WIND_EASE of the way per game minute, for any number of minutes
+	Local ease# = 1. - (1. - WEATHER_WIND_EASE) ^ minutes
+	w\windBase = w\windBase + (w\windTargetBase - w\windBase) * ease
+	w\windDirection = w\windDirection + (w\windTargetDirection - w\windDirection) * ease
 	WeatherBlend(w)
+End Function
+
+
+;### The kind has lasted its time: pick the next one of the climate and change to it (or stay a while longer)
+Function WeatherNext(w.Weather, climate)
+	Local nextKind = WeatherPick(w, climate)
+	If nextKind = w\toKind Then
+		w\holdMinutes = Float(Rand(WEATHER_HOLD_MIN, WEATHER_HOLD_MAX))
+	Else
+		WeatherSet(w, nextKind, WEATHER_CHANGE_MINUTES)
+	EndIf
 End Function
 
 
 ;### Work out the values now from the two kinds and the wind
 Function WeatherBlend(w.Weather)
-	Local a.WeatherKind = w\kind[w\from], b.WeatherKind = w\kind[w\toKind]
+	Local a.WeatherKind = w\start, b.WeatherKind = w\kind[w\toKind]
 	Local t# = SkySmooth(w\mix)
 	w\cover = a\cover + (b\cover - a\cover) * t
 	w\rain = a\rain + (b\rain - a\rain) * t
@@ -417,21 +470,23 @@ End Function
 
 
 ;### The weather as text, for saves: from, to, mix, change, hold, wind (direction, strength, targets, minutes), the values
-;set on their own
+;set on their own, the values the change starts from
 Function WeatherSave$(w.Weather)
 	Local text$ = w\from + "," + w\toKind + "," + w\mix + "," + w\changeMinutes + "," + w\holdMinutes + "," + w\windDirection + "," + w\windBase + "," + w\windTargetDirection + "," + w\windTargetBase + "," + w\windMinutes
 	Local i
 	For i = 0 To WEATHER_PART_COUNT - 1
 		text = text + "," + w\part[i]
 	Next
+	Local a.WeatherKind = w\start
+	text = text + "," + a\cover + "," + a\rain + "," + a\hail + "," + a\snow + "," + a\fog + "," + a\light + "," + a\thunder + "," + a\windBoost
 	Return text
 End Function
 
 
 ;### Read the weather back from WeatherSave
 Function WeatherLoad(w.Weather, text$)
-	Local part$[17], i, start = 1, comma
-	For i = 0 To 17
+	Local part$[25], i, start = 1, comma
+	For i = 0 To 25
 		part[i] = "-1"
 		If start <= Len(text) Then
 			comma = Instr(text, ",", start)
@@ -446,28 +501,48 @@ Function WeatherLoad(w.Weather, text$)
 	If w\toKind < 0 Or w\toKind >= WEATHER_COUNT Then w\toKind = w\from
 	w\mix = Float(part[2])
 	w\changeMinutes = Float(part[3])
-	w\holdMinutes = Int(part[4])
+	w\holdMinutes = Float(part[4])
 	w\windDirection = Float(part[5])
 	w\windBase = Float(part[6])
 	w\windTargetDirection = Float(part[7])
 	w\windTargetBase = Float(part[8])
-	w\windMinutes = Int(part[9])
+	w\windMinutes = Float(part[9])
 	For i = 0 To WEATHER_PART_COUNT - 1
 		w\part[i] = Float(part[10 + i])
 		If w\part[i] < 0. Then w\part[i] = -1.
 	Next
+	;Values the change starts from; saves without them start from the kind it came from
+	WeatherKindCopy(w\kind[w\from], w\start)
+	If Float(part[18]) >= 0. Then
+		Local a.WeatherKind = w\start
+		a\cover = Float(part[18]) : a\rain = Float(part[19]) : a\hail = Float(part[20]) : a\snow = Float(part[21])
+		a\fog = Float(part[22]) : a\light = Float(part[23]) : a\thunder = Float(part[24]) : a\windBoost = Float(part[25])
+	EndIf
 	WeatherBlend(w)
 End Function
 
 
-;### Send the weather to players: what they need to show it (the kinds, the wind and the values set on their own), not
-;how it goes on
+;### Send the weather to players: what they need to show it (the kinds, the values the change started from, how long it
+;takes, the wind and its targets and the values set on their own), not how it goes on. With the change time and the
+;wind targets the players can run the change on smoothly (WeatherTick) until the next update.
 Function WeatherWrite(w.Weather, buf.TNetBuffer)
 	NetWriteByte(buf, w\from)
 	NetWriteByte(buf, w\toKind)
 	NetWriteFloat(buf, w\mix)
+	NetWriteFloat(buf, w\changeMinutes)
 	NetWriteFloat(buf, w\windDirection)
 	NetWriteFloat(buf, w\windBase)
+	NetWriteFloat(buf, w\windTargetDirection)
+	NetWriteFloat(buf, w\windTargetBase)
+	Local a.WeatherKind = w\start
+	NetWriteFloat(buf, a\cover)
+	NetWriteFloat(buf, a\rain)
+	NetWriteFloat(buf, a\hail)
+	NetWriteFloat(buf, a\snow)
+	NetWriteFloat(buf, a\fog)
+	NetWriteFloat(buf, a\light)
+	NetWriteFloat(buf, a\thunder)
+	NetWriteFloat(buf, a\windBoost)
 	Local i
 	For i = 0 To WEATHER_PART_COUNT - 1
 		NetWriteFloat(buf, w\part[i])
@@ -478,8 +553,13 @@ End Function
 ;### Take the weather from the server (WeatherWrite)
 Function WeatherRead(w.Weather, buf.TNetBuffer)
 	Local from = NetReadByte(buf), toKind = NetReadByte(buf)
-	Local mix# = NetReadFloat(buf), direction# = NetReadFloat(buf), base# = NetReadFloat(buf)
-	Local part#[7], i
+	Local mix# = NetReadFloat(buf), changeMinutes# = NetReadFloat(buf)
+	Local direction# = NetReadFloat(buf), base# = NetReadFloat(buf)
+	Local targetDirection# = NetReadFloat(buf), targetBase# = NetReadFloat(buf)
+	Local start#[7], part#[7], i
+	For i = 0 To 7
+		start[i] = NetReadFloat(buf)
+	Next
 	For i = 0 To WEATHER_PART_COUNT - 1
 		part[i] = NetReadFloat(buf)
 	Next
@@ -490,7 +570,13 @@ Function WeatherRead(w.Weather, buf.TNetBuffer)
 	w\from = from
 	w\toKind = toKind
 	w\mix = mix
+	w\changeMinutes = changeMinutes
 	w\windDirection = direction
 	w\windBase = base
+	w\windTargetDirection = targetDirection
+	w\windTargetBase = targetBase
+	Local a.WeatherKind = w\start
+	a\cover = start[0] : a\rain = start[1] : a\hail = start[2] : a\snow = start[3]
+	a\fog = start[4] : a\light = start[5] : a\thunder = start[6] : a\windBoost = start[7]
 	WeatherBlend(w)
 End Function
