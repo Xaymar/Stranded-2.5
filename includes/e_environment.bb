@@ -95,7 +95,7 @@ Function e_environment(update=1)
 	;Weather: a kind of the climate of the map right away (weather.bb)
 	WeatherStart(weather,map_climate,map_rainratio,map_snowratio)
 	env_cweather=WeatherOldNumber(weather)
-	SkyCloudsSetCover(skyClouds,weather\cover)
+	SkyCloudsSetCover(skyClouds,weather\cover,True)
 	
 	
 	;Update
@@ -117,9 +117,12 @@ End Function
 ;- Sun/Moon (Position, color, sun or moon?)
 ;- Light (Position at Sun/Moon)
 ;- Timer
-;### Clock of the day: one minute of game time per Cworld_minute_ms of gt. Part of the simulation, so the game calls it
-;in every tick (GameSimTick); the menu calls it once per frame.
+;### Clock of the day: one minute of game time per Cworld_minute_ms of gt, and the weather. Part of the simulation, so
+;the game calls it in every tick (GameSimTick); the menu calls it once per frame.
 Function e_environment_tick()
+	
+	;Weather: runs on by the game time of this tick (weather.bb)
+	e_weather_tick()
 	
 	;Time
 	If m_section<>Csection_editor Then
@@ -146,7 +149,6 @@ Function e_environment_tick()
 				EndIf
 				in_tgametime=gt
 				map_minute=map_minute+1
-				e_weather_minute()
 				;Inc. Hour
 				If map_minute>=60 Then
 					map_minute=0
@@ -159,14 +161,28 @@ Function e_environment_tick()
 						game_cd()
 					EndIf
 				EndIf
-				e_environment_update_light()
 			EndIf
 		EndIf
 	EndIf
 	
 End Function
 
+
+;### How far the clock is into the current game minute, 0 to 1 (0 while the time stands still and in the editor). The
+;light of the day goes on smoothly with it between two game minutes (e_environment_update).
+Function e_clock_part#()
+	If m_section=Csection_editor Or map_freezetime Then Return 0.
+	Local part#=Float(gt-in_tgametime)/Float(Cworld_minute_ms)
+	If part<0. Then Return 0.
+	If part>1. Then Return 1.
+	Return part
+End Function
+
 Function e_environment_update()
+	
+	;Light of the day at this moment of the game minute, so it doesn't step once per game minute, and the sky for the
+	;weather of the last tick
+	e_environment_update_light()
 	
 	;Sky
 	PositionEntity env_sky,EntityX(cam),EntityY(cam),EntityZ(cam)
@@ -292,8 +308,9 @@ Function e_environment_update_light()
 	h1=map_hour
 	h2=map_hour+1
 	If h2>=24 Then h2=0
-	;Determine Final Color by Mixing the Colors of both Hours in Relation to Minutes
-	percent#=Float(Float(map_minute)/59.)
+	;Determine Final Color by Mixing the Colors of both Hours in Relation to Minutes (and the part of the minute)
+	Local minute#=map_minute+e_clock_part()
+	percent#=minute/60.
 	rf=(Dlightcycle(h1,0)*(1.-percent#)) + (Dlightcycle(h2,0)*(percent#))
 	gf=(Dlightcycle(h1,1)*(1.-percent#)) + (Dlightcycle(h2,1)*(percent#))
 	bf=(Dlightcycle(h1,2)*(1.-percent#)) + (Dlightcycle(h2,2)*(percent#))
@@ -322,7 +339,7 @@ Function e_environment_update_light()
 	;Sun or moon light and ambient light (sky_light.bb)
 	;Clouds hold back the light by the weather (weather.bb)
 	skyLight\overcast=1.-weather\light
-	SkyLightUpdate(skyLight,map_hour*60+map_minute,rf,gf,bf)
+	SkyLightUpdate(skyLight,map_hour*60+minute,rf,gf,bf)
 	SkyCloudsSetCover(skyClouds,weather\cover)
 	e_sky_colors()
 End Function
@@ -687,7 +704,14 @@ End Function
 Function e_weather_set(kind)
 	WeatherSet(weather,kind,0.)
 	e_weather_changed()
-	SkyCloudsSetCover(skyClouds,weather\cover)
+	SkyCloudsSetCover(skyClouds,weather\cover,True)
+End Function
+
+
+;### Change to a kind of weather over some game minutes, from the weather as it is now (console, weather.bb)
+Function e_weather_change(kind,minutes#)
+	WeatherSet(weather,kind,minutes)
+	e_weather_changed()
 End Function
 
 
@@ -695,13 +719,25 @@ End Function
 Function e_weather_part(part,value#)
 	WeatherSetPart(weather,part,value#)
 	e_weather_changed()
-	SkyCloudsSetCover(skyClouds,weather\cover)
+	SkyCloudsSetCover(skyClouds,weather\cover,True)
 End Function
 
 
-;### One game minute of weather (weather.bb), with the clock of the day (e_environment_tick)
-Function e_weather_minute()
-	WeatherMinute(weather,map_climate)
+;### Run the weather on by the game time since the last tick (weather.bb, e_environment_tick). It stands still with the
+;clock of the day (frozen time, editor).
+Function e_weather_tick()
+	If weather=Null Then Return
+	Local elapsed=gt-weather\gameTime
+	weather\gameTime=gt
+	If elapsed<=0 Or m_section=Csection_editor Or map_freezetime Then Return
+	WeatherTick(weather,map_climate,Float(elapsed)/Float(Cworld_minute_ms))
+	e_weather_changed()
+End Function
+
+
+;### Let the weather pick the next kind now (console)
+Function e_weather_next()
+	WeatherNext(weather,map_climate)
 	e_weather_changed()
 End Function
 
