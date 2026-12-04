@@ -6,17 +6,17 @@
 
 
 ;### Normal Debug Output
-Function debug()
-	If set_debug Then
+Function Debug()
+	If setDebug Then
 		debugtime=MilliSecs()
 		
 		;AI
-		draw_units_debug()
+		DrawUnitsDebug()
 		
 		;FPS
-		bmpf_txt_r(uiWidth-3,0,fps+" FPS",5)
+		BmpfTxtR(uiWidth-3,0,fps+" FPS",5)
 		;FPS Factor
-		bmpf_txt_r(uiWidth-3,12,Left(f#,5)+" Factor ("+simClock\frameTicks+" ticks)",5)
+		BmpfTxtR(uiWidth-3,12,Left(f#,5)+" Factor ("+simClock\frameTicks+" ticks)",5)
 		
 		
 		;Pitch	
@@ -30,8 +30,8 @@ Function debug()
 				
 		;UDP
 		y=450
-		For Tudp_con.Tudp_con=Each Tudp_con
-			bmpf_txt_r(uiWidth-3,y,DottedIP(Tudp_con\ip)+":"+Tudp_con\port)
+		For tUDPCon.TUDPCon=Each TUDPCon
+			BmpfTxtR(uiWidth-3,y,DottedIP(tUDPCon\ip)+":"+tUDPCon\port)
 			y=y+15
 		Next
 		
@@ -39,28 +39,28 @@ Function debug()
 		y=25
 		
 		;Debug Times
-		If set_debug_rt Then
-			bmpf_txt_r(uiWidth-3,y,set_debug_rt_regions$,5):y=y+12
-			bmpf_txt_r(uiWidth-3,y,set_debug_rt_objects$,5):y=y+12
-			bmpf_txt_r(uiWidth-3,y,set_debug_rt_units$,5):y=y+12
-			bmpf_txt_r(uiWidth-3,y,set_debug_rt_items$,5):y=y+12
-			bmpf_txt_r(uiWidth-3,y,set_debug_rt_infos$,5):y=y+12
-			bmpf_txt_r(uiWidth-3,y,set_debug_rt_states$,5):y=y+12
-			bmpf_txt_r(uiWidth-3,y,set_debug_rt_particles$,5):y=y+12
-			bmpf_txt_r(uiWidth-3,y,set_debug_rt_cull$,5):y=y+12
-			bmpf_txt_r(uiWidth-3,y,set_debug_rt_poststuff$,5):y=y+12
-			bmpf_txt_r(uiWidth-3,y,set_debug_rt_updateworld$,5):y=y+12
-			bmpf_txt_r(uiWidth-3,y,set_debug_rt_render+" ms Rendertime",5):y=y+12
-			bmpf_txt_r(uiWidth-3,y,(MilliSecs()-debugtime)+" ms Debug",5):y=y+12
+		If setDebugRt Then
+			BmpfTxtR(uiWidth-3,y,setDebugRtRegions$,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtObjects$,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtUnits$,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtItems$,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtInfos$,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtStates$,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtParticles$,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtCull$,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtPoststuff$,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtUpdateworld$,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtRender+" ms Rendertime",5):y=y+12
+			BmpfTxtR(uiWidth-3,y,(MilliSecs()-debugtime)+" ms Debug",5):y=y+12
 		EndIf
 
 		
 		;Debug Sequences
-		If set_debug_seq Then
-			bmpf_txt_r(uiWidth-3,y,"SEQ T: "+(SimClockRunMs()-seq_start)+" CAM: "+seq_cpoint,5):y=y+12
+		If setDebugSeq Then
+			BmpfTxtR(uiWidth-3,y,"SEQ T: "+(SimClockRunMs()-seqStart)+" CAM: "+seqCpoint,5):y=y+12
 			i=0
-			For Tseq.Tseq=Each Tseq
-				bmpf_txt_r(uiWidth-3,y,Tseq\t+" "+Tseq\event$,5)
+			For tSeq.TSeq=Each TSeq
+				BmpfTxtR(uiWidth-3,y,tSeq\t+" "+tSeq\event$,5)
 				y=y+12
 				i=i+1
 				If i>10 Then Exit
@@ -68,33 +68,33 @@ Function debug()
 		EndIf
 		
 		;Cam Position
-		bmpf_txt_r(uiWidth-3,y,"cam: "+Int(EntityX(cam))+"|"+Int(EntityY(cam))+"|"+Int(EntityZ(cam)),5):y=y+12
+		BmpfTxtR(uiWidth-3,y,"cam: "+Int(EntityX(cam))+"|"+Int(EntityY(cam))+"|"+Int(EntityZ(cam)),5):y=y+12
 		;Cam Rotation
-		bmpf_txt_r(uiWidth-3,y,"pitch: "+Int(EntityPitch(cam))+" yaw: "+Int(EntityYaw(cam)),5):y=y+12
+		BmpfTxtR(uiWidth-3,y,"pitch: "+Int(EntityPitch(cam))+" yaw: "+Int(EntityYaw(cam)),5):y=y+12
 	
 	EndIf
 	
 	;Testmap
-	If set_debug_testmap=1 Then
-		If m_section=Csection_game_sp Then
-			If set_drawinterface=1 Then
-				bmpf_txt_c(uiWidth/2,uiHeight-20,se$(204),in_cursor)
+	If setDebugTestmap=1 Then
+		If mSection=SECTION_GAME_SP Then
+			If setDrawinterface=1 Then
+				BmpfTxtC(uiWidth/2,uiHeight-20,se$(204),inCursor)
 			EndIf
 			;F12 -> Testmap
 			If KeyHit(88) Then
-				editor_ini()
-				m_section=Csection_editor
-				If Instr(set_debug_testmapfile$,":") Then
-					load_map(set_debug_testmapfile$+".s2","")
+				EditorIni()
+				mSection=SECTION_EDITOR
+				If Instr(setDebugTestmapfile$,":") Then
+					LoadMap(setDebugTestmapfile$+".s2","")
 				Else
-					load_map("maps\"+set_debug_testmapfile$+".s2","")
+					LoadMap("maps\"+setDebugTestmapfile$+".s2","")
 				EndIf
-				If set_debug_testmapfile$="editor\checkmap" Then
-					in_edmap$=""
+				If setDebugTestmapfile$="editor\checkmap" Then
+					inEdmap$=""
 				Else
-					in_edmap$=set_debug_testmapfile$
+					inEdmap$=setDebugTestmapfile$
 				EndIf
-				set_debug=0
+				setDebug=0
 			EndIf
 		EndIf
 	EndIf
@@ -102,7 +102,7 @@ End Function
 
 
 ;### Debug Map
-Function debug_map()
+Function DebugMap()
 	;Scale Factor
 	sc#=0.3
 	;Back
@@ -116,31 +116,31 @@ Function debug_map()
 	Local cz=63+bz
 	;Calc Center Pos
 	Local x,z
-	Local camx#=EntityX(cam)
-	Local camz#=EntityZ(cam)
+	Local camX#=EntityX(cam)
+	Local camZ#=EntityZ(cam)
 	;Units
-	For Tunit.Tunit=Each Tunit
-		x=(camx#-EntityX(Tunit\h))*sc#
-		z=(camz#-EntityZ(Tunit\h))*sc#
+	For tUnit.TUnit=Each TUnit
+		x=(camX#-EntityX(tUnit\h))*sc#
+		z=(camZ#-EntityZ(tUnit\h))*sc#
 		If Abs(x)<bx Then
 			If Abs(z)<bz Then
-				UiColor 150,150,150
-				UiLine cx+x,cz+z,cx+((camx#-Tunit\ai_cx#)*sc#),cz+((camz#-Tunit\ai_cz#)*sc#)
-				UiColor 0,0,0
-				UiRect cx+x-2,cz+z-2,4,4,1
-				UiColor 255,255,0
-				UiRect cx+x-1,cz+z-1,2,2,1
+				UIColor 150,150,150
+				UILine cx+x,cz+z,cx+((camX#-tUnit\aiCx#)*sc#),cz+((camZ#-tUnit\aiCz#)*sc#)
+				UIColor 0,0,0
+				UIRect cx+x-2,cz+z-2,4,4,1
+				UIColor 255,255,0
+				UIRect cx+x-1,cz+z-1,2,2,1
 			EndIf
 		EndIf
 	Next
 	;Center
-	UiColor 255,0,0
-	UiRect cx-1,cz-1,2,2,1
+	UIColor 255,0,0
+	UIRect cx-1,cz-1,2,2,1
 End Function
 
 
 ;### Debug Log
-Function dlog(txt$)
+Function Dlog(txt$)
 	Local stream
 	If FileType(userFolders\cache$+"debug.txt")<>1 Then
 		stream=WriteFile(userFolders\cache$+"debug.txt")
@@ -155,121 +155,121 @@ End Function
 
 
 ;### Debug Command
-Function dbugcmd(p1$,p2$="")
-	con_add()
-	con_add("*** Debug: "+p1$+" "+p2$+" ***",Cbmpf_red)
-	p1c=parse_getclass(p1$)
-	If p1c=-1 Then
-		p1$=p_env_class
-		p2$=p_env_id
+Function Dbugcmd(p1$,p2$="")
+	ConAdd()
+	ConAdd("*** Debug: "+p1$+" "+p2$+" ***",BMPF_RED)
+	p1C=ParseGetclass(p1$)
+	If p1C=-1 Then
+		p1$=pEnvClass
+		p2$=pEnvID
 	EndIf
 	Select p1$
 		Case "map"
-			in_conin$="debugmap":con_enter()
+			inConin$="debugmap":ConEnter()
 		
 		Case "vars"
-			in_conin$="vars":con_enter()
+			inConin$="vars":ConEnter()
 			
 		Case "scripts"
-			in_conin$="scripts":con_enter()		
+			inConin$="scripts":ConEnter()		
 		
-		Case "object",Cclass_object
-			con_add("object #"+Int(p2$))
-			For Tobject.Tobject=Each Tobject
-				If Tobject\id=Int(p2$) Then
-					con_add("type: "+Tobject\typ+" ("+Dobject_name$(Tobject\typ)+")")
-					con_add("health: "+Tobject\health#+"/"+Tobject\health_max#)
-					con_add("position: "+Int(EntityX(Tobject\h))+","+Int(EntityY(Tobject\h))+","+Int(EntityZ(Tobject\h)))
-					con_add("rotation: "+Int(EntityPitch(Tobject\h))+","+Int(EntityYaw(Tobject\h))+","+Int(EntityRoll(Tobject\h)))
-					dbugcmdchilds(p1c,Int(p2$))
+		Case "object",CLASS_OBJECT
+			ConAdd("object #"+Int(p2$))
+			For tObject.TObject=Each TObject
+				If tObject\id=Int(p2$) Then
+					ConAdd("type: "+tObject\typ+" ("+dObjectName$(tObject\typ)+")")
+					ConAdd("health: "+tObject\health#+"/"+tObject\healthMax#)
+					ConAdd("position: "+Int(EntityX(tObject\h))+","+Int(EntityY(tObject\h))+","+Int(EntityZ(tObject\h)))
+					ConAdd("rotation: "+Int(EntityPitch(tObject\h))+","+Int(EntityYaw(tObject\h))+","+Int(EntityRoll(tObject\h)))
+					Dbugcmdchilds(p1C,Int(p2$))
 					Return
 				EndIf
 			Next
-			con_add("does not exist")
+			ConAdd("does not exist")
 		
-		Case "unit",Cclass_unit
-			con_add("unit #"+Int(p2$))
-			For Tunit.Tunit=Each Tunit
-				If Tunit\id=Int(p2$) Then
-					con_add("type: "+Tunit\typ+" ("+Dunit_name$(Tunit\typ)+")")
-					con_add("health: "+Tunit\health#+"/"+Tunit\health_max#)
-					con_add("position: "+Int(EntityX(Tunit\h))+","+Int(EntityY(Tunit\h))+","+Int(EntityZ(Tunit\h)))
-					con_add("rotation: "+Int(EntityPitch(Tunit\h))+","+Int(EntityYaw(Tunit\h))+","+Int(EntityRoll(Tunit\h)))
-					dbugcmdchilds(p1c,Int(p2$))
+		Case "unit",CLASS_UNIT
+			ConAdd("unit #"+Int(p2$))
+			For tUnit.TUnit=Each TUnit
+				If tUnit\id=Int(p2$) Then
+					ConAdd("type: "+tUnit\typ+" ("+dUnitName$(tUnit\typ)+")")
+					ConAdd("health: "+tUnit\health#+"/"+tUnit\healthMax#)
+					ConAdd("position: "+Int(EntityX(tUnit\h))+","+Int(EntityY(tUnit\h))+","+Int(EntityZ(tUnit\h)))
+					ConAdd("rotation: "+Int(EntityPitch(tUnit\h))+","+Int(EntityYaw(tUnit\h))+","+Int(EntityRoll(tUnit\h)))
+					Dbugcmdchilds(p1C,Int(p2$))
 					Return
 				EndIf
 			Next
-			con_add("does not exist")
+			ConAdd("does not exist")
 		
-		Case "item",Cclass_item
-			con_add("unit #"+Int(p2$))
-			For Titem.Titem=Each Titem
-				If Titem\id=Int(p2$) Then
-					con_add("type: "+Titem\typ+" ("+Ditem_name$(Titem\typ)+")")
-					con_add("count: "+Titem\count)
-					con_add("parent: "+Titem\parent_class+","+Titem\parent_id+" (Mode "+Titem\parent_mode+")")
-					con_add("health: "+Titem\health#+"/"+Ditem_health(Titem\typ))
-					con_add("position: "+Int(EntityX(Titem\h))+","+Int(EntityY(Titem\h))+","+Int(EntityZ(Titem\h)))
-					con_add("rotation: "+Int(EntityPitch(Titem\h))+","+Int(EntityYaw(Titem\h))+","+Int(EntityRoll(Titem\h)))
-					dbugcmdchilds(p1c,Int(p2$))
+		Case "item",CLASS_ITEM
+			ConAdd("unit #"+Int(p2$))
+			For tItem.TItem=Each TItem
+				If tItem\id=Int(p2$) Then
+					ConAdd("type: "+tItem\typ+" ("+dItemName$(tItem\typ)+")")
+					ConAdd("count: "+tItem\count)
+					ConAdd("parent: "+tItem\parentClass+","+tItem\parentID+" (Mode "+tItem\parentMode+")")
+					ConAdd("health: "+tItem\health#+"/"+dItemHealth(tItem\typ))
+					ConAdd("position: "+Int(EntityX(tItem\h))+","+Int(EntityY(tItem\h))+","+Int(EntityZ(tItem\h)))
+					ConAdd("rotation: "+Int(EntityPitch(tItem\h))+","+Int(EntityYaw(tItem\h))+","+Int(EntityRoll(tItem\h)))
+					Dbugcmdchilds(p1C,Int(p2$))
 					Return
 				EndIf
 			Next
-			con_add("does not exist")
+			ConAdd("does not exist")
 		
-		Case "info",Cclass_info
-			con_add("info #"+Int(p2$))
-			For Tinfo.Tinfo=Each Tinfo
-				If Tinfo\id=Int(p2$) Then
-					con_add("type: "+Tinfo\typ+" ("+Dinfo_name$(Tinfo\typ)+")")
-					con_add("position: "+Int(EntityX(Tinfo\h))+","+Int(EntityY(Tinfo\h))+","+Int(EntityZ(Tinfo\h)))
-					con_add("rotation: "+Int(EntityPitch(Tinfo\h))+","+Int(EntityYaw(Tinfo\h))+","+Int(EntityRoll(Tinfo\h)))
-					dbugcmdchilds(p1c,Int(p2$))
+		Case "info",CLASS_INFO
+			ConAdd("info #"+Int(p2$))
+			For tInfo.TInfo=Each TInfo
+				If tInfo\id=Int(p2$) Then
+					ConAdd("type: "+tInfo\typ+" ("+dInfoName$(tInfo\typ)+")")
+					ConAdd("position: "+Int(EntityX(tInfo\h))+","+Int(EntityY(tInfo\h))+","+Int(EntityZ(tInfo\h)))
+					ConAdd("rotation: "+Int(EntityPitch(tInfo\h))+","+Int(EntityYaw(tInfo\h))+","+Int(EntityRoll(tInfo\h)))
+					Dbugcmdchilds(p1C,Int(p2$))
 					Return
 				EndIf
 			Next
-			con_add("does not exist")
+			ConAdd("does not exist")
 	End Select
 End Function
 
 
 ;### Debug Childs
-Function dbugcmdchilds(class,id)
+Function Dbugcmdchilds(class,id)
 	;Vars
-	con_add("* locals: ",Cbmpf_red)
-	For Tx.Tx=Each Tx
-		If Tx\mode=4 Then
-			If Tx\parent_class=class Then
-				If Tx\parent_id=id Then
-					If Tx\stuff$="" Then
-						con_add("$"+Tx\key$+" = "+Tx\value$)
+	ConAdd("* locals: ",BMPF_RED)
+	For tx.TX=Each TX
+		If tx\mode=4 Then
+			If tx\parentClass=class Then
+				If tx\parentID=id Then
+					If tx\stuff$="" Then
+						ConAdd("$"+tx\key$+" = "+tx\value$)
 					Else
-						con_add("$"+Tx\key$+" = "+Tx\value$+" ("+Tx\stuff$+")")
+						ConAdd("$"+tx\key$+" = "+tx\value$+" ("+tx\stuff$+")")
 					EndIf
 				EndIf
 			EndIf
 		EndIf
 	Next
 	;States
-	con_add("* states: ",Cbmpf_red)
-	For Tstate.Tstate=Each Tstate
-		If Tstate\parent_class=class Then
-			If Tstate\parent_id=id Then
-				con_add(Tstate\typ+" ("+Dstate_name(Tstate\typ)+")")
+	ConAdd("* states: ",BMPF_RED)
+	For tState.TState=Each TState
+		If tState\parentClass=class Then
+			If tState\parentID=id Then
+				ConAdd(tState\typ+" ("+dStateName(tState\typ)+")")
 			EndIf
 		EndIf
 	Next
 	;Units Paths
-	If class=Cclass_unit
-		con_add("* unitpath: ",Cbmpf_red)
-		For Troot.Tup=Each Tup
-			If Troot\mode=0 Then
-				If Troot\unit=id Then
-					con_add("rootnode - current node: "+Troot\info)
-					For Tup.Tup=Each Tup
-						If Tup\unit=Troot\unit Then
-							If Tup\mode>0 Then
-								con_add("node "+Tup\mode+" @ info "+Tup\info)
+	If class=CLASS_UNIT
+		ConAdd("* unitpath: ",BMPF_RED)
+		For tRoot.TUp=Each TUp
+			If tRoot\mode=0 Then
+				If tRoot\unit=id Then
+					ConAdd("rootnode - current node: "+tRoot\info)
+					For tUp.TUp=Each TUp
+						If tUp\unit=tRoot\unit Then
+							If tUp\mode>0 Then
+								ConAdd("node "+tUp\mode+" @ info "+tUp\info)
 							EndIf
 						EndIf
 					Next
@@ -278,30 +278,30 @@ Function dbugcmdchilds(class,id)
 		Next
 	EndIf
 	;Items
-	If class<>Cclass_item
-		con_add("* items: ",Cbmpf_red)
-		For Titem.Titem=Each Titem
-			If Titem\parent_class=class Then
-				If Titem\parent_id=id Then
-					con_add(Titem\typ+" ("+Ditem_name$(Titem\typ)+") x"+Titem\count+"")
+	If class<>CLASS_ITEM
+		ConAdd("* items: ",BMPF_RED)
+		For tItem.TItem=Each TItem
+			If tItem\parentClass=class Then
+				If tItem\parentID=id Then
+					ConAdd(tItem\typ+" ("+dItemName$(tItem\typ)+") x"+tItem\count+"")
 				EndIf
 			EndIf
 		Next
 	EndIf
 	;Scripts
-	con_add("* script: ",Cbmpf_red)
-	For Tx.Tx=Each Tx
-		If Tx\mode=0 Then
-			If Tx\parent_class=class Then
-				If Tx\parent_id=id Then
-					txt$=Tx\value$
+	ConAdd("* script: ",BMPF_RED)
+	For tx.TX=Each TX
+		If tx\mode=0 Then
+			If tx\parentClass=class Then
+				If tx\parentID=id Then
+					txt$=tx\value$
 					Repeat
 						x=Instr(txt$,Chr$(166))
 						If x<>0 Then
-							con_add(Left(txt$,x-1))
+							ConAdd(Left(txt$,x-1))
 							txt$=Mid(txt$,x+1)
 						Else
-							con_add(txt$)
+							ConAdd(txt$)
 							Exit
 						EndIf
 					Forever

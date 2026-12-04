@@ -75,7 +75,7 @@ Function ServerProcessStart(sp.TServerProcess,modDir$,debug,rootDir$="")
 	If sp\state<>SERVER_STATE_STOPPED Then ServerProcessStop(sp,True)
 	Local exe$=ServerExecutable()
 	If FileType(exe$)<>1 Then
-		con_add("SERVER: The game executable '"+exe$+"' was not found",Cbmpf_red)
+		ConAdd("SERVER: The game executable '"+exe$+"' was not found",BMPF_RED)
 		sp\failed=1
 		Return False
 	EndIf
@@ -92,7 +92,7 @@ Function ServerProcessStart(sp.TServerProcess,modDir$,debug,rootDir$="")
 	sp\process=CreateProcess(command$,BB_PROCESS_TIED Or BB_PROCESS_ERRORS)
 	If currentDir$<>"" Then ChangeDir(currentDir$)
 	If sp\process=0 Then
-		con_add("SERVER: Unable to start '"+command$+"'",Cbmpf_red)
+		ConAdd("SERVER: Unable to start '"+command$+"'",BMPF_RED)
 		sp\failed=1
 		Return False
 	EndIf
@@ -104,7 +104,7 @@ Function ServerProcessStart(sp.TServerProcess,modDir$,debug,rootDir$="")
 	sp\state=SERVER_STATE_STARTING
 	sp\port=0
 	sp\deadlineUs=Microseconds()+SERVER_START_TIMEOUT_MS*1000
-	If sp\debug Then con_add("SERVER: Started process "+ProcessID(sp\process))
+	If sp\debug Then ConAdd("SERVER: Started process "+ProcessID(sp\process))
 	Return True
 End Function
 
@@ -146,23 +146,23 @@ Function ServerProcessReadAll(sp.TServerProcess)
 				If sp\state=SERVER_STATE_STARTING Then
 					sp\port=Int(ServerMsgText(line$))
 					sp\state=SERVER_STATE_RUNNING
-					If sp\debug Then con_add("SERVER: Ready on UDP port "+sp\port,Cbmpf_green)
+					If sp\debug Then ConAdd("SERVER: Ready on UDP port "+sp\port,BMPF_GREEN)
 					ServerConnect(sp)
 				EndIf
 			Case SERVER_MSG_PONG$
 			Case SERVER_MSG_BYE$
-				If sp\debug Then con_add("SERVER: Ends ("+ServerMsgText(line$)+")")
+				If sp\debug Then ConAdd("SERVER: Ends ("+ServerMsgText(line$)+")")
 			Default
-				If Trim(line$)<>"" Then con_add("SERVER: Unknown control message '"+line$+"'",Cbmpf_red)
+				If Trim(line$)<>"" Then ConAdd("SERVER: Unknown control message '"+line$+"'",BMPF_RED)
 		End Select
 	Wend
 	While ReadAvail(sp\errorOut)>0
 		line$=ReadLine(sp\errorOut)
 		If ServerMsgKind(line$)=SERVER_MSG_LOG$ Then
-			If sp\debug Then con_add("SERVER: "+ServerMsgText(line$))
+			If sp\debug Then ConAdd("SERVER: "+ServerMsgText(line$))
 		ElseIf Trim(line$)<>"" Then
 			;Not a log line of the server: an error of the runtime or the system, always shown
-			con_add("SERVER: "+line$,Cbmpf_red)
+			ConAdd("SERVER: "+line$,BMPF_RED)
 		EndIf
 	Wend
 End Function
@@ -171,10 +171,10 @@ End Function
 Function ServerProcessEnded(sp.TServerProcess)
 	Local code=ProcessExitCode(sp\process)
 	If sp\state<>SERVER_STATE_STOPPING Then
-		con_add("SERVER: Stopped unexpectedly (exit code "+code+")",Cbmpf_red)
+		ConAdd("SERVER: Stopped unexpectedly (exit code "+code+")",BMPF_RED)
 		sp\failed=1
 	ElseIf code<>0 Then
-		con_add("SERVER: Ended with exit code "+code,Cbmpf_red)
+		ConAdd("SERVER: Ended with exit code "+code,BMPF_RED)
 	EndIf
 	ServerDisconnect(sp)
 	CloseFile(sp\controlIn)
@@ -195,7 +195,7 @@ Function ServerConnect(sp.TServerProcess)
 	ServerDisconnect(sp)
 	Local transport.TNetTransport=NetTransportUDP(0)
 	If transport=Null Then
-		con_add("SERVER: Unable to open a UDP port to connect",Cbmpf_red)
+		ConAdd("SERVER: Unable to open a UDP port to connect",BMPF_RED)
 		Return
 	EndIf
 	sp\net=NetHostCreate(transport,False)
@@ -223,10 +223,10 @@ Function ServerConnectionUpdate(sp.TServerProcess)
 		Select ev\kind
 			Case NET_EVENT_CONNECTED
 				sp\connected=1
-				If sp\debug Then con_add("SERVER: Connected as player "+ev\peer\remoteIndex+", round trip "+Int(NetPeerRttMs(ev\peer))+" ms",Cbmpf_green)
+				If sp\debug Then ConAdd("SERVER: Connected as player "+ev\peer\remoteIndex+", round trip "+Int(NetPeerRttMs(ev\peer))+" ms",BMPF_GREEN)
 			Case NET_EVENT_DISCONNECTED
 				;The process ending is reported by ServerProcessEnded; this is the connection alone
-				If sp\state=SERVER_STATE_RUNNING Then con_add("SERVER: Connection lost ("+NetReasonText(ev\reason)+")",Cbmpf_red)
+				If sp\state=SERVER_STATE_RUNNING Then ConAdd("SERVER: Connection lost ("+NetReasonText(ev\reason)+")",BMPF_RED)
 				sp\connected=0
 		End Select
 	Forever
@@ -245,7 +245,7 @@ Function ServerProcessUpdate(sp.TServerProcess)
 	If Microseconds()<sp\deadlineUs Then Return
 	Select sp\state
 		Case SERVER_STATE_STARTING
-			con_add("SERVER: Not ready after "+(SERVER_START_TIMEOUT_MS/1000)+" seconds, stopping it",Cbmpf_red)
+			ConAdd("SERVER: Not ready after "+(SERVER_START_TIMEOUT_MS/1000)+" seconds, stopping it",BMPF_RED)
 			sp\failed=1
 			ServerProcessStop(sp)
 		Case SERVER_STATE_STOPPING

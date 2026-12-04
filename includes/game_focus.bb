@@ -5,16 +5,16 @@
 ;############################################ FOCUS
 
 ;Update Focus
-Function focus_update()
-	If m_menu=0 Then
+Function FocusUpdate()
+	If mMenu=0 Then
 		;Rescan every 300 MS
-		If ms-in_fo_timer>300 Then
-			in_fo_timer=ms
-			in_focus=0
+		If ms-inFoTimer>300 Then
+			inFoTimer=ms
+			inFocus=0
 			
 			;Get Focus by Process?
-			If pc_typ<>0 Then
-				in_focus=pc_typ	
+			If pcTyp<>0 Then
+				inFocus=pcTyp	
 			EndIf
 			
 			;Pick
@@ -56,13 +56,13 @@ End Function
 	
 
 ;Draw Focus Stuff
-Function focus_draw()
-	If in_focus<>0 Then
-		Select in_focus	
+Function FocusDraw()
+	If inFocus<>0 Then
+		Select inFocus	
 			;1 - Text
 			Case 1
-				bmpf_txt_c(in_fo_x,in_fo_y,in_fo_txt$)
-				If in_perc>-1 Then
+				BmpfTxtC(inFoX,inFoY,inFocusTxt$)
+				If inPerc>-1 Then
 					x=uiWidth/2-51
 					y=55
 					;DrawBlock gfx_if_barback,x,y
@@ -70,57 +70,57 @@ Function focus_draw()
 				EndIf
 				
 			;Process Build
-			Case Cstate_pc_build
-				game_buildfocus(pc_child)
-				If (gt-pc_gt)>=3000 Then
-					pc_typ=0:in_focus=0
+			Case STATE_PC_BUILD
+				GameBuildfocus(pcChild)
+				If (gt-pcGt)>=3000 Then
+					pcTyp=0:inFocus=0
 				EndIf
 				
 			;Process Dig
-			Case Cstate_pc_dig
-				bmpf_txt_c(uiWidth/2,35,sm$(178))
+			Case STATE_PC_DIG
+				BmpfTxtC(uiWidth/2,35,sm$(178))
 				x=uiWidth/2-51:y=55
-				perc=Float(Float(gt-pc_gt)/Float(game_digtime))*100.
-				UiDrawBlock gfx_if_barback,x,y
-				UiDrawBlockRect gfx_bars,x+1,y+1,0,0,perc,5
-				If in_t500go Then sfx sfx_dig
-				If (gt-pc_gt)>=game_digtime Then
-					pc_typ=0:in_focus=0
-					game_dig()
+				perc=Float(Float(gt-pcGt)/Float(gameDigtime))*100.
+				UIDrawBlock gfxIfBarback,x,y
+				UIDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
+				If inT500Go Then sfx sfxDig
+				If (gt-pcGt)>=gameDigtime Then
+					pcTyp=0:inFocus=0
+					GameDig()
 				EndIf
 			
 			;Process Fish
-			Case Cstate_pc_fish
-				bmpf_txt_c(uiWidth/2,35,sm$(179))
+			Case STATE_PC_FISH
+				BmpfTxtC(uiWidth/2,35,sm$(179))
 				x=uiWidth/2-51:y=55
-				perc=Float(Float(gt-pc_gt)/Float(game_fishtime))*100.
-				UiDrawBlock gfx_if_barback,x,y
-				UiDrawBlockRect gfx_bars,x+1,y+1,0,0,perc,5
-				If (gt-pc_gt)>=game_fishtime Then
-					pc_typ=0:in_focus=0
-					game_fish()
+				perc=Float(Float(gt-pcGt)/Float(gameFishtime))*100.
+				UIDrawBlock gfxIfBarback,x,y
+				UIDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
+				If (gt-pcGt)>=gameFishtime Then
+					pcTyp=0:inFocus=0
+					GameFish()
 				EndIf
 				
 			;Process Custom
-			Case Cstate_pc_custom
-				bmpf_txt_c(uiWidth/2,35,in_pc_custom$)
+			Case STATE_PC_CUSTOM
+				BmpfTxtC(uiWidth/2,35,inPcCustom$)
 				x=uiWidth/2-51:y=55
-				perc=Float(Float(gt-pc_gt)/Float(in_pc_customt))*100.
-				UiDrawBlock gfx_if_barback,x,y
-				UiDrawBlockRect gfx_bars,x+1,y+1,0,0,perc,5
-				If (gt-pc_gt)>=in_pc_customt Then
+				perc=Float(Float(gt-pcGt)/Float(inPcCustomt))*100.
+				UIDrawBlock gfxIfBarback,x,y
+				UIDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
+				If (gt-pcGt)>=inPcCustomt Then
 					;Quit Process
-					pc_typ=0
-					in_focus=0
+					pcTyp=0
+					inFocus=0
 					;Return to Menu
-					If in_pc_menu<>0 Then
-						m_menu=in_pc_menu
-						UiMoveMouse(in_pc_menu_x,in_pc_menu_y)
-						in_pc_menu=0
+					If inPcMenu<>0 Then
+						mMenu=inPcMenu
+						UIMoveMouse(inPcMenuX,inPcMenuY)
+						inPcMenu=0
 					EndIf
 					;Event
-					If in_pc_event$<>"" Then
-						parse_globalevent(in_pc_event$)
+					If inPcEvent$<>"" Then
+						ParseGlobalevent(inPcEvent$)
 					EndIf
 				EndIf
 				

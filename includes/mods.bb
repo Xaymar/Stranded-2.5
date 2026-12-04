@@ -6,10 +6,10 @@
 
 
 ;############################################ Setup
-Function mod_setup()
+Function ModSetup()
 	;Set Source (src) and Target (tgt) Path
-	src$=set_rootdir$+"mods\Stranded II\"
-	tgt$=set_rootdir$+"mods\"+set_moddir$+"\"
+	src$=setRootDir$+"mods\Stranded II\"
+	tgt$=setRootDir$+"mods\"+setModDir$+"\"
 	;Check Validity
 	If FileType(src$)<>2 Then Return
 	If FileType(tgt$)<>2 Then Return
@@ -18,130 +18,130 @@ Function mod_setup()
 	If FileType(tgt$+"sys")=2 Then Return
 	
 	;Make Dirs
-	mod_dir(tgt$,"gfx")
-	mod_dir(tgt$,"maps")
-	mod_dir(tgt$,"maps\adventure")
-	mod_dir(tgt$,"maps\editor")
-	mod_dir(tgt$,"maps\menu")
-	mod_dir(tgt$,"saves")
-	mod_dir(tgt$,"sfx")
-	mod_dir(tgt$,"sfx\speech")
-	mod_dir(tgt$,"skies")
-	mod_dir(tgt$,"sprites")
-	mod_dir(tgt$,"sys")
-	mod_dir(tgt$,"sys\gfx")
+	ModDir(tgt$,"gfx")
+	ModDir(tgt$,"maps")
+	ModDir(tgt$,"maps\adventure")
+	ModDir(tgt$,"maps\editor")
+	ModDir(tgt$,"maps\menu")
+	ModDir(tgt$,"saves")
+	ModDir(tgt$,"sfx")
+	ModDir(tgt$,"sfx\speech")
+	ModDir(tgt$,"skies")
+	ModDir(tgt$,"sprites")
+	ModDir(tgt$,"sys")
+	ModDir(tgt$,"sys\gfx")
 	
 	;Copy Settings
-	mod_copy(src$,tgt$,"sys\controls.cfg")
-	mod_copy(src$,tgt$,"sys\settings.cfg")
+	ModCopy(src$,tgt$,"sys\controls.cfg")
+	ModCopy(src$,tgt$,"sys\settings.cfg")
 	
 	;Copy Model
-	mod_copy_template("model.template",set_rootdir$+"mods\"+set_moddir$+"\","gfx\model.b3d")
+	ModCopyTemplate("model.template",setRootDir$+"mods\"+setModDir$+"\","gfx\model.b3d")
 	
 	;Copy Menu Map
-	mod_copy_template("menumap.template",tgt$,"maps\menu\menu.s2")
+	ModCopyTemplate("menumap.template",tgt$,"maps\menu\menu.s2")
 	
 	;Copy Fonts
-	mod_copy(src$,tgt$,"sys\gfx\font_tiny.webp")
-	mod_copy(src$,tgt$,"sys\gfx\font_tiny.bmpf")
-	mod_copy(src$,tgt$,"sys\gfx\font_norm.bmpf")
-	mod_copy(src$,tgt$,"sys\gfx\font_norm.webp")
-	mod_copy(src$,tgt$,"sys\gfx\font_norm_over.webp")
-	mod_copy(src$,tgt$,"sys\gfx\font_norm_dark.webp")
-	mod_copy(src$,tgt$,"sys\gfx\font_norm_bad.webp")
-	mod_copy(src$,tgt$,"sys\gfx\font_norm_good.webp")
-	mod_copy(src$,tgt$,"sys\gfx\font_handwriting.webp")
+	ModCopy(src$,tgt$,"sys\gfx\font_tiny.webp")
+	ModCopy(src$,tgt$,"sys\gfx\font_tiny.bmpf")
+	ModCopy(src$,tgt$,"sys\gfx\font_norm.bmpf")
+	ModCopy(src$,tgt$,"sys\gfx\font_norm.webp")
+	ModCopy(src$,tgt$,"sys\gfx\font_norm_over.webp")
+	ModCopy(src$,tgt$,"sys\gfx\font_norm_dark.webp")
+	ModCopy(src$,tgt$,"sys\gfx\font_norm_bad.webp")
+	ModCopy(src$,tgt$,"sys\gfx\font_norm_good.webp")
+	ModCopy(src$,tgt$,"sys\gfx\font_handwriting.webp")
 	
 	;Copy Infs
-	mod_copy(src$,tgt$,"sys\credits.inf")
-	mod_copy_template("game.template",tgt$,"sys\game.inf")
-	mod_copy(src$,tgt$,"sys\infos.inf")
-	mod_copy(src$,tgt$,"sys\keys.inf")
-	mod_copy(src$,tgt$,"sys\lightcycle.inf")
-	mod_copy(src$,tgt$,"sys\states.inf")
-	mod_copy(src$,tgt$,"sys\strings.inf")
+	ModCopy(src$,tgt$,"sys\credits.inf")
+	ModCopyTemplate("game.template",tgt$,"sys\game.inf")
+	ModCopy(src$,tgt$,"sys\infos.inf")
+	ModCopy(src$,tgt$,"sys\keys.inf")
+	ModCopy(src$,tgt$,"sys\lightcycle.inf")
+	ModCopy(src$,tgt$,"sys\states.inf")
+	ModCopy(src$,tgt$,"sys\strings.inf")
 	
 	;Copy Sky
-	mod_copy(src$,tgt$,"skies\sky_bk.jxl")
-	mod_copy(src$,tgt$,"skies\sky_dn.jxl")
-	mod_copy(src$,tgt$,"skies\sky_fr.jxl")
-	mod_copy(src$,tgt$,"skies\sky_lf.jxl")
-	mod_copy(src$,tgt$,"skies\sky_rt.jxl")
-	mod_copy(src$,tgt$,"skies\sky_up.jxl")
+	ModCopy(src$,tgt$,"skies\sky_bk.jxl")
+	ModCopy(src$,tgt$,"skies\sky_dn.jxl")
+	ModCopy(src$,tgt$,"skies\sky_fr.jxl")
+	ModCopy(src$,tgt$,"skies\sky_lf.jxl")
+	ModCopy(src$,tgt$,"skies\sky_rt.jxl")
+	ModCopy(src$,tgt$,"skies\sky_up.jxl")
 	
 	;Copy GFX Stuff
-	mod_copy(src$,tgt$,"sys\gfx\logo.webp")
-	mod_copy(src$,tgt$,"sys\gfx\bigbutton.webp")
-	mod_copy(src$,tgt$,"sys\gfx\bigbutton_over.webp")
-	mod_copy(src$,tgt$,"sys\gfx\iconbutton.webp")
-	mod_copy(src$,tgt$,"sys\gfx\iconbutton_over.webp")
-	mod_copy(src$,tgt$,"sys\gfx\check.webp")
-	mod_copy(src$,tgt$,"sys\gfx\check_over.webp")
-	mod_copy(src$,tgt$,"sys\gfx\check_sel.webp")
-	mod_copy(src$,tgt$,"sys\gfx\opt.webp")
-	mod_copy(src$,tgt$,"sys\gfx\opt_over.webp")
-	mod_copy(src$,tgt$,"sys\gfx\opt_sel.webp")
-	mod_copy(src$,tgt$,"sys\gfx\slider.webp")
-	mod_copy(src$,tgt$,"sys\gfx\slider_over.webp")
-	mod_copy(src$,tgt$,"sys\gfx\slider_sel.webp")
-	mod_copy(src$,tgt$,"sys\gfx\slider_sec.webp")
-	mod_copy(src$,tgt$,"sys\gfx\input_left.webp")
-	mod_copy(src$,tgt$,"sys\gfx\input_left_over.webp")
-	mod_copy(src$,tgt$,"sys\gfx\input_middle.webp")
-	mod_copy(src$,tgt$,"sys\gfx\input_middle_over.webp")
-	mod_copy(src$,tgt$,"sys\gfx\input_right.webp")
-	mod_copy(src$,tgt$,"sys\gfx\input_right_over.webp")
-	mod_copy(src$,tgt$,"sys\gfx\scroll.webp")
-	mod_copy(src$,tgt$,"sys\gfx\scroll_over.webp")
-	mod_copy(src$,tgt$,"sys\gfx\scroll_bar_top.webp")
-	mod_copy(src$,tgt$,"sys\gfx\scroll_bar_middle.webp")
-	mod_copy(src$,tgt$,"sys\gfx\scroll_bar_bottom.webp")
-	mod_copy(src$,tgt$,"sys\gfx\edscrollspace.webp")
-	mod_copy(src$,tgt$,"sys\gfx\icons.webp")
-	mod_copy(src$,tgt$,"sys\gfx\defaulticon.webp")
-	mod_copy(src$,tgt$,"sys\gfx\border_corn.webp")
-	mod_copy(src$,tgt$,"sys\gfx\border_hori.webp")
-	mod_copy(src$,tgt$,"sys\gfx\border_vert.webp")
-	mod_copy(src$,tgt$,"sys\gfx\cursor.webp")
-	mod_copy(src$,tgt$,"sys\gfx\cursor_height.webp")
-	mod_copy(src$,tgt$,"sys\gfx\cursor_move.webp")
-	mod_copy(src$,tgt$,"sys\gfx\cursor_paint.webp")
-	mod_copy(src$,tgt$,"sys\gfx\cursor_rotate.webp")
-	mod_copy(src$,tgt$,"sys\gfx\cursor_text.webp")
-	mod_copy(src$,tgt$,"sys\gfx\cursor_crosshair.webp")
-	mod_copy(src$,tgt$,"sys\gfx\woodback.webp")
-	mod_copy(src$,tgt$,"sys\gfx\woodback_dark.webp")
-	mod_copy(src$,tgt$,"sys\gfx\paperback.webp")
-	mod_copy(src$,tgt$,"sys\gfx\progress.webp")
-	mod_copy(src$,tgt$,"sys\gfx\progress_small.webp")
-	mod_copy(src$,tgt$,"sys\gfx\progress_hunger.webp")
-	mod_copy(src$,tgt$,"sys\gfx\progress_thirst.webp")
-	mod_copy(src$,tgt$,"sys\gfx\progress_exhaustion.webp")
-	mod_copy(src$,tgt$,"sys\gfx\if_barback.webp")
-	mod_copy(src$,tgt$,"sys\gfx\if_itemback.webp")
-	mod_copy(src$,tgt$,"sys\gfx\if_itemshade.webp")
-	mod_copy(src$,tgt$,"sys\gfx\if_values.webp")
-	mod_copy(src$,tgt$,"sys\gfx\if_weapon.webp")
-	mod_copy(src$,tgt$,"sys\gfx\if_compass.webp")
-	mod_copy(src$,tgt$,"sys\gfx\state.webp")
-	mod_copy(src$,tgt$,"sys\gfx\states.webp")
-	mod_copy(src$,tgt$,"sys\gfx\arrows.webp")
-	mod_copy(src$,tgt$,"sys\gfx\title.webp")
-	mod_copy(src$,tgt$,"sys\gfx\editor_x.webp")
-	mod_copy(src$,tgt$,"sys\gfx\editor_y.webp")
-	mod_copy(src$,tgt$,"sys\gfx\editor_z.webp")
-	mod_copy(src$,tgt$,"sys\gfx\editor_sel.webp")
-	mod_copy(src$,tgt$,"sys\gfx\tutor.webp")
-	mod_copy(src$,tgt$,"sys\gfx\terrainstructure.webp")
-	mod_copy(src$,tgt$,"sys\gfx\structure.webp")
-	mod_copy(src$,tgt$,"sys\gfx\terraindirt.webp")
+	ModCopy(src$,tgt$,"sys\gfx\logo.webp")
+	ModCopy(src$,tgt$,"sys\gfx\bigbutton.webp")
+	ModCopy(src$,tgt$,"sys\gfx\bigbutton_over.webp")
+	ModCopy(src$,tgt$,"sys\gfx\iconbutton.webp")
+	ModCopy(src$,tgt$,"sys\gfx\iconbutton_over.webp")
+	ModCopy(src$,tgt$,"sys\gfx\check.webp")
+	ModCopy(src$,tgt$,"sys\gfx\check_over.webp")
+	ModCopy(src$,tgt$,"sys\gfx\check_sel.webp")
+	ModCopy(src$,tgt$,"sys\gfx\opt.webp")
+	ModCopy(src$,tgt$,"sys\gfx\opt_over.webp")
+	ModCopy(src$,tgt$,"sys\gfx\opt_sel.webp")
+	ModCopy(src$,tgt$,"sys\gfx\slider.webp")
+	ModCopy(src$,tgt$,"sys\gfx\slider_over.webp")
+	ModCopy(src$,tgt$,"sys\gfx\slider_sel.webp")
+	ModCopy(src$,tgt$,"sys\gfx\slider_sec.webp")
+	ModCopy(src$,tgt$,"sys\gfx\input_left.webp")
+	ModCopy(src$,tgt$,"sys\gfx\input_left_over.webp")
+	ModCopy(src$,tgt$,"sys\gfx\input_middle.webp")
+	ModCopy(src$,tgt$,"sys\gfx\input_middle_over.webp")
+	ModCopy(src$,tgt$,"sys\gfx\input_right.webp")
+	ModCopy(src$,tgt$,"sys\gfx\input_right_over.webp")
+	ModCopy(src$,tgt$,"sys\gfx\scroll.webp")
+	ModCopy(src$,tgt$,"sys\gfx\scroll_over.webp")
+	ModCopy(src$,tgt$,"sys\gfx\scroll_bar_top.webp")
+	ModCopy(src$,tgt$,"sys\gfx\scroll_bar_middle.webp")
+	ModCopy(src$,tgt$,"sys\gfx\scroll_bar_bottom.webp")
+	ModCopy(src$,tgt$,"sys\gfx\edscrollspace.webp")
+	ModCopy(src$,tgt$,"sys\gfx\icons.webp")
+	ModCopy(src$,tgt$,"sys\gfx\defaulticon.webp")
+	ModCopy(src$,tgt$,"sys\gfx\border_corn.webp")
+	ModCopy(src$,tgt$,"sys\gfx\border_hori.webp")
+	ModCopy(src$,tgt$,"sys\gfx\border_vert.webp")
+	ModCopy(src$,tgt$,"sys\gfx\cursor.webp")
+	ModCopy(src$,tgt$,"sys\gfx\cursor_height.webp")
+	ModCopy(src$,tgt$,"sys\gfx\cursor_move.webp")
+	ModCopy(src$,tgt$,"sys\gfx\cursor_paint.webp")
+	ModCopy(src$,tgt$,"sys\gfx\cursor_rotate.webp")
+	ModCopy(src$,tgt$,"sys\gfx\cursor_text.webp")
+	ModCopy(src$,tgt$,"sys\gfx\cursor_crosshair.webp")
+	ModCopy(src$,tgt$,"sys\gfx\woodback.webp")
+	ModCopy(src$,tgt$,"sys\gfx\woodback_dark.webp")
+	ModCopy(src$,tgt$,"sys\gfx\paperback.webp")
+	ModCopy(src$,tgt$,"sys\gfx\progress.webp")
+	ModCopy(src$,tgt$,"sys\gfx\progress_small.webp")
+	ModCopy(src$,tgt$,"sys\gfx\progress_hunger.webp")
+	ModCopy(src$,tgt$,"sys\gfx\progress_thirst.webp")
+	ModCopy(src$,tgt$,"sys\gfx\progress_exhaustion.webp")
+	ModCopy(src$,tgt$,"sys\gfx\if_barback.webp")
+	ModCopy(src$,tgt$,"sys\gfx\if_itemback.webp")
+	ModCopy(src$,tgt$,"sys\gfx\if_itemshade.webp")
+	ModCopy(src$,tgt$,"sys\gfx\if_values.webp")
+	ModCopy(src$,tgt$,"sys\gfx\if_weapon.webp")
+	ModCopy(src$,tgt$,"sys\gfx\if_compass.webp")
+	ModCopy(src$,tgt$,"sys\gfx\state.webp")
+	ModCopy(src$,tgt$,"sys\gfx\states.webp")
+	ModCopy(src$,tgt$,"sys\gfx\arrows.webp")
+	ModCopy(src$,tgt$,"sys\gfx\title.webp")
+	ModCopy(src$,tgt$,"sys\gfx\editor_x.webp")
+	ModCopy(src$,tgt$,"sys\gfx\editor_y.webp")
+	ModCopy(src$,tgt$,"sys\gfx\editor_z.webp")
+	ModCopy(src$,tgt$,"sys\gfx\editor_sel.webp")
+	ModCopy(src$,tgt$,"sys\gfx\tutor.webp")
+	ModCopy(src$,tgt$,"sys\gfx\terrainstructure.webp")
+	ModCopy(src$,tgt$,"sys\gfx\structure.webp")
+	ModCopy(src$,tgt$,"sys\gfx\terraindirt.webp")
 	
-	mod_copy(src$,tgt$,"gfx\grasspread_a.png")
-	mod_copy(src$,tgt$,"gfx\grasspread.b3d")
-	mod_copy(src$,tgt$,"gfx\water.jxl")
+	ModCopy(src$,tgt$,"gfx\grasspread_a.png")
+	ModCopy(src$,tgt$,"gfx\grasspread.b3d")
+	ModCopy(src$,tgt$,"gfx\water.jxl")
 	
-	mod_copy(src$,tgt$,"sys\gfx\rain_a.webp")
-	mod_copy(src$,tgt$,"sys\gfx\snow_a.webp")
+	ModCopy(src$,tgt$,"sys\gfx\rain_a.webp")
+	ModCopy(src$,tgt$,"sys\gfx\snow_a.webp")
 	
 	;Copy all Sprites
 	dir=ReadDir(src$+"sprites")
@@ -150,83 +150,83 @@ Function mod_setup()
 		If file$="" Then Exit
 		If file$<>"." And file$<>".." Then
 			If FileType(src$+"sprites\"+file$)=1 Then
-				mod_copy(src$,tgt$,"sprites\"+file$)
+				ModCopy(src$,tgt$,"sprites\"+file$)
 			EndIf
 		EndIf
 	Forever
 	CloseDir dir
 	
 	;Copy SFX Stuff
-	mod_copy(src$,tgt$,"sfx\click.wav")
-	mod_copy(src$,tgt$,"sfx\switch.wav")
-	mod_copy(src$,tgt$,"sfx\menu.wav")
-	mod_copy(src$,tgt$,"sfx\fail.wav")
-	mod_copy(src$,tgt$,"sfx\build.wav")
-	mod_copy(src$,tgt$,"sfx\build_finish.wav")
-	mod_copy(src$,tgt$,"sfx\eat.wav")
-	mod_copy(src$,tgt$,"sfx\drink.wav")
-	mod_copy(src$,tgt$,"sfx\swing_fast.wav")
-	mod_copy(src$,tgt$,"sfx\swing_slow.wav")
-	mod_copy(src$,tgt$,"sfx\dive.wav")
-	mod_copy(src$,tgt$,"sfx\collect.wav")
-	mod_copy(src$,tgt$,"sfx\pistol.wav")
-	mod_copy(src$,tgt$,"sfx\splash.wav")
-	mod_copy(src$,tgt$,"sfx\splash2.wav")
-	mod_copy(src$,tgt$,"sfx\blubb.wav")
-	mod_copy(src$,tgt$,"sfx\sleep.wav")
-	mod_copy(src$,tgt$,"sfx\fire.wav")
-	mod_copy(src$,tgt$,"sfx\gasp.wav")
-	mod_copy(src$,tgt$,"sfx\startdive.wav")
-	mod_copy(src$,tgt$,"sfx\drown.wav")
-	mod_copy(src$,tgt$,"sfx\treefall.wav")
-	mod_copy(src$,tgt$,"sfx\fizzle.wav")
-	mod_copy(src$,tgt$,"sfx\launch.wav")
-	mod_copy(src$,tgt$,"sfx\fish.wav")
-	mod_copy(src$,tgt$,"sfx\dig.wav")
-	mod_copy(src$,tgt$,"sfx\rain.wav")
-	mod_copy(src$,tgt$,"sfx\diary.wav")
-	mod_copy(src$,tgt$,"sfx\thunder1.wav")
-	mod_copy(src$,tgt$,"sfx\thunder2.wav")
-	mod_copy(src$,tgt$,"sfx\thunder3.wav")
-	mod_copy(src$,tgt$,"sfx\wave1.wav")
-	mod_copy(src$,tgt$,"sfx\wave2.wav")
-	mod_copy(src$,tgt$,"sfx\wave3.wav")
-	mod_copy(src$,tgt$,"sfx\crack1.wav")
-	mod_copy(src$,tgt$,"sfx\crack2.wav")
-	mod_copy(src$,tgt$,"sfx\crack3.wav")
-	mod_copy(src$,tgt$,"sfx\crack4.wav")
-	mod_copy(src$,tgt$,"sfx\step1.wav")
-	mod_copy(src$,tgt$,"sfx\step2.wav")
-	mod_copy(src$,tgt$,"sfx\step3.wav")
-	mod_copy(src$,tgt$,"sfx\step4.wav")
-	mod_copy(src$,tgt$,"sfx\woodstep1.wav")
-	mod_copy(src$,tgt$,"sfx\woodstep2.wav")
-	mod_copy(src$,tgt$,"sfx\stonestep1.wav")
-	mod_copy(src$,tgt$,"sfx\stonestep2.wav")
-	mod_copy(src$,tgt$,"sfx\waterstep.wav")
-	mod_copy(src$,tgt$,"sfx\swim.wav")
-	mod_copy(src$,tgt$,"sfx\fountain.wav")
-	mod_copy(src$,tgt$,"sfx\thunder1.wav")
-	mod_copy(src$,tgt$,"sfx\thunder2.wav")
-	mod_copy(src$,tgt$,"sfx\thunder3.wav")
-	mod_copy(src$,tgt$,"sfx\spark1.wav")
-	mod_copy(src$,tgt$,"sfx\spark2.wav")
-	mod_copy(src$,tgt$,"sfx\spark3.wav")
-	mod_copy(src$,tgt$,"sfx\spark4.wav")
-	mod_copy(src$,tgt$,"sfx\explode1.wav")
-	mod_copy(src$,tgt$,"sfx\explode2.wav")
-	mod_copy(src$,tgt$,"sfx\explode3.wav")
-	mod_copy(src$,tgt$,"sfx\explode4.wav")
-	mod_copy(src$,tgt$,"sfx\explode5.wav")
-	mod_copy(src$,tgt$,"sfx\pang.wav")
-	mod_copy(src$,tgt$,"sfx\human_hit1.wav")
-	mod_copy(src$,tgt$,"sfx\human_hit2.wav")
-	mod_copy(src$,tgt$,"sfx\human_hit3.wav")
-	mod_copy(src$,tgt$,"sfx\human_hit4.wav")
-	mod_copy(src$,tgt$,"sfx\human_hit5.wav")
-	mod_copy(src$,tgt$,"sfx\human_die1.wav")
-	mod_copy(src$,tgt$,"sfx\human_die2.wav")
-	mod_copy(src$,tgt$,"sfx\human_die3.wav")
+	ModCopy(src$,tgt$,"sfx\click.wav")
+	ModCopy(src$,tgt$,"sfx\switch.wav")
+	ModCopy(src$,tgt$,"sfx\menu.wav")
+	ModCopy(src$,tgt$,"sfx\fail.wav")
+	ModCopy(src$,tgt$,"sfx\build.wav")
+	ModCopy(src$,tgt$,"sfx\build_finish.wav")
+	ModCopy(src$,tgt$,"sfx\eat.wav")
+	ModCopy(src$,tgt$,"sfx\drink.wav")
+	ModCopy(src$,tgt$,"sfx\swing_fast.wav")
+	ModCopy(src$,tgt$,"sfx\swing_slow.wav")
+	ModCopy(src$,tgt$,"sfx\dive.wav")
+	ModCopy(src$,tgt$,"sfx\collect.wav")
+	ModCopy(src$,tgt$,"sfx\pistol.wav")
+	ModCopy(src$,tgt$,"sfx\splash.wav")
+	ModCopy(src$,tgt$,"sfx\splash2.wav")
+	ModCopy(src$,tgt$,"sfx\blubb.wav")
+	ModCopy(src$,tgt$,"sfx\sleep.wav")
+	ModCopy(src$,tgt$,"sfx\fire.wav")
+	ModCopy(src$,tgt$,"sfx\gasp.wav")
+	ModCopy(src$,tgt$,"sfx\startdive.wav")
+	ModCopy(src$,tgt$,"sfx\drown.wav")
+	ModCopy(src$,tgt$,"sfx\treefall.wav")
+	ModCopy(src$,tgt$,"sfx\fizzle.wav")
+	ModCopy(src$,tgt$,"sfx\launch.wav")
+	ModCopy(src$,tgt$,"sfx\fish.wav")
+	ModCopy(src$,tgt$,"sfx\dig.wav")
+	ModCopy(src$,tgt$,"sfx\rain.wav")
+	ModCopy(src$,tgt$,"sfx\diary.wav")
+	ModCopy(src$,tgt$,"sfx\thunder1.wav")
+	ModCopy(src$,tgt$,"sfx\thunder2.wav")
+	ModCopy(src$,tgt$,"sfx\thunder3.wav")
+	ModCopy(src$,tgt$,"sfx\wave1.wav")
+	ModCopy(src$,tgt$,"sfx\wave2.wav")
+	ModCopy(src$,tgt$,"sfx\wave3.wav")
+	ModCopy(src$,tgt$,"sfx\crack1.wav")
+	ModCopy(src$,tgt$,"sfx\crack2.wav")
+	ModCopy(src$,tgt$,"sfx\crack3.wav")
+	ModCopy(src$,tgt$,"sfx\crack4.wav")
+	ModCopy(src$,tgt$,"sfx\step1.wav")
+	ModCopy(src$,tgt$,"sfx\step2.wav")
+	ModCopy(src$,tgt$,"sfx\step3.wav")
+	ModCopy(src$,tgt$,"sfx\step4.wav")
+	ModCopy(src$,tgt$,"sfx\woodstep1.wav")
+	ModCopy(src$,tgt$,"sfx\woodstep2.wav")
+	ModCopy(src$,tgt$,"sfx\stonestep1.wav")
+	ModCopy(src$,tgt$,"sfx\stonestep2.wav")
+	ModCopy(src$,tgt$,"sfx\waterstep.wav")
+	ModCopy(src$,tgt$,"sfx\swim.wav")
+	ModCopy(src$,tgt$,"sfx\fountain.wav")
+	ModCopy(src$,tgt$,"sfx\thunder1.wav")
+	ModCopy(src$,tgt$,"sfx\thunder2.wav")
+	ModCopy(src$,tgt$,"sfx\thunder3.wav")
+	ModCopy(src$,tgt$,"sfx\spark1.wav")
+	ModCopy(src$,tgt$,"sfx\spark2.wav")
+	ModCopy(src$,tgt$,"sfx\spark3.wav")
+	ModCopy(src$,tgt$,"sfx\spark4.wav")
+	ModCopy(src$,tgt$,"sfx\explode1.wav")
+	ModCopy(src$,tgt$,"sfx\explode2.wav")
+	ModCopy(src$,tgt$,"sfx\explode3.wav")
+	ModCopy(src$,tgt$,"sfx\explode4.wav")
+	ModCopy(src$,tgt$,"sfx\explode5.wav")
+	ModCopy(src$,tgt$,"sfx\pang.wav")
+	ModCopy(src$,tgt$,"sfx\human_hit1.wav")
+	ModCopy(src$,tgt$,"sfx\human_hit2.wav")
+	ModCopy(src$,tgt$,"sfx\human_hit3.wav")
+	ModCopy(src$,tgt$,"sfx\human_hit4.wav")
+	ModCopy(src$,tgt$,"sfx\human_hit5.wav")
+	ModCopy(src$,tgt$,"sfx\human_die1.wav")
+	ModCopy(src$,tgt$,"sfx\human_die2.wav")
+	ModCopy(src$,tgt$,"sfx\human_die3.wav")
 
 	;Copy all Material Sounds
 	dir=ReadDir(src$+"sfx")
@@ -235,7 +235,7 @@ Function mod_setup()
 		If file$="" Then Exit
 		If Left(file$,4)="mat_" Then
 			If FileType(src$+"sfx\"+file$)=1 Then
-				mod_copy(src$,tgt$,"sfx\"+file$)
+				ModCopy(src$,tgt$,"sfx\"+file$)
 			EndIf
 		EndIf
 	Forever
@@ -247,26 +247,26 @@ End Function
 
 
 ;############################################ Copy Function
-Function mod_copy(src$,tgt$,file$)
+Function ModCopy(src$,tgt$,file$)
 	If FileType(tgt$+file$)=0 Then
 		CopyFile src$+file$,tgt$+file$
-		con_add("Copying '"+file$+"' ...")
+		ConAdd("Copying '"+file$+"' ...")
 	EndIf
 End Function
 
 ;############################################ Copy Template
-Function mod_copy_template(src$,tgt$,file$)
+Function ModCopyTemplate(src$,tgt$,file$)
 	If FileType(tgt$+file$)=0 Then
-		CopyFile set_rootdir$+"core\"+src$,tgt$+file$
-		con_add("Copying '"+file$+"' ...")
+		CopyFile setRootDir$+"core\"+src$,tgt$+file$
+		ConAdd("Copying '"+file$+"' ...")
 	EndIf
 End Function
 
 ;############################################ Dir Function
-Function mod_dir(tgt$,dir$)
+Function ModDir(tgt$,dir$)
 	If FileType(tgt$+dir$)<>2 Then
 		CreateDir(tgt$+dir$)
-		con_add("Creating '"+file$+"' ...")
+		ConAdd("Creating '"+file$+"' ...")
 		If FileType(tgt$+dir$)<>2 Then
 			RuntimeError("Unable to setup directory '"+tgt$+dir$+"'")
 		EndIf
@@ -275,23 +275,23 @@ End Function
 
 
 ;############################################ Check Mod
-Function mod_check()
+Function ModCheck()
 	;Create new Mods file
-	If FileType(set_rootdir$+"core\mods.inf")=0 Then
-		stream=WriteFile(set_rootdir$+"core\mods.inf")
+	If FileType(setRootDir$+"core\mods.inf")=0 Then
+		stream=WriteFile(setRootDir$+"core\mods.inf")
 		If stream<>0 Then
 			WriteLine stream,"### List of 'installed' mods (besides Stranded II):"
 			CloseFile stream
 		EndIf
 	EndIf
 	;Check Mods file
-	If set_moddir$="Stranded II" Then Return
-	stream=ReadFile(set_rootdir$+"core\mods.inf")
+	If setModDir$="Stranded II" Then Return
+	stream=ReadFile(setRootDir$+"core\mods.inf")
 	If stream<>0 Then
 		found=0
 		While Not Eof(stream)
 			cmod$=ReadLine(stream)
-			If cmod$=set_moddir$ Then
+			If cmod$=setModDir$ Then
 				found=1
 				Exit
 			EndIf
@@ -299,14 +299,14 @@ Function mod_check()
 		CloseFile stream
 		;Setup Mod
 		If found=0 Then
-			stream=OpenFile(set_rootdir$+"core\mods.inf")
-			size=FileSize(set_rootdir$+"core\mods.inf")
+			stream=OpenFile(setRootDir$+"core\mods.inf")
+			size=FileSize(setRootDir$+"core\mods.inf")
 			If stream<>0 Then
 				SeekFile stream,size
-				WriteLine stream,set_moddir$
+				WriteLine stream,setModDir$
 				CloseFile stream
 			EndIf
-			mod_setup()
+			ModSetup()
 		EndIf
 	EndIf
 End Function

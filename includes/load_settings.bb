@@ -16,33 +16,33 @@ End Function
 
 
 ;### Load Settings
-Function load_settings()
+Function LoadSettings()
 	;Controls
-	Dim in_keys(20)
+	Dim inKeys(20)
 	Local stream=ReadFile(SettingsReadPath$("controls.cfg"))
 	If stream=0 Then
 		;Failed? Set Defaults!
-		set_msens#=0.2
-		set_minvert=1
-		set_msmooth=0
+		setMsens#=0.2
+		setMinvert=1
+		setMsmooth=0
 	Else
 		;Load
 		ReadLine(stream)
 		For i=0 To 20
-			in_keys(i)=ReadShort(stream)
+			inKeys(i)=ReadShort(stream)
 		Next
-		set_msens#=ReadFloat(stream)
-		set_minvert=ReadByte(stream)-128
-		set_msmooth=ReadByte(stream)
+		setMsens#=ReadFloat(stream)
+		setMinvert=ReadByte(stream)-128
+		setMsmooth=ReadByte(stream)
 		CloseFile(stream)
 	EndIf
 	;Scriptcontrols
-	Dim game_scriptkey(20)
+	Dim gameScriptkey(20)
 	stream=ReadFile(SettingsReadPath$("scriptcontrols.cfg"))
 	If stream<>0 Then
 		ReadLine(stream)
 		For i=0 To 20
-			game_scriptkey(i)=ReadShort(stream)
+			gameScriptkey(i)=ReadShort(stream)
 		Next
 		CloseFile(stream)
 	EndIf
@@ -50,38 +50,38 @@ Function load_settings()
 	stream=ReadFile(SettingsReadPath$("settings.cfg"))
 	If stream=0 Then
 		;Failed? Set Defaults! (0x0 = the native resolution of the display, see ResolveStartDisplay)
-		set_scrx_c=0
-		set_scry_c=0
-		set_scrbit_c=32
+		setScrxC=0
+		setScryC=0
+		setScrbitC=32
 		windowModeChoice=WINDOW_MODE_FULLSCREEN
-		set_hwmultitex=1
-		set_mb=1
-		set_mb_alpha#=0.35
+		setHwmultitex=1
+		setMb=1
+		setMbAlpha#=0.35
 		transparencyQuality=TRANSPARENCY_NORMAL
 	Else
 		;Load
 		ReadLine(stream)
 		;The resolution in use only changes in ResolveStartDisplay and ApplyDisplayMode
-		set_scrx_c=Int(ReadLine(stream))
-		set_scry_c=Int(ReadLine(stream))
-		set_scrbit_c=32:ReadLine(stream)
-		set_viewrange=ReadLine(stream)
-		set_terrain=ReadLine(stream)
-		set_water=ReadLine(stream)
-		set_sky=ReadLine(stream)
-		set_effects=ReadLine(stream)
-		set_musicvolume#=ReadLine(stream)
-		set_fxvolume#=ReadLine(stream)
-		set_grass=ReadLine(stream)
-		set_2dfx=ReadLine(stream)
-		set_lightfx=ReadLine(stream)
-		set_windsway=ReadLine(stream)
-		set_name$=ReadLine(stream)
-		set_serverport=ReadLine(stream)
-		set_fog=ReadLine(stream)
-		set_hwmultitex=ReadLine(stream)
-		set_mb=ReadLine(stream)
-		set_mb_alpha#=ReadLine(stream)
+		setScrxC=Int(ReadLine(stream))
+		setScryC=Int(ReadLine(stream))
+		setScrbitC=32:ReadLine(stream)
+		setViewrange=ReadLine(stream)
+		setTerrain=ReadLine(stream)
+		setWater=ReadLine(stream)
+		setSky=ReadLine(stream)
+		setEffects=ReadLine(stream)
+		setMusicvolume#=ReadLine(stream)
+		setFxvolume#=ReadLine(stream)
+		setGrass=ReadLine(stream)
+		set2Dfx=ReadLine(stream)
+		setLightfx=ReadLine(stream)
+		setWindsway=ReadLine(stream)
+		setName$=ReadLine(stream)
+		setServerPort=ReadLine(stream)
+		setFog=ReadLine(stream)
+		setHwmultitex=ReadLine(stream)
+		setMb=ReadLine(stream)
+		setMbAlpha#=ReadLine(stream)
 		;Added by Stranded 2.5; older files end before it and get fullscreen
 		windowModeChoice=Int(ReadLine(stream))
 		If Not IsWindowMode(windowModeChoice) Then windowModeChoice=WINDOW_MODE_FULLSCREEN
@@ -93,74 +93,74 @@ Function load_settings()
 	;Setup
 	
 	;Viewrange
-	Select set_viewrange
-		Case 0 set_viewfac#=0.5
-		Case 1 set_viewfac#=1.0
-		Case 2 set_viewfac#=1.5
-		Case 3 set_viewfac#=2.5
-		Case 4 set_viewfac#=4.0
-		Default set_viewfac#=1.5
+	Select setViewrange
+		Case 0 setViewfac#=0.5
+		Case 1 setViewfac#=1.0
+		Case 2 setViewfac#=1.5
+		Case 3 setViewfac#=2.5
+		Case 4 setViewfac#=4.0
+		Default setViewfac#=1.5
 	End Select
 	
 	;Motion Blur
-	If mb_sprite<>0 Then
-		EntityAlpha mb_sprite,set_mb_alpha#
-		If set_mb_alpha#>Cpeakblur# Then EntityAlpha mb_sprite,Cpeakblur#
+	If mbSprite<>0 Then
+		EntityAlpha mbSprite,setMbAlpha#
+		If setMbAlpha#>PEAKBLUR# Then EntityAlpha mbSprite,PEAKBLUR#
 	EndIf
 	
 End Function
 
-load_settings()
+LoadSettings()
 
 
 ;### Save Settings
-Function save_settings()
+Function SaveSettings()
 	;Controls
 	Local stream=WriteFile(SettingsPath$("controls.cfg"))
 	If stream=0 Then RuntimeError("Unable to write "+SettingsPath$("controls.cfg"))
-	WriteLine(stream,"### "+set_moddir$+" Control Settings (Warning: Editing this File may cause Errors)")
+	WriteLine(stream,"### "+setModDir$+" Control Settings (Warning: Editing this File may cause Errors)")
 	For i=0 To 20
-		WriteShort(stream,in_keys(i))
+		WriteShort(stream,inKeys(i))
 	Next
-	WriteFloat(stream,set_msens#)
-	WriteByte(stream,set_minvert+128)
-	WriteByte(stream,set_msmooth)
+	WriteFloat(stream,setMsens#)
+	WriteByte(stream,setMinvert+128)
+	WriteByte(stream,setMsmooth)
 	CloseFile(stream)
 	;Scriptcontrols
-	If game_scriptkeys>0 Then
+	If gameScriptkeys>0 Then
 		stream=WriteFile(SettingsPath$("scriptcontrols.cfg"))
 		If stream=0 Then RuntimeError("Unable to write "+SettingsPath$("scriptcontrols.cfg"))
-		WriteLine(stream,"### "+set_moddir$+" Script Control Settings (Warning: Editing this File may cause Errors)")
+		WriteLine(stream,"### "+setModDir$+" Script Control Settings (Warning: Editing this File may cause Errors)")
 		For i=0 To 20
-			WriteShort(stream,game_scriptkey(i))
+			WriteShort(stream,gameScriptkey(i))
 		Next
 		CloseFile(stream)
 	EndIf
 	;Settings
 	stream=WriteFile(SettingsPath$("settings.cfg"))
 	If stream=0 Then RuntimeError("Unable to write "+SettingsPath$("settings.cfg"))
-	WriteLine(stream,"### "+set_moddir$+" Settings (Warning: Editing this File may cause Errors)")
-	WriteLine(stream,set_scrx_c)
-	WriteLine(stream,set_scry_c)
-	WriteLine(stream,set_scrbit_c)
-	WriteLine(stream,set_viewrange)
-	WriteLine(stream,set_terrain)
-	WriteLine(stream,set_water)
-	WriteLine(stream,set_sky)
-	WriteLine(stream,set_effects)
-	WriteLine(stream,set_musicvolume#)
-	WriteLine(stream,set_fxvolume#)
-	WriteLine(stream,set_grass)
-	WriteLine(stream,set_2dfx)
-	WriteLine(stream,set_lightfx)
-	WriteLine(stream,set_windsway)
-	set_name$=mp_checkname(set_name$,0)
-	WriteLine(stream,set_name$)
-	WriteLine(stream,set_serverport)
-	WriteLine(stream,set_fog)
-	WriteLine(stream,set_hwmultitex)
-	WriteLine(stream,set_mb)
-	WriteLine(stream,set_mb_alpha#)
+	WriteLine(stream,"### "+setModDir$+" Settings (Warning: Editing this File may cause Errors)")
+	WriteLine(stream,setScrxC)
+	WriteLine(stream,setScryC)
+	WriteLine(stream,setScrbitC)
+	WriteLine(stream,setViewrange)
+	WriteLine(stream,setTerrain)
+	WriteLine(stream,setWater)
+	WriteLine(stream,setSky)
+	WriteLine(stream,setEffects)
+	WriteLine(stream,setMusicvolume#)
+	WriteLine(stream,setFxvolume#)
+	WriteLine(stream,setGrass)
+	WriteLine(stream,set2Dfx)
+	WriteLine(stream,setLightfx)
+	WriteLine(stream,setWindsway)
+	setName$=MPCheckname(setName$,0)
+	WriteLine(stream,setName$)
+	WriteLine(stream,setServerPort)
+	WriteLine(stream,setFog)
+	WriteLine(stream,setHwmultitex)
+	WriteLine(stream,setMb)
+	WriteLine(stream,setMbAlpha#)
 	WriteLine(stream,windowModeChoice)
 	WriteLine(stream,transparencyQuality)
 	CloseFile(stream)
@@ -170,28 +170,28 @@ Function save_settings()
 	;Order Independent Transparency: applied before the next frame (PostFxBegin)
 	
 	;Viewrange
-	Select set_viewrange
-		Case 0 set_viewfac#=0.5
-		Case 1 set_viewfac#=1.
-		Case 2 set_viewfac#=1.5
-		Case 3 set_viewfac#=2.
-		Case 4 set_viewfac#=2.5
-		Default set_viewfac#=1.5
+	Select setViewrange
+		Case 0 setViewfac#=0.5
+		Case 1 setViewfac#=1.
+		Case 2 setViewfac#=1.5
+		Case 3 setViewfac#=2.
+		Case 4 setViewfac#=2.5
+		Default setViewfac#=1.5
 	End Select
 	
 	;Motion Blur
-	If mb_sprite<>0 Then
-		EntityAlpha mb_sprite,set_mb_alpha#
-		If set_mb_alpha#>Cpeakblur# Then EntityAlpha mb_sprite,Cpeakblur#
+	If mbSprite<>0 Then
+		EntityAlpha mbSprite,setMbAlpha#
+		If setMbAlpha#>PEAKBLUR# Then EntityAlpha mbSprite,PEAKBLUR#
 	EndIf
 	
 	;Water
-	e_environment_setup_water()
+	EEnvironmentSetupWater()
 	
 	;Grass
-	grass_map()
-	grass_heightmap()
-	grass_x=-2147483648
-	grass_y=-2147483648
-	grass_spread()
+	GrassMap()
+	GrassHeightmap()
+	grassX=-2147483648
+	grassY=-2147483648
+	GrassSpread()
 End Function

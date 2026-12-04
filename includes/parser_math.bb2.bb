@@ -2,7 +2,7 @@
 
 
 ;### Parse Math String
-Function parse_math#(txt$)
+Function ParseMath#(txt$)
 	;Kill Whitespaces
 	txt$=Replace(txt$," ","")
 	;Scan (scans brackets and presence of math operators)
@@ -27,11 +27,11 @@ Function parse_math#(txt$)
 	If req=0 Then Return Float(txt$)
 	DebugLog ""
 	DebugLog "Parse Math: "+txt$
-	If bro<>brc Then parse_error("brackets")
+	If bro<>brc Then ParseError("brackets")
 	;No Brackets -> Simple Term Function
 	If bro=0 Then
 		;Calc
-		Return parse_math_st#(txt$)
+		Return ParseMathSt#(txt$)
 	;Brackets -> Split
 	Else
 		Local depth,maxdepth
@@ -75,7 +75,7 @@ Function parse_math#(txt$)
 			Local deepc$=Mid(txt$,brs,(bre+1)-brs)
 			;Replace
 			DebugLog "Bracket cont.: "+deepc$
-			Local deepv#=parse_math_st#(deepc$)
+			Local deepv#=ParseMathSt#(deepc$)
 			;Beginning - just replace
 			If brs-1=1 Then
 				txt$=Mid(txt$,Len(deepc$)+3,-1)
@@ -86,7 +86,7 @@ Function parse_math#(txt$)
 			EndIf
 		Wend
 		;Calc
-		Return parse_math_st#(txt$)
+		Return ParseMathSt#(txt$)
 	EndIf
 End Function
 
@@ -96,7 +96,7 @@ End Function
 
 
 ;### Final "Simple Term" Calculation (Used for Terms without brackets)
-Function parse_math_st#(txt$)
+Function ParseMathSt#(txt$)
 	DebugLog ""
 	DebugLog "Calc -> Term: "+txt$
 	Local l=Len(txt$)
@@ -105,33 +105,33 @@ Function parse_math_st#(txt$)
 	;Get Base
 	For i=1 To l
 		If i=1 And Mid(txt$,1,1)="-" Then i=2
-		If parse_math_op(Mid(txt$,i,3))>0 Or i=l Then
-			p_m_base#=Float(Mid(txt$,1,i))
-			If i=l Then Return p_m_base#
+		If ParseMathOp(Mid(txt$,i,3))>0 Or i=l Then
+			pMBase#=Float(Mid(txt$,1,i))
+			If i=l Then Return pMBase#
 			Exit
 		EndIf
 	Next
 	
 	;Extract Stuff
-	For Tpm.Tpm=Each Tpm
-		Delete Tpm
+	For tPm.TPm=Each TPm
+		Delete tPm
 	Next
 	Local pos
 	Local op			;Operators
 	Local ns,ne			;Number Start/Number End
 	Local number#		;Number
 	For i=(i-1) To l
-		op=parse_math_op(Mid(txt$,i,3))
+		op=ParseMathOp(Mid(txt$,i,3))
 		If op>0 Or i=l Then
 			;Determine Start
 			If ns=0 Then
 				;Set Start
 				ns=i
 				;If not at End
-				If i+Len(p_m_o$)<l Then
-					If parse_math_op(Mid(txt$,i+Len(p_m_o$),3))>0 Then
-						i=i+Len(p_m_o$)
-						If Mid(txt$,i,1)<>"-" Then parse_error("operators")
+				If i+Len(pMO$)<l Then
+					If ParseMathOp(Mid(txt$,i+Len(pMO$),3))>0 Then
+						i=i+Len(pMO$)
+						If Mid(txt$,i,1)<>"-" Then ParseError("operators")
 					EndIf
 				EndIf
 			;Determine End
@@ -140,20 +140,20 @@ Function parse_math_st#(txt$)
 				ne=i-1
 				If i=l Then ne=l
 				;Get Operator (and change Start in relation to its length)
-				parse_math_op(Mid(txt$,ns,3))
-				ns=ns+Len(p_m_o$)
+				ParseMathOp(Mid(txt$,ns,3))
+				ns=ns+Len(pMO$)
 				;Extract Value / Var
 				If Mid(txt$,ns,1)="$" Then
-					number#=Float(var_get$( Mid(txt$,ns+1,(ne+1)-(ns+1)) ))
+					number#=Float(VarGet$( Mid(txt$,ns+1,(ne+1)-(ns+1)) ))
 				Else
 					number#=Float( Mid(txt$,ns,(ne+1)-(ns)) )
 				EndIf
 				;Create Type
 				pos=pos+1
-				Tpm.Tpm=New Tpm
-				Tpm\pos=pos
-				Tpm\txt$=p_m_o$ ;Mid(txt$,ns,1)
-				Tpm\value#=number#
+				tPm.TPm=New TPm
+				tPm\pos=pos
+				tPm\txt$=pMO$ ;Mid(txt$,ns,1)
+				tPm\value#=number#
 				ns=0
 				;Exit on End
 				If i=l Then Exit
@@ -163,141 +163,141 @@ Function parse_math_st#(txt$)
 	Next
 	
 	;Calc
-	p_m_value#=p_m_base#
+	pMValue#=pMBase#
 	Local prev#
 	
 	;Calc for * and / Operators
-	For Tpm.Tpm=Each Tpm
-		Select Tpm\txt$
+	For tPm.TPm=Each TPm
+		Select tPm\txt$
 			Case "*"
-				prev#=parse_math_prev(Tpm\pos)
-				If p_m_basec=0 Then
-					DebugLog "Calc -> Operation: "+p_m_value#+"+"+prev#+"*"+Tpm\value#
-					p_m_value#=p_m_value#+(prev*Tpm\value#)
+				prev#=ParseMathPrev(tPm\pos)
+				If pMBasec=0 Then
+					DebugLog "Calc -> Operation: "+pMValue#+"+"+prev#+"*"+tPm\value#
+					pMValue#=pMValue#+(prev*tPm\value#)
 				Else
-					DebugLog "Calc -> Operation: "+p_m_value#+"*"+Tpm\value#
-					p_m_value#=(prev*Tpm\value#)
+					DebugLog "Calc -> Operation: "+pMValue#+"*"+tPm\value#
+					pMValue#=(prev*tPm\value#)
 				EndIf
-				Delete Tpm
+				Delete tPm
 			Case "/"
-				prev#=parse_math_prev(Tpm\pos)
-				If Tpm\value#=0 Then parse_error("zerodiv","'"+prev#+"/"+Tpm\value#+"'")
-				If p_m_basec=0 Then
-					DebugLog "Calc -> Operation: "+p_m_value#+"+"+prev#+"/"+Tpm\value#
-					p_m_value#=p_m_value#+(prev#/Tpm\value#)
+				prev#=ParseMathPrev(tPm\pos)
+				If tPm\value#=0 Then ParseError("zerodiv","'"+prev#+"/"+tPm\value#+"'")
+				If pMBasec=0 Then
+					DebugLog "Calc -> Operation: "+pMValue#+"+"+prev#+"/"+tPm\value#
+					pMValue#=pMValue#+(prev#/tPm\value#)
 				Else
-					DebugLog "Calc -> Operation: "+prev#+"/"+Tpm\value#
-					p_m_value#=(prev/Tpm\value#)
+					DebugLog "Calc -> Operation: "+prev#+"/"+tPm\value#
+					pMValue#=(prev/tPm\value#)
 				EndIf
-				Delete Tpm
+				Delete tPm
 		End Select
 	Next
 	
 	;Calc for + and - Operators
-	For Tpm.Tpm=Each Tpm
-		Select Tpm\txt$
+	For tPm.TPm=Each TPm
+		Select tPm\txt$
 			Case "+"
-				DebugLog "Calc -> Operation: "+p_m_value#+"+"+Tpm\value#
-				p_m_value#=p_m_value#+Tpm\value#
-				Delete Tpm
+				DebugLog "Calc -> Operation: "+pMValue#+"+"+tPm\value#
+				pMValue#=pMValue#+tPm\value#
+				Delete tPm
 			Case "-"
-				DebugLog "Calc -> Operation: "+p_m_value#+"-"+Tpm\value#
-				p_m_value#=p_m_value#-Tpm\value#
-				Delete Tpm
+				DebugLog "Calc -> Operation: "+pMValue#+"-"+tPm\value#
+				pMValue#=pMValue#-tPm\value#
+				Delete tPm
 		End Select
 	Next
 	
 	;Calc for logical Operators
-	For Tpm.Tpm=Each Tpm
-		Select Tpm\txt$
+	For tPm.TPm=Each TPm
+		Select tPm\txt$
 			Case "=="
-				DebugLog "Calc -> Operation: "+p_m_value#+" == "+Tpm\value#
-				If p_m_value#=Tpm\value# Then
-					p_m_value#=1
+				DebugLog "Calc -> Operation: "+pMValue#+" == "+tPm\value#
+				If pMValue#=tPm\value# Then
+					pMValue#=1
 				Else
-					p_m_value#=0
+					pMValue#=0
 				EndIf
-				Delete Tpm
+				Delete tPm
 			Case "!="
-				DebugLog "Calc -> Operation: "+p_m_value#+" != "+Tpm\value#
-				If p_m_value#<>Tpm\value# Then
-					p_m_value#=1
+				DebugLog "Calc -> Operation: "+pMValue#+" != "+tPm\value#
+				If pMValue#<>tPm\value# Then
+					pMValue#=1
 				Else
-					p_m_value#=0
+					pMValue#=0
 				EndIf
-				Delete Tpm
+				Delete tPm
 			Case ">"
-				DebugLog "Calc -> Operation: "+p_m_value#+" > "+Tpm\value#
-				If p_m_value#>Tpm\value# Then
-					p_m_value#=1
+				DebugLog "Calc -> Operation: "+pMValue#+" > "+tPm\value#
+				If pMValue#>tPm\value# Then
+					pMValue#=1
 				Else
-					p_m_value#=0
+					pMValue#=0
 				EndIf
-				Delete Tpm
+				Delete tPm
 			Case "<"
-				DebugLog "Calc -> Operation: "+p_m_value#+" < "+Tpm\value#
-				If p_m_value#>Tpm\value# Then
-					p_m_value#=1
+				DebugLog "Calc -> Operation: "+pMValue#+" < "+tPm\value#
+				If pMValue#>tPm\value# Then
+					pMValue#=1
 				Else
-					p_m_value#=0
+					pMValue#=0
 				EndIf	
-				Delete Tpm
+				Delete tPm
 			Case ">=","=>"
-				DebugLog "Calc -> Operation: "+p_m_value#+" >= "+Tpm\value#
-				If p_m_value#>=Tpm\value# Then
-					p_m_value#=1
+				DebugLog "Calc -> Operation: "+pMValue#+" >= "+tPm\value#
+				If pMValue#>=tPm\value# Then
+					pMValue#=1
 				Else
-					p_m_value#=0
+					pMValue#=0
 				EndIf
-				Delete Tpm
+				Delete tPm
 			Case "<=","=<"
-				DebugLog "Calc -> Operation: "+p_m_value#+" <= "+Tpm\value#
-				If p_m_value#<=Tpm\value# Then
-					p_m_value#=1
+				DebugLog "Calc -> Operation: "+pMValue#+" <= "+tPm\value#
+				If pMValue#<=tPm\value# Then
+					pMValue#=1
 				Else
-					p_m_value#=0
+					pMValue#=0
 				EndIf
-				Delete Tpm
+				Delete tPm
 			Case "&&","and"
-				DebugLog "Calc -> Operation: "+p_m_value#+" and "+Tpm\value#
-				If (p_m_value#>0) And (Tpm\value#>0) Then
-					p_m_value#=1
+				DebugLog "Calc -> Operation: "+pMValue#+" and "+tPm\value#
+				If (pMValue#>0) And (tPm\value#>0) Then
+					pMValue#=1
 				Else
-					p_m_value#=0
+					pMValue#=0
 				EndIf
-				Delete Tpm
+				Delete tPm
 			Case "||","or"
-				DebugLog "Calc -> Operation: "+p_m_value#+" or "+Tpm\value#
-				If (p_m_value#>0) Or (Tpm\value#>0) Then
-					p_m_value#=1
+				DebugLog "Calc -> Operation: "+pMValue#+" or "+tPm\value#
+				If (pMValue#>0) Or (tPm\value#>0) Then
+					pMValue#=1
 				Else
-					p_m_value#=0
+					pMValue#=0
 				EndIf
-				Delete Tpm
+				Delete tPm
 			Case "xor"
-				DebugLog "Calc -> Operation: "+p_m_value#+" xor "+Tpm\value#
-				If (p_m_value#>0) Xor (Tpm\value#>0) Then
-					p_m_value#=1
+				DebugLog "Calc -> Operation: "+pMValue#+" xor "+tPm\value#
+				If (pMValue#>0) Xor (tPm\value#>0) Then
+					pMValue#=1
 				Else
-					p_m_value#=0
+					pMValue#=0
 				EndIf
-				Delete Tpm	
+				Delete tPm	
 			Default
-				DebugLog "Calc -> Operation: UNKNOWN! '"+Tpm\txt$+"'"
+				DebugLog "Calc -> Operation: UNKNOWN! '"+tPm\txt$+"'"
 		End Select
 	Next
 	
 	;Return Value
-	DebugLog "Calc -> Result: "+p_m_value#
-	Return p_m_value#
+	DebugLog "Calc -> Result: "+pMValue#
+	Return pMValue#
 End Function
 
 
 ;### Is String an Operator?
-Function parse_math_op(txt$)
+Function ParseMathOp(txt$)
 	;Check Length 1
 	Local sub$=Left(txt$,1)
-	p_m_o$=sub$
+	pMO$=sub$
 	Select sub$
 		Case "+" Return 1
 		Case "-" Return 2
@@ -308,7 +308,7 @@ Function parse_math_op(txt$)
 	End Select
 	;Check Length 2
 	sub$=Left(txt$,2)
-	p_m_o$=sub$
+	pMO$=sub$
 	Select sub$
 		Case "==" Return 5
 		Case "!=" Return 5
@@ -322,32 +322,32 @@ Function parse_math_op(txt$)
 	End Select
 	;Check Length 3
 	sub$=Left(txt$,3)
-	p_m_o$=sub$
+	pMO$=sub$
 	Select sub$
 		Case "and" Return 5
 		Case "xor" Return 5
 	End Select
 	;None
-	p_m_o$=""
+	pMO$=""
 	Return 0
 End Function
 
 ;### Prev. Tpm (Get previous part of a term for * or / and delete it)
-Function parse_math_prev(pos)
+Function ParseMathPrev(pos)
 	Local temp#
 	Local tpos=pos-1
 	;Use Sub Value 
-	For Tpm.Tpm=Each Tpm
-		If Tpm\typ=0 Then
-			If Tpm\pos=tpos Then
-				p_m_basec=0
-				temp#=Tpm\value#
-				Delete Tpm
+	For tPm.TPm=Each TPm
+		If tPm\typ=0 Then
+			If tPm\pos=tpos Then
+				pMBasec=0
+				temp#=tPm\value#
+				Delete tPm
 				Return temp#
 			EndIf
 		EndIf
 	Next
 	;Use Base Value
-	p_m_basec=1
-	Return p_m_value#
+	pMBasec=1
+	Return pMValue#
 End Function

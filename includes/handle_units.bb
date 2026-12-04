@@ -6,141 +6,141 @@
 
 
 ;### Set unit
-Function set_unit(id=-1,typ,x#,z#)
-	TCunit.Tunit=Null
+Function SetUnit(id=-1,typ,x#,z#)
+	tcUnit.TUnit=Null
 
 	;Invalid typ? Cancel
-	If Len(Dunit_name$(typ))=0 Then Return -1
+	If Len(dUnitName$(typ))=0 Then Return -1
 
 	;Add at End
 	If id=-1 Then
-		unit_serial=unit_serial+1
-		id=unit_serial
+		unitSerial=unitSerial+1
+		id=unitSerial
 	EndIf
 	
 	;Determine Terrain Y for Unit
-	Local y#=e_tery(x#,z#)+50.
+	Local y#=ETery(x#,z#)+50.
 	
 	;Create
-	Tunit.Tunit=New Tunit
-	Tunit\id=id
-	Tunit\typ=typ
+	tUnit.TUnit=New TUnit
+	tUnit\id=id
+	tUnit\typ=typ
 	
 	;Create Collision Pivot (Type:h, Local:ch)
 	Local ch
-	If set_debug Then
+	If setDebug Then
 		ch=CreateSphere(8,sceneRoot)
-		Tunit\h_pivot=0
+		tUnit\hPivot=0
 		EntityAlpha ch,0.1
-		ScaleEntity ch,Dunit_colxr#(typ),Dunit_colyr#(typ),Dunit_colxr#(typ)
+		ScaleEntity ch,dUnitColxr#(typ),dUnitColyr#(typ),dUnitColxr#(typ)
 		EntityBlend ch,3
 	Else
 		ch=CreatePivot(sceneRoot)
-		Tunit\h_pivot=1
+		tUnit\hPivot=1
 	EndIf
-	PositionEntity ch,x#,y#+Dunit_colyr#(typ),z#
-	If Dunit_col(typ)>0 Then
-		EntityType ch,Dunit_col(typ)
-		EntityRadius ch,Dunit_colxr#(typ),Dunit_colyr#(typ)	
+	PositionEntity ch,x#,y#+dUnitColyr#(typ),z#
+	If dUnitCol(typ)>0 Then
+		EntityType ch,dUnitCol(typ)
+		EntityRadius ch,dUnitColxr#(typ),dUnitColyr#(typ)	
 	EndIf
-	Tunit\h=ch
+	tUnit\h=ch
 	
 	;Create Model (Type:mh, Local:h)
-	Local h=CopyEntity(Dunit_modelh(typ),sceneRoot)
+	Local h=CopyEntity(dUnitModelh(typ),sceneRoot)
 	PositionEntity h,x#,y#,z#
-	Tunit\mh=h
+	tUnit\mh=h
 	
 	;Animate Model (in editor)
-	If m_section=Csection_editor
-		Animate h,2,Dunit_ani_move(typ,0),Dunit_ani_move(typ,1)
+	If mSection=SECTION_EDITOR
+		Animate h,2,dUnitAniMove(typ,0),dUnitAniMove(typ,1)
 	EndIf
 	
 	;Adjust
-	ScaleEntity h,Dunit_size#(typ,0),Dunit_size#(typ,1),Dunit_size#(typ,2)
-	EntityColor h,Dunit_color(typ,0),Dunit_color(typ,1),Dunit_color(typ,2)
-	If Dunit_fx(typ)<>0 Then EntityFX h,Dunit_fx(typ)
-	EntityAlpha h,Dunit_alpha#(typ)
+	ScaleEntity h,dUnitSize#(typ,0),dUnitSize#(typ,1),dUnitSize#(typ,2)
+	EntityColor h,dUnitColor(typ,0),dUnitColor(typ,1),dUnitColor(typ,2)
+	If dUnitFX(typ)<>0 Then EntityFX h,dUnitFX(typ)
+	EntityAlpha h,dUnitAlpha#(typ)
 	EntityDepthFade h,DEPTH_FADE_MODEL	;Soft edges for see-through units (transparency.bb)
-	If Dunit_shininess#(typ)>0.0 EntityShininess h,Dunit_shininess#(typ)
+	If dUnitShininess#(typ)>0.0 EntityShininess h,dUnitShininess#(typ)
 	
 	;Vehicle Model
-	If Dunit_behaviour(typ)>499 Then
-		If Dunit_behaviour(typ)<>502 Then
-			vh=CopyEntity(Dunit_modelh(typ),sceneRoot)
-			ScaleEntity vh,Dunit_size#(typ,0),Dunit_size#(typ,1),Dunit_size#(typ,2)
-			If set_debug=1 Then
+	If dUnitBehaviour(typ)>499 Then
+		If dUnitBehaviour(typ)<>502 Then
+			vh=CopyEntity(dUnitModelh(typ),sceneRoot)
+			ScaleEntity vh,dUnitSize#(typ,0),dUnitSize#(typ,1),dUnitSize#(typ,2)
+			If setDebug=1 Then
 				EntityAlpha vh,0.5
 				;If m_section=Csection_editor Then EntityAlpha vh,0.
 			Else
 				EntityAlpha vh,0.
 			EndIf
-			EntityType vh,Cworld_col
-			Tunit\vh=vh
+			EntityType vh,WORLD_COL
+			tUnit\vh=vh
 		EndIf
 	EndIf
 	
 	;Values
-	Tunit\health#=Dunit_health#(typ)
-	Tunit\health_max#=Dunit_health#(typ)
+	tUnit\health#=dUnitHealth#(typ)
+	tUnit\healthMax#=dUnitHealth#(typ)
 	;Tunit\hunger#=Dunit_store#(typ)
 	;Tunit\thirst#=Dunit_store#(typ)
 	;Tunit\exhaustion#=Dunit_store#(typ)
 	
 	;AI
-	Tunit\ai_cx#=x#
-	Tunit\ai_cz#=z#
-	Tunit\ai_ch=CreatePivot(sceneRoot)
+	tUnit\aiCx#=x#
+	tUnit\aiCz#=z#
+	tUnit\aiCh=CreatePivot(sceneRoot)
 	
 	;Parent
 	EntityParent h,ch
 	
 	;Position
-	Select Dunit_align(typ)
+	Select dUnitAlign(typ)
 		Case 0 TranslateEntity ch,0,-50.,0
-		Case 1 PositionEntity Tunit\h,x#,1+Dunit_colyr#(typ),z#
+		Case 1 PositionEntity tUnit\h,x#,1+dUnitColyr#(typ),z#
 	End Select
 	
 	;Pick
-	EntityPickMode Tunit\mh,2,1
+	EntityPickMode tUnit\mh,2,1
 		
 	;Region
-	RegionRefreshUnit(Tunit)
+	RegionRefreshUnit(tUnit)
 
 	;Event: on:create
-	If tmp_loading=0 Then
-		set_parsecache(Cclass_unit,Tunit\id,"create")
-		If Instr(Dunit_scriptk$(Tunit\typ),Chr$(166)+"create") Then
-			parse_task(Cclass_unit,Tunit\id,"create","",Dunit_script(Tunit\typ))
+	If tmpLoading=0 Then
+		SetParsecache(CLASS_UNIT,tUnit\id,"create")
+		If Instr(dUnitScriptk$(tUnit\typ),Chr$(166)+"create") Then
+			ParseTask(CLASS_UNIT,tUnit\id,"create","",dUnitScript(tUnit\typ))
 		EndIf
 	EndIf
 	
 	;Defvars
-	If tmp_loading=0 Then defvar_oncreate(Cclass_unit,id,typ)	
+	If tmpLoading=0 Then DefvarOncreate(CLASS_UNIT,id,typ)	
 	
 	;Okay
-	TCunit.Tunit=Tunit
+	tcUnit.TUnit=tUnit
 End Function
 
 
 ;### Get Unit ID by Handle
-Function get_unit(searchhandle,bycollisionpivot=0)
+Function GetUnit(searchhandle,bycollisionpivot=0)
 	;by Model Handle
 	If bycollisionpivot=0 Then
-		For Tunit.Tunit=Each Tunit
-			If Tunit\mh=searchhandle Then
-				TCunit.Tunit=Tunit
-				Return Tunit\id
+		For tUnit.TUnit=Each TUnit
+			If tUnit\mh=searchhandle Then
+				tcUnit.TUnit=tUnit
+				Return tUnit\id
 			EndIf
 		Next
 	;by Collision Pivot Handle
 	Else
-		For Tunit.Tunit=Each Tunit
-			If Tunit\h=searchhandle Then
-				TCunit.Tunit=Tunit
-				Return Tunit\id
-			ElseIf Tunit\vh=searchhandle Then
-				TCunit.Tunit=Tunit
-				Return Tunit\id
+		For tUnit.TUnit=Each TUnit
+			If tUnit\h=searchhandle Then
+				tcUnit.TUnit=tUnit
+				Return tUnit\id
+			ElseIf tUnit\vh=searchhandle Then
+				tcUnit.TUnit=tUnit
+				Return tUnit\id
 			EndIf
 		Next		
 	EndIf
@@ -149,11 +149,11 @@ End Function
 
 
 ;### Get Unit Collision Pivot Handle
-Function get_unitcp(searchhandle)
-	For Tunit.Tunit=Each Tunit
-		If Tunit\h=searchhandle Then
-			TCunit.Tunit=Tunit
-			Return Tunit\id
+Function GetUnitcp(searchhandle)
+	For tUnit.TUnit=Each TUnit
+		If tUnit\h=searchhandle Then
+			tcUnit.TUnit=tUnit
+			Return tUnit\id
 		EndIf
 	Next
 	Return -1
@@ -161,28 +161,28 @@ End Function
 
 
 ;### Set Unit Container
-Function con_unit(id)
-	For Tunit.Tunit=Each Tunit
-		If Tunit\id=id Then TCunit.Tunit=Tunit:Return 1
+Function ConUnit(id)
+	For tUnit.TUnit=Each TUnit
+		If tUnit\id=id Then tcUnit.TUnit=tUnit:Return 1
 	Next
 	Return 0
 End Function
 
 
 ;### Draw Unit
-Function draw_unit()
-	Tunit.Tunit=TCunit
-	If EntityInView(Tunit\h,cam) Then
+Function DrawUnit()
+	tUnit.TUnit=tcUnit
+	If EntityInView(tUnit\h,cam) Then
 		;Name
-		CameraProject(cam,EntityX(Tunit\h),EntityY(Tunit\h),EntityZ(Tunit\h))
-		bmpf_txt_c(UiProjectedX(),UiProjectedY()-60,"#"+Tunit\id+" "+Dunit_name$(Tunit\typ),Cbmpf_tiny)
-		bmpf_txt_c(UiProjectedX(),UiProjectedY()-30,Tunit\health+"|"+Tunit\health_max,Cbmpf_tiny)
+		CameraProject(cam,EntityX(tUnit\h),EntityY(tUnit\h),EntityZ(tUnit\h))
+		BmpfTxtC(UIProjectedX(),UIProjectedY()-60,"#"+tUnit\id+" "+dUnitName$(tUnit\typ),BMPF_TINY)
+		BmpfTxtC(UIProjectedX(),UIProjectedY()-30,tUnit\health+"|"+tUnit\healthMax,BMPF_TINY)
 		;Free Rotation and Position
 		If KeyHit(57) Then
 			found=0
-			For Tfrap.Tfrap=Each Tfrap
-				If Tfrap\parent_class=Cclass_unit Then
-					If Tfrap\parent_id=Tunit\id Then
+			For tFrap.TFrap=Each TFrap
+				If tFrap\parentClass=CLASS_UNIT Then
+					If tFrap\parentID=tUnit\id Then
 						found=1
 						Exit
 					EndIf
@@ -190,61 +190,61 @@ Function draw_unit()
 			Next
 			;New FRAP
 			If found=0 Then
-				Tfrap.Tfrap=New Tfrap
-				Tfrap\parent_class=Cclass_unit
-				Tfrap\parent_id=Tunit\id
-				Tfrap\y#=EntityY(Tunit\h)
-				Tfrap\pitch#=0.
-				Tfrap\roll#=0.
-				in_fraph=Tunit\h
+				tFrap.TFrap=New TFrap
+				tFrap\parentClass=CLASS_UNIT
+				tFrap\parentID=tUnit\id
+				tFrap\y#=EntityY(tUnit\h)
+				tFrap\pitch#=0.
+				tFrap\roll#=0.
+				inFraph=tUnit\h
 			;Existing FRAP
 			Else
-				in_fraph=Tunit\h
+				inFraph=tUnit\h
 			EndIf
 		EndIf
 		;Info
-		in_edoverinfo$=ss$(se$(197),Dunit_name$(Tunit\typ))
-		If KeyHit(211) Then free_unit(Tunit\id)
+		inEdoverinfo$=Ss$(se$(197),dUnitName$(tUnit\typ))
+		If KeyHit(211) Then FreeUnit(tUnit\id)
 	EndIf
 End Function
 
 ;### Draw Units Debug
-Function draw_units_debug()
-	For Tunit.Tunit=Each Tunit
-		If EntityInView(Tunit\h,cam) Then
-			If EntityDistance(Tunit\h,cam)<500 Then
+Function DrawUnitsDebug()
+	For tUnit.TUnit=Each TUnit
+		If EntityInView(tUnit\h,cam) Then
+			If EntityDistance(tUnit\h,cam)<500 Then
 				;Position
-				CameraProject(cam,EntityX(Tunit\h),EntityY(Tunit\h),EntityZ(Tunit\h))
-				x=UiProjectedX()
-				y=UiProjectedY()	
+				CameraProject(cam,EntityX(tUnit\h),EntityY(tUnit\h),EntityZ(tUnit\h))
+				x=UIProjectedX()
+				y=UIProjectedY()	
 				;ID / Name
-				bmpf_txt_c(x,y-45,"#"+Tunit\id+" "+Dunit_name$(Tunit\typ),Cbmpf_tiny)
+				BmpfTxtC(x,y-45,"#"+tUnit\id+" "+dUnitName$(tUnit\typ),BMPF_TINY)
 				;AI
-				bmpf_txt_c(x,y-35,ai_modetxt$(Tunit\ai_mode),Cbmpf_tiny)
+				BmpfTxtC(x,y-35,AIModetxt$(tUnit\aiMode),BMPF_TINY)
 			EndIf
 		EndIf
 	Next
 End Function
 
 ;### Use Unit
-Function use_unit(id)
-	For Tunit.Tunit=Each Tunit
-		If Tunit\id=id Then
+Function UseUnit(id)
+	For tUnit.TUnit=Each TUnit
+		If tUnit\id=id Then
 		
 			;Event: on:use
-			p_skipevent=0
-			set_parsecache(Cclass_unit,Tunit\id,"use")
-			If Instr(Dunit_scriptk$(Tunit\typ),Chr$(166)+"use") Then
-				parse_task(Cclass_unit,Tunit\id,"use","",Dunit_script(Tunit\typ))
+			pSkipevent=0
+			SetParsecache(CLASS_UNIT,tUnit\id,"use")
+			If Instr(dUnitScriptk$(tUnit\typ),Chr$(166)+"use") Then
+				ParseTask(CLASS_UNIT,tUnit\id,"use","",dUnitScript(tUnit\typ))
 			EndIf
-			parse_sel(Cclass_unit,Tunit\id,"use")
+			ParseSel(CLASS_UNIT,tUnit\id,"use")
 			
 			;Behaviour based Actions / Looting
-			If p_skipevent=0 Then
-				If Handle(Tunit)<>0 Then
+			If pSkipevent=0 Then
+				If Handle(tUnit)<>0 Then
 					;Loot when dead
-					If Tunit\health#<=0. Then
-						if_exchange(Cclass_unit,id)
+					If tUnit\health#<=0. Then
+						IfExchange(CLASS_UNIT,id)
 					EndIf
 				EndIf
 			EndIf
@@ -257,18 +257,18 @@ End Function
 
 
 ;### Free unit
-Function free_unit(id,update=1,childs=1)
-	For Tunit.Tunit=Each Tunit
-		If Tunit\id=id Then
+Function FreeUnit(id,update=1,childs=1)
+	For tUnit.TUnit=Each TUnit
+		If tUnit\id=id Then
 			;Childs
-			If childs Then free_childs(Cclass_unit,id)
+			If childs Then FreeChilds(CLASS_UNIT,id)
 			;Chan
-			If Tunit\chan<>0 Then StopChannel Tunit\chan
+			If tUnit\chan<>0 Then StopChannel tUnit\chan
 			;Delete
-			If Tunit\h<>0 Then FreeEntity Tunit\h
-			If Tunit\vh<>0 Then FreeEntity Tunit\vh
-			RegionDetachUnit(Tunit)
-			Delete Tunit
+			If tUnit\h<>0 Then FreeEntity tUnit\h
+			If tUnit\vh<>0 Then FreeEntity tUnit\vh
+			RegionDetachUnit(tUnit)
+			Delete tUnit
 			;Ok
 			Return 1
 		EndIf
@@ -286,56 +286,56 @@ End Function
 
 
 ;### Determine Serial Peak
-Function serialpeak_unit()
+Function SerialpeakUnit()
 	Local peak=99
-	For Tunit.Tunit=Each Tunit
-		If Tunit\id>peak Then peak=Tunit\id
+	For tUnit.TUnit=Each TUnit
+		If tUnit\id>peak Then peak=tUnit\id
 	Next
-	unit_serial=peak
+	unitSerial=peak
 End Function
 
 
 ;### Hurt Unit
-Function hurt_unit(damage#,kill=0,pickcords=0)
+Function HurtUnit(damage#,kill=0,pickcords=0)
 	;Decrase Health
-	If get_state(Cstate_invulnerability,Cclass_unit,TCunit\id)=0 Then
-		TCunit\health#=TCunit\health#-damage#
-		If TCunit\health_max#<=0 Then
-			TCunit\health#=0
+	If GetState(STATE_INVULNERABILITY,CLASS_UNIT,tcUnit\id)=0 Then
+		tcUnit\health#=tcUnit\health#-damage#
+		If tcUnit\healthMax#<=0 Then
+			tcUnit\health#=0
 		EndIf
 		;Player Hit Sound
-		If TCunit\id=g_player Then
-			If TCunit\health#>0 Then
+		If tcUnit\id=gPlayer Then
+			If tcUnit\health#>0 Then
 				If Rand(5)<>2 Then
-					sfx_emit(sfx_humanhit(Rand(0,4)),TCunit\h)
+					SFXEmit(sfxHumanhit(Rand(0,4)),tcUnit\h)
 				EndIf
 			EndIf
 		EndIf
 	EndIf
 	If pickcords=1 Then
-		material_fx(in_px#,in_py#,in_pz#,Dunit_mat(TCunit\typ))
+		MaterialFX(inPx#,inPy#,inPz#,dUnitMat(tcUnit\typ))
 	ElseIf pickcords=0
-		material_fx(EntityX(TCunit\h),EntityY(TCunit\h)+Dunit_eyes#(TCunit\typ),EntityZ(TCunit\h),Dunit_mat(TCunit\typ))
+		MaterialFX(EntityX(tcUnit\h),EntityY(tcUnit\h)+dUnitEyes#(tcUnit\typ),EntityZ(tcUnit\h),dUnitMat(tcUnit\typ))
 	EndIf
 	;Player? Redscreen
-	If TCunit\id=g_player Then
-		p_add(0,0,0,Cp_flash,0.06,0.75)
-		EntityColor TCp\h,255,0,0
+	If tcUnit\id=gPlayer Then
+		PAdd(0,0,0,P_FLASH,0.06,0.75)
+		EntityColor tcP\h,255,0,0
 	EndIf
 	;Kill?
-	If TCunit\health#<=0 Or kill=1 Then
-		kill_unit()
+	If tcUnit\health#<=0 Or kill=1 Then
+		KillUnit()
 		Return 2
 	;AI Reaction on Hit!
 	Else
-		If TCunit\health_max#>0 Then
-			If TCunit\health#>0 Then
+		If tcUnit\healthMax#>0 Then
+			If tcUnit\health#>0 Then
 				;Action
 				Local action=0
 				;0 - none
 				;1 - attack
 				;2 - flee
-				Select Dunit_behaviour(TCunit\typ)
+				Select dUnitBehaviour(tcUnit\typ)
 					Case 1 action=2
 					Case 2 action=1
 					Case 7 action=2
@@ -352,14 +352,14 @@ Function hurt_unit(damage#,kill=0,pickcords=0)
 				If action<>0 Then
 					;attack
 					If action=1 Then
-						If TCunit\ai_mode<>ai_hunt And TCunit\ai_mode<>ai_attack Then
-							ai_mode(ai_hunt,15000)
+						If tcUnit\aiMode<>AI_HUNT And tcUnit\aiMode<>AI_ATTACK Then
+							AIMode(AI_HUNT,15000)
 						EndIf
 					;flee
 					ElseIf action=2 Then
-						ai_mode(ai_flee,10000)
-						TCunit\ai_target_class=Cclass_unit
-						TCunit\ai_target_id=g_player
+						AIMode(AI_FLEE,10000)
+						tcUnit\aiTargetClass=CLASS_UNIT
+						tcUnit\aiTargetID=gPlayer
 					EndIf
 				EndIf
 			EndIf
@@ -370,74 +370,74 @@ End Function
 
 
 ;### Change Health
-Function health_unit(change#)
-	TCunit\health#=TCunit\health#+change#
-	If TCunit\health#>TCunit\health_max# Then TCunit\health#=TCunit\health_max#
+Function HealthUnit(change#)
+	tcUnit\health#=tcUnit\health#+change#
+	If tcUnit\health#>tcUnit\healthMax# Then tcUnit\health#=tcUnit\healthMax#
 	;Kill?
-	If TCunit\health#<=0
-		kill_unit()
+	If tcUnit\health#<=0
+		KillUnit()
 	EndIf
 End Function
 
 
 ;### Kill Unit
-Function kill_unit()
+Function KillUnit()
 	;Health 0
-	Tkill.Tunit=TCunit
-	TCunit\health#=0
-	If TCunit\health_max#>0. Then
+	tKill.TUnit=tcUnit
+	tcUnit\health#=0
+	If tcUnit\healthMax#>0. Then
 		;Set State to "killed" by setting health_max to 0
-		Tkill\health_max#=0
-		Tkill\health#=0
+		tKill\healthMax#=0
+		tKill\health#=0
 		;Spawn Items
-		spawn_unit_items(TCunit\id,TCunit\typ)
+		SpawnUnitItems(tcUnit\id,tcUnit\typ)
 		;Event: on:kill
-		set_parsecache(Cclass_unit,TCunit\id,"kill")
-		If Instr(Dunit_scriptk$(TCunit\typ),Chr$(166)+"kill") Then
-			parse_task(Cclass_unit,TCunit\id,"kill","",Dunit_script(TCunit\typ))
+		SetParsecache(CLASS_UNIT,tcUnit\id,"kill")
+		If Instr(dUnitScriptk$(tcUnit\typ),Chr$(166)+"kill") Then
+			ParseTask(CLASS_UNIT,tcUnit\id,"kill","",dUnitScript(tcUnit\typ))
 			;parse_sel(Cclass_unit,TCunit\id,"kill")
 		EndIf
 		;Temp Stuff (Tpkill for Parser)
-		tmp_killclass=Cclass_unit
-		tmp_killid=Tkill\id
-		Local tmp_killpivot=CreatePivot()
-		If Tkill\h<>0 Then
-			PositionEntity tmp_killpivot,EntityX(Tkill\h),EntityY(Tkill\h),EntityZ(Tkill\h)
-			RotateEntity tmp_killpivot,EntityPitch(Tkill\h),EntityYaw(Tkill\h),EntityRoll(Tkill\h)
+		tmpKillclass=CLASS_UNIT
+		tmpKillid=tKill\id
+		Local tmpKillpivot=CreatePivot()
+		If tKill\h<>0 Then
+			PositionEntity tmpKillpivot,EntityX(tKill\h),EntityY(tKill\h),EntityZ(tKill\h)
+			RotateEntity tmpKillpivot,EntityPitch(tKill\h),EntityYaw(tKill\h),EntityRoll(tKill\h)
 		EndIf
-		tmp_killmodel=tmp_killpivot
-		parse_kill_add(tmp_killclass,tmp_killid,tmp_killmodel)
+		tmpKillmodel=tmpKillpivot
+		ParseKillAdd(tmpKillclass,tmpKillid,tmpKillmodel)
 		;Play Death Animation
-		If Handle(Tkill)<>0 Then
-			Tkill\freeze=0
-			If Tkill\ani<>Dunit_ani_die(Tkill\typ,1) Then
-				Tkill\ani=Dunit_ani_die(Tkill\typ,1)
-				Animate Tkill\mh,3,Dunit_ani_die(Tkill\typ,0),Dunit_ani_die(Tkill\typ,1)
+		If Handle(tKill)<>0 Then
+			tKill\freeze=0
+			If tKill\ani<>dUnitAniDie(tKill\typ,1) Then
+				tKill\ani=dUnitAniDie(tKill\typ,1)
+				Animate tKill\mh,3,dUnitAniDie(tKill\typ,0),dUnitAniDie(tKill\typ,1)
 				;SFX
-				play_soundset(Dunit_sfx(Tkill\typ),snd_die,Tkill\h)
+				PlaySoundset(dUnitSFX(tKill\typ),SND_DIE,tKill\h)
 			EndIf
 			;Health Max
-			Tkill\health_max#=0
+			tKill\healthMax#=0
 		EndIf
-		tmp_kill=1
+		tmpKill=1
 	EndIf
-	If Handle(Tkill)<>0 Then
+	If Handle(tKill)<>0 Then
 		;Modify Collision
-		EntityType Tkill\h,0
-		EntityPickMode Tkill\mh,2,1
+		EntityType tKill\h,0
+		EntityPickMode tKill\mh,2,1
 		;States
-		For Tstate.Tstate=Each Tstate
-			If Tstate\parent_class=Cclass_unit Then
-				If Tstate\parent_id=Tkill\id Then
-					free_state(Tstate\typ,Cclass_unit,Tkill\id)
+		For tState.TState=Each TState
+			If tState\parentClass=CLASS_UNIT Then
+				If tState\parentID=tKill\id Then
+					FreeState(tState\typ,CLASS_UNIT,tKill\id)
 				EndIf
 			EndIf
 		Next
 		;Unit Paths
-		up_free(Tkill\id)
+		UpFree(tKill\id)
 		;Player
-		If Tkill\id=g_player Then
-			g_player_dead=1
+		If tKill\id=gPlayer Then
+			gPlayerDead=1
 		EndIf
 		
 		;p_fragment(Tkill\mh)
@@ -446,33 +446,33 @@ End Function
 	
 
 ;### Check Values
-Function unit_values()
+Function UnitValues()
 	;Max Health
-	If TCunit\health_max#<0 Then TCunit\health_max#=0.
+	If tcUnit\healthMax#<0 Then tcUnit\healthMax#=0.
 	;Health
-	If TCunit\health#<=0 Then TCunit\health#=0
-	If TCunit\health#>TCunit\health_max# Then TCunit\health#=TCunit\health_max#
+	If tcUnit\health#<=0 Then tcUnit\health#=0
+	If tcUnit\health#>tcUnit\healthMax# Then tcUnit\health#=tcUnit\healthMax#
 	;Hunger
-	If TCunit\hunger#>Dunit_store#(TCunit\typ) Then TCunit\hunger#=Dunit_store#(TCunit\typ)
-	If TCunit\hunger#<0 Then TCunit\hunger#=0
+	If tcUnit\hunger#>dUnitStore#(tcUnit\typ) Then tcUnit\hunger#=dUnitStore#(tcUnit\typ)
+	If tcUnit\hunger#<0 Then tcUnit\hunger#=0
 	;Thirst
-	If TCunit\thirst#>Dunit_store#(TCunit\typ) Then TCunit\thirst#=Dunit_store#(TCunit\typ)
-	If TCunit\thirst#<0 Then TCunit\thirst#=0
+	If tcUnit\thirst#>dUnitStore#(tcUnit\typ) Then tcUnit\thirst#=dUnitStore#(tcUnit\typ)
+	If tcUnit\thirst#<0 Then tcUnit\thirst#=0
 	;Exhaustion
-	If TCunit\exhaustion#>Dunit_store#(TCunit\typ) Then TCunit\exhaustion#=Dunit_store#(TCunit\typ)
-	If TCunit\exhaustion#<0 Then TCunit\exhaustion#=0
+	If tcUnit\exhaustion#>dUnitStore#(tcUnit\typ) Then tcUnit\exhaustion#=dUnitStore#(tcUnit\typ)
+	If tcUnit\exhaustion#<0 Then tcUnit\exhaustion#=0
 End Function
 
 
 ;### Spawn Items at Unit
-Function spawn_unit_items(unitid,unittyp)
+Function SpawnUnitItems(unitid,unittyp)
 	;Spawn
-	For Tfind.Tfind=Each Tfind
-		If Tfind\class=Cclass_unit Then
-			If Tfind\parent=unittyp Then
-				id=set_item(-1,Tfind\typ,0,0,0,Tfind\max)
+	For tFind.TFind=Each TFind
+		If tFind\class=CLASS_UNIT Then
+			If tFind\parent=unittyp Then
+				id=SetItem(-1,tFind\typ,0,0,0,tFind\max)
 				If id<>0 Then
-					store_item(id,Cclass_unit,unitid)
+					StoreItem(id,CLASS_UNIT,unitid)
 				EndIf
 			EndIf
 		EndIf
@@ -481,16 +481,16 @@ End Function
 
 
 ;### Animate
-Function ani_unit(mode,speed#,seq,transition#=1.,override=0)
-	If TCunit\ani<>seq Or override=1 Then
-		TCunit\ani=seq
-		Animate TCunit\mh,mode,speed#,seq,transition#
+Function AniUnit(mode,speed#,seq,transition#=1.,override=0)
+	If tcUnit\ani<>seq Or override=1 Then
+		tcUnit\ani=seq
+		Animate tcUnit\mh,mode,speed#,seq,transition#
 	EndIf
 End Function
 
 
 ;### Position Unit
-Function pos_unit(unit.Tunit,x#,y#,z#)
+Function PosUnit(unit.TUnit,x#,y#,z#)
 	HideEntity unit\h
 	PositionEntity unit\h,x#,y#,z#								
 	ShowEntity unit\h
@@ -503,19 +503,19 @@ End Function
 
 
 ;### Frap Routine
-Function frap_unit()
-	Tunit.Tunit=TCunit
+Function FrapUnit()
+	tUnit.TUnit=tcUnit
 	
 	;Setup
-	Local h=Tunit\h
+	Local h=tUnit\h
 	Local size#=20.
 	Local piv=CreatePivot()
 	Local rx#=EntityX(h)
 	Local ry#=EntityY(h)
 	Local rz#=EntityZ(h)
 	CameraProject(cam,rx#,ry#,rz#)
-	Local rx2d=UiProjectedX()
-	Local ry2d=UiProjectedY()
+	Local rx2D=UIProjectedX()
+	Local ry2D=UIProjectedY()
 	Local px
 	Local py
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
@@ -523,53 +523,53 @@ Function frap_unit()
 	Local s#=0.25
 	Local shift=KeyDown(42)+KeyDown(54)
 	
-	If EntityInView(Tunit\h,cam) Then
+	If EntityInView(tUnit\h,cam) Then
 		
-		If rx2d>(in_editor_sidebar*210) Then
-			If ry2d>0 Then
+		If rx2D>(inEditorSidebar*210) Then
+			If ry2D>0 Then
 				
 				;(1) Red Pitch
-				UiColor 255,0,0
+				UIColor 255,0,0
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,size#,0,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
+				px=UIProjectedX()
+				py=UIProjectedY()
 				If px>210 Then
 					If py>0 Then
 				
-						UiLine rx2d,ry2d,px,py
-						UiDrawImage gfx_ex,px,py
+						UILine rx2D,ry2D,px,py
+						UIDrawImage gfxEx,px,py
 						
-						If in_frapdown=0 Then
-							If in_mx>px-5 Then
-								If in_my>py-5 Then
-									If in_mx<px+5 Then
-										If in_my<py+5 Then
-											UiDrawImage gfx_esel,px,py
-											If in_mdown(1) Then
-												in_mx=px
-												in_mxo=in_mx
-												in_my=py
-												in_myo=in_my
-												in_frapdown=1											
-												in_cursorf=2
-												MoveEntity h,Float(Float(in_mxs#+in_mys#)*s#),0,0
+						If inFrapdown=0 Then
+							If inMx>px-5 Then
+								If inMy>py-5 Then
+									If inMx<px+5 Then
+										If inMy<py+5 Then
+											UIDrawImage gfxEsel,px,py
+											If inMdown(1) Then
+												inMx=px
+												inMxo=inMx
+												inMy=py
+												inMyo=inMy
+												inFrapdown=1											
+												inCursorf=2
+												MoveEntity h,Float(Float(inMxs#+inMys#)*s#),0,0
 											EndIf
 										EndIf
 									EndIf
 								EndIf
 							EndIf
-						ElseIf in_frapdown=1 Then
-							UiDrawImage gfx_esel,px,py
-							If in_mdown(1) Then
-								in_mx=px
-								in_mxo=in_mx
-								in_my=py
-								in_myo=in_my
-								in_frapdown=1
-								in_cursorf=2
-								MoveEntity h,Float(Float(in_mxs#+in_mys#)*s#),0,0
+						ElseIf inFrapdown=1 Then
+							UIDrawImage gfxEsel,px,py
+							If inMdown(1) Then
+								inMx=px
+								inMxo=inMx
+								inMy=py
+								inMyo=inMy
+								inFrapdown=1
+								inCursorf=2
+								MoveEntity h,Float(Float(inMxs#+inMys#)*s#),0,0
 							EndIf
 						EndIf
 						
@@ -577,47 +577,47 @@ Function frap_unit()
 				EndIf
 					
 				;(2) Green Yaw
-				UiColor 0,255,0
+				UIColor 0,255,0
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,0,size#,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
-				If px>(in_editor_sidebar*210) Then
+				px=UIProjectedX()
+				py=UIProjectedY()
+				If px>(inEditorSidebar*210) Then
 					If py>0 Then
 				
-						UiLine rx2d,ry2d,px,py
-						UiDrawImage gfx_ey,px,py
+						UILine rx2D,ry2D,px,py
+						UIDrawImage gfxEy,px,py
 						
-						If in_frapdown=0 Then
-							If in_mx>px-5 Then
-								If in_my>py-5 Then
-									If in_mx<px+5 Then
-										If in_my<py+5 Then
-											UiDrawImage gfx_esel,px,py
-											If in_mdown(1) Then
-												in_mx=px
-												in_mxo=in_mx
-												in_my=py
-												in_myo=in_my
-												in_frapdown=2
-												in_cursorf=2
-												MoveEntity h,0,Float(Float(in_mxs#+in_mys#)*s#),0
+						If inFrapdown=0 Then
+							If inMx>px-5 Then
+								If inMy>py-5 Then
+									If inMx<px+5 Then
+										If inMy<py+5 Then
+											UIDrawImage gfxEsel,px,py
+											If inMdown(1) Then
+												inMx=px
+												inMxo=inMx
+												inMy=py
+												inMyo=inMy
+												inFrapdown=2
+												inCursorf=2
+												MoveEntity h,0,Float(Float(inMxs#+inMys#)*s#),0
 											EndIf
 										EndIf
 									EndIf
 								EndIf
 							EndIf
-						ElseIf in_frapdown=2 Then
-							UiDrawImage gfx_esel,px,py
-							If in_mdown(1) Then
-								in_mx=px
-								in_mxo=in_mx
-								in_my=py
-								in_myo=in_my
-								in_frapdown=2
-								in_cursorf=2
-								MoveEntity h,0,Float(Float(in_mxs#+in_mys#)*s#),0
+						ElseIf inFrapdown=2 Then
+							UIDrawImage gfxEsel,px,py
+							If inMdown(1) Then
+								inMx=px
+								inMxo=inMx
+								inMy=py
+								inMyo=inMy
+								inFrapdown=2
+								inCursorf=2
+								MoveEntity h,0,Float(Float(inMxs#+inMys#)*s#),0
 							EndIf
 						EndIf
 						
@@ -625,47 +625,47 @@ Function frap_unit()
 				EndIf
 				
 				;(3) Blue Roll
-				UiColor 0,0,255
+				UIColor 0,0,255
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,0,0,size#
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
-				If px>(in_editor_sidebar*210) Then
+				px=UIProjectedX()
+				py=UIProjectedY()
+				If px>(inEditorSidebar*210) Then
 					If py>0 Then
 						
-						UiLine rx2d,ry2d,px,py
-						UiDrawImage gfx_ez,px,py
+						UILine rx2D,ry2D,px,py
+						UIDrawImage gfxEz,px,py
 						
-						If in_frapdown=0 Then
-							If in_mx>px-5 Then
-								If in_my>py-5 Then
-									If in_mx<px+5 Then
-										If in_my<py+5 Then
-											UiDrawImage gfx_esel,px,py
-											If in_mdown(1) Then
-												in_mx=px
-												in_mxo=in_mx
-												in_my=py
-												in_myo=in_my
-												in_frapdown=3
-												in_cursorf=2
-												MoveEntity h,0,0,Float(Float(in_mxs#+in_mys#)*s#)
+						If inFrapdown=0 Then
+							If inMx>px-5 Then
+								If inMy>py-5 Then
+									If inMx<px+5 Then
+										If inMy<py+5 Then
+											UIDrawImage gfxEsel,px,py
+											If inMdown(1) Then
+												inMx=px
+												inMxo=inMx
+												inMy=py
+												inMyo=inMy
+												inFrapdown=3
+												inCursorf=2
+												MoveEntity h,0,0,Float(Float(inMxs#+inMys#)*s#)
 											EndIf
 										EndIf
 									EndIf
 								EndIf
 							EndIf
-						ElseIf in_frapdown=3 Then
-							UiDrawImage gfx_esel,px,py
-							If in_mdown(1) Then
-								in_mx=px
-								in_mxo=in_mx
-								in_my=py
-								in_myo=in_my
-								in_frapdown=3
-								in_cursorf=2
-								MoveEntity h,0,0,Float(Float(in_mxs#+in_mys#)*s#)
+						ElseIf inFrapdown=3 Then
+							UIDrawImage gfxEsel,px,py
+							If inMdown(1) Then
+								inMx=px
+								inMxo=inMx
+								inMy=py
+								inMyo=inMy
+								inFrapdown=3
+								inCursorf=2
+								MoveEntity h,0,0,Float(Float(inMxs#+inMys#)*s#)
 							EndIf	
 						EndIf
 						
@@ -673,28 +673,28 @@ Function frap_unit()
 				EndIf
 					
 				;(4) Green Center Position
-				px=rx2d
-				py=ry2d
-				UiDrawImage gfx_ey,px,py
+				px=rx2D
+				py=ry2D
+				UIDrawImage gfxEy,px,py
 				
-				If in_frapdown=0 Then
-					If in_mx>px-5 Then
-						If in_my>py-5 Then
-							If in_mx<px+5 Then
-								If in_my<py+5 Then
-									UiDrawImage gfx_esel,px,py
-									If in_mdown(1) Then
-										in_mx=px
-										in_mxo=in_mx
-										in_my=py
-										in_myo=in_my
-										in_frapdown=4
-										in_cursorf=2
-										TranslateEntity h,0,-in_mys#*s#,0
+				If inFrapdown=0 Then
+					If inMx>px-5 Then
+						If inMy>py-5 Then
+							If inMx<px+5 Then
+								If inMy<py+5 Then
+									UIDrawImage gfxEsel,px,py
+									If inMdown(1) Then
+										inMx=px
+										inMxo=inMx
+										inMy=py
+										inMyo=inMy
+										inFrapdown=4
+										inCursorf=2
+										TranslateEntity h,0,-inMys#*s#,0
 										mhp=CreatePivot()
 										PositionEntity mhp,EntityX(h),0,EntityZ(h)
 										RotateEntity mhp,0,EntityYaw(cam),0
-										MoveEntity mhp,-in_mxs#*s#,0,in_mzs#*s#
+										MoveEntity mhp,-inMxs#*s#,0,inMzs#*s#
 										PositionEntity h,EntityX(mhp),EntityY(h),EntityZ(mhp)
 										FreeEntity mhp
 									EndIf
@@ -702,43 +702,43 @@ Function frap_unit()
 							EndIf
 						EndIf
 					EndIf
-				ElseIf in_frapdown=4 Then
-					UiDrawImage gfx_esel,px,py
-					If in_mdown(1) Then
-						in_mx=px
-						in_mxo=in_mx
-						in_my=py
-						in_myo=in_my
-						in_frapdown=4
-						in_cursorf=2
-						TranslateEntity h,0,-in_mys#*s#,0
+				ElseIf inFrapdown=4 Then
+					UIDrawImage gfxEsel,px,py
+					If inMdown(1) Then
+						inMx=px
+						inMxo=inMx
+						inMy=py
+						inMyo=inMy
+						inFrapdown=4
+						inCursorf=2
+						TranslateEntity h,0,-inMys#*s#,0
 						mhp=CreatePivot()
 						PositionEntity mhp,EntityX(h),0,EntityZ(h)
 						RotateEntity mhp,0,EntityYaw(cam),0
-						MoveEntity mhp,-in_mxs#*s#,0,in_mzs#*s#
+						MoveEntity mhp,-inMxs#*s#,0,inMzs#*s#
 						PositionEntity h,EntityX(mhp),EntityY(h),EntityZ(mhp)
 						FreeEntity mhp
 					EndIf
 				EndIf
 				
 				;Name
-				If in_frapdown=0 Then
-					CameraProject(cam,EntityX(Tunit\h),EntityY(Tunit\h),EntityZ(Tunit\h))
-					bmpf_txt_c(UiProjectedX(),UiProjectedY()-30,"#"+Tunit\id+" "+Dunit_name$(Tunit\typ),Cbmpf_tiny)
+				If inFrapdown=0 Then
+					CameraProject(cam,EntityX(tUnit\h),EntityY(tUnit\h),EntityZ(tUnit\h))
+					BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tUnit\id+" "+dUnitName$(tUnit\typ),BMPF_TINY)
 				EndIf
 				
 				;Info
-				in_edoverinfo$=ss$(se$(197),Dunit_name$(Tunit\typ))
+				inEdoverinfo$=Ss$(se$(197),dUnitName$(tUnit\typ))
 				
 			EndIf
 		EndIf			
 	EndIf
 	
 	;Update FRAP Data
-	For Tfrap.Tfrap=Each Tfrap
-		If Tfrap\parent_class=Cclass_unit Then
-			If Tfrap\parent_id=Tunit\id Then
-				Tfrap\y#=EntityY(Tunit\h)
+	For tFrap.TFrap=Each TFrap
+		If tFrap\parentClass=CLASS_UNIT Then
+			If tFrap\parentID=tUnit\id Then
+				tFrap\y#=EntityY(tUnit\h)
 				;Tfrap\pitch#=EntityPitch(Tunit\h)
 				;Tfrap\roll#=EntityRoll(Tunit\h)
 				Exit
@@ -747,16 +747,16 @@ Function frap_unit()
 	Next
 				
 	;Free
-	If KeyHit(211) Then free_unit(Tunit\id):in_fraph=0
+	If KeyHit(211) Then FreeUnit(tUnit\id):inFraph=0
 		
 	;Leave FRAP Mode
-	If KeyHit(57) Then in_fraph=0
+	If KeyHit(57) Then inFraph=0
 		
 End Function
 
 
 ;(Un)Freeze
-Function freeze_unit(unit.Tunit,mode=1)
+Function FreezeUnit(unit.TUnit,mode=1)
 	If mode=1 Then
 		unit\freeze=1
 		unit\ani=0
@@ -768,20 +768,20 @@ End Function
 
 
 ;Calc Speed
-Function unit_speed#()
-	Local speed#=Dunit_speed#(TCunit\typ)
-	If TCunit\states=1 Then
-		For Tstate.Tstate=Each Tstate
-			If Tstate\typ<=Cstate_count Then
-				If Tstate\parent_class=Cclass_unit Then
-					If Tstate\parent_id=TCunit\id Then
-						If Dstate_a(Tstate\typ) Then
-							Select Tstate\typ
-								Case Cstate_frostbite speed#=speed#*0.5
-								Case Cstate_fracture speed#=speed#*0.5
-								Case Cstate_electroshock speed#=speed#*0.5
-								Case Cstate_bloodrush speed#=speed#*Tstate\value_f#
-								Case Cstate_speedmod speed#=Tstate\value_f# 
+Function UnitSpeed#()
+	Local speed#=dUnitSpeed#(tcUnit\typ)
+	If tcUnit\states=1 Then
+		For tState.TState=Each TState
+			If tState\typ<=STATE_COUNT_MAX Then
+				If tState\parentClass=CLASS_UNIT Then
+					If tState\parentID=tcUnit\id Then
+						If dStateA(tState\typ) Then
+							Select tState\typ
+								Case STATE_FROSTBITE speed#=speed#*0.5
+								Case STATE_FRACTURE speed#=speed#*0.5
+								Case STATE_ELECTROSHOCK speed#=speed#*0.5
+								Case STATE_BLOODRUSH speed#=speed#*tState\valueF#
+								Case STATE_SPEEDMOD speed#=tState\valueF# 
 							End Select
 						EndIf
 					EndIf
@@ -794,53 +794,53 @@ End Function
 
 
 ;Loadani
-Function unit_loadani(typ,f1,f2)
+Function UnitLoadani(typ,f1,f2)
 	;Exists?
-	For Tsani.Tsani=Each Tsani
-		If Tsani\typ=typ
-			If Tsani\f1=f1 Then
-				If Tsani\f2=f2 Then
+	For tSani.TSani=Each TSani
+		If tSani\typ=typ
+			If tSani\f1=f1 Then
+				If tSani\f2=f2 Then
 					Return 1
 				EndIf
 			EndIf
 		EndIf
 	Next
 	;Create New
-	If Dunit_modelh(typ)<>0 Then
-		Tsani.Tsani=New Tsani
-		Tsani\typ=typ
-		Tsani\f1=f1
-		Tsani\f2=f2
-		Tsani\h=ExtractAnimSeq(Dunit_modelh(typ),f1,f2)
-		If Tsani\h=0 Then
-			parse_error("Failed to load animation")
+	If dUnitModelh(typ)<>0 Then
+		tSani.TSani=New TSani
+		tSani\typ=typ
+		tSani\f1=f1
+		tSani\f2=f2
+		tSani\h=ExtractAnimSeq(dUnitModelh(typ),f1,f2)
+		If tSani\h=0 Then
+			ParseError("Failed to load animation")
 			Return 0
 		Else
 			Return 1
 		EndIf
 	Else
-		parse_error("Unit type '"+typ+"' does not exist - unable to load animation")
+		ParseError("Unit type '"+typ+"' does not exist - unable to load animation")
 		Return 0
 	EndIf
 End Function
 
 ;Scriptani
-Function unit_scriptani(id,f1,f2,speed#,mode=3)
-	con_add("animate unit "+id+" "+f1+" - "+f2+" speed "+speed#+" mode "+mode)
-	For Tunit.Tunit=Each Tunit
-		If Tunit\id=id Then
+Function UnitScriptani(id,f1,f2,speed#,mode=3)
+	ConAdd("animate unit "+id+" "+f1+" - "+f2+" speed "+speed#+" mode "+mode)
+	For tUnit.TUnit=Each TUnit
+		If tUnit\id=id Then
 			;Exists?
-			For Tsani.Tsani=Each Tsani
-				If Tsani\typ=Tunit\typ
-					If Tsani\f1=f1 Then
-						If Tsani\f2=f2 Then
-							If Tsani\h<>0 Then
-								Animate Tunit\mh,0
-								Tunit\ani=Tsani\h
-								Animate Tunit\mh,mode,speed#,Tsani\h,1.
-								Tunit\ai_mode=ai_sani
-								Tunit\ai_timer=gt+10000
-								con_add("existing sani")
+			For tSani.TSani=Each TSani
+				If tSani\typ=tUnit\typ
+					If tSani\f1=f1 Then
+						If tSani\f2=f2 Then
+							If tSani\h<>0 Then
+								Animate tUnit\mh,0
+								tUnit\ani=tSani\h
+								Animate tUnit\mh,mode,speed#,tSani\h,1.
+								tUnit\aiMode=AI_SANI
+								tUnit\aiTimer=gt+10000
+								ConAdd("existing sani")
 								Return 1
 							EndIf
 						EndIf
@@ -848,18 +848,18 @@ Function unit_scriptani(id,f1,f2,speed#,mode=3)
 				EndIf
 			Next
 			;Create
-			Tsani.Tsani=New Tsani
-			Tsani\typ=Tunit\typ
-			Tsani\f1=f1
-			Tsani\f2=f2
-			Tsani\h=ExtractAnimSeq(Dunit_modelh(Tunit\typ),f1,f2)
-			If Tsani\h<>0 Then
-				Animate Tunit\mh,0
-				Tunit\ani=Tsani\h
-				Animate Tunit\mh,mode,speed#,Tsani\h,1.
-				Tunit\ai_mode=ai_sani
-				Tunit\ai_timer=gt+10000
-				con_add("new sani")
+			tSani.TSani=New TSani
+			tSani\typ=tUnit\typ
+			tSani\f1=f1
+			tSani\f2=f2
+			tSani\h=ExtractAnimSeq(dUnitModelh(tUnit\typ),f1,f2)
+			If tSani\h<>0 Then
+				Animate tUnit\mh,0
+				tUnit\ani=tSani\h
+				Animate tUnit\mh,mode,speed#,tSani\h,1.
+				tUnit\aiMode=AI_SANI
+				tUnit\aiTimer=gt+10000
+				ConAdd("new sani")
 				Return 1
 			EndIf
 		EndIf
@@ -868,17 +868,17 @@ End Function
 
 
 ;Check Attack Line
-Function checkattackline()
-	If Dunit_eyes(TCunit\typ)=0 Then
+Function Checkattackline()
+	If dUnitEyes(tcUnit\typ)=0 Then
 		Return 1
 	Else
-		If g_cplayer<>Null Then
+		If gCplayer<>Null Then
 			Local p1=CreateCube()
-			PositionEntity p1,EntityX(TCunit\h),EntityY(TCunit\h)-Dunit_eyes(TCunit\typ),EntityZ(TCunit\h)
+			PositionEntity p1,EntityX(tcUnit\h),EntityY(tcUnit\h)-dUnitEyes(tcUnit\typ),EntityZ(tcUnit\h)
 			EntityPickMode p1,2,1
-			EntityPickMode TCunit\mh,0
-			v=EntityVisible(p1,g_cplayer\h)
-			EntityPickMode TCunit\mh,2,1
+			EntityPickMode tcUnit\mh,0
+			v=EntityVisible(p1,gCplayer\h)
+			EntityPickMode tcUnit\mh,2,1
 			FreeEntity p1
 			Return v
 		Else

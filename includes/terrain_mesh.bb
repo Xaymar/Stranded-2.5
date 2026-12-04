@@ -166,7 +166,7 @@ Function TerrainMeshBuildChunk(tm.TTerrainMesh,cx,cz)
 		surf=CreateSurface(h)
 		For z=z0 To z1
 			For x=x0 To x1
-				AddVertex(surf,Float((x-x0)*Cworld_size),0,Float((z-z0)*Cworld_size),Float(x),Float(f\cells-z))
+				AddVertex(surf,Float((x-x0)*WORLD_SIZE),0,Float((z-z0)*WORLD_SIZE),Float(x),Float(f\cells-z))
 			Next
 		Next
 		;Two triangles a cell, clockwise seen from above, along the diagonal the field uses
@@ -191,7 +191,7 @@ Function TerrainMeshBuildChunk(tm.TTerrainMesh,cx,cz)
 
 	;Heights and smooth normals (central differences, one-sided at the edges of the field)
 	Local hy#,hl#,hr#,hu#,hd#,nx#,nz#,inv#
-	Local slope#=Float(Cworld_height)/Float(2*Cworld_size)
+	Local slope#=Float(WORLD_HEIGHT)/Float(2*WORLD_SIZE)
 	v=0
 	For z=z0 To z1
 		For x=x0 To x1
@@ -203,7 +203,7 @@ Function TerrainMeshBuildChunk(tm.TTerrainMesh,cx,cz)
 			nx#=(hl#-hr#)*slope#
 			nz#=(hu#-hd#)*slope#
 			inv#=1./Sqr(nx#*nx#+1.+nz#*nz#)
-			VertexCoords(surf,v,Float((x-x0)*Cworld_size),(hy#-0.5)*Float(Cworld_height),Float((z-z0)*Cworld_size))
+			VertexCoords(surf,v,Float((x-x0)*WORLD_SIZE),(hy#-0.5)*Float(WORLD_HEIGHT),Float((z-z0)*WORLD_SIZE))
 			VertexNormal(surf,v,nx#*inv#,inv#,nz#*inv#)
 			v=v+1
 		Next

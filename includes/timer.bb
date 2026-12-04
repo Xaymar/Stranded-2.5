@@ -5,86 +5,86 @@
 ;############################################ TIMER
 
 ;### Timer add
-Function timer_add()
-	class$=param()									;Class
+Function TimerAdd()
+	class$=Param()									;Class
 	If class$="self" Or class$="-1" Or class="0" Then
 		classint=-1
 		If class="0" Then classint=0
 	Else
-		classint=parse_getclass(class$,0)
+		classint=ParseGetclass(class$,0)
 	EndIf
 	If classint<1 Then
 		If classint=-1 Then
-			classint=p_env_class
-			id=p_env_id
+			classint=pEnvClass
+			id=pEnvID
 		EndIf
 	Else
-		parse_comma(1)
-		id=param()									;ID
+		ParseComma(1)
+		id=Param()									;ID
 	EndIf
-	Ttimer.Ttimer=New Ttimer
-	Ttimer\parent_class=classint
-	Ttimer\parent_id=id
-	parse_comma(1)
-	Ttimer\duration=param()							;Duration
-	Ttimer\start=gt
+	tTimer.TTimer=New TTimer
+	tTimer\parentClass=classint
+	tTimer\parentID=id
+	ParseComma(1)
+	tTimer\duration=Param()							;Duration
+	tTimer\start=gt
 	
-	Ttimer\mode=1									;Mode
-	If parse_comma(0) Then
-		Ttimer\mode=param()
+	tTimer\mode=1									;Mode
+	If ParseComma(0) Then
+		tTimer\mode=Param()
 	EndIf
 	
-	If parse_comma(0) Then							;Source
-		source$=params()								
+	If ParseComma(0) Then							;Source
+		source$=Params()								
 		txt$=0
 		;Info as Source
 		If Int(source$)<>0 Then
-			For Tx.Tx=Each Tx
-				If Tx\parent_class=Cclass_info Then
-					If Tx\parent_id=Int(source$) Then
-						txt$=Tx\value$
-						Ttimer\typ=1
+			For tx.TX=Each TX
+				If tx\parentClass=CLASS_INFO Then
+					If tx\parentID=Int(source$) Then
+						txt$=tx\value$
+						tTimer\typ=1
 						Exit
 					EndIf
 				EndIf
 			Next
 		Else
 			If Instr(txt$,".")>0 Then
-				txt$=parse_loadscript$(source$)
-				Ttimer\typ=1
+				txt$=ParseLoadscript$(source$)
+				tTimer\typ=1
 			EndIf
 		EndIf
 		If txt$=0 Or txt$="" Then
 			txt$=source$
-			Ttimer\typ=0
+			tTimer\typ=0
 		EndIf
 	Else
 		txt$="timer"
-		Ttimer\typ=0
+		tTimer\typ=0
 	EndIf
-	Ttimer\scr$=txt$
+	tTimer\scr$=txt$
 	
 	;DebugLog "Timer "+Ttimer\duration+" ms @ "+Ttimer\parent_class+", "+Ttimer\parent_id+" typ: "+Ttimer\typ
 	
 	;Parent exists? Delete when not
-	If Ttimer\parent_class<>0 Then
-		If Not parent_con(classint,id) Then
-			parse_error("object",id)
-			Delete Ttimer
+	If tTimer\parentClass<>0 Then
+		If Not ParentCon(classint,id) Then
+			ParseError("object",id)
+			Delete tTimer
 		EndIf
 	EndIf
 End Function
 
 
 ;### Free Timer
-Function timer_free(parent_class,parent_id,mode$="")
-	For Ttimer.Ttimer=Each Ttimer
-		If Ttimer\parent_class=parent_class Then
-			If Ttimer\parent_id=parent_id Then
+Function TimerFree(parentClass,parentID,mode$="")
+	For tTimer.TTimer=Each TTimer
+		If tTimer\parentClass=parentClass Then
+			If tTimer\parentID=parentID Then
 				If mode$="" Then
-					Delete Ttimer
-				ElseIf Ttimer\scr$=mode$ Then
-					Delete Ttimer
+					Delete tTimer
+				ElseIf tTimer\scr$=mode$ Then
+					Delete tTimer
 				EndIf
 			EndIf
 		EndIf
@@ -92,11 +92,11 @@ Function timer_free(parent_class,parent_id,mode$="")
 End Function
 
 ;### Count Timers
-Function timer_count(parent_class,parent_id)
+Function TimerCount(parentClass,parentID)
 	Local c
-	For Ttimer.Ttimer=Each Ttimer
-		If Ttimer\parent_class=parent_class Then
-			If Ttimer\parent_id=parent_id Then
+	For tTimer.TTimer=Each TTimer
+		If tTimer\parentClass=parentClass Then
+			If tTimer\parentID=parentID Then
 				c=c+1
 			EndIf
 		EndIf
@@ -106,34 +106,34 @@ End Function
 
 
 ;### Timer Update
-Function timer_update()
-	For Ttimer.Ttimer=Each Ttimer
-		If gt-(Ttimer\start+Ttimer\duration)>0 Then
+Function TimerUpdate()
+	For tTimer.TTimer=Each TTimer
+		If gt-(tTimer\start+tTimer\duration)>0 Then
 			;Execute Timer
-			If Ttimer\typ=0 Then
+			If tTimer\typ=0 Then
 				;Event
-				If Ttimer\parent_class=0 Then
+				If tTimer\parentClass=0 Then
 					;Global Event
-					parse_globalevent(Ttimer\scr$,"triggerd by timer")
+					ParseGlobalevent(tTimer\scr$,"triggerd by timer")
 				Else
 					;Local Event
-					parse_emuevent(Ttimer\parent_class,Ttimer\parent_id,Ttimer\scr$,"triggered by timer")	
+					ParseEmuevent(tTimer\parentClass,tTimer\parentID,tTimer\scr$,"triggered by timer")	
 				EndIf
 			Else
 				;Script
-				parse_task(Ttimer\parent_class,Ttimer\parent_id,"timer","timer script",Ttimer\scr$)
+				ParseTask(tTimer\parentClass,tTimer\parentID,"timer","timer script",tTimer\scr$)
 			EndIf
 			
 			;Mode
-			Ttimer\mode=Ttimer\mode-1
+			tTimer\mode=tTimer\mode-1
 			
 			;Free or Reset?
-			If Ttimer\mode=0 Then
+			If tTimer\mode=0 Then
 				;Free Timer
-				Delete Ttimer
+				Delete tTimer
 			Else
 				;Reset Timer
-				Ttimer\start=gt
+				tTimer\start=gt
 			EndIf
 		EndIf
 	Next

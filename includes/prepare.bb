@@ -5,19 +5,19 @@
 ;############################################ Prepare
 
 ;Cache Viewrange
-Function prepare_cache_viewranges()
+Function PrepareCacheViewRanges()
 	Local maxObjects#=0,maxUnits#=0,maxItems#=0
-	For i=0 To Cobject_count
-		Dobject_afc(i)=(Dobject_autofade(i)*set_viewfac#)+300
-		If Len(Dobject_name$(i))>0 And Dobject_afc(i)>maxObjects# Then maxObjects#=Dobject_afc(i)
+	For i=0 To cObjectCount
+		dObjectAfc(i)=(dObjectAutofade(i)*setViewfac#)+300
+		If Len(dObjectName$(i))>0 And dObjectAfc(i)>maxObjects# Then maxObjects#=dObjectAfc(i)
 	Next
-	For i=0 To Cunit_count
-		Dunit_afc(i)=(Dunit_autofade(i)*set_viewfac#)+300
-		If Len(Dunit_name$(i))>0 And Dunit_afc(i)>maxUnits# Then maxUnits#=Dunit_afc(i)
+	For i=0 To cUnitCount
+		dUnitAfc(i)=(dUnitAutofade(i)*setViewfac#)+300
+		If Len(dUnitName$(i))>0 And dUnitAfc(i)>maxUnits# Then maxUnits#=dUnitAfc(i)
 	Next
-	For i=0 To Citem_count
-		Ditem_afc(i)=(Ditem_autofade(i)*set_viewfac#)+300
-		If Len(Ditem_name$(i))>0 And Ditem_afc(i)>maxItems# Then maxItems#=Ditem_afc(i)
+	For i=0 To cItemCount
+		dItemAfc(i)=(dItemAutofade(i)*setViewfac#)+300
+		If Len(dItemName$(i))>0 And dItemAfc(i)>maxItems# Then maxItems#=dItemAfc(i)
 	Next
 	;Regions that cull() has to look at around the camera
 	RegionsSetViewRanges(maxObjects#,maxUnits#,maxItems#)

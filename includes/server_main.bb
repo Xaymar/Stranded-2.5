@@ -100,7 +100,7 @@ Function ServerMain(modDir$,port,logFolder$)
 	sv\logOut=WriteFile("std:err")
 	sv\logFile=WriteFile(logFolder$+"server.log")
 
-	ServerLog(sv,"Stranded 2.5 server "+Cversion$+", mod '"+modDir$+"', BlitzLLVM "+SystemProperty("runtime"))
+	ServerLog(sv,"Stranded 2.5 server "+GAME_VERSION$+", mod '"+modDir$+"', BlitzLLVM "+SystemProperty("runtime"))
 
 	Local transport.TNetTransport=NetTransportUDP(port)
 	If transport=Null Then
@@ -133,4 +133,4 @@ Function ServerMain(modDir$,port,logFolder$)
 	End
 End Function
 
-If set_server Then ServerMain(set_moddir$,set_server_port,userFolders\cache$)
+If setServer Then ServerMain(setModDir$,setServerListenPort,userFolders\cache$)

@@ -7,66 +7,66 @@
 ;############################################ SYSTEM GFX
 
 ;### Buttons
-Dim gfx_bigbutton(1)
-gfx_bigbutton(0)=load_image("sys\gfx\bigbutton.webp")
-gfx_bigbutton(1)=load_image("sys\gfx\bigbutton_over.webp")
+Dim gfxBigbutton(1)
+gfxBigbutton(0)=LoadImageChecked("sys\gfx\bigbutton.webp")
+gfxBigbutton(1)=LoadImageChecked("sys\gfx\bigbutton_over.webp")
 
-Dim gfx_iconbutton(1)
-gfx_iconbutton(0)=load_image("sys\gfx\iconbutton.webp")
-gfx_iconbutton(1)=load_image("sys\gfx\iconbutton_over.webp")
+Dim gfxIconbutton(1)
+gfxIconbutton(0)=LoadImageChecked("sys\gfx\iconbutton.webp")
+gfxIconbutton(1)=LoadImageChecked("sys\gfx\iconbutton_over.webp")
 
 ;### Checkbox
-Dim gfx_check(2)
-gfx_check(0)=load_image("sys\gfx\check.webp")
-gfx_check(1)=load_image("sys\gfx\check_over.webp")
-gfx_check(2)=load_image("sys\gfx\check_sel.webp")
+Dim gfxCheck(2)
+gfxCheck(0)=LoadImageChecked("sys\gfx\check.webp")
+gfxCheck(1)=LoadImageChecked("sys\gfx\check_over.webp")
+gfxCheck(2)=LoadImageChecked("sys\gfx\check_sel.webp")
 
 ;### Option
-Dim gfx_opt(2)
-gfx_opt(0)=load_image("sys\gfx\opt.webp")
-gfx_opt(1)=load_image("sys\gfx\opt_over.webp")
-gfx_opt(2)=load_image("sys\gfx\opt_sel.webp")
+Dim gfxOpt(2)
+gfxOpt(0)=LoadImageChecked("sys\gfx\opt.webp")
+gfxOpt(1)=LoadImageChecked("sys\gfx\opt_over.webp")
+gfxOpt(2)=LoadImageChecked("sys\gfx\opt_sel.webp")
 
 ;### Slider
-Dim gfx_slider(3)
-gfx_slider(0)=load_image("sys\gfx\slider.webp")
-gfx_slider(1)=load_image("sys\gfx\slider_over.webp")
-gfx_slider(2)=load_image("sys\gfx\slider_sel.webp"):MidHandle gfx_slider(2)
-gfx_slider(3)=load_image("sys\gfx\slider_sec.webp"):MidHandle gfx_slider(3)
+Dim gfxSlider(3)
+gfxSlider(0)=LoadImageChecked("sys\gfx\slider.webp")
+gfxSlider(1)=LoadImageChecked("sys\gfx\slider_over.webp")
+gfxSlider(2)=LoadImageChecked("sys\gfx\slider_sel.webp"):MidHandle gfxSlider(2)
+gfxSlider(3)=LoadImageChecked("sys\gfx\slider_sec.webp"):MidHandle gfxSlider(3)
 
 ;### Input
-Dim gfx_input(5)
-gfx_input(0)=load_image("sys\gfx\input_left.webp")
-gfx_input(1)=load_image("sys\gfx\input_left_over.webp")
-gfx_input(2)=load_image("sys\gfx\input_middle.webp")
-gfx_input(3)=load_image("sys\gfx\input_middle_over.webp")
-gfx_input(4)=load_image("sys\gfx\input_right.webp")
-gfx_input(5)=load_image("sys\gfx\input_right_over.webp")
+Dim gfxInput(5)
+gfxInput(0)=LoadImageChecked("sys\gfx\input_left.webp")
+gfxInput(1)=LoadImageChecked("sys\gfx\input_left_over.webp")
+gfxInput(2)=LoadImageChecked("sys\gfx\input_middle.webp")
+gfxInput(3)=LoadImageChecked("sys\gfx\input_middle_over.webp")
+gfxInput(4)=LoadImageChecked("sys\gfx\input_right.webp")
+gfxInput(5)=LoadImageChecked("sys\gfx\input_right_over.webp")
 
 ;Scroll
-Dim gfx_scroll(1)
-gfx_scroll(0)=load_image("sys\gfx\scroll.webp")
-gfx_scroll(1)=load_image("sys\gfx\scroll_over.webp")
-Dim gfx_scroll_bar(2)
-gfx_scroll_bar(0)=load_image("sys\gfx\scroll_bar_top.webp")
-gfx_scroll_bar(1)=load_image("sys\gfx\scroll_bar_middle.webp")
-gfx_scroll_bar(2)=load_image("sys\gfx\scroll_bar_bottom.webp")
-Global gfx_scrollspace=load_image("sys\gfx\edscrollspace.webp")
+Dim gfxScroll(1)
+gfxScroll(0)=LoadImageChecked("sys\gfx\scroll.webp")
+gfxScroll(1)=LoadImageChecked("sys\gfx\scroll_over.webp")
+Dim gfxScrollBar(2)
+gfxScrollBar(0)=LoadImageChecked("sys\gfx\scroll_bar_top.webp")
+gfxScrollBar(1)=LoadImageChecked("sys\gfx\scroll_bar_middle.webp")
+gfxScrollBar(2)=LoadImageChecked("sys\gfx\scroll_bar_bottom.webp")
+Global gfxScrollspace=LoadImageChecked("sys\gfx\edscrollspace.webp")
 
-bmpf_loadscreen(s$(1),8)
+BmpfLoadscreen(s$(1),8)
 
 ;### Icons
-Global gfx_icons=load_animimage("sys\gfx\icons.webp",32,32,100)
-Global gfx_icons_passive
+Global gfxIcons=LoadAnimImageChecked("sys\gfx\icons.webp",32,32,100)
+Global gfxIconsPassive
 ;Mods without their own grayed out icons get them made once and kept in the cache
-Local iconsPassiveFile$=UserFile$(image_path$("sys\gfx\icons_passive.webp"),userFolders\cache$+"icons_passive.webp")
+Local iconsPassiveFile$=UserFile$(ImagePath$("sys\gfx\icons_passive.webp"),userFolders\cache$+"icons_passive.webp")
 If FileType(iconsPassiveFile$)<>1 Then
-	gfx_icons_passive=CreateImage(32,32,100)
+	gfxIconsPassive=CreateImage(32,32,100)
 	tempimg=CreateImage(32*100,32)
 	For i=0 To 99
-		UiSetBuffer ImageBuffer(gfx_icons_passive,i)
-		UiDrawBlock gfx_icons,0,0,i
-		LockBuffer ImageBuffer(gfx_icons_passive,i)
+		UISetBuffer ImageBuffer(gfxIconsPassive,i)
+		UIDrawBlock gfxIcons,0,0,i
+		LockBuffer ImageBuffer(gfxIconsPassive,i)
 		If 0=2
 		For y=0 To 31
 			j=1-j
@@ -91,306 +91,306 @@ If FileType(iconsPassiveFile$)<>1 Then
 				EndIf
 			Next
 		Next
-		UnlockBuffer ImageBuffer(gfx_icons_passive,i)
-		UiSetBuffer ImageBuffer(tempimg)
-		UiDrawBlock gfx_icons_passive,i*32,0,i
+		UnlockBuffer ImageBuffer(gfxIconsPassive,i)
+		UISetBuffer ImageBuffer(tempimg)
+		UIDrawBlock gfxIconsPassive,i*32,0,i
 	Next
 	SaveImage(tempimg,userFolders\cache$+"icons_passive.webp",0,"lossless")
-	UiFreeImage tempimg
+	UIFreeImage tempimg
 Else
-	gfx_icons_passive=load_animimage(iconsPassiveFile$,32,32,100)
+	gfxIconsPassive=LoadAnimImageChecked(iconsPassiveFile$,32,32,100)
 EndIf
-UiMaskImage gfx_icons_passive,255,0,255
-Global gfx_defaulticon=load_image("sys\gfx\defaulticon.webp",0)
+UIMaskImage gfxIconsPassive,255,0,255
+Global gfxDefaulticon=LoadImageChecked("sys\gfx\defaulticon.webp",0)
 
 ;### Borders
-Dim gfx_border(4)
-gfx_border(0)=load_image("sys\gfx\border_corn.webp")
-gfx_border(1)=load_image("sys\gfx\border_hori.webp")
-gfx_border(2)=load_image("sys\gfx\border_vert.webp")
+Dim gfxBorder(4)
+gfxBorder(0)=LoadImageChecked("sys\gfx\border_corn.webp")
+gfxBorder(1)=LoadImageChecked("sys\gfx\border_hori.webp")
+gfxBorder(2)=LoadImageChecked("sys\gfx\border_vert.webp")
 
 ;### Cursor
-Dim gfx_cursor(6)
-gfx_cursor(0)=load_image("sys\gfx\cursor.webp")
-gfx_cursor(1)=load_image("sys\gfx\cursor_height.webp")
-gfx_cursor(2)=load_image("sys\gfx\cursor_move.webp")
-gfx_cursor(3)=load_image("sys\gfx\cursor_paint.webp")
-gfx_cursor(4)=load_image("sys\gfx\cursor_rotate.webp")
-gfx_cursor(5)=load_image("sys\gfx\cursor_text.webp"):HandleImage gfx_cursor(5),3,5
-gfx_cursor(6)=load_image("sys\gfx\cursor_crosshair.webp"):MidHandle gfx_cursor(6)
+Dim gfxCursor(6)
+gfxCursor(0)=LoadImageChecked("sys\gfx\cursor.webp")
+gfxCursor(1)=LoadImageChecked("sys\gfx\cursor_height.webp")
+gfxCursor(2)=LoadImageChecked("sys\gfx\cursor_move.webp")
+gfxCursor(3)=LoadImageChecked("sys\gfx\cursor_paint.webp")
+gfxCursor(4)=LoadImageChecked("sys\gfx\cursor_rotate.webp")
+gfxCursor(5)=LoadImageChecked("sys\gfx\cursor_text.webp"):HandleImage gfxCursor(5),3,5
+gfxCursor(6)=LoadImageChecked("sys\gfx\cursor_crosshair.webp"):MidHandle gfxCursor(6)
 
 ;### Background
-Dim gfx_bg(5)
-gfx_bg(0)=load_image("sys\gfx\woodback.webp",0)
-gfx_bg(1)=load_image("sys\gfx\woodback_dark.webp",0)
-Global gfx_paperback=load_image("sys\gfx\paperback.webp")
+Dim gfxBg(5)
+gfxBg(0)=LoadImageChecked("sys\gfx\woodback.webp",0)
+gfxBg(1)=LoadImageChecked("sys\gfx\woodback_dark.webp",0)
+Global gfxPaperback=LoadImageChecked("sys\gfx\paperback.webp")
 
 ;### Windows
-Global gfx_sidebar
+Global gfxSidebar
 CreateScreenImages()		;gfx_border(3), gfx_border(4) and gfx_sidebar, made again on a change of the resolution (display.bb)
 
-Global gfx_win=CreateImage(580,595)
-UiSetBuffer ImageBuffer(gfx_win)
-TileBlock gfx_bg(1)
-UiColor 255,0,255:UiRect 0,0,8,595,1
-UiRect 572,0,8,595,1:UiRect 0,587,580,8,1
-UiDrawImage gfx_border(3),0,579
-UiDrawImage gfx_border(4),0,0
-UiDrawImage gfx_border(4),564,0
-UiDrawImage gfx_border(0),0,579
-UiDrawImage gfx_border(0),564,579
-UiMaskImage gfx_win,255,0,255
+Global gfxWin=CreateImage(580,595)
+UISetBuffer ImageBuffer(gfxWin)
+TileBlock gfxBg(1)
+UIColor 255,0,255:UIRect 0,0,8,595,1
+UIRect 572,0,8,595,1:UIRect 0,587,580,8,1
+UIDrawImage gfxBorder(3),0,579
+UIDrawImage gfxBorder(4),0,0
+UIDrawImage gfxBorder(4),564,0
+UIDrawImage gfxBorder(0),0,579
+UIDrawImage gfxBorder(0),564,579
+UIMaskImage gfxWin,255,0,255
 
-Global gfx_winbar=CreateImage(580,16)
-UiSetBuffer ImageBuffer(gfx_winbar)
-UiDrawBlock gfx_border(3),0,0
-UiDrawImage gfx_border(0),0,0
-UiDrawImage gfx_border(0),564,0
-UiMaskImage gfx_winbar,255,0,255
+Global gfxWinbar=CreateImage(580,16)
+UISetBuffer ImageBuffer(gfxWinbar)
+UIDrawBlock gfxBorder(3),0,0
+UIDrawImage gfxBorder(0),0,0
+UIDrawImage gfxBorder(0),564,0
+UIMaskImage gfxWinbar,255,0,255
 
-bmpf_loadscreen(s$(1),10)
+BmpfLoadscreen(s$(1),10)
 
 ;### Bars
-Global gfx_bars=load_animimage("sys\gfx\progress_small.webp",100,5,2)
-Global gfx_bar_hunger=load_animimage("sys\gfx\progress_hunger.webp",100,5,2)
-Global gfx_bar_thirst=load_animimage("sys\gfx\progress_thirst.webp",100,5,2)
-Global gfx_bar_exhaustion=load_animimage("sys\gfx\progress_exhaustion.webp",100,5,2)
+Global gfxBars=LoadAnimImageChecked("sys\gfx\progress_small.webp",100,5,2)
+Global gfxBarHunger=LoadAnimImageChecked("sys\gfx\progress_hunger.webp",100,5,2)
+Global gfxBarThirst=LoadAnimImageChecked("sys\gfx\progress_thirst.webp",100,5,2)
+Global gfxBarExhaustion=LoadAnimImageChecked("sys\gfx\progress_exhaustion.webp",100,5,2)
 
 ;### Interface
-Global gfx_if_barback=load_image("sys\gfx\if_barback.webp")
-Global gfx_if_itemback=load_image("sys\gfx\if_itemback.webp")
-Global gfx_if_itemshade=load_image("sys\gfx\if_itemshade.webp")
-Global gfx_if_values=load_image("sys\gfx\if_values.webp")
-Global gfx_if_weapon=load_image("sys\gfx\if_weapon.webp")
-Global gfx_if_compass=load_image("sys\gfx\if_compass.webp")
+Global gfxIfBarback=LoadImageChecked("sys\gfx\if_barback.webp")
+Global gfxIfItemback=LoadImageChecked("sys\gfx\if_itemback.webp")
+Global gfxIfItemshade=LoadImageChecked("sys\gfx\if_itemshade.webp")
+Global gfxIfValues=LoadImageChecked("sys\gfx\if_values.webp")
+Global gfxIfWeapon=LoadImageChecked("sys\gfx\if_weapon.webp")
+Global gfxIfCompass=LoadImageChecked("sys\gfx\if_compass.webp")
 
 ;### States
-Global gfx_state=load_animimage("sys\gfx\state.webp",21,21,9)
-Global gfx_states=load_animimage("sys\gfx\states.webp",21,21,30)
+Global gfxState=LoadAnimImageChecked("sys\gfx\state.webp",21,21,9)
+Global gfxStates=LoadAnimImageChecked("sys\gfx\states.webp",21,21,30)
 
 ;### Arrows
-Global gfx_arrows=load_animimage("sys\gfx\arrows.webp",16,16,12):MidHandle gfx_arrows
+Global gfxArrows=LoadAnimImageChecked("sys\gfx\arrows.webp",16,16,12):MidHandle gfxArrows
 
 ;### Title
-Global gfx_title=load_image("sys\gfx\title.webp"):MidHandle gfx_title
+Global gfxTitle=LoadImageChecked("sys\gfx\title.webp"):MidHandle gfxTitle
 
 ;### Editor
-Global gfx_ex=load_image("sys\gfx\editor_x.webp"):MidHandle gfx_ex
-Global gfx_ey=load_image("sys\gfx\editor_y.webp"):MidHandle gfx_ey
-Global gfx_ez=load_image("sys\gfx\editor_z.webp"):MidHandle gfx_ez
-Global gfx_esel=load_image("sys\gfx\editor_sel.webp"):MidHandle gfx_esel
+Global gfxEx=LoadImageChecked("sys\gfx\editor_x.webp"):MidHandle gfxEx
+Global gfxEy=LoadImageChecked("sys\gfx\editor_y.webp"):MidHandle gfxEy
+Global gfxEz=LoadImageChecked("sys\gfx\editor_z.webp"):MidHandle gfxEz
+Global gfxEsel=LoadImageChecked("sys\gfx\editor_sel.webp"):MidHandle gfxEsel
 
 ;### Tutor
-Global gfx_tutor=load_image("sys\gfx\tutor.webp")
-HandleImage gfx_tutor,1,ImageHeight(gfx_tutor)
+Global gfxTutor=LoadImageChecked("sys\gfx\tutor.webp")
+HandleImage gfxTutor,1,ImageHeight(gfxTutor)
 
 ;### Structure Tex.
-Global gfx_terstruc=load_texture("sys\gfx\terrainstructure.webp",256+512)
-ScaleTexture gfx_terstruc,2,2
-TextureBlend gfx_terstruc,5
-Global gfx_struc=load_texture("sys\gfx\structure.webp",256+512)
-ScaleTexture gfx_struc,2,2
-TextureBlend gfx_struc,5
+Global gfxTerstruc=LoadTextureChecked("sys\gfx\terrainstructure.webp",256+512)
+ScaleTexture gfxTerstruc,2,2
+TextureBlend gfxTerstruc,5
+Global gfxStruc=LoadTextureChecked("sys\gfx\structure.webp",256+512)
+ScaleTexture gfxStruc,2,2
+TextureBlend gfxStruc,5
 
 ;### Terrain Dirt Tex.
-Global gfx_terraindirt=load_texture("sys\gfx\terraindirt.webp")
-ScaleTexture gfx_terraindirt,0.5,0.5
-TextureBlend gfx_terraindirt,5
+Global gfxTerraindirt=LoadTextureChecked("sys\gfx\terraindirt.webp")
+ScaleTexture gfxTerraindirt,0.5,0.5
+TextureBlend gfxTerraindirt,5
 
 ;### Terrain Ground
-Global gfx_tergrounddirt=load_texture("sys\gfx\terraindirt.webp")
-ScaleTexture gfx_tergrounddirt,30,30
-TextureBlend gfx_tergrounddirt,5
+Global gfxTergrounddirt=LoadTextureChecked("sys\gfx\terraindirt.webp")
+ScaleTexture gfxTergrounddirt,30,30
+TextureBlend gfxTergrounddirt,5
 
 
 ;### Terrain Grassspread Stuff
-Global gfx_grasspreadtex=load_texture("gfx\grasspread_a.png")
-Global gfx_grasspread=load_mesh("gfx\grasspread.b3d"):HideEntity gfx_grasspread
+Global gfxGrasspreadtex=LoadTextureChecked("gfx\grasspread_a.png")
+Global gfxGrasspread=LoadMeshChecked("gfx\grasspread.b3d"):HideEntity gfxGrasspread
 
 ;### Water
-Global gfx_water=load_texture("gfx\water.jxl",256+512+4096)
-Global gfx_waterimg=load_image("gfx\water.jxl")
-Global gfx_waterimg_custom=0
+Global gfxWater=LoadTextureChecked("gfx\water.jxl",256+512+4096)
+Global gfxWaterimg=LoadImageChecked("gfx\water.jxl")
+Global gfxWaterimgCustom=0
 
 
-bmpf_loadscreen(s$(1),12)
+BmpfLoadscreen(s$(1),12)
 
 
 ;### Particles / Sprites
-Dim gfx_p_flare(2)
+Dim gfxPFlare(2)
 For i=0 To 2
-	gfx_p_flare(i)=load_texture("sprites\flare"+i+"_a.webp")
+	gfxPFlare(i)=LoadTextureChecked("sprites\flare"+i+"_a.webp")
 Next
-Dim gfx_p_bubbles(1)
+Dim gfxPBubbles(1)
 For i=0 To 1
-	gfx_p_bubbles(i)=load_texture("sprites\bubbles"+i+"_a.webp")
+	gfxPBubbles(i)=LoadTextureChecked("sprites\bubbles"+i+"_a.webp")
 Next
-Dim gfx_p_roundwave(0)
+Dim gfxPRoundwave(0)
 For i=0 To 0
-	gfx_p_roundwave(i)=load_texture("sprites\roundwave"+i+"_a.webp")
+	gfxPRoundwave(i)=LoadTextureChecked("sprites\roundwave"+i+"_a.webp")
 Next
-Dim gfx_p_wave(0)
+Dim gfxPWave(0)
 For i=0 To 0
-	gfx_p_wave(i)=load_texture("sprites\wave"+i+"_a.webp")
+	gfxPWave(i)=LoadTextureChecked("sprites\wave"+i+"_a.webp")
 Next
-Dim gfx_p_smoke(1)
+Dim gfxPSmoke(1)
 For i=0 To 1
-	gfx_p_smoke(i)=load_texture("sprites\smoke"+i+"_a.webp")
+	gfxPSmoke(i)=LoadTextureChecked("sprites\smoke"+i+"_a.webp")
 Next
-Dim gfx_p_spark(0)
+Dim gfxPSpark(0)
 For i=0 To 0
-	gfx_p_spark(i)=load_texture("sprites\spark"+i+"_a.webp")
+	gfxPSpark(i)=LoadTextureChecked("sprites\spark"+i+"_a.webp")
 Next
-Dim gfx_p_splatter(2)
+Dim gfxPSplatter(2)
 For i=0 To 2
-	gfx_p_splatter(i)=load_texture("sprites\splatter"+i+"_a.webp")
+	gfxPSplatter(i)=LoadTextureChecked("sprites\splatter"+i+"_a.webp")
 Next
-Dim gfx_p_woodfrag(4)
+Dim gfxPWoodfrag(4)
 For i=0 To 4
-	gfx_p_woodfrag(i)=load_texture("sprites\woodfrag"+i+"_a.webp")
+	gfxPWoodfrag(i)=LoadTextureChecked("sprites\woodfrag"+i+"_a.webp")
 Next
-Dim gfx_p_flames(0)
+Dim gfxPFlames(0)
 For i=0 To 0
 	;gfx_p_flames(0)=LoadAnimTexture("sprites\flames"+i+"_a.png",2,64,64,0,4)
-	gfx_p_flames(0)=load_texture("sprites\flames"+i+"_a.png")
+	gfxPFlames(0)=LoadTextureChecked("sprites\flames"+i+"_a.png")
 Next
-Global gfx_p_starflare=load_texture("sprites\starflare_a.webp")
-Dim gfx_p_puddle(0)
+Global gfxPStarflare=LoadTextureChecked("sprites\starflare_a.webp")
+Dim gfxPPuddle(0)
 For i=0 To 0
-	gfx_p_puddle(i)=load_texture("sprites\puddle"+i+"_a.webp")
+	gfxPPuddle(i)=LoadTextureChecked("sprites\puddle"+i+"_a.webp")
 Next
-Global gfx_p_shockwave=load_texture("sprites\shockwave_a.webp")
-Dim gfx_p_splash(0)
+Global gfxPShockwave=LoadTextureChecked("sprites\shockwave_a.webp")
+Dim gfxPSplash(0)
 For i=0 To 0
-	gfx_p_splash(i)=load_texture("sprites\splash"+i+"_a.webp")
+	gfxPSplash(i)=LoadTextureChecked("sprites\splash"+i+"_a.webp")
 Next
 
-Dim gfx_p_attack(1)
-gfx_p_attack(0)=load_texture("sprites\attack1_a.webp")
-gfx_p_attack(1)=load_texture("sprites\attack2_a.webp")
+Dim gfxPAttack(1)
+gfxPAttack(0)=LoadTextureChecked("sprites\attack1_a.webp")
+gfxPAttack(1)=LoadTextureChecked("sprites\attack2_a.webp")
 
 ;### Moon
-Global gfx_moon=load_texture("sprites\moon_a.png")
+Global gfxMoon=LoadTextureChecked("sprites\moon_a.png")
 
 
 
-bmpf_loadscreen(s$(1),16)
+BmpfLoadscreen(s$(1),16)
 
 
 
 ;############################################ SYSTEM SFX
 
 ;Basic
-Global sfx_click=load_res("sfx\click.wav",Cres_sound)
-Global sfx_switch=load_res("sfx\switch.wav",Cres_sound)
-Global sfx_menu=load_res("sfx\menu.wav",Cres_sound)
-Global sfx_fail=load_res("sfx\fail.wav",Cres_sound)
+Global sfxClick=LoadRes("sfx\click.wav",RES_SOUND)
+Global sfxSwitch=LoadRes("sfx\switch.wav",RES_SOUND)
+Global sfxMenu=LoadRes("sfx\menu.wav",RES_SOUND)
+Global sfxFail=LoadRes("sfx\fail.wav",RES_SOUND)
 
-Global sfx_build=load_res("sfx\build.wav",Cres_sound)
-Global sfx_build_finish=load_res("sfx\build_finish.wav",Cres_sound)
-Global sfx_eat=load_res("sfx\eat.wav",Cres_sound)
-Global sfx_drink=load_res("sfx\drink.wav",Cres_sound)
-Global sfx_swing_fast=load_res("sfx\swing_fast.wav",Cres_sound)
-Global sfx_swing_slow=load_res("sfx\swing_slow.wav",Cres_sound)
-Global sfx_dive=load_res("sfx\dive.wav",Cres_sound):If sfx_dive<>0 Then LoopSound sfx_dive
-Global sfx_collect=load_res("sfx\collect.wav",Cres_sound)
-Global sfx_pistol=load_res("sfx\pistol.wav",Cres_sound)
-Global sfx_splash=load_res("sfx\splash.wav",Cres_sound)
-Global sfx_splash2=load_res("sfx\splash2.wav",Cres_sound)
-Global sfx_blubb=load_res("sfx\blubb.wav",Cres_sound)
-Global sfx_sleep=load_res("sfx\sleep.wav",Cres_sound)
-Global sfx_fire=load_res("sfx\fire.wav",Cres_sound)
-Global sfx_gasp=load_res("sfx\gasp.wav",Cres_sound)
-Global sfx_startdive=load_res("sfx\startdive.wav",Cres_sound)
-Global sfx_drown=load_res("sfx\drown.wav",Cres_sound)
-Global sfx_treefall=load_res("sfx\treefall.wav",Cres_sound)
-Global sfx_fizzle=load_res("sfx\fizzle.wav",Cres_sound)
-Global sfx_launch=load_res("sfx\launch.wav",Cres_sound)
-Global sfx_fish=load_res("sfx\fish.wav",Cres_sound)
-Global sfx_dig=load_res("sfx\dig.wav",Cres_sound)
-Global sfx_rain=load_res("sfx\rain.wav",Cres_sound):If sfx_rain<>0 Then LoopSound sfx_rain
-Global sfx_diary=load_res("sfx\diary.wav",Cres_music)
-Dim sfx_step(3)
+Global sfxBuild=LoadRes("sfx\build.wav",RES_SOUND)
+Global sfxBuildFinish=LoadRes("sfx\build_finish.wav",RES_SOUND)
+Global sfxEat=LoadRes("sfx\eat.wav",RES_SOUND)
+Global sfxDrink=LoadRes("sfx\drink.wav",RES_SOUND)
+Global sfxSwingFast=LoadRes("sfx\swing_fast.wav",RES_SOUND)
+Global sfxSwingSlow=LoadRes("sfx\swing_slow.wav",RES_SOUND)
+Global sfxDive=LoadRes("sfx\dive.wav",RES_SOUND):If sfxDive<>0 Then LoopSound sfxDive
+Global sfxCollect=LoadRes("sfx\collect.wav",RES_SOUND)
+Global sfxPistol=LoadRes("sfx\pistol.wav",RES_SOUND)
+Global sfxSplash=LoadRes("sfx\splash.wav",RES_SOUND)
+Global sfxSplash2=LoadRes("sfx\splash2.wav",RES_SOUND)
+Global sfxBlubb=LoadRes("sfx\blubb.wav",RES_SOUND)
+Global sfxSleep=LoadRes("sfx\sleep.wav",RES_SOUND)
+Global sfxFire=LoadRes("sfx\fire.wav",RES_SOUND)
+Global sfxGasp=LoadRes("sfx\gasp.wav",RES_SOUND)
+Global sfxStartdive=LoadRes("sfx\startdive.wav",RES_SOUND)
+Global sfxDrown=LoadRes("sfx\drown.wav",RES_SOUND)
+Global sfxTreefall=LoadRes("sfx\treefall.wav",RES_SOUND)
+Global sfxFizzle=LoadRes("sfx\fizzle.wav",RES_SOUND)
+Global sfxLaunch=LoadRes("sfx\launch.wav",RES_SOUND)
+Global sfxFish=LoadRes("sfx\fish.wav",RES_SOUND)
+Global sfxDig=LoadRes("sfx\dig.wav",RES_SOUND)
+Global sfxRain=LoadRes("sfx\rain.wav",RES_SOUND):If sfxRain<>0 Then LoopSound sfxRain
+Global sfxDiary=LoadRes("sfx\diary.wav",RES_MUSIC)
+Dim sfxStep(3)
 For i=0 To 3
-	sfx_step(i)=load_res("sfx\step"+(i+1)+".wav",Cres_sound)
+	sfxStep(i)=LoadRes("sfx\step"+(i+1)+".wav",RES_SOUND)
 Next
-Global sfx_waterstep=load_res("sfx\waterstep.wav",Cres_sound)
-Dim sfx_woodstep(1)
-sfx_woodstep(0)=load_res("sfx\woodstep1.wav",Cres_sound)
-sfx_woodstep(1)=load_res("sfx\woodstep2.wav",Cres_sound)
-Dim sfx_stonestep(1)
-sfx_stonestep(0)=load_res("sfx\stonestep1.wav",Cres_sound)
-sfx_stonestep(1)=load_res("sfx\stonestep2.wav",Cres_sound)
-Global sfx_swim=load_res("sfx\swim.wav",Cres_sound)
-Global sfx_fountain=load_res("sfx\fountain.wav",Cres_sound)
-Dim sfx_thunder(2)
-sfx_thunder(0)=load_res("sfx\thunder1.wav",Cres_sound)
-sfx_thunder(1)=load_res("sfx\thunder2.wav",Cres_sound)
-sfx_thunder(2)=load_res("sfx\thunder3.wav",Cres_sound)
-Global sfx_pang=load_res("sfx\pang.wav",Cres_sound)
-Dim sfx_wave(2)
-sfx_wave(0)=load_res("sfx\wave1.wav",Cres_sound)
-sfx_wave(1)=load_res("sfx\wave2.wav",Cres_sound)
-sfx_wave(2)=load_res("sfx\wave3.wav",Cres_sound)
+Global sfxWaterstep=LoadRes("sfx\waterstep.wav",RES_SOUND)
+Dim sfxWoodstep(1)
+sfxWoodstep(0)=LoadRes("sfx\woodstep1.wav",RES_SOUND)
+sfxWoodstep(1)=LoadRes("sfx\woodstep2.wav",RES_SOUND)
+Dim sfxStonestep(1)
+sfxStonestep(0)=LoadRes("sfx\stonestep1.wav",RES_SOUND)
+sfxStonestep(1)=LoadRes("sfx\stonestep2.wav",RES_SOUND)
+Global sfxSwim=LoadRes("sfx\swim.wav",RES_SOUND)
+Global sfxFountain=LoadRes("sfx\fountain.wav",RES_SOUND)
+Dim sfxThunder(2)
+sfxThunder(0)=LoadRes("sfx\thunder1.wav",RES_SOUND)
+sfxThunder(1)=LoadRes("sfx\thunder2.wav",RES_SOUND)
+sfxThunder(2)=LoadRes("sfx\thunder3.wav",RES_SOUND)
+Global sfxPang=LoadRes("sfx\pang.wav",RES_SOUND)
+Dim sfxWave(2)
+sfxWave(0)=LoadRes("sfx\wave1.wav",RES_SOUND)
+sfxWave(1)=LoadRes("sfx\wave2.wav",RES_SOUND)
+sfxWave(2)=LoadRes("sfx\wave3.wav",RES_SOUND)
 
-Dim sfx_crack(3)
+Dim sfxCrack(3)
 For i=0 To 3
-	sfx_crack(i)=load_res("sfx\crack"+(i+1)+".wav",Cres_sound)	
-Next
-
-Dim sfx_spark(3)
-For i=0 To 3
-	sfx_spark(i)=load_res("sfx\spark"+(i+1)+".wav",Cres_sound)
+	sfxCrack(i)=LoadRes("sfx\crack"+(i+1)+".wav",RES_SOUND)	
 Next
 
-Dim sfx_explode(4)
+Dim sfxSpark(3)
+For i=0 To 3
+	sfxSpark(i)=LoadRes("sfx\spark"+(i+1)+".wav",RES_SOUND)
+Next
+
+Dim sfxExplode(4)
 For i=0 To 4
-	sfx_explode(i)=load_res("sfx\explode"+(i+1)+".wav",Cres_sound)
+	sfxExplode(i)=LoadRes("sfx\explode"+(i+1)+".wav",RES_SOUND)
 Next
 
-Dim sfx_humanhit(4)
+Dim sfxHumanhit(4)
 For i=0 To 4
-	sfx_humanhit(i)=load_res("sfx\human_hit"+(i+1)+".wav",Cres_sound)
+	sfxHumanhit(i)=LoadRes("sfx\human_hit"+(i+1)+".wav",RES_SOUND)
 Next
 
-Dim sfx_humandie(2)
+Dim sfxHumandie(2)
 For i=0 To 2
-	sfx_humandie(i)=load_res("sfx\human_die"+(i+1)+".wav",Cres_sound)
+	sfxHumandie(i)=LoadRes("sfx\human_die"+(i+1)+".wav",RES_SOUND)
 Next
 
-Dim sfx_mat_wood(1)
-sfx_mat_wood(0)=load_res("sfx\mat_wood1.wav",Cres_sound)
-sfx_mat_wood(1)=load_res("sfx\mat_wood2.wav",Cres_sound)
+Dim sfxMatWood(1)
+sfxMatWood(0)=LoadRes("sfx\mat_wood1.wav",RES_SOUND)
+sfxMatWood(1)=LoadRes("sfx\mat_wood2.wav",RES_SOUND)
 
-Dim sfx_mat_stone(0)
-sfx_mat_stone(0)=load_res("sfx\mat_stone1.wav",Cres_sound)
+Dim sfxMatStone(0)
+sfxMatStone(0)=LoadRes("sfx\mat_stone1.wav",RES_SOUND)
 
-Dim sfx_mat_dust(0)
-sfx_mat_dust(0)=load_res("sfx\mat_dust1.wav",Cres_sound)
+Dim sfxMatDust(0)
+sfxMatDust(0)=LoadRes("sfx\mat_dust1.wav",RES_SOUND)
 
-Dim sfx_mat_metal(0)
-sfx_mat_metal(0)=load_res("sfx\mat_metal1.wav",Cres_sound)
+Dim sfxMatMetal(0)
+sfxMatMetal(0)=LoadRes("sfx\mat_metal1.wav",RES_SOUND)
 
-Dim sfx_mat_flesh(4)
-sfx_mat_flesh(0)=load_res("sfx\mat_flesh1.wav",Cres_sound)
-sfx_mat_flesh(1)=load_res("sfx\mat_flesh2.wav",Cres_sound)
-sfx_mat_flesh(2)=load_res("sfx\mat_flesh3.wav",Cres_sound)
-sfx_mat_flesh(3)=load_res("sfx\mat_flesh4.wav",Cres_sound)
-sfx_mat_flesh(4)=load_res("sfx\mat_flesh5.wav",Cres_sound)
+Dim sfxMatFlesh(4)
+sfxMatFlesh(0)=LoadRes("sfx\mat_flesh1.wav",RES_SOUND)
+sfxMatFlesh(1)=LoadRes("sfx\mat_flesh2.wav",RES_SOUND)
+sfxMatFlesh(2)=LoadRes("sfx\mat_flesh3.wav",RES_SOUND)
+sfxMatFlesh(3)=LoadRes("sfx\mat_flesh4.wav",RES_SOUND)
+sfxMatFlesh(4)=LoadRes("sfx\mat_flesh5.wav",RES_SOUND)
 
-Dim sfx_mat_fruit(1)
-sfx_mat_fruit(0)=load_res("sfx\mat_fruit1.wav",Cres_sound)
-sfx_mat_fruit(1)=load_res("sfx\mat_fruit2.wav",Cres_sound)
+Dim sfxMatFruit(1)
+sfxMatFruit(0)=LoadRes("sfx\mat_fruit1.wav",RES_SOUND)
+sfxMatFruit(1)=LoadRes("sfx\mat_fruit2.wav",RES_SOUND)
 
-Dim sfx_mat_glass(1)
-sfx_mat_glass(0)=load_res("sfx\mat_glass1.wav",Cres_sound)
-sfx_mat_glass(1)=load_res("sfx\mat_glass2.wav",Cres_sound)
+Dim sfxMatGlass(1)
+sfxMatGlass(0)=LoadRes("sfx\mat_glass1.wav",RES_SOUND)
+sfxMatGlass(1)=LoadRes("sfx\mat_glass2.wav",RES_SOUND)
 
-Dim sfx_mat_leaf(3)
-sfx_mat_leaf(0)=load_res("sfx\mat_leaf1.wav",Cres_sound)
-sfx_mat_leaf(1)=load_res("sfx\mat_leaf2.wav",Cres_sound)
-sfx_mat_leaf(2)=load_res("sfx\mat_leaf3.wav",Cres_sound)
-sfx_mat_leaf(3)=load_res("sfx\mat_leaf4.wav",Cres_sound)
+Dim sfxMatLeaf(3)
+sfxMatLeaf(0)=LoadRes("sfx\mat_leaf1.wav",RES_SOUND)
+sfxMatLeaf(1)=LoadRes("sfx\mat_leaf2.wav",RES_SOUND)
+sfxMatLeaf(2)=LoadRes("sfx\mat_leaf3.wav",RES_SOUND)
+sfxMatLeaf(3)=LoadRes("sfx\mat_leaf4.wav",RES_SOUND)
 
 
 
@@ -400,7 +400,7 @@ sfx_mat_leaf(3)=load_res("sfx\mat_leaf4.wav",Cres_sound)
 
 ;######################################################################################################
 
-Function makedark(image,darkf#=4.5)
+Function Makedark(image,darkf#=4.5)
 	If image=0 Then Return 0
 	Local w=ImageHeight(image)
 	Local h=ImageWidth(image)
@@ -408,8 +408,8 @@ Function makedark(image,darkf#=4.5)
 	;If img=0 Then Return image
 	w=w-1
 	h=h-1
-	UiSetBuffer ImageBuffer(img)
-	UiDrawBlock image,0,0
+	UISetBuffer ImageBuffer(img)
+	UIDrawBlock image,0,0
 	LockBuffer ImageBuffer(img)
 	For x=0 To w
 		For y=0 To h
@@ -439,4 +439,4 @@ End Function
 
 
 ;### Buffer
-UiSetBuffer BackBuffer()
+UISetBuffer BackBuffer()

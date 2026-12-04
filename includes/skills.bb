@@ -5,55 +5,55 @@
 ;############################################ Skills
 
 ;Set Skill
-Function set_skill(skill$,value,caption$="")
+Function SetSkill(skill$,value,caption$="")
 	;Modify Existing
-	For Tx.Tx=Each Tx
-		If Tx\mode=5 Then
-			If Tx\key$=skill$ Then
-				Tx\value$=value
-				If caption$<>"" Then Tx\stuff$=caption$
+	For tx.TX=Each TX
+		If tx\mode=5 Then
+			If tx\key$=skill$ Then
+				tx\value$=value
+				If caption$<>"" Then tx\stuff$=caption$
 				Return 2
 			EndIf
 		EndIf
 	Next
 	;Create New
-	Tx.Tx=New Tx
-	Tx\mode=5
-	Tx\key$=skill$
-	Tx\value$=value
-	Tx\stuff$=caption$
+	tx.TX=New TX
+	tx\mode=5
+	tx\key$=skill$
+	tx\value$=value
+	tx\stuff$=caption$
 	Return 1
 End Function
 
 
 ;Inc Skill
-Function inc_skill(skill$,modify,caption$="")
+Function IncSkill(skill$,modify,caption$="")
 	;Modify Existing
-	For Tx.Tx=Each Tx
-		If Tx\mode=5 Then
-			If Tx\key$=skill$ Then
-				Tx\value$=Int(Tx\value$)+modify
-				Tx\stuff$=caption$
+	For tx.TX=Each TX
+		If tx\mode=5 Then
+			If tx\key$=skill$ Then
+				tx\value$=Int(tx\value$)+modify
+				tx\stuff$=caption$
 				Return 1
 			EndIf
 		EndIf
 	Next
 	;Create New
-	Tx.Tx=New Tx
-	Tx\mode=5
-	Tx\key$=skill$
-	Tx\value$=modify
-	Tx\stuff$=caption$
+	tx.TX=New TX
+	tx\mode=5
+	tx\key$=skill$
+	tx\value$=modify
+	tx\stuff$=caption$
 	Return 0
 End Function
 
 
 ;Free Skill
-Function free_skill(skill$)
-	For Tx.Tx=Each Tx
-		If Tx\mode=5 Then
-			If Tx\key$=skill$ Then
-				Delete Tx
+Function FreeSkill(skill$)
+	For tx.TX=Each TX
+		If tx\mode=5 Then
+			If tx\key$=skill$ Then
+				Delete tx
 				Return 1
 			EndIf
 		EndIf
@@ -64,10 +64,10 @@ End Function
 
 
 ;Got Skill
-Function got_skill(skill$)
-	For Tx.Tx=Each Tx
-		If Tx\mode=5 Then
-			If Tx\key$=skill$ Then
+Function GotSkill(skill$)
+	For tx.TX=Each TX
+		If tx\mode=5 Then
+			If tx\key$=skill$ Then
 				Return 1
 			EndIf
 		EndIf
@@ -78,11 +78,11 @@ End Function
 
 
 ;Skill Value
-Function skill_value(skill$)
-	For Tx.Tx=Each Tx
-		If Tx\mode=5 Then
-			If Tx\key$=skill$ Then
-				Return Int(Tx\value$)
+Function SkillValue(skill$)
+	For tx.TX=Each TX
+		If tx\mode=5 Then
+			If tx\key$=skill$ Then
+				Return Int(tx\value$)
 			EndIf
 		EndIf
 	Next
@@ -91,11 +91,11 @@ Function skill_value(skill$)
 End Function
 
 ;Skill Name
-Function skill_name(skill$,name$)
-	For Tx.Tx=Each Tx
-		If Tx\mode=5 Then
-			If Tx\key$=skill$ Then
-				Tx\stuff$=name$
+Function SkillName(skill$,name$)
+	For tx.TX=Each TX
+		If tx\mode=5 Then
+			If tx\key$=skill$ Then
+				tx\stuff$=name$
 				Return 1
 			EndIf
 		EndIf

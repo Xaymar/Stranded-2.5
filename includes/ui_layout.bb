@@ -27,7 +27,7 @@ Dim uiStackY(UI_ORIGIN_STACK)
 
 
 ;### Where the window goes for the resolution in use
-Function UpdateUiLayout()
+Function UpdateUILayout()
 	uiOriginX=(uiWidth-UI_LAYOUT_WIDTH)/2
 	uiOriginY=(uiHeight-UI_LAYOUT_HEIGHT)/2
 	If uiOriginX<0 Then uiOriginX=0
@@ -36,9 +36,9 @@ End Function
 
 
 ;### Apply an origin to drawing and the mouse
-Function UiSetOrigin(x,y)
-	in_mx=in_mx+uiActiveX-x
-	in_my=in_my+uiActiveY-y
+Function UISetOrigin(x,y)
+	inMx=inMx+uiActiveX-x
+	inMy=inMy+uiActiveY-y
 	uiActiveX=x
 	uiActiveY=y
 	Origin x,y
@@ -46,50 +46,50 @@ End Function
 
 
 ;### Draw relative to x,y until UiPopOrigin (also again after a SetBuffer, which resets the origin)
-Function UiPushOrigin(x,y)
+Function UIPushOrigin(x,y)
 	If uiStackDepth>=UI_ORIGIN_STACK Then RuntimeError("UiPushOrigin: nested too deep")
 	uiStackX(uiStackDepth)=uiActiveX
 	uiStackY(uiStackDepth)=uiActiveY
 	uiStackDepth=uiStackDepth+1
-	UiSetOrigin(x,y)
+	UISetOrigin(x,y)
 End Function
 
-Function UiPopOrigin()
+Function UIPopOrigin()
 	If uiStackDepth=0 Then
-		UiSetOrigin(0,0)
+		UISetOrigin(0,0)
 		Return
 	EndIf
 	uiStackDepth=uiStackDepth-1
-	UiSetOrigin(uiStackX(uiStackDepth),uiStackY(uiStackDepth))
+	UISetOrigin(uiStackX(uiStackDepth),uiStackY(uiStackDepth))
 End Function
 
 
 ;### Draw in window coordinates (vertical=0: only moved sideways, for the bars at the top of the screen)
-Function UiWindowBegin(vertical=1)
+Function UIWindowBegin(vertical=1)
 	If vertical Then
-		UiPushOrigin(uiOriginX,uiOriginY)
+		UIPushOrigin(uiOriginX,uiOriginY)
 	Else
-		UiPushOrigin(uiOriginX,0)
+		UIPushOrigin(uiOriginX,0)
 	EndIf
 End Function
 
-Function UiWindowEnd()
-	UiPopOrigin()
+Function UIWindowEnd()
+	UIPopOrigin()
 End Function
 
 
 ;### Something drawn over the whole screen from inside a window (a message box with its own loop)
-Function UiScreenBegin()
-	UiPushOrigin(0,0)
+Function UIScreenBegin()
+	UIPushOrigin(0,0)
 End Function
 
-Function UiScreenEnd()
-	UiPopOrigin()
+Function UIScreenEnd()
+	UIPopOrigin()
 End Function
 
 
 ;### Is a point of the screen inside the window?
-Function UiInWindow(x,y)
+Function UIInWindow(x,y)
 	x=x-uiOriginX
 	y=y-uiOriginY
 	Return x>=UI_WINDOW_X And x<=UI_WINDOW_RIGHT And y<=UI_WINDOW_BOTTOM And y>=0

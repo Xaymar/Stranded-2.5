@@ -5,23 +5,23 @@
 ;############################################ Parser Brace
 
 ;### Jump to next opening Brace
-Function parse_openbrace()
-	Local ps=p_p
+Function ParseOpenbrace()
+	Local ps=pP
 	;Rows
-	For row=p_pl To p_lines-1
+	For row=pPl To pLines-1
 		;Cols
-		l=Len(Dpc$(row))
+		l=Len(dPc$(row))
 		For col=ps To l
 			
 			;Get Char
-			txt$=Mid(Dpc$(row),col,1)
+			txt$=Mid(dPc$(row),col,1)
 			
 			;Ignore Space
 			If txt$<>" " Then
 				;Brace? -> ok!
 				If txt$="{" Then
-					parse_setl(row)
-					p_p=col
+					ParseSetl(row)
+					pP=col
 					;DebugLog "OPENBRACE: "+Dpc$(row)
 					Return 1
 				;Other Stuff -> Error!
@@ -34,39 +34,39 @@ Function parse_openbrace()
 		ps=1
 	Next
 	;Failed -> Error!
-	parse_error("expect","opening brace '{'")
+	ParseError("expect","opening brace '{'")
 	Return 0
 End Function
 
 
 ;### Jump to next closing Brace
-Function parse_closebrace(equalcount=1)
+Function ParseClosebrace(equalcount=1)
 	;DebugLog "BRACE: find closing"
 	;Stop
 	Local instring=0
 	Local comment=0
 	Local brace=1
-	Local ps=p_p
+	Local ps=pP
 	
 	;DebugLog "CURRENT LINE: "+p_l$+" @ "+p_p
 	
 	;Rows
-	For row=p_pl To p_lines-1
+	For row=pPl To pLines-1
 		;Cols
-		l=Len(Dpc$(row))
+		l=Len(dPc$(row))
 		;DebugLog "BRACE: scanline "+Dpc$(row)
 		For col=ps To l
 			
 			;Get Char
-			txt$=Mid(Dpc$(row),col,1)
+			txt$=Mid(dPc$(row),col,1)
 			
 			;Comment
 			If txt$="/" Or txt$="*" Then
-				If Mid(Dpc$(row),col,2)="//" Then Exit
+				If Mid(dPc$(row),col,2)="//" Then Exit
 				If comment=1 Then
-					If Mid(Dpc$(row),col,2)="*/" Then comment=0
+					If Mid(dPc$(row),col,2)="*/" Then comment=0
 				Else
-					If Mid(Dpc$(row),col,2)="/*" Then comment=1
+					If Mid(dPc$(row),col,2)="/*" Then comment=1
 				EndIf
 			
 			;InString
@@ -89,8 +89,8 @@ Function parse_closebrace(equalcount=1)
 							If equalcount=1 And brace<0 Then
 								Return 0
 							Else
-								parse_setl(row)
-								p_p=col
+								ParseSetl(row)
+								pP=col
 								;DebugLog "BRACE: skip to "+p_pl+"|"+p_p+" ("+Dpc$(row)+")"
 								Return 1
 							EndIf

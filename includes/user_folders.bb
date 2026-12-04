@@ -37,13 +37,13 @@ End Function
 Function UserFolder$(property$,sub$="")
 	Local base$=SystemProperty(property$)
 	If base$="" Then
-		con_add("WARNING: The system names no "+property$+", writing to the mod folder",Cbmpf_red)
+		ConAdd("WARNING: The system names no "+property$+", writing to the mod folder",BMPF_RED)
 		If sub$<>"" Then MakeFolders(sub$)
 		Return sub$
 	EndIf
-	Local path$=base$+USER_FOLDER_PUBLISHER$+"\"+USER_FOLDER_GAME$+"\"+set_moddir$+"\"+sub$
+	Local path$=base$+USER_FOLDER_PUBLISHER$+"\"+USER_FOLDER_GAME$+"\"+setModDir$+"\"+sub$
 	If MakeFolders(path$)=0 Then
-		con_add("WARNING: Unable to create '"+path$+"', writing to the mod folder",Cbmpf_red)
+		ConAdd("WARNING: Unable to create '"+path$+"', writing to the mod folder",BMPF_RED)
 		If sub$<>"" Then MakeFolders(sub$)
 		Return sub$
 	EndIf
@@ -73,13 +73,13 @@ Function MoveOldSaves()
 					DeleteFile("saves\"+file$)
 					moved=moved+1
 				Else
-					con_add("ERROR: Unable to move saved game '"+file$+"' to "+userFolders\saves$,Cbmpf_red)
+					ConAdd("ERROR: Unable to move saved game '"+file$+"' to "+userFolders\saves$,BMPF_RED)
 				EndIf
 			EndIf
 		EndIf
 	Forever
 	CloseDir(dir)
-	If moved>0 Then con_add("Moved "+moved+" saved games to "+userFolders\saves$,Cbmpf_green)
+	If moved>0 Then ConAdd("Moved "+moved+" saved games to "+userFolders\saves$,BMPF_GREEN)
 End Function
 
 ;### Find and create the folders, after the command line has chosen the mod
@@ -90,10 +90,10 @@ Function SetupUserFolders()
 	userFolders\saves$=UserFolder$("datadir","saves\")
 	userFolders\screenshots$=UserFolder$("datadir","screenshots\")
 	userFolders\icons$=UserFolder$("cachedir","iconcache\")
-	If set_debug Then
-		con_add("Settings: "+userFolders\config$)
-		con_add("Saved games: "+userFolders\saves$)
-		con_add("Cache: "+userFolders\cache$)
+	If setDebug Then
+		ConAdd("Settings: "+userFolders\config$)
+		ConAdd("Saved games: "+userFolders\saves$)
+		ConAdd("Cache: "+userFolders\cache$)
 	EndIf
 	MoveOldSaves()
 End Function
