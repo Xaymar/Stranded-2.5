@@ -30,7 +30,7 @@ Function ParseLoop()
 				Case "objects","object",CLASS_OBJECT
 					pLooptype$="objects"
 					If ParseComma(0) Then pLoopargs$=Int(Param())
-				Case "units","unit",cLassUnit
+				Case "units","unit",CLASS_UNIT
 					pLooptype$="units"
 					If ParseComma(0) Then pLoopargs$=Int(Param())
 				Case "items","item",CLASS_ITEM

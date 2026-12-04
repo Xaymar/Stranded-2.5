@@ -6,3 +6,6 @@ mods/*/sys/gfx/iconcache/
 # Settings Files
 mods/*/sys/controls.cfg
 mods/*/sys/settings.cfg
+
+# Python caches (tools)
+__pycache__/
