@@ -397,7 +397,7 @@ Function e_environment_update_water(forced=0)
 		If set_fog=1 Or map_fog(3)>0 Then
 			Local fogFar#=((500.*set_viewfac#)+350)*e_weather_fog_scale()
 			CameraFogMode cam,FOG_MODE_RAY
-			CameraFogRange cam,fogFar*WEATHER_FOG_NEAR,fogFar
+			CameraFogRange cam,fogFar*WEATHER_FOG_NEAR*e_weather_fog_near_scale(),fogFar
 			CameraFogColor cam,weather\fogR,weather\fogG,weather\fogB
 		Else
 			CameraFogMode cam,0
@@ -1186,10 +1186,23 @@ End Function
 Function e_weather_fog_scale#()
 	Return 1.-WEATHER_FOG_CLOSER*weather\fog
 End Function
+
+
+;### Where the fog starts in this weather, as a part of WEATHER_FOG_NEAR: heavy fog, rain, hail or snow bring it close
+;to the camera, so the air between is grey with them
+Function e_weather_fog_near_scale#()
+	Local strength#=weather\fog
+	If weather\rain>strength Then strength=weather\rain
+	If weather\hail>strength Then strength=weather\hail
+	If weather\snow>strength Then strength=weather\snow
+	If strength>1. Then strength=1.
+	Return 1.-WEATHER_FOG_NEAR_CLOSER*strength
+End Function
 Const WEATHER_FOG_GREY#=0.8					;How grey the horizon and fog get under full cover
 Const WEATHER_FOG_DARK#=0.35				;How much darker they get
 Const WEATHER_FOG_CLOSER#=0.75				;How much closer the fog comes at full weather fog
 Const WEATHER_FOG_NEAR#=0.3					;Where the fog starts, as a part of where it is full
+Const WEATHER_FOG_NEAR_CLOSER#=0.95			;How much closer the start of the fog comes in the strongest weather
 
 
 ;### Terrain Y

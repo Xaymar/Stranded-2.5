@@ -55,6 +55,7 @@ Type WeatherFall
 	Field kind.WeatherFallKind[2]			;By WEATHER_FALL_*
 	Field fill								;1 after a reset until the box is full: drops start anywhere in it
 	Field hidden							;1 under water
+	Field marks.WeatherMarks				;What the rain leaves where it lands (weather_marks.bb)
 End Type
 
 ;### One drop, stone or flake
@@ -74,7 +75,7 @@ Function WeatherFallCreate.WeatherFall(parent)
 	Local w.WeatherFall = New WeatherFall
 	w\root = CreatePivot(parent)
 	;                                                  pool  radius ahead top  bottom speed      wind  flutter width       length
-	w\kind[WEATHER_FALL_RAIN] = WeatherFallKindNew(w, 8000, 40.,   20.,  45., 30.,   2.0, 2.6,  1.3,  0.,     0.06, 0.09,  1.6, 2.3)
+	w\kind[WEATHER_FALL_RAIN] = WeatherFallKindNew(w, 16000, 36.,  18.,  45., 30.,   2.0, 2.6,  1.3,  0.,     0.06, 0.09,  1.6, 2.3)
 	w\kind[WEATHER_FALL_HAIL] = WeatherFallKindNew(w, 2000, 35.,   18.,  40., 25.,   3.0, 4.0,  1.0,  0.,     0.08, 0.13,  0.5, 0.8)
 	w\kind[WEATHER_FALL_SNOW] = WeatherFallKindNew(w, 6000, 30.,   15.,  30., 20.,   0.22, 0.36, 0.9, 0.12,  0.12, 0.3,   0., 0.)
 	w\kind[WEATHER_FALL_RAIN]\texture = WeatherFallTexture(WEATHER_FALL_RAIN, 8, 64)
@@ -84,6 +85,7 @@ Function WeatherFallCreate.WeatherFall(parent)
 	For k = 0 To WEATHER_FALL_KINDS - 1
 		WeatherFallTemplate(w, w\kind[k], k)
 	Next
+	w\marks = WeatherMarksCreate(w\root)
 	w\fill = 1
 	Return w
 End Function
@@ -192,6 +194,7 @@ Function WeatherFallReset(w.WeatherFall)
 		w\kind[k]\falling = 0
 		w\kind[k]\spawnCredit = 0.
 	Next
+	WeatherMarksReset(w\marks)
 	w\fill = 1
 End Function
 
@@ -342,6 +345,13 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, terrain, rain#, ha
 		If k\falling < k\wanted Then fill = 1
 	Next
 	If fill = 0 Then w\fill = 0
+
+	;Rings, splashes and puddles where the rain lands
+	k = w\kind[WEATHER_FALL_RAIN]
+	a = rain
+	If a < 0. Then a = 0.
+	If a > 1. Then a = 1.
+	WeatherMarksUpdate(w\marks, f, moving, terrain, a, quality, k\r, k\g, k\b, fogR, fogG, fogB, camX + forwardX * WEATHER_MARK_AHEAD, camZ + forwardZ * WEATHER_MARK_AHEAD, camY)
 End Function
 
 
