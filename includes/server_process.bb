@@ -89,7 +89,12 @@ Function ServerProcessStart(sp.TServerProcess,modDir$,debug,rootDir$="")
 		currentDir$=CurrentDir()
 		ChangeDir(rootDir$)
 	EndIf
+	;The server runs headless. The runtime reads BLITZLLVM_HEADLESS only when a program starts, so setting it here
+	;changes nothing for the game, only for the server, which gets the environment of the game.
+	Local headless$=GetEnv("BLITZLLVM_HEADLESS")
+	SetEnv("BLITZLLVM_HEADLESS","1")
 	sp\process=CreateProcess(command$,BB_PROCESS_TIED Or BB_PROCESS_ERRORS)
+	SetEnv("BLITZLLVM_HEADLESS",headless$)
 	If currentDir$<>"" Then ChangeDir(currentDir$)
 	If sp\process=0 Then
 		ConAdd("SERVER: Unable to start '"+command$+"'",BMPF_RED)

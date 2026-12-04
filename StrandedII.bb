@@ -38,7 +38,7 @@ Include "includes\load_commandline.bb"		;Load Commandline
 Include "includes\user_folders.bb"			;Folders of the user for settings, saves and caches
 Include "includes\server_control.bb"		;Control channel between the game and its server process
 Include "includes\net.bb"					;Network layer: connections, channels, LAN discovery
-Include "includes\server_main.bb"			;-server: the server process branches off here and never comes back
+Include "includes\server_main.bb"			;-server: the server process (headless from here on, branches off after loading the mod)
 Include "includes\worldgen.bb"				;World Generation (seeded layers, no graphics)
 Include "includes\worldgen_main.bb"		;-worldgen: generates a world headless, writes its layers and ends here
 Include "includes\load_functions.bb"		;Load Functions
@@ -200,6 +200,11 @@ For i=0 To cUnitCount
 Next
 EndIf
 
+
+;############################################ SERVER
+
+;-server: the mod is loaded, the server runs its world from here on and never comes back (server_main.bb)
+If setServer Then ServerMain(setModDir$,setServerListenPort,userFolders\cache$)
 
 
 ;############################################ START
