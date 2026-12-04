@@ -55,14 +55,14 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			;FX
 			Select pCom$
 				Case "eat"
-					SfxEmit sfxEat,cam
+					SFXEmit sfxEat,cam
 					If mMenu=MENU_IF_ITEMS Then
 						If dItemIconh(tmpIseltyp)<>0 Then
 							PPixelizeeat(tmpIselx,tmpIsely,dItemIconh(tmpIseltyp),0,1,0)
 						EndIf
 					EndIf
 				Case "drink"
-					SfxEmit sfxDrink,cam
+					SFXEmit sfxDrink,cam
 					If mMenu=MENU_IF_ITEMS Then
 						If dItemIconh(tmpIseltyp)<>0 Then
 							PPixelizeeat(tmpIselx,tmpIsely,dItemIconh(tmpIseltyp),0,1,1)
@@ -71,7 +71,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			End Select
 			;Decrease Item Count
 			If pEnvClass=CLASS_ITEM Then
-				FreeItem(pEnvId,1)
+				FreeItem(pEnvID,1)
 			EndIf
 			;Parameter Stuff
 			If ParseParam() Then
@@ -92,7 +92,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			
 		;Fry
 		Case "fry"
-			Sfx(sfxFizzle)
+			SFX(sfxFizzle)
 			If mMenu=MENU_IF_ITEMS Then
 				If dItemIconh(tmpIseltyp)<>0 Then
 					PPixelizeeat(tmpIselx,tmpIsely,dItemIconh(tmpIseltyp),1,1,0)
@@ -105,7 +105,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -177,7 +177,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If Int(source$)<>0 Then
 				For tx.TX=Each TX
 					If tx\parentClass=CLASS_INFO Then
-						If tx\parentId=Int(source$) Then
+						If tx\parentID=Int(source$) Then
 							txt$=tx\value$
 							Exit
 						EndIf
@@ -223,7 +223,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If Int(source$)<>0 Then
 				For tx.TX=Each TX
 					If tx\parentClass=CLASS_INFO Then
-						If tx\parentId=Int(source$) Then
+						If tx\parentID=Int(source$) Then
 							txt$=tx\value$
 							Exit
 						EndIf
@@ -309,7 +309,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					SetUnit(-1,typ,xpos#,zpos#)
 					If handle(tcUnit)<>0 Then
 						pReturn$=tcUnit\id
-						AiIni()
+						AIIni()
 					EndIf
 				Case CLASS_ITEM
 					count=1
@@ -370,7 +370,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					ParseEmuevent(classint,id,event$,"triggered by event command")
 				EndIf
 			Else
-				ParseEmuevent(pEnvClass,pEnvId,event$,"triggered by event command")
+				ParseEmuevent(pEnvClass,pEnvID,event$,"triggered by event command")
 			EndIf
 			
 		;Areal Event
@@ -606,12 +606,12 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			;Replace Current Item
 			If newnewtype=0 Then
 				If pEnvClass=CLASS_ITEM And pEnvEvent$="use" Then
-					If ConItem(pEnvId) Then
+					If ConItem(pEnvID) Then
 						If tcItem\count>=c Then
 							;FX
 							PCombine(tcItem\typ,newtype)
 							;Free C
-							FreeItem(pEnvId,c)
+							FreeItem(pEnvID,c)
 							;New
 							itemid=SetItem(-1,newtype,0,0,0,newcount)
 							If itemid>-1 Then
@@ -626,7 +626,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			Else
 				For tItem.TItem=Each TItem
 					If tItem\parentClass=CLASS_UNIT Then
-						If tItem\parentId=gPlayer Then
+						If tItem\parentID=gPlayer Then
 							If tItem\typ=newtype Then
 								If tItem\count>=c Then
 									;FX
@@ -663,7 +663,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -674,7 +674,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If Int(source$)<>0 Then
 				For tx.TX=Each TX
 					If tx\parentClass=CLASS_INFO Then
-						If tx\parentId=Int(source$) Then
+						If tx\parentID=Int(source$) Then
 							txt$=tx\value$
 							Exit
 						EndIf
@@ -706,7 +706,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				;Next
 				For tx.TX=Each TX
 					If tx\parentClass=classint Then
-						If tx\parentId=id Then
+						If tx\parentID=id Then
 							If tx\mode=0 Then
 								Delete tx
 							EndIf
@@ -717,7 +717,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				If scriptsaved=0 Then
 					tx.TX=New TX
 					tx\parentClass=classint
-					tx\parentId=id
+					tx\parentID=id
 					tx\value$=txt$
 					tx\key$=PreparseString$(tx\value$)
 				EndIf
@@ -729,7 +729,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -740,7 +740,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If Int(source$)<>0 Then
 				For tx.TX=Each TX
 					If tx\parentClass=CLASS_INFO Then
-						If tx\parentId=Int(source$) Then
+						If tx\parentID=Int(source$) Then
 							If tx\mode=0 Then
 								txt$=tx\value$
 								Exit
@@ -765,7 +765,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				;Local
 				For tx.TX=Each TX
 					If tx\parentClass=classint Then
-						If tx\parentId=id Then
+						If tx\parentID=id Then
 							If tx\mode=0 Then
 								scriptsaved=1
 								tx\value$=tx\value$+Chr(166)+txt$
@@ -778,7 +778,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				If scriptsaved=0 Then
 					tx.TX=New TX
 					tx\parentClass=classint
-					tx\parentId=id
+					tx\parentID=id
 					tx\value$=txt$
 					tx\key$=PreparseString$(tx\value$)
 					tx\mode=0
@@ -791,7 +791,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -840,7 +840,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -870,7 +870,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					update=0
 					For TFrap.TFrap=Each TFrap
 						If TFrap\parentClass=CLASS_OBJECT Then
-							If TFrap\parentId=id Then
+							If TFrap\parentID=id Then
 								TFrap\y#=EntityY(setph)
 								TFrap\pitch#=EntityPitch(setph)
 								TFrap\roll#=EntityRoll(setph)
@@ -882,7 +882,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					If update=0 Then
 						TFrap.TFrap=New TFrap
 						TFrap\parentClass=CLASS_OBJECT
-						TFrap\parentId=id
+						TFrap\parentID=id
 						TFrap\y#=EntityY(setph)
 						TFrap\pitch#=EntityPitch(setph)
 						TFrap\roll#=EntityRoll(setph)
@@ -904,7 +904,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -956,7 +956,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			idstring$=Param()								;Item ID
 			If idstring$="self" Then
 				If pEnvClass=CLASS_ITEM Then
-					idstring$=pEnvId
+					idstring$=pEnvID
 				EndIf
 			EndIf
 			ParseComma(1)
@@ -964,7 +964,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -997,7 +997,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			idstring$=Param()								;Item ID
 			If idstring$="self" Then
 				If pEnvClass=CLASS_ITEM Then
-					idstring$=pEnvId
+					idstring$=pEnvID
 				EndIf
 			EndIf
 			count=1
@@ -1014,7 +1014,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			idstring$=Param()								;ID
 			If idstring$="self" Then
 				If pEnvClass=CLASS_UNIT Then
-					idstring$=pEnvId
+					idstring$=pEnvID
 				EndIf
 			EndIf
 			If ConUnit(Int(idstring$)) Then
@@ -1027,7 +1027,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -1042,7 +1042,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -1055,7 +1055,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "setcount","setamount"
 			class$=Param()									;ID
 			If class$="self" Then
-				id=pEnvId
+				id=pEnvID
 			Else
 				id=Int(class$)
 			EndIf
@@ -1078,7 +1078,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If ParseParam() Then
 				id=Param()										;ID
 			Else
-				id=pEnvId
+				id=pEnvID
 			EndIf
 			If ConUnit(id) Then
 				;Set Drive
@@ -1099,7 +1099,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		;Getoff
 		Case "getoff"
 			If ConUnit(gDrive) Then
-				AiMode(AI_IDLE)
+				AIMode(AI_IDLE)
 			EndIf
 			gDrive=0
 			
@@ -1173,7 +1173,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				classint=ParseGetclass(class$)
 				If classint=-1 Then
 					classint=pEnvClass
-					id=pEnvId
+					id=pEnvID
 				Else
 					ParseComma(1)
 					id=Param()								;ID
@@ -1194,7 +1194,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				classint=ParseGetclass(class$)
 				If classint=-1 Then
 					classint=pEnvClass
-					id=pEnvId
+					id=pEnvID
 				Else
 					ParseComma(1)
 					id=Param()								;ID
@@ -1209,14 +1209,14 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			path$=Param()									;Path
 			ParseComma(1)
 			loc$=Param()									;Local
-			TcpLoadfile(server$,path$,loc$)
+			TCPLoadfile(server$,path$,loc$)
 			
 		;callscript
 		Case "callscript"
 			server$=Param()									;Server
 			ParseComma(1)
 			path$=Param()									;Path
-			TcpCallscript(server$,path$)
+			TCPCallscript(server$,path$)
 			If ParseComma(0) Then
 				If Param()=1 Then							;Execute
 					ParseTask(0,0,"download","script loaded with callscript",pvBuffer$)
@@ -1237,7 +1237,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			pReturn$=0
 			idstring$=Param()
 			If idstring$="self" Then
-				id=pEnvId
+				id=pEnvID
 			Else
 				id=Int(idstring$)
 			EndIf
@@ -1282,7 +1282,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "unitpath"
 			unitidstr$=Param()						;Unit
 			If unitidstr$="self" Then
-				unitid=pEnvId
+				unitid=pEnvID
 			Else
 				unitid=Int(unitidstr$)
 			EndIf
@@ -1307,7 +1307,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		;watertexture
 		Case "watertexture"
 			path$=Params()							;Path
-			If gfxWaterimgCustom<>0 Then UiFreeImage gfxWaterimgCustom
+			If gfxWaterimgCustom<>0 Then UIFreeImage gfxWaterimgCustom
 			gfxWaterimgCustom=0
 			gfxWaterimgCustom=LoadImageChecked(path$)
 			If gfxWaterimgCustom<>0 Then
@@ -1316,13 +1316,13 @@ Function ParseCommands(jumptosemi=1,internal=0)
 						ResizeImage gfxWaterimgCustom,TextureWidth(gfxWater),TextureHeight(gfxWater)
 					EndIf
 				EndIf
-				UiSetBuffer TextureBuffer(gfxWater)
-				UiDrawBlock gfxWaterimgCustom,0,0
+				UISetBuffer TextureBuffer(gfxWater)
+				UIDrawBlock gfxWaterimgCustom,0,0
 				GetColor 0,0
 				envWcol(0)=255-ColorRed()
 				envWcol(1)=255-ColorGreen()
 				envWcol(2)=255-ColorBlue()
-				UiSetBuffer BackBuffer()
+				UISetBuffer BackBuffer()
 			Else
 				ParseError("unable to load water texture '"+path$+"'")
 			EndIf
@@ -1397,7 +1397,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		;alterobject
 		Case "alterobject"
 			idstr$=Param()									;ID
-			If idstr$="self" Then idstr$=pEnvId
+			If idstr$="self" Then idstr$=pEnvID
 			ParseComma()
 			newtype=Param()									;New Type
 			If ConObject(Int(idstr$)) Then
@@ -1439,7 +1439,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "revive"
 			unitidstr$=Param()									;Unit
 			If unitidstr$="self" Then
-				unitid=pEnvId
+				unitid=pEnvID
 			Else
 				unitid=Int(unitidstr$)
 			EndIf
@@ -1459,7 +1459,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					EndIf
 					EntityPickMode tcUnit\mh,2,1
 					;AI Initiale (without setting center)
-					AiIni(0)
+					AIIni(0)
 					;Player?
 					If tcUnit\id=gPlayer Then
 						gPlayerDead=0
@@ -1484,7 +1484,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If ParseParam() Then
 				idstr$=Param()							;ID
 				If idstr$="self" Then
-					id=pEnvId
+					id=pEnvID
 				Else
 					id=Int(idstr$)
 				EndIf
@@ -1520,7 +1520,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -1556,7 +1556,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -1623,7 +1623,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					classint=ParseGetclass(class$)
 					If classint=-1 Then
 						classint=pEnvClass
-						id=pEnvId
+						id=pEnvID
 					Else
 						ParseComma(1)
 						id=Param()							;ID
@@ -1778,7 +1778,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 						If tUnit\id>=100 Then
 							If tUnit\health>0 Then
 								If EntityDistance(tUnit\h,p)<lowdist Then
-									If AiAgressive(dUnitBehaviour(tUnit\typ))=1 Then
+									If AIAgressive(dUnitBehaviour(tUnit\typ))=1 Then
 										tame=0
 										If tUnit\states=1 Then
 											If GetState(STATE_TAME,CLASS_UNIT,tUnit\id)=1 Then
@@ -1867,7 +1867,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			z=300
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -2001,7 +2001,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -2024,7 +2024,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -2092,8 +2092,8 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(cam,True),EntityZ(cam,True),300)
 			While RegionCursorNext(rgnCursor)
 				tUnit.TUnit=rgnCursor\unit
-				If AiAgressive(dUnitBehaviour(tUnit\typ))=1 Then
-					If tUnit\aiMode=AiMovetarget Or tUnit\aiMode=AiAttack Then
+				If AIAgressive(dUnitBehaviour(tUnit\typ))=1 Then
+					If tUnit\aiMode=AIMovetarget Or tUnit\aiMode=AIAttack Then
 						If tUnit\health>0. Then
 							If EntityDistance(tUnit\h,cam)<300 Then
 								pReturn$=1
@@ -2248,7 +2248,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				If Int(source$)<>0 Then
 					For tx.TX=Each TX
 						If tx\parentClass=CLASS_INFO Then
-							If tx\parentId=Int(source$) Then
+							If tx\parentID=Int(source$) Then
 								txt$=tx\value$
 								Exit
 							EndIf
@@ -2286,7 +2286,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				If Int(source$)<>0 Then
 					For tx.TX=Each TX
 						If tx\parentClass=CLASS_INFO Then
-							If tx\parentId=Int(source$) Then
+							If tx\parentID=Int(source$) Then
 								txt$=tx\value$
 								Exit
 							EndIf
@@ -2385,7 +2385,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 						;Info Script Source
 						For tx.TX=Each TX
 							If tx\parentClass=CLASS_INFO Then
-								If tx\parentId=Int(source$) Then
+								If tx\parentID=Int(source$) Then
 									txt$=tx\value$
 									Exit
 								EndIf
@@ -2430,7 +2430,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -2461,7 +2461,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			pcSpY#=0
 			pcSpZ#=0
 			pcSpClass=pEnvClass
-			pcSpId=pEnvId
+			pcSpID=pEnvID
 			If mSection<>SECTION_MENU Then
 				mMenu=MENU_IF_SELPLACE
 			EndIf
@@ -2516,7 +2516,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			ParseComma()
 			pcClCode$=Params()										;Code
 			pcClClass=pEnvClass
-			pcClId=pEnvId
+			pcClID=pEnvID
 			pcClPos=1
 			If mSection<>SECTION_MENU Then
 				mMenu=MENU_IF_CRACKLOCK
@@ -2558,7 +2558,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If id>=0 And id<39 Then
 				;Setup interface image
 				If inSiimg(id)<>0 Then
-					UiFreeImage inSiimg(id)
+					UIFreeImage inSiimg(id)
 					inSiimg(id)=0
 				EndIf
 				ParseComma(1)
@@ -2588,7 +2588,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If Int(source$)<>0 Then
 				For tx.TX=Each TX
 					If tx\parentClass=CLASS_INFO Then
-						If tx\parentId=Int(source$) Then
+						If tx\parentID=Int(source$) Then
 							txt$=tx\value$
 							Exit
 						EndIf
@@ -2622,11 +2622,11 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		;Clickscreen
 		Case "cscr"
 			If inClickscreenimage<>0 Then
-				UiFreeImage inClickscreenimage
+				UIFreeImage inClickscreenimage
 				inClickscreenimage=0
 			EndIf
 			For TCscr.TCscr=Each TCscr
-				If TCscr\image<>0 Then UiFreeImage TCscr\image
+				If TCscr\image<>0 Then UIFreeImage TCscr\image
 				Delete TCscr
 			Next
 			inClickscreenx=1
@@ -2668,7 +2668,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				;Info Script Source
 					For tx.TX=Each TX
 						If tx\parentClass=CLASS_INFO Then
-							If tx\parentId=Int(source$) Then
+							If tx\parentID=Int(source$) Then
 								txt$=tx\value$
 								Exit
 							EndIf
@@ -2710,7 +2710,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				;Info Script Source
 					For tx.TX=Each TX
 						If tx\parentClass=CLASS_INFO Then
-							If tx\parentId=Int(source$) Then
+							If tx\parentID=Int(source$) Then
 								txt$=tx\value$
 								Exit
 							EndIf
@@ -2805,7 +2805,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				If Int(source$)<>0 Then
 					For tx.TX=Each TX
 						If tx\parentClass=CLASS_INFO Then
-							If tx\parentId=Int(source$) Then
+							If tx\parentID=Int(source$) Then
 								txt$=tx\value$
 								Exit
 							EndIf
@@ -2886,7 +2886,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				If Int(source$)<>0 Then
 					For tx.TX=Each TX
 						If tx\parentClass=CLASS_INFO Then
-							If tx\parentId=Int(source$) Then
+							If tx\parentID=Int(source$) Then
 								txt$=tx\value$
 								Exit
 							EndIf
@@ -2950,7 +2950,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				If Int(source$)<>0 Then
 					For tx.TX=Each TX
 						If tx\parentClass=CLASS_INFO Then
-							If tx\parentId=Int(source$) Then
+							If tx\parentID=Int(source$) Then
 								txt$=tx\value$
 								Exit
 							EndIf
@@ -3127,7 +3127,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "stoptrigger"
 			idstring$=Param()											;ID
 			If idstring$="self" Then
-				id=pEnvId
+				id=pEnvID
 			Else
 				id=Int(idstring$)
 			EndIf
@@ -3142,7 +3142,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "starttrigger"
 			idstring$=Param()											;ID
 			If idstring$="self" Then
-				id=pEnvId
+				id=pEnvID
 			Else
 				id=Int(idstring$)
 			EndIf
@@ -3338,14 +3338,14 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			pReturn$=0
 			idstring$=Param()
 			If idstring$="self" Then
-				id=pEnvId
+				id=pEnvID
 			Else
 				id=Int(idstring$)
 			EndIf
 			For TState.TState=Each TState
 				If TState\typ=STATE_LINK Then
 					If TState\value=id Then
-						pReturn$=TState\parentId
+						pReturn$=TState\parentID
 						Exit
 					EndIf
 				EndIf
@@ -3475,7 +3475,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				If ParseComma(0) Then						;Stick to Unit
 					idstring$=Param()						;ID
 					If idstring$="self" Then
-						id=pEnvId
+						id=pEnvID
 					Else
 						id=Int(idstring$)
 					EndIf
@@ -3535,7 +3535,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "vomit"
 			unitidstr$=Param()									;Unit
 			If unitidstr$="self" Then
-				unitid=pEnvId
+				unitid=pEnvID
 			Else
 				unitid=Int(unitidstr$)
 			EndIf
@@ -3595,7 +3595,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If ParseComma(0) Then vol#=Param()				;Volume
 			If ParseComma(0) Then pan#=Param()				;Pan
 			If ParseComma(0) Then pitch=Param()			;Pitch
-			SfxPlay(file$,vol#,pan#,pitch)
+			SFXPlay(file$,vol#,pan#,pitch)
 			
 		;Stopsounds
 		Case "stopsounds"
@@ -3608,7 +3608,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			fade=0
 			file$=Params()									;File
 			If ParseComma(0) Then vol#=Param()				;Volume
-			SfxMusic(file$,vol#)
+			SFXMusic(file$,vol#)
 			If ParseComma(0) Then							;Fade
 				fade=Param()
 				mfxFade=1
@@ -3660,7 +3660,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				id=Param()										;ID
 				h=ParentH(classint,id,1)
 			Else
-				h=ParentH(pEnvClass,pEnvId,1)
+				h=ParentH(pEnvClass,pEnvID,1)
 			EndIf
 			If h<>0 Then
 				EntityColor h,r,g,b
@@ -3678,7 +3678,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				id=Param()										;ID
 				h=ParentH(classint,id,1)
 			Else
-				h=ParentH(pEnvClass,pEnvId,1)
+				h=ParentH(pEnvClass,pEnvID,1)
 			EndIf
 			If h<>0 Then
 				EntityBlend h,mode
@@ -3696,12 +3696,12 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				id=Param()										;ID
 				h=ParentH(classint,id,1)
 			Else
-				h=ParentH(pEnvClass,pEnvId,1)
+				h=ParentH(pEnvClass,pEnvID,1)
 			EndIf
 			If h<>0 Then
 				EntityAlpha h,alpha#
 				If pEnvClass=CLASS_OBJECT Then
-					AlphaObject(pEnvId,alpha#)
+					AlphaObject(pEnvID,alpha#)
 				EndIf
 			Else
 				ParseError("model","alpha")
@@ -3722,7 +3722,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				h=ParentH(classint,id,1)
 			Else
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 				h=ParentH(classint,id,1)
 			EndIf
 			If h<>0 Then
@@ -3791,7 +3791,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				id=Param()										;ID
 				h=ParentH(classint,id,1)
 			Else
-				h=ParentH(pEnvClass,pEnvId,1)
+				h=ParentH(pEnvClass,pEnvID,1)
 			EndIf
 			If h<>0 Then
 				EntityFX h,mode
@@ -3809,7 +3809,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				id=Param()										;ID
 				h=ParentH(classint,id,1)
 			Else
-				h=ParentH(pEnvClass,pEnvId,1)
+				h=ParentH(pEnvClass,pEnvID,1)
 			EndIf
 			If h<>0 Then
 				EntityShininess h,shininess#
@@ -3829,9 +3829,9 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				modelclass=classint
 				modelid=id
 			Else
-				h=ParentH(pEnvClass,pEnvId,1)
+				h=ParentH(pEnvClass,pEnvID,1)
 				modelclass=pEnvClass
-				modelid=pEnvId
+				modelid=pEnvID
 			EndIf
 			If h<>0 Then
 				If modelclass=CLASS_OBJECT Or modelclass=CLASS_ITEM Then
@@ -3911,9 +3911,9 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				modelclass=classint
 				modelid=id
 			Else
-				h=ParentH(pEnvClass,pEnvId,1)
+				h=ParentH(pEnvClass,pEnvID,1)
 				modelclass=pEnvClass
-				modelid=pEnvId
+				modelid=pEnvID
 			EndIf
 			If h<>0 Then
 				newtexture=LoadRes(texture$,RES_TEXTURE)
@@ -3934,7 +3934,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -3956,7 +3956,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -3973,7 +3973,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If stateint<>0 Then
 				For tcState.TState=Each TState
 					If tcState\parentClass=classint Then
-						If tcState\parentId=id Then
+						If tcState\parentID=id Then
 							If tcState\typ=stateint Then
 								tcState\valueS$=r+","+g+","+b
 								tcState\r=r
@@ -3993,7 +3993,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -4006,7 +4006,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If stateint<>0 Then
 				For tcState.TState=Each TState
 					If tcState\parentClass=classint Then
-						If tcState\parentId=id Then
+						If tcState\parentID=id Then
 							If tcState\typ=stateint Then
 								tcState\value=size
 								LookState()
@@ -4023,7 +4023,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -4036,7 +4036,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If stateint<>0 Then
 				For tcState.TState=Each TState
 					If tcState\parentClass=classint Then
-						If tcState\parentId=id Then
+						If tcState\parentID=id Then
 							If tcState\typ=stateint Then
 								tcState\valueF#=statevalue#
 								Exit
@@ -4052,7 +4052,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -4067,7 +4067,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If stateint<>0 Then
 				For tcState.TState=Each TState
 					If tcState\parentClass=classint Then
-						If tcState\parentId=id Then
+						If tcState\parentID=id Then
 							If tcState\typ=stateint Then
 								Select valuetype
 									Case 0 pReturn$=tcState\valueF#
@@ -4189,14 +4189,14 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
 			EndIf
 			For tx.TX=Each TX
 				If tx\parentClass=classint Then
-					If tx\parentId=id Then
+					If tx\parentID=id Then
 						Delete tx
 					EndIf
 				EndIf
@@ -4241,7 +4241,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If (((classint=-1) And (pEnvClass=CLASS_ITEM)) Or (classint=CLASS_ITEM)) Then
 				If classint=-1 Then
 					classint=pEnvClass
-					id=pEnvId
+					id=pEnvID
 				Else
 					ParseComma(0)
 					id=Param()
@@ -4277,7 +4277,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -4295,7 +4295,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			Else
 				For TState.TState=Each TState
 					If TState\parentClass=classint Then
-						If TState\parentId=id Then
+						If TState\parentID=id Then
 							FreeState(TState\typ,classint,id)
 						EndIf
 					EndIf
@@ -4314,7 +4314,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -4328,7 +4328,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If typstr$="all" Then
 				For tItem.TItem=Each TItem
 					If tItem\parentClass=classint Then
-						If tItem\parentId=id Then
+						If tItem\parentID=id Then
 							FreeItem(tItem\id,-1)
 						EndIf
 					EndIf
@@ -4341,7 +4341,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				EndIf
 				For tItem.TItem=Each TItem
 					If tItem\parentClass=classint Then
-						If tItem\parentId=id Then
+						If tItem\parentID=id Then
 							If tItem\typ=Int(typstr$) Then
 								FreeItem(tItem\id,count)
 								Exit
@@ -4424,7 +4424,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -4513,7 +4513,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					RegionCursorEnd(rgnCursor)
 				;Unit
 				Case CLASS_UNIT	
-					behaviourint=AiGetbehaviour(behaviour$)
+					behaviourint=AIGetbehaviour(behaviour$)
 					;Only the regions the range touches (regions.bb)
 					rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(countinrangehandle,True),EntityZ(countinrangehandle,True),range)
 					While RegionCursorNext(rgnCursor)
@@ -4563,7 +4563,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		
 		;Impact ID
 		Case "impact_id"
-			pReturn$=pvImpactId
+			pReturn$=pvImpactID
 			
 		;Impact Kill
 		Case "impact_kill"
@@ -4603,7 +4603,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -4614,7 +4614,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				typ=Param()										;Item Type
 				For tItem.TItem=Each TItem
 					If tItem\parentClass=classint Then
-						If tItem\parentId=id Then
+						If tItem\parentID=id Then
 							If tItem\typ=typ Then
 								If tItem\parentMode=PM_IN Then
 									pReturn$=Int(pReturn$)+tItem\count
@@ -4627,7 +4627,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				;Count All
 				For tItem.TItem=Each TItem
 					If tItem\parentClass=classint Then
-						If tItem\parentId=id Then								
+						If tItem\parentID=id Then								
 							If tItem\parentMode=PM_IN Then
 								pReturn$=Int(pReturn$)+tItem\count
 							EndIf
@@ -4643,7 +4643,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -4654,7 +4654,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			pReturn$=0
 			For TState.TState=Each TState
 				If TState\parentClass=classint Then
-					If TState\parentId=id Then
+					If TState\parentID=id Then
 						If TState\typ=stateint Then
 							pReturn$=1
 							Exit
@@ -4680,7 +4680,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -4709,7 +4709,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -4732,7 +4732,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -4751,7 +4751,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -4770,7 +4770,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				For tItem.TItem=Each TItem
 					If tItem\id=id Then
 						If tItem\parentMode=PM_IN Then
-							h=ParentH(tItem\parentClass,tItem\parentId)
+							h=ParentH(tItem\parentClass,tItem\parentID)
 						EndIf
 					EndIf
 				Next
@@ -4795,7 +4795,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -4808,7 +4808,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -4825,7 +4825,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		
 		;currentid
 		Case "currentid","cid","current_id"
-			pReturn$=pEnvId
+			pReturn$=pEnvID
 			
 		;inarea_freshwater
 		Case "inarea_freshwater"
@@ -4833,7 +4833,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -4849,7 +4849,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -4865,7 +4865,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -4881,7 +4881,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -4904,7 +4904,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			pReturn$=0
 			For tItem.TItem=Each TItem
 				If tItem\parentClass=classint Then
-					If tItem\parentId=id Then
+					If tItem\parentID=id Then
 						If tItem\typ=typ Or typ=0 Then
 							pReturn$=tItem\id
 							Exit
@@ -4985,7 +4985,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -5014,7 +5014,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -5028,7 +5028,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					EndIf
 				Case CLASS_UNIT
 					If ConUnit(id) Then
-						If dUnitBehaviour(tcUnit\typ)=AiGetbehaviour(behaviour$) Then pReturn$=1
+						If dUnitBehaviour(tcUnit\typ)=AIGetbehaviour(behaviour$) Then pReturn$=1
 					EndIf
 				Case CLASS_ITEM
 					If ConItem(id) Then
@@ -5042,7 +5042,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -5091,7 +5091,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			classint=ParseGetclass(class$)
 			If classint=-1 Then
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			Else
 				ParseComma(1)
 				id=Param()									;ID
@@ -5155,7 +5155,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			idstring$=Param()								;Item ID
 			If idstring$="self" Then
 				If pEnvClass=CLASS_ITEM Then
-					idstring$=pEnvId
+					idstring$=pEnvID
 				EndIf
 			EndIf
 			pReturn$=0
@@ -5164,7 +5164,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					If pCom$="parent_class" Then
 						pReturn$=tItem\parentClass
 					ElseIf pCom$="parent_id" Then
-						pReturn$=tItem\parentId
+						pReturn$=tItem\parentID
 					EndIf
 				EndIf
 			Next
@@ -5383,9 +5383,9 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				id=Param()										;ID
 			Else
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			EndIf
-			AiSignal(classint,id,mode,rangeadd)
+			AISignal(classint,id,mode,rangeadd)
 			
 		;ai_typesignal
 		Case "ai_typesignal"
@@ -5403,15 +5403,15 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				id=Param()										;ID
 			Else
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			EndIf
-			AiTypesignal(classint,id,mode,unittype,rangeadd)
+			AITypesignal(classint,id,mode,unittype,rangeadd)
 			
 		;ai_behavioursignal
 		Case "ai_behavioursignal"
 			mode=ParseGetaisignal(Param())					;Mode
 			ParseComma(1)
-			unittype=AiGetbehaviour(Param())				;Type
+			unittype=AIGetbehaviour(Param())				;Type
 			rangeadd=300
 			If ParseComma(0)
 				rangeadd=Param()								;Rangeadd
@@ -5423,15 +5423,15 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				id=Param()										;ID
 			Else
 				classint=pEnvClass
-				id=pEnvId
+				id=pEnvID
 			EndIf
-			AiBehavioursignal(classint,id,mode,unittype,rangeadd)	
+			AIBehavioursignal(classint,id,mode,unittype,rangeadd)	
 		
 		;ai_mode
 		Case "ai_mode"
 			unitidstr$=Param()								;Unit
 			If unitidstr$="self" Then
-				unitid=pEnvId
+				unitid=pEnvID
 			Else
 				unitid=Int(unitidstr$)
 			EndIf
@@ -5445,18 +5445,18 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				ParseComma(1)
 				id=Param()										;ID
 			EndIf
-			AiUnitmode(unitid,mode,classint,id)
+			AIUnitmode(unitid,mode,classint,id)
 			
 		;ai_eater
 		Case "ai_eater"
 			;con_add("ai_eater: "+pv_ai_eater)
-			pReturn$=pvAiEater
+			pReturn$=pvAIEater
 			
 		;ai_stay
 		Case "ai_stay"
 			unitidstr$=Param()								;Unit
 			If unitidstr$="self" Then
-				unitid=pEnvId
+				unitid=pEnvID
 			Else
 				unitid=Int(unitidstr$)
 			EndIf
@@ -5477,12 +5477,12 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If ParseParam() Then
 				unitidstr$=Param()								;Unit
 				If unitidstr$="self" Then
-					unitid=pEnvId
+					unitid=pEnvID
 				Else
 					unitid=Int(unitidstr$)
 				EndIf
 			Else
-				unitid=pEnvId
+				unitid=pEnvID
 			EndIf
 			For tUnit.TUnit=Each TUnit
 				If tUnit\id=unitid Then

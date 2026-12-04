@@ -17,7 +17,7 @@ Dim dItemModel$(cItemCount)			;Model Path
 Dim dItemModelh(cItemCount)			;Model Handle
 Dim dItemSize#(cItemCount,2)			;Model Size (x,y,z)
 Dim dItemColor(cItemCount,2)			;Model Color (r,g,b)
-Dim dItemFx(cItemCount)				;Model FX
+Dim dItemFX(cItemCount)				;Model FX
 Dim dItemAutofade(cItemCount)			;Model Autofade
 Dim dItemAlpha#(cItemCount)			;Model Alpha
 Dim dItemShininess#(cItemCount)		;Model Shininess
@@ -124,7 +124,7 @@ Function LoadItems()
 						Case "icon"
 							dItemIcon$(i)=val$
 							If dItemIconh(i)<>0 Then
-								If dItemIconh(i)<>gfxDefaulticon Then UiFreeImage dItemIconh(i):dItemIconh(i)=0
+								If dItemIconh(i)<>gfxDefaulticon Then UIFreeImage dItemIconh(i):dItemIconh(i)=0
 							EndIf
 							dItemIconh(i)=LoadRes(dItemIcon$(i),RES_IMAGE,0)
 						Case "model"
@@ -145,7 +145,7 @@ Function LoadItems()
 							dItemColor(i,0)=Int(Trim(splits$(0)))
 							dItemColor(i,1)=Int(Trim(splits$(1)))
 							dItemColor(i,2)=Int(Trim(splits$(2)))
-						Case "fx" dItemFx(i)=Int(val$)
+						Case "fx" dItemFX(i)=Int(val$)
 						Case "autofade" dItemAutofade(i)=Int(val$)
 						Case "alpha" dItemAlpha#(i)=Float(val$)
 						Case "shine" dItemShininess#(i)=Float(val$)

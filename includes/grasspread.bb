@@ -37,20 +37,20 @@ Function GrassMap()
 	Next
 	;Generate Colormap Array (grass_rgb) out of the Terrain Color Texture (ter_tex_color)
 	grassMapsize=TextureHeight(terTexColor)
-	Dim grassRgb(grassMapsize,grassMapsize,3)
-	UiSetBuffer TextureBuffer(terTexColor)
+	Dim grassRGB(grassMapsize,grassMapsize,3)
+	UISetBuffer TextureBuffer(terTexColor)
 	LockBuffer TextureBuffer(terTexColor)
 	For x=0 To grassMapsize-1
 		For y=0 To grassMapsize-1
 			rgb=ReadPixelFast(x,y)
-			grassRgb(x,y,0)=(rgb And $FF0000)/$10000
-			grassRgb(x,y,1)=(rgb And $FF00)/$100
-			grassRgb(x,y,2)=rgb And $FF
-			grassRgb(x,y,3)=1
+			grassRGB(x,y,0)=(rgb And $FF0000)/$10000
+			grassRGB(x,y,1)=(rgb And $FF00)/$100
+			grassRGB(x,y,2)=rgb And $FF
+			grassRGB(x,y,3)=1
 		Next
 	Next
 	UnlockBuffer TextureBuffer(terTexColor)
-	UiSetBuffer BackBuffer()
+	UISetBuffer BackBuffer()
 	;Calculate Value needed to get the Colormap Position
 	grassF#=Float(Float(Float(terSize)/Float(grassMapsize))*Float(WORLD_SIZE))
 	;Perform spread
@@ -72,7 +72,7 @@ Function GrassHeightmap()
 	For x=0 To texsize
 		For y=0 To texsize
 			;Reset
-			grassRgb(x,y,3)=1
+			grassRGB(x,y,3)=1
 		
 			;Get Height
 			h#=Float(TerrainFieldY(terrain,rx+(x*fac#),ry+(y*fac#))/Float(WORLD_HEIGHT))+0.5
@@ -80,13 +80,13 @@ Function GrassHeightmap()
 			;Deep Disable
 			If h#<0.54 Then
 				If h#<0.52 Then
-					grassRgb(x,y,3)=0
+					grassRGB(x,y,3)=0
 				Else
-					If Rand(3)<>1 Then grassRgb(x,y,3)=0
+					If Rand(3)<>1 Then grassRGB(x,y,3)=0
 				EndIf
 			;Mountain Disable
 			ElseIf h#>0.57 Then
-				If Rand(10)<>1 Then grassRgb(x,y,3)=0
+				If Rand(10)<>1 Then grassRGB(x,y,3)=0
 			EndIf
 		Next
 	Next
@@ -137,9 +137,9 @@ Function GrassSpread()
 					;In Map?
 					If gcx>=0 And gcx<=grassMapsize And gcy>=0 And gcy<=grassMapsize Then
 						;Show?
-						If grassRgb(gcx,gcy,3)=1 Then
+						If grassRGB(gcx,gcy,3)=1 Then
 							;Assign Color
-							EntityColor grassH(x,y),grassRgb(gcx,gcy,0),grassRgb(gcx,gcy,1),grassRgb(gcx,gcy,2)
+							EntityColor grassH(x,y),grassRGB(gcx,gcy,0),grassRGB(gcx,gcy,1),grassRGB(gcx,gcy,2)
 							ShowEntity(grassH(x,y))
 						Else
 							HideEntity(grassH(x,y))
@@ -166,7 +166,7 @@ Function GrassSpread()
 						;In Map?
 						If gcx>=0 And gcx<=grassMapsize And gcy>=0 And gcy<=grassMapsize Then
 							;Show?
-							If grassRgb(gcx,gcy,3)=1 Then
+							If grassRGB(gcx,gcy,3)=1 Then
 								ShowEntity(grassH(x,y))
 							Else
 								HideEntity(grassH(x,y))
@@ -199,9 +199,9 @@ End Function
 Function GrassColors(r,g,b)
 	For x=0 To grassMapsize-1
 		For y=0 To grassMapsize-1
-			grassRgb(x,y,0)=r
-			grassRgb(x,y,1)=g
-			grassRgb(x,y,2)=b
+			grassRGB(x,y,0)=r
+			grassRGB(x,y,1)=g
+			grassRGB(x,y,2)=b
 		Next
 	Next
 End Function

@@ -243,7 +243,7 @@ While Not mPerformquit
 	
 		Case SECTION_GAME_MP
 		
-			GameMp()
+			GameMP()
 		
 		Case SECTION_EDITOR
 			
@@ -260,7 +260,7 @@ While Not mPerformquit
 	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,setModdir$,setDebug,serverRootDir$,setName$)
 	gframe=gframe+1
 	Console()
-	UiFlip
+	UIFlip
 	
 Wend
 

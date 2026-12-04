@@ -6,32 +6,32 @@
 Select tcUnit\aiMode
 	Case AI_MOVEL
 		;Move
-		AiMovesound()
+		AIMovesound()
 		TurnEntity tcUnit\h,0,dUnitTspeed#(tcUnit\typ)*f#,0
 		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 		;Collision?
 		If ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))<=(EntityY(tcUnit\h)-dUnitColyr#(tcUnit\typ)) Then
 			MoveEntity tcUnit\h,0,0,-UnitSpeed#()*f#
 			TurnEntity tcUnit\h,0,dUnitTspeed#(tcUnit\typ)*f#,0
-			AiWatertest()
+			AIWatertest()
 		ElseIf EntityCollided(tcUnit\h,WORLD_COL) Then
 			TurnEntity tcUnit\h,0,dUnitTspeed#(tcUnit\typ)*f#,0
 		EndIf
 	Case AI_MOVER
 		;Move
-		AiMovesound()
+		AIMovesound()
 		TurnEntity tcUnit\h,0,-dUnitTspeed#(tcUnit\typ)*f#,0
 		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 		;Collision?
 		If ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))<=(EntityY(tcUnit\h)-dUnitColyr#(tcUnit\typ)) Then
 			MoveEntity tcUnit\h,0,0,-UnitSpeed#()*f#
 			TurnEntity tcUnit\h,0,-dUnitTspeed#(tcUnit\typ)*f#,0
-			AiWatertest()
+			AIWatertest()
 		ElseIf EntityCollided(tcUnit\h,WORLD_COL) Then
 			TurnEntity tcUnit\h,0,-dUnitTspeed#(tcUnit\typ)*f#,0
 		EndIf
 	Case AI_SANI
-		AiDosani()
+		AIDosani()
 	Default
 		;If Rand(1,2)=1 Then ai_mode(ai_movel) Else ai_mode(ai_mover)
 End Select

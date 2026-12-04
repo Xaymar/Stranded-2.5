@@ -81,7 +81,7 @@ Function GameInputNormal()
 							For TState.TState=Each TState
 								If dStateA(TState\typ) Then
 									If TState\parentClass=CLASS_UNIT Then
-										If TState\parentId=1 Then
+										If TState\parentID=1 Then
 											Select TState\typ
 												Case STATE_FROSTBITE speed#=speed#*0.5
 												Case STATE_FRACTURE speed#=speed#*0.5
@@ -179,19 +179,19 @@ Function GameInputNormal()
 															EndIf
 														Next
 														If colwithunit=0 Then
-															Sfx(sfxStep(Rand(0,3)))
+															SFX(sfxStep(Rand(0,3)))
 														EndIf
 													EndIf
 												;No Collision? -> Normal Step Sound
 												Else
 													;Only on Ground (avoid Step Sound while in air!)
 													If Abs((EntityY(tcUnit\h)-dUnitColyr(tcUnit\typ))-ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h)))<5. Then
-														Sfx(sfxStep(Rand(0,3)))
+														SFX(sfxStep(Rand(0,3)))
 													EndIf
 												EndIf
 											;Water
 											Else
-												Sfx(sfxWaterstep)
+												SFX(sfxWaterstep)
 												PAdd(EntityX(tcUnit\h),1,EntityZ(tcUnit\h),P_RWAVE,Rnd(5,10),Rnd(0.9,1.5))
 												PAdd(EntityX(tcUnit\h),1,EntityZ(tcUnit\h),P_SPLASH,Rnd(15,20),1.)
 											EndIf
@@ -248,7 +248,7 @@ Function GameInputNormal()
 							If moved=1 Then
 								If inGt100Go Then GameExhaust(gameExhSwim#(0),gameExhSwim#(1),gameExhSwim#(2))
 								If ms-gPlayerMst>1000 Then
-									Sfx(sfxSwim)
+									SFX(sfxSwim)
 									gPlayerMst=ms
 								EndIf
 							EndIf

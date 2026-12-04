@@ -56,7 +56,7 @@ End Function
 
 
 ;### Spawn Material FX
-Function MaterialFx(x#,y#,z#,material,sfx=1)
+Function MaterialFX(x#,y#,z#,material,sfx=1)
 	Select material
 		;None
 		Case MAT_NONE
@@ -70,19 +70,19 @@ Function MaterialFx(x#,y#,z#,material,sfx=1)
 					PAdd(x#,y#,z#,P_WOOD,Rand(1,3),3)
 				Next
 			EndIf
-			If sfx Then Sfx3D(x,y,z,sfxMatWood(Rand(0,1)))
+			If sfx Then SFX3D(x,y,z,sfxMatWood(Rand(0,1)))
 		;Stone
 		Case MAT_STONE
 			If setEffects>0 Then 
 				PAdd(x#+Rnd(-3,3),y#+Rnd(-3,3),z#+Rnd(-3,3),P_SMOKE,Rnd(3,5),Rnd(0.3,0.7))
 				If Rand(2)=1 Then PAdd(x#,y#,z#,P_SPARK,Rand(1,5),3)
 			EndIf
-			If sfx Then Sfx3D(x,y,z,sfxMatStone(0))
+			If sfx Then SFX3D(x,y,z,sfxMatStone(0))
 		;Dirt
 		Case MAT_DIRT
 		;Dust
 		Case MAT_DUST
-			If sfx Then Sfx3D(x,y,z,sfxMatDust(0))
+			If sfx Then SFX3D(x,y,z,sfxMatDust(0))
 		;Leaf
 		Case MAT_LEAF
 			If setEffects>0 Then 
@@ -91,13 +91,13 @@ Function MaterialFx(x#,y#,z#,material,sfx=1)
 					;EntityColor TCp\h,0,Rand(100,255),0
 				Next
 			EndIf
-			If sfx Then Sfx3D(x,y,z,sfxMatLeaf(Rand(0,3)))
+			If sfx Then SFX3D(x,y,z,sfxMatLeaf(Rand(0,3)))
 		;Metal
 		Case MAT_METAL
 			If setEffects>0 Then 
 				If Rand(2)=1 Then PAdd(x#,y#,z#,P_SPARK,Rand(1,5),3)
 			EndIf
-			If sfx Then Sfx3D(x,y,z,sfxMatMetal(0))
+			If sfx Then SFX3D(x,y,z,sfxMatMetal(0))
 		;Flesh
 		Case MAT_FLESH
 			If setEffects>0 Then 
@@ -107,7 +107,7 @@ Function MaterialFx(x#,y#,z#,material,sfx=1)
 					Next
 				EndIf
 			EndIf
-			If sfx Then Sfx3D(x,y,z,sfxMatFlesh(Rand(0,4)))
+			If sfx Then SFX3D(x,y,z,sfxMatFlesh(Rand(0,4)))
 		;Water
 		Case MAT_WATER
 			If setEffects>0 Then
@@ -118,9 +118,9 @@ Function MaterialFx(x#,y#,z#,material,sfx=1)
 			EndIf
 			If sfx Then
 				Select Rand(0,2)
-					Case 0 Sfx3D(x,y,z,sfxStartdive)
-					Case 1 Sfx3D(x,y,z,sfxSplash)
-					Case 2 Sfx3D(x,y,z,sfxSplash2)
+					Case 0 SFX3D(x,y,z,sfxStartdive)
+					Case 1 SFX3D(x,y,z,sfxSplash)
+					Case 2 SFX3D(x,y,z,sfxSplash2)
 				End Select
 			EndIf
 		;Lava
@@ -130,13 +130,13 @@ Function MaterialFx(x#,y#,z#,material,sfx=1)
 					PAdd(x#,y#,z#,P_SPARK,Rand(1,5),3)
 				Next
 			EndIf
-			If sfx Then Sfx3D(x,y,z,sfxExplode(4)) 
+			If sfx Then SFX3D(x,y,z,sfxExplode(4)) 
 		;Fruit
 		Case MAT_FRUIT
-			If sfx Then Sfx3D(x,y,z,sfxMatFruit(Rand(0,1)))
+			If sfx Then SFX3D(x,y,z,sfxMatFruit(Rand(0,1)))
 		;Glass
 		Case MAT_GLASS
-			If sfx Then Sfx3D(x,y,z,sfxMatGlass(Rand(0,1)))
+			If sfx Then SFX3D(x,y,z,sfxMatGlass(Rand(0,1)))
 	End Select
 End Function
 
@@ -148,16 +148,16 @@ Function MaterialStepsfx(material)
 		Select material
 			;Wood
 			Case MAT_WOOD
-				Sfx(sfxWoodstep(Rand(0,1)))
+				SFX(sfxWoodstep(Rand(0,1)))
 			;Stone
 			Case MAT_STONE 
-				Sfx(sfxStonestep(Rand(0,1)))
+				SFX(sfxStonestep(Rand(0,1)))
 			;Water
 			Case MAT_WATER
-				Sfx(sfxWaterstep)
+				SFX(sfxWaterstep)
 			;Default
 			Default
-				Sfx(sfxStep(Rand(0,3)))
+				SFX(sfxStep(Rand(0,3)))
 		End Select
 	EndIf
 End Function

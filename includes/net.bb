@@ -137,7 +137,7 @@ End Type
 Type TNetTransport
 	Field kind							;NET_TRANSPORT_*
 	Field udp							;UDP stream
-	Field ownsUdp						;Close it with the transport
+	Field ownsUDP						;Close it with the transport
 	Field port							;UDP port, or the loopback port
 	Field fromAddress$					;Sender of the datagram last received
 	Field fromPort
@@ -210,7 +210,7 @@ Type TNetPeer
 	;Reliable, sending
 	Field sendHead.TNetMsg
 	Field sendTail.TNetMsg
-	Field sendNextId:UShort
+	Field sendNextID:UShort
 	Field sendSlots.TNetMsg[NET_RELIABLE_WINDOW]	;In flight, by id Mod NET_RELIABLE_WINDOW
 
 	;Reliable, receiving
@@ -471,7 +471,7 @@ Function NetTransportUDP.TNetTransport(port=0)
 	Local udp=CreateUDPStream(port)
 	If udp=0 Then Return Null
 	Local t.TNetTransport=NetTransportFromUDP(udp)
-	t\ownsUdp=1
+	t\ownsUDP=1
 	Return t
 End Function
 
@@ -514,7 +514,7 @@ Function NetTransportClose(t.TNetTransport)
 			Delete d
 		EndIf
 	Next
-	If t\ownsUdp And t\udp<>0 Then CloseUDPStream(t\udp)
+	If t\ownsUDP And t\udp<>0 Then CloseUDPStream(t\udp)
 	If t\random<>0 Then FreeRandom(t\random)
 	Delete t
 End Function
@@ -758,7 +758,7 @@ Function NetPeerReset(peer.TNetPeer)
 	peer\recvBits=0
 	peer\hasReceived=0
 	peer\needAck=0
-	peer\sendNextId=0
+	peer\sendNextID=0
 	peer\recvExpected=0
 	peer\unrelNextSeq=0
 	peer\unrelLastSeq=0
@@ -931,8 +931,8 @@ Function NetSendBank(peer.TNetPeer,channel,bank,offset,size)
 			msg=NetMsgCreate(bank,offset+i*NET_FRAGMENT_SIZE,piece)
 			msg\channel=NET_CHANNEL_RELIABLE
 			If i<count-1 Then msg\flags=NET_FLAG_FRAGMENT
-			msg\id=peer\sendNextId
-			peer\sendNextId=UShort(peer\sendNextId+1)
+			msg\id=peer\sendNextID
+			peer\sendNextID=UShort(peer\sendNextID+1)
 			If peer\sendTail=Null Then
 				peer\sendHead=msg
 			Else
@@ -1062,8 +1062,8 @@ Function NetPeerSendPackets(peer.TNetPeer)
 	Local bank=host\packet
 	Local nowUs:ULong=host\nowUs
 	Local resendUs:ULong=NetPeerResendUs(peer)
-	Local headId:UShort
-	If peer\sendHead<>Null Then headId=peer\sendHead\id
+	Local headID:UShort
+	If peer\sendHead<>Null Then headID=peer\sendHead\id
 	Local packets,offset,count,entry,slot,headerSize,fits,sendIt
 	Local msg.TNetMsg
 
@@ -1084,7 +1084,7 @@ Function NetPeerSendPackets(peer.TNetPeer)
 		;Reliable messages in the window that are new or waited too long for their ack
 		msg=peer\sendHead
 		While msg<>Null And count<NET_MESSAGES_PER_PACKET
-			If NetSeqDiff(msg\id,headId)>=NET_RELIABLE_WINDOW Then Exit
+			If NetSeqDiff(msg\id,headID)>=NET_RELIABLE_WINDOW Then Exit
 			If msg\acked=0 Then
 				sendIt=0
 				If msg\sendCount=0 Then

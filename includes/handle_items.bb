@@ -43,7 +43,7 @@ Function SetItem(id=-1,typ,x#=0,y#=0,z#=0,count=1,silent=0)
 	;Adjust
 	ScaleEntity h,dItemSize#(typ,0),dItemSize#(typ,1),dItemSize#(typ,2)
 	EntityColor h,dItemColor(typ,0),dItemColor(typ,1),dItemColor(typ,2)
-	If dItemFx(typ)<>0 Then EntityFX h,dItemFx(typ)
+	If dItemFX(typ)<>0 Then EntityFX h,dItemFX(typ)
 	EntityAlpha h,dItemAlpha#(typ)
 	EntityDepthFade h,DEPTH_FADE_MODEL	;Soft edges for see-through items (transparency.bb)
 	If dItemShininess#(typ)>0.0 EntityShininess h,dItemShininess#(typ)
@@ -95,7 +95,7 @@ End Function
 
 ;### Store Item
 ;stores (sets the parent of) an item
-Function StoreItem(id,parentClass,parentId,parentMode=PM_IN,x#=0,y#=0,z#=0)
+Function StoreItem(id,parentClass,parentID,parentMode=PM_IN,x#=0,y#=0,z#=0)
 	For tItem.TItem=Each TItem
 		If tItem\id=id Then
 			
@@ -111,12 +111,12 @@ Function StoreItem(id,parentClass,parentId,parentMode=PM_IN,x#=0,y#=0,z#=0)
 				needed=0
 				;Determine free capacity
 				If parentClass=CLASS_OBJECT Then
-					If ConObject(parentId) Then
-						free=Capacity(parentClass,parentId,tcObject\typ)
+					If ConObject(parentID) Then
+						free=Capacity(parentClass,parentID,tcObject\typ)
 					EndIf
 				ElseIf parentClass=CLASS_UNIT Then
-					If ConUnit(parentId) Then
-						free=Capacity(parentClass,parentId,tcUnit\typ)
+					If ConUnit(parentID) Then
+						free=Capacity(parentClass,parentID,tcUnit\typ)
 					EndIf
 				EndIf
 				If free<>-1 Then
@@ -158,7 +158,7 @@ Function StoreItem(id,parentClass,parentId,parentMode=PM_IN,x#=0,y#=0,z#=0)
 					If tExists\id<>id Then ;Ignore Itself
 						If tExists\typ=tItem\typ Then
 							If tExists\parentClass=parentClass Then
-								If tExists\parentId=parentId Then
+								If tExists\parentID=parentID Then
 									;Full Storage - Delete
 									If storemode=1 Then
 										;Delete old Item
@@ -212,7 +212,7 @@ Function StoreItem(id,parentClass,parentId,parentMode=PM_IN,x#=0,y#=0,z#=0)
 		
 			;Set Parent Stuff
 			tItem\parentClass=parentClass
-			tItem\parentId=parentId
+			tItem\parentID=parentID
 			tItem\parentMode=parentMode
 			
 			;Free Childs
@@ -250,7 +250,7 @@ Function UnstoreItem(id,count=1,atparent=0,x#=0,y#=0,z#=0)
 		
 			;Get Parent Position
 			If atparent Then
-				Local parenth=ParentH(tItem\parentClass,tItem\parentId)
+				Local parenth=ParentH(tItem\parentClass,tItem\parentID)
 				x#=EntityX(parenth)
 				y#=EntityY(parenth)
 				z#=EntityZ(parenth)
@@ -264,7 +264,7 @@ Function UnstoreItem(id,count=1,atparent=0,x#=0,y#=0,z#=0)
 			Else
 				;Just unstore the Item completely
 				tItem\parentClass=0
-				tItem\parentId=0
+				tItem\parentID=0
 				tItem\parentMode=0
 				tItem\ifSel=0
 				tItem\phyFall=gt
@@ -283,11 +283,11 @@ End Function
 
 
 ;### Count stored Items
-Function CountstoredItems(parentClass,parentId,typ=0,dif=0)
+Function CountstoredItems(parentClass,parentID,typ=0,dif=0)
 	Local c=0,difc=0
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=parentClass Then
-			If tItem\parentId=parentId Then
+			If tItem\parentID=parentID Then
 				If tItem\typ=typ Or typ=0 Then
 					c=c+tItem\count
 					difc=difc+1
@@ -317,7 +317,7 @@ Function MergeItem(id,mergerange#=30.)
 			For tMerge.TItem=Each TItem
 				If tMerge\id<>tItem\id Then
 					If tMerge\typ=tItem\typ Then
-						If tMerge\parentId=tItem\parentId Then
+						If tMerge\parentID=tItem\parentID Then
 							If EntityDistance(tMerge\h,tItem\h)<=mergerange# Then
 								;Add Count from merged Item to Item
 								tItem\count=tItem\count+tMerge\count
@@ -340,7 +340,7 @@ End Function
 
 ;### Combine Items
 ;Combines all selected Items
-Function CombineItem(parentClass,parentId,forceid=-1)
+Function CombineItem(parentClass,parentID,forceid=-1)
 	Local con				;Conditions Total
 	Local conok				;Conditions Okay (types and counts)
 	Local conokc			;Conditions Okay (types but not counts)
@@ -467,7 +467,7 @@ Function CombineItem(parentClass,parentId,forceid=-1)
 										;Gen - Create
 										ElseIf tPcom\mode=1 Then
 											id=SetItem(-1,tPcom\typ,EntityX(cam),EntityY(cam),EntityZ(cam),tPcom\count)
-											If StoreItem(id,parentClass,parentId)=0 Then
+											If StoreItem(id,parentClass,parentID)=0 Then
 												IfMsg(sm$(181),BMPF_RED)
 												sfx sfxFail
 											EndIf
@@ -522,12 +522,12 @@ Function ExchangeItem(class,id,count)
 		cok=0
 		Select tcItem\parentClass
 			Case CLASS_OBJECT
-				ConObject(tcItem\parentId)
-				cfree=Capacity(tcItem\parentClass,tcItem\parentId,tcObject\typ)
+				ConObject(tcItem\parentID)
+				cfree=Capacity(tcItem\parentClass,tcItem\parentID,tcObject\typ)
 				If cfree>=Abs(creq) Then cok=1
 			Case CLASS_UNIT
-				ConUnit(tcItem\parentId)
-				cfree=Capacity(tcItem\parentClass,tcItem\parentId,tcUnit\typ)
+				ConUnit(tcItem\parentID)
+				cfree=Capacity(tcItem\parentClass,tcItem\parentID,tcUnit\typ)
 				If cfree>=Abs(creq) Then cok=1
 			Case CLASS_INFO cok=1
 		End Select
@@ -562,7 +562,7 @@ Function ExchangeItem(class,id,count)
 	;Drop Event?
 	pSkipevent=0
 	If tcItem\parentClass=CLASS_UNIT Then
-		If tcItem\parentId=gPlayer Then
+		If tcItem\parentID=gPlayer Then
 			;Drop Event!
 			If SetParsecache(CLASS_ITEM,tcItem\id,"drop") Then Parse()
 			If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"drop") Then
@@ -580,7 +580,7 @@ Function ExchangeItem(class,id,count)
 		;All Stored (increase count of existing)
 		For tItem.TItem=Each TItem
 			If tItem\parentClass=class Then
-				If tItem\parentId=id Then
+				If tItem\parentID=id Then
 					If tItem\typ=tcItem\typ Then
 						If tItem\id<>tcItem\id Then
 							tItem\count=tItem\count+tcItem\count
@@ -593,7 +593,7 @@ Function ExchangeItem(class,id,count)
 		Next
 		;All Stored (change parent)
 		tcItem\parentClass=class
-		tcItem\parentId=id
+		tcItem\parentID=id
 		Insert tcItem After Last TItem
 		RegionRefreshItem(tcItem)
 		Return 1
@@ -621,7 +621,7 @@ Function Capacity(class,id,typ)
 	;Determine Used
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=class
-			If tItem\parentId=id Then
+			If tItem\parentID=id Then
 				used=used+(dItemWeight(tItem\typ)*tItem\count)
 			EndIf
 		EndIf
@@ -725,11 +725,11 @@ End Function
 
 
 ;### Get stored Item
-Function GetStoredItem(typ,parentClass,parentId)
+Function GetStoredItem(typ,parentClass,parentID)
 	For tItem.TItem=Each TItem
 		If tItem\typ=typ Then
 			If tItem\parentClass=parentClass Then
-				If tItem\parentId=parentId Then
+				If tItem\parentID=parentID Then
 					tcItem.TItem=tItem
 					Return 1
 				EndIf
@@ -755,7 +755,7 @@ Function DrawItem()
 	If EntityInView(tItem\h,cam) Then
 		;Name
 		CameraProject(cam,EntityX(tItem\h),EntityY(tItem\h),EntityZ(tItem\h))
-		BmpfTxtC(UiProjectedX(),UiProjectedY()-30,"#"+tItem\id+" "+dItemName$(tItem\typ)+" "+tItem\count+"x",BMPF_TINY)
+		BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tItem\id+" "+dItemName$(tItem\typ)+" "+tItem\count+"x",BMPF_TINY)
 		;Free Rotation and Position
 		If KeyHit(57) Then
 			inFraph=tItem\h
@@ -822,9 +822,9 @@ End Function
 Function DamageItem(damage#,kill=0,pickcords=0)
 	;FX
 	If pickcords=1 Then
-		MaterialFx(inPx#,inPy#,inPz#,dItemMat(tcItem\typ))
+		MaterialFX(inPx#,inPy#,inPz#,dItemMat(tcItem\typ))
 	ElseIf pickcords=0
-		MaterialFx(EntityX(tcItem\h),EntityY(tcItem\h),EntityZ(tcItem\h),dItemMat(tcItem\typ))
+		MaterialFX(EntityX(tcItem\h),EntityY(tcItem\h),EntityZ(tcItem\h),dItemMat(tcItem\typ))
 	EndIf
 	;Just Seperate?
 	If kill=0 Then
@@ -840,7 +840,7 @@ Function DamageItem(damage#,kill=0,pickcords=0)
 				EndIf
 				If pSkipevent=0 Then
 					tcItem\parentClass=0
-					tcItem\parentId=0
+					tcItem\parentID=0
 					RegionRefreshItem(tcItem)
 					Return 0
 				EndIf
@@ -911,12 +911,12 @@ End Function
 
 
 ;### Get Random Stored Item
-Function ItemGetrandom(parentClass,parentId)
+Function ItemGetrandom(parentClass,parentID)
 	Local c=0
 	;Find and Count
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=parentClass Then
-			If tItem\parentId=parentId Then
+			If tItem\parentID=parentID Then
 				c=c+1
 			EndIf
 		EndIf
@@ -929,7 +929,7 @@ Function ItemGetrandom(parentClass,parentId)
 	c=0
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=parentClass Then
-			If tItem\parentId=parentId Then
+			If tItem\parentID=parentID Then
 				c=c+1
 				;Return
 				If c=rnum Then
@@ -954,8 +954,8 @@ Function FrapItem()
 	Local ry#=EntityY(h)
 	Local rz#=EntityZ(h)
 	CameraProject(cam,rx#,ry#,rz#)
-	Local rx2D=UiProjectedX()
-	Local ry2D=UiProjectedY()
+	Local rx2D=UIProjectedX()
+	Local ry2D=UIProjectedY()
 	Local px
 	Local py
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
@@ -969,24 +969,24 @@ Function FrapItem()
 			If ry2D>0 Then
 				
 				;(1) Red Pitch
-				UiColor 255,0,0
+				UIColor 255,0,0
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,size#,0,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
+				px=UIProjectedX()
+				py=UIProjectedY()
 				If px>210 Then
 					If py>0 Then
 				
-						UiLine rx2D,ry2D,px,py
-						UiDrawImage gfxEx,px,py
+						UILine rx2D,ry2D,px,py
+						UIDrawImage gfxEx,px,py
 						
 						If inFrapdown=0 Then
 							If inMx>px-5 Then
 								If inMy>py-5 Then
 									If inMx<px+5 Then
 										If inMy<py+5 Then
-											UiDrawImage gfxEsel,px,py
+											UIDrawImage gfxEsel,px,py
 											If inMdown(1) Then
 												inMx=px
 												inMxo=inMx
@@ -1001,7 +1001,7 @@ Function FrapItem()
 								EndIf
 							EndIf
 						ElseIf inFrapdown=1 Then
-							UiDrawImage gfxEsel,px,py
+							UIDrawImage gfxEsel,px,py
 							If inMdown(1) Then
 								inMx=px
 								inMxo=inMx
@@ -1017,24 +1017,24 @@ Function FrapItem()
 				EndIf
 					
 				;(2) Green Yaw
-				UiColor 0,255,0
+				UIColor 0,255,0
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,0,size#,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
+				px=UIProjectedX()
+				py=UIProjectedY()
 				If px>(inEditorSidebar*210) Then
 					If py>0 Then
 				
-						UiLine rx2D,ry2D,px,py
-						UiDrawImage gfxEy,px,py
+						UILine rx2D,ry2D,px,py
+						UIDrawImage gfxEy,px,py
 						
 						If inFrapdown=0 Then
 							If inMx>px-5 Then
 								If inMy>py-5 Then
 									If inMx<px+5 Then
 										If inMy<py+5 Then
-											UiDrawImage gfxEsel,px,py
+											UIDrawImage gfxEsel,px,py
 											If inMdown(1) Then
 												inMx=px
 												inMxo=inMx
@@ -1049,7 +1049,7 @@ Function FrapItem()
 								EndIf
 							EndIf
 						ElseIf inFrapdown=2 Then
-							UiDrawImage gfxEsel,px,py
+							UIDrawImage gfxEsel,px,py
 							If inMdown(1) Then
 								inMx=px
 								inMxo=inMx
@@ -1065,24 +1065,24 @@ Function FrapItem()
 				EndIf
 				
 				;(3) Blue Roll
-				UiColor 0,0,255
+				UIColor 0,0,255
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,0,0,size#
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
+				px=UIProjectedX()
+				py=UIProjectedY()
 				If px>(inEditorSidebar*210) Then
 					If py>0 Then
 						
-						UiLine rx2D,ry2D,px,py
-						UiDrawImage gfxEz,px,py
+						UILine rx2D,ry2D,px,py
+						UIDrawImage gfxEz,px,py
 						
 						If inFrapdown=0 Then
 							If inMx>px-5 Then
 								If inMy>py-5 Then
 									If inMx<px+5 Then
 										If inMy<py+5 Then
-											UiDrawImage gfxEsel,px,py
+											UIDrawImage gfxEsel,px,py
 											If inMdown(1) Then
 												inMx=px
 												inMxo=inMx
@@ -1097,7 +1097,7 @@ Function FrapItem()
 								EndIf
 							EndIf
 						ElseIf inFrapdown=3 Then
-							UiDrawImage gfxEsel,px,py
+							UIDrawImage gfxEsel,px,py
 							If inMdown(1) Then
 								inMx=px
 								inMxo=inMx
@@ -1115,14 +1115,14 @@ Function FrapItem()
 				;(4) Green Center Position
 				px=rx2D
 				py=ry2D
-				UiDrawImage gfxEy,px,py
+				UIDrawImage gfxEy,px,py
 				
 				If inFrapdown=0 Then
 					If inMx>px-5 Then
 						If inMy>py-5 Then
 							If inMx<px+5 Then
 								If inMy<py+5 Then
-									UiDrawImage gfxEsel,px,py
+									UIDrawImage gfxEsel,px,py
 									If inMdown(1) Then
 										inMx=px
 										inMxo=inMx
@@ -1143,7 +1143,7 @@ Function FrapItem()
 						EndIf
 					EndIf
 				ElseIf inFrapdown=4 Then
-					UiDrawImage gfxEsel,px,py
+					UIDrawImage gfxEsel,px,py
 					If inMdown(1) Then
 						inMx=px
 						inMxo=inMx
@@ -1164,7 +1164,7 @@ Function FrapItem()
 				;Name
 				If inFrapdown=0 Then
 					CameraProject(cam,EntityX(tItem\h),EntityY(tItem\h),EntityZ(tItem\h))
-					BmpfTxtC(UiProjectedX(),UiProjectedY()-30,"#"+tItem\id+" "+dItemName$(tItem\typ),BMPF_TINY)
+					BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tItem\id+" "+dItemName$(tItem\typ),BMPF_TINY)
 				EndIf
 				
 				;Info

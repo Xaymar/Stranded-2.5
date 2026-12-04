@@ -11,13 +11,13 @@ Function Console()
 	;Draw Console
 	If inConsole=0 Then Return 0
 	;The console covers the whole screen, also when a window is open (ui_layout.bb)
-	UiScreenBegin()
+	UIScreenBegin()
 	ConsoleDraw()
-	UiScreenEnd()
+	UIScreenEnd()
 End Function
 
 Function ConsoleDraw()
-	UiTileBlock gfxBg(1)
+	UITileBlock gfxBg(1)
 	TCon.TCon=Last TCon
 	If inConscroll>0 Then
 		For i=1 To inConscroll
@@ -272,9 +272,9 @@ Function ConListplayers()
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id<100 Then
 			If tUnit\id=gPlayer Then
-				ConAdd("#"+tUnit\id+" "+tUnit\playerName$+" ("+DottedIP(tUnit\playerIp)+":"+tUnit\playerPort+")", BMPF_GREEN)
+				ConAdd("#"+tUnit\id+" "+tUnit\playerName$+" ("+DottedIP(tUnit\playerIP)+":"+tUnit\playerPort+")", BMPF_GREEN)
 			Else
-				ConAdd("#"+tUnit\id+" "+tUnit\playerName$+" ("+DottedIP(tUnit\playerIp)+":"+tUnit\playerPort+")", BMPF_YELLOW)
+				ConAdd("#"+tUnit\id+" "+tUnit\playerName$+" ("+DottedIP(tUnit\playerIP)+":"+tUnit\playerPort+")", BMPF_YELLOW)
 			EndIf
 		EndIf
 	Next
@@ -292,7 +292,7 @@ Function ConListvars()
 	Next
 	For tScr.TX=Each TX
 		If tScr\mode=4 Then
-			ConAdd("LOCAL $"+tScr\key$+" = "+tScr\value$+" @ "+tScr\parentClass+","+tScr\parentId)
+			ConAdd("LOCAL $"+tScr\key$+" = "+tScr\value$+" @ "+tScr\parentClass+","+tScr\parentID)
 		EndIf
 	Next
 End Function
@@ -315,7 +315,7 @@ Function ConListitems()
 		If tItem\parentClass=0 Then
 			ConAdd("#"+tItem\id+" "+dItemName$(tItem\typ)+" "+tItem\count+"x",BMPF_YELLOW)
 		Else
-			ConAdd("#"+tItem\id+" "+dItemName$(tItem\typ)+" "+tItem\count+"x (stored "+tItem\parentClass+","+tItem\parentId+","+tItem\parentMode+")",BMPF_DARK)
+			ConAdd("#"+tItem\id+" "+dItemName$(tItem\typ)+" "+tItem\count+"x (stored "+tItem\parentClass+","+tItem\parentID+","+tItem\parentMode+")",BMPF_DARK)
 		EndIf
 	Next
 End Function
@@ -341,8 +341,8 @@ Function ConListscripts()
 	EndIf
 	For tScr.TX=Each TX
 		If tScr\mode=0 Then
-			If ParentH(tScr\parentClass,tScr\parentId)<>0 Then
-				ConAdd("Script @ "+tScr\parentClass+","+tScr\parentId,BMPF_YELLOW)
+			If ParentH(tScr\parentClass,tScr\parentID)<>0 Then
+				ConAdd("Script @ "+tScr\parentClass+","+tScr\parentID,BMPF_YELLOW)
 				txt$=tScr\value$
 				Repeat
 					x=Instr(txt$,Chr$(166))
@@ -355,7 +355,7 @@ Function ConListscripts()
 					EndIf
 				Forever
 			Else
-				ConAdd("Script @ "+tScr\parentClass+","+tScr\parentId+" - PARENT DOES NOT EXIST! -> DELETED",BMPF_RED)
+				ConAdd("Script @ "+tScr\parentClass+","+tScr\parentID+" - PARENT DOES NOT EXIST! -> DELETED",BMPF_RED)
 				txt$=tScr\value$
 				Repeat
 					x=Instr(txt$,Chr$(166))

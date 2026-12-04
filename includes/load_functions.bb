@@ -37,7 +37,7 @@ Function LoadImageChecked(path$,masked=1)
 	If setDebug Then ConAdd("Loading Image: "+path$)
 	Local image=LoadImage(path$)
 	If image=0 Then RuntimeError("Unable to load Image "+path$)
-	If masked Then UiMaskImage image,255,0,255
+	If masked Then UIMaskImage image,255,0,255
 	Return image
 End Function
 
@@ -47,7 +47,7 @@ Function LoadAnimImageChecked(path$,w,h,f,masked=1)
 	If setDebug Then ConAdd("Loading animated Image: "+path$)
 	Local image=LoadAnimImage(path$,w,h,0,f)
 	If image=0 Then RuntimeError("Unable to load Image "+path$)
-	If masked Then UiMaskImage image,255,0,255
+	If masked Then UIMaskImage image,255,0,255
 	Return image
 End Function
 

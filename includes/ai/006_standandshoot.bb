@@ -7,16 +7,16 @@ Select tcUnit\aiMode
 	Case AI_IDLE
 		tcUnit\aiTimer=0
 		If Animating(tcUnit\mh) Then tcUnit\aiTimer=gt+10000
-	Case AiAttack
-		AiAttack()
-	Case AiGetfood,AiFlee
+	Case AIAttack
+		AIAttack()
+	Case AIGetfood,AIFlee
 		tcUnit\aiTimer=0
 	Case AI_SANI
-		AiDosani()
+		AIDosani()
 End Select
 
 ;Set Mode
 If (gt-tcUnit\aiTimer)>tcUnit\aiDuration Then
-	AiMode(AI_IDLE)
+	AIMode(AI_IDLE)
 EndIf
-If inGt50Go Then AiCheck(AiAgressive,0,0)
+If inGt50Go Then AICheck(AIAgressive,0,0)

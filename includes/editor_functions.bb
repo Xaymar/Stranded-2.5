@@ -272,7 +272,7 @@ Function EditorGencolormap(updatecolorset=1)
 				ETercol(gameTercol(6,3),gameTercol(7,3),gameTercol(8,3),2)
 		End Select
 	EndIf
-	UiSetBuffer TextureBuffer(terTexColor)
+	UISetBuffer TextureBuffer(terTexColor)
 	Local h#
 	Local a#,r,g,b
 	Local r2,g2,b2
@@ -345,7 +345,7 @@ Function EditorGencolormap(updatecolorset=1)
 		Next
 	Next
 	
-	UiSetBuffer BackBuffer()
+	UISetBuffer BackBuffer()
 End Function
 
 
@@ -460,7 +460,7 @@ End Function
 ;############################################ Fill Buffer with Texture
 Function EditorTextobuffer(tex)
 	Local size=TextureHeight(tex)
-	If inEditorBuffer<>0 Then UiFreeImage inEditorBuffer
+	If inEditorBuffer<>0 Then UIFreeImage inEditorBuffer
 	inEditorBuffer=CreateImage(size,size)
 	LockBuffer TextureBuffer(tex)
 	LockBuffer ImageBuffer(inEditorBuffer)
@@ -471,7 +471,7 @@ Function EditorTextobuffer(tex)
 	Next
 	UnlockBuffer TextureBuffer(tex)
 	UnlockBuffer ImageBuffer(inEditorBuffer)
-	UiImageChanged(inEditorBuffer)
+	UIImageChanged(inEditorBuffer)
 End Function
 
 
@@ -493,7 +493,7 @@ End Function
 ;############################################ Buffer to Heightmap
 Function EditorBuffertoheightmap()
 	Local size=ImageHeight(inEditorBuffer)
-	UiSetBuffer ImageBuffer(inEditorBuffer)
+	UISetBuffer ImageBuffer(inEditorBuffer)
 	LockBuffer ImageBuffer(inEditorBuffer)
 	For x=0 To size-1
 		For y=0 To size-1
@@ -504,14 +504,14 @@ Function EditorBuffertoheightmap()
 		Next
 	Next
 	UnlockBuffer ImageBuffer(inEditorBuffer)
-	UiSetBuffer BackBuffer()
+	UISetBuffer BackBuffer()
 End Function
 
 
 ;############################################ Heightmap to Buffer
 Function EditorHeightmaptobuffer()
 	Local size=terrain\cells
-	If inEditorBuffer<>0 Then UiFreeImage inEditorBuffer
+	If inEditorBuffer<>0 Then UIFreeImage inEditorBuffer
 	inEditorBuffer=CreateImage(size,size)
 	LockBuffer ImageBuffer(inEditorBuffer)
 	For x=0 To size-1
@@ -523,35 +523,35 @@ Function EditorHeightmaptobuffer()
 		Next
 	Next
 	UnlockBuffer ImageBuffer(inEditorBuffer)
-	UiImageChanged(inEditorBuffer)
+	UIImageChanged(inEditorBuffer)
 End Function
 
 ;############################################ Grassmap to Buffer
 Function EditorGrassmaptobuffer()
 	;Update Grassmap Colors
-	UiSetBuffer TextureBuffer(terTexColor)
+	UISetBuffer TextureBuffer(terTexColor)
 	LockBuffer TextureBuffer(terTexColor)
 	For x=0 To grassMapsize-1
 		For y=0 To grassMapsize-1
 			rgb=ReadPixelFast(x,y)
-			grassRgb(x,y,0)=(rgb And $FF0000)/$10000
-			grassRgb(x,y,1)=(rgb And $FF00)/$100
-			grassRgb(x,y,2)=rgb And $FF
+			grassRGB(x,y,0)=(rgb And $FF0000)/$10000
+			grassRGB(x,y,1)=(rgb And $FF00)/$100
+			grassRGB(x,y,2)=rgb And $FF
 		Next
 	Next
 	UnlockBuffer TextureBuffer(terTexColor)
 	;Save to Buffer
 	Local size=grassMapsize
-	If inEditorBuffer<>0 Then UiFreeImage inEditorBuffer
+	If inEditorBuffer<>0 Then UIFreeImage inEditorBuffer
 	inEditorBuffer=CreateImage(size,size)
-	UiSetBuffer ImageBuffer(inEditorBuffer)
+	UISetBuffer ImageBuffer(inEditorBuffer)
 	LockBuffer ImageBuffer(inEditorBuffer)
 	For x=0 To size-1
 		For y=0 To size-1
-			If grassRgb(x,y,3)=1 Then
-				r=grassRgb(x,y,0)
-				g=grassRgb(x,y,1)
-				b=grassRgb(x,y,2)
+			If grassRGB(x,y,3)=1 Then
+				r=grassRGB(x,y,0)
+				g=grassRGB(x,y,1)
+				b=grassRGB(x,y,2)
 			Else
 				r=255:g=0:b=255
 			EndIf
@@ -560,21 +560,21 @@ Function EditorGrassmaptobuffer()
 		Next
 	Next
 	UnlockBuffer ImageBuffer(inEditorBuffer)
-	UiSetBuffer BackBuffer()
+	UISetBuffer BackBuffer()
 End Function
 
 
 ;############################################ Buffer Win
 Function EditorBufferwin(x,y,w,h)
 	Local mx,my
-	UiColor 0,0,0
-	UiRect x-1,y-1,w+2,h+2,1
+	UIColor 0,0,0
+	UIRect x-1,y-1,w+2,h+2,1
 	Local size=ImageHeight(inEditorBuffer)
 	;Zoomed or normal? Zoomed, the part of the buffer is just drawn larger (ui_render.bb)
 	If inEdzoom>1 Then
-		UiDrawBlockZoomed(inEditorBuffer,x,y,inEditorBufferx,inEditorBuffery,w,h,inEdzoom)
+		UIDrawBlockZoomed(inEditorBuffer,x,y,inEditorBufferx,inEditorBuffery,w,h,inEdzoom)
 	Else
-		UiDrawBlockRect inEditorBuffer,x,y,inEditorBufferx,inEditorBuffery,w,h
+		UIDrawBlockRect inEditorBuffer,x,y,inEditorBufferx,inEditorBuffery,w,h
 	EndIf
 	;Cache
 	Local brush=inEdbrush
@@ -600,8 +600,8 @@ Function EditorBufferwin(x,y,w,h)
 						inEditorBuffery=inEditorBuffery-inMys
 					Else
 						inCursorf=-1
-						UiColor 255,255,255
-						UiOval inMx-((brush/2)*inEdzoom),inMy-((brush/2)*inEdzoom),brush*inEdzoom,brush*inEdzoom,0
+						UIColor 255,255,255
+						UIOval inMx-((brush/2)*inEdzoom),inMy-((brush/2)*inEdzoom),brush*inEdzoom,brush*inEdzoom,0
 					EndIf
 					
 					;Stuff
@@ -697,8 +697,8 @@ Function EditorBufferpaint(x,y,size,r,g,b,spray=0,a#)
 		Next
 	Next
 	UnlockBuffer ImageBuffer(inEditorBuffer)
-	UiImageRegionChanged(inEditorBuffer,sx,sy,ex-sx+1,ey-sy+1)
-	UiSetBuffer BackBuffer()
+	UIImageRegionChanged(inEditorBuffer,sx,sy,ex-sx+1,ey-sy+1)
+	UISetBuffer BackBuffer()
 End Function
 
 
@@ -718,7 +718,7 @@ Function EditorBuffergetcolor(x,y)
 		inSlider(0)=Float(r)/2.55
 	EndIf
 	
-	UiSetBuffer BackBuffer()
+	UISetBuffer BackBuffer()
 End Function
 
 ;############################################ Buffer Gamma
@@ -777,8 +777,8 @@ Function EditorBuffergamma(x,y,size,mode,power#=10.)
 		Next
 	Next
 	UnlockBuffer ImageBuffer(inEditorBuffer)
-	UiImageRegionChanged(inEditorBuffer,sx,sy,ex-sx+1,ey-sy+1)
-	UiSetBuffer BackBuffer()
+	UIImageRegionChanged(inEditorBuffer,sx,sy,ex-sx+1,ey-sy+1)
+	UISetBuffer BackBuffer()
 End Function
 
 
@@ -806,16 +806,16 @@ Function EditorBufferpaintgrassmap(x,y,size)
 							If dist#<(rad) Then
 								;Toolbased Change
 								If inEdtool=0 Then
-									grassRgb(x,y,3)=inEdgrassmode
+									grassRGB(x,y,3)=inEdgrassmode
 								Else
-									If Rand(5)=1 Then grassRgb(x,y,3)=inEdgrassmode
+									If Rand(5)=1 Then grassRGB(x,y,3)=inEdgrassmode
 								EndIf
 								
 								;Draw
-								If grassRgb(x,y,3)=1 Then
-									r=grassRgb(x,y,0)
-									g=grassRgb(x,y,1)
-									b=grassRgb(x,y,2)
+								If grassRGB(x,y,3)=1 Then
+									r=grassRGB(x,y,0)
+									g=grassRGB(x,y,1)
+									b=grassRGB(x,y,2)
 								Else
 									r=255:g=0:b=255
 								EndIf
@@ -829,8 +829,8 @@ Function EditorBufferpaintgrassmap(x,y,size)
 		Next
 	Next
 	UnlockBuffer ImageBuffer(inEditorBuffer)
-	UiImageRegionChanged(inEditorBuffer,sx,sy,ex-sx+1,ey-sy+1)
-	UiSetBuffer BackBuffer()
+	UIImageRegionChanged(inEditorBuffer,sx,sy,ex-sx+1,ey-sy+1)
+	UISetBuffer BackBuffer()
 End Function
 
 
@@ -884,7 +884,7 @@ Function EditorSettoterrain()
 	
 	;Items
 	For tItem.TItem=Each TItem
-		If tItem\parentId=0 Then
+		If tItem\parentID=0 Then
 			x#=EntityX(tItem\h)
 			z#=EntityZ(tItem\h)
 			PositionEntity tItem\h,x#,ETery(x#,z#),z#
@@ -917,7 +917,7 @@ End Function
 ;############################################ Editor Range
 Function EditorRange(rx#,ry#,rz#,range)
 	If range=0 Then Return
-	UiColor 0,Abs(255.*Cos(inCa#)),0
+	UIColor 0,Abs(255.*Cos(inCa#)),0
 	Local lx1,ly1,lx2,ly2
 	Local p=CreatePivot()
 	For i=(20.*(inCa#/360.)) To 360 Step 20
@@ -925,19 +925,19 @@ Function EditorRange(rx#,ry#,rz#,range)
 		RotateEntity p,0,i,0
 		MoveEntity p,0,0,range
 		CameraProject(cam,EntityX(p),EntityY(p),EntityZ(p))
-		lx1=UiProjectedX()
+		lx1=UIProjectedX()
 		If lx1>210 Then
-			ly1=UiProjectedY()
+			ly1=UIProjectedY()
 			If ly1>0 Then
 				PositionEntity p,rx#,ry#,rz#
 				RotateEntity p,0,i+5,0
 				MoveEntity p,0,0,range
 				CameraProject(cam,EntityX(p),EntityY(p),EntityZ(p))
-				lx2=UiProjectedX()
+				lx2=UIProjectedX()
 				If lx2>210 Then
-					ly2=UiProjectedY()
+					ly2=UIProjectedY()
 					If ly2>0 Then
-						UiLine lx1,ly1,lx2,ly2
+						UILine lx1,ly1,lx2,ly2
 					EndIf
 				EndIf
 			EndIf
@@ -959,7 +959,7 @@ Function EditorPaintcm(x3D#,z3D#,size,r,g,b)
 	
 	;Paint
 	Local bsize=Int(sc2D#)
-	UiSetBuffer TextureBuffer(terTexColor)
+	UISetBuffer TextureBuffer(terTexColor)
 	LockBuffer TextureBuffer(terTexColor)
 	Local rad=size/2
 	Local sx=x-rad
@@ -998,7 +998,7 @@ Function EditorPaintcm(x3D#,z3D#,size,r,g,b)
 		Next
 	Next
 	UnlockBuffer TextureBuffer(terTexColor)
-	UiSetBuffer BackBuffer()	
+	UISetBuffer BackBuffer()	
 End Function
 
 
@@ -1046,7 +1046,7 @@ Function EditorTestmap(forcecheckmap=0)
 	
 	;Use Saved Map File
 	If inEdmap$<>"" Then
-		If GuiMsgdecide(se$(206),0,sm$(2),sm$(1)) Then
+		If GUIMsgdecide(se$(206),0,sm$(2),sm$(1)) Then
 			;Save
 			If Instr(inEdmap$,":") Then
 				SaveMap(inEdmap$+".s2","map",mapPassword$)
@@ -1075,7 +1075,7 @@ Function EditorTestmap(forcecheckmap=0)
 		LoadMap("maps\editor\checkmap.s2","")
 		Return 1
 	Else
-		GuiMsg(se$(205),BMPF_RED)
+		GUIMsg(se$(205),BMPF_RED)
 	EndIf
 End Function
 

@@ -122,13 +122,13 @@ Function GameInputAnimal(tUnit.TUnit)
 		;Sound
 		If tUnit\chan<>0 Then
 			If ChannelPlaying(tUnit\chan)=0 Then
-				tUnit\chan=PlaySoundset(dUnitSfx(tUnit\typ),SND_MOVE,tUnit\h)
+				tUnit\chan=PlaySoundset(dUnitSFX(tUnit\typ),SND_MOVE,tUnit\h)
 				ChannelVolume tUnit\chan,Float((Float(Abs(vSpeed#))/vTopspeed#))*setFxvolume#
 			Else
 				ChannelVolume tUnit\chan,Float((Float(Abs(vSpeed#))/vTopspeed#))*setFxvolume#
 			EndIf
 		Else
-			tUnit\chan=PlaySoundset(dUnitSfx(tUnit\typ),SND_MOVE,tUnit\h)
+			tUnit\chan=PlaySoundset(dUnitSFX(tUnit\typ),SND_MOVE,tUnit\h)
 			ChannelVolume tUnit\chan,Float((Float(Abs(vSpeed#))/vTopspeed#))*setFxvolume#
 		EndIf
 	EndIf
@@ -212,13 +212,13 @@ Function GameInputVehicle(tUnit.TUnit)
 		;Sound
 		If tUnit\chan<>0 Then
 			If ChannelPlaying(tUnit\chan)=0 Then
-				tUnit\chan=PlaySoundset(dUnitSfx(tUnit\typ),SND_MOVE,tUnit\h)
+				tUnit\chan=PlaySoundset(dUnitSFX(tUnit\typ),SND_MOVE,tUnit\h)
 				ChannelVolume tUnit\chan,Float((Float(Abs(vSpeed#))/vTopspeed#))*setFxvolume#
 			Else
 				ChannelVolume tUnit\chan,Float((Float(Abs(vSpeed#))/vTopspeed#))*setFxvolume#
 			EndIf
 		Else
-			tUnit\chan=PlaySoundset(dUnitSfx(tUnit\typ),SND_MOVE,tUnit\h)
+			tUnit\chan=PlaySoundset(dUnitSFX(tUnit\typ),SND_MOVE,tUnit\h)
 			ChannelVolume tUnit\chan,Float((Float(Abs(vSpeed#))/vTopspeed#))*setFxvolume#
 		EndIf
 	EndIf
@@ -313,13 +313,13 @@ Function GameInputWatercraft(tUnit.TUnit)
 		;Sound
 		If tUnit\chan<>0 Then
 			If ChannelPlaying(tUnit\chan)=0 Then
-				tUnit\chan=PlaySoundset(dUnitSfx(tUnit\typ),SND_MOVE,tUnit\h)
+				tUnit\chan=PlaySoundset(dUnitSFX(tUnit\typ),SND_MOVE,tUnit\h)
 				ChannelVolume tUnit\chan,Float((Float(Abs(vSpeed#))/vTopspeed#))*setFxvolume#
 			Else
 				ChannelVolume tUnit\chan,Float((Float(Abs(vSpeed#))/vTopspeed#))*setFxvolume#
 			EndIf
 		Else
-			tUnit\chan=PlaySoundset(dUnitSfx(tUnit\typ),SND_MOVE,tUnit\h)
+			tUnit\chan=PlaySoundset(dUnitSFX(tUnit\typ),SND_MOVE,tUnit\h)
 			ChannelVolume tUnit\chan,Float((Float(Abs(vSpeed#))/vTopspeed#))*setFxvolume#
 		EndIf
 	EndIf
@@ -404,13 +404,13 @@ Function GameInputAircraft(tUnit.TUnit)
 		;Sound
 		If tUnit\chan<>0 Then
 			If ChannelPlaying(tUnit\chan)=0 Then
-				tUnit\chan=PlaySoundset(dUnitSfx(tUnit\typ),SND_MOVE,tUnit\h)
+				tUnit\chan=PlaySoundset(dUnitSFX(tUnit\typ),SND_MOVE,tUnit\h)
 				ChannelVolume tUnit\chan,Float((Float(Abs(vSpeed#))/vTopspeed#))*setFxvolume#
 			Else
 				ChannelVolume tUnit\chan,Float((Float(Abs(vSpeed#))/vTopspeed#))*setFxvolume#
 			EndIf
 		Else
-			tUnit\chan=PlaySoundset(dUnitSfx(tUnit\typ),SND_MOVE,tUnit\h)
+			tUnit\chan=PlaySoundset(dUnitSFX(tUnit\typ),SND_MOVE,tUnit\h)
 			ChannelVolume tUnit\chan,Float((Float(Abs(vSpeed#))/vTopspeed#))*setFxvolume#
 		EndIf
 	EndIf

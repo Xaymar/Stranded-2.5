@@ -20,7 +20,7 @@ End Type
 Global tmpX#,tmpY#,tmpZ#					;Temp Position
 Global tmpRx#,tmpRy#,tmpRz#				;Temp Root Position
 Global tmpH								;Temp Handle
-Global tmpClass,tmpId						;Temp Class / ID
+Global tmpClass,tmpID						;Temp Class / ID
 Global tmpTy#								;Temp Terrain Y
 Global tmpIselx,tmpIsely,tmpIseltyp		;Temp Inventory Select
 Global tmpKill								;Temp Kill
@@ -130,7 +130,7 @@ Global setFlarefx							;Sun Lenslfares? (Script Controlled!)
 ;Server Settings
 Global setSvName$
 Global setSvPort
-Global setSvIp
+Global setSvIP
 Global setSvMap$
 Global setSvPw$
 Global setSvPlayerlimit
@@ -227,7 +227,7 @@ Global inScrSel2=-1						;Scroll Selected 2
 
 Global inExSel							;Exchange selected Item
 Global inExClass							;Exchange Class
-Global inExId								;Exchange ID
+Global inExID								;Exchange ID
 Global inExAllowstore						;Exchange Allowstore
 Global inExOnly$							;Exchange only the following
 
@@ -292,7 +292,7 @@ Global inBuildsetupDummy					;Dummy Model for Buildsetup
 Global inBuildsetupTyp					;Buildsetup Typ (positive=object,negative=unit)
 Global inBuildsetupWatersurface			;Build at Watersurface?
 Global inBuildsetupSpace					;Spacemode for Building
-Global inBuildsetupId						;Buildsetup ID
+Global inBuildsetupID						;Buildsetup ID
 
 Global inCombiGid							;Combination Group ID
 
@@ -309,7 +309,7 @@ Global inFocus								;Focus Type (0=Off)
 Global inFoX,inFoY						;Focus Position
 Global inFocusTxt$							;Focus Text
 Global inFoPerc							;Focus Percent
-Global inFoId								;Focus ID
+Global inFoID								;Focus ID
 Global inFoTimer							;Focus Rescan Timer
 
 Global inMsgtitle$							;Messagebox Title
@@ -472,7 +472,7 @@ Global pLoopState.TState					;State Loop Handle
 Global pParseinprogress					;Parsing?
 
 Global pEnvClass							;Parse Environment Class
-Global pEnvId								;Parse Environment ID
+Global pEnvID								;Parse Environment ID
 Global pEnvEvent$							;Parse Environment Event
 Global pEnvInfo$							;Parse Environment Info
 Global pEnvResult$						;Parse Environment Answer of a Script Dialog (dialogresult())
@@ -497,7 +497,7 @@ Global pvAttackWeapon						;Parse Var Attack Weapon (Item Type)
 Global pvAttackAmmo						;Parse Var Attack Ammo (Item Type)
 
 Global pvImpactClass						;Parse Var Impact Class (of attacked Object)
-Global pvImpactId							;Parse Var Impact ID (of attacked Object)
+Global pvImpactID							;Parse Var Impact ID (of attacked Object)
 Global pvImpactKill						;Parse Var Impact Kill (attacked Object)
 Global pvImpactNum						;Parse Var Impact Number
 Global pvImpactAmount						;Parse Var Impact Amount
@@ -506,7 +506,7 @@ Global pvImpactY#							;Parse Var Impact Y
 Global pvImpactZ#							;Parse Var Impact Z
 Global pvImpactGround						;Parse Var Impact Ground
 
-Global pvAiEater							;Parse Var AI Eater
+Global pvAIEater							;Parse Var AI Eater
 
 Global pvState								;Parse Var  
 
@@ -525,7 +525,7 @@ Global pcSpTxt$							;Parse Command - Select Place - Text
 Global pcSpHeight#						;Parse Command - Select Place - Height
 Global pcSpX#,pcSpY#,pcSpZ#			;Parse Command - Select Place - X,Y,Z
 Global pcSpClass							;Parse Command - Select Place - Class
-Global pcSpId								;Parse Command - Select Place - ID
+Global pcSpID								;Parse Command - Select Place - ID
 
 Global pcUseX#,pcUseY#,pcUseZ#		;Parse Command - Use - X,Y,Z
 
@@ -533,7 +533,7 @@ Global plClTitle$							;Parse Command - Crack Lock - Title
 Global pcClMode							;Parse Command - Crack Lock - Mode
 Global pcClCode$							;Parse Command - Crack Lock - Code
 Global pcClClass							;Parse Command - Crack Lock - Class
-Global pcClId								;Parse Command - Crack Lock - ID
+Global pcClID								;Parse Command - Crack Lock - ID
 Global pcClPos							;Parse Command - Crack Lock - Position
 
 
@@ -559,7 +559,7 @@ Global seqCpoint							;Sequence Cam Pointmode
 											;2 - Info Path
 											;3 - Nothing
 Global seqCpointClass						;Sequence Cam Point Class
-Global seqCpointId						;Sequence Cam Point ID
+Global seqCpointID						;Sequence Cam Point ID
 Global seqCpointP							;Sequence Cam Point Pivot
 
 Global seqTmod								;Time Modifier
@@ -575,7 +575,7 @@ Global seqImgMasked						;Sequence Image is masked?
 Global seqHideplayer						;Sequence Hideplayer
 
 Global seqFlwClass						;Follow? (0=no, ClassID=yes)
-Global seqFlwId							;Follow ID
+Global seqFlwID							;Follow ID
 Global seqFlwX#							;Follow X-Offset
 Global seqFlwY#							;Follow Y-Offset
 Global seqFlwZ#							;Follow Z-Offset
@@ -650,7 +650,7 @@ Global grassF#								;Grass Factor Stuff
 Global grassX,grassY						;Grass Position (Update req?)
 Global grassYaw							;Grass Yaw
 Global grassWind#							;Grass Wind
-Dim grassRgb(0,0,0)						;Grass Colors
+Dim grassRGB(0,0,0)						;Grass Colors
 Dim grassH(grassC,grassC)				;Grass Handles
 
 
@@ -713,7 +713,7 @@ Global mapLhour							;Map Time Update last Hour
 Global mapLminute							;Map Time Update last Minute
 Dim mapFog(3)								;Map Fog (R,G,B,Mode)
 
-Global mapId$								;Map Identification String
+Global mapID$								;Map Identification String
 
 Global mapRainratio						;Map Rainratio
 Global mapSnowratio						;Map Snowratio
@@ -740,8 +740,8 @@ Global mpLastping							;MP Last Ping (by Server)
 
 ;Player Data Cache (Used in Join Process)
 Global mpName$								;MP Player Name
-Global mpId								;MP Player ID
-Global mpIp								;MP Player IP
+Global mpID								;MP Player ID
+Global mpIP								;MP Player IP
 
 
 
@@ -783,7 +783,7 @@ Type TUnit
 	Field exhaustion#						;Exhaustion
 	
 	Field playerName$
-	Field playerIp							;IP
+	Field playerIP							;IP
 	Field playerPort						;Port
 	Field playerPing						;Ping
 	Field playerWeapon						;Weapon (Item Typ)
@@ -804,7 +804,7 @@ Type TUnit
 	Field aiMode							;AI Mode
 	Field aiMode2							;AI Mode 2
 	Field aiTargetClass					;AI Target Class
-	Field aiTargetId						;AI Target ID
+	Field aiTargetID						;AI Target ID
 	Field aiTimer							;AI Timer
 	Field aiDuration						;AI Duration
 	Field aiCx#,aiCz#,aiCh				;AI Center Position & Center Pivot Handle
@@ -837,7 +837,7 @@ Type TItem
 	
 	Field parentClass
 	Field parentMode
-	Field parentId
+	Field parentID
 	
 	Field ifSel							;Interface Selected?
 	Field rgn.TRegion,rgnPrev.TItem,rgnNext.TItem	;Region it is filed in (regions.bb)
@@ -876,7 +876,7 @@ Type TState
 	Field typ								;Typ
 	
 	Field parentClass						;Parent Class (0=FREE,1=OBJECT,2=UNIT,3=ITEM)
-	Field parentId							;Parent ID
+	Field parentID							;Parent ID
 	
 	Field x#,y#,z#							;Position / Modification
 	Field fx#,fy#,fz#						;Force
@@ -901,7 +901,7 @@ Global tcX.TX
 Type TX
 	Field typ								;Typ
 	Field parentClass						;Parent Class (0=FREE,1=OBJECT,2=UNIT,3=ITEM)
-	Field parentId							;Parent ID
+	Field parentID							;Parent ID
 	
 	Field mode								;Mode
 											;0=SCRIPT
@@ -922,7 +922,7 @@ End Type
 Type TXc
 	Field typ
 	Field parentClass
-	Field parentId
+	Field parentID
 	Field mode
 	Field key$
 	Field value$
@@ -950,7 +950,7 @@ Type TP
 	Field timer								;Timer
 	Field frame								;Frame
 	
-	Field parentId							;ID
+	Field parentID							;ID
 	Field parentx#							;X
 	Field parentz#							;Z
 End Type
@@ -1159,7 +1159,7 @@ End Type
 ;############################################ SFX
 
 ;SFX
-Type TSfx
+Type TSFX
 	Field file
 	Field chan
 End Type
@@ -1245,7 +1245,7 @@ Type TTimer
 											;0 - Event Timer
 											;1 - Script Timer
 	Field parentClass						;Parent Class
-	Field parentId							;Parent ID
+	Field parentID							;Parent ID
 	Field duration							;Duration (MS)
 	Field start								;Start (GT)
 	Field mode								;Mode
@@ -1260,7 +1260,7 @@ End Type
 ;FRAP
 Type TFrap
 	Field parentClass						;Parent Class
-	Field parentId							;Parent ID
+	Field parentID							;Parent ID
 	Field y#								;Y
 	Field pitch#							;Pitch
 	Field roll#								;Yaw

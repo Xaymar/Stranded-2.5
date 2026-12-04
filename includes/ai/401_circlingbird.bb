@@ -5,20 +5,20 @@
 ;Stay?
 If tcUnit\states=1
 	If GetState(STATE_AI_STICK,CLASS_UNIT,tcUnit\id)=1 Then
-		AiMode(AI_IDLE)
+		AIMode(AI_IDLE)
 	EndIf
 EndIf
 
 ;Action
 Select tcUnit\aiMode
 	Case AI_MOVEL
-		AiMovesound()
+		AIMovesound()
 		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 		TurnEntity tcUnit\h,0,dUnitTspeed#(tcUnit\typ)*f#,0
 	Case AI_MOVER
-		AiMovesound()
+		AIMovesound()
 		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 		TurnEntity tcUnit\h,0,-dUnitTspeed#(tcUnit\typ)*f#,0
 	Case AI_SANI
-		AiDosani()
+		AIDosani()
 End Select

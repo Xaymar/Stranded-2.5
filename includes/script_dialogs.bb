@@ -30,7 +30,7 @@ Type ScriptDialog
 	Field shown							;The dialog has been on the screen (image loaded, input cleared)
 	Field event$						;Event for the script that opened the dialog ("" for none)
 	Field ownerClass					;Where the script that opened the dialog runs
-	Field ownerId
+	Field ownerID
 	Field ownerScript$
 End Type
 
@@ -50,7 +50,7 @@ Function ScriptDialogOpen.ScriptDialog(kind,text$,font=0,cancel$="",okay$="",ima
 	dialog\imagePath$=imagePath$
 	dialog\event$=event$
 	dialog\ownerClass=pEnvClass
-	dialog\ownerId=pEnvId
+	dialog\ownerID=pEnvID
 	dialog\ownerScript$=pEnvScript$
 	Return dialog
 End Function
@@ -100,16 +100,16 @@ Function ScriptDialogDraw()
 		EndIf
 	EndIf
 
-	UiScreenBegin()
+	UIScreenBegin()
 	ClsColor 0,0,0
-	UiCls
+	UICls
 	Local centerX=uiWidth/2
 	Local centerY=uiHeight/2
 	If dialog\image<>0 Then
 		If dialog\kind=SCRIPT_DIALOG_IMAGE Then
-			UiDrawImage dialog\image,centerX,centerY
+			UIDrawImage dialog\image,centerX,centerY
 		Else
-			UiDrawBlock dialog\image,centerX,centerY
+			UIDrawBlock dialog\image,centerX,centerY
 		EndIf
 	EndIf
 
@@ -123,7 +123,7 @@ Function ScriptDialogDraw()
 
 		;Image: okay button
 		Case SCRIPT_DIALOG_IMAGE
-			If GuiIbutton(centerX-16,uiHeight-37,ICON_OK,sm$(5),1,0,28) Then ScriptDialogAnswer(dialog,"1")
+			If GUIIbutton(centerX-16,uiHeight-37,ICON_OK,sm$(5),1,0,28) Then ScriptDialogAnswer(dialog,"1")
 
 		;Decision and exec: cancel or okay
 		Case SCRIPT_DIALOG_DECISION,SCRIPT_DIALOG_EXEC
@@ -132,24 +132,24 @@ Function ScriptDialogDraw()
 			Else
 				BmpfTxtC(centerX,centerY-20,dialog\text$,dialog\font)
 			EndIf
-			If GuiIbutton(centerX-32-3,centerY+5,ICON_X,dialog\cancel$,1,0,1) Then
+			If GUIIbutton(centerX-32-3,centerY+5,ICON_X,dialog\cancel$,1,0,1) Then
 				ScriptDialogAnswer(dialog,"0")
-			ElseIf GuiIbutton(centerX+3,centerY+5,ICON_OK,dialog\okay$,1,0,28) Then
+			ElseIf GUIIbutton(centerX+3,centerY+5,ICON_OK,dialog\okay$,1,0,28) Then
 				ScriptDialogAnswer(dialog,"1")
 			EndIf
 
 		;Input: text field, cancel or okay
 		Case SCRIPT_DIALOG_INPUT
 			BmpfTxtC(centerX,centerY-45,dialog\text$,dialog\font)
-			GuiInput(centerX-128,centerY-22,256,SCRIPT_DIALOG_INPUT_SLOT)
-			If GuiIbutton(centerX-32-3,centerY+5,ICON_X,dialog\cancel$,1,0,1) Then
+			GUIInput(centerX-128,centerY-22,256,SCRIPT_DIALOG_INPUT_SLOT)
+			If GUIIbutton(centerX-32-3,centerY+5,ICON_X,dialog\cancel$,1,0,1) Then
 				ScriptDialogAnswer(dialog,"")
-			ElseIf GuiIbutton(centerX+3,centerY+5,ICON_OK,dialog\okay$,1,0,28) Then
+			ElseIf GUIIbutton(centerX+3,centerY+5,ICON_OK,dialog\okay$,1,0,28) Then
 				ScriptDialogAnswer(dialog,inInput$(SCRIPT_DIALOG_INPUT_SLOT))
 			EndIf
 
 	End Select
-	UiScreenEnd()
+	UIScreenEnd()
 End Function
 
 
@@ -179,7 +179,7 @@ Function ScriptDialogAnswer(dialog.ScriptDialog,result$)
 		ScriptDialogSendEvent(dialog,result$)
 	EndIf
 
-	If dialog\image<>0 Then UiFreeImage dialog\image
+	If dialog\image<>0 Then UIFreeImage dialog\image
 	Delete dialog
 
 	;Last one: back to the menu the game was in
@@ -196,7 +196,7 @@ End Function
 Function ScriptDialogSendEvent(dialog.ScriptDialog,result$)
 	Local keys$=PreparseString$(dialog\ownerScript$)+Chr$(166)
 	If Instr(keys$,Chr$(166)+dialog\event$+Chr$(166))>0 Then
-		ParseTask(dialog\ownerClass,dialog\ownerId,dialog\event$,"Script Dialog",dialog\ownerScript$,result$)
+		ParseTask(dialog\ownerClass,dialog\ownerID,dialog\event$,"Script Dialog",dialog\ownerScript$,result$)
 		Return
 	EndIf
 	Local lastTask.TPt=Last TPt
@@ -218,7 +218,7 @@ End Function
 Function ScriptDialogClear()
 	Local dialog.ScriptDialog
 	For dialog=Each ScriptDialog
-		If dialog\image<>0 Then UiFreeImage dialog\image
+		If dialog\image<>0 Then UIFreeImage dialog\image
 		Delete dialog
 	Next
 	If mMenu=MENU_IF_DIALOG Then mMenu=0

@@ -35,12 +35,12 @@ Global uiDrawIndex						;Quads drawn this frame, gives each its depth
 Global uiFrame							;Frames since the start
 Global uiToScreen=1						;Does drawing go to the screen (1) or into an image or texture (0)?
 Global uiColorR=255,uiColorG=255,uiColorB=255	;Color of UiRect, UiLine and UiText
-Global uiWhite.UiImage					;A white image for rectangles and lines
+Global uiWhite.UIImage					;A white image for rectangles and lines
 Global uiZStep#=(UI_DEPTH_FAR-UI_DEPTH_NEAR-2.0)/Float(UI_MAX_QUADS)
 Dim uiImageSlot(UI_IMAGE_SLOTS)			;Handles of UiImage, found by image handle (open addressing)
 
 ;Quads of one texture, drawn as one surface of uiMesh
-Type UiBatch
+Type UIBatch
 	Field surface
 	Field bank							;The quads of this frame (UI_QUAD_BYTES each)
 	Field capacity						;Quads the bank has room for
@@ -50,7 +50,7 @@ Type UiBatch
 End Type
 
 ;An image as a texture. Images that are drawn with DrawBlock get a second one without the mask.
-Type UiImage
+Type UIImage
 	Field image
 	Field block							;1: drawn without its mask (DrawBlock)
 	Field maskR,maskG,maskB				;What MaskImage gave (black if never)
@@ -60,19 +60,19 @@ Type UiImage
 	Field stale							;The image changed since the texture was made
 	Field dirtyLeft,dirtyTop			;A part of the image that changed since, copied alone (UiImageRegionChanged)
 	Field dirtyRight,dirtyBottom
-	Field batch.UiBatch
+	Field batch.UIBatch
 End Type
 
 ;An empty surface of uiMesh, for the next batch
-Type UiSpareSurface
+Type UISpareSurface
 	Field surface
 End Type
 
 ;The characters of the font for UiText: white, in a grid, as one image
-Type UiFont
+Type UIFont
 	Field image
 	Field cellW,cellH
-	Field entry.UiImage
+	Field entry.UIImage
 	Field width[255]					;Width of every character
 End Type
 
@@ -80,7 +80,7 @@ End Type
 ;############################################ Setup
 
 ;### Make the camera and the mesh, once after Graphics3D
-Function UiRenderInit()
+Function UIRenderInit()
 	uiPivot=CreatePivot()
 	PositionEntity uiPivot,0,-40000,0		;Far below the world (camera range 3000) and away from the post camera (postfx.bb, -20000)
 	uiCamera=CreateCamera(uiPivot)
@@ -102,13 +102,13 @@ Function UiRenderInit()
 	Cls
 	ClsColor 0,0,0
 	SetBuffer buffer
-	uiWhite=UiImageOf(white,1)
-	UiRenderResize()
+	uiWhite=UIImageOf(white,1)
+	UIRenderResize()
 End Function
 
 
 ;### Scale and camera for the screen size in use (also after ApplyDisplayMode)
-Function UiRenderResize()
+Function UIRenderResize()
 	uiScale#=Float(setScrx)/UI_BASE_WIDTH
 	If Float(setScry)/UI_BASE_HEIGHT<uiScale Then uiScale=Float(setScry)/UI_BASE_HEIGHT
 	If uiScale<1.0 Then uiScale=1.0
@@ -120,19 +120,19 @@ Function UiRenderResize()
 	CameraZoom uiCamera,2.0*UI_DEPTH_NEAR/Float(setScrx)
 	PositionEntity uiCanvas,-Float(setScrx)/2.0,Float(setScry)/2.0,0
 	;The scale goes into the vertices (UiBuildSurfaces): a scaled canvas loses quads near the edges of the screen
-	Local batch.UiBatch
-	For batch=Each UiBatch
+	Local batch.UIBatch
+	For batch=Each UIBatch
 		batch\dirty=1
 	Next
 End Function
 
 
 ;### Interface pixels from screen pixels and back (the mouse, CameraPick)
-Function UiFromScreen(value)
+Function UIFromScreen(value)
 	Return Int(Float(value)/uiScale)
 End Function
 
-Function UiToScreen(value)
+Function UIToScreen(value)
 	Return Int(Float(value)*uiScale)
 End Function
 
@@ -140,13 +140,13 @@ End Function
 ;############################################ Images
 
 ;### Find the texture record of an image, made if it isn't there yet
-Function UiImageOf.UiImage(image,block=0)
+Function UIImageOf.UIImage(image,block=0)
 	Local key=image*2+block
 	Local slot=((key*40503) Xor (key Shr 9)) And (UI_IMAGE_SLOTS-1)
-	Local tries,entry.UiImage,free=-1
+	Local tries,entry.UIImage,free=-1
 	For tries=1 To UI_IMAGE_SLOTS
 		If uiImageSlot(slot)=0 Then Exit
-		entry=Object.UiImage(uiImageSlot(slot))
+		entry=Object.UIImage(uiImageSlot(slot))
 		If entry<>Null Then
 			If entry\image=image And entry\block=block Then Return entry
 		ElseIf free<0 Then
@@ -159,7 +159,7 @@ Function UiImageOf.UiImage(image,block=0)
 	ElseIf tries>UI_IMAGE_SLOTS Then
 		RuntimeError("UiImageOf: more than "+UI_IMAGE_SLOTS+" images on the screen")
 	EndIf
-	entry=New UiImage
+	entry=New UIImage
 	entry\image=image
 	entry\block=block
 	entry\stale=1
@@ -169,9 +169,9 @@ End Function
 
 
 ;### MaskImage that the texture follows
-Function UiMaskImage(image,r,g,b)
+Function UIMaskImage(image,r,g,b)
 	MaskImage image,r,g,b
-	Local entry.UiImage=UiImageOf(image,0)
+	Local entry.UIImage=UIImageOf(image,0)
 	entry\maskR=r
 	entry\maskG=g
 	entry\maskB=b
@@ -180,27 +180,27 @@ End Function
 
 
 ;### The image was drawn into: its texture is made again when it is drawn next
-Function UiImageChanged(image)
+Function UIImageChanged(image)
 	If image=0 Then Return
-	UiImageOf(image,0)\stale=1
-	UiImageOf(image,1)\stale=1
+	UIImageOf(image,0)\stale=1
+	UIImageOf(image,1)\stale=1
 End Function
 
 
 ;### FreeImage that also lets go of the texture
-Function UiFreeImage(image)
+Function UIFreeImage(image)
 	If image=0 Then Return
-	Local block,key,slot,tries,entry.UiImage
+	Local block,key,slot,tries,entry.UIImage
 	For block=0 To 1
 		key=image*2+block
 		slot=((key*40503) Xor (key Shr 9)) And (UI_IMAGE_SLOTS-1)
 		For tries=1 To UI_IMAGE_SLOTS
 			If uiImageSlot(slot)=0 Then Exit
-			entry=Object.UiImage(uiImageSlot(slot))
+			entry=Object.UIImage(uiImageSlot(slot))
 			If entry<>Null Then
 				If entry\image=image And entry\block=block Then
 					If entry\texture<>0 Then FreeTexture entry\texture
-					If entry\batch<>Null Then UiFreeBatch(entry\batch)
+					If entry\batch<>Null Then UIFreeBatch(entry\batch)
 					Delete entry
 					;Left as a tombstone (no object behind it), so lookups keep going past it
 					Exit
@@ -214,11 +214,11 @@ End Function
 
 
 ;### Put the image into a texture: every frame in a grid, the mask color cut out
-Function UiPrepareTexture(entry.UiImage)
+Function UIPrepareTexture(entry.UIImage)
 	If entry\stale Or entry\texture=0 Then
-		UiBuildTexture(entry)
+		UIBuildTexture(entry)
 	ElseIf entry\dirtyRight>entry\dirtyLeft Then
-		UiCopyPixels(entry,0,entry\dirtyLeft,entry\dirtyTop,entry\dirtyRight,entry\dirtyBottom)
+		UICopyPixels(entry,0,entry\dirtyLeft,entry\dirtyTop,entry\dirtyRight,entry\dirtyBottom)
 		entry\dirtyLeft=0
 		entry\dirtyRight=0
 	EndIf
@@ -227,7 +227,7 @@ End Function
 
 ;### Copy a part of a frame of the image into the texture (left/top inclusive, right/bottom exclusive). The mask color
 ;### is cut out; black becomes nearly black, because a masked texture leaves out black.
-Function UiCopyPixels(entry.UiImage,frame,left,top,right,bottom)
+Function UICopyPixels(entry.UIImage,frame,left,top,right,bottom)
 	If left<0 Then left=0
 	If top<0 Then top=0
 	If right>entry\frameW Then right=entry\frameW
@@ -263,11 +263,11 @@ End Function
 
 ;### A part of the first frame of the image was drawn into (with SetBuffer, not UiSetBuffer): only that part of the
 ;### texture is copied again when it is drawn next. For small changes to a large image, like painting in the editor.
-Function UiImageRegionChanged(image,x,y,width,height)
+Function UIImageRegionChanged(image,x,y,width,height)
 	If image=0 Or width<=0 Or height<=0 Then Return
-	Local block,entry.UiImage
+	Local block,entry.UIImage
 	For block=0 To 1
-		entry=UiImageOf(image,block)
+		entry=UIImageOf(image,block)
 		If entry\dirtyRight>entry\dirtyLeft Then
 			If x<entry\dirtyLeft Then entry\dirtyLeft=x
 			If y<entry\dirtyTop Then entry\dirtyTop=y
@@ -283,7 +283,7 @@ Function UiImageRegionChanged(image,x,y,width,height)
 End Function
 
 
-Function UiBuildTexture(entry.UiImage)
+Function UIBuildTexture(entry.UIImage)
 	Local image=entry\image
 	entry\frameW=ImageWidth(image)
 	entry\frameH=ImageHeight(image)
@@ -310,7 +310,7 @@ Function UiBuildTexture(entry.UiImage)
 	entry\texH#=Float(height)
 	Local frame
 	For frame=0 To entry\frames-1
-		UiCopyPixels(entry,frame,0,0,entry\frameW,entry\frameH)
+		UICopyPixels(entry,frame,0,0,entry\frameW,entry\frameH)
 	Next
 	entry\stale=0
 	entry\dirtyLeft=0
@@ -320,9 +320,9 @@ Function UiBuildTexture(entry.UiImage)
 	BrushTexture brush,entry\texture
 	BrushFX brush,1+2+8+16
 	If entry\batch=Null Then
-		entry\batch=New UiBatch
+		entry\batch=New UIBatch
 		;A surface of a batch that was let go of, else a new one
-		Local spare.UiSpareSurface=First UiSpareSurface
+		Local spare.UISpareSurface=First UISpareSurface
 		If spare<>Null Then
 			entry\batch\surface=spare\surface
 			Delete spare
@@ -338,9 +338,9 @@ End Function
 
 
 ;### Let go of a batch: a mesh can't lose a surface, so it is kept, empty, for the next batch
-Function UiFreeBatch(batch.UiBatch)
+Function UIFreeBatch(batch.UIBatch)
 	ClearSurface batch\surface
-	Local spare.UiSpareSurface=New UiSpareSurface
+	Local spare.UISpareSurface=New UISpareSurface
 	spare\surface=batch\surface
 	If batch\bank<>0 Then FreeBank batch\bank
 	Delete batch
@@ -350,9 +350,9 @@ End Function
 ;############################################ Quads
 
 ;### Add a quad: corners clockwise from the top left, in interface pixels; the part u0,v0-u1,v1 of the texture (in pixels)
-Function UiQuad(entry.UiImage,x0#,y0#,x1#,y1#,x2#,y2#,x3#,y3#,u0#,v0#,u1#,v1#,argb)
-	UiPrepareTexture(entry)
-	Local batch.UiBatch=entry\batch
+Function UIQuad(entry.UIImage,x0#,y0#,x1#,y1#,x2#,y2#,x3#,y3#,u0#,v0#,u1#,v1#,argb)
+	UIPrepareTexture(entry)
+	Local batch.UIBatch=entry\batch
 	Local z#=UI_DEPTH_FAR-1.0-Float(uiDrawIndex)*uiZStep
 	If uiDrawIndex<UI_MAX_QUADS Then uiDrawIndex=uiDrawIndex+1
 	u0=u0/entry\texW:u1=u1/entry\texW
@@ -424,10 +424,10 @@ End Function
 
 
 ;### Build the surfaces whose quads changed
-Function UiBuildSurfaces()
-	Local batch.UiBatch,i,offset,v,bank,surface,argb
+Function UIBuildSurfaces()
+	Local batch.UIBatch,i,offset,v,bank,surface,argb
 	Local r#,g#,b#,z#,u0#,v0#,u1#,v1#,scale#=uiScale
-	For batch=Each UiBatch
+	For batch=Each UIBatch
 		If batch\dirty Or batch\count<>batch\built Then
 			surface=batch\surface
 			bank=batch\bank
@@ -461,27 +461,27 @@ End Function
 
 
 ;### Draw the interface over everything else and show the frame
-Function UiFlip(vwait=1)
-	UiRenderFrame()
+Function UIFlip(vwait=1)
+	UIRenderFrame()
 	Flip vwait
 End Function
 
 
 ;### Draw the interface into the back buffer, then start over with the next frame
-Function UiRenderFrame()
-	UiBuildSurfaces()
+Function UIRenderFrame()
+	UIBuildSurfaces()
 	Local buffer=GraphicsBuffer()
 	If buffer<>BackBuffer() Then SetBuffer BackBuffer()
 	RenderCamera uiCamera
 	If buffer<>BackBuffer() Then SetBuffer buffer
-	UiNextFrame()
+	UINextFrame()
 End Function
 
 
 ;### Forget what was drawn: what is drawn next makes up the next frame
-Function UiNextFrame()
-	Local batch.UiBatch
-	For batch=Each UiBatch
+Function UINextFrame()
+	Local batch.UIBatch
+	For batch=Each UIBatch
 		batch\count=0
 	Next
 	uiDrawIndex=0
@@ -492,7 +492,7 @@ End Function
 ;############################################ Drawing (the 2D commands of Blitz, for the screen in 3D)
 
 ;### SetBuffer that remembers whether drawing goes to the screen
-Function UiSetBuffer(buffer)
+Function UISetBuffer(buffer)
 	SetBuffer buffer
 	uiToScreen=(buffer=BackBuffer() Or buffer=FrontBuffer())
 	If uiToScreen Then
@@ -500,8 +500,8 @@ Function UiSetBuffer(buffer)
 		Origin uiActiveX,uiActiveY
 	Else
 		;Something is drawn into an image: its texture is made again before it is drawn next
-		Local entry.UiImage
-		For entry=Each UiImage
+		Local entry.UIImage
+		For entry=Each UIImage
 			If ImageBuffer(entry\image)=buffer Then entry\stale=1
 		Next
 	EndIf
@@ -509,7 +509,7 @@ End Function
 
 
 ;### Color of rectangles, lines and texts
-Function UiColor(r,g,b)
+Function UIColor(r,g,b)
 	Color r,g,b
 	uiColorR=r
 	uiColorG=g
@@ -518,53 +518,53 @@ End Function
 
 
 ;### Corner of an image as DrawImage puts it: the handle of the image is at x,y
-Function UiDrawImage(image,x,y,frame=0)
+Function UIDrawImage(image,x,y,frame=0)
 	If uiToScreen=0 Then
 		DrawImage image,x,y,frame
 		Return
 	EndIf
 	If image=0 Then Return
-	Local entry.UiImage=UiImageOf(image,0)
-	UiDrawPart(entry,x-ImageXHandle(image),y-ImageYHandle(image),0,0,ImageWidth(image),ImageHeight(image),frame)
+	Local entry.UIImage=UIImageOf(image,0)
+	UIDrawPart(entry,x-ImageXHandle(image),y-ImageYHandle(image),0,0,ImageWidth(image),ImageHeight(image),frame)
 End Function
 
 
-Function UiDrawBlock(image,x,y,frame=0)
+Function UIDrawBlock(image,x,y,frame=0)
 	If uiToScreen=0 Then
 		DrawBlock image,x,y,frame
 		Return
 	EndIf
 	If image=0 Then Return
-	Local entry.UiImage=UiImageOf(image,1)
-	UiDrawPart(entry,x-ImageXHandle(image),y-ImageYHandle(image),0,0,ImageWidth(image),ImageHeight(image),frame)
+	Local entry.UIImage=UIImageOf(image,1)
+	UIDrawPart(entry,x-ImageXHandle(image),y-ImageYHandle(image),0,0,ImageWidth(image),ImageHeight(image),frame)
 End Function
 
 
-Function UiDrawImageRect(image,x,y,rx,ry,rw,rh,frame=0)
+Function UIDrawImageRect(image,x,y,rx,ry,rw,rh,frame=0)
 	If uiToScreen=0 Then
 		DrawImageRect image,x,y,rx,ry,rw,rh,frame
 		Return
 	EndIf
 	If image=0 Then Return
-	Local entry.UiImage=UiImageOf(image,0)
-	UiDrawPart(entry,x-ImageXHandle(image),y-ImageYHandle(image),rx,ry,rw,rh,frame)
+	Local entry.UIImage=UIImageOf(image,0)
+	UIDrawPart(entry,x-ImageXHandle(image),y-ImageYHandle(image),rx,ry,rw,rh,frame)
 End Function
 
 
-Function UiDrawBlockRect(image,x,y,rx,ry,rw,rh,frame=0)
+Function UIDrawBlockRect(image,x,y,rx,ry,rw,rh,frame=0)
 	If uiToScreen=0 Then
 		DrawBlockRect image,x,y,rx,ry,rw,rh,frame
 		Return
 	EndIf
 	If image=0 Then Return
-	Local entry.UiImage=UiImageOf(image,1)
-	UiDrawPart(entry,x-ImageXHandle(image),y-ImageYHandle(image),rx,ry,rw,rh,frame)
+	Local entry.UIImage=UIImageOf(image,1)
+	UIDrawPart(entry,x-ImageXHandle(image),y-ImageYHandle(image),rx,ry,rw,rh,frame)
 End Function
 
 
 ;### A part of a frame of an image at x,y (interface pixels, relative to the origin)
-Function UiDrawPart(entry.UiImage,x,y,rx,ry,rw,rh,frame)
-	UiPrepareTexture(entry)
+Function UIDrawPart(entry.UIImage,x,y,rx,ry,rw,rh,frame)
+	UIPrepareTexture(entry)
 	;The part has to be inside the frame
 	If rx<0 Then x=x-rx:rw=rw+rx:rx=0
 	If ry<0 Then y=y-ry:rh=rh+ry:ry=0
@@ -576,39 +576,39 @@ Function UiDrawPart(entry.UiImage,x,y,rx,ry,rw,rh,frame)
 	Local fy#=Float((frame/entry\columns)*entry\frameH+ry)
 	Local left#=Float(x+uiActiveX),top#=Float(y+uiActiveY)
 	Local right#=left+Float(rw),bottom#=top+Float(rh)
-	UiQuad(entry,left,top,right,top,right,bottom,left,bottom,fx,fy,fx+Float(rw),fy+Float(rh),$FFFFFFFF)
+	UIQuad(entry,left,top,right,top,right,bottom,left,bottom,fx,fy,fx+Float(rw),fy+Float(rh),$FFFFFFFF)
 End Function
 
 
 ;### Rect, filled or as a frame of one pixel
-Function UiRect(x,y,w,h,solid=1)
+Function UIRect(x,y,w,h,solid=1)
 	If uiToScreen=0 Then
 		rect x,y,w,h,solid
 		Return
 	EndIf
 	If w<=0 Or h<=0 Then Return
 	If solid Then
-		UiFill(x,y,w,h)
+		UIFill(x,y,w,h)
 	Else
-		UiFill(x,y,w,1)
-		UiFill(x,y+h-1,w,1)
-		UiFill(x,y+1,1,h-2)
-		UiFill(x+w-1,y+1,1,h-2)
+		UIFill(x,y,w,1)
+		UIFill(x,y+h-1,w,1)
+		UIFill(x,y+1,1,h-2)
+		UIFill(x+w-1,y+1,1,h-2)
 	EndIf
 End Function
 
 
-Function UiFill(x,y,w,h)
+Function UIFill(x,y,w,h)
 	If w<=0 Or h<=0 Then Return
 	Local left#=Float(x+uiActiveX),top#=Float(y+uiActiveY)
 	Local right#=left+Float(w),bottom#=top+Float(h)
 	Local argb=$FF000000 Or (uiColorR Shl 16) Or (uiColorG Shl 8) Or uiColorB
-	UiQuad(uiWhite,left,top,right,top,right,bottom,left,bottom,1,1,3,3,argb)
+	UIQuad(uiWhite,left,top,right,top,right,bottom,left,bottom,1,1,3,3,argb)
 End Function
 
 
 ;### Line of one interface pixel from the center of one pixel to the center of the other
-Function UiLine(x0,y0,x1,y1)
+Function UILine(x0,y0,x1,y1)
 	If uiToScreen=0 Then
 		line x0,y0,x1,y1
 		Return
@@ -618,28 +618,28 @@ Function UiLine(x0,y0,x1,y1)
 	Local dx#=bx-ax,dy#=by-ay
 	Local length#=Sqr(dx*dx+dy*dy)
 	If length<0.001 Then
-		UiFill(x0,y0,1,1)
+		UIFill(x0,y0,1,1)
 		Return
 	EndIf
 	;Half a pixel to each side, and half a pixel longer at both ends, like a line of pixels
 	Local nx#=-dy/length*0.5,ny#=dx/length*0.5
 	Local ex#=dx/length*0.5,ey#=dy/length*0.5
 	Local argb=$FF000000 Or (uiColorR Shl 16) Or (uiColorG Shl 8) Or uiColorB
-	UiQuad(uiWhite,ax-ex+nx,ay-ey+ny,bx+ex+nx,by+ey+ny,bx+ex-nx,by+ey-ny,ax-ex-nx,ay-ey-ny,1,1,3,3,argb)
+	UIQuad(uiWhite,ax-ex+nx,ay-ey+ny,bx+ex+nx,by+ey+ny,bx+ex-nx,by+ey-ny,ax-ex-nx,ay-ey-ny,1,1,3,3,argb)
 End Function
 
 
-Function UiPlot(x,y)
+Function UIPlot(x,y)
 	If uiToScreen=0 Then
 		Plot x,y
 		Return
 	EndIf
-	UiFill(x,y,1,1)
+	UIFill(x,y,1,1)
 End Function
 
 
 ;### Oval, filled or as a ring of one pixel
-Function UiOval(x,y,w,h,solid=1)
+Function UIOval(x,y,w,h,solid=1)
 	If uiToScreen=0 Then
 		Oval x,y,w,h,solid
 		Return
@@ -656,22 +656,22 @@ Function UiOval(x,y,w,h,solid=1)
 		a0#=360.0*Float(i)/Float(steps)
 		a1#=360.0*Float(i+1)/Float(steps)
 		If solid Then
-			UiQuad(uiWhite,cx,cy,cx+Cos(a0)*rx,cy+Sin(a0)*ry,cx+Cos(a1)*rx,cy+Sin(a1)*ry,cx,cy,1,1,3,3,argb)
+			UIQuad(uiWhite,cx,cy,cx+Cos(a0)*rx,cy+Sin(a0)*ry,cx+Cos(a1)*rx,cy+Sin(a1)*ry,cx,cy,1,1,3,3,argb)
 		Else
-			UiQuad(uiWhite,cx+Cos(a0)*(rx-1.0),cy+Sin(a0)*(ry-1.0),cx+Cos(a0)*rx,cy+Sin(a0)*ry,cx+Cos(a1)*rx,cy+Sin(a1)*ry,cx+Cos(a1)*(rx-1.0),cy+Sin(a1)*(ry-1.0),1,1,3,3,argb)
+			UIQuad(uiWhite,cx+Cos(a0)*(rx-1.0),cy+Sin(a0)*(ry-1.0),cx+Cos(a0)*rx,cy+Sin(a0)*ry,cx+Cos(a1)*rx,cy+Sin(a1)*ry,cx+Cos(a1)*(rx-1.0),cy+Sin(a1)*(ry-1.0),1,1,3,3,argb)
 		EndIf
 	Next
 End Function
 
 
 ;### Text with the font in use: a quad per character from an image of all characters, colored by UiColor
-Function UiText(x,y,txt$,centerX=0,centerY=0)
+Function UIText(x,y,txt$,centerX=0,centerY=0)
 	If uiToScreen=0 Then
 		text x,y,txt$,centerX,centerY
 		Return
 	EndIf
 	If txt$="" Then Return
-	Local font.UiFont=UiFontOf()
+	Local font.UIFont=UIFontOf()
 	Local i,c,width
 	If centerX Then
 		For i=1 To Len(txt$)
@@ -680,7 +680,7 @@ Function UiText(x,y,txt$,centerX=0,centerY=0)
 		x=x-width/2
 	EndIf
 	If centerY Then y=y-font\cellH/2
-	If font\entry\stale Or font\entry\texture=0 Then UiBuildFontTexture(font)
+	If font\entry\stale Or font\entry\texture=0 Then UIBuildFontTexture(font)
 	Local argb=$FF000000 Or (uiColorR Shl 16) Or (uiColorG Shl 8) Or uiColorB
 	Local left#=Float(x+uiActiveX),top#=Float(y+uiActiveY),bottom#=top+Float(font\cellH)
 	Local u#,v#,w
@@ -690,7 +690,7 @@ Function UiText(x,y,txt$,centerX=0,centerY=0)
 		If c>32 And w>0 Then
 			u#=Float((c Mod 16)*font\cellW)
 			v#=Float((c/16)*font\cellH)
-			UiQuad(font\entry,left,top,left+Float(w),top,left+Float(w),bottom,left,bottom,u,v,u+Float(w),v+Float(font\cellH),argb)
+			UIQuad(font\entry,left,top,left+Float(w),top,left+Float(w),bottom,left,bottom,u,v,u+Float(w),v+Float(font\cellH),argb)
 		EndIf
 		left=left+Float(w)
 	Next
@@ -698,10 +698,10 @@ End Function
 
 
 ;### The characters of the font, drawn once (the game never changes the font with SetFont)
-Function UiFontOf.UiFont()
-	Local font.UiFont=First UiFont
+Function UIFontOf.UIFont()
+	Local font.UIFont=First UIFont
 	If font<>Null Then Return font
-	font=New UiFont
+	font=New UIFont
 	Local c
 	For c=0 To 255
 		font\width[c]=StringWidth(Chr(c))
@@ -721,15 +721,15 @@ Function UiFontOf.UiFont()
 	Next
 	SetBuffer buffer
 	Color uiColorR,uiColorG,uiColorB
-	font\entry=UiImageOf(font\image,0)
+	font\entry=UIImageOf(font\image,0)
 	Return font
 End Function
 
 
 ;### Texture of a font: white, as opaque as the character is bright, so that the vertex color gives the color of the text
-Function UiBuildFontTexture(font.UiFont)
-	Local entry.UiImage=font\entry
-	UiBuildTexture(entry)
+Function UIBuildFontTexture(font.UIFont)
+	Local entry.UIImage=font\entry
+	UIBuildTexture(entry)
 	Local target=TextureBuffer(entry\texture)
 	Local source=ImageBuffer(font\image)
 	LockBuffer source
@@ -754,16 +754,16 @@ End Function
 
 
 ;### Cls: on the screen it also throws away what the interface drew so far this frame
-Function UiCls()
+Function UICls()
 	Cls
-	If uiToScreen Then UiDiscard()
+	If uiToScreen Then UIDiscard()
 End Function
 
 
 ;### Forget the quads of this frame without drawing them
-Function UiDiscard()
-	Local batch.UiBatch
-	For batch=Each UiBatch
+Function UIDiscard()
+	Local batch.UIBatch
+	For batch=Each UIBatch
 		batch\count=0
 	Next
 	uiDrawIndex=0
@@ -771,43 +771,43 @@ End Function
 
 
 ;### An image of the whole screen (GrabImage of the front buffer) over the whole interface
-Function UiDrawScreenImage(image)
+Function UIDrawScreenImage(image)
 	If image=0 Then Return
-	Local entry.UiImage=UiImageOf(image,1)
-	UiPrepareTexture(entry)
+	Local entry.UIImage=UIImageOf(image,1)
+	UIPrepareTexture(entry)
 	Local right#=Float(uiWidth),bottom#=Float(uiHeight)
-	UiQuad(entry,0,0,right,0,right,bottom,0,bottom,0,0,Float(entry\frameW),Float(entry\frameH),$FFFFFFFF)
+	UIQuad(entry,0,0,right,0,right,bottom,0,bottom,0,0,Float(entry\frameW),Float(entry\frameH),$FFFFFFFF)
 End Function
 
 
 ;### Where CameraProject put a point, in interface pixels
-Function UiProjectedX#()
+Function UIProjectedX#()
 	Return ProjectedX()/uiScale
 End Function
 
-Function UiProjectedY#()
+Function UIProjectedY#()
 	Return ProjectedY()/uiScale
 End Function
 
 
 ;### CameraPick at a point of the interface (relative to the origin in use, like in_mx/in_my)
-Function UiCameraPick(camera,x,y)
+Function UICameraPick(camera,x,y)
 	Return CameraPick(camera,Float(x+uiActiveX)*uiScale,Float(y+uiActiveY)*uiScale)
 End Function
 
 
 ;### MoveMouse to a point of the interface (relative to the origin in use, like in_mx/in_my)
-Function UiMoveMouse(x,y)
-	MoveMouse UiToScreen(x+uiActiveX),UiToScreen(y+uiActiveY)
+Function UIMoveMouse(x,y)
+	MoveMouse UIToScreen(x+uiActiveX),UIToScreen(y+uiActiveY)
 End Function
 
 
 ;### A part of an image drawn larger: rx,ry,rw,rh are in pixels of the enlarged image, like DrawBlockRect of a copy made zoom
 ;times larger (the editor's view of a map)
-Function UiDrawBlockZoomed(image,x,y,rx,ry,rw,rh,zoom)
+Function UIDrawBlockZoomed(image,x,y,rx,ry,rw,rh,zoom)
 	If image=0 Or zoom<1 Then Return
-	Local entry.UiImage=UiImageOf(image,1)
-	UiPrepareTexture(entry)
+	Local entry.UIImage=UIImageOf(image,1)
+	UIPrepareTexture(entry)
 	Local u0#=Float(rx)/Float(zoom),v0#=Float(ry)/Float(zoom)
 	Local u1#=Float(rx+rw)/Float(zoom),v1#=Float(ry+rh)/Float(zoom)
 	If u1>Float(entry\frameW) Then u1=Float(entry\frameW)
@@ -815,19 +815,19 @@ Function UiDrawBlockZoomed(image,x,y,rx,ry,rw,rh,zoom)
 	If u1<=u0 Or v1<=v0 Then Return
 	Local left#=Float(x+uiActiveX),top#=Float(y+uiActiveY)
 	Local right#=left+(u1-u0)*Float(zoom),bottom#=top+(v1-v0)*Float(zoom)
-	UiQuad(entry,left,top,right,top,right,bottom,left,bottom,u0,v0,u1,v1,$FFFFFFFF)
+	UIQuad(entry,left,top,right,top,right,bottom,left,bottom,u0,v0,u1,v1,$FFFFFFFF)
 End Function
 
 
 ;### TileBlock: the image over the whole screen, a tile at x,y
-Function UiTileBlock(image,x=0,y=0,frame=0)
+Function UITileBlock(image,x=0,y=0,frame=0)
 	If uiToScreen=0 Then
 		TileBlock image,x,y,frame
 		Return
 	EndIf
 	If image=0 Then Return
-	Local entry.UiImage=UiImageOf(image,1)
-	UiPrepareTexture(entry)
+	Local entry.UIImage=UIImageOf(image,1)
+	UIPrepareTexture(entry)
 	Local w=entry\frameW,h=entry\frameH
 	If w<1 Or h<1 Then Return
 	;The first tile at or left of and above the edge of the screen (coordinates are relative to the origin)
@@ -848,7 +848,7 @@ Function UiTileBlock(image,x=0,y=0,frame=0)
 	While ty<uiHeight-uiActiveY
 		tx=startX
 		While tx<uiWidth-uiActiveX
-			UiDrawPart(entry,tx,ty,0,0,w,h,frame)
+			UIDrawPart(entry,tx,ty,0,0,w,h,frame)
 			tx=tx+w
 		Wend
 		ty=ty+h

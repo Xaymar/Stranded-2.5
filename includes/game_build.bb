@@ -59,7 +59,7 @@ Function GameBuild()
 									PAdd2D(uiWidth/2,uiHeight/2,-2,TBui\typ)
 									StoreItem(tcItem\id,CLASS_OBJECT,TObject\id)
 									IfMsg(Ss$(sm$(172),dItemName$(TBui\typ)),BMPF_GREEN)
-									SfxEmit sfxBuild,cam
+									SFXEmit sfxBuild,cam
 									;Build Process
 									pcTyp=STATE_PC_BUILD
 									pcGt=gt
@@ -77,7 +77,7 @@ Function GameBuild()
 				If total=complete Then
 					;Finished MSG + Sound
 					IfMsg(sm$(173),BMPF_GREEN)
-					SfxEmit sfxBuildFinish,cam
+					SFXEmit sfxBuildFinish,cam
 					buildclass=0
 					buildid=0
 					;Object (Positive Type)
@@ -114,7 +114,7 @@ Function GameBuild()
 							If TState\value=TObject\id Then
 								;DebugLog "value = buildplace id!"
 								If buildclass=CLASS_OBJECT Then
-									SetState(STATE_LINK,TState\parentClass,TState\parentId)
+									SetState(STATE_LINK,TState\parentClass,TState\parentID)
 									tcState\value=buildid
 									;DebugLog "addstate "+TCstate\parent_id+" -> "+buildid
 									Exit
@@ -229,13 +229,13 @@ Function GameBuildsetupStart(typ,changeh=0)
 		mMenu=MENU_IF_BUILDSETUP
 		;Get Buildspace
 		inBuildsetupSpace=0
-		inBuildsetupId=0
+		inBuildsetupID=0
 		buiid=0
 		For TBui.TBui=Each TBui
 			If TBui\mode=2 Then
 				If TBui\typ=typ Then
 					buiid=TBui\id
-					inBuildsetupId=buiid
+					inBuildsetupID=buiid
 					;Find Buildspace Stuff
 					For tBuis.TBui=Each TBui
 						If tBuis\mode=1 Then
@@ -300,7 +300,7 @@ Function GameBuildsetupUpdate()
 		;1 - Position (on move)
 		If Not inMdown(1) Then
 			If inMrelease(1)=0 Then
-				UiCameraPick(cam,inMx,inMy)
+				UICameraPick(cam,inMx,inMy)
 				Local x2#=PickedX()
 				Local z2#=PickedZ()
 				PositionEntity inBuildsetupDummy,x2#,ETery(x2#,z2#),z2#
@@ -309,7 +309,7 @@ Function GameBuildsetupUpdate()
 					If GetObject(PickedEntity())<>-1 Then
 						For TBui.TBui=Each TBui
 							If TBui\mode=3 Then
-								If TBui\id=inBuildsetupId Then
+								If TBui\id=inBuildsetupID Then
 									If TBui\typ=tcObject\typ Then
 										;Position
 										PositionEntity inBuildsetupDummy,EntityX(tcObject\h),EntityY(tcObject\h),EntityZ(tcObject\h)
@@ -346,7 +346,7 @@ Function GameBuildsetupUpdate()
 				inCursorf=4
 				RotateEntity h,EntityPitch(h),EntityYaw(h)-(inMxs#*f#*0.5),EntityRoll(h)
 				CameraProject cam,EntityX(h),EntityY(h),EntityZ(h)
-				inMx=UiProjectedX():inMy=UiProjectedY()
+				inMx=UIProjectedX():inMy=UIProjectedY()
 				If setDebug=1 Then Drawaxes(h,20)
 				If inBuildsetupSpace=6 Then 
 					EntityColor inBuildsetupDummy,0,255,0
@@ -608,7 +608,7 @@ Function GameBuildfocus(buildplaceid)
 		Local x,y,inline
 		x=uiWidth/2-51
 		y=55
-		GuiHealthbar#(x,y,completec,totalc)
+		GUIHealthbar#(x,y,completec,totalc)
 		Local haveCount
 		y=75
 		If uncomplete>=8 Then
@@ -635,9 +635,9 @@ Function GameBuildfocus(buildplaceid)
 					EndIf
 					;Draw
 					If ok=0 Then
-						UiDrawBlock gfxIfItemback,x,y
-						UiDrawImage dItemIconh(TBui\typ),x,y		
-						GuiIconboxc(x,y,TBui\count-haveCount)
+						UIDrawBlock gfxIfItemback,x,y
+						UIDrawImage dItemIconh(TBui\typ),x,y		
+						GUIIconboxc(x,y,TBui\count-haveCount)
 						uncomplete=uncomplete-1
 						x=x+45
 						If x>=((uiWidth/2)+((8*45)/2))

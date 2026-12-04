@@ -359,11 +359,11 @@ Function EEnvironmentUpdateWater(forced=0)
 	;Water Textur
 	size=TextureHeight(gfxWater)
 	isin=envSeasinus#
-	UiSetBuffer TextureBuffer(gfxWater)
+	UISetBuffer TextureBuffer(gfxWater)
 	If gfxWaterimgCustom<>0 Then
-		UiDrawBlock gfxWaterimgCustom,0,0
+		UIDrawBlock gfxWaterimgCustom,0,0
 	Else
-		UiDrawBlock gfxWaterimg,0,0
+		UIDrawBlock gfxWaterimg,0,0
 	EndIf
 	Select setWater
 		Case 1
@@ -388,7 +388,7 @@ Function EEnvironmentUpdateWater(forced=0)
 				CopyRect 0,y,size,1,Sin(isin+Float(Float(y)*2.8125))*3.,y
 			Next
 	End Select	
-	UiSetBuffer BackBuffer()
+	UISetBuffer BackBuffer()
 	
 	;Over Water
 	If EntityY(cam)>0 Then
@@ -463,7 +463,7 @@ Function EEnvironmentUpdateWater(forced=0)
 					EndIf
 					;Wave SFX
 					If waveEntity<>0 Then
-						SfxEmit(sfxWave(Rand(0,2)),waveEntity,Rnd(0.3,0.6))
+						SFXEmit(sfxWave(Rand(0,2)),waveEntity,Rnd(0.3,0.6))
 					EndIf
 				EndIf
 			EndIf
@@ -751,7 +751,7 @@ Function EWeatherChanged()
 	If envCweather<>old And (envCweather=1 Or envCweather=2) Then
 		For TState.TState=Each TState
 			If TState\typ=STATE_FIRE Then
-				FreeState(TState\typ,TState\parentClass,TState\parentId)
+				FreeState(TState\typ,TState\parentClass,TState\parentID)
 			EndIf
 		Next
 	EndIf
@@ -772,9 +772,9 @@ Function EWeatherFall()
 	Local wet#=weather\rain+weather\hail
 	If wet>0.05 Then
 		If envWeatherchan=0 Then
-			envWeatherchan=SfxEmit(sfxRain,cam)
+			envWeatherchan=SFXEmit(sfxRain,cam)
 		ElseIf ChannelPlaying(envWeatherchan)=0 Then
-			envWeatherchan=Sfx(sfxRain)
+			envWeatherchan=SFX(sfxRain)
 		EndIf
 		If wet>1. Then wet=1.
 		If envWeatherchan<>0 Then ChannelVolume envWeatherchan,setFxvolume#*(0.3+0.7*wet)
@@ -790,7 +790,7 @@ Function EWeatherFall()
 	;Thunder: a chance every second, some with a flash
 	If inT1000Go=1 And weather\thunder>0. Then
 		If Rnd(1.)<weather\thunder*WEATHER_THUNDER_CHANCE Then
-			Sfx(sfxThunder(Rand(0,2)))
+			SFX(sfxThunder(Rand(0,2)))
 			If Rand(5)<>1 Then
 				PAdd(0,0,0,P_FLASH,Rnd(0.08,0.3),Rnd(0.5,1.3))
 				EntityColor tcp\h,255,255,255
@@ -923,7 +923,7 @@ Function ETerrainhm(file$,scale#)
 	BmpfLoadscreen("Preparing Heightmap Image")
 	ResizeImage temp,terSize,terSize
 	BmpfLoadscreen("Creating Terrain")
-	UiSetBuffer ImageBuffer(temp)
+	UISetBuffer ImageBuffer(temp)
 	LockBuffer ImageBuffer(temp)
 	For x=0 To terSize-1
 		For y=0 To terSize-1
@@ -933,8 +933,8 @@ Function ETerrainhm(file$,scale#)
 		Next
 	Next
 	UnlockBuffer ImageBuffer(temp)
-	UiSetBuffer BackBuffer()
-	UiFreeImage temp
+	UISetBuffer BackBuffer()
+	UIFreeImage temp
 	Return 1
 End Function
 
@@ -976,8 +976,8 @@ Function ETerraincmscale(newscale)
 		newscale=2^(p2C+1)
 	EndIf
 	;Keep value in bounds
-	If newscale<8 Then newscale=8:GuiMsg("Die min. Groesse von 8x8 Pixeln wird verwendet!")
-	If newscale>4096 Then newscale=4096:GuiMsg("Die max. Groesse von 4096x4096 Pixeln wird verwendet!")
+	If newscale<8 Then newscale=8:GUIMsg("Die min. Groesse von 8x8 Pixeln wird verwendet!")
+	If newscale>4096 Then newscale=4096:GUIMsg("Die max. Groesse von 4096x4096 Pixeln wird verwendet!")
 	;Perform scale
 	EditorTextobuffer(terTexColor)
 	ResizeImage inEditorBuffer,newscale,newscale

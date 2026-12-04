@@ -48,13 +48,13 @@ Global iconRenderer.IconRenderer=Null
 
 ;### Render the icons of all definitions of a kind that have a model but no icon
 Function IconsRenderMissing(kind)
-	Local i,lastId,image
+	Local i,lastID,image
 	Select kind
-		Case ICON_KIND_OBJECT lastId=cObjectCount
-		Case ICON_KIND_UNIT lastId=cUnitCount
-		Case ICON_KIND_ITEM lastId=cItemCount
+		Case ICON_KIND_OBJECT lastID=cObjectCount
+		Case ICON_KIND_UNIT lastID=cUnitCount
+		Case ICON_KIND_ITEM lastID=cItemCount
 	End Select
-	For i=1 To lastId
+	For i=1 To lastID
 		If IconNeeded(kind,i) Then
 			image=IconLoadOrRender(kind,i)
 			If image<>0 Then IconSet(kind,i,image)
@@ -110,17 +110,17 @@ Function IconSignature$(kind,id)
 			model$=dObjectModel$(id)
 			look$=dObjectSize#(id,0)+","+dObjectSize#(id,1)+","+dObjectSize#(id,2)
 			look$=look$+","+dObjectColor(id,0)+","+dObjectColor(id,1)+","+dObjectColor(id,2)
-			look$=look$+","+dObjectFx(id)+","+dObjectAlpha#(id)+","+dObjectShininess#(id)+",0"
+			look$=look$+","+dObjectFX(id)+","+dObjectAlpha#(id)+","+dObjectShininess#(id)+",0"
 		Case ICON_KIND_UNIT
 			model$=dUnitModel$(id)
 			look$=dUnitSize#(id,0)+","+dUnitSize#(id,1)+","+dUnitSize#(id,2)
 			look$=look$+","+dUnitColor(id,0)+","+dUnitColor(id,1)+","+dUnitColor(id,2)
-			look$=look$+","+dUnitFx(id)+","+dUnitAlpha#(id)+","+dUnitShininess#(id)+",0"
+			look$=look$+","+dUnitFX(id)+","+dUnitAlpha#(id)+","+dUnitShininess#(id)+",0"
 		Case ICON_KIND_ITEM
 			model$=dItemModel$(id)
 			look$=dItemSize#(id,0)+","+dItemSize#(id,1)+","+dItemSize#(id,2)
 			look$=look$+","+dItemColor(id,0)+","+dItemColor(id,1)+","+dItemColor(id,2)
-			look$=look$+","+dItemFx(id)+","+dItemAlpha#(id)+","+dItemShininess#(id)+","+dItemBlend(id)
+			look$=look$+","+dItemFX(id)+","+dItemAlpha#(id)+","+dItemShininess#(id)+","+dItemBlend(id)
 	End Select
 	Return ICON_CACHE_VERSION+"|"+ICON_RENDER_SIZE+"|"+ICON_SIZE+"|"+Lower(model$)+"|"+FileSize(model$)+"|"+look$
 End Function
@@ -174,15 +174,15 @@ Function IconRenderDefinition(kind,id)
 		Case ICON_KIND_OBJECT
 			model=IconLoadModel(dObjectModel$(id),RES_MESH)
 			If model=0 Then Return 0
-			Return IconRender(model,dObjectSize#(id,0),dObjectSize#(id,1),dObjectSize#(id,2),dObjectColor(id,0),dObjectColor(id,1),dObjectColor(id,2),dObjectFx(id),dObjectAlpha#(id),dObjectShininess#(id),0)
+			Return IconRender(model,dObjectSize#(id,0),dObjectSize#(id,1),dObjectSize#(id,2),dObjectColor(id,0),dObjectColor(id,1),dObjectColor(id,2),dObjectFX(id),dObjectAlpha#(id),dObjectShininess#(id),0)
 		Case ICON_KIND_UNIT
 			model=dUnitModelh(id)
 			If model=0 Then Return 0
-			Return IconRender(model,dUnitSize#(id,0),dUnitSize#(id,1),dUnitSize#(id,2),dUnitColor(id,0),dUnitColor(id,1),dUnitColor(id,2),dUnitFx(id),dUnitAlpha#(id),dUnitShininess#(id),0)
+			Return IconRender(model,dUnitSize#(id,0),dUnitSize#(id,1),dUnitSize#(id,2),dUnitColor(id,0),dUnitColor(id,1),dUnitColor(id,2),dUnitFX(id),dUnitAlpha#(id),dUnitShininess#(id),0)
 		Case ICON_KIND_ITEM
 			model=IconLoadModel(dItemModel$(id),RES_MESH)
 			If model=0 Then Return 0
-			Return IconRender(model,dItemSize#(id,0),dItemSize#(id,1),dItemSize#(id,2),dItemColor(id,0),dItemColor(id,1),dItemColor(id,2),dItemFx(id),dItemAlpha#(id),dItemShininess#(id),dItemBlend(id))
+			Return IconRender(model,dItemSize#(id,0),dItemSize#(id,1),dItemSize#(id,2),dItemColor(id,0),dItemColor(id,1),dItemColor(id,2),dItemFX(id),dItemAlpha#(id),dItemShininess#(id),dItemBlend(id))
 	End Select
 	Return 0
 End Function

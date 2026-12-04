@@ -95,7 +95,7 @@ Function UpUpdate()
 						If ConInfo(tn\info) Then
 							
 							;Animation
-							AiAni(ANI_MOVE)
+							AIAni(ANI_MOVE)
 							tcUnit\aiMode=-1
 							tcUnit\aiDuration=1000
 							tcUnit\aiTimer=gt
@@ -161,7 +161,7 @@ Function UpUpdate()
 									If tcUnit<>Null Then
 										RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)-angle#,0
 										MoveEntity tcUnit\h,0,0,-speed#							
-										AiCenter()
+										AICenter()
 									EndIf
 									
 									;End?

@@ -53,7 +53,7 @@ End Function
 ;### Set Parse Environment
 Function ParseEnv(class=0,id=0,event$="",info$="")
 	pEnvClass=class
-	pEnvId=id
+	pEnvID=id
 	pEnvEvent$=event$
 	pEnvInfo$=info$
 End Function
@@ -64,7 +64,7 @@ Function SetParsecache(class,id,event$="",info$="")
 	For tx.TX=Each TX
 		If tx\mode=0 Then
 			If tx\parentClass=class Then
-				If tx\parentId=id Then
+				If tx\parentID=id Then
 					;Event Check
 					If event$<>"" Then
 						If Instr(tx\key$,Chr$(166)+event$)=0 Then Return 0
@@ -129,7 +129,7 @@ Function ParseGlobalevent(event$,info$="")
 				;Add Parse Task
 				TPt.TPt=New TPt
 				TPt\class=tx\parentClass
-				TPt\id=tx\parentId
+				TPt\id=tx\parentID
 				TPt\event$=event$
 				TPt\info$=info$
 				TPt\script$=tx\value$
@@ -220,9 +220,9 @@ End Function
 Function ParseAll()
 	;Parse All Parse Tasks
 	For TPt.TPt=Each TPt
-		If setDebug=1 Then ConAdd("PARSE: "+pEnvEvent$+ " @ "+pEnvClass+","+pEnvId+" "+pEnvInfo$,BMPF_YELLOW)
+		If setDebug=1 Then ConAdd("PARSE: "+pEnvEvent$+ " @ "+pEnvClass+","+pEnvID+" "+pEnvInfo$,BMPF_YELLOW)
 		pEnvClass=TPt\class
-		pEnvId=TPt\id
+		pEnvID=TPt\id
 		pEnvEvent$=TPt\event$
 		pEnvInfo$=TPt\info$
 		LoadstringParsecache(TPt\script$,Chr$(166))
@@ -257,12 +257,12 @@ Function ParseSel(class,id,event$)
 			If TPt\id=id Then
 				If TPt\event$=event$ Then
 					pEnvClass=TPt\class
-					pEnvId=TPt\id
+					pEnvID=TPt\id
 					pEnvEvent$=TPt\event$
 					pEnvInfo$=TPt\info$
 					LoadstringParsecache(TPt\script$,Chr$(166))
 					pEnvResult$=TPt\result$
-					If setDebug=1 Then ConAdd("PARSE (OBJECT,EVENT): "+pEnvEvent$+ " @ "+pEnvClass+","+pEnvId+" "+pEnvInfo$,BMPF_YELLOW)
+					If setDebug=1 Then ConAdd("PARSE (OBJECT,EVENT): "+pEnvEvent$+ " @ "+pEnvClass+","+pEnvID+" "+pEnvInfo$,BMPF_YELLOW)
 					Parse()
 					Delete TPt
 					tasks=tasks+1
@@ -279,12 +279,12 @@ Function ParseSelEvent(event$,noskip=0)
 	For TPt.TPt=Each TPt
 		If TPt\event$=event$ Then
 			pEnvClass=TPt\class
-			pEnvId=TPt\id
+			pEnvID=TPt\id
 			pEnvEvent$=TPt\event$
 			pEnvInfo$=TPt\info$
 			LoadstringParsecache(TPt\script$,Chr$(166))
 			pEnvResult$=TPt\result$
-			If setDebug=1 Then ConAdd("PARSE (EVENT): "+pEnvEvent$+ " @ "+pEnvClass+","+pEnvId+" "+pEnvInfo$,BMPF_YELLOW)
+			If setDebug=1 Then ConAdd("PARSE (EVENT): "+pEnvEvent$+ " @ "+pEnvClass+","+pEnvID+" "+pEnvInfo$,BMPF_YELLOW)
 			Parse(noskip)
 			Delete TPt
 		EndIf
@@ -1084,18 +1084,18 @@ End Function
 ;### Get AI Mode
 Function ParseGetaimode(txt$)
 	Select txt$
-		Case "food","eat" Return AiGetfood
-		Case "attract","goto" Return AiMovetarget
-		Case "distract","flee" Return AiFlee
+		Case "food","eat" Return AIGetfood
+		Case "attract","goto" Return AIMovetarget
+		Case "distract","flee" Return AIFlee
 		Case "idle",AI_IDLE Return AI_IDLE
-		Case "move",AiMove Return AiMove
+		Case "move",AIMove Return AIMove
 		Case "movel",AI_MOVEL Return AI_MOVEL
 		Case "mover",AI_MOVER Return AI_MOVER
 		Case "turnl",AI_TURNL Return AI_TURNL
 		Case "turnr",AI_TURNR Return AI_TURNR
-		Case "return",AiReturn Return AiReturn
-		Case "sreturn",AiReturn Return AI_SRETURN
-		Case "hunt",AiHunt Return AiHunt
+		Case "return",AIReturn Return AIReturn
+		Case "sreturn",AIReturn Return AI_SRETURN
+		Case "hunt",AIHunt Return AIHunt
 		Default
 			ParseError("aimode",txt$)
 			Return 0
@@ -1270,37 +1270,37 @@ Function ParseError(id$,param$="")
 		Case CLASS_GLOBAL
 			pErd$(5)=pErd$(5)+"Global Map Script"
 		Case CLASS_OBJECT
-			If ConObject(pEnvId) Then
-				pErd$(5)=pErd$(5)+"Object "+pEnvId+" ("+dObjectName$(tcObject\typ)+" type "+tcObject\typ+")"
+			If ConObject(pEnvID) Then
+				pErd$(5)=pErd$(5)+"Object "+pEnvID+" ("+dObjectName$(tcObject\typ)+" type "+tcObject\typ+")"
 			Else
-				pErd$(5)=pErd$(5)+"Object "+pEnvId+" (DOES NOT EXIST!)"
+				pErd$(5)=pErd$(5)+"Object "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
 		Case CLASS_UNIT
-			If ConUnit(pEnvId) Then
-				pErd$(5)=pErd$(5)+"Unit "+pEnvId+" ("+dUnitName$(tcUnit\typ)+" type "+tcUnit\typ+")"
+			If ConUnit(pEnvID) Then
+				pErd$(5)=pErd$(5)+"Unit "+pEnvID+" ("+dUnitName$(tcUnit\typ)+" type "+tcUnit\typ+")"
 			Else
-				pErd$(5)=pErd$(5)+"Unit "+pEnvId+" (DOES NOT EXIST!)"
+				pErd$(5)=pErd$(5)+"Unit "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
 		Case CLASS_ITEM
-			If ConItem(pEnvId) Then
-				pErd$(5)=pErd$(5)+"Item "+pEnvId+" ("+dItemName$(tcItem\typ)+" type "+tcItem\typ+")"
+			If ConItem(pEnvID) Then
+				pErd$(5)=pErd$(5)+"Item "+pEnvID+" ("+dItemName$(tcItem\typ)+" type "+tcItem\typ+")"
 			Else
-				pErd$(5)=pErd$(5)+"Item "+pEnvId+" (DOES NOT EXIST!)"
+				pErd$(5)=pErd$(5)+"Item "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
 		Case CLASS_INFO
-			If ConInfo(pEnvId) Then
-				pErd$(5)=pErd$(5)+"Info "+pEnvId+" ("+dInfoName$(tcInfo\typ)+" type "+tcInfo\typ+")"
+			If ConInfo(pEnvID) Then
+				pErd$(5)=pErd$(5)+"Info "+pEnvID+" ("+dInfoName$(tcInfo\typ)+" type "+tcInfo\typ+")"
 			Else
-				pErd$(5)=pErd$(5)+"Info "+pEnvId+" (DOES NOT EXIST!)"
+				pErd$(5)=pErd$(5)+"Info "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
 		Case CLASS_STATE
-			If ConObject(pEnvId) Then
-				pErd$(5)=pErd$(5)+"State "+pEnvId+" ("+dStateName$(tcState\typ)+" type "+tcState\typ+")"
+			If ConObject(pEnvID) Then
+				pErd$(5)=pErd$(5)+"State "+pEnvID+" ("+dStateName$(tcState\typ)+" type "+tcState\typ+")"
 			Else
-				pErd$(5)=pErd$(5)+"State "+pEnvId+" (DOES NOT EXIST!)"
+				pErd$(5)=pErd$(5)+"State "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
 		Default
-			pErd$(5)=pErd$(5)+"UNKNOWN SCRIPT ("+pEnvClass+", "+pEnvId+")"
+			pErd$(5)=pErd$(5)+"UNKNOWN SCRIPT ("+pEnvClass+", "+pEnvID+")"
 	End Select
 	If pEnvInfo$<>"" Then pErd$(6)="Info: "+pEnvInfo$
 	If pEnvEvent$<>"" Then pErd$(7)="Event: "+pEnvEvent$
@@ -1310,7 +1310,7 @@ Function ParseError(id$,param$="")
 	
 	;Output
 	If setDebug=1 Then
-		Sfx(sfxFail)
+		SFX(sfxFail)
 		ConOpen()
 		ConAdd()
 		ConAdd("SCRIPT ERROR:",BMPF_RED)
@@ -1346,7 +1346,7 @@ Function ParseClassid()
 		Case "item",CLASS_ITEM tmpGclass=CLASS_ITEM
 		Case "info",CLASS_INFO tmpGclass=CLASS_INFO
 		Case "state",CLASS_STATE tmpGclass=CLASS_STATE
-		Case "self" tmpGclass=pEnvClass : tmpGid=pEnvId : Return
+		Case "self" tmpGclass=pEnvClass : tmpGid=pEnvID : Return
 		Case "player" tmpGclass=CLASS_UNIT : tmpGid=gPlayer : Return
 	End Select
 	;ID
@@ -1363,7 +1363,7 @@ Function ParseEditorsetscript(class,id)
 	;Execute SetScript
 	If edSetscript$<>"" Then
 		pEnvClass=class
-		pEnvId=id
+		pEnvID=id
 		pEnvEvent$="edset"
 		pEnvInfo$="editor setscript"
 		LoadstringParsecache(edSetscript$,Chr$(166))

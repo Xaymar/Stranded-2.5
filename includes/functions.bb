@@ -18,27 +18,27 @@ Function Drawaxes(h,size#=20)
 	Local ry#=EntityY(h)
 	Local rz#=EntityZ(h)
 	CameraProject(cam,rx#,ry#,rz#)
-	Local rx2D=UiProjectedX()
-	Local ry2D=UiProjectedY()
+	Local rx2D=UIProjectedX()
+	Local ry2D=UIProjectedY()
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
 	;Red Pitch
-	UiColor 255,0,0
+	UIColor 255,0,0
 	PositionEntity piv,rx#,ry#,rz#
 	MoveEntity piv,size#,0,0
 	CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-	UiLine rx2D,ry2D,UiProjectedX(),UiProjectedY()
+	UILine rx2D,ry2D,UIProjectedX(),UIProjectedY()
 	;Blue Roll
-	UiColor 0,0,255
+	UIColor 0,0,255
 	PositionEntity piv,rx#,ry#,rz#
 	MoveEntity piv,0,0,size#
 	CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-	UiLine rx2D,ry2D,UiProjectedX(),UiProjectedY()
+	UILine rx2D,ry2D,UIProjectedX(),UIProjectedY()
 	;Green Yaw
-	UiColor 0,255,0
+	UIColor 0,255,0
 	PositionEntity piv,rx#,ry#,rz#
 	MoveEntity piv,0,size#,0
 	CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-	UiLine rx2D,ry2D,UiProjectedX(),UiProjectedY()
+	UILine rx2D,ry2D,UIProjectedX(),UIProjectedY()
 End Function
 
 
@@ -120,7 +120,7 @@ End Function
 ;### Dark Backbuffer
 Function Darkbuffer()
 	Local x,y,rgb,r,g,b
-	UiSetBuffer FrontBuffer()
+	UISetBuffer FrontBuffer()
 	LockBuffer FrontBuffer()
 	For x=0 To setScrx-1
 		For y=0 To setScry-1
@@ -136,7 +136,7 @@ Function Darkbuffer()
 		Next
 	Next
 	UnlockBuffer FrontBuffer()
-	UiSetBuffer BackBuffer()
+	UISetBuffer BackBuffer()
 End Function
 
 
@@ -340,13 +340,13 @@ Function Genmap(size=256)
 
 	;Free
 	If mapMapimage<>0 Then
-		UiFreeImage mapMapimage
+		UIFreeImage mapMapimage
 		mapMapimage=0
 	EndIf
 	
 	;Create
 	mapMapimage=CreateImage(size,size)
-	UiSetBuffer ImageBuffer(mapMapimage)
+	UISetBuffer ImageBuffer(mapMapimage)
 	LockBuffer ImageBuffer(mapMapimage)
 	
 	For x=0 To size-1
@@ -380,7 +380,7 @@ Function Genmap(size=256)
 	Next
 	
 	UnlockBuffer ImageBuffer(mapMapimage)
-	UiSetBuffer BackBuffer()
+	UISetBuffer BackBuffer()
 End Function
 
 
@@ -498,11 +498,11 @@ Function Drawy(img,x,y,h)
 	pos=y
 	rest=h Mod ysize
 	While pos<(y+h-rest)
-		UiDrawImage img,x,pos
+		UIDrawImage img,x,pos
 		pos=pos+ysize
 	Wend
 	If rest<>0 Then
-		UiDrawImageRect img,x,y+h-rest,0,0,xsize,rest
+		UIDrawImageRect img,x,y+h-rest,0,0,xsize,rest
 	EndIf
 End Function
 
@@ -547,7 +547,7 @@ Function Brightness(file$,mr,mg,mb,c#)
 	Local x,y
 	w=ImageWidth(img)
 	h=ImageHeight(img)
-	UiSetBuffer ImageBuffer(img)
+	UISetBuffer ImageBuffer(img)
 	For x=0 To w
 		For y=0 To h
 			GetColor(x,y)
@@ -564,32 +564,32 @@ Function Brightness(file$,mr,mg,mb,c#)
 				If r<0 Then r=0
 				If g<0 Then g=0
 				If b<0 Then b=0
-				UiColor r,g,b
-				UiPlot x,y
+				UIColor r,g,b
+				UIPlot x,y
 			EndIf
 		Next
 	Next
-	UiSetBuffer BackBuffer()
-	UiCls
-	UiDrawImage img,200,200
-	UiColor 255,255,255
-	UiText 200,250,"brlvl: "+br
-	UiFlip
+	UISetBuffer BackBuffer()
+	UICls
+	UIDrawImage img,200,200
+	UIColor 255,255,255
+	UIText 200,250,"brlvl: "+br
+	UIFlip
 	x=WaitKey()
 	If x=43 Then
 		br=br+0.1
 		Brightness(file$,0,0,0,br)
-		UiFreeImage img
+		UIFreeImage img
 		Return
 	EndIf
 	If x=45 Then
 		br=br-0.1
 		Brightness(file$,0,0,0,br)
-	    UiFreeImage img
+	    UIFreeImage img
 		Return
 	EndIf
-	If x=32 Then SaveImage(img,file$): UiFreeImage img: Return 
-	If x=120 Then  UiFreeImage img: Return 
+	If x=32 Then SaveImage(img,file$): UIFreeImage img: Return 
+	If x=120 Then  UIFreeImage img: Return 
 End Function
 
 
@@ -621,7 +621,7 @@ Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otL
 				TXc.TXc=New TXc
 				TXc\typ=tx\typ
 				TXc\parentClass=tx\parentClass
-				TXc\parentId=tx\parentId
+				TXc\parentID=tx\parentID
 				TXc\mode=tx\mode
 				TXc\key$=tx\key$
 				TXc\value$=tx\value$
@@ -634,7 +634,7 @@ Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otL
 		;Items
 		For tItem.TItem=Each TItem
 			If tItem\parentClass=CLASS_UNIT Then
-				If tItem\parentId=gPlayer Then
+				If tItem\parentID=gPlayer Then
 					TXc.TXc=New TXc
 					TXc\mode=7
 					TXc\typ=tItem\typ
@@ -670,7 +670,7 @@ Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otL
 				TXc.TXc=New TXc
 				TXc\typ=tx\typ
 				TXc\parentClass=tx\parentClass
-				TXc\parentId=tx\parentId
+				TXc\parentID=tx\parentID
 				TXc\mode=tx\mode
 				TXc\key$=tx\key$
 				TXc\value$=tx\value$
@@ -685,7 +685,7 @@ Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otL
 				TXc.TXc=New TXc
 				TXc\typ=tx\typ
 				TXc\parentClass=tx\parentClass
-				TXc\parentId=tx\parentId
+				TXc\parentID=tx\parentID
 				TXc\mode=tx\mode
 				TXc\key$=tx\key$
 				TXc\value$=tx\value$
@@ -697,12 +697,12 @@ Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otL
 	If otStates Then
 		For TState.TState=Each TState
 			If TState\parentClass=CLASS_UNIT Then
-				If TState\parentId=gPlayer Then
+				If TState\parentID=gPlayer Then
 					TXc.TXc=New TXc
 					TXc\mode=9
 					TXc\typ=TState\typ
 					TXc\parentClass=TState\parentClass
-					TXc\parentId=TState\parentId
+					TXc\parentID=TState\parentID
 					TXc\stuff$=TState\x#+Chr$(191)+TState\y#+Chr$(191)+TState\z#
 					TXc\stuff$=TXc\stuff$+Chr$(191)+TState\fx#+Chr$(191)+TState\fy#+Chr$(191)+TState\fz#
 					TXc\stuff$=TXc\stuff$+Chr$(191)+TState\value+Chr$(191)+TState\valueF#+Chr$(191)+TState\valueS$
@@ -718,7 +718,7 @@ Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otL
 				TXc.TXc=New TXc
 				TXc\typ=tx\typ
 				TXc\parentClass=tx\parentClass
-				TXc\parentId=tx\parentId
+				TXc\parentID=tx\parentID
 				TXc\mode=tx\mode
 				TXc\key$=tx\key$
 				TXc\value$=tx\value$

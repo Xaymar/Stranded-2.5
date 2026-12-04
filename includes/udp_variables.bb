@@ -7,7 +7,7 @@
 ;Stream
 Global udp							;UDP Stream
 Global udpPort						;UDP Stream Port
-Global udpIp						;UDP Stream IP (own IP)
+Global udpIP						;UDP Stream IP (own IP)
 Global udpHost						;UDP System is Host?
 Global udpHostip					;UDP Host IP
 Global udpHostport					;UDP Host Port
@@ -28,7 +28,7 @@ Global udpTimeout=20000			;UDP Connection Timeout
 ;################################################# Types
 
 ;Connection Data
-Type TUdpCon
+Type TUDPCon
 	;Address
 	Field ip						;IP of Connection
 	Field port						;Port of Connection
@@ -42,7 +42,7 @@ Type TUdpCon
 End Type
 
 ;Incoming Packet Queue
-Type TUdpIpq
+Type TUDPIpq
 	Field ip						;IP of Sender
 	Field port						;Port of Sender
 	Field id						;ID
@@ -54,7 +54,7 @@ Type TUdpIpq
 End Type
 
 ;Sended Packet Queue
-Type TUdpSpq
+Type TUDPSpq
 	Field ip						;IP of Receiver
 	Field port						;Port of Receiver
 	Field id						;ID
@@ -65,7 +65,7 @@ Type TUdpSpq
 End Type
 
 ;Sended Message
-Type TUdpMsg
+Type TUDPMsg
 	Field ip						;IP of Receiver
 	Field port						;Port of Receiver
 	Field db						;Data Bank
@@ -74,14 +74,14 @@ Type TUdpMsg
 End Type
 
 ;Connection Establishing Answers (cached to avoid stream overwrite caused by direct send)
-Type TUdpCest
+Type TUDPCest
 	Field ip						;IP of Receiver
 	Field port						;Port of Receiver
 	Field msg						;Message Byte
 End Type
 
 ;Resends (cached to avoid stream overwrite caused by direct send)
-Type TUdpResend
+Type TUDPResend
 	Field ip						;IP
 	Field port						;Port
 	Field id						;ID

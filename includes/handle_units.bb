@@ -58,7 +58,7 @@ Function SetUnit(id=-1,typ,x#,z#)
 	;Adjust
 	ScaleEntity h,dUnitSize#(typ,0),dUnitSize#(typ,1),dUnitSize#(typ,2)
 	EntityColor h,dUnitColor(typ,0),dUnitColor(typ,1),dUnitColor(typ,2)
-	If dUnitFx(typ)<>0 Then EntityFX h,dUnitFx(typ)
+	If dUnitFX(typ)<>0 Then EntityFX h,dUnitFX(typ)
 	EntityAlpha h,dUnitAlpha#(typ)
 	EntityDepthFade h,DEPTH_FADE_MODEL	;Soft edges for see-through units (transparency.bb)
 	If dUnitShininess#(typ)>0.0 EntityShininess h,dUnitShininess#(typ)
@@ -175,14 +175,14 @@ Function DrawUnit()
 	If EntityInView(tUnit\h,cam) Then
 		;Name
 		CameraProject(cam,EntityX(tUnit\h),EntityY(tUnit\h),EntityZ(tUnit\h))
-		BmpfTxtC(UiProjectedX(),UiProjectedY()-60,"#"+tUnit\id+" "+dUnitName$(tUnit\typ),BMPF_TINY)
-		BmpfTxtC(UiProjectedX(),UiProjectedY()-30,tUnit\health+"|"+tUnit\healthMax,BMPF_TINY)
+		BmpfTxtC(UIProjectedX(),UIProjectedY()-60,"#"+tUnit\id+" "+dUnitName$(tUnit\typ),BMPF_TINY)
+		BmpfTxtC(UIProjectedX(),UIProjectedY()-30,tUnit\health+"|"+tUnit\healthMax,BMPF_TINY)
 		;Free Rotation and Position
 		If KeyHit(57) Then
 			found=0
 			For TFrap.TFrap=Each TFrap
 				If TFrap\parentClass=CLASS_UNIT Then
-					If TFrap\parentId=tUnit\id Then
+					If TFrap\parentID=tUnit\id Then
 						found=1
 						Exit
 					EndIf
@@ -192,7 +192,7 @@ Function DrawUnit()
 			If found=0 Then
 				TFrap.TFrap=New TFrap
 				TFrap\parentClass=CLASS_UNIT
-				TFrap\parentId=tUnit\id
+				TFrap\parentID=tUnit\id
 				TFrap\y#=EntityY(tUnit\h)
 				TFrap\pitch#=0.
 				TFrap\roll#=0.
@@ -215,12 +215,12 @@ Function DrawUnitsDebug()
 			If EntityDistance(tUnit\h,cam)<500 Then
 				;Position
 				CameraProject(cam,EntityX(tUnit\h),EntityY(tUnit\h),EntityZ(tUnit\h))
-				x=UiProjectedX()
-				y=UiProjectedY()	
+				x=UIProjectedX()
+				y=UIProjectedY()	
 				;ID / Name
 				BmpfTxtC(x,y-45,"#"+tUnit\id+" "+dUnitName$(tUnit\typ),BMPF_TINY)
 				;AI
-				BmpfTxtC(x,y-35,AiModetxt$(tUnit\aiMode),BMPF_TINY)
+				BmpfTxtC(x,y-35,AIModetxt$(tUnit\aiMode),BMPF_TINY)
 			EndIf
 		EndIf
 	Next
@@ -307,15 +307,15 @@ Function HurtUnit(damage#,kill=0,pickcords=0)
 		If tcUnit\id=gPlayer Then
 			If tcUnit\health#>0 Then
 				If Rand(5)<>2 Then
-					SfxEmit(sfxHumanhit(Rand(0,4)),tcUnit\h)
+					SFXEmit(sfxHumanhit(Rand(0,4)),tcUnit\h)
 				EndIf
 			EndIf
 		EndIf
 	EndIf
 	If pickcords=1 Then
-		MaterialFx(inPx#,inPy#,inPz#,dUnitMat(tcUnit\typ))
+		MaterialFX(inPx#,inPy#,inPz#,dUnitMat(tcUnit\typ))
 	ElseIf pickcords=0
-		MaterialFx(EntityX(tcUnit\h),EntityY(tcUnit\h)+dUnitEyes#(tcUnit\typ),EntityZ(tcUnit\h),dUnitMat(tcUnit\typ))
+		MaterialFX(EntityX(tcUnit\h),EntityY(tcUnit\h)+dUnitEyes#(tcUnit\typ),EntityZ(tcUnit\h),dUnitMat(tcUnit\typ))
 	EndIf
 	;Player? Redscreen
 	If tcUnit\id=gPlayer Then
@@ -352,14 +352,14 @@ Function HurtUnit(damage#,kill=0,pickcords=0)
 				If action<>0 Then
 					;attack
 					If action=1 Then
-						If tcUnit\aiMode<>AiHunt And tcUnit\aiMode<>AiAttack Then
-							AiMode(AiHunt,15000)
+						If tcUnit\aiMode<>AIHunt And tcUnit\aiMode<>AIAttack Then
+							AIMode(AIHunt,15000)
 						EndIf
 					;flee
 					ElseIf action=2 Then
-						AiMode(AiFlee,10000)
+						AIMode(AIFlee,10000)
 						tcUnit\aiTargetClass=CLASS_UNIT
-						tcUnit\aiTargetId=gPlayer
+						tcUnit\aiTargetID=gPlayer
 					EndIf
 				EndIf
 			EndIf
@@ -414,7 +414,7 @@ Function KillUnit()
 				tKill\ani=dUnitAniDie(tKill\typ,1)
 				Animate tKill\mh,3,dUnitAniDie(tKill\typ,0),dUnitAniDie(tKill\typ,1)
 				;SFX
-				PlaySoundset(dUnitSfx(tKill\typ),SND_DIE,tKill\h)
+				PlaySoundset(dUnitSFX(tKill\typ),SND_DIE,tKill\h)
 			EndIf
 			;Health Max
 			tKill\healthMax#=0
@@ -428,7 +428,7 @@ Function KillUnit()
 		;States
 		For TState.TState=Each TState
 			If TState\parentClass=CLASS_UNIT Then
-				If TState\parentId=tKill\id Then
+				If TState\parentID=tKill\id Then
 					FreeState(TState\typ,CLASS_UNIT,tKill\id)
 				EndIf
 			EndIf
@@ -514,8 +514,8 @@ Function FrapUnit()
 	Local ry#=EntityY(h)
 	Local rz#=EntityZ(h)
 	CameraProject(cam,rx#,ry#,rz#)
-	Local rx2D=UiProjectedX()
-	Local ry2D=UiProjectedY()
+	Local rx2D=UIProjectedX()
+	Local ry2D=UIProjectedY()
 	Local px
 	Local py
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
@@ -529,24 +529,24 @@ Function FrapUnit()
 			If ry2D>0 Then
 				
 				;(1) Red Pitch
-				UiColor 255,0,0
+				UIColor 255,0,0
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,size#,0,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
+				px=UIProjectedX()
+				py=UIProjectedY()
 				If px>210 Then
 					If py>0 Then
 				
-						UiLine rx2D,ry2D,px,py
-						UiDrawImage gfxEx,px,py
+						UILine rx2D,ry2D,px,py
+						UIDrawImage gfxEx,px,py
 						
 						If inFrapdown=0 Then
 							If inMx>px-5 Then
 								If inMy>py-5 Then
 									If inMx<px+5 Then
 										If inMy<py+5 Then
-											UiDrawImage gfxEsel,px,py
+											UIDrawImage gfxEsel,px,py
 											If inMdown(1) Then
 												inMx=px
 												inMxo=inMx
@@ -561,7 +561,7 @@ Function FrapUnit()
 								EndIf
 							EndIf
 						ElseIf inFrapdown=1 Then
-							UiDrawImage gfxEsel,px,py
+							UIDrawImage gfxEsel,px,py
 							If inMdown(1) Then
 								inMx=px
 								inMxo=inMx
@@ -577,24 +577,24 @@ Function FrapUnit()
 				EndIf
 					
 				;(2) Green Yaw
-				UiColor 0,255,0
+				UIColor 0,255,0
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,0,size#,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
+				px=UIProjectedX()
+				py=UIProjectedY()
 				If px>(inEditorSidebar*210) Then
 					If py>0 Then
 				
-						UiLine rx2D,ry2D,px,py
-						UiDrawImage gfxEy,px,py
+						UILine rx2D,ry2D,px,py
+						UIDrawImage gfxEy,px,py
 						
 						If inFrapdown=0 Then
 							If inMx>px-5 Then
 								If inMy>py-5 Then
 									If inMx<px+5 Then
 										If inMy<py+5 Then
-											UiDrawImage gfxEsel,px,py
+											UIDrawImage gfxEsel,px,py
 											If inMdown(1) Then
 												inMx=px
 												inMxo=inMx
@@ -609,7 +609,7 @@ Function FrapUnit()
 								EndIf
 							EndIf
 						ElseIf inFrapdown=2 Then
-							UiDrawImage gfxEsel,px,py
+							UIDrawImage gfxEsel,px,py
 							If inMdown(1) Then
 								inMx=px
 								inMxo=inMx
@@ -625,24 +625,24 @@ Function FrapUnit()
 				EndIf
 				
 				;(3) Blue Roll
-				UiColor 0,0,255
+				UIColor 0,0,255
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,0,0,size#
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
+				px=UIProjectedX()
+				py=UIProjectedY()
 				If px>(inEditorSidebar*210) Then
 					If py>0 Then
 						
-						UiLine rx2D,ry2D,px,py
-						UiDrawImage gfxEz,px,py
+						UILine rx2D,ry2D,px,py
+						UIDrawImage gfxEz,px,py
 						
 						If inFrapdown=0 Then
 							If inMx>px-5 Then
 								If inMy>py-5 Then
 									If inMx<px+5 Then
 										If inMy<py+5 Then
-											UiDrawImage gfxEsel,px,py
+											UIDrawImage gfxEsel,px,py
 											If inMdown(1) Then
 												inMx=px
 												inMxo=inMx
@@ -657,7 +657,7 @@ Function FrapUnit()
 								EndIf
 							EndIf
 						ElseIf inFrapdown=3 Then
-							UiDrawImage gfxEsel,px,py
+							UIDrawImage gfxEsel,px,py
 							If inMdown(1) Then
 								inMx=px
 								inMxo=inMx
@@ -675,14 +675,14 @@ Function FrapUnit()
 				;(4) Green Center Position
 				px=rx2D
 				py=ry2D
-				UiDrawImage gfxEy,px,py
+				UIDrawImage gfxEy,px,py
 				
 				If inFrapdown=0 Then
 					If inMx>px-5 Then
 						If inMy>py-5 Then
 							If inMx<px+5 Then
 								If inMy<py+5 Then
-									UiDrawImage gfxEsel,px,py
+									UIDrawImage gfxEsel,px,py
 									If inMdown(1) Then
 										inMx=px
 										inMxo=inMx
@@ -703,7 +703,7 @@ Function FrapUnit()
 						EndIf
 					EndIf
 				ElseIf inFrapdown=4 Then
-					UiDrawImage gfxEsel,px,py
+					UIDrawImage gfxEsel,px,py
 					If inMdown(1) Then
 						inMx=px
 						inMxo=inMx
@@ -724,7 +724,7 @@ Function FrapUnit()
 				;Name
 				If inFrapdown=0 Then
 					CameraProject(cam,EntityX(tUnit\h),EntityY(tUnit\h),EntityZ(tUnit\h))
-					BmpfTxtC(UiProjectedX(),UiProjectedY()-30,"#"+tUnit\id+" "+dUnitName$(tUnit\typ),BMPF_TINY)
+					BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tUnit\id+" "+dUnitName$(tUnit\typ),BMPF_TINY)
 				EndIf
 				
 				;Info
@@ -737,7 +737,7 @@ Function FrapUnit()
 	;Update FRAP Data
 	For TFrap.TFrap=Each TFrap
 		If TFrap\parentClass=CLASS_UNIT Then
-			If TFrap\parentId=tUnit\id Then
+			If TFrap\parentID=tUnit\id Then
 				TFrap\y#=EntityY(tUnit\h)
 				;Tfrap\pitch#=EntityPitch(Tunit\h)
 				;Tfrap\roll#=EntityRoll(Tunit\h)
@@ -774,7 +774,7 @@ Function UnitSpeed#()
 		For TState.TState=Each TState
 			If TState\typ<=STATE_COUNT_MAX Then
 				If TState\parentClass=CLASS_UNIT Then
-					If TState\parentId=tcUnit\id Then
+					If TState\parentID=tcUnit\id Then
 						If dStateA(TState\typ) Then
 							Select TState\typ
 								Case STATE_FROSTBITE speed#=speed#*0.5

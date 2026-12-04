@@ -6,7 +6,7 @@
 
 
 ;### Check Name and Return Valid Name
-Function MpCheckname$(name$,checkexistence=1)
+Function MPCheckname$(name$,checkexistence=1)
 	Local s,i
 	name$=Trim(name$)
 	If Len(name$)>15 Then
@@ -72,7 +72,7 @@ End Function
 
 
 ;### Get a unused Player ID (1-100)
-Function MpGetplayerid()
+Function MPGetplayerid()
 	For i=1 To 100
 		free=1
 		For tUnit.TUnit=Each TUnit
@@ -85,10 +85,10 @@ End Function
 
 
 ;### Get Player
-Function MpGetplayer(ip,port)
+Function MPGetplayer(ip,port)
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id<100 Then
-			If tUnit\playerIp=ip Then
+			If tUnit\playerIP=ip Then
 				If tUnit\playerPort=port Then
 					tcUnit.TUnit=tUnit
 					Return tUnit\id
@@ -101,9 +101,9 @@ End Function
 
 
 ;### Handle Joinrequest
-Function MpServerJoinrequest(ip,port,name$,pw$)
+Function MPServerJoinrequest(ip,port,name$,pw$)
 	;Name
-	name$=MpCheckname$(name$,1)
+	name$=MPCheckname$(name$,1)
 	;Check Password
 	If pw$=setSvPw$ Or setSvPw$="" Then
 		;Check Playerlimit
@@ -134,49 +134,49 @@ Function MpServerJoinrequest(ip,port,name$,pw$)
 			GamePlayerspawn(freeid,-1)
 			ConUnit(freeid)
 			tcUnit\playerName$=name$						;Set Player Name
-			tcUnit\playerIp=ip								;Set Player IP
+			tcUnit\playerIP=ip								;Set Player IP
 			tcUnit\playerPort=port							;Set Player Port
 			;Send Join Accept
-			UdpSend(ip,port,2)
-			UdpWByte(1)
-			UdpWTiny(name$)								;Player Name
-			UdpWByte(freeid)								;Player ID
-			UdpWInt(ip)									;Player IP
-			UdpWTiny(setSvName$)						;Server Name
-			UdpWTiny(setSvMap$)							;Server Map
-			UdpWTiny(mapId$)								;Server Map ID
-			UdpWInt(tmpSpawnid)
+			UDPSend(ip,port,2)
+			UDPWByte(1)
+			UDPWTiny(name$)								;Player Name
+			UDPWByte(freeid)								;Player ID
+			UDPWInt(ip)									;Player IP
+			UDPWTiny(setSvName$)						;Server Name
+			UDPWTiny(setSvMap$)							;Server Map
+			UDPWTiny(mapID$)								;Server Map ID
+			UDPWInt(tmpSpawnid)
 			;Output
 			IfMsg(name$+" connected!",BMPF_YELLOW)
 		Else
 			;Full
-			UdpSend(ip,port,2)
-			UdpWByte(3)
+			UDPSend(ip,port,2)
+			UDPWByte(3)
 		EndIf
 	Else
 		;Wrong Password
-		UdpSend(ip,port,2)
-		UdpWByte(2)
+		UDPSend(ip,port,2)
+		UDPWByte(2)
 	EndIf
 End Function
 
 
 ;### Client Check Map
-Function MpClientCheckmap(map$,serverMapId$)
-	ownid$=LoadMapId("maps\"+map$+".s2")
+Function MPClientCheckmap(map$,serverMapID$)
+	ownid$=LoadMapID("maps\"+map$+".s2")
 	If ownid$="0" Then
 		;Request!
-		UdpSend(setSvIp,setSvPort,3)
-		UdpWByte(2)
+		UDPSend(setSvIP,setSvPort,3)
+		UDPWByte(2)
 		mpJoinserver=2
 	Else
-		If ownid$=serverMapId$ Then
+		If ownid$=serverMapID$ Then
 			;Ok!
 			mpJoinserver=1
 		Else
 			;Wrong! Map Differs!
-			UdpSend(setSvIp,setSvPort,3)
-			UdpWByte(7)
+			UDPSend(setSvIP,setSvPort,3)
+			UDPWByte(7)
 			mpJoinserver=3
 		EndIf
 	EndIf
@@ -184,26 +184,26 @@ End Function
 
 
 ;### Send Player Data
-Function MpServerSendplayerdata(ip,port)
+Function MPServerSendplayerdata(ip,port)
 	;Get Player
-	id=MpGetplayer(ip,port)
+	id=MPGetplayer(ip,port)
 	If id<>0 Then
 		;Send Data of other Players to new Player
 		For tUnit.TUnit=Each TUnit
 			If tUnit\id<100 Then
 				If tUnit\id<>id Then
-					UdpSend(ip,port,3)
-					UdpWByte(100)
-					UdpWTiny(tUnit\playerName$)
-					UdpWByte(tUnit\id)
-					UdpWFloat(EntityX(tUnit\h))
-					UdpWFloat(EntityY(tUnit\h))
-					UdpWFloat(EntityZ(tUnit\h))
-					UdpWFloat(EntityYaw(tUnit\h))
-					UdpWShort(tUnit\playerScore)
-					UdpWShort(tUnit\playerDeads)
-					UdpWByte(1)
-					UdpWShort(tUnit\playerPing)
+					UDPSend(ip,port,3)
+					UDPWByte(100)
+					UDPWTiny(tUnit\playerName$)
+					UDPWByte(tUnit\id)
+					UDPWFloat(EntityX(tUnit\h))
+					UDPWFloat(EntityY(tUnit\h))
+					UDPWFloat(EntityZ(tUnit\h))
+					UDPWFloat(EntityYaw(tUnit\h))
+					UDPWShort(tUnit\playerScore)
+					UDPWShort(tUnit\playerDeads)
+					UDPWByte(1)
+					UDPWShort(tUnit\playerPing)
 					ConAdd("send player data "+tcUnit\playerName$+" #"+tUnit\id+" To "+DottedIP(ip)+":"+port)
 				EndIf
 			EndIf
@@ -212,19 +212,19 @@ Function MpServerSendplayerdata(ip,port)
 		For tUnit.TUnit=Each TUnit
 			If tUnit\id<100 Then
 				If tUnit\id<>1 And tUnit\id<>id Then
-					UdpSend(tUnit\playerIp,tUnit\playerPort,3)
-					UdpWByte(101)
-					UdpWTiny(tcUnit\playerName$)
-					UdpWByte(tcUnit\id)
-					UdpWFloat(EntityX(tcUnit\h))
-					UdpWFloat(EntityY(tcUnit\h))
-					UdpWFloat(EntityZ(tcUnit\h))
-					UdpWFloat(EntityYaw(tcUnit\h))
-					UdpWShort(tcUnit\playerScore)
-					UdpWShort(tcUnit\playerDeads)
-					UdpWByte(1)
-					UdpWShort(tUnit\playerPing)
-					ConAdd("send player data "+tcUnit\playerName$+" #"+tcUnit\id+" To "+DottedIP(tUnit\playerIp)+":"+tUnit\playerPort)
+					UDPSend(tUnit\playerIP,tUnit\playerPort,3)
+					UDPWByte(101)
+					UDPWTiny(tcUnit\playerName$)
+					UDPWByte(tcUnit\id)
+					UDPWFloat(EntityX(tcUnit\h))
+					UDPWFloat(EntityY(tcUnit\h))
+					UDPWFloat(EntityZ(tcUnit\h))
+					UDPWFloat(EntityYaw(tcUnit\h))
+					UDPWShort(tcUnit\playerScore)
+					UDPWShort(tcUnit\playerDeads)
+					UDPWByte(1)
+					UDPWShort(tUnit\playerPing)
+					ConAdd("send player data "+tcUnit\playerName$+" #"+tcUnit\id+" To "+DottedIP(tUnit\playerIP)+":"+tUnit\playerPort)
 				EndIf
 			EndIf
 		Next
@@ -233,17 +233,17 @@ End Function
 
 
 ;### Get Player Data
-Function MpGetplayerdata(mode)
-	Local name$=UdpRTiny()
-	Local id=UdpRByte()
-	Local x#=UdpRFloat()
-	Local y#=UdpRFloat()
-	Local z#=UdpRFloat()
-	Local yaw#=UdpRFloat()
-	Local score=UdpRShort()
-	Local deads=UdpRShort()
-	Local dead=UdpRByte()
-	Local ping=UdpRShort()
+Function MPGetplayerdata(mode)
+	Local name$=UDPRTiny()
+	Local id=UDPRByte()
+	Local x#=UDPRFloat()
+	Local y#=UDPRFloat()
+	Local z#=UDPRFloat()
+	Local yaw#=UDPRFloat()
+	Local score=UDPRShort()
+	Local deads=UDPRShort()
+	Local dead=UDPRByte()
+	Local ping=UDPRShort()
 	ConAdd("get player data "+name$+" #"+id)
 	;Create
 	If ConUnit(id)=0 Then
@@ -263,18 +263,18 @@ End Function
 
 
 ;### Scoreboard
-Function MpScoreboard()
-	UiWindowBegin()		;In window coordinates (ui_layout.bb)
+Function MPScoreboard()
+	UIWindowBegin()		;In window coordinates (ui_layout.bb)
 	;Window
-	UiDrawImage gfxWin,215,0
-	UiDrawImage gfxIcons,236,5,ICON_GLOBE
-	UiDrawImage gfxWinbar,215,42
+	UIDrawImage gfxWin,215,0
+	UIDrawImage gfxIcons,236,5,ICON_GLOBE
+	UIDrawImage gfxWinbar,215,42
 	
 	;Name
 	BmpfTxt(236+37,10,setSvName$)
 	
 	;Adresse
-	BmpfTxtC(236+37+400,7,DottedIP(setSvIp)+":"+setSvPort,BMPF_TINY)
+	BmpfTxtC(236+37+400,7,DottedIP(setSvIP)+":"+setSvPort,BMPF_TINY)
 	BmpfTxtC(236+37+400,19,setSvMap$,BMPF_TINY)
 	
 	;Infos
@@ -306,5 +306,5 @@ Function MpScoreboard()
 		
 		EndIf
 	Next
-	UiWindowEnd()
+	UIWindowEnd()
 End Function

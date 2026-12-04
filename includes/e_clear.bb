@@ -21,7 +21,7 @@ Function EClear()
 	tmpRz#=0
 	tmpH=0
 	tmpClass=0
-	tmpId=0
+	tmpID=0
 	tmpTy#=0
 	tmpIselx=0
 	tmpIsely=0
@@ -73,10 +73,10 @@ Function EClear()
 		envSea2=0
 	EndIf
 	If gfxWaterimgCustom<>0 Then
-		UiFreeImage gfxWaterimgCustom
-		UiSetBuffer TextureBuffer(gfxWater)
-		UiDrawBlock gfxWaterimg,0,0
-		UiSetBuffer BackBuffer()
+		UIFreeImage gfxWaterimgCustom
+		UISetBuffer TextureBuffer(gfxWater)
+		UIDrawBlock gfxWaterimg,0,0
+		UISetBuffer BackBuffer()
 		gfxWaterimgCustom=0
 	EndIf
 	envWcol(0)=220
@@ -214,7 +214,7 @@ Function EClear()
 	EndIf
 	Dim seqMsg$(2,1)
 	If seqImg<>0 Then
-		UiFreeImage seqImg
+		UIFreeImage seqImg
 		seqImg=0
 	EndIf
 	seqFlwClass=0
@@ -257,7 +257,7 @@ Function EClear()
 	inFoY=0
 	inFocusTxt$=0
 	inFoPerc=0
-	inFoId=0
+	inFoID=0
 	inFoTimer=0
 	pcTyp=0
 	pcValue=0
@@ -303,7 +303,7 @@ Function EClear()
 	inScrSel2=-1
 	inExSel=0
 	inExClass=0
-	inExId=0
+	inExID=0
 	inAccelerate#=0
 	inGetkey=-1
 	inMsgtitle$=""
@@ -319,11 +319,11 @@ Function EClear()
 	inBlockclose=0
 	inJumprehit=0
 	If inClickscreenimage<>0 Then
-		UiFreeImage inClickscreenimage
+		UIFreeImage inClickscreenimage
 		inClickscreenimage=0
 	EndIf
 	For TCscr.TCscr=Each TCscr
-		If TCscr\image<>0 Then UiFreeImage TCscr\image
+		If TCscr\image<>0 Then UIFreeImage TCscr\image
 		Delete TCscr
 	Next
 	
@@ -358,7 +358,7 @@ Function EClear()
 	
 	;Map Image
 	If mapMapimage<>0 Then
-		UiFreeImage mapMapimage
+		UIFreeImage mapMapimage
 		mapMapimage=0
 	EndIf
 	
@@ -424,14 +424,14 @@ Function EClear()
 	Dim inSb(9)
 	Dim inSitxt(19)
 	For i=0 To 39
-		If inSiimg(i)<>0 Then UiFreeImage inSiimg(i)
+		If inSiimg(i)<>0 Then UIFreeImage inSiimg(i)
 	Next
 	Dim inSiimg(39)
 	
 	;Bmpf Scroll Images
 	For TBmpfImg.TBmpfImg=Each TBmpfImg
 		If TBmpfImg\h<>0 Then
-			UiFreeImage TBmpfImg\h
+			UIFreeImage TBmpfImg\h
 		EndIf
 		Delete TBmpfImg
 	Next
@@ -450,7 +450,7 @@ Function EClear()
 	pvAttackWeapon=0
 	pvAttackAmmo=0
 	pvImpactClass=0
-	pvImpactId=0
+	pvImpactID=0
 	pvImpactKill=0
 	pvImpactNum=0
 	pvImpactAmount=0
@@ -458,7 +458,7 @@ Function EClear()
 	pvImpactY#=0
 	pvImpactZ#=0
 	pvImpactGround=0
-	pvAiEater=0
+	pvAIEater=0
 	pReturn$=""
 	pInternal=0
 	pInternaltxt$=""
@@ -468,7 +468,7 @@ Function EClear()
 	edSetscript$=""
 	
 	;Clear Blur Buffer
-	PostFxClearHistory()
+	PostFXClearHistory()
 	
 	;Clear Copy
 	For TCopy.TCopy=Each TCopy

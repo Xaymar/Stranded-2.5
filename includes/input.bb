@@ -29,8 +29,8 @@ Function Getinput(gametimer=1)
 	Next
 	inMxo=inMx
 	inMyo=inMy
-	inMx=UiFromScreen(MouseX())-uiActiveX		;In interface pixels (ui_render.bb), relative to the 2D origin in use (ui_layout.bb)
-	inMy=UiFromScreen(MouseY())-uiActiveY
+	inMx=UIFromScreen(MouseX())-uiActiveX		;In interface pixels (ui_render.bb), relative to the 2D origin in use (ui_layout.bb)
+	inMy=UIFromScreen(MouseY())-uiActiveY
 	If inMxo=inMx And inMyo=inMy Then
 		If inMpt=-1 Then inMpt=ms
 	Else
@@ -47,7 +47,7 @@ Function Getinput(gametimer=1)
 				If inMdown(1)=0 Then
 					inFrapdown=0
 					If inMrelease(1) Then
-						UiMoveMouse inMxo,inMyo
+						UIMoveMouse inMxo,inMyo
 					EndIf
 				Else
 					If inFrapdown<>0 Then
@@ -144,7 +144,7 @@ Function Getinput(gametimer=1)
 		If inSticktoslide=1 Then
 			inSticktoslide=0
 			inMrelease(1)=0
-			UiMoveMouse inSticktoslidex,inSticktoslidey
+			UIMoveMouse inSticktoslidex,inSticktoslidey
 			inMx=inSticktoslidex
 			inMy=inSticktoslidey
 		EndIf
@@ -153,7 +153,7 @@ Function Getinput(gametimer=1)
 		If inSticktoslide=1 Then
 			inSticktoslide=0
 			inMrelease(1)=0
-			UiMoveMouse inSticktoslidex,inSticktoslidey
+			UIMoveMouse inSticktoslidex,inSticktoslidey
 			inMx=inSticktoslidex
 			inMy=inSticktoslidey
 		EndIf
@@ -197,13 +197,13 @@ End Function
 ;### End Input
 Function Endinput(tooltip=1,cursor=1,scripthelper=1)
 	;Tool tips, drag and drop and the cursor are in screen coordinates (ui_layout.bb)
-	UiScreenBegin()
+	UIScreenBegin()
 	
 	;Blackframe
 	If blackframe>0 Then
 		blackframe=blackframe-1
 		ClsColor 0,0,0
-		UiCls
+		UICls
 	EndIf
 	
 	;Tool Tip
@@ -211,8 +211,8 @@ Function Endinput(tooltip=1,cursor=1,scripthelper=1)
 		If inMpt>-1 Then
 			If ms-inMpt>500 Then
 				If inTtt$<>"" Then
-					UiColor 0,0,0
-					UiRect inTtx,inTty,BmpfLen(inTtt$,BMPF_TINY)+2,18,1
+					UIColor 0,0,0
+					UIRect inTtx,inTty,BmpfLen(inTtt$,BMPF_TINY)+2,18,1
 					BmpfTxt(inTtx+1,inTty,inTtt$,BMPF_TINY)
 				EndIf
 			EndIf
@@ -224,8 +224,8 @@ Function Endinput(tooltip=1,cursor=1,scripthelper=1)
 		If mSection=SECTION_EDITOR Then
 			If mMenu=MENU_ED_SCRIPTS Then
 				If inSh=1 Then					
-					UiColor 100,60,10
-					UiRect inShX,inShY,BmpfLen(inShTxt$,BMPF_TINY)+4,18,1
+					UIColor 100,60,10
+					UIRect inShX,inShY,BmpfLen(inShTxt$,BMPF_TINY)+4,18,1
 					BmpfTxt(inShX+3,inShY,inShTxt$,BMPF_TINY)
 				EndIf
 			EndIf
@@ -237,11 +237,11 @@ Function Endinput(tooltip=1,cursor=1,scripthelper=1)
 		If mMenu=MENU_IF_ITEMS Or mMenu=MENU_IF_EXCHANGE Then
 			If dItemIconh(inDndTyp)<>0 Then
 				If inDndShow=1 Then
-					UiDrawImage dItemIconh(inDndTyp),inMx-inDndPivotx-1,inMy-inDndPivoty-1
+					UIDrawImage dItemIconh(inDndTyp),inMx-inDndPivotx-1,inMy-inDndPivoty-1
 					;Drop (Inventory only)
-					If Not UiInWindow(inMx,inMy) Then
+					If Not UIInWindow(inMx,inMy) Then
 						If inDndSrc=0 Then
-							UiDrawImage gfxIcons,inMx+6,inMy-10,ICON_X
+							UIDrawImage gfxIcons,inMx+6,inMy-10,ICON_X
 						EndIf
 					EndIf
 				Else
@@ -257,7 +257,7 @@ Function Endinput(tooltip=1,cursor=1,scripthelper=1)
 	
 	;Cursor
 	If cursor Then
-		If inCursorf>=0 Then UiDrawImage gfxCursor(inCursorf),inMx,inMy	
+		If inCursorf>=0 Then UIDrawImage gfxCursor(inCursorf),inMx,inMy	
 	EndIf
 		
 	;Debug Outputs (FPS etc.)
@@ -273,7 +273,7 @@ Function Endinput(tooltip=1,cursor=1,scripthelper=1)
 	
 	;Wait for the next tick of the simulation clock (sets f# and the ticks of the next frame)
 	SimClockWaitFrame()
-	UiScreenEnd()
+	UIScreenEnd()
 End Function
 
 ;Key Hit?

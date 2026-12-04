@@ -5,7 +5,7 @@
 ;############################################ AI
 
 ;### Get Behaviour (int) out of Behaviour-String
-Function AiGetbehaviour(behaviour$)
+Function AIGetbehaviour(behaviour$)
 	Select Lower(behaviour$)
 		Case "","player" Return 0
 		
@@ -54,7 +54,7 @@ End Function
 
 
 ;### AI Agressive
-Function AiAgressive(behaviour)
+Function AIAgressive(behaviour)
 	Select behaviour
 		Case 2 Return 1
 		Case 3 Return 1
@@ -68,7 +68,7 @@ End Function
 
 
 ;### Initialize AI Stuff (called in load_map function)
-Function AiIni(setupcenter=1)
+Function AIIni(setupcenter=1)
 	;Setup AI Center
 	If setupcenter=1 Then
 		PositionEntity tcUnit\aiCh,tcUnit\aiCx#,0,tcUnit\aiCz#
@@ -81,17 +81,17 @@ Function AiIni(setupcenter=1)
 		Case 300,302,303
 			x=Rand(0,3)
 			Select x
-				Case 0 AiMode(AiMove)
-				Case 1 AiMode(AI_MOVEL)
-				Case 2 AiMode(AI_MOVER)
+				Case 0 AIMode(AIMove)
+				Case 1 AIMode(AI_MOVEL)
+				Case 2 AIMode(AI_MOVER)
 			End Select
 		
 		;301 - circlingfish,circlingbird
 		Case 301,401
 			x=Rand(0,1)
 			Select x
-				Case 0 AiMode(AI_MOVEL)
-				Case 1 AiMode(AI_MOVER)
+				Case 0 AIMode(AI_MOVEL)
+				Case 1 AIMode(AI_MOVER)
 			End Select
 		
 		
@@ -99,9 +99,9 @@ Function AiIni(setupcenter=1)
 		Case 404
 			x=Rand(0,3)
 			Select x
-				Case 0 AiMode(AiMove)
-				Case 1 AiMode(AI_MOVEL)
-				Case 2 AiMode(AI_MOVER)
+				Case 0 AIMode(AIMove)
+				Case 1 AIMode(AI_MOVEL)
+				Case 2 AIMode(AI_MOVER)
 			End Select
 			
 	End Select
@@ -120,7 +120,7 @@ End Function
 
 
 ;### AI Animate
-Function AiAni(typ)
+Function AIAni(typ)
 	Select typ
 		;Idle 1
 		Case ANI_IDLE1
@@ -170,7 +170,7 @@ End Function
 
 
 ;### Set AI Mode
-Function AiMode(mode,duration=0,setani=1)
+Function AIMode(mode,duration=0,setani=1)
 	If duration=0 Then
 		duration=Rand(1500,3500)
 	EndIf
@@ -197,20 +197,20 @@ Function AiMode(mode,duration=0,setani=1)
 				Select x
 					Case 1
 						If dUnitAniIdle1(tcUnit\typ,0)<>0. Then
-							AiAni(ANI_IDLE1)
-							PlaySoundset(dUnitSfx(tcUnit\typ),SND_IDLE1,tcUnit\h)
+							AIAni(ANI_IDLE1)
+							PlaySoundset(dUnitSFX(tcUnit\typ),SND_IDLE1,tcUnit\h)
 							playidle=1
 						EndIf
 					Case 2
 						If dUnitAniIdle2(tcUnit\typ,0)<>0. Then
-							AiAni(ANI_IDLE2)
-							PlaySoundset(dUnitSfx(tcUnit\typ),SND_IDLE2,tcUnit\h)
+							AIAni(ANI_IDLE2)
+							PlaySoundset(dUnitSFX(tcUnit\typ),SND_IDLE2,tcUnit\h)
 							playidle=1
 						EndIf
 					Case 3
 						If dUnitAniIdle3(tcUnit\typ,0)<>0. Then
-							AiAni(ANI_IDLE3)
-							PlaySoundset(dUnitSfx(tcUnit\typ),SND_IDLE3,tcUnit\h)
+							AIAni(ANI_IDLE3)
+							PlaySoundset(dUnitSFX(tcUnit\typ),SND_IDLE3,tcUnit\h)
 							playidle=1
 						EndIf
 				End Select
@@ -225,45 +225,45 @@ Function AiMode(mode,duration=0,setani=1)
 					tcUnit\aiDuration=0
 				EndIf
 			;Move
-			Case AiMove,AI_MOVEL,AI_MOVER
-				AiAni(ANI_MOVE)
+			Case AIMove,AI_MOVEL,AI_MOVER
+				AIAni(ANI_MOVE)
 			;Turn
 			Case AI_TURNL,AI_TURNR
-				AiAni(ANI_MOVE)
+				AIAni(ANI_MOVE)
 			;Rise / Fall
 			Case AI_RISE,AI_FALL
-				AiAni(ANI_MOVE)
+				AIAni(ANI_MOVE)
 			;Movetarget
-			Case AiMovetarget
-				AiAni(ANI_MOVE)
+			Case AIMovetarget
+				AIAni(ANI_MOVE)
 			;Return
-			Case AiReturn,AI_SRETURN
-				AiAni(ANI_MOVE)
+			Case AIReturn,AI_SRETURN
+				AIAni(ANI_MOVE)
 			;Attack
-			Case AiAttack
-				AiAni(ANI_ATTACK)
+			Case AIAttack
+				AIAni(ANI_ATTACK)
 			;Hunt
-			Case AiHunt
-				AiAni(ANI_MOVE)
+			Case AIHunt
+				AIAni(ANI_MOVE)
 			;Get Food
-			Case AiGetfood
-				AiAni(ANI_MOVE)
+			Case AIGetfood
+				AIAni(ANI_MOVE)
 			;Flee
-			Case AiFlee
-				AiAni(ANI_MOVE)
+			Case AIFlee
+				AIAni(ANI_MOVE)
 		End Select
 	EndIf
 End Function
 
 
 ;### Move
-Function AiMove(speed#,diroff#,landcheck=0)
+Function AIMove(speed#,diroff#,landcheck=0)
 	;Speed Mod.
 	If tcUnit\states=1 Then
 		For TState.TState=Each TState
 			If TState\typ<=STATE_COUNT_MAX Then
 				If TState\parentClass=CLASS_UNIT Then
-					If TState\parentId=tcUnit\id Then
+					If TState\parentID=tcUnit\id Then
 						If dStateA(TState\typ) Then
 							Select TState\typ
 								Case STATE_FROSTBITE speed#=speed#*0.5
@@ -308,37 +308,37 @@ End Function
 
 
 ;### AI Check Stuff
-Function AiCheck(attitude=0,landcheck=1,centercheck=1)
+Function AICheck(attitude=0,landcheck=1,centercheck=1)
 	;Don't change mode during attacking-animation!
-	If tcUnit\aiMode<>AiAttack Then
+	If tcUnit\aiMode<>AIAttack Then
 		
 		;Land Check
 		If landcheck=1 Then
 			If EntityY(tcUnit\mh,1)<0 Then
 				;if_msg("water! "+EntityY(TCunit\mh,1))
 				;p_add(EntityX(TCunit\h),EntityY(TCunit\h),EntityZ(TCunit\h),Cp_starflare,10,5)
-				AiMode(AI_SRETURN)
+				AIMode(AI_SRETURN)
 				Return
 			EndIf
 		ElseIf landcheck=2 Then
 			If EntityY(tcUnit\mh,1)>-5 Then
-				AiMode(AI_SRETURN)
+				AIMode(AI_SRETURN)
 				Return
 			EndIf
 		EndIf
 		
 		;Center Check
 		If centercheck=1
-			If tcUnit\aiMode<>AiReturn Then
+			If tcUnit\aiMode<>AIReturn Then
 				If Sqr((EntityX(tcUnit\h)-tcUnit\aiCx#)^2+(EntityZ(tcUnit\h)-tcUnit\aiCz#)^2)>dUnitRange(tcUnit\typ) Then
 					If dUnitBehaviour(tcUnit\typ)=408 Then
-						If tcUnit\aiMode<>AiHunt Then
+						If tcUnit\aiMode<>AIHunt Then
 							If tcUnit\aiMode<>AI_RISE Then
-								AiMode(AiReturn)
+								AIMode(AIReturn)
 							EndIf
 						EndIf
 					Else
-						AiMode(AiReturn)
+						AIMode(AIReturn)
 					EndIf
 				EndIf
 			EndIf
@@ -350,16 +350,16 @@ Function AiCheck(attitude=0,landcheck=1,centercheck=1)
 			Case 0
 			;1 - Shy
 			Case 1
-				If tcUnit\aiMode<>AiFlee Then
+				If tcUnit\aiMode<>AIFlee Then
 					;Only the regions the range touches (regions.bb)
 					Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(tcUnit\h,True),EntityZ(tcUnit\h,True),100)
 					While RegionCursorNext(rgnCursor)
 						tUnit.TUnit=rgnCursor\unit
 						If tUnit\id=gPlayer Then
 							If EntityDistance (tUnit\h,tcUnit\h)<100 Then
-								AiMode(AiFlee,10000)
+								AIMode(AIFlee,10000)
 								tcUnit\aiTargetClass=CLASS_UNIT
-								tcUnit\aiTargetId=gPlayer
+								tcUnit\aiTargetID=gPlayer
 							EndIf
 						EndIf
 					Wend
@@ -382,7 +382,7 @@ Function AiCheck(attitude=0,landcheck=1,centercheck=1)
 					;No Unitpath?
 					If tcUnit\aiMode<>-1 Then
 						;Attack
-						If tcUnit\aiMode<>AiAttack Then
+						If tcUnit\aiMode<>AIAttack Then
 							If tcUnit\aiMode<AIL_SUPERIOR Then
 								;In Attack Range?
 								If EntityDistance(tcUnit\h,gCplayer\h)<dUnitAttackrange(tcUnit\typ) Then
@@ -397,7 +397,7 @@ Function AiCheck(attitude=0,landcheck=1,centercheck=1)
 											tempunit.TUnit=tcUnit
 											Select dUnitBehaviour(tcUnit\typ)
 												Case 0	GameDamage(gCplayer\mh,dUnitDamage#(tcUnit\typ),tcUnit\h):doit=1
-												Case 6	AiShoot():doit=1
+												Case 6	AIShoot():doit=1
 												Case 302
 													If EntityY(gCplayer\h)<0 Then
 														GameDamage(gCplayer\mh,dUnitDamage#(tcUnit\typ),tcUnit\h)
@@ -405,7 +405,7 @@ Function AiCheck(attitude=0,landcheck=1,centercheck=1)
 													EndIf
 												Case 408
 													If tcUnit\aiMode<>AI_RISE Then
-														If tcUnit\aiMode<>AI_SRETURN And tcUnit\aiMode<>AiReturn Then
+														If tcUnit\aiMode<>AI_SRETURN And tcUnit\aiMode<>AIReturn Then
 															GameDamage(gCplayer\mh,dUnitDamage#(tcUnit\typ),tcUnit\h)
 															doit=1
 														EndIf
@@ -416,8 +416,8 @@ Function AiCheck(attitude=0,landcheck=1,centercheck=1)
 											If tame=1 Then doit=0
 											If doit=1 Then
 												;Sound / FX
-												PlaySoundset(dUnitSfx(tcUnit\typ),SND_ATTACK,tcUnit\h)
-												AiMode(AiAttack)
+												PlaySoundset(dUnitSFX(tcUnit\typ),SND_ATTACK,tcUnit\h)
+												AIMode(AIAttack)
 												;Event
 												SetParsecache(CLASS_UNIT,tcUnit\id,"ai_attack")
 												If Instr(dUnitScriptk$(tcUnit\typ),Chr$(166)+"ai_attack") Then
@@ -431,8 +431,8 @@ Function AiCheck(attitude=0,landcheck=1,centercheck=1)
 							EndIf
 						EndIf
 						;Hunt
-						If tcUnit\aiMode<>AiAttack Then
-							If tcUnit\aiMode<>AiHunt Then
+						If tcUnit\aiMode<>AIAttack Then
+							If tcUnit\aiMode<>AIHunt Then
 								If tcUnit\aiMode<AIL_SUPERIOR Then
 									;In Perception Range?
 									If EntityDistance(tcUnit\h,gCplayer\h)<dUnitRange(tcUnit\typ) Then
@@ -444,28 +444,28 @@ Function AiCheck(attitude=0,landcheck=1,centercheck=1)
 												If dUnitBehaviour(tcUnit\typ)>=300 Then
 													;Killerbird does not Attack Waterstuff!
 													If dUnitBehaviour(tcUnit\typ)<>408 Then
-														AiMode(AiHunt,10000)
+														AIMode(AIHunt,10000)
 														If ms-tcUnit\lastspot>5000 Then
 															tcUnit\lastspot=ms
-															PlaySoundset(dUnitSfx(tcUnit\typ),SND_SPOT,tcUnit\h)
+															PlaySoundset(dUnitSFX(tcUnit\typ),SND_SPOT,tcUnit\h)
 														EndIf
 													EndIf
 												EndIf
 											;Player is on Land
 											Else
 												If dUnitBehaviour(tcUnit\typ)<300 Then
-													AiMode(AiHunt,10000)
+													AIMode(AIHunt,10000)
 													If ms-tcUnit\lastspot>5000 Then
 														tcUnit\lastspot=ms
-														PlaySoundset(dUnitSfx(tcUnit\typ),SND_SPOT,tcUnit\h)
+														PlaySoundset(dUnitSFX(tcUnit\typ),SND_SPOT,tcUnit\h)
 													EndIf
 												;Killerbird (408) Attack
 												ElseIf dUnitBehaviour(tcUnit\typ)=408 Then
 													If tcUnit\aiMode<>AI_RISE Then
-														AiMode(AiHunt,10000)
+														AIMode(AIHunt,10000)
 														If ms-tcUnit\lastspot>5000 Then
 															tcUnit\lastspot=ms
-															PlaySoundset(dUnitSfx(tcUnit\typ),SND_SPOT,tcUnit\h)
+															PlaySoundset(dUnitSFX(tcUnit\typ),SND_SPOT,tcUnit\h)
 														EndIf
 													EndIf
 												EndIf
@@ -485,12 +485,12 @@ End Function
 
 
 ;### AI Return to Center
-Function AiReturn(water=0,turndelay#=30.)
+Function AIReturn(water=0,turndelay#=30.)
 	;Turn to Center
 	RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)+(DeltaYaw(tcUnit\h,tcUnit\aiCh)/(turndelay#*f#)),0
 	;Move towards Center
 	If water=0 Then
-		AiMove(dUnitSpeed#(tcUnit\typ),90)
+		AIMove(dUnitSpeed#(tcUnit\typ),90)
 	Else
 		MoveEntity tcUnit\h,0,0,UnitSpeed()*f#
 	EndIf
@@ -502,7 +502,7 @@ End Function
 
 
 ;### AI Hunt Player
-Function AiHunt(water=0)
+Function AIHunt(water=0)
 	;Cancel Process at a low Distance
 	If Sqr((EntityX(tcUnit\h)-EntityX(gCplayer\h))^2+(EntityZ(tcUnit\h)-EntityZ(gCplayer\h))^2)<(Float(dUnitAttackrange(tcUnit\typ))/2) Then
 		tcUnit\aiTimer=0
@@ -511,7 +511,7 @@ Function AiHunt(water=0)
 		RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)+(DeltaYaw(tcUnit\h,gCplayer\h)/(5.*f#)),0
 		;Move towards Player
 		If water=0 Then
-			AiMove(dUnitSpeed#(tcUnit\typ),90)
+			AIMove(dUnitSpeed#(tcUnit\typ),90)
 		Else
 			MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 			If Abs(EntityY(tcUnit\h)-EntityY(gCplayer\h))>20. Then
@@ -527,9 +527,9 @@ End Function
 
 
 ;### AI Move to Target
-Function AiMovetarget(water=0)
+Function AIMovetarget(water=0)
 	;Get Target Handle
-	Local target=ParentH(tcUnit\aiTargetClass,tcUnit\aiTargetId)
+	Local target=ParentH(tcUnit\aiTargetClass,tcUnit\aiTargetID)
 	If target=0 Then
 		tcUnit\aiTimer=0
 	Else
@@ -541,7 +541,7 @@ Function AiMovetarget(water=0)
 			RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)+(DeltaYaw(tcUnit\h,target)/(5.*f#)),0
 			;Move towards Target
 			If water=0 Then
-				AiMove(dUnitSpeed#(tcUnit\typ),90)
+				AIMove(dUnitSpeed#(tcUnit\typ),90)
 			Else
 				MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 				If Abs(EntityY(tcUnit\h)-EntityY(gCplayer\h))>20. Then
@@ -558,9 +558,9 @@ End Function
 
 
 ;### AI Get Food
-Function AiGetfood(water=0)
+Function AIGetfood(water=0)
 	;Get Target Handle
-	Local target=ParentH(tcUnit\aiTargetClass,tcUnit\aiTargetId)
+	Local target=ParentH(tcUnit\aiTargetClass,tcUnit\aiTargetID)
 	If target=0 Then
 		;Cancel if target is not found
 		tcUnit\aiTimer=0
@@ -569,7 +569,7 @@ Function AiGetfood(water=0)
 		;Stored Item -> Cancel
 		If tcUnit\aiTargetClass=CLASS_ITEM
 			For tItem.TItem=Each TItem
-				If tItem\id=tcUnit\aiTargetId Then
+				If tItem\id=tcUnit\aiTargetID Then
 					If tItem\parentClass<>0 Then
 						tcUnit\aiTimer=0
 						tcUnit\aiDuration=0
@@ -586,24 +586,24 @@ Function AiGetfood(water=0)
 				tcUnit\aiMode=AI_IDLE
 				tcUnit\aiDuration=5000
 				tcUnit\aiTimer=gt
-				AiAni(ANI_ATTACK)
-				PlaySoundset(dUnitSfx(tcUnit\typ),SND_ATTACK,tcUnit\h)
-				SfxEmit sfxEat,tcUnit\h
+				AIAni(ANI_ATTACK)
+				PlaySoundset(dUnitSFX(tcUnit\typ),SND_ATTACK,tcUnit\h)
+				SFXEmit sfxEat,tcUnit\h
 				
 				;Script
-				pvAiEater=tcUnit\id
+				pvAIEater=tcUnit\id
 				pSkipevent=0
-				ParseEmuevent(tcUnit\aiTargetClass,tcUnit\aiTargetId,"ai_eat")
-				ParseSel(tcUnit\aiTargetClass,tcUnit\aiTargetId,"ai_eat")
+				ParseEmuevent(tcUnit\aiTargetClass,tcUnit\aiTargetID,"ai_eat")
+				ParseSel(tcUnit\aiTargetClass,tcUnit\aiTargetID,"ai_eat")
 				If pSkipevent=0 Then
 					;Eat/Destory Food
 					Select tcUnit\aiTargetClass
 						;Object
 						Case CLASS_OBJECT
-							If ConObject(tcUnit\aiTargetId) Then
+							If ConObject(tcUnit\aiTargetID) Then
 								DamageObject(dUnitDamage(tcUnit\typ))
-								If ConObject(tcUnit\aiTargetId) Then
-									tcUnit\aiMode=AiGetfood
+								If ConObject(tcUnit\aiTargetID) Then
+									tcUnit\aiMode=AIGetfood
 									tcUnit\aiDuration=20000
 									tcUnit\aiTimer=gt
 								EndIf 
@@ -611,21 +611,21 @@ Function AiGetfood(water=0)
 						;Unit
 						Case CLASS_UNIT
 							Local temp.TUnit=tcUnit
-							If ConUnit(tcUnit\aiTargetId) Then KillUnit()
+							If ConUnit(tcUnit\aiTargetID) Then KillUnit()
 							tcUnit.TUnit=temp
 						;Item
 						Case CLASS_ITEM
-							If ConItem(tcUnit\aiTargetId) Then
+							If ConItem(tcUnit\aiTargetID) Then
 								DamageItem(dUnitDamage(tcUnit\typ),1)
-								If ConItem(tcUnit\aiTargetId) Then 
-									tcUnit\aiMode=AiGetfood
+								If ConItem(tcUnit\aiTargetID) Then 
+									tcUnit\aiMode=AIGetfood
 									tcUnit\aiDuration=20000
 									tcUnit\aiTimer=gt
 								EndIf
 							EndIf
 						;Info
 						Case CLASS_INFO
-							FreeInfo(tcUnit\aiTargetId)
+							FreeInfo(tcUnit\aiTargetID)
 					End Select
 				EndIf
 			EndIf
@@ -634,7 +634,7 @@ Function AiGetfood(water=0)
 			RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)+(DeltaYaw(tcUnit\h,target)/(5.*f#)),0
 			;Move towards Target
 			If water=0 Then
-				AiMove(dUnitSpeed#(tcUnit\typ),90)
+				AIMove(dUnitSpeed#(tcUnit\typ),90)
 			Else
 				MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 				If Abs(EntityY(tcUnit\h)-EntityY(gCplayer\h))>20. Then
@@ -651,9 +651,9 @@ End Function
 
 
 ;### AI Flee
-Function AiFlee(water=0)
+Function AIFlee(water=0)
 	;Get Target Handle
-	Local target=ParentH(tcUnit\aiTargetClass,tcUnit\aiTargetId)
+	Local target=ParentH(tcUnit\aiTargetClass,tcUnit\aiTargetID)
 	If target=0 Then
 		tcUnit\aiTimer=0
 	Else
@@ -676,7 +676,7 @@ Function AiFlee(water=0)
 		;Move away from Target
 		If water=0 Then
 			;Land
-			AiMove(dUnitSpeed#(tcUnit\typ),90)
+			AIMove(dUnitSpeed#(tcUnit\typ),90)
 		ElseIf water=-1 Then
 			;Sky
 			MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#*4.0
@@ -695,7 +695,7 @@ Function AiFlee(water=0)
 			;Collision?
 			If ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))<=(EntityY(tcUnit\h)-dUnitColyr#(tcUnit\typ)) Then
 				TurnEntity tcUnit\h,0,UnitSpeed#()*f#,0
-				AiWatertest()
+				AIWatertest()
 			ElseIf EntityCollided(tcUnit\h,WORLD_COL) Then
 				TurnEntity tcUnit\h,0,UnitSpeed#()*f#,0
 			EndIf
@@ -707,7 +707,7 @@ End Function
 
 
 ;### AI Attack
-Function AiAttack(turndelay#=30.)
+Function AIAttack(turndelay#=30.)
 	;Turn to Target
 	RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)+(DeltaYaw(tcUnit\h,gCplayer\h)/(5.*f#)),0
 	;Keep mode while animating
@@ -719,13 +719,13 @@ Function AiAttack(turndelay#=30.)
 		tcUnit\aiMode=0
 		tcUnit\aiTimer=0
 		tcUnit\aiDuration=-1
-		AiCheck(AiAgressive)
+		AICheck(AIAgressive)
 	EndIf
 End Function
 
 
 ;### AI Water Test (only swim on if water is deeper in this direction)
-Function AiWatertest()
+Function AIWatertest()
 	ty#=ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))
 	MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 	If ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))>ty# Then
@@ -738,7 +738,7 @@ End Function
 
 
 ;### AI Shoot
-Function AiShoot()
+Function AIShoot()
 	;Target
 	t=CreatePivot()
 	PositionEntity t,EntityX(gCplayer\h),EntityY(gCplayer\h),EntityZ(gCplayer\h)
@@ -850,7 +850,7 @@ End Function
 
 
 ;### Obstacle Check
-Function AiObstacle()
+Function AIObstacle()
 	;if_msg(EntityCollided(TCunit\h,Cworld_col))
 	If EntityCollided(tcUnit\h,WORLD_COL) Then Return 1
 	Local c=CountCollisions(tcUnit\h)
@@ -867,17 +867,17 @@ End Function
 
 
 ;### Turn Away
-Function AiTurn()
+Function AITurn()
 	If Rand(1,2)=1 Then
-		AiMode(AI_MOVEL)
+		AIMode(AI_MOVEL)
 	Else
-		AiMode(AI_MOVER)
+		AIMode(AI_MOVER)
 	EndIf
 End Function
 
 
 ;### Scan Environment for Free Direction
-Function AiScanenv()
+Function AIScanenv()
 	p=CreatePivot()
 	HideEntity tcUnit\h
 	TerrainMeshPickMode(terrainMesh,0)
@@ -1148,13 +1148,13 @@ Function UpdateUnit()
 												Next
 												If colwithunit=0 Then
 													If mMenu<>MENU_IF_MOVIE Then
-														Sfx(sfxStep(Rand(0,3)))
+														SFX(sfxStep(Rand(0,3)))
 													EndIf
 												EndIf
 											EndIf
 										Else
 											If mMenu<>MENU_IF_MOVIE Then
-												Sfx(sfxStep(Rand(0,3)))
+												SFX(sfxStep(Rand(0,3)))
 											EndIf
 										EndIf
 										gPlayerMst=ms
@@ -1261,23 +1261,23 @@ Function UpdateUnit()
 								;Don't land at water!
 								If rtery#>2 Then
 									;Land! - (after falling)
-									AiMode(AI_IDLE)
+									AIMode(AI_IDLE)
 									PositionEntity tcUnit\h,EntityX(tcUnit\h),rtery#+dUnitColyr(tcUnit\typ),EntityZ(tcUnit\h)
 								Else
 									;Rise!
-									AiMode(AI_RISE,Rand(3000,10000))
+									AIMode(AI_RISE,Rand(3000,10000))
 									PositionEntity tcUnit\h,EntityX(tcUnit\h),rtery#,EntityZ(tcUnit\h)
 								EndIf
 							Else
 								;Rise!
-								AiMode(AI_RISE,Rand(3000,10000))
+								AIMode(AI_RISE,Rand(3000,10000))
 								PositionEntity tcUnit\h,EntityX(tcUnit\h),rtery#,EntityZ(tcUnit\h)
 							EndIf
 						;Avoid from Flying to high
 						ElseIf EntityY(tcUnit\h)>tery# Then 
 							TranslateEntity tcUnit\h,0,-0.2*f#,0
 							If tcUnit\aiMode<>AI_FALL Then
-								If tcUnit\aiMode<>AiReturn And tcUnit\aiMode<>AI_SRETURN Then
+								If tcUnit\aiMode<>AIReturn And tcUnit\aiMode<>AI_SRETURN Then
 									If tcUnit\aiMode=AI_RISE Then
 										;Select Rand(0,4)
 										;	Case 0 ai_mode(ai_move,Rand(2000,4000))
@@ -1309,7 +1309,7 @@ Function UpdateUnit()
 				;6 - Land / Skyflee
 				Case 6
 					;Land
-					If tcUnit\aiMode<>AiFlee Then
+					If tcUnit\aiMode<>AIFlee Then
 						TranslateEntity tcUnit\h,0,-(WORLD_G#*f#*0.6),0
 						tery#=ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))
 						;On Ground / Keep over Terrain
@@ -1403,17 +1403,17 @@ End Function
 
 
 ;Play Movesound
-Function AiMovesound(mode=1)
+Function AIMovesound(mode=1)
 	If tcUnit<>Null Then
 		If mode=1 Then
 			;Play
 			If tcUnit\chan<>0 Then
 				If ChannelPlaying(tcUnit\chan)=0 Then
-					tcUnit\chan=PlaySoundset(dUnitSfx(tcUnit\typ),SND_MOVE,tcUnit\h)
+					tcUnit\chan=PlaySoundset(dUnitSFX(tcUnit\typ),SND_MOVE,tcUnit\h)
 					;If TCunit\chan<>0 Then LoopSound TCunit\chan
 				EndIf
 			Else
-				tcUnit\chan=PlaySoundset(dUnitSfx(tcUnit\typ),SND_MOVE,tcUnit\h)
+				tcUnit\chan=PlaySoundset(dUnitSFX(tcUnit\typ),SND_MOVE,tcUnit\h)
 				;If TCunit\chan<>0 Then LoopSound TCunit\chan
 			EndIf
 		Else
@@ -1429,7 +1429,7 @@ End Function
 
 
 ;Set AI Center tu crrent Position of Unit
-Function AiCenter()
+Function AICenter()
 	tcUnit\aiCx#=EntityX(tcUnit\h)
 	tcUnit\aiCz#=EntityZ(tcUnit\h)
 	PositionEntity tcUnit\aiCh,tcUnit\aiCx#,0,tcUnit\aiCz#
@@ -1437,7 +1437,7 @@ End Function
 
 
 ;Do Script Animation
-Function AiDosani()
+Function AIDosani()
 	tcUnit\aiTimer=0
 	If Animating(tcUnit\mh) Then
 		tcUnit\aiTimer=gt+10000
@@ -1446,23 +1446,23 @@ End Function
 
 
 ;Return AI Mode
-Function AiModetxt$(mode)
+Function AIModetxt$(mode)
 	Select mode
 		Case AI_IDLE Return AI_IDLE+": idle"
-		Case AiMove Return AiMove+": move"
+		Case AIMove Return AIMove+": move"
 		Case AI_MOVEL Return AI_MOVEL+": move left"
 		Case AI_MOVER Return AI_MOVER+": move right"
 		Case AI_TURNL Return AI_TURNL+": turn left"
 		Case AI_TURNR Return AI_TURNR+": turn right"
 		Case AI_RISE Return AI_RISE+": rise"
 		Case AI_FALL Return AI_FALL+": fall"
-		Case AiReturn Return AiReturn+": return"
+		Case AIReturn Return AIReturn+": return"
 		Case AI_SRETURN Return AI_SRETURN+": strict return"
-		Case AiAttack Return AI_IDLE+": attack player"
-		Case AiHunt Return AI_IDLE+": hunt player"
-		Case AiMovetarget Return AiMovetarget+": move to target"
-		Case AiGetfood Return AiGetfood+": get food"
-		Case AiFlee Return AiFlee+": flee"
+		Case AIAttack Return AI_IDLE+": attack player"
+		Case AIHunt Return AI_IDLE+": hunt player"
+		Case AIMovetarget Return AIMovetarget+": move to target"
+		Case AIGetfood Return AIGetfood+": get food"
+		Case AIFlee Return AIFlee+": flee"
 		Case AI_SANI Return AI_SANI+": script animation"
 		Default Return mode+": UNKNOWN MODE"
 	End Select

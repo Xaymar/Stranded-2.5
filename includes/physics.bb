@@ -10,7 +10,7 @@ Function PhySet(class,id,x#,y#,z#,mx#=1.,my#=1.,mz#=1.)
 	For TState.TState=Each TState
 		If TState\typ=STATE_PHY Then
 			If TState\parentClass=class Then
-				If TState\parentId=id Then
+				If TState\parentID=id Then
 					found=1
 					Exit
 				EndIf
@@ -20,7 +20,7 @@ Function PhySet(class,id,x#,y#,z#,mx#=1.,my#=1.,mz#=1.)
 	If found=0 Then
 		TState.TState=New TState
 		TState\parentClass=class
-		TState\parentId=id
+		TState\parentID=id
 		TState\typ=STATE_PHY
 	EndIf
 	TState\fx#=x#

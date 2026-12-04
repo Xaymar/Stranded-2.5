@@ -115,12 +115,12 @@ Function DrawInfo()
 			If dist<1500 Then
 				;Icon
 				CameraProject(cam,EntityX(tInfo\h),EntityY(tInfo\h),EntityZ(tInfo\h))
-				UiDrawImage gfxIcons,UiProjectedX()-16,UiProjectedY()-16,dInfoFrame(tInfo\typ)
+				UIDrawImage gfxIcons,UIProjectedX()-16,UIProjectedY()-16,dInfoFrame(tInfo\typ)
 				If inOpt(0)=4 Then
 					;Details
 					If dist<1000 Then
 						;Text
-						BmpfTxtC(UiProjectedX(),UiProjectedY()-30,"#"+tInfo\id+" "+dInfoName$(tInfo\typ),BMPF_TINY)
+						BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tInfo\id+" "+dInfoName$(tInfo\typ),BMPF_TINY)
 						;Special
 						Select tInfo\typ
 							;Trigger Range
@@ -129,7 +129,7 @@ Function DrawInfo()
 							;Map Indication
 							Case 36
 								If tInfo\ints[1]=1 Or inCursor=1
-									UiDrawImage gfxArrows,UiProjectedX(),UiProjectedY()+18,tInfo\ints[0]
+									UIDrawImage gfxArrows,UIProjectedX(),UIProjectedY()+18,tInfo\ints[0]
 								EndIf
 							;Areas
 							Case 41,42,43,44,45,46,47
@@ -256,21 +256,21 @@ Function UpdateInfo()
 			;Attract / Distract
 			Select tcInfo\ints[0]
 				;0 - Attract
-				Case 0 AiSignal(CLASS_INFO,tcInfo\id,AI_ATTRACT,tcInfo\floats[0])
+				Case 0 AISignal(CLASS_INFO,tcInfo\id,AI_ATTRACT,tcInfo\floats[0])
 				;1 - Distract
-				Case 1AiSignal(CLASS_INFO,tcInfo\id,AI_DISTRACT,tcInfo\floats[0])
+				Case 1AISignal(CLASS_INFO,tcInfo\id,AI_DISTRACT,tcInfo\floats[0])
 			End Select
 		;Loudspeaker
 		Case 47
 			If tcInfo\ints[0]<>0 Then
 				;Play Everywhere
 				If Int(tcInfo\floats[0])=0.0 Then
-					If tcInfo\ints[1]=0 Then tcInfo\ints[1]=Sfx(tcInfo\ints[0])
+					If tcInfo\ints[1]=0 Then tcInfo\ints[1]=SFX(tcInfo\ints[0])
 				;Play Local (3D from the info, silent from the range on, see SfxEmitRanged)
 				Else
 					dist#=EntityDistance(cam,tcInfo\h)
 					If dist#<=tcInfo\floats[0] Then
-						If tcInfo\ints[1]=0 Then tcInfo\ints[1]=SfxEmitRanged(tcInfo\ints[0],tcInfo\h,tcInfo\floats[0])
+						If tcInfo\ints[1]=0 Then tcInfo\ints[1]=SFXEmitRanged(tcInfo\ints[0],tcInfo\h,tcInfo\floats[0])
 					Else
 						If tcInfo\ints[1]<>0 Then
 							StopChannel tcInfo\ints[1]
@@ -403,7 +403,7 @@ Function InfoSpawncontrol(tInfo.TInfo,force=0)
 								If tcUnit<>Null Then
 									;Rotate
 									RotateEntity tcUnit\h,0,Rnd(360),0
-									AiIni()
+									AIIni()
 									;Event
 									SetParsecache(CLASS_UNIT,tcUnit\id,"spawn")
 									If Instr(dUnitScriptk$(tcUnit\typ),Chr$(166)+"spawn") Then
@@ -538,7 +538,7 @@ Function InfoSetuploudspeaker(i.TInfo)
 				;Play?
 				;Play Everywhere
 				If i\floats[0]=0.0 Then
-					If i\ints[1]=0 Then i\ints[1]=Sfx(i\ints[0])
+					If i\ints[1]=0 Then i\ints[1]=SFX(i\ints[0])
 				EndIf
 			EndIf
 		EndIf
@@ -565,8 +565,8 @@ Function FrapInfo()
 	Local ry#=EntityY(h)
 	Local rz#=EntityZ(h)
 	CameraProject(cam,rx#,ry#,rz#)
-	Local rx2D=UiProjectedX()
-	Local ry2D=UiProjectedY()
+	Local rx2D=UIProjectedX()
+	Local ry2D=UIProjectedY()
 	Local px
 	Local py
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
@@ -580,24 +580,24 @@ Function FrapInfo()
 			If ry2D>0 Then
 				
 				;(1) Red Pitch
-				UiColor 255,0,0
+				UIColor 255,0,0
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,size#,0,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
+				px=UIProjectedX()
+				py=UIProjectedY()
 				If px>210 Then
 					If py>0 Then
 				
-						UiLine rx2D,ry2D,px,py
-						UiDrawImage gfxEx,px,py
+						UILine rx2D,ry2D,px,py
+						UIDrawImage gfxEx,px,py
 						
 						If inFrapdown=0 Then
 							If inMx>px-5 Then
 								If inMy>py-5 Then
 									If inMx<px+5 Then
 										If inMy<py+5 Then
-											UiDrawImage gfxEsel,px,py
+											UIDrawImage gfxEsel,px,py
 											If inMdown(1) Then
 												inMx=px
 												inMxo=inMx
@@ -617,7 +617,7 @@ Function FrapInfo()
 								EndIf
 							EndIf
 						ElseIf inFrapdown=1 Then
-							UiDrawImage gfxEsel,px,py
+							UIDrawImage gfxEsel,px,py
 							If inMdown(1) Then
 								inMx=px
 								inMxo=inMx
@@ -638,24 +638,24 @@ Function FrapInfo()
 				EndIf
 					
 				;(2) Green Yaw
-				UiColor 0,255,0
+				UIColor 0,255,0
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,0,size#,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
+				px=UIProjectedX()
+				py=UIProjectedY()
 				If px>(inEditorSidebar*210) Then
 					If py>0 Then
 				
-						UiLine rx2D,ry2D,px,py
-						UiDrawImage gfxEy,px,py
+						UILine rx2D,ry2D,px,py
+						UIDrawImage gfxEy,px,py
 						
 						If inFrapdown=0 Then
 							If inMx>px-5 Then
 								If inMy>py-5 Then
 									If inMx<px+5 Then
 										If inMy<py+5 Then
-											UiDrawImage gfxEsel,px,py
+											UIDrawImage gfxEsel,px,py
 											If inMdown(1) Then
 												inMx=px
 												inMxo=inMx
@@ -675,7 +675,7 @@ Function FrapInfo()
 								EndIf
 							EndIf
 						ElseIf inFrapdown=2 Then
-							UiDrawImage gfxEsel,px,py
+							UIDrawImage gfxEsel,px,py
 							If inMdown(1) Then
 								inMx=px
 								inMxo=inMx
@@ -696,26 +696,26 @@ Function FrapInfo()
 				EndIf
 				
 				;(3) Blue Roll
-				UiColor 0,0,255
+				UIColor 0,0,255
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,0,0,size#
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
+				px=UIProjectedX()
+				py=UIProjectedY()
 				If px>(inEditorSidebar*210) Then
 					If py>0 Then
 						
-						UiLine rx2D,ry2D,px,py
+						UILine rx2D,ry2D,px,py
 						
 					
-						UiDrawImage gfxEz,px,py
+						UIDrawImage gfxEz,px,py
 						
 						If inFrapdown=0 Then
 							If inMx>px-5 Then
 								If inMy>py-5 Then
 									If inMx<px+5 Then
 										If inMy<py+5 Then
-											UiDrawImage gfxEsel,px,py
+											UIDrawImage gfxEsel,px,py
 											If inMdown(1) Then
 												inMx=px
 												inMxo=inMx
@@ -735,7 +735,7 @@ Function FrapInfo()
 								EndIf
 							EndIf
 						ElseIf inFrapdown=3 Then
-							UiDrawImage gfxEsel,px,py
+							UIDrawImage gfxEsel,px,py
 							If inMdown(1) Then
 								inMx=px
 								inMxo=inMx
@@ -758,14 +758,14 @@ Function FrapInfo()
 				;(4) Green Center Position
 				px=rx2D
 				py=ry2D
-				UiDrawImage gfxEy,px,py
+				UIDrawImage gfxEy,px,py
 				
 				If inFrapdown=0 Then
 					If inMx>px-5 Then
 						If inMy>py-5 Then
 							If inMx<px+5 Then
 								If inMy<py+5 Then
-									UiDrawImage gfxEsel,px,py
+									UIDrawImage gfxEsel,px,py
 									If inMdown(1) Then
 										inMx=px
 										inMxo=inMx
@@ -786,7 +786,7 @@ Function FrapInfo()
 						EndIf
 					EndIf
 				ElseIf inFrapdown=4 Then
-					UiDrawImage gfxEsel,px,py
+					UIDrawImage gfxEsel,px,py
 					If inMdown(1) Then
 						inMx=px
 						inMxo=inMx
@@ -807,7 +807,7 @@ Function FrapInfo()
 				;Name
 				If inFrapdown=0 Then
 					CameraProject(cam,EntityX(tInfo\h),EntityY(tInfo\h),EntityZ(tInfo\h))
-					BmpfTxtC(UiProjectedX(),UiProjectedY()-30,"#"+tInfo\id+" "+dInfoName$(tInfo\typ),BMPF_TINY)
+					BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tInfo\id+" "+dInfoName$(tInfo\typ),BMPF_TINY)
 				EndIf
 				
 				;Info

@@ -51,7 +51,7 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	
 	;Image
 	SaveMapImage(mode$)
-	UiSetBuffer ImageBuffer(mapImage)
+	UISetBuffer ImageBuffer(mapImage)
 	LockBuffer ImageBuffer(mapImage)
 	For x=0 To 96-1
 		For y=0 To 72-1
@@ -62,7 +62,7 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 		Next
 	Next
 	UnlockBuffer ImageBuffer(mapImage)
-	UiSetBuffer BackBuffer()
+	UISetBuffer BackBuffer()
 	
 	;Password Header
 	Local pwkey=Rand(5,250)
@@ -99,7 +99,7 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	BmpfLoadscreen(s$(11),20)
 	h=TextureHeight(terTexColor)						;Colortexture Size
 	WriteInt(stream,h)
-	UiSetBuffer TextureBuffer(terTexColor)
+	UISetBuffer TextureBuffer(terTexColor)
 	LockBuffer TextureBuffer(terTexColor)
 	For x=0 To h-1
 		For y=0 To h-1
@@ -110,7 +110,7 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 		Next
 	Next
 	UnlockBuffer TextureBuffer(terTexColor)
-	UiSetBuffer BackBuffer()
+	UISetBuffer BackBuffer()
 	
 	;Heightmap
 	BmpfLoadscreen(s$(12),30)
@@ -125,7 +125,7 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	BmpfLoadscreen(s$(13),35)
 	For x=0 To h
 		For y=0 To h
-			WriteByte(stream,grassRgb(x,y,3))			;Gras? 1/0
+			WriteByte(stream,grassRGB(x,y,3))			;Gras? 1/0
 		Next
 	Next
 	
@@ -208,18 +208,18 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 			WriteInt(stream,tItem\count)									;Count
 			WriteByte(stream,tItem\parentClass)							;Parent Class
 			WriteByte(stream,tItem\parentMode)								;Parent Mode
-			WriteInt(stream,tItem\parentId)								;Parent ID
+			WriteInt(stream,tItem\parentID)								;Parent ID
 		Next
 	Else
 		c=0
 		For tItem.TItem=Each TItem
-			If tItem\parentClass<>CLASS_UNIT Or tItem\parentId<>1 Then
+			If tItem\parentClass<>CLASS_UNIT Or tItem\parentID<>1 Then
 				c=c+1
 			EndIf
 		Next
 		WriteInt(stream,c)													;Count
 		For tItem.TItem=Each TItem
-			If tItem\parentClass<>CLASS_UNIT Or tItem\parentId<>1 Then
+			If tItem\parentClass<>CLASS_UNIT Or tItem\parentID<>1 Then
 				WriteInt(stream,tItem\id)									;ID
 				If tfitem Then												;Typ
 					WriteShort(stream,tItem\typ)
@@ -234,7 +234,7 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 				WriteInt(stream,tItem\count)								;Count
 				WriteByte(stream,tItem\parentClass)						;Parent Class
 				WriteByte(stream,tItem\parentMode)							;Parent Mode
-				WriteInt(stream,tItem\parentId)							;Parent ID
+				WriteInt(stream,tItem\parentID)							;Parent ID
 			EndIf
 		Next		
 	EndIf
@@ -264,7 +264,7 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 		For TState.TState=Each TState
 			WriteByte(stream,TState\typ)									;Typ
 			WriteByte(stream,TState\parentClass)							;Parent Class
-			WriteInt(stream,TState\parentId)								;Parent ID
+			WriteInt(stream,TState\parentID)								;Parent ID
 			WriteFloat(stream,TState\x#)									;X
 			WriteFloat(stream,TState\y#)									;Y
 			WriteFloat(stream,TState\z#)									;Z
@@ -278,16 +278,16 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	Else
 		c=0
 		For TState.TState=Each TState
-			If TState\parentClass<>CLASS_UNIT Or TState\parentId<>1 Then
+			If TState\parentClass<>CLASS_UNIT Or TState\parentID<>1 Then
 				c=c+1
 			EndIf
 		Next
 		WriteInt(stream,c)													;Count
 		For TState.TState=Each TState
-			If TState\parentClass<>CLASS_UNIT Or TState\parentId<>1 Then
+			If TState\parentClass<>CLASS_UNIT Or TState\parentID<>1 Then
 				WriteByte(stream,TState\typ)								;Typ
 				WriteByte(stream,TState\parentClass)						;Parent Class
-				WriteInt(stream,TState\parentId)							;Parent ID
+				WriteInt(stream,TState\parentID)							;Parent ID
 				WriteFloat(stream,TState\x#)								;X
 				WriteFloat(stream,TState\y#)								;Y
 				WriteFloat(stream,TState\z#)								;Z
@@ -318,7 +318,7 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 		For tx.TX=Each TX
 			WriteByte(stream,tx\typ)										;Typ
 			WriteByte(stream,tx\parentClass)								;Parent Class
-			WriteInt(stream,tx\parentId)									;Parent ID
+			WriteInt(stream,tx\parentID)									;Parent ID
 			WriteInt(stream,tx\mode)										;Mode
 			If tx\mode=0 Then												;Key (dont save script keys)
 				WriteString(stream,"")
@@ -348,7 +348,7 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 			If ds=1 Then
 				WriteByte(stream,tx\typ)									;Typ
 				WriteByte(stream,tx\parentClass)							;Parent Class
-				WriteInt(stream,tx\parentId)								;Parent ID
+				WriteInt(stream,tx\parentID)								;Parent ID
 				WriteInt(stream,tx\mode)									;Mode
 				If tx\mode=0 Then											;Key (dont save script keys)
 					WriteString(stream,"")
@@ -415,7 +415,7 @@ Function SaveMapImage(mode$)
 	o1#=EntityPitch(cam)
 	o2#=EntityYaw(cam)
 	;Create Image
-	If mapImage<>0 Then UiFreeImage(mapImage)
+	If mapImage<>0 Then UIFreeImage(mapImage)
 	mapImage=CreateImage(setScrx,setScry)
 	;Get Previewimage Info
 	If mode$="map" Then
@@ -440,7 +440,7 @@ Function SaveMapImage(mode$)
 			HideEntity tInfo\h
 		Next
 	EndIf
-	If PostFxRenderToImage(mapImage)=False Then
+	If PostFXRenderToImage(mapImage)=False Then
 		RenderWorld()
 		GrabImage mapImage,0,0
 	EndIf
@@ -451,10 +451,10 @@ Function SaveMapImage(mode$)
 		If ImageWidth(pvimg)<>96 Or ImageHeight(pvimg)<>72 Then
 			ResizeImage pvimg,96,72
 		EndIf
-		UiSetBuffer ImageBuffer(mapImage)
-		UiDrawImage pvimg,0,0
-		UiSetBuffer BackBuffer()
-		UiFreeImage pvimg
+		UISetBuffer ImageBuffer(mapImage)
+		UIDrawImage pvimg,0,0
+		UISetBuffer BackBuffer()
+		UIFreeImage pvimg
 	EndIf
 	PositionEntity cam,ox#,oy#,oz#
 	RotateEntity cam,o1#,o2#,0
@@ -484,7 +484,7 @@ Function SaveMapExtensions(mode$="",sItems=1)
 		tx\mode=6
 		tx\key$="t"
 		tx\parentClass=TTimer\parentClass
-		tx\parentId=TTimer\parentId
+		tx\parentID=TTimer\parentID
 		start=gt-TTimer\start
 		If start<0 Then start=0
 		tx\value$=TTimer\typ+","+TTimer\duration+","+start+","+TTimer\mode
@@ -498,7 +498,7 @@ Function SaveMapExtensions(mode$="",sItems=1)
 			tx\key$="w/a"
 			tx\value$=tcUnit\playerWeapon
 			tx\parentClass=tcUnit\playerWeapon
-			tx\parentId=tcUnit\playerAmmo
+			tx\parentID=tcUnit\playerAmmo
 		EndIf
 	EndIf
 	;FRAPs (free rotation and position)
@@ -506,7 +506,7 @@ Function SaveMapExtensions(mode$="",sItems=1)
 		For c.TFrap=Each TFrap
 			If handle(TFrap)<>handle(c) Then
 				If TFrap\parentClass=c\parentClass Then
-					If TFrap\parentId=c\parentId Then
+					If TFrap\parentID=c\parentID Then
 						Delete c
 					EndIf
 				EndIf
@@ -518,7 +518,7 @@ Function SaveMapExtensions(mode$="",sItems=1)
 		tx\mode=6
 		tx\key$="f"
 		tx\parentClass=TFrap\parentClass
-		tx\parentId=TFrap\parentId
+		tx\parentID=TFrap\parentID
 		tx\value$=TFrap\y#+","+TFrap\pitch#+","+TFrap\roll#
 	Next
 	;Unit Path
@@ -527,7 +527,7 @@ Function SaveMapExtensions(mode$="",sItems=1)
 		tx\mode=6
 		tx\key$="u"
 		tx\parentClass=TUp\mode
-		tx\parentId=TUp\info
+		tx\parentID=TUp\info
 		tx\value$=TUp\unit
 	Next
 	;Freezes (i for ice)
@@ -537,7 +537,7 @@ Function SaveMapExtensions(mode$="",sItems=1)
 			tx\mode=6
 			tx\key$="i"
 			tx\parentClass=CLASS_UNIT
-			tx\parentId=tUnit\id
+			tx\parentID=tUnit\id
 		EndIf
 	Next
 	;3D Texts
@@ -548,7 +548,7 @@ Function SaveMapExtensions(mode$="",sItems=1)
 		tx\value$=T3D\txt$
 		tx\stuff$=T3D\typ+","+T3D\offset+","+T3D\range
 		tx\parentClass=T3D\class
-		tx\parentId=T3D\id
+		tx\parentID=T3D\id
 	Next
 	;Last Time
 	tx.TX=New TX

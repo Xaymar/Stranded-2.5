@@ -263,39 +263,39 @@ End Function
 
 ;### Make again what is sized to the screen
 Function RebuildScreenResources()
-	UiSetBuffer BackBuffer()
+	UISetBuffer BackBuffer()
 	HidePointer()
-	UiRenderResize()
+	UIRenderResize()
 	CreateScreenImages()
 	;Post processing (motion blur, dive wobble)
-	PostFxSetup()
+	PostFXSetup()
 	;Lens flares
 	LayoutLensflares()
 	;Interface positions
-	UpdateUiLayout()
-	UiSetBuffer BackBuffer()
+	UpdateUILayout()
+	UISetBuffer BackBuffer()
 End Function
 
 
 ;### Images as wide or as high as the screen in interface pixels (window borders, sidebar)
 Function CreateScreenImages()
 	Local buffer=GraphicsBuffer()
-	If gfxBorder(3)<>0 Then UiFreeImage gfxBorder(3)
+	If gfxBorder(3)<>0 Then UIFreeImage gfxBorder(3)
 	gfxBorder(3)=CreateImage(uiWidth,16)
-	UiSetBuffer ImageBuffer(gfxBorder(3))
+	UISetBuffer ImageBuffer(gfxBorder(3))
 	TileBlock gfxBorder(1)
-	UiMaskImage gfxBorder(3),255,0,255
-	If gfxBorder(4)<>0 Then UiFreeImage gfxBorder(4)
+	UIMaskImage gfxBorder(3),255,0,255
+	If gfxBorder(4)<>0 Then UIFreeImage gfxBorder(4)
 	gfxBorder(4)=CreateImage(16,uiHeight)
-	UiSetBuffer ImageBuffer(gfxBorder(4))
+	UISetBuffer ImageBuffer(gfxBorder(4))
 	TileBlock gfxBorder(2)
-	UiMaskImage gfxBorder(4),255,0,255
-	If gfxSidebar<>0 Then UiFreeImage gfxSidebar
+	UIMaskImage gfxBorder(4),255,0,255
+	If gfxSidebar<>0 Then UIFreeImage gfxSidebar
 	gfxSidebar=CreateImage(210,uiHeight)
-	UiSetBuffer ImageBuffer(gfxSidebar)
+	UISetBuffer ImageBuffer(gfxSidebar)
 	TileBlock gfxBg(1)
-	UiColor 255,0,255:UiRect 202,0,8,uiHeight,1
-	UiDrawImage gfxBorder(4),194,0
-	UiMaskImage gfxSidebar,255,0,255
-	UiSetBuffer buffer
+	UIColor 255,0,255:UIRect 202,0,8,uiHeight,1
+	UIDrawImage gfxBorder(4),194,0
+	UIMaskImage gfxSidebar,255,0,255
+	UISetBuffer buffer
 End Function

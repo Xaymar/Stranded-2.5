@@ -5,7 +5,7 @@
 ;################################################# Functions
 
 ;Get IP out of String (Advanced with Deriving)
-Function UdpIp(ip$)
+Function UDPIP(ip$)
 	;Local
 	If Lower(ip$)="local" Then
 		ip$="127.0.0.1"
@@ -55,7 +55,7 @@ End Function
 
 
 ;IP String to Int
-Function UdpInt(ip$)
+Function UDPInt(ip$)
 	a1=Int(left(ip$,Instr(ip$,".")-1)):ip$=right(ip$,Len(ip$)-Instr(ip$,"."))
 	a2=Int(left(ip$,Instr(ip$,".")-1)):ip$=right(ip$,Len(ip$)-Instr(ip$,"."))
 	a3=Int(left(ip$,Instr(ip$,".")-1)):ip$=right(ip$,Len(ip$)-Instr(ip$,"."))
@@ -65,12 +65,12 @@ End Function
 
 
 ;Get own IP from the U.S.G.N. (Unreal Software Gaming Network)
-Function UdpGetip()
+Function UDPGetip()
 	tcps=OpenTCPStream("usgn.unrealsoftware.de",80)
 	If tcps<>0 Then
 		WriteLine tcps,"GET http://usgn.unrealsoftware.de/getip.php"
 		in$=ReadLine(tcps)
-		udpIp=UdpIp(in$)
+		udpIP=UDPIP(in$)
 		CloseTCPStream(tcps)
 		Return 1
 	EndIf
@@ -79,48 +79,48 @@ End Function
 
 
 ;Clear
-Function UdpClear()
+Function UDPClear()
 	;Connection
 	If udp<>0 Then
 		CloseUDPStream(udp)
 		udp=0
 	EndIf
 	udpPort=0
-	udpIp=0
+	udpIP=0
 	;Connections
-	For TUdpCon.TUdpCon=Each TUdpCon
-		Delete TUdpCon
+	For TUDPCon.TUDPCon=Each TUDPCon
+		Delete TUDPCon
 	Next
 	;Packet Queues
-	For TUdpIpq.TUdpIpq=Each TUdpIpq
-		FreeBank TUdpIpq\db
-		Delete TUdpIpq
+	For TUDPIpq.TUDPIpq=Each TUDPIpq
+		FreeBank TUDPIpq\db
+		Delete TUDPIpq
 	Next
-	For TUdpSpq.TUdpSpq=Each TUdpSpq
-		FreeBank TUdpSpq\db
-		Delete TUdpSpq
+	For TUDPSpq.TUDPSpq=Each TUDPSpq
+		FreeBank TUDPSpq\db
+		Delete TUDPSpq
 	Next
 	;Messages
-	For TUdpMsg.TUdpMsg=Each TUdpMsg
-		FreeBank TUdpMsg\db
-		Delete TUdpMsg
+	For TUDPMsg.TUDPMsg=Each TUDPMsg
+		FreeBank TUDPMsg\db
+		Delete TUDPMsg
 	Next
 	;CESTs
-	For TUdpCest.TUdpCest=Each TUdpCest
-		Delete TUdpCest
+	For TUDPCest.TUDPCest=Each TUDPCest
+		Delete TUDPCest
 	Next
 	;Resends
-	For TUdpResend.TUdpResend=Each TUdpResend
-		FreeBank TUdpResend\db
-		Delete TUdpResend
+	For TUDPResend.TUDPResend=Each TUDPResend
+		FreeBank TUDPResend\db
+		Delete TUDPResend
 	Next
 End Function
 
 
 ;Setup
-Function UdpSetup(port=0)
+Function UDPSetup(port=0)
 	;Clear
-	UdpClear()
+	UDPClear()
 	;Connection
 	udp=CreateUDPStream(port)
 	If udp=0 Then Return 0
@@ -130,7 +130,7 @@ End Function
 
 
 ;Join
-Function UdpJoin(ip,port,timeout=10000,rate=500)
+Function UDPJoin(ip,port,timeout=10000,rate=500)
 	lastsend=0
 	start=MilliSecs()
 	While MilliSecs()-start<timeout
@@ -147,16 +147,16 @@ Function UdpJoin(ip,port,timeout=10000,rate=500)
 				Select id
 					;Okay
 					Case UDP_CEST_ACK,UDP_CEST_EXISTS
-						For TUdpCon.TUdpCon=Each TUdpCon
-							If TUdpCon\ip=fip Then
-								If TUdpCon\port=fport Then
-									Delete TUdpCon
+						For TUDPCon.TUDPCon=Each TUDPCon
+							If TUDPCon\ip=fip Then
+								If TUDPCon\port=fport Then
+									Delete TUDPCon
 								EndIf
 							EndIf
 						Next
 						;Connection Setup
-						TUdpCon.TUdpCon=New TUdpCon
-						UdpConSetup(TUdpCon,fip,fport)
+						TUDPCon.TUDPCon=New TUDPCon
+						UDPConSetup(TUDPCon,fip,fport)
 						;Host Setup
 						udpHostip=fip
 						udpHostport=fport
@@ -183,7 +183,7 @@ End Function
 
 
 ;Connection Setup
-Function UdpConSetup(con.TUdpCon,ip,port)
+Function UDPConSetup(con.TUDPCon,ip,port)
 	;Address
 	con\ip=ip
 	con\port=port
@@ -198,75 +198,75 @@ End Function
 
 
 ;Connection Delete
-Function UdpConDelete(con.TUdpCon)
+Function UDPConDelete(con.TUDPCon)
 	;Delete
 	Delete con
 End Function
 
 
 ;Update
-Function UdpUpdate()
+Function UDPUpdate()
 	;Timer
 	udpMs=MilliSecs()
 	
 	;Process queued Packets and Update Connections
-	UdpProcessQueued()
+	UDPProcessQueued()
 	
 	;Get new Packets or cest Messages
-	UdpGet()
+	UDPGet()
 	
 	;Assemble Messages to Packets
-	For TUdpMsg.TUdpMsg=Each TUdpMsg
+	For TUDPMsg.TUDPMsg=Each TUDPMsg
 		packetexists=0
 		;Add to existing, unsended Packet
-		For TUdpSpq.TUdpSpq=Each TUdpSpq
-			If TUdpSpq\sended=0 Then
-				If TUdpSpq\ip=TUdpMsg\ip Then
-					If TUdpSpq\port=TUdpMsg\port Then
+		For TUDPSpq.TUDPSpq=Each TUDPSpq
+			If TUDPSpq\sended=0 Then
+				If TUDPSpq\ip=TUDPMsg\ip Then
+					If TUDPSpq\port=TUDPMsg\port Then
 						packetexists=1
-						size=BankSize(TUdpMsg\db)
-						oldsize=BankSize(TUdpSpq\db)
+						size=BankSize(TUDPMsg\db)
+						oldsize=BankSize(TUDPSpq\db)
 						;Add System Messages at Beginning
-						If TUdpMsg\system=1 Then
-							ResizeBank TUdpSpq\db,oldsize+size
-							CopyBank TUdpSpq\db,0,TUdpSpq\db,size,oldsize
-							CopyBank TUdpMsg\db,0,TUdpSpq\db,0,size
+						If TUDPMsg\system=1 Then
+							ResizeBank TUDPSpq\db,oldsize+size
+							CopyBank TUDPSpq\db,0,TUDPSpq\db,size,oldsize
+							CopyBank TUDPMsg\db,0,TUDPSpq\db,0,size
 						;Add Normal Messages at End
 						Else
-							ResizeBank TUdpSpq\db,oldsize+size
-							CopyBank TUdpMsg\db,0,TUdpSpq\db,oldsize,size
+							ResizeBank TUDPSpq\db,oldsize+size
+							CopyBank TUDPMsg\db,0,TUDPSpq\db,oldsize,size
 						EndIf
-						If TUdpMsg\reliable=1 Then TUdpSpq\reliable=1
+						If TUDPMsg\reliable=1 Then TUDPSpq\reliable=1
 					EndIf
 				EndIf
 			EndIf
 		Next
 		;Create new Packet
 		If packetexists=0 Then
-			TUdpSpq.TUdpSpq=New TUdpSpq
-			TUdpSpq\ip=TUdpMsg\ip
-			TUdpSpq\port=TUdpMsg\port
-			size=BankSize(TUdpMsg\db)
-			TUdpSpq\db=CreateBank(size)
-			CopyBank TUdpMsg\db,0,TUdpSpq\db,0,size
-			TUdpSpq\reliable=TUdpMsg\reliable
-			TUdpSpq\time=udpMs
+			TUDPSpq.TUDPSpq=New TUDPSpq
+			TUDPSpq\ip=TUDPMsg\ip
+			TUDPSpq\port=TUDPMsg\port
+			size=BankSize(TUDPMsg\db)
+			TUDPSpq\db=CreateBank(size)
+			CopyBank TUDPMsg\db,0,TUDPSpq\db,0,size
+			TUDPSpq\reliable=TUDPMsg\reliable
+			TUDPSpq\time=udpMs
 		EndIf
 		;Delete Message
-		FreeBank TUdpMsg\db
-		Delete TUdpMsg
+		FreeBank TUDPMsg\db
+		Delete TUDPMsg
 	Next
 	
 	;Send Stuff (in an interval of udp_sendrate millisecs)
 	If udpMs-udpSendtimer>=udpSendrate Then
 		udpSendtimer=udpMs
-		For TUdpSpq.TUdpSpq=Each TUdpSpq
-			If TUdpSpq\sended=0 Then
+		For TUDPSpq.TUDPSpq=Each TUDPSpq
+			If TUDPSpq\sended=0 Then
 				;Find Connection
 				foundcon=0
-				For TUdpCon.TUdpCon=Each TUdpCon
-					If TUdpCon\ip=TUdpSpq\ip Then
-						If TUdpCon\port=TUdpSpq\port Then
+				For TUDPCon.TUDPCon=Each TUDPCon
+					If TUDPCon\ip=TUDPSpq\ip Then
+						If TUDPCon\port=TUDPSpq\port Then
 							foundcon=1
 							Exit
 						EndIf
@@ -275,70 +275,70 @@ Function UdpUpdate()
 				;Create New Connection
 				If foundcon=0 Then
 					;Connection Setup
-					TUdpCon.TUdpCon=New TUdpCon
-					UdpConSetup(TUdpCon,TUdpSpq\ip,TUdpSpq\port)
+					TUDPCon.TUDPCon=New TUDPCon
+					UDPConSetup(TUDPCon,TUDPSpq\ip,TUDPSpq\port)
 				EndIf
 				;Reliable Send ID
 				reliableid=0
-				If TUdpSpq\reliable=1 Then
-					TUdpCon\sid=TUdpCon\sid+2
-					If TUdpCon\sid>UDP_WIN_LIMIT Then
-						TUdpCon\sid=0
+				If TUDPSpq\reliable=1 Then
+					TUDPCon\sid=TUDPCon\sid+2
+					If TUDPCon\sid>UDP_WIN_LIMIT Then
+						TUDPCon\sid=0
 					EndIf
-					reliableid=TUdpCon\sid
+					reliableid=TUDPCon\sid
 				Else
-					reliableid=TUdpCon\sid+1
+					reliableid=TUDPCon\sid+1
 				EndIf
 				;Send
 				WriteShort udp,reliableid
-				size=BankSize(TUdpSpq\db)
+				size=BankSize(TUDPSpq\db)
 				For i=0 To size-1
 					If UDP_ENCR=0 Then
-						WriteByte udp,PeekByte(TUdpSpq\db,i)
+						WriteByte udp,PeekByte(TUDPSpq\db,i)
 					Else
-						byte=PeekByte(TUdpSpq\db,i)
+						byte=PeekByte(TUDPSpq\db,i)
 						byte=byte Xor UDP_ENCRK
 						WriteByte udp,byte
 					EndIf
 				Next
-				SendUDPMsg udp,TUdpCon\ip,TUdpCon\port
+				SendUDPMsg udp,TUDPCon\ip,TUDPCon\port
 				;Sended!
-				TUdpSpq\sended=1
-				TUdpSpq\id=TUdpCon\sid
+				TUDPSpq\sended=1
+				TUDPSpq\id=TUDPCon\sid
 				;Delete when unreliable
-				If TUdpSpq\reliable=0 Then
-					FreeBank TUdpSpq\db
-					Delete TUdpSpq
+				If TUDPSpq\reliable=0 Then
+					FreeBank TUDPSpq\db
+					Delete TUDPSpq
 				EndIf
 			EndIf
 		Next
 		
 		;Send Connection Establishing Answers
-		For TUdpCest.TUdpCest=Each TUdpCest
-			WriteByte udp,TUdpCest\msg
-			SendUDPMsg udp,TUdpCest\ip,TUdpCest\port
+		For TUDPCest.TUDPCest=Each TUDPCest
+			WriteByte udp,TUDPCest\msg
+			SendUDPMsg udp,TUDPCest\ip,TUDPCest\port
 			;DebugLog "UDP: Send CEST Answer "+Tudp_cest\msg+" to "+DottedIP(Tudp_cest\ip)+":"+Tudp_cest\port
-			Delete TUdpCest
+			Delete TUDPCest
 		Next
 		
 		;Send Resend
-		For TUdpResend.TUdpResend=Each TUdpResend
+		For TUDPResend.TUDPResend=Each TUDPResend
 			;Send
-			WriteShort udp,TUdpResend\id
-			size=BankSize(TUdpResend\db)
+			WriteShort udp,TUDPResend\id
+			size=BankSize(TUDPResend\db)
 			For i=0 To size-1
 				If UDP_ENCR=0 Then
-					WriteByte udp,PeekByte(TUdpResend\db,i)
+					WriteByte udp,PeekByte(TUDPResend\db,i)
 				Else
-					byte=PeekByte(TUdpResend\db,i)
+					byte=PeekByte(TUDPResend\db,i)
 					byte=byte Xor UDP_ENCRK
 					WriteByte udp,byte
 				EndIf
 			Next
-			SendUDPMsg udp,TUdpResend\ip,TUdpResend\port
+			SendUDPMsg udp,TUDPResend\ip,TUDPResend\port
 			;Free
-			FreeBank TUdpResend\db
-			Delete TUdpResend
+			FreeBank TUDPResend\db
+			Delete TUDPResend
 		Next
 	EndIf
 	
@@ -346,7 +346,7 @@ End Function
 
 
 ;Get
-Function UdpGet()
+Function UDPGet()
 	;Read Everything!
 	While RecvUDPMsg(udp)
 		avail=ReadAvail(udp)
@@ -371,33 +371,33 @@ Function UdpGet()
 						;Is Host
 						If udpHost=1
 							foundcon=0
-							For TUdpCon.TUdpCon=Each TUdpCon
-								If TUdpCon\ip=fip Then
-									If TUdpCon\port=fport Then
+							For TUDPCon.TUDPCon=Each TUDPCon
+								If TUDPCon\ip=fip Then
+									If TUDPCon\port=fport Then
 										foundcon=1
 										Exit
 									EndIf
 								EndIf
 							Next
-							TUdpCest.TUdpCest=New TUdpCest
-							TUdpCest\ip=fip
-							TUdpCest\port=fport
+							TUDPCest.TUDPCest=New TUDPCest
+							TUDPCest\ip=fip
+							TUDPCest\port=fport
 							;Connection already exists
 							If foundcon=1 Then
-								TUdpCest\msg=UDP_CEST_EXISTS
+								TUDPCest\msg=UDP_CEST_EXISTS
 							;Acknowledgment
 							Else
-								TUdpCest\msg=UDP_CEST_ACK
+								TUDPCest\msg=UDP_CEST_ACK
 								;Connection Setup
-								TUdpCon.TUdpCon=New TUdpCon
-								UdpConSetup(TUdpCon,fip,fport)
+								TUDPCon.TUDPCon=New TUDPCon
+								UDPConSetup(TUDPCon,fip,fport)
 							EndIf
 						;No Host
 						Else
-							TUdpCest.TUdpCest=New TUdpCest
-							TUdpCest\ip=fip
-							TUdpCest\port=fport
-							TUdpCest\msg=UDP_CEST_NOHOST
+							TUDPCest.TUDPCest=New TUDPCest
+							TUDPCest\ip=fip
+							TUDPCest\port=fport
+							TUDPCest\msg=UDP_CEST_NOHOST
 						EndIf
 						
 					;Server Info Request
@@ -426,22 +426,22 @@ Function UdpGet()
 				
 				;Valid Connection?
 				foundcon=0
-				For TUdpCon.TUdpCon=Each TUdpCon
-					If TUdpCon\ip=fip Then
-						If TUdpCon\port=fport Then
+				For TUDPCon.TUDPCon=Each TUDPCon
+					If TUDPCon\ip=fip Then
+						If TUDPCon\port=fport Then
 							
 							;Update Connection Last Action
-							TUdpCon\lastaction=udpMs
+							TUDPCon\lastaction=udpMs
 							
 							;ID
 							id=ReadShort(udp)
 							
 							;Packet exists? -> Ignore
 							foundpacket=0
-							For TUdpIpq.TUdpIpq=Each TUdpIpq
-								If TUdpIpq\ip=fip Then
-									If TUdpIpq\port=fport Then
-										If TUdpIpq\id=id Then
+							For TUDPIpq.TUDPIpq=Each TUDPIpq
+								If TUDPIpq\ip=fip Then
+									If TUDPIpq\port=fport Then
+										If TUDPIpq\id=id Then
 											foundpacket=1
 											Exit
 										EndIf
@@ -450,32 +450,32 @@ Function UdpGet()
 							Next
 							;Packet doesn't exist -> put in Queue
 							If foundpacket=0 Then
-								TUdpIpq.TUdpIpq=New TUdpIpq
-								TUdpIpq\ip=fip
-								TUdpIpq\port=fport
-								TUdpIpq\id=id
-								TUdpIpq\time=udpMs
+								TUDPIpq.TUDPIpq=New TUDPIpq
+								TUDPIpq\ip=fip
+								TUDPIpq\port=fport
+								TUDPIpq\id=id
+								TUDPIpq\time=udpMs
 								;Reliable?
-								If id Mod 2=0 Then TUdpIpq\reliable=1								
+								If id Mod 2=0 Then TUDPIpq\reliable=1								
 								;System?
 								inbyte=ReadByte(udp)
 								If UDP_ENCR=1 Then inbyte=inbyte Xor UDP_ENCRK
-								If inbyte>=UDP_SYS Then TUdpIpq\system=1
+								If inbyte>=UDP_SYS Then TUDPIpq\system=1
 								;Data
-								TUdpIpq\db=CreateBank(avail-2)
-								PokeByte(TUdpIpq\db,0,inbyte)
+								TUDPIpq\db=CreateBank(avail-2)
+								PokeByte(TUDPIpq\db,0,inbyte)
 								For i=1 To (avail-3)
 									inbyte=ReadByte(udp)
 									If UDP_ENCR=0 Then
-										PokeByte(TUdpIpq\db,i,inbyte)
+										PokeByte(TUDPIpq\db,i,inbyte)
 									Else
 										inbyte=inbyte Xor UDP_ENCRK
-										PokeByte(TUdpIpq\db,i,inbyte)
+										PokeByte(TUDPIpq\db,i,inbyte)
 									EndIf
 								Next
 								;Process System Messages immediately
-								If TUdpIpq\system=1 Then
-									UdpSystem(TUdpIpq)
+								If TUDPIpq\system=1 Then
+									UDPSystem(TUDPIpq)
 								EndIf	
 							EndIf	
 							
@@ -516,7 +516,7 @@ End Function
 
 
 ;Process System Messages in Packet (and remove them!)
-Function UdpSystem(in.TUdpIpq)
+Function UDPSystem(in.TUDPIpq)
 	size=BankSize(in\db)
 	For i=0 To size-1
 		msgid=PeekByte(in\db,i)
@@ -535,30 +535,30 @@ Function UdpSystem(in.TUdpIpq)
 					highest=0
 					
 					;Resend and Dump
-					For TUdpSpq.TUdpSpq=Each TUdpSpq
-						If TUdpSpq\ip=in\ip Then
-							If TUdpSpq\port=in\port Then
-								If TUdpSpq\sended=1 Then
+					For TUDPSpq.TUDPSpq=Each TUDPSpq
+						If TUDPSpq\ip=in\ip Then
+							If TUDPSpq\port=in\port Then
+								If TUDPSpq\sended=1 Then
 									;Dump implicit acknowledged Messages
-									If UdpWindowing(id-1,TUdpSpq\id)=0 Then
+									If UDPWindowing(id-1,TUDPSpq\id)=0 Then
 										
-										If TUdpSpq\id<lowest Then lowest=TUdpSpq\id
-										If TUdpSpq\id>highest Then highest=TUdpSpq\id
+										If TUDPSpq\id<lowest Then lowest=TUDPSpq\id
+										If TUDPSpq\id>highest Then highest=TUDPSpq\id
 										
-										DebugLog "discard "+TUdpSpq\id
+										DebugLog "discard "+TUDPSpq\id
 										
-										FreeBank TUdpSpq\db
-										Delete TUdpSpq
+										FreeBank TUDPSpq\db
+										Delete TUDPSpq
 										
 									;Resend requested Message
-									ElseIf TUdpSpq\id=id Then
-										TUdpResend.TUdpResend=New TUdpResend
-										TUdpResend\ip=TUdpSpq\ip
-										TUdpResend\port=TUdpSpq\port
-										TUdpResend\id=id
-										size=BankSize(TUdpSpq\db)
-										TUdpResend\db=CreateBank(size)
-										CopyBank TUdpSpq\db,0,TUdpResend\db,0,size
+									ElseIf TUDPSpq\id=id Then
+										TUDPResend.TUDPResend=New TUDPResend
+										TUDPResend\ip=TUDPSpq\ip
+										TUDPResend\port=TUDPSpq\port
+										TUDPResend\id=id
+										size=BankSize(TUDPSpq\db)
+										TUDPResend\db=CreateBank(size)
+										CopyBank TUDPSpq\db,0,TUDPResend\db,0,size
 									EndIf
 								EndIf
 							EndIf
@@ -576,19 +576,19 @@ Function UdpSystem(in.TUdpIpq)
 					highest=0
 					
 					;Dump acknowledged Messages
-					For TUdpSpq.TUdpSpq=Each TUdpSpq
-						If TUdpSpq\ip=in\ip Then
-							If TUdpSpq\port=in\port Then
-								If TUdpSpq\sended=1 Then
-									If UdpWindowing(id,TUdpSpq\id)=0 Then
+					For TUDPSpq.TUDPSpq=Each TUDPSpq
+						If TUDPSpq\ip=in\ip Then
+							If TUDPSpq\port=in\port Then
+								If TUDPSpq\sended=1 Then
+									If UDPWindowing(id,TUDPSpq\id)=0 Then
 										
-										If TUdpSpq\id<lowest Then lowest=TUdpSpq\id
-										If TUdpSpq\id>highest Then highest=TUdpSpq\id
+										If TUDPSpq\id<lowest Then lowest=TUDPSpq\id
+										If TUDPSpq\id>highest Then highest=TUDPSpq\id
 										
-										DebugLog "discard "+TUdpSpq\id
+										DebugLog "discard "+TUDPSpq\id
 										
-										FreeBank TUdpSpq\db
-										Delete TUdpSpq
+										FreeBank TUDPSpq\db
+										Delete TUDPSpq
 										
 									EndIf
 								EndIf
@@ -621,18 +621,18 @@ End Function
 
 
 ;Process queued Packets
-Function UdpProcessQueued()
-	Local lo.TUdpIpq
+Function UDPProcessQueued()
+	Local lo.TUDPIpq
 	;Check all Connections
-	For TUdpCon.TUdpCon=Each TUdpCon
-		ip=TUdpCon\ip
-		port=TUdpCon\port
+	For TUDPCon.TUDPCon=Each TUDPCon
+		ip=TUDPCon\ip
+		port=TUDPCon\port
 		c=0
 		;Count
-		For TUdpIpq.TUdpIpq=Each TUdpIpq
-			If TUdpIpq\ip=ip Then
-				If TUdpIpq\port=port Then
-					TUdpIpq\checked=0
+		For TUDPIpq.TUDPIpq=Each TUDPIpq
+			If TUDPIpq\ip=ip Then
+				If TUDPIpq\port=port Then
+					TUDPIpq\checked=0
 					c=c+1
 				EndIf
 			EndIf
@@ -642,17 +642,17 @@ Function UdpProcessQueued()
 			For i=1 To c
 				lowest=-1
 				;Find Lowest of unchecked
-				For TUdpIpq.TUdpIpq=Each TUdpIpq
-					If TUdpIpq\ip=ip Then
-						If TUdpIpq\port=port Then
-							If TUdpIpq\checked=0 Then
+				For TUDPIpq.TUDPIpq=Each TUDPIpq
+					If TUDPIpq\ip=ip Then
+						If TUDPIpq\port=port Then
+							If TUDPIpq\checked=0 Then
 								If lowest=-1 Then
-									lowest=TUdpIpq\id
-									lo.TUdpIpq=TUdpIpq
+									lowest=TUDPIpq\id
+									lo.TUDPIpq=TUDPIpq
 								Else
-									If TUdpIpq\id<lowest Then
-										lowest=TUdpIpq\id
-										lo.TUdpIpq=TUdpIpq
+									If TUDPIpq\id<lowest Then
+										lowest=TUDPIpq\id
+										lo.TUDPIpq=TUDPIpq
 									EndIf
 								EndIf
 							EndIf
@@ -668,12 +668,12 @@ Function UdpProcessQueued()
 				;Reliable Packet
 				If lo\reliable=1 Then
 					;Process
-					If lo\id=TUdpCon\iid Then
-						UdpProcess(lo)
-						TUdpCon\iid=TUdpCon\iid+2
-						If TUdpCon\iid>UDP_WIN_LIMIT Then
-							TUdpCon\iid=2
-							For old.TUdpIpq=Each TUdpIpq
+					If lo\id=TUDPCon\iid Then
+						UDPProcess(lo)
+						TUDPCon\iid=TUDPCon\iid+2
+						If TUDPCon\iid>UDP_WIN_LIMIT Then
+							TUDPCon\iid=2
+							For old.TUDPIpq=Each TUDPIpq
 								If old\ip=ip Then
 									If old\port=port Then
 										If old\id>UDP_WIN_LIMIT/2 Then
@@ -686,23 +686,23 @@ Function UdpProcessQueued()
 						EndIf
 						FreeBank lo\db
 						Delete lo
-						TUdpCon\resend=0
+						TUDPCon\resend=0
 					;Discard
-					ElseIf lo\id<TUdpCon\iid Then
+					ElseIf lo\id<TUDPCon\iid Then
 						FreeBank lo\db
 						Delete lo
 					;Request Missing Packet(s)
 					Else
-						If TUdpCon\resend=0 Then
-							TUdpCon\resend=udpMs+udpRequest
-							DebugLog "request "+TUdpCon\iid
+						If TUDPCon\resend=0 Then
+							TUDPCon\resend=udpMs+udpRequest
+							DebugLog "request "+TUDPCon\iid
 						EndIf
 						Exit
 					EndIf
 				;Unreliable Packet
 				Else
 					ConAdd("process unreliable packet")
-					UdpProcess(lo)
+					UDPProcess(lo)
 					FreeBank lo\db
 					Delete lo
 					;Process
@@ -725,22 +725,22 @@ Function UdpProcessQueued()
 			Next
 		EndIf
 		;Connection Timeout
-		If udpMs-TUdpCon\lastaction>=udpTimeout Then
-			UdpConDelete(TUdpCon)
+		If udpMs-TUDPCon\lastaction>=udpTimeout Then
+			UDPConDelete(TUDPCon)
 		Else
 			;Send Acknowledgements
-			If TUdpCon\resend=0 Then
-				If udpMs-TUdpCon\ack>=udpAck Then
-					TUdpCon\ack=udpMs
-					UdpSend(TUdpCon\ip,TUdpCon\port,UDP_SYS_ACK,0)
-					UdpWShort(TUdpCon\iid)
+			If TUDPCon\resend=0 Then
+				If udpMs-TUDPCon\ack>=udpAck Then
+					TUDPCon\ack=udpMs
+					UDPSend(TUDPCon\ip,TUDPCon\port,UDP_SYS_ACK,0)
+					UDPWShort(TUDPCon\iid)
 				EndIf
 			;Request Missed Packet
 			Else
-				If udpMs-TUdpCon\resend>=0 Then
-					TUdpCon\resend=udpMs+udpRerequest
-					UdpSend(TUdpCon\ip,TUdpCon\port,UDP_SYS_REQ,0)
-					UdpWShort(TUdpCon\iid)
+				If udpMs-TUDPCon\resend>=0 Then
+					TUDPCon\resend=udpMs+udpRerequest
+					UDPSend(TUDPCon\ip,TUDPCon\port,UDP_SYS_REQ,0)
+					UDPWShort(TUDPCon\iid)
 				EndIf
 			EndIf
 		EndIf
@@ -749,7 +749,7 @@ End Function
 
 
 ;Windowing - delete old Messages
-Function UdpWindowing(id1,id2)
+Function UDPWindowing(id1,id2)
 	If id2=-1 Then Return 1
 	;Check at End
 	If id1>=UDP_WIN_LIMIT-UDP_WIN_RANGE Then

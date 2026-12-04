@@ -81,8 +81,8 @@ Function FocusDraw()
 				BmpfTxtC(uiWidth/2,35,sm$(178))
 				x=uiWidth/2-51:y=55
 				perc=Float(Float(gt-pcGt)/Float(gameDigtime))*100.
-				UiDrawBlock gfxIfBarback,x,y
-				UiDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
+				UIDrawBlock gfxIfBarback,x,y
+				UIDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
 				If inT500Go Then sfx sfxDig
 				If (gt-pcGt)>=gameDigtime Then
 					pcTyp=0:inFocus=0
@@ -94,8 +94,8 @@ Function FocusDraw()
 				BmpfTxtC(uiWidth/2,35,sm$(179))
 				x=uiWidth/2-51:y=55
 				perc=Float(Float(gt-pcGt)/Float(gameFishtime))*100.
-				UiDrawBlock gfxIfBarback,x,y
-				UiDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
+				UIDrawBlock gfxIfBarback,x,y
+				UIDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
 				If (gt-pcGt)>=gameFishtime Then
 					pcTyp=0:inFocus=0
 					GameFish()
@@ -106,8 +106,8 @@ Function FocusDraw()
 				BmpfTxtC(uiWidth/2,35,inPcCustom$)
 				x=uiWidth/2-51:y=55
 				perc=Float(Float(gt-pcGt)/Float(inPcCustomt))*100.
-				UiDrawBlock gfxIfBarback,x,y
-				UiDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
+				UIDrawBlock gfxIfBarback,x,y
+				UIDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
 				If (gt-pcGt)>=inPcCustomt Then
 					;Quit Process
 					pcTyp=0
@@ -115,7 +115,7 @@ Function FocusDraw()
 					;Return to Menu
 					If inPcMenu<>0 Then
 						mMenu=inPcMenu
-						UiMoveMouse(inPcMenuX,inPcMenuY)
+						UIMoveMouse(inPcMenuX,inPcMenuY)
 						inPcMenu=0
 					EndIf
 					;Event

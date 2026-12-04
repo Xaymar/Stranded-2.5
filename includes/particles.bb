@@ -805,7 +805,7 @@ Function PUpdate()
 				ScaleSprite tp\h,tp\size#,tp\fy#
 				tp\a#=tp\a#-((0.02*tp\fx#)*f#*tp\fz#)
 				EntityAlpha tp\h,tp\a#
-				If tp\parentId>0 Then PToparent(tp)
+				If tp\parentID>0 Then PToparent(tp)
 				If tp\a#<0.0 Or tp\size#<0.0 Then
 					FreeEntity tp\h
 					Delete tp
@@ -936,8 +936,8 @@ Function PUpdate()
 			
 			;-1 Black Rect
 			Case P2_D_BLACKRECT
-				UiColor 0,0,0
-				UiRect tp\x#,tp\y#,tp\a#,tp\a#,1
+				UIColor 0,0,0
+				UIRect tp\x#,tp\y#,tp\a#,tp\a#,1
 				tp\x#=tp\x#+1.*f#
 				tp\y#=tp\y#+1.*f#
 				tp\a#=tp\a#-2.*f#
@@ -948,7 +948,7 @@ Function PUpdate()
 			;-2 Itemcollect
 			Case P2_D_ITEM
 				If dItemIconh(Int(tp\a#))<>0 Then
-					UiDrawImage dItemIconh(Int(tp\a#)),tp\x#,tp\y#
+					UIDrawImage dItemIconh(Int(tp\a#)),tp\x#,tp\y#
 				EndIf
 				tp\fy#=tp\fy#+(1.*f#)
 				tp\fx#=tp\fx#*damping#
@@ -1040,8 +1040,8 @@ Function PUpdate2D()
 				
 				;-1 Black Rect
 				Case P2_D_BLACKRECT
-					UiColor 0,0,0
-					UiRect tp\x#,tp\y#,tp\a#,tp\a#,1
+					UIColor 0,0,0
+					UIRect tp\x#,tp\y#,tp\a#,tp\a#,1
 					tp\x#=tp\x#+1.*f#
 					tp\y#=tp\y#+1.*f#
 					tp\a#=tp\a#-2.*f#
@@ -1052,7 +1052,7 @@ Function PUpdate2D()
 				;-2 Itemcollect
 				Case P2_D_ITEM
 					If dItemIconh(Int(tp\a#))<>0 Then
-						UiDrawImage dItemIconh(Int(tp\a#)),tp\x#,tp\y#
+						UIDrawImage dItemIconh(Int(tp\a#)),tp\x#,tp\y#
 					EndIf
 					tp\fy#=tp\fy#+(1.*f#)
 					tp\fx#=tp\fx#*damping#
@@ -1174,7 +1174,7 @@ Function PPixelizeeat(rx,ry,img,er=0,eg=1,eb=0)
 	Local r,g,b,rgb,f
 	w=ImageWidth(img)-1
 	h=ImageHeight(img)-1
-	UiSetBuffer ImageBuffer(img)
+	UISetBuffer ImageBuffer(img)
 	LockBuffer ImageBuffer(img)
 	For x=0 To w Step 2
 		For y=0 To h Step 2
@@ -1206,7 +1206,7 @@ Function PPixelizeeat(rx,ry,img,er=0,eg=1,eb=0)
 		Next
 	Next
 	UnlockBuffer ImageBuffer(img)
-	UiSetBuffer BackBuffer()
+	UISetBuffer BackBuffer()
 End Function
 
 
@@ -1231,7 +1231,7 @@ Function PExplosion(x#,y#,z#,size#)
 		EndIf
 	Next
 	;SFX
-	Sfx3D(x#,y#,z#,sfxExplode(Rand(0,3)))
+	SFX3D(x#,y#,z#,sfxExplode(Rand(0,3)))
 End Function
 
 
@@ -1266,7 +1266,7 @@ Function PItemposition(typ)
 	x=0:y=0:j=0
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=CLASS_UNIT Then
-			If tItem\parentId=gPlayer Then
+			If tItem\parentID=gPlayer Then
 				j=j+1
 				If j>inScrScr Then
 					If tItem\typ=typ Then
@@ -1335,12 +1335,12 @@ End Function
 
 
 ;### Projectile (Stuck)
-Function PProjectile(oldh,typ,parentClass,parentId)
+Function PProjectile(oldh,typ,parentClass,parentID)
 	Local h=CopyEntity(dItemModelh(typ),sceneRoot)
 	;Adjust
 	ScaleEntity h,dItemSize#(typ,0),dItemSize#(typ,1),dItemSize#(typ,2)
 	EntityColor h,dItemColor(typ,0),dItemColor(typ,1),dItemColor(typ,2)
-	If dItemFx(typ)<>0 Then EntityFX h,dItemFx(typ)
+	If dItemFX(typ)<>0 Then EntityFX h,dItemFX(typ)
 	EntityAlpha h,dItemAlpha#(typ)
 	If dItemShininess#(typ)>0.0 EntityShininess h,dItemShininess#(typ)
 	If dItemBlend(typ)<>0 Then EntityBlend h,dItemBlend(typ)
@@ -1351,7 +1351,7 @@ Function PProjectile(oldh,typ,parentClass,parentId)
 	tmpPh=h
 	PAdd(0,0,0,P_STUCK,1.,dItemAlpha#(typ))
 	tcp\age=parentClass
-	tcp\timer=parentId
+	tcp\timer=parentID
 End Function
 
 
@@ -1392,7 +1392,7 @@ End Function
 ;### Parent
 Function PParent(id,tp.TP)
 	If ConUnit(id) Then
-		tp\parentId=id
+		tp\parentID=id
 		tp\parentx#=EntityX(tp\h)-EntityX(tcUnit\h)
 		tp\parentz#=EntityZ(tp\h)-EntityZ(tcUnit\h)
 	EndIf
@@ -1400,7 +1400,7 @@ End Function
 
 ;### Settoparent
 Function PToparent(tp.TP)
-	If ConUnit(tp\parentId) Then
+	If ConUnit(tp\parentID) Then
 		PositionEntity tp\h,EntityX(tcUnit\h)+tp\parentx#,EntityY(tp\h),EntityZ(tcUnit\h)+tp\parentz#
 	EndIf
 End Function

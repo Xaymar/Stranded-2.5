@@ -7,8 +7,8 @@
 
 ;### LOAD MAP
 Function LoadMap(path$,pw$)
-	mapId$="0"
-	If FileType(path$)=1 Then mapId$=FileSize(path$)
+	mapID$="0"
+	If FileType(path$)=1 Then mapID$=FileSize(path$)
 	Local stream=ReadFile(path$)
 	If stream=0 Then ConAdd("Unable to load Map "+path$,BMPF_RED):Return 0
 	EClear()
@@ -21,8 +21,8 @@ Function LoadMap(path$,pw$)
 	in$=ReadLine(stream)
 	If left(in$,15)<>"### Stranded II" Then RuntimeError("Invalid Map! (Invalid Header)")
 	ReadLine(stream)							;Version
-	mapId$=mapId$+ReadLine(stream)			;Date
-	mapId$=mapId$+ReadLine(stream)			;Time
+	mapID$=mapID$+ReadLine(stream)			;Date
+	mapID$=mapID$+ReadLine(stream)			;Time
 	Local f$=ReadLine(stream)					;Format
 	mapMode$=ReadLine(stream)					;Mode
 	
@@ -44,9 +44,9 @@ Function LoadMap(path$,pw$)
 	ReadLine(stream)							;###
 	
 	;Image
-	If mapImage<>0 Then UiFreeImage(mapImage)
+	If mapImage<>0 Then UIFreeImage(mapImage)
 	mapImage=CreateImage(96,72)
-	UiSetBuffer ImageBuffer(mapImage)
+	UISetBuffer ImageBuffer(mapImage)
 	LockBuffer ImageBuffer(mapImage)
 	For x=0 To 96-1
 		For y=0 To 72-1
@@ -58,10 +58,10 @@ Function LoadMap(path$,pw$)
 		Next
 	Next
 	UnlockBuffer ImageBuffer(mapImage)
-	UiSetBuffer BackBuffer()
+	UISetBuffer BackBuffer()
 	;Debug Show Map Image
 	If setDebugLoad=1 Then
-		GuiWinImage("",mapImage)
+		GUIWinImage("",mapImage)
 	EndIf
 
 	;Password Header
@@ -80,7 +80,7 @@ Function LoadMap(path$,pw$)
 	
 	;Debug
 	If setDebugLoad=1 Then
-		GuiMsg("Map PW Key: "+pwkey+", PW: "+Code(readpw$,pwkey,1)+" (len: "+Len(readpw$)+")")
+		GUIMsg("Map PW Key: "+pwkey+", PW: "+Code(readpw$,pwkey,1)+" (len: "+Len(readpw$)+")")
 	EndIf
 	
 	;Map Vars
@@ -112,9 +112,9 @@ Function LoadMap(path$,pw$)
 	
 	;Debug
 	If setDebugLoad=1 Then
-		GuiMsg("Map Skybox: "+mapSkybox$)
-		GuiMsg("Map Briefing: "+mapBriefing$)
-		GuiMsg("Map Vars Loaded (day "+mapDay+", time "+mapHour+":"+mapMinute+")")
+		GUIMsg("Map Skybox: "+mapSkybox$)
+		GUIMsg("Map Briefing: "+mapBriefing$)
+		GUIMsg("Map Vars Loaded (day "+mapDay+", time "+mapHour+":"+mapMinute+")")
 	EndIf
 	
 	;Check
@@ -135,7 +135,7 @@ Function LoadMap(path$,pw$)
 	BmpfLoadscreen(s$(22),20)					
 	h=ReadInt(stream)									;Colortexture Size
 	terTexColor=CreateTexture(h,h,256+4096)
-	UiSetBuffer TextureBuffer(terTexColor)
+	UISetBuffer TextureBuffer(terTexColor)
 	LockBuffer TextureBuffer(terTexColor)
 	For x=0 To h-1
 		For y=0 To h-1
@@ -147,10 +147,10 @@ Function LoadMap(path$,pw$)
 		Next
 	Next
 	UnlockBuffer TextureBuffer(terTexColor)
-	UiSetBuffer BackBuffer()
+	UISetBuffer BackBuffer()
 	
 	;Debug
-	If setDebugLoad=1 Then GuiMsg("Colormap loaded ("+h+"x"+h+")")
+	If setDebugLoad=1 Then GUIMsg("Colormap loaded ("+h+"x"+h+")")
 	
 	;Heightmap
 	BmpfLoadscreen(s$(23),30)
@@ -165,20 +165,20 @@ Function LoadMap(path$,pw$)
 	TerrainMeshUpdate(terrainMesh)						;Build the chunks, so that picks find the ground while loading
 	
 	;Debug
-	If setDebugLoad=1 Then GuiMsg("Heightmap loaded ("+terSize+"x"+terSize+")")
+	If setDebugLoad=1 Then GUIMsg("Heightmap loaded ("+terSize+"x"+terSize+")")
 
 	;Grassmap
 	BmpfLoadscreen(s$(24),35)
 	GrassMap()
 	For x=0 To h
 		For y=0 To h
-			grassRgb(x,y,3)=ReadByte(stream)			;Gras? 1/0
+			grassRGB(x,y,3)=ReadByte(stream)			;Gras? 1/0
 		Next
 	Next
 	GrassSpread()
 	
 	;Debug
-	If setDebugLoad=1 Then GuiMsg("Grassmap loaded")
+	If setDebugLoad=1 Then GUIMsg("Grassmap loaded")
 	
 	;Ground Y
 	terGroundy=TerrainFieldY(terrain,-((terSize/2)*WORLD_SIZE),-((terSize/2)*WORLD_SIZE))
@@ -219,7 +219,7 @@ Function LoadMap(path$,pw$)
 	Next
 	SerialpeakObject()
 	;Debug
-	If setDebugLoad=1 Then GuiMsg("Objects loaded ("+c+")")
+	If setDebugLoad=1 Then GUIMsg("Objects loaded ("+c+")")
 	
 	;Unit
 	BmpfLoadscreen(s$(26),70)
@@ -252,14 +252,14 @@ Function LoadMap(path$,pw$)
 			tcUnit\exhaustion#=ReadFloat(stream)						;Exhaustion
 			tcUnit\aiCx#=ReadFloat(stream)								;AI Center X
 			tcUnit\aiCz#=ReadFloat(stream)								;AI Center Z
-			If mSection<>SECTION_EDITOR Then AiIni()					;Initialize AI
+			If mSection<>SECTION_EDITOR Then AIIni()					;Initialize AI
 		Else
 			RuntimeError("Unit of type "+typ+" is undefined! Are you sure that you are using the right mod/version for this map?")
 		EndIf
 	Next
 	SerialpeakUnit()
 	;Debug
-	If setDebugLoad=1 Then GuiMsg("Units loaded ("+c+")")
+	If setDebugLoad=1 Then GUIMsg("Units loaded ("+c+")")
 		
 	;Item
 	BmpfLoadscreen(s$(27),80)
@@ -281,7 +281,7 @@ Function LoadMap(path$,pw$)
 			tcItem\count=ReadInt(stream)								;Count
 			tcItem\parentClass=ReadByte(stream)						;Parent Class
 			tcItem\parentMode=ReadByte(stream)							;Parent Mode
-			tcItem\parentId=ReadInt(stream)							;Parent ID
+			tcItem\parentID=ReadInt(stream)							;Parent ID
 			If tcItem\parentMode=PM_OUT Then
 				If tcItem\parentClass<>0 Then 
 					RotateEntity tcItem\h,-90,yaw#,0
@@ -293,7 +293,7 @@ Function LoadMap(path$,pw$)
 	Next
 	SerialpeakItem()
 	;Debug
-	If setDebugLoad=1 Then GuiMsg("Items loaded ("+c+")")
+	If setDebugLoad=1 Then GUIMsg("Items loaded ("+c+")")
 	
 	;Info
 	BmpfLoadscreen(s$(28),90)
@@ -317,7 +317,7 @@ Function LoadMap(path$,pw$)
 	Next
 	SerialpeakInfo()
 	;Debug
-	If setDebugLoad=1 Then GuiMsg("Infos loaded ("+c+")")
+	If setDebugLoad=1 Then GUIMsg("Infos loaded ("+c+")")
 	
 	;State
 	BmpfLoadscreen(s$(29),92)
@@ -325,8 +325,8 @@ Function LoadMap(path$,pw$)
 	For i=1 To c
 		typ=ReadByte(stream)											;Typ
 		parentClass=ReadByte(stream)									;Parent Class
-		parentId=ReadInt(stream)										;Parent ID
-		If SetState(typ,parentClass,parentId) Then					;SET
+		parentID=ReadInt(stream)										;Parent ID
+		If SetState(typ,parentClass,parentID) Then					;SET
 			tcState\x#=ReadFloat(stream)								;X
 			tcState\y#=ReadFloat(stream)								;Y
 			tcState\z#=ReadFloat(stream)								;Z
@@ -341,11 +341,11 @@ Function LoadMap(path$,pw$)
 			ReadFloat(stream):ReadFloat(stream):ReadFloat(stream)
 			ReadFloat(stream):ReadFloat(stream):ReadFloat(stream)
 			ReadInt(stream):ReadFloat(stream):ReadString(stream)
-			ConAdd("Unable to create state "+typ+" ("+dStateName$(typ)+") @ "+parentClass+","+parentId)
+			ConAdd("Unable to create state "+typ+" ("+dStateName$(typ)+") @ "+parentClass+","+parentID)
 		EndIf
 	Next
 	;Debug
-	If setDebugLoad=1 Then GuiMsg("States loaded ("+c+")")
+	If setDebugLoad=1 Then GUIMsg("States loaded ("+c+")")
 	
 	;Extensions and Vars etc.
 	BmpfLoadscreen(s$(30),95)
@@ -354,7 +354,7 @@ Function LoadMap(path$,pw$)
 		tx.TX=New TX
 		tx\typ=ReadByte(stream)											;Typ
 		tx\parentClass=ReadByte(stream)								;Parent Class
-		tx\parentId=ReadInt(stream)									;Parent ID
+		tx\parentID=ReadInt(stream)									;Parent ID
 		tx\mode=ReadInt(stream)											;Mode
 		tx\key$=ReadString(stream)										;Key
 		tx\value$=ReadString(stream)									;Value
@@ -362,7 +362,7 @@ Function LoadMap(path$,pw$)
 	Next
 	LoadMapExtensions()
 	;Debug
-	If setDebugLoad=1 Then GuiMsg("Extensions loaded ("+c+")")
+	If setDebugLoad=1 Then GUIMsg("Extensions loaded ("+c+")")
 	
 	;Set Definition Vars with default Values on Start (not in editor!)
 	If mSection<>SECTION_EDITOR Then
@@ -404,7 +404,7 @@ Function LoadMap(path$,pw$)
 			tx.TX=New TX
 			tx\typ=TXc\typ
 			tx\parentClass=TXc\parentClass
-			tx\parentId=TXc\parentId
+			tx\parentID=TXc\parentID
 			tx\mode=TXc\mode
 			tx\key$=TXc\key$
 			tx\value$=TXc\value$
@@ -510,8 +510,8 @@ Function LoadMap(path$,pw$)
 			EndIf
 		;9 Player State
 		ElseIf TXc\mode=9 Then
-			SetState(TXc\typ,TXc\parentClass,TXc\parentId)
-			If GetState(TXc\typ,TXc\parentClass,TXc\parentId)
+			SetState(TXc\typ,TXc\parentClass,TXc\parentID)
+			If GetState(TXc\typ,TXc\parentClass,TXc\parentID)
 				Split$(TXc\stuff$,Chr$(191),15)
 				tcState\x#=Float(splits(0))
 				tcState\y#=Float(splits(1))
@@ -570,7 +570,7 @@ End Function
 
 
 ;### LOAD MAP ID
-Function LoadMapId$(path$)
+Function LoadMapID$(path$)
 	id$="0"
 	If FileType(path$)=1 Then
 		id$=FileSize(path$)
@@ -611,9 +611,9 @@ Function LoadMapHeader(path$,image=1)
 	
 	;Image
 	If image=1 Then
-		If mapImage<>0 Then UiFreeImage(mapImage)
+		If mapImage<>0 Then UIFreeImage(mapImage)
 		mapImage=CreateImage(96,72)
-		UiSetBuffer ImageBuffer(mapImage)
+		UISetBuffer ImageBuffer(mapImage)
 		LockBuffer ImageBuffer(mapImage)
 		For x=0 To 96-1
 			For y=0 To 72-1
@@ -625,8 +625,8 @@ Function LoadMapHeader(path$,image=1)
 			Next
 		Next
 		UnlockBuffer ImageBuffer(mapImage)
-		UiSetBuffer BackBuffer()
-		UiMaskImage mapImage,255,0,255
+		UISetBuffer BackBuffer()
+		UIMaskImage mapImage,255,0,255
 	Else
 		For x=0 To 96-1
 			For y=0 To 72-1
@@ -684,7 +684,7 @@ Function LoadSavegames(loadfirst=1)
 	EndIf
 	;Loadfirst
 	If loadfirst Then
-		If mapImage<>0 Then UiFreeImage mapImage:mapImage=0
+		If mapImage<>0 Then UIFreeImage mapImage:mapImage=0
 		For TSg.TSg=Each TSg
 			LoadMapHeader(userFolders\saves$+TSg\name$+".sav")
 			inOpt(0)=1
@@ -738,7 +738,7 @@ Function LoadMaps(loadfirst=1,mponly=0)
 	EndIf
 	;Loadfirst
 	If loadfirst Then
-		If mapImage<>0 Then UiFreeImage mapImage:mapImage=0
+		If mapImage<>0 Then UIFreeImage mapImage:mapImage=0
 		For TSg.TSg=Each TSg
 			LoadMapHeader("maps\"+TSg\name$+".s2")
 			inOpt(0)=1
@@ -780,7 +780,7 @@ Function LoadMapExtensions()
 				Case "w/a"
 					If ConUnit(1) Then
 						tcUnit\playerWeapon=tx\parentClass
-						tcUnit\playerAmmo=tx\parentId
+						tcUnit\playerAmmo=tx\parentID
 						If tx\value$<>"" Then
 							tcUnit\playerWeapon=Int(tx\value$)
 						EndIf
@@ -789,7 +789,7 @@ Function LoadMapExtensions()
 				Case "t"
 					TTimer.TTimer=New TTimer
 					TTimer\parentClass=tx\parentClass
-					TTimer\parentId=tx\parentId
+					TTimer\parentID=tx\parentID
 					Split(tx\value$,",",3)
 					TTimer\typ=splits$(0)
 					TTimer\duration=splits$(1)
@@ -800,7 +800,7 @@ Function LoadMapExtensions()
 				Case "f"
 					TFrap.TFrap=New TFrap
 					TFrap\parentClass=tx\parentClass
-					TFrap\parentId=tx\parentId
+					TFrap\parentID=tx\parentID
 					Split(tx\value$,",",2)
 					TFrap\y#=Float(splits$(0))
 					TFrap\pitch#=Float(splits$(1))
@@ -808,7 +808,7 @@ Function LoadMapExtensions()
 					Select TFrap\parentClass
 						;Object
 						Case CLASS_OBJECT
-							If ConObject(TFrap\parentId) Then
+							If ConObject(TFrap\parentID) Then
 								RotateEntity tcObject\h,TFrap\pitch#,EntityYaw(tcObject\h),TFrap\roll#
 								PositionEntity tcObject\h,EntityX(tcObject\h),TFrap\y#,EntityZ(tcObject\h)
 								If tcObject\ch<>0 Then
@@ -818,12 +818,12 @@ Function LoadMapExtensions()
 							EndIf
 						;Unit
 						Case CLASS_UNIT
-							If ConUnit(TFrap\parentId) Then
+							If ConUnit(TFrap\parentID) Then
 								PositionEntity tcUnit\h,EntityX(tcUnit\h),TFrap\y#,EntityZ(tcUnit\h)
 							EndIf
 						;Item
 						Case CLASS_ITEM
-							If ConItem(TFrap\parentId) Then
+							If ConItem(TFrap\parentID) Then
 								PositionEntity tcItem\h,EntityX(tcItem\h),TFrap\y#,EntityZ(tcItem\h)
 							EndIf
 					End Select
@@ -831,13 +831,13 @@ Function LoadMapExtensions()
 				Case "u"
 					TUp.TUp=New TUp
 					TUp\mode=tx\parentClass
-					TUp\info=tx\parentId
+					TUp\info=tx\parentID
 					TUp\unit=Int(tx\value$)
 				;Freeze (Ice)
 				Case "i"
 					If tx\parentClass=CLASS_UNIT Then
 						For tUnit.TUnit=Each TUnit
-							If tUnit\id=tx\parentId Then
+							If tUnit\id=tx\parentID Then
 								tUnit\freeze=1
 								Exit
 							EndIf
@@ -847,7 +847,7 @@ Function LoadMapExtensions()
 				Case "t3d"	
 					T3D.T3D=New T3D
 					T3D\class=tx\parentClass
-					T3D\id=tx\parentId
+					T3D\id=tx\parentID
 					T3D\txt$=tx\value$
 					Split(tx\stuff$,",",2)
 					T3D\typ=Int(splits$(0))

@@ -66,7 +66,7 @@ Function GameWpnDistance(player)
 		Local gotammo=0
 		For tItem.TItem=Each TItem
 			If tItem\parentClass=CLASS_UNIT Then
-				If tItem\parentId=tcUnit\id Then
+				If tItem\parentID=tcUnit\id Then
 					If tItem\typ=tcUnit\playerAmmo Then
 						;Decrease 1
 						FreeItem(tItem\id,1)
@@ -105,7 +105,7 @@ Function GameWpnDistancef(player)
 		Local gotammo=0
 		For tItem.TItem=Each TItem
 			If tItem\parentClass=CLASS_UNIT Then
-				If tItem\parentId=tcUnit\id Then
+				If tItem\parentID=tcUnit\id Then
 					If tItem\typ=tcUnit\playerAmmo Then
 						;Decrease 1
 						FreeItem(tItem\id,1)
@@ -215,7 +215,7 @@ Function GameWpnDistancef(player)
 				If inPe=eTer Then
 					PAdd(inPx#,inPy#,inPz#,P_SMOKE,Rnd(5,10),Rnd(0.3,1.5))
 					pvImpactClass=0
-					pvImpactId=0
+					pvImpactID=0
 					pvImpactKill=0
 					pvImpactNum=1
 					pvImpactAmount=1
@@ -247,7 +247,7 @@ Function GameWpnDistancef(player)
 					EndIf			
 					;Damage
 					pvImpactClass=0
-					pvImpactId=0
+					pvImpactID=0
 					pvImpactKill=0
 					pvImpactNum=1
 					pvImpactAmount=1
@@ -257,7 +257,7 @@ Function GameWpnDistancef(player)
 					pvImpactGround=0
 					If GameDamage(inPe,pvAttackDamage#,player,1) Then
 						pvImpactClass=tmpClass
-						pvImpactId=tmpId
+						pvImpactID=tmpID
 						pvImpactKill=tmpKill
 						If GetStoredItem(gCplayer\playerWeapon,CLASS_UNIT,gPlayer) Then
 							SetParsecache(CLASS_ITEM,tcItem\id,"impact")
@@ -295,7 +295,7 @@ Function GameWpnSelfthrow(player)
 		;Find
 		For tItem.TItem=Each TItem
 			If tItem\parentClass=CLASS_UNIT Then
-				If tItem\parentId=player Then
+				If tItem\parentID=player Then
 					If tItem\typ=tcUnit\playerWeapon Then
 					
 						;Stuff
@@ -359,7 +359,7 @@ Function GameWpnfuncPick(h,range#,damage#,player)
 		
 		;Damage
 		pvImpactClass=0
-		pvImpactId=0
+		pvImpactID=0
 		pvImpactKill=0
 		pvImpactNum=1
 		pvImpactAmount=1
@@ -377,7 +377,7 @@ Function GameWpnfuncPick(h,range#,damage#,player)
 			EntityOrder tcp\h,-1
 			;Event
 			pvImpactClass=tmpClass
-			pvImpactId=tmpId
+			pvImpactID=tmpID
 			pvImpactKill=tmpKill
 			If GetStoredItem(gCplayer\playerWeapon,CLASS_UNIT,gPlayer) Then
 				SetParsecache(CLASS_ITEM,tcItem\id,"impact")

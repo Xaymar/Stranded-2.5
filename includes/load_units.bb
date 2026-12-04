@@ -16,7 +16,7 @@ Dim dUnitModel$(cUnitCount)		;Model Path
 Dim dUnitModelh(cUnitCount)		;Model Handle
 Dim dUnitSize#(cUnitCount,2)		;Model Size (x,y,z)
 Dim dUnitColor(cUnitCount,2)		;Model Color (r,g,b)
-Dim dUnitFx(cUnitCount)			;Model FX
+Dim dUnitFX(cUnitCount)			;Model FX
 Dim dUnitAutofade(cUnitCount)		;Model Autofade
 Dim dUnitAlpha#(cUnitCount)		;Model Alpha
 Dim dUnitShininess#(cUnitCount)	;Model Shininess
@@ -41,7 +41,7 @@ Dim dUnitAniDie#(cUnitCount,1)	;Ani Die
 Dim dUnitAniSpcl#(cUnitCount,1)	;Ani Special
 Dim dUnitLoopmoveani(cUnitCount)	;Loop Move Animation?
 
-Dim dUnitSfx$(cUnitCount)			;Sfx Source
+Dim dUnitSFX$(cUnitCount)			;Sfx Source
 
 Dim dUnitBehaviour(cUnitCount)	;Behaviour
 
@@ -158,7 +158,7 @@ Function LoadUnits()
 						Case "icon"
 							dUnitIcon$(i)=val$
 							If dUnitIconh(i)<>0 Then
-								If dUnitIconh(i)<>gfxDefaulticon Then UiFreeImage dUnitIconh(i):dUnitIconh(i)=0
+								If dUnitIconh(i)<>gfxDefaulticon Then UIFreeImage dUnitIconh(i):dUnitIconh(i)=0
 							EndIf
 							dUnitIconh(i)=LoadRes(dUnitIcon$(i),RES_IMAGE,0)
 						Case "model"
@@ -179,7 +179,7 @@ Function LoadUnits()
 							dUnitColor(i,0)=Int(Trim(splits$(0)))
 							dUnitColor(i,1)=Int(Trim(splits$(1)))
 							dUnitColor(i,2)=Int(Trim(splits$(2)))
-						Case "fx" dUnitFx(i)=Int(val$)
+						Case "fx" dUnitFX(i)=Int(val$)
 						Case "autofade" dUnitAutofade(i)=Int(val$)
 						Case "alpha" dUnitAlpha#(i)=Float(val$)
 						Case "shine" dUnitShininess#(i)=Float(val$)
@@ -258,11 +258,11 @@ Function LoadUnits()
 						Case "loopmoveani"
 							dUnitLoopmoveani(i)=Int(val$)
 						
-						Case "sfx" dUnitSfx$(i)=val$
+						Case "sfx" dUnitSFX$(i)=val$
 							LoadSoundset(val$)
 							
 						Case "behaviour"
-							dUnitBehaviour(i)=AiGetbehaviour(val$)
+							dUnitBehaviour(i)=AIGetbehaviour(val$)
 							If dUnitBehaviour(i)=0 Then
 								If setDebug Then ConAdd("ERROR: Invalid unit behaviour '"+val$+"'",BMPF_RED)
 							EndIf

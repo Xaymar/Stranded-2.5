@@ -33,9 +33,9 @@ Function Editor()
 		TerrainMeshUpdate(terrainMesh)							;Terrain chunks changed since the last frame
 		EEnvironmentUpdateWater()
 		setDebugRtRender=MilliSecs()
-		PostFxBegin()
+		PostFXBegin()
 		RenderWorld()
-		PostFxEnd()
+		PostFXEnd()
 		setDebugRtRender=MilliSecs()-setDebugRtRender
 		
 		GrassSpread()
@@ -45,7 +45,7 @@ Function Editor()
 	Else
 		
 		ClsColor 0,0,0
-		UiCls
+		UICls
 	
 	EndIf
 	
@@ -96,7 +96,7 @@ Function Editor()
 				RotateEntity inTurnh,EntityPitch(inTurnh),EntityYaw(inTurnh)-(inMxs#*f#),EntityRoll(inTurnh)
 				CameraProject cam,EntityX(inTurnh),EntityY(inTurnh),EntityZ(inTurnh)
 				MoveMouse ProjectedX(),ProjectedY()
-				inMx=UiFromScreen(MouseX())-uiActiveX:inMy=UiFromScreen(MouseY())-uiActiveY
+				inMx=UIFromScreen(MouseX())-uiActiveX:inMy=UIFromScreen(MouseY())-uiActiveY
 				Drawaxes(inTurnh,20)
 			EndIf
 			
@@ -118,7 +118,7 @@ Function Editor()
 			;Perform Pick!
 			If x=1 Then
 				inPe=0
-				UiCameraPick(cam,inMx,inMy)
+				UICameraPick(cam,inMx,inMy)
 				inPx#=PickedX()
 				inPy#=PickedY()
 				inPz#=PickedZ()
@@ -134,27 +134,27 @@ Function Editor()
 	;### Menu (SIDEBAR)
 	If inEditorSidebar=1 Then
 	
-		UiDrawImage gfxSidebar,0,0
+		UIDrawImage gfxSidebar,0,0
 		
 		;Main Options (New,Load,Save,Settings,Quit)
-		If GuiIbutton(5,5,ICON_NEW,se$(1)+"...") Then EditorSetmenu(MENU_ED_NEW)
-		If GuiIbutton(5+37,5,ICON_LOAD,se$(2)+"...") Then EditorSetmenu(MENU_ED_LOAD)
-		If GuiIbutton(5+37+37,5,ICON_SAVE,se$(3)+"...") Then EditorSetmenu(MENU_ED_SAVE)
-		If GuiIbutton(5+37+37+37,5,ICON_OPTIONS,se$(4)+"...") Then EditorSetmenu(MENU_ED_SETTINGS)
-		If GuiIbutton(5+37+37+37+37,5,ICON_X,se$(5)+"...") Then EditorSetmenu(MENU_ED_QUIT)
+		If GUIIbutton(5,5,ICON_NEW,se$(1)+"...") Then EditorSetmenu(MENU_ED_NEW)
+		If GUIIbutton(5+37,5,ICON_LOAD,se$(2)+"...") Then EditorSetmenu(MENU_ED_LOAD)
+		If GUIIbutton(5+37+37,5,ICON_SAVE,se$(3)+"...") Then EditorSetmenu(MENU_ED_SAVE)
+		If GUIIbutton(5+37+37+37,5,ICON_OPTIONS,se$(4)+"...") Then EditorSetmenu(MENU_ED_SETTINGS)
+		If GUIIbutton(5+37+37+37+37,5,ICON_X,se$(5)+"...") Then EditorSetmenu(MENU_ED_QUIT)
 		
-		UiDrawImage gfxBorder(1),-40,32+5+5
-		UiDrawImage gfxBorder(0),194,32+5+5
+		UIDrawImage gfxBorder(1),-40,32+5+5
+		UIDrawImage gfxBorder(0),194,32+5+5
 		
 		;Sections (Terrain,Objects,Units,Items,Infos)
-		If GuiOpt(5,63,se$(6),0,0) Then EditorSetmode(0)
-		If GuiOpt(5,63+20,se$(7),1,0) Then EditorSetmode(CLASS_OBJECT)
-		If GuiOpt(5,63+20+20,se$(8),2,0) Then EditorSetmode(CLASS_UNIT)
-		If GuiOpt(5,63+20+20+20,se$(9),3,0) Then EditorSetmode(CLASS_ITEM) 
-		If GuiOpt(5,63+20+20+20+20,se$(10),4,0) Then EditorSetmode(CLASS_INFO)
+		If GUIOpt(5,63,se$(6),0,0) Then EditorSetmode(0)
+		If GUIOpt(5,63+20,se$(7),1,0) Then EditorSetmode(CLASS_OBJECT)
+		If GUIOpt(5,63+20+20,se$(8),2,0) Then EditorSetmode(CLASS_UNIT)
+		If GUIOpt(5,63+20+20+20,se$(9),3,0) Then EditorSetmode(CLASS_ITEM) 
+		If GUIOpt(5,63+20+20+20+20,se$(10),4,0) Then EditorSetmode(CLASS_INFO)
 		
 		;List
-		If GuiIbutton(5+37+37+37+37,63,ICON_LIST,se$(201)) Then
+		If GUIIbutton(5+37+37+37+37,63,ICON_LIST,se$(201)) Then
 			Select inOpt(0)
 				Case 1 EditorSetmenu(MENU_ED_LIST):inOpt(3)=1
 				Case 2 EditorSetmenu(MENU_ED_LIST):inOpt(3)=2
@@ -166,13 +166,13 @@ Function Editor()
 		EndIf
 		
 		;Map
-		If GuiIbutton(5+37+37+37+37,63+37,ICON_MAP,sm$(169)) Then
+		If GUIIbutton(5+37+37+37+37,63+37,ICON_MAP,sm$(169)) Then
 			EditorSetmenu(MENU_ED_MAP)
 		EndIf
 		
 		;Borders
-		UiDrawImage gfxBorder(1),-40,165
-		UiDrawImage gfxBorder(0),194,165
+		UIDrawImage gfxBorder(1),-40,165
+		UIDrawImage gfxBorder(0),194,165
 		
 	EndIf
 	
@@ -184,31 +184,31 @@ Function Editor()
 			If inEditorSidebar=1 Then
 			
 				;Terrain Maps Options
-				If GuiIbutton(5,186,ICON_HEIGHTMAP,se$(11)+"...") Then EditorSetmenu(MENU_ED_HEIGHTMAP)
-				If GuiIbutton(5+37,186,ICON_COLORMAP,se$(12)+"...") Then EditorSetmenu(MENU_ED_COLORMAP)
+				If GUIIbutton(5,186,ICON_HEIGHTMAP,se$(11)+"...") Then EditorSetmenu(MENU_ED_HEIGHTMAP)
+				If GUIIbutton(5+37,186,ICON_COLORMAP,se$(12)+"...") Then EditorSetmenu(MENU_ED_COLORMAP)
 				;gui_ibutton(5+37+37,186,Cicon_stuffmap,"Objectmap bearbeiten...")
-				If GuiIbutton(5+37+37,186,ICON_GRASSMAP,se$(13)+"...") Then EditorSetmenu(MENU_ED_GRASSMAP) 
-				If GuiIbutton(5+37+37+37,186,ICON_ALL,se$(216)+"...") Then EditorSetmenu(MENU_ED_RANDOM)
+				If GUIIbutton(5+37+37,186,ICON_GRASSMAP,se$(13)+"...") Then EditorSetmenu(MENU_ED_GRASSMAP) 
+				If GUIIbutton(5+37+37+37,186,ICON_ALL,se$(216)+"...") Then EditorSetmenu(MENU_ED_RANDOM)
 				
 				
 				;Terrain Options
-				If GuiIbutton(5,186+37,ICON_UP,se$(14),mMenu=0) Then ETerraincompleteh(0.01)
-				If GuiIbutton(5+37,186+37,ICON_DOWN,se$(15),mMenu=0) Then ETerraincompleteh(-0.01)
-				If GuiIbutton(5+37+37,186+37,ICON_SMOOTH,se$(16),mMenu=0) Then ETerrainsmooth()
-				If GuiIbutton(5+37+37+37,186+37,ICON_DISTORT,se$(17),mMenu=0) Then ETerraindistort(0.05)
-				If GuiIbutton(5+37+37+37+37,186+37,ICON_SETTOTERRAIN,se$(18),mMenu=0) Then EditorSettoterrain()
+				If GUIIbutton(5,186+37,ICON_UP,se$(14),mMenu=0) Then ETerraincompleteh(0.01)
+				If GUIIbutton(5+37,186+37,ICON_DOWN,se$(15),mMenu=0) Then ETerraincompleteh(-0.01)
+				If GUIIbutton(5+37+37,186+37,ICON_SMOOTH,se$(16),mMenu=0) Then ETerrainsmooth()
+				If GUIIbutton(5+37+37+37,186+37,ICON_DISTORT,se$(17),mMenu=0) Then ETerraindistort(0.05)
+				If GUIIbutton(5+37+37+37+37,186+37,ICON_SETTOTERRAIN,se$(18),mMenu=0) Then EditorSettoterrain()
 				
 				;Terrain Border Options
-				If GuiIbutton(5,186+37+37,ICON_BORDERUP,se$(19),mMenu=0) Then ETerrainborder(-1,0.01)
-				If GuiIbutton(5+37,186+37+37,ICON_BORDERDOWN,se$(20),mMenu=0) Then ETerrainborder(-1,-0.01)
-				If GuiIbutton(5+37+37,186+37+37,ICON_BORDER,se$(21),mMenu=0) Then ETerrainborder(TerrainFieldGet(terrain,0,0))
+				If GUIIbutton(5,186+37+37,ICON_BORDERUP,se$(19),mMenu=0) Then ETerrainborder(-1,0.01)
+				If GUIIbutton(5+37,186+37+37,ICON_BORDERDOWN,se$(20),mMenu=0) Then ETerrainborder(-1,-0.01)
+				If GUIIbutton(5+37+37,186+37+37,ICON_BORDER,se$(21),mMenu=0) Then ETerrainborder(TerrainFieldGet(terrain,0,0))
 				
 				;Terrain Instant Editing Brush
-				UiColor 56,34,0
+				UIColor 56,34,0
 				size=10+(inEdbrush)
-				UiOval 100-1-size/2,380-1-size/2, size+2,size+2,1
-				UiColor 0,0,0
-				UiOval 100-size/2,380-size/2, size,size,1
+				UIOval 100-1-size/2,380-1-size/2, size+2,size+2,1
+				UIColor 0,0,0
+				UIOval 100-size/2,380-size/2, size,size,1
 				over=0
 				If inMx>5 Then
 					If inMx<200 Then
@@ -228,7 +228,7 @@ Function Editor()
 									If inEdbrush<0 Then inEdbrush=0
 									inMzs#=0
 								EndIf
-								GuiTt(inMx,inMy,se$(22))
+								GUITt(inMx,inMy,se$(22))
 							EndIf
 						EndIf
 					EndIf
@@ -236,28 +236,28 @@ Function Editor()
 				BmpfTxt(5,300,se$(23)+": "+(inEdbrush+1),over)
 				
 				;Terrain Tool
-				If GuiIbutton(5,450,ICON_UPDOWN,se$(24),1,inEdtertool=0) Then inEdtertool=0
-				If GuiIbutton(5+37,450,ICON_FLATTEN,se$(25),1,inEdtertool=1) Then inEdtertool=1
-				If GuiIbutton(5+37+37,450,ICON_SMOOTH,se$(26),1,inEdtertool=2) Then inEdtertool=2
-				If GuiIbutton(5+37+37+37,450,ICON_DISTORT,se$(27),1,inEdtertool=3) Then inEdtertool=3
+				If GUIIbutton(5,450,ICON_UPDOWN,se$(24),1,inEdtertool=0) Then inEdtertool=0
+				If GUIIbutton(5+37,450,ICON_FLATTEN,se$(25),1,inEdtertool=1) Then inEdtertool=1
+				If GUIIbutton(5+37+37,450,ICON_SMOOTH,se$(26),1,inEdtertool=2) Then inEdtertool=2
+				If GUIIbutton(5+37+37+37,450,ICON_DISTORT,se$(27),1,inEdtertool=3) Then inEdtertool=3
 				
 				;Terrain Color
-				If GuiColorbox(inCol(0),inCol(1),inCol(2),5,500,90,32,se$(124)) Then
+				If GUIColorbox(inCol(0),inCol(1),inCol(2),5,500,90,32,se$(124)) Then
 					inSlider(0)=Float(inCol(0))/2.55
 					inSlider(1)=Float(inCol(1))/2.55
 					inSlider(2)=Float(inCol(2))/2.55
-					If GuiWinColor() Then
+					If GUIWinColor() Then
 						inCol(0)=inWinColor(0):inCol(1)=inWinColor(1):inCol(2)=inWinColor(2)
 					EndIf
 				EndIf
 				
 				;Terrain Coloring Mode
 				If inEdterbtool=0 Then
-					If GuiIbutton(100,500,ICON_PLOTBRUSH,se$(199)) Then
+					If GUIIbutton(100,500,ICON_PLOTBRUSH,se$(199)) Then
 						inEdterbtool=1
 					EndIf
 				Else
-					If GuiIbutton(100,500,ICON_LINEBRUSH,se$(200)) Then
+					If GUIIbutton(100,500,ICON_LINEBRUSH,se$(200)) Then
 						inEdterbtool=0
 					EndIf
 				EndIf
@@ -279,7 +279,7 @@ Function Editor()
 				;EntityColor TCp\h,0,255,0
 				;EntityOrder TCp\h,-1
 				;Brush 2D Visualization
-				UiColor 0,Abs(255.*Cos(inCa#)),0
+				UIColor 0,Abs(255.*Cos(inCa#)),0
 				For i=(10.*(inCa#/360.)) To 360 Step 10
 					visx1#=inPx#+(Sin(i)*(WORLD_SIZE*(inEdbrush+1)))
 					visz1#=inPz#+(Cos(i)*(WORLD_SIZE*(inEdbrush+1)))
@@ -288,14 +288,14 @@ Function Editor()
 					visz2#=inPz#+(Cos(i+5)*(WORLD_SIZE*(inEdbrush+1)))
 					visy2#=ETery(visx2#,visz2#)
 					CameraProject(cam,visx1#,visy1#,visz1#)
-					lx1=UiProjectedX()
+					lx1=UIProjectedX()
 					If lx1>210 Or inEditorSidebar=0 Then
-						ly1=UiProjectedY()
+						ly1=UIProjectedY()
 						CameraProject(cam,visx2#,visy2#,visz2#)
-						lx2=UiProjectedX()
+						lx2=UIProjectedX()
 						If lx2>210 Or inEditorSidebar=0 Then
-							ly2=UiProjectedY()
-							UiLine lx1,ly1,lx2,ly2
+							ly2=UIProjectedY()
+							UILine lx1,ly1,lx2,ly2
 						EndIf
 					EndIf
 				Next
@@ -370,7 +370,7 @@ Function Editor()
 			If objectCountE=0 Then RuntimeError("No editor objects defined!")
 			
 			;Group Selection
-			If GuiGroupsel(5,190,CLASS_OBJECT) Then
+			If GUIGroupsel(5,190,CLASS_OBJECT) Then
 			
 				;List
 				x=0:y=0:j=0
@@ -381,8 +381,8 @@ Function Editor()
 					j=j+1
 					If j>inObjectScr Then
 						If inEditorSidebar=1 Then
-							UiDrawBlock gfxIfItemback,5+x,223+y
-							If GuiIconbox(5+x,223+y,dObjectIconh(i),dObjectName$(i)+" ("+i+")",i=inObjectSel) Then
+							UIDrawBlock gfxIfItemback,5+x,223+y
+							If GUIIconbox(5+x,223+y,dObjectIconh(i),dObjectName$(i)+" ("+i+")",i=inObjectSel) Then
 								;p_pixelizeeat(5+x,223+y,Dobject_iconh(i))
 								inObjectSel=i
 								EditorSetdummy(CLASS_OBJECT,i)
@@ -402,24 +402,24 @@ Function Editor()
 				If inEditorSidebar=1 Then
 				
 					;Scroll
-					If GuiIbutton(5+37+37+37+37,186,ICON_UP,sm$(29),inObjectScr>0) Then
+					If GUIIbutton(5+37+37+37+37,186,ICON_UP,sm$(29),inObjectScr>0) Then
 						inObjectScr=inObjectScr-4
 						If inObjectScr<0 Then inObjectScr=0
 					EndIf
-					UiDrawBlock gfxScrollspace,194,223
-					inObjectScr=GuiScrollbar(158+16,228,528-228,Ceil(edCurrentC/4.),inObjectScr/4,28/4)*4
-					If GuiIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),tmpSlideend) Then
+					UIDrawBlock gfxScrollspace,194,223
+					inObjectScr=GUIScrollbar(158+16,228,528-228,Ceil(edCurrentC/4.),inObjectScr/4,28/4)*4
+					If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),tmpSlideend) Then
 						inObjectScr=inObjectScr+4
 					EndIf
 					
 					;Random Rotation
-					If GuiIbutton(5,538,ICON_UPDATE,se$(28),1,inEdrandrot) Then
+					If GUIIbutton(5,538,ICON_UPDATE,se$(28),1,inEdrandrot) Then
 						inEdrandrot=1-inEdrandrot
 					EndIf
 					
 					;Setscript
-					If GuiIbutton(5+37,538,ICON_SCRIPT,se$(226)) Then
-						GuiTbLoadstring(edSetscript$,Chr$(166))
+					If GUIIbutton(5+37,538,ICON_SCRIPT,se$(226)) Then
+						GUITbLoadstring(edSetscript$,Chr$(166))
 						inInput(3)=-1
 						EditorSetmenu(MENU_ED_SCRIPTS)
 					EndIf					
@@ -438,7 +438,7 @@ Function Editor()
 						SerialpeakObject()
 						If shift Then
 							If HaGetclass(inPe,0) Then
-								If ParentPos(tmpClass,tmpId) Then
+								If ParentPos(tmpClass,tmpID) Then
 									SetObject(-1,inObjectSel,tmpX#,tmpZ#,inEdrot)	
 									If EntityY(tcObject\h)<>tmpY# Then
 										HaSetpos(tcObject\h,CLASS_OBJECT,tcObject\id,tmpX#,tmpY#,tmpZ#)
@@ -489,7 +489,7 @@ Function Editor()
 			If unitCountE=0 Then RuntimeError("No editor units defined!")
 					
 			;Group Selection
-			If GuiGroupsel(5,190,CLASS_UNIT)=1 Then
+			If GUIGroupsel(5,190,CLASS_UNIT)=1 Then
 			
 				;List
 				x=0:y=0:j=0
@@ -500,8 +500,8 @@ Function Editor()
 					j=j+1
 					If j>inUnitScr Then
 						If inEditorSidebar=1 Then
-							UiDrawBlock gfxIfItemback,5+x,223+y
-							If GuiIconbox(5+x,223+y,dUnitIconh(i),dUnitName$(i)+" ("+i+")",i=inUnitSel) Then
+							UIDrawBlock gfxIfItemback,5+x,223+y
+							If GUIIconbox(5+x,223+y,dUnitIconh(i),dUnitName$(i)+" ("+i+")",i=inUnitSel) Then
 								;p_pixelizeeat(5+x,223+y,Dunit_iconh(i))
 								inUnitSel=i
 								EditorSetdummy(CLASS_UNIT,i)
@@ -522,24 +522,24 @@ Function Editor()
 				If inEditorSidebar=1 Then
 				
 					;Scroll
-					If GuiIbutton(5+37+37+37+37,186,ICON_UP,sm$(29),inUnitScr>0) Then
+					If GUIIbutton(5+37+37+37+37,186,ICON_UP,sm$(29),inUnitScr>0) Then
 						inUnitScr=inUnitScr-4
 						If inUnitScr<0 Then inUnitScr=0
 					EndIf
-					UiDrawBlock gfxScrollspace,194,223
-					inUnitScr=GuiScrollbar(158+16,228,528-228,edCurrentC/4,inUnitScr/4,28/4)*4
-					If GuiIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),tmpSlideend) Then
+					UIDrawBlock gfxScrollspace,194,223
+					inUnitScr=GUIScrollbar(158+16,228,528-228,edCurrentC/4,inUnitScr/4,28/4)*4
+					If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),tmpSlideend) Then
 						inUnitScr=inUnitScr+4
 					EndIf
 					
 					;Random Rotation
-					If GuiIbutton(5,538,ICON_UPDATE,se$(28),1,inEdrandrot) Then
+					If GUIIbutton(5,538,ICON_UPDATE,se$(28),1,inEdrandrot) Then
 						inEdrandrot=1-inEdrandrot
 					EndIf
 					
 					;Setscript
-					If GuiIbutton(5+37,538,ICON_SCRIPT,se$(226)) Then
-						GuiTbLoadstring(edSetscript$,Chr$(166))
+					If GUIIbutton(5+37,538,ICON_SCRIPT,se$(226)) Then
+						GUITbLoadstring(edSetscript$,Chr$(166))
 						inInput(3)=-1
 						EditorSetmenu(MENU_ED_SCRIPTS)
 					EndIf	
@@ -597,7 +597,7 @@ Function Editor()
 			If itemCountE=0 Then RuntimeError("No editor items defined!")
 						
 			;Group Selection
-			If GuiGroupsel(5,190,CLASS_ITEM)=1 Then
+			If GUIGroupsel(5,190,CLASS_ITEM)=1 Then
 				
 				;List
 				x=0:y=0:j=0
@@ -608,8 +608,8 @@ Function Editor()
 					j=j+1
 					If j>inItemScr Then
 						If inEditorSidebar=1 Then
-							UiDrawBlock gfxIfItemback,5+x,223+y
-							If GuiIconbox(5+x,223+y,dItemIconh(i),dItemName$(i)+" ("+i+")",i=inItemSel) Then
+							UIDrawBlock gfxIfItemback,5+x,223+y
+							If GUIIconbox(5+x,223+y,dItemIconh(i),dItemName$(i)+" ("+i+")",i=inItemSel) Then
 								;p_pixelizeeat(5+x,223+y,Ditem_iconh(i))
 								inItemSel=i
 								EditorSetdummy(CLASS_ITEM,i)
@@ -629,24 +629,24 @@ Function Editor()
 				If inEditorSidebar=1 Then
 				
 					;Scroll
-					If GuiIbutton(5+37+37+37+37,186,ICON_UP,sm$(29),inItemScr>0) Then
+					If GUIIbutton(5+37+37+37+37,186,ICON_UP,sm$(29),inItemScr>0) Then
 						inItemScr=inItemScr-4
 						If inItemScr<0 Then inItemScr=0
 					EndIf
-					UiDrawBlock gfxScrollspace,194,223
-					inItemScr=GuiScrollbar(158+16,228,528-228,edCurrentC/4,inItemScr/4,28/4)*4
-					If GuiIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),tmpSlideend) Then
+					UIDrawBlock gfxScrollspace,194,223
+					inItemScr=GUIScrollbar(158+16,228,528-228,edCurrentC/4,inItemScr/4,28/4)*4
+					If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),tmpSlideend) Then
 						inItemScr=inItemScr+4
 					EndIf
 					
 					;Random Rotation
-					If GuiIbutton(5,538,ICON_UPDATE,se$(28),1,inEdrandrot) Then
+					If GUIIbutton(5,538,ICON_UPDATE,se$(28),1,inEdrandrot) Then
 						inEdrandrot=1-inEdrandrot
 					EndIf
 					
 					;Setscript
-					If GuiIbutton(5+37,538,ICON_SCRIPT,se$(226)) Then
-						GuiTbLoadstring(edSetscript$,Chr$(166))
+					If GUIIbutton(5+37,538,ICON_SCRIPT,se$(226)) Then
+						GUITbLoadstring(edSetscript$,Chr$(166))
 						inInput(3)=-1
 						EditorSetmenu(MENU_ED_SCRIPTS)
 					EndIf	
@@ -701,7 +701,7 @@ Function Editor()
 		Case 4
 						
 			;Group Selection
-			If GuiGroupsel(5,190,CLASS_INFO)=1 Then
+			If GUIGroupsel(5,190,CLASS_INFO)=1 Then
 								
 				;List
 				x=0:y=0:j=0
@@ -712,14 +712,14 @@ Function Editor()
 					j=j+1
 					If j>inInfoScr Then
 						If inEditorSidebar=1 Then
-							UiDrawBlock gfxIfItemback,5+x,223+y
-							If GuiIconbox(5+x,223+y,0,dInfoName$(i)+" ("+i+")",i=inInfoSel) Then
+							UIDrawBlock gfxIfItemback,5+x,223+y
+							If GUIIconbox(5+x,223+y,0,dInfoName$(i)+" ("+i+")",i=inInfoSel) Then
 								inInfoSel=i
 								EditorSetdummy(CLASS_INFO,i)
 								inFrapdown=0
 								inFraph=0
 							EndIf
-							UiDrawImage gfxIcons,5+x+4,223+y+4,(dInfoFrame(i))
+							UIDrawImage gfxIcons,5+x+4,223+y+4,(dInfoFrame(i))
 						EndIf
 						x=x+45
 						If x>=180 Then
@@ -733,18 +733,18 @@ Function Editor()
 				If inEditorSidebar=1 Then
 				
 					;Scroll
-					If GuiIbutton(5+37+37+37+37,186,ICON_UP,sm$(29),inInfoScr>0) Then
+					If GUIIbutton(5+37+37+37+37,186,ICON_UP,sm$(29),inInfoScr>0) Then
 						inInfoScr=inInfoScr-4
 						If inInfoScr<0 Then inInfoScr=0
 					EndIf
-					UiDrawBlock gfxScrollspace,194,223
-					inInfoScr=GuiScrollbar(158+16,228,528-228,edCurrentC/4,inInfoScr/4,28/4)*4
-					If GuiIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),tmpSlideend) Then
+					UIDrawBlock gfxScrollspace,194,223
+					inInfoScr=GUIScrollbar(158+16,228,528-228,edCurrentC/4,inInfoScr/4,28/4)*4
+					If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),tmpSlideend) Then
 						inInfoScr=inInfoScr+4
 					EndIf
 					
 					;Set at Cam
-					If GuiIbutton(5,538,ICON_CAM,se$(29),1) Then
+					If GUIIbutton(5,538,ICON_CAM,se$(29),1) Then
 						SerialpeakInfo()
 						SetInfo(-1,inInfoSel,EntityX(cam),EntityY(cam),EntityZ(cam))
 						RotateEntity tcInfo\h,EntityPitch(cam),EntityYaw(cam),0
@@ -752,8 +752,8 @@ Function Editor()
 					EndIf
 					
 					;Setscript
-					If GuiIbutton(5+37,538,ICON_SCRIPT,se$(226)) Then
-						GuiTbLoadstring(edSetscript$,Chr$(166))
+					If GUIIbutton(5+37,538,ICON_SCRIPT,se$(226)) Then
+						GUITbLoadstring(edSetscript$,Chr$(166))
 						inInput(3)=-1
 						EditorSetmenu(MENU_ED_SCRIPTS)
 					EndIf	
@@ -819,12 +819,12 @@ Function Editor()
 					j=j+1
 					If j>inStateScr Then
 						If inEditorSidebar=1 Then
-							UiDrawBlock gfxIfItemback,5+x,223+y
-							If GuiIconbox(5+x,223+y,0,dStateName$(i)+" ("+i+")",i=inStateSel) Then
+							UIDrawBlock gfxIfItemback,5+x,223+y
+							If GUIIconbox(5+x,223+y,0,dStateName$(i)+" ("+i+")",i=inStateSel) Then
 								inStateSel=i
 							EndIf
-							UiDrawImage gfxStates,5+x+10,223+y+10,(dStateFrame(i))
-							UiDrawImage gfxState,5+x+10,223+y+10,inStatefxf
+							UIDrawImage gfxStates,5+x+10,223+y+10,(dStateFrame(i))
+							UIDrawImage gfxState,5+x+10,223+y+10,inStatefxf
 						EndIf
 						x=x+45
 						If x>=180 Then
@@ -839,16 +839,16 @@ Function Editor()
 			If inEditorSidebar=1 Then
 			
 				;Scroll
-				If GuiIbutton(5+37+37+37+37,186,ICON_UP,sm$(29),inStateScr>0) Then
+				If GUIIbutton(5+37+37+37+37,186,ICON_UP,sm$(29),inStateScr>0) Then
 					inStateScr=inStateScr-4
 					If inStateScr<0 Then inStateScr=0
 				EndIf
-				If GuiIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),y>=315) Then
+				If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),y>=315) Then
 					inStateScr=inStateScr+4
 				EndIf
-				UiDrawBlock gfxScrollspace,194,223
+				UIDrawBlock gfxScrollspace,194,223
 				If mMenu=0 Then
-					inStateScr=GuiScrollbar(158+16,228,528-228,stateCount/4,inStateScr/4,28/4)*4
+					inStateScr=GUIScrollbar(158+16,228,528-228,stateCount/4,inStateScr/4,28/4)*4
 				EndIf
 				
 			EndIf
@@ -861,12 +861,12 @@ Function Editor()
 	If inEditorSidebar=1 Then	
 		;Hide Sidebar
 		;If gui_ibutton(5+73,set_scry-37,Cicon_dec,se$(217)) Then
-		If GuiTxtb(5,uiHeight-18,se$(217)) Then
+		If GUITxtb(5,uiHeight-18,se$(217)) Then
 			inEditorSidebar=0
 		EndIf
 	Else
 		;Show Sidebar
-		If GuiIbutton(5,uiHeight-37,ICON_INC,se$(218)) Then
+		If GUIIbutton(5,uiHeight-37,ICON_INC,se$(218)) Then
 			inEditorSidebar=1
 		EndIf
 	EndIf

@@ -30,8 +30,8 @@ Function Debug()
 				
 		;UDP
 		y=450
-		For TUdpCon.TUdpCon=Each TUdpCon
-			BmpfTxtR(uiWidth-3,y,DottedIP(TUdpCon\ip)+":"+TUdpCon\port)
+		For TUDPCon.TUDPCon=Each TUDPCon
+			BmpfTxtR(uiWidth-3,y,DottedIP(TUDPCon\ip)+":"+TUDPCon\port)
 			y=y+15
 		Next
 		
@@ -124,18 +124,18 @@ Function DebugMap()
 		z=(camz#-EntityZ(tUnit\h))*sc#
 		If Abs(x)<bx Then
 			If Abs(z)<bz Then
-				UiColor 150,150,150
-				UiLine cx+x,cz+z,cx+((camx#-tUnit\aiCx#)*sc#),cz+((camz#-tUnit\aiCz#)*sc#)
-				UiColor 0,0,0
-				UiRect cx+x-2,cz+z-2,4,4,1
-				UiColor 255,255,0
-				UiRect cx+x-1,cz+z-1,2,2,1
+				UIColor 150,150,150
+				UILine cx+x,cz+z,cx+((camx#-tUnit\aiCx#)*sc#),cz+((camz#-tUnit\aiCz#)*sc#)
+				UIColor 0,0,0
+				UIRect cx+x-2,cz+z-2,4,4,1
+				UIColor 255,255,0
+				UIRect cx+x-1,cz+z-1,2,2,1
 			EndIf
 		EndIf
 	Next
 	;Center
-	UiColor 255,0,0
-	UiRect cx-1,cz-1,2,2,1
+	UIColor 255,0,0
+	UIRect cx-1,cz-1,2,2,1
 End Function
 
 
@@ -161,7 +161,7 @@ Function Dbugcmd(p1$,p2$="")
 	p1C=ParseGetclass(p1$)
 	If p1C=-1 Then
 		p1$=pEnvClass
-		p2$=pEnvId
+		p2$=pEnvID
 	EndIf
 	Select p1$
 		Case "map"
@@ -207,7 +207,7 @@ Function Dbugcmd(p1$,p2$="")
 				If tItem\id=Int(p2$) Then
 					ConAdd("type: "+tItem\typ+" ("+dItemName$(tItem\typ)+")")
 					ConAdd("count: "+tItem\count)
-					ConAdd("parent: "+tItem\parentClass+","+tItem\parentId+" (Mode "+tItem\parentMode+")")
+					ConAdd("parent: "+tItem\parentClass+","+tItem\parentID+" (Mode "+tItem\parentMode+")")
 					ConAdd("health: "+tItem\health#+"/"+dItemHealth(tItem\typ))
 					ConAdd("position: "+Int(EntityX(tItem\h))+","+Int(EntityY(tItem\h))+","+Int(EntityZ(tItem\h)))
 					ConAdd("rotation: "+Int(EntityPitch(tItem\h))+","+Int(EntityYaw(tItem\h))+","+Int(EntityRoll(tItem\h)))
@@ -240,7 +240,7 @@ Function Dbugcmdchilds(class,id)
 	For tx.TX=Each TX
 		If tx\mode=4 Then
 			If tx\parentClass=class Then
-				If tx\parentId=id Then
+				If tx\parentID=id Then
 					If tx\stuff$="" Then
 						ConAdd("$"+tx\key$+" = "+tx\value$)
 					Else
@@ -254,7 +254,7 @@ Function Dbugcmdchilds(class,id)
 	ConAdd("* states: ",BMPF_RED)
 	For TState.TState=Each TState
 		If TState\parentClass=class Then
-			If TState\parentId=id Then
+			If TState\parentID=id Then
 				ConAdd(TState\typ+" ("+dStateName(TState\typ)+")")
 			EndIf
 		EndIf
@@ -282,7 +282,7 @@ Function Dbugcmdchilds(class,id)
 		ConAdd("* items: ",BMPF_RED)
 		For tItem.TItem=Each TItem
 			If tItem\parentClass=class Then
-				If tItem\parentId=id Then
+				If tItem\parentID=id Then
 					ConAdd(tItem\typ+" ("+dItemName$(tItem\typ)+") x"+tItem\count+"")
 				EndIf
 			EndIf
@@ -293,7 +293,7 @@ Function Dbugcmdchilds(class,id)
 	For tx.TX=Each TX
 		If tx\mode=0 Then
 			If tx\parentClass=class Then
-				If tx\parentId=id Then
+				If tx\parentID=id Then
 					txt$=tx\value$
 					Repeat
 						x=Instr(txt$,Chr$(166))

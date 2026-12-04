@@ -54,13 +54,13 @@ Function Speech(file$,override=0,forceid=0)
 		s\lastplayed=i
 		Speech=LoadRes("sfx\speech\"+file$+i+".ogg",RES_SOUND)
 		If Speech<>0 Then
-			speechChan=SfxEmit(Speech,cam)
+			speechChan=SFXEmit(Speech,cam)
 		EndIf
 	;Load and Play
 	Else
 		Speech=LoadRes("sfx\speech\"+file$+".ogg",RES_SOUND)
 		If Speech<>0 Then
-			speechChan=SfxEmit(Speech,cam)
+			speechChan=SFXEmit(Speech,cam)
 		EndIf
 	EndIf
 End Function

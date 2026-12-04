@@ -6,15 +6,15 @@
 
 
 ;### Parent H (Get Handle of Parent)
-Function ParentH(parentClass,parentId,model=0)
+Function ParentH(parentClass,parentID,model=0)
 	Select parentClass
 		Case CLASS_OBJECT
 			For TObject.TObject=Each TObject
-				If TObject\id=parentId Then Return TObject\h
+				If TObject\id=parentID Then Return TObject\h
 			Next
 		Case CLASS_UNIT
 			For tUnit.TUnit=Each TUnit
-				If tUnit\id=parentId Then
+				If tUnit\id=parentID Then
 					If model=1 Then
 						Return tUnit\mh
 					Else
@@ -24,11 +24,11 @@ Function ParentH(parentClass,parentId,model=0)
 			Next
 		Case CLASS_ITEM
 			For tItem.TItem=Each TItem
-				If tItem\id=parentId Then Return tItem\h
+				If tItem\id=parentID Then Return tItem\h
 			Next
 		Case CLASS_INFO
 			For tInfo.TInfo=Each TInfo
-				If tInfo\id=parentId Then
+				If tInfo\id=parentID Then
 					If model=1 Then
 						If FindChild (tInfo\h,"model")<>0 Then
 							Return FindChild(tInfo\h,"model")
@@ -46,11 +46,11 @@ End Function
 
 
 ;### Parent Position (Get Position of Parent)
-Function ParentPos(parentClass,parentId)
+Function ParentPos(parentClass,parentID)
 	Select parentClass
 		Case CLASS_OBJECT
 			For TObject.TObject=Each TObject
-				If TObject\id=parentId Then
+				If TObject\id=parentID Then
 					tmpX#=EntityX(TObject\h)
 					tmpY#=EntityY(TObject\h)
 					tmpZ#=EntityZ(TObject\h)
@@ -59,7 +59,7 @@ Function ParentPos(parentClass,parentId)
 			Next
 		Case CLASS_UNIT
 			For tUnit.TUnit=Each TUnit
-				If tUnit\id=parentId Then
+				If tUnit\id=parentID Then
 					tmpX#=EntityX(tUnit\h)
 					tmpY#=EntityY(tUnit\h)
 					tmpZ#=EntityZ(tUnit\h)
@@ -68,7 +68,7 @@ Function ParentPos(parentClass,parentId)
 			Next
 		Case CLASS_ITEM
 			For tItem.TItem=Each TItem
-				If tItem\id=parentId Then
+				If tItem\id=parentID Then
 					tmpX#=EntityX(tItem\h)
 					tmpY#=EntityY(tItem\h)
 					tmpZ#=EntityZ(tItem\h)
@@ -77,7 +77,7 @@ Function ParentPos(parentClass,parentId)
 			Next
 		Case CLASS_INFO
 			For tInfo.TInfo=Each TInfo
-				If tInfo\h=parentId Then
+				If tInfo\h=parentID Then
 					tmpX#=EntityX(tInfo\h)
 					tmpY#=EntityY(tInfo\h)
 					tmpZ#=EntityZ(tInfo\h)
@@ -90,23 +90,23 @@ End Function
 
 
 ;### Parent Con (Cache in Container Var)
-Function ParentCon(parentClass,parentId)
+Function ParentCon(parentClass,parentID)
 	Select parentClass
 		Case CLASS_OBJECT
 			For tcObject.TObject=Each TObject
-				If tcObject\id=parentId Then Return 1
+				If tcObject\id=parentID Then Return 1
 			Next
 		Case CLASS_UNIT
 			For tcUnit.TUnit=Each TUnit
-				If tcUnit\id=parentId Then Return 1
+				If tcUnit\id=parentID Then Return 1
 			Next
 		Case CLASS_ITEM
 			For tcItem.TItem=Each TItem
-				If tcItem\id=parentId Then Return 1
+				If tcItem\id=parentID Then Return 1
 			Next
 		Case CLASS_INFO
 			For tcInfo.TInfo=Each TInfo
-				If tcInfo\id=parentId Then Return 1
+				If tcInfo\id=parentID Then Return 1
 			Next
 	End Select
 	Return 0
@@ -114,12 +114,12 @@ End Function
 
 
 ;### Parent State Position (Get State Position of an Object)
-Function ParentStatepos(parentClass,parentId)
+Function ParentStatepos(parentClass,parentID)
 	Select parentClass
 		;Object
 		Case CLASS_OBJECT
 			For TObject.TObject=Each TObject
-				If TObject\id=parentId Then
+				If TObject\id=parentID Then
 					tmpRy#=EntityY(TObject\h)+dObjectState#(TObject\typ,2)
 					If dObjectState#(TObject\typ,0)=1 Then
 						tmpX#=EntityX(TObject\h)+dObjectState#(TObject\typ,1)
@@ -144,7 +144,7 @@ Function ParentStatepos(parentClass,parentId)
 		;Unit
 		Case CLASS_UNIT
 			For tUnit.TUnit=Each TUnit
-				If tUnit\id=parentId Then
+				If tUnit\id=parentID Then
 					tmpRy#=EntityY(tUnit\h)+dUnitState#(tUnit\typ,2)
 					If dUnitState#(tUnit\typ,0)=1 Then
 						tmpX#=EntityX(tUnit\h)+dUnitState#(tUnit\typ,1)
@@ -169,7 +169,7 @@ Function ParentStatepos(parentClass,parentId)
 		;Item
 		Case CLASS_ITEM
 			For tItem.TItem=Each TItem
-				If tItem\id=parentId Then
+				If tItem\id=parentID Then
 					tmpRy#=EntityY(tItem\h)+dItemState#(tItem\typ,2)
 					If dItemState#(tItem\typ,0)=1 Then
 						tmpX#=EntityX(tItem\h)+dItemState#(tItem\typ,1)
@@ -194,7 +194,7 @@ Function ParentStatepos(parentClass,parentId)
 		;Info
 		Case CLASS_INFO
 			For tInfo.TInfo=Each TInfo
-				If tInfo\id=parentId Then
+				If tInfo\id=parentID Then
 					tmpX#=EntityX(tInfo\h)
 					tmpY#=EntityY(tInfo\h)
 					tmpZ#=EntityZ(tInfo\h)
@@ -208,12 +208,12 @@ End Function
 
 
 ;### Is Parent State Position Static?
-Function ParentStateposstatic(parentClass,parentId)
+Function ParentStateposstatic(parentClass,parentID)
 	Select parentClass
 		;Object
 		Case CLASS_OBJECT
 			For TObject.TObject=Each TObject
-				If TObject\id=parentId Then
+				If TObject\id=parentID Then
 					If dObjectState#(TObject\typ,0)=1 Then
 						Return 1
 					Else
@@ -224,7 +224,7 @@ Function ParentStateposstatic(parentClass,parentId)
 		;Unit
 		Case CLASS_UNIT
 			For tUnit.TUnit=Each TUnit
-				If tUnit\id=parentId Then
+				If tUnit\id=parentID Then
 					If dUnitState#(tUnit\typ,0)=1 Then
 						Return 1
 					Else
@@ -235,7 +235,7 @@ Function ParentStateposstatic(parentClass,parentId)
 		;Item
 		Case CLASS_ITEM
 			For tItem.TItem=Each TItem
-				If tItem\id=parentId Then
+				If tItem\id=parentID Then
 					tmpRy#=EntityY(tItem\h)+dItemState#(tItem\typ,2)
 					If dItemState#(tItem\typ,0)=1 Then
 						Return 1
@@ -252,12 +252,12 @@ End Function
 
 
 ;### Parent State Position by Vertex
-Function ParentStateposvertex(parentClass,parentId,randomoffset#=5.)
+Function ParentStateposvertex(parentClass,parentID,randomoffset#=5.)
 	Select parentClass
 		;Object
 		Case CLASS_OBJECT
 			For TObject.TObject=Each TObject
-				If TObject\id=parentId Then
+				If TObject\id=parentID Then
 					tmpRy#=EntityY(TObject\h)+dObjectState#(TObject\typ,2)
 					surf=GetSurface(TObject\h,Rand(1,CountSurfaces(TObject\h)))
 					vertices=CountVertices(surf)-1
@@ -275,7 +275,7 @@ Function ParentStateposvertex(parentClass,parentId,randomoffset#=5.)
 		;Unit
 		Case CLASS_UNIT
 			For tUnit.TUnit=Each TUnit
-				If tUnit\id=parentId Then
+				If tUnit\id=parentID Then
 					tmpRy#=EntityY(tUnit\h)+dUnitState#(tUnit\typ,2)
 					surf=GetSurface(tUnit\mh,1)
 					vertices=CountVertices(surf)-1
@@ -293,7 +293,7 @@ Function ParentStateposvertex(parentClass,parentId,randomoffset#=5.)
 		;Item
 		Case CLASS_ITEM
 			For tItem.TItem=Each TItem
-				If tItem\id=parentId Then
+				If tItem\id=parentID Then
 					tmpRy#=EntityY(tItem\h)+dItemState#(tItem\typ,2)
 					surf=GetSurface(tItem\h,1)
 					vertices=CountVertices(surf)-1
@@ -311,7 +311,7 @@ Function ParentStateposvertex(parentClass,parentId,randomoffset#=5.)
 		;Info
 		Case CLASS_INFO
 			For tInfo.TInfo=Each TInfo
-				If tInfo\id=parentId Then
+				If tInfo\id=parentID Then
 					tmpX#=EntityX(tInfo\h)+Rnd(-randomoffset#,randomoffset#)
 					tmpY#=EntityY(tInfo\h)+Rnd(-randomoffset#,randomoffset#)
 					tmpZ#=EntityZ(tInfo\h)+Rnd(-randomoffset#,randomoffset#)
@@ -325,19 +325,19 @@ End Function
 
 
 ;### Parent Material
-Function ParentMaterial(parentClass,parentId)
+Function ParentMaterial(parentClass,parentID)
 	Select parentClass
 		Case CLASS_OBJECT
 			For TObject.TObject=Each TObject
-				If TObject\id=parentId Then Return dObjectMat(TObject\typ)
+				If TObject\id=parentID Then Return dObjectMat(TObject\typ)
 			Next
 		Case CLASS_UNIT
 			For tUnit.TUnit=Each TUnit
-				If tUnit\id=parentId Then Return dUnitMat(tUnit\typ)
+				If tUnit\id=parentID Then Return dUnitMat(tUnit\typ)
 			Next
 		Case CLASS_ITEM
 			For tItem.TItem=Each TItem
-				If tItem\id=parentId Then Return dItemMat(tItem\typ)
+				If tItem\id=parentID Then Return dItemMat(tItem\typ)
 			Next
 	End Select
 	Return 0	
@@ -345,14 +345,14 @@ End Function
 
 
 ;### Drop Childs (Childs=Items)
-Function DropChilds(parentClass,parentId,in=0,h=0)
+Function DropChilds(parentClass,parentID,in=0,h=0)
 	;Drop Outside Object
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=parentClass Then
-			If tItem\parentId=parentId Then
+			If tItem\parentID=parentID Then
 				If tItem\parentMode=PM_OUT Then
 					tItem\parentClass=0
-					tItem\parentId=0
+					tItem\parentID=0
 					tItem\phyPause=0
 					RegionRefreshItem(tItem)
 				EndIf
@@ -366,12 +366,12 @@ Function DropChilds(parentClass,parentId,in=0,h=0)
 		zs#=MeshDepth(h)/2.
 		For tItem.TItem=Each TItem
 			If tItem\parentClass=parentClass Then
-				If tItem\parentId=parentId Then
+				If tItem\parentID=parentID Then
 					If tItem\parentMode=PM_IN Then
 						PositionEntity tItem\h,EntityX(h)+Rnd(-xs#,xs#),EntityY(h)+Rnd(xs#),EntityZ(h)+Rnd(-zs#,sz#)
 						ShowEntity tItem\h
 						tItem\parentClass=0
-						tItem\parentId=0
+						tItem\parentID=0
 						tItem\phyPause=0
 						RegionRefreshItem(tItem)
 					EndIf
@@ -383,7 +383,7 @@ End Function
 
 
 ;### Free Childs
-Function FreeChilds(parentClass,parentId)
+Function FreeChilds(parentClass,parentID)
 	;Scan
 	Local items=1
 	Local states=1
@@ -400,7 +400,7 @@ Function FreeChilds(parentClass,parentId)
 	If items Then
 		For tItem.TItem=Each TItem
 			If tItem\parentClass=parentClass Then
-				If tItem\parentId=parentId Then
+				If tItem\parentID=parentID Then
 					FreeItem(tItem\id)
 				EndIf
 			EndIf
@@ -410,8 +410,8 @@ Function FreeChilds(parentClass,parentId)
 	If states Then
 		For TState.TState=Each TState
 			If TState\parentClass=parentClass Then
-				If TState\parentId=parentId Then
-					FreeState(TState\typ,parentClass,parentId)
+				If TState\parentID=parentID Then
+					FreeState(TState\typ,parentClass,parentID)
 				EndIf
 			EndIf
 		Next
@@ -420,7 +420,7 @@ Function FreeChilds(parentClass,parentId)
 	If scripts Then
 		For tx.TX=Each TX	
 			If tx\parentClass=parentClass Then
-				If tx\parentId=parentId Then
+				If tx\parentID=parentID Then
 					If (tx\mode Mod 2=0) Then
 						If tx\mode<6 Then
 							;Mark Locals to be deleted (allows access for on:kill event!)
@@ -440,7 +440,7 @@ Function FreeChilds(parentClass,parentId)
 	;Free Child Timers
 	For TTimer.TTimer=Each TTimer
 		If TTimer\parentClass=parentClass Then
-			If TTimer\parentId=parentId Then
+			If TTimer\parentID=parentID Then
 				Delete TTimer
 			EndIf
 		EndIf
@@ -448,7 +448,7 @@ Function FreeChilds(parentClass,parentId)
 	;Free Child FRAPs
 	For TFrap.TFrap=Each TFrap
 		If TFrap\parentClass=parentClass Then
-			If TFrap\parentId=parentId Then
+			If TFrap\parentID=parentID Then
 				Delete TFrap
 				Exit
 			EndIf
@@ -457,7 +457,7 @@ Function FreeChilds(parentClass,parentId)
 	;Free Units Paths
 	If parentClass=CLASS_UNIT Then
 		For TUp.TUp=Each TUp
-			If parentId=TUp\unit Then
+			If parentID=TUp\unit Then
 				Delete TUp
 			EndIf
 		Next

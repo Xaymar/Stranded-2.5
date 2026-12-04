@@ -5,7 +5,7 @@
 ;Stay?
 If tcUnit\states=1
 	If GetState(STATE_AI_STICK,CLASS_UNIT,tcUnit\id)=1 Then
-		AiMode(AI_IDLE)
+		AIMode(AI_IDLE)
 	EndIf
 EndIf
 
@@ -13,65 +13,65 @@ EndIf
 TranslateEntity tcUnit\h,0,-1.*f#,0
 ;Action
 Select tcUnit\aiMode
-	Case AiMove
+	Case AIMove
 		;Move
-		AiMovesound()
+		AIMovesound()
 		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 		;Collision?
 		If ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))<=(EntityY(tcUnit\h)-dUnitColyr#(tcUnit\typ)) Then
-			If Rand(1,2)=1 Then AiMode(AI_MOVEL) Else AiMode(AI_MOVER)
+			If Rand(1,2)=1 Then AIMode(AI_MOVEL) Else AIMode(AI_MOVER)
 		ElseIf EntityCollided(tcUnit\h,WORLD_COL) Then
-			If Rand(1,2)=1 Then AiMode(AI_MOVEL) Else AiMode(AI_MOVER)
+			If Rand(1,2)=1 Then AIMode(AI_MOVEL) Else AIMode(AI_MOVER)
 		EndIf
 	Case AI_MOVEL
 		;Move
-		AiMovesound()
+		AIMovesound()
 		TurnEntity tcUnit\h,0,dUnitTspeed#(tcUnit\typ)*f#,0
 		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 		;Collision?
 		If ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))<=(EntityY(tcUnit\h)-dUnitColyr#(tcUnit\typ)) Then
 			MoveEntity tcUnit\h,0,0,-UnitSpeed#()*f#
 			TurnEntity tcUnit\h,0,dUnitTspeed#(tcUnit\typ)*f#*2,0
-			AiWatertest()
+			AIWatertest()
 		ElseIf EntityCollided(tcUnit\h,WORLD_COL) Then
 			TurnEntity tcUnit\h,0,dUnitTspeed#(tcUnit\typ)*f#*2,0
 		EndIf
 	Case AI_MOVER
 		;Move
-		AiMovesound()
+		AIMovesound()
 		TurnEntity tcUnit\h,0,-dUnitTspeed#(tcUnit\typ)*f#,0
 		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 		;Collision?
 		If ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))<=(EntityY(tcUnit\h)-dUnitColyr#(tcUnit\typ)) Then
 			MoveEntity tcUnit\h,0,0,-UnitSpeed#()*f#
 			TurnEntity tcUnit\h,0,-dUnitTspeed#(tcUnit\typ)*f#*2,0
-			AiWatertest()
+			AIWatertest()
 		ElseIf EntityCollided(tcUnit\h,WORLD_COL) Then
 			TurnEntity tcUnit\h,0,-dUnitTspeed#(tcUnit\typ)*f#*2,0
 		EndIf
-	Case AiReturn
-		AiMovesound()
-		AiReturn(1)
+	Case AIReturn
+		AIMovesound()
+		AIReturn(1)
 	Case AI_SRETURN
-		AiMovesound()
-		AiReturn(1,2)
-	Case AiGetfood
-		AiMovesound()
-		AiGetfood(1)
-	Case AiFlee
-		AiMovesound()
-		AiFlee(1)
+		AIMovesound()
+		AIReturn(1,2)
+	Case AIGetfood
+		AIMovesound()
+		AIGetfood(1)
+	Case AIFlee
+		AIMovesound()
+		AIFlee(1)
 	Case AI_SANI
-		AiDosani()
+		AIDosani()
 End Select
 
 ;Set Mode
 If (gt-tcUnit\aiTimer)>tcUnit\aiDuration Then
 	x=Rand(0,7)
 	Select x
-		Case 0,1 AiMode(AiMove)
-		Case 2,3,4 AiMode(AI_MOVEL)
-		Case 5,6,7 AiMode(AI_MOVER)
+		Case 0,1 AIMode(AIMove)
+		Case 2,3,4 AIMode(AI_MOVEL)
+		Case 5,6,7 AIMode(AI_MOVER)
 	End Select
 EndIf
-If inGt50Go Then AiCheck(AI_SHY,2)
+If inGt50Go Then AICheck(AI_SHY,2)

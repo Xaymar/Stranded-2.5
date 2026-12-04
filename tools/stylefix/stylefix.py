@@ -108,11 +108,19 @@ def Words(name):
         if not any(c.islower() for c in part):
             words.append(part)  # An upper case part (SCRIPT, S2, ID) is one word
         else:
-            words += re.findall(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+[0-9]*|[A-Z]+[0-9]*|[0-9]+", part)
+            words += re.findall(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|[0-9]+", part)
     return words
 
 
+# Abbreviations that are written in upper case inside a name: AISignal, tmpID, UDPSend. The first word of a camelCase
+# name stays lower case (aiMode, idString).
+ACRONYMS = {"ai", "id", "ui", "gui", "hud", "fps", "fx", "sfx", "gfx", "udp", "tcp", "ip", "lan", "mp", "rgb",
+            "oit", "lod", "dds", "png", "jpg", "bmp", "ttf", "url"}
+
+
 def Cap(word):
+    if word.lower() in ACRONYMS:
+        return word.upper()
     return word[0].upper() + word[1:]
 
 
@@ -160,7 +168,12 @@ def ScreamingCase(name):
     # Stranded II marks its Consts with a C (Cworld_size, Cclass_object), which the upper case makes redundant.
     if len(name) > 1 and name[0] == "C" and name[1].islower():
         name = name[1:]
-    words = Words(name)
+    words = []
+    for w in Words(name):
+        if words and w.isdigit():
+            words[-1] += w  # Numbers stay with the word in front of them: ICON_EX1, S2_SCRIPT
+        else:
+            words.append(w)
     if not words:
         return name
     return "_".join(w.upper() for w in words)
@@ -453,7 +466,7 @@ def BuildRenames(names):
     proposed = {}
     for kind, group in groups.items():
         for low, spelling in group.items():
-            proposed[(kind, low)] = OVERRIDES.get((kind, spelling)) or CONVERT[kind](spelling)
+            proposed[(kind, low)] = CONVERT[kind](OVERRIDES.get((kind, spelling), spelling))
     # A name that keeps its name blocks it for the others, which can make more names keep theirs: repeat until it settles.
     keep = {}
     while True:

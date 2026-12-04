@@ -5,46 +5,46 @@
 ;Stay?
 If tcUnit\states=1
 	If GetState(STATE_AI_STICK,CLASS_UNIT,tcUnit\id)=1 Then
-		AiMode(AI_IDLE)
+		AIMode(AI_IDLE)
 	EndIf
 EndIf
 
 ;Action
 Select tcUnit\aiMode
-	Case AiMove
-		AiMovesound()
+	Case AIMove
+		AIMovesound()
 		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 	Case AI_MOVEL
-		AiMovesound()
+		AIMovesound()
 		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 		TurnEntity tcUnit\h,0,dUnitTspeed#(tcUnit\typ)*f#,0
 	Case AI_MOVER
-		AiMovesound()
+		AIMovesound()
 		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 		TurnEntity tcUnit\h,0,-dUnitTspeed#(tcUnit\typ)*f#,0
-	Case AiReturn
-		AiMovesound()
-		AiReturn(1)
+	Case AIReturn
+		AIMovesound()
+		AIReturn(1)
 	Case AI_SRETURN
-		AiMovesound()
-		AiReturn(1)
-	Case AiGetfood
-		AiMovesound()
-		AiGetfood(1)
-	Case AiFlee
-		AiMovesound()
-		AiFlee(1)
+		AIMovesound()
+		AIReturn(1)
+	Case AIGetfood
+		AIMovesound()
+		AIGetfood(1)
+	Case AIFlee
+		AIMovesound()
+		AIFlee(1)
 	Case AI_SANI
-		AiDosani()
+		AIDosani()
 End Select
 
 ;Set Mode
 If (gt-tcUnit\aiTimer)>tcUnit\aiDuration Then
 	x=Rand(0,7)
 	Select x
-		Case 0,1 AiMode(AiMove)
-		Case 2,3,4 AiMode(AI_MOVEL)
-		Case 5,6,7 AiMode(AI_MOVER)
+		Case 0,1 AIMode(AIMove)
+		Case 2,3,4 AIMode(AI_MOVEL)
+		Case 5,6,7 AIMode(AI_MOVER)
 	End Select
 EndIf
-If inGt50Go Then AiCheck(AI_SHY,0)
+If inGt50Go Then AICheck(AI_SHY,0)

@@ -26,7 +26,7 @@ Function Preparse()
 			For tx.TX=Each TX
 				If tx\mode=0 Then
 					If tx\parentClass=CLASS_INFO
-						If tx\parentId=tInfo\id Then
+						If tx\parentID=tInfo\id Then
 							tx\key$=""
 						EndIf
 					EndIf

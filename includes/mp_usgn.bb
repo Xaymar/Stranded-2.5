@@ -9,7 +9,7 @@
 Function UsgnSetup()
 	BmpfLoadscreen("Loading U.S.G.N. Serverlist")
 	;UDP
-	UdpSetup()
+	UDPSetup()
 	If udp=0 Then RuntimeError("Failed to initialize UDP Sockets")
 	;TCP
 	Local tcp=OpenTCPStream("usgn.unrealsoftware.de",80)
@@ -26,7 +26,7 @@ Function UsgnSetup()
 			If in$<>"" Then
 				TServer.TServer=New TServer
 				sep=Instr(in$,":")
-				TServer\ip=UdpInt((left(in$,sep-1)))
+				TServer\ip=UDPInt((left(in$,sep-1)))
 				TServer\port=Mid(in$,sep+1,-1)
 				If setDebug=1 Then
 					ConAdd("Got U.S.G.N. Server "+DottedIP(TServer\ip)+":"+TServer\port,BMPF_YELLOW)
@@ -43,7 +43,7 @@ End Function
 Function UsgnHostserver(port)
 	BmpfLoadscreen("Adding Server to U.S.G.N. Serverlist")
 	;UDP
-	UdpSetup(port)
+	UDPSetup(port)
 	If udp=0 Then RuntimeError("Failed to create server at UDP Port "+port+"!")
 	udpHost=1
 	setSvPort=port
@@ -54,7 +54,7 @@ Function UsgnHostserver(port)
 		If Not Eof(tcp)
 			in$=Trim(ReadLine(tcp))
 			If in$<>"" Then
-				setSvIp=UdpInt(in$)
+				setSvIP=UDPInt(in$)
 			EndIf
 		EndIf
 		CloseTCPStream(tcp)
@@ -64,8 +64,8 @@ Function UsgnHostserver(port)
 	LoadMap("maps\"+inWinMap$+".s2","")
 	GamePlayerspawn(1)								;Create Player
 	GameSetplayer(1)								;Cache own Player Data
-	tcUnit\playerName$=MpCheckname$(setName$)	;Set Player Name
-	tcUnit\playerIp=setSvIp						;Set Player IP
+	tcUnit\playerName$=MPCheckname$(setName$)	;Set Player Name
+	tcUnit\playerIP=setSvIP						;Set Player IP
 	tcUnit\playerPort=setSvPort					;Set Player Port
 	mMenu=0
 End Function
@@ -74,11 +74,11 @@ End Function
 ;### Join Server
 Function UsgnJoinserver(ip,port,password$="")
 	;UDP
-	UdpSetup()
+	UDPSetup()
 	If udp=0 Then RuntimeError("Failed to initialize UDP Sockets")
 	udpHost=0
 	;Join
-	out=UdpJoin(ip,port,10000,1000)
+	out=UDPJoin(ip,port,10000,1000)
 	;Joined?
 	Select out
 		;Ok
@@ -89,17 +89,17 @@ Function UsgnJoinserver(ip,port,password$="")
 	;Proceed Joining
 	If joined=1 Then
 		;Cache Server Data
-		setSvIp=udpHostip
+		setSvIP=udpHostip
 		setSvPort=udpHostport
 		;Send Join Request
-		UdpSend(setSvIp,setSvPort,1)
-		UdpWTiny(setName$)
-		UdpWTiny(password$)
+		UDPSend(setSvIP,setSvPort,1)
+		UDPWTiny(setName$)
+		UDPWTiny(password$)
 		;Get Data
 		mpJoinserver=0
 		timeout=MilliSecs()
 		While mpJoinserver=0
-			UdpUpdate()
+			UDPUpdate()
 			If MilliSecs()-timeout>10000 Then
 				Return 0
 			EndIf
@@ -115,15 +115,15 @@ Function UsgnJoinserver(ip,port,password$="")
 				;Load Map
 				mSection=SECTION_GAME_MP
 				LoadMap("maps\"+setSvMap$+".s2","")
-				GamePlayerspawn(mpId)							;Create Player
-				GameSetplayer(mpId)							;Cache own Player Data
+				GamePlayerspawn(mpID)							;Create Player
+				GameSetplayer(mpID)							;Cache own Player Data
 				tcUnit\playerName$=mpName$					;Set Player Name
-				tcUnit\playerIp=mpIp							;Set Player IP
+				tcUnit\playerIP=mpIP							;Set Player IP
 				tcUnit\playerPort=udpPort						;Set Player Port
 				mMenu=0
 				;Send Join Ok
-				UdpSend(setSvIp,setSvPort,3)
-				UdpWByte(1)
+				UDPSend(setSvIP,setSvPort,3)
+				UDPWByte(1)
 		End Select
 		Return 1
 	;Error

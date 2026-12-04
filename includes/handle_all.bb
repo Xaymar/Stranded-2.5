@@ -82,7 +82,7 @@ Function HaInrange(h,range,class,typ=0)
 			Local stateh
 			For TState.TState=Each TState
 				If TState\typ=typ Then
-					stateh=ParentH(TState\parentClass,TState\parentId)
+					stateh=ParentH(TState\parentClass,TState\parentID)
 					If stateh<>0 Then
 						If EntityDistance(h,stateh)<=range Then
 							c=c+1
@@ -99,21 +99,21 @@ End Function
 ;### Get Class / ID by Handle
 Function HaGetclass(h,bycollisionpivot=1)
 	tmpClass=0
-	tmpId=0
+	tmpID=0
 	;Object?
 	If GetObject(h)>-1 Then
 		tmpClass=CLASS_OBJECT
-		tmpId=tcObject\id
+		tmpID=tcObject\id
 		Return 1
 	;Unit?
 	ElseIf GetUnit(h,bycollisionpivot)>-1 Then
 		tmpClass=CLASS_UNIT
-		tmpId=tcUnit\id
+		tmpID=tcUnit\id
 		Return 1
 	;Item?
 	ElseIf GetItem(h)>-1 Then
 		tmpClass=CLASS_ITEM
-		tmpId=tcItem\id
+		tmpID=tcItem\id
 		Return 1
 	;FAILED!
 	Else
@@ -191,7 +191,7 @@ Function HaFree(class,id)
 	;Self
 	If class=-1
 		class=pEnvClass
-		id=pEnvId
+		id=pEnvID
 	EndIf
 	;Select Class
 	Select class
@@ -525,7 +525,7 @@ Function HaSetpos(setph,classint,id,setpx$,setpy$,setpz$)
 		update=0
 		For TFrap.TFrap=Each TFrap
 			If TFrap\parentClass=CLASS_OBJECT Then
-				If TFrap\parentId=id Then
+				If TFrap\parentID=id Then
 					TFrap\y#=EntityY(setph)
 					TFrap\pitch#=EntityPitch(setph)
 					TFrap\roll#=EntityRoll(setph)
@@ -537,7 +537,7 @@ Function HaSetpos(setph,classint,id,setpx$,setpy$,setpz$)
 		If update=0 Then
 			TFrap.TFrap=New TFrap
 			TFrap\parentClass=CLASS_OBJECT
-			TFrap\parentId=id
+			TFrap\parentID=id
 			TFrap\y#=EntityY(setph)
 			TFrap\pitch#=EntityPitch(setph)
 			TFrap\roll#=EntityRoll(setph)
@@ -550,7 +550,7 @@ Function HaSetpos(setph,classint,id,setpx$,setpy$,setpz$)
 		EndIf
 	EndIf
 	;Region
-	RegionRefreshById(classint,id)
+	RegionRefreshByID(classint,id)
 	;Player Teleport Bug FIX
 	If classint=CLASS_UNIT Then
 		If id=gPlayer Then
@@ -574,7 +574,7 @@ Function HaCopychilds(class,id,vars=1,items=1,states=1,script=0,addtocache=0)
 	;Add Script / Local Vars
 	For tx.TX=Each TX
 		If tx\parentClass=class Then
-			If tx\parentId=id Then
+			If tx\parentID=id Then
 				;Script
 				If tx\mode=0 Then
 					If script=1 Then
@@ -597,7 +597,7 @@ Function HaCopychilds(class,id,vars=1,items=1,states=1,script=0,addtocache=0)
 	;Add Item
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=class Then
-			If tItem\parentId=id Then		
+			If tItem\parentID=id Then		
 				If tItem\parentMode=PM_IN Then
 					;Item
 					TCopy.TCopy=New TCopy
@@ -611,7 +611,7 @@ Function HaCopychilds(class,id,vars=1,items=1,states=1,script=0,addtocache=0)
 	;Add State
 	For TState.TState=Each TState
 		If TState\parentClass=class Then
-			If TState\parentId=id Then
+			If TState\parentID=id Then
 				;State
 				TCopy.TCopy=New TCopy
 				TCopy\typ=3
@@ -646,7 +646,7 @@ Function HaPastechilds(class,id,vars=1,items=1,states=1,script=0)
 						found=0
 						For tx.TX=Each TX
 							If tx\parentClass=class Then
-								If tx\parentId=id Then
+								If tx\parentID=id Then
 									tx\value$=tx\value+Chr$(166)+TCopy\valueS$
 									tx\key$=PreparseString$(tx\value$)
 									found=1
@@ -657,7 +657,7 @@ Function HaPastechilds(class,id,vars=1,items=1,states=1,script=0)
 						If found=0 Then
 							tx.TX=New TX
 							tx\parentClass=class
-							tx\parentId=id
+							tx\parentID=id
 							tx\value$=TCopy\valueS$
 							tx\key$=PreparseString$(tx\value$)
 						EndIf
@@ -669,7 +669,7 @@ Function HaPastechilds(class,id,vars=1,items=1,states=1,script=0)
 						For tx.TX=Each TX
 							If tx\mode=4 Then
 								If tx\parentClass=class Then
-									If tx\parentId=id Then
+									If tx\parentID=id Then
 										If tx\key$=TCopy\key$ Then
 											tx\value$=TCopy\valueS$
 											found=1
@@ -685,14 +685,14 @@ Function HaPastechilds(class,id,vars=1,items=1,states=1,script=0)
 							tx\key$=TCopy\key$
 							tx\value$=TCopy\valueS$
 							tx\parentClass=class
-							tx\parentId=id
+							tx\parentID=id
 						EndIf
 					EndIf
 				;2 Items
 				Case 2
 					If items=1 Then
-						newItemId=SetItem(-1,TCopy\id,0,0,0,TCopy\value)
-						StoreItem(newItemId,class,id)
+						newItemID=SetItem(-1,TCopy\id,0,0,0,TCopy\value)
+						StoreItem(newItemID,class,id)
 					EndIf
 				;3 States
 				Case 3
@@ -700,7 +700,7 @@ Function HaPastechilds(class,id,vars=1,items=1,states=1,script=0)
 						SetState(TCopy\id,class,id)
 						For TState.TState=Each TState
 							If TState\parentClass=class Then
-								If TState\parentId=id Then
+								If TState\parentID=id Then
 									If TState\typ=TCopy\id Then
 										TState\value=TCopy\value
 										TState\valueF#=TCopy\valueF#

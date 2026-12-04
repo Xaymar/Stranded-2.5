@@ -32,7 +32,7 @@ Function Unrealsoftware()
 		RenderWorld()
 		
 		SimClockWaitFrame()				;Sets f# for the next frame
-		UiFlip
+		UIFlip
 		
 		If KeyDown(31) Then
 			a#=1.5 fade=0

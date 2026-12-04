@@ -16,7 +16,7 @@ Dim dObjectModel$(cObjectCount)		;Model Path
 Dim dObjectModelh(cObjectCount)		;Model Handle
 Dim dObjectSize#(cObjectCount,2)		;Model Size (x,y,z)
 Dim dObjectColor(cObjectCount,2)		;Model Color (r,g,b)
-Dim dObjectFx(cObjectCount)			;Model FX
+Dim dObjectFX(cObjectCount)			;Model FX
 Dim dObjectAutofade(cObjectCount)		;Model Autofade
 Dim dObjectAlpha#(cObjectCount)		;Model Alpha
 Dim dObjectShininess#(cObjectCount)	;Model Shininess
@@ -117,7 +117,7 @@ Function LoadObjects()
 						Case "icon"
 							dObjectIcon$(i)=val$
 							If dObjectIconh(i)<>0 Then
-								If dObjectIconh(i)<>gfxDefaulticon Then UiFreeImage dObjectIconh(i):dObjectIconh(i)=0
+								If dObjectIconh(i)<>gfxDefaulticon Then UIFreeImage dObjectIconh(i):dObjectIconh(i)=0
 							EndIf
 							dObjectIconh(i)=LoadRes(dObjectIcon$(i),RES_IMAGE,0)
 						Case "model"
@@ -141,7 +141,7 @@ Function LoadObjects()
 							dObjectColor(i,0)=Int(Trim(splits$(0)))
 							dObjectColor(i,1)=Int(Trim(splits$(1)))
 							dObjectColor(i,2)=Int(Trim(splits$(2)))
-						Case "fx" dObjectFx(i)=Int(val$)
+						Case "fx" dObjectFX(i)=Int(val$)
 						Case "autofade" dObjectAutofade(i)=Int(val$)
 						Case "alpha" dObjectAlpha#(i)=Float(val$)
 						Case "shine" dObjectShininess#(i)=Float(val$)

@@ -21,24 +21,24 @@ Function SeqBlend()
 	;CLS
 	If seqCls=1 Then
 		ClsColor seqClsR,seqClsG,seqClsB
-		UiCls
+		UICls
 		ClsColor 0,0,0
 	EndIf
 	;Image
 	If seqImg<>0 Then
 		If seqImgMasked=1 Then
-			UiDrawImage seqImg,uiWidth/2,uiHeight/2
+			UIDrawImage seqImg,uiWidth/2,uiHeight/2
 		Else
-			UiDrawBlock seqImg,uiWidth/2,uiHeight/2
+			UIDrawBlock seqImg,uiWidth/2,uiHeight/2
 		EndIf
 	EndIf
 	;Draw Blend?
 	If Int(seqBlendp#)>0 Then
-		UiColor 0,0,0
+		UIColor 0,0,0
 		;Top Blend
-		UiRect 0,0,uiWidth,seqBlendp#,1
+		UIRect 0,0,uiWidth,seqBlendp#,1
 		;Bottom Blend
-		UiRect 0,uiHeight-seqBlendp#,uiWidth,seqBlendp#,1
+		UIRect 0,uiHeight-seqBlendp#,uiWidth,seqBlendp#,1
 	EndIf
 	;Draw Messages
 	If mSection=SECTION_GAME_SP Then 
@@ -70,7 +70,7 @@ Function SeqStart()
 	;Reset Sequence Stuff
 	seqCpoint=0
 	seqCpointClass=0
-	seqCpointId=0
+	seqCpointID=0
 	Dim seqMsg$(2,1)
 	seqTmod=1
 	seqTabs=1
@@ -84,7 +84,7 @@ Function SeqStart()
 	seqFlwClass=0
 	;Image
 	If seqImg<>0 Then
-		UiFreeImage seqImg
+		UIFreeImage seqImg
 		seqImg=0
 	EndIf
 	;Old Seq Stuff
@@ -158,7 +158,7 @@ Function SeqUpdate()
 					EndIf
 				;Play a Sound
 				Case "sound"
-					SfxPlay(TSeq\txt$[0],TSeq\fl[0],TSeq\fl[1],TSeq\in[0])
+					SFXPlay(TSeq\txt$[0],TSeq\fl[0],TSeq\fl[1],TSeq\in[0])
 				;Set Bar Mode
 				Case "bar" seqBlend=TSeq\in[0]
 				;Hide Bar
@@ -222,7 +222,7 @@ Function SeqUpdate()
 				Case "cammode"
 					seqCpoint=TSeq\in[0]
 					seqCpointClass=TSeq\in[1]
-					seqCpointId=TSeq\in[2]
+					seqCpointID=TSeq\in[2]
 					;Rotation Pivot
 					PositionEntity seqCpointP,EntityX(cam),EntityY(cam),EntityZ(cam)
 					RotateEntity seqCpointP,EntityPitch(cam),EntityYaw(cam),EntityRoll(cam)
@@ -256,7 +256,7 @@ Function SeqUpdate()
 					
 				;Image
 				Case "image"
-					If seqImg<>0 Then UiFreeImage seqImg
+					If seqImg<>0 Then UIFreeImage seqImg
 					If TSeq\txt$[0]="0" Or TSeq\txt$[0]="" Then
 						seqImg=0
 					Else
@@ -270,7 +270,7 @@ Function SeqUpdate()
 				;itxt
 				Case "itxt"
 					If seqImg<>0 Then
-						UiSetBuffer ImageBuffer(seqImg)
+						UISetBuffer ImageBuffer(seqImg)
 						Select TSeq\in[3]
 							;0 - left
 							Case 0
@@ -285,7 +285,7 @@ Function SeqUpdate()
 							Default
 								ConAdd("seqimagetext invalid alignment (only 0,1,2 allowed)",BMPF_RED)
 						End Select
-						UiSetBuffer BackBuffer()
+						UISetBuffer BackBuffer()
 					EndIf
 				;Camfollow
 				Case "camfollow"
@@ -294,7 +294,7 @@ Function SeqUpdate()
 					Else
 						seqCpoint=1
 						seqCpointClass=TSeq\in[0]
-						seqCpointId=TSeq\in[1]
+						seqCpointID=TSeq\in[1]
 						;Rotation Pivot
 						PositionEntity seqCpointP,EntityX(cam),EntityY(cam),EntityZ(cam)
 						RotateEntity seqCpointP,EntityPitch(cam),EntityYaw(cam),EntityRoll(cam)
@@ -303,7 +303,7 @@ Function SeqUpdate()
 						SeqCamrotation()
 						;Follow
 						seqFlwClass=TSeq\in[0]
-						seqFlwId=TSeq\in[1]
+						seqFlwID=TSeq\in[1]
 						seqFlwX#=TSeq\fl#[0]
 						seqFlwY#=TSeq\fl#[1]
 						seqFlwZ#=TSeq\fl#[2]
@@ -368,7 +368,7 @@ Function SeqCammovement()
 	
 	;Follow
 	If seqFlwClass<>0 Then
-		If ParentPos(seqFlwClass,seqFlwId) Then
+		If ParentPos(seqFlwClass,seqFlwID) Then
 			tmpX#=tmpX#+seqFlwX#
 			tmpY#=tmpY#+seqFlwY#
 			tmpZ#=tmpZ#+seqFlwZ#
@@ -394,7 +394,7 @@ Function SeqCamrotation()
 			FreeEntity center
 		;1 - Object
 		Case 1
-			h=ParentH(seqCpointClass,seqCpointId)
+			h=ParentH(seqCpointClass,seqCpointID)
 			If h<>0 Then
 				PointEntity cam,h
 			EndIf
@@ -533,7 +533,7 @@ Function SeqAddevent(event$)
 			If Int(source$)<>0 Then
 				For tx.TX=Each TX
 					If tx\parentClass=CLASS_INFO Then
-						If tx\parentId=Int(source$) Then
+						If tx\parentID=Int(source$) Then
 							txt$=tx\value$
 							Exit
 						EndIf
@@ -609,7 +609,7 @@ Function SeqAddevent(event$)
 				classint=ParseGetclass(class$)
 				If classint=-1 Then
 					classint=pEnvClass
-					id=pEnvId
+					id=pEnvID
 				Else
 					ParseComma(1)
 					id=Param()									;ID
@@ -678,7 +678,7 @@ Function SeqAddevent(event$)
 				classint=ParseGetclass(class$)
 				If classint=-1 Then
 					classint=pEnvClass
-					id=pEnvId
+					id=pEnvID
 				Else
 					ParseComma(1)
 					id=Param()									;ID

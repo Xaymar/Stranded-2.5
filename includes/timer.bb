@@ -16,7 +16,7 @@ Function TimerAdd()
 	If classint<1 Then
 		If classint=-1 Then
 			classint=pEnvClass
-			id=pEnvId
+			id=pEnvID
 		EndIf
 	Else
 		ParseComma(1)
@@ -24,7 +24,7 @@ Function TimerAdd()
 	EndIf
 	TTimer.TTimer=New TTimer
 	TTimer\parentClass=classint
-	TTimer\parentId=id
+	TTimer\parentID=id
 	ParseComma(1)
 	TTimer\duration=Param()							;Duration
 	TTimer\start=gt
@@ -41,7 +41,7 @@ Function TimerAdd()
 		If Int(source$)<>0 Then
 			For tx.TX=Each TX
 				If tx\parentClass=CLASS_INFO Then
-					If tx\parentId=Int(source$) Then
+					If tx\parentID=Int(source$) Then
 						txt$=tx\value$
 						TTimer\typ=1
 						Exit
@@ -77,10 +77,10 @@ End Function
 
 
 ;### Free Timer
-Function TimerFree(parentClass,parentId,mode$="")
+Function TimerFree(parentClass,parentID,mode$="")
 	For TTimer.TTimer=Each TTimer
 		If TTimer\parentClass=parentClass Then
-			If TTimer\parentId=parentId Then
+			If TTimer\parentID=parentID Then
 				If mode$="" Then
 					Delete TTimer
 				ElseIf TTimer\scr$=mode$ Then
@@ -92,11 +92,11 @@ Function TimerFree(parentClass,parentId,mode$="")
 End Function
 
 ;### Count Timers
-Function TimerCount(parentClass,parentId)
+Function TimerCount(parentClass,parentID)
 	Local c
 	For TTimer.TTimer=Each TTimer
 		If TTimer\parentClass=parentClass Then
-			If TTimer\parentId=parentId Then
+			If TTimer\parentID=parentID Then
 				c=c+1
 			EndIf
 		EndIf
@@ -117,11 +117,11 @@ Function TimerUpdate()
 					ParseGlobalevent(TTimer\scr$,"triggerd by timer")
 				Else
 					;Local Event
-					ParseEmuevent(TTimer\parentClass,TTimer\parentId,TTimer\scr$,"triggered by timer")	
+					ParseEmuevent(TTimer\parentClass,TTimer\parentID,TTimer\scr$,"triggered by timer")	
 				EndIf
 			Else
 				;Script
-				ParseTask(TTimer\parentClass,TTimer\parentId,"timer","timer script",TTimer\scr$)
+				ParseTask(TTimer\parentClass,TTimer\parentID,"timer","timer script",TTimer\scr$)
 			EndIf
 			
 			;Mode

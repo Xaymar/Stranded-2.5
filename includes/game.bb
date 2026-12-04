@@ -43,9 +43,9 @@ Function Game()
 	
 	;Render
 	setDebugRtRender=MilliSecs()
-	PostFxBegin()											;Motion Blur, Water 2D FX (Dive)
+	PostFXBegin()											;Motion Blur, Water 2D FX (Dive)
 	RenderWorld()											;Render
-	PostFxEnd()
+	PostFXEnd()
 	setDebugRtRender=MilliSecs()-setDebugRtRender
 	If KeyHit(59) Then Screenshot()							;F1 -> Screenshot
 
@@ -55,7 +55,7 @@ Function Game()
 	;Environment Stuff (Post Render)
 	GrassSpread()											;Grass
 	FocusUpdate()											;Focus (Process etc)
-	SfxUpdate()											;SFX
+	SFXUpdate()											;SFX
 	
 	;Interface
 	Interface()
@@ -86,7 +86,7 @@ Function Game()
 	;Crosshair
 	If mMenu=0 Then
 		If setDrawinterface=1 Then
-			UiDrawImage gfxCursor(6),uiWidth/2,uiHeight/2
+			UIDrawImage gfxCursor(6),uiWidth/2,uiHeight/2
 		EndIf
 	EndIf
 	

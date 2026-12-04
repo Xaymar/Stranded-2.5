@@ -33,7 +33,7 @@ Function SetObject(id=-1,typ,x#,z#,yaw#=0)
 	;Adjust
 	ScaleEntity h,dObjectSize#(typ,0),dObjectSize#(typ,1),dObjectSize#(typ,2)
 	EntityColor h,dObjectColor(typ,0),dObjectColor(typ,1),dObjectColor(typ,2)
-	If dObjectFx(typ)<>0 Then EntityFX h,dObjectFx(typ)
+	If dObjectFX(typ)<>0 Then EntityFX h,dObjectFX(typ)
 	EntityAlpha h,dObjectAlpha#(typ)
 	EntityDepthFade h,DEPTH_FADE_MODEL	;Soft edges for see-through objects (transparency.bb)
 	TObject\alpha#=dObjectAlpha#(typ)
@@ -166,13 +166,13 @@ Function DrawObject()
 	If EntityInView(TObject\h,cam) Then
 		;Name
 		CameraProject(cam,EntityX(TObject\h),EntityY(TObject\h),EntityZ(TObject\h))
-		BmpfTxtC(UiProjectedX(),UiProjectedY()-30,"#"+TObject\id+" "+dObjectName$(TObject\typ),BMPF_TINY)
+		BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+TObject\id+" "+dObjectName$(TObject\typ),BMPF_TINY)
 		;Free Rotation and Position
 		If KeyHit(57) Then
 			found=0
 			For TFrap.TFrap=Each TFrap
 				If TFrap\parentClass=CLASS_OBJECT Then
-					If TFrap\parentId=TObject\id Then
+					If TFrap\parentID=TObject\id Then
 						found=1
 						Exit
 					EndIf
@@ -182,7 +182,7 @@ Function DrawObject()
 			If found=0 Then
 				TFrap.TFrap=New TFrap
 				TFrap\parentClass=CLASS_OBJECT
-				TFrap\parentId=TObject\id
+				TFrap\parentID=TObject\id
 				TFrap\y#=EntityY(TObject\h)
 				TFrap\pitch#=0.
 				TFrap\roll#=0.
@@ -369,8 +369,8 @@ Function UpdateObjectBehaviour()
 			EndIf
 			;Sound
 			If Not ChannelPlaying(tcObject\chan) Then
-				If SfxInRange(tcObject\h) Then
-					tcObject\chan=SfxEmit(sfxFountain,tcObject\h)
+				If SFXInRange(tcObject\h) Then
+					tcObject\chan=SFXEmit(sfxFountain,tcObject\h)
 				EndIf
 			EndIf
 		;Closeexplode
@@ -417,9 +417,9 @@ Function DamageObject(damage#,kill=0,pickcords=0)
 		tcObject\health#=tcObject\health#-damage#
 	EndIf
 	If pickcords=1 Then
-		MaterialFx(inPx#,inPy#,inPz#,dObjectMat(tcObject\typ))
+		MaterialFX(inPx#,inPy#,inPz#,dObjectMat(tcObject\typ))
 	ElseIf pickcords=0
-		MaterialFx(EntityX(tcObject\h),EntityY(tcObject\h),EntityZ(tcObject\h),dObjectMat(tcObject\typ))
+		MaterialFX(EntityX(tcObject\h),EntityY(tcObject\h),EntityZ(tcObject\h),dObjectMat(tcObject\typ))
 	EndIf
 	;Kill?
 	If tcObject\health#<=0. Or kill=1 Then
@@ -434,7 +434,7 @@ Function DamageObject(damage#,kill=0,pickcords=0)
 		DropChilds(CLASS_OBJECT,tKill\id,1,tKill\h)
 		;Behaviour based Stuff
 		Select dObjectBehaviour$(tKill\typ)
-			Case "tree" SfxEmit(sfxTreefall,tKill\h)
+			Case "tree" SFXEmit(sfxTreefall,tKill\h)
 		End Select
 		;Free
 		tmpH=0
@@ -508,8 +508,8 @@ Function FrapObject()
 	Local ry#=EntityY(h)
 	Local rz#=EntityZ(h)
 	CameraProject(cam,rx#,ry#,rz#)
-	Local rx2D=UiProjectedX()
-	Local ry2D=UiProjectedY()
+	Local rx2D=UIProjectedX()
+	Local ry2D=UIProjectedY()
 	Local px
 	Local py
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
@@ -523,24 +523,24 @@ Function FrapObject()
 			If ry2D>0 Then
 				
 				;(1) Red Pitch
-				UiColor 255,0,0
+				UIColor 255,0,0
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,size#,0,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
+				px=UIProjectedX()
+				py=UIProjectedY()
 				If px>210 Then
 					If py>0 Then
 				
-						UiLine rx2D,ry2D,px,py
-						UiDrawImage gfxEx,px,py
+						UILine rx2D,ry2D,px,py
+						UIDrawImage gfxEx,px,py
 						
 						If inFrapdown=0 Then
 							If inMx>px-5 Then
 								If inMy>py-5 Then
 									If inMx<px+5 Then
 										If inMy<py+5 Then
-											UiDrawImage gfxEsel,px,py
+											UIDrawImage gfxEsel,px,py
 											If inMdown(1) Then
 												inMx=px
 												inMxo=inMx
@@ -560,7 +560,7 @@ Function FrapObject()
 								EndIf
 							EndIf
 						ElseIf inFrapdown=1 Then
-							UiDrawImage gfxEsel,px,py
+							UIDrawImage gfxEsel,px,py
 							If inMdown(1) Then
 								inMx=px
 								inMxo=inMx
@@ -581,24 +581,24 @@ Function FrapObject()
 				EndIf
 					
 				;(2) Green Yaw
-				UiColor 0,255,0
+				UIColor 0,255,0
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,0,size#,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
+				px=UIProjectedX()
+				py=UIProjectedY()
 				If px>(inEditorSidebar*210) Then
 					If py>0 Then
 				
-						UiLine rx2D,ry2D,px,py
-						UiDrawImage gfxEy,px,py
+						UILine rx2D,ry2D,px,py
+						UIDrawImage gfxEy,px,py
 						
 						If inFrapdown=0 Then
 							If inMx>px-5 Then
 								If inMy>py-5 Then
 									If inMx<px+5 Then
 										If inMy<py+5 Then
-											UiDrawImage gfxEsel,px,py
+											UIDrawImage gfxEsel,px,py
 											If inMdown(1) Then
 												inMx=px
 												inMxo=inMx
@@ -618,7 +618,7 @@ Function FrapObject()
 								EndIf
 							EndIf
 						ElseIf inFrapdown=2 Then
-							UiDrawImage gfxEsel,px,py
+							UIDrawImage gfxEsel,px,py
 							If inMdown(1) Then
 								inMx=px
 								inMxo=inMx
@@ -639,27 +639,27 @@ Function FrapObject()
 				EndIf
 				
 				;(3) Blue Roll
-				UiColor 0,0,255
+				UIColor 0,0,255
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,0,0,size#
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
+				px=UIProjectedX()
+				py=UIProjectedY()
 				If px>(inEditorSidebar*210) Then
 					If py>0 Then
 						
-						UiLine rx2D,ry2D,px,py
+						UILine rx2D,ry2D,px,py
 						
 						If dObjectSwayspeed#(TObject\typ)=0. Then
 						
-							UiDrawImage gfxEz,px,py
+							UIDrawImage gfxEz,px,py
 							
 							If inFrapdown=0 Then
 								If inMx>px-5 Then
 									If inMy>py-5 Then
 										If inMx<px+5 Then
 											If inMy<py+5 Then
-												UiDrawImage gfxEsel,px,py
+												UIDrawImage gfxEsel,px,py
 												If inMdown(1) Then
 													inMx=px
 													inMxo=inMx
@@ -679,7 +679,7 @@ Function FrapObject()
 									EndIf
 								EndIf
 							ElseIf inFrapdown=3 Then
-								UiDrawImage gfxEsel,px,py
+								UIDrawImage gfxEsel,px,py
 								If inMdown(1) Then
 									inMx=px
 									inMxo=inMx
@@ -704,14 +704,14 @@ Function FrapObject()
 				;(4) Green Center Position
 				px=rx2D
 				py=ry2D
-				UiDrawImage gfxEy,px,py
+				UIDrawImage gfxEy,px,py
 				
 				If inFrapdown=0 Then
 					If inMx>px-5 Then
 						If inMy>py-5 Then
 							If inMx<px+5 Then
 								If inMy<py+5 Then
-									UiDrawImage gfxEsel,px,py
+									UIDrawImage gfxEsel,px,py
 									If inMdown(1) Then
 										inMx=px
 										inMxo=inMx
@@ -732,7 +732,7 @@ Function FrapObject()
 						EndIf
 					EndIf
 				ElseIf inFrapdown=4 Then
-					UiDrawImage gfxEsel,px,py
+					UIDrawImage gfxEsel,px,py
 					If inMdown(1) Then
 						inMx=px
 						inMxo=inMx
@@ -753,7 +753,7 @@ Function FrapObject()
 				;Name
 				If inFrapdown=0 Then
 					CameraProject(cam,EntityX(TObject\h),EntityY(TObject\h),EntityZ(TObject\h))
-					BmpfTxtC(UiProjectedX(),UiProjectedY()-30,"#"+TObject\id+" "+dObjectName$(TObject\typ),BMPF_TINY)
+					BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+TObject\id+" "+dObjectName$(TObject\typ),BMPF_TINY)
 				EndIf
 				
 				;Info
@@ -766,7 +766,7 @@ Function FrapObject()
 	;Update FRAP Data
 	For TFrap.TFrap=Each TFrap
 		If TFrap\parentClass=CLASS_OBJECT Then
-			If TFrap\parentId=TObject\id Then
+			If TFrap\parentID=TObject\id Then
 				TFrap\y#=EntityY(TObject\h)
 				TFrap\pitch#=EntityPitch(TObject\h)
 				TFrap\roll#=EntityRoll(TObject\h)

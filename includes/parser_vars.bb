@@ -11,7 +11,7 @@ Function VarGet$(name$)
 	For tx.TX=Each TX
 		If tx\mode=4 Then
 			If tx\parentClass=pEnvClass Then
-				If tx\parentId=pEnvId Then
+				If tx\parentID=pEnvID Then
 					If tx\key$=name$ Then
 						Return tx\value$
 					EndIf
@@ -38,7 +38,7 @@ Function VarSet(name$,value$)
 	For tx.TX=Each TX
 		If tx\mode=4 Then
 			If tx\parentClass=pEnvClass Then
-				If tx\parentId=pEnvId Then
+				If tx\parentID=pEnvID Then
 					If tx\key$=name$ Then
 						tx\value$=value$
 						Return 1
@@ -72,7 +72,7 @@ Function VarFree(name$)
 	For tx.TX=Each TX
 		If tx\mode=4 Then
 			If tx\parentClass=pEnvClass Then
-				If tx\parentId=pEnvId Then
+				If tx\parentID=pEnvID Then
 					If tx\key$=name$ Then
 						Delete tx
 						Return 1
@@ -102,7 +102,7 @@ Function VarExists(name$)
 	For tx.TX=Each TX
 		If tx\mode=4 Then
 			If tx\parentClass=pEnvClass Then
-				If tx\parentId=pEnvId Then
+				If tx\parentID=pEnvID Then
 					If tx\key$=name$ Then
 						Return 1
 					EndIf
@@ -307,7 +307,7 @@ Function VarModify$(name$,value$)
 	For tx.TX=Each TX
 		If tx\mode=4 Then
 			If tx\parentClass=pEnvClass Then
-				If tx\parentId=pEnvId Then
+				If tx\parentID=pEnvID Then
 					If tx\key$=name$ Then
 						t1=VarType(tx\value$)
 						t2=VarType(value$)
@@ -355,7 +355,7 @@ Function VarTemp(var$)
 	For tx.TX=Each TX
 		If tx\mode=4 Then
 			If tx\parentClass=pEnvClass Then
-				If tx\parentId=pEnvId Then
+				If tx\parentID=pEnvID Then
 					If tx\key$=var$ Then
 						tx\stuff$="temp"
 						Return 1
@@ -400,7 +400,7 @@ Function VarLocal(var$)
 	For tx.TX=Each TX
 		If tx\mode=4 Then
 			If tx\parentClass=pEnvClass Then
-				If tx\parentId=pEnvId Then
+				If tx\parentID=pEnvID Then
 					If tx\key$=var$ Then
 						If gotglobal=1 Then
 							tx\value$=value
@@ -417,7 +417,7 @@ Function VarLocal(var$)
 	tx\key$=var$
 	tx\value$=value
 	tx\parentClass=pEnvClass
-	tx\parentId=pEnvId
+	tx\parentID=pEnvID
 	Return 1
 End Function
 
@@ -485,7 +485,7 @@ Function VarGetLocal$(class,id,name$)
 	For tx.TX=Each TX
 		If tx\mode=4 Then
 			If tx\parentClass=class Then
-				If tx\parentId=id Then
+				If tx\parentID=id Then
 					If tx\key$=name$ Then
 						Return tx\value$ ;Int(Tx\value$)
 					EndIf
@@ -504,7 +504,7 @@ Function VarSetLocal(class,id,name$,newvalue$)
 	For tx.TX=Each TX
 		If tx\mode=4 Then
 			If tx\parentClass=class Then
-				If tx\parentId=id Then
+				If tx\parentID=id Then
 					If tx\key$=name$ Then
 						tx\value$=newvalue$ ;Int(value$)
 						Return 1
@@ -520,7 +520,7 @@ Function VarSetLocal(class,id,name$,newvalue$)
 	tx\key$=name$
 	tx\value$=newvalue$
 	tx\parentClass=class
-	tx\parentId=id
+	tx\parentID=id
 	Return 1
 End Function
 
@@ -600,7 +600,7 @@ Function DefvarIniLocal(class,id,key$,val$)
 	For tx.TX=Each TX
 		If tx\mode=4 Then
 			If tx\parentClass=class Then
-				If tx\parentId=id Then
+				If tx\parentID=id Then
 					If tx\key$=key$ Then
 						Return
 					EndIf
@@ -613,7 +613,7 @@ Function DefvarIniLocal(class,id,key$,val$)
 	tx\key$=key$
 	tx\value$=val
 	tx\parentClass=class
-	tx\parentId=id
+	tx\parentID=id
 End Function
 
 

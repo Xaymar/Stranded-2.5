@@ -5,20 +5,20 @@
 ;################################################# Initiale Message for Sending
 
 ;Send Message
-Function UdpSend(ip,port,msgid,reliable=1)
+Function UDPSend(ip,port,msgid,reliable=1)
 	;Create new Message
-	TUdpMsg.TUdpMsg=New TUdpMsg
-	TUdpMsg\ip=ip
-	TUdpMsg\port=port
+	TUDPMsg.TUDPMsg=New TUDPMsg
+	TUDPMsg\ip=ip
+	TUDPMsg\port=port
 	;Reliability
-	TUdpMsg\reliable=reliable
+	TUDPMsg\reliable=reliable
 	;Bank
-	TUdpMsg\db=CreateBank()
+	TUDPMsg\db=CreateBank()
 	;Message ID
-	UdpWByte(msgid)
+	UDPWByte(msgid)
 	;Set to Start
 	If msgid>=UDP_SYS Then
-		TUdpMsg\system=1
+		TUDPMsg\system=1
 	EndIf
 End Function
 
@@ -26,60 +26,60 @@ End Function
 ;################################################# Write Commands
 
 ;Write Byte
-Function UdpWByte(value)
-	TUdpMsg.TUdpMsg=Last TUdpMsg
-	size=BankSize(TUdpMsg\db)
-	ResizeBank TUdpMsg\db,size+UDP_SIZE_BYTE
-	PokeByte TUdpMsg\db,size,value
+Function UDPWByte(value)
+	TUDPMsg.TUDPMsg=Last TUDPMsg
+	size=BankSize(TUDPMsg\db)
+	ResizeBank TUDPMsg\db,size+UDP_SIZE_BYTE
+	PokeByte TUDPMsg\db,size,value
 End Function
 
 ;Write Short
-Function UdpWShort(value)
-	TUdpMsg.TUdpMsg=Last TUdpMsg
-	size=BankSize(TUdpMsg\db)
-	ResizeBank TUdpMsg\db,size+UDP_SIZE_SHORT
-	PokeShort TUdpMsg\db,size,value
+Function UDPWShort(value)
+	TUDPMsg.TUDPMsg=Last TUDPMsg
+	size=BankSize(TUDPMsg\db)
+	ResizeBank TUDPMsg\db,size+UDP_SIZE_SHORT
+	PokeShort TUDPMsg\db,size,value
 End Function
 
 ;Write Int
-Function UdpWInt(value)
-	TUdpMsg.TUdpMsg=Last TUdpMsg
-	size=BankSize(TUdpMsg\db)
-	ResizeBank TUdpMsg\db,size+UDP_SIZE_INT
-	PokeShort TUdpMsg\db,size,value
+Function UDPWInt(value)
+	TUDPMsg.TUDPMsg=Last TUDPMsg
+	size=BankSize(TUDPMsg\db)
+	ResizeBank TUDPMsg\db,size+UDP_SIZE_INT
+	PokeShort TUDPMsg\db,size,value
 End Function
 
 ;Write Float
-Function UdpWFloat(value#)
-	TUdpMsg.TUdpMsg=Last TUdpMsg
-	size=BankSize(TUdpMsg\db)
-	ResizeBank TUdpMsg\db,size+UDP_SIZE_FLOAT
-	PokeFloat TUdpMsg\db,size,value#
+Function UDPWFloat(value#)
+	TUDPMsg.TUDPMsg=Last TUDPMsg
+	size=BankSize(TUDPMsg\db)
+	ResizeBank TUDPMsg\db,size+UDP_SIZE_FLOAT
+	PokeFloat TUDPMsg\db,size,value#
 End Function
 
 ;Write Tiny Text
-Function UdpWTiny(value$)
-	TUdpMsg.TUdpMsg=Last TUdpMsg
-	size=BankSize(TUdpMsg\db)
+Function UDPWTiny(value$)
+	TUDPMsg.TUDPMsg=Last TUDPMsg
+	size=BankSize(TUDPMsg\db)
 	l=Len(value$)
 	If l>255 Then l=255
-	ResizeBank TUdpMsg\db,size+UDP_SIZE_TINY+l
-	PokeByte TUdpMsg\db,size,l
+	ResizeBank TUDPMsg\db,size+UDP_SIZE_TINY+l
+	PokeByte TUDPMsg\db,size,l
 	For i=1 To l
-		PokeByte TUdpMsg\db,size+i,Asc(Mid(value$,i,1))
+		PokeByte TUDPMsg\db,size+i,Asc(Mid(value$,i,1))
 	Next
 End Function
 
 ;Write Text
-Function UdpWTxt(value$)
-	TUdpMsg.TUdpMsg=Last TUdpMsg
-	size=BankSize(TUdpMsg\db)
+Function UDPWTxt(value$)
+	TUDPMsg.TUDPMsg=Last TUDPMsg
+	size=BankSize(TUDPMsg\db)
 	l=Len(value$)
 	If l>65535 Then l=65535
-	ResizeBank TUdpMsg\db,size+UDP_SIZE_TXT+l
-	PokeShort TUdpMsg\db,size,l
+	ResizeBank TUDPMsg\db,size+UDP_SIZE_TXT+l
+	PokeShort TUDPMsg\db,size,l
 	For i=1 To l
-		PokeByte TUdpMsg\db,size+i+1,Asc(Mid(value$,i,1))
+		PokeByte TUDPMsg\db,size+i+1,Asc(Mid(value$,i,1))
 	Next
 End Function
 
@@ -87,7 +87,7 @@ End Function
 ;################################################# Read Commands
 
 ;Read Byte
-Function UdpRByte()
+Function UDPRByte()
 	If udpIndbp<=udpIndbs-UDP_SIZE_BYTE Then
 		value=PeekByte(udpIndb,udpIndbp)
 		udpIndbp=udpIndbp+UDP_SIZE_BYTE
@@ -98,7 +98,7 @@ Function UdpRByte()
 End Function
 
 ;Read Short
-Function UdpRShort()
+Function UDPRShort()
 	If udpIndbp<=udpIndbs-UDP_SIZE_SHORT Then
 		value=PeekShort(udpIndb,udpIndbp)
 		udpIndbp=udpIndbp+UDP_SIZE_SHORT
@@ -109,7 +109,7 @@ Function UdpRShort()
 End Function
 
 ;Read Int
-Function UdpRInt()
+Function UDPRInt()
 	If udpIndbp<=udpIndbs-UDP_SIZE_INT Then
 		value=PeekInt(udpIndb,udpIndbp)
 		udpIndbp=udpIndbp+UDP_SIZE_INT
@@ -120,7 +120,7 @@ Function UdpRInt()
 End Function
 
 ;Read Float
-Function UdpRFloat#()
+Function UDPRFloat#()
 	If udpIndbp<=udpIndbs-UDP_SIZE_FLOAT Then
 		value#=PeekFloat(udpIndb,udpIndbp)
 		udpIndbp=udpIndbp+UDP_SIZE_FLOAT
@@ -131,7 +131,7 @@ Function UdpRFloat#()
 End Function
 
 ;Read Tiny
-Function UdpRTiny$()
+Function UDPRTiny$()
 	l=PeekByte(udpIndb,udpIndbp)
 	value$=""
 	For i=1 To l
@@ -143,7 +143,7 @@ Function UdpRTiny$()
 End Function
 
 ;Read Text
-Function UdpRTxt$()
+Function UDPRTxt$()
 	l=PeekShort(udpIndb,udpIndbp)
 	value$=""
 	For i=1 To l

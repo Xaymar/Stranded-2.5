@@ -47,7 +47,7 @@ Function LoadRes(path$,typ,mode=1)
 	Select typ
 		Case RES_IMAGE TRes\h=LoadImageChecked(path$,mode)
 		Case RES_TEXTURE TRes\h=LoadTextureChecked(path$)
-		Case RES_SOUND TRes\h=SfxLoad3D(path$)
+		Case RES_SOUND TRes\h=SFXLoad3D(path$)
 		Case RES_MESH TRes\h=LoadMeshChecked(path$)
 		Case RES_ANIMMESH TRes\h=LoadAnimMeshChecked(path$)
 		Case RES_MUSIC TRes\h=LoadSound(path$)
@@ -97,14 +97,14 @@ Function PlaySoundset(name$,sound,entity)
 		If TSoundset\name$=name$ Then
 			;DebugLog "playsoundset "+name$+" sound: "+sound
 			Select sound
-				Case SND_SPOT Return SfxEmit(TSoundset\spot,entity)
-				Case SND_ATTACK Return SfxEmit(TSoundset\attack,entity)
-				Case SND_IDLE1 Return SfxEmit(TSoundset\idle1,entity)
-				Case SND_IDLE2 Return SfxEmit(TSoundset\idle2,entity)
-				Case SND_IDLE3 Return SfxEmit(TSoundset\idle3,entity)
-				Case SND_DIE Return SfxEmit(TSoundset\die,entity)
-				Case SND_FLEE Return SfxEmit(TSoundset\flee,entity)
-				Case SND_MOVE Return SfxEmit(TSoundset\move,entity)
+				Case SND_SPOT Return SFXEmit(TSoundset\spot,entity)
+				Case SND_ATTACK Return SFXEmit(TSoundset\attack,entity)
+				Case SND_IDLE1 Return SFXEmit(TSoundset\idle1,entity)
+				Case SND_IDLE2 Return SFXEmit(TSoundset\idle2,entity)
+				Case SND_IDLE3 Return SFXEmit(TSoundset\idle3,entity)
+				Case SND_DIE Return SFXEmit(TSoundset\die,entity)
+				Case SND_FLEE Return SFXEmit(TSoundset\flee,entity)
+				Case SND_MOVE Return SFXEmit(TSoundset\move,entity)
 			End Select
 			Return 0
 		EndIf

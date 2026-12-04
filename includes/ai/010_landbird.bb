@@ -6,7 +6,7 @@
 If tcUnit\states=1
 	If tcUnit\aiMode<>AI_IDLE Then
 		If GetState(STATE_AI_STICK,CLASS_UNIT,tcUnit\id)=1 Then
-			AiMode(AI_IDLE)
+			AIMode(AI_IDLE)
 		EndIf
 	EndIf
 EndIf
@@ -16,49 +16,49 @@ Select tcUnit\aiMode
 	Case AI_IDLE
 		tcUnit\aiTimer=0
 		If Animating(tcUnit\mh) Then tcUnit\aiTimer=gt+10000
-	Case AiMove
-		AiMovesound()
-		AiMove(dUnitSpeed#(tcUnit\typ),90)
+	Case AIMove
+		AIMovesound()
+		AIMove(dUnitSpeed#(tcUnit\typ),90)
 	Case AI_MOVEL
-		AiMovesound()
-		AiMove(dUnitSpeed#(tcUnit\typ),90)
+		AIMovesound()
+		AIMove(dUnitSpeed#(tcUnit\typ),90)
 		TurnEntity tcUnit\h,0,dUnitTspeed#(tcUnit\typ)*f#,0
 	Case AI_MOVER
-		AiMovesound()
-		AiMove(dUnitSpeed#(tcUnit\typ),90)
+		AIMovesound()
+		AIMove(dUnitSpeed#(tcUnit\typ),90)
 		TurnEntity tcUnit\h,0,-dUnitTspeed#(tcUnit\typ)*f#,0
-	Case AiMovetarget
-		AiMovesound()
-		AiMovetarget()
-	Case AiReturn
-		AiMovesound()
-		AiReturn()
+	Case AIMovetarget
+		AIMovesound()
+		AIMovetarget()
+	Case AIReturn
+		AIMovesound()
+		AIReturn()
 	Case AI_SRETURN
-		AiMovesound()
-		AiReturn(0,2)
-	Case AiAttack
-		AiAttack()	
-	Case AiHunt
-		AiMovesound()
-		AiHunt()
-	Case AiGetfood
-		AiMovesound()
-		AiGetfood()
-	Case AiFlee
-		AiMovesound()
-		AiFlee(-1)
+		AIMovesound()
+		AIReturn(0,2)
+	Case AIAttack
+		AIAttack()	
+	Case AIHunt
+		AIMovesound()
+		AIHunt()
+	Case AIGetfood
+		AIMovesound()
+		AIGetfood()
+	Case AIFlee
+		AIMovesound()
+		AIFlee(-1)
 	Case AI_SANI
-		AiDosani()
+		AIDosani()
 End Select
 
 ;Set Mode
 If (gt-tcUnit\aiTimer)>tcUnit\aiDuration Then
 	x=Rand(0,15)
 	Select x
-		Case 0,1,2,3 AiMode(AiMove)
-		Case 4,5,6 AiMode(AI_MOVEL)
-		Case 7,8,9 AiMode(AI_MOVER)
-		Default AiMode(AI_IDLE)
+		Case 0,1,2,3 AIMode(AIMove)
+		Case 4,5,6 AIMode(AI_MOVEL)
+		Case 7,8,9 AIMode(AI_MOVER)
+		Default AIMode(AI_IDLE)
 	End Select
 EndIf
-If inGt50Go Then AiCheck(AI_SHY)
+If inGt50Go Then AICheck(AI_SHY)

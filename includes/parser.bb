@@ -21,7 +21,7 @@ Function Parse(noskip=0)
 		m$=m$+"Crossparsing Event Data (triggerd by a Script)"+Chr(13)
 		m$=m$+"Event: "+pEnvEvent$+" "+pEnvInfo$+Chr(13)
 		m$=m$+"Class: "+pEnvClass+Chr(13)
-		m$=m$+"ID: "+pEnvId+Chr(13)
+		m$=m$+"ID: "+pEnvID+Chr(13)
 		m$=m$+"Avoid scripts which trigger events which need"+Chr(13)
 		m$=m$+"to be parsed instantly."
 		RuntimeError(m$)

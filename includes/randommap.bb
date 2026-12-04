@@ -288,7 +288,7 @@ Function Randommap(stuffcount,objects=1,UNITS=1,items=0)
 								SetUnit(-1,TRan\id,x#,z#)
 								DefvarOncreate(CLASS_UNIT,tcUnit\id,TRan\id)
 								RotateEntity tcUnit\h,0,yaw#,0
-								If mSection<>SECTION_EDITOR Then AiIni()
+								If mSection<>SECTION_EDITOR Then AIIni()
 							
 							;Item
 							Case CLASS_ITEM
@@ -416,7 +416,7 @@ Function Randomcreate(class,typ,minY#,maxY#,count=0)
 						If tcUnit<>Null Then
 							id=tcUnit\id
 							RotateEntity tcUnit\h,0,yaw#,0
-							If mSection<>SECTION_EDITOR Then AiIni()
+							If mSection<>SECTION_EDITOR Then AIIni()
 						EndIf
 					
 					;Item

@@ -421,7 +421,7 @@ End Function
 
 
 ;### File one entity again, by class and id (does not change TCobject/TCunit/TCitem/TCinfo)
-Function RegionRefreshById(class,id)
+Function RegionRefreshByID(class,id)
 	Local o.TObject,u.TUnit,i.TItem,n.TInfo
 	Select class
 		Case CLASS_OBJECT

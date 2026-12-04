@@ -33,7 +33,7 @@ Function ProAdd(spawner,typ,pitch#,yaw#)
 	;Adjust
 	ScaleEntity h,dItemSize#(typ,0),dItemSize#(typ,1),dItemSize#(typ,2)
 	EntityColor h,dItemColor(typ,0),dItemColor(typ,1),dItemColor(typ,2)
-	If dItemFx(typ)<>0 Then EntityFX h,dItemFx(typ)
+	If dItemFX(typ)<>0 Then EntityFX h,dItemFX(typ)
 	EntityAlpha h,dItemAlpha#(typ)
 	If dItemShininess#(typ)>0.0 EntityShininess h,dItemShininess#(typ)
 	If dItemBlend(typ)<>0 Then EntityBlend h,dItemBlend(typ)
@@ -238,11 +238,11 @@ Function ProUpdate()
 					tPro\water=1
 					PAdd(EntityX(tPro\h),1,EntityZ(tPro\h),P_RWAVE,Rnd(5,10),Rnd(0.9,1.5))
 					PAdd(EntityX(tPro\h),1,EntityZ(tPro\h),P_SPLASH,Rnd(15,20),1.)
-					SfxEmit(sfxBlubb,tPro\h)
+					SFXEmit(sfxBlubb,tPro\h)
 					;Extinguish Fire Tail
 					If tPro\tail=PRO_FIRE Then
 						tPro\tail=PRO_SMOKE
-						SfxEmit(sfxFizzle,tPro\h)
+						SFXEmit(sfxFizzle,tPro\h)
 						PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_SMOKE,Rnd(3,5),Rnd(0.6,0.9))
 						EntityColor tcp\h,240,240,240
 						EntityBlend tcp\h,3
@@ -261,7 +261,7 @@ Function ProUpdate()
 				If EntityY(tPro\h)>0 Then
 					tPro\water=0
 					PAdd(EntityX(tPro\h),1,EntityZ(tPro\h),P_RWAVE,Rnd(5,10),Rnd(0.9,1.5))
-					SfxEmit(sfxBlubb,tcp\h)
+					SFXEmit(sfxBlubb,tcp\h)
 				EndIf
 			EndIf
 			
@@ -446,7 +446,7 @@ Function ProUpdate()
 					
 					;Collision / Damage
 					pvImpactClass=0
-					pvImpactId=0
+					pvImpactID=0
 					pvImpactKill=0
 					pvImpactX#=CollisionX(tPro\h,i)
 					pvImpactY#=CollisionY(tPro\h,i)
@@ -459,12 +459,12 @@ Function ProUpdate()
 					EndIf
 					If GameDamage(h,pvAttackDamage#,tPro\spawner,1,1) Then
 						pvImpactClass=tmpClass
-						pvImpactId=tmpId
+						pvImpactID=tmpID
 						pvImpactKill=tmpKill
 						;Projectile Stuck Particle
 						If setDebug=1 Then
 							If i=1 Then
-								PProjectile(tPro\mh,tPro\typ,tmpClass,tmpId)
+								PProjectile(tPro\mh,tPro\typ,tmpClass,tmpID)
 							EndIf
 						EndIf
 						;Impact Event at Weapon which fired projectile
@@ -501,7 +501,7 @@ Function ProUpdate()
 			;Ground Collision Event
 			If cc=-1 Then
 				pvImpactClass=0
-				pvImpactId=0
+				pvImpactID=0
 				pvImpactKill=0
 				pvImpactNum=1
 				pvImpactAmount=1
@@ -536,7 +536,7 @@ Function ProUpdate()
 			EndIf
 			
 			;Item FX for Projectile
-			MaterialFx(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),dItemMat(tPro\typ))
+			MaterialFX(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),dItemMat(tPro\typ))
 			
 			;Behaviour Stuff
 			;Rocket			
@@ -557,7 +557,7 @@ Function ProUpdate()
 				PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_SMOKE,Rnd(3,5),Rnd(1,1.5))
 				EntityColor tcp\h,0,Rand(150,255),0
 				EntityBlend tcp\h,3
-				Sfx3D(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),sfxExplode(Rand(0,3)))
+				SFX3D(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),sfxExplode(Rand(0,3)))
 				;Damage
 				GameExplosion(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),100,pvAttackDamage#,0)
 				;Intoxication State

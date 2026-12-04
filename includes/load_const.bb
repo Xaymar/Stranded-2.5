@@ -380,7 +380,7 @@ Const PRO_ARESFADE=13
 
 ;Modes
 Const AI_IDLE=50						;Idle
-Const AiMove=51						;Move
+Const AIMove=51						;Move
 Const AI_MOVEL=52						;Move Left
 Const AI_MOVER=53						;Move Right
 Const AI_TURNL=54						;Turn Left
@@ -389,14 +389,14 @@ Const AI_TURNR=55						;Turn Right
 Const AI_RISE=60						;Rise (Birds)
 Const AI_FALL=61						;Fall (Birds)
 
-Const AiReturn=101						;Return to AI Center
+Const AIReturn=101						;Return to AI Center
 Const AI_SRETURN=102					;Return to AI Center (Strict!)
-Const AiAttack=103						;Attack
-Const AiHunt=104						;Hunt Player
+Const AIAttack=103						;Attack
+Const AIHunt=104						;Hunt Player
 
-Const AiMovetarget=150					;Move to Target
-Const AiGetfood=151					;Move to Target + Eat it!
-Const AiFlee=152						;Run Away from Target
+Const AIMovetarget=150					;Move to Target
+Const AIGetfood=151					;Move to Target + Eat it!
+Const AIFlee=152						;Run Away from Target
 
 Const AI_SANI=155						;Script Animation
 
@@ -406,7 +406,7 @@ Const AIL_SUPERIOR=149					;Superior Mode Level Starting at 149
 ;Attitudes
 Const AI_PASSIVE=0
 Const AI_SHY=1
-Const AiAgressive=2
+Const AIAgressive=2
 
 ;Signals
 Const AI_FOOD=2

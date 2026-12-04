@@ -267,7 +267,7 @@ Function GameUse()
 		;Get off if not skipped
 		If pSkipevent=0 Then
 			If ConUnit(gDrive) Then
-				AiMode(AI_IDLE)
+				AIMode(AI_IDLE)
 			EndIf
 			gDrive=0
 		EndIf
@@ -369,7 +369,7 @@ Function GameUse()
 		For tItem.TItem=Each TItem
 			If tItem\parentMode=PM_OUT Then
 				If tItem\parentClass=CLASS_OBJECT Then
-					If tItem\parentId=x Then
+					If tItem\parentID=x Then
 					
 						;Disable Picking on Parent Object
 						EntityPickMode tcObject\h,0
@@ -461,7 +461,7 @@ Function GameUseasweapon(typ)
 	For tItem.TItem=Each TItem
 		If tItem\typ=typ Then
 			If tItem\parentClass=CLASS_UNIT
-				If tItem\parentId=gPlayer Then
+				If tItem\parentID=gPlayer Then
 					tcUnit\playerWeapon=typ
 					tcUnit\playerAmmo=0
 					GameAmmo(gPlayer)
@@ -554,7 +554,7 @@ Function GameAttack1()
 		EndIf
 		ParseSel(CLASS_UNIT,tcUnit\id,"attack1")
 		If pSkipevent=0 Then
-			If GameWpnNone(gPlayer) Then SfxEmit(sfxSwingSlow,cam)
+			If GameWpnNone(gPlayer) Then SFXEmit(sfxSwingSlow,cam)
 		EndIf
 	
 	;Weapon
@@ -565,7 +565,7 @@ Function GameAttack1()
 		For tItem.TItem=Each TItem
 			If tItem\typ=tcUnit\playerWeapon Then
 				If tItem\parentClass=CLASS_UNIT
-					If tItem\parentId=gPlayer Then
+					If tItem\parentID=gPlayer Then
 						wexists=1
 						Exit
 					EndIf
@@ -596,49 +596,49 @@ Function GameAttack1()
 				Case "useenv" GameUse()
 								
 				;Hammer
-				Case "hammer" If GameWpnBlade(gPlayer) Then SfxEmit(sfxSwingSlow,cam)
+				Case "hammer" If GameWpnBlade(gPlayer) Then SFXEmit(sfxSwingSlow,cam)
 				
 				;Spade
-				Case "spade" If GameWpnBlade(gPlayer) Then SfxEmit(sfxSwingSlow,cam)
+				Case "spade" If GameWpnBlade(gPlayer) Then SFXEmit(sfxSwingSlow,cam)
 				
 				;Net
-				Case "net" If GameWpnBlade(gPlayer) Then SfxEmit(sfxSwingSlow,cam)
+				Case "net" If GameWpnBlade(gPlayer) Then SFXEmit(sfxSwingSlow,cam)
 				
 				;Fisihingrod
-				Case "fishingrod" If GameWpnBlade(gPlayer) Then SfxEmit(sfxSwingSlow,cam)
+				Case "fishingrod" If GameWpnBlade(gPlayer) Then SFXEmit(sfxSwingSlow,cam)
 				
 				;Torch
-				Case "torch" If GameWpnBlade(gPlayer) Then SfxEmit(sfxSwingSlow,cam)
+				Case "torch" If GameWpnBlade(gPlayer) Then SFXEmit(sfxSwingSlow,cam)
 				
 				;Blades
-				Case "slowblade" If GameWpnBlade(gPlayer) Then SfxEmit(sfxSwingSlow,cam)
-				Case "blade" If GameWpnBlade(gPlayer) Then SfxEmit(sfxSwingSlow,cam)
-				Case "fastblade" If GameWpnBlade(gPlayer) Then SfxEmit(sfxSwingFast,cam)
+				Case "slowblade" If GameWpnBlade(gPlayer) Then SFXEmit(sfxSwingSlow,cam)
+				Case "blade" If GameWpnBlade(gPlayer) Then SFXEmit(sfxSwingSlow,cam)
+				Case "fastblade" If GameWpnBlade(gPlayer) Then SFXEmit(sfxSwingFast,cam)
 				
 				;Distance
-				Case "slingshot" If GameWpnDistance(gPlayer) Then SfxEmit(sfxSwingFast,cam) 
-				Case "bow" If GameWpnDistance(gPlayer) Then SfxEmit(sfxSwingFast,cam) 
+				Case "slingshot" If GameWpnDistance(gPlayer) Then SFXEmit(sfxSwingFast,cam) 
+				Case "bow" If GameWpnDistance(gPlayer) Then SFXEmit(sfxSwingFast,cam) 
 				Case "launcher"
 					If GameWpnDistance(gPlayer) Then
-						SfxEmit(sfxLaunch,cam)
+						SFXEmit(sfxLaunch,cam)
 						If setEffects>0 Then
 							For i=1 To 5
 								PAdd(EntityX(cam)+Rnd(-3,3),EntityY(cam)+Rnd(-3,3),EntityZ(cam)+Rnd(-3,3),P_SMOKE,Rnd(5,7),Rnd(0.4,0.7))
 							Next
 						EndIf
 					EndIf
-				Case "catapult" If GameWpnDistance(gPlayer) Then SfxEmit(sfxSwingFast,cam)
+				Case "catapult" If GameWpnDistance(gPlayer) Then SFXEmit(sfxSwingFast,cam)
 				
 				;Distance (Fire)
-				Case "pistol" If GameWpnDistancef(gPlayer) Then SfxEmit(sfxPistol,cam)
+				Case "pistol" If GameWpnDistancef(gPlayer) Then SFXEmit(sfxPistol,cam)
 				Case "gun" GameWpnDistancef(gPlayer)
 				Case "machinegun" GameWpnDistancef(gPlayer)
 				
 				;Distance (Selfthrow)
 				Case "selfthrow" GameWpnSelfthrow(gPlayer)
-				Case "spear" If GameWpnSelfthrow(gPlayer) Then SfxEmit(sfxSwingFast,cam)
-				Case "killthrow" If GameWpnSelfthrow(gPlayer) Then SfxEmit(sfxSwingFast,cam) 
-				Case "throw" If GameWpnSelfthrow(gPlayer) Then SfxEmit(sfxSwingFast,cam)
+				Case "spear" If GameWpnSelfthrow(gPlayer) Then SFXEmit(sfxSwingFast,cam)
+				Case "killthrow" If GameWpnSelfthrow(gPlayer) Then SFXEmit(sfxSwingFast,cam) 
+				Case "throw" If GameWpnSelfthrow(gPlayer) Then SFXEmit(sfxSwingFast,cam)
 				
 				;Default
 				Default
@@ -647,17 +647,17 @@ Function GameAttack1()
 					If Instr(dItemBehaviour$(tcUnit\playerWeapon),"selfthrow") Then
 						GameWpnSelfthrow(gPlayer)
 					ElseIf Instr(dItemBehaviour$(tcUnit\playerWeapon),"spear") Then
-						If GameWpnSelfthrow(gPlayer) Then SfxEmit(sfxSwingFast,cam)
+						If GameWpnSelfthrow(gPlayer) Then SFXEmit(sfxSwingFast,cam)
 					ElseIf Instr(dItemBehaviour$(tcUnit\playerWeapon),"killthrow") Then
-						If GameWpnSelfthrow(gPlayer) Then SfxEmit(sfxSwingFast,cam)
+						If GameWpnSelfthrow(gPlayer) Then SFXEmit(sfxSwingFast,cam)
 					ElseIf Instr(dItemBehaviour$(tcUnit\playerWeapon),"throw") Then
-						If GameWpnSelfthrow(gPlayer) Then SfxEmit(sfxSwingFast,cam)
+						If GameWpnSelfthrow(gPlayer) Then SFXEmit(sfxSwingFast,cam)
 					;Just Use Item
 					Else
 						If inKeyhit(KEY_ATTACK1) Then
 							For tItem.TItem=Each TItem
 								If tItem\parentClass=CLASS_UNIT Then
-									If tItem\parentId=gPlayer Then
+									If tItem\parentID=gPlayer Then
 										If tItem\typ=tcUnit\playerWeapon Then
 											UseItem(tItem\id)
 										EndIf
@@ -691,7 +691,7 @@ Function GameAttack2()
 		For tItem.TItem=Each TItem
 			If tItem\typ=tcUnit\playerWeapon Then
 				If tItem\parentClass=CLASS_UNIT
-					If tItem\parentId=gPlayer Then
+					If tItem\parentID=gPlayer Then
 						wexists=1
 						Exit
 					EndIf
@@ -770,7 +770,7 @@ Function GameAmmo(id)
 	Local c=0
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=CLASS_UNIT Then
-			If tItem\parentId=id Then
+			If tItem\parentID=id Then
 				If Instr(dItemBehaviour$(tItem\typ),wpn$)>0 Then
 					tmp$=dItemBehaviour$(tItem\typ)
 					tmp$=Replace(tmp$," ",",")
@@ -828,7 +828,7 @@ Function GameAmmoBytype(typ)
 		For tItem.TItem=Each TItem
 			If tItem\typ=typ Then
 				If tItem\parentClass=CLASS_UNIT Then
-					If tItem\parentId=gCplayer\id Then
+					If tItem\parentID=gCplayer\id Then
 						If Instr(dItemBehaviour$(tItem\typ),wpn$) Then
 							tmp$=dItemBehaviour$(tItem\typ)
 							tmp$=Replace(tmp$," ",",")
@@ -854,7 +854,7 @@ Function GameWeaponBytype(typ)
 		For tItem.TItem=Each TItem
 			If tItem\typ=typ Then
 				If tItem\parentClass=CLASS_UNIT Then
-					If tItem\parentId=gCplayer\id Then
+					If tItem\parentID=gCplayer\id Then
 						gCplayer\playerWeapon=typ
 						Return 1
 					EndIf
@@ -920,7 +920,7 @@ Function GameDamage(entity,damage#,causer,pickcords=0,bycollisionpivot=0)
 		EndIf
 		If handle(tcItem)<>0 Then
 			tmpClass=CLASS_ITEM
-			tmpId=tcItem\id
+			tmpID=tcItem\id
 			DamageItem(damage#,0,pickcords)
 		EndIf
 		Return 1
@@ -935,7 +935,7 @@ Function GameDamage(entity,damage#,causer,pickcords=0,bycollisionpivot=0)
 		EndIf
 		If handle(tcUnit)<>0 Then
 			tmpClass=CLASS_UNIT
-			tmpId=tcUnit\id
+			tmpID=tcUnit\id
 			HurtUnit(damage#,0,pickcords)
 		EndIf
 		Return 1
@@ -950,7 +950,7 @@ Function GameDamage(entity,damage#,causer,pickcords=0,bycollisionpivot=0)
 		EndIf
 		If handle(tcObject)<>0 Then
 			tmpClass=CLASS_OBJECT
-			tmpId=tcObject\id
+			tmpID=tcObject\id
 			DamageObject(damage#,0,pickcords)
 		EndIf
 		Return 1
@@ -1312,7 +1312,7 @@ Function GameCatch(range#=200)
 	EntityPickMode gCplayer\h,2,1
 	
 	;SFX
-	SfxEmit(sfxSwingSlow,cam)
+	SFXEmit(sfxSwingSlow,cam)
 	
 	;FX
 	PAdd(Rand(-1,2),0,0,P_ATTACK,12,0.5)
@@ -1428,7 +1428,7 @@ Function GameExplosion(x#,y#,z#,range#=50.,damage#=50.,style=1)
 				EntityBlend tcp\h,1
 			Next
 			;SFX
-			Sfx3D(x#,y#,z#,sfxPang)
+			SFX3D(x#,y#,z#,sfxPang)
 	End Select
 	;P
 	FreeEntity p
@@ -1528,7 +1528,7 @@ Function GameRenderweapon()
 									EndIf
 									;SFX
 									If Not ChannelPlaying(envItemchan) Then
-										envItemchan=SfxEmit(sfxFire,h,0.5)
+										envItemchan=SFXEmit(sfxFire,h,0.5)
 									EndIf
 								EndIf
 							EndIf

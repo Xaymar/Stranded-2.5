@@ -8,8 +8,8 @@
 ResolveStartDisplay()
 Graphics3D setScrx,setScry,DISPLAY_DEPTH,windowMode,True
 ApplyRenderQuality()
-UiRenderInit()
-UpdateUiLayout()
+UIRenderInit()
+UpdateUILayout()
 
 ;Title + Pointer
 If setModdir$="Stranded II" Then
@@ -30,7 +30,7 @@ NameEntity sceneRoot,"scene"
 cam=CreateCamera(sceneRoot)
 CameraRange cam,1,3000
 CameraCulling cam,1					;Frustum culling of whole meshes by BlitzLLVM
-listener=SfxCreateListener(cam)
+listener=SFXCreateListener(cam)
 camxz=CreatePivot(sceneRoot)
 
 ;Light: sun by day, moon by night (sky_light.bb)
@@ -43,10 +43,10 @@ envLight=skyLight\light
 SeedRnd(MilliSecs())
 
 ;Backbuffer
-UiSetBuffer BackBuffer()
+UISetBuffer BackBuffer()
 
 ;Motionblur
-PostFxSetup()
+PostFXSetup()
 
 ;Check Directories
 If FileType("maps")<>2 Then CreateDir("maps")

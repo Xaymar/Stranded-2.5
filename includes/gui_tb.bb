@@ -5,11 +5,11 @@
 ;############################################ GUI TEXTBOX FUNCTIONS (gui_tb_)
 
 ;### Textbox (Main Function, Draws Textbox, in_inputfocus=1337)
-Function GuiTb(rx,ry,w,rowsh,info=0,scripthelper=0)
+Function GUITb(rx,ry,w,rowsh,info=0,scripthelper=0)
 	Local h=rowsh*15
 	;BG
-	UiColor 0,0,0
-	UiRect rx,ry,w,h	
+	UIColor 0,0,0
+	UIRect rx,ry,w,h	
 	;Text
 	Local y=ry
 	Local i
@@ -54,16 +54,16 @@ Function GuiTb(rx,ry,w,rowsh,info=0,scripthelper=0)
 		;Is Line in visible Area?
 		If i>=inTbScry And y<=(ry+h-15) Then
 			;Darkback
-			UiColor 28,17,0
-			UiRect rx+1,y+1,w-2,14,1
+			UIColor 28,17,0
+			UIRect rx+1,y+1,w-2,14,1
 			
 			;Markback if marked
 			If inMark>0 Then
 				If i>msRow And i<meRow Then
-					UiColor 84,51,0
+					UIColor 84,51,0
 					markbacklen=BmpfTxtMlLen(rx+2,y,Mid(TTbt\txt$,inTbScrx+1,-1),BMPF_TINY,rx+w-3)+2
 					If markbacklen>(w-2) Then markbacklen=w-2
-					UiRect rx+1,y+1,markbacklen,14,1
+					UIRect rx+1,y+1,markbacklen,14,1
 				EndIf
 			EndIf
 			
@@ -228,19 +228,19 @@ Function GuiTb(rx,ry,w,rowsh,info=0,scripthelper=0)
 			Local changed=0
 			;INS
 			If (key>31 And key<127) Or (Instr(Chr$(196)+Chr$(228)+Chr$(214)+Chr$(246)+Chr$(220)+Chr$(252)+Chr$(223),Chr(key))>0) Then
-				cursorline$=GuiTbActIns$(cursorline$,inTbCol,Chr(key))
+				cursorline$=GUITbActIns$(cursorline$,inTbCol,Chr(key))
 				changed=1
 				shu=1
 			;TAB
 			ElseIf key=9 Then
-				cursorline$=GuiTbActIns$(cursorline$,inTbCol,"   ")
+				cursorline$=GUITbActIns$(cursorline$,inTbCol,"   ")
 				changed=1
 				shu=1
 			;DEL
 			ElseIf key=4 Then
 				shu=1
 				cache$=cursorline$
-				cursorline$=GuiTbActDel$(cursorline$,inTbCol)
+				cursorline$=GUITbActDel$(cursorline$,inTbCol)
 				If cache=cursorline$ Then
 					j=0
 					For TTbt.TTbt=Each TTbt
@@ -262,7 +262,7 @@ Function GuiTb(rx,ry,w,rowsh,info=0,scripthelper=0)
 			ElseIf key=8 Then
 				shu=1
 				cache$=cursorline$
-				cursorline$=GuiTbActBs$(cursorline$,inTbCol)
+				cursorline$=GUITbActBs$(cursorline$,inTbCol)
 				If cache=cursorline$ Then
 					If inTbRow>0 Then
 						j=0
@@ -285,14 +285,14 @@ Function GuiTb(rx,ry,w,rowsh,info=0,scripthelper=0)
 			;Break
 			ElseIf key=13 Then
 				shu=1
-				GuiTbActBreak()
+				GUITbActBreak()
 			EndIf
 			;Ctrl
 			If ctrlkey Then
 				shu=1
 				;Paste
 				If pastekey Then
-					cursorline$=GuiTbActIns$(cursorline$,inTbCol,GuiTbTr2(Paste()))
+					cursorline$=GUITbActIns$(cursorline$,inTbCol,GUITbTr2(Paste()))
 					jmod=0
 					For tModify.TTbt=Each TTbt 
 						If jmod=inTbRow Then
@@ -301,7 +301,7 @@ Function GuiTb(rx,ry,w,rowsh,info=0,scripthelper=0)
 						EndIf
 						jmod=jmod+1
 					Next				
-					GuiTbResplit()
+					GUITbResplit()
 				EndIf
 			EndIf			
 			;Modify
@@ -324,27 +324,27 @@ Function GuiTb(rx,ry,w,rowsh,info=0,scripthelper=0)
 			;INS
 			If (key>31 And key<127) Then
 				shu=1
-				GuiTbReplacemarked(Chr(key))
+				GUITbReplacemarked(Chr(key))
 				inMark=0
 			;TAB
 			ElseIf key=9 Then
 				shu=1
-				GuiTbReplacemarked("   ")
+				GUITbReplacemarked("   ")
 				inMark=0
 			;DEL
 			ElseIf key=4 Then
 				shu=1
-				GuiTbReplacemarked("")
+				GUITbReplacemarked("")
 				inMark=0
 			;BS
 			ElseIf key=8 Then
 				shu=1
-				GuiTbReplacemarked("")
+				GUITbReplacemarked("")
 				inMark=0
 			;Break
 			ElseIf key=13 Then
 				shu=1
-				GuiTbReplacemarked("")
+				GUITbReplacemarked("")
 				inMark=0
 			EndIf
 			
@@ -352,18 +352,18 @@ Function GuiTb(rx,ry,w,rowsh,info=0,scripthelper=0)
 			If ctrlkey Then
 				;Cut
 				If cutkey Then
-					Copy(GuiTbTr1(GuiTbTostrmarked$()))
-					GuiTbReplacemarked("")
+					Copy(GUITbTr1(GUITbTostrmarked$()))
+					GUITbReplacemarked("")
 					inMark=0
 					shu=1
 				;Copy
 				ElseIf copykey Then
-					Copy(GuiTbTr1(GuiTbTostrmarked$()))
+					Copy(GUITbTr1(GUITbTostrmarked$()))
 					shu=1
 				;Paste
 				ElseIf pastekey Then
-					GuiTbReplacemarked(GuiTbTr2(Paste()))
-					GuiTbResplit()
+					GUITbReplacemarked(GUITbTr2(Paste()))
+					GUITbResplit()
 					inMark=0
 					shu=1
 				EndIf
@@ -402,7 +402,7 @@ Function GuiTb(rx,ry,w,rowsh,info=0,scripthelper=0)
 	If inInputfocus=1337 Then
 		If scripthelper Then
 			If shu=1 Then
-				GuiTbScripthelper(cursorline$,inTbCol,cursorx,cursory)
+				GUITbScripthelper(cursorline$,inTbCol,cursorx,cursory)
 			ElseIf shu=-1 Then
 				inSh=0
 			EndIf
@@ -412,7 +412,7 @@ Function GuiTb(rx,ry,w,rowsh,info=0,scripthelper=0)
 End Function
 
 ;### Textbox Clear
-Function GuiTbClear(oneline=0)
+Function GUITbClear(oneline=0)
 	inTbRow=0
 	inTbCol=0
 	inTbScrx=0
@@ -424,13 +424,13 @@ Function GuiTbClear(oneline=0)
 End Function
 
 ;### Textbox Add Line
-Function GuiTbAddline(txt$)
+Function GUITbAddline(txt$)
 	TTbt.TTbt=New TTbt
 	TTbt\txt$=txt$
 End Function
 
 ;### Textbox Action: Insert
-Function GuiTbActIns$(txt$,pos,ins$)
+Function GUITbActIns$(txt$,pos,ins$)
 	Local strlen=Len(txt$)
 	Local p1$,p2$
 	inTbCol=inTbCol+Len(ins$)
@@ -442,7 +442,7 @@ Function GuiTbActIns$(txt$,pos,ins$)
 End Function
 
 ;### Textbox Action: Del
-Function GuiTbActDel$(txt$,pos)
+Function GUITbActDel$(txt$,pos)
 	Local strlen=Len(txt$)
 	Local p1$,p2$
 	If pos=0 Then Return Mid(txt$,2,-1)
@@ -454,7 +454,7 @@ Function GuiTbActDel$(txt$,pos)
 End Function
 
 ;### Textbox Action: BS
-Function GuiTbActBs$(txt$,pos)
+Function GUITbActBs$(txt$,pos)
 	Local strlen=Len(txt$)
 	Local p1$,p2$
 	If pos=0 Then Return txt$
@@ -467,7 +467,7 @@ Function GuiTbActBs$(txt$,pos)
 End Function
 
 ;### Textbox Action: break
-Function GuiTbActBreak()
+Function GUITbActBreak()
 	Local j=0
 	Local p1$,p2$
 	Local pos=inTbCol
@@ -502,7 +502,7 @@ Function GuiTbActBreak()
 End Function
 
 ;### Replace Marked
-Function GuiTbReplacemarked(txt$)
+Function GUITbReplacemarked(txt$)
 	Local i
 	Local s$,e$
 	For TTbt.TTbt=Each TTbt
@@ -544,7 +544,7 @@ End Function
 
 
 ;### To String Marked
-Function GuiTbTostrmarked$()
+Function GUITbTostrmarked$()
 	Local i
 	Local s$,e$,full$
 	Local endingbreak=0
@@ -585,16 +585,16 @@ End Function
 
 
 ;### Resplit (after Paste!)
-Function GuiTbResplit()
-	tmp$=GuiTbSavestring(Chr$(166))
-	GuiTbLoadstring(tmp$,Chr$(166),0)
+Function GUITbResplit()
+	tmp$=GUITbSavestring(Chr$(166))
+	GUITbLoadstring(tmp$,Chr$(166),0)
 End Function
 
 
 ;### Textbox Loadstring
-Function GuiTbLoadstring(txt$,sep$="",clearmode=1)
+Function GUITbLoadstring(txt$,sep$="",clearmode=1)
 	If clearmode=1 Then
-		GuiTbClear()
+		GUITbClear()
 	Else
 		For TTbt.TTbt=Each TTbt
 			Delete TTbt
@@ -620,7 +620,7 @@ End Function
 
 
 ;### Textbox Savestring
-Function GuiTbSavestring$(sep$="")
+Function GUITbSavestring$(sep$="")
 	Local txt$
 	For TTbt.TTbt=Each TTbt
 		txt$=txt$+TTbt\txt$+sep$
@@ -630,7 +630,7 @@ End Function
 
 
 ;### Textbox Loadfile
-Function GuiTbLoadfile(file$)
+Function GUITbLoadfile(file$)
 	stream=ReadFile(file$)
 	If stream=0 Then Return 0
 	For TTbt.TTbt=Each TTbt
@@ -647,7 +647,7 @@ End Function
 
 
 ;### Textbox Savefile
-Function GuiTbSavefile(file$)
+Function GUITbSavefile(file$)
 	stream=WriteFile(file$)
 	If stream=0 Then Return 0
 	For TTbt.TTbt=Each TTbt
@@ -660,7 +660,7 @@ End Function
 
 
 ;### Textbox filled?
-Function GuiTbFilled()
+Function GUITbFilled()
 	For TTbt.TTbt=Each TTbt
 		If Len(Trim(TTbt\txt$))>0 Then Return 1
 	Next
@@ -669,7 +669,7 @@ End Function
 
 
 ;### Textbox insert
-Function GuiTbInsert(txt$)
+Function GUITbInsert(txt$)
 	;Replace
 	txt$=Replace(txt$,Chr(9),"   ")			;Tabs
 	txt$=Replace(txt$,Chr(13)+Chr(10),Chr$(166))	;Linebreaks
@@ -694,7 +694,7 @@ End Function
 
 
 ;### Textbox Scripthelper
-Function GuiTbScripthelper(txt$,col,x,y)
+Function GUITbScripthelper(txt$,col,x,y)
 	;Reset
 	inSh=0
 	inShTxt$=""
@@ -735,7 +735,7 @@ End Function
 
 
 ;### Textbox Scripthelper List
-Function GuiTbScripthelperList()
+Function GUITbScripthelperList()
 	Local l=Len(inShCmd$)
 	If l<2 Then Return 0
 	Local ble
@@ -750,8 +750,8 @@ Function GuiTbScripthelperList()
 				y=y+1
 				If y=2 Then Return 2	
 			EndIf
-			If GuiTtb(x,541+(y*19),TSc\cmd$,0,TSc\cmd$+TSc\params$) Then
-				GuiTbInsert(Mid(TSc\cmd$,l+1,-1))
+			If GUITtb(x,541+(y*19),TSc\cmd$,0,TSc\cmd$+TSc\params$) Then
+				GUITbInsert(Mid(TSc\cmd$,l+1,-1))
 				inSh=0
 				inShCmd$=""
 				inShUpdate=1
@@ -765,7 +765,7 @@ End Function
 ;### Transform Functions
 
 ;SII -> Normal
-Function GuiTbTr1$(t$)
+Function GUITbTr1$(t$)
 	;Tab
 	t$=Replace(t$,"   ",Chr(9))
 	;Break
@@ -775,7 +775,7 @@ Function GuiTbTr1$(t$)
 End Function
 
 ;Normal -> SII
-Function GuiTbTr2$(t$)
+Function GUITbTr2$(t$)
 	;Tab
 	t$=Replace(t$,Chr(9),"   ")
 	;Break
