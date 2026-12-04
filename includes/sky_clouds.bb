@@ -166,7 +166,9 @@ End Function
 
 
 ;### Set how much of the sky is covered (0 to 1). The textures are made again only when the cover really changes.
+;Scripts can change the weather while a map loads, before the sky is made: then SkyCloudsCreate picks up the cover.
 Function SkyCloudsSetCover(c.SkyClouds, cover#)
+	If c = Null Then Return
 	If cover < 0. Then cover = 0.
 	If cover > 1. Then cover = 1.
 	If Abs(cover - c\cover) < 0.005 Then Return
