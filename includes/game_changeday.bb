@@ -23,7 +23,7 @@ Function game_cd()
 		game_cd_item()
 	Next
 	
-	;Weather: changes by itself through the day (weather.bb, e_weather_minute)
+	;Weather: changes by itself through the day (weather.bb, e_weather_tick)
 	
 	;Spawn Control
 	For Tinfo.Tinfo=Each Tinfo

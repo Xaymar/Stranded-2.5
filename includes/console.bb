@@ -561,8 +561,7 @@ Function ConWeather(args$)
 		;Only show it
 	ElseIf kind>=0 Then
 		If word2$<>"" Then
-			WeatherSet(weather,kind,Float(word2$))
-			e_weather_changed()
+			e_weather_change(kind,Float(word2$))
 		Else
 			e_weather_set(kind)
 		EndIf
@@ -571,9 +570,8 @@ Function ConWeather(args$)
 		con_add("Weather holds "+weather\kind[weather\toKind]\name$+" until the next weather command",Cbmpf_green)
 		Return
 	ElseIf word1$="next" Then
-		If weather\mix<1. Then weather\mix=1.:weather\from=weather\toKind
-		weather\holdMinutes=0
-		e_weather_minute()
+		If weather\mix<1. Then WeatherSettle(weather)
+		e_weather_next()
 	Else
 		con_add("ERROR: Unknown weather '"+word1$+"'",Cbmpf_red)
 		ConWeatherHelp()
