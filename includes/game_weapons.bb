@@ -366,7 +366,7 @@ Function game_wpnfunc_pick(h,range#,damage#,player)
 		pv_impact_x#=in_px#
 		pv_impact_y#=in_py#
 		pv_impact_z#=in_pz#
-		If in_pe=ter Then
+		If TerrainMeshOwns(terrainMesh,in_pe) Then
 			pv_impact_ground=1
 		Else
 			pv_impact_ground=0

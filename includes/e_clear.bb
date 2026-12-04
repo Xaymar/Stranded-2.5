@@ -51,10 +51,10 @@ Function e_clear()
 	;### TERRAIN
 	
 	;Terrain
-	If ter<>0 Then
-		FreeEntity(ter)
-		ter=0
-	EndIf
+	TerrainMeshFree(terrainMesh)
+	terrainMesh=Null
+	TerrainFieldFree(terrain)
+	terrain=Null
 	;Terrain Tex Color
 	If ter_tex_color<>0 Then
 		FreeTexture ter_tex_color

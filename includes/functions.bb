@@ -352,7 +352,7 @@ Function genmap(size=256)
 	For x=0 To size-1
 		For y=0 To size-1
 			;Color
-			h#=Float(TerrainY(ter,rx+(x*fac#),0,ry+(y*fac#))/Float(Cworld_height))
+			h#=Float(TerrainFieldY(terrain,rx+(x*fac#),ry+(y*fac#))/Float(Cworld_height))
 			r=118.+(137.*h#)
 			g=105.+(137.*h#)
 			b=52.+(137.*h#)
