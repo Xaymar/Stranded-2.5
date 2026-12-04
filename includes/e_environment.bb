@@ -94,6 +94,7 @@ Function e_environment(update=1)
 	
 	;Weather: a kind of the climate of the map right away (weather.bb)
 	WeatherStart(weather,map_climate,map_rainratio,map_snowratio)
+	WeatherFallReset(weatherFall)
 	env_cweather=WeatherOldNumber(weather)
 	SkyCloudsSetCover(skyClouds,weather\cover)
 	
@@ -180,6 +181,7 @@ Function e_environment_update()
 	;Under Water	
 	Else
 		lensaf#=0.3
+		WeatherFallShow(weatherFall,0)
 	
 		If env_weatherchan<>0 Then
 			If ChannelPlaying(env_weatherchan) Then
@@ -728,7 +730,7 @@ Function e_weather_climate(climate)
 End Function
 
 
-;### Rain, hail and snow around the camera, the sound of rain and hail and thunder (every frame, over water)
+;### Rain, hail and snow around the camera (weather_fall.bb), the sound of rain and hail and thunder (every frame, over water)
 Function e_weather_fall()
 	;Rain and hail sound as loud as they fall
 	Local wet#=weather\rain+weather\hail
@@ -744,6 +746,9 @@ Function e_weather_fall()
 		If ChannelPlaying(env_weatherchan) Then StopChannel env_weatherchan
 		env_weatherchan=0
 	EndIf
+	;Rain, hail and snow: one sprite per drop around the camera (weather_fall.bb), as many as the effects setting allows
+	WeatherFallShow(weatherFall,1)
+	WeatherFallUpdate(weatherFall,f#,g_unpaused,cam,ter,weather\rain,weather\hail,weather\snow,(set_effects+1)/3.,weather\windX,weather\windZ,weather\wind,weather\fogR,weather\fogG,weather\fogB,skyLight\daylight)
 	If g_unpaused=0 Then Return
 
 	;Thunder: a chance every second, some with a flash
@@ -757,29 +762,8 @@ Function e_weather_fall()
 			EndIf
 		EndIf
 	EndIf
-
-	;Drops and flakes every 20 ms of game time
-	If in_gt20go Then
-		e_weather_drops(Cp_rain,weather\rain*WEATHER_RAIN_DROPS,150,20,30)
-		e_weather_drops(Cp_snow,weather\snow*WEATHER_SNOW_FLAKES,200,30,50)
-		e_weather_drops(Cp_hail,weather\hail*WEATHER_HAIL_STONES,150,10,16)
-	EndIf
 End Function
 Const WEATHER_THUNDER_CHANCE#=0.25			;Thunder per second at full thunder
-Const WEATHER_RAIN_DROPS#=5.				;Rain drops per 20 ms at full rain (the old rain had 3)
-Const WEATHER_SNOW_FLAKES#=3.				;Snow flakes per 20 ms at full snow (the old snow had 2)
-Const WEATHER_HAIL_STONES#=3.				;Hail stones per 20 ms at full hail
-
-
-;### Some drops of one kind around the camera: count may have a fraction, which falls by chance
-Function e_weather_drops(typ,count#,spread,sizeMin#,sizeMax#)
-	If count<=0. Then Return
-	Local n=Int(Floor(count)),i
-	If Rnd(1.)<count-n Then n=n+1
-	For i=1 To n
-		p_add(EntityX(cam)+Rand(-spread,spread),0,EntityZ(cam)+Rand(-100,100),typ,Rnd(sizeMin,sizeMax))
-	Next
-End Function
 
 
 ;############################################ Engine Terrain
