@@ -460,7 +460,7 @@ Function game_input_menu()
 		ElseIf m_menu=Cmenu_if_movie
 			If in_escape Then
 				If seq_skipable=1 Then
-					Local time=(MilliSecs()-seq_start)+1
+					Local time=(SimClockRunMs()-seq_start)+1
 					ht=0
 					For Tseq.Tseq=Each Tseq
 						Delete Tseq

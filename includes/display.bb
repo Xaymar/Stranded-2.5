@@ -249,12 +249,15 @@ Function ApplyDisplayMode(width,height,mode)
 End Function
 
 
-;### Dither and AntiAlias for the 3D picture
+;### Dither and AntiAlias for the 3D picture, and AutoSuspend
 ;Graphics3D with keep=True keeps both, but without keep it resets them, so they are set after every call. AntiAlias leaves 2D
 ;drawing alone; Dither applies to the whole shown picture until the interface is drawn into a texture of its own.
 Function ApplyRenderQuality()
 	Dither RENDER_DITHER
 	AntiAlias RENDER_ANTIALIAS
+	;Keep running when the window is not in front. Graphics3D turns AutoSuspend on for fullscreen, which would stop a co-op
+	;client from talking to its server while tabbed out.
+	AutoSuspend False
 End Function
 
 

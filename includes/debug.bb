@@ -57,7 +57,7 @@ Function debug()
 		
 		;Debug Sequences
 		If set_debug_seq Then
-			bmpf_txt_r(uiWidth-3,y,"SEQ T: "+(MilliSecs()-seq_start)+" CAM: "+seq_cpoint,5):y=y+12
+			bmpf_txt_r(uiWidth-3,y,"SEQ T: "+(SimClockRunMs()-seq_start)+" CAM: "+seq_cpoint,5):y=y+12
 			i=0
 			For Tseq.Tseq=Each Tseq
 				bmpf_txt_r(uiWidth-3,y,Tseq\t+" "+Tseq\event$,5)

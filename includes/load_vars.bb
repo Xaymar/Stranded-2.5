@@ -542,7 +542,7 @@ Global pc_cl_pos							;Parse Command - Crack Lock - Position
 Global seq_blend							;Sequence Blend Mode (0=closed,1=opened)
 Global seq_blendp#							;Sequence Blend Position
 
-Global seq_start							;Sequence Start (MS)
+Global seq_start							;Sequence Start (SimClockRunMs)
 
 Global seq_skipable							;Sequence Skipable
 

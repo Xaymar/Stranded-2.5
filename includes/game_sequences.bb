@@ -93,9 +93,11 @@ Function seq_start()
 	Next
 	;Kill 2D Particles
 	p_kill2d()
+	;Fades of the last sequence are timed by its start, so they would be wrong (black) for the new one
+	p_killseqfade()
 	;Start
 	If m_section=Csection_game_sp Then m_menu=Cmenu_if_movie
-	seq_start=MilliSecs()
+	seq_start=SimClockRunMs()
 	;Activate Sequence Debug?
 	If set_debug=1 Then
 		set_debug_seq=1
@@ -129,7 +131,7 @@ Function seq_update()
 	EndIf
 	
 	;Sequence Events
-	Local time=(MilliSecs()-seq_start)+1
+	Local time=(SimClockRunMs()-seq_start)+1
 	;DebugLog "ST: "+time
 	For Tseq.Tseq=Each Tseq
 		;Handle if time is come
@@ -338,7 +340,7 @@ Function seq_cammovement()
 			Local z2#=EntityZ(seq_cend)
 			
 			;Get Percent of Process
-			Local time=(MilliSecs()-seq_start)
+			Local time=(SimClockRunMs()-seq_start)
 			Local t1=time-seq_cstartt
 			Local t2=seq_cendt-seq_cstartt
 			Local perc#=Float(Float(t1)/Float(t2))
@@ -418,7 +420,7 @@ Function seq_camrotation()
 					dy#=y2#-y1#
 					dz#=z2#-z1#
 					;Get Percent of Process
-					Local time=(MilliSecs()-seq_start)
+					Local time=(SimClockRunMs()-seq_start)
 					Local t1=time-seq_cstartt
 					Local t2=seq_cendt-seq_cstartt
 					Local perc#=Float(Float(t1)/Float(t2))
