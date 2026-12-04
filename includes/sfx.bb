@@ -213,19 +213,6 @@ Function Stopsounds()
 End Function
 
 
-;### SFX 3D
-Function SFX3D(x,y,z,sound)
-	Local emitter=CreatePivot()
-	PositionEntity emitter,x,y,z
-	Local chan=EmitSound(sound,emitter)
-	If chan<>0 Then
-		ChannelVolume chan,setFxvolume#
-		ChannelBus chan,sfxWorldBus
-	EndIf
-	FreeEntity emitter
-End Function
-
-
 ;### SFX
 ;Alternative Function: play (functions.bb, no volume control)
 Function SFX(sound,volume#=1.)

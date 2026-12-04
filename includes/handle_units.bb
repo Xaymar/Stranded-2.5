@@ -307,7 +307,7 @@ Function HurtUnit(damage#,kill=0,pickcords=0)
 		If tcUnit\id=gPlayer Then
 			If tcUnit\health#>0 Then
 				If Rand(5)<>2 Then
-					SFXEmit(sfxHumanhit(Rand(0,4)),tcUnit\h)
+					SimSoundAt(sfxHumanhit(Rand(0,4)),tcUnit\h)
 				EndIf
 			EndIf
 		EndIf
@@ -414,7 +414,7 @@ Function KillUnit()
 				tKill\ani=dUnitAniDie(tKill\typ,1)
 				Animate tKill\mh,3,dUnitAniDie(tKill\typ,0),dUnitAniDie(tKill\typ,1)
 				;SFX
-				PlaySoundset(dUnitSFX(tKill\typ),SND_DIE,tKill\h)
+				SimSoundset(dUnitSFX(tKill\typ),SND_DIE,tKill\h)
 			EndIf
 			;Health Max
 			tKill\healthMax#=0

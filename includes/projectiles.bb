@@ -238,11 +238,11 @@ Function ProUpdate()
 					tPro\water=1
 					PAdd(EntityX(tPro\h),1,EntityZ(tPro\h),P_RWAVE,Rnd(5,10),Rnd(0.9,1.5))
 					PAdd(EntityX(tPro\h),1,EntityZ(tPro\h),P_SPLASH,Rnd(15,20),1.)
-					SFXEmit(sfxBlubb,tPro\h)
+					SimSoundAt(sfxBlubb,tPro\h)
 					;Extinguish Fire Tail
 					If tPro\tail=PRO_FIRE Then
 						tPro\tail=PRO_SMOKE
-						SFXEmit(sfxFizzle,tPro\h)
+						SimSoundAt(sfxFizzle,tPro\h)
 						PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_SMOKE,Rnd(3,5),Rnd(0.6,0.9))
 						EntityColor tcP\h,240,240,240
 						EntityBlend tcP\h,3
@@ -261,7 +261,7 @@ Function ProUpdate()
 				If EntityY(tPro\h)>0 Then
 					tPro\water=0
 					PAdd(EntityX(tPro\h),1,EntityZ(tPro\h),P_RWAVE,Rnd(5,10),Rnd(0.9,1.5))
-					SFXEmit(sfxBlubb,tcP\h)
+					SimSoundAt(sfxBlubb,tcP\h)
 				EndIf
 			EndIf
 			
@@ -557,7 +557,7 @@ Function ProUpdate()
 				PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_SMOKE,Rnd(3,5),Rnd(1,1.5))
 				EntityColor tcP\h,0,Rand(150,255),0
 				EntityBlend tcP\h,3
-				SFX3D(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),sfxExplode(Rand(0,3)))
+				SimSoundPoint(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),sfxExplode(Rand(0,3)))
 				;Damage
 				GameExplosion(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),100,pvAttackDamage#,0)
 				;Intoxication State
