@@ -15,17 +15,48 @@
 ;  across chunk edges.
 ;All chunks wear the same brush; TerrainMeshTexture and TerrainMeshColor change it on all of them.
 ;
+;Level of detail (quadtree): level 0 are the chunks. A node of level L covers 2^L x 2^L chunks with the same 16 x 16
+;quads, every 2^Lth height of the field, so every node costs the same however much ground it covers. TerrainMeshView
+;walks the tree from the top and splits a node while the camera is closer to it than TERRAIN_LOD_SPLIT times its size;
+;the nodes it stops at are drawn. So the ground far away merges 2 x 2 into the next coarser level, and the whole map
+;can be in view for a few hundred draws of 512 triangles.
+;- Gaps between nodes of different levels are hidden by skirts: a strip along each edge that hangs down below the
+;  ground, facing out.
+;- Only level 0 is picked, always and everywhere, so picks never depend on where the camera is: chunks that a coarser
+;  node draws are kept (alpha 0 skips their draw, but not their picks), and the coarser nodes are never picked.
+;- Coarser nodes are made when they are first drawn, and made again when a chunk below them changed.
+;
 ;Heights change only in the field; TerrainMeshUpdate (once a frame before RenderWorld, and after loading or generating a
-;map) rebuilds the chunks the field marked. Picks see a change once that has run.
+;map) rebuilds the chunks the field marked. Picks see a change once that has run. TerrainMeshView (once a frame, with
+;the camera position) picks the levels.
+;
+;No Globals and no Dim arrays inside these functions (BlitzLLVM #909): all state is in the TTerrainMesh that is passed in.
+
+Const TERRAIN_LOD_LEVELS=8					;Most levels a mesh can have (64 chunks per side need 7)
+Const TERRAIN_LOD_SPLIT#=1.5				;Split a node while the camera is closer than this times its size
+Const TERRAIN_SKIRT_MIN#=16.				;Least depth of a skirt per step of its level (units)
 
 Type TTerrainMesh
 	Field field.TTerrainField				;Heights it draws
 	Field root								;Pivot that every chunk hangs below
 	Field chunks							;Bank of one mesh handle per chunk (index z*chunksPerSide+x), 0 = not built
+	Field skirts							;Bank of the skirt mesh of each chunk (a child of the chunk, never picked)
 	Field brush								;Brush of every chunk
 	Field lookup							;Bank: hash set of the chunk handles (open addressing, 0 = empty)
 	Field lookupMask						;Slots in lookup - 1 (a power of 2 minus 1)
 	Field pickMode,pickObscurer				;EntityPickMode of every chunk
+
+	;Level of detail
+	Field levels							;Levels of the tree (level levels-1 is a single node)
+	Field nodeSide[TERRAIN_LOD_LEVELS]		;Nodes per side of each level
+	Field nodes[TERRAIN_LOD_LEVELS]			;Bank of the mesh of each node (level 0: chunks), 0 = not made yet
+	Field nodeDirty[TERRAIN_LOD_LEVELS]		;Bank of one Byte per node: a chunk below it changed since it was made
+	Field nodeShown[TERRAIN_LOD_LEVELS]		;Bank of one Byte per node: drawn now
+	Field nodeStamp[TERRAIN_LOD_LEVELS]		;Bank of one Int per node: frame in which TerrainMeshView chose it
+	Field shownList,nextList				;Banks of drawn nodes (level Shl 16 Or z Shl 8 Or x), last frame and this one
+	Field shownCount,nextCount
+	Field frame								;Counts TerrainMeshView calls
+	Field viewX#,viewZ#						;Camera of the last TerrainMeshView
 End Type
 
 ;############################################ Setup
@@ -36,16 +67,40 @@ Function TerrainMeshCreate.TTerrainMesh(f.TTerrainField,parent=0)
 	tm\field=f
 	tm\root=CreatePivot(parent)
 	NameEntity tm\root,"terrain"
-	tm\chunks=CreateBank(f\chunksPerSide*f\chunksPerSide*4)
+	Local count=f\chunksPerSide*f\chunksPerSide
+	tm\chunks=CreateBank(count*4)
+	tm\skirts=CreateBank(count*4)
 	tm\brush=CreateBrush()
 	Local slots=16
-	While slots<f\chunksPerSide*f\chunksPerSide*2
+	While slots<count*2
 		slots=slots*2
 	Wend
 	tm\lookup=CreateBank(slots*4)
 	tm\lookupMask=slots-1
 	tm\pickMode=2
 	tm\pickObscurer=1
+
+	;Levels: halve the nodes per side until one is left
+	Local side=f\chunksPerSide, level=0, total=0
+	Repeat
+		tm\nodeSide[level]=side
+		If level=0 Then
+			tm\nodes[level]=tm\chunks
+		Else
+			tm\nodes[level]=CreateBank(side*side*4)
+		EndIf
+		tm\nodeDirty[level]=CreateBank(side*side)
+		tm\nodeShown[level]=CreateBank(side*side)
+		tm\nodeStamp[level]=CreateBank(side*side*4)
+		total=total+side*side
+		level=level+1
+		If side=1 Or level=TERRAIN_LOD_LEVELS Then Exit
+		side=(side+1)/2
+	Forever
+	tm\levels=level
+	tm\shownList=CreateBank(total*4)
+	tm\nextList=CreateBank(total*4)
+
 	TerrainFieldMarkAll(f)
 	Return tm
 End Function
@@ -59,8 +114,18 @@ Function TerrainMeshFree(tm.TTerrainMesh)
 		;keeps being picked with the old triangles. A pick in between lets the pick backend forget the freed meshes.
 		LinePick(0,0,0,0,1,0)
 	EndIf
+	Local level
+	For level=0 To tm\levels-1
+		If level>0 Then FreeBank(tm\nodes[level])
+		FreeBank(tm\nodeDirty[level])
+		FreeBank(tm\nodeShown[level])
+		FreeBank(tm\nodeStamp[level])
+	Next
 	If tm\chunks<>0 Then FreeBank(tm\chunks)
+	If tm\skirts<>0 Then FreeBank(tm\skirts)
 	If tm\lookup<>0 Then FreeBank(tm\lookup)
+	If tm\shownList<>0 Then FreeBank(tm\shownList)
+	If tm\nextList<>0 Then FreeBank(tm\nextList)
 	If tm\brush<>0 Then FreeBrush(tm\brush)
 	Delete tm
 End Function
@@ -121,96 +186,327 @@ Function TerrainMeshHash(h)
 	Return h Xor (h Shl 5)
 End Function
 
-;Puts the brush on every built chunk again
+;Puts the brush on every made node and skirt again
 Function TerrainMeshRepaint(tm.TTerrainMesh)
-	Local i,h,count=tm\field\chunksPerSide*tm\field\chunksPerSide
-	For i=0 To count-1
-		h=PeekInt(tm\chunks,i*4)
-		If h<>0 Then PaintEntity h,tm\brush
-	Next
-End Function
-
-;############################################ Building
-
-;Builds or rebuilds the chunks the field marked
-Function TerrainMeshUpdate(tm.TTerrainMesh)
-	If tm=Null Then Return
-	Local f.TTerrainField=tm\field
-	If f\dirtyCount<=0 Then Return
-	Local cx,cz
-	For cz=0 To f\chunksPerSide-1
-		For cx=0 To f\chunksPerSide-1
-			If TerrainFieldChunkDirty(f,cx,cz) Then
-				TerrainMeshBuildChunk(tm,cx,cz)
-				TerrainFieldChunkClean(f,cx,cz)
+	Local level,i,h,count
+	For level=0 To tm\levels-1
+		count=tm\nodeSide[level]*tm\nodeSide[level]
+		For i=0 To count-1
+			h=PeekInt(tm\nodes[level],i*4)
+			If h<>0 Then
+				PaintEntity h,tm\brush
+				If level=0 Then
+					PaintEntity PeekInt(tm\skirts,i*4),tm\brush
+					;The brush brings the alpha back: chunks that a coarser node draws stay out of sight
+					If tm\frame>0 And PeekByte(tm\nodeShown[0],i)=0 Then EntityAlpha h,0
+				EndIf
 			EndIf
 		Next
 	Next
 End Function
 
-;Makes the mesh of chunk cx, cz, or puts the heights of the field into the one it has
-Function TerrainMeshBuildChunk(tm.TTerrainMesh,cx,cz)
+;############################################ Level of Detail
+
+;Chooses the levels for a camera (or any entity), wherever the terrain hangs
+Function TerrainMeshViewFrom(tm.TTerrainMesh,camera)
+	If tm=Null Or camera=0 Then Return
+	TFormPoint 0,0,0,camera,tm\root
+	TerrainMeshView(tm,TFormedX(),TFormedZ())
+End Function
+
+;Chooses the level of each part of the ground for a camera at x, z (relative to the terrain) and shows those nodes only
+Function TerrainMeshView(tm.TTerrainMesh,x#,z#)
+	If tm=Null Then Return
+	tm\frame=tm\frame+1
+	tm\viewX#=x#
+	tm\viewZ#=z#
+	tm\nextCount=0
+	TerrainMeshViewNode(tm,tm\levels-1,0,0)
+
+	;Hide what was drawn and is not any more
+	Local i,id,level,nx,nz,index
+	For i=0 To tm\shownCount-1
+		id=PeekInt(tm\shownList,i*4)
+		level=id Shr 16 : nz=(id Shr 8) And 255 : nx=id And 255
+		index=nz*tm\nodeSide[level]+nx
+		If PeekInt(tm\nodeStamp[level],index*4)<>tm\frame Then TerrainMeshShowNode(tm,level,index,0)
+	Next
+	;Show what is drawn now
+	For i=0 To tm\nextCount-1
+		id=PeekInt(tm\nextList,i*4)
+		level=id Shr 16 : nz=(id Shr 8) And 255 : nx=id And 255
+		index=nz*tm\nodeSide[level]+nx
+		If PeekByte(tm\nodeShown[level],index)=0 Then TerrainMeshShowNode(tm,level,index,1)
+	Next
+	;The first time, every chunk was drawn: hide those under coarser nodes
+	If tm\frame=1 Then TerrainMeshHideUnchosenChunks(tm)
+
+	Local swap=tm\shownList
+	tm\shownList=tm\nextList
+	tm\nextList=swap
+	tm\shownCount=tm\nextCount
+End Function
+
+;Walks one node: draws it, or its children when the camera is close
+Function TerrainMeshViewNode(tm.TTerrainMesh,level,nx,nz)
+	Local side=tm\nodeSide[level]
+	If nx>=side Or nz>=side Then Return
 	Local f.TTerrainField=tm\field
-	Local x0=TerrainFieldChunkStart(f,cx), x1=TerrainFieldChunkEnd(f,cx)
-	Local z0=TerrainFieldChunkStart(f,cz), z1=TerrainFieldChunkEnd(f,cz)
+	Local span=1 Shl level
+	Local cx0=nx*span, cz0=nz*span
+	If cx0>=f\chunksPerSide Or cz0>=f\chunksPerSide Then Return
+	Local cx1=cx0+span-1, cz1=cz0+span-1
+	If cx1>=f\chunksPerSide Then cx1=f\chunksPerSide-1
+	If cz1>=f\chunksPerSide Then cz1=f\chunksPerSide-1
+
+	;Distance from the camera to the node on X/Z
+	Local x0#=TerrainFieldPointX(f,TerrainFieldChunkStart(f,cx0)), x1#=TerrainFieldPointX(f,TerrainFieldChunkEnd(f,cx1))
+	Local z0#=TerrainFieldPointZ(f,TerrainFieldChunkStart(f,cz0)), z1#=TerrainFieldPointZ(f,TerrainFieldChunkEnd(f,cz1))
+	Local dx#=0., dz#=0.
+	If tm\viewX#<x0# Then
+		dx#=x0#-tm\viewX#
+	ElseIf tm\viewX#>x1# Then
+		dx#=tm\viewX#-x1#
+	EndIf
+	If tm\viewZ#<z0# Then
+		dz#=z0#-tm\viewZ#
+	ElseIf tm\viewZ#>z1# Then
+		dz#=tm\viewZ#-z1#
+	EndIf
+	Local size#=x1#-x0#
+	If z1#-z0#>size# Then size#=z1#-z0#
+
+	If level>0 And dx#*dx#+dz#*dz#<(size#*TERRAIN_LOD_SPLIT#)*(size#*TERRAIN_LOD_SPLIT#) Then
+		TerrainMeshViewNode(tm,level-1,nx*2,nz*2)
+		TerrainMeshViewNode(tm,level-1,nx*2+1,nz*2)
+		TerrainMeshViewNode(tm,level-1,nx*2,nz*2+1)
+		TerrainMeshViewNode(tm,level-1,nx*2+1,nz*2+1)
+		Return
+	EndIf
+
+	;Draw this node: make it first if it is not there or a chunk below it changed
+	Local index=nz*side+nx
+	If level>0 Then
+		If PeekInt(tm\nodes[level],index*4)=0 Or PeekByte(tm\nodeDirty[level],index)<>0 Then
+			TerrainMeshBuildNode(tm,level,nx,nz)
+		EndIf
+	EndIf
+	If PeekInt(tm\nodes[level],index*4)=0 Then Return
+	PokeInt(tm\nodeStamp[level],index*4,tm\frame)
+	PokeInt(tm\nextList,tm\nextCount*4,(level Shl 16) Or (nz Shl 8) Or nx)
+	tm\nextCount=tm\nextCount+1
+End Function
+
+;Draws a node or stops drawing it. Chunks stay pickable: alpha 0 only skips their draw.
+Function TerrainMeshShowNode(tm.TTerrainMesh,level,index,shown)
+	PokeByte(tm\nodeShown[level],index,shown)
+	Local h=PeekInt(tm\nodes[level],index*4)
+	If h=0 Then Return
+	If level=0 Then
+		If shown Then
+			EntityAlpha h,1
+			ShowEntity PeekInt(tm\skirts,index*4)
+		Else
+			EntityAlpha h,0
+			HideEntity PeekInt(tm\skirts,index*4)
+		EndIf
+	Else
+		If shown Then
+			ShowEntity h
+		Else
+			HideEntity h
+		EndIf
+	EndIf
+End Function
+
+;Hides the chunks that the firstVertex TerrainMeshView did not choose (they start out drawn)
+Function TerrainMeshHideUnchosenChunks(tm.TTerrainMesh)
+	Local i,count=tm\nodeSide[0]*tm\nodeSide[0]
+	For i=0 To count-1
+		If PeekInt(tm\nodeStamp[0],i*4)<>tm\frame Then TerrainMeshShowNode(tm,0,i,0)
+	Next
+End Function
+
+;############################################ Building
+
+;Builds or rebuilds the chunks the field marked, and marks the coarser nodes above them
+Function TerrainMeshUpdate(tm.TTerrainMesh)
+	If tm=Null Then Return
+	Local f.TTerrainField=tm\field
+	If f\dirtyCount<=0 Then Return
+	Local cx,cz,level
+	For cz=0 To f\chunksPerSide-1
+		For cx=0 To f\chunksPerSide-1
+			If TerrainFieldChunkDirty(f,cx,cz) Then
+				TerrainMeshBuildNode(tm,0,cx,cz)
+				TerrainFieldChunkClean(f,cx,cz)
+				For level=1 To tm\levels-1
+					PokeByte(tm\nodeDirty[level],(cz Shr level)*tm\nodeSide[level]+(cx Shr level),1)
+				Next
+			EndIf
+		Next
+	Next
+End Function
+
+;Makes the mesh of a node, or puts the heights of the field into the one it has. Level 0 are the chunks: pickable, with
+;their skirt in a child mesh that is never picked. Coarser nodes take every 2^level-th height and are never picked.
+Function TerrainMeshBuildNode(tm.TTerrainMesh,level,nx,nz)
+	Local f.TTerrainField=tm\field
+	Local span=1 Shl level, stp=1 Shl level
+	Local cx0=nx*span, cz0=nz*span
+	Local cx1=cx0+span-1, cz1=cz0+span-1
+	If cx1>=f\chunksPerSide Then cx1=f\chunksPerSide-1
+	If cz1>=f\chunksPerSide Then cz1=f\chunksPerSide-1
+	Local x0=TerrainFieldChunkStart(f,cx0), x1=TerrainFieldChunkEnd(f,cx1)
+	Local z0=TerrainFieldChunkStart(f,cz0), z1=TerrainFieldChunkEnd(f,cz1)
 	If x1<=x0 Or z1<=z0 Then Return
-	Local w=x1-x0+1								;Points per row of the chunk
-	Local slot=(cz*f\chunksPerSide+cx)*4
-	Local h=PeekInt(tm\chunks,slot)
-	Local surf,x,z,v
+	If stp>x1-x0 Then stp=x1-x0
+	If stp>z1-z0 Then stp=z1-z0
+	Local w=(x1-x0)/stp+1, d=(z1-z0)/stp+1		;Points per row and per column
+	Local index=nz*tm\nodeSide[level]+nx
+	Local h=PeekInt(tm\nodes[level],index*4)
+	Local surf,skirtSurf,x,z,gx,gz,v,base
 	Local isNew=(h=0)
 	If isNew Then
 		h=CreateMesh(tm\root)
-		NameEntity h,"terrain chunk "+cx+","+cz
+		NameEntity h,"terrain "+level+": "+nx+","+nz
 		PositionEntity h,TerrainFieldPointX(f,x0),0,TerrainFieldPointZ(f,z0)
 		surf=CreateSurface(h)
-		For z=z0 To z1
-			For x=x0 To x1
-				AddVertex(surf,Float((x-x0)*Cworld_size),0,Float((z-z0)*Cworld_size),Float(x),Float(f\cells-z))
+		For z=0 To d-1
+			For x=0 To w-1
+				gx=x0+x*stp : gz=z0+z*stp
+				AddVertex(surf,Float((gx-x0)*Cworld_size),0,Float((gz-z0)*Cworld_size),Float(gx),Float(f\cells-gz))
 			Next
 		Next
-		;Two triangles a cell, clockwise seen from above, along the diagonal the field uses
-		Local a,b,c,d
-		For z=0 To z1-z0-1
-			For x=0 To x1-x0-1
-				a=z*w+x : b=a+1 : c=a+w : d=c+1
-				If (((x0+x)+(z0+z)) And 1)=0 Then
-					AddTriangle(surf,a,c,d)
-					AddTriangle(surf,a,d,b)
+		;Two triangles a quad, clockwise seen from above, along alternating diagonals like the field
+		Local a,b,c,e
+		For z=0 To d-2
+			For x=0 To w-2
+				a=z*w+x : b=a+1 : c=a+w : e=c+1
+				If ((x+(x0/stp)+z+(z0/stp)) And 1)=0 Then
+					AddTriangle(surf,a,c,e)
+					AddTriangle(surf,a,e,b)
 				Else
 					AddTriangle(surf,a,c,b)
-					AddTriangle(surf,b,c,d)
+					AddTriangle(surf,b,c,e)
 				EndIf
 			Next
 		Next
-		PokeInt(tm\chunks,slot,h)
-		TerrainMeshRemember(tm,h)
+		If level=0 Then
+			Local skirt=CreateMesh(h)
+			NameEntity skirt,"terrain skirt "+nx+","+nz
+			skirtSurf=CreateSurface(skirt)
+			TerrainMeshAddSkirt(skirtSurf,w,d)
+			PaintEntity skirt,tm\brush
+			EntityPickMode skirt,0
+			PokeInt(tm\skirts,index*4,skirt)
+			TerrainMeshRemember(tm,h)
+			PaintEntity h,tm\brush
+			EntityPickMode h,tm\pickMode,tm\pickObscurer
+		Else
+			TerrainMeshAddSkirt(surf,w,d)
+			PaintEntity h,tm\brush
+			EntityPickMode h,0
+			HideEntity h						;TerrainMeshView shows it
+		EndIf
+		PokeInt(tm\nodes[level],index*4,h)
+		;Coarser nodes draw this ground for now: stay out of sight until TerrainMeshView chooses this chunk
+		If level=0 And tm\frame>0 Then TerrainMeshShowNode(tm,0,index,0)
 	Else
 		surf=GetSurface(h,1)
 	EndIf
+	If level=0 Then
+		skirtSurf=GetSurface(PeekInt(tm\skirts,index*4),1)
+		base=0
+	Else
+		skirtSurf=surf
+		base=w*d
+	EndIf
 
-	;Heights and smooth normals (central differences, one-sided at the edges of the field)
-	Local hy#,hl#,hr#,hu#,hd#,nx#,nz#,inv#
-	Local slope#=Float(Cworld_height)/Float(2*Cworld_size)
+	;Heights and smooth normals (central differences over one step, one-sided at the edges of the field)
+	Local hy#,hl#,hr#,hu#,hd#,normX#,normZ#,inv#,lo#=1.,hi#=0.
+	Local slope#=Float(Cworld_height)/Float(2*Cworld_size*stp)
 	v=0
-	For z=z0 To z1
-		For x=x0 To x1
-			hy#=TerrainFieldGet(f,x,z)
-			hl#=TerrainFieldGet(f,x-1,z)
-			hr#=TerrainFieldGet(f,x+1,z)
-			hu#=TerrainFieldGet(f,x,z-1)
-			hd#=TerrainFieldGet(f,x,z+1)
-			nx#=(hl#-hr#)*slope#
-			nz#=(hu#-hd#)*slope#
-			inv#=1./Sqr(nx#*nx#+1.+nz#*nz#)
-			VertexCoords(surf,v,Float((x-x0)*Cworld_size),(hy#-0.5)*Float(Cworld_height),Float((z-z0)*Cworld_size))
-			VertexNormal(surf,v,nx#*inv#,inv#,nz#*inv#)
+	For z=0 To d-1
+		For x=0 To w-1
+			gx=x0+x*stp : gz=z0+z*stp
+			hy#=TerrainFieldGet(f,gx,gz)
+			hl#=TerrainFieldGet(f,gx-stp,gz)
+			hr#=TerrainFieldGet(f,gx+stp,gz)
+			hu#=TerrainFieldGet(f,gx,gz-stp)
+			hd#=TerrainFieldGet(f,gx,gz+stp)
+			normX#=(hl#-hr#)*slope#
+			normZ#=(hu#-hd#)*slope#
+			inv#=1./Sqr(normX#*normX#+1.+normZ#*normZ#)
+			VertexCoords(surf,v,Float((gx-x0)*Cworld_size),(hy#-0.5)*Float(Cworld_height),Float((gz-z0)*Cworld_size))
+			VertexNormal(surf,v,normX#*inv#,inv#,normZ#*inv#)
+			If hy#<lo# Then lo#=hy#
+			If hy#>hi# Then hi#=hy#
 			v=v+1
 		Next
 	Next
+	;Skirts reach as deep as the ground in the node rises and falls, which is more than any gap to a neighbour can be
+	TerrainMeshSetSkirt(surf,skirtSurf,w,d,base,(hi#-lo#)*Float(Cworld_height)+TERRAIN_SKIRT_MIN#*Float(stp))
+	If level>0 Then PokeByte(tm\nodeDirty[level],index,0)
+End Function
 
-	If isNew Then
-		PaintEntity h,tm\brush
-		EntityPickMode h,tm\pickMode,tm\pickObscurer
-	EndIf
+;############################################ Skirts
+
+;Grid point of a skirt point: edge 0 is z=0, 1 is z=last, 2 is x=0, 3 is x=last; i counts along the edge
+Function TerrainMeshEdgePoint(w,d,edge,i)
+	Select edge
+		Case 0
+			Return i
+		Case 1
+			Return (d-1)*w+i
+		Case 2
+			Return i*w
+	End Select
+	Return i*w+(w-1)
+End Function
+
+;Adds the vertices (a top and a bottom one per edge point) and triangles of the skirts of a w x d grid at the end of surf
+Function TerrainMeshAddSkirt(surf,w,d)
+	Local edge,i,count,firstVertex,p0,p1,q0,q1
+	For edge=0 To 3
+		If edge<2 Then count=w Else count=d
+		firstVertex=CountVertices(surf)
+		For i=0 To count-1
+			AddVertex(surf,0,0,0)
+			AddVertex(surf,0,0,0)
+		Next
+		For i=0 To count-2
+			p0=firstVertex+i*2 : q0=p0+1 : p1=p0+2 : q1=p0+3
+			;Facing out of the node: -Z and +X one way round, +Z and -X the other
+			If edge=0 Or edge=3 Then
+				AddTriangle(surf,p0,p1,q1)
+				AddTriangle(surf,p0,q1,q0)
+			Else
+				AddTriangle(surf,p0,q1,p1)
+				AddTriangle(surf,p0,q0,q1)
+			EndIf
+		Next
+	Next
+End Function
+
+;Puts the skirt vertices from base on under the edge points of the grid in gridSurf, depth units deep
+Function TerrainMeshSetSkirt(gridSurf,surf,w,d,base,depth#)
+	Local edge,i,count,g,v=base
+	Local px#,py#,pz#,nx#,ny#,nz#,u#,t#
+	For edge=0 To 3
+		If edge<2 Then count=w Else count=d
+		For i=0 To count-1
+			g=TerrainMeshEdgePoint(w,d,edge,i)
+			px#=VertexX(gridSurf,g) : py#=VertexY(gridSurf,g) : pz#=VertexZ(gridSurf,g)
+			nx#=VertexNX(gridSurf,g) : ny#=VertexNY(gridSurf,g) : nz#=VertexNZ(gridSurf,g)
+			u#=VertexU(gridSurf,g) : t#=VertexV(gridSurf,g)
+			VertexCoords(surf,v,px#,py#,pz#)
+			VertexNormal(surf,v,nx#,ny#,nz#)
+			VertexTexCoords(surf,v,u#,t#)
+			VertexCoords(surf,v+1,px#,py#-depth#,pz#)
+			VertexNormal(surf,v+1,nx#,ny#,nz#)
+			VertexTexCoords(surf,v+1,u#,t#)
+			v=v+2
+		Next
+	Next
 End Function

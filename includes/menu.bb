@@ -210,6 +210,7 @@ Function menu()
 	seq_update()
 	
 	TerrainMeshUpdate(terrainMesh)							;Terrain chunks changed since the last frame
+	TerrainMeshViewFrom(terrainMesh,cam)						;Terrain level of detail around the camera
 	e_environment_update_water()
 	set_debug_rt_render=MilliSecs()
 	PostFxBegin()
