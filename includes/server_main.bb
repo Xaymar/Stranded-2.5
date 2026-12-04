@@ -11,11 +11,17 @@
 ;without a display, icons or the menu. Then StrandedII.bb hands it to ServerMain() before the game would start, so the
 ;menu and the main loop of the game never run in the server.
 ;
+;The game sends it the world of the session (load <file>: a map, a save, or the random map the game saved). The server
+;loads it with the same code as the game (LoadMap) and runs the same simulation tick (GameSimTick) at 60 Hz. For now it
+;is a copy of the game's world that nobody sees: the world goes over the network with the client module (co-op plan,
+;item 1.3), then the game stops simulating its own copy. Saves and map changes stay with the game until item 1.5.
+;
 ;The server ends when the game sends quit, or when its std:in reaches its end (the game closed it or is gone). The
 ;game also starts it tied to itself (BB_PROCESS_TIED), so the system ends it when the game crashes.
 ;
-;Players connect over UDP through the network layer (net.bb) and must show the session token. It doesn't load or
-;simulate the world yet; that comes with the server module (co-op plan, item 1.2).
+;Players connect over UDP through the network layer (net.bb) and must show the session token.
+
+Const SERVER_STATS_TICKS=600			;Logs how long the world ticks took every 600 ticks (10 seconds)
 
 Type TServerMain
 	Field controlIn						;std:in, from the game
@@ -25,9 +31,13 @@ Type TServerMain
 	Field net.TNetHost					;Where the players connect (UDP)
 	Field port							;Its port
 	Field token$						;Session token from the game
-	Field timer							;Paces the ticks
-	Field ticks:UInt64					;Ticks run
+	Field wakes:UInt64					;Times the loop woke up
 	Field quit$							;Why the server ends, "" while it runs
+	Field worldFile$					;File the world was loaded from, "" while there is no world
+	Field worldTicks:UInt64				;Ticks the world ran since it was loaded
+	Field statsTicks					;Ticks since the last stats line
+	Field statsUs:UInt64				;Microseconds those ticks took
+	Field statsMaxUs:UInt64				;The longest of them
 End Type
 
 ;Sends a control line to the game
@@ -46,7 +56,7 @@ Function ServerLog(sv.TServerMain,text$)
 	;runtime or the system there (server_control.bb).
 	If sv\logOut<>0 Then WriteLine sv\logOut,SERVER_MSG_LOG$+" "+text$
 	If sv\logFile=0 Then Return
-	WriteLine sv\logFile,"["+Right("0000000000"+sv\ticks,10)+"] "+text$
+	WriteLine sv\logFile,"["+Right("0000000000"+sv\wakes,10)+"] "+text$
 	;Flushed for every line: the server can end at any moment (SIGTERM when the game ends, KillProcess)
 	FlushFile(sv\logFile)
 End Function
@@ -66,6 +76,8 @@ Function ServerReadControl(sv.TServerMain)
 				ServerLog(sv,"Got the session token")
 			Case SERVER_MSG_PING$
 				ServerSend(sv,SERVER_MSG_PONG$,ServerMsgText(line$))
+			Case SERVER_MSG_LOAD$
+				ServerLoadWorld(sv,ServerMsgText(line$))
 			Case SERVER_MSG_QUIT$
 				sv\quit$="asked to quit"
 			Case ""
@@ -77,8 +89,8 @@ Function ServerReadControl(sv.TServerMain)
 	If sv\quit$="" And Eof(sv\controlIn) Then sv\quit$="the game is gone"
 End Function
 
-;Takes what players sent and sends what is due. Players only come and go for now: there is no world to send them
-;yet (co-op plan, item 1.2), so their messages are dropped.
+;Takes what players sent and sends what is due. Players only come and go for now: the world doesn't go over the
+;network yet (co-op plan, item 1.3), so their messages are dropped.
 Function ServerUpdateNetwork(sv.TServerMain)
 	NetHostUpdate(sv\net)
 	Local ev.TNetEvent
@@ -92,6 +104,81 @@ Function ServerUpdateNetwork(sv.TServerMain)
 				If ev\peer<>Null Then ServerLog(sv,"Player '"+ev\peer\name$+"' left ("+NetReasonText(ev\reason)+")")
 		End Select
 	Forever
+End Function
+
+;Loads the world of the session from a map or save file, with the code the game loads it with. A file that can't be
+;loaded leaves the server without a world (LoadMap cleared the old one).
+Function ServerLoadWorld(sv.TServerMain,file$)
+	Local startUs:UInt64=Microseconds()
+	;What LoadMap and the simulation look at: a single-player game, no menu open
+	mSection=SECTION_GAME_SP
+	mMenu=0
+	sv\worldFile$=""
+	sv\worldTicks=0
+	ServerResetStats(sv)
+	If file$="" Or LoadMap(file$,"")=0 Then
+		ServerLog(sv,"Unable to load the world from '"+file$+"'")
+		ServerSend(sv,SERVER_MSG_UNLOADED$,file$)
+		Return
+	EndIf
+	sv\worldFile$=file$
+	ServerLog(sv,"Loaded the world from '"+file$+"' in "+((Microseconds()-startUs)/1000)+" ms: "+ServerWorldCounts$())
+	ServerSend(sv,SERVER_MSG_LOADED$,file$)
+End Function
+
+;How many of each kind of entity the world has, for the log
+Function ServerWorldCounts$()
+	Local countObjects=0,countUnits=0,countItems=0,countInfos=0
+	Local tObject.TObject,tUnit.TUnit,tItem.TItem,tInfo.TInfo
+	For tObject=Each TObject
+		countObjects=countObjects+1
+	Next
+	For tUnit=Each TUnit
+		countUnits=countUnits+1
+	Next
+	For tItem=Each TItem
+		countItems=countItems+1
+	Next
+	For tInfo=Each TInfo
+		countInfos=countInfos+1
+	Next
+	Return countObjects+" objects, "+countUnits+" units, "+countItems+" items, "+countInfos+" infos"
+End Function
+
+;Forgets the tick times measured so far
+Function ServerResetStats(sv.TServerMain)
+	sv\statsTicks=0
+	sv\statsUs=0
+	sv\statsMaxUs=0
+End Function
+
+;Runs the ticks of the world that are due. The server never pauses: no menu, no dialog stops its world.
+Function ServerTickWorld(sv.TServerMain)
+	If sv\worldFile$="" Then Return
+	SimClockBeginTicks()
+	Local tick,startUs:UInt64,tookUs:UInt64
+	For tick=1 To simClock\frameTicks
+		mMenu=0
+		gUnpaused=1
+		startUs=Microseconds()
+		GameSimTick()
+		tookUs=Microseconds()-startUs
+		sv\worldTicks=sv\worldTicks+1
+		sv\statsTicks=sv\statsTicks+1
+		sv\statsUs=sv\statsUs+tookUs
+		If tookUs>sv\statsMaxUs Then sv\statsMaxUs=tookUs
+	Next
+	SimClockEndTicks()
+	If sv\statsTicks>=SERVER_STATS_TICKS Then
+		ServerLog(sv,"World: "+sv\statsTicks+" ticks, "+ServerMs$(sv\statsUs/sv\statsTicks)+" ms on average, "+ServerMs$(sv\statsMaxUs)+" ms at most")
+		ServerResetStats(sv)
+	EndIf
+End Function
+
+;Microseconds as milliseconds with two decimals
+Function ServerMs$(us:UInt64)
+	Local hundredths=Int(us/10)
+	Return (hundredths/100)+"."+Right("0"+(hundredths Mod 100),2)
 End Function
 
 ;Runs the server until it ends, then ends the program. Called by StrandedII.bb once the mod is loaded.
@@ -116,22 +203,23 @@ Function ServerMain(modDir$,port,logFolder$)
 	sv\net=NetHostCreate(transport,True)
 	sv\net\accepting=0
 	sv\port=NetHostPort(sv\net)
-	sv\timer=CreateTimer(SERVER_TICK_RATE)
+	;The clock of the simulation (sim_clock.bb) paces the server: it sleeps until the next tick is due
+	SimClockStart()
 	ServerLog(sv,"Listening on UDP port "+sv\port)
 	ServerSend(sv,SERVER_MSG_READY$,sv\port)
 
 	While sv\quit$=""
-		WaitTimer(sv\timer)
+		SimClockWaitFrame()
 		ServerReadControl(sv)
 		ServerUpdateNetwork(sv)
-		sv\ticks=sv\ticks+1
+		ServerTickWorld(sv)
+		sv\wakes=sv\wakes+1
 	Wend
 
-	ServerLog(sv,"Stopping: "+sv\quit$+", after "+sv\ticks+" ticks")
+	ServerLog(sv,"Stopping: "+sv\quit$+", after "+sv\wakes+" wake-ups, the world ran "+sv\worldTicks+" ticks")
 	ServerSend(sv,SERVER_MSG_BYE$,sv\quit$)
 	;Tells the players that the server is gone
 	NetHostDestroy(sv\net)
-	FreeTimer(sv\timer)
 	If sv\logFile<>0 Then CloseFile(sv\logFile)
 	End
 End Function

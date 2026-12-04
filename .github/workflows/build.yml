@@ -190,7 +190,7 @@ jobs:
 
       # The server process (-server, see includes/server_main.bb) talks to the game over its standard input and output.
       # It has to report its port, answer a ping, end on quit, and end on its own when its standard input closes. It has to
-      # refuse to run without headless.
+      # load the world it is sent and run its ticks, refuse a world that doesn't exist, and refuse to run without headless.
       - name: Server process test
         working-directory: dist
         env:
@@ -210,6 +210,7 @@ jobs:
           }
           feed_quit() { echo "token ci"; echo "ping 1"; sleep 2; echo "quit"; sleep 5; }
           feed_eof() { echo "token ci"; sleep 2; }
+          feed_world() { echo "token ci"; echo 'load maps\adventure\map05.s2'; echo 'load maps\no-such-map.s2'; echo 'load maps\adventure\map01.s2'; sleep 15; echo "quit"; sleep 5; }
           run_server feed_quit "$RUNNER_TEMP/server.log"
           [ "$status" = 0 ] || { echo "::error::The server ended with exit code $status after quit."; exit 1; }
           for line in "ready " "pong 1" "bye asked to quit"; do
@@ -218,6 +219,11 @@ jobs:
           run_server feed_eof "$RUNNER_TEMP/server-eof.log"
           [ "$status" = 0 ] || { echo "::error::The server ended with exit code $status after its input closed."; exit 1; }
           grep -q "^bye the game is gone" "$RUNNER_TEMP/server-eof.log" || { echo "::error::The server did not notice that its input closed."; exit 1; }
+          run_server feed_world "$RUNNER_TEMP/server-world.log"
+          [ "$status" = 0 ] || { echo "::error::The server ended with exit code $status while it ran a world."; exit 1; }
+          for line in 'loaded maps\adventure\map05.s2' 'unloaded maps\no-such-map.s2' 'loaded maps\adventure\map01.s2' 'log World: 600 ticks' 'bye asked to quit'; do
+            grep -qF "$line" "$RUNNER_TEMP/server-world.log" || { echo "::error::The server did not write '$line'."; exit 1; }
+          done
           status=0
           BLITZLLVM_HEADLESS= "./${{ matrix.exe }}" -server < /dev/null > "$RUNNER_TEMP/server-window.log" 2>&1 || status=$?
           cat "$RUNNER_TEMP/server-window.log"
