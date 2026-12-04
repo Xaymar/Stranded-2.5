@@ -5,9 +5,10 @@
 ;############################################ Weather Marks
 ;What rain leaves where it lands around the camera (weather_fall.bb): rings that spread on the water, small splashes on
 ;the ground and dark wet patches (puddles) on flat ground that come while it rains and dry up again. Where a mark goes is
-;a random point near the camera: where the terrain is above the sea it lands on the terrain and lies flat on its slope
-;(the normal comes from the heights around it), elsewhere it is a ring on the water. The terrain is sampled with TerrainY
-;and not with LinePick: a pick took about 90 us in the cloud (TerrainY 0.07 us), and objects have no pick mode in the game.
+;found with a line pick straight down at a random point near the camera, so it lands on whatever can be picked there
+;(the ground of any kind, whatever the world is made of) and lies flat on it. A pick that finds nothing above the sea,
+;or only something under its surface, makes a ring on the water. Picks are capped at WEATHER_MARK_PICKS_PER_SECOND
+;(a pick took about 90 us in the cloud).
 ;
 ;Like the drops, marks are copies of a few hidden sprites (one per kind, so they are drawn as instances of one call) in
 ;a pool that is reused and never freed. Puddles are a dark, see-through patch tinted by the air (a wet surface shows
@@ -18,11 +19,13 @@ Const WEATHER_MARK_SPLASH = 1
 Const WEATHER_MARK_PUDDLE = 2
 Const WEATHER_MARK_KINDS = 3				;Type fields below hold WEATHER_MARK_KINDS values ([2])
 
-Const WEATHER_MARK_PICKS# = 10.				;Marks per frame step (f#) at full rain and the best effects setting
+Const WEATHER_MARK_PICKS# = 10.				;Picks per frame step (f#) at full rain and the best effects setting (500/s)
+Const WEATHER_MARK_PICKS_PER_SECOND# = 1000.	;Picks per second at most, whatever the settings
+Const WEATHER_MARK_PICK_HEIGHT# = 60.		;Picks start this far over the camera
+Const WEATHER_MARK_PICK_DEPTH# = 400.		;and reach this far down
 Const WEATHER_MARK_RADIUS# = 32.			;How far around the middle of the area the picks go
 Const WEATHER_MARK_AHEAD# = 14.				;How far the middle of the area is in front of the camera
 Const WEATHER_MARK_SEA# = 1.05				;Height of the rings on the sea (the sea surface is at 1)
-Const WEATHER_MARK_NORMAL_SPAN# = 4.		;Distance of the heights the normal of the terrain is made from
 Const WEATHER_MARK_FLAT# = 0.6				;Splashes only where the surface faces up at least this much (normal y)
 Const WEATHER_MARK_PUDDLE_FLAT# = 0.9		;Puddles only on ground this flat
 Const WEATHER_MARK_PUDDLE_CHANCE# = 0.03	;Share of the picks on flat ground that make a puddle
@@ -167,26 +170,22 @@ End Function
 
 ;### Place new marks and age the old ones for a frame of f# steps. rain: 0 to 1. quality: 0 to 1 (effects setting).
 ;moving: 0 while paused. r, g, b: color of the rain (rings and splashes), fogR/G/B: color of the air (puddles).
-;centerX/Z: middle of the area, camY: height of the camera. terrain: 0 if there is none.
-Function WeatherMarksUpdate(m.WeatherMarks, f#, moving, terrain, rain#, quality#, r#, g#, b#, fogR#, fogG#, fogB#, centerX#, centerZ#, camY#)
+;centerX/Z: middle of the area, camY: height of the camera.
+Function WeatherMarksUpdate(m.WeatherMarks, f#, moving, rain#, quality#, r#, g#, b#, fogR#, fogG#, fogB#, centerX#, centerZ#, camY#)
 	If m = Null Or moving = 0 Then Return
 
-	;New marks at random points: on the terrain where it is above the sea, else on the water
+	;New marks where random picks straight down land; f# is in 20 ms steps, so a frame may pick 0.02 * f# seconds' worth
 	m\pickCredit = m\pickCredit + WEATHER_MARK_PICKS * rain * quality * f
-	Local x#, z#, y#, nx#, ny#, nz#, length#
+	Local most = Int(WEATHER_MARK_PICKS_PER_SECOND * 0.02 * f)
+	If m\pickCredit > most + 1. Then m\pickCredit = most + 1.
+	Local x#, z#, y#, nx#, ny#, nz#
 	While m\pickCredit >= 1.
 		m\pickCredit = m\pickCredit - 1.
 		x = centerX + Rnd(-WEATHER_MARK_RADIUS, WEATHER_MARK_RADIUS)
 		z = centerZ + Rnd(-WEATHER_MARK_RADIUS, WEATHER_MARK_RADIUS)
-		y = -1000000.
-		If terrain <> 0 Then y = TerrainY(terrain, x, 0, z)
-		If y > WEATHER_MARK_SEA Then
-			;Normal of the terrain from the heights around the point (wide enough to smooth out the small bumps)
-			nx = TerrainY(terrain, x - WEATHER_MARK_NORMAL_SPAN, 0, z) - TerrainY(terrain, x + WEATHER_MARK_NORMAL_SPAN, 0, z)
-			nz = TerrainY(terrain, x, 0, z - WEATHER_MARK_NORMAL_SPAN) - TerrainY(terrain, x, 0, z + WEATHER_MARK_NORMAL_SPAN)
-			ny = 2. * WEATHER_MARK_NORMAL_SPAN
-			length = Sqr(nx * nx + ny * ny + nz * nz)
-			nx = nx / length : ny = ny / length : nz = nz / length
+		If LinePick(x, camY + WEATHER_MARK_PICK_HEIGHT, z, 0, -WEATHER_MARK_PICK_DEPTH, 0) <> 0 And PickedY() > WEATHER_MARK_SEA Then
+			x = PickedX() : y = PickedY() : z = PickedZ()
+			nx = PickedNX() : ny = PickedNY() : nz = PickedNZ()
 			If ny >= WEATHER_MARK_FLAT Then
 				WeatherMarkAdd(m, WEATHER_MARK_SPLASH, x, y, z, 0., 1., 0., r, g, b)
 				If rain >= WEATHER_MARK_PUDDLE_MIN And ny >= WEATHER_MARK_PUDDLE_FLAT And m\kind[WEATHER_MARK_PUDDLE]\count < WEATHER_MARK_PUDDLE_MAX Then
@@ -194,6 +193,7 @@ Function WeatherMarksUpdate(m.WeatherMarks, f#, moving, terrain, rain#, quality#
 				EndIf
 			EndIf
 		ElseIf camY > WEATHER_MARK_SEA Then
+			;Nothing there above the sea, or only the sea floor: a ring on the water
 			WeatherMarkAdd(m, WEATHER_MARK_RIPPLE, x, WEATHER_MARK_SEA, z, 0., 1., 0., r, g, b)
 		EndIf
 	Wend

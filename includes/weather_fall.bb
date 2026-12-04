@@ -6,11 +6,12 @@
 ;Rain, hail and snow around the camera, one sprite per drop, stone or flake. Each kind has a pool of drops that are
 ;copies of one hidden sprite, so they share its square and its texture and BlitzLLVM draws them as instances of one
 ;call. The drops live in a box around the camera that reaches further ahead of it than behind it: what leaves the box on
-;one side comes back on the other, and a drop that reaches the ground, the sea or the bottom of the box starts again at
-;the top. How much falls (weather.bb: rain, hail, snow) says how many drops of the pool fall: drops that land are put
-;away while there are too many, and put away ones start at the top while there are too few, so the amount follows the
-;weather the way real rain does, from the top down. The edges of the box are further away than EntityAutoFade lets the
-;drops be seen, so nothing pops in or out where drops start again.
+;one side comes back on the other, and a drop that reaches the sea or the bottom of the box starts again at the top.
+;Drops don't look for the ground (the world will be made of chunks, maybe not of a terrain): where they fall through it,
+;the ground hides them. How much falls (weather.bb: rain, hail, snow) says how many drops of the pool fall: drops that
+;land are put away while there are too many, and put away ones start at the top while there are too few, so the amount
+;follows the weather the way real rain does, from the top down. The edges of the box are further away than
+;EntityAutoFade lets the drops be seen, so nothing pops in or out where drops start again.
 ;
 ;The pictures of the drops are made once at the start (WeatherFallTexture): a thin streak for rain (a drop as it looks
 ;while it falls past in a frame), a shorter and thicker one for hail and a soft disc for snow. Their color follows the
@@ -64,7 +65,6 @@ Type WeatherDrop
 	Field sprite
 	Field falling							;1 while it falls, 0 while it is put away (hidden)
 	Field x#, y#, z#
-	Field ground#							;Height it lands at (the ground or the sea where it is)
 	Field speed#
 	Field phase#							;Of the swing (snow)
 End Type
@@ -215,9 +215,9 @@ End Function
 
 ;### Move the drops for a frame of f# steps. rain, hail and snow: 0 to 1 (weather.bb). quality: 0 to 1, the share of
 ;the pool at full weather (effects setting). moving: 0 while the game is paused (drops stand still). camera: the camera
-;entity. terrain: 0 if there is none. The color of the drops comes from fogR/G/B (the horizon, 0 to 255) and daylight
+;entity. The color of the drops comes from fogR/G/B (the horizon, 0 to 255) and daylight
 ;(0 at night to 1, sky_light.bb): snow and hail are white by day and grey at night, rain is lighter than the air.
-Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, terrain, rain#, hail#, snow#, quality#, windX#, windZ#, wind#, fogR#, fogG#, fogB#, daylight#)
+Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow#, quality#, windX#, windZ#, wind#, fogR#, fogG#, fogB#, daylight#)
 	If w = Null Then Return
 	If w\hidden Then Return
 
@@ -273,7 +273,7 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, terrain, rain#, ha
 	Next
 
 	;Every drop: fall, drift, wrap around the box, land and start again
-	Local d.WeatherDrop, centerX#, centerZ#, half#, dx#, dz#, wrapped
+	Local d.WeatherDrop, centerX#, centerZ#, half#, dx#, dz#
 	Local fill = w\fill
 	For d = Each WeatherDrop
 		k = w\kind[d\kind]
@@ -292,29 +292,21 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, terrain, rain#, ha
 				EndIf
 			EndIf
 			;Wrap around the box (the camera moved or the wind carried it out)
-			wrapped = 0
 			dx = d\x - centerX
-			If dx > half Or dx < -half Then
-				d\x = centerX + WeatherFallWrap(dx, half)
-				wrapped = 1
-			EndIf
+			If dx > half Or dx < -half Then d\x = centerX + WeatherFallWrap(dx, half)
 			dz = d\z - centerZ
-			If dz > half Or dz < -half Then
-				d\z = centerZ + WeatherFallWrap(dz, half)
-				wrapped = 1
-			EndIf
-			If wrapped Then d\ground = WeatherFallGround(terrain, d\x, d\z)
+			If dz > half Or dz < -half Then d\z = centerZ + WeatherFallWrap(dz, half)
 			If d\y > camY + k\top + 1. Then
 				;The camera went down faster than the drops: they come back from below
 				d\y = d\y - (k\top + k\bottom)
 			EndIf
-			If d\y < d\ground Or d\y < camY - k\bottom Then
+			If d\y < WEATHER_FALL_SEA Or d\y < camY - k\bottom Then
 				If k\falling > k\wanted Then
 					d\falling = 0
 					k\falling = k\falling - 1
 					HideEntity d\sprite
 				Else
-					WeatherDropStart(d, k, centerX, centerZ, camY, terrain, 0)
+					WeatherDropStart(d, k, centerX, centerZ, camY, 0)
 				EndIf
 			EndIf
 			If d\falling Then
@@ -324,10 +316,10 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, terrain, rain#, ha
 		ElseIf k\falling < k\wanted Then
 			;Start a put away drop: at the top, or anywhere when the box fills anew
 			If fill Then
-				WeatherDropStart(d, k, centerX, centerZ, camY, terrain, 1)
+				WeatherDropStart(d, k, centerX, centerZ, camY, 1)
 			ElseIf k\spawnCredit >= 1. Then
 				k\spawnCredit = k\spawnCredit - 1.
-				WeatherDropStart(d, k, centerX, centerZ, camY, terrain, 0)
+				WeatherDropStart(d, k, centerX, centerZ, camY, 0)
 			EndIf
 			If d\falling Then
 				k\falling = k\falling + 1
@@ -351,7 +343,7 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, terrain, rain#, ha
 	a = rain
 	If a < 0. Then a = 0.
 	If a > 1. Then a = 1.
-	WeatherMarksUpdate(w\marks, f, moving, terrain, a, quality, k\r, k\g, k\b, fogR, fogG, fogB, camX + forwardX * WEATHER_MARK_AHEAD, camZ + forwardZ * WEATHER_MARK_AHEAD, camY)
+	WeatherMarksUpdate(w\marks, f, moving, a, quality, k\r, k\g, k\b, fogR, fogG, fogB, camX + forwardX * WEATHER_MARK_AHEAD, camZ + forwardZ * WEATHER_MARK_AHEAD, camY)
 End Function
 
 
@@ -376,13 +368,12 @@ End Function
 
 
 ;### Let a drop fall from the top of the box (anywhere: from any height in it)
-Function WeatherDropStart(d.WeatherDrop, k.WeatherFallKind, centerX#, centerZ#, camY#, terrain, anywhere)
+Function WeatherDropStart(d.WeatherDrop, k.WeatherFallKind, centerX#, centerZ#, camY#, anywhere)
 	d\x = centerX + Rnd(-k\radius, k\radius)
 	d\z = centerZ + Rnd(-k\radius, k\radius)
-	d\ground = WeatherFallGround(terrain, d\x, d\z)
 	If anywhere Then
 		Local low# = camY - k\bottom
-		If d\ground > low Then low = d\ground
+		If WEATHER_FALL_SEA > low Then low = WEATHER_FALL_SEA
 		If low > camY + k\top Then low = camY + k\top
 		d\y = Rnd(low, camY + k\top)
 	Else
@@ -391,15 +382,6 @@ Function WeatherDropStart(d.WeatherDrop, k.WeatherFallKind, centerX#, centerZ#, 
 	EndIf
 	d\falling = 1
 	EntityColor d\sprite, k\r, k\g, k\b
-End Function
-
-
-;### Height a drop lands at: the ground, or the sea where it is lower
-Function WeatherFallGround#(terrain, x#, z#)
-	If terrain = 0 Then Return WEATHER_FALL_SEA
-	Local y# = TerrainY(terrain, x, 0, z)
-	If y < WEATHER_FALL_SEA Then Return WEATHER_FALL_SEA
-	Return y
 End Function
 
 

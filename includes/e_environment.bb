@@ -748,7 +748,7 @@ Function e_weather_fall()
 	EndIf
 	;Rain, hail and snow: one sprite per drop around the camera (weather_fall.bb), as many as the effects setting allows
 	WeatherFallShow(weatherFall,1)
-	WeatherFallUpdate(weatherFall,f#,g_unpaused,cam,ter,weather\rain,weather\hail,weather\snow,(set_effects+1)/3.,weather\windX,weather\windZ,weather\wind,weather\fogR,weather\fogG,weather\fogB,skyLight\daylight)
+	WeatherFallUpdate(weatherFall,f#,g_unpaused,cam,weather\rain,weather\hail,weather\snow,(set_effects+1)/3.,weather\windX,weather\windZ,weather\wind,weather\fogR,weather\fogG,weather\fogB,skyLight\daylight)
 	If g_unpaused=0 Then Return
 
 	;Thunder: a chance every second, some with a flash
