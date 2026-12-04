@@ -38,7 +38,7 @@ Const SERVER_TICK_RATE=60				;Same as SIM_TICK_RATE (sim_clock.bb), which is dec
 Function ServerMsgKind$(line$)
 	Local space=Instr(line$," ")
 	If space=0 Then Return Lower(line$)
-	Return Lower(Left(line$,space-1))
+	Return Lower(left(line$,space-1))
 End Function
 
 ;The text of a control line (after the first space)

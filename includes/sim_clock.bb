@@ -128,20 +128,20 @@ End Function
 
 ;Sets the in_t*go and in_gt*go timers from SIM_FLAG_* bits.
 Function SimApplyTimeFlags(flags:Int)
-	in_t50go=(flags And SIM_FLAG_T50)<>0
-	in_t100go=(flags And SIM_FLAG_T100)<>0
-	in_t500go=(flags And SIM_FLAG_T500)<>0
-	in_t1000go=(flags And SIM_FLAG_T1000)<>0
-	in_t2000go=(flags And SIM_FLAG_T2000)<>0
-	in_t3000go=(flags And SIM_FLAG_T3000)<>0
-	in_t5000go=(flags And SIM_FLAG_T5000)<>0
-	in_t10000go=(flags And SIM_FLAG_T10000)<>0
-	in_gt20go=(flags And SIM_FLAG_GT20)<>0
-	in_gt50go=(flags And SIM_FLAG_GT50)<>0
-	in_gt100go=(flags And SIM_FLAG_GT100)<>0
-	in_gt500go=(flags And SIM_FLAG_GT500)<>0
-	in_gt1000go=(flags And SIM_FLAG_GT1000)<>0
-	in_gt5000go=(flags And SIM_FLAG_GT5000)<>0
+	inT50Go=(flags And SIM_FLAG_T50)<>0
+	inT100Go=(flags And SIM_FLAG_T100)<>0
+	inT500Go=(flags And SIM_FLAG_T500)<>0
+	inT1000Go=(flags And SIM_FLAG_T1000)<>0
+	inT2000Go=(flags And SIM_FLAG_T2000)<>0
+	inT3000Go=(flags And SIM_FLAG_T3000)<>0
+	inT5000Go=(flags And SIM_FLAG_T5000)<>0
+	inT10000Go=(flags And SIM_FLAG_T10000)<>0
+	inGt20Go=(flags And SIM_FLAG_GT20)<>0
+	inGt50Go=(flags And SIM_FLAG_GT50)<>0
+	inGt100Go=(flags And SIM_FLAG_GT100)<>0
+	inGt500Go=(flags And SIM_FLAG_GT500)<>0
+	inGt1000Go=(flags And SIM_FLAG_GT1000)<>0
+	inGt5000Go=(flags And SIM_FLAG_GT5000)<>0
 End Function
 
 ;Timers for a frame outside of the game simulation (menu, editor, dialogs): the ticks the frame took, and game time

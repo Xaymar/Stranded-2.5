@@ -6,29 +6,29 @@
 
 ;Stream
 Global udp							;UDP Stream
-Global udp_port						;UDP Stream Port
-Global udp_ip						;UDP Stream IP (own IP)
-Global udp_host						;UDP System is Host?
-Global udp_hostip					;UDP Host IP
-Global udp_hostport					;UDP Host Port
-Global udp_indb						;UDP In Data Bank
-Global udp_indbp					;UDP In Data Bank Position
-Global udp_indbs					;UDP In Data Bank Size
+Global udpPort						;UDP Stream Port
+Global udpIp						;UDP Stream IP (own IP)
+Global udpHost						;UDP System is Host?
+Global udpHostip					;UDP Host IP
+Global udpHostport					;UDP Host Port
+Global udpIndb						;UDP In Data Bank
+Global udpIndbp					;UDP In Data Bank Position
+Global udpIndbs					;UDP In Data Bank Size
 
 ;Timers
-Global udp_ms						;UDP Millisecs
-Global udp_sendtimer				;UDP Send Timer
-Global udp_sendrate=100				;UDP Packet Send Rate (ms)
-Global udp_request=100				;UDP Packet Request Rate (ms)
-Global udp_rerequest=500			;UDP Packet Re-Request Rate (ms)
-Global udp_ack=2000					;UDP Packet Acknowledgement Rate (ms)
-Global udp_timeout=20000			;UDP Connection Timeout
+Global udpMs						;UDP Millisecs
+Global udpSendtimer				;UDP Send Timer
+Global udpSendrate=100				;UDP Packet Send Rate (ms)
+Global udpRequest=100				;UDP Packet Request Rate (ms)
+Global udpRerequest=500			;UDP Packet Re-Request Rate (ms)
+Global udpAck=2000					;UDP Packet Acknowledgement Rate (ms)
+Global udpTimeout=20000			;UDP Connection Timeout
 
 
 ;################################################# Types
 
 ;Connection Data
-Type Tudp_con
+Type TUdpCon
 	;Address
 	Field ip						;IP of Connection
 	Field port						;Port of Connection
@@ -42,7 +42,7 @@ Type Tudp_con
 End Type
 
 ;Incoming Packet Queue
-Type Tudp_ipq
+Type TUdpIpq
 	Field ip						;IP of Sender
 	Field port						;Port of Sender
 	Field id						;ID
@@ -54,7 +54,7 @@ Type Tudp_ipq
 End Type
 
 ;Sended Packet Queue
-Type Tudp_spq
+Type TUdpSpq
 	Field ip						;IP of Receiver
 	Field port						;Port of Receiver
 	Field id						;ID
@@ -65,7 +65,7 @@ Type Tudp_spq
 End Type
 
 ;Sended Message
-Type Tudp_msg
+Type TUdpMsg
 	Field ip						;IP of Receiver
 	Field port						;Port of Receiver
 	Field db						;Data Bank
@@ -74,14 +74,14 @@ Type Tudp_msg
 End Type
 
 ;Connection Establishing Answers (cached to avoid stream overwrite caused by direct send)
-Type Tudp_cest
+Type TUdpCest
 	Field ip						;IP of Receiver
 	Field port						;Port of Receiver
 	Field msg						;Message Byte
 End Type
 
 ;Resends (cached to avoid stream overwrite caused by direct send)
-Type Tudp_resend
+Type TUdpResend
 	Field ip						;IP
 	Field port						;Port
 	Field id						;ID

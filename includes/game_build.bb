@@ -6,27 +6,27 @@
 
 
 ;### Build
-Function game_build()
+Function GameBuild()
 	;Timer Stuff
-	con_unit(g_player)
-	If gt-TCunit\player_lastattack<Ditem_rate(TCunit\player_weapon) Then Return 0
-	TCunit\player_lastattack=gt
+	ConUnit(gPlayer)
+	If gt-tcUnit\playerLastattack<dItemRate(tcUnit\playerWeapon) Then Return 0
+	tcUnit\playerLastattack=gt
 	;Scan for nearby buildplace
 	;Only the regions the range touches (regions.bb)
 	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(cam,True),EntityZ(cam,True),75)
 	While RegionCursorNext(rgnCursor)
-		Tobject.Tobject=rgnCursor\object
-		If EntityDistance(cam,Tobject\h)<75 Then
-			If get_state(Cstate_buildplace,Cclass_object,Tobject\id) Then
+		TObject.TObject=rgnCursor\object
+		If EntityDistance(cam,TObject\h)<75 Then
+			If GetState(STATE_BUILDPLACE,CLASS_OBJECT,TObject\id) Then
 				;Get State
-				If get_state(Cstate_buildplace,Cclass_object,Tobject\id)=0 Then RegionCursorEnd(rgnCursor):Return 0
-				Local typ=TCstate\value
+				If GetState(STATE_BUILDPLACE,CLASS_OBJECT,TObject\id)=0 Then RegionCursorEnd(rgnCursor):Return 0
+				Local typ=tcState\value
 				Local id=0
 				;Get Building Type ID
-				For Tbui.Tbui=Each Tbui
-					If Tbui\mode=2 Then
-						If Tbui\typ=typ Then
-							id=Tbui\id
+				For TBui.TBui=Each TBui
+					If TBui\mode=2 Then
+						If TBui\typ=typ Then
+							id=TBui\id
 							Exit
 						EndIf
 					EndIf
@@ -36,15 +36,15 @@ Function game_build()
 				Local total=0
 				Local complete=0
 				Local ok
-				For Tbui.Tbui=Each Tbui
-					If Tbui\id=id Then
-						If Tbui\mode=0 Then
+				For TBui.TBui=Each TBui
+					If TBui\id=id Then
+						If TBui\mode=0 Then
 							total=total+1
 							ok=0
 							;Is Req. complete?
-							ok=get_stored_item(Tbui\typ,Cclass_object,Tobject\id)
+							ok=GetStoredItem(TBui\typ,CLASS_OBJECT,TObject\id)
 							If ok=1 Then
-								If Tbui\count<=TCitem\count Then
+								If TBui\count<=tcItem\count Then
 									complete=complete+1		
 									ok=1
 								Else
@@ -53,18 +53,18 @@ Function game_build()
 							EndIf
 							;Not complete, try to complete!
 							If ok=0 Then
-								If get_stored_item(Tbui\typ,Cclass_unit,g_player) Then
-									free_item(TCitem\id,1)
-									set_item(-1,Tbui\typ)
-									p_add2d(uiWidth/2,uiHeight/2,-2,Tbui\typ)
-									store_item(TCitem\id,Cclass_object,Tobject\id)
-									if_msg(ss$(sm$(172),Ditem_name$(Tbui\typ)),Cbmpf_green)
-									sfx_emit sfx_build,cam
+								If GetStoredItem(TBui\typ,CLASS_UNIT,gPlayer) Then
+									FreeItem(tcItem\id,1)
+									SetItem(-1,TBui\typ)
+									PAdd2D(uiWidth/2,uiHeight/2,-2,TBui\typ)
+									StoreItem(tcItem\id,CLASS_OBJECT,TObject\id)
+									IfMsg(Ss$(sm$(172),dItemName$(TBui\typ)),BMPF_GREEN)
+									SfxEmit sfxBuild,cam
 									;Build Process
-									pc_typ=Cstate_pc_build
-									pc_gt=gt
-									pc_child=Tobject\id
-									in_focus=pc_typ
+									pcTyp=STATE_PC_BUILD
+									pcGt=gt
+									pcChild=TObject\id
+									inFocus=pcTyp
 									;Return
 									RegionCursorEnd(rgnCursor)
 									Return 1
@@ -76,46 +76,46 @@ Function game_build()
 				;Finished?
 				If total=complete Then
 					;Finished MSG + Sound
-					if_msg(sm$(173),Cbmpf_green)
-					sfx_emit sfx_build_finish,cam
+					IfMsg(sm$(173),BMPF_GREEN)
+					SfxEmit sfxBuildFinish,cam
 					buildclass=0
 					buildid=0
 					;Object (Positive Type)
 					If typ>0 Then
-						set_object(-1,typ,EntityX(Tobject\h),EntityZ(Tobject\h),EntityYaw(Tobject\h))
-						buildclass=Cclass_object
-						buildid=TCobject\id
+						SetObject(-1,typ,EntityX(TObject\h),EntityZ(TObject\h),EntityYaw(TObject\h))
+						buildclass=CLASS_OBJECT
+						buildid=tcObject\id
 						;Disable Collision, Add Ghost State
-						If Dobject_col(TCobject\typ)>0 Then
-							If TCobject\ch<>0 Then
-								EntityType TCobject\ch,0
+						If dObjectCol(tcObject\typ)>0 Then
+							If tcObject\ch<>0 Then
+								EntityType tcObject\ch,0
 							Else
-								EntityType TCobject\h,0
+								EntityType tcObject\h,0
 							EndIf
 						EndIf
-						set_state(Cstate_ghost,buildclass,buildid)
+						SetState(STATE_GHOST,buildclass,buildid)
 					;Unit (Negative Type)
 					Else
-						set_unit(-1,Abs(typ),EntityX(Tobject\h),EntityZ(Tobject\h))
-						RotateEntity TCunit\h,0,EntityYaw(Tobject\h),0
-						buildclass=Cclass_unit
-						buildid=TCunit\id
+						SetUnit(-1,Abs(typ),EntityX(TObject\h),EntityZ(TObject\h))
+						RotateEntity tcUnit\h,0,EntityYaw(TObject\h),0
+						buildclass=CLASS_UNIT
+						buildid=tcUnit\id
 					EndIf
 					;Smoke FX
-					Local y=e_tery(EntityX(Tobject\h),EntityZ(Tobject\h))
+					Local y=ETery(EntityX(TObject\h),EntityZ(TObject\h))
 					For i=1 To 15
-						p_add(EntityX(Tobject\h)+Rnd(-10,10),y+Rand(2,5),EntityZ(Tobject\h)+Rnd(-10,10),20,Rnd(5,10),Rnd(0.3,1.5))
+						PAdd(EntityX(TObject\h)+Rnd(-10,10),y+Rand(2,5),EntityZ(TObject\h)+Rnd(-10,10),20,Rnd(5,10),Rnd(0.3,1.5))
 					Next
 					;DebugLog Tobject\id
 					;Link
-					For Tstate.Tstate=Each Tstate
-						If Tstate\typ=Cstate_link Then
+					For TState.TState=Each TState
+						If TState\typ=STATE_LINK Then
 							;DebugLog "linkstate found value = "+Tstate\value+" ("+Tobject\id+")"
-							If Tstate\value=Tobject\id Then
+							If TState\value=TObject\id Then
 								;DebugLog "value = buildplace id!"
-								If buildclass=Cclass_object Then
-									set_state(Cstate_link,Tstate\parent_class,Tstate\parent_id)
-									TCstate\value=buildid
+								If buildclass=CLASS_OBJECT Then
+									SetState(STATE_LINK,TState\parentClass,TState\parentId)
+									tcState\value=buildid
 									;DebugLog "addstate "+TCstate\parent_id+" -> "+buildid
 									Exit
 								EndIf
@@ -123,15 +123,15 @@ Function game_build()
 						EndIf
 					Next
 					;Free Buildplace
-					If Tobject<>Null Then
-						free_object(Tobject\id)
+					If TObject<>Null Then
+						FreeObject(TObject\id)
 					EndIf
 					;Event: on:build
-					For Tbui.Tbui=Each Tbui
-						If Tbui\mode=2 Then
-							If Tbui\id=id Then
-								If Tbui\script$<>"" Then
-									parse_task(buildclass,buildid,"build","(buildings.inf-script)",Tbui\script$)
+					For TBui.TBui=Each TBui
+						If TBui\mode=2 Then
+							If TBui\id=id Then
+								If TBui\script$<>"" Then
+									ParseTask(buildclass,buildid,"build","(buildings.inf-script)",TBui\script$)
 								EndIf
 								Exit
 							EndIf
@@ -139,29 +139,29 @@ Function game_build()
 					Next
 					;Event: on:build_finish
 					If typ>0 Then
-						If Instr(Dobject_scriptk$(typ),Chr$(166)+"build_finish") Then
-							parse_task(Cclass_object,buildid,"build_finish","",Dobject_script$(typ))
-							parse_sel_event("build_finish")
+						If Instr(dObjectScriptk$(typ),Chr$(166)+"build_finish") Then
+							ParseTask(CLASS_OBJECT,buildid,"build_finish","",dObjectScript$(typ))
+							ParseSelEvent("build_finish")
 						EndIf
 					Else
-						If Instr(Dunit_scriptk$(Abs(typ)),Chr$(166)+"build_finish") Then
-							parse_task(Cclass_unit,buildid,"build_finish","",Dunit_script$(typ))
-							parse_sel_event("build_finish")
+						If Instr(dUnitScriptk$(Abs(typ)),Chr$(166)+"build_finish") Then
+							ParseTask(CLASS_UNIT,buildid,"build_finish","",dUnitScript$(typ))
+							ParseSelEvent("build_finish")
 						EndIf
 					EndIf
 					;Free Build Process State
-					free_state(Cstate_pc_build,Cclass_unit,g_player)
+					FreeState(STATE_PC_BUILD,CLASS_UNIT,gPlayer)
 					;Return
 					RegionCursorEnd(rgnCursor)
 					Return 1
 				Else
-					if_msg(sm$(174),Cbmpf_red)
-					sfx sfx_fail
+					IfMsg(sm$(174),BMPF_RED)
+					sfx sfxFail
 					;Build Process
-					pc_typ=Cstate_pc_build
-					pc_gt=gt
-					pc_child=Tobject\id
-					in_focus=pc_typ
+					pcTyp=STATE_PC_BUILD
+					pcGt=gt
+					pcChild=TObject\id
+					inFocus=pcTyp
 				EndIf
 				RegionCursorEnd(rgnCursor)
 				Return 0
@@ -170,77 +170,77 @@ Function game_build()
 	Wend
 	RegionCursorEnd(rgnCursor)
 	;Open Build Menu
-	in_buildg$=""
-	m_menu=Cmenu_if_build
-	in_scr_scr=0
+	inBuildg$=""
+	mMenu=MENU_IF_BUILD
+	inScrScr=0
 End Function
 
 
 ;### Start Buildsetup
-Function game_buildsetup_start(typ,changeh=0)
+Function GameBuildsetupStart(typ,changeh=0)
 	If changeh=0 Then
-		in_buildcamh=100
+		inBuildcamh=100
 	Else
-		in_buildcamh=changeh
+		inBuildcamh=changeh
 	EndIf
 	;Event: on:build_setup
-	p_skipevent=0
+	pSkipevent=0
 	If typ>0 Then
-		If Instr(Dobject_scriptk$(typ),Chr$(166)+"build_setup") Then
-			parse_task(0,0,"build_setup","",Dobject_script$(typ))
-			parse_sel_event("build_setup")
+		If Instr(dObjectScriptk$(typ),Chr$(166)+"build_setup") Then
+			ParseTask(0,0,"build_setup","",dObjectScript$(typ))
+			ParseSelEvent("build_setup")
 		EndIf
 	Else
-		If Instr(Dunit_scriptk$(Abs(typ)),Chr$(166)+"build_setup") Then
-			parse_task(0,0,"build_setup","",Dunit_script$(Abs(typ)))
-			parse_sel_event("build_setup")
+		If Instr(dUnitScriptk$(Abs(typ)),Chr$(166)+"build_setup") Then
+			ParseTask(0,0,"build_setup","",dUnitScript$(Abs(typ)))
+			ParseSelEvent("build_setup")
 		EndIf
 	EndIf
 
-	If p_skipevent=0 Then
+	If pSkipevent=0 Then
 		;Dummy Model
 		If typ>0 Then
-			load_object_model(typ)
-			in_buildsetup_dummy=CopyEntity(Dobject_modelh(typ),sceneRoot)
-			ScaleEntity in_buildsetup_dummy,Dobject_size#(typ,0),Dobject_size#(typ,1),Dobject_size#(typ,2)
+			LoadObjectModel(typ)
+			inBuildsetupDummy=CopyEntity(dObjectModelh(typ),sceneRoot)
+			ScaleEntity inBuildsetupDummy,dObjectSize#(typ,0),dObjectSize#(typ,1),dObjectSize#(typ,2)
 		Else
-			in_buildsetup_dummy=CopyEntity(Dunit_modelh(Abs(typ)),sceneRoot)
-			ScaleEntity in_buildsetup_dummy,Dunit_size#(Abs(typ),0),Dunit_size#(Abs(typ),1),Dunit_size#(Abs(typ),2)
+			inBuildsetupDummy=CopyEntity(dUnitModelh(Abs(typ)),sceneRoot)
+			ScaleEntity inBuildsetupDummy,dUnitSize#(Abs(typ),0),dUnitSize#(Abs(typ),1),dUnitSize#(Abs(typ),2)
 		EndIf
-		EntityBlend in_buildsetup_dummy,3
-		EntityColor in_buildsetup_dummy,0,255,0
+		EntityBlend inBuildsetupDummy,3
+		EntityColor inBuildsetupDummy,0,255,0
 		Local x#=EntityX(cam)
 		Local z#=EntityZ(cam)
 		;Buildsetup at Water Surface?
-		in_buildsetup_watersurface=0
+		inBuildsetupWatersurface=0
 		If typ>0 Then
-			If Dobject_behaviour$(typ)="aligntowater" Then
-				in_buildsetup_watersurface=1
-			ElseIf Dobject_behaviour$(typ)="buildingsite_water" Then
-				in_buildsetup_watersurface=1
+			If dObjectBehaviour$(typ)="aligntowater" Then
+				inBuildsetupWatersurface=1
+			ElseIf dObjectBehaviour$(typ)="buildingsite_water" Then
+				inBuildsetupWatersurface=1
 			EndIf
 		Else
-			If Dunit_align(Abs(typ))=1 Then in_buildsetup_watersurface=1
+			If dUnitAlign(Abs(typ))=1 Then inBuildsetupWatersurface=1
 		EndIf
 		;Pos
-		PositionEntity in_buildsetup_dummy,x#,e_tery(x#,z#),z#
+		PositionEntity inBuildsetupDummy,x#,ETery(x#,z#),z#
 		;Vars
-		in_buildsetup_typ=typ
-		m_menu=Cmenu_if_buildsetup
+		inBuildsetupTyp=typ
+		mMenu=MENU_IF_BUILDSETUP
 		;Get Buildspace
-		in_buildsetup_space=0
-		in_buildsetup_id=0
+		inBuildsetupSpace=0
+		inBuildsetupId=0
 		buiid=0
-		For Tbui.Tbui=Each Tbui
-			If Tbui\mode=2 Then
-				If Tbui\typ=typ Then
-					buiid=Tbui\id
-					in_buildsetup_id=buiid
+		For TBui.TBui=Each TBui
+			If TBui\mode=2 Then
+				If TBui\typ=typ Then
+					buiid=TBui\id
+					inBuildsetupId=buiid
 					;Find Buildspace Stuff
-					For Tbuis.Tbui=Each Tbui
-						If Tbuis\mode=1 Then
-							If Tbuis\id=buiid Then
-								in_buildsetup_space=Tbuis\typ
+					For tBuis.TBui=Each TBui
+						If tBuis\mode=1 Then
+							If tBuis\id=buiid Then
+								inBuildsetupSpace=tBuis\typ
 								Exit
 							EndIf
 						EndIf
@@ -250,32 +250,32 @@ Function game_buildsetup_start(typ,changeh=0)
 			EndIf
 		Next
 		;Picking
-		If in_buildsetup_space<>6 Then
-			game_picking(0)
+		If inBuildsetupSpace<>6 Then
+			GamePicking(0)
 		EndIf
-		If in_buildsetup_watersurface=1 Then
-			EntityPickMode env_sea2,2,1
+		If inBuildsetupWatersurface=1 Then
+			EntityPickMode envSea2,2,1
 		Else
-			EntityPickMode env_sea2,0
+			EntityPickMode envSea2,0
 		EndIf
 	EndIf
 End Function
 
 
 ;### Buildsetup Update
-Function game_buildsetup_update()
-	If in_my>50 Then
+Function GameBuildsetupUpdate()
+	If inMy>50 Then
 		
 		;Place is free?
 		Local ok=1
-		Select in_buildsetup_space
+		Select inBuildsetupSpace
 			Case 0,1,2,3,4,5
-				EntityColor in_buildsetup_dummy,0,255,0
-				For Tobject.Tobject=Each Tobject
-					If Dobject_col(Tobject\typ)<>0 Then
-						If EntityInView(Tobject\h,cam) Then
-							If MeshesIntersect(Tobject\h,in_buildsetup_dummy) Then
-								EntityColor in_buildsetup_dummy,255,0,0
+				EntityColor inBuildsetupDummy,0,255,0
+				For TObject.TObject=Each TObject
+					If dObjectCol(TObject\typ)<>0 Then
+						If EntityInView(TObject\h,cam) Then
+							If MeshesIntersect(TObject\h,inBuildsetupDummy) Then
+								EntityColor inBuildsetupDummy,255,0,0
 								ok=0
 								Exit
 							EndIf
@@ -283,38 +283,38 @@ Function game_buildsetup_update()
 					EndIf
 				Next
 			Case 6
-				EntityColor in_buildsetup_dummy,255,0,0
+				EntityColor inBuildsetupDummy,255,0,0
 				ok=0
 		End Select
 		
 		;Rotate by Mousewheel
-		If in_mzs#<>0 Then
-			h=in_buildsetup_dummy
-			If in_mzs#>0 Then
-				RotateEntity h,EntityPitch(h),EntityYaw(h)-(in_mzs#*10.),EntityRoll(h)
+		If inMzs#<>0 Then
+			h=inBuildsetupDummy
+			If inMzs#>0 Then
+				RotateEntity h,EntityPitch(h),EntityYaw(h)-(inMzs#*10.),EntityRoll(h)
 			Else
-				RotateEntity h,EntityPitch(h),EntityYaw(h)-(in_mzs#*10.),EntityRoll(h)
+				RotateEntity h,EntityPitch(h),EntityYaw(h)-(inMzs#*10.),EntityRoll(h)
 			EndIf
 		EndIf
 			
 		;1 - Position (on move)
-		If Not in_mdown(1) Then
-			If in_mrelease(1)=0 Then
-				UiCameraPick(cam,in_mx,in_my)
+		If Not inMdown(1) Then
+			If inMrelease(1)=0 Then
+				UiCameraPick(cam,inMx,inMy)
 				Local x2#=PickedX()
 				Local z2#=PickedZ()
-				PositionEntity in_buildsetup_dummy,x2#,e_tery(x2#,z2#),z2#
+				PositionEntity inBuildsetupDummy,x2#,ETery(x2#,z2#),z2#
 				;Assign to Object (Mode 6)
-				If in_buildsetup_space=6
-					If get_object(PickedEntity())<>-1 Then
-						For Tbui.Tbui=Each Tbui
-							If Tbui\mode=3 Then
-								If Tbui\id=in_buildsetup_id Then
-									If Tbui\typ=TCobject\typ Then
+				If inBuildsetupSpace=6
+					If GetObject(PickedEntity())<>-1 Then
+						For TBui.TBui=Each TBui
+							If TBui\mode=3 Then
+								If TBui\id=inBuildsetupId Then
+									If TBui\typ=tcObject\typ Then
 										;Position
-										PositionEntity in_buildsetup_dummy,EntityX(TCobject\h),EntityY(TCobject\h),EntityZ(TCobject\h)
+										PositionEntity inBuildsetupDummy,EntityX(tcObject\h),EntityY(tcObject\h),EntityZ(tcObject\h)
 										;Ok
-										EntityColor in_buildsetup_dummy,0,255,0
+										EntityColor inBuildsetupDummy,0,255,0
 										ok=1
 										Exit
 									EndIf
@@ -324,58 +324,58 @@ Function game_buildsetup_update()
 					EndIf
 				EndIf
 				;Special Positioning
-				If in_buildsetup_typ>0 Then
+				If inBuildsetupTyp>0 Then
 					;Objects
-					Select Dobject_align(in_buildsetup_typ)
+					Select dObjectAlign(inBuildsetupTyp)
 						Case 0 ;-
-						Case 1 PositionEntity in_buildsetup_dummy,x2#,1,z2#
-						Case 2 RotateEntity in_buildsetup_dummy,groundpitch#(in_buildsetup_dummy,60),yaw#,0
+						Case 1 PositionEntity inBuildsetupDummy,x2#,1,z2#
+						Case 2 RotateEntity inBuildsetupDummy,Groundpitch#(inBuildsetupDummy,60),yaw#,0
 					End Select
 				Else
 					;Units
-					Select Dunit_align(Abs(in_buildsetup_typ))
+					Select dUnitAlign(Abs(inBuildsetupTyp))
 						Case 0 ;-
-						Case 1 PositionEntity in_buildsetup_dummy,x2#,1,z2#
+						Case 1 PositionEntity inBuildsetupDummy,x2#,1,z2#
 					End Select
 				EndIf
 			EndIf
 		;2 - Rotate (on down)
 		Else
-			If in_mrelease(1)=0 Then
-				h=in_buildsetup_dummy
-				in_cursorf=4
-				RotateEntity h,EntityPitch(h),EntityYaw(h)-(in_mxs#*f#*0.5),EntityRoll(h)
+			If inMrelease(1)=0 Then
+				h=inBuildsetupDummy
+				inCursorf=4
+				RotateEntity h,EntityPitch(h),EntityYaw(h)-(inMxs#*f#*0.5),EntityRoll(h)
 				CameraProject cam,EntityX(h),EntityY(h),EntityZ(h)
-				in_mx=UiProjectedX():in_my=UiProjectedY()
-				If set_debug=1 Then drawaxes(h,20)
-				If in_buildsetup_space=6 Then 
-					EntityColor in_buildsetup_dummy,0,255,0
+				inMx=UiProjectedX():inMy=UiProjectedY()
+				If setDebug=1 Then Drawaxes(h,20)
+				If inBuildsetupSpace=6 Then 
+					EntityColor inBuildsetupDummy,0,255,0
 					ok=1
 				EndIf
 			EndIf
 		EndIf
 		;3 - Set (on release)
-		If in_mrelease(1) Then
-			If in_buildsetup_space=6 Then 
-				EntityColor in_buildsetup_dummy,0,255,0
+		If inMrelease(1) Then
+			If inBuildsetupSpace=6 Then 
+				EntityColor inBuildsetupDummy,0,255,0
 				ok=1
 			EndIf
 			If ok=1 Then
-				If game_buildplace(EntityX(in_buildsetup_dummy),EntityZ(in_buildsetup_dummy),EntityYaw(in_buildsetup_dummy),in_buildsetup_typ) Then
-					if_msg(sm$(175),Cbmpf_green)
-					speech("buildingsite")
+				If GameBuildplace(EntityX(inBuildsetupDummy),EntityZ(inBuildsetupDummy),EntityYaw(inBuildsetupDummy),inBuildsetupTyp) Then
+					IfMsg(sm$(175),BMPF_GREEN)
+					Speech("buildingsite")
 				EndIf
 			Else
-				sfx sfx_fail
-				if_msg(sm$(176),Cbmpf_red)
-				speech("negative")
+				sfx sfxFail
+				IfMsg(sm$(176),BMPF_RED)
+				Speech("negative")
 			EndIf
-			game_buildsetup_end()
+			GameBuildsetupEnd()
 		EndIf
 		
 		;Skip
-		If in_mhit(2) Then
-			game_buildsetup_end()
+		If inMhit(2) Then
+			GameBuildsetupEnd()
 		EndIf
 		
 	EndIf
@@ -383,47 +383,47 @@ End Function
 
 
 ;### End Buildsetup
-Function game_buildsetup_end()
+Function GameBuildsetupEnd()
 	;Dummy Model
-	FreeEntity in_buildsetup_dummy
+	FreeEntity inBuildsetupDummy
 	;Vars
-	in_buildsetup_typ=0
-	m_menu=0
+	inBuildsetupTyp=0
+	mMenu=0
 	;Picking
-	game_picking(1)
-	EntityPickMode env_sea2,0
+	GamePicking(1)
+	EntityPickMode envSea2,0
 End Function
 
 
 ;### Create Buildplace
-Function game_buildplace(x#,z#,yaw#,typ)
+Function GameBuildplace(x#,z#,yaw#,typ)
 	;Event: on:build_start
-	p_skipevent=0
+	pSkipevent=0
 	If typ>0 Then
-		If Instr(Dobject_scriptk$(typ),Chr$(166)+"build_start") Then
-			parse_task(0,0,"build_start","",Dobject_script$(typ))
-			parse_sel_event("build_start")
+		If Instr(dObjectScriptk$(typ),Chr$(166)+"build_start") Then
+			ParseTask(0,0,"build_start","",dObjectScript$(typ))
+			ParseSelEvent("build_start")
 		EndIf
 	Else
-		If Instr(Dunit_scriptk$(Abs(typ)),Chr$(166)+"build_start") Then
-			parse_task(0,0,"build_start","",Dunit_script$(Abs(typ)))
-			parse_sel_event("build_start")
+		If Instr(dUnitScriptk$(Abs(typ)),Chr$(166)+"build_start") Then
+			ParseTask(0,0,"build_start","",dUnitScript$(Abs(typ)))
+			ParseSelEvent("build_start")
 		EndIf
 	EndIf
 
-	If p_skipevent=0 Then
+	If pSkipevent=0 Then
 		;Get Buildspace
 		space=0
 		buiid=0
-		For Tbui.Tbui=Each Tbui
-			If Tbui\mode=2 Then
-				If Tbui\typ=typ Then
-					buiid=Tbui\id
+		For TBui.TBui=Each TBui
+			If TBui\mode=2 Then
+				If TBui\typ=typ Then
+					buiid=TBui\id
 					;Find Buildspace Stuff
-					For Tbuis.Tbui=Each Tbui
-						If Tbuis\mode=1 Then
-							If Tbuis\id=buiid Then
-								space=Tbuis\typ
+					For tBuis.TBui=Each TBui
+						If tBuis\mode=1 Then
+							If tBuis\id=buiid Then
+								space=tBuis\typ
 								Exit
 							EndIf
 						EndIf
@@ -433,14 +433,14 @@ Function game_buildplace(x#,z#,yaw#,typ)
 			EndIf
 		Next
 		;Check Buildspace
-		Local space_objectid=0
+		Local spaceObjectid=0
 		Select space
 			;0 - Land
 			Case 0
-				If e_tery(x#,z#)<0. Then
-					sfx sfx_fail
-					if_msg(sm$(183),Cbmpf_red)
-					speech("negative")
+				If ETery(x#,z#)<0. Then
+					sfx sfxFail
+					IfMsg(sm$(183),BMPF_RED)
+					Speech("negative")
 					Return 0
 				EndIf
 			;1 - Land and Water
@@ -448,50 +448,50 @@ Function game_buildplace(x#,z#,yaw#,typ)
 				;Check Nothing! Huh!
 			;2 - Water
 			Case 2
-				If e_tery(x#,z#)>0. Then
-					sfx sfx_fail
-					if_msg(sm$(184),Cbmpf_red)
-					speech("negative")
+				If ETery(x#,z#)>0. Then
+					sfx sfxFail
+					IfMsg(sm$(184),BMPF_RED)
+					Speech("negative")
 					Return 0
 				EndIf
 			;3 - Shore
 			Case 3
-				If e_tery(x#,z#)<-3 And e_tery(x#,z#)>3 Then
-					sfx sfx_fail
-					if_msg(sm$(185),Cbmpf_red)
-					speech("negative")
+				If ETery(x#,z#)<-3 And ETery(x#,z#)>3 Then
+					sfx sfxFail
+					IfMsg(sm$(185),BMPF_RED)
+					Speech("negative")
 					Return 0
 				EndIf
 			;4 - Hill
 			Case 4
-				If e_tery(x#,z#)<100. Then
-					sfx sfx_fail
-					if_msg(sm$(186),Cbmpf_red)
-					speech("negative")
+				If ETery(x#,z#)<100. Then
+					sfx sfxFail
+					IfMsg(sm$(186),BMPF_RED)
+					Speech("negative")
 					Return 0
 				EndIf
 			;5 - Shallow water
 			Case 5
-				If e_tery(x#,z#)<-3 And e_tery(x#,z#)>-0.1 Then
-					sfx sfx_fail
-					if_msg(sm$(187),Cbmpf_red)
-					speech("negative")
+				If ETery(x#,z#)<-3 And ETery(x#,z#)>-0.1 Then
+					sfx sfxFail
+					IfMsg(sm$(187),BMPF_RED)
+					Speech("negative")
 					Return 0
 				EndIf
 			;6 - at object
 			Case 6
 				ok=0
-				For Tobject.Tobject=Each Tobject
-					If EntityX(Tobject\h)=x# Then
-						If EntityZ(Tobject\h)=z# Then
-							For Tbui.Tbui=Each Tbui
-								If Tbui\mode=3 Then
-									If Tbui\id=buiid Then
+				For TObject.TObject=Each TObject
+					If EntityX(TObject\h)=x# Then
+						If EntityZ(TObject\h)=z# Then
+							For TBui.TBui=Each TBui
+								If TBui\mode=3 Then
+									If TBui\id=buiid Then
 										;Type ID Okay?
-										If Tbui\typ=Tobject\typ Then
+										If TBui\typ=TObject\typ Then
 											;Grown?
-											If Tobject\daytimer>=0 Then
-												space_objectid=Tobject\id
+											If TObject\daytimer>=0 Then
+												spaceObjectid=TObject\id
 												;Okay
 												ok=1
 												Exit
@@ -504,15 +504,15 @@ Function game_buildplace(x#,z#,yaw#,typ)
 					EndIf
 				Next
 				If ok=0
-					sfx sfx_fail
-					if_msg(sm$(193),Cbmpf_red)
-					speech("negative")
+					sfx sfxFail
+					IfMsg(sm$(193),BMPF_RED)
+					Speech("negative")
 					Return 0	
 				EndIf
 		End Select
 		;Set Buildplace Object
 		Local custom=0
-		For cbs.Tbui=Each Tbui
+		For cbs.TBui=Each TBui
 			If cbs\id=buiid Then
 				If cbs\mode=4 Then
 					custom=cbs\typ
@@ -521,33 +521,33 @@ Function game_buildplace(x#,z#,yaw#,typ)
 		Next
 		If custom=0 Then
 			;Default Buildingsite
-			If e_tery(x#,z#)<0. Then
-				set_object(-1,set_buildplacewaterid,x#,z#)
+			If ETery(x#,z#)<0. Then
+				SetObject(-1,setBuildplacewaterid,x#,z#)
 			Else
-				set_object(-1,set_buildplaceid,x#,z#)
+				SetObject(-1,setBuildplaceid,x#,z#)
 			EndIf
 		Else
 			;Custom Buildingsite
-			set_object(-1,custom,x#,z#)
+			SetObject(-1,custom,x#,z#)
 		EndIf
-		RotateEntity TCobject\h,0,yaw#,0
-		pv_lastbuilding=TCobject\id
-		Local tmpbuildplaceid=TCobject\id
+		RotateEntity tcObject\h,0,yaw#,0
+		pvLastbuilding=tcObject\id
+		Local tmpbuildplaceid=tcObject\id
 		;Add Buildplace State in order to Cache Type of Building
-		set_state(Cstate_buildplace,Cclass_object,tmpbuildplaceid)
-		TCstate\value=typ
+		SetState(STATE_BUILDPLACE,CLASS_OBJECT,tmpbuildplaceid)
+		tcState\value=typ
 		;Add Link State to Building (destroy it if parent is destroyed)
 		If space=6 Then
-			set_state(Cstate_link,Cclass_object,space_objectid)
-			TCstate\value=tmpbuildplaceid
+			SetState(STATE_LINK,CLASS_OBJECT,spaceObjectid)
+			tcState\value=tmpbuildplaceid
 			;DebugLog "linkstate at "+space_objectid+", value="+tmpbuildplaceid
 		EndIf
 		;Look at Building
-		PointEntity cam,TCobject\h
+		PointEntity cam,tcObject\h
 		;Smoke
-		Local y=e_tery(x#,z#)
+		Local y=ETery(x#,z#)
 		For i=1 To 10
-			p_add(x#+Rnd(-10,10),y+Rand(2,5),z#+Rnd(-10,10),20,Rnd(5,10),Rnd(0.3,1.5))
+			PAdd(x#+Rnd(-10,10),y+Rand(2,5),z#+Rnd(-10,10),20,Rnd(5,10),Rnd(0.3,1.5))
 		Next
 		;Okay
 		Return 1
@@ -556,23 +556,23 @@ End Function
 
 
 ;### Buildplace Focus Stuff
-Function game_buildfocus(buildplaceid)
-	con_object(buildplaceid)
-	If get_state(Cstate_buildplace,Cclass_object,buildplaceid)
-		typ=TCstate\value
+Function GameBuildfocus(buildplaceid)
+	ConObject(buildplaceid)
+	If GetState(STATE_BUILDPLACE,CLASS_OBJECT,buildplaceid)
+		typ=tcState\value
 		;Buildplace Name
-		in_fo_x=uiWidth/2:in_fo_y=35
+		inFoX=uiWidth/2:inFoY=35
 		If typ>0 Then
-			bmpf_txt_c(in_fo_x,in_fo_y, ss$(sm$(177),Dobject_name$(typ)))
+			BmpfTxtC(inFoX,inFoY, Ss$(sm$(177),dObjectName$(typ)))
 		Else
-			bmpf_txt_c(in_fo_x,in_fo_y, ss$(sm$(177),Dunit_name$(Abs(typ))))
+			BmpfTxtC(inFoX,inFoY, Ss$(sm$(177),dUnitName$(Abs(typ))))
 		EndIf
 		;Get Building Type ID
 		Local id
-		For Tbui.Tbui=Each Tbui
-			If Tbui\mode=2 Then
-				If Tbui\typ=typ Then
-					id=Tbui\id
+		For TBui.TBui=Each TBui
+			If TBui\mode=2 Then
+				If TBui\typ=typ Then
+					id=TBui\id
 					Exit
 				EndIf
 			EndIf
@@ -583,17 +583,17 @@ Function game_buildfocus(buildplaceid)
 		Local totalc=0
 		Local completec=0
 		Local ok
-		For Tbui.Tbui=Each Tbui
-			If Tbui\id=id Then
-				If Tbui\mode=0 Then
+		For TBui.TBui=Each TBui
+			If TBui\id=id Then
+				If TBui\mode=0 Then
 					total=total+1
-					totalc=totalc+Tbui\count
+					totalc=totalc+TBui\count
 					ok=0
 					;Is Req. complete?
-					ok=get_stored_item(Tbui\typ,Cclass_object,buildplaceid)
+					ok=GetStoredItem(TBui\typ,CLASS_OBJECT,buildplaceid)
 					If ok=1 Then
-						completec=completec+TCitem\count
-						If Tbui\count<=TCitem\count Then
+						completec=completec+tcItem\count
+						If TBui\count<=tcItem\count Then
 							complete=complete+1		
 							ok=1
 						Else
@@ -608,8 +608,8 @@ Function game_buildfocus(buildplaceid)
 		Local x,y,inline
 		x=uiWidth/2-51
 		y=55
-		gui_healthbar#(x,y,completec,totalc)
-		Local itemcount
+		GuiHealthbar#(x,y,completec,totalc)
+		Local haveCount
 		y=75
 		If uncomplete>=8 Then
 			inline=8
@@ -617,16 +617,16 @@ Function game_buildfocus(buildplaceid)
 			inline=uncomplete
 		EndIf
 		x=uiWidth/2-((inline*45)/2)
-		For Tbui.Tbui=Each Tbui
-			If Tbui\id=id Then
-				If Tbui\mode=0 Then
+		For TBui.TBui=Each TBui
+			If TBui\id=id Then
+				If TBui\mode=0 Then
 					ok=0
-					itemcount=0
+					haveCount=0
 					;Is Req. complete?
-					ok=get_stored_item(Tbui\typ,Cclass_object,buildplaceid)
+					ok=GetStoredItem(TBui\typ,CLASS_OBJECT,buildplaceid)
 					If ok=1 Then
-						itemcount=TCitem\count
-						If Tbui\count<=itemcount Then
+						haveCount=tcItem\count
+						If TBui\count<=haveCount Then
 							complete=complete+1		
 							ok=1
 						Else
@@ -635,9 +635,9 @@ Function game_buildfocus(buildplaceid)
 					EndIf
 					;Draw
 					If ok=0 Then
-						UiDrawBlock gfx_if_itemback,x,y
-						UiDrawImage Ditem_iconh(Tbui\typ),x,y		
-						gui_iconboxc(x,y,Tbui\count-itemcount)
+						UiDrawBlock gfxIfItemback,x,y
+						UiDrawImage dItemIconh(TBui\typ),x,y		
+						GuiIconboxc(x,y,TBui\count-haveCount)
 						uncomplete=uncomplete-1
 						x=x+45
 						If x>=((uiWidth/2)+((8*45)/2))

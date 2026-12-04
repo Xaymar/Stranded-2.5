@@ -50,9 +50,9 @@ Global iconRenderer.IconRenderer=Null
 Function IconsRenderMissing(kind)
 	Local i,lastId,image
 	Select kind
-		Case ICON_KIND_OBJECT lastId=Cobject_count
-		Case ICON_KIND_UNIT lastId=Cunit_count
-		Case ICON_KIND_ITEM lastId=Citem_count
+		Case ICON_KIND_OBJECT lastId=cObjectCount
+		Case ICON_KIND_UNIT lastId=cUnitCount
+		Case ICON_KIND_ITEM lastId=cItemCount
 	End Select
 	For i=1 To lastId
 		If IconNeeded(kind,i) Then
@@ -68,27 +68,27 @@ Function IconNeeded(kind,id)
 	Local handle
 	Select kind
 		Case ICON_KIND_OBJECT
-			If Dobject_name$(id)="" Or Dobject_model$(id)="" Then Return 0
-			handle=Dobject_iconh(id)
+			If dObjectName$(id)="" Or dObjectModel$(id)="" Then Return 0
+			handle=dObjectIconh(id)
 		Case ICON_KIND_UNIT
-			If Dunit_name$(id)="" Or Dunit_model$(id)="" Then Return 0
-			handle=Dunit_iconh(id)
+			If dUnitName$(id)="" Or dUnitModel$(id)="" Then Return 0
+			handle=dUnitIconh(id)
 		Case ICON_KIND_ITEM
-			If Ditem_name$(id)="" Or Ditem_model$(id)="" Then Return 0
-			handle=Ditem_iconh(id)
+			If dItemName$(id)="" Or dItemModel$(id)="" Then Return 0
+			handle=dItemIconh(id)
 		Default
 			Return 0
 	End Select
 	;No icon= line (default icon) or an icon file that does not exist (0)
-	Return (handle=0 Or handle=gfx_defaulticon)
+	Return (handle=0 Or handle=gfxDefaulticon)
 End Function
 
 ;### Use the rendered icon
 Function IconSet(kind,id,image)
 	Select kind
-		Case ICON_KIND_OBJECT Dobject_iconh(id)=image
-		Case ICON_KIND_UNIT Dunit_iconh(id)=image
-		Case ICON_KIND_ITEM Ditem_iconh(id)=image
+		Case ICON_KIND_OBJECT dObjectIconh(id)=image
+		Case ICON_KIND_UNIT dUnitIconh(id)=image
+		Case ICON_KIND_ITEM dItemIconh(id)=image
 	End Select
 End Function
 
@@ -107,20 +107,20 @@ Function IconSignature$(kind,id)
 	Local model$,look$
 	Select kind
 		Case ICON_KIND_OBJECT
-			model$=Dobject_model$(id)
-			look$=Dobject_size#(id,0)+","+Dobject_size#(id,1)+","+Dobject_size#(id,2)
-			look$=look$+","+Dobject_color(id,0)+","+Dobject_color(id,1)+","+Dobject_color(id,2)
-			look$=look$+","+Dobject_fx(id)+","+Dobject_alpha#(id)+","+Dobject_shininess#(id)+",0"
+			model$=dObjectModel$(id)
+			look$=dObjectSize#(id,0)+","+dObjectSize#(id,1)+","+dObjectSize#(id,2)
+			look$=look$+","+dObjectColor(id,0)+","+dObjectColor(id,1)+","+dObjectColor(id,2)
+			look$=look$+","+dObjectFx(id)+","+dObjectAlpha#(id)+","+dObjectShininess#(id)+",0"
 		Case ICON_KIND_UNIT
-			model$=Dunit_model$(id)
-			look$=Dunit_size#(id,0)+","+Dunit_size#(id,1)+","+Dunit_size#(id,2)
-			look$=look$+","+Dunit_color(id,0)+","+Dunit_color(id,1)+","+Dunit_color(id,2)
-			look$=look$+","+Dunit_fx(id)+","+Dunit_alpha#(id)+","+Dunit_shininess#(id)+",0"
+			model$=dUnitModel$(id)
+			look$=dUnitSize#(id,0)+","+dUnitSize#(id,1)+","+dUnitSize#(id,2)
+			look$=look$+","+dUnitColor(id,0)+","+dUnitColor(id,1)+","+dUnitColor(id,2)
+			look$=look$+","+dUnitFx(id)+","+dUnitAlpha#(id)+","+dUnitShininess#(id)+",0"
 		Case ICON_KIND_ITEM
-			model$=Ditem_model$(id)
-			look$=Ditem_size#(id,0)+","+Ditem_size#(id,1)+","+Ditem_size#(id,2)
-			look$=look$+","+Ditem_color(id,0)+","+Ditem_color(id,1)+","+Ditem_color(id,2)
-			look$=look$+","+Ditem_fx(id)+","+Ditem_alpha#(id)+","+Ditem_shininess#(id)+","+Ditem_blend(id)
+			model$=dItemModel$(id)
+			look$=dItemSize#(id,0)+","+dItemSize#(id,1)+","+dItemSize#(id,2)
+			look$=look$+","+dItemColor(id,0)+","+dItemColor(id,1)+","+dItemColor(id,2)
+			look$=look$+","+dItemFx(id)+","+dItemAlpha#(id)+","+dItemShininess#(id)+","+dItemBlend(id)
 	End Select
 	Return ICON_CACHE_VERSION+"|"+ICON_RENDER_SIZE+"|"+ICON_SIZE+"|"+Lower(model$)+"|"+FileSize(model$)+"|"+look$
 End Function
@@ -160,11 +160,11 @@ Function IconCacheStore(image,prefix$,file$)
 		Repeat
 			name$=NextFile(dir)
 			If name$="" Then Exit
-			If Left(name$,Len(prefix$))=prefix$ Then DeleteFile(userFolders\icons$+name$)
+			If left(name$,Len(prefix$))=prefix$ Then DeleteFile(userFolders\icons$+name$)
 		Forever
 		CloseDir(dir)
 	EndIf
-	If SaveImage(image,file$,0,"lossless")=0 Then con_add("ERROR: Unable to cache icon "+file$,Cbmpf_red)
+	If SaveImage(image,file$,0,"lossless")=0 Then ConAdd("ERROR: Unable to cache icon "+file$,BMPF_RED)
 End Function
 
 ;### Load the model of a definition and render its icon
@@ -172,26 +172,26 @@ Function IconRenderDefinition(kind,id)
 	Local model
 	Select kind
 		Case ICON_KIND_OBJECT
-			model=IconLoadModel(Dobject_model$(id),Cres_mesh)
+			model=IconLoadModel(dObjectModel$(id),RES_MESH)
 			If model=0 Then Return 0
-			Return IconRender(model,Dobject_size#(id,0),Dobject_size#(id,1),Dobject_size#(id,2),Dobject_color(id,0),Dobject_color(id,1),Dobject_color(id,2),Dobject_fx(id),Dobject_alpha#(id),Dobject_shininess#(id),0)
+			Return IconRender(model,dObjectSize#(id,0),dObjectSize#(id,1),dObjectSize#(id,2),dObjectColor(id,0),dObjectColor(id,1),dObjectColor(id,2),dObjectFx(id),dObjectAlpha#(id),dObjectShininess#(id),0)
 		Case ICON_KIND_UNIT
-			model=Dunit_modelh(id)
+			model=dUnitModelh(id)
 			If model=0 Then Return 0
-			Return IconRender(model,Dunit_size#(id,0),Dunit_size#(id,1),Dunit_size#(id,2),Dunit_color(id,0),Dunit_color(id,1),Dunit_color(id,2),Dunit_fx(id),Dunit_alpha#(id),Dunit_shininess#(id),0)
+			Return IconRender(model,dUnitSize#(id,0),dUnitSize#(id,1),dUnitSize#(id,2),dUnitColor(id,0),dUnitColor(id,1),dUnitColor(id,2),dUnitFx(id),dUnitAlpha#(id),dUnitShininess#(id),0)
 		Case ICON_KIND_ITEM
-			model=IconLoadModel(Ditem_model$(id),Cres_mesh)
+			model=IconLoadModel(dItemModel$(id),RES_MESH)
 			If model=0 Then Return 0
-			Return IconRender(model,Ditem_size#(id,0),Ditem_size#(id,1),Ditem_size#(id,2),Ditem_color(id,0),Ditem_color(id,1),Ditem_color(id,2),Ditem_fx(id),Ditem_alpha#(id),Ditem_shininess#(id),Ditem_blend(id))
+			Return IconRender(model,dItemSize#(id,0),dItemSize#(id,1),dItemSize#(id,2),dItemColor(id,0),dItemColor(id,1),dItemColor(id,2),dItemFx(id),dItemAlpha#(id),dItemShininess#(id),dItemBlend(id))
 	End Select
 	Return 0
 End Function
 
 ;### Load a model through the resource list, so that the game later gets the same handle
 Function IconLoadModel(path$,typ)
-	Local model=load_res(path$,typ)
+	Local model=LoadRes(path$,typ)
 	If model=0 Then
-		con_add("ERROR: Unable to load "+path$+" to render its icon",Cbmpf_red)
+		ConAdd("ERROR: Unable to load "+path$+" to render its icon",BMPF_RED)
 		Return 0
 	EndIf
 	HideEntity model

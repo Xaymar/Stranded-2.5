@@ -10,7 +10,7 @@
 ;The pictures of the game are lossless WebP (was BMP) and JPEG XL (was JPG) files. Maps, scripts and mods made for Stranded II still
 ;name the old files, so when the file of a path is not there, the first file with the same name and another picture
 ;extension is taken instead. A path whose file is there, or that has no other file, is returned as it is.
-Function image_path$(path$)
+Function ImagePath$(path$)
 	If FileType(path$)=1 Then Return path$
 	Local dot=0,i,c$
 	For i=Len(path$) To 1 Step -1
@@ -19,7 +19,7 @@ Function image_path$(path$)
 		If c$="\" Or c$="/" Then Exit
 	Next
 	If dot=0 Then Return path$
-	Local stem$=Left(path$,dot)
+	Local stem$=left(path$,dot)
 	Local exts$="webp png jxl jpg jpeg bmp tga "
 	Local p=1,q
 	Repeat
@@ -32,9 +32,9 @@ Function image_path$(path$)
 End Function
 
 ;### Load Image
-Function load_image(path$,masked=1)
-	path$=image_path$(path$)
-	If set_debug Then con_add("Loading Image: "+path$)
+Function LoadImageChecked(path$,masked=1)
+	path$=ImagePath$(path$)
+	If setDebug Then ConAdd("Loading Image: "+path$)
 	Local image=LoadImage(path$)
 	If image=0 Then RuntimeError("Unable to load Image "+path$)
 	If masked Then UiMaskImage image,255,0,255
@@ -42,9 +42,9 @@ Function load_image(path$,masked=1)
 End Function
 
 ;### Load Anim Image
-Function load_animimage(path$,w,h,f,masked=1)
-	path$=image_path$(path$)
-	If set_debug Then con_add("Loading animated Image: "+path$)
+Function LoadAnimImageChecked(path$,w,h,f,masked=1)
+	path$=ImagePath$(path$)
+	If setDebug Then ConAdd("Loading animated Image: "+path$)
 	Local image=LoadAnimImage(path$,w,h,0,f)
 	If image=0 Then RuntimeError("Unable to load Image "+path$)
 	If masked Then UiMaskImage image,255,0,255
@@ -52,17 +52,17 @@ Function load_animimage(path$,w,h,f,masked=1)
 End Function
 
 ;### Load Texture
-Function load_texture(path$,mode=1)
-	path$=image_path$(path$)
-	If set_debug Then con_add("Loading Texture: "+path$)
+Function LoadTextureChecked(path$,mode=1)
+	path$=ImagePath$(path$)
+	If setDebug Then ConAdd("Loading Texture: "+path$)
 	Local image=LoadTexture(path$,mode)
 	If image=0 Then RuntimeError("Unable to load Texture "+path$)
 	Return image
 End Function
 
 ;### Load Mesh
-Function load_mesh(path$)
-	If set_debug Then con_add("Loading Mesh: "+path$)
+Function LoadMeshChecked(path$)
+	If setDebug Then ConAdd("Loading Mesh: "+path$)
 	Local mesh
 	mesh=LoadFoliageMesh(path$,False)	;Leaves and grass masked and solid (foliage.bb)
 	If mesh=0 Then RuntimeError("Unable to load Model "+path$)
@@ -70,8 +70,8 @@ Function load_mesh(path$)
 End Function
 
 ;### Load Animmesh
-Function load_animmesh(path$)
-	If set_debug Then con_add("Loading animated Mesh: "+path$)
+Function LoadAnimMeshChecked(path$)
+	If setDebug Then ConAdd("Loading animated Mesh: "+path$)
 	Local mesh
 	mesh=LoadFoliageMesh(path$,True)	;Leaves and grass masked and solid (foliage.bb)
 	If mesh=0 Then RuntimeError("Unable to load (animated) Model "+path$)
@@ -79,10 +79,10 @@ Function load_animmesh(path$)
 End Function
 
 ;### Load Mesh Primitives
-Function mesh_primitives(path$)
+Function MeshPrimitives(path$)
 	p=Instr(path$,":")
-	DebugLog Right(Left(path$,p-1),9)
-	If Right(Left(path$,p-1),9)="primitive" Then
+	DebugLog right(left(path$,p-1),9)
+	If right(left(path$,p-1),9)="primitive" Then
 		typ$=Mid(path$,p+1,-1)
 		typ$=Trim(typ$)
 		Select typ$
@@ -99,32 +99,32 @@ End Function
 
 ;############################################ PROGRESS
 
-Global load_objects_c
-Global load_units_c
-Global load_items_c
+Global loadObjectsC
+Global loadUnitsC
+Global loadItemsC
 
-Function load_progress_get()
-	load_objects_c=255
-	load_units_c=255
-	load_items_c=255
+Function LoadProgressGet()
+	loadObjectsC=255
+	loadUnitsC=255
+	loadItemsC=255
 	Local file$=UserFile$(userFolders\cache$+"load.cache","sys\load.cache")
 	If FileType(file$)=1 Then
 		Local stream=ReadFile(file$)
 		If stream<>0 Then
-			load_objects_c=ReadShort(stream)
-			load_units_c=ReadShort(stream)
-			load_items_c=ReadShort(stream)
+			loadObjectsC=ReadShort(stream)
+			loadUnitsC=ReadShort(stream)
+			loadItemsC=ReadShort(stream)
 			CloseFile(stream)
 		EndIf
 	EndIf
 End Function
 
-Function load_progress_set()
+Function LoadProgressSet()
 	Local stream=WriteFile(userFolders\cache$+"load.cache")
 	If stream<>0 Then
-		WriteShort stream,object_count
-		WriteShort stream,unit_count
-		WriteShort stream,item_count
+		WriteShort stream,objectCount
+		WriteShort stream,unitCount
+		WriteShort stream,itemCount
 		CloseFile(stream)
 	EndIf
 End Function

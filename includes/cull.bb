@@ -9,231 +9,231 @@
 ;them out of collisions and picks, so what happened far away depended on where the camera was. The view range of the
 ;regions (autofade of the definitions, prepare.bb) and the camera range still limit how far the world is drawn.
 
-Function cull()
+Function Cull()
 	ccull=MilliSecs()
-	con_unit(g_player)
+	ConUnit(gPlayer)
 	
 	;Regions: what is simulated (around players) and what is in view (around the camera)
 	Local cursor.TRegionCursor,r.TRegion
 	ct=MilliSecs()
-	If m_section<>Csection_editor Then
+	If mSection<>SECTION_EDITOR Then
 		RegionsUpdate()
 	Else
 		RegionsRefreshAll()
 	EndIf
-	If set_debug_rt Then
-		set_debug_rt_regions$=(MilliSecs()-ct)+" ms Regions ("+regionWorld\activeCount+" active, "+regionWorld\listedCount+" visited)"
+	If setDebugRt Then
+		setDebugRtRegions$=(MilliSecs()-ct)+" ms Regions ("+regionWorld\activeCount+" active, "+regionWorld\listedCount+" visited)"
 	EndIf
 	
 	;Object
 	c=0
 	cv=0
 	ct=MilliSecs()
-	If m_section<>Csection_editor Then
+	If mSection<>SECTION_EDITOR Then
 		;Only the regions in view or simulated (frustum culling is done by BlitzLLVM, see CameraCulling)
 		cursor=RegionCursorListed(REGION_CLASS_OBJECT)
 		While RegionCursorNext(cursor)
-			TCobject.Tobject=cursor\object
+			tcObject.TObject=cursor\object
 			r=cursor\region
 			c=c+1
-			cv=cv+cull_object(r\showObjects)
+			cv=cv+CullObject(r\showObjects)
 			;Behaviour (simulation)
 			If r\active Then
-				If Dobject_active(TCobject\typ)=1 Then
-					update_object_behaviour()
+				If dObjectActive(tcObject\typ)=1 Then
+					UpdateObjectBehaviour()
 				EndIf
 			EndIf
 		Wend
 		RegionCursorEnd(cursor)
 	Else
-		For TCobject.Tobject=Each Tobject
+		For tcObject.TObject=Each TObject
 			c=c+1
-			cv=cv+cull_object(1)
+			cv=cv+CullObject(1)
 		Next
 	EndIf
 	;Debug Times
-	If set_debug_rt Then
-		set_debug_rt_objects$=(MilliSecs()-ct)+" ms Objects ("+cv+"/"+c+")"
+	If setDebugRt Then
+		setDebugRtObjects$=(MilliSecs()-ct)+" ms Objects ("+cv+"/"+c+")"
 	EndIf
 	
 	;Unit
 	c=0
 	cv=0
 	ct=MilliSecs()
-	If m_section<>Csection_editor Then
+	If mSection<>SECTION_EDITOR Then
 		cursor=RegionCursorListed(REGION_CLASS_UNIT)
 		While RegionCursorNext(cursor)
-			TCunit.Tunit=cursor\unit
+			tcUnit.TUnit=cursor\unit
 			r=cursor\region
 			c=c+1
-			If TCunit\id<>g_player Then
+			If tcUnit\id<>gPlayer Then
 				;Hide in regions out of view range
 				If r\showUnits=0 Then
-					HideEntity TCunit\h
+					HideEntity tcUnit\h
 				Else
 					cv=cv+1
-					ShowEntity TCunit\h
+					ShowEntity tcUnit\h
 				EndIf
 			EndIf
 			;Update (simulation, only in active regions)
-			If r\active Or TCunit\id=g_player Then
-				If g_unpaused Then
-					update_unit()
+			If r\active Or tcUnit\id=gPlayer Then
+				If gUnpaused Then
+					UpdateUnit()
 					If cursor\unit<>Null Then RegionRefreshUnit(cursor\unit)
 				EndIf
 			EndIf
 		Wend
 		RegionCursorEnd(cursor)
 	Else
-		For TCunit.Tunit=Each Tunit
+		For tcUnit.TUnit=Each TUnit
 			c=c+1
 			cv=cv+1
-			ShowEntity TCunit\h
+			ShowEntity tcUnit\h
 		Next
 	EndIf
 	;Debug Times
-	If set_debug_rt Then
-		set_debug_rt_units$=(MilliSecs()-ct)+" ms Units ("+cv+"/"+c+")"
+	If setDebugRt Then
+		setDebugRtUnits$=(MilliSecs()-ct)+" ms Units ("+cv+"/"+c+")"
 	EndIf
 	
 	;Info
-	If m_section<>Csection_editor Then
+	If mSection<>SECTION_EDITOR Then
 		;Update Infos (Game)
-		If in_t1000go Then
-			If g_unpaused=1 Then
+		If inT1000Go Then
+			If gUnpaused=1 Then
 				c=0
 				cv=0
 				ct=MilliSecs()
-				For Tinfo.Tinfo=Each Tinfo
+				For tInfo.TInfo=Each TInfo
 					c=c+1
-					If Tinfo\typ>=10 Then
-						If Tinfo\typ<30 Then
+					If tInfo\typ>=10 Then
+						If tInfo\typ<30 Then
 							cv=cv+1
-							TCinfo.Tinfo=Tinfo
-							update_info()
-						ElseIf Tinfo\typ>40 Then
+							tcInfo.TInfo=tInfo
+							UpdateInfo()
+						ElseIf tInfo\typ>40 Then
 							cv=cv+1
-							TCinfo.Tinfo=Tinfo
-							update_info()
+							tcInfo.TInfo=tInfo
+							UpdateInfo()
 						EndIf
 					EndIf
 				Next
-				If map_timeupdate=1 Then
-					g_sleep=0
-					map_timeupdate=0
+				If mapTimeupdate=1 Then
+					gSleep=0
+					mapTimeupdate=0
 				EndIf
 			EndIf
 		EndIf
 	Else
 		;Cull Infos (Editor)
-		For Tinfo.Tinfo=Each Tinfo
-			If EntityDistance(Tinfo\h,cam)<2000 Then
-				ShowEntity Tinfo\h
+		For tInfo.TInfo=Each TInfo
+			If EntityDistance(tInfo\h,cam)<2000 Then
+				ShowEntity tInfo\h
 			Else
-				HideEntity Tinfo\h
+				HideEntity tInfo\h
 			EndIf
 		Next
 	EndIf
 	;Debug Times
-	If set_debug_rt Then
-		set_debug_rt_infos$=(MilliSecs()-ct)+" ms Infos ("+cv+"/"+c+")"
+	If setDebugRt Then
+		setDebugRtInfos$=(MilliSecs()-ct)+" ms Infos ("+cv+"/"+c+")"
 	EndIf
 	
 	;Timers
-	If m_section<>Csection_editor Then
+	If mSection<>SECTION_EDITOR Then
 		;Update Timers
-		timer_update()
+		TimerUpdate()
 	EndIf
 	
 	;Parse Scripts
-	parse_all()
+	ParseAll()
 	
 	;Perform Quicksave/Quickload/Autosave/Autoload
-	If in_quicksave>0 Then
-		For Tin_quicksave.Tin_quicksave=Each Tin_quicksave
-			tmp_loadmapcmdmap$=Tin_quicksave\map$
-			Select Tin_quicksave\mode
+	If inQuicksave>0 Then
+		For TInQuicksave.TInQuicksave=Each TInQuicksave
+			tmpLoadmapcmdmap$=TInQuicksave\map$
+			Select TInQuicksave\mode
 				;Quicksave
 				Case 1
-					Delete Tin_quicksave
-					If game_m_loadsave=1 Then
-						save_map(userFolders\saves$+"QUICKSAVE.sav","sav","")
+					Delete TInQuicksave
+					If gameMLoadsave=1 Then
+						SaveMap(userFolders\saves$+"QUICKSAVE.sav","sav","")
 					EndIf
 				;Quickload
 				Case 2
-					Delete Tin_quicksave
+					Delete TInQuicksave
 					If FileType(userFolders\saves$+"QUICKSAVE.sav")=1 Then
-						If game_m_loadsave=1 Then
-							load_map(userFolders\saves$+"QUICKSAVE.sav","")
+						If gameMLoadsave=1 Then
+							LoadMap(userFolders\saves$+"QUICKSAVE.sav","")
 						EndIf
 					EndIf
 				;Autosave
 				Case 3
-					Delete Tin_quicksave
-					If game_m_loadsave=1 Then
-						save_map(userFolders\saves$+"AUTOSAVE.sav","sav","")
-						For Tp.Tp=Each Tp
-							If Tp\typ=-1 Then Delete Tp
+					Delete TInQuicksave
+					If gameMLoadsave=1 Then
+						SaveMap(userFolders\saves$+"AUTOSAVE.sav","sav","")
+						For tp.TP=Each TP
+							If tp\typ=-1 Then Delete tp
 						Next
 					EndIf
 				;Autoload
 				Case 4
-					Delete Tin_quicksave
+					Delete TInQuicksave
 					If FileType(userFolders\saves$+"AUTOSAVE.sav")=1 Then
-						If game_m_loadsave=1 Then
-							load_map(userFolders\saves$+"AUTOSAVE.sav","")
+						If gameMLoadsave=1 Then
+							LoadMap(userFolders\saves$+"AUTOSAVE.sav","")
 						EndIf
 					EndIf
 				;Loadmap
 				Case 5
-					Delete Tin_quicksave
-					load_map(tmp_loadmapcmdmap$,"")
+					Delete TInQuicksave
+					LoadMap(tmpLoadmapcmdmap$,"")
 				;Savemap
 				Case 6
-					If save_map(tmp_loadmapcmdmap$,"map","",Tin_quicksave\skills,Tin_quicksave\items,Tin_quicksave\vars,Tin_quicksave\diary,Tin_quicksave\states,Tin_quicksave\locks)=0 Then
-						parse_error("Failed to save "+tmp_loadmapcmdmap$)
+					If SaveMap(tmpLoadmapcmdmap$,"map","",TInQuicksave\skills,TInQuicksave\items,TInQuicksave\vars,TInQuicksave\diary,TInQuicksave\states,TInQuicksave\locks)=0 Then
+						ParseError("Failed to save "+tmpLoadmapcmdmap$)
 					EndIf
-					For Tp.Tp=Each Tp
-						If Tp\typ=-1 Then Delete Tp
+					For tp.TP=Each TP
+						If tp\typ=-1 Then Delete tp
 					Next
-					Delete Tin_quicksave
+					Delete TInQuicksave
 			End Select
 		Next
-		in_quicksave=0
+		inQuicksave=0
 	EndIf
 	
 	;Debug Times
-	If set_debug_rt Then
-		set_debug_rt_cull$=(MilliSecs()-ccull)+" ms Cull"
+	If setDebugRt Then
+		setDebugRtCull$=(MilliSecs()-ccull)+" ms Cull"
 	EndIf
 End Function
 
 
 ;### Show/hide one object (TCobject) by its region, sway it in the wind; 1 when shown
-Function cull_object(inView)
+Function CullObject(inView)
 	;Hide in regions out of view range (frustum culling is CameraCulling)
 	If inView=0 Then
-		HideEntity TCobject\h
-		If TCobject\ch<>0 Then
-			If Dobject_col(TCobject\typ)<>3 Then HideEntity TCobject\ch
+		HideEntity tcObject\h
+		If tcObject\ch<>0 Then
+			If dObjectCol(tcObject\typ)<>3 Then HideEntity tcObject\ch
 		EndIf
 		Return 0
 	Else
-		ShowEntity TCobject\h
-		If TCobject\ch=0 Then
-			EntityAlpha TCobject\h,TCobject\alpha#
+		ShowEntity tcObject\h
+		If tcObject\ch=0 Then
+			EntityAlpha tcObject\h,tcObject\alpha#
 		Else
-			ShowEntity TCobject\ch
+			ShowEntity tcObject\ch
 		EndIf
 		;Windsway
-		If Dobject_swayspeed#(TCobject\typ)<>0. Then
-			If set_windsway Then
-				Local h=TCobject\h
-				Local angle#=TCobject\windsway#
+		If dObjectSwayspeed#(tcObject\typ)<>0. Then
+			If setWindsway Then
+				Local h=tcObject\h
+				Local angle#=tcObject\windsway#
 				;Faster and further in strong wind (weather.bb)
-				angle#=(angle#+(Dobject_swayspeed#(TCobject\typ)*(0.6+weather\wind)*f#)) Mod 360
-				TCobject\windsway#=angle#
-				RotateEntity h,EntityPitch(h),EntityYaw(h),Sin(angle#)*Dobject_swaypower#(TCobject\typ)*(0.4+1.6*weather\wind)
+				angle#=(angle#+(dObjectSwayspeed#(tcObject\typ)*(0.6+weather\wind)*f#)) Mod 360
+				tcObject\windsway#=angle#
+				RotateEntity h,EntityPitch(h),EntityYaw(h),Sin(angle#)*dObjectSwaypower#(tcObject\typ)*(0.4+1.6*weather\wind)
 			EndIf
 		EndIf
 		Return 1
@@ -241,129 +241,129 @@ Function cull_object(inView)
 End Function
 
 
-Function cull_items()
+Function CullItems()
 	;Items
 	c=0
 	cv=0
 	ct=MilliSecs()
 	;InGame Culling (only the regions in view or simulated; stored items have no region and stay hidden)
-	If m_section<>Csection_editor Then
+	If mSection<>SECTION_EDITOR Then
 		Local cursor.TRegionCursor=RegionCursorListed(REGION_CLASS_ITEM)
 		Local r.TRegion
 		While RegionCursorNext(cursor)
-			Titem.Titem=cursor\item
+			tItem.TItem=cursor\item
 			r=cursor\region
 			c=c+1
 			;Hide in regions out of view range
 			If r\showItems=0 Then
-				HideEntity Titem\h
-				Titem\phy_fall=gt
+				HideEntity tItem\h
+				tItem\phyFall=gt
 			Else
 				cv=cv+1
-				ShowEntity Titem\h
-				If Titem\parent_class=0 Then
+				ShowEntity tItem\h
+				If tItem\parentClass=0 Then
 					;Unstored Items fall (only while shown: hidden entities don't collide)
-					If g_unpaused And r\active Then
-						If Titem\phy_pause<=0 Then
-							item_physics(Titem)
+					If gUnpaused And r\active Then
+						If tItem\phyPause<=0 Then
+							ItemPhysics(tItem)
 							If cursor\item<>Null Then RegionRefreshItem(cursor\item)
 						EndIf
 					EndIf
 				Else
 					;Hanging Item
-					Titem\phy_fall=gt
+					tItem\phyFall=gt
 				EndIf
 			EndIf
 		Wend
 		RegionCursorEnd(cursor)
 	;Editor Culling
 	Else
-		For Titem.Titem=Each Titem
+		For tItem.TItem=Each TItem
 			c=c+1
 			;Update and show only Items which are NOT stored inside
-			If Titem\parent_class=0 Or Titem\parent_mode=Cpm_out Then
+			If tItem\parentClass=0 Or tItem\parentMode=PM_OUT Then
 				cv=cv+1
-				ShowEntity Titem\h
+				ShowEntity tItem\h
 				;Hanging Items
-				If Titem\parent_class<>0 Then Titem\phy_fall=gt
+				If tItem\parentClass<>0 Then tItem\phyFall=gt
 			Else
-				HideEntity Titem\h
-				Titem\phy_fall=gt
+				HideEntity tItem\h
+				tItem\phyFall=gt
 			EndIf
 		Next
 	EndIf
 	;Debug Times
-	If set_debug_rt Then
-		set_debug_rt_items$=(MilliSecs()-ct)+" ms Items ("+cv+"/"+c+")"
+	If setDebugRt Then
+		setDebugRtItems$=(MilliSecs()-ct)+" ms Items ("+cv+"/"+c+")"
 	EndIf
 End Function
 
 
 ;### Let an unstored item fall, swim or hover
-Function item_physics(Titem.Titem)
+Function ItemPhysics(tItem.TItem)
 	;Physics Unpaused
-	If Titem\phy_pause<=0 Then
+	If tItem\phyPause<=0 Then
 	
 		;Fall!
-		par=gt-Titem\phy_fall
-		If par>Cworld_facct Then par=Cworld_facct
-		tot=Cworld_facct
+		par=gt-tItem\phyFall
+		If par>WORLD_FACCT Then par=WORLD_FACCT
+		tot=WORLD_FACCT
 		perc#=Float(Float(par)/Float(tot))
-		swim=Dmat_swim(Ditem_mat(Titem\typ))
+		swim=dMatSwim(dItemMat(tItem\typ))
 		If swim<>0 Then
 			;Swim
 			If swim=1 Then
 				;Position
-				If EntityY(Titem\h)>-1 Then
+				If EntityY(tItem\h)>-1 Then
 					;Fall
-					TranslateEntity Titem\h,0,-(Cworld_g#*f#*(1.5*perc#)),0
-				ElseIf EntityY(Titem\h)<>-1 Then
+					TranslateEntity tItem\h,0,-(WORLD_G#*f#*(1.5*perc#)),0
+				ElseIf EntityY(tItem\h)<>-1 Then
 					;Escalate
-					TranslateEntity Titem\h,0,0.45*f#,0
-					If EntityY(Titem\h)>-1 Then
-						PositionEntity Titem\h,EntityX(Titem\h),-1,EntityZ(Titem\h)
-						Titem\phy_fall=gt
+					TranslateEntity tItem\h,0,0.45*f#,0
+					If EntityY(tItem\h)>-1 Then
+						PositionEntity tItem\h,EntityX(tItem\h),-1,EntityZ(tItem\h)
+						tItem\phyFall=gt
 					EndIf
 				Else
 					;Wooble
-					RotateEntity Titem\h,Sin(in_wa#+(Titem\id*20)),EntityYaw(Titem\h),Cos(in_wa#+(Titem\id*20))
+					RotateEntity tItem\h,Sin(inWa#+(tItem\id*20)),EntityYaw(tItem\h),Cos(inWa#+(tItem\id*20))
 				EndIf
 			;Hover
 			ElseIf swim=2 Then
 				;Position
-				If EntityY(Titem\h)>-1 Then
+				If EntityY(tItem\h)>-1 Then
 					;Fall
-					TranslateEntity Titem\h,0,-(Cworld_g#*f#*(1.5*perc#)),0
+					TranslateEntity tItem\h,0,-(WORLD_G#*f#*(1.5*perc#)),0
 				Else
 					;Hover
-					Titem\phy_fall=gt
+					tItem\phyFall=gt
 					;Wooble
-					RotateEntity Titem\h,Sin(in_wa#+(Titem\id*20)),EntityYaw(Titem\h),Cos(in_wa#+(Titem\id*20))
+					RotateEntity tItem\h,Sin(inWa#+(tItem\id*20)),EntityYaw(tItem\h),Cos(inWa#+(tItem\id*20))
 				EndIf
 			EndIf
 		Else
 			;Just Fall!
-			TranslateEntity Titem\h,0,-(Cworld_g#*f#*(1.5*perc#)),0
+			TranslateEntity tItem\h,0,-(WORLD_G#*f#*(1.5*perc#)),0
 		EndIf
 		
 		;On Ground (prevent Item from falling through the earth)
-		tery#=e_tery(EntityX(Titem\h),EntityZ(Titem\h))
-		If EntityY(Titem\h)<(tery#+3) Then
-			PositionEntity Titem\h,EntityX(Titem\h),tery#+1.,EntityZ(Titem\h)
-			Titem\phy_fall=gt
+		tery#=ETery(EntityX(tItem\h),EntityZ(tItem\h))
+		If EntityY(tItem\h)<(tery#+3) Then
+			PositionEntity tItem\h,EntityX(tItem\h),tery#+1.,EntityZ(tItem\h)
+			tItem\phyFall=gt
 			If swim=0 Then
-				Titem\phy_pause=1
+				tItem\phyPause=1
 			EndIf
 		EndIf
 		
 		;Collisions
-		If EntityCollided(Titem\h,Cworld_col)<>0 Then
-			Titem\phy_fall=gt
+		If EntityCollided(tItem\h,WORLD_COL)<>0 Then
+			tItem\phyFall=gt
 			If swim=0 Then
-				If Titem\phy_pause>=0 Then
-					Titem\phy_pause=1
+				If tItem\phyPause>=0 Then
+					tItem\phyPause=1
 				Else
-					Titem\phy_pause=Titem\phy_pause+1
+					tItem\phyPause=tItem\phyPause+1
 				EndIf
 			EndIf
 		EndIf

@@ -37,8 +37,8 @@ End Function
 
 ;### Apply an origin to drawing and the mouse
 Function UiSetOrigin(x,y)
-	in_mx=in_mx+uiActiveX-x
-	in_my=in_my+uiActiveY-y
+	inMx=inMx+uiActiveX-x
+	inMy=inMy+uiActiveY-y
 	uiActiveX=x
 	uiActiveY=y
 	Origin x,y

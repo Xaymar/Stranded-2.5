@@ -433,7 +433,7 @@ Function TestUDP(result.TTestResult,timer)
 		If info\host=finder And info\port=port Then found=info
 	Next
 	If found<>Null Then
-		Check(result,found\name$="Test server" And found\map$="island" And found\password=1 And found\maxPlayers=NET_MAX_PEERS,"udp: LAN discovery found '"+found\name$+"' at "+found\address$+":"+found\port+", "+found\players+"/"+found\maxPlayers+" players, map "+found\map$)
+		Check(result,found\name$="Test server" And found\map$="island" And found\password=1 And found\maxplayers=NET_MAX_PEERS,"udp: LAN discovery found '"+found\name$+"' at "+found\address$+":"+found\port+", "+found\players+"/"+found\maxplayers+" players, map "+found\map$)
 	Else
 		Check(result,False,"udp: LAN discovery found the server")
 	EndIf
@@ -466,14 +466,14 @@ Function ConnectOnly(port,token$)
 	Next
 	NetHostDestroy(host)
 	FreeTimer(timer)
-	If Left(outcome$,9)<>"connected" Then RuntimeError(outcome$)
+	If left(outcome$,9)<>"connected" Then RuntimeError(outcome$)
 	End
 End Function
 
 Local args$=Trim(CommandLine$())
-If Left(args$,9)="-connect " Then
+If left(args$,9)="-connect " Then
 	args$=Mid(args$,10)
-	ConnectOnly(Int(Left(args$,Instr(args$," ")-1)),Mid(args$,Instr(args$," ")+1))
+	ConnectOnly(Int(left(args$,Instr(args$," ")-1)),Mid(args$,Instr(args$," ")+1))
 EndIf
 
 Local result.TTestResult=New TTestResult

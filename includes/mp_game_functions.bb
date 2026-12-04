@@ -6,11 +6,11 @@
 
 
 ;### Check Name and Return Valid Name
-Function mp_checkname$(name$,checkexistence=1)
+Function MpCheckname$(name$,checkexistence=1)
 	Local s,i
 	name$=Trim(name$)
 	If Len(name$)>15 Then
-		name$=Left(name$,15)
+		name$=left(name$,15)
 	EndIf
 	For i=1 To Len(name$)
 		s=Asc(Mid(name$,i,1))
@@ -35,9 +35,9 @@ Function mp_checkname$(name$,checkexistence=1)
 	;Exists?
 	If checkexistence=1 Then
 		Local free=1
-		For Tunit.Tunit=Each Tunit
-			If Tunit\id<100 Then
-				If Tunit\player_name$=name$ Then
+		For tUnit.TUnit=Each TUnit
+			If tUnit\id<100 Then
+				If tUnit\playerName$=name$ Then
 					free=0
 					Exit
 				EndIf
@@ -49,9 +49,9 @@ Function mp_checkname$(name$,checkexistence=1)
 			Local set=0
 			While set=0
 				free=1
-				For Tunit.Tunit=Each Tunit
-					If Tunit\id<100 Then
-						If Tunit\player_name$=name$+"("+i+")" Then
+				For tUnit.TUnit=Each TUnit
+					If tUnit\id<100 Then
+						If tUnit\playerName$=name$+"("+i+")" Then
 							free=0
 							Exit
 						EndIf
@@ -72,11 +72,11 @@ End Function
 
 
 ;### Get a unused Player ID (1-100)
-Function mp_getplayerid()
+Function MpGetplayerid()
 	For i=1 To 100
 		free=1
-		For Tunit.Tunit=Each Tunit
-			If Tunit\id=i Then free=0:Exit
+		For tUnit.TUnit=Each TUnit
+			If tUnit\id=i Then free=0:Exit
 		Next
 		If free=1 Then Return i
 	Next
@@ -85,13 +85,13 @@ End Function
 
 
 ;### Get Player
-Function mp_getplayer(ip,port)
-	For Tunit.Tunit=Each Tunit
-		If Tunit\id<100 Then
-			If Tunit\player_ip=ip Then
-				If Tunit\player_port=port Then
-					TCunit.Tunit=Tunit
-					Return Tunit\id
+Function MpGetplayer(ip,port)
+	For tUnit.TUnit=Each TUnit
+		If tUnit\id<100 Then
+			If tUnit\playerIp=ip Then
+				If tUnit\playerPort=port Then
+					tcUnit.TUnit=tUnit
+					Return tUnit\id
 				EndIf
 			EndIf
 		EndIf
@@ -101,26 +101,26 @@ End Function
 
 
 ;### Handle Joinrequest
-Function mp_server_joinrequest(ip,port,name$,pw$)
+Function MpServerJoinrequest(ip,port,name$,pw$)
 	;Name
-	name$=mp_checkname$(name$,1)
+	name$=MpCheckname$(name$,1)
 	;Check Password
-	If pw$=set_sv_pw$ Or set_sv_pw$="" Then
+	If pw$=setSvPw$ Or setSvPw$="" Then
 		;Check Playerlimit
 		players=0
-		For Tunit.Tunit=Each Tunit
-			If Tunit\id<100 Then
+		For tUnit.TUnit=Each TUnit
+			If tUnit\id<100 Then
 				players=players+1
 			EndIf
 		Next
-		If players<set_sv_playerlimit Then
+		If players<setSvPlayerlimit Then
 			;Accept
 			found=0
 			freeid=2
 			While found=0
 				free=1
-				For Tunit.Tunit=Each Tunit
-					If Tunit\id=freeid Then
+				For tUnit.TUnit=Each TUnit
+					If tUnit\id=freeid Then
 						free=0
 						Exit
 					EndIf
@@ -131,100 +131,100 @@ Function mp_server_joinrequest(ip,port,name$,pw$)
 					freeid=freeid+1
 				EndIf
 			Wend
-			game_playerspawn(freeid,-1)
-			con_unit(freeid)
-			TCunit\player_name$=name$						;Set Player Name
-			TCunit\player_ip=ip								;Set Player IP
-			TCunit\player_port=port							;Set Player Port
+			GamePlayerspawn(freeid,-1)
+			ConUnit(freeid)
+			tcUnit\playerName$=name$						;Set Player Name
+			tcUnit\playerIp=ip								;Set Player IP
+			tcUnit\playerPort=port							;Set Player Port
 			;Send Join Accept
-			udp_send(ip,port,2)
-			udp_w_byte(1)
-			udp_w_tiny(name$)								;Player Name
-			udp_w_byte(freeid)								;Player ID
-			udp_w_int(ip)									;Player IP
-			udp_w_tiny(set_sv_name$)						;Server Name
-			udp_w_tiny(set_sv_map$)							;Server Map
-			udp_w_tiny(map_id$)								;Server Map ID
-			udp_w_int(tmp_spawnid)
+			UdpSend(ip,port,2)
+			UdpWByte(1)
+			UdpWTiny(name$)								;Player Name
+			UdpWByte(freeid)								;Player ID
+			UdpWInt(ip)									;Player IP
+			UdpWTiny(setSvName$)						;Server Name
+			UdpWTiny(setSvMap$)							;Server Map
+			UdpWTiny(mapId$)								;Server Map ID
+			UdpWInt(tmpSpawnid)
 			;Output
-			if_msg(name$+" connected!",Cbmpf_yellow)
+			IfMsg(name$+" connected!",BMPF_YELLOW)
 		Else
 			;Full
-			udp_send(ip,port,2)
-			udp_w_byte(3)
+			UdpSend(ip,port,2)
+			UdpWByte(3)
 		EndIf
 	Else
 		;Wrong Password
-		udp_send(ip,port,2)
-		udp_w_byte(2)
+		UdpSend(ip,port,2)
+		UdpWByte(2)
 	EndIf
 End Function
 
 
 ;### Client Check Map
-Function mp_client_checkmap(map$,mapid$)
-	ownid$=load_map_id("maps\"+map$+".s2")
+Function MpClientCheckmap(map$,serverMapId$)
+	ownid$=LoadMapId("maps\"+map$+".s2")
 	If ownid$="0" Then
 		;Request!
-		udp_send(set_sv_ip,set_sv_port,3)
-		udp_w_byte(2)
-		mp_joinserver=2
+		UdpSend(setSvIp,setSvPort,3)
+		UdpWByte(2)
+		mpJoinserver=2
 	Else
-		If ownid$=mapid$ Then
+		If ownid$=serverMapId$ Then
 			;Ok!
-			mp_joinserver=1
+			mpJoinserver=1
 		Else
 			;Wrong! Map Differs!
-			udp_send(set_sv_ip,set_sv_port,3)
-			udp_w_byte(7)
-			mp_joinserver=3
+			UdpSend(setSvIp,setSvPort,3)
+			UdpWByte(7)
+			mpJoinserver=3
 		EndIf
 	EndIf
 End Function
 
 
 ;### Send Player Data
-Function mp_server_sendplayerdata(ip,port)
+Function MpServerSendplayerdata(ip,port)
 	;Get Player
-	id=mp_getplayer(ip,port)
+	id=MpGetplayer(ip,port)
 	If id<>0 Then
 		;Send Data of other Players to new Player
-		For Tunit.Tunit=Each Tunit
-			If Tunit\id<100 Then
-				If Tunit\id<>id Then
-					udp_send(ip,port,3)
-					udp_w_byte(100)
-					udp_w_tiny(Tunit\player_name$)
-					udp_w_byte(Tunit\id)
-					udp_w_float(EntityX(Tunit\h))
-					udp_w_float(EntityY(Tunit\h))
-					udp_w_float(EntityZ(Tunit\h))
-					udp_w_float(EntityYaw(Tunit\h))
-					udp_w_short(Tunit\player_score)
-					udp_w_short(Tunit\player_deads)
-					udp_w_byte(1)
-					udp_w_short(Tunit\player_ping)
-					con_add("send player data "+TCunit\player_name$+" #"+Tunit\id+" To "+DottedIP(ip)+":"+port)
+		For tUnit.TUnit=Each TUnit
+			If tUnit\id<100 Then
+				If tUnit\id<>id Then
+					UdpSend(ip,port,3)
+					UdpWByte(100)
+					UdpWTiny(tUnit\playerName$)
+					UdpWByte(tUnit\id)
+					UdpWFloat(EntityX(tUnit\h))
+					UdpWFloat(EntityY(tUnit\h))
+					UdpWFloat(EntityZ(tUnit\h))
+					UdpWFloat(EntityYaw(tUnit\h))
+					UdpWShort(tUnit\playerScore)
+					UdpWShort(tUnit\playerDeads)
+					UdpWByte(1)
+					UdpWShort(tUnit\playerPing)
+					ConAdd("send player data "+tcUnit\playerName$+" #"+tUnit\id+" To "+DottedIP(ip)+":"+port)
 				EndIf
 			EndIf
 		Next
 		;Send Data of New Player to other Players
-		For Tunit.Tunit=Each Tunit
-			If Tunit\id<100 Then
-				If Tunit\id<>1 And Tunit\id<>id Then
-					udp_send(Tunit\player_ip,Tunit\player_port,3)
-					udp_w_byte(101)
-					udp_w_tiny(TCunit\player_name$)
-					udp_w_byte(TCunit\id)
-					udp_w_float(EntityX(TCunit\h))
-					udp_w_float(EntityY(TCunit\h))
-					udp_w_float(EntityZ(TCunit\h))
-					udp_w_float(EntityYaw(TCunit\h))
-					udp_w_short(TCunit\player_score)
-					udp_w_short(TCunit\player_deads)
-					udp_w_byte(1)
-					udp_w_short(Tunit\player_ping)
-					con_add("send player data "+TCunit\player_name$+" #"+TCunit\id+" To "+DottedIP(Tunit\player_ip)+":"+Tunit\player_port)
+		For tUnit.TUnit=Each TUnit
+			If tUnit\id<100 Then
+				If tUnit\id<>1 And tUnit\id<>id Then
+					UdpSend(tUnit\playerIp,tUnit\playerPort,3)
+					UdpWByte(101)
+					UdpWTiny(tcUnit\playerName$)
+					UdpWByte(tcUnit\id)
+					UdpWFloat(EntityX(tcUnit\h))
+					UdpWFloat(EntityY(tcUnit\h))
+					UdpWFloat(EntityZ(tcUnit\h))
+					UdpWFloat(EntityYaw(tcUnit\h))
+					UdpWShort(tcUnit\playerScore)
+					UdpWShort(tcUnit\playerDeads)
+					UdpWByte(1)
+					UdpWShort(tUnit\playerPing)
+					ConAdd("send player data "+tcUnit\playerName$+" #"+tcUnit\id+" To "+DottedIP(tUnit\playerIp)+":"+tUnit\playerPort)
 				EndIf
 			EndIf
 		Next
@@ -233,73 +233,73 @@ End Function
 
 
 ;### Get Player Data
-Function mp_getplayerdata(mode)
-	Local name$=udp_r_tiny()
-	Local id=udp_r_byte()
-	Local x#=udp_r_float()
-	Local y#=udp_r_float()
-	Local z#=udp_r_float()
-	Local yaw#=udp_r_float()
-	Local score=udp_r_short()
-	Local deads=udp_r_short()
-	Local dead=udp_r_byte()
-	Local ping=udp_r_short()
-	con_add("get player data "+name$+" #"+id)
+Function MpGetplayerdata(mode)
+	Local name$=UdpRTiny()
+	Local id=UdpRByte()
+	Local x#=UdpRFloat()
+	Local y#=UdpRFloat()
+	Local z#=UdpRFloat()
+	Local yaw#=UdpRFloat()
+	Local score=UdpRShort()
+	Local deads=UdpRShort()
+	Local dead=UdpRByte()
+	Local ping=UdpRShort()
+	ConAdd("get player data "+name$+" #"+id)
 	;Create
-	If con_unit(id)=0 Then
-		set_unit(id,1,x#,z#)
+	If ConUnit(id)=0 Then
+		SetUnit(id,1,x#,z#)
 	EndIf
-	PositionEntity TCunit\h,x#,y#,z#
-	RotateEntity TCunit\h,0,yaw#,0
-	TCunit\player_name$=name$
-	TCunit\player_score=score
-	TCunit\player_deads=deads
-	TCunit\player_ping=ping
+	PositionEntity tcUnit\h,x#,y#,z#
+	RotateEntity tcUnit\h,0,yaw#,0
+	tcUnit\playerName$=name$
+	tcUnit\playerScore=score
+	tcUnit\playerDeads=deads
+	tcUnit\playerPing=ping
 	;Output
 	If mode=101 Then
-		if_msg(name$+" joined the game!",Cbmpf_green)
+		IfMsg(name$+" joined the game!",BMPF_GREEN)
 	EndIf
 End Function
 
 
 ;### Scoreboard
-Function mp_scoreboard()
+Function MpScoreboard()
 	UiWindowBegin()		;In window coordinates (ui_layout.bb)
 	;Window
-	UiDrawImage gfx_win,215,0
-	UiDrawImage gfx_icons,236,5,Cicon_globe
-	UiDrawImage gfx_winbar,215,42
+	UiDrawImage gfxWin,215,0
+	UiDrawImage gfxIcons,236,5,ICON_GLOBE
+	UiDrawImage gfxWinbar,215,42
 	
 	;Name
-	bmpf_txt(236+37,10,set_sv_name$)
+	BmpfTxt(236+37,10,setSvName$)
 	
 	;Adresse
-	bmpf_txt_c(236+37+400,7,DottedIP(set_sv_ip)+":"+set_sv_port,Cbmpf_tiny)
-	bmpf_txt_c(236+37+400,19,set_sv_map$,Cbmpf_tiny)
+	BmpfTxtC(236+37+400,7,DottedIP(setSvIp)+":"+setSvPort,BMPF_TINY)
+	BmpfTxtC(236+37+400,19,setSvMap$,BMPF_TINY)
 	
 	;Infos
-	bmpf_txt(236,63,"Player",Cbmpf_dark)
-	bmpf_txt(236+300,63,"Score",Cbmpf_dark)
-	bmpf_txt(236+370,63,"Deads",Cbmpf_dark)
-	bmpf_txt(236+470,63,"Net",Cbmpf_dark)
+	BmpfTxt(236,63,"Player",BMPF_DARK)
+	BmpfTxt(236+300,63,"Score",BMPF_DARK)
+	BmpfTxt(236+370,63,"Deads",BMPF_DARK)
+	BmpfTxt(236+470,63,"Net",BMPF_DARK)
 	
 	;Players
 	y=63+20
-	For Tunit.Tunit=Each Tunit
-		If Tunit\id<100 Then
+	For tUnit.TUnit=Each TUnit
+		If tUnit\id<100 Then
 			
 			;Name
-			bmpf_txt(236,y,Tunit\player_name)
-			If Tunit\id=1 Then bmpf_txt(236,y+15,"Server",Cbmpf_tiny)
+			BmpfTxt(236,y,tUnit\playerName)
+			If tUnit\id=1 Then BmpfTxt(236,y+15,"Server",BMPF_TINY)
 			
 			;Ping
-			If Tunit\player_ping=0 Then
-				bmpf_txt(236+470,y,"...",Cbmpf_dark)
+			If tUnit\playerPing=0 Then
+				BmpfTxt(236+470,y,"...",BMPF_DARK)
 			Else
-				col=Cbmpf_red
-				If Tunit\player_ping<200 Then col=Cbmpf_yellow
-				If Tunit\player_ping<100 Then col=Cbmpf_green
-				bmpf_txt(236+470,y,Tunit\player_ping,col)
+				col=BMPF_RED
+				If tUnit\playerPing<200 Then col=BMPF_YELLOW
+				If tUnit\playerPing<100 Then col=BMPF_GREEN
+				BmpfTxt(236+470,y,tUnit\playerPing,col)
 			EndIf
 			
 			y=y+40

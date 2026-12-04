@@ -26,7 +26,7 @@
 
 ;############################################ BASIC CONSTS
 
-Const Cversion$="1.0.0.1"
+Const GAME_VERSION$="1.0.0.1"
 
 ;############################################ INCLUDES
 
@@ -56,11 +56,11 @@ Include "includes\weather_fall.bb"			;Rain, hail and snow around the camera, one
 Include "includes\weather_marks.bb"			;Rings, splashes and puddles where the rain lands
 Include "includes\load_setup.bb"			;Load & Setup Graphics, Title, Camera, Random
 Include "includes\load_bmpf.bb"				;Load Bitmapfonts
-bmpf_loadscreen(s$(1),6)
+BmpfLoadscreen(s$(1),6)
 Include "includes\load_media.bb"			;Load Media
-bmpf_loadscreen("Loading Materials",18)
+BmpfLoadscreen("Loading Materials",18)
 Include "includes\load_materials.bb"		;Load Materials
-bmpf_loadscreen(s$(2),19)
+BmpfLoadscreen(s$(2),19)
 Include "includes\load_keynames.bb"			;Load Keynames
 Include "includes\load_states.bb"			;Load States
 Include "includes\load_lightcycle.bb"		;Load Lightcycle
@@ -68,16 +68,16 @@ Include "includes\load_game.bb"				;Load Game
 Include "includes\load_groups.bb"			;Load Groups
 Include "includes\load_icons.bb"			;Render missing Icons
 
-load_progress_get()
-bmpf_loadscreen(s$(3),20)
+LoadProgressGet()
+BmpfLoadscreen(s$(3),20)
 Include "includes\load_objects.bb"
-bmpf_loadscreen(s$(4),60)
+BmpfLoadscreen(s$(4),60)
 Include "includes\load_units.bb"
-bmpf_loadscreen(s$(5),80)
+BmpfLoadscreen(s$(5),80)
 Include "includes\load_items.bb"
-bmpf_loadscreen(s$(6),98)
+BmpfLoadscreen(s$(6),98)
 Include "includes\load_infos.bb"
-load_progress_set()
+LoadProgressSet()
 
 Include "includes\load_combinations.bb"		;Load Combinations
 Include "includes\load_buildings.bb"		;Load Buildings
@@ -178,23 +178,23 @@ Include "includes\prepare.bb"
 
 ;############################################ PREPARE
 
-prepare_cache_viewranges()
+PrepareCacheViewranges()
 
 Global br#=1.0
 If 1=0
 
-For i=0 To Citem_count
+For i=0 To cItemCount
 	br=1
-	If Ditem_icon$(i)<>"" Then brightness(Ditem_icon$(i),0,0,0,br)
+	If dItemIcon$(i)<>"" Then Brightness(dItemIcon$(i),0,0,0,br)
 Next
 
-For i=0 To Cobject_count
+For i=0 To cObjectCount
 	br=1
-	If Dobject_icon$(i)<>"" Then brightness(Dobject_icon$(i),0,0,0,br)
+	If dObjectIcon$(i)<>"" Then Brightness(dObjectIcon$(i),0,0,0,br)
 Next
-For i=0 To Cunit_count
+For i=0 To cUnitCount
 	br=1
-	If Dunit_icon$(i)<>"" Then brightness(Dunit_icon$(i),0,0,0,br)
+	If dUnitIcon$(i)<>"" Then Brightness(dUnitIcon$(i),0,0,0,br)
 Next
 EndIf
 
@@ -203,8 +203,8 @@ EndIf
 ;############################################ START
 
 SimClockStart()
-con_welcome()
-unrealsoftware()
+ConWelcome()
+Unrealsoftware()
 
 
 
@@ -214,50 +214,50 @@ unrealsoftware()
 
 ;############################################ RUNTIME
 
-menu_start()
+MenuStart()
 
 ;Game folder the server process starts in with -inbb (server_process.bb)
 Global serverRootDir$=""
-If set_inbb Then serverRootDir$=set_rootdir$
+If setInbb Then serverRootDir$=setRootdir$
 
-While Not m_performquit
+While Not mPerformquit
 	
 	
 	;Stuff
-	Select m_section
+	Select mSection
 	
-		Case Csection_menu
+		Case SECTION_MENU
 			
 			;Script dialogs (script_dialogs.bb) are shown instead of the menu and the editor
 			If ScriptDialogActive() Then
 				ScriptDialogFrame()
 			Else
-				menu()
+				Menu()
 			EndIf
 	
-		Case Csection_game_sp
+		Case SECTION_GAME_SP
 			
-			game()
+			Game()
 	
-		Case Csection_game_mp
+		Case SECTION_GAME_MP
 		
-			game_mp()
+			GameMp()
 		
-		Case Csection_editor
+		Case SECTION_EDITOR
 			
 			If ScriptDialogActive() Then
 				ScriptDialogFrame()
 			Else
-				editor()
+				Editor()
 			EndIf
 					
 	End Select
 
 
 	;Everywhere
-	ServerSessionUpdate(serverProcess,m_section=Csection_game_sp,set_moddir$,set_debug,serverRootDir$,set_name$)
+	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,setModdir$,setDebug,serverRootDir$,setName$)
 	gframe=gframe+1
-	console()
+	Console()
 	UiFlip
 	
 Wend
@@ -267,6 +267,6 @@ Wend
 ;############################################ SHUTDOWN
 
 ServerProcessStop(serverProcess,True)
-e_clear()
+EClear()
 EndGraphics()
 End

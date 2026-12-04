@@ -109,16 +109,16 @@ End Function
 
 ;### Scale and camera for the screen size in use (also after ApplyDisplayMode)
 Function UiRenderResize()
-	uiScale#=Float(set_scrx)/UI_BASE_WIDTH
-	If Float(set_scry)/UI_BASE_HEIGHT<uiScale Then uiScale=Float(set_scry)/UI_BASE_HEIGHT
+	uiScale#=Float(setScrx)/UI_BASE_WIDTH
+	If Float(setScry)/UI_BASE_HEIGHT<uiScale Then uiScale=Float(setScry)/UI_BASE_HEIGHT
 	If uiScale<1.0 Then uiScale=1.0
-	uiWidth=Int(Float(set_scrx)/uiScale)
-	uiHeight=Int(Float(set_scry)/uiScale)
+	uiWidth=Int(Float(setScrx)/uiScale)
+	uiHeight=Int(Float(setScry)/uiScale)
 	If uiCamera=0 Then Return
 	;Orthographic: as wide as the screen in pixels, so a unit is a pixel of the screen
-	CameraViewport uiCamera,0,0,set_scrx,set_scry
-	CameraZoom uiCamera,2.0*UI_DEPTH_NEAR/Float(set_scrx)
-	PositionEntity uiCanvas,-Float(set_scrx)/2.0,Float(set_scry)/2.0,0
+	CameraViewport uiCamera,0,0,setScrx,setScry
+	CameraZoom uiCamera,2.0*UI_DEPTH_NEAR/Float(setScrx)
+	PositionEntity uiCanvas,-Float(setScrx)/2.0,Float(setScry)/2.0,0
 	;The scale goes into the vertices (UiBuildSurfaces): a scaled canvas loses quads near the edges of the screen
 	Local batch.UiBatch
 	For batch=Each UiBatch
@@ -163,7 +163,7 @@ Function UiImageOf.UiImage(image,block=0)
 	entry\image=image
 	entry\block=block
 	entry\stale=1
-	uiImageSlot(slot)=Handle(entry)
+	uiImageSlot(slot)=handle(entry)
 	Return entry
 End Function
 
@@ -583,7 +583,7 @@ End Function
 ;### Rect, filled or as a frame of one pixel
 Function UiRect(x,y,w,h,solid=1)
 	If uiToScreen=0 Then
-		Rect x,y,w,h,solid
+		rect x,y,w,h,solid
 		Return
 	EndIf
 	If w<=0 Or h<=0 Then Return
@@ -610,7 +610,7 @@ End Function
 ;### Line of one interface pixel from the center of one pixel to the center of the other
 Function UiLine(x0,y0,x1,y1)
 	If uiToScreen=0 Then
-		Line x0,y0,x1,y1
+		line x0,y0,x1,y1
 		Return
 	EndIf
 	Local ax#=Float(x0+uiActiveX)+0.5,ay#=Float(y0+uiActiveY)+0.5
@@ -667,7 +667,7 @@ End Function
 ;### Text with the font in use: a quad per character from an image of all characters, colored by UiColor
 Function UiText(x,y,txt$,centerX=0,centerY=0)
 	If uiToScreen=0 Then
-		Text x,y,txt$,centerX,centerY
+		text x,y,txt$,centerX,centerY
 		Return
 	EndIf
 	If txt$="" Then Return
@@ -717,7 +717,7 @@ Function UiFontOf.UiFont()
 	Cls
 	Color 255,255,255
 	For c=33 To 255
-		Text (c Mod 16)*font\cellW,(c/16)*font\cellH,Chr(c)
+		text (c Mod 16)*font\cellW,(c/16)*font\cellH,Chr(c)
 	Next
 	SetBuffer buffer
 	Color uiColorR,uiColorG,uiColorB

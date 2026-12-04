@@ -6,44 +6,44 @@
 
 
 ;### Pickedheight
-Function pheight#()
-	Return e_tery(in_px#,in_pz#)
+Function Pheight#()
+	Return ETery(inPx#,inPz#)
 End Function
 
 
 ;### Draw Axes
-Function drawaxes(h,size#=20)
+Function Drawaxes(h,size#=20)
 	Local piv=CreatePivot()
 	Local rx#=EntityX(h)
 	Local ry#=EntityY(h)
 	Local rz#=EntityZ(h)
 	CameraProject(cam,rx#,ry#,rz#)
-	Local rx2d=UiProjectedX()
-	Local ry2d=UiProjectedY()
+	Local rx2D=UiProjectedX()
+	Local ry2D=UiProjectedY()
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
 	;Red Pitch
 	UiColor 255,0,0
 	PositionEntity piv,rx#,ry#,rz#
 	MoveEntity piv,size#,0,0
 	CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-	UiLine rx2d,ry2d,UiProjectedX(),UiProjectedY()
+	UiLine rx2D,ry2D,UiProjectedX(),UiProjectedY()
 	;Blue Roll
 	UiColor 0,0,255
 	PositionEntity piv,rx#,ry#,rz#
 	MoveEntity piv,0,0,size#
 	CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-	UiLine rx2d,ry2d,UiProjectedX(),UiProjectedY()
+	UiLine rx2D,ry2D,UiProjectedX(),UiProjectedY()
 	;Green Yaw
 	UiColor 0,255,0
 	PositionEntity piv,rx#,ry#,rz#
 	MoveEntity piv,0,size#,0
 	CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-	UiLine rx2d,ry2d,UiProjectedX(),UiProjectedY()
+	UiLine rx2D,ry2D,UiProjectedX(),UiProjectedY()
 End Function
 
 
 ;### Count Instr
-Function cinstr(txt$,sign$)
+Function Cinstr(txt$,sign$)
 	Local i,l
 	Local c=0
 	l=Len(txt$)
@@ -56,7 +56,7 @@ Function cinstr(txt$,sign$)
 End Function
 
 ;### Split String
-Function split$(txt$, sign$=",",limit=10)
+Function Split$(txt$, sign$=",",limit=10)
 	Local num, p1, p2
 	num=0
 	If limit<=0 Then limit=Len(txt$)
@@ -72,9 +72,9 @@ End Function
 
 
 ;### Play
-Function play(sound)
+Function Play(sound)
 	Local chan=PlaySound(sound)
-	ChannelVolume chan,set_fxvolume#
+	ChannelVolume chan,setFxvolume#
 End Function
 
 
@@ -83,7 +83,7 @@ End Function
 ;Encode by:
 ;- shifting the ascii codes by adding key value
 ;- reversion of the string
-Function code$(txt$,key,mode=0)
+Function Code$(txt$,key,mode=0)
 	Local char,out$
 	;Encode
 	If mode=0 Then
@@ -118,12 +118,12 @@ End Function
 
 
 ;### Dark Backbuffer
-Function darkbuffer()
+Function Darkbuffer()
 	Local x,y,rgb,r,g,b
 	UiSetBuffer FrontBuffer()
 	LockBuffer FrontBuffer()
-	For x=0 To set_scrx-1
-		For y=0 To set_scry-1
+	For x=0 To setScrx-1
+		For y=0 To setScry-1
 			rgb=ReadPixelFast(x,y)
 			r=(rgb And $FF0000)/$10000
 			g=(rgb And $FF00)/$100
@@ -141,21 +141,21 @@ End Function
 
 
 ;### New Trim (because of error with "Umlaute" Ä.Ö.Ü in normal trim functions)
-Function ntrim$(txt$)
-	While Right(txt$,1)=" "
-		txt$=Left(txt$,Len(txt$)-1)
+Function Ntrim$(txt$)
+	While right(txt$,1)=" "
+		txt$=left(txt$,Len(txt$)-1)
 	Wend
 	Return txt$
 End Function
 
 ;### Copy
-Function copy(txt$)
+Function Copy(txt$)
 	If txt$="" Then Return 
 	SetClipboardData txt$
 End Function
 
 ;### Paste
-Function paste$()
+Function Paste$()
 	Local txt$=GetClipboardData$()
 	For i=1 To Len(txt)
 		DebugLog Mid(txt,i,1)+" "+Asc(Mid(txt,i,1))
@@ -164,17 +164,17 @@ Function paste$()
 End Function
 
 ;### Strip Extension
-Function stripext$(txt$)
+Function Stripext$(txt$)
 	p=Instr(txt$,".")
 	If p<>0 Then
-		Return(Left(txt$,p-1))
+		Return(left(txt$,p-1))
 	Else
 		Return(txt$)
 	EndIf
 End Function
 
 ;### Extreme Value (Limit a value to a maximum/minimum value)
-Function extval#(val#,ext#)
+Function Extval#(val#,ext#)
 	If val#>=0 Then
 		If val#>ext# Then
 			Return ext#
@@ -191,7 +191,7 @@ Function extval#(val#,ext#)
 End Function
 
 ;### Extract Path
-Function path$(txt$)
+Function Path$(txt$)
 	txt$=Replace(txt$,"/","\")
 	If Instr(txt$,"\")=0 Then
 		Return txt$
@@ -199,14 +199,14 @@ Function path$(txt$)
 		l=Len(txt$)
 		For i=l To 1 Step -1
 			If Mid(txt$,i,1)="\" Then
-				Return Left(txt$,i)
+				Return left(txt$,i)
 			EndIf
 		Next
 	EndIf
 End Function
 
 ;### Meshline
-Function meshline(x1#,y1#,z1#,x2#,y2#,z2#,thick#=0.3)
+Function Meshline(x1#,y1#,z1#,x2#,y2#,z2#,thick#=0.3)
 	;Start Pivot
 	Local s=CreatePivot()
 	PositionEntity s,x1#,y1#,z1#
@@ -243,7 +243,7 @@ End Function
 
 
 ;### Invertstring
-Function strinv$(txt$)
+Function Strinv$(txt$)
 	l=Len(txt$)
 	nt$=""
 	For i=1 To l
@@ -255,7 +255,7 @@ Function strinv$(txt$)
 End Function
 
 ;### Numsep
-Function numsep$(txt$)
+Function Numsep$(txt$)
 	If Int(txt)>=0 Then
 		l=Len(txt$)
 		If l>3 Then
@@ -299,13 +299,13 @@ Function numsep$(txt$)
 End Function
 
 ;### Distance
-Function dist#(x1#,z1#,x2#,z2#)
+Function Dist#(x1#,z1#,x2#,z2#)
 	Return Sqr((x1#-x2#)^2+(z1#-z2#)^2)
 End Function
 
 ;### Incamrange
-Function incam(x1#,z1#)
-	If Sqr((x1#-EntityX(cam))^2+(z1#-EntityZ(cam))^2) < (500.*set_viewfac#) Then
+Function Incam(x1#,z1#)
+	If Sqr((x1#-EntityX(cam))^2+(z1#-EntityZ(cam))^2) < (500.*setViewfac#) Then
 		Return 1
 	Else
 		Return 0
@@ -314,17 +314,17 @@ End Function
 
 ;### Trim Text
 ;Remove one space on the left/right
-Function trimtext$(txt$)
+Function Trimtext$(txt$)
 	;Left
-	If Left(txt$,1)=Chr(34) Then txt$=Mid(txt$,2,-1)
+	If left(txt$,1)=Chr(34) Then txt$=Mid(txt$,2,-1)
 	;Right
-	If Right(txt$,1)=Chr(34) Then txt$=Left(txt$,Len(txt$)-1)
+	If right(txt$,1)=Chr(34) Then txt$=left(txt$,Len(txt$)-1)
 	;Return
 	Return txt$
 End Function
 
 ;### Zerofill
-Function zerofill$(txt$,fill)
+Function Zerofill$(txt$,fill)
 	While Len(txt$)<fill
 		txt$="0"+txt$
 	Wend
@@ -332,27 +332,27 @@ Function zerofill$(txt$,fill)
 End Function
 
 ;### Map
-Function genmap(size=256)
+Function Genmap(size=256)
 	;Tempvars
-	Local rx=-((ter_size/2)*Cworld_size)
-	Local ry=-((ter_size/2)*Cworld_size)
-	Local fac#=Float(Float(ter_size*Cworld_size)/Float(size-1))
+	Local rx=-((terSize/2)*WORLD_SIZE)
+	Local ry=-((terSize/2)*WORLD_SIZE)
+	Local fac#=Float(Float(terSize*WORLD_SIZE)/Float(size-1))
 
 	;Free
-	If map_mapimage<>0 Then
-		UiFreeImage map_mapimage
-		map_mapimage=0
+	If mapMapimage<>0 Then
+		UiFreeImage mapMapimage
+		mapMapimage=0
 	EndIf
 	
 	;Create
-	map_mapimage=CreateImage(size,size)
-	UiSetBuffer ImageBuffer(map_mapimage)
-	LockBuffer ImageBuffer(map_mapimage)
+	mapMapimage=CreateImage(size,size)
+	UiSetBuffer ImageBuffer(mapMapimage)
+	LockBuffer ImageBuffer(mapMapimage)
 	
 	For x=0 To size-1
 		For y=0 To size-1
 			;Color
-			h#=Float(TerrainY(ter,rx+(x*fac#),0,ry+(y*fac#))/Float(Cworld_height))
+			h#=Float(TerrainY(ter,rx+(x*fac#),0,ry+(y*fac#))/Float(WORLD_HEIGHT))
 			r=118.+(137.*h#)
 			g=105.+(137.*h#)
 			b=52.+(137.*h#)
@@ -379,13 +379,13 @@ Function genmap(size=256)
 		Next
 	Next
 	
-	UnlockBuffer ImageBuffer(map_mapimage)
+	UnlockBuffer ImageBuffer(mapMapimage)
 	UiSetBuffer BackBuffer()
 End Function
 
 
 ;### Get File Name out of a Path (with 1 slash max.!)
-Function getfilename$(path$)
+Function Getfilename$(path$)
 	path$=Replace(path$,"/","\")
 	Local slash=Instr(path$,"\")
 	Local dot
@@ -396,9 +396,9 @@ Function getfilename$(path$)
 	EndIf
 	If dot<>0 Then
 		If slash=0 Then
-			Return Left(path$,dot-1)
+			Return left(path$,dot-1)
 		Else
-			path$=Left(path$,dot-1)
+			path$=left(path$,dot-1)
 			path$=Mid(path$,slash+1,-1)
 			Return path$
 		EndIf
@@ -414,7 +414,7 @@ End Function
 
 ;### Trim exclusive Quote
 ;trim everything in a text besides passages which are quoted
-Function trimexquote$(txt$)
+Function Trimexquote$(txt$)
 	Local l=Len(txt$)
 	Local s$
 	Local quo=0
@@ -441,11 +441,11 @@ End Function
 
 
 ;### Trimspace
-Function trimspace$(txt$)
-	While Left(txt$,1)=" "
+Function Trimspace$(txt$)
+	While left(txt$,1)=" "
 		txt$=Mid(txt$,2,-1)
 	Wend
-	While Right(txt$,1)=" "
+	While right(txt$,1)=" "
 		txt$=Mid(txt$,1,Len(txt$)-1)
 	Wend
 	Return txt$
@@ -453,14 +453,14 @@ End Function
 
 
 ;### In Time between Curren Map Time and Last Map Time Update?
-Function intime(day,hour=0,minute=0)
+Function Intime(day,hour=0,minute=0)
 	check=(day*100*100)+(hour*100)+minute
-	current=(map_day*100*100)+(map_hour*100)+map_minute
-	lastupdate=(map_lday*100*100)+(map_lhour*100)+map_lminute
+	current=(mapDay*100*100)+(mapHour*100)+mapMinute
+	lastUpdate=(mapLday*100*100)+(mapLhour*100)+mapLminute
 	;DebugLog "lastupdate: "+lastupdate
 	;DebugLog "check: "+check
 	;DebugLog "current: "+current
-	If check>=lastupdate Then
+	If check>=lastUpdate Then
 		If check<=current Then
 			Return 1
 		EndIf
@@ -470,18 +470,18 @@ End Function
 
 
 ;### In Time between Curren Map Time and Last Map Time Update (without days)?
-Function indailytime(hour,minute=0)
-	check=(map_day*100*100)+(hour*100)+minute
-	current=(map_day*100*100)+(map_hour*100)+map_minute
-	lastupdate=(map_lday*100*100)+(map_lhour*100)+map_lminute
-	If check>=lastupdate Then
+Function Indailytime(hour,minute=0)
+	check=(mapDay*100*100)+(hour*100)+minute
+	current=(mapDay*100*100)+(mapHour*100)+mapMinute
+	lastUpdate=(mapLday*100*100)+(mapLhour*100)+mapLminute
+	If check>=lastUpdate Then
 		If check<=current Then
 			Return 1
 		EndIf
 	EndIf
-	If map_lday<map_day Then
-		check=(map_lday*100*100)+(hour*100)+minute
-		If check>=lastupdate Then
+	If mapLday<mapDay Then
+		check=(mapLday*100*100)+(hour*100)+minute
+		If check>=lastUpdate Then
 			If check<=current Then
 				Return 1
 			EndIf
@@ -492,7 +492,7 @@ End Function
 
 
 ;### Y Rect
-Function drawy(img,x,y,h)
+Function Drawy(img,x,y,h)
 	xsize=ImageWidth(img)
 	ysize=ImageHeight(img)
 	pos=y
@@ -507,7 +507,7 @@ Function drawy(img,x,y,h)
 End Function
 
 ;### Align Pitch to Ground
-Function groundpitch#(h,dist#=100)
+Function Groundpitch#(h,dist#=100)
 	;Cache
 	Local rx#=EntityX(h)
 	Local ry#=EntityY(h)
@@ -520,12 +520,12 @@ Function groundpitch#(h,dist#=100)
 	PositionEntity p1,rx#,ry#,rz#
 	RotateEntity p1,0,ryaw#,0
 	MoveEntity p1,0,0,dist#
-	PositionEntity p2,EntityX(p1),e_tery(EntityX(p1),EntityZ(p1)),EntityZ(p1)
+	PositionEntity p2,EntityX(p1),ETery(EntityX(p1),EntityZ(p1)),EntityZ(p1)
 	;Position Pivot 2
 	PositionEntity p2,rx#,ry#,rz#
 	RotateEntity p2,0,ryaw#,0
 	MoveEntity p2,0,0,-dist#
-	PositionEntity p2,EntityX(p2),e_tery(EntityX(p2),EntityZ(p2)),EntityZ(p2)
+	PositionEntity p2,EntityX(p2),ETery(EntityX(p2),EntityZ(p2)),EntityZ(p2)
 	;Get Pitch
 	PointEntity p2,p1
 	pitch#=EntityPitch(p2)
@@ -540,8 +540,8 @@ Function groundpitch#(h,dist#=100)
 End Function
 
 
-Function brightness(file$,mr,mg,mb,c#)
-	img=LoadImage(image_path$(file$))
+Function Brightness(file$,mr,mg,mb,c#)
+	img=LoadImage(ImagePath$(file$))
 	Local w,h
 	Local r,g,b
 	Local x,y
@@ -578,13 +578,13 @@ Function brightness(file$,mr,mg,mb,c#)
 	x=WaitKey()
 	If x=43 Then
 		br=br+0.1
-		brightness(file$,0,0,0,br)
+		Brightness(file$,0,0,0,br)
 		UiFreeImage img
 		Return
 	EndIf
 	If x=45 Then
 		br=br-0.1
-		brightness(file$,0,0,0,br)
+		Brightness(file$,0,0,0,br)
 	    UiFreeImage img
 		Return
 	EndIf
@@ -593,7 +593,7 @@ Function brightness(file$,mr,mg,mb,c#)
 End Function
 
 
-Function viewline(x1#,y1#,z1#,x2#,y2#,z2#)
+Function Viewline(x1#,y1#,z1#,x2#,y2#,z2#)
 	Local p1=CreateCube()
 	PositionEntity p1,x1#,y1#,z1#
 	EntityPickMode p1,2,1
@@ -607,135 +607,135 @@ Function viewline(x1#,y1#,z1#,x2#,y2#,z2#)
 End Function
 
 
-Function cachedata(free=1,ot_skills=0,ot_items=0,ot_vars=0,ot_diary=0,ot_states=0,ot_locks=0)
+Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otLocks=0)
 	;Free Old Caches
 	If free=1 Then
-		For Txc.Txc=Each Txc
-			Delete Txc
+		For TXc.TXc=Each TXc
+			Delete TXc
 		Next
 	EndIf
 	;Cache Player Skills?
-	If ot_skills Then
-		For Tx.Tx=Each Tx
-			If Tx\mode=5 Then
-				Txc.Txc=New Txc
-				Txc\typ=Tx\typ
-				Txc\parent_class=Tx\parent_class
-				Txc\parent_id=Tx\parent_id
-				Txc\mode=Tx\mode
-				Txc\key$=Tx\key$
-				Txc\value$=Tx\value$
-				Txc\stuff$=Tx\stuff$
+	If otSkills Then
+		For tx.TX=Each TX
+			If tx\mode=5 Then
+				TXc.TXc=New TXc
+				TXc\typ=tx\typ
+				TXc\parentClass=tx\parentClass
+				TXc\parentId=tx\parentId
+				TXc\mode=tx\mode
+				TXc\key$=tx\key$
+				TXc\value$=tx\value$
+				TXc\stuff$=tx\stuff$
 			EndIf
 		Next
 	EndIf
 	;Cache Player Items?
-	If ot_items Then
+	If otItems Then
 		;Items
-		For Titem.Titem=Each Titem
-			If Titem\parent_class=Cclass_unit Then
-				If Titem\parent_id=g_player Then
-					Txc.Txc=New Txc
-					Txc\mode=7
-					Txc\typ=Titem\typ
-					Txc\value$=Titem\count
+		For tItem.TItem=Each TItem
+			If tItem\parentClass=CLASS_UNIT Then
+				If tItem\parentId=gPlayer Then
+					TXc.TXc=New TXc
+					TXc\mode=7
+					TXc\typ=tItem\typ
+					TXc\value$=tItem\count
 				EndIf
 			EndIf
 		Next
 		;Quickslot
 		For i=0 To 9
-			Txc.Txc=New Txc
-			Txc\typ=i
-			Txc\mode=8
-			Txc\value$=in_quickslot(i)
+			TXc.TXc=New TXc
+			TXc\typ=i
+			TXc\mode=8
+			TXc\value$=inQuickslot(i)
 		Next
 		;Weapon and Ammo
-		If Handle(g_cplayer) Then
+		If handle(gCplayer) Then
 			;Weapon
-			Txc.Txc=New Txc
-			Txc\typ=10
-			Txc\mode=8
-			Txc\value$=g_cplayer\player_weapon
+			TXc.TXc=New TXc
+			TXc\typ=10
+			TXc\mode=8
+			TXc\value$=gCplayer\playerWeapon
 			;Ammo
-			Txc.Txc=New Txc
-			Txc\typ=11
-			Txc\mode=8
-			Txc\value$=g_cplayer\player_ammo
+			TXc.TXc=New TXc
+			TXc\typ=11
+			TXc\mode=8
+			TXc\value$=gCplayer\playerAmmo
 		EndIf
 	EndIf
 	;Cache Global Vars?
-	If ot_vars Then
-		For Tx.Tx=Each Tx
-			If Tx\mode=1 Then
-				Txc.Txc=New Txc
-				Txc\typ=Tx\typ
-				Txc\parent_class=Tx\parent_class
-				Txc\parent_id=Tx\parent_id
-				Txc\mode=Tx\mode
-				Txc\key$=Tx\key$
-				Txc\value$=Tx\value$
-				Txc\stuff$=Tx\stuff$
+	If otVars Then
+		For tx.TX=Each TX
+			If tx\mode=1 Then
+				TXc.TXc=New TXc
+				TXc\typ=tx\typ
+				TXc\parentClass=tx\parentClass
+				TXc\parentId=tx\parentId
+				TXc\mode=tx\mode
+				TXc\key$=tx\key$
+				TXc\value$=tx\value$
+				TXc\stuff$=tx\stuff$
 			EndIf
 		Next
 	EndIf
 	;Cache Diary Entries?
-	If ot_diary Then
-		For Tx.Tx=Each Tx
-			If Tx\mode=2 Then
-				Txc.Txc=New Txc
-				Txc\typ=Tx\typ
-				Txc\parent_class=Tx\parent_class
-				Txc\parent_id=Tx\parent_id
-				Txc\mode=Tx\mode
-				Txc\key$=Tx\key$
-				Txc\value$=Tx\value$
-				Txc\stuff$=Tx\stuff$
+	If otDiary Then
+		For tx.TX=Each TX
+			If tx\mode=2 Then
+				TXc.TXc=New TXc
+				TXc\typ=tx\typ
+				TXc\parentClass=tx\parentClass
+				TXc\parentId=tx\parentId
+				TXc\mode=tx\mode
+				TXc\key$=tx\key$
+				TXc\value$=tx\value$
+				TXc\stuff$=tx\stuff$
 			EndIf
 		Next
 	EndIf
 	;Cache Player States
-	If ot_states Then
-		For Tstate.Tstate=Each Tstate
-			If Tstate\parent_class=Cclass_unit Then
-				If Tstate\parent_id=g_player Then
-					Txc.Txc=New Txc
-					Txc\mode=9
-					Txc\typ=Tstate\typ
-					Txc\parent_class=Tstate\parent_class
-					Txc\parent_id=Tstate\parent_id
-					Txc\stuff$=Tstate\x#+Chr$(191)+Tstate\y#+Chr$(191)+Tstate\z#
-					Txc\stuff$=Txc\stuff$+Chr$(191)+Tstate\fx#+Chr$(191)+Tstate\fy#+Chr$(191)+Tstate\fz#
-					Txc\stuff$=Txc\stuff$+Chr$(191)+Tstate\value+Chr$(191)+Tstate\value_f#+Chr$(191)+Tstate\value_s$
-					Txc\stuff$=Txc\stuff$+Chr$(191)+Tstate\r+Chr$(191)+Tstate\g+Chr$(191)+Tstate\b
+	If otStates Then
+		For TState.TState=Each TState
+			If TState\parentClass=CLASS_UNIT Then
+				If TState\parentId=gPlayer Then
+					TXc.TXc=New TXc
+					TXc\mode=9
+					TXc\typ=TState\typ
+					TXc\parentClass=TState\parentClass
+					TXc\parentId=TState\parentId
+					TXc\stuff$=TState\x#+Chr$(191)+TState\y#+Chr$(191)+TState\z#
+					TXc\stuff$=TXc\stuff$+Chr$(191)+TState\fx#+Chr$(191)+TState\fy#+Chr$(191)+TState\fz#
+					TXc\stuff$=TXc\stuff$+Chr$(191)+TState\value+Chr$(191)+TState\valueF#+Chr$(191)+TState\valueS$
+					TXc\stuff$=TXc\stuff$+Chr$(191)+TState\r+Chr$(191)+TState\g+Chr$(191)+TState\b
 				EndIf
 			EndIf
 		Next
 	EndIf
 	;Cache Buildlocks
-	If ot_locks Then
-		For Tx.Tx=Each Tx
-			If Tx\mode=3 Then
-				Txc.Txc=New Txc
-				Txc\typ=Tx\typ
-				Txc\parent_class=Tx\parent_class
-				Txc\parent_id=Tx\parent_id
-				Txc\mode=Tx\mode
-				Txc\key$=Tx\key$
-				Txc\value$=Tx\value$
-				Txc\stuff$=Tx\stuff$
+	If otLocks Then
+		For tx.TX=Each TX
+			If tx\mode=3 Then
+				TXc.TXc=New TXc
+				TXc\typ=tx\typ
+				TXc\parentClass=tx\parentClass
+				TXc\parentId=tx\parentId
+				TXc\mode=tx\mode
+				TXc\key$=tx\key$
+				TXc\value$=tx\value$
+				TXc\stuff$=tx\stuff$
 			EndIf
 		Next
 	EndIf
 End Function
 
 
-Function reppart$(txt$,otxt$,start,ntxt$)
+Function Reppart$(txt$,otxt$,start,ntxt$)
 	Local lt$,rt$
 	;Left Part
 	If start<=1 Then
 		lt$=""
 	Else
-		lt$=Left(txt$,start-1)
+		lt$=left(txt$,start-1)
 	EndIf
 	;Right Part
 	If (start+Len(otxt$)-1)>=Len(txt$) Then
@@ -748,10 +748,10 @@ Function reppart$(txt$,otxt$,start,ntxt$)
 End Function
 
 
-Function screenshot(out=1)
+Function Screenshot(out=1)
 	Local id=1
 	Repeat
-		name$=userFolders\screenshots$+"screen_"+zerofill$(id,5)+".png"
+		name$=userFolders\screenshots$+"screen_"+Zerofill$(id,5)+".png"
 		If FileType(name$)=0 Then
 			SaveBuffer(BackBuffer(),name$)
 			Exit
@@ -760,6 +760,6 @@ Function screenshot(out=1)
 		EndIf
 	Forever
 	If out=1 Then
-		if_msg("< screenshot saved as '"+name$+"' >",Cbmpf_yellow)
+		IfMsg("< screenshot saved as '"+name$+"' >",BMPF_YELLOW)
 	EndIf
 End Function

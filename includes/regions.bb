@@ -37,10 +37,10 @@ Const REGION_CURSOR_LISTED=1				;Regions that cull() visits this frame (active o
 Type TRegion
 	Field index								;Index in regionGrid
 	Field gridX,gridZ						;Position in the grid (0 To REGION_GRID_WIDTH-1)
-	Field firstObject.Tobject				;Entities filed in this region (linked through rgnNext/rgnPrev)
-	Field firstUnit.Tunit
-	Field firstItem.Titem
-	Field firstInfo.Tinfo
+	Field firstObject.TObject				;Entities filed in this region (linked through rgnNext/rgnPrev)
+	Field firstUnit.TUnit
+	Field firstItem.TItem
+	Field firstInfo.TInfo
 	Field objectCount,unitCount,itemCount,infoCount
 	Field active							;Simulated this frame
 	Field showObjects,showUnits,showItems	;In view range of the camera this frame, per class
@@ -59,14 +59,14 @@ Type TRegionCursor
 	Field gridX,gridZ						;Next region to visit (box mode)
 	Field region.TRegion					;Region of the current entity
 	Field nextRegion.TRegion				;Next region to visit (listed mode)
-	Field object.Tobject					;Current entity (Null when it was freed)
-	Field unit.Tunit
-	Field item.Titem
-	Field info.Tinfo
-	Field nextObject.Tobject				;Entity after the current one
-	Field nextUnit.Tunit
-	Field nextItem.Titem
-	Field nextInfo.Tinfo
+	Field object.TObject					;Current entity (Null when it was freed)
+	Field unit.TUnit
+	Field item.TItem
+	Field info.TInfo
+	Field nextObject.TObject				;Entity after the current one
+	Field nextUnit.TUnit
+	Field nextItem.TItem
+	Field nextInfo.TInfo
 	Field below.TRegionCursor				;Cursor that was open when this one began
 	Field open								;Is on the stack of open cursors
 End Type
@@ -78,10 +78,10 @@ Type TRegionWorld
 	Field listedCount,activeCount
 	Field viewObjects#,viewUnits#,viewItems#	;Largest view range of each class (units)
 	Field topCursor.TRegionCursor			;Open cursors, newest first
-	Field sweepObject.Tobject				;Next entity the sweep checks
-	Field sweepUnit.Tunit
-	Field sweepItem.Titem
-	Field sweepInfo.Tinfo
+	Field sweepObject.TObject				;Next entity the sweep checks
+	Field sweepUnit.TUnit
+	Field sweepItem.TItem
+	Field sweepInfo.TInfo
 	Field queryCandidates,queryHits			;Statistics of range queries (debug)
 End Type
 
@@ -144,9 +144,9 @@ End Function
 
 
 ;### View ranges of the classes (largest fade distance, see prepare_cache_viewranges)
-Function RegionsSetViewRanges(objects#,units#,items#)
+Function RegionsSetViewRanges(objects#,UNITS#,items#)
 	regionWorld\viewObjects#=objects#
-	regionWorld\viewUnits#=units#
+	regionWorld\viewUnits#=UNITS#
 	regionWorld\viewItems#=items#
 End Function
 
@@ -196,7 +196,7 @@ End Function
 ;############################################ Registry: Objects
 
 ;### File an object in the region it stands in (also after it moved)
-Function RegionRefreshObject(o.Tobject)
+Function RegionRefreshObject(o.TObject)
 	If o=Null Then Return
 	If o\h=0 Then Return
 	Local x#=EntityX(o\h,True),y#=EntityY(o\h,True),z#=EntityZ(o\h,True)
@@ -220,7 +220,7 @@ Function RegionRefreshObject(o.Tobject)
 End Function
 
 ;### Take an object out of its region (freeing=1 when it is about to be deleted)
-Function RegionDetachObject(o.Tobject,freeing=1)
+Function RegionDetachObject(o.TObject,freeing=1)
 	Local c.TRegionCursor
 	If o=Null Then Return
 	If freeing Then
@@ -252,7 +252,7 @@ End Function
 
 ;############################################ Registry: Units
 
-Function RegionRefreshUnit(u.Tunit)
+Function RegionRefreshUnit(u.TUnit)
 	If u=Null Then Return
 	If u\h=0 Then Return
 	Local x#=EntityX(u\h,True),y#=EntityY(u\h,True),z#=EntityZ(u\h,True)
@@ -269,12 +269,12 @@ Function RegionRefreshUnit(u.Tunit)
 	r\unitCount=r\unitCount+1
 	If regionWorld\ready Then
 		If r\showUnits=0 Then
-			If u\id<>g_player Then HideEntity u\h
+			If u\id<>gPlayer Then HideEntity u\h
 		EndIf
 	EndIf
 End Function
 
-Function RegionDetachUnit(u.Tunit,freeing=1)
+Function RegionDetachUnit(u.TUnit,freeing=1)
 	Local c.TRegionCursor
 	If u=Null Then Return
 	If freeing Then
@@ -307,13 +307,13 @@ End Function
 ;Items stored inside of something (Cpm_in) have no region.
 
 ;### Item in the world?
-Function RegionItemInWorld(i.Titem)
-	If i\parent_class=0 Then Return 1
-	If i\parent_mode=Cpm_out Then Return 1
+Function RegionItemInWorld(i.TItem)
+	If i\parentClass=0 Then Return 1
+	If i\parentMode=PM_OUT Then Return 1
 	Return 0
 End Function
 
-Function RegionRefreshItem(i.Titem)
+Function RegionRefreshItem(i.TItem)
 	If i=Null Then Return
 	If i\h=0 Then Return
 	If RegionItemInWorld(i)=0 Then
@@ -321,7 +321,7 @@ Function RegionRefreshItem(i.Titem)
 		If i\rgn<>Null Then
 			RegionDetachItem(i,0)
 			HideEntity i\h
-			i\phy_fall=gt
+			i\phyFall=gt
 		EndIf
 		Return
 	EndIf
@@ -340,12 +340,12 @@ Function RegionRefreshItem(i.Titem)
 	If regionWorld\ready Then
 		If r\showItems=0 Then
 			HideEntity i\h
-			i\phy_fall=gt
+			i\phyFall=gt
 		EndIf
 	EndIf
 End Function
 
-Function RegionDetachItem(i.Titem,freeing=1)
+Function RegionDetachItem(i.TItem,freeing=1)
 	Local c.TRegionCursor
 	If i=Null Then Return
 	If freeing Then
@@ -375,7 +375,7 @@ End Function
 
 ;############################################ Registry: Infos
 
-Function RegionRefreshInfo(n.Tinfo)
+Function RegionRefreshInfo(n.TInfo)
 	If n=Null Then Return
 	If n\h=0 Then Return
 	Local x#=EntityX(n\h,True),y#=EntityY(n\h,True),z#=EntityZ(n\h,True)
@@ -392,7 +392,7 @@ Function RegionRefreshInfo(n.Tinfo)
 	r\infoCount=r\infoCount+1
 End Function
 
-Function RegionDetachInfo(n.Tinfo,freeing=1)
+Function RegionDetachInfo(n.TInfo,freeing=1)
 	Local c.TRegionCursor
 	If n=Null Then Return
 	If freeing Then
@@ -422,22 +422,22 @@ End Function
 
 ;### File one entity again, by class and id (does not change TCobject/TCunit/TCitem/TCinfo)
 Function RegionRefreshById(class,id)
-	Local o.Tobject,u.Tunit,i.Titem,n.Tinfo
+	Local o.TObject,u.TUnit,i.TItem,n.TInfo
 	Select class
-		Case Cclass_object
-			For o=Each Tobject
+		Case CLASS_OBJECT
+			For o=Each TObject
 				If o\id=id Then RegionRefreshObject(o):Return
 			Next
-		Case Cclass_unit
-			For u=Each Tunit
+		Case CLASS_UNIT
+			For u=Each TUnit
 				If u\id=id Then RegionRefreshUnit(u):Return
 			Next
-		Case Cclass_item
-			For i=Each Titem
+		Case CLASS_ITEM
+			For i=Each TItem
 				If i\id=id Then RegionRefreshItem(i):Return
 			Next
-		Case Cclass_info
-			For n=Each Tinfo
+		Case CLASS_INFO
+			For n=Each TInfo
 				If n\id=id Then RegionRefreshInfo(n):Return
 			Next
 	End Select
@@ -446,17 +446,17 @@ End Function
 
 ;### File everything again (after loading a map, and every frame in the editor)
 Function RegionsRefreshAll()
-	Local o.Tobject,u.Tunit,i.Titem,n.Tinfo
-	For o=Each Tobject
+	Local o.TObject,u.TUnit,i.TItem,n.TInfo
+	For o=Each TObject
 		RegionRefreshObject(o)
 	Next
-	For u=Each Tunit
+	For u=Each TUnit
 		RegionRefreshUnit(u)
 	Next
-	For i=Each Titem
+	For i=Each TItem
 		RegionRefreshItem(i)
 	Next
-	For n=Each Tinfo
+	For n=Each TInfo
 		RegionRefreshInfo(n)
 	Next
 End Function
@@ -468,25 +468,25 @@ End Function
 Function RegionSweep()
 	Local k
 	For k=1 To REGION_SWEEP_PER_FRAME
-		If regionWorld\sweepObject=Null Then regionWorld\sweepObject=First Tobject
+		If regionWorld\sweepObject=Null Then regionWorld\sweepObject=First TObject
 		If regionWorld\sweepObject=Null Then Exit
 		RegionRefreshObject(regionWorld\sweepObject)
 		regionWorld\sweepObject=After regionWorld\sweepObject
 	Next
 	For k=1 To REGION_SWEEP_PER_FRAME
-		If regionWorld\sweepUnit=Null Then regionWorld\sweepUnit=First Tunit
+		If regionWorld\sweepUnit=Null Then regionWorld\sweepUnit=First TUnit
 		If regionWorld\sweepUnit=Null Then Exit
 		RegionRefreshUnit(regionWorld\sweepUnit)
 		regionWorld\sweepUnit=After regionWorld\sweepUnit
 	Next
 	For k=1 To REGION_SWEEP_PER_FRAME
-		If regionWorld\sweepItem=Null Then regionWorld\sweepItem=First Titem
+		If regionWorld\sweepItem=Null Then regionWorld\sweepItem=First TItem
 		If regionWorld\sweepItem=Null Then Exit
 		RegionRefreshItem(regionWorld\sweepItem)
 		regionWorld\sweepItem=After regionWorld\sweepItem
 	Next
 	For k=1 To REGION_SWEEP_PER_FRAME
-		If regionWorld\sweepInfo=Null Then regionWorld\sweepInfo=First Tinfo
+		If regionWorld\sweepInfo=Null Then regionWorld\sweepInfo=First TInfo
 		If regionWorld\sweepInfo=Null Then Exit
 		RegionRefreshInfo(regionWorld\sweepInfo)
 		regionWorld\sweepInfo=After regionWorld\sweepInfo
@@ -497,7 +497,7 @@ End Function
 ;############################################ Active and visible regions
 
 ;### Mark the regions in a square around a position
-Function RegionsMark(x#,z#,range#,active,objects,units,items)
+Function RegionsMark(x#,z#,range#,active,objects,UNITS,items)
 	Local gridX,gridZ,r.TRegion
 	Local x0=RegionGridCoord(x#-range#),x1=RegionGridCoord(x#+range#)
 	Local z0=RegionGridCoord(z#-range#),z1=RegionGridCoord(z#+range#)
@@ -515,7 +515,7 @@ Function RegionsMark(x#,z#,range#,active,objects,units,items)
 			EndIf
 			If active Then r\markActive=1
 			If objects Then r\markObjects=1
-			If units Then r\markUnits=1
+			If UNITS Then r\markUnits=1
 			If items Then r\markItems=1
 		Next
 	Next
@@ -524,12 +524,12 @@ End Function
 ;### Work out which regions are simulated and which are in view this frame
 ;Simulation follows the players, presentation follows the camera.
 Function RegionsUpdate()
-	Local r.TRegion,nextR.TRegion,oldFirst.TRegion,u.Tunit
-	Local camX#=EntityX(cam,True),camZ#=EntityZ(cam,True)
+	Local r.TRegion,nextR.TRegion,oldFirst.TRegion,u.TUnit
+	Local camx#=EntityX(cam,True),camz#=EntityZ(cam,True)
 
 	RegionCursorsReset()
 	RegionSweep()
-	If g_cplayer<>Null Then RegionRefreshUnit(g_cplayer)
+	If gCplayer<>Null Then RegionRefreshUnit(gCplayer)
 
 	regionWorld\frame=regionWorld\frame+1
 	oldFirst=regionWorld\firstListed
@@ -537,13 +537,13 @@ Function RegionsUpdate()
 
 	;Players
 	Local centers=0
-	If m_section=Csection_game_sp Then
-		If g_cplayer<>Null Then
-			RegionsMark(EntityX(g_cplayer\h,True),EntityZ(g_cplayer\h,True),REGION_SIM_RANGE,1,0,0,0)
+	If mSection=SECTION_GAME_SP Then
+		If gCplayer<>Null Then
+			RegionsMark(EntityX(gCplayer\h,True),EntityZ(gCplayer\h,True),REGION_SIM_RANGE,1,0,0,0)
 			centers=1
 		EndIf
-	ElseIf m_section=Csection_game_mp Then
-		For u=Each Tunit
+	ElseIf mSection=SECTION_GAME_MP Then
+		For u=Each TUnit
 			If u\id<100 Then
 				RegionsMark(EntityX(u\h,True),EntityZ(u\h,True),REGION_SIM_RANGE,1,0,0,0)
 				centers=centers+1
@@ -551,12 +551,12 @@ Function RegionsUpdate()
 		Next
 	EndIf
 	;No player (the menu's background map): the world around the camera lives
-	If centers=0 Then RegionsMark(camX#,camZ#,REGION_SIM_RANGE,1,0,0,0)
+	If centers=0 Then RegionsMark(camx#,camz#,REGION_SIM_RANGE,1,0,0,0)
 
 	;Camera
-	RegionsMark(camX#,camZ#,regionWorld\viewObjects#,0,1,0,0)
-	RegionsMark(camX#,camZ#,regionWorld\viewUnits#,0,0,1,0)
-	RegionsMark(camX#,camZ#,regionWorld\viewItems#,0,0,0,1)
+	RegionsMark(camx#,camz#,regionWorld\viewObjects#,0,1,0,0)
+	RegionsMark(camx#,camz#,regionWorld\viewUnits#,0,0,1,0)
+	RegionsMark(camx#,camz#,regionWorld\viewItems#,0,0,0,1)
 
 	;Regions that dropped out of the list entirely
 	r=oldFirst
@@ -589,7 +589,7 @@ End Function
 
 ;### Take over the marks of this frame and handle the changes
 Function RegionApplyMarks(r.TRegion)
-	Local o.Tobject,u.Tunit,i.Titem
+	Local o.TObject,u.TUnit,i.TItem
 	;Simulation
 	If r\markActive<>r\active Then
 		If r\markActive Then
@@ -605,7 +605,7 @@ Function RegionApplyMarks(r.TRegion)
 		While o<>Null
 			HideEntity o\h
 			If o\ch<>0 Then
-				If Dobject_col(o\typ)<>3 Then HideEntity o\ch
+				If dObjectCol(o\typ)<>3 Then HideEntity o\ch
 			EndIf
 			o=o\rgnNext
 		Wend
@@ -613,7 +613,7 @@ Function RegionApplyMarks(r.TRegion)
 	If r\showUnits=1 And r\markUnits=0 Then
 		u=r\firstUnit
 		While u<>Null
-			If u\id<>g_player Then HideEntity u\h
+			If u\id<>gPlayer Then HideEntity u\h
 			u=u\rgnNext
 		Wend
 	EndIf
@@ -621,7 +621,7 @@ Function RegionApplyMarks(r.TRegion)
 		i=r\firstItem
 		While i<>Null
 			HideEntity i\h
-			i\phy_fall=gt
+			i\phyFall=gt
 			i=i\rgnNext
 		Wend
 	EndIf
@@ -634,16 +634,16 @@ End Function
 ;Nothing in it ran while it was dormant (gt-r\dormantSince ms of game time). Reset the clocks that would otherwise
 ;turn the gap into one huge step. Coarse catch-up (growth, healing, states) goes here.
 Function RegionWake(r.TRegion)
-	Local u.Tunit,i.Titem
+	Local u.TUnit,i.TItem
 	u=r\firstUnit
 	While u<>Null
-		u\phy_fall=gt
-		u\phy_ft=gt
+		u\phyFall=gt
+		u\phyFt=gt
 		u=u\rgnNext
 	Wend
 	i=r\firstItem
 	While i<>Null
-		i\phy_fall=gt
+		i\phyFall=gt
 		i=i\rgnNext
 	Wend
 End Function

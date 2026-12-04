@@ -6,25 +6,25 @@
 
 
 ;### LOAD MAP
-Function load_map(path$,pw$)
-	map_id$="0"
-	If FileType(path$)=1 Then map_id$=FileSize(path$)
+Function LoadMap(path$,pw$)
+	mapId$="0"
+	If FileType(path$)=1 Then mapId$=FileSize(path$)
 	Local stream=ReadFile(path$)
-	If stream=0 Then con_add("Unable to load Map "+path$,Cbmpf_red):Return 0
-	e_clear()
-	tmp_loading=1
+	If stream=0 Then ConAdd("Unable to load Map "+path$,BMPF_RED):Return 0
+	EClear()
+	tmpLoading=1
 	
 	;### Headers
 	
 	;Main Header
-	bmpf_loadscreen(s$(21),10)
+	BmpfLoadscreen(s$(21),10)
 	in$=ReadLine(stream)
-	If Left(in$,15)<>"### Stranded II" Then RuntimeError("Invalid Map! (Invalid Header)")
+	If left(in$,15)<>"### Stranded II" Then RuntimeError("Invalid Map! (Invalid Header)")
 	ReadLine(stream)							;Version
-	map_id$=map_id$+ReadLine(stream)			;Date
-	map_id$=map_id$+ReadLine(stream)			;Time
+	mapId$=mapId$+ReadLine(stream)			;Date
+	mapId$=mapId$+ReadLine(stream)			;Time
 	Local f$=ReadLine(stream)					;Format
-	map_mode$=ReadLine(stream)					;Mode
+	mapMode$=ReadLine(stream)					;Mode
 	
 	;Type Format
 	Local tfobject=0
@@ -44,10 +44,10 @@ Function load_map(path$,pw$)
 	ReadLine(stream)							;###
 	
 	;Image
-	If map_image<>0 Then UiFreeImage(map_image)
-	map_image=CreateImage(96,72)
-	UiSetBuffer ImageBuffer(map_image)
-	LockBuffer ImageBuffer(map_image)
+	If mapImage<>0 Then UiFreeImage(mapImage)
+	mapImage=CreateImage(96,72)
+	UiSetBuffer ImageBuffer(mapImage)
+	LockBuffer ImageBuffer(mapImage)
 	For x=0 To 96-1
 		For y=0 To 72-1
 			r=ReadByte(stream)							;R
@@ -57,74 +57,74 @@ Function load_map(path$,pw$)
 			WritePixelFast(x,y,rgb)
 		Next
 	Next
-	UnlockBuffer ImageBuffer(map_image)
+	UnlockBuffer ImageBuffer(mapImage)
 	UiSetBuffer BackBuffer()
 	;Debug Show Map Image
-	If set_debug_load=1 Then
-		gui_win_image("",map_image)
+	If setDebugLoad=1 Then
+		GuiWinImage("",mapImage)
 	EndIf
 
 	;Password Header
 	Local pwkey=ReadByte(stream)				;Code Key
 	Local readpw$=ReadLine(stream)				;Password
 	;Check Password (Editor only)
-	If m_section=Csection_editor Then			
-		If code(pw$,pwkey,0)<>readpw$ Then
+	If mSection=SECTION_EDITOR Then			
+		If Code(pw$,pwkey,0)<>readpw$ Then
 			;RuntimeError "|"+code(readpw$,pwkey,1)+"|"			
-			con_add("ERROR: Invalid Map Password!",Cbmpf_red)
-			tmp_loading=0
+			ConAdd("ERROR: Invalid Map Password!",BMPF_RED)
+			tmpLoading=0
 			Return 0
 		EndIf
-		map_password$=pw$
+		mapPassword$=pw$
 	EndIf
 	
 	;Debug
-	If set_debug_load=1 Then
-		gui_msg("Map PW Key: "+pwkey+", PW: "+code(readpw$,pwkey,1)+" (len: "+Len(readpw$)+")")
+	If setDebugLoad=1 Then
+		GuiMsg("Map PW Key: "+pwkey+", PW: "+Code(readpw$,pwkey,1)+" (len: "+Len(readpw$)+")")
 	EndIf
 	
 	;Map Vars
-	map_name$=getfilename$(path$)						;Map Name
-	map_path$=path$										;Map Path
-	map_day=ReadInt(stream)								;Map Time Day
-	map_hour=ReadByte(stream)							;Map Time Hour
-	map_minute=ReadByte(stream)							;Map Time Minute
-	map_freezetime=ReadByte(stream)						;Map Time frozen?
-	map_skybox$=ReadString(stream)						;Map Skybox
-	map_multiplayer=ReadByte(stream)					;Map Multiplayer
-	map_climate=ReadByte(stream)						;Map Climate
-	map_music$=ReadString(stream)						;Map Music
-	map_briefing$=ReadString(stream)					;Map Briefing (Global Map Script)
-	map_fog(0)=ReadByte(stream)							;Map Fog R
-	map_fog(1)=ReadByte(stream)							;Map Fog G
-	map_fog(2)=ReadByte(stream)							;Map Fog B
-	map_fog(3)=ReadByte(stream)							;Map Fog Mode
-	map_lday=map_day									;Map Time Update last Day
-	map_lhour=map_hour									;Map Time Update last Hour
-	map_lminute=map_minute								;Map Time Update last Minute
-	map_timeupdate=1
+	mapName$=Getfilename$(path$)						;Map Name
+	mapPath$=path$										;Map Path
+	mapDay=ReadInt(stream)								;Map Time Day
+	mapHour=ReadByte(stream)							;Map Time Hour
+	mapMinute=ReadByte(stream)							;Map Time Minute
+	mapFreezetime=ReadByte(stream)						;Map Time frozen?
+	mapSkybox$=ReadString(stream)						;Map Skybox
+	mapMultiplayer=ReadByte(stream)					;Map Multiplayer
+	mapClimate=ReadByte(stream)						;Map Climate
+	mapMusic$=ReadString(stream)						;Map Music
+	mapBriefing$=ReadString(stream)					;Map Briefing (Global Map Script)
+	mapFog(0)=ReadByte(stream)							;Map Fog R
+	mapFog(1)=ReadByte(stream)							;Map Fog G
+	mapFog(2)=ReadByte(stream)							;Map Fog B
+	mapFog(3)=ReadByte(stream)							;Map Fog Mode
+	mapLday=mapDay									;Map Time Update last Day
+	mapLhour=mapHour									;Map Time Update last Hour
+	mapLminute=mapMinute								;Map Time Update last Minute
+	mapTimeupdate=1
 	ReadByte(stream)									;Extended Stuff
 		
 	;Interface
 	For i=0 To 9
-		in_quickslot(i)=ReadString(stream)				;Quickslot
+		inQuickslot(i)=ReadString(stream)				;Quickslot
 	Next
 	
 	;Debug
-	If set_debug_load=1 Then
-		gui_msg("Map Skybox: "+map_skybox$)
-		gui_msg("Map Briefing: "+map_briefing$)
-		gui_msg("Map Vars Loaded (day "+map_day+", time "+map_hour+":"+map_minute+")")
+	If setDebugLoad=1 Then
+		GuiMsg("Map Skybox: "+mapSkybox$)
+		GuiMsg("Map Briefing: "+mapBriefing$)
+		GuiMsg("Map Vars Loaded (day "+mapDay+", time "+mapHour+":"+mapMinute+")")
 	EndIf
 	
 	;Check
-	If map_hour<0 Or map_hour>24 Then
-		con_add("ERROR: Error in Map Vars (Hour)!",Cbmpf_red)
-		tmp_loading=0
+	If mapHour<0 Or mapHour>24 Then
+		ConAdd("ERROR: Error in Map Vars (Hour)!",BMPF_RED)
+		tmpLoading=0
 		Return 0
-	ElseIf map_minute<0 Or map_minute>60 Then
-		con_add("ERROR: Error in Map Vars (Minute)!",Cbmpf_red)
-		tmp_loading=0
+	ElseIf mapMinute<0 Or mapMinute>60 Then
+		ConAdd("ERROR: Error in Map Vars (Minute)!",BMPF_RED)
+		tmpLoading=0
 		Return 0
 	EndIf
 	
@@ -132,11 +132,11 @@ Function load_map(path$,pw$)
 	;### Maps
 	
 	;Colormap
-	bmpf_loadscreen(s$(22),20)					
+	BmpfLoadscreen(s$(22),20)					
 	h=ReadInt(stream)									;Colortexture Size
-	ter_tex_color=CreateTexture(h,h,256+4096)
-	UiSetBuffer TextureBuffer(ter_tex_color)
-	LockBuffer TextureBuffer(ter_tex_color)
+	terTexColor=CreateTexture(h,h,256+4096)
+	UiSetBuffer TextureBuffer(terTexColor)
+	LockBuffer TextureBuffer(terTexColor)
 	For x=0 To h-1
 		For y=0 To h-1
 			r=ReadByte(stream)							;R
@@ -146,53 +146,53 @@ Function load_map(path$,pw$)
 			WritePixelFast(x,y,rgb)
 		Next
 	Next
-	UnlockBuffer TextureBuffer(ter_tex_color)
+	UnlockBuffer TextureBuffer(terTexColor)
 	UiSetBuffer BackBuffer()
 	
 	;Debug
-	If set_debug_load=1 Then gui_msg("Colormap loaded ("+h+"x"+h+")")
+	If setDebugLoad=1 Then GuiMsg("Colormap loaded ("+h+"x"+h+")")
 	
 	;Heightmap
-	bmpf_loadscreen(s$(23),30)
-	ter_size=ReadInt(stream)							;Terrain Size
-	If ter_size<0 Then ter_size=32
-	e_terrain(ter_size,"generated")
-	For x=0 To ter_size
-		For y=0 To ter_size
+	BmpfLoadscreen(s$(23),30)
+	terSize=ReadInt(stream)							;Terrain Size
+	If terSize<0 Then terSize=32
+	ETerrain(terSize,"generated")
+	For x=0 To terSize
+		For y=0 To terSize
 			ModifyTerrain(ter,x,y,ReadFloat(stream))	;Height
 		Next
 	Next
 	
 	;Debug
-	If set_debug_load=1 Then gui_msg("Heightmap loaded ("+ter_size+"x"+ter_size+")")
+	If setDebugLoad=1 Then GuiMsg("Heightmap loaded ("+terSize+"x"+terSize+")")
 
 	;Grassmap
-	bmpf_loadscreen(s$(24),35)
-	grass_map()
+	BmpfLoadscreen(s$(24),35)
+	GrassMap()
 	For x=0 To h
 		For y=0 To h
-			grass_rgb(x,y,3)=ReadByte(stream)			;Gras? 1/0
+			grassRgb(x,y,3)=ReadByte(stream)			;Gras? 1/0
 		Next
 	Next
-	grass_spread()
+	GrassSpread()
 	
 	;Debug
-	If set_debug_load=1 Then gui_msg("Grassmap loaded")
+	If setDebugLoad=1 Then GuiMsg("Grassmap loaded")
 	
 	;Ground Y
-	ter_groundy=TerrainY(ter,-((ter_size/2)*Cworld_size),0,-((ter_size/2)*Cworld_size))
+	terGroundy=TerrainY(ter,-((terSize/2)*WORLD_SIZE),0,-((terSize/2)*WORLD_SIZE))
 
 	
 	;on:preload
-	map_briefing_key$=preparse_string$(map_briefing$)
-	parse_globalevent("preload")
-	parse_sel_event("preload")
+	mapBriefingKey$=PreparseString$(mapBriefing$)
+	ParseGlobalevent("preload")
+	ParseSelEvent("preload")
 	
 	
 	;### Stuff
 	
 	;Object
-	bmpf_loadscreen(s$(25),40)
+	BmpfLoadscreen(s$(25),40)
 	c=ReadInt(stream)													;Count
 	For i=1 To c
 		id=ReadInt(stream)												;ID
@@ -204,24 +204,24 @@ Function load_map(path$,pw$)
 		xp#=ReadFloat(stream)											;X
 		zp#=ReadFloat(stream)											;Z
 		yaw#=ReadFloat(stream)											;Yaw
-		If set_object(id,typ,xp#,zp#,yaw#)<>-1							;SET
-			TCobject\health#=ReadFloat(stream)							;Health
-			TCobject\health_max#=ReadFloat(stream)						;Health Max
-			TCobject\daytimer=ReadInt(stream)							;Daytimer
-			HideEntity TCobject\h
-			If TCobject\daytimer<0 Then									;Grow
-				grow_object(TCobject)
+		If SetObject(id,typ,xp#,zp#,yaw#)<>-1							;SET
+			tcObject\health#=ReadFloat(stream)							;Health
+			tcObject\healthMax#=ReadFloat(stream)						;Health Max
+			tcObject\daytimer=ReadInt(stream)							;Daytimer
+			HideEntity tcObject\h
+			If tcObject\daytimer<0 Then									;Grow
+				GrowObject(tcObject)
 			EndIf
 		Else
 			RuntimeError("Object of type "+typ+" is undefined! Are you sure that you are using the right mod/version for this map?")
 		EndIf
 	Next
-	serialpeak_object()
+	SerialpeakObject()
 	;Debug
-	If set_debug_load=1 Then gui_msg("Objects loaded ("+c+")")
+	If setDebugLoad=1 Then GuiMsg("Objects loaded ("+c+")")
 	
 	;Unit
-	bmpf_loadscreen(s$(26),70)
+	BmpfLoadscreen(s$(26),70)
 	c=ReadInt(stream)													;Count
 	For i=1 To c
 		id=ReadInt(stream)												;ID
@@ -233,35 +233,35 @@ Function load_map(path$,pw$)
 		xp#=ReadFloat(stream)											;X
 		yp#=ReadFloat(stream)											;Y
 		zp#=ReadFloat(stream)											;Z
-		If set_unit(id,typ,xp#,zp#)<>-1 Then							;SET
-			HideEntity TCunit\h											;POSITION
-			PositionEntity TCunit\h,xp#,yp#,zp#								
-			ShowEntity TCunit\h
-			If TCunit\vh<>0 Then
-				HideEntity TCunit\vh
-				PositionEntity TCunit\vh,xp#,yp#,zp#
-				ShowEntity TCunit\vh
+		If SetUnit(id,typ,xp#,zp#)<>-1 Then							;SET
+			HideEntity tcUnit\h											;POSITION
+			PositionEntity tcUnit\h,xp#,yp#,zp#								
+			ShowEntity tcUnit\h
+			If tcUnit\vh<>0 Then
+				HideEntity tcUnit\vh
+				PositionEntity tcUnit\vh,xp#,yp#,zp#
+				ShowEntity tcUnit\vh
 			EndIf
 			yaw#=ReadFloat(stream)										;Yaw
-			RotateEntity TCunit\h,0,yaw#,0								;ROTATE
-			TCunit\health#=ReadFloat(stream)							;Health
-			TCunit\health_max#=ReadFloat(stream)						;Health Max
-			TCunit\hunger#=ReadFloat(stream)							;Hunger
-			TCunit\thirst#=ReadFloat(stream)							;Thirst
-			TCunit\exhaustion#=ReadFloat(stream)						;Exhaustion
-			TCunit\ai_cx#=ReadFloat(stream)								;AI Center X
-			TCunit\ai_cz#=ReadFloat(stream)								;AI Center Z
-			If m_section<>Csection_editor Then ai_ini()					;Initialize AI
+			RotateEntity tcUnit\h,0,yaw#,0								;ROTATE
+			tcUnit\health#=ReadFloat(stream)							;Health
+			tcUnit\healthMax#=ReadFloat(stream)						;Health Max
+			tcUnit\hunger#=ReadFloat(stream)							;Hunger
+			tcUnit\thirst#=ReadFloat(stream)							;Thirst
+			tcUnit\exhaustion#=ReadFloat(stream)						;Exhaustion
+			tcUnit\aiCx#=ReadFloat(stream)								;AI Center X
+			tcUnit\aiCz#=ReadFloat(stream)								;AI Center Z
+			If mSection<>SECTION_EDITOR Then AiIni()					;Initialize AI
 		Else
 			RuntimeError("Unit of type "+typ+" is undefined! Are you sure that you are using the right mod/version for this map?")
 		EndIf
 	Next
-	serialpeak_unit()
+	SerialpeakUnit()
 	;Debug
-	If set_debug_load=1 Then gui_msg("Units loaded ("+c+")")
+	If setDebugLoad=1 Then GuiMsg("Units loaded ("+c+")")
 		
 	;Item
-	bmpf_loadscreen(s$(27),80)
+	BmpfLoadscreen(s$(27),80)
 	c=ReadInt(stream)													;Count
 	For i=1 To c
 		id=ReadInt(stream)												;ID
@@ -273,29 +273,29 @@ Function load_map(path$,pw$)
 		xp#=ReadFloat(stream)											;X
 		yp#=ReadFloat(stream)											;Y
 		zp#=ReadFloat(stream)											;Z
-		If set_item(id,typ,xp#,yp#,zp#)<>-1 Then						;SET
+		If SetItem(id,typ,xp#,yp#,zp#)<>-1 Then						;SET
 			yaw#=ReadFloat(stream)										;Yaw
-			RotateEntity TCitem\h,0,yaw#,0								;ROTATE
-			TCitem\health#=ReadFloat(stream)							;Health
-			TCitem\count=ReadInt(stream)								;Count
-			TCitem\parent_class=ReadByte(stream)						;Parent Class
-			TCitem\parent_mode=ReadByte(stream)							;Parent Mode
-			TCitem\parent_id=ReadInt(stream)							;Parent ID
-			If TCitem\parent_mode=Cpm_out Then
-				If TCitem\parent_class<>0 Then 
-					RotateEntity TCitem\h,-90,yaw#,0
+			RotateEntity tcItem\h,0,yaw#,0								;ROTATE
+			tcItem\health#=ReadFloat(stream)							;Health
+			tcItem\count=ReadInt(stream)								;Count
+			tcItem\parentClass=ReadByte(stream)						;Parent Class
+			tcItem\parentMode=ReadByte(stream)							;Parent Mode
+			tcItem\parentId=ReadInt(stream)							;Parent ID
+			If tcItem\parentMode=PM_OUT Then
+				If tcItem\parentClass<>0 Then 
+					RotateEntity tcItem\h,-90,yaw#,0
 				EndIf
 			EndIf
 		Else
 			RuntimeError("Item of type "+typ+" is undefined! Are you sure that you are using the right mod/version for this map?")
 		EndIf
 	Next
-	serialpeak_item()
+	SerialpeakItem()
 	;Debug
-	If set_debug_load=1 Then gui_msg("Items loaded ("+c+")")
+	If setDebugLoad=1 Then GuiMsg("Items loaded ("+c+")")
 	
 	;Info
-	bmpf_loadscreen(s$(28),90)
+	BmpfLoadscreen(s$(28),90)
 	c=ReadInt(stream)
 	For i=1 To c
 		id=ReadInt(stream)												;ID
@@ -303,124 +303,124 @@ Function load_map(path$,pw$)
 		xp#=ReadFloat(stream)											;X
 		yp#=ReadFloat(stream)											;Y
 		zp#=ReadFloat(stream)											;Z
-		set_info(id,typ,xp#,yp#,zp#)									;SET
+		SetInfo(id,typ,xp#,yp#,zp#)									;SET
 		pitch#=ReadFloat(stream)										;Pitch
 		yaw#=ReadFloat(stream)											;Yaw
-		RotateEntity TCinfo\h,pitch#,yaw#,0								;ROTATE
-		TCinfo\vars$=ReadString(stream)									;Vars
-		info_stv()														;String to Vars
+		RotateEntity tcInfo\h,pitch#,yaw#,0								;ROTATE
+		tcInfo\vars$=ReadString(stream)									;Vars
+		InfoStv()														;String to Vars
 		Select typ
-			Case 5 info_setupsprite(TCinfo)
-			Case 47 info_setuploudspeaker(TCinfo)
+			Case 5 InfoSetupsprite(tcInfo)
+			Case 47 InfoSetuploudspeaker(tcInfo)
 		End Select
 	Next
-	serialpeak_info()
+	SerialpeakInfo()
 	;Debug
-	If set_debug_load=1 Then gui_msg("Infos loaded ("+c+")")
+	If setDebugLoad=1 Then GuiMsg("Infos loaded ("+c+")")
 	
 	;State
-	bmpf_loadscreen(s$(29),92)
+	BmpfLoadscreen(s$(29),92)
 	c=ReadInt(stream)													;Count
 	For i=1 To c
 		typ=ReadByte(stream)											;Typ
-		parent_class=ReadByte(stream)									;Parent Class
-		parent_id=ReadInt(stream)										;Parent ID
-		If set_state(typ,parent_class,parent_id) Then					;SET
-			TCstate\x#=ReadFloat(stream)								;X
-			TCstate\y#=ReadFloat(stream)								;Y
-			TCstate\z#=ReadFloat(stream)								;Z
-			TCstate\fx#=ReadFloat(stream)								;FX
-			TCstate\fy#=ReadFloat(stream)								;FY
-			TCstate\fz#=ReadFloat(stream)								;FZ
-			TCstate\value=ReadInt(stream)								;Value
-			TCstate\value_f#=ReadFloat(stream)							;Value Float
-			TCstate\value_s$=ReadString(stream)							;Value String
-			look_state()
+		parentClass=ReadByte(stream)									;Parent Class
+		parentId=ReadInt(stream)										;Parent ID
+		If SetState(typ,parentClass,parentId) Then					;SET
+			tcState\x#=ReadFloat(stream)								;X
+			tcState\y#=ReadFloat(stream)								;Y
+			tcState\z#=ReadFloat(stream)								;Z
+			tcState\fx#=ReadFloat(stream)								;FX
+			tcState\fy#=ReadFloat(stream)								;FY
+			tcState\fz#=ReadFloat(stream)								;FZ
+			tcState\value=ReadInt(stream)								;Value
+			tcState\valueF#=ReadFloat(stream)							;Value Float
+			tcState\valueS$=ReadString(stream)							;Value String
+			LookState()
 		Else
 			ReadFloat(stream):ReadFloat(stream):ReadFloat(stream)
 			ReadFloat(stream):ReadFloat(stream):ReadFloat(stream)
 			ReadInt(stream):ReadFloat(stream):ReadString(stream)
-			con_add("Unable to create state "+typ+" ("+Dstate_name$(typ)+") @ "+parent_class+","+parent_id)
+			ConAdd("Unable to create state "+typ+" ("+dStateName$(typ)+") @ "+parentClass+","+parentId)
 		EndIf
 	Next
 	;Debug
-	If set_debug_load=1 Then gui_msg("States loaded ("+c+")")
+	If setDebugLoad=1 Then GuiMsg("States loaded ("+c+")")
 	
 	;Extensions and Vars etc.
-	bmpf_loadscreen(s$(30),95)
+	BmpfLoadscreen(s$(30),95)
 	c=ReadInt(stream)													;Count
 	For i=1 To c
-		Tx.Tx=New Tx
-		Tx\typ=ReadByte(stream)											;Typ
-		Tx\parent_class=ReadByte(stream)								;Parent Class
-		Tx\parent_id=ReadInt(stream)									;Parent ID
-		Tx\mode=ReadInt(stream)											;Mode
-		Tx\key$=ReadString(stream)										;Key
-		Tx\value$=ReadString(stream)									;Value
-		Tx\stuff$=ReadString(stream)									;Stuff
+		tx.TX=New TX
+		tx\typ=ReadByte(stream)											;Typ
+		tx\parentClass=ReadByte(stream)								;Parent Class
+		tx\parentId=ReadInt(stream)									;Parent ID
+		tx\mode=ReadInt(stream)											;Mode
+		tx\key$=ReadString(stream)										;Key
+		tx\value$=ReadString(stream)									;Value
+		tx\stuff$=ReadString(stream)									;Stuff
 	Next
-	load_map_extensions()
+	LoadMapExtensions()
 	;Debug
-	If set_debug_load=1 Then gui_msg("Extensions loaded ("+c+")")
+	If setDebugLoad=1 Then GuiMsg("Extensions loaded ("+c+")")
 	
 	;Set Definition Vars with default Values on Start (not in editor!)
-	If m_section<>Csection_editor Then
-		If map_mode$="map" Then
-			defvar_ini()
+	If mSection<>SECTION_EDITOR Then
+		If mapMode$="map" Then
+			DefvarIni()
 		EndIf
 	EndIf
 	
 	;Load Cached Extensions (loadmap command)
-	pv_loadmaploaded=0
-	For Txc.Txc=Each Txc
-		pv_loadmaploaded=1
-		If Txc\mode<7 Then
+	pvLoadmaploaded=0
+	For TXc.TXc=Each TXc
+		pvLoadmaploaded=1
+		If TXc\mode<7 Then
 			;Cleanup
-			Select Txc\mode
+			Select TXc\mode
 				;1 - Global Var
 				Case 1
-					For cx.Tx=Each Tx
-						If cx\mode=Txc\mode Then
-							If cx\key$=Txc\key$ Then Delete cx
+					For cx.TX=Each TX
+						If cx\mode=TXc\mode Then
+							If cx\key$=TXc\key$ Then Delete cx
 						EndIf
 					Next
 				;3 - Buildlocks
 				Case 3
-					For cx.Tx=Each Tx
-						If cx\mode=Txc\mode Then
-							If cx\key$=Txc\key$ Then Delete cx
+					For cx.TX=Each TX
+						If cx\mode=TXc\mode Then
+							If cx\key$=TXc\key$ Then Delete cx
 						EndIf
 					Next					
 				;5 - Skills
 				Case 5
-					For cx.Tx=Each Tx
-						If cx\mode=Txc\mode Then
-							If cx\key$=Txc\key$ Then Delete cx
+					For cx.TX=Each TX
+						If cx\mode=TXc\mode Then
+							If cx\key$=TXc\key$ Then Delete cx
 						EndIf
 					Next
 			End Select
 			;Create
-			Tx.Tx=New Tx
-			Tx\typ=Txc\typ
-			Tx\parent_class=Txc\parent_class
-			Tx\parent_id=Txc\parent_id
-			Tx\mode=Txc\mode
-			Tx\key$=Txc\key$
-			Tx\value$=Txc\value$
-			Tx\stuff$=Txc\stuff$
-			Delete Txc
+			tx.TX=New TX
+			tx\typ=TXc\typ
+			tx\parentClass=TXc\parentClass
+			tx\parentId=TXc\parentId
+			tx\mode=TXc\mode
+			tx\key$=TXc\key$
+			tx\value$=TXc\value$
+			tx\stuff$=TXc\stuff$
+			Delete TXc
 		EndIf
 	Next
 	
 	;Load Cam Angels (sav)
-	If map_mode$="sav" Then
+	If mapMode$="sav" Then
 		Local campitch#=ReadFloat(stream)
 		Local camyaw#=ReadFloat(stream)
 		RotateEntity cam,campitch#,camyaw#,0
 	EndIf
 	
 	;Pre Parse Scripts
-	preparse()
+	Preparse()
 	
 
 	;### End
@@ -430,28 +430,28 @@ Function load_map(path$,pw$)
 	If in$<>"www.unrealsoftware.de" Then
 		
 		;Error
-		con_add("ERROR: Unable to load map completely!",3)
-		con_add("ERROR: It may be damaged!",3)
-		con_add("ERROR: Possible attachments are lost!",3)
+		ConAdd("ERROR: Unable to load map completely!",3)
+		ConAdd("ERROR: It may be damaged!",3)
+		ConAdd("ERROR: Possible attachments are lost!",3)
 		
 	Else
 	
 		;Attachments
-		If map_mode$="map" Then
-			For Tat.Tat=Each Tat
-				Delete Tat
+		If mapMode$="map" Then
+			For TAt.TAt=Each TAt
+				Delete TAt
 			Next
 			While Not Eof(stream)
-				atfile$=strinv$(ReadLine(stream))
+				atfile$=Strinv$(ReadLine(stream))
 				atsize=ReadInt(stream)
-				Tat.Tat=New Tat
-				Tat\path$=atfile$
-				If FileType(set_rootdir$+"mods\"+set_moddir$+"\"+atfile$)=1 Then
+				TAt.TAt=New TAt
+				TAt\path$=atfile$
+				If FileType(setRootdir$+"mods\"+setModdir$+"\"+atfile$)=1 Then
 					For i=1 To atsize
 						ReadByte(stream)
 					Next
 				Else
-					atstream=WriteFile(set_rootdir$+"mods\"+set_moddir$+"\"+atfile$)
+					atstream=WriteFile(setRootdir$+"mods\"+setModdir$+"\"+atfile$)
 					If atstream<>0 Then
 						For i=1 To atsize
 							byte=ReadByte(stream)
@@ -468,81 +468,81 @@ Function load_map(path$,pw$)
 	EndIf
 
 	;Music
-	If map_music$<>"" Then
-		amb_file=LoadSound("sfx\"+map_music$)
+	If mapMusic$<>"" Then
+		ambFile=LoadSound("sfx\"+mapMusic$)
 		;If amb_file<>0 Then LoopSound amb_file
 	EndIf
 	
 	;Environment
-	bmpf_loadscreen(s$(31),97)
-	e_environment()
+	BmpfLoadscreen(s$(31),97)
+	EEnvironment()
 	
 	;Spawn Player @ Singleplayer Map
-	bmpf_loadscreen(s$(32),100)
-	con_add("")
-	If m_section=Csection_game_sp Then
-		If map_mode$="map" Then
-			g_player=1
-			game_playerspawn(1)
-			game_setplayer(1)
+	BmpfLoadscreen(s$(32),100)
+	ConAdd("")
+	If mSection=SECTION_GAME_SP Then
+		If mapMode$="map" Then
+			gPlayer=1
+			GamePlayerspawn(1)
+			GameSetplayer(1)
 		Else
-			game_setplayer(1)
+			GameSetplayer(1)
 		EndIf
 	EndIf
 	
 	;Load Cached Items and Stuff (loadmap command)
-	For Txc.Txc=Each Txc
+	For TXc.TXc=Each TXc
 		;7 Player Item
-		If Txc\mode=7 Then
-			citem=set_item(-1,Txc\typ,0,0,0,Int(Txc\value$))
+		If TXc\mode=7 Then
+			citem=SetItem(-1,TXc\typ,0,0,0,Int(TXc\value$))
 			If citem>-1 Then
-				store_item(citem,Cclass_unit,g_player)
+				StoreItem(citem,CLASS_UNIT,gPlayer)
 			EndIf
 		;8 Player Quickslot/Weapon/Ammo
-		ElseIf Txc\mode=8 Then
-			If Txc\typ<10 Then
-				in_quickslot(Txc\typ)=Int(Txc\value$)
-			ElseIf Txc\typ=10 Then
-				g_cplayer\player_weapon=Int(Txc\value$)
-			ElseIf Txc\typ=11 Then
-				g_cplayer\player_ammo=Int(Txc\value$)
+		ElseIf TXc\mode=8 Then
+			If TXc\typ<10 Then
+				inQuickslot(TXc\typ)=Int(TXc\value$)
+			ElseIf TXc\typ=10 Then
+				gCplayer\playerWeapon=Int(TXc\value$)
+			ElseIf TXc\typ=11 Then
+				gCplayer\playerAmmo=Int(TXc\value$)
 			EndIf
 		;9 Player State
-		ElseIf Txc\mode=9 Then
-			set_state(Txc\typ,Txc\parent_class,Txc\parent_id)
-			If get_state(Txc\typ,Txc\parent_class,Txc\parent_id)
-				split$(Txc\stuff$,Chr$(191),15)
-				TCstate\x#=Float(splits(0))
-				TCstate\y#=Float(splits(1))
-				TCstate\z#=Float(splits(2))
-				TCstate\fx#=Float(splits(3))
-				TCstate\fy#=Float(splits(4))
-				TCstate\fz#=Float(splits(5))
-				TCstate\value=Float(splits(6))
-				TCstate\value_f#=Float(splits(7))
-				TCstate\value_s$=Float(splits(8))
-				TCstate\r=Float(splits(9))
-				TCstate\g=Float(splits(10))
-				TCstate\b=Float(splits(11))
-				look_state()
+		ElseIf TXc\mode=9 Then
+			SetState(TXc\typ,TXc\parentClass,TXc\parentId)
+			If GetState(TXc\typ,TXc\parentClass,TXc\parentId)
+				Split$(TXc\stuff$,Chr$(191),15)
+				tcState\x#=Float(splits(0))
+				tcState\y#=Float(splits(1))
+				tcState\z#=Float(splits(2))
+				tcState\fx#=Float(splits(3))
+				tcState\fy#=Float(splits(4))
+				tcState\fz#=Float(splits(5))
+				tcState\value=Float(splits(6))
+				tcState\valueF#=Float(splits(7))
+				tcState\valueS$=Float(splits(8))
+				tcState\r=Float(splits(9))
+				tcState\g=Float(splits(10))
+				tcState\b=Float(splits(11))
+				LookState()
 			EndIf
 		EndIf
-		Delete Txc
+		Delete TXc
 	Next
 	
 	;Regions (positions and parents of items are set after creation)
 	RegionsRefreshAll()
 
 	;Parse Scripts
-	tmp_loading=0
-	If map_mode$="map" Then
+	tmpLoading=0
+	If mapMode$="map" Then
 		;on:start
-		parse_globalevent("start")
-		parse_sel_event("start")
+		ParseGlobalevent("start")
+		ParseSelEvent("start")
 	EndIf
 	;on:load
-	parse_globalevent("load")
-	parse_sel_event("load")
+	ParseGlobalevent("load")
+	ParseSelEvent("load")
 	
 	
 	;Flush
@@ -559,17 +559,17 @@ Function load_map(path$,pw$)
 	SimClockResync()						;Don't catch up on the time loading took
 	
 	;Setcam
-	m=m_menu
-	m_menu=0
-	game_setcam()
-	m_menu=m
+	m=mMenu
+	mMenu=0
+	GameSetcam()
+	mMenu=m
 	
 	Return 1
 End Function
 
 
 ;### LOAD MAP ID
-Function load_map_id$(path$)
+Function LoadMapId$(path$)
 	id$="0"
 	If FileType(path$)=1 Then
 		id$=FileSize(path$)
@@ -587,20 +587,20 @@ End Function
 
 
 ;### LOAD MAP HEADER
-Function load_map_header(path$,image=1)
+Function LoadMapHeader(path$,image=1)
 	Local stream=ReadFile(path$)
-	If stream=0 Then con_add("Unable to load Map Info from "+path$,Cbmpf_red):Return 0
+	If stream=0 Then ConAdd("Unable to load Map Info from "+path$,BMPF_RED):Return 0
 	
 	;### Headers
 	
 	;Main Header
 	in$=ReadLine(stream)
-	If Left(in$,15)<>"### Stranded II" Then RuntimeError("Invalid Map! (Invalid Header)")
+	If left(in$,15)<>"### Stranded II" Then RuntimeError("Invalid Map! (Invalid Header)")
 	ReadLine(stream)							;Version
-	sg_date$=ReadLine(stream)					;Date
-	sg_time$=ReadLine(stream)					;Time
+	sgDate$=ReadLine(stream)					;Date
+	sgTime$=ReadLine(stream)					;Time
 	Local f$=ReadLine(stream)					;Format
-	map_mode$=ReadLine(stream)					;Mode
+	mapMode$=ReadLine(stream)					;Mode
 	ReadLine(stream)							;Type Format
 	ReadLine(stream)
 	ReadLine(stream)
@@ -610,10 +610,10 @@ Function load_map_header(path$,image=1)
 	
 	;Image
 	If image=1 Then
-		If map_image<>0 Then UiFreeImage(map_image)
-		map_image=CreateImage(96,72)
-		UiSetBuffer ImageBuffer(map_image)
-		LockBuffer ImageBuffer(map_image)
+		If mapImage<>0 Then UiFreeImage(mapImage)
+		mapImage=CreateImage(96,72)
+		UiSetBuffer ImageBuffer(mapImage)
+		LockBuffer ImageBuffer(mapImage)
 		For x=0 To 96-1
 			For y=0 To 72-1
 				r=ReadByte(stream)							;R
@@ -623,9 +623,9 @@ Function load_map_header(path$,image=1)
 				WritePixelFast(x,y,rgb)
 			Next
 		Next
-		UnlockBuffer ImageBuffer(map_image)
+		UnlockBuffer ImageBuffer(mapImage)
 		UiSetBuffer BackBuffer()
-		UiMaskImage map_image,255,0,255
+		UiMaskImage mapImage,255,0,255
 	Else
 		For x=0 To 96-1
 			For y=0 To 72-1
@@ -646,7 +646,7 @@ Function load_map_header(path$,image=1)
 	ReadByte(stream)									;Map Time Minute
 	ReadByte(stream)									;Map Time frozen?
 	ReadString(stream)									;Map Skybox
-	sg_multiplayer=ReadByte(stream)						;Map Multiplayer
+	sgMultiplayer=ReadByte(stream)						;Map Multiplayer
 	ReadByte(stream)									;Map Climate
 	ReadString(stream)									;Map Music
 	ReadString(stream)									;Map Briefing
@@ -658,10 +658,10 @@ End Function
 
 
 ;### LOAD SAVEGAMES
-Function load_savegames(loadfirst=1)
+Function LoadSavegames(loadfirst=1)
 	;Delete old
-	For Tsg.Tsg=Each Tsg
-		Delete Tsg
+	For TSg.TSg=Each TSg
+		Delete TSg
 	Next
 	;Find
 	Local dir=ReadDir(userFolders\saves$)
@@ -671,23 +671,23 @@ Function load_savegames(loadfirst=1)
 			file$=NextFile(dir)
 			If file$="" Then Exit
 			If FileType(userFolders\saves$+file$)=1 Then
-				If Right(file$,4)=".sav" Then
-					Tsg.Tsg=New Tsg
-					Tsg\name$=Left(file$,Len(file$)-4)
+				If right(file$,4)=".sav" Then
+					TSg.TSg=New TSg
+					TSg\name$=left(file$,Len(file$)-4)
 				EndIf
 			EndIf
 		Forever
 		CloseDir dir
 	Else
-		con_add("ERROR: Unable to read 'saves' dir!",Cbmpf_red)
+		ConAdd("ERROR: Unable to read 'saves' dir!",BMPF_RED)
 	EndIf
 	;Loadfirst
 	If loadfirst Then
-		If map_image<>0 Then UiFreeImage map_image:map_image=0
-		For Tsg.Tsg=Each Tsg
-			load_map_header(userFolders\saves$+Tsg\name$+".sav")
-			in_opt(0)=1
-			in_input$(0)=""
+		If mapImage<>0 Then UiFreeImage mapImage:mapImage=0
+		For TSg.TSg=Each TSg
+			LoadMapHeader(userFolders\saves$+TSg\name$+".sav")
+			inOpt(0)=1
+			inInput$(0)=""
 			Return
 		Next
 	EndIf
@@ -695,10 +695,10 @@ End Function
 
 
 ;### LOAD MAPS
-Function load_maps(loadfirst=1,mponly=0)
+Function LoadMaps(loadfirst=1,mponly=0)
 	;Delete old
-	For Tsg.Tsg=Each Tsg
-		Delete Tsg
+	For TSg.TSg=Each TSg
+		Delete TSg
 	Next
 	;Find
 	Local dir=ReadDir("maps")
@@ -709,39 +709,39 @@ Function load_maps(loadfirst=1,mponly=0)
 			If file$="" Then Exit
 			;DebugLog file$
 			If FileType("maps\"+file$)=1 Then
-				If Right(file$,3)=".s2" Then
-					Tsg.Tsg=New Tsg
-					Tsg\name$=Left(file$,Len(file$)-3)
+				If right(file$,3)=".s2" Then
+					TSg.TSg=New TSg
+					TSg\name$=left(file$,Len(file$)-3)
 				EndIf
 			EndIf
 		Forever
 		CloseDir dir
 	Else
-		con_add("ERROR: Unable to read 'maps' dir!",Cbmpf_red)
+		ConAdd("ERROR: Unable to read 'maps' dir!",BMPF_RED)
 	EndIf
 	;Delete Maps which are no Multiplayer Maps
 	If mponly=1 Then
-		For Tsg.Tsg=Each Tsg
-			load_map_header("maps\"+Tsg\name$+".s2",0)
-			If sg_multiplayer=0 Then
-				Delete Tsg
+		For TSg.TSg=Each TSg
+			LoadMapHeader("maps\"+TSg\name$+".s2",0)
+			If sgMultiplayer=0 Then
+				Delete TSg
 			EndIf
 		Next
 	ElseIf mponly=-1 Then
-		For Tsg.Tsg=Each Tsg
-			load_map_header("maps\"+Tsg\name$+".s2",0)
-			If sg_multiplayer=1 Then
-				Delete Tsg
+		For TSg.TSg=Each TSg
+			LoadMapHeader("maps\"+TSg\name$+".s2",0)
+			If sgMultiplayer=1 Then
+				Delete TSg
 			EndIf
 		Next		
 	EndIf
 	;Loadfirst
 	If loadfirst Then
-		If map_image<>0 Then UiFreeImage map_image:map_image=0
-		For Tsg.Tsg=Each Tsg
-			load_map_header("maps\"+Tsg\name$+".s2")
-			in_opt(0)=1
-			in_win_map$=Tsg\name$
+		If mapImage<>0 Then UiFreeImage mapImage:mapImage=0
+		For TSg.TSg=Each TSg
+			LoadMapHeader("maps\"+TSg\name$+".s2")
+			inOpt(0)=1
+			inWinMap$=TSg\name$
 			Return
 		Next
 	EndIf
@@ -749,128 +749,128 @@ End Function
 
 
 ;### LOAD MAP EXTENSIONS (PREPARE EXTENSIONS!)
-Function load_map_extensions()
-	For Tx.Tx=Each Tx
-		If Tx\mode=6 Then
-			Select Tx\key$
+Function LoadMapExtensions()
+	For tx.TX=Each TX
+		If tx\mode=6 Then
+			Select tx\key$
 				;Drive/Ride
 				Case "g_drive"
-					g_drive=Int(Tx\value$)
-					If con_unit(g_drive) Then
+					gDrive=Int(tx\value$)
+					If ConUnit(gDrive) Then
 						;Get Vehicle Stuff
-						game_input_vehicledata(TCunit\typ)
+						GameInputVehicledata(tcUnit\typ)
 						;Set Mode
-						TCunit\ai_mode=0
-						TCunit\ai_duration=5000
-						TCunit\ai_timer=gt
+						tcUnit\aiMode=0
+						tcUnit\aiDuration=5000
+						tcUnit\aiTimer=gt
 						;Set Ani
-						Animate TCunit\mh,0
-						TCunit\ani=0
+						Animate tcUnit\mh,0
+						tcUnit\ani=0
 					EndIf
 				;Weather
 				Case "weather"
-					WeatherLoad(weather,Tx\value$)
-					env_cweather=WeatherOldNumber(weather)
+					WeatherLoad(weather,tx\value$)
+					envCweather=WeatherOldNumber(weather)
 					SkyCloudsSetCover(skyClouds,weather\cover)
 				Case "env_cweather"
 					;Saves from before weather.bb
-					e_environment_setweather(Int(Tx\value$))
+					EEnvironmentSetweather(Int(tx\value$))
 				;Current Weapon/Ammo
 				Case "w/a"
-					If con_unit(1) Then
-						TCunit\player_weapon=Tx\parent_class
-						TCunit\player_ammo=Tx\parent_id
-						If Tx\value$<>"" Then
-							TCunit\player_weapon=Int(Tx\value$)
+					If ConUnit(1) Then
+						tcUnit\playerWeapon=tx\parentClass
+						tcUnit\playerAmmo=tx\parentId
+						If tx\value$<>"" Then
+							tcUnit\playerWeapon=Int(tx\value$)
 						EndIf
 					EndIf
 				;Timer 
 				Case "t"
-					Ttimer.Ttimer=New Ttimer
-					Ttimer\parent_class=Tx\parent_class
-					Ttimer\parent_id=Tx\parent_id
-					split(Tx\value$,",",3)
-					Ttimer\typ=splits$(0)
-					Ttimer\duration=splits$(1)
-					Ttimer\start=splits$(2)
-					Ttimer\mode=splits$(3)
-					Ttimer\scr$=Tx\stuff$
+					TTimer.TTimer=New TTimer
+					TTimer\parentClass=tx\parentClass
+					TTimer\parentId=tx\parentId
+					Split(tx\value$,",",3)
+					TTimer\typ=splits$(0)
+					TTimer\duration=splits$(1)
+					TTimer\start=splits$(2)
+					TTimer\mode=splits$(3)
+					TTimer\scr$=tx\stuff$
 				;FRAP (free rotation and position)
 				Case "f"
-					Tfrap.Tfrap=New Tfrap
-					Tfrap\parent_class=Tx\parent_class
-					Tfrap\parent_id=Tx\parent_id
-					split(Tx\value$,",",2)
-					Tfrap\y#=Float(splits$(0))
-					Tfrap\pitch#=Float(splits$(1))
-					Tfrap\roll#=Float(splits$(2))
-					Select Tfrap\parent_class
+					TFrap.TFrap=New TFrap
+					TFrap\parentClass=tx\parentClass
+					TFrap\parentId=tx\parentId
+					Split(tx\value$,",",2)
+					TFrap\y#=Float(splits$(0))
+					TFrap\pitch#=Float(splits$(1))
+					TFrap\roll#=Float(splits$(2))
+					Select TFrap\parentClass
 						;Object
-						Case Cclass_object
-							If con_object(Tfrap\parent_id) Then
-								RotateEntity TCobject\h,Tfrap\pitch#,EntityYaw(TCobject\h),Tfrap\roll#
-								PositionEntity TCobject\h,EntityX(TCobject\h),Tfrap\y#,EntityZ(TCobject\h)
-								If TCobject\ch<>0 Then
-									RotateEntity TCobject\ch,Tfrap\pitch#,EntityYaw(TCobject\h),Tfrap\roll#
-									PositionEntity TCobject\ch,EntityX(TCobject\h),Tfrap\y#,EntityZ(TCobject\h)
+						Case CLASS_OBJECT
+							If ConObject(TFrap\parentId) Then
+								RotateEntity tcObject\h,TFrap\pitch#,EntityYaw(tcObject\h),TFrap\roll#
+								PositionEntity tcObject\h,EntityX(tcObject\h),TFrap\y#,EntityZ(tcObject\h)
+								If tcObject\ch<>0 Then
+									RotateEntity tcObject\ch,TFrap\pitch#,EntityYaw(tcObject\h),TFrap\roll#
+									PositionEntity tcObject\ch,EntityX(tcObject\h),TFrap\y#,EntityZ(tcObject\h)
 								EndIf
 							EndIf
 						;Unit
-						Case Cclass_unit
-							If con_unit(Tfrap\parent_id) Then
-								PositionEntity TCunit\h,EntityX(TCunit\h),Tfrap\y#,EntityZ(TCunit\h)
+						Case CLASS_UNIT
+							If ConUnit(TFrap\parentId) Then
+								PositionEntity tcUnit\h,EntityX(tcUnit\h),TFrap\y#,EntityZ(tcUnit\h)
 							EndIf
 						;Item
-						Case Cclass_item
-							If con_item(Tfrap\parent_id) Then
-								PositionEntity TCitem\h,EntityX(TCitem\h),Tfrap\y#,EntityZ(TCitem\h)
+						Case CLASS_ITEM
+							If ConItem(TFrap\parentId) Then
+								PositionEntity tcItem\h,EntityX(tcItem\h),TFrap\y#,EntityZ(tcItem\h)
 							EndIf
 					End Select
 				;Unit Path
 				Case "u"
-					Tup.Tup=New Tup
-					Tup\mode=Tx\parent_class
-					Tup\info=Tx\parent_id
-					Tup\unit=Int(Tx\value$)
+					TUp.TUp=New TUp
+					TUp\mode=tx\parentClass
+					TUp\info=tx\parentId
+					TUp\unit=Int(tx\value$)
 				;Freeze (Ice)
 				Case "i"
-					If Tx\parent_class=Cclass_unit Then
-						For Tunit.Tunit=Each Tunit
-							If Tunit\id=Tx\parent_id Then
-								Tunit\freeze=1
+					If tx\parentClass=CLASS_UNIT Then
+						For tUnit.TUnit=Each TUnit
+							If tUnit\id=tx\parentId Then
+								tUnit\freeze=1
 								Exit
 							EndIf
 						Next
 					EndIf
 				;3D Texts
 				Case "t3d"	
-					t3d.t3d=New t3d
-					t3d\class=Tx\parent_class
-					t3d\id=Tx\parent_id
-					t3d\txt$=Tx\value$
-					split(Tx\stuff$,",",2)
-					t3d\typ=Int(splits$(0))
-					t3d\offset=Int(splits$(1))
-					t3d\range=Int(splits$(2))
+					T3D.T3D=New T3D
+					T3D\class=tx\parentClass
+					T3D\id=tx\parentId
+					T3D\txt$=tx\value$
+					Split(tx\stuff$,",",2)
+					T3D\typ=Int(splits$(0))
+					T3D\offset=Int(splits$(1))
+					T3D\range=Int(splits$(2))
 				;Last Time
 				Case "lasttime"
-					split(Tx\stuff$,",",2)
-					map_lday=Int(splits$(0))
-					map_lhour=Int(splits$(1))
-					map_lminute=Int(splits$(2))					
-					map_timeupdate=1
+					Split(tx\stuff$,",",2)
+					mapLday=Int(splits$(0))
+					mapLhour=Int(splits$(1))
+					mapLminute=Int(splits$(2))					
+					mapTimeupdate=1
 			End Select
-			Delete Tx
+			Delete tx
 		EndIf
 	Next
 End Function
 
 
 ;Recent Stuff
-Function load_recent(add$="")
+Function LoadRecent(add$="")
 	;Delete old
-	For Trecent.Trecent=Each Trecent
-		Delete Trecent
+	For TRecent.TRecent=Each TRecent
+		Delete TRecent
 	Next
 	Local update=0
 	Local limit=0
@@ -878,16 +878,16 @@ Function load_recent(add$="")
 	If file<>0 Then
 		;Add
 		If add$<>"" Then
-			Trecent.Trecent=New Trecent
-			Trecent\file$=add$
+			TRecent.TRecent=New TRecent
+			TRecent\file$=add$
 		EndIf
 		;Read
 		While Not Eof(file)
 			in$=ReadLine(file)
 			If in$<>"" Then
 				If in$<>add$ Then
-					Trecent.Trecent=New Trecent
-					Trecent\file$=in$
+					TRecent.TRecent=New TRecent
+					TRecent\file$=in$
 					limit=limit+1
 					If limit>=15 Then Exit
 				EndIf
@@ -898,8 +898,8 @@ Function load_recent(add$="")
 	Else
 		;Add
 		If add<>"" Then
-			Trecent.Trecent=New Trecent
-			Trecent\file$=add$
+			TRecent.TRecent=New TRecent
+			TRecent\file$=add$
 			update=1
 		EndIf
 	EndIf
@@ -908,9 +908,9 @@ Function load_recent(add$="")
 		limit=0
 		file=WriteFile(userFolders\config$+"recent.cache")
 		If file<>0 Then
-			For Trecent.Trecent=Each Trecent
+			For TRecent.TRecent=Each TRecent
 				limit=limit+1
-				WriteLine file,Trecent\file$
+				WriteLine file,TRecent\file$
 				If limit>=15 Then Exit
 			Next
 			CloseFile(file)

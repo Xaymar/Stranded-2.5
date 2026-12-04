@@ -6,30 +6,30 @@
 
 
 ;### Load Servers from U.S.G.N.
-Function usgn_setup()
-	bmpf_loadscreen("Loading U.S.G.N. Serverlist")
+Function UsgnSetup()
+	BmpfLoadscreen("Loading U.S.G.N. Serverlist")
 	;UDP
-	udp_setup()
+	UdpSetup()
 	If udp=0 Then RuntimeError("Failed to initialize UDP Sockets")
 	;TCP
 	Local tcp=OpenTCPStream("usgn.unrealsoftware.de",80)
 	If tcp<>0 Then
-		For Tserver.Tserver=Each Tserver
-			Delete Tserver
+		For TServer.TServer=Each TServer
+			Delete TServer
 		Next
 		WriteLine(tcp,"GET http://usgn.unrealsoftware.de/game_stranded2/ips.txt")
-		in_usgn_version$=Trim(ReadLine(tcp))
-		in_usgn_msg$=Trim(ReadLine(tcp))
-		in_usgn_msgscr#=500
+		inUsgnVersion$=Trim(ReadLine(tcp))
+		inUsgnMsg$=Trim(ReadLine(tcp))
+		inUsgnMsgscr#=500
 		While Not Eof(tcp)
 			in$=Trim(ReadLine(tcp))
 			If in$<>"" Then
-				Tserver.Tserver=New Tserver
+				TServer.TServer=New TServer
 				sep=Instr(in$,":")
-				Tserver\ip=udp_int((Left(in$,sep-1)))
-				Tserver\port=Mid(in$,sep+1,-1)
-				If set_debug=1 Then
-					con_add("Got U.S.G.N. Server "+DottedIP(Tserver\ip)+":"+Tserver\port,Cbmpf_yellow)
+				TServer\ip=UdpInt((left(in$,sep-1)))
+				TServer\port=Mid(in$,sep+1,-1)
+				If setDebug=1 Then
+					ConAdd("Got U.S.G.N. Server "+DottedIP(TServer\ip)+":"+TServer\port,BMPF_YELLOW)
 				EndIf
 			EndIf
 		Wend
@@ -40,13 +40,13 @@ End Function
 
 
 ;### Host Server
-Function usgn_hostserver(port)
-	bmpf_loadscreen("Adding Server to U.S.G.N. Serverlist")
+Function UsgnHostserver(port)
+	BmpfLoadscreen("Adding Server to U.S.G.N. Serverlist")
 	;UDP
-	udp_setup(port)
+	UdpSetup(port)
 	If udp=0 Then RuntimeError("Failed to create server at UDP Port "+port+"!")
-	udp_host=1
-	set_sv_port=port
+	udpHost=1
+	setSvPort=port
 	;TCP
 	Local tcp=OpenTCPStream("usgn.unrealsoftware.de",80)
 	If tcp<>0 Then
@@ -54,31 +54,31 @@ Function usgn_hostserver(port)
 		If Not Eof(tcp)
 			in$=Trim(ReadLine(tcp))
 			If in$<>"" Then
-				set_sv_ip=udp_int(in$)
+				setSvIp=UdpInt(in$)
 			EndIf
 		EndIf
 		CloseTCPStream(tcp)
 	EndIf
 	;Map
-	m_section=Csection_game_mp
-	load_map("maps\"+in_win_map$+".s2","")
-	game_playerspawn(1)								;Create Player
-	game_setplayer(1)								;Cache own Player Data
-	TCunit\player_name$=mp_checkname$(set_name$)	;Set Player Name
-	TCunit\player_ip=set_sv_ip						;Set Player IP
-	TCunit\player_port=set_sv_port					;Set Player Port
-	m_menu=0
+	mSection=SECTION_GAME_MP
+	LoadMap("maps\"+inWinMap$+".s2","")
+	GamePlayerspawn(1)								;Create Player
+	GameSetplayer(1)								;Cache own Player Data
+	tcUnit\playerName$=MpCheckname$(setName$)	;Set Player Name
+	tcUnit\playerIp=setSvIp						;Set Player IP
+	tcUnit\playerPort=setSvPort					;Set Player Port
+	mMenu=0
 End Function
 
 
 ;### Join Server
-Function usgn_joinserver(ip,port,password$="")
+Function UsgnJoinserver(ip,port,password$="")
 	;UDP
-	udp_setup()
+	UdpSetup()
 	If udp=0 Then RuntimeError("Failed to initialize UDP Sockets")
-	udp_host=0
+	udpHost=0
 	;Join
-	out=udp_join(ip,port,10000,1000)
+	out=UdpJoin(ip,port,10000,1000)
 	;Joined?
 	Select out
 		;Ok
@@ -89,17 +89,17 @@ Function usgn_joinserver(ip,port,password$="")
 	;Proceed Joining
 	If joined=1 Then
 		;Cache Server Data
-		set_sv_ip=udp_hostip
-		set_sv_port=udp_hostport
+		setSvIp=udpHostip
+		setSvPort=udpHostport
 		;Send Join Request
-		udp_send(set_sv_ip,set_sv_port,1)
-		udp_w_tiny(set_name$)
-		udp_w_tiny(password$)
+		UdpSend(setSvIp,setSvPort,1)
+		UdpWTiny(setName$)
+		UdpWTiny(password$)
 		;Get Data
-		mp_joinserver=0
+		mpJoinserver=0
 		timeout=MilliSecs()
-		While mp_joinserver=0
-			udp_update()
+		While mpJoinserver=0
+			UdpUpdate()
 			If MilliSecs()-timeout>10000 Then
 				Return 0
 			EndIf
@@ -109,21 +109,21 @@ Function usgn_joinserver(ip,port,password$="")
 		;2 - Map Get
 		;3 - Map Differs
 		;RuntimeError("JOINED! Code: "+mp_joinserver)
-		Select mp_joinserver
+		Select mpJoinserver
 			;1 - Ok
 			Case 1
 				;Load Map
-				m_section=Csection_game_mp
-				load_map("maps\"+set_sv_map$+".s2","")
-				game_playerspawn(mp_id)							;Create Player
-				game_setplayer(mp_id)							;Cache own Player Data
-				TCunit\player_name$=mp_name$					;Set Player Name
-				TCunit\player_ip=mp_ip							;Set Player IP
-				TCunit\player_port=udp_port						;Set Player Port
-				m_menu=0
+				mSection=SECTION_GAME_MP
+				LoadMap("maps\"+setSvMap$+".s2","")
+				GamePlayerspawn(mpId)							;Create Player
+				GameSetplayer(mpId)							;Cache own Player Data
+				tcUnit\playerName$=mpName$					;Set Player Name
+				tcUnit\playerIp=mpIp							;Set Player IP
+				tcUnit\playerPort=udpPort						;Set Player Port
+				mMenu=0
 				;Send Join Ok
-				udp_send(set_sv_ip,set_sv_port,3)
-				udp_w_byte(1)
+				UdpSend(setSvIp,setSvPort,3)
+				UdpWByte(1)
 		End Select
 		Return 1
 	;Error
@@ -134,7 +134,7 @@ End Function
 
 
 ;### Ping Servers
-Function usgn_update()
+Function UsgnUpdate()
 	;Get
 	While RecvUDPMsg(udp)
 		If ReadAvail(udp)>0 Then
@@ -144,25 +144,25 @@ Function usgn_update()
 			fport=UDPMsgPort(udp)
 			
 			;Only Read Messages from Servers
-			For Tserver.Tserver=Each Tserver
-				If Tserver\ip=fip Then
-					If Tserver\port=fport Then
+			For TServer.TServer=Each TServer
+				If TServer\ip=fip Then
+					If TServer\port=fport Then
 						id=ReadByte(udp)
 						
 						Select id
 							
 							;Server Data
 							Case 101
-								Tserver\name$=ReadString(udp)
-								Tserver\map$=ReadString(udp)
-								Tserver\players=ReadByte(udp)
-								Tserver\maxplayers=ReadByte(udp)
-								Tserver\password=ReadByte(udp)
+								TServer\name$=ReadString(udp)
+								TServer\map$=ReadString(udp)
+								TServer\players=ReadByte(udp)
+								TServer\maxplayers=ReadByte(udp)
+								TServer\password=ReadByte(udp)
 							
 							;Error
 							Default
-								If set_debug=1 Then
-									con_add("ERROR: Unexpected U.S.G.N. Message: "+id,Cbmpf_red)
+								If setDebug=1 Then
+									ConAdd("ERROR: Unexpected U.S.G.N. Message: "+id,BMPF_RED)
 								EndIf
 								While ReadAvail(udp)>0
 									ReadByte(udp)
@@ -178,15 +178,15 @@ Function usgn_update()
 	Wend
 	
 	;Send
-	For Tserver.Tserver=Each Tserver
-		If ms-Tserver\timer>3000 Then
+	For TServer.TServer=Each TServer
+		If ms-TServer\timer>3000 Then
 			;Info Request
-			If Tserver\ping<>0 Or (ms-Tserver\timer>15000) Then
-				Tserver\timer=ms
-				Tserver\pingstamp=ms
+			If TServer\ping<>0 Or (ms-TServer\timer>15000) Then
+				TServer\timer=ms
+				TServer\pingstamp=ms
 				WriteByte udp,100
-				SendUDPMsg udp,Tserver\ip,Tserver\port
-				con_add("send request to "+DottedIP(Tserver\ip)+":"+Tserver\port)
+				SendUDPMsg udp,TServer\ip,TServer\port
+				ConAdd("send request to "+DottedIP(TServer\ip)+":"+TServer\port)
 			EndIf
 		EndIf
 	Next

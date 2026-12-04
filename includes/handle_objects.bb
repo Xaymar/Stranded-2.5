@@ -6,136 +6,136 @@
 
 
 ;### Set Object
-Function set_object(id=-1,typ,x#,z#,yaw#=0)
-	TCobject.Tobject=Null
+Function SetObject(id=-1,typ,x#,z#,yaw#=0)
+	tcObject.TObject=Null
 
 	;Invalid typ? Cancel
-	If Len(Dobject_name$(typ))=0 Then Return -1
+	If Len(dObjectName$(typ))=0 Then Return -1
 	
 	;Add at End
 	If id=-1 Then
-		object_serial=object_serial+1
-		id=object_serial
+		objectSerial=objectSerial+1
+		id=objectSerial
 	EndIf
 	
 	;Check Model
-	If Dobject_modelh(typ)=0 Then
-		load_object_model(typ)
+	If dObjectModelh(typ)=0 Then
+		LoadObjectModel(typ)
 	EndIf
 	
 	;Create
-	Tobject.Tobject=New Tobject
-	Tobject\id=id
-	Tobject\typ=typ
-	Local h=CopyEntity(Dobject_modelh(typ),sceneRoot)
-	Tobject\h=h
+	TObject.TObject=New TObject
+	TObject\id=id
+	TObject\typ=typ
+	Local h=CopyEntity(dObjectModelh(typ),sceneRoot)
+	TObject\h=h
 	
 	;Adjust
-	ScaleEntity h,Dobject_size#(typ,0),Dobject_size#(typ,1),Dobject_size#(typ,2)
-	EntityColor h,Dobject_color(typ,0),Dobject_color(typ,1),Dobject_color(typ,2)
-	If Dobject_fx(typ)<>0 Then EntityFX h,Dobject_fx(typ)
-	EntityAlpha h,Dobject_alpha#(typ)
+	ScaleEntity h,dObjectSize#(typ,0),dObjectSize#(typ,1),dObjectSize#(typ,2)
+	EntityColor h,dObjectColor(typ,0),dObjectColor(typ,1),dObjectColor(typ,2)
+	If dObjectFx(typ)<>0 Then EntityFX h,dObjectFx(typ)
+	EntityAlpha h,dObjectAlpha#(typ)
 	EntityDepthFade h,DEPTH_FADE_MODEL	;Soft edges for see-through objects (transparency.bb)
-	Tobject\alpha#=Dobject_alpha#(typ)
-	If Dobject_shininess#(typ)>0.0 EntityShininess h,Dobject_shininess#(typ)
-	Tobject\windsway#=Rand(0,360)
+	TObject\alpha#=dObjectAlpha#(typ)
+	If dObjectShininess#(typ)>0.0 EntityShininess h,dObjectShininess#(typ)
+	TObject\windsway#=Rand(0,360)
 	
 	;Detail Texture
-	If set_terrain>1 Then
-		If Dobject_detailtex$(typ)<>0 Then
-			If Dobject_detailtex$(typ)="1" Then
-				EntityTexture Tobject\h,gfx_struc,0,2
+	If setTerrain>1 Then
+		If dObjectDetailtex$(typ)<>0 Then
+			If dObjectDetailtex$(typ)="1" Then
+				EntityTexture TObject\h,gfxStruc,0,2
 			Else
-				Local detailtex=load_res(Dobject_detailtex$(typ),Cres_texture,256+512)
+				Local detailtex=LoadRes(dObjectDetailtex$(typ),RES_TEXTURE,256+512)
 				If detailtex<>0 Then
 					TextureBlend detailtex,5
-					EntityTexture Tobject\h,detailtex,0,2
+					EntityTexture TObject\h,detailtex,0,2
 				EndIf
 			EndIf
 		EndIf
 	EndIf
 	
 	;Values
-	Tobject\health#=Dobject_health#(typ)
-	Tobject\health_max#=Dobject_health#(typ)
+	TObject\health#=dObjectHealth#(typ)
+	TObject\healthMax#=dObjectHealth#(typ)
 	
 	;Rotate
 	RotateEntity h,0,yaw#,0
 	
 	;Position
-	PositionEntity h,x#,e_tery(x#,z#),z#
-	Select Dobject_align(typ)
+	PositionEntity h,x#,ETery(x#,z#),z#
+	Select dObjectAlign(typ)
 		Case 0 ;-
 		Case 1 If EntityY(h)<1 Then PositionEntity h,x#,1,z#
-		Case 2 RotateEntity h,groundpitch#(h,60),yaw#,0
+		Case 2 RotateEntity h,Groundpitch#(h,60),yaw#,0
 	End Select
 	
 	;Pick
-	If m_section=Csection_editor Then
+	If mSection=SECTION_EDITOR Then
 		EntityPickMode h,2,1
 	Else
-		If Dobject_col(typ)>0 Then
+		If dObjectCol(typ)>0 Then
 			EntityPickMode h,2,1
 		EndIf
 	EndIf
 	
 	;Collision and Collision Handle
-	If m_section<>Csection_editor Then
+	If mSection<>SECTION_EDITOR Then
 		;1 / 4
-		If Dobject_col(typ)=1 Or Dobject_col(typ)=4 Then
-			If Dobject_swayspeed#(typ)<>0. Then
-				Tobject\ch=CopyEntity(Dobject_modelh(typ),sceneRoot)
-				ScaleEntity Tobject\ch,Dobject_size#(typ,0),Dobject_size#(typ,1),Dobject_size#(typ,2)
-				EntityAlpha Tobject\ch,0.0
-				EntityType Tobject\ch,Cworld_col
-				PositionEntity Tobject\ch,EntityX(h),EntityY(h),EntityZ(h)
-				RotateEntity Tobject\ch,EntityPitch(h),EntityYaw(h),EntityRoll(h)
+		If dObjectCol(typ)=1 Or dObjectCol(typ)=4 Then
+			If dObjectSwayspeed#(typ)<>0. Then
+				TObject\ch=CopyEntity(dObjectModelh(typ),sceneRoot)
+				ScaleEntity TObject\ch,dObjectSize#(typ,0),dObjectSize#(typ,1),dObjectSize#(typ,2)
+				EntityAlpha TObject\ch,0.0
+				EntityType TObject\ch,WORLD_COL
+				PositionEntity TObject\ch,EntityX(h),EntityY(h),EntityZ(h)
+				RotateEntity TObject\ch,EntityPitch(h),EntityYaw(h),EntityRoll(h)
 			Else
-				EntityType h,Cworld_col
+				EntityType h,WORLD_COL
 			EndIf
 		;3
-		ElseIf Dobject_col(typ)=3 Then
-			Tobject\ch=CopyEntity(Dobject_modelh(typ),sceneRoot)
-			ScaleEntity Tobject\ch,Dobject_size#(typ,0),Dobject_size#(typ,1),Dobject_size#(typ,2)
-			EntityAlpha Tobject\ch,0.0
-			EntityType Tobject\ch,Cworld_col
-			PositionEntity Tobject\ch,EntityX(h),EntityY(h),EntityZ(h)
-			RotateEntity Tobject\ch,EntityPitch(h),EntityYaw(h),EntityRoll(h)
-			If set_debug=1 Then
+		ElseIf dObjectCol(typ)=3 Then
+			TObject\ch=CopyEntity(dObjectModelh(typ),sceneRoot)
+			ScaleEntity TObject\ch,dObjectSize#(typ,0),dObjectSize#(typ,1),dObjectSize#(typ,2)
+			EntityAlpha TObject\ch,0.0
+			EntityType TObject\ch,WORLD_COL
+			PositionEntity TObject\ch,EntityX(h),EntityY(h),EntityZ(h)
+			RotateEntity TObject\ch,EntityPitch(h),EntityYaw(h),EntityRoll(h)
+			If setDebug=1 Then
 				;EntityAlpha Tobject\ch,0.5
 			EndIf
 		EndIf
 	EndIf
 	
 	;Region
-	RegionRefreshObject(Tobject)
+	RegionRefreshObject(TObject)
 
 	;Event: on:create
-	If tmp_loading=0 Then
-		set_parsecache(Cclass_object,Tobject\id,"create")
-		If Instr(Dobject_scriptk$(Tobject\typ),Chr$(166)+"create") Then
-			parse_task(Cclass_object,Tobject\id,"create","",Dobject_script(Tobject\typ))
+	If tmpLoading=0 Then
+		SetParsecache(CLASS_OBJECT,TObject\id,"create")
+		If Instr(dObjectScriptk$(TObject\typ),Chr$(166)+"create") Then
+			ParseTask(CLASS_OBJECT,TObject\id,"create","",dObjectScript(TObject\typ))
 		EndIf
 	EndIf
 	
 	;Defvars
-	If tmp_loading=0 Then defvar_oncreate(Cclass_object,id,typ)
+	If tmpLoading=0 Then DefvarOncreate(CLASS_OBJECT,id,typ)
 	
 	;Okay
-	TCobject.Tobject=Tobject
+	tcObject.TObject=TObject
 End Function
 
 
 ;### Get Object ID by Handle
-Function get_object(searchhandle)
+Function GetObject(searchhandle)
 	If searchhandle=0 Then Return -1
-	For Tobject.Tobject=Each Tobject
-		If Tobject\h=searchhandle Then
-			TCobject.Tobject=Tobject
-			Return Tobject\id
-		ElseIf Tobject\ch=searchhandle Then
-			TCobject.Tobject=Tobject
-			Return Tobject\id
+	For TObject.TObject=Each TObject
+		If TObject\h=searchhandle Then
+			tcObject.TObject=TObject
+			Return TObject\id
+		ElseIf TObject\ch=searchhandle Then
+			tcObject.TObject=TObject
+			Return TObject\id
 		EndIf
 	Next
 	Return -1
@@ -143,36 +143,36 @@ End Function
 
 
 ;### Set Object Container
-Function con_object(id)
-	For Tobject.Tobject=Each Tobject
-		If Tobject\id=id Then TCobject.Tobject=Tobject:Return 1
+Function ConObject(id)
+	For TObject.TObject=Each TObject
+		If TObject\id=id Then tcObject.TObject=TObject:Return 1
 	Next
 	Return 0
 End Function
 
 
 ;### Alpha Object
-Function alpha_object(id,alpha#)
-	For Tobject.Tobject=Each Tobject
-		If Tobject\id=id Then Tobject\alpha#=alpha#:Return 1
+Function AlphaObject(id,alpha#)
+	For TObject.TObject=Each TObject
+		If TObject\id=id Then TObject\alpha#=alpha#:Return 1
 	Next
 	Return 0	
 End Function
 
 
 ;### Draw Object
-Function draw_object()
-	Tobject.Tobject=TCobject
-	If EntityInView(Tobject\h,cam) Then
+Function DrawObject()
+	TObject.TObject=tcObject
+	If EntityInView(TObject\h,cam) Then
 		;Name
-		CameraProject(cam,EntityX(Tobject\h),EntityY(Tobject\h),EntityZ(Tobject\h))
-		bmpf_txt_c(UiProjectedX(),UiProjectedY()-30,"#"+Tobject\id+" "+Dobject_name$(Tobject\typ),Cbmpf_tiny)
+		CameraProject(cam,EntityX(TObject\h),EntityY(TObject\h),EntityZ(TObject\h))
+		BmpfTxtC(UiProjectedX(),UiProjectedY()-30,"#"+TObject\id+" "+dObjectName$(TObject\typ),BMPF_TINY)
 		;Free Rotation and Position
 		If KeyHit(57) Then
 			found=0
-			For Tfrap.Tfrap=Each Tfrap
-				If Tfrap\parent_class=Cclass_object Then
-					If Tfrap\parent_id=Tobject\id Then
+			For TFrap.TFrap=Each TFrap
+				If TFrap\parentClass=CLASS_OBJECT Then
+					If TFrap\parentId=TObject\id Then
 						found=1
 						Exit
 					EndIf
@@ -180,34 +180,34 @@ Function draw_object()
 			Next
 			;New FRAP
 			If found=0 Then
-				Tfrap.Tfrap=New Tfrap
-				Tfrap\parent_class=Cclass_object
-				Tfrap\parent_id=Tobject\id
-				Tfrap\y#=EntityY(Tobject\h)
-				Tfrap\pitch#=0.
-				Tfrap\roll#=0.
-				in_fraph=Tobject\h
+				TFrap.TFrap=New TFrap
+				TFrap\parentClass=CLASS_OBJECT
+				TFrap\parentId=TObject\id
+				TFrap\y#=EntityY(TObject\h)
+				TFrap\pitch#=0.
+				TFrap\roll#=0.
+				inFraph=TObject\h
 			;Existing FRAP
 			Else
-				in_fraph=Tobject\h
+				inFraph=TObject\h
 			EndIf
 		EndIf
 		;Info
-		in_edoverinfo$=ss$(se$(197),Dobject_name$(Tobject\typ))
-		If KeyHit(211) Then free_object(Tobject\id)
+		inEdoverinfo$=Ss$(se$(197),dObjectName$(TObject\typ))
+		If KeyHit(211) Then FreeObject(TObject\id)
 	EndIf
 End Function
 
 
 ;### Use Object
-Function use_object(id)
-	For Tobject.Tobject=Each Tobject
-		If Tobject\id=id Then
+Function UseObject(id)
+	For TObject.TObject=Each TObject
+		If TObject\id=id Then
 		
 			;Event: on:use
-			set_parsecache(Cclass_object,Tobject\id,"use")
-			If Instr(Dobject_scriptk$(Tobject\typ),Chr$(166)+"use") Then
-				parse_task(Cclass_object,Tobject\id,"use","",Dobject_script(Tobject\typ))
+			SetParsecache(CLASS_OBJECT,TObject\id,"use")
+			If Instr(dObjectScriptk$(TObject\typ),Chr$(166)+"use") Then
+				ParseTask(CLASS_OBJECT,TObject\id,"use","",dObjectScript(TObject\typ))
 			EndIf
 			
 			;Search
@@ -229,25 +229,25 @@ End Function
 
 
 ;### Search Item at Object
-Function search_object(id,itemtyp)
-	If con_object(id)=0 Then Return 0
+Function SearchObject(id,itemtyp)
+	If ConObject(id)=0 Then Return 0
 	;Find
-	For Tfind.Tfind=Each Tfind
-		If Tfind\parent=TCobject\typ Then
-			If Tfind\typ=itemtyp Then
+	For TFind.TFind=Each TFind
+		If TFind\parent=tcObject\typ Then
+			If TFind\typ=itemtyp Then
 				;Damage
 				;damage_object(Dobject_searchdamage#(TCobject\typ))
 				;Find?
 				Local randomval=Rand(1,100)
-				If randomval<=Tfind\ratio Then
-					Local findcount=Rand(Tfind\min,Tfind\max)
-					set_item(-1,Tfind\typ,0,0,0,findcount)
-					p_add2d(in_mx,in_my,-2,TCitem\typ)
-					if_msg(Ditem_name$(TCitem\typ)+" gefunden!",Cbmpf_green)
-					store_item(TCitem\id,Cclass_unit,g_player,Cpm_in)
+				If randomval<=TFind\ratio Then
+					Local findcount=Rand(TFind\min,TFind\max)
+					SetItem(-1,TFind\typ,0,0,0,findcount)
+					PAdd2D(inMx,inMy,-2,tcItem\typ)
+					IfMsg(dItemName$(tcItem\typ)+" gefunden!",BMPF_GREEN)
+					StoreItem(tcItem\id,CLASS_UNIT,gPlayer,PM_IN)
 				EndIf
 				;Close Screen when object is killed?
-				If con_object(id)=0 Then m_menu=0
+				If ConObject(id)=0 Then mMenu=0
 				Return 0		
 			EndIf
 		EndIf
@@ -257,58 +257,58 @@ End Function
 
 
 ;### Find Item at Object
-Function find_object(id)
+Function FindObject(id)
 	Local wpn
-	If con_unit(g_player)
-		wpn=TCunit\player_weapon
+	If ConUnit(gPlayer)
+		wpn=tcUnit\playerWeapon
 	Else
 		Return 0
 	EndIf
-	If con_object(id)=0 Then Return 0
+	If ConObject(id)=0 Then Return 0
 	;Total
 	Local total=0
 	;Count
-	For Tfind.Tfind=Each Tfind
-		If Tfind\class=Cclass_object Then
-			If Tfind\parent=TCobject\typ Then
+	For TFind.TFind=Each TFind
+		If TFind\class=CLASS_OBJECT Then
+			If TFind\parent=tcObject\typ Then
 				;do only consider stuff which can be found with used or no weapon
-				If wpn=Tfind\reqtyp Or Tfind\reqtyp=0 Then
-					total=total+Tfind\ratio
+				If wpn=TFind\reqtyp Or TFind\reqtyp=0 Then
+					total=total+TFind\ratio
 				EndIf
 			EndIf
 		EndIf
 	Next
 	If total=0 Then Return 0 ;Nothing to find here
 	;Ratio
-	If Rand(1,100)<=Int(Dobject_searchratio#(TCobject\typ)) Then
+	If Rand(1,100)<=Int(dObjectSearchratio#(tcObject\typ)) Then
 		;Random
-		Local total_r=Rand(0,total)
-		Local total_t=0
+		Local totalR=Rand(0,total)
+		Local totalT=0
 		;Find
-		For Tfind.Tfind=Each Tfind
-			If Tfind\class=Cclass_object Then
-				If Tfind\parent=TCobject\typ Then
-					If wpn=Tfind\reqtyp Or Tfind\reqtyp=0 Then
-						If total_r>=total_t Then
-							If total_r<=(total_t+Tfind\ratio) Then
-								Local findcount=Rand(Tfind\min,Tfind\max)
-								set_item(-1,Tfind\typ,EntityX(cam),EntityY(cam),EntityZ(cam),findcount)
-								p_add2d(in_mx,in_my,-2,TCitem\typ)
-								itemtyp=TCitem\typ
-								oldcount=countstored_items(Cclass_unit,g_player,itemtyp,0)
-								If store_item(TCitem\id,Cclass_unit,g_player,Cpm_in)<>0 Then
-									count=countstored_items(Cclass_unit,g_player,itemtyp,0)
-									if_msg(ss$(sm$(180),Ditem_name$(itemtyp),(count-oldcount)),Cbmpf_green)
-									sfx sfx_collect
+		For TFind.TFind=Each TFind
+			If TFind\class=CLASS_OBJECT Then
+				If TFind\parent=tcObject\typ Then
+					If wpn=TFind\reqtyp Or TFind\reqtyp=0 Then
+						If totalR>=totalT Then
+							If totalR<=(totalT+TFind\ratio) Then
+								Local findcount=Rand(TFind\min,TFind\max)
+								SetItem(-1,TFind\typ,EntityX(cam),EntityY(cam),EntityZ(cam),findcount)
+								PAdd2D(inMx,inMy,-2,tcItem\typ)
+								itemtyp=tcItem\typ
+								oldcount=CountstoredItems(CLASS_UNIT,gPlayer,itemtyp,0)
+								If StoreItem(tcItem\id,CLASS_UNIT,gPlayer,PM_IN)<>0 Then
+									count=CountstoredItems(CLASS_UNIT,gPlayer,itemtyp,0)
+									IfMsg(Ss$(sm$(180),dItemName$(itemtyp),(count-oldcount)),BMPF_GREEN)
+									sfx sfxCollect
 								Else
-									if_msg(sm$(181),Cbmpf_red)
-									sfx sfx_fail
-									speech("nospace")
+									IfMsg(sm$(181),BMPF_RED)
+									sfx sfxFail
+									Speech("nospace")
 								EndIf
 								Return 1
 							EndIf
 						EndIf
-						total_t=total_t+Tfind\ratio
+						totalT=totalT+TFind\ratio
 					EndIf
 				EndIf
 			EndIf
@@ -319,24 +319,24 @@ End Function
 
 
 ;### Free Object
-Function free_object(id,update=1,childs=1,entity=1)
-	For Tobject.Tobject=Each Tobject	
-		If Tobject\id=id Then
+Function FreeObject(id,update=1,childs=1,entity=1)
+	For TObject.TObject=Each TObject	
+		If TObject\id=id Then
 			;Delete Entity (Model)
-			If Tobject\ch<>0 Then FreeEntity Tobject\ch
+			If TObject\ch<>0 Then FreeEntity TObject\ch
 			If entity=1 Then
-				If Tobject\h<>0 Then FreeEntity Tobject\h
+				If TObject\h<>0 Then FreeEntity TObject\h
 			Else
-				tmp_h=Tobject\h
-				EntityType tmp_h,0
+				tmpH=TObject\h
+				EntityType tmpH,0
 			EndIf
 			;Delete
-			RegionDetachObject(Tobject)
-			Delete Tobject
+			RegionDetachObject(TObject)
+			Delete TObject
 			;Childs
-			If childs Then free_childs(Cclass_object,id)
+			If childs Then FreeChilds(CLASS_OBJECT,id)
 			;Items
-			item_phyreset()
+			ItemPhyreset()
 			;Ok
 			Return 1
 		EndIf
@@ -346,53 +346,53 @@ End Function
 
 
 ;### Update Object (windsway only)
-Function update_object()
+Function UpdateObject()
 	;Windsway
-	If set_windsway Then
-		h=TCobject\h
-		angle#=TCobject\windsway#
-		angle#=(angle#+(Dobject_swayspeed#(TCobject\typ)*f#)) Mod 360
-		TCobject\windsway#=angle#
-		RotateEntity h,EntityPitch(h),EntityYaw(h),Sin(angle#)*Dobject_swaypower#(TCobject\typ)
+	If setWindsway Then
+		h=tcObject\h
+		angle#=tcObject\windsway#
+		angle#=(angle#+(dObjectSwayspeed#(tcObject\typ)*f#)) Mod 360
+		tcObject\windsway#=angle#
+		RotateEntity h,EntityPitch(h),EntityYaw(h),Sin(angle#)*dObjectSwaypower#(tcObject\typ)
 	EndIf
 End Function
 
 ;### Update Object (based on behaviour)
-Function update_object_behaviour()
-	Select Dobject_behaviour$(TCobject\typ)
+Function UpdateObjectBehaviour()
+	Select dObjectBehaviour$(tcObject\typ)
 		;Fountain
 		Case "fountain"
 			;FX
-			If in_gt50go=1 Then
-				p_add(EntityX(TCobject\h)+Rnd(-3,3),EntityY(TCobject\h)+5,EntityZ(TCobject\h)+Rnd(-3,3),Cp_splash,Rnd(15,18),1.)
-				EntityColor TCp\h,150,190,255
+			If inGt50Go=1 Then
+				PAdd(EntityX(tcObject\h)+Rnd(-3,3),EntityY(tcObject\h)+5,EntityZ(tcObject\h)+Rnd(-3,3),P_SPLASH,Rnd(15,18),1.)
+				EntityColor tcp\h,150,190,255
 			EndIf
 			;Sound
-			If Not ChannelPlaying(TCobject\chan) Then
-				If SfxInRange(TCobject\h) Then
-					TCobject\chan=sfx_emit(sfx_fountain,TCobject\h)
+			If Not ChannelPlaying(tcObject\chan) Then
+				If SfxInRange(tcObject\h) Then
+					tcObject\chan=SfxEmit(sfxFountain,tcObject\h)
 				EndIf
 			EndIf
 		;Closeexplode
 		Case "closekill"
 			;Distance
-			If in_gt100go=1 Then
-				If g_cplayer<>Null Then
-					If EntityDistance(g_cplayer\h,TCobject\h)<50 Then
-						damage_object(0,1)
+			If inGt100Go=1 Then
+				If gCplayer<>Null Then
+					If EntityDistance(gCplayer\h,tcObject\h)<50 Then
+						DamageObject(0,1)
 					EndIf
 				EndIf
 			EndIf
 		;Closetrigger
 		Case "closetrigger"
 			;Distance
-			If in_gt500go=1 Then
-				If g_cplayer<>Null Then
-					If EntityDistance(g_cplayer\h,TCobject\h)<50 Then
+			If inGt500Go=1 Then
+				If gCplayer<>Null Then
+					If EntityDistance(gCplayer\h,tcObject\h)<50 Then
 						;Event: on:trigger
-						set_parsecache(Cclass_object,TCobject\id,"trigger")
-						If Instr(Dobject_scriptk$(TCobject\typ),Chr$(166)+"trigger") Then
-							parse_task(Cclass_object,TCobject\id,"trigger","",Dobject_script(TCobject\typ))
+						SetParsecache(CLASS_OBJECT,tcObject\id,"trigger")
+						If Instr(dObjectScriptk$(tcObject\typ),Chr$(166)+"trigger") Then
+							ParseTask(CLASS_OBJECT,tcObject\id,"trigger","",dObjectScript(tcObject\typ))
 						EndIf
 					EndIf
 				EndIf
@@ -402,62 +402,62 @@ End Function
 
 
 ;### Determine Serial Peak
-Function serialpeak_object()
+Function SerialpeakObject()
 	Local peak=0
-	For Tobject.Tobject=Each Tobject
-		If Tobject\id>peak Then peak=Tobject\id
+	For TObject.TObject=Each TObject
+		If TObject\id>peak Then peak=TObject\id
 	Next
-	object_serial=peak
+	objectSerial=peak
 End Function
 
 ;### Damage Object
-Function damage_object(damage#,kill=0,pickcords=0)
+Function DamageObject(damage#,kill=0,pickcords=0)
 	;Decrease Health
-	If get_state(Cstate_invulnerability,Cclass_object,TCobject\id)=0 Then
-		TCobject\health#=TCobject\health#-damage#
+	If GetState(STATE_INVULNERABILITY,CLASS_OBJECT,tcObject\id)=0 Then
+		tcObject\health#=tcObject\health#-damage#
 	EndIf
 	If pickcords=1 Then
-		material_fx(in_px#,in_py#,in_pz#,Dobject_mat(TCobject\typ))
+		MaterialFx(inPx#,inPy#,inPz#,dObjectMat(tcObject\typ))
 	ElseIf pickcords=0
-		material_fx(EntityX(TCobject\h),EntityY(TCobject\h),EntityZ(TCobject\h),Dobject_mat(TCobject\typ))
+		MaterialFx(EntityX(tcObject\h),EntityY(tcObject\h),EntityZ(tcObject\h),dObjectMat(tcObject\typ))
 	EndIf
 	;Kill?
-	If TCobject\health#<=0. Or kill=1 Then
-		Tkill.Tobject=TCobject
+	If tcObject\health#<=0. Or kill=1 Then
+		tKill.TObject=tcObject
 		;Event: on:kill
-		set_parsecache(Cclass_object,TCobject\id,"kill")
-		If Instr(Dobject_scriptk$(TCobject\typ),Chr$(166)+"kill") Then
-			parse_task(Cclass_object,TCobject\id,"kill","",Dobject_script(TCobject\typ))
+		SetParsecache(CLASS_OBJECT,tcObject\id,"kill")
+		If Instr(dObjectScriptk$(tcObject\typ),Chr$(166)+"kill") Then
+			ParseTask(CLASS_OBJECT,tcObject\id,"kill","",dObjectScript(tcObject\typ))
 			;parse_sel(Cclass_object,TCobject\id,"kill")
 		EndIf
 		;Drop Child Items
-		drop_childs(Cclass_object,Tkill\id,1,Tkill\h)
+		DropChilds(CLASS_OBJECT,tKill\id,1,tKill\h)
 		;Behaviour based Stuff
-		Select Dobject_behaviour$(Tkill\typ)
-			Case "tree" sfx_emit(sfx_treefall,Tkill\h)
+		Select dObjectBehaviour$(tKill\typ)
+			Case "tree" SfxEmit(sfxTreefall,tKill\h)
 		End Select
 		;Free
-		tmp_h=0
-		tmp_killclass=Cclass_object
-		tmp_killid=Tkill\id
-		tmp_killspawntimer=Tkill\daytimer
-		free_object(Tkill\id,1,1,0)
-		Local tmp_killpivot=CreatePivot()
-		If tmp_h<>0 Then
-			PositionEntity tmp_killpivot,EntityX(tmp_h),EntityY(tmp_h),EntityZ(tmp_h)
-			RotateEntity tmp_killpivot,EntityPitch(tmp_h),EntityYaw(tmp_h),EntityRoll(tmp_h)
+		tmpH=0
+		tmpKillclass=CLASS_OBJECT
+		tmpKillid=tKill\id
+		tmpKillspawntimer=tKill\daytimer
+		FreeObject(tKill\id,1,1,0)
+		Local tmpKillpivot=CreatePivot()
+		If tmpH<>0 Then
+			PositionEntity tmpKillpivot,EntityX(tmpH),EntityY(tmpH),EntityZ(tmpH)
+			RotateEntity tmpKillpivot,EntityPitch(tmpH),EntityYaw(tmpH),EntityRoll(tmpH)
 		EndIf
-		tmp_killmodel=tmp_killpivot
-		parse_kill_add(tmp_killclass,tmp_killid,tmp_killmodel,tmp_killspawntimer)
+		tmpKillmodel=tmpKillpivot
+		ParseKillAdd(tmpKillclass,tmpKillid,tmpKillmodel,tmpKillspawntimer)
 		;Death Animation "Particle"
-		If tmp_h<>0 Then
-			tmp_ph=tmp_h
-			p_add(0,0,0,Cp_fall)
-			EntityType tmp_h,0		
-			EntityPickMode tmp_h,0,0
+		If tmpH<>0 Then
+			tmpPh=tmpH
+			PAdd(0,0,0,P_FALL)
+			EntityType tmpH,0		
+			EntityPickMode tmpH,0,0
 		EndIf
-		tmp_kill=1
-		item_phyreset()
+		tmpKill=1
+		ItemPhyreset()
 		Return 2
 	EndIf
 	Return 1
@@ -465,51 +465,51 @@ End Function
 
 
 ;### Grow Style
-Function grow_object(o.Tobject)
+Function GrowObject(o.TObject)
 	Local perc#=1.0
 	If o\daytimer<0 Then
-		If Dobject_growtime(o\typ)>0 Then
+		If dObjectGrowtime(o\typ)>0 Then
 			;Determine Growth Percentage
-			part=Dobject_growtime(o\typ)+o\daytimer
+			part=dObjectGrowtime(o\typ)+o\daytimer
 			If part<1 Then part=1
-			perc#=Float( Float(part) / Float(Dobject_growtime(o\typ)) )
+			perc#=Float( Float(part) / Float(dObjectGrowtime(o\typ)) )
 			If perc#>1.0 Then perc#=1.0
 		EndIf
 	EndIf
 
 	;Setup Size
-	ScaleEntity o\h,Dobject_size#(o\typ,0)*perc#,Dobject_size#(o\typ,1)*perc#,Dobject_size#(o\typ,2)*perc#
+	ScaleEntity o\h,dObjectSize#(o\typ,0)*perc#,dObjectSize#(o\typ,1)*perc#,dObjectSize#(o\typ,2)*perc#
 	If o\ch<>0 Then
-		ScaleEntity o\ch,Dobject_size#(o\typ,0)*perc#,Dobject_size#(o\typ,1)*perc#,Dobject_size#(o\typ,2)*perc#
+		ScaleEntity o\ch,dObjectSize#(o\typ,0)*perc#,dObjectSize#(o\typ,1)*perc#,dObjectSize#(o\typ,2)*perc#
 	EndIf
 	
 	;Setup Color
-	r=Dobject_color(o\typ,1)
+	r=dObjectColor(o\typ,1)
 	r=r+(255.0*(1.0-perc#))
-	EntityColor o\h,Dobject_color(o\typ,0),r,Dobject_color(o\typ,2)
+	EntityColor o\h,dObjectColor(o\typ,0),r,dObjectColor(o\typ,2)
 	
 	;Setup Health
-	If o\health_max#<>Ceil(Dobject_health#(o\typ)*perc#)
-		o\health_max#=Ceil(Dobject_health#(o\typ)*perc#)
-		o\health#=o\health_max#
+	If o\healthMax#<>Ceil(dObjectHealth#(o\typ)*perc#)
+		o\healthMax#=Ceil(dObjectHealth#(o\typ)*perc#)
+		o\health#=o\healthMax#
 	EndIf
 End Function
 
 
 ;### Frap Routine
-Function frap_object()
-	Tobject.Tobject=TCobject
+Function FrapObject()
+	TObject.TObject=tcObject
 	
 	;Setup
-	Local h=Tobject\h
+	Local h=TObject\h
 	Local size#=20.
 	Local piv=CreatePivot()
 	Local rx#=EntityX(h)
 	Local ry#=EntityY(h)
 	Local rz#=EntityZ(h)
 	CameraProject(cam,rx#,ry#,rz#)
-	Local rx2d=UiProjectedX()
-	Local ry2d=UiProjectedY()
+	Local rx2D=UiProjectedX()
+	Local ry2D=UiProjectedY()
 	Local px
 	Local py
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
@@ -517,10 +517,10 @@ Function frap_object()
 	Local s#=0.25
 	Local shift=KeyDown(42)+KeyDown(54)
 	
-	If EntityInView(Tobject\h,cam) Then
+	If EntityInView(TObject\h,cam) Then
 		
-		If rx2d>(in_editor_sidebar*210) Then
-			If ry2d>0 Then
+		If rx2D>(inEditorSidebar*210) Then
+			If ry2D>0 Then
 				
 				;(1) Red Pitch
 				UiColor 255,0,0
@@ -532,47 +532,47 @@ Function frap_object()
 				If px>210 Then
 					If py>0 Then
 				
-						UiLine rx2d,ry2d,px,py
-						UiDrawImage gfx_ex,px,py
+						UiLine rx2D,ry2D,px,py
+						UiDrawImage gfxEx,px,py
 						
-						If in_frapdown=0 Then
-							If in_mx>px-5 Then
-								If in_my>py-5 Then
-									If in_mx<px+5 Then
-										If in_my<py+5 Then
-											UiDrawImage gfx_esel,px,py
-											If in_mdown(1) Then
-												in_mx=px
-												in_mxo=in_mx
-												in_my=py
-												in_myo=in_my
-												in_frapdown=1											
+						If inFrapdown=0 Then
+							If inMx>px-5 Then
+								If inMy>py-5 Then
+									If inMx<px+5 Then
+										If inMy<py+5 Then
+											UiDrawImage gfxEsel,px,py
+											If inMdown(1) Then
+												inMx=px
+												inMxo=inMx
+												inMy=py
+												inMyo=inMy
+												inFrapdown=1											
 												If shift=0 Then
-													in_cursorf=4
-													RotateEntity h,EntityPitch(h)+Float(Float(in_mxs#+in_mys#)*s#),EntityYaw(h),EntityRoll(h)
+													inCursorf=4
+													RotateEntity h,EntityPitch(h)+Float(Float(inMxs#+inMys#)*s#),EntityYaw(h),EntityRoll(h)
 												Else
-													in_cursorf=2
-													MoveEntity h,Float(Float(in_mxs#+in_mys#)*s#),0,0
+													inCursorf=2
+													MoveEntity h,Float(Float(inMxs#+inMys#)*s#),0,0
 												EndIf
 											EndIf
 										EndIf
 									EndIf
 								EndIf
 							EndIf
-						ElseIf in_frapdown=1 Then
-							UiDrawImage gfx_esel,px,py
-							If in_mdown(1) Then
-								in_mx=px
-								in_mxo=in_mx
-								in_my=py
-								in_myo=in_my
-								in_frapdown=1
+						ElseIf inFrapdown=1 Then
+							UiDrawImage gfxEsel,px,py
+							If inMdown(1) Then
+								inMx=px
+								inMxo=inMx
+								inMy=py
+								inMyo=inMy
+								inFrapdown=1
 								If shift=0 Then
-									in_cursorf=4
-									RotateEntity h,EntityPitch(h)+Float(Float(in_mxs#+in_mys#)*s#),EntityYaw(h),EntityRoll(h)
+									inCursorf=4
+									RotateEntity h,EntityPitch(h)+Float(Float(inMxs#+inMys#)*s#),EntityYaw(h),EntityRoll(h)
 								Else
-									in_cursorf=2
-									MoveEntity h,Float(Float(in_mxs#+in_mys#)*s#),0,0
+									inCursorf=2
+									MoveEntity h,Float(Float(inMxs#+inMys#)*s#),0,0
 								EndIf
 							EndIf
 						EndIf
@@ -587,50 +587,50 @@ Function frap_object()
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
 				px=UiProjectedX()
 				py=UiProjectedY()
-				If px>(in_editor_sidebar*210) Then
+				If px>(inEditorSidebar*210) Then
 					If py>0 Then
 				
-						UiLine rx2d,ry2d,px,py
-						UiDrawImage gfx_ey,px,py
+						UiLine rx2D,ry2D,px,py
+						UiDrawImage gfxEy,px,py
 						
-						If in_frapdown=0 Then
-							If in_mx>px-5 Then
-								If in_my>py-5 Then
-									If in_mx<px+5 Then
-										If in_my<py+5 Then
-											UiDrawImage gfx_esel,px,py
-											If in_mdown(1) Then
-												in_mx=px
-												in_mxo=in_mx
-												in_my=py
-												in_myo=in_my
-												in_frapdown=2
+						If inFrapdown=0 Then
+							If inMx>px-5 Then
+								If inMy>py-5 Then
+									If inMx<px+5 Then
+										If inMy<py+5 Then
+											UiDrawImage gfxEsel,px,py
+											If inMdown(1) Then
+												inMx=px
+												inMxo=inMx
+												inMy=py
+												inMyo=inMy
+												inFrapdown=2
 												If shift=0 Then
-													in_cursorf=4
-													RotateEntity h,EntityPitch(h),EntityYaw(h)+Float(Float(in_mxs#+in_mys#)*s#),EntityRoll(h)
+													inCursorf=4
+													RotateEntity h,EntityPitch(h),EntityYaw(h)+Float(Float(inMxs#+inMys#)*s#),EntityRoll(h)
 												Else
-													in_cursorf=2
-													MoveEntity h,0,Float(Float(in_mxs#+in_mys#)*s#),0
+													inCursorf=2
+													MoveEntity h,0,Float(Float(inMxs#+inMys#)*s#),0
 												EndIf
 											EndIf
 										EndIf
 									EndIf
 								EndIf
 							EndIf
-						ElseIf in_frapdown=2 Then
-							UiDrawImage gfx_esel,px,py
-							If in_mdown(1) Then
-								in_mx=px
-								in_mxo=in_mx
-								in_my=py
-								in_myo=in_my
-								in_frapdown=2
+						ElseIf inFrapdown=2 Then
+							UiDrawImage gfxEsel,px,py
+							If inMdown(1) Then
+								inMx=px
+								inMxo=inMx
+								inMy=py
+								inMyo=inMy
+								inFrapdown=2
 								If shift=0 Then
-									in_cursorf=4
-									RotateEntity h,EntityPitch(h),EntityYaw(h)+Float(Float(in_mxs#+in_mys#)*s#),EntityRoll(h)
+									inCursorf=4
+									RotateEntity h,EntityPitch(h),EntityYaw(h)+Float(Float(inMxs#+inMys#)*s#),EntityRoll(h)
 								Else
-									in_cursorf=2
-									MoveEntity h,0,Float(Float(in_mxs#+in_mys#)*s#),0
+									inCursorf=2
+									MoveEntity h,0,Float(Float(inMxs#+inMys#)*s#),0
 								EndIf
 							EndIf
 						EndIf
@@ -645,53 +645,53 @@ Function frap_object()
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
 				px=UiProjectedX()
 				py=UiProjectedY()
-				If px>(in_editor_sidebar*210) Then
+				If px>(inEditorSidebar*210) Then
 					If py>0 Then
 						
-						UiLine rx2d,ry2d,px,py
+						UiLine rx2D,ry2D,px,py
 						
-						If Dobject_swayspeed#(Tobject\typ)=0. Then
+						If dObjectSwayspeed#(TObject\typ)=0. Then
 						
-							UiDrawImage gfx_ez,px,py
+							UiDrawImage gfxEz,px,py
 							
-							If in_frapdown=0 Then
-								If in_mx>px-5 Then
-									If in_my>py-5 Then
-										If in_mx<px+5 Then
-											If in_my<py+5 Then
-												UiDrawImage gfx_esel,px,py
-												If in_mdown(1) Then
-													in_mx=px
-													in_mxo=in_mx
-													in_my=py
-													in_myo=in_my
-													in_frapdown=3
+							If inFrapdown=0 Then
+								If inMx>px-5 Then
+									If inMy>py-5 Then
+										If inMx<px+5 Then
+											If inMy<py+5 Then
+												UiDrawImage gfxEsel,px,py
+												If inMdown(1) Then
+													inMx=px
+													inMxo=inMx
+													inMy=py
+													inMyo=inMy
+													inFrapdown=3
 													If shift=0 Then
-														in_cursorf=4
-														RotateEntity h,EntityPitch(h),EntityYaw(h),EntityRoll(h)+Float(Float(in_mxs#+in_mys#)*s#) 
+														inCursorf=4
+														RotateEntity h,EntityPitch(h),EntityYaw(h),EntityRoll(h)+Float(Float(inMxs#+inMys#)*s#) 
 													Else
-														in_cursorf=2
-														MoveEntity h,0,0,Float(Float(in_mxs#+in_mys#)*s#)
+														inCursorf=2
+														MoveEntity h,0,0,Float(Float(inMxs#+inMys#)*s#)
 													EndIf
 												EndIf
 											EndIf
 										EndIf
 									EndIf
 								EndIf
-							ElseIf in_frapdown=3 Then
-								UiDrawImage gfx_esel,px,py
-								If in_mdown(1) Then
-									in_mx=px
-									in_mxo=in_mx
-									in_my=py
-									in_myo=in_my
-									in_frapdown=3
+							ElseIf inFrapdown=3 Then
+								UiDrawImage gfxEsel,px,py
+								If inMdown(1) Then
+									inMx=px
+									inMxo=inMx
+									inMy=py
+									inMyo=inMy
+									inFrapdown=3
 									If shift=0 Then
-										in_cursorf=4
-										RotateEntity h,EntityPitch(h),EntityYaw(h),EntityRoll(h)+Float(Float(in_mxs#+in_mys#)*s#) 
+										inCursorf=4
+										RotateEntity h,EntityPitch(h),EntityYaw(h),EntityRoll(h)+Float(Float(inMxs#+inMys#)*s#) 
 									Else
-										in_cursorf=2
-										MoveEntity h,0,0,Float(Float(in_mxs#+in_mys#)*s#)
+										inCursorf=2
+										MoveEntity h,0,0,Float(Float(inMxs#+inMys#)*s#)
 									EndIf
 								EndIf	
 							EndIf
@@ -702,28 +702,28 @@ Function frap_object()
 				EndIf
 					
 				;(4) Green Center Position
-				px=rx2d
-				py=ry2d
-				UiDrawImage gfx_ey,px,py
+				px=rx2D
+				py=ry2D
+				UiDrawImage gfxEy,px,py
 				
-				If in_frapdown=0 Then
-					If in_mx>px-5 Then
-						If in_my>py-5 Then
-							If in_mx<px+5 Then
-								If in_my<py+5 Then
-									UiDrawImage gfx_esel,px,py
-									If in_mdown(1) Then
-										in_mx=px
-										in_mxo=in_mx
-										in_my=py
-										in_myo=in_my
-										in_frapdown=4
-										in_cursorf=2
-										TranslateEntity h,0,-in_mys#*s#,0
+				If inFrapdown=0 Then
+					If inMx>px-5 Then
+						If inMy>py-5 Then
+							If inMx<px+5 Then
+								If inMy<py+5 Then
+									UiDrawImage gfxEsel,px,py
+									If inMdown(1) Then
+										inMx=px
+										inMxo=inMx
+										inMy=py
+										inMyo=inMy
+										inFrapdown=4
+										inCursorf=2
+										TranslateEntity h,0,-inMys#*s#,0
 										mhp=CreatePivot()
 										PositionEntity mhp,EntityX(h),0,EntityZ(h)
 										RotateEntity mhp,0,EntityYaw(cam),0
-										MoveEntity mhp,-in_mxs#*s#,0,in_mzs#*s#
+										MoveEntity mhp,-inMxs#*s#,0,inMzs#*s#
 										PositionEntity h,EntityX(mhp),EntityY(h),EntityZ(mhp)
 										FreeEntity mhp
 									EndIf
@@ -731,82 +731,82 @@ Function frap_object()
 							EndIf
 						EndIf
 					EndIf
-				ElseIf in_frapdown=4 Then
-					UiDrawImage gfx_esel,px,py
-					If in_mdown(1) Then
-						in_mx=px
-						in_mxo=in_mx
-						in_my=py
-						in_myo=in_my
-						in_frapdown=4
-						in_cursorf=2
-						TranslateEntity h,0,-in_mys#*s#,0
+				ElseIf inFrapdown=4 Then
+					UiDrawImage gfxEsel,px,py
+					If inMdown(1) Then
+						inMx=px
+						inMxo=inMx
+						inMy=py
+						inMyo=inMy
+						inFrapdown=4
+						inCursorf=2
+						TranslateEntity h,0,-inMys#*s#,0
 						mhp=CreatePivot()
 						PositionEntity mhp,EntityX(h),0,EntityZ(h)
 						RotateEntity mhp,0,EntityYaw(cam),0
-						MoveEntity mhp,-in_mxs#*s#,0,in_mzs#*s#
+						MoveEntity mhp,-inMxs#*s#,0,inMzs#*s#
 						PositionEntity h,EntityX(mhp),EntityY(h),EntityZ(mhp)
 						FreeEntity mhp
 					EndIf
 				EndIf
 				
 				;Name
-				If in_frapdown=0 Then
-					CameraProject(cam,EntityX(Tobject\h),EntityY(Tobject\h),EntityZ(Tobject\h))
-					bmpf_txt_c(UiProjectedX(),UiProjectedY()-30,"#"+Tobject\id+" "+Dobject_name$(Tobject\typ),Cbmpf_tiny)
+				If inFrapdown=0 Then
+					CameraProject(cam,EntityX(TObject\h),EntityY(TObject\h),EntityZ(TObject\h))
+					BmpfTxtC(UiProjectedX(),UiProjectedY()-30,"#"+TObject\id+" "+dObjectName$(TObject\typ),BMPF_TINY)
 				EndIf
 				
 				;Info
-				in_edoverinfo$=ss$(se$(197),Dobject_name$(Tobject\typ))
+				inEdoverinfo$=Ss$(se$(197),dObjectName$(TObject\typ))
 				
 			EndIf
 		EndIf			
 	EndIf
 	
 	;Update FRAP Data
-	For Tfrap.Tfrap=Each Tfrap
-		If Tfrap\parent_class=Cclass_object Then
-			If Tfrap\parent_id=Tobject\id Then
-				Tfrap\y#=EntityY(Tobject\h)
-				Tfrap\pitch#=EntityPitch(Tobject\h)
-				Tfrap\roll#=EntityRoll(Tobject\h)
+	For TFrap.TFrap=Each TFrap
+		If TFrap\parentClass=CLASS_OBJECT Then
+			If TFrap\parentId=TObject\id Then
+				TFrap\y#=EntityY(TObject\h)
+				TFrap\pitch#=EntityPitch(TObject\h)
+				TFrap\roll#=EntityRoll(TObject\h)
 				Exit
 			EndIf
 		EndIf
 	Next
 				
 	;Free
-	If KeyHit(211) Then free_object(Tobject\id):in_fraph=0
+	If KeyHit(211) Then FreeObject(TObject\id):inFraph=0
 		
 	;Leave FRAP Mode
-	If KeyHit(57) Then in_fraph=0
+	If KeyHit(57) Then inFraph=0
 		
 End Function
 
 
 ;Get Spawn Position of Object
-Function object_spawnpos(id)
+Function ObjectSpawnpos(id)
 	;Find
-	For Tobject.Tobject=Each Tobject
-		If Tobject\id=id Then
-			If Dobject_spawn$(Tobject\typ)<>"" Then
+	For TObject.TObject=Each TObject
+		If TObject\id=id Then
+			If dObjectSpawn$(TObject\typ)<>"" Then
 				;Split
-				split(Dobject_spawn$(TCobject\typ))
-				s_item=Int(splits$(0))
-				s_rate=Int(splits$(1))
-				s_xzr#=Float(splits$(2))
-				s_yr#=Float(splits$(3))
-				s_yo#=Float(splits$(4))
-				s_limit=Int(splits$(5))
-				s_count=Int(splits$(6))
+				Split(dObjectSpawn$(tcObject\typ))
+				sItem=Int(splits$(0))
+				sRate=Int(splits$(1))
+				sXzr#=Float(splits$(2))
+				sYr#=Float(splits$(3))
+				sYo#=Float(splits$(4))
+				sLimit=Int(splits$(5))
+				sCount=Int(splits$(6))
 				;Position
 				Local p=CreatePivot()
-				PositionEntity p,EntityX(Tobject\h),EntityY(Tobject\h)+Rnd(-s_yr#,s_yr#)+s_yo#,EntityZ(Tobject\h)
+				PositionEntity p,EntityX(TObject\h),EntityY(TObject\h)+Rnd(-sYr#,sYr#)+sYo#,EntityZ(TObject\h)
 				RotateEntity p,0,Rand(360),0
-				MoveEntity p,0,0,Rnd((s_xzr#/2.5),s_xzr#)
-				tmp_x#=EntityX(p)
-				tmp_y#=EntityY(p)
-				tmp_z#=EntityZ(p)
+				MoveEntity p,0,0,Rnd((sXzr#/2.5),sXzr#)
+				tmpX#=EntityX(p)
+				tmpY#=EntityY(p)
+				tmpZ#=EntityZ(p)
 				FreeEntity p
 				Return 1
 			EndIf

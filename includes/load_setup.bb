@@ -6,16 +6,16 @@
 
 ;Graphics: the saved resolution and window mode, native fullscreen when there are none (see display.bb)
 ResolveStartDisplay()
-Graphics3D set_scrx,set_scry,DISPLAY_DEPTH,windowMode,True
+Graphics3D setScrx,setScry,DISPLAY_DEPTH,windowMode,True
 ApplyRenderQuality()
 UiRenderInit()
 UpdateUiLayout()
 
 ;Title + Pointer
-If set_moddir$="Stranded II" Then
+If setModdir$="Stranded II" Then
 	AppTitle("Stranded II")
 Else
-	AppTitle(set_moddir$+" - Stranded II Mod")
+	AppTitle(setModdir$+" - Stranded II Mod")
 EndIf
 HidePointer()
 
@@ -35,9 +35,9 @@ camxz=CreatePivot(sceneRoot)
 
 ;Light: sun by day, moon by night (sky_light.bb)
 skyLight=SkyLightCreate(sceneRoot)
-weather=WeatherCreate(game_rainratio,game_snowratio)
+weather=WeatherCreate(gameRainratio,gameSnowratio)
 weatherFall=WeatherFallCreate(sceneRoot)
-env_light=skyLight\light
+envLight=skyLight\light
 
 ;Random
 SeedRnd(MilliSecs())

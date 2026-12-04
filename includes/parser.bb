@@ -6,329 +6,329 @@
 
 
 ;### Parse
-Function parse(noskip=0)
+Function Parse(noskip=0)
 	;Skip Parser in Editor
-	If m_section=Csection_editor
+	If mSection=SECTION_EDITOR
 		If noskip=0 Then
-			clear_parsecache()
+			ClearParsecache()
 			Return 0
 		EndIf
 	EndIf
 	
 	;Error at Crossparsing!
-	If p_parseinprogress=1 Then
+	If pParseinprogress=1 Then
 		m$="Crossparsing Error"+Chr(13)
 		m$=m$+"Crossparsing Event Data (triggerd by a Script)"+Chr(13)
-		m$=m$+"Event: "+p_env_event$+" "+p_env_info$+Chr(13)
-		m$=m$+"Class: "+p_env_class+Chr(13)
-		m$=m$+"ID: "+p_env_id+Chr(13)
+		m$=m$+"Event: "+pEnvEvent$+" "+pEnvInfo$+Chr(13)
+		m$=m$+"Class: "+pEnvClass+Chr(13)
+		m$=m$+"ID: "+pEnvId+Chr(13)
 		m$=m$+"Avoid scripts which trigger events which need"+Chr(13)
 		m$=m$+"to be parsed instantly."
 		RuntimeError(m$)
 	EndIf
-	p_parseinprogress=1
+	pParseinprogress=1
 	
 	Local i
 	Local comment				;Comment Mode (Ignore Code)
 		
 	;Error
-	p_error=0
-	p_noerror=0					;Oppress Errors?
+	pError=0
+	pNoerror=0					;Oppress Errors?
 	
 	;Brace
-	p_bracelevel=0				;{} - Brace Depth
-	p_bracemode=0				;1 if expecting opening { Brace, 0 if not
-	p_bracetype$=""				;Type of Brace
-	p_bracepar$=""				;Brace Param. (Condition)
+	pBracelevel=0				;{} - Brace Depth
+	pBracemode=0				;1 if expecting opening { Brace, 0 if not
+	pBracetype$=""				;Type of Brace
+	pBracepar$=""				;Brace Param. (Condition)
 	
 	;Loop
-	p_loopmode=0				;Loop? 0 no / 1 yes
-	p_looprow=0					;Loop Script Start Row
-	p_loopcol=0					;Loop Script Start Col
-	p_looptype=""				;Loop Type
-	p_loopargs=""				;Loop Arguments
-	p_looplevel=0				;Loop Level
-	p_loopi=0					;Loop Index
+	pLoopmode=0				;Loop? 0 no / 1 yes
+	pLooprow=0					;Loop Script Start Row
+	pLoopcol=0					;Loop Script Start Col
+	pLooptype=""				;Loop Type
+	pLoopargs=""				;Loop Arguments
+	pLooplevel=0				;Loop Level
+	pLoopi=0					;Loop Index
 	
 	;Math
-	p_m_ol=0
-	p_m_or=0
-	p_m_base=0
-	p_m_value=0
-	p_m_basec=0
-	p_m_o$=""
+	pMOl=0
+	pMOr=0
+	pMBase=0
+	pMValue=0
+	pMBasec=0
+	pMO$=""
 	
 	;Stuff
-	p_elseif=0
-	p_varname$=""
+	pElseif=0
+	pVarname$=""
 	
 	
 	;Free Jump Points
-	For Tpj.Tpj=Each Tpj
-		Delete Tpj
+	For TPj.TPj=Each TPj
+		Delete TPj
 	Next
 	
 	;Free Loop Jumps
-	For Tplj.Tplj=Each Tplj
-		Delete Tplj
+	For TPlj.TPlj=Each TPlj
+		Delete TPlj
 	Next
 	
 	;Cache Lines in Parse-Cache-Type (Tpc) to Array (Dpc)
-	p_lines=0
-	For Tpc.Tpc=Each Tpc
-		p_lines=p_lines+1
+	pLines=0
+	For TPc.TPc=Each TPc
+		pLines=pLines+1
 	Next
-	Dim Dpc$(p_lines-1)
-	For Tpc.Tpc=Each Tpc
-		Dpc$(i)=Tpc\txt$
+	Dim dPc$(pLines-1)
+	For TPc.TPc=Each TPc
+		dPc$(i)=TPc\txt$
 		;DebugLog zerofill$((i+1),3)+": "+Tpc\txt$
 		i=i+1
-		Delete Tpc
+		Delete TPc
 	Next
 	
 	;Check all lines in Parse Cache
-	p_pl=0
-	While p_pl<(p_lines)
+	pPl=0
+	While pPl<(pLines)
 	
 		;### Cache Line
-		p_l$=Dpc$(p_pl)			;Line Text
-		p_len=Len(p_l$)			;Line Length
-		p_p=1					;Line Position (1=Start)
+		pL$=dPc$(pPl)			;Line Text
+		pLen=Len(pL$)			;Line Length
+		pP=1					;Line Position (1=Start)
 		
 		;DebugLog "Parseline: "+p_l$
 	
 		;Parse Line until its end is reached
 		;############################## LINE LOOP (ROW)
-		While p_p<=p_len 
+		While pP<=pLen 
 			;Text available in this Line?
 			;-> skip Spaces and jump to Text!
-			If parse_skipspace() Then
+			If ParseSkipspace() Then
 			
 				;### Comment?
-				twof$=Mid(p_l$,p_p,2)
+				twof$=Mid(pL$,pP,2)
 				If comment=1 Then
 					;Comment End?
 					If twof$="*/" Then
 						comment=0
-						p_p=p_p+2
-						parse_skipspace()
+						pP=pP+2
+						ParseSkipspace()
 					Else
 						;Skip Line if there is no "*/" in it.
-						If Instr(p_l$,"*/") Then
-							p_p=p_p+1
+						If Instr(pL$,"*/") Then
+							pP=pP+1
 						Else
-							p_p=p_len+1
+							pP=pLen+1
 						EndIf
 					EndIf
 				Else
 					;No Comment? Check for Comments
-					If twof$="//" Then p_p=p_len+1	;Skip Line @ //-Comments
+					If twof$="//" Then pP=pLen+1	;Skip Line @ //-Comments
 					If twof$="/*" Then comment=1	;Comment Start!
 				EndIf
 				
 				;### PARSE
 				If comment=0 Then
-					If p_p<=p_len Then
+					If pP<=pLen Then
 					
 					
 						;############################## CHAR LOOP (COL)
 					
 						;### Command?
 						;Extract it.
-						If parse_com() Then					
-							If p_bracemode=0 Then
+						If ParseCom() Then					
+							If pBracemode=0 Then
 							
 								;Basic Stuff
 								Local ps,pe				;Param Start/End
-								Select p_com$
+								Select pCom$
 									
 									
 									;Variable Assignment
 									Case "$"
-										Select var_parse$()
+										Select VarParse$()
 											Case "="
-												var_set(p_varname$,param$())
+												VarSet(pVarname$,Param$())
 											Case "+="
-												var_modify$(p_varname$,param$())
+												VarModify$(pVarname$,Param$())
 											Case "++"
-												var_modify$(p_varname$,1)
+												VarModify$(pVarname$,1)
 											Case "-="
-												var_modify$(p_varname$,("-"+param$()))
+												VarModify$(pVarname$,("-"+Param$()))
 											Case "--"
-												var_modify$(p_varname$,-1)
+												VarModify$(pVarname$,-1)
 										End Select
-										parse_semi()
+										ParseSemi()
 										
 									;Error Oppression
 									Case "@" 
 										;DebugLog "got @ !!!"
-										If p_noerror>0 Then
-											p_noerror=0
-											parse_error("'@' sequences are not allowed. Max. one '@' per command")
+										If pNoerror>0 Then
+											pNoerror=0
+											ParseError("'@' sequences are not allowed. Max. one '@' per command")
 										Else
-											p_noerror=2
-											p_p=p_p+1
+											pNoerror=2
+											pP=pP+1
 										EndIf
 																		
 									;ON Events
 									Case "on"
 										;Scan ':'
-										If Mid(p_l$,p_p,1)<>":" Then
-											parse_error("expect","':'")
+										If Mid(pL$,pP,1)<>":" Then
+											ParseError("expect","':'")
 										Else
 											;Extract Event and set Brace Stuff
-											ps=p_p+1
-											pe=parse_end(p_l$,ps)
-											p_bracepar$=Mid(p_l$,ps,pe-ps)
-											p_bracemode=1
-											p_bracetype$="on"
-											p_p=pe
+											ps=pP+1
+											pe=ParseEnd(pL$,ps)
+											pBracepar$=Mid(pL$,ps,pe-ps)
+											pBracemode=1
+											pBracetype$="on"
+											pP=pe
 											;Jump to opening Brace
 											;DebugLog "EVENT: "+p_env_event$+" <-> "+p_bracepar$
-											parse_openbrace()
+											ParseOpenbrace()
 										EndIf
 										;Bracelevel Error
-										If p_bracelevel<>0 Then
-											parse_error("'on' must not be subordinated to conditions")
+										If pBracelevel<>0 Then
+											ParseError("'on' must not be subordinated to conditions")
 										EndIf
 										
 									;IF Conditions
 									Case "if"
 										;DebugLog "GOT IF @ "+p_l$
 										;Extract Condition and set Brace Stuff
-										p_bracepar$=param$()
+										pBracepar$=Param$()
 										;con_add("IF BRACEPAR: "+p_bracepar$)
 										;DebugLog "IF bracepar "+p_bracepar$
-										p_bracemode=1
-										p_bracetype$="if"
+										pBracemode=1
+										pBracetype$="if"
 										;Jump to opening Brace
-										parse_openbrace()
+										ParseOpenbrace()
 										
 									;ELSEIF Conditions
 									Case "elseif"
 										;Get Bool of last/root If
-										p_rootif=parse_getjpbool(p_bracelevel+1)
+										pRootif=ParseGetjpbool(pBracelevel+1)
 										;Condition
-										If p_rootif=1 Then
+										If pRootif=1 Then
 											;Skip Condition and jump to Brace 
-											param$()
-											p_bracepar$=0
+											Param$()
+											pBracepar$=0
 											;con_add("elseif skip: "+param$(2))
 											;DebugLog "elseif skip"
 										Else
 											;Check Condition and jump to Brace 
-											p_bracepar$=param$()
+											pBracepar$=Param$()
 											;DebugLog "elseif bracepar: "+p_bracepar
 											;con_add("elseif bracepar: "+p_bracepar)
 										EndIf
 										;Set Brace Stuff
-										p_bracemode=1
-										p_bracetype$="elseif"
+										pBracemode=1
+										pBracetype$="elseif"
 										;Jump to opening Brace
-										parse_openbrace()
+										ParseOpenbrace()
 										
 									;ELSE
 									Case "else"
 										;DebugLog "GOT ELSE"
 										;Get Bool of last If
-										p_bracepar$=parse_getjpbool(p_bracelevel+1)
+										pBracepar$=ParseGetjpbool(pBracelevel+1)
 										;Set Brace Stuff
-										p_bracemode=1
-										p_bracetype$="else"
+										pBracemode=1
+										pBracetype$="else"
 										;Jump to opening Brace
-										parse_openbrace()
+										ParseOpenbrace()
 									
 									;SKIP
 									Case "skip"
-										p_parseinprogress=0
+										pParseinprogress=0
 										Return 1
 										
 									;LOOP
 									Case "loop"
 										;Parse Loop
-										parse_loop()
+										ParseLoop()
 										;Set Brace Stuff
-										p_bracemode=1
-										p_bracetype$="loop"
+										pBracemode=1
+										pBracetype$="loop"
 										;Jump to opening Brace
-										parse_openbrace()
-										p_looprow=p_pl
-										p_loopcol=p_p
-										p_looplevel=p_bracelevel
-										p_loopi=0
+										ParseOpenbrace()
+										pLooprow=pPl
+										pLoopcol=pP
+										pLooplevel=pBracelevel
+										pLoopi=0
 										
 									;Command
-									Default parse_commands()
+									Default ParseCommands()
 								
 								End Select
 								
 							Else
-								parse_error("expect","'{'")
+								ParseError("expect","'{'")
 							EndIf
 							
 							;Oppress Errors Countdown
-							p_noerror=p_noerror-1
+							pNoerror=pNoerror-1
 							
 							
 						;### Stuff?
 						Else
 						
 							;Determine Sign
-							sign=Asc(Mid(p_l$,p_p,1))
+							sign=Asc(Mid(pL$,pP,1))
 							
 							;### Opening Brace {
 							If sign=123
-								If p_bracemode=1 Then
-									p_bracemode=0
-									p_bracelevel=p_bracelevel+1
-									parse_setjp(p_pl,p_p,p_bracelevel,p_bracetype$,p_bracepar$)
-									p_p=p_p+1
+								If pBracemode=1 Then
+									pBracemode=0
+									pBracelevel=pBracelevel+1
+									ParseSetjp(pPl,pP,pBracelevel,pBracetype$,pBracepar$)
+									pP=pP+1
 									;Skip brace content?
-									Select p_bracetype$
+									Select pBracetype$
 										Case "on"
-											If p_env_event$<>p_bracepar$ Then
+											If pEnvEvent$<>pBracepar$ Then
 												;DebugLog "EVENT: "+p_env_event$+" <-> "+p_bracepar$
-												parse_closebrace()
+												ParseClosebrace()
 											EndIf
 										Case "if"
-											If Int(p_bracepar$)=0 Then parse_closebrace()
+											If Int(pBracepar$)=0 Then ParseClosebrace()
 											;DebugLog "IF: "+Int(p_bracepar$)
 										Case "elseif"
-											If Int(p_bracepar$)=0 Then parse_closebrace()
-											If p_rootif=1 Then parse_freelastjp()
+											If Int(pBracepar$)=0 Then ParseClosebrace()
+											If pRootif=1 Then ParseFreelastjp()
 											;DebugLog "ELSEIF: "+Int(p_bracepar$)
 										Case "else"
-											If Int(p_bracepar$)=1 Then parse_closebrace()
+											If Int(pBracepar$)=1 Then ParseClosebrace()
 											;DebugLog "ELSE: "+Int(p_bracepar$)
 										Case "loop"
-											parse_loop_check()
+											ParseLoopCheck()
 										Default
-											parse_error("internal parsing error. unknwon brace type.")
+											ParseError("internal parsing error. unknwon brace type.")
 									End Select
 								Else
-									parse_error("wrongbrace")
+									ParseError("wrongbrace")
 								EndIf
 								
 							;### Closing Brace }
 							ElseIf sign=125 Then
-								p_bracelevel=p_bracelevel-1
-								If p_bracelevel<0 Then parse_error("brackets")
-								p_p=p_p+1
+								pBracelevel=pBracelevel-1
+								If pBracelevel<0 Then ParseError("brackets")
+								pP=pP+1
 								;Loop - Jump to Start
-								If p_loopmode=1 Then
-									If p_looplevel=p_bracelevel Then
-										parse_setl(p_looprow)
-										p_p=p_loopcol
-										p_bracemode=1
-										p_bracetype$="loop"
+								If pLoopmode=1 Then
+									If pLooplevel=pBracelevel Then
+										ParseSetl(pLooprow)
+										pP=pLoopcol
+										pBracemode=1
+										pBracetype$="loop"
 									EndIf
 								EndIf
 							
 							;### Other Stuff -> Error
 							Else
-								parse_error("unexpected",Chr(sign))
-								If p_bracemode=1 Then
-									parse_error("Expecting '{' for "+p_bracetype)
+								ParseError("unexpected",Chr(sign))
+								If pBracemode=1 Then
+									ParseError("Expecting '{' for "+pBracetype)
 								EndIf
 							EndIf
 							
@@ -339,8 +339,8 @@ Function parse(noskip=0)
 						
 						
 						;Cancel on Error
-						If p_error=1 Then
-							p_parseinprogress=0
+						If pError=1 Then
+							pParseinprogress=0
 							Return 0
 						EndIf
 				
@@ -352,10 +352,10 @@ Function parse(noskip=0)
 		Wend
 		
 		;Next Line
-		p_pl=p_pl+1
+		pPl=pPl+1
 	Wend
 	
 	;Finish
-	p_parseinprogress=0
+	pParseinprogress=0
 	Return 1
 End Function

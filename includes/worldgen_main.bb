@@ -46,4 +46,4 @@ Function WorldGenMain(seed,cells,preset,cacheFolder$)
 	End
 End Function
 
-If set_worldgen Then WorldGenMain(set_worldgen_seed,set_worldgen_size,set_worldgen_preset,userFolders\cache$)
+If setWorldgen Then WorldGenMain(setWorldgenSeed,setWorldgenSize,setWorldgenPreset,userFolders\cache$)

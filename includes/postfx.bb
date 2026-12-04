@@ -39,12 +39,12 @@ Function PostFxSetup()
 	;Render Targets
 	Local i
 	For i=0 To 1
-		postFx\target[i]=CreateTexture(set_scrx,set_scry,POSTFX_TARGET_FLAGS)
+		postFx\target[i]=CreateTexture(setScrx,setScry,POSTFX_TARGET_FLAGS)
 		If postFx\target[i]=0 Then
-			con_add("ERROR: Failed to create the post processing render targets",Cbmpf_red)
-			If set_mb=1 Then
-				set_mb=0
-				con_add("WARNING: Motion blur has been disabled automatically",Cbmpf_red)
+			ConAdd("ERROR: Failed to create the post processing render targets",BMPF_RED)
+			If setMb=1 Then
+				setMb=0
+				ConAdd("WARNING: Motion blur has been disabled automatically",BMPF_RED)
 			EndIf
 			PostFxFree()
 			Return
@@ -52,7 +52,7 @@ Function PostFxSetup()
 	Next
 	;A target can be bigger than the screen (power of two sizes on some drivers): show only the screen sized part of it
 	For i=0 To 1
-		ScaleTexture postFx\target[i],Float(TextureWidth(postFx\target[i]))/Float(set_scrx),Float(TextureHeight(postFx\target[i]))/Float(set_scry)
+		ScaleTexture postFx\target[i],Float(TextureWidth(postFx\target[i]))/Float(setScrx),Float(TextureHeight(postFx\target[i]))/Float(setScry)
 	Next
 	;Post Camera (not part of the scene)
 	postFx\camera=CreateCamera()
@@ -61,9 +61,9 @@ Function PostFxSetup()
 	CameraRange postFx\camera,0.5,2.
 	CameraClsMode postFx\camera,False,True
 	CameraFogMode postFx\camera,0
-	CameraViewport postFx\camera,0,0,set_scrx,set_scry
+	CameraViewport postFx\camera,0,0,setScrx,setScry
 	;Grid Mesh: at zoom 1 the screen is 2 units wide and 2*height/width units high at a distance of 1
-	Local ratio#=Float(set_scry)/Float(set_scrx)
+	Local ratio#=Float(setScry)/Float(setScrx)
 	Local row,t#,y#
 	postFx\mesh=CreateMesh()
 	postFx\surface=CreateSurface(postFx\mesh)
@@ -83,21 +83,21 @@ Function PostFxSetup()
 	EntityPickMode postFx\mesh,0
 	HideEntity postFx\mesh
 	;Motion Blur Sprite (in front of the main camera, shows the picture of the last frame)
-	mb_sprite=CreateSprite(cam)
-	SpriteViewMode mb_sprite,2
-	PositionEntity mb_sprite,0,0,10
-	EntityOrder mb_sprite,-200
-	ScaleSprite mb_sprite,10.,ratio#*10.
-	EntityFX mb_sprite,1+8
-	EntityAlpha mb_sprite,set_mb_alpha#
-	If set_mb_alpha#>Cpeakblur# Then EntityAlpha mb_sprite,Cpeakblur#
-	HideEntity mb_sprite
+	mbSprite=CreateSprite(cam)
+	SpriteViewMode mbSprite,2
+	PositionEntity mbSprite,0,0,10
+	EntityOrder mbSprite,-200
+	ScaleSprite mbSprite,10.,ratio#*10.
+	EntityFX mbSprite,1+8
+	EntityAlpha mbSprite,setMbAlpha#
+	If setMbAlpha#>PEAKBLUR# Then EntityAlpha mbSprite,PEAKBLUR#
+	HideEntity mbSprite
 End Function
 
 
 ;############################################ Free
 Function PostFxFree()
-	If mb_sprite<>0 Then FreeEntity mb_sprite:mb_sprite=0
+	If mbSprite<>0 Then FreeEntity mbSprite:mbSprite=0
 	If postFx=Null Then Return
 	If cam<>0 Then SetCameraBuffer cam,0
 	If postFx\mesh<>0 Then FreeEntity postFx\mesh
@@ -123,29 +123,29 @@ Function PostFxBegin()
 	ApplyTransparencyQuality()
 	If postFx=Null Then Return
 	;Script Motionblur?
-	If in_scriptblur#>0. Then mb_override(in_scriptblur#)
+	If inScriptblur#>0. Then MbOverride(inScriptblur#)
 	;Which Effects?
-	Local alpha#=set_mb_alpha#
-	If set_mb_alpha_override#>alpha# Then alpha#=set_mb_alpha_override#
-	postFx\blur=(set_mb<>0) And (alpha#>0.)
+	Local alpha#=setMbAlpha#
+	If setMbAlphaOverride#>alpha# Then alpha#=setMbAlphaOverride#
+	postFx\blur=(setMb<>0) And (alpha#>0.)
 	postFx\active=postFx\blur Or PostFxWobbleOn()
 	If postFx\active=False Then
 		postFx\historyValid=False
-		HideEntity mb_sprite
+		HideEntity mbSprite
 		Return
 	EndIf
 	;Main Camera into this frame's Target
 	SetCameraBuffer cam,TextureBuffer(postFx\target[postFx\current])
 	;Blend in the last Picture
 	If postFx\blur And postFx\historyValid Then
-		EntityTexture mb_sprite,postFx\target[1-postFx\current]
+		EntityTexture mbSprite,postFx\target[1-postFx\current]
 		;Stranded II lit the blur sprite by the scene (no EntityFX), which by accident faded the last picture every frame and kept
 		;the trail to a few frames, but also darkened the picture depending on the time of day. Blending in less of the last picture
 		;gives the same short trail without the darkening: 0.7 was picked by comparing with Stranded II (0.6 too weak, 0.8 too strong).
-		EntityAlpha mb_sprite,alpha#*POSTFX_BLUR_KEEP#
-		ShowEntity mb_sprite
+		EntityAlpha mbSprite,alpha#*POSTFX_BLUR_KEEP#
+		ShowEntity mbSprite
 	Else
-		HideEntity mb_sprite
+		HideEntity mbSprite
 	EndIf
 End Function
 
@@ -157,8 +157,8 @@ Function PostFxEnd()
 	SetCameraBuffer cam,0
 	;Dive Wobble
 	If PostFxWobbleOn() Then
-		env_watersin#=env_watersin#+(6.*f#)
-		PostFxBend(POSTFX_WOBBLE_PIXELS#*Float(set_scry)/600.)
+		envWatersin#=envWatersin#+(6.*f#)
+		PostFxBend(POSTFX_WOBBLE_PIXELS#*Float(setScry)/600.)
 	ElseIf postFx\bent Then
 		PostFxBend(0.)
 	EndIf
@@ -180,7 +180,7 @@ End Function
 
 ;############################################ Dive Wobble on? (camera under water, 2D effects on)
 Function PostFxWobbleOn()
-	If set_2dfx=0 Then Return False
+	If set2Dfx=0 Then Return False
 	Return EntityY(cam)<0
 End Function
 
@@ -188,10 +188,10 @@ End Function
 ;############################################ Shift each Row of the Mesh sideways by a Sine Wave of amplitude Pixels
 Function PostFxBend(amplitude#)
 	Local row,y#,shift#
-	Local pixelU#=1./Float(set_scrx)
+	Local pixelU#=1./Float(setScrx)
 	For row=0 To POSTFX_ROWS
-		y#=Float(row)*Float(set_scry)/Float(POSTFX_ROWS)
-		shift#=Sin(env_watersin#+y#*POSTFX_WOBBLE_STEP#)*amplitude#*pixelU#
+		y#=Float(row)*Float(setScry)/Float(POSTFX_ROWS)
+		shift#=Sin(envWatersin#+y#*POSTFX_WOBBLE_STEP#)*amplitude#*pixelU#
 		VertexTexCoords postFx\surface,row*2,-shift#,VertexV(postFx\surface,row*2)
 		VertexTexCoords postFx\surface,row*2+1,1.-shift#,VertexV(postFx\surface,row*2+1)
 	Next
@@ -204,18 +204,18 @@ End Function
 Function PostFxRenderToImage(image)
 	If postFx=Null Then Return False
 	Local target=postFx\target[postFx\current]
-	HideEntity mb_sprite						;It may show this very target
+	HideEntity mbSprite						;It may show this very target
 	SetCameraBuffer cam,TextureBuffer(target)
 	RenderCamera cam
 	SetCameraBuffer cam,0
-	CopyRect 0,0,set_scrx,set_scry,0,0,TextureBuffer(target),ImageBuffer(image)
+	CopyRect 0,0,setScrx,setScry,0,0,TextureBuffer(target),ImageBuffer(image)
 	Return True
 End Function
 
 
 ;############################################ Motionblur Alpha Override
-Function mb_override(a#)
-	If a#>set_mb_alpha_override# Then
-		set_mb_alpha_override#=a#
+Function MbOverride(a#)
+	If a#>setMbAlphaOverride# Then
+		setMbAlphaOverride#=a#
 	EndIf
 End Function

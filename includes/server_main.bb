@@ -43,7 +43,7 @@ Function ServerLog(sv.TServerMain,text$)
 	;runtime or the system there (server_control.bb).
 	If sv\logOut<>0 Then WriteLine sv\logOut,SERVER_MSG_LOG$+" "+text$
 	If sv\logFile=0 Then Return
-	WriteLine sv\logFile,"["+Right("0000000000"+sv\ticks,10)+"] "+text$
+	WriteLine sv\logFile,"["+right("0000000000"+sv\ticks,10)+"] "+text$
 	;Flushed for every line: the server can end at any moment (SIGTERM when the game ends, KillProcess)
 	FlushFile(sv\logFile)
 End Function
@@ -100,7 +100,7 @@ Function ServerMain(modDir$,port,logFolder$)
 	sv\logOut=WriteFile("std:err")
 	sv\logFile=WriteFile(logFolder$+"server.log")
 
-	ServerLog(sv,"Stranded 2.5 server "+Cversion$+", mod '"+modDir$+"', BlitzLLVM "+SystemProperty("runtime"))
+	ServerLog(sv,"Stranded 2.5 server "+GAME_VERSION$+", mod '"+modDir$+"', BlitzLLVM "+SystemProperty("runtime"))
 
 	Local transport.TNetTransport=NetTransportUDP(port)
 	If transport=Null Then
@@ -131,4 +131,4 @@ Function ServerMain(modDir$,port,logFolder$)
 	End
 End Function
 
-If set_server Then ServerMain(set_moddir$,set_server_port,userFolders\cache$)
+If setServer Then ServerMain(setModdir$,setServerListenPort,userFolders\cache$)

@@ -6,28 +6,28 @@
 
 
 ;### Pre Parse all Scripts
-Function preparse()
+Function Preparse()
 	Local l,i,tot$,sub$,onend
 	
 	;Scan Global Script
-	map_briefing_key$=preparse_string$(map_briefing$)
+	mapBriefingKey$=PreparseString$(mapBriefing$)
 	
 	;Scan Scripts
-	For Tx.Tx=Each Tx
-		If Tx\mode=0 Then
-			Tx\key$=preparse_string$(Tx\value$)
+	For tx.TX=Each TX
+		If tx\mode=0 Then
+			tx\key$=PreparseString$(tx\value$)
 		EndIf
 	Next
 	
 	;Kill Keys of Text Container Infos
 	;to avoid, that their Scripts are parsed
-	For Tinfo.Tinfo=Each Tinfo
-		If Tinfo\typ=37 Then
-			For Tx.Tx=Each Tx
-				If Tx\mode=0 Then
-					If Tx\parent_class=Cclass_info
-						If Tx\parent_id=Tinfo\id Then
-							Tx\key$=""
+	For tInfo.TInfo=Each TInfo
+		If tInfo\typ=37 Then
+			For tx.TX=Each TX
+				If tx\mode=0 Then
+					If tx\parentClass=CLASS_INFO
+						If tx\parentId=tInfo\id Then
+							tx\key$=""
 						EndIf
 					EndIf
 				EndIf
@@ -39,7 +39,7 @@ End Function
 
 
 ;### Pre Parse a String
-Function preparse_string$(txt$)
+Function PreparseString$(txt$)
 	Local l,i,s,sub$,onend,key$
 	
 	;Scan String for Constants
@@ -74,7 +74,7 @@ Function preparse_string$(txt$)
 			;Scan for on
 			If sub$="on:" Then
 				i=i+3
-				onend=parse_end(txt$,i)
+				onend=ParseEnd(txt$,i)
 				sub$=Mid(txt$,i,onend-i)
 				;Add Key
 				key$=key$+Chr$(166)+sub$

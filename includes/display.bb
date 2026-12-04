@@ -164,8 +164,8 @@ Function RefreshDisplayModes(mode)
 	Next
 	If DisplayModeFits(nativeWidth,nativeHeight,mode) Then AddDisplayMode(nativeWidth,nativeHeight)
 	;The size in use and the saved one, also when the display doesn't list them (a window can be any size)
-	If DisplayModeFits(set_scrx,set_scry,mode) Then AddDisplayMode(set_scrx,set_scry)
-	If DisplayModeFits(set_scrx_c,set_scry_c,mode) Then AddDisplayMode(set_scrx_c,set_scry_c)
+	If DisplayModeFits(setScrx,setScry,mode) Then AddDisplayMode(setScrx,setScry)
+	If DisplayModeFits(setScrxC,setScryC,mode) Then AddDisplayMode(setScrxC,setScryC)
 	;A display smaller than the interface still needs one entry
 	If displayModeCount=0 Then AddDisplayMode(DISPLAY_MIN_WIDTH,DISPLAY_MIN_HEIGHT)
 End Function
@@ -200,36 +200,36 @@ End Function
 
 ;### Pick what the game starts with: the saved resolution and window mode, native fullscreen when there are none
 Function ResolveStartDisplay()
-	set_scrx=set_scrx_c
-	set_scry=set_scry_c
+	setScrx=setScrxC
+	setScry=setScryC
 	windowMode=windowModeChoice
 	If Not IsWindowMode(windowMode) Then windowMode=WINDOW_MODE_FULLSCREEN
 	;-win on the command line
-	If set_scrwin>1 Then windowMode=WINDOW_MODE_WINDOW
+	If setScrwin>1 Then windowMode=WINDOW_MODE_WINDOW
 	If windowMode<>WINDOW_MODE_FULLSCREEN And Windowed3D()=0 Then
-		con_add("ERROR: Unable to run Stranded II in windowed mode",Cbmpf_red)
+		ConAdd("ERROR: Unable to run Stranded II in windowed mode",BMPF_RED)
 		windowMode=WINDOW_MODE_FULLSCREEN
 	EndIf
 	Local display=PrimaryDisplay()
-	If set_scrx<=0 Or set_scry<=0 Then
-		set_scrx=DisplayWidth(display)
-		set_scry=DisplayHeight(display)
+	If setScrx<=0 Or setScry<=0 Then
+		setScrx=DisplayWidth(display)
+		setScry=DisplayHeight(display)
 	EndIf
 	;A window has to fit on the display: else the largest size that does
-	If Not DisplayModeFits(set_scrx,set_scry,windowMode) Then
-		set_scrx_c=0
-		set_scry_c=0
+	If Not DisplayModeFits(setScrx,setScry,windowMode) Then
+		setScrxC=0
+		setScryC=0
 		RefreshDisplayModes(windowMode)
 		Local largest.DisplayMode=Last DisplayMode
-		set_scrx=largest\width
-		set_scry=largest\height
+		setScrx=largest\width
+		setScry=largest\height
 	EndIf
-	If set_scrx<DISPLAY_MIN_WIDTH Then set_scrx=DISPLAY_MIN_WIDTH
-	If set_scry<DISPLAY_MIN_HEIGHT Then set_scry=DISPLAY_MIN_HEIGHT
-	set_scrbit=DISPLAY_DEPTH
-	set_scrx_c=set_scrx
-	set_scry_c=set_scry
-	set_scrbit_c=32
+	If setScrx<DISPLAY_MIN_WIDTH Then setScrx=DISPLAY_MIN_WIDTH
+	If setScry<DISPLAY_MIN_HEIGHT Then setScry=DISPLAY_MIN_HEIGHT
+	setScrbit=DISPLAY_DEPTH
+	setScrxC=setScrx
+	setScryC=setScry
+	setScrbitC=32
 	windowModeChoice=windowMode
 End Function
 
@@ -240,9 +240,9 @@ Function ApplyDisplayMode(width,height,mode)
 	If width<DISPLAY_MIN_WIDTH Then width=DISPLAY_MIN_WIDTH
 	If height<DISPLAY_MIN_HEIGHT Then height=DISPLAY_MIN_HEIGHT
 	Graphics3D width,height,DISPLAY_DEPTH,mode,True
-	set_scrx=width
-	set_scry=height
-	set_scrbit=DISPLAY_DEPTH
+	setScrx=width
+	setScry=height
+	setScrbit=DISPLAY_DEPTH
 	windowMode=mode
 	ApplyRenderQuality()
 	RebuildScreenResources()
@@ -280,22 +280,22 @@ End Function
 ;### Images as wide or as high as the screen in interface pixels (window borders, sidebar)
 Function CreateScreenImages()
 	Local buffer=GraphicsBuffer()
-	If gfx_border(3)<>0 Then UiFreeImage gfx_border(3)
-	gfx_border(3)=CreateImage(uiWidth,16)
-	UiSetBuffer ImageBuffer(gfx_border(3))
-	TileBlock gfx_border(1)
-	UiMaskImage gfx_border(3),255,0,255
-	If gfx_border(4)<>0 Then UiFreeImage gfx_border(4)
-	gfx_border(4)=CreateImage(16,uiHeight)
-	UiSetBuffer ImageBuffer(gfx_border(4))
-	TileBlock gfx_border(2)
-	UiMaskImage gfx_border(4),255,0,255
-	If gfx_sidebar<>0 Then UiFreeImage gfx_sidebar
-	gfx_sidebar=CreateImage(210,uiHeight)
-	UiSetBuffer ImageBuffer(gfx_sidebar)
-	TileBlock gfx_bg(1)
+	If gfxBorder(3)<>0 Then UiFreeImage gfxBorder(3)
+	gfxBorder(3)=CreateImage(uiWidth,16)
+	UiSetBuffer ImageBuffer(gfxBorder(3))
+	TileBlock gfxBorder(1)
+	UiMaskImage gfxBorder(3),255,0,255
+	If gfxBorder(4)<>0 Then UiFreeImage gfxBorder(4)
+	gfxBorder(4)=CreateImage(16,uiHeight)
+	UiSetBuffer ImageBuffer(gfxBorder(4))
+	TileBlock gfxBorder(2)
+	UiMaskImage gfxBorder(4),255,0,255
+	If gfxSidebar<>0 Then UiFreeImage gfxSidebar
+	gfxSidebar=CreateImage(210,uiHeight)
+	UiSetBuffer ImageBuffer(gfxSidebar)
+	TileBlock gfxBg(1)
 	UiColor 255,0,255:UiRect 202,0,8,uiHeight,1
-	UiDrawImage gfx_border(4),194,0
-	UiMaskImage gfx_sidebar,255,0,255
+	UiDrawImage gfxBorder(4),194,0
+	UiMaskImage gfxSidebar,255,0,255
 	UiSetBuffer buffer
 End Function

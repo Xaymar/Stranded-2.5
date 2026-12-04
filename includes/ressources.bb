@@ -7,23 +7,23 @@
 ;############################################ FUNCTIONS
 
 ;### Load Ressource
-Function load_res(path$,typ,mode=1)
+Function LoadRes(path$,typ,mode=1)
 	;Pictures that are named by their old extension
-	If typ=Cres_image Or typ=Cres_texture Then path$=image_path$(path$)
+	If typ=RES_IMAGE Or typ=RES_TEXTURE Then path$=ImagePath$(path$)
 	;Link
 	If FileType(path$)=0 Then
 		Local dot=Instr(path$,".")
 		If dot=0 Then Return 0
-		path$=Left(path$,dot-1)+".inf"
+		path$=left(path$,dot-1)+".inf"
 		If FileType(path$)=1 Then
 			Local stream=ReadFile(path$)
 			Local in$
 			If stream<>0 Then
 				in$=ReadLine(stream)
-				path$=path$(path$)+Trim(in$)
+				path$=Path$(path$)+Trim(in$)
 				CloseFile(stream)
 			Else
-				con_add("ERROR: Unable to read Resource Link from "+path$,Cbmpf_red)
+				ConAdd("ERROR: Unable to read Resource Link from "+path$,BMPF_RED)
 				Return 0
 			EndIf
 		Else
@@ -31,80 +31,80 @@ Function load_res(path$,typ,mode=1)
 		EndIf
 	EndIf
 	;Exists
-	For Tres.Tres=Each Tres
-		If Tres\typ=typ Then
-			If Tres\file$=path$ Then
-				Return Tres\h
+	For TRes.TRes=Each TRes
+		If TRes\typ=typ Then
+			If TRes\file$=path$ Then
+				Return TRes\h
 			EndIf
 		EndIf
 	Next
 	;Load
-	If set_debug Then con_add("Loading Res.: "+path$+" (Type: "+typ+", Mode: "+mode+")")
-	Tres.Tres=New Tres
-	Tres\file$=path$
-	Tres\typ=typ
-	debug=set_debug:set_debug=0
+	If setDebug Then ConAdd("Loading Res.: "+path$+" (Type: "+typ+", Mode: "+mode+")")
+	TRes.TRes=New TRes
+	TRes\file$=path$
+	TRes\typ=typ
+	debug=setDebug:setDebug=0
 	Select typ
-		Case Cres_image Tres\h=load_image(path$,mode)
-		Case Cres_texture Tres\h=load_texture(path$)
-		Case Cres_sound Tres\h=SfxLoad3D(path$)
-		Case Cres_mesh Tres\h=load_mesh(path$)
-		Case Cres_animmesh Tres\h=load_animmesh(path$)
-		Case Cres_music Tres\h=LoadSound(path$)
+		Case RES_IMAGE TRes\h=LoadImageChecked(path$,mode)
+		Case RES_TEXTURE TRes\h=LoadTextureChecked(path$)
+		Case RES_SOUND TRes\h=SfxLoad3D(path$)
+		Case RES_MESH TRes\h=LoadMeshChecked(path$)
+		Case RES_ANIMMESH TRes\h=LoadAnimMeshChecked(path$)
+		Case RES_MUSIC TRes\h=LoadSound(path$)
 	End Select
-	set_debug=debug
+	setDebug=debug
 	;Return
-	If Tres\h=0 Then
-		If Left(path$,11)<>"sfx\speech\" Then
-			con_add("ERROR: Unable to load "+path$,Cbmpf_red)
+	If TRes\h=0 Then
+		If left(path$,11)<>"sfx\speech\" Then
+			ConAdd("ERROR: Unable to load "+path$,BMPF_RED)
 		EndIf
-		Delete Tres
+		Delete TRes
 		Return 0
 	Else
-		Return Tres\h
+		Return TRes\h
 	EndIf
 End Function
 
 
 ;### Load Soundset
-Function load_soundset(name$)
+Function LoadSoundset(name$)
 	;Exists?
-	For Tsoundset.Tsoundset=Each Tsoundset
-		If Tsoundset\name$=name$ Then
+	For TSoundset.TSoundset=Each TSoundset
+		If TSoundset\name$=name$ Then
 			Return 1
 		EndIf
 	Next
 	;Load
-	Tsoundset.Tsoundset=New Tsoundset
-	Tsoundset\name$=name$
-	Tsoundset\spot=load_res("sfx\"+name$+"_spot.wav",Cres_sound)
-	Tsoundset\attack=load_res("sfx\"+name$+"_attack.wav",Cres_sound)
-	Tsoundset\idle1=load_res("sfx\"+name$+"_idle1.wav",Cres_sound)
-	Tsoundset\idle2=load_res("sfx\"+name$+"_idle2.wav",Cres_sound)
-	Tsoundset\idle3=load_res("sfx\"+name$+"_idle3.wav",Cres_sound)
-	Tsoundset\die=load_res("sfx\"+name$+"_die.wav",Cres_sound)
-	Tsoundset\flee=load_res("sfx\"+name$+"_flee.wav",Cres_sound)
-	Tsoundset\move=load_res("sfx\"+name$+"_move.wav",Cres_sound)
+	TSoundset.TSoundset=New TSoundset
+	TSoundset\name$=name$
+	TSoundset\spot=LoadRes("sfx\"+name$+"_spot.wav",RES_SOUND)
+	TSoundset\attack=LoadRes("sfx\"+name$+"_attack.wav",RES_SOUND)
+	TSoundset\idle1=LoadRes("sfx\"+name$+"_idle1.wav",RES_SOUND)
+	TSoundset\idle2=LoadRes("sfx\"+name$+"_idle2.wav",RES_SOUND)
+	TSoundset\idle3=LoadRes("sfx\"+name$+"_idle3.wav",RES_SOUND)
+	TSoundset\die=LoadRes("sfx\"+name$+"_die.wav",RES_SOUND)
+	TSoundset\flee=LoadRes("sfx\"+name$+"_flee.wav",RES_SOUND)
+	TSoundset\move=LoadRes("sfx\"+name$+"_move.wav",RES_SOUND)
 	;DebugLog "loadsoundset "+name$
 	Return 1
 End Function
 
 
 ;### Play Soundset Sound
-Function play_soundset(name$,sound,entity)
+Function PlaySoundset(name$,sound,entity)
 	;Find
-	For Tsoundset.Tsoundset=Each Tsoundset
-		If Tsoundset\name$=name$ Then
+	For TSoundset.TSoundset=Each TSoundset
+		If TSoundset\name$=name$ Then
 			;DebugLog "playsoundset "+name$+" sound: "+sound
 			Select sound
-				Case snd_spot Return sfx_emit(Tsoundset\spot,entity)
-				Case snd_attack Return sfx_emit(Tsoundset\attack,entity)
-				Case snd_idle1 Return sfx_emit(Tsoundset\idle1,entity)
-				Case snd_idle2 Return sfx_emit(Tsoundset\idle2,entity)
-				Case snd_idle3 Return sfx_emit(Tsoundset\idle3,entity)
-				Case snd_die Return sfx_emit(Tsoundset\die,entity)
-				Case snd_flee Return sfx_emit(Tsoundset\flee,entity)
-				Case snd_move Return sfx_emit(Tsoundset\move,entity)
+				Case SND_SPOT Return SfxEmit(TSoundset\spot,entity)
+				Case SND_ATTACK Return SfxEmit(TSoundset\attack,entity)
+				Case SND_IDLE1 Return SfxEmit(TSoundset\idle1,entity)
+				Case SND_IDLE2 Return SfxEmit(TSoundset\idle2,entity)
+				Case SND_IDLE3 Return SfxEmit(TSoundset\idle3,entity)
+				Case SND_DIE Return SfxEmit(TSoundset\die,entity)
+				Case SND_FLEE Return SfxEmit(TSoundset\flee,entity)
+				Case SND_MOVE Return SfxEmit(TSoundset\move,entity)
 			End Select
 			Return 0
 		EndIf
