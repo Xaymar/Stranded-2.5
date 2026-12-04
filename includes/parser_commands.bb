@@ -2093,7 +2093,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			While RegionCursorNext(rgnCursor)
 				tUnit.TUnit=rgnCursor\unit
 				If AIAgressive(dUnitBehaviour(tUnit\typ))=1 Then
-					If tUnit\aiMode=AIMovetarget Or tUnit\aiMode=AIAttack Then
+					If tUnit\aiMode=AI_MOVETARGET Or tUnit\aiMode=AI_ATTACK Then
 						If tUnit\health>0. Then
 							If EntityDistance(tUnit\h,cam)<300 Then
 								pReturn$=1

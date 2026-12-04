@@ -12,7 +12,7 @@ Select tcUnit\aiMode
 	Case AI_IDLE
 		tcUnit\aiTimer=0
 		If Animating(tcUnit\mh) Then tcUnit\aiTimer=gt+10000
-	Case AIGetfood,AIFlee
+	Case AI_GETFOOD,AI_FLEE
 		tcUnit\aiTimer=0
 	Case AI_SANI
 		AIDosani()

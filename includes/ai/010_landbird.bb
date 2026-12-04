@@ -16,7 +16,7 @@ Select tcUnit\aiMode
 	Case AI_IDLE
 		tcUnit\aiTimer=0
 		If Animating(tcUnit\mh) Then tcUnit\aiTimer=gt+10000
-	Case AIMove
+	Case AI_MOVE
 		AIMovesound()
 		AIMove(dUnitSpeed#(tcUnit\typ),90)
 	Case AI_MOVEL
@@ -27,24 +27,24 @@ Select tcUnit\aiMode
 		AIMovesound()
 		AIMove(dUnitSpeed#(tcUnit\typ),90)
 		TurnEntity tcUnit\h,0,-dUnitTspeed#(tcUnit\typ)*f#,0
-	Case AIMovetarget
+	Case AI_MOVETARGET
 		AIMovesound()
 		AIMovetarget()
-	Case AIReturn
+	Case AI_RETURN
 		AIMovesound()
 		AIReturn()
 	Case AI_SRETURN
 		AIMovesound()
 		AIReturn(0,2)
-	Case AIAttack
+	Case AI_ATTACK
 		AIAttack()	
-	Case AIHunt
+	Case AI_HUNT
 		AIMovesound()
 		AIHunt()
-	Case AIGetfood
+	Case AI_GETFOOD
 		AIMovesound()
 		AIGetfood()
-	Case AIFlee
+	Case AI_FLEE
 		AIMovesound()
 		AIFlee(-1)
 	Case AI_SANI
@@ -55,7 +55,7 @@ End Select
 If (gt-tcUnit\aiTimer)>tcUnit\aiDuration Then
 	x=Rand(0,15)
 	Select x
-		Case 0,1,2,3 AIMode(AIMove)
+		Case 0,1,2,3 AIMode(AI_MOVE)
 		Case 4,5,6 AIMode(AI_MOVEL)
 		Case 7,8,9 AIMode(AI_MOVER)
 		Default AIMode(AI_IDLE)

@@ -352,12 +352,12 @@ Function HurtUnit(damage#,kill=0,pickcords=0)
 				If action<>0 Then
 					;attack
 					If action=1 Then
-						If tcUnit\aiMode<>AIHunt And tcUnit\aiMode<>AIAttack Then
-							AIMode(AIHunt,15000)
+						If tcUnit\aiMode<>AI_HUNT And tcUnit\aiMode<>AI_ATTACK Then
+							AIMode(AI_HUNT,15000)
 						EndIf
 					;flee
 					ElseIf action=2 Then
-						AIMode(AIFlee,10000)
+						AIMode(AI_FLEE,10000)
 						tcUnit\aiTargetClass=CLASS_UNIT
 						tcUnit\aiTargetID=gPlayer
 					EndIf

@@ -11,7 +11,7 @@ EndIf
 
 ;Action
 Select tcUnit\aiMode
-	Case AIMove
+	Case AI_MOVE
 		AIMovesound()
 		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 	Case AI_MOVEL
@@ -22,16 +22,16 @@ Select tcUnit\aiMode
 		AIMovesound()
 		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 		TurnEntity tcUnit\h,0,-dUnitTspeed#(tcUnit\typ)*f#,0
-	Case AIReturn
+	Case AI_RETURN
 		AIMovesound()
 		AIReturn(1)
 	Case AI_SRETURN
 		AIMovesound()
 		AIReturn(1)
-	Case AIGetfood
+	Case AI_GETFOOD
 		AIMovesound()
 		AIGetfood(1)
-	Case AIFlee
+	Case AI_FLEE
 		AIMovesound()
 		AIFlee(1)
 	Case AI_SANI
@@ -42,7 +42,7 @@ End Select
 If (gt-tcUnit\aiTimer)>tcUnit\aiDuration Then
 	x=Rand(0,7)
 	Select x
-		Case 0,1 AIMode(AIMove)
+		Case 0,1 AIMode(AI_MOVE)
 		Case 2,3,4 AIMode(AI_MOVEL)
 		Case 5,6,7 AIMode(AI_MOVER)
 	End Select

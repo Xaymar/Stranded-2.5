@@ -332,7 +332,8 @@ def Classify(names, code, k):
         return "type" if low in names.types else None
     if prev is not None and prev.kind == "op" and prev.text == ":" and low in names.types and prev2 is not None and prev2.kind == "id":
         return "type"
-    if low in names.functions and ((nxt is not None and nxt.text == "(") or low not in names.variables):
+    # A Function can share its name with a Const or variable (ai_move is both): a call has brackets behind the name.
+    if low in names.functions and ((nxt is not None and nxt.text == "(") or (low not in names.variables and low not in names.consts)):
         return "function"
     if low in names.consts:
         return "const"

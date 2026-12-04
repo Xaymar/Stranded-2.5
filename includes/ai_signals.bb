@@ -29,18 +29,18 @@ Function AISignal(class,id,mode,range=300)
 					Select mode
 						;Food
 						Case AI_FOOD
-							If tcUnit\aiMode<>AIGetfood Then
-								AIMode(AIGetfood,20000)
+							If tcUnit\aiMode<>AI_GETFOOD Then
+								AIMode(AI_GETFOOD,20000)
 							EndIf
 						;Attract
 						Case AI_ATTRACT
-							If tcUnit\aiMode<>AIMovetarget Then
-								AIMode(AIMovetarget,20000)
+							If tcUnit\aiMode<>AI_MOVETARGET Then
+								AIMode(AI_MOVETARGET,20000)
 							EndIf
 						;Distract
 						Case AI_DISTRACT
-							If tcUnit\aiMode<>AIFlee Then
-								AIMode(AIFlee,20000)
+							If tcUnit\aiMode<>AI_FLEE Then
+								AIMode(AI_FLEE,20000)
 							EndIf
 					End Select
 				
@@ -83,18 +83,18 @@ Function AITypesignal(class,id,mode,typ,range=300)
 						Select mode
 							;Food
 							Case AI_FOOD
-								If tcUnit\aiMode<>AIGetfood Then
-									AIMode(AIGetfood,10000)
+								If tcUnit\aiMode<>AI_GETFOOD Then
+									AIMode(AI_GETFOOD,10000)
 								EndIf
 							;Attract
 							Case AI_ATTRACT
-								If tcUnit\aiMode<>AIMovetarget Then
-									AIMode(AIMovetarget,10000)
+								If tcUnit\aiMode<>AI_MOVETARGET Then
+									AIMode(AI_MOVETARGET,10000)
 								EndIf
 							;Distract
 							Case AI_DISTRACT
-								If tcUnit\aiMode<>AIFlee Then
-									AIMode(AIFlee,10000)
+								If tcUnit\aiMode<>AI_FLEE Then
+									AIMode(AI_FLEE,10000)
 								EndIf
 						End Select
 					
@@ -138,18 +138,18 @@ Function AIBehavioursignal(class,id,mode,typ,range=300)
 						Select mode
 							;Food
 							Case AI_FOOD
-								If tcUnit\aiMode<>AIGetfood Then
-									AIMode(AIGetfood,10000)
+								If tcUnit\aiMode<>AI_GETFOOD Then
+									AIMode(AI_GETFOOD,10000)
 								EndIf
 							;Attract
 							Case AI_ATTRACT
-								If tcUnit\aiMode<>AIMovetarget Then
-									AIMode(AIMovetarget,10000)
+								If tcUnit\aiMode<>AI_MOVETARGET Then
+									AIMode(AI_MOVETARGET,10000)
 								EndIf
 							;Distract
 							Case AI_DISTRACT
-								If tcUnit\aiMode<>AIFlee Then
-									AIMode(AIFlee,10000)
+								If tcUnit\aiMode<>AI_FLEE Then
+									AIMode(AI_FLEE,10000)
 								EndIf
 						End Select
 						

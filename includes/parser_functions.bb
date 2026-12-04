@@ -1084,18 +1084,18 @@ End Function
 ;### Get AI Mode
 Function ParseGetaimode(txt$)
 	Select txt$
-		Case "food","eat" Return AIGetfood
-		Case "attract","goto" Return AIMovetarget
-		Case "distract","flee" Return AIFlee
+		Case "food","eat" Return AI_GETFOOD
+		Case "attract","goto" Return AI_MOVETARGET
+		Case "distract","flee" Return AI_FLEE
 		Case "idle",AI_IDLE Return AI_IDLE
-		Case "move",AIMove Return AIMove
+		Case "move",AI_MOVE Return AI_MOVE
 		Case "movel",AI_MOVEL Return AI_MOVEL
 		Case "mover",AI_MOVER Return AI_MOVER
 		Case "turnl",AI_TURNL Return AI_TURNL
 		Case "turnr",AI_TURNR Return AI_TURNR
-		Case "return",AIReturn Return AIReturn
-		Case "sreturn",AIReturn Return AI_SRETURN
-		Case "hunt",AIHunt Return AIHunt
+		Case "return",AI_RETURN Return AI_RETURN
+		Case "sreturn",AI_RETURN Return AI_SRETURN
+		Case "hunt",AI_HUNT Return AI_HUNT
 		Default
 			ParseError("aimode",txt$)
 			Return 0
