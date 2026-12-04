@@ -41,6 +41,7 @@ Include "includes\server_main.bb"			;-server: the server process branches off he
 Include "includes\worldgen.bb"				;World Generation (seeded layers, no graphics)
 Include "includes\worldgen_main.bb"		;-worldgen: generates a world headless, writes its layers and ends here
 Include "includes\load_functions.bb"		;Load Functions
+Include "includes\foliage.bb"				;Masked (cut out) Leaves, Flowers and Grass of Models
 Include "includes\display.bb"				;Display Modes (before the settings, which fill its globals)
 Include "includes\transparency.bb"			;Order Independent Transparency and Soft Edges (before the settings)
 Include "includes\ui_layout.bb"			;Interface Layout for any Resolution
