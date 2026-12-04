@@ -81,6 +81,10 @@ Objects, units and items show a 40×40 icon in the inventory, the editor and oth
 
 When a definition has a `model=` but no `icon=` line, or its icon file doesn't exist, the game renders the icon from the model while it loads. It poses the model at an angle from above and in front, turns long, flat models such as tools diagonally, and crops the picture to what is visible. Rendered icons are cached as lossless WebP files in `iconcache/` of the cache folder (see <<Where the game keeps your files>>), and are rendered again when the model file or the size, color, `fx`, `alpha`, `shine` or `blend` of the definition changes. Deleting the folder renders them all again on the next start.
 
+== Code style
+
+Functions and Types are written in PascalCase, variables (Globals, Locals, parameters, Dim arrays) and fields in camelCase, and Consts in SCREAMING_SNAKE_CASE. `tools/stylefix/stylefix.py` renames every name of the `.bb` files to that style (`python3 tools/stylefix/stylefix.py`, or `--check` to only list the files that would change). It leaves strings, comments and labels alone, and running it again changes nothing, so a branch that was made before a rename can run it and then merge without conflicts over names. `tools/stylefix/keywords.txt` holds the keywords, commands and constants of BlitzLLVM (`blitzcc -k` and the Consts of its built-in includes), which new names must not hit.
+
 == License and credits
 
 Stranded II is © Unreal Software 2004 to 2008, by Peter Schauß. Its code is released under the https://creativecommons.org/licenses/by-nc-sa/3.0/de/deed.en[Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Germany] license, and Stranded 2.5 is shared under the same license, as its ShareAlike terms require. The original release states:
