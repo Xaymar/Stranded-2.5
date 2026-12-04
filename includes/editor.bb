@@ -30,6 +30,7 @@ Function editor()
 		;Update
 		cull()
 		
+		TerrainMeshUpdate(terrainMesh)							;Terrain chunks changed since the last frame
 		e_environment_update_water()
 		set_debug_rt_render=MilliSecs()
 		PostFxBegin()
@@ -200,7 +201,7 @@ Function editor()
 				;Terrain Border Options
 				If gui_ibutton(5,186+37+37,Cicon_borderup,se$(19),m_menu=0) Then e_terrainborder(-1,0.01)
 				If gui_ibutton(5+37,186+37+37,Cicon_borderdown,se$(20),m_menu=0) Then e_terrainborder(-1,-0.01)
-				If gui_ibutton(5+37+37,186+37+37,Cicon_border,se$(21),m_menu=0) Then e_terrainborder(TerrainHeight(ter,0,0))
+				If gui_ibutton(5+37+37,186+37+37,Cicon_border,se$(21),m_menu=0) Then e_terrainborder(TerrainFieldGet(terrain,0,0))
 				
 				;Terrain Instant Editing Brush
 				UiColor 56,34,0
@@ -265,7 +266,7 @@ Function editor()
 			
 			
 			;Transform
-			If in_pe=ter Then
+			If TerrainMeshOwns(terrainMesh,in_pe) Then
 				;Calc
 				x=(in_px#+(ter_size/2*Cworld_size))/Cworld_size
 				z=(in_pz#+(ter_size/2*Cworld_size))/Cworld_size
@@ -273,7 +274,7 @@ Function editor()
 				;in_edbrushangle#=(in_edbrushangle#+5.*f) Mod 360
 				;visx#=in_px#+(Sin(in_edbrushangle#)*(Cworld_size*(in_edbrush+1)))
 				;visz#=in_pz#+(Cos(in_edbrushangle#)*(Cworld_size*(in_edbrush+1)))
-				;visy#=TerrainY(ter,visx#,0,visz#)
+				;visy#=TerrainFieldY(terrain,visx#,visz#)
 				;p_add(visx#,visy#,visz#,Cp_risingflare,30,0.5)
 				;EntityColor TCp\h,0,255,0
 				;EntityOrder TCp\h,-1
@@ -433,7 +434,7 @@ Function editor()
 				;Set/Select
 				If in_mhit(1) And m_menu=0 Then
 					shift=KeyDown(42)+KeyDown(54)
-					If in_pe=ter Or shift>0 Then
+					If TerrainMeshOwns(terrainMesh,in_pe) Or shift>0 Then
 						serialpeak_object()
 						If shift Then
 							If ha_getclass(in_pe,0) Then
@@ -462,7 +463,7 @@ Function editor()
 				EndIf
 				
 				;Draw Info Text
-				If in_pe<>ter And in_turnh=0 Then
+				If TerrainMeshOwns(terrainMesh,in_pe)=0 And in_turnh=0 Then
 					If get_object(in_pe)>-1 Then draw_object()
 				EndIf
 				KeyHit(211)
@@ -553,7 +554,7 @@ Function editor()
 				;Set/Select
 				If in_mhit(1) And m_menu=0 Then
 					shift=KeyDown(42)+KeyDown(54)
-					If in_pe=ter Or shift>0 Then
+					If TerrainMeshOwns(terrainMesh,in_pe) Or shift>0 Then
 						serialpeak_unit()
 						set_unit(-1,in_unit_sel,in_px#,in_pz#)
 						RotateEntity TCunit\h,0,in_edrot,0
@@ -570,7 +571,7 @@ Function editor()
 				EndIf
 				
 				;Draw Info Text
-				If in_pe<>ter And in_turnh=0 Then
+				If TerrainMeshOwns(terrainMesh,in_pe)=0 And in_turnh=0 Then
 					If get_unit(in_pe)>-1 Then draw_unit()
 				EndIf
 				KeyHit(211)
@@ -660,7 +661,7 @@ Function editor()
 				;Set/Select
 				If in_mhit(1) And m_menu=0 Then
 					shift=KeyDown(42)+KeyDown(54)
-					If in_pe=ter Or shift>0 Then
+					If TerrainMeshOwns(terrainMesh,in_pe) Or shift>0 Then
 						serialpeak_item()
 						set_item(-1,in_item_sel,in_px#,in_py#,in_pz#)
 						RotateEntity TCitem\h,0,in_edrot,0
@@ -677,7 +678,7 @@ Function editor()
 				EndIf
 				
 				;Draw Info Text
-				If in_pe<>ter And in_turnh=0 Then
+				If TerrainMeshOwns(terrainMesh,in_pe)=0 And in_turnh=0 Then
 					If get_item(in_pe)>-1 Then draw_item()
 				EndIf
 				KeyHit(211)
@@ -768,7 +769,7 @@ Function editor()
 				;Set/Select
 				If in_mhit(1) And m_menu=0 Then
 					shift=KeyDown(42)+KeyDown(54)
-					If in_pe=ter Or shift>0 Then
+					If TerrainMeshOwns(terrainMesh,in_pe) Or shift>0 Then
 						serialpeak_info()
 						set_info(-1,in_info_sel,in_px#,in_py#,in_pz#)
 						in_turnh=TCinfo\h
@@ -783,7 +784,7 @@ Function editor()
 				EndIf
 				
 				;Info
-				If in_pe<>ter And in_turnh=0 Then
+				If TerrainMeshOwns(terrainMesh,in_pe)=0 And in_turnh=0 Then
 					If get_info(in_pe)>-1 Then
 						in_edoverinfo$=ss$(se$(197),Dinfo_name$(TCinfo\typ))
 						If KeyHit(57) Then in_fraph=TCinfo\h
@@ -884,7 +885,7 @@ Function editor()
 					EndIf
 				EndIf
 				;If in_t100go Then
-					If in_pe=ter And in_turnh=0 Then
+					If TerrainMeshOwns(terrainMesh,in_pe) And in_turnh=0 Then
 						ShowEntity in_editor_dummy
 						PositionEntity in_editor_dummy,in_px#,e_tery(in_px#,in_pz#),in_pz#
 						;Special Positioning / Hide in FRAP Mode

@@ -225,7 +225,8 @@ Function editor_genmap(ctexsize=128)
 	;Landscape type of the menus = preset of the generator; a new seed every time
 	Local wg.TWorldGen=WorldGenCreate(0,size,in_opt(4))
 	WorldGenHeight(wg)
-	WorldGenApplyTerrain(wg,ter)
+	WorldGenApplyTerrain(wg,terrain)
+	TerrainMeshUpdate(terrainMesh)
 	map_seed=wg\seed
 	con_add("World seed "+wg\seed+" ("+size+" cells, preset "+in_opt(4)+", "+(wg\genMicros/1000)+" ms)")
 	WorldGenFree(wg)
@@ -287,7 +288,7 @@ Function editor_gencolormap(updatecolorset=1)
 	For x=0 To texsize
 		For y=0 To texsize
 			;Get Height
-			h#=Float(TerrainY(ter,rx+(x*fac#),0,ry+(y*fac#))/Float(Cworld_height))+0.5
+			h#=Float(TerrainFieldY(terrain,rx+(x*fac#),ry+(y*fac#))/Float(Cworld_height))+0.5
 			
 			;Normal Height
 			a#=1
@@ -339,7 +340,7 @@ Function editor_gencolormap(updatecolorset=1)
 			;If x Mod 4=0 And y Mod 4=0 Then
 			;	WritePixelFast x,y,$FFFF0000		
 			;	test=CreateCube()
-			;	PositionEntity test,rx+(x*fac#),TerrainY(ter,rx+(x*fac#),0,ry+(y*fac#)),ry+(y*fac#)
+			;	PositionEntity test,rx+(x*fac#),TerrainFieldY(terrain,rx+(x*fac#),ry+(y*fac#)),ry+(y*fac#)
 			;EndIf
 		Next
 	Next
@@ -499,7 +500,7 @@ Function editor_buffertoheightmap()
 			rgb=ReadPixelFast(x,y)
 			r=(rgb And $FF0000)/$10000
 			h#=Float(r)/255.
-			ModifyTerrain(ter,x,y,h#)
+			TerrainFieldSet(terrain,x,y,h#)
 		Next
 	Next
 	UnlockBuffer ImageBuffer(in_editor_buffer)
@@ -509,13 +510,13 @@ End Function
 
 ;############################################ Heightmap to Buffer
 Function editor_heightmaptobuffer()
-	Local size=TerrainSize(ter)
+	Local size=terrain\cells
 	If in_editor_buffer<>0 Then UiFreeImage in_editor_buffer
 	in_editor_buffer=CreateImage(size,size)
 	LockBuffer ImageBuffer(in_editor_buffer)
 	For x=0 To size-1
 		For y=0 To size-1
-			h#=TerrainHeight(ter,x,y)
+			h#=TerrainFieldGet(terrain,x,y)
 			r=h#*255.
 			rgb=255*$1000000 + r*$10000 + r*$100 + r
 			WritePixelFast x,y,rgb,ImageBuffer(in_editor_buffer)

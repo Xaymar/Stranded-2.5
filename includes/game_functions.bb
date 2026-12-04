@@ -290,7 +290,7 @@ Function game_use()
 		in_pz#=PickedZ()
 		EntityPickMode g_cplayer\h,2,1
 		;Picked nothing or terrain -> repick including the water
-		If in_pe=0 Or in_pe=ter Then
+		If in_pe=0 Or TerrainMeshOwns(terrainMesh,in_pe) Then
 			EntityPickMode env_sea2,2,1
 			EntityPickMode g_cplayer\h,0
 			in_pe=0
@@ -316,7 +316,7 @@ Function game_use()
 	EndIf
 	
 	;Terrain
-	If in_pe=ter Then
+	If TerrainMeshOwns(terrainMesh,in_pe) Then
 		parse_globalevent("useground")
 		;Return
 		Return 1
@@ -1263,7 +1263,7 @@ Function game_fish(range=150)
 		For i=1 To 4
 			RotateEntity c,0,EntityYaw(cam),0
 			MoveEntity c,0,0,25
-			tery=TerrainY(ter,EntityX(c),EntityY(c),EntityZ(c))
+			tery=TerrainFieldY(terrain,EntityX(c),EntityZ(c))
 			If tery<0 Then tery=0
 			If EntityY(c)<tery Then
 				PositionEntity c,EntityX(c),tery+5,EntityZ(c)
@@ -1317,7 +1317,7 @@ Function game_catch(range#=200)
 	;FX
 	p_add(Rand(-1,2),0,0,Cp_attack,12,0.5)
 	
-	If in_pe=ter Then Return 0
+	If TerrainMeshOwns(terrainMesh,in_pe) Then Return 0
 	
 	skip=0
 	
@@ -1469,7 +1469,7 @@ Function game_target(range#=10000)
 		tmp_tary#=in_py#
 		tmp_tarz#=in_pz#
 		
-		If in_pe=env_ground Or in_pe=ter Then
+		If in_pe=env_ground Or TerrainMeshOwns(terrainMesh,in_pe) Then
 			tmp_tarclass=-1
 		ElseIf in_pe=env_sea2 Then
 			tmp_tarclass=-2

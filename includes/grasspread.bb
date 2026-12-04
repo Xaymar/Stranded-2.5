@@ -75,7 +75,7 @@ Function grass_heightmap()
 			grass_rgb(x,y,3)=1
 		
 			;Get Height
-			h#=Float(TerrainY(ter,rx+(x*fac#),0,ry+(y*fac#))/Float(Cworld_height))+0.5
+			h#=Float(TerrainFieldY(terrain,rx+(x*fac#),ry+(y*fac#))/Float(Cworld_height))+0.5
 			
 			;Deep Disable
 			If h#<0.54 Then
@@ -130,7 +130,7 @@ Function grass_spread()
 					gz#=((Int(camz)/grass_dist)+half+y)*grass_dist
 					If Int(gx#) Mod 2=0 Then gx#=gx#+grass_dist/2
 					If Int(gz#) Mod 2=0 Then gz#=gz#+grass_dist/2
-					gy#=TerrainY(ter,gx#,0,gz#)
+					gy#=TerrainFieldY(terrain,gx#,gz#)
 					PositionEntity grass_h(x,y),gx#,gy#,gz#
 					gcx=((gx+terhalf)/grass_f#)
 					gcy=((gz+terhalf)/grass_f#)

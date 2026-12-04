@@ -16,6 +16,7 @@ Function game_mp()
 	;Renderstuff
 	UpdateWorld(f#)
 	game_setcam()
+	TerrainMeshUpdate(terrainMesh)							;Terrain chunks changed since the last frame
 	e_environment_update_water()	
 	PostFxBegin()
 	RenderWorld()
