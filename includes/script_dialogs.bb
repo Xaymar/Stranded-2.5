@@ -30,7 +30,7 @@ Type ScriptDialog
 	Field shown							;The dialog has been on the screen (image loaded, input cleared)
 	Field event$						;Event for the script that opened the dialog ("" for none)
 	Field ownerClass					;Where the script that opened the dialog runs
-	Field ownerId
+	Field ownerID
 	Field ownerScript$
 End Type
 
@@ -49,9 +49,9 @@ Function ScriptDialogOpen.ScriptDialog(kind,text$,font=0,cancel$="",okay$="",ima
 	dialog\okay$=okay$
 	dialog\imagePath$=imagePath$
 	dialog\event$=event$
-	dialog\ownerClass=p_env_class
-	dialog\ownerId=p_env_id
-	dialog\ownerScript$=p_env_script$
+	dialog\ownerClass=pEnvClass
+	dialog\ownerID=pEnvID
+	dialog\ownerScript$=pEnvScript$
 	Return dialog
 End Function
 
@@ -65,18 +65,18 @@ End Function
 ;### Game: let the dialog take over the screen (before the input of the frame is read)
 Function ScriptDialogUpdateMenu()
 	If First ScriptDialog=Null Then Return
-	If m_menu=Cmenu_if_dialog Then Return
+	If mMenu=MENU_IF_DIALOG Then Return
 	;Comes back when the last dialog is answered. Also when a script changed the menu while a dialog was shown.
-	scriptDialogMenuBefore=m_menu
-	m_menu=Cmenu_if_dialog
+	scriptDialogMenuBefore=mMenu
+	mMenu=MENU_IF_DIALOG
 End Function
 
 
 ;### Menu and editor: a frame with only the dialog
 Function ScriptDialogFrame()
-	getinput(0)
+	Getinput(0)
 	ScriptDialogDraw()
-	endinput(1,1,0)
+	Endinput(1,1,0)
 End Function
 
 
@@ -88,28 +88,28 @@ Function ScriptDialogDraw()
 	;Show
 	If dialog\shown=0 Then
 		dialog\shown=1
-		If dialog\imagePath$<>"" Then dialog\image=load_image(dialog\imagePath$,0)
+		If dialog\imagePath$<>"" Then dialog\image=LoadImageChecked(dialog\imagePath$,0)
 		If dialog\image<>0 Then MidHandle dialog\image
-		in_input$(SCRIPT_DIALOG_INPUT_SLOT)=""
-		flushinput()
+		inInput$(SCRIPT_DIALOG_INPUT_SLOT)=""
+		Flushinput()
 		If dialog\kind=SCRIPT_DIALOG_MESSAGE Then
-			If in_conlastloadmsg$<>dialog\text$ Then
-				in_conlastloadmsg$=dialog\text$
-				con_add(dialog\text$,dialog\font)
+			If inConlastloadmsg$<>dialog\text$ Then
+				inConlastloadmsg$=dialog\text$
+				ConAdd(dialog\text$,dialog\font)
 			EndIf
 		EndIf
 	EndIf
 
-	UiScreenBegin()
+	UIScreenBegin()
 	ClsColor 0,0,0
-	UiCls
+	UICls
 	Local centerX=uiWidth/2
 	Local centerY=uiHeight/2
 	If dialog\image<>0 Then
 		If dialog\kind=SCRIPT_DIALOG_IMAGE Then
-			UiDrawImage dialog\image,centerX,centerY
+			UIDrawImage dialog\image,centerX,centerY
 		Else
-			UiDrawBlock dialog\image,centerX,centerY
+			UIDrawBlock dialog\image,centerX,centerY
 		EndIf
 	EndIf
 
@@ -117,48 +117,48 @@ Function ScriptDialogDraw()
 
 		;Message: any key or mouse button
 		Case SCRIPT_DIALOG_MESSAGE
-			bmpf_txt_c(centerX,centerY-10,dialog\text$,dialog\font)
-			bmpf_txt_c(centerX,centerY+15,sm$(14),Cbmpf_tiny)
+			BmpfTxtC(centerX,centerY-10,dialog\text$,dialog\font)
+			BmpfTxtC(centerX,centerY+15,sm$(14),BMPF_TINY)
 			If ScriptDialogAnyInput() Then ScriptDialogAnswer(dialog,"1")
 
 		;Image: okay button
 		Case SCRIPT_DIALOG_IMAGE
-			If gui_ibutton(centerX-16,uiHeight-37,Cicon_ok,sm$(5),1,0,28) Then ScriptDialogAnswer(dialog,"1")
+			If GUIIbutton(centerX-16,uiHeight-37,ICON_OK,sm$(5),1,0,28) Then ScriptDialogAnswer(dialog,"1")
 
 		;Decision and exec: cancel or okay
 		Case SCRIPT_DIALOG_DECISION,SCRIPT_DIALOG_EXEC
 			If dialog\kind=SCRIPT_DIALOG_EXEC Then
-				bmpf_txt_c(centerX,centerY-20,"Execute '"+dialog\text$+"'?",Cbmpf_yellow)
+				BmpfTxtC(centerX,centerY-20,"Execute '"+dialog\text$+"'?",BMPF_YELLOW)
 			Else
-				bmpf_txt_c(centerX,centerY-20,dialog\text$,dialog\font)
+				BmpfTxtC(centerX,centerY-20,dialog\text$,dialog\font)
 			EndIf
-			If gui_ibutton(centerX-32-3,centerY+5,Cicon_x,dialog\cancel$,1,0,1) Then
+			If GUIIbutton(centerX-32-3,centerY+5,ICON_X,dialog\cancel$,1,0,1) Then
 				ScriptDialogAnswer(dialog,"0")
-			ElseIf gui_ibutton(centerX+3,centerY+5,Cicon_ok,dialog\okay$,1,0,28) Then
+			ElseIf GUIIbutton(centerX+3,centerY+5,ICON_OK,dialog\okay$,1,0,28) Then
 				ScriptDialogAnswer(dialog,"1")
 			EndIf
 
 		;Input: text field, cancel or okay
 		Case SCRIPT_DIALOG_INPUT
-			bmpf_txt_c(centerX,centerY-45,dialog\text$,dialog\font)
-			gui_input(centerX-128,centerY-22,256,SCRIPT_DIALOG_INPUT_SLOT)
-			If gui_ibutton(centerX-32-3,centerY+5,Cicon_x,dialog\cancel$,1,0,1) Then
+			BmpfTxtC(centerX,centerY-45,dialog\text$,dialog\font)
+			GUIInput(centerX-128,centerY-22,256,SCRIPT_DIALOG_INPUT_SLOT)
+			If GUIIbutton(centerX-32-3,centerY+5,ICON_X,dialog\cancel$,1,0,1) Then
 				ScriptDialogAnswer(dialog,"")
-			ElseIf gui_ibutton(centerX+3,centerY+5,Cicon_ok,dialog\okay$,1,0,28) Then
-				ScriptDialogAnswer(dialog,in_input$(SCRIPT_DIALOG_INPUT_SLOT))
+			ElseIf GUIIbutton(centerX+3,centerY+5,ICON_OK,dialog\okay$,1,0,28) Then
+				ScriptDialogAnswer(dialog,inInput$(SCRIPT_DIALOG_INPUT_SLOT))
 			EndIf
 
 	End Select
-	UiScreenEnd()
+	UIScreenEnd()
 End Function
 
 
 ;### Any key or mouse button released this frame (msgwin)
 Function ScriptDialogAnyInput()
-	If in_key<>0 Then Return 1
+	If inKey<>0 Then Return 1
 	Local i
 	For i=1 To 3
-		If in_mrelease(i) Then Return 1
+		If inMrelease(i) Then Return 1
 	Next
 	Return 0
 End Function
@@ -166,27 +166,27 @@ End Function
 
 ;### The player answered: send the event and show the next dialog
 Function ScriptDialogAnswer(dialog.ScriptDialog,result$)
-	flushinput()
+	Flushinput()
 
 	If dialog\kind=SCRIPT_DIALOG_EXEC Then
 		If result$="1" Then
-			con_add("Executing '"+dialog\text$+"' ...",Cbmpf_yellow)
+			ConAdd("Executing '"+dialog\text$+"' ...",BMPF_YELLOW)
 			ExecFile(dialog\text$)
 		Else
-			con_add("Permission denied to execute '"+dialog\text$+"'.",Cbmpf_red)
+			ConAdd("Permission denied to execute '"+dialog\text$+"'.",BMPF_RED)
 		EndIf
 	ElseIf dialog\event$<>"" Then
 		ScriptDialogSendEvent(dialog,result$)
 	EndIf
 
-	If dialog\image<>0 Then UiFreeImage dialog\image
+	If dialog\image<>0 Then UIFreeImage dialog\image
 	Delete dialog
 
 	;Last one: back to the menu the game was in
 	If First ScriptDialog=Null Then
-		If m_menu=Cmenu_if_dialog Then m_menu=scriptDialogMenuBefore
+		If mMenu=MENU_IF_DIALOG Then mMenu=scriptDialogMenuBefore
 		scriptDialogMenuBefore=0
-		p_rectscreen()
+		PRectscreen()
 	EndIf
 End Function
 
@@ -194,16 +194,16 @@ End Function
 ;### The event goes to the script that opened the dialog if it has it, else to every script (like the event command with "global")
 ;A script without the event can be a few commands of a button or a clickscreen text; those would run again, not the event.
 Function ScriptDialogSendEvent(dialog.ScriptDialog,result$)
-	Local keys$=preparse_string$(dialog\ownerScript$)+Chr$(166)
+	Local keys$=PreparseString$(dialog\ownerScript$)+Chr$(166)
 	If Instr(keys$,Chr$(166)+dialog\event$+Chr$(166))>0 Then
-		parse_task(dialog\ownerClass,dialog\ownerId,dialog\event$,"Script Dialog",dialog\ownerScript$,result$)
+		ParseTask(dialog\ownerClass,dialog\ownerID,dialog\event$,"Script Dialog",dialog\ownerScript$,result$)
 		Return
 	EndIf
-	Local lastTask.Tpt=Last Tpt
-	parse_globalevent(dialog\event$,"Script Dialog")
-	Local task.Tpt
+	Local lastTask.TPt=Last TPt
+	ParseGlobalevent(dialog\event$,"Script Dialog")
+	Local task.TPt
 	If lastTask=Null Then
-		task=First Tpt
+		task=First TPt
 	Else
 		task=After lastTask
 	EndIf
@@ -218,9 +218,9 @@ End Function
 Function ScriptDialogClear()
 	Local dialog.ScriptDialog
 	For dialog=Each ScriptDialog
-		If dialog\image<>0 Then UiFreeImage dialog\image
+		If dialog\image<>0 Then UIFreeImage dialog\image
 		Delete dialog
 	Next
-	If m_menu=Cmenu_if_dialog Then m_menu=0
+	If mMenu=MENU_IF_DIALOG Then mMenu=0
 	scriptDialogMenuBefore=0
 End Function

@@ -5,19 +5,19 @@
 ;############################################ Collisions
 
 ;Set Collisions
-col_set()
-Function col_set()
-	Collisions Cworld_unitcol,Cworld_col,2,3		;UNITS -> WORLD (Radius->Polygon, slide)
+ColSet()
+Function ColSet()
+	Collisions WORLD_UNIT_COL,WORLD_COL,2,3		;UNITS -> WORLD (Radius->Polygon, slide)
 	;Collisions Cworld_unitcol,Cworld_unitcol,1,3	;UNITS -> UNITS (Radius->Radius, slide)
-	Collisions Cworld_procol,Cworld_col,2,3			;PROJECTILES -> WORLD (Radius->Polygon, slide)
-	Collisions Cworld_procol,Cworld_unitcol,1,3		;PROJECTILES -> UNITS (Radius->Radius, slide)
-	Collisions Cworld_procol,Cworld_itemcol,2,1		;PROJECTILES -> ITEMS (Radius->Polygon, stop)
-	Collisions Cworld_itemcol,Cworld_col,2,3		;ITEMS -> WORLD (Radius->Polygon, slide)
+	Collisions WORLD_PROCOL,WORLD_COL,2,3			;PROJECTILES -> WORLD (Radius->Polygon, slide)
+	Collisions WORLD_PROCOL,WORLD_UNIT_COL,1,3		;PROJECTILES -> UNITS (Radius->Radius, slide)
+	Collisions WORLD_PROCOL,WORLD_ITEM_COL,2,1		;PROJECTILES -> ITEMS (Radius->Polygon, stop)
+	Collisions WORLD_ITEM_COL,WORLD_COL,2,3		;ITEMS -> WORLD (Radius->Polygon, slide)
 End Function
 
 
 ;### Collision Center = Bottom?
-Function col_bottom(h,radius#)
+Function ColBottom(h,radius#)
 	Local c=CountCollisions(h)
 	Local x#,y#,z#
 	x#=EntityX(h)
@@ -31,16 +31,16 @@ End Function
 
 
 ;### Jump Col Check
-Function col_jump()
-	Local c=CountCollisions(TCunit\h)
+Function ColJump()
+	Local c=CountCollisions(tcUnit\h)
 	If c>0 Then
 		out=1
 		For i=1 To c
-			h=CollisionEntity(TCunit\h,i)
-			If get_object(h)<>-1 Then
+			h=CollisionEntity(tcUnit\h,i)
+			If GetObject(h)<>-1 Then
 				;High Collision - No Jump!
-				If Dobject_col(TCobject\typ)<>4 Then
-					If CollisionY(TCunit\h,i)>(EntityY(TCunit\h)-(Dunit_colyr#(TCunit\typ)/1.5)) Then
+				If dObjectCol(tcObject\typ)<>4 Then
+					If CollisionY(tcUnit\h,i)>(EntityY(tcUnit\h)-(dUnitColyr#(tcUnit\typ)/1.5)) Then
 						Return 0
 					EndIf
 				EndIf
@@ -54,26 +54,26 @@ End Function
 
 
 ;### Player Collision
-Function col_player()
-	Local c=CountCollisions(TCunit\h)
+Function ColPlayer()
+	Local c=CountCollisions(tcUnit\h)
 	If c>0 Then
 		For i=1 To c
-			h=CollisionEntity(TCunit\h,i)
-			If get_object(h)<>-1 Then
+			h=CollisionEntity(tcUnit\h,i)
+			If GetObject(h)<>-1 Then
 				;High Collision
-				If Dobject_col(TCobject\typ)<>4 Then
-					If CollisionY(TCunit\h,i)>(EntityY(TCunit\h)-(Dunit_colyr#(TCunit\typ)/1.5)) Then						
+				If dObjectCol(tcObject\typ)<>4 Then
+					If CollisionY(tcUnit\h,i)>(EntityY(tcUnit\h)-(dUnitColyr#(tcUnit\typ)/1.5)) Then						
 						;X Correction
-						If CollisionX(TCunit\h,i)>EntityX(TCunit\h) Then
-							TranslateEntity TCunit\h,-1,0,0
+						If CollisionX(tcUnit\h,i)>EntityX(tcUnit\h) Then
+							TranslateEntity tcUnit\h,-1,0,0
 						Else
-							TranslateEntity TCunit\h,1,0,0
+							TranslateEntity tcUnit\h,1,0,0
 						EndIf
 						;Z Correction
-						If CollisionZ(TCunit\h,i)>EntityZ(TCunit\h) Then
-							TranslateEntity TCunit\h,0,0,-1
+						If CollisionZ(tcUnit\h,i)>EntityZ(tcUnit\h) Then
+							TranslateEntity tcUnit\h,0,0,-1
 						Else
-							TranslateEntity TCunit\h,0,0,1
+							TranslateEntity tcUnit\h,0,0,1
 						EndIf					
 					EndIf
 				EndIf

@@ -5,22 +5,22 @@
 ;############################################ Engine Save Map
 
 ;### SAVE MAP
-Function save_map(path$,mode$,pw$,s_skills=1,s_items=1,s_vars=1,s_diary=1,s_states=1,s_locks=1)
+Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,sLocks=1)
 	Local stream=WriteFile(path$)
 	If stream=0 Then Return 0
 	
 	;Event: Presave
-	If m_section<>Csection_editor Then
-		parse_globalevent("presave")
-		parse_all()
+	If mSection<>SECTION_EDITOR Then
+		ParseGlobalevent("presave")
+		ParseAll()
 	EndIf
 	
 	;### Headers
 	
 	;Main Header
-	bmpf_loadscreen(s$(10),10)
+	BmpfLoadscreen(s$(10),10)
 	WriteLine(stream,"### Stranded II Mapfile "+Chr$(169)+"by Unreal Software 2004-2007")
-	WriteLine(stream,Cversion$)					;Version
+	WriteLine(stream,GAME_VERSION$)					;Version
 	WriteLine(stream,CurrentDate())				;Date
 	WriteLine(stream,CurrentTime())				;Time
 	WriteLine(stream,"default")					;Format
@@ -30,9 +30,9 @@ Function save_map(path$,mode$,pw$,s_skills=1,s_items=1,s_vars=1,s_diary=1,s_stat
 	Local tfobject=0
 	Local tfunit=0
 	Local tfitem=0
-	If Cobject_count>255 Then tfobject=1
-	If Cunit_count>255 Then tfunit=1
-	If Citem_count>255 Then tfitem=1
+	If cObjectCount>255 Then tfobject=1
+	If cUnitCount>255 Then tfunit=1
+	If cItemCount>255 Then tfitem=1
 	If (tfobject+tfunit+tfitem)>0 Then
 		Local tfstring$=""
 		tfstring$=tfstring$+Str(tfobject)
@@ -50,9 +50,9 @@ Function save_map(path$,mode$,pw$,s_skills=1,s_items=1,s_vars=1,s_diary=1,s_stat
 	WriteLine(stream,"###")						;###
 	
 	;Image
-	save_map_image(mode$)
-	UiSetBuffer ImageBuffer(map_image)
-	LockBuffer ImageBuffer(map_image)
+	SaveMapImage(mode$)
+	UISetBuffer ImageBuffer(mapImage)
+	LockBuffer ImageBuffer(mapImage)
 	For x=0 To 96-1
 		For y=0 To 72-1
 			rgb=ReadPixelFast(x,y)
@@ -61,46 +61,46 @@ Function save_map(path$,mode$,pw$,s_skills=1,s_items=1,s_vars=1,s_diary=1,s_stat
 			WriteByte(stream,rgb And $FF)				;B
 		Next
 	Next
-	UnlockBuffer ImageBuffer(map_image)
-	UiSetBuffer BackBuffer()
+	UnlockBuffer ImageBuffer(mapImage)
+	UISetBuffer BackBuffer()
 	
 	;Password Header
 	Local pwkey=Rand(5,250)
 	WriteByte(stream,pwkey)						;Code Key
-	encodedpw$=code(pw$,pwkey,0)
+	encodedpw$=Code(pw$,pwkey,0)
 	WriteLine(stream,encodedpw$)				;Password
-	map_password$=pw$
+	mapPassword$=pw$
 	
 	;Map Vars
-	WriteInt(stream,map_day)							;Map Time Day
-	WriteByte(stream,map_hour)							;Map Time Hour
-	WriteByte(stream,map_minute)						;Map Time Minute
-	WriteByte(stream,map_freezetime)					;Map Time frozen?
-	WriteString(stream,map_skybox$)						;Map Skybox
-	WriteByte(stream,map_multiplayer)					;Map Multiplayer
-	WriteByte(stream,map_climate)						;Map Climate
-	WriteString(stream,map_music$)						;Map Music
-	WriteString(stream,map_briefing$)					;Map Briefing
-	WriteByte(stream,map_fog(0))						;Map Fog R
-	WriteByte(stream,map_fog(1))						;Map Fog G
-	WriteByte(stream,map_fog(2))						;Map Fog B
-	WriteByte(stream,map_fog(3))						;Map Fog Mode
+	WriteInt(stream,mapDay)							;Map Time Day
+	WriteByte(stream,mapHour)							;Map Time Hour
+	WriteByte(stream,mapMinute)						;Map Time Minute
+	WriteByte(stream,mapFreezetime)					;Map Time frozen?
+	WriteString(stream,mapSkybox$)						;Map Skybox
+	WriteByte(stream,mapMultiplayer)					;Map Multiplayer
+	WriteByte(stream,mapClimate)						;Map Climate
+	WriteString(stream,mapMusic$)						;Map Music
+	WriteString(stream,mapBriefing$)					;Map Briefing
+	WriteByte(stream,mapFog(0))						;Map Fog R
+	WriteByte(stream,mapFog(1))						;Map Fog G
+	WriteByte(stream,mapFog(2))						;Map Fog B
+	WriteByte(stream,mapFog(3))						;Map Fog Mode
 	WriteByte(stream,0)									;Extended Stuff
 	
 	;Interface
 	For i=0 To 9
-		WriteString(stream,in_quickslot(i))				;Quickslot
+		WriteString(stream,inQuickslot(i))				;Quickslot
 	Next
 	
 	
 	;### Maps
 	
 	;Colormap
-	bmpf_loadscreen(s$(11),20)
-	h=TextureHeight(ter_tex_color)						;Colortexture Size
+	BmpfLoadscreen(s$(11),20)
+	h=TextureHeight(terTexColor)						;Colortexture Size
 	WriteInt(stream,h)
-	UiSetBuffer TextureBuffer(ter_tex_color)
-	LockBuffer TextureBuffer(ter_tex_color)
+	UISetBuffer TextureBuffer(terTexColor)
+	LockBuffer TextureBuffer(terTexColor)
 	For x=0 To h-1
 		For y=0 To h-1
 			rgb=ReadPixelFast(x,y)
@@ -109,23 +109,23 @@ Function save_map(path$,mode$,pw$,s_skills=1,s_items=1,s_vars=1,s_diary=1,s_stat
 			WriteByte(stream,rgb And $FF)				;B
 		Next
 	Next
-	UnlockBuffer TextureBuffer(ter_tex_color)
-	UiSetBuffer BackBuffer()
+	UnlockBuffer TextureBuffer(terTexColor)
+	UISetBuffer BackBuffer()
 	
 	;Heightmap
-	bmpf_loadscreen(s$(12),30)
-	WriteInt(stream,ter_size)							;Terrain Size
-	For x=0 To ter_size
-		For y=0 To ter_size
+	BmpfLoadscreen(s$(12),30)
+	WriteInt(stream,terSize)							;Terrain Size
+	For x=0 To terSize
+		For y=0 To terSize
 			WriteFloat(stream,TerrainFieldGet(terrain,x,y))	;Height
 		Next
 	Next
 	
 	;Grassmap
-	bmpf_loadscreen(s$(13),35)
+	BmpfLoadscreen(s$(13),35)
 	For x=0 To h
 		For y=0 To h
-			WriteByte(stream,grass_rgb(x,y,3))			;Gras? 1/0
+			WriteByte(stream,grassRGB(x,y,3))			;Gras? 1/0
 		Next
 	Next
 	
@@ -133,231 +133,231 @@ Function save_map(path$,mode$,pw$,s_skills=1,s_items=1,s_vars=1,s_diary=1,s_stat
 	;### Stuff
 	
 	;Object
-	bmpf_loadscreen(s$(14),40)
+	BmpfLoadscreen(s$(14),40)
 	c=0
-	For Tobject.Tobject=Each Tobject:c=c+1:Next
+	For tObject.TObject=Each TObject:c=c+1:Next
 	WriteInt(stream,c)													;Count
-	For Tobject.Tobject=Each Tobject
-		WriteInt(stream,Tobject\id)										;ID
+	For tObject.TObject=Each TObject
+		WriteInt(stream,tObject\id)										;ID
 		If tfobject Then												;Typ
-			WriteShort(stream,Tobject\typ)
+			WriteShort(stream,tObject\typ)
 		Else
-			WriteByte(stream,Tobject\typ)
+			WriteByte(stream,tObject\typ)
 		EndIf
-		WriteFloat(stream,EntityX(Tobject\h))							;X
-		WriteFloat(stream,EntityZ(Tobject\h))							;Z
-		WriteFloat(stream,EntityYaw(Tobject\h))							;Yaw
-		WriteFloat(stream,Tobject\health#)								;Health
-		WriteFloat(stream,Tobject\health_max#)							;Health Max
-		WriteInt(stream,Tobject\daytimer)								;Daytimer
+		WriteFloat(stream,EntityX(tObject\h))							;X
+		WriteFloat(stream,EntityZ(tObject\h))							;Z
+		WriteFloat(stream,EntityYaw(tObject\h))							;Yaw
+		WriteFloat(stream,tObject\health#)								;Health
+		WriteFloat(stream,tObject\healthMax#)							;Health Max
+		WriteInt(stream,tObject\daytimer)								;Daytimer
 	Next
 
 	;Unit
 	Local peak=100
 	If mode$="sav" Then peak=0
-	bmpf_loadscreen(s$(15),70)
+	BmpfLoadscreen(s$(15),70)
 	c=0
-	For Tunit.Tunit=Each Tunit
-		If Tunit\id>=peak Then c=c+1
+	For tUnit.TUnit=Each TUnit
+		If tUnit\id>=peak Then c=c+1
 	Next
 	WriteInt(stream,c)													;Count
-	For Tunit.Tunit=Each Tunit
-		If Tunit\id>=peak Then
+	For tUnit.TUnit=Each TUnit
+		If tUnit\id>=peak Then
 			If mode$="map" Then											;Cache AI Center
-				Tunit\ai_cx#=EntityX(Tunit\h)
-				Tunit\ai_cz#=EntityZ(Tunit\h)
+				tUnit\aiCx#=EntityX(tUnit\h)
+				tUnit\aiCz#=EntityZ(tUnit\h)
 			EndIf
-			WriteInt(stream,Tunit\id)									;ID
+			WriteInt(stream,tUnit\id)									;ID
 			If tfunit Then												;Typ
-				WriteShort(stream,Tunit\typ)
+				WriteShort(stream,tUnit\typ)
 			Else
-				WriteByte(stream,Tunit\typ)
+				WriteByte(stream,tUnit\typ)
 			EndIf								
-			WriteFloat(stream,EntityX(Tunit\h))							;X
-			WriteFloat(stream,EntityY(Tunit\h))							;Y
-			WriteFloat(stream,EntityZ(Tunit\h))							;Z
-			WriteFloat(stream,EntityYaw(Tunit\h))						;Yaw
-			WriteFloat(stream,Tunit\health#)							;Health
-			WriteFloat(stream,Tunit\health_max#)						;Health Max
-			WriteFloat(stream,Tunit\hunger#)							;Hunger
-			WriteFloat(stream,Tunit\thirst#)							;Thirst
-			WriteFloat(stream,Tunit\exhaustion#)						;Exhaustion
-			WriteFloat(stream,Tunit\ai_cx#)								;AI Center X
-			WriteFloat(stream,Tunit\ai_cz#)								;AI Center Z
+			WriteFloat(stream,EntityX(tUnit\h))							;X
+			WriteFloat(stream,EntityY(tUnit\h))							;Y
+			WriteFloat(stream,EntityZ(tUnit\h))							;Z
+			WriteFloat(stream,EntityYaw(tUnit\h))						;Yaw
+			WriteFloat(stream,tUnit\health#)							;Health
+			WriteFloat(stream,tUnit\healthMax#)						;Health Max
+			WriteFloat(stream,tUnit\hunger#)							;Hunger
+			WriteFloat(stream,tUnit\thirst#)							;Thirst
+			WriteFloat(stream,tUnit\exhaustion#)						;Exhaustion
+			WriteFloat(stream,tUnit\aiCx#)								;AI Center X
+			WriteFloat(stream,tUnit\aiCz#)								;AI Center Z
 		EndIf
 	Next
 	
 	;Item
-	bmpf_loadscreen(s$(16),80)
-	If s_items=1 Then
+	BmpfLoadscreen(s$(16),80)
+	If sItems=1 Then
 		c=0
-		For Titem.Titem=Each Titem:c=c+1:Next
+		For tItem.TItem=Each TItem:c=c+1:Next
 		WriteInt(stream,c)													;Count
-		For Titem.Titem=Each Titem
-			WriteInt(stream,Titem\id)										;ID
+		For tItem.TItem=Each TItem
+			WriteInt(stream,tItem\id)										;ID
 			If tfitem Then													;Typ
-				WriteShort(stream,Titem\typ)
+				WriteShort(stream,tItem\typ)
 			Else
-				WriteByte(stream,Titem\typ)
+				WriteByte(stream,tItem\typ)
 			EndIf
-			WriteFloat(stream,EntityX(Titem\h))								;X
-			WriteFloat(stream,EntityY(Titem\h))								;Y
-			WriteFloat(stream,EntityZ(Titem\h))								;Z
-			WriteFloat(stream,EntityYaw(Titem\h))							;Yaw
-			WriteFloat(stream,Titem\health#)								;Health
-			WriteInt(stream,Titem\count)									;Count
-			WriteByte(stream,Titem\parent_class)							;Parent Class
-			WriteByte(stream,Titem\parent_mode)								;Parent Mode
-			WriteInt(stream,Titem\parent_id)								;Parent ID
+			WriteFloat(stream,EntityX(tItem\h))								;X
+			WriteFloat(stream,EntityY(tItem\h))								;Y
+			WriteFloat(stream,EntityZ(tItem\h))								;Z
+			WriteFloat(stream,EntityYaw(tItem\h))							;Yaw
+			WriteFloat(stream,tItem\health#)								;Health
+			WriteInt(stream,tItem\count)									;Count
+			WriteByte(stream,tItem\parentClass)							;Parent Class
+			WriteByte(stream,tItem\parentMode)								;Parent Mode
+			WriteInt(stream,tItem\parentID)								;Parent ID
 		Next
 	Else
 		c=0
-		For Titem.Titem=Each Titem
-			If Titem\parent_class<>Cclass_unit Or Titem\parent_id<>1 Then
+		For tItem.TItem=Each TItem
+			If tItem\parentClass<>CLASS_UNIT Or tItem\parentID<>1 Then
 				c=c+1
 			EndIf
 		Next
 		WriteInt(stream,c)													;Count
-		For Titem.Titem=Each Titem
-			If Titem\parent_class<>Cclass_unit Or Titem\parent_id<>1 Then
-				WriteInt(stream,Titem\id)									;ID
+		For tItem.TItem=Each TItem
+			If tItem\parentClass<>CLASS_UNIT Or tItem\parentID<>1 Then
+				WriteInt(stream,tItem\id)									;ID
 				If tfitem Then												;Typ
-					WriteShort(stream,Titem\typ)
+					WriteShort(stream,tItem\typ)
 				Else
-					WriteByte(stream,Titem\typ)
+					WriteByte(stream,tItem\typ)
 				EndIf
-				WriteFloat(stream,EntityX(Titem\h))							;X
-				WriteFloat(stream,EntityY(Titem\h))							;Y
-				WriteFloat(stream,EntityZ(Titem\h))							;Z
-				WriteFloat(stream,EntityYaw(Titem\h))						;Yaw
-				WriteFloat(stream,Titem\health#)							;Health
-				WriteInt(stream,Titem\count)								;Count
-				WriteByte(stream,Titem\parent_class)						;Parent Class
-				WriteByte(stream,Titem\parent_mode)							;Parent Mode
-				WriteInt(stream,Titem\parent_id)							;Parent ID
+				WriteFloat(stream,EntityX(tItem\h))							;X
+				WriteFloat(stream,EntityY(tItem\h))							;Y
+				WriteFloat(stream,EntityZ(tItem\h))							;Z
+				WriteFloat(stream,EntityYaw(tItem\h))						;Yaw
+				WriteFloat(stream,tItem\health#)							;Health
+				WriteInt(stream,tItem\count)								;Count
+				WriteByte(stream,tItem\parentClass)						;Parent Class
+				WriteByte(stream,tItem\parentMode)							;Parent Mode
+				WriteInt(stream,tItem\parentID)							;Parent ID
 			EndIf
 		Next		
 	EndIf
 		
 	;Info
-	bmpf_loadscreen(s$(17),90)
+	BmpfLoadscreen(s$(17),90)
 	c=0
-	For Tinfo.Tinfo=Each Tinfo:c=c+1:Next								
+	For tInfo.TInfo=Each TInfo:c=c+1:Next								
 	WriteInt(stream,c)														;Count
-	For Tinfo.Tinfo=Each Tinfo
-		WriteInt(stream,Tinfo\id)											;ID
-		WriteByte(stream,Tinfo\typ)											;Typ
-		WriteFloat(stream,EntityX(Tinfo\h))									;X
-		WriteFloat(stream,EntityY(Tinfo\h))									;Y
-		WriteFloat(stream,EntityZ(Tinfo\h))									;Z
-		WriteFloat(stream,EntityPitch(Tinfo\h))								;Pitch
-		WriteFloat(stream,EntityYaw(Tinfo\h))								;Yaw
-		WriteString(stream,Tinfo\vars$)										;Vars
+	For tInfo.TInfo=Each TInfo
+		WriteInt(stream,tInfo\id)											;ID
+		WriteByte(stream,tInfo\typ)											;Typ
+		WriteFloat(stream,EntityX(tInfo\h))									;X
+		WriteFloat(stream,EntityY(tInfo\h))									;Y
+		WriteFloat(stream,EntityZ(tInfo\h))									;Z
+		WriteFloat(stream,EntityPitch(tInfo\h))								;Pitch
+		WriteFloat(stream,EntityYaw(tInfo\h))								;Yaw
+		WriteString(stream,tInfo\vars$)										;Vars
 	Next
 	
 	;State
-	bmpf_loadscreen(s$(18),92)
-	If s_states=1 Then
+	BmpfLoadscreen(s$(18),92)
+	If sStates=1 Then
 		c=0
-		For Tstate.Tstate=Each Tstate:c=c+1:Next							
+		For tState.TState=Each TState:c=c+1:Next							
 		WriteInt(stream,c)													;Count
-		For Tstate.Tstate=Each Tstate
-			WriteByte(stream,Tstate\typ)									;Typ
-			WriteByte(stream,Tstate\parent_class)							;Parent Class
-			WriteInt(stream,Tstate\parent_id)								;Parent ID
-			WriteFloat(stream,Tstate\x#)									;X
-			WriteFloat(stream,Tstate\y#)									;Y
-			WriteFloat(stream,Tstate\z#)									;Z
-			WriteFloat(stream,Tstate\fx#)									;FX
-			WriteFloat(stream,Tstate\fy#)									;FY
-			WriteFloat(stream,Tstate\fz#)									;FZ
-			WriteInt(stream,Tstate\value)									;Value
-			WriteFloat(stream,Tstate\value_f#)								;Value Float
-			WriteString(stream,Tstate\value_s$)								;Value String
+		For tState.TState=Each TState
+			WriteByte(stream,tState\typ)									;Typ
+			WriteByte(stream,tState\parentClass)							;Parent Class
+			WriteInt(stream,tState\parentID)								;Parent ID
+			WriteFloat(stream,tState\x#)									;X
+			WriteFloat(stream,tState\y#)									;Y
+			WriteFloat(stream,tState\z#)									;Z
+			WriteFloat(stream,tState\fx#)									;FX
+			WriteFloat(stream,tState\fy#)									;FY
+			WriteFloat(stream,tState\fz#)									;FZ
+			WriteInt(stream,tState\value)									;Value
+			WriteFloat(stream,tState\valueF#)								;Value Float
+			WriteString(stream,tState\valueS$)								;Value String
 		Next
 	Else
 		c=0
-		For Tstate.Tstate=Each Tstate
-			If Tstate\parent_class<>Cclass_unit Or Tstate\parent_id<>1 Then
+		For tState.TState=Each TState
+			If tState\parentClass<>CLASS_UNIT Or tState\parentID<>1 Then
 				c=c+1
 			EndIf
 		Next
 		WriteInt(stream,c)													;Count
-		For Tstate.Tstate=Each Tstate
-			If Tstate\parent_class<>Cclass_unit Or Tstate\parent_id<>1 Then
-				WriteByte(stream,Tstate\typ)								;Typ
-				WriteByte(stream,Tstate\parent_class)						;Parent Class
-				WriteInt(stream,Tstate\parent_id)							;Parent ID
-				WriteFloat(stream,Tstate\x#)								;X
-				WriteFloat(stream,Tstate\y#)								;Y
-				WriteFloat(stream,Tstate\z#)								;Z
-				WriteFloat(stream,Tstate\fx#)								;FX
-				WriteFloat(stream,Tstate\fy#)								;FY
-				WriteFloat(stream,Tstate\fz#)								;FZ
-				WriteInt(stream,Tstate\value)								;Value
-				WriteFloat(stream,Tstate\value_f#)							;Value Float
-				WriteString(stream,Tstate\value_s$)							;Value String
+		For tState.TState=Each TState
+			If tState\parentClass<>CLASS_UNIT Or tState\parentID<>1 Then
+				WriteByte(stream,tState\typ)								;Typ
+				WriteByte(stream,tState\parentClass)						;Parent Class
+				WriteInt(stream,tState\parentID)							;Parent ID
+				WriteFloat(stream,tState\x#)								;X
+				WriteFloat(stream,tState\y#)								;Y
+				WriteFloat(stream,tState\z#)								;Z
+				WriteFloat(stream,tState\fx#)								;FX
+				WriteFloat(stream,tState\fy#)								;FY
+				WriteFloat(stream,tState\fz#)								;FZ
+				WriteInt(stream,tState\value)								;Value
+				WriteFloat(stream,tState\valueF#)							;Value Float
+				WriteString(stream,tState\valueS$)							;Value String
 			EndIf
 		Next		
 	EndIf
 	
 	;Extensions
-	bmpf_loadscreen(s$(19),95)
+	BmpfLoadscreen(s$(19),95)
 	c=0
-	save_map_extensions(mode$,s_items)
+	SaveMapExtensions(mode$,sItems)
 	;free temp vars - dont save them
-	For Tx.Tx=Each Tx
-		If Tx\mode=1 Then
-			If Tx\stuff$="temp" Then Delete Tx
+	For tx.TX=Each TX
+		If tx\mode=1 Then
+			If tx\stuff$="temp" Then Delete tx
 		EndIf
 	Next
 	;Save
-	If s_skills+s_vars+s_diary+s_locks=4 Then
-		For Tx.Tx=Each Tx:c=c+1:Next
+	If sSkills+sVars+sDiary+sLocks=4 Then
+		For tx.TX=Each TX:c=c+1:Next
 		WriteInt(stream,c)													;Count
-		For Tx.Tx=Each Tx
-			WriteByte(stream,Tx\typ)										;Typ
-			WriteByte(stream,Tx\parent_class)								;Parent Class
-			WriteInt(stream,Tx\parent_id)									;Parent ID
-			WriteInt(stream,Tx\mode)										;Mode
-			If Tx\mode=0 Then												;Key (dont save script keys)
+		For tx.TX=Each TX
+			WriteByte(stream,tx\typ)										;Typ
+			WriteByte(stream,tx\parentClass)								;Parent Class
+			WriteInt(stream,tx\parentID)									;Parent ID
+			WriteInt(stream,tx\mode)										;Mode
+			If tx\mode=0 Then												;Key (dont save script keys)
 				WriteString(stream,"")
 			Else
-				WriteString(stream,Tx\key$)
+				WriteString(stream,tx\key$)
 			EndIf
-			WriteString(stream,Tx\value$)									;Value
-			WriteString(stream,Tx\stuff$)									;Stuff
-			If Tx\mode=6 Then Delete Tx
+			WriteString(stream,tx\value$)									;Value
+			WriteString(stream,tx\stuff$)									;Stuff
+			If tx\mode=6 Then Delete tx
 		Next
 	Else
-		For Tx.Tx=Each Tx
+		For tx.TX=Each TX
 			ds=1
-			If s_skills=0 And Tx\mode=5 Then ds=0
-			If s_vars=0 And Tx\mode=1 Then ds=0
-			If s_diary=0 And Tx\mode=2 Then ds=0
-			If s_locks=0 And Tx\mode=3 Then ds=0
+			If sSkills=0 And tx\mode=5 Then ds=0
+			If sVars=0 And tx\mode=1 Then ds=0
+			If sDiary=0 And tx\mode=2 Then ds=0
+			If sLocks=0 And tx\mode=3 Then ds=0
 			If ds=1 Then c=c+1
 		Next
 		WriteInt(stream,c)													;Count
-		For Tx.Tx=Each Tx
+		For tx.TX=Each TX
 			ds=1
-			If s_skills=0 And Tx\mode=5 Then ds=0
-			If s_vars=0 And Tx\mode=1 Then ds=0
-			If s_diary=0 And Tx\mode=2 Then ds=0
-			If s_locks=0 And Tx\mode=3 Then ds=0
+			If sSkills=0 And tx\mode=5 Then ds=0
+			If sVars=0 And tx\mode=1 Then ds=0
+			If sDiary=0 And tx\mode=2 Then ds=0
+			If sLocks=0 And tx\mode=3 Then ds=0
 			If ds=1 Then
-				WriteByte(stream,Tx\typ)									;Typ
-				WriteByte(stream,Tx\parent_class)							;Parent Class
-				WriteInt(stream,Tx\parent_id)								;Parent ID
-				WriteInt(stream,Tx\mode)									;Mode
-				If Tx\mode=0 Then											;Key (dont save script keys)
+				WriteByte(stream,tx\typ)									;Typ
+				WriteByte(stream,tx\parentClass)							;Parent Class
+				WriteInt(stream,tx\parentID)								;Parent ID
+				WriteInt(stream,tx\mode)									;Mode
+				If tx\mode=0 Then											;Key (dont save script keys)
 					WriteString(stream,"")
 				Else
-					WriteString(stream,Tx\key$)
+					WriteString(stream,tx\key$)
 				EndIf
-				WriteString(stream,Tx\value$)								;Value
-				WriteString(stream,Tx\stuff$)								;Stuff
-				If Tx\mode=6 Then Delete Tx
+				WriteString(stream,tx\value$)								;Value
+				WriteString(stream,tx\stuff$)								;Stuff
+				If tx\mode=6 Then Delete tx
 			EndIf
 		Next		
 	EndIf
@@ -370,20 +370,20 @@ Function save_map(path$,mode$,pw$,s_skills=1,s_items=1,s_vars=1,s_diary=1,s_stat
 	
 	
 	;### End
-	bmpf_loadscreen(s$(20),100)
-	con_add("")
+	BmpfLoadscreen(s$(20),100)
+	ConAdd("")
 	WriteLine(stream,"")
 	WriteLine(stream,"### EOF Map File")
 	WriteLine(stream,"www.unrealsoftware.de")
 	
 	;Attachments
 	If mode$="map" Then
-		For Tat.Tat=Each Tat
-			If FileType(set_rootdir$+"mods\"+set_moddir$+"\"+Tat\path$)=1 Then
-				atstream=ReadFile(set_rootdir$+"mods\"+set_moddir$+"\"+Tat\path$)
+		For tAt.TAt=Each TAt
+			If FileType(setRootDir$+"mods\"+setModDir$+"\"+tAt\path$)=1 Then
+				atstream=ReadFile(setRootDir$+"mods\"+setModDir$+"\"+tAt\path$)
 				If atstream<>0 Then
-					WriteLine(stream,strinv$(Tat\path$))
-					WriteInt(stream,FileSize(set_rootdir$+"mods\"+set_moddir$+"\"+Tat\path$))
+					WriteLine(stream,Strinv$(tAt\path$))
+					WriteInt(stream,FileSize(setRootDir$+"mods\"+setModDir$+"\"+tAt\path$))
 					While Not Eof(atstream)
 						byte=ReadByte(atstream)
 						byte=255-byte
@@ -397,7 +397,7 @@ Function save_map(path$,mode$,pw$,s_skills=1,s_items=1,s_vars=1,s_diary=1,s_stat
 	EndIf
 	
 	;Event: Postsave
-	If m_section<>Csection_editor Then parse_globalevent("postsave")
+	If mSection<>SECTION_EDITOR Then ParseGlobalevent("postsave")
 	
 	;Finish
 	CloseFile(stream)
@@ -406,7 +406,7 @@ End Function
 
 
 ;### SAVE MAP IMAGE
-Function save_map_image(mode$)
+Function SaveMapImage(mode$)
 	Local pvimg=0
 	Local ox#,oy#,oz#,o1#,o2#
 	ox#=EntityX(cam)
@@ -415,46 +415,46 @@ Function save_map_image(mode$)
 	o1#=EntityPitch(cam)
 	o2#=EntityYaw(cam)
 	;Create Image
-	If map_image<>0 Then UiFreeImage(map_image)
-	map_image=CreateImage(set_scrx,set_scry)
+	If mapImage<>0 Then UIFreeImage(mapImage)
+	mapImage=CreateImage(setScrx,setScry)
 	;Get Previewimage Info
 	If mode$="map" Then
-		For Tinfo.Tinfo=Each Tinfo
-			If Tinfo\typ=48 Then
+		For tInfo.TInfo=Each TInfo
+			If tInfo\typ=48 Then
 				;Load Image
-				If Tinfo\strings[0]<>"" Then
-					pvimg=LoadImage(image_path$(Tinfo\strings[0]))
+				If tInfo\strings[0]<>"" Then
+					pvimg=LoadImage(ImagePath$(tInfo\strings[0]))
 				EndIf
 				;Set Cam Position and Rotation
-				PositionEntity cam,EntityX(Tinfo\h),EntityY(Tinfo\h),EntityZ(Tinfo\h)
-				RotateEntity cam,EntityPitch(Tinfo\h),EntityYaw(Tinfo\h),0
+				PositionEntity cam,EntityX(tInfo\h),EntityY(tInfo\h),EntityZ(tInfo\h)
+				RotateEntity cam,EntityPitch(tInfo\h),EntityYaw(tInfo\h),0
 				;Ignore further Infos
 				Exit
 			EndIf
 		Next
 	EndIf
 	;Render Image
-	If m_section=Csection_editor Then
-		If mb_sprite<>0 Then HideEntity mb_sprite
-		For Tinfo.Tinfo=Each Tinfo
-			HideEntity Tinfo\h
+	If mSection=SECTION_EDITOR Then
+		If mbSprite<>0 Then HideEntity mbSprite
+		For tInfo.TInfo=Each TInfo
+			HideEntity tInfo\h
 		Next
 	EndIf
-	If PostFxRenderToImage(map_image)=False Then
+	If PostFXRenderToImage(mapImage)=False Then
 		RenderWorld()
-		GrabImage map_image,0,0
+		GrabImage mapImage,0,0
 	EndIf
 	;Resize Image
-	ResizeImage map_image,96,72
+	ResizeImage mapImage,96,72
 	;Add Previewimage
 	If pvimg<>0 Then
 		If ImageWidth(pvimg)<>96 Or ImageHeight(pvimg)<>72 Then
 			ResizeImage pvimg,96,72
 		EndIf
-		UiSetBuffer ImageBuffer(map_image)
-		UiDrawImage pvimg,0,0
-		UiSetBuffer BackBuffer()
-		UiFreeImage pvimg
+		UISetBuffer ImageBuffer(mapImage)
+		UIDrawImage pvimg,0,0
+		UISetBuffer BackBuffer()
+		UIFreeImage pvimg
 	EndIf
 	PositionEntity cam,ox#,oy#,oz#
 	RotateEntity cam,o1#,o2#,0
@@ -462,97 +462,97 @@ End Function
 
 
 ;### SAVE MAP EXTENSIONS (PREPARE EXTENSIONS!)
-Function save_map_extensions(mode$="",s_items=1)
-	For Tx.Tx=Each Tx
-		If Tx\mode=6 Then Delete Tx
+Function SaveMapExtensions(mode$="",sItems=1)
+	For tx.TX=Each TX
+		If tx\mode=6 Then Delete tx
 	Next
 	If mode$<>"map"
 		;Drive/Ride
-		Tx.Tx=New Tx
-		Tx\mode=6
-		Tx\key$="g_drive"
-		Tx\value$=g_drive
+		tx.TX=New TX
+		tx\mode=6
+		tx\key$="g_drive"
+		tx\value$=gDrive
 		;Weather (weather.bb)
-		Tx.Tx=New Tx
-		Tx\mode=6
-		Tx\key$="weather"
-		Tx\value$=WeatherSave(weather)
+		tx.TX=New TX
+		tx\mode=6
+		tx\key$="weather"
+		tx\value$=WeatherSave(weather)
 	EndIf
 	;Timer 
-	For Ttimer.Ttimer=Each Ttimer
-		Tx.Tx=New Tx
-		Tx\mode=6
-		Tx\key$="t"
-		Tx\parent_class=Ttimer\parent_class
-		Tx\parent_id=Ttimer\parent_id
-		start=gt-Ttimer\start
+	For tTimer.TTimer=Each TTimer
+		tx.TX=New TX
+		tx\mode=6
+		tx\key$="t"
+		tx\parentClass=tTimer\parentClass
+		tx\parentID=tTimer\parentID
+		start=gt-tTimer\start
 		If start<0 Then start=0
-		Tx\value$=Ttimer\typ+","+Ttimer\duration+","+start+","+Ttimer\mode
-		Tx\stuff$=Ttimer\scr$	
+		tx\value$=tTimer\typ+","+tTimer\duration+","+start+","+tTimer\mode
+		tx\stuff$=tTimer\scr$	
 	Next
 	;Current Weapon/Ammo
-	If s_items=1 Then
-		If con_unit(1) Then
-			Tx.Tx=New Tx
-			Tx\mode=6
-			Tx\key$="w/a"
-			Tx\value$=TCunit\player_weapon
-			Tx\parent_class=TCunit\player_weapon
-			Tx\parent_id=TCunit\player_ammo
+	If sItems=1 Then
+		If ConUnit(1) Then
+			tx.TX=New TX
+			tx\mode=6
+			tx\key$="w/a"
+			tx\value$=tcUnit\playerWeapon
+			tx\parentClass=tcUnit\playerWeapon
+			tx\parentID=tcUnit\playerAmmo
 		EndIf
 	EndIf
 	;FRAPs (free rotation and position)
-	For Tfrap.Tfrap=Each Tfrap
-		For c.Tfrap=Each Tfrap
-			If Handle(Tfrap)<>Handle(c) Then
-				If Tfrap\parent_class=c\parent_class Then
-					If Tfrap\parent_id=c\parent_id Then
+	For tFrap.TFrap=Each TFrap
+		For c.TFrap=Each TFrap
+			If Handle(tFrap)<>Handle(c) Then
+				If tFrap\parentClass=c\parentClass Then
+					If tFrap\parentID=c\parentID Then
 						Delete c
 					EndIf
 				EndIf
 			EndIf
 		Next
 	Next
-	For Tfrap.Tfrap=Each Tfrap
-		Tx.Tx=New Tx
-		Tx\mode=6
-		Tx\key$="f"
-		Tx\parent_class=Tfrap\parent_class
-		Tx\parent_id=Tfrap\parent_id
-		Tx\value$=Tfrap\y#+","+Tfrap\pitch#+","+Tfrap\roll#
+	For tFrap.TFrap=Each TFrap
+		tx.TX=New TX
+		tx\mode=6
+		tx\key$="f"
+		tx\parentClass=tFrap\parentClass
+		tx\parentID=tFrap\parentID
+		tx\value$=tFrap\y#+","+tFrap\pitch#+","+tFrap\roll#
 	Next
 	;Unit Path
-	For Tup.Tup=Each Tup
-		Tx.Tx=New Tx
-		Tx\mode=6
-		Tx\key$="u"
-		Tx\parent_class=Tup\mode
-		Tx\parent_id=Tup\info
-		Tx\value$=Tup\unit
+	For tUp.TUp=Each TUp
+		tx.TX=New TX
+		tx\mode=6
+		tx\key$="u"
+		tx\parentClass=tUp\mode
+		tx\parentID=tUp\info
+		tx\value$=tUp\unit
 	Next
 	;Freezes (i for ice)
-	For Tunit.Tunit=Each Tunit
-		If Tunit\freeze=1 Then
-			Tx.Tx=New Tx
-			Tx\mode=6
-			Tx\key$="i"
-			Tx\parent_class=Cclass_unit
-			Tx\parent_id=Tunit\id
+	For tUnit.TUnit=Each TUnit
+		If tUnit\freeze=1 Then
+			tx.TX=New TX
+			tx\mode=6
+			tx\key$="i"
+			tx\parentClass=CLASS_UNIT
+			tx\parentID=tUnit\id
 		EndIf
 	Next
 	;3D Texts
-	For t3d.t3d=Each t3d
-		Tx.Tx=New Tx
-		Tx\mode=6
-		Tx\key$="t3d"
-		Tx\value$=t3d\txt$
-		Tx\stuff$=t3d\typ+","+t3d\offset+","+t3d\range
-		Tx\parent_class=t3d\class
-		Tx\parent_id=T3d\id
+	For t3D.T3D=Each T3D
+		tx.TX=New TX
+		tx\mode=6
+		tx\key$="t3d"
+		tx\value$=t3D\txt$
+		tx\stuff$=t3D\typ+","+t3D\offset+","+t3D\range
+		tx\parentClass=t3D\class
+		tx\parentID=t3D\id
 	Next
 	;Last Time
-	Tx.Tx=New Tx
-	Tx\mode=6
-	Tx\key$="lasttime"
-	Tx\stuff$=map_lday+","+map_lhour+","+map_lminute
+	tx.TX=New TX
+	tx\mode=6
+	tx\key$="lasttime"
+	tx\stuff$=mapLday+","+mapLhour+","+mapLminute
 End Function

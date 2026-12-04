@@ -375,7 +375,7 @@ Function TerrainMeshBuildNode(tm.TTerrainMesh,level,nx,nz)
 		For z=0 To d-1
 			For x=0 To w-1
 				gx=x0+x*stp : gz=z0+z*stp
-				AddVertex(surf,Float((gx-x0)*Cworld_size),0,Float((gz-z0)*Cworld_size),Float(gx),Float(f\cells-gz))
+				AddVertex(surf,Float((gx-x0)*WORLD_SIZE),0,Float((gz-z0)*WORLD_SIZE),Float(gx),Float(f\cells-gz))
 			Next
 		Next
 		;Two triangles a quad, clockwise seen from above, along alternating diagonals like the field
@@ -425,7 +425,7 @@ Function TerrainMeshBuildNode(tm.TTerrainMesh,level,nx,nz)
 
 	;Heights and smooth normals (central differences over one step, one-sided at the edges of the field)
 	Local hy#,hl#,hr#,hu#,hd#,normX#,normZ#,inv#,lo#=1.,hi#=0.
-	Local slope#=Float(Cworld_height)/Float(2*Cworld_size*stp)
+	Local slope#=Float(WORLD_HEIGHT)/Float(2*WORLD_SIZE*stp)
 	v=0
 	For z=0 To d-1
 		For x=0 To w-1
@@ -438,7 +438,7 @@ Function TerrainMeshBuildNode(tm.TTerrainMesh,level,nx,nz)
 			normX#=(hl#-hr#)*slope#
 			normZ#=(hu#-hd#)*slope#
 			inv#=1./Sqr(normX#*normX#+1.+normZ#*normZ#)
-			VertexCoords(surf,v,Float((gx-x0)*Cworld_size),(hy#-0.5)*Float(Cworld_height),Float((gz-z0)*Cworld_size))
+			VertexCoords(surf,v,Float((gx-x0)*WORLD_SIZE),(hy#-0.5)*Float(WORLD_HEIGHT),Float((gz-z0)*WORLD_SIZE))
 			VertexNormal(surf,v,normX#*inv#,inv#,normZ#*inv#)
 			If hy#<lo# Then lo#=hy#
 			If hy#>hi# Then hi#=hy#
@@ -446,7 +446,7 @@ Function TerrainMeshBuildNode(tm.TTerrainMesh,level,nx,nz)
 		Next
 	Next
 	;Skirts reach as deep as the ground in the node rises and falls, which is more than any gap to a neighbour can be
-	TerrainMeshSetSkirt(surf,skirtSurf,w,d,base,(hi#-lo#)*Float(Cworld_height)+TERRAIN_SKIRT_MIN#*Float(stp))
+	TerrainMeshSetSkirt(surf,skirtSurf,w,d,base,(hi#-lo#)*Float(WORLD_HEIGHT)+TERRAIN_SKIRT_MIN#*Float(stp))
 	If level>0 Then PokeByte(tm\nodeDirty[level],index,0)
 End Function
 

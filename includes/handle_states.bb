@@ -6,52 +6,52 @@
 
 
 ;### Set State
-Function set_state(typ,parent_class,parent_id)
+Function SetState(typ,parentClass,parentID)
 	;Free same States
 	value#=0.
-	For Tstate.Tstate=Each Tstate
-		If Tstate\parent_class=parent_class Then
-			If Tstate\parent_id=parent_id Then
-				If Tstate\typ=typ Then
-					value#=value#+Tstate\value_f#
-					free_state(Tstate\typ,Tstate\parent_class,Tstate\parent_id)
+	For tState.TState=Each TState
+		If tState\parentClass=parentClass Then
+			If tState\parentID=parentID Then
+				If tState\typ=typ Then
+					value#=value#+tState\valueF#
+					FreeState(tState\typ,tState\parentClass,tState\parentID)
 				EndIf
 			EndIf
 		EndIf
 	Next
 	
 	;Create
-	Tstate.Tstate=New Tstate
-	Tstate\typ=typ
-	Tstate\parent_class=parent_class
-	Tstate\parent_id=parent_id
-	Tstate\light=0
-	TCstate.Tstate=Tstate
+	tState.TState=New TState
+	tState\typ=typ
+	tState\parentClass=parentClass
+	tState\parentID=parentID
+	tState\light=0
+	tcState.TState=tState
 	
 	;Power/Damage
-	Tstate\value_f#=3.+value#
+	tState\valueF#=3.+value#
 
 	;Stuff
 	Select typ
 		
 		;Fire
-		Case Cstate_fire
+		Case STATE_FIRE
 			;Do not allow Fire during Rain/Snow
-			If env_cweather=1 Or env_cweather=2 Then
-				Delete Tstate
+			If envCweather=1 Or envCweather=2 Then
+				Delete tState
 				Return 0
 			EndIf
 			;Do not allow Fire on Fire Resistant Material
-			If Dmat_nofire(parent_material(parent_class,parent_id))=1 Then
-				Delete Tstate
+			If dMatNofire(ParentMaterial(parentClass,parentID))=1 Then
+				Delete tState
 				Return 0
 			;Do not allow Fire under Water
 			Else
-				If tmp_loading=0 Then
-					h=parent_h(parent_class,parent_id)
+				If tmpLoading=0 Then
+					h=ParentH(parentClass,parentID)
 					If h<>0 Then
 						If EntityY(h)<0 Then
-							Delete Tstate
+							Delete tState
 							Return 0
 						EndIf
 					EndIf
@@ -60,15 +60,15 @@ Function set_state(typ,parent_class,parent_id)
 			;Wet State
 			wet#=0
 			ia=0
-			For c.Tstate=Each Tstate
-				If c\parent_class=parent_class Then
-					If c\parent_id=parent_id Then
-						If c\typ=Cstate_wet Then
+			For c.TState=Each TState
+				If c\parentClass=parentClass Then
+					If c\parentID=parentID Then
+						If c\typ=STATE_WET Then
 							ia=1
-							wet#=c\value_f#
-							c\value_f#=c\value_f#-Tstate\value_f#
-							If c\value_f#<=0. Then
-								free_state(Cstate_wet,parent_class,parent_id)
+							wet#=c\valueF#
+							c\valueF#=c\valueF#-tState\valueF#
+							If c\valueF#<=0. Then
+								FreeState(STATE_WET,parentClass,parentID)
 							EndIf
 							Exit
 						EndIf
@@ -76,42 +76,42 @@ Function set_state(typ,parent_class,parent_id)
 				EndIf
 			Next
 			If ia=1 Then
-				Tstate\value_f#=Tstate\value_f#-wet#
-				h=parent_h(parent_class,parent_id)
+				tState\valueF#=tState\valueF#-wet#
+				h=ParentH(parentClass,parentID)
 				If h<>0 Then
-					sfx_emit(sfx_fizzle,h)
-					p_add(EntityX(h),EntityY(h),EntityZ(h),Cp_smoke,Rnd(3,5),Rnd(0.6,0.9))
-					EntityColor TCp\h,240,240,240
-					EntityBlend TCp\h,3
+					SFXEmit(sfxFizzle,h)
+					PAdd(EntityX(h),EntityY(h),EntityZ(h),P_SMOKE,Rnd(3,5),Rnd(0.6,0.9))
+					EntityColor tcP\h,240,240,240
+					EntityBlend tcP\h,3
 				EndIf
-				If Tstate\value_f#<=0. Then
-					Delete Tstate
+				If tState\valueF#<=0. Then
+					Delete tState
 					Return 0
 				EndIf
 			EndIf
 			;Light
-			If parent_stateposstatic(parent_class,parent_id)=1 Then
-				Tstate\light=CreateLight(2,sceneRoot)
-				LightColor Tstate\light,255,255,0
-				LightRange Tstate\light,50
-				parent_statepos(parent_class,parent_id)
-				PositionEntity Tstate\light,tmp_x#,tmp_y#,tmp_z#
+			If ParentStateposstatic(parentClass,parentID)=1 Then
+				tState\light=CreateLight(2,sceneRoot)
+				LightColor tState\light,255,255,0
+				LightRange tState\light,50
+				ParentStatepos(parentClass,parentID)
+				PositionEntity tState\light,tmpX#,tmpY#,tmpZ#
 			EndIf
 		
 		;Wet
-		Case Cstate_wet
+		Case STATE_WET
 			;Fire State
 			ia=0
 			fire#=0
-			For c.Tstate=Each Tstate
-				If c\parent_class=parent_class Then
-					If c\parent_id=parent_id Then
-						If c\typ=Cstate_fire Then
+			For c.TState=Each TState
+				If c\parentClass=parentClass Then
+					If c\parentID=parentID Then
+						If c\typ=STATE_FIRE Then
 							ia=1
-							fire#=c\value_f#
-							c\value_f#=c\value_f#-Tstate\value_f#
-							If c\value_f#<=0. Then
-								free_state(Cstate_fire,parent_class,parent_id)
+							fire#=c\valueF#
+							c\valueF#=c\valueF#-tState\valueF#
+							If c\valueF#<=0. Then
+								FreeState(STATE_FIRE,parentClass,parentID)
 							EndIf
 							Exit
 						EndIf
@@ -119,35 +119,35 @@ Function set_state(typ,parent_class,parent_id)
 				EndIf
 			Next
 			If ia=1 Then
-				Tstate\value_f#=Tstate\value_f#-fire#
-				h=parent_h(parent_class,parent_id)
+				tState\valueF#=tState\valueF#-fire#
+				h=ParentH(parentClass,parentID)
 				If h<>0 Then
-					sfx_emit(sfx_fizzle,h)
-					p_add(EntityX(h),EntityY(h),EntityZ(h),Cp_smoke,Rnd(3,5),Rnd(0.6,0.9))
-					EntityColor TCp\h,240,240,240
-					EntityBlend TCp\h,3
+					SFXEmit(sfxFizzle,h)
+					PAdd(EntityX(h),EntityY(h),EntityZ(h),P_SMOKE,Rnd(3,5),Rnd(0.6,0.9))
+					EntityColor tcP\h,240,240,240
+					EntityBlend tcP\h,3
 				EndIf
-				If Tstate\value_f#<=0. Then
-					Delete Tstate
+				If tState\valueF#<=0. Then
+					Delete tState
 					Return 0
 				EndIf
 			EndIf
 			;Eternal Fire
-			For c.Tstate=Each Tstate
-				If c\parent_class=parent_class Then
-					If c\parent_id=parent_id Then
-						If c\typ=Cstate_eternalfire Then
-							h=parent_h(parent_class,parent_id)
+			For c.TState=Each TState
+				If c\parentClass=parentClass Then
+					If c\parentID=parentID Then
+						If c\typ=STATE_ETERNALFIRE Then
+							h=ParentH(parentClass,parentID)
 							If h<>0 Then
-								sfx_emit(sfx_fizzle,h)
+								SFXEmit(sfxFizzle,h)
 								For i=1 To 3
-									p_add(EntityX(h)+Rnd(-5,5),EntityY(h)+Rnd(-5,5),EntityZ(h)+Rnd(-5,5),Cp_smoke,Rnd(3,5),Rnd(0.6,0.9))
-									EntityColor TCp\h,240,240,240
-									EntityBlend TCp\h,3
+									PAdd(EntityX(h)+Rnd(-5,5),EntityY(h)+Rnd(-5,5),EntityZ(h)+Rnd(-5,5),P_SMOKE,Rnd(3,5),Rnd(0.6,0.9))
+									EntityColor tcP\h,240,240,240
+									EntityBlend tcP\h,3
 								Next
 							EndIf
 							Exit
-							Delete Tstate
+							Delete tState
 							Return 0
 						EndIf
 					EndIf
@@ -156,29 +156,29 @@ Function set_state(typ,parent_class,parent_id)
 			
 		
 		;Eternal Fire
-		Case Cstate_eternalfire
-			Tstate\value_f#=Tstate\value_f#-3.
+		Case STATE_ETERNALFIRE
+			tState\valueF#=tState\valueF#-3.
 			;Light
-			If parent_stateposstatic(parent_class,parent_id)=1 Then
-				Tstate\light=CreateLight(2,sceneRoot)
-				LightColor Tstate\light,255,255,0
-				LightRange Tstate\light,50
-				parent_statepos(parent_class,parent_id)
-				PositionEntity Tstate\light,tmp_x#,tmp_y#,tmp_z#
+			If ParentStateposstatic(parentClass,parentID)=1 Then
+				tState\light=CreateLight(2,sceneRoot)
+				LightColor tState\light,255,255,0
+				LightRange tState\light,50
+				ParentStatepos(parentClass,parentID)
+				PositionEntity tState\light,tmpX#,tmpY#,tmpZ#
 			EndIf
 			;Wet State
-			For c.Tstate=Each Tstate
-				If c\parent_class=parent_class Then
-					If c\parent_id=parent_id Then
-						If c\typ=Cstate_wet Then
-							free_state(Cstate_wet,parent_class,parent_id)
-							h=parent_h(parent_class,parent_id)
+			For c.TState=Each TState
+				If c\parentClass=parentClass Then
+					If c\parentID=parentID Then
+						If c\typ=STATE_WET Then
+							FreeState(STATE_WET,parentClass,parentID)
+							h=ParentH(parentClass,parentID)
 							If h<>0 Then
-								sfx_emit(sfx_fizzle,h)
+								SFXEmit(sfxFizzle,h)
 								For i=1 To 3
-									p_add(EntityX(h)+Rnd(-5,5),EntityY(h)+Rnd(-5,5),EntityZ(h)+Rnd(-5,5),Cp_smoke,Rnd(3,5),Rnd(0.6,0.9))
-									EntityColor TCp\h,240,240,240
-									EntityBlend TCp\h,3
+									PAdd(EntityX(h)+Rnd(-5,5),EntityY(h)+Rnd(-5,5),EntityZ(h)+Rnd(-5,5),P_SMOKE,Rnd(3,5),Rnd(0.6,0.9))
+									EntityColor tcP\h,240,240,240
+									EntityBlend tcP\h,3
 								Next
 							EndIf
 							Exit
@@ -188,54 +188,54 @@ Function set_state(typ,parent_class,parent_id)
 			Next
 		
 		;Electro Shock
-		Case Cstate_electroshock
+		Case STATE_ELECTROSHOCK
 			;Light
-			Tstate\light=CreateLight(2,sceneRoot)
-			LightColor Tstate\light,0,0,255
-			LightRange Tstate\light,75
-			parent_stateposvertex(parent_class,parent_id)
-			PositionEntity Tstate\light,tmp_x#,tmp_y#,tmp_z#
+			tState\light=CreateLight(2,sceneRoot)
+			LightColor tState\light,0,0,255
+			LightRange tState\light,75
+			ParentStateposvertex(parentClass,parentID)
+			PositionEntity tState\light,tmpX#,tmpY#,tmpZ#
 			
 		;Bloodrush
-		Case Cstate_bloodrush
-			Tstate\value_f#=2.
+		Case STATE_BLOODRUSH
+			tState\valueF#=2.
 		
 		;Flare
-		Case Cstate_flare
-			Tstate\h=CreateSprite(sceneRoot)
-			Tstate\value=50
-			ScaleSprite Tstate\h,Tstate\value,Tstate\value
-			EntityTexture Tstate\h,gfx_p_flare(0)
-			EntityBlend Tstate\h,3
-			parent_statepos(parent_class,parent_id)
-			PositionEntity Tstate\h,tmp_x#,tmp_y#,tmp_z#
+		Case STATE_FLARE
+			tState\h=CreateSprite(sceneRoot)
+			tState\value=50
+			ScaleSprite tState\h,tState\value,tState\value
+			EntityTexture tState\h,gfxPFlare(0)
+			EntityBlend tState\h,3
+			ParentStatepos(parentClass,parentID)
+			PositionEntity tState\h,tmpX#,tmpY#,tmpZ#
 			;EntityParent Tstate\h,parent_h(parent_class,parent_id)
-			EntityAlpha Tstate\h,0.25
-			SoftEdgeSprite(Tstate\h,Float(Tstate\value))	;Soft edges (transparency.bb)
-			Tstate\value_s$="255,255,255"
+			EntityAlpha tState\h,0.25
+			SoftEdgeSprite(tState\h,Float(tState\value))	;Soft edges (transparency.bb)
+			tState\valueS$="255,255,255"
 			
 		;Light
-		Case Cstate_light
-			Tstate\h=CreateLight(2,sceneRoot)
-			parent_statepos(parent_class,parent_id)
-			PositionEntity Tstate\h,tmp_x#,tmp_y#,tmp_z#
-			Tstate\value_s$="255,255,255"
-			Tstate\value=10
-			LightRange Tstate\h,Tstate\value
+		Case STATE_LIGHT
+			tState\h=CreateLight(2,sceneRoot)
+			ParentStatepos(parentClass,parentID)
+			PositionEntity tState\h,tmpX#,tmpY#,tmpZ#
+			tState\valueS$="255,255,255"
+			tState\value=10
+			LightRange tState\h,tState\value
 
 		;Particles
-		Case Cstate_particles
-			Tstate\value_s$="-1,-1,-1"
-			Tstate\r=-1
+		Case STATE_PARTICLES
+			tState\valueS$="-1,-1,-1"
+			tState\r=-1
 		
 	End Select
 	
 	;Unit States Stuff
-	If parent_class=Cclass_unit
-		If Dstate_a(typ)=1 Then
-			For Tunit.Tunit=Each Tunit
-				If Tunit\id=parent_id Then
-					Tunit\states=1
+	If parentClass=CLASS_UNIT
+		If dStateA(typ)=1 Then
+			For tUnit.TUnit=Each TUnit
+				If tUnit\id=parentID Then
+					tUnit\states=1
 					Exit
 				EndIf
 			Next
@@ -243,8 +243,8 @@ Function set_state(typ,parent_class,parent_id)
 	EndIf
 	
 	;Event
-	pv_state=typ
-	parse_emuevent(parent_class,parent_id,"addstate")
+	pvState=typ
+	ParseEmuevent(parentClass,parentID,"addstate")
 	;parse_sel(parent_class,parent_id,"addstate")
 	
 	;Okay
@@ -253,43 +253,43 @@ End Function
 
 
 ;## Alter State Look by its values
-Function look_state()
-	Select TCstate\typ
+Function LookState()
+	Select tcState\typ
 					
 		;Flare
-		Case Cstate_flare
-			split(TCstate\value_s$,",")
-			If TCstate\h<>0 Then
-				EntityColor TCstate\h,splits$(0),splits$(1),splits$(2)
-				ScaleSprite TCstate\h,TCstate\value,TCstate\value
+		Case STATE_FLARE
+			Split(tcState\valueS$,",")
+			If tcState\h<>0 Then
+				EntityColor tcState\h,splits$(0),splits$(1),splits$(2)
+				ScaleSprite tcState\h,tcState\value,tcState\value
 			EndIf
 	
 		;Light
-		Case Cstate_light
-			split(TCstate\value_s$,",")
-			If TCstate\h<>0 Then
-				LightColor TCstate\h,splits$(0),splits$(1),splits$(2)
-				If TCstate\value>0 Then
-					LightRange TCstate\h,TCstate\value
+		Case STATE_LIGHT
+			Split(tcState\valueS$,",")
+			If tcState\h<>0 Then
+				LightColor tcState\h,splits$(0),splits$(1),splits$(2)
+				If tcState\value>0 Then
+					LightRange tcState\h,tcState\value
 				EndIf
 			EndIf
 		
 		;Particles
-		Case Cstate_particles
-			split(TCstate\value_s$,",")
-			TCstate\r=splits$(0)
-			TCstate\g=splits$(1)
-			TCstate\b=splits$(2)
+		Case STATE_PARTICLES
+			Split(tcState\valueS$,",")
+			tcState\r=splits$(0)
+			tcState\g=splits$(1)
+			tcState\b=splits$(2)
 		
 	End Select
 End Function
 
 
 ;### Attach State to Handle
-Function attach_state(h,typ,onlyonclass=-1,bycollisionpivot=1)
-	If ha_getclass(h,bycollisionpivot) Then
-		If onlyonclass=-1 Or onlyonclass=tmp_class Then
-			If set_state(typ,tmp_class,tmp_id) Then
+Function AttachState(h,typ,onlyonclass=-1,bycollisionpivot=1)
+	If HaGetclass(h,bycollisionpivot) Then
+		If onlyonclass=-1 Or onlyonclass=tmpClass Then
+			If SetState(typ,tmpClass,tmpID) Then
 				Return 1
 			EndIf
 		EndIf
@@ -299,57 +299,57 @@ End Function
 
 
 ;### Free State
-Function free_state(typ,parent_class,parent_id)
-	For Tstate.Tstate=Each Tstate
-		If Tstate\parent_class=parent_class Then
-			If Tstate\parent_id=parent_id Then
-				If Tstate\typ=typ Then
+Function FreeState(typ,parentClass,parentID)
+	For tState.TState=Each TState
+		If tState\parentClass=parentClass Then
+			If tState\parentID=parentID Then
+				If tState\typ=typ Then
 					
 					;State Stuff
-					Select Tstate\typ
-						Case Cstate_link
-							free_object(Tstate\value)
+					Select tState\typ
+						Case STATE_LINK
+							FreeObject(tState\value)
 					End Select
 					
 					;if_msg("FREE STATE "+Dstate_name$(typ))
 				
 					;Model
-					If Tstate\h<>0 Then
-						FreeEntity Tstate\h
+					If tState\h<>0 Then
+						FreeEntity tState\h
 					EndIf
 					;Light
-					If Tstate\light<>0 Then
-						FreeEntity Tstate\light
+					If tState\light<>0 Then
+						FreeEntity tState\light
 						;if_msg("FREE LIGHT")
 					EndIf
 					
 					;Delete
-					Delete Tstate
+					Delete tState
 					
 					;Unit States Stuff
-					If parent_class=Cclass_unit
+					If parentClass=CLASS_UNIT
 						set=0
-						For t2.Tstate=Each Tstate
-							If t2\parent_class=Cclass_unit Then
-								If t2\parent_id=parent_id Then
-									If Dstate_a(t2\typ)=1 Then
+						For t2.TState=Each TState
+							If t2\parentClass=CLASS_UNIT Then
+								If t2\parentID=parentID Then
+									If dStateA(t2\typ)=1 Then
 										set=1
 										Exit
 									EndIf
 								EndIf
 							EndIf
 						Next
-						For Tunit.Tunit=Each Tunit
-							If Tunit\id=parent_id Then
-								Tunit\states=set
+						For tUnit.TUnit=Each TUnit
+							If tUnit\id=parentID Then
+								tUnit\states=set
 								Exit
 							EndIf
 						Next
 					EndIf
 					
 					;Event
-					pv_state=typ
-					parse_emuevent(parent_class,parent_id,"freestate")
+					pvState=typ
+					ParseEmuevent(parentClass,parentID,"freestate")
 					;parse_sel(parent_class,parent_id,"freestate")
 					
 					;Ok
@@ -363,12 +363,12 @@ End Function
 
 
 ;### Get State
-Function get_state(typ,parent_class,parent_id)
-	For Tstate.Tstate=Each Tstate
-		If Tstate\parent_class=parent_class Then
-			If Tstate\parent_id=parent_id Then
-				If Tstate\typ=typ Then
-					TCstate.Tstate=Tstate
+Function GetState(typ,parentClass,parentID)
+	For tState.TState=Each TState
+		If tState\parentClass=parentClass Then
+			If tState\parentID=parentID Then
+				If tState\typ=typ Then
+					tcState.TState=tState
 					Return 1
 				EndIf
 			EndIf
@@ -379,12 +379,12 @@ End Function
 
 
 ;### Get Process State (typ > 99)
-Function get_state_process(parent_class,parent_id)
-	For Tstate.Tstate=Each Tstate
-		If Tstate\parent_class=parent_class Then
-			If Tstate\parent_id=parent_id Then
-				If Tstate\typ>99 Then
-					TCstate.Tstate=Tstate
+Function GetStateProcess(parentClass,parentID)
+	For tState.TState=Each TState
+		If tState\parentClass=parentClass Then
+			If tState\parentID=parentID Then
+				If tState\typ>99 Then
+					tcState.TState=tState
 					Return 1
 				EndIf
 			EndIf
@@ -395,15 +395,15 @@ End Function
 
 
 ;### Get State Position
-Function state_inrange(rooth,typ,range=Cworld_userange)
+Function StateInrange(rooth,typ,range=WORLD_USERANGE)
 	Local p1,p2
 	p1=CreatePivot()
 	p2=CreatePivot()
 	PositionEntity p1,EntityX(rooth),EntityY(rooth),EntityZ(rooth)
-	For Tstate.Tstate=Each Tstate
-		If Tstate\typ=typ Then
-			If parent_statepos(Tstate\parent_class,Tstate\parent_id) Then
-				PositionEntity p2,tmp_x#,tmp_y#,tmp_z#
+	For tState.TState=Each TState
+		If tState\typ=typ Then
+			If ParentStatepos(tState\parentClass,tState\parentID) Then
+				PositionEntity p2,tmpX#,tmpY#,tmpZ#
 				If EntityDistance(p1,p2)<=range Then
 					FreeEntity p1
 					FreeEntity p2
@@ -419,294 +419,294 @@ End Function
 
 
 ;### State Impact FX
-Function state_impactfx(state,h)
+Function StateImpactfx(state,h)
 	Local x#=EntityX(h)
 	Local y#=EntityY(h)
 	Local z#=EntityZ(h)
 	Select state
-		Case Cstate_bleeding
-		Case Cstate_intoxication
+		Case STATE_BLEEDING
+		Case STATE_INTOXICATION
 			For i=0 To Rand(3,5)
-				p_add(x#,y#,z#,Cp_spark,Rand(1,2),3)
-				EntityColor TCp\h,0,255,0
+				PAdd(x#,y#,z#,P_SPARK,Rand(1,2),3)
+				EntityColor tcP\h,0,255,0
 			Next
-			p_add(x#,y#,z#,Cp_smoke,Rnd(8,14),Rnd(1,1.5))
-			EntityColor TCp\h,0,Rand(150,255),0
-			EntityBlend TCp\h,3
-		Case Cstate_pus
-		Case Cstate_fire,Cstate_eternalfire
-			p_add(x#,y#,z#,Cp_flames,5,1)
+			PAdd(x#,y#,z#,P_SMOKE,Rnd(8,14),Rnd(1,1.5))
+			EntityColor tcP\h,0,Rand(150,255),0
+			EntityBlend tcP\h,3
+		Case STATE_PUS
+		Case STATE_FIRE,STATE_ETERNALFIRE
+			PAdd(x#,y#,z#,P_FLAMES,5,1)
 			For i=0 To Rand(3,5)
-				p_add(x#,y#,z#,Cp_firespark,Rand(2,6),1)
+				PAdd(x#,y#,z#,P_FIRESPARK,Rand(2,6),1)
 			Next
 			For i=0 To Rand(3,5)
-				p_add(x#,y#,z#,Cp_spark,Rand(1,2),3)
+				PAdd(x#,y#,z#,P_SPARK,Rand(1,2),3)
 			Next
-		Case Cstate_frostbite
-		Case Cstate_fracture
-		Case Cstate_electroshock
-		Case Cstate_bloodrush
-		Case Cstate_dizzy
-		Case Cstate_wet
-		Case Cstate_fuddle
-		Case Cstate_healing
-		Case Cstate_invulnerability
+		Case STATE_FROSTBITE
+		Case STATE_FRACTURE
+		Case STATE_ELECTROSHOCK
+		Case STATE_BLOODRUSH
+		Case STATE_DIZZY
+		Case STATE_WET
+		Case STATE_FUDDLE
+		Case STATE_HEALING
+		Case STATE_INVULNERABILITY
 	End Select
 End Function
 
 
 ;### Update States
-Function update_state()
+Function UpdateState()
 	c=0
 	ct=MilliSecs()
-	set_mb_alpha_override#=0.
-	set_xinvert=0
-	For Tstate.Tstate=Each Tstate
+	setMbAlphaOverride#=0.
+	setXinvert=0
+	For tState.TState=Each TState
 		c=c+1
-		Select Tstate\typ
+		Select tState\typ
 			
 			;Physiks
-			Case Cstate_phy
+			Case STATE_PHY
 				;Move
-				Select Tstate\parent_class
+				Select tState\parentClass
 					;Unit Physiks
-					Case Cclass_unit
-						con_unit(Tstate\parent_id)
-						TranslateEntity TCunit\h,Tstate\fx#,Tstate\fy#,Tstate\fz#
+					Case CLASS_UNIT
+						ConUnit(tState\parentID)
+						TranslateEntity tcUnit\h,tState\fx#,tState\fy#,tState\fz#
 						
 					;Items Physiks
-					Case Cclass_item
-						con_item(Tstate\parent_id)
-						TranslateEntity TCitem\h,Tstate\fx#,Tstate\fy#,Tstate\fz#
+					Case CLASS_ITEM
+						ConItem(tState\parentID)
+						TranslateEntity tcItem\h,tState\fx#,tState\fy#,tState\fz#
 					
 				End Select
 				;Modify
-				If in_gt100go Then
-					Tstate\fx#=Tstate\fx#*Tstate\x#
-					Tstate\fy#=Tstate\fy#*Tstate\y#
-					Tstate\fz#=Tstate\fz#*Tstate\z#
+				If inGt100Go Then
+					tState\fx#=tState\fx#*tState\x#
+					tState\fy#=tState\fy#*tState\y#
+					tState\fz#=tState\fz#*tState\z#
 					;Delete
-					If Abs(Tstate\fy#)<0.001 Then
-						If Abs(Tstate\fx#)<0.001 Then
-							If Abs(Tstate\fz#)<0.001 Then
-								Delete Tstate
+					If Abs(tState\fy#)<0.001 Then
+						If Abs(tState\fx#)<0.001 Then
+							If Abs(tState\fz#)<0.001 Then
+								Delete tState
 							EndIf
 						EndIf
 					EndIf
 				EndIf
 
 			;Bleeding
-			Case Cstate_bleeding
+			Case STATE_BLEEDING
 				;Blood
-				If in_gt500go Then
-					parent_statepos(Tstate\parent_class,Tstate\parent_id)
-					If incam(tmp_x#,tmp_z#) Then
+				If inGt500Go Then
+					ParentStatepos(tState\parentClass,tState\parentID)
+					If Incam(tmpX#,tmpZ#) Then
 						For i=1 To 3
-							p_add(tmp_x#,tmp_y#,tmp_z#,Cp_splatter,Rnd(1,5),Rnd(0.9,1.5))
+							PAdd(tmpX#,tmpY#,tmpZ#,P_SPLATTER,Rnd(1,5),Rnd(0.9,1.5))
 						Next
 					EndIf
 				EndIf
 				;Damage
-				If in_gt5000go Then
-					If m_section<>Csection_editor Then
-						If Tstate\value_f#<>0 Then
-							ha_damage(Tstate\parent_class,Tstate\parent_id,Tstate\value_f#)
+				If inGt5000Go Then
+					If mSection<>SECTION_EDITOR Then
+						If tState\valueF#<>0 Then
+							HaDamage(tState\parentClass,tState\parentID,tState\valueF#)
 						EndIf
 					EndIf
 				EndIf
 				
 			;Intoxication
-			Case Cstate_intoxication
+			Case STATE_INTOXICATION
 				;Poison Clouds
-				If in_gt500go Then
-					parent_statepos(Tstate\parent_class,Tstate\parent_id)
-					If incam(tmp_x#,tmp_z#) Then
-						p_add(tmp_x#,tmp_y#,tmp_z#,Cp_smoke,Rnd(1,5),Rnd(0.9,1.5))
-						EntityColor TCp\h,Rand(0,255),Rand(150,255),0
-						EntityBlend TCp\h,3
+				If inGt500Go Then
+					ParentStatepos(tState\parentClass,tState\parentID)
+					If Incam(tmpX#,tmpZ#) Then
+						PAdd(tmpX#,tmpY#,tmpZ#,P_SMOKE,Rnd(1,5),Rnd(0.9,1.5))
+						EntityColor tcP\h,Rand(0,255),Rand(150,255),0
+						EntityBlend tcP\h,3
 					EndIf
 				EndIf
 				;Damage
-				If in_gt5000go Then
-					If m_section<>Csection_editor Then
-						If Tstate\value_f#<>0 Then
-							ha_damage(Tstate\parent_class,Tstate\parent_id,Tstate\value_f#)
+				If inGt5000Go Then
+					If mSection<>SECTION_EDITOR Then
+						If tState\valueF#<>0 Then
+							HaDamage(tState\parentClass,tState\parentID,tState\valueF#)
 						EndIf
 					EndIf
 				EndIf
 				
 			;Pus
-			Case Cstate_pus
+			Case STATE_PUS
 							
 			;Fire
-			Case Cstate_fire
+			Case STATE_FIRE
 				;Flames
-				If in_gt100go Then
-					parent_statepos(Tstate\parent_class,Tstate\parent_id)
-					If incam(tmp_x#,tmp_z#) Then
-						p_add(tmp_x#,tmp_y#,tmp_z#,Cp_flames,5,1)
+				If inGt100Go Then
+					ParentStatepos(tState\parentClass,tState\parentID)
+					If Incam(tmpX#,tmpZ#) Then
+						PAdd(tmpX#,tmpY#,tmpZ#,P_FLAMES,5,1)
 						If Rand(5)=1 Then
-							p_add(tmp_x#,tmp_y#,tmp_z#,Cp_firespark,Rand(2,6),1)
+							PAdd(tmpX#,tmpY#,tmpZ#,P_FIRESPARK,Rand(2,6),1)
 						EndIf
-						If in_gt5000go Then
+						If inGt5000Go Then
 							If Rand(1)=1 Then
-								p_add(tmp_x#,tmp_y#,tmp_z#,Cp_spark,Rand(1,2),3)
+								PAdd(tmpX#,tmpY#,tmpZ#,P_SPARK,Rand(1,2),3)
 							EndIf
 						EndIf
 					EndIf
 				EndIf
 				;SFX
-				If Not ChannelPlaying(Tstate\chan) Then
-					h=parent_h(Tstate\parent_class,Tstate\parent_id)
-					If SfxInRange(h) Then
-						Tstate\chan=sfx_emit(sfx_fire,h)
+				If Not ChannelPlaying(tState\chan) Then
+					h=ParentH(tState\parentClass,tState\parentID)
+					If SFXInRange(h) Then
+						tState\chan=SFXEmit(sfxFire,h)
 					EndIf
 				EndIf
 				;Light
-				If in_gt50go Then
-					If Tstate\light<>0 Then
-						LightColor Tstate\light,game_firelightbrightness,Rnd(game_firelightbrightness-50,game_firelightbrightness),0
-						range=game_firelightsize+Rnd(-5,5)
+				If inGt50Go Then
+					If tState\light<>0 Then
+						LightColor tState\light,gameFirelightbrightness,Rnd(gameFirelightbrightness-50,gameFirelightbrightness),0
+						range=gameFirelightsize+Rnd(-5,5)
 						If range<0 Then range=0
-						LightRange Tstate\light,range
-						parent_statepos(Tstate\parent_class,Tstate\parent_id)
-						PositionEntity Tstate\light,tmp_x#,tmp_y#,tmp_z#
-						If EntityDistance(cam,Tstate\light)<((300.*set_viewfac#)+300) Then
-							ShowEntity Tstate\light
+						LightRange tState\light,range
+						ParentStatepos(tState\parentClass,tState\parentID)
+						PositionEntity tState\light,tmpX#,tmpY#,tmpZ#
+						If EntityDistance(cam,tState\light)<((300.*setViewfac#)+300) Then
+							ShowEntity tState\light
 						Else
-							HideEntity Tstate\light
+							HideEntity tState\light
 						EndIf
 					EndIf
 				EndIf
 				;Damage
-				If in_gt5000go Then
-					If m_section<>Csection_editor Then
-						parent_pos(Tstate\parent_class,Tstate\parent_id)
-						If Tstate\value_f#<>0 Then
-							If ha_damage(Tstate\parent_class,Tstate\parent_id,Tstate\value_f#)=2 Then
+				If inGt5000Go Then
+					If mSection<>SECTION_EDITOR Then
+						ParentPos(tState\parentClass,tState\parentID)
+						If tState\valueF#<>0 Then
+							If HaDamage(tState\parentClass,tState\parentID,tState\valueF#)=2 Then
 								;End of Fire - Expand?!
-								For Tobject.Tobject=Each Tobject
-									If dist#(tmp_x#,tmp_z#,EntityX(Tobject\h),EntityZ(Tobject\h))<=game_firerange Then
-										set_state(Cstate_fire,Cclass_object,Tobject\id)
+								For tObject.TObject=Each TObject
+									If Dist#(tmpX#,tmpZ#,EntityX(tObject\h),EntityZ(tObject\h))<=gameFirerange Then
+										SetState(STATE_FIRE,CLASS_OBJECT,tObject\id)
 									EndIf
 								Next
 								;Prevent Double Deletion!
-								tmp_ry#=1
+								tmpRy#=1
 							EndIf
 						EndIf
 					EndIf
 				EndIf
 				;Kill Under Water
-				If in_gt50go Then
-					If tmp_ry#<0 Then
-						h=parent_h(Tstate\parent_class,Tstate\parent_id)
+				If inGt50Go Then
+					If tmpRy#<0 Then
+						h=ParentH(tState\parentClass,tState\parentID)
 						If h<>0 Then
-							sfx_emit(sfx_fizzle,h)
-							p_add(EntityX(h),EntityY(h),EntityZ(h),Cp_smoke,Rnd(3,5),Rnd(0.6,0.9))
-							EntityColor TCp\h,240,240,240
-							EntityBlend TCp\h,3
+							SFXEmit(sfxFizzle,h)
+							PAdd(EntityX(h),EntityY(h),EntityZ(h),P_SMOKE,Rnd(3,5),Rnd(0.6,0.9))
+							EntityColor tcP\h,240,240,240
+							EntityBlend tcP\h,3
 						EndIf
-						free_state(Tstate\typ,Tstate\parent_class,Tstate\parent_id)
+						FreeState(tState\typ,tState\parentClass,tState\parentID)
 					EndIf
 				EndIf
 			
 			;Eternal Fire
-			Case Cstate_eternalfire
+			Case STATE_ETERNALFIRE
 				;Flames
-				If in_gt100go Then
-					parent_statepos(Tstate\parent_class,Tstate\parent_id)
-					If incam(tmp_x#,tmp_z#) Then
-						p_add(tmp_x#,tmp_y#,tmp_z#,Cp_flames,5,1)
+				If inGt100Go Then
+					ParentStatepos(tState\parentClass,tState\parentID)
+					If Incam(tmpX#,tmpZ#) Then
+						PAdd(tmpX#,tmpY#,tmpZ#,P_FLAMES,5,1)
 						If Rand(5)=1 Then
-							p_add(tmp_x#,tmp_y#,tmp_z#,Cp_firespark,Rand(2,6),1)
+							PAdd(tmpX#,tmpY#,tmpZ#,P_FIRESPARK,Rand(2,6),1)
 						EndIf
-						If in_gt5000go Then
+						If inGt5000Go Then
 							If Rand(1)=1 Then
-								p_add(tmp_x#,tmp_y#,tmp_z#,Cp_spark,Rand(1,2),3)
+								PAdd(tmpX#,tmpY#,tmpZ#,P_SPARK,Rand(1,2),3)
 							EndIf
 						EndIf
 					EndIf
 				EndIf
 				;SFX
-				If Not ChannelPlaying(Tstate\chan) Then
-					h=parent_h(Tstate\parent_class,Tstate\parent_id)
-					If SfxInRange(h) Then
-						Tstate\chan=sfx_emit(sfx_fire,h)
+				If Not ChannelPlaying(tState\chan) Then
+					h=ParentH(tState\parentClass,tState\parentID)
+					If SFXInRange(h) Then
+						tState\chan=SFXEmit(sfxFire,h)
 					EndIf
 				EndIf
 				;Light
-				If in_gt50go Then
-					If Tstate\light<>0 Then
-						LightColor Tstate\light,game_firelightbrightness,Rnd(game_firelightbrightness-50,game_firelightbrightness),0
-						range=game_firelightsize+Rnd(-5,5)
+				If inGt50Go Then
+					If tState\light<>0 Then
+						LightColor tState\light,gameFirelightbrightness,Rnd(gameFirelightbrightness-50,gameFirelightbrightness),0
+						range=gameFirelightsize+Rnd(-5,5)
 						If range<0 Then range=0
-						LightRange Tstate\light,range
-						parent_statepos(Tstate\parent_class,Tstate\parent_id)
-						PositionEntity Tstate\light,tmp_x#,tmp_y#,tmp_z#
-						If EntityDistance(cam,Tstate\light)<((300.*set_viewfac#)+300) Then
-							ShowEntity Tstate\light
+						LightRange tState\light,range
+						ParentStatepos(tState\parentClass,tState\parentID)
+						PositionEntity tState\light,tmpX#,tmpY#,tmpZ#
+						If EntityDistance(cam,tState\light)<((300.*setViewfac#)+300) Then
+							ShowEntity tState\light
 						Else
-							HideEntity Tstate\light
+							HideEntity tState\light
 						EndIf
 					EndIf
 				EndIf
 				;Damage
-				If in_gt5000go Then
-					If Tstate\value_f#<>0 Then
-						If m_section<>Csection_editor Then
-							ha_damage(Tstate\parent_class,Tstate\parent_id,Tstate\value_f#)
+				If inGt5000Go Then
+					If tState\valueF#<>0 Then
+						If mSection<>SECTION_EDITOR Then
+							HaDamage(tState\parentClass,tState\parentID,tState\valueF#)
 						EndIf
 					EndIf
 				EndIf
 			
 			;Frostbite
-			Case Cstate_frostbite
+			Case STATE_FROSTBITE
 				;Damage
-				If in_gt5000go Then
-					If m_section<>Csection_editor Then
-						If Tstate\value_f#<>0 Then
-							ha_damage(Tstate\parent_class,Tstate\parent_id,Tstate\value_f#)
+				If inGt5000Go Then
+					If mSection<>SECTION_EDITOR Then
+						If tState\valueF#<>0 Then
+							HaDamage(tState\parentClass,tState\parentID,tState\valueF#)
 						EndIf
 					EndIf
 				EndIf
 			
 			;Fracture
-			Case Cstate_fracture
+			Case STATE_FRACTURE
 				;Damage
-				If in_gt5000go Then
-					If m_section<>Csection_editor Then
-						If Tstate\value_f#<>0 Then
-							ha_damage(Tstate\parent_class,Tstate\parent_id,Tstate\value_f#)
+				If inGt5000Go Then
+					If mSection<>SECTION_EDITOR Then
+						If tState\valueF#<>0 Then
+							HaDamage(tState\parentClass,tState\parentID,tState\valueF#)
 						EndIf
 					EndIf
 				EndIf
 				
 			;Electroshock
-			Case Cstate_electroshock
+			Case STATE_ELECTROSHOCK
 				;Light
-				If in_gt50go Then
-					If Tstate\light<>0 Then
-						LightColor Tstate\light,50,50,Rand(150,200)
-						LightRange Tstate\light,Rnd(50,100)
-						parent_stateposvertex(Tstate\parent_class,Tstate\parent_id)
-						PositionEntity Tstate\light,tmp_x#,tmp_y#,tmp_z#
-						If EntityDistance(cam,Tstate\light)<((100.*set_viewfac#)+300) Then
-							ShowEntity Tstate\light
+				If inGt50Go Then
+					If tState\light<>0 Then
+						LightColor tState\light,50,50,Rand(150,200)
+						LightRange tState\light,Rnd(50,100)
+						ParentStateposvertex(tState\parentClass,tState\parentID)
+						PositionEntity tState\light,tmpX#,tmpY#,tmpZ#
+						If EntityDistance(cam,tState\light)<((100.*setViewfac#)+300) Then
+							ShowEntity tState\light
 						Else
-							HideEntity Tstate\light
+							HideEntity tState\light
 						EndIf
 						
 						;Lightning / Sparks
 						If Rand(3=1) Then
-							If EntityDistance(cam,Tstate\light)<500 Then
-								If incam(tmp_x#,tmp_z#) Then						
-									p_lightning(tmp_x#,tmp_y#,tmp_z#,Rand(3,6),Rnd(4,8))
+							If EntityDistance(cam,tState\light)<500 Then
+								If Incam(tmpX#,tmpZ#) Then						
+									PLightning(tmpX#,tmpY#,tmpZ#,Rand(3,6),Rnd(4,8))
 									If Rand(2)=1 Then
-										p_add(tmp_x#,tmp_y#,tmp_z#,Cp_spark,Rand(1,2),1)
-										EntityColor TCp\h,255,255,150
+										PAdd(tmpX#,tmpY#,tmpZ#,P_SPARK,Rand(1,2),1)
+										EntityColor tcP\h,255,255,150
 									EndIf
 									If Rand(4)=1 Then
-										sfx_3d(tmp_x#,tmp_y#,tmp_z#,sfx_spark(Rand(0,3)))
+										SFX3D(tmpX#,tmpY#,tmpZ#,sfxSpark(Rand(0,3)))
 									EndIf
 								EndIf
 							EndIf
@@ -714,169 +714,169 @@ Function update_state()
 					EndIf
 				EndIf
 				;Damage
-				If in_gt5000go Then
-					If m_section<>Csection_editor Then
-						If Tstate\value_f#<>0 Then
-							ha_damage(Tstate\parent_class,Tstate\parent_id,Tstate\value_f#)
+				If inGt5000Go Then
+					If mSection<>SECTION_EDITOR Then
+						If tState\valueF#<>0 Then
+							HaDamage(tState\parentClass,tState\parentID,tState\valueF#)
 						EndIf
 					EndIf
 				EndIf
 				
 			
 			;Bloodrush
-			Case Cstate_bloodrush
+			Case STATE_BLOODRUSH
 				;Particles
-				If in_gt50go Then
-					parent_statepos(Tstate\parent_class,Tstate\parent_id)
-					If incam(tmp_x#,tmp_z#) Then
-						p_add(tmp_x#+Rnd(-5,5),tmp_y#+Rnd(5),tmp_z#+Rnd(-5,5),Cp_starflare,Rnd(1,5),Rnd(0.4,1))
-						EntityColor TCp\h,255,Rand(0,100),0
+				If inGt50Go Then
+					ParentStatepos(tState\parentClass,tState\parentID)
+					If Incam(tmpX#,tmpZ#) Then
+						PAdd(tmpX#+Rnd(-5,5),tmpY#+Rnd(5),tmpZ#+Rnd(-5,5),P_STARFLARE,Rnd(1,5),Rnd(0.4,1))
+						EntityColor tcP\h,255,Rand(0,100),0
 					EndIf
 				EndIf
 				;Motionblur
-				If Tstate\parent_class=Cclass_unit Then
-					If Tstate\parent_id=g_player Then
-						mb_override(0.4)
+				If tState\parentClass=CLASS_UNIT Then
+					If tState\parentID=gPlayer Then
+						MbOverride(0.4)
 					EndIf
 				EndIf
 					
 			;Dizzy
-			Case Cstate_dizzy
+			Case STATE_DIZZY
 				;Motionblur
-				If Tstate\parent_class=Cclass_unit Then
-					If Tstate\parent_id=g_player Then
-						mb_override(0.75)
-						set_xinvert=1
+				If tState\parentClass=CLASS_UNIT Then
+					If tState\parentID=gPlayer Then
+						MbOverride(0.75)
+						setXinvert=1
 					EndIf
 				EndIf
 				
 			;Wet
-			Case Cstate_wet
+			Case STATE_WET
 				;Drips
-				If in_gt500go Then
-					parent_statepos(Tstate\parent_class,Tstate\parent_id)
-					If incam(tmp_x#,tmp_z#) Then
-						p_add(tmp_x#,tmp_y#,tmp_z#,Cp_spark,Rand(1,2),3)
-						EntityColor TCp\h,Rand(230,240),Rand(230,240),255
+				If inGt500Go Then
+					ParentStatepos(tState\parentClass,tState\parentID)
+					If Incam(tmpX#,tmpZ#) Then
+						PAdd(tmpX#,tmpY#,tmpZ#,P_SPARK,Rand(1,2),3)
+						EntityColor tcP\h,Rand(230,240),Rand(230,240),255
 					EndIf
 				EndIf
 				
 			;Fuddle
-			Case Cstate_fuddle
+			Case STATE_FUDDLE
 				;Colorstuff
-				If in_gt500go Then
-					If Tstate\value_f#>=10. Then
-						p_add(0,0,0,Cp_fade,Rnd(0.03,0.05),Rnd(0.4,0.6))
-						EntityColor TCp\h,Rnd(255),Rnd(255),Rnd(255)
-						EntityBlend TCp\h,3
+				If inGt500Go Then
+					If tState\valueF#>=10. Then
+						PAdd(0,0,0,P_FADE,Rnd(0.03,0.05),Rnd(0.4,0.6))
+						EntityColor tcP\h,Rnd(255),Rnd(255),Rnd(255)
+						EntityBlend tcP\h,3
 					EndIf
 				EndIf
 				;Motionblur
-				If Tstate\parent_class=Cclass_unit Then
-					If Tstate\parent_id=g_player Then
-						 mb_override(0.90)
+				If tState\parentClass=CLASS_UNIT Then
+					If tState\parentID=gPlayer Then
+						 MbOverride(0.90)
 					EndIf
 				EndIf
 			
 			;Healing
-			Case Cstate_healing
+			Case STATE_HEALING
 				;Particles
-				If in_gt50go Then
-					parent_statepos(Tstate\parent_class,Tstate\parent_id)
-					If incam(tmp_x#,tmp_z#) Then
-						p_add(tmp_x#+Rnd(-5,5),tmp_y#+Rnd(5),tmp_z#+Rnd(-5,5),Cp_starflare,Rnd(1,5),Rnd(0.4,1))
-						EntityColor TCp\h,Rand(0,100),255,0
+				If inGt50Go Then
+					ParentStatepos(tState\parentClass,tState\parentID)
+					If Incam(tmpX#,tmpZ#) Then
+						PAdd(tmpX#+Rnd(-5,5),tmpY#+Rnd(5),tmpZ#+Rnd(-5,5),P_STARFLARE,Rnd(1,5),Rnd(0.4,1))
+						EntityColor tcP\h,Rand(0,100),255,0
 					EndIf
 				EndIf
 				;Heal
-				If in_gt1000go Then
-					If Tstate\value_f#<>0 Then
-						If m_section<>Csection_editor Then
-							ha_heal(Tstate\parent_class,Tstate\parent_id,Tstate\value_f#)
+				If inGt1000Go Then
+					If tState\valueF#<>0 Then
+						If mSection<>SECTION_EDITOR Then
+							HaHeal(tState\parentClass,tState\parentID,tState\valueF#)
 						EndIf
 					EndIf
 				EndIf
 				
 			;Invulnerability
-			Case Cstate_invulnerability
+			Case STATE_INVULNERABILITY
 				
 			;Tame
-			Case Cstate_tame
+			Case STATE_TAME
 				;Particles
-				If in_gt100go Then
-					parent_statepos(Tstate\parent_class,Tstate\parent_id)
-					If incam(tmp_x#,tmp_z#) Then
-						p_add(tmp_x#+Rnd(-5,5),tmp_y#+Rnd(5),tmp_z#+Rnd(-5,5),Cp_starflare,Rnd(1,5),Rnd(0.4,1))
-						EntityColor TCp\h,255,75,Rnd(100,200)
+				If inGt100Go Then
+					ParentStatepos(tState\parentClass,tState\parentID)
+					If Incam(tmpX#,tmpZ#) Then
+						PAdd(tmpX#+Rnd(-5,5),tmpY#+Rnd(5),tmpZ#+Rnd(-5,5),P_STARFLARE,Rnd(1,5),Rnd(0.4,1))
+						EntityColor tcP\h,255,75,Rnd(100,200)
 					EndIf
 				EndIf
 			
 			;Flare
-			Case Cstate_flare
-				If Tstate\parent_class=Cclass_unit Then
-					If Tstate\h<>0 Then
-						parent_statepos(Tstate\parent_class,Tstate\parent_id)
-						PositionEntity Tstate\h,tmp_x#,tmp_y#,tmp_z#
+			Case STATE_FLARE
+				If tState\parentClass=CLASS_UNIT Then
+					If tState\h<>0 Then
+						ParentStatepos(tState\parentClass,tState\parentID)
+						PositionEntity tState\h,tmpX#,tmpY#,tmpZ#
 					EndIf
 				EndIf
 			
 			;Smoke
-			Case Cstate_smoke
+			Case STATE_SMOKE
 				;Smoke Clouds
-				If in_gt500go Then
-					parent_statepos(Tstate\parent_class,Tstate\parent_id)
-					If incam(tmp_x#,tmp_z#) Then
-						p_add(tmp_x#,tmp_y#,tmp_z#,Cp_smoke,Rnd(1,5),Rnd(0.9,2.4))
+				If inGt500Go Then
+					ParentStatepos(tState\parentClass,tState\parentID)
+					If Incam(tmpX#,tmpZ#) Then
+						PAdd(tmpX#,tmpY#,tmpZ#,P_SMOKE,Rnd(1,5),Rnd(0.9,2.4))
 					EndIf
 				EndIf
 			
 			;Light
-			Case Cstate_light
-				If Tstate\parent_class=Cclass_unit Then
-					If Tstate\h<>0 Then
-						parent_statepos(Tstate\parent_class,Tstate\parent_id)
-						PositionEntity Tstate\h,tmp_x#,tmp_y#,tmp_z#
-						If EntityDistance(cam,Tstate\h)<((300.*set_viewfac#)+300) Then
-							ShowEntity Tstate\h
+			Case STATE_LIGHT
+				If tState\parentClass=CLASS_UNIT Then
+					If tState\h<>0 Then
+						ParentStatepos(tState\parentClass,tState\parentID)
+						PositionEntity tState\h,tmpX#,tmpY#,tmpZ#
+						If EntityDistance(cam,tState\h)<((300.*setViewfac#)+300) Then
+							ShowEntity tState\h
 						Else
-							HideEntity Tstate\h
+							HideEntity tState\h
 						EndIf
 					EndIf
 				EndIf
 				
 			;Particles
-			Case Cstate_particles
+			Case STATE_PARTICLES
 				;Particles
-				If in_gt50go Then
-					parent_statepos(Tstate\parent_class,Tstate\parent_id)
-					If incam(tmp_x#,tmp_z#) Then
-						p_add(tmp_x#+Rnd(-3,3),tmp_y#+Rnd(-3,3),tmp_z#+Rnd(-3,3),Cp_starflare,Rnd(1,5),Rnd(0.9,2.4))
-						If Tstate\r>-1 Then
-							EntityColor TCp\h,Tstate\r,Tstate\g,Tstate\b
+				If inGt50Go Then
+					ParentStatepos(tState\parentClass,tState\parentID)
+					If Incam(tmpX#,tmpZ#) Then
+						PAdd(tmpX#+Rnd(-3,3),tmpY#+Rnd(-3,3),tmpZ#+Rnd(-3,3),P_STARFLARE,Rnd(1,5),Rnd(0.9,2.4))
+						If tState\r>-1 Then
+							EntityColor tcP\h,tState\r,tState\g,tState\b
 						EndIf
 					EndIf
 				EndIf
 				
 			;Ghost
-			Case Cstate_ghost
-				If in_gt50go Then
+			Case STATE_GHOST
+				If inGt50Go Then
 					;Check
-					If Tstate\parent_class=Cclass_object Then
-						For Tobject.Tobject=Each Tobject
-							If Tstate<>Null Then		
-								If Tobject\id=Tstate\parent_id Then
-									If Tobject\h<>0 Then
-										If EntityDistance(Tobject\h,cam)>75 Then
+					If tState\parentClass=CLASS_OBJECT Then
+						For tObject.TObject=Each TObject
+							If tState<>Null Then		
+								If tObject\id=tState\parentID Then
+									If tObject\h<>0 Then
+										If EntityDistance(tObject\h,cam)>75 Then
 											;Reset Collision
-											If Dobject_col(Tobject\typ)>0 Then
-												If Tobject\ch<>0 Then
-													EntityType Tobject\ch,Cworld_col
+											If dObjectCol(tObject\typ)>0 Then
+												If tObject\ch<>0 Then
+													EntityType tObject\ch,WORLD_COL
 												Else
-													EntityType Tobject\h,Cworld_col
+													EntityType tObject\h,WORLD_COL
 												EndIf
 											EndIf
 											;Delete State
-											Delete Tstate
+											Delete tState
 										EndIf
 									EndIf
 								EndIf
@@ -888,17 +888,17 @@ Function update_state()
 		End Select
 	Next
 	;Debug Times
-	If set_debug_rt Then
-		set_debug_rt_states$=(MilliSecs()-ct)+" ms States ("+c+")"
+	If setDebugRt Then
+		setDebugRtStates$=(MilliSecs()-ct)+" ms States ("+c+")"
 	EndIf
 End Function
 
 
 ;Depleted?
-Function state_depleted(state,water)
+Function StateDepleted(state,water)
 	If water=1 Then
 		Select state
-			Case Cstate_fire Return 1
+			Case STATE_FIRE Return 1
 			Default Return 0
 		End Select
 	Else

@@ -6,16 +6,16 @@
 
 ;Graphics: the saved resolution and window mode, native fullscreen when there are none (see display.bb)
 ResolveStartDisplay()
-Graphics3D set_scrx,set_scry,DISPLAY_DEPTH,windowMode,True
+Graphics3D setScrx,setScry,DISPLAY_DEPTH,windowMode,True
 ApplyRenderQuality()
-UiRenderInit()
-UpdateUiLayout()
+UIRenderInit()
+UpdateUILayout()
 
 ;Title + Pointer
-If set_moddir$="Stranded II" Then
+If setModDir$="Stranded II" Then
 	AppTitle("Stranded II")
 Else
-	AppTitle(set_moddir$+" - Stranded II Mod")
+	AppTitle(setModDir$+" - Stranded II Mod")
 EndIf
 HidePointer()
 
@@ -30,23 +30,23 @@ NameEntity sceneRoot,"scene"
 cam=CreateCamera(sceneRoot)
 CameraRange cam,1,3000
 CameraCulling cam,1					;Frustum culling of whole meshes by BlitzLLVM
-listener=SfxCreateListener(cam)
+listener=SFXCreateListener(cam)
 camxz=CreatePivot(sceneRoot)
 
 ;Light: sun by day, moon by night (sky_light.bb)
 skyLight=SkyLightCreate(sceneRoot)
-weather=WeatherCreate(game_rainratio,game_snowratio)
+weather=WeatherCreate(gameRainRatio,gameSnowRatio)
 weatherFall=WeatherFallCreate(sceneRoot)
-env_light=skyLight\light
+envLight=skyLight\light
 
 ;Random
 SeedRnd(MilliSecs())
 
 ;Backbuffer
-UiSetBuffer BackBuffer()
+UISetBuffer BackBuffer()
 
 ;Motionblur
-PostFxSetup()
+PostFXSetup()
 
 ;Check Directories
 If FileType("maps")<>2 Then CreateDir("maps")

@@ -8,7 +8,7 @@ Dim s$(50)
 Dim sm$(250)
 Dim se$(300)
 
-Function load_strings()
+Function LoadStrings()
 	Local stream=ReadFile("sys\strings.inf")
 	If stream=0 Then RuntimeError("Unable to read sys\strings.inf")
 	Local in$,var$,val$
@@ -46,11 +46,11 @@ Function load_strings()
 	CloseFile(stream)
 End Function
 
-load_strings()
+LoadStrings()
 
 
 ;### Show String
-Function ss$(txt$,p1$="",p2$="",p3$="")
+Function Ss$(txt$,p1$="",p2$="",p3$="")
 	txt$=Replace(txt$,"$1",p1$)
 	txt$=Replace(txt$,"$2",p2$)
 	txt$=Replace(txt$,"$3",p3$)

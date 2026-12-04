@@ -5,11 +5,11 @@
 ;############################################ GUI TEXTBOX FUNCTIONS (gui_tb_)
 
 ;### Textbox (Main Function, Draws Textbox, in_inputfocus=1337)
-Function gui_tb(rx,ry,w,rowsh,info=0,scripthelper=0)
+Function GUITb(rx,ry,w,rowsh,info=0,scripthelper=0)
 	Local h=rowsh*15
 	;BG
-	UiColor 0,0,0
-	UiRect rx,ry,w,h	
+	UIColor 0,0,0
+	UIRect rx,ry,w,h	
 	;Text
 	Local y=ry
 	Local i
@@ -19,116 +19,116 @@ Function gui_tb(rx,ry,w,rowsh,info=0,scripthelper=0)
 	Local rows=Floor(h/15)
 	;Scripthelper Update?
 	Local shu=0
-	If in_sh_update=1 Then
+	If inShUpdate=1 Then
 		shu=1
-		in_sh_update=0
+		inShUpdate=0
 	EndIf
 	
 	;Mark
 	;Bring Mark Start/End Row and Col in correct Order!
-	If in_mark>0 Then
-		Local ms_row,ms_col
-		Local me_row,me_col
-		If in_ms_row<in_me_row Then
-			ms_row=in_ms_row:ms_col=in_ms_col
-			me_row=in_me_row:me_col=in_me_col
-		ElseIf in_ms_row>in_me_row Then
-			ms_row=in_me_row:ms_col=in_me_col
-			me_row=in_ms_row:me_col=in_ms_col
+	If inMark>0 Then
+		Local msRow,msCol
+		Local meRow,meCol
+		If inMsRow<inMeRow Then
+			msRow=inMsRow:msCol=inMsCol
+			meRow=inMeRow:meCol=inMeCol
+		ElseIf inMsRow>inMeRow Then
+			msRow=inMeRow:msCol=inMeCol
+			meRow=inMsRow:meCol=inMsCol
 		Else
-			If in_ms_col<in_me_col Then
-				ms_row=in_ms_row:ms_col=in_ms_col
-				me_row=in_me_row:me_col=in_me_col
+			If inMsCol<inMeCol Then
+				msRow=inMsRow:msCol=inMsCol
+				meRow=inMeRow:meCol=inMeCol
 			Else
-				ms_row=in_me_row:ms_col=in_me_col
-				me_row=in_ms_row:me_col=in_ms_col
+				msRow=inMeRow:msCol=inMeCol
+				meRow=inMsRow:meCol=inMsCol
 			EndIf
 		EndIf
 	EndIf
 	
 	;Draw Lines
 	i=0
-	For Ttbt.Ttbt=Each Ttbt
+	For tTbt.TTbt=Each TTbt
 		;Cache selected Row
-		If i=in_tb_row Then cursorline$=Ttbt\txt$
+		If i=inTbRow Then cursorline$=tTbt\txt$
 		;Is Line in visible Area?
-		If i>=in_tb_scry And y<=(ry+h-15) Then
+		If i>=inTbScry And y<=(ry+h-15) Then
 			;Darkback
-			UiColor 28,17,0
-			UiRect rx+1,y+1,w-2,14,1
+			UIColor 28,17,0
+			UIRect rx+1,y+1,w-2,14,1
 			
 			;Markback if marked
-			If in_mark>0 Then
-				If i>ms_row And i<me_row Then
-					UiColor 84,51,0
-					markbacklen=bmpf_txt_ml_len(rx+2,y,Mid(Ttbt\txt$,in_tb_scrx+1,-1),Cbmpf_tiny,rx+w-3)+2
+			If inMark>0 Then
+				If i>msRow And i<meRow Then
+					UIColor 84,51,0
+					markbacklen=BmpfTxtMlLen(rx+2,y,Mid(tTbt\txt$,inTbScrx+1,-1),BMPF_TINY,rx+w-3)+2
 					If markbacklen>(w-2) Then markbacklen=w-2
-					UiRect rx+1,y+1,markbacklen,14,1
+					UIRect rx+1,y+1,markbacklen,14,1
 				EndIf
 			EndIf
 			
 			;Clickline/Releaseline - Set Cursorpos
-			If in_mx>=rx-15 And in_mx<=rx+w Then
-				If in_my>=y And in_my<y+15 Then
+			If inMx>=rx-15 And inMx<=rx+w Then
+				If inMy>=y And inMy<y+15 Then
 				
-					in_cursorf=5
+					inCursorf=5
 					
 					;Click
-					If in_mhit(1) Then
+					If inMhit(1) Then
 						;Set Cursor
-						cursorline$=Ttbt\txt$
-						in_tb_row=i
-						in_tb_col=in_tb_scrx+bmpf_txt_pos(Mid(Ttbt\txt$,in_tb_scrx+1,-1),Cbmpf_tiny,in_mx-(rx+2))
-						If in_tb_col<0 Then in_tb_col=0
-						If in_tb_col>Len(cursorline$) Then in_tb_col=Len(cursorline$)
+						cursorline$=tTbt\txt$
+						inTbRow=i
+						inTbCol=inTbScrx+BmpfTxtPos(Mid(tTbt\txt$,inTbScrx+1,-1),BMPF_TINY,inMx-(rx+2))
+						If inTbCol<0 Then inTbCol=0
+						If inTbCol>Len(cursorline$) Then inTbCol=Len(cursorline$)
 						;Set Mark Start
-						in_mark=1
-						in_ms_col=in_tb_col
-						in_ms_row=in_tb_row
-						in_me_col=999999
-						in_me_row=999999
+						inMark=1
+						inMsCol=inTbCol
+						inMsRow=inTbRow
+						inMeCol=999999
+						inMeRow=999999
 						;Script Helper Update
 						shu=1
 					EndIf
 					
 					;Down
-					If in_mdown(1) Then
-						If in_mark=1 Then
-							cursorline$=Ttbt\txt$
-							in_tb_row=i
-							in_tb_col=in_tb_scrx+bmpf_txt_pos(Mid(Ttbt\txt$,in_tb_scrx+1,-1),Cbmpf_tiny,in_mx-(rx+2))
-							If in_tb_col<0 Then in_tb_col=0
-							If in_tb_col>Len(cursorline$) Then in_tb_col=Len(cursorline$)
+					If inMdown(1) Then
+						If inMark=1 Then
+							cursorline$=tTbt\txt$
+							inTbRow=i
+							inTbCol=inTbScrx+BmpfTxtPos(Mid(tTbt\txt$,inTbScrx+1,-1),BMPF_TINY,inMx-(rx+2))
+							If inTbCol<0 Then inTbCol=0
+							If inTbCol>Len(cursorline$) Then inTbCol=Len(cursorline$)
 							;Set
-							in_me_col=in_tb_col
-							in_me_row=in_tb_row
+							inMeCol=inTbCol
+							inMeRow=inTbRow
 							;Script Helper Reset
 							shu=-1
 						EndIf
 					EndIf
 					
 					;Release
-					If in_mrelease(1) Then
-						in_inputfocus=1337
-						If in_mark=1 Then
+					If inMrelease(1) Then
+						inInputfocus=1337
+						If inMark=1 Then
 							;Set Cursor
-							cursorline$=Ttbt\txt$
-							in_tb_row=i
-							in_tb_col=in_tb_scrx+bmpf_txt_pos(Mid(Ttbt\txt$,in_tb_scrx+1,-1),Cbmpf_tiny,in_mx-(rx+2))
-							If in_tb_col<0 Then in_tb_col=0
-							If in_tb_col>Len(cursorline$) Then in_tb_col=Len(cursorline$)
+							cursorline$=tTbt\txt$
+							inTbRow=i
+							inTbCol=inTbScrx+BmpfTxtPos(Mid(tTbt\txt$,inTbScrx+1,-1),BMPF_TINY,inMx-(rx+2))
+							If inTbCol<0 Then inTbCol=0
+							If inTbCol>Len(cursorline$) Then inTbCol=Len(cursorline$)
 							;Set Mark End
-							in_mark=2
-							in_me_col=in_tb_col
-							in_me_row=in_tb_row
+							inMark=2
+							inMeCol=inTbCol
+							inMeRow=inTbRow
 							;Swap Mark Start/End?
-							If (in_me_row<in_ms_row) Or ((in_ms_row=in_me_row)And(in_me_col<in_ms_col)) Then
-								x=in_me_row:in_me_row=in_ms_row:in_ms_row=x
-								x=in_me_col:in_me_col=in_ms_col:in_ms_col=x
+							If (inMeRow<inMsRow) Or ((inMsRow=inMeRow)And(inMeCol<inMsCol)) Then
+								x=inMeRow:inMeRow=inMsRow:inMsRow=x
+								x=inMeCol:inMeCol=inMsCol:inMsCol=x
 							EndIf
 							;Nothing Selected?
-							If in_ms_row=in_me_row Then
-								If in_ms_col=in_me_col Then in_mark=0
+							If inMsRow=inMeRow Then
+								If inMsCol=inMeCol Then inMark=0
 							EndIf
 							
 							;DebugLog "MARK: "+in_mark+" FROM: "+in_ms_row+","+in_ms_col+" TO "+in_me_row+","+in_me_col
@@ -141,30 +141,30 @@ Function gui_tb(rx,ry,w,rowsh,info=0,scripthelper=0)
 			EndIf
 			
 			;Draw Text
-			If in_mark>0 Then
-				If i=ms_row Or i=me_row Then
-					If i=ms_row And i=me_row Then
-						bmpf_txt_ml_marked(rx+2,y,Mid(Ttbt\txt$,in_tb_scrx+1,-1),Cbmpf_tiny,rx+w-3,ms_col,me_col)
-					ElseIf i=ms_row Then
-						bmpf_txt_ml_marked(rx+2,y,Mid(Ttbt\txt$,in_tb_scrx+1,-1),Cbmpf_tiny,rx+w-3,ms_col,999999)
+			If inMark>0 Then
+				If i=msRow Or i=meRow Then
+					If i=msRow And i=meRow Then
+						BmpfTxtMlMarked(rx+2,y,Mid(tTbt\txt$,inTbScrx+1,-1),BMPF_TINY,rx+w-3,msCol,meCol)
+					ElseIf i=msRow Then
+						BmpfTxtMlMarked(rx+2,y,Mid(tTbt\txt$,inTbScrx+1,-1),BMPF_TINY,rx+w-3,msCol,999999)
 					Else
-						bmpf_txt_ml_marked(rx+2,y,Mid(Ttbt\txt$,in_tb_scrx+1,-1),Cbmpf_tiny,rx+w-3,0,me_col)
+						BmpfTxtMlMarked(rx+2,y,Mid(tTbt\txt$,inTbScrx+1,-1),BMPF_TINY,rx+w-3,0,meCol)
 					EndIf
 				Else
-					bmpf_txt_ml(rx+2,y,Mid(Ttbt\txt$,in_tb_scrx+1,-1),Cbmpf_tiny,rx+w-3)
+					BmpfTxtMl(rx+2,y,Mid(tTbt\txt$,inTbScrx+1,-1),BMPF_TINY,rx+w-3)
 				EndIf
 			Else
-				bmpf_txt_ml(rx+2,y,Mid(Ttbt\txt$,in_tb_scrx+1,-1),Cbmpf_tiny,rx+w-3)
+				BmpfTxtMl(rx+2,y,Mid(tTbt\txt$,inTbScrx+1,-1),BMPF_TINY,rx+w-3)
 			EndIf
 			
 			;Cursor
-			If i=in_tb_row Then
-				If in_tb_col-in_tb_scrx>=0 Then
+			If i=inTbRow Then
+				If inTbCol-inTbScrx>=0 Then
 					cursordraw=1
-					cursorx=rx+1+bmpf_len(Mid(cursorline$,in_tb_scrx+1,in_tb_col-in_tb_scrx),Cbmpf_tiny)
+					cursorx=rx+1+BmpfLen(Mid(cursorline$,inTbScrx+1,inTbCol-inTbScrx),BMPF_TINY)
 					cursory=y-1
-					If in_inputfocus=1337 Then
-						If in_cursor Then bmpf_txt(cursorx,cursory,"|",Cbmpf_tiny)
+					If inInputfocus=1337 Then
+						If inCursor Then BmpfTxt(cursorx,cursory,"|",BMPF_TINY)
 					EndIf
 				EndIf
 			EndIf
@@ -179,30 +179,30 @@ Function gui_tb(rx,ry,w,rowsh,info=0,scripthelper=0)
 	Next
 	
 	;Input - Control Cursor
-	If in_inputfocus=1337 And in_console=0 Then
-		If KeyHit(200) Then in_tb_row=in_tb_row-1:in_mark=0:shu=1 			;Cursor Up
-		If KeyHit(208) Then in_tb_row=in_tb_row+1:in_mark=0:shu=1			;Cursor Down
-		If KeyHit(203) Then in_tb_col=in_tb_col-1:in_mark=0:shu=1			;Cursor Left
-		If KeyHit(205) Then in_tb_col=in_tb_col+1:in_mark=0:shu=1			;Cursor Right
-		If KeyHit(199) Then in_tb_col=0:in_tb_scrx=0:in_mark=0:shu=1		;Cursor Pos 1
-		If KeyHit(207) Then in_tb_col=Len(cursorline$):in_mark=0:shu=1		;Cursor End
-		If KeyHit(201) Then in_tb_row=0:in_mark=0:shu=1						;Cursor PgUp
-		If KeyHit(209) Then in_tb_row=i-1:in_mark=0:shu=1					;Cursor PgDown
-		If in_mzs#<>0.0 Then												;Cursor Up/Down Wheel
-			in_tb_row=in_tb_row+in_mzs#*(-5)
+	If inInputfocus=1337 And inConsole=0 Then
+		If KeyHit(200) Then inTbRow=inTbRow-1:inMark=0:shu=1 			;Cursor Up
+		If KeyHit(208) Then inTbRow=inTbRow+1:inMark=0:shu=1			;Cursor Down
+		If KeyHit(203) Then inTbCol=inTbCol-1:inMark=0:shu=1			;Cursor Left
+		If KeyHit(205) Then inTbCol=inTbCol+1:inMark=0:shu=1			;Cursor Right
+		If KeyHit(199) Then inTbCol=0:inTbScrx=0:inMark=0:shu=1		;Cursor Pos 1
+		If KeyHit(207) Then inTbCol=Len(cursorline$):inMark=0:shu=1		;Cursor End
+		If KeyHit(201) Then inTbRow=0:inMark=0:shu=1						;Cursor PgUp
+		If KeyHit(209) Then inTbRow=i-1:inMark=0:shu=1					;Cursor PgDown
+		If inMzs#<>0.0 Then												;Cursor Up/Down Wheel
+			inTbRow=inTbRow+inMzs#*(-5)
 		EndIf
 	EndIf
 
 	;Check
-	If in_tb_row<0 Then in_tb_row=0
-	If in_tb_row>i-1 Then in_tb_row=i-1
-	If in_tb_col<0 Then in_tb_col=0
-	If in_tb_col>Len(cursorline$) Then in_tb_col=Len(cursorline$)
+	If inTbRow<0 Then inTbRow=0
+	If inTbRow>i-1 Then inTbRow=i-1
+	If inTbCol<0 Then inTbCol=0
+	If inTbCol>Len(cursorline$) Then inTbCol=Len(cursorline$)
 	
 	;Get Cursorline
 	i=0
-	For gl.Ttbt=Each Ttbt
-		If i=in_tb_row Then
+	For gl.TTbt=Each TTbt
+		If i=inTbRow Then
 			cursorline$=gl\txt$
 			Exit
 		EndIf
@@ -210,7 +210,7 @@ Function gui_tb(rx,ry,w,rowsh,info=0,scripthelper=0)
 	Next
 	
 	;Input - Write
-	If in_inputfocus=1337 And in_console=0 Then
+	If inInputfocus=1337 And inConsole=0 Then
 		
 		;Get Ctrl
 		Local ctrlkey=0
@@ -222,35 +222,35 @@ Function gui_tb(rx,ry,w,rowsh,info=0,scripthelper=0)
 		Local pastekey=KeyHit(47)
 		
 		;##################################### UNMARKED
-		If in_mark=0 Then
+		If inMark=0 Then
 			
-			Local key=in_key
+			Local key=inKey
 			Local changed=0
 			;INS
 			If (key>31 And key<127) Or (Instr(Chr$(196)+Chr$(228)+Chr$(214)+Chr$(246)+Chr$(220)+Chr$(252)+Chr$(223),Chr(key))>0) Then
-				cursorline$=gui_tb_act_ins$(cursorline$,in_tb_col,Chr(key))
+				cursorline$=GUITbActIns$(cursorline$,inTbCol,Chr(key))
 				changed=1
 				shu=1
 			;TAB
 			ElseIf key=9 Then
-				cursorline$=gui_tb_act_ins$(cursorline$,in_tb_col,"   ")
+				cursorline$=GUITbActIns$(cursorline$,inTbCol,"   ")
 				changed=1
 				shu=1
 			;DEL
 			ElseIf key=4 Then
 				shu=1
 				cache$=cursorline$
-				cursorline$=gui_tb_act_del$(cursorline$,in_tb_col)
+				cursorline$=GUITbActDel$(cursorline$,inTbCol)
 				If cache=cursorline$ Then
 					j=0
-					For Ttbt.Ttbt=Each Ttbt
-						If j=in_tb_row+1 Then
-							cache$=Ttbt\txt$
-							Delete Ttbt
-							Ttbt.Ttbt=Before Ttbt
-							Ttbt\txt$=Ttbt\txt$+cache$
-							in_tb_row=in_tb_row-1
-							in_tb_col=Len(Ttbt\txt)
+					For tTbt.TTbt=Each TTbt
+						If j=inTbRow+1 Then
+							cache$=tTbt\txt$
+							Delete tTbt
+							tTbt.TTbt=Before tTbt
+							tTbt\txt$=tTbt\txt$+cache$
+							inTbRow=inTbRow-1
+							inTbCol=Len(tTbt\txt)
 							Exit
 						EndIf
 						j=j+1
@@ -262,18 +262,18 @@ Function gui_tb(rx,ry,w,rowsh,info=0,scripthelper=0)
 			ElseIf key=8 Then
 				shu=1
 				cache$=cursorline$
-				cursorline$=gui_tb_act_bs$(cursorline$,in_tb_col)
+				cursorline$=GUITbActBs$(cursorline$,inTbCol)
 				If cache=cursorline$ Then
-					If in_tb_row>0 Then
+					If inTbRow>0 Then
 						j=0
-						For Ttbt.Ttbt=Each Ttbt
-							If j=in_tb_row Then
-								cache$=Ttbt\txt$
-								Delete Ttbt
-								Ttbt.Ttbt=Before Ttbt
-								Ttbt\txt$=Ttbt\txt$+cache$
-								in_tb_row=in_tb_row-1
-								in_tb_col=Len(Ttbt\txt)
+						For tTbt.TTbt=Each TTbt
+							If j=inTbRow Then
+								cache$=tTbt\txt$
+								Delete tTbt
+								tTbt.TTbt=Before tTbt
+								tTbt\txt$=tTbt\txt$+cache$
+								inTbRow=inTbRow-1
+								inTbCol=Len(tTbt\txt)
 								Exit
 							EndIf
 							j=j+1
@@ -285,31 +285,31 @@ Function gui_tb(rx,ry,w,rowsh,info=0,scripthelper=0)
 			;Break
 			ElseIf key=13 Then
 				shu=1
-				gui_tb_act_break()
+				GUITbActBreak()
 			EndIf
 			;Ctrl
 			If ctrlkey Then
 				shu=1
 				;Paste
 				If pastekey Then
-					cursorline$=gui_tb_act_ins$(cursorline$,in_tb_col,gui_tb_tr2(paste()))
+					cursorline$=GUITbActIns$(cursorline$,inTbCol,GUITbTr2(Paste()))
 					jmod=0
-					For Tmodify.Ttbt=Each Ttbt 
-						If jmod=in_tb_row Then
-							Tmodify\txt$=cursorline$
+					For tModify.TTbt=Each TTbt 
+						If jmod=inTbRow Then
+							tModify\txt$=cursorline$
 							Exit
 						EndIf
 						jmod=jmod+1
 					Next				
-					gui_tb_resplit()
+					GUITbResplit()
 				EndIf
 			EndIf			
 			;Modify
 			If changed=1 Then
 				jmod=0
-				For Tmodify.Ttbt=Each Ttbt 
-					If jmod=in_tb_row Then
-						Tmodify\txt$=cursorline$
+				For tModify.TTbt=Each TTbt 
+					If jmod=inTbRow Then
+						tModify\txt$=cursorline$
 						Exit
 					EndIf
 					jmod=jmod+1
@@ -320,51 +320,51 @@ Function gui_tb(rx,ry,w,rowsh,info=0,scripthelper=0)
 		;##################################### MARKED
 		Else
 			
-			key=in_key
+			key=inKey
 			;INS
 			If (key>31 And key<127) Then
 				shu=1
-				gui_tb_replacemarked(Chr(key))
-				in_mark=0
+				GUITbReplacemarked(Chr(key))
+				inMark=0
 			;TAB
 			ElseIf key=9 Then
 				shu=1
-				gui_tb_replacemarked("   ")
-				in_mark=0
+				GUITbReplacemarked("   ")
+				inMark=0
 			;DEL
 			ElseIf key=4 Then
 				shu=1
-				gui_tb_replacemarked("")
-				in_mark=0
+				GUITbReplacemarked("")
+				inMark=0
 			;BS
 			ElseIf key=8 Then
 				shu=1
-				gui_tb_replacemarked("")
-				in_mark=0
+				GUITbReplacemarked("")
+				inMark=0
 			;Break
 			ElseIf key=13 Then
 				shu=1
-				gui_tb_replacemarked("")
-				in_mark=0
+				GUITbReplacemarked("")
+				inMark=0
 			EndIf
 			
 			;Ctrl
 			If ctrlkey Then
 				;Cut
 				If cutkey Then
-					copy(gui_tb_tr1(gui_tb_tostrmarked$()))
-					gui_tb_replacemarked("")
-					in_mark=0
+					Copy(GUITbTr1(GUITbTostrmarked$()))
+					GUITbReplacemarked("")
+					inMark=0
 					shu=1
 				;Copy
 				ElseIf copykey Then
-					copy(gui_tb_tr1(gui_tb_tostrmarked$()))
+					Copy(GUITbTr1(GUITbTostrmarked$()))
 					shu=1
 				;Paste
 				ElseIf pastekey Then
-					gui_tb_replacemarked(gui_tb_tr2(paste()))
-					gui_tb_resplit()
-					in_mark=0
+					GUITbReplacemarked(GUITbTr2(Paste()))
+					GUITbResplit()
+					inMark=0
 					shu=1
 				EndIf
 			EndIf
@@ -375,36 +375,36 @@ Function gui_tb(rx,ry,w,rowsh,info=0,scripthelper=0)
 		
 	;Scroll to Cursor X
 	While cursorx>=(rx+w-5)
-		in_tb_scrx=in_tb_scrx+1
-		cursorx=rx+bmpf_len(Mid(cursorline$,in_tb_scrx+1,in_tb_col-in_tb_scrx),Cbmpf_tiny)
+		inTbScrx=inTbScrx+1
+		cursorx=rx+BmpfLen(Mid(cursorline$,inTbScrx+1,inTbCol-inTbScrx),BMPF_TINY)
 	Wend
 	While cursorx<(rx)
-		in_tb_scrx=in_tb_scrx-1
-		If in_tb_scrx<=0 Then in_tb_scrx=0:Exit
-		cursorx=rx+bmpf_len(Mid(cursorline$,in_tb_scrx+1,in_tb_col-in_tb_scrx),Cbmpf_tiny)
+		inTbScrx=inTbScrx-1
+		If inTbScrx<=0 Then inTbScrx=0:Exit
+		cursorx=rx+BmpfLen(Mid(cursorline$,inTbScrx+1,inTbCol-inTbScrx),BMPF_TINY)
 	Wend
 	;Scroll to Cursor Y
 	If cursordraw=0 Then
-		While in_tb_row<in_tb_scry
-			in_tb_scry=in_tb_scry-1
-			If in_tb_scry<=0 Then in_tb_scry=0:Exit
+		While inTbRow<inTbScry
+			inTbScry=inTbScry-1
+			If inTbScry<=0 Then inTbScry=0:Exit
 		Wend
-		While in_tb_row>(in_tb_scry+rows-1)
-			in_tb_scry=in_tb_scry+1
-			If in_tb_scry>=i-1 Then in_tb_scry=i-1:Exit
+		While inTbRow>(inTbScry+rows-1)
+			inTbScry=inTbScry+1
+			If inTbScry>=i-1 Then inTbScry=i-1:Exit
 		Wend
 	EndIf
 	
 	;Info
-	If info Then bmpf_txt(rx,ry+h+1,sm$(37)+": "+in_tb_row+" "+sm$(38)+": "+in_tb_col,Cbmpf_tiny)
+	If info Then BmpfTxt(rx,ry+h+1,sm$(37)+": "+inTbRow+" "+sm$(38)+": "+inTbCol,BMPF_TINY)
 	
 	;Scripthelper
-	If in_inputfocus=1337 Then
+	If inInputfocus=1337 Then
 		If scripthelper Then
 			If shu=1 Then
-				gui_tb_scripthelper(cursorline$,in_tb_col,cursorx,cursory)
+				GUITbScripthelper(cursorline$,inTbCol,cursorx,cursory)
 			ElseIf shu=-1 Then
-				in_sh=0
+				inSh=0
 			EndIf
 		EndIf
 	EndIf
@@ -412,28 +412,28 @@ Function gui_tb(rx,ry,w,rowsh,info=0,scripthelper=0)
 End Function
 
 ;### Textbox Clear
-Function gui_tb_clear(oneline=0)
-	in_tb_row=0
-	in_tb_col=0
-	in_tb_scrx=0
-	in_tb_scry=0
-	For Ttbt.Ttbt=Each Ttbt
-		Delete Ttbt
+Function GUITbClear(oneline=0)
+	inTbRow=0
+	inTbCol=0
+	inTbScrx=0
+	inTbScry=0
+	For tTbt.TTbt=Each TTbt
+		Delete tTbt
 	Next
-	If oneline Then Ttbt.Ttbt=New Ttbt
+	If oneline Then tTbt.TTbt=New TTbt
 End Function
 
 ;### Textbox Add Line
-Function gui_tb_addline(txt$)
-	Ttbt.Ttbt=New Ttbt
-	Ttbt\txt$=txt$
+Function GUITbAddline(txt$)
+	tTbt.TTbt=New TTbt
+	tTbt\txt$=txt$
 End Function
 
 ;### Textbox Action: Insert
-Function gui_tb_act_ins$(txt$,pos,ins$)
+Function GUITbActIns$(txt$,pos,ins$)
 	Local strlen=Len(txt$)
 	Local p1$,p2$
-	in_tb_col=in_tb_col+Len(ins$)
+	inTbCol=inTbCol+Len(ins$)
 	If pos=0 Then Return ins$+txt$
 	If pos>=strlen Then Return txt$+ins$
 	p1$=Mid(txt$,1,pos)
@@ -442,7 +442,7 @@ Function gui_tb_act_ins$(txt$,pos,ins$)
 End Function
 
 ;### Textbox Action: Del
-Function gui_tb_act_del$(txt$,pos)
+Function GUITbActDel$(txt$,pos)
 	Local strlen=Len(txt$)
 	Local p1$,p2$
 	If pos=0 Then Return Mid(txt$,2,-1)
@@ -454,46 +454,46 @@ Function gui_tb_act_del$(txt$,pos)
 End Function
 
 ;### Textbox Action: BS
-Function gui_tb_act_bs$(txt$,pos)
+Function GUITbActBs$(txt$,pos)
 	Local strlen=Len(txt$)
 	Local p1$,p2$
 	If pos=0 Then Return txt$
-	If pos>=strlen Then in_tb_col=in_tb_col-1:Return Left(txt$,strlen-1)
-	If pos=1 Then in_tb_col=in_tb_col-1:Return Mid(txt$,2,-1)
+	If pos>=strlen Then inTbCol=inTbCol-1:Return Left(txt$,strlen-1)
+	If pos=1 Then inTbCol=inTbCol-1:Return Mid(txt$,2,-1)
 	p1$=Mid(txt$,1,pos-1)
 	p2$=Mid(txt$,pos+1,-1)
-	in_tb_col=in_tb_col-1
+	inTbCol=inTbCol-1
 	Return (p1$+p2$)
 End Function
 
 ;### Textbox Action: break
-Function gui_tb_act_break()
+Function GUITbActBreak()
 	Local j=0
 	Local p1$,p2$
-	Local pos=in_tb_col
-	For Ttbt.Ttbt=Each Ttbt
-		If j=in_tb_row Then
+	Local pos=inTbCol
+	For tTbt.TTbt=Each TTbt
+		If j=inTbRow Then
 			;New empty Line after current
-			If in_tb_col=Len(Ttbt\txt$) Then
-				TtbtNEW.Ttbt=New Ttbt
-				Insert TtbtNEW.Ttbt After Ttbt
-				in_tb_row=in_tb_row+1
-				in_tb_col=0:in_tb_scrx=0
+			If inTbCol=Len(tTbt\txt$) Then
+				tTbtNEW.TTbt=New TTbt
+				Insert tTbtNEW.TTbt After tTbt
+				inTbRow=inTbRow+1
+				inTbCol=0:inTbScrx=0
 			;New empty Line before current
-			ElseIf  in_tb_col=0 Then
-				TtbtNEW.Ttbt=New Ttbt
-				Insert TtbtNEW.Ttbt Before Ttbt
-				in_tb_col=0:in_tb_scrx=0
+			ElseIf  inTbCol=0 Then
+				tTbtNEW.TTbt=New TTbt
+				Insert tTbtNEW.TTbt Before tTbt
+				inTbCol=0:inTbScrx=0
 			;New Line with splittet content
 			Else
-				p1$=Mid(Ttbt\txt$,1,pos)
-				p2$=Mid(Ttbt\txt$,pos+1,-1)
-				Ttbt\txt$=p1$
-				TtbtNEW.Ttbt=New Ttbt
-				TtbtNEW\txt$=p2$
-				Insert TtbtNEW.Ttbt After Ttbt
-				in_tb_row=in_tb_row+1
-				in_tb_col=0:in_tb_scrx=0
+				p1$=Mid(tTbt\txt$,1,pos)
+				p2$=Mid(tTbt\txt$,pos+1,-1)
+				tTbt\txt$=p1$
+				tTbtNEW.TTbt=New TTbt
+				tTbtNEW\txt$=p2$
+				Insert tTbtNEW.TTbt After tTbt
+				inTbRow=inTbRow+1
+				inTbCol=0:inTbScrx=0
 			EndIf
 			Exit
 		EndIf
@@ -502,39 +502,39 @@ Function gui_tb_act_break()
 End Function
 
 ;### Replace Marked
-Function gui_tb_replacemarked(txt$)
+Function GUITbReplacemarked(txt$)
 	Local i
 	Local s$,e$
-	For Ttbt.Ttbt=Each Ttbt
+	For tTbt.TTbt=Each TTbt
 		;Start or End Row
-		If i=in_ms_row Or i=in_me_row Then
+		If i=inMsRow Or i=inMeRow Then
 			
 			;One Line
-			If i=in_ms_row And i=in_me_row Then
-				s$=Left(Ttbt\txt$,in_ms_col)
-				e$=Mid(Ttbt\txt$,in_me_col+1,-1)
-				Ttbt\txt$=s$+txt$+e$
+			If i=inMsRow And i=inMeRow Then
+				s$=Left(tTbt\txt$,inMsCol)
+				e$=Mid(tTbt\txt$,inMeCol+1,-1)
+				tTbt\txt$=s$+txt$+e$
 				Return 1
 			;Start
-			ElseIf i=in_ms_row Then
-				If in_ms_col>0 Then
-					s$=Left(Ttbt\txt$,in_ms_col+1)
+			ElseIf i=inMsRow Then
+				If inMsCol>0 Then
+					s$=Left(tTbt\txt$,inMsCol+1)
 				EndIf
 			;End
 			Else
-				If in_me_col<Len(Ttbt\txt$+1) Then
-					e$=Mid(Ttbt\txt$,in_me_col+1,-1)
+				If inMeCol<Len(tTbt\txt$+1) Then
+					e$=Mid(tTbt\txt$,inMeCol+1,-1)
 				EndIf
 			EndIf
 		EndIf
 		
 		;Delete Row
-		If i=>in_ms_row And i<=in_me_row Then Delete Ttbt
+		If i=>inMsRow And i<=inMeRow Then Delete tTbt
 		
 		;Add
-		If i=in_me_row Then
-			Ttbt.Ttbt=New Ttbt
-			Ttbt\txt$=s$+txt$+e$
+		If i=inMeRow Then
+			tTbt.TTbt=New TTbt
+			tTbt\txt$=s$+txt$+e$
 			Return 1
 		EndIf
 		
@@ -544,30 +544,30 @@ End Function
 
 
 ;### To String Marked
-Function gui_tb_tostrmarked$()
+Function GUITbTostrmarked$()
 	Local i
 	Local s$,e$,full$
 	Local endingbreak=0
-	For Ttbt.Ttbt=Each Ttbt
+	For tTbt.TTbt=Each TTbt
 		;Start or End Row
-		If i=in_ms_row Or i=in_me_row Then
+		If i=inMsRow Or i=inMeRow Then
 			
 			;One Line
-			If i=in_ms_row And i=in_me_row Then
-				Return Mid(Ttbt\txt$,in_ms_col+1,(in_me_col-in_ms_col))
+			If i=inMsRow And i=inMeRow Then
+				Return Mid(tTbt\txt$,inMsCol+1,(inMeCol-inMsCol))
 			;Start
-			ElseIf i=in_ms_row Then
-				s$=Mid(Ttbt\txt$,in_ms_col+1,-1)
+			ElseIf i=inMsRow Then
+				s$=Mid(tTbt\txt$,inMsCol+1,-1)
 			;End
 			Else
-				e$=Left(Ttbt\txt$,in_me_col+1)
-				If e$=Ttbt\txt$ Then endingbreak=1
+				e$=Left(tTbt\txt$,inMeCol+1)
+				If e$=tTbt\txt$ Then endingbreak=1
 			EndIf
 		EndIf
 		
 		;Add Row
-		If i>in_ms_row And i<in_me_row Then
-			full$=full$+Chr$(166)+Ttbt\txt$
+		If i>inMsRow And i<inMeRow Then
+			full$=full$+Chr$(166)+tTbt\txt$
 		EndIf
 		
 		i=i+1
@@ -585,61 +585,61 @@ End Function
 
 
 ;### Resplit (after Paste!)
-Function gui_tb_resplit()
-	tmp$=gui_tb_savestring(Chr$(166))
-	gui_tb_loadstring(tmp$,Chr$(166),0)
+Function GUITbResplit()
+	tmp$=GUITbSavestring(Chr$(166))
+	GUITbLoadstring(tmp$,Chr$(166),0)
 End Function
 
 
 ;### Textbox Loadstring
-Function gui_tb_loadstring(txt$,sep$="",clearmode=1)
+Function GUITbLoadstring(txt$,sep$="",clearmode=1)
 	If clearmode=1 Then
-		gui_tb_clear()
+		GUITbClear()
 	Else
-		For Ttbt.Ttbt=Each Ttbt
-			Delete Ttbt
+		For tTbt.TTbt=Each TTbt
+			Delete tTbt
 		Next
 	EndIf
 	If sep$="" Or txt$="" Then
-		Ttbt.Ttbt=New Ttbt:Ttbt\txt$=txt$
+		tTbt.TTbt=New TTbt:TTbt\txt$=txt$
 	Else
 		Local substr$=txt$
 		Local pos
 		While Instr(substr$,sep$)
 			pos=Instr(substr$,sep$)
-			Ttbt.Ttbt=New Ttbt
-			Ttbt\txt$=Left(substr$,pos-1)
+			tTbt.TTbt=New TTbt
+			tTbt\txt$=Left(substr$,pos-1)
 			substr$=Mid(substr$,pos+1,-1)
 		Wend
 		If substr$<>"" Then
-			Ttbt.Ttbt=New Ttbt
-			Ttbt\txt$=substr$
+			tTbt.TTbt=New TTbt
+			tTbt\txt$=substr$
 		EndIf
 	EndIf
 End Function
 
 
 ;### Textbox Savestring
-Function gui_tb_savestring$(sep$="")
+Function GUITbSavestring$(sep$="")
 	Local txt$
-	For Ttbt.Ttbt=Each Ttbt
-		txt$=txt$+Ttbt\txt$+sep$
+	For tTbt.TTbt=Each TTbt
+		txt$=txt$+tTbt\txt$+sep$
 	Next
 	Return txt$
 End Function
 
 
 ;### Textbox Loadfile
-Function gui_tb_loadfile(file$)
+Function GUITbLoadfile(file$)
 	stream=ReadFile(file$)
 	If stream=0 Then Return 0
-	For Ttbt.Ttbt=Each Ttbt
-		Delete Ttbt
+	For tTbt.TTbt=Each TTbt
+		Delete tTbt
 	Next
 	While Not Eof(stream)
-		Ttbt.Ttbt=New Ttbt
-		Ttbt\txt$=ReadLine(stream)
-		Ttbt\txt$=Replace(Ttbt\txt$,Chr(9),"   ")
+		tTbt.TTbt=New TTbt
+		tTbt\txt$=ReadLine(stream)
+		tTbt\txt$=Replace(tTbt\txt$,Chr(9),"   ")
 	Wend
 	CloseFile(stream)
 	Return 1
@@ -647,11 +647,11 @@ End Function
 
 
 ;### Textbox Savefile
-Function gui_tb_savefile(file$)
+Function GUITbSavefile(file$)
 	stream=WriteFile(file$)
 	If stream=0 Then Return 0
-	For Ttbt.Ttbt=Each Ttbt
-		txt$=Replace(Ttbt\txt$,"   ",Chr(9))
+	For tTbt.TTbt=Each TTbt
+		txt$=Replace(tTbt\txt$,"   ",Chr(9))
 		WriteLine stream,txt$
 	Next
 	CloseFile(stream)
@@ -660,16 +660,16 @@ End Function
 
 
 ;### Textbox filled?
-Function gui_tb_filled()
-	For Ttbt.Ttbt=Each Ttbt
-		If Len(Trim(Ttbt\txt$))>0 Then Return 1
+Function GUITbFilled()
+	For tTbt.TTbt=Each TTbt
+		If Len(Trim(tTbt\txt$))>0 Then Return 1
 	Next
 	Return 0
 End Function
 
 
 ;### Textbox insert
-Function gui_tb_insert(txt$)
+Function GUITbInsert(txt$)
 	;Replace
 	txt$=Replace(txt$,Chr(9),"   ")			;Tabs
 	txt$=Replace(txt$,Chr(13)+Chr(10),Chr$(166))	;Linebreaks
@@ -677,13 +677,13 @@ Function gui_tb_insert(txt$)
 	;DebugLog "insert: "+txt$
 	Local row=0
 	Local p1$,p2$
-	For Ttbt.Ttbt=Each Ttbt
+	For tTbt.TTbt=Each TTbt
 		;DebugLog row+" -> "+in_tb_row
-		If row=in_tb_row Then
-			p1$=Left(Ttbt\txt$,in_tb_col)
-			p2$=Mid(Ttbt\txt$,in_tb_col+1,-1)
-			Ttbt\txt$=p1$+txt$+p2$
-			in_tb_col=in_tb_col+Len(txt$)
+		If row=inTbRow Then
+			p1$=Left(tTbt\txt$,inTbCol)
+			p2$=Mid(tTbt\txt$,inTbCol+1,-1)
+			tTbt\txt$=p1$+txt$+p2$
+			inTbCol=inTbCol+Len(txt$)
 			Return 1
 		EndIf
 		row=row+1
@@ -694,11 +694,11 @@ End Function
 
 
 ;### Textbox Scripthelper
-Function gui_tb_scripthelper(txt$,col,x,y)
+Function GUITbScripthelper(txt$,col,x,y)
 	;Reset
-	in_sh=0
-	in_sh_txt$=""
-	in_sh_cmd$=""
+	inSh=0
+	inShTxt$=""
+	inShCmd$=""
 	;Cancel on Empty / 1 Sign Line
 	If col<2 Then Return 0
 	;Extract possible Command
@@ -718,14 +718,14 @@ Function gui_tb_scripthelper(txt$,col,x,y)
 		cmd$=Mid(txt$,i+1,-1)
 	EndIf
 	If Len(cmd$)<2 Then Return 0
-	in_sh_cmd$=cmd$
+	inShCmd$=cmd$
 	;Find Command in Reference
-	For Tsc.Tsc=Each Tsc
-		If Tsc\cmd$=cmd$ Then
-			in_sh=1
-			in_sh_txt$=Tsc\cmd$+Tsc\params$ ;+" ("+Tsc\groups$+")"
-			in_sh_x=x+20+uiActiveX		;Screen coordinates, endinput draws it
-			in_sh_y=y-20+uiActiveY
+	For tSc.TSc=Each TSc
+		If tSc\cmd$=cmd$ Then
+			inSh=1
+			inShTxt$=tSc\cmd$+tSc\params$ ;+" ("+Tsc\groups$+")"
+			inShX=x+20+uiActiveX		;Screen coordinates, endinput draws it
+			inShY=y-20+uiActiveY
 			Exit
 		EndIf
 	Next
@@ -735,26 +735,26 @@ End Function
 
 
 ;### Textbox Scripthelper List
-Function gui_tb_scripthelper_list()
-	Local l=Len(in_sh_cmd$)
+Function GUITbScripthelperList()
+	Local l=Len(inShCmd$)
 	If l<2 Then Return 0
 	Local ble
 	Local x=236+37+37+37+5+37+37
 	Local y=0
 	;Find Similiar Commands
-	For Tsc.Tsc=Each Tsc
-		If Left(Tsc\cmd$,l)=in_sh_cmd$ Then
-			ble=bmpf_len(Tsc\cmd$,Cbmpf_tiny)+3
+	For tSc.TSc=Each TSc
+		If Left(tSc\cmd$,l)=inShCmd$ Then
+			ble=BmpfLen(tSc\cmd$,BMPF_TINY)+3
 			If x+ble>704 Then
 				x=236+37+37+37+5+37+37
 				y=y+1
 				If y=2 Then Return 2	
 			EndIf
-			If gui_ttb(x,541+(y*19),Tsc\cmd$,0,Tsc\cmd$+Tsc\params$) Then
-				gui_tb_insert(Mid(Tsc\cmd$,l+1,-1))
-				in_sh=0
-				in_sh_cmd$=""
-				in_sh_update=1
+			If GUITtb(x,541+(y*19),tSc\cmd$,0,tSc\cmd$+tSc\params$) Then
+				GUITbInsert(Mid(tSc\cmd$,l+1,-1))
+				inSh=0
+				inShCmd$=""
+				inShUpdate=1
 			EndIf
 			x=x+ble
 		EndIf
@@ -765,7 +765,7 @@ End Function
 ;### Transform Functions
 
 ;SII -> Normal
-Function gui_tb_tr1$(t$)
+Function GUITbTr1$(t$)
 	;Tab
 	t$=Replace(t$,"   ",Chr(9))
 	;Break
@@ -775,7 +775,7 @@ Function gui_tb_tr1$(t$)
 End Function
 
 ;Normal -> SII
-Function gui_tb_tr2$(t$)
+Function GUITbTr2$(t$)
 	;Tab
 	t$=Replace(t$,Chr(9),"   ")
 	;Break

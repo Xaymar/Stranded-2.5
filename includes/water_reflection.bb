@@ -42,7 +42,7 @@ Global waterReflection.WaterReflection
 ;### Setup: make, resize or free the reflection for the water quality setting (set_water)
 Function SetupWaterReflection()
 	Local size, interval
-	Select set_water
+	Select setWater
 		Case 4 size=256 : interval=33
 		Case 5 size=512 : interval=0
 		Case 6 size=1024 : interval=0
@@ -51,7 +51,7 @@ Function SetupWaterReflection()
 	;No reflection
 	If size=0 Then
 		FreeWaterReflection()
-		If env_sea<>0 Then HideEntity env_sea
+		If envSea<>0 Then HideEntity envSea
 		Return
 	EndIf
 
@@ -88,13 +88,13 @@ End Function
 ;### Give env_sea the cube map, or hide it without a reflection. e_environment makes env_sea again with every map, and
 ;the new entity can get the handle of the old one, so this is called there and not decided by comparing handles.
 Function AttachWaterReflection()
-	If env_sea=0 Then Return
+	If envSea=0 Then Return
 	If waterReflection=Null Then
-		HideEntity env_sea
+		HideEntity envSea
 		Return
 	EndIf
-	EntityTexture env_sea,waterReflection\texture
-	ShowEntity env_sea
+	EntityTexture envSea,waterReflection\texture
+	ShowEntity envSea
 	waterReflection\seaHeight#=-1
 End Function
 
@@ -144,15 +144,15 @@ End Function
 ;### Keep the sea surface under the camera, and make the alpha of its rings for the height of the camera: the flatter the
 ;view ray meets the water, the more of the reflection shows (Schlick: F = F0 + (1 - F0) * (1 - cos)^5).
 Function UpdateSeaSurface()
-	Local level#=EntityY(env_sea,True)
-	PositionEntity env_sea,EntityX(cam,True),level#,EntityZ(cam,True),True
+	Local level#=EntityY(envSea,True)
+	PositionEntity envSea,EntityX(cam,True),level#,EntityZ(cam,True),True
 
 	Local height#=EntityY(cam,True)-level#
 	If height#<0.1 Then height#=0.1
 	If Abs(height#-waterReflection\seaHeight#)<0.05*height# Then Return
 	waterReflection\seaHeight#=height#
 
-	Local surface=GetSurface(env_sea,1)
+	Local surface=GetSurface(envSea,1)
 	Local growth#=(SEA_SURFACE_RADIUS#/SEA_SURFACE_FIRST#)^(1.0/Float(SEA_SURFACE_RINGS-1))
 	Local radius#=0
 	Local ring, segment, vertex, grazing#, alpha#
@@ -185,14 +185,14 @@ End Function
 
 ;### Update: render the cube map (only while the camera is above the water)
 Function UpdateWaterReflection(forced=0)
-	If waterReflection=Null Or env_sea=0 Then Return
+	If waterReflection=Null Or envSea=0 Then Return
 	UpdateSeaSurface()
 	Local now=MilliSecs()
 	If forced=0 And (now-waterReflection\lastUpdate)<waterReflection\interval Then Return
 	waterReflection\lastUpdate=now
 
 	Local camera=waterReflection\camera
-	Local level#=EntityY(env_sea,True)
+	Local level#=EntityY(envSea,True)
 	Local x#=EntityX(cam,True)
 	Local y#=(2.0*level#)-EntityY(cam,True)
 	Local z#=EntityZ(cam,True)
@@ -205,13 +205,13 @@ Function UpdateWaterReflection(forced=0)
 	;The sky (and its clouds) surrounds the mirrored camera. It is drawn behind everything (EntityOrder) and must stay inside
 	;the far plane. The dome is 1000 big.
 	Local skyScale#=WaterReflectionFar()*WATER_REFLECTION_SKY#/1000.
-	PositionEntity env_sky,x#,y#,z#
-	ScaleEntity env_sky,skyScale#,skyScale#,skyScale#
+	PositionEntity envSky,x#,y#,z#
+	ScaleEntity envSky,skyScale#,skyScale#,skyScale#
 
 	;The camera hides its children (weapon, lens flares), the sea is what shows the reflection
 	HideEntity cam
-	HideEntity env_sea
-	HideEntity env_sea2
+	HideEntity envSea
+	HideEntity envSea2
 
 	Local face
 	For face=0 To WATER_REFLECTION_FACES-1
@@ -227,36 +227,36 @@ Function UpdateWaterReflection(forced=0)
 	Next
 
 	ShowEntity cam
-	ShowEntity env_sea
-	ShowEntity env_sea2
-	PositionEntity env_sky,EntityX(cam,True),EntityY(cam,True),EntityZ(cam,True)
-	ScaleEntity env_sky,1,1,1
+	ShowEntity envSea
+	ShowEntity envSea2
+	PositionEntity envSky,EntityX(cam,True),EntityY(cam,True),EntityZ(cam,True)
+	ScaleEntity envSky,1,1,1
 End Function
 
 
 ;### One face of the cube map: the sky without the clip plane, then the world with it over the sky. For the sky pass the
 ;sky leaves sceneRoot for a moment, so that hiding sceneRoot hides everything else.
 Function RenderWaterReflectionFace(camera)
-	EntityParent env_sky,0
+	EntityParent envSky,0
 	HideEntity sceneRoot
 	SetCameraClipPlaneEnabled camera,0,0
 	CameraClsMode camera,1,1
 	RenderCamera camera
 	ShowEntity sceneRoot
-	EntityParent env_sky,sceneRoot
+	EntityParent envSky,sceneRoot
 
 	;The world keeps the sky where it draws nothing: the sky is hidden and the color is not cleared.
-	HideEntity env_sky
+	HideEntity envSky
 	SetCameraClipPlaneEnabled camera,0,1
 	CameraClsMode camera,0,1
 	RenderCamera camera
-	ShowEntity env_sky
+	ShowEntity envSky
 End Function
 
 
 ;### Far plane of the reflection: the end of the fog, or the range of the main camera without fog
 Function WaterReflectionFar#()
-	If set_fog=1 Or map_fog(3)>0 Then Return (500.*set_viewfac#)+600-250
+	If setFog=1 Or mapFog(3)>0 Then Return (500.*setViewfac#)+600-250
 	Return WATER_REFLECTION_RANGE#
 End Function
 
@@ -265,13 +265,13 @@ End Function
 ;Ray-distance fog also keeps the faces of the cube map seamless; plane-depth fog would differ at their edges.
 Function UpdateWaterReflectionFog()
 	Local camera=waterReflection\camera
-	Local r=env_col(0), g=env_col(1), b=env_col(2)
-	If set_fog=1 Or map_fog(3)>0 Then
+	Local r=envCol(0), g=envCol(1), b=envCol(2)
+	If setFog=1 Or mapFog(3)>0 Then
 		;The color of the fog of the main camera: black at night, grey under clouds (e_sky_colors), closer in bad weather
 		r=weather\fogR : g=weather\fogG : b=weather\fogB
-		Local scale#=e_weather_fog_scale()
+		Local scale#=EWeatherFogScale()
 		CameraFogMode camera,FOG_MODE_RAY
-		CameraFogRange camera,((500.*set_viewfac#)-250)*scale,WaterReflectionFar()*scale
+		CameraFogRange camera,((500.*setViewfac#)-250)*scale,WaterReflectionFar()*scale
 		CameraFogColor camera,r,g,b
 	Else
 		CameraFogMode camera,0

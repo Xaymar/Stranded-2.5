@@ -6,87 +6,87 @@
 
 
 ;### Change Day
-Function game_cd()
+Function GameCd()
 	;Event
-	parse_globalevent("changeday")
+	ParseGlobalevent("changeday")
 
 	;Objects
-	For TCobject.Tobject=Each Tobject
-		game_cd_object()
+	For tcObject.TObject=Each TObject
+		GameCdObject()
 	Next
 	;Units
-	For TCunit.Tunit=Each Tunit
-		game_cd_unit()
+	For tcUnit.TUnit=Each TUnit
+		GameCdUnit()
 	Next
 	;Items
-	For TCitem.Titem=Each Titem
-		game_cd_item()
+	For tcItem.TItem=Each TItem
+		GameCdItem()
 	Next
 	
 	;Weather: changes by itself through the day (weather.bb, e_weather_tick)
 	
 	;Spawn Control
-	For Tinfo.Tinfo=Each Tinfo
-		If Tinfo\typ=45 Then
-			info_spawncontrol(Tinfo)
+	For tInfo.TInfo=Each TInfo
+		If tInfo\typ=45 Then
+			InfoSpawncontrol(tInfo)
 		EndIf
 	Next
 End Function
 
 
 ;### Objects
-Function game_cd_object()
+Function GameCdObject()
 	;Grow
-	If TCobject\daytimer<0 Then
+	If tcObject\daytimer<0 Then
 		;Grow
-		If Dobject_growtime(TCobject\typ)>0 Then
-			TCobject\daytimer=TCobject\daytimer+1
-			grow_object(TCobject)
+		If dObjectGrowtime(tcObject\typ)>0 Then
+			tcObject\daytimer=tcObject\daytimer+1
+			GrowObject(tcObject)
 		EndIf
 	Else
 		;Spawn Stuff
-		If Dobject_spawn$(TCobject\typ)<>"" Then
+		If dObjectSpawn$(tcObject\typ)<>"" Then
 			;Increase Daytimer
-			TCobject\daytimer=TCobject\daytimer+1
+			tcObject\daytimer=tcObject\daytimer+1
 			;Get Spawn Values
-			split(Dobject_spawn$(TCobject\typ))
-			s_item=Int(splits$(0))
-			s_rate=Int(splits$(1))
-			s_xzr#=Float(splits$(2))
-			s_yr#=Float(splits$(3))
-			s_yo#=Float(splits$(4))
-			s_limit=Int(splits$(5))
-			s_count=Int(splits$(6))
+			Split(dObjectSpawn$(tcObject\typ))
+			sItem=Int(splits$(0))
+			sRate=Int(splits$(1))
+			sXzr#=Float(splits$(2))
+			sYr#=Float(splits$(3))
+			sYo#=Float(splits$(4))
+			sLimit=Int(splits$(5))
+			sCount=Int(splits$(6))
 			;Spawn?
-			If TCobject\daytimer>=s_rate Then
-				TCobject\daytimer=0
+			If tcObject\daytimer>=sRate Then
+				tcObject\daytimer=0
 				;Limit not reached?
-				If countstored_items(Cclass_object,TCobject\id,s_item,1)<s_limit Then
+				If CountstoredItems(CLASS_OBJECT,tcObject\id,sItem,1)<sLimit Then
 					;Create Item
-					set_item(-1,s_item, 0,0,0 , s_count)		
+					SetItem(-1,sItem, 0,0,0 , sCount)		
 					;Store Item
-					store_item(TCitem\id,Cclass_object,TCobject\id,Cpm_out, EntityX(TCobject\h) , EntityY(TCobject\h)+Rnd(-s_yr#,s_yr#)+s_yo# , EntityZ(TCobject\h))
-					RotateEntity TCitem\h,0,Rand(360),0
-					MoveEntity TCitem\h,0,0,Rnd((s_xzr#/2.5),s_xzr#)
-					RotateEntity TCitem\h,-90,Rand(360),0
+					StoreItem(tcItem\id,CLASS_OBJECT,tcObject\id,PM_OUT, EntityX(tcObject\h) , EntityY(tcObject\h)+Rnd(-sYr#,sYr#)+sYo# , EntityZ(tcObject\h))
+					RotateEntity tcItem\h,0,Rand(360),0
+					MoveEntity tcItem\h,0,0,Rnd((sXzr#/2.5),sXzr#)
+					RotateEntity tcItem\h,-90,Rand(360),0
 				EndIf
 			EndIf
 		EndIf
 		;Change Health
-		If Dobject_healthchange(TCobject\typ)<>0 Then
-			If Dobject_healthchange(TCobject\typ)<0 Then
+		If dObjectHealthchange(tcObject\typ)<>0 Then
+			If dObjectHealthchange(tcObject\typ)<0 Then
 				;Decrease Health
-				If get_state(Cstate_invulnerability,Cclass_object,TCobject\id)=0 Then
-					TCobject\health#=TCobject\health#+Dobject_healthchange#(TCobject\typ)
-					If TCobject\health#<=0. Then
-						damage_object(0,1)
+				If GetState(STATE_INVULNERABILITY,CLASS_OBJECT,tcObject\id)=0 Then
+					tcObject\health#=tcObject\health#+dObjectHealthchange#(tcObject\typ)
+					If tcObject\health#<=0. Then
+						DamageObject(0,1)
 					EndIf
 				EndIf
 			Else
 				;Increase Health
-				TCobject\health#=TCobject\health#+Dobject_healthchange#(TCobject\typ)
-				If TCobject\health#>TCobject\health_max# Then
-					TCobject\health#=TCobject\health_max#
+				tcObject\health#=tcObject\health#+dObjectHealthchange#(tcObject\typ)
+				If tcObject\health#>tcObject\healthMax# Then
+					tcObject\health#=tcObject\healthMax#
 				EndIf
 			EndIf
 		EndIf
@@ -95,37 +95,37 @@ End Function
 
 
 ;### Units
-Function game_cd_unit()
+Function GameCdUnit()
 	;Remove dead Units
-	If TCunit\health#<=0. Then
-		If TCunit\id>=100 Then
-			free_unit(TCunit\id)
+	If tcUnit\health#<=0. Then
+		If tcUnit\id>=100 Then
+			FreeUnit(tcUnit\id)
 		EndIf
 	;Change Health
 	Else
-		health_unit(Dunit_healthchange#(TCunit\typ))
+		HealthUnit(dUnitHealthchange#(tcUnit\typ))
 	EndIf
 End Function
 
 
 ;### Items
-Function game_cd_item()
+Function GameCdItem()
 	;Change Health
-	If TCitem\parent_class=0 Then
-		If Ditem_healthchange(TCitem\typ)<>0 Then
-			If Ditem_healthchange(TCitem\typ)<0 Then
+	If tcItem\parentClass=0 Then
+		If dItemHealthchange(tcItem\typ)<>0 Then
+			If dItemHealthchange(tcItem\typ)<0 Then
 				;Decrease Health
-				If get_state(Cstate_invulnerability,Cclass_item,TCitem\id)=0 Then
-					TCitem\health#=TCitem\health#+Ditem_healthchange#(TCitem\typ)
-					If TCitem\health#<=0. Then
-						free_item(TCitem\id)
+				If GetState(STATE_INVULNERABILITY,CLASS_ITEM,tcItem\id)=0 Then
+					tcItem\health#=tcItem\health#+dItemHealthchange#(tcItem\typ)
+					If tcItem\health#<=0. Then
+						FreeItem(tcItem\id)
 					EndIf
 				EndIf
 			Else
 				;Increase Health
-				TCitem\health#=TCitem\health#+Ditem_healthchange#(TCitem\typ)
-				If TCitem\health#>Ditem_health#(TCitem\typ) Then
-					TCitem\health#=Ditem_health#(TCitem\typ)
+				tcItem\health#=tcItem\health#+dItemHealthchange#(tcItem\typ)
+				If tcItem\health#>dItemHealth#(tcItem\typ) Then
+					tcItem\health#=dItemHealth#(tcItem\typ)
 				EndIf
 			EndIf
 		EndIf

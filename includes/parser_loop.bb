@@ -6,131 +6,131 @@
 
 
 ;### Parse Loop
-Function parse_loop()
+Function ParseLoop()
 	;Already in a Loop?
-	If p_loopmode=1 Then
-		parse_error("alreadylooping")
+	If pLoopmode=1 Then
+		ParseError("alreadylooping")
 	Else
 		;Reset
-		p_looptype=""
-		p_loopargs=""
+		pLooptype=""
+		pLoopargs=""
 		;Spaces
-		parse_skipspace()
+		ParseSkipspace()
 		;(
-		If Mid(p_l$,p_p,1)<>"(" Then
-			parse_error("expect","'('")
+		If Mid(pL$,pP,1)<>"(" Then
+			ParseError("expect","'('")
 			Return 0
 		Else
-			p_p=p_p+1
-			p_looptype$=param()
-			Select p_looptype$
+			pP=pP+1
+			pLooptype$=Param()
+			Select pLooptype$
 				Case "count"
-					parse_comma(1)
-					p_loopargs$=Abs(Int(param()))
-				Case "objects","object",Cclass_object
-					p_looptype$="objects"
-					If parse_comma(0) Then p_loopargs$=Int(param())
-				Case "units","unit",Class_unit
-					p_looptype$="units"
-					If parse_comma(0) Then p_loopargs$=Int(param())
-				Case "items","item",Cclass_item
-					p_looptype$="items"
-					If parse_comma(0) Then p_loopargs$=Int(param())
-				Case "infos","info",Cclass_info
-					p_looptype$="infos"
-					If parse_comma(0) Then p_loopargs$=Int(param())
-				Case "states","state",Cclass_state
-					p_looptype$="states"
+					ParseComma(1)
+					pLoopargs$=Abs(Int(Param()))
+				Case "objects","object",CLASS_OBJECT
+					pLooptype$="objects"
+					If ParseComma(0) Then pLoopargs$=Int(Param())
+				Case "units","unit",cLassUnit
+					pLooptype$="units"
+					If ParseComma(0) Then pLoopargs$=Int(Param())
+				Case "items","item",CLASS_ITEM
+					pLooptype$="items"
+					If ParseComma(0) Then pLoopargs$=Int(Param())
+				Case "infos","info",CLASS_INFO
+					pLooptype$="infos"
+					If ParseComma(0) Then pLoopargs$=Int(Param())
+				Case "states","state",CLASS_STATE
+					pLooptype$="states"
 				Default
-					parse_error("looptype",p_looptype$)
+					ParseError("looptype",pLooptype$)
 					Return 0
 			End Select
 		EndIf
 		;Spaces
-		parse_skipspace()
+		ParseSkipspace()
 		;)
-		If Mid(p_l$,p_p,1)=")" Then
-			p_p=p_p+1
+		If Mid(pL$,pP,1)=")" Then
+			pP=pP+1
 		Else
-			parse_error("expecting","')'")
+			ParseError("expecting","')'")
 			Return 0
 		EndIf
 		;K
-		p_loopmode=1
+		pLoopmode=1
 		Return 1
 	EndIf
 End Function
 
 
 ;### Loop End
-Function parse_loop_check()
-	Select p_looptype$
+Function ParseLoopCheck()
+	Select pLooptype$
 		Case "count"
 			;Increase
-			p_loopi=p_loopi+1
+			pLoopi=pLoopi+1
 			;Quit Loop
-			If p_loopi>Int(p_loopargs$) Then
-				p_loopmode=0
-				parse_closebrace()
+			If pLoopi>Int(pLoopargs$) Then
+				pLoopmode=0
+				ParseClosebrace()
 			EndIf
 		Case "objects"
-			parse_loop_objects()
+			ParseLoopObjects()
 		Case "units"
-			parse_loop_units()
+			ParseLoopUnits()
 		Case "items"
-			parse_loop_items()
+			ParseLoopItems()
 		Case "infos"
-			parse_loop_infos()
+			ParseLoopInfos()
 		Case "states"
 			;Setup
-			If p_loopi=0 Then
-				p_loop_state=First Tstate
+			If pLoopi=0 Then
+				pLoopState=First TState
 			;Inc
 			Else
-				p_loop_state=After p_loop_state
+				pLoopState=After pLoopState
 			EndIf
 			;Quit Loop?
-			If p_loop_state=Null Then
-				p_loopi=0
-				p_loopmode=0
-				parse_closebrace()
+			If pLoopState=Null Then
+				pLoopi=0
+				pLoopmode=0
+				ParseClosebrace()
 			Else
-				p_loopi=p_loop_state\typ
+				pLoopi=pLoopState\typ
 			EndIf
 		Default
-			parse_error("Internal error. Unknown loop type '"+p_looptype$+"'")
+			ParseError("Internal error. Unknown loop type '"+pLooptype$+"'")
 	End Select
 End Function
 
 
-Function parse_loop_objects()
-	Local args=Int(p_loopargs$)
+Function ParseLoopObjects()
+	Local args=Int(pLoopargs$)
 	Local f=0
 	;All
 	If args=0 Then
 		;Setup
-		If p_loopi=0 Then
-			p_loop_object=First Tobject
+		If pLoopi=0 Then
+			pLoopObject=First TObject
 		;Inc
 		Else
-			p_loop_object=After p_loop_object
+			pLoopObject=After pLoopObject
 		EndIf
 		;Quit Loop?
-		If p_loop_object=Null Then
-			p_loopi=0
-			p_loopmode=0
-			parse_closebrace()
+		If pLoopObject=Null Then
+			pLoopi=0
+			pLoopmode=0
+			ParseClosebrace()
 		Else
-			p_loopi=p_loop_object\id
+			pLoopi=pLoopObject\id
 		EndIf
 	;By Type
 	Else
 		;Find Next
 		f=0
-		For x.Tobject=Each Tobject
+		For x.TObject=Each TObject
 			If x\typ=args Then
-				If x\id>p_loopi Then
-					p_loopi=x\id
+				If x\id>pLoopi Then
+					pLoopi=x\id
 					f=1
 					Exit
 				EndIf 
@@ -138,41 +138,41 @@ Function parse_loop_objects()
 		Next
 		;Quit Loop?
 		If f=0 Then
-			p_loopi=0
-			p_loopmode=0
-			parse_closebrace()
+			pLoopi=0
+			pLoopmode=0
+			ParseClosebrace()
 		EndIf
 	EndIf
 End Function
 
-Function parse_loop_units()
-	Local args=Int(p_loopargs$)
+Function ParseLoopUnits()
+	Local args=Int(pLoopargs$)
 	Local f=0
 	;All
 	If args=0 Then
 		;Setup
-		If p_loopi=0 Then
-			p_loop_unit=First Tunit
+		If pLoopi=0 Then
+			pLoopUnit=First TUnit
 		;Inc
 		Else
-			p_loop_unit=After p_loop_unit
+			pLoopUnit=After pLoopUnit
 		EndIf
 		;Quit Loop?
-		If p_loop_unit=Null Then
-			p_loopi=0
-			p_loopmode=0
-			parse_closebrace()
+		If pLoopUnit=Null Then
+			pLoopi=0
+			pLoopmode=0
+			ParseClosebrace()
 		Else
-			p_loopi=p_loop_unit\id
+			pLoopi=pLoopUnit\id
 		EndIf
 	;By Type
 	Else
 		;Find Next
 		f=0
-		For x.Tunit=Each Tunit
+		For x.TUnit=Each TUnit
 			If x\typ=args Then
-				If x\id>p_loopi Then
-					p_loopi=x\id
+				If x\id>pLoopi Then
+					pLoopi=x\id
 					f=1
 					Exit
 				EndIf 
@@ -180,41 +180,41 @@ Function parse_loop_units()
 		Next
 		;Quit Loop?
 		If f=0 Then
-			p_loopi=0
-			p_loopmode=0
-			parse_closebrace()
+			pLoopi=0
+			pLoopmode=0
+			ParseClosebrace()
 		EndIf
 	EndIf
 End Function
 
-Function parse_loop_items()
-	Local args=Int(p_loopargs$)
+Function ParseLoopItems()
+	Local args=Int(pLoopargs$)
 	Local f=0
 	;All
 	If args=0 Then
 		;Setup
-		If p_loopi=0 Then
-			p_loop_item=First Titem
+		If pLoopi=0 Then
+			pLoopItem=First TItem
 		;Inc
 		Else
-			p_loop_item=After p_loop_item
+			pLoopItem=After pLoopItem
 		EndIf
 		;Quit Loop?
-		If p_loop_item=Null Then
-			p_loopi=0
-			p_loopmode=0
-			parse_closebrace()
+		If pLoopItem=Null Then
+			pLoopi=0
+			pLoopmode=0
+			ParseClosebrace()
 		Else
-			p_loopi=p_loop_item\id
+			pLoopi=pLoopItem\id
 		EndIf
 	;By Type
 	Else
 		;Find Next
 		f=0
-		For x.Titem=Each Titem
+		For x.TItem=Each TItem
 			If x\typ=args Then
-				If x\id>p_loopi Then
-					p_loopi=x\id
+				If x\id>pLoopi Then
+					pLoopi=x\id
 					f=1
 					Exit
 				EndIf 
@@ -222,41 +222,41 @@ Function parse_loop_items()
 		Next
 		;Quit Loop?
 		If f=0 Then
-			p_loopi=0
-			p_loopmode=0
-			parse_closebrace()
+			pLoopi=0
+			pLoopmode=0
+			ParseClosebrace()
 		EndIf
 	EndIf
 End Function
 
-Function parse_loop_infos()
-	Local args=Int(p_loopargs$)
+Function ParseLoopInfos()
+	Local args=Int(pLoopargs$)
 	Local f=0
 	;All
 	If args=0 Then
 		;Setup
-		If p_loopi=0 Then
-			p_loop_info=First Tinfo
+		If pLoopi=0 Then
+			pLoopInfo=First TInfo
 		;Inc
 		Else
-			p_loop_info=After p_loop_info
+			pLoopInfo=After pLoopInfo
 		EndIf
 		;Quit Loop?
-		If p_loop_info=Null Then
-			p_loopi=0
-			p_loopmode=0
-			parse_closebrace()
+		If pLoopInfo=Null Then
+			pLoopi=0
+			pLoopmode=0
+			ParseClosebrace()
 		Else
-			p_loopi=p_loop_info\id
+			pLoopi=pLoopInfo\id
 		EndIf
 	;By Type
 	Else
 		;Find Next
 		f=0
-		For x.Tinfo=Each Tinfo
+		For x.TInfo=Each TInfo
 			If x\typ=args Then
-				If x\id>p_loopi Then
-					p_loopi=x\id
+				If x\id>pLoopi Then
+					pLoopi=x\id
 					f=1
 					Exit
 				EndIf 
@@ -264,9 +264,9 @@ Function parse_loop_infos()
 		Next
 		;Quit Loop?
 		If f=0 Then
-			p_loopi=0
-			p_loopmode=0
-			parse_closebrace()
+			pLoopi=0
+			pLoopmode=0
+			ParseClosebrace()
 		EndIf
 	EndIf
 End Function

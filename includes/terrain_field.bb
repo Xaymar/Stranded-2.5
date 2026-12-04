@@ -42,7 +42,7 @@ Function TerrainFieldCreate.TTerrainField(cells,h#=0.5)
 	Local f.TTerrainField=New TTerrainField
 	f\cells=cells
 	f\points=cells+1
-	f\originX#=-Float(cells*Cworld_size)/2.
+	f\originX#=-Float(cells*WORLD_SIZE)/2.
 	f\originZ#=f\originX#
 	f\heights=CreateBank(f\points*f\points*4)
 	f\originCell=-cells/2
@@ -103,8 +103,8 @@ End Function
 ;World Y of the ground below/above the world position x, z: on the triangles of the cell, the edges outside the grid
 Function TerrainFieldY#(f.TTerrainField,x#,z#)
 	If f=Null Then Return 0.
-	Local lx#=(x#-f\originX#)/Float(Cworld_size)
-	Local lz#=(z#-f\originZ#)/Float(Cworld_size)
+	Local lx#=(x#-f\originX#)/Float(WORLD_SIZE)
+	Local lz#=(z#-f\originZ#)/Float(WORLD_SIZE)
 	If lx#<0. Then lx#=0.
 	If lx#>Float(f\cells) Then lx#=Float(f\cells)
 	If lz#<0. Then lz#=0.
@@ -134,25 +134,25 @@ Function TerrainFieldY#(f.TTerrainField,x#,z#)
 			h#=h11#+(h01#-h11#)*(1.-fx#)+(h10#-h11#)*(1.-fz#)
 		EndIf
 	EndIf
-	Return (h#-0.5)*Float(Cworld_height)
+	Return (h#-0.5)*Float(WORLD_HEIGHT)
 End Function
 
 ;World X/Z of a grid point
 Function TerrainFieldPointX#(f.TTerrainField,x)
-	Return f\originX#+Float(x*Cworld_size)
+	Return f\originX#+Float(x*WORLD_SIZE)
 End Function
 
 Function TerrainFieldPointZ#(f.TTerrainField,z)
-	Return f\originZ#+Float(z*Cworld_size)
+	Return f\originZ#+Float(z*WORLD_SIZE)
 End Function
 
 ;Grid point closest to a world X/Z (not clamped)
 Function TerrainFieldCellX(f.TTerrainField,x#)
-	Return Floor((x#-f\originX#)/Float(Cworld_size)+0.5)
+	Return Floor((x#-f\originX#)/Float(WORLD_SIZE)+0.5)
 End Function
 
 Function TerrainFieldCellZ(f.TTerrainField,z#)
-	Return Floor((z#-f\originZ#)/Float(Cworld_size)+0.5)
+	Return Floor((z#-f\originZ#)/Float(WORLD_SIZE)+0.5)
 End Function
 
 ;############################################ Chunks

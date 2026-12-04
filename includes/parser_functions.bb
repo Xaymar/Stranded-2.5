@@ -6,30 +6,30 @@
 
 
 ;### Clear Parse Cache
-Function clear_parsecache()
-	For Tpc.Tpc=Each Tpc
-		Delete Tpc
+Function ClearParsecache()
+	For tPc.TPc=Each TPc
+		Delete tPc
 	Next
 End Function
 
 
 ;### Add Parse Cache Line
-Function add_parsecache(txt$)
+Function AddParsecache(txt$)
 	txt$=Trim(txt$)
 	If txt$="" Then Return 0
 	If Left(txt$="//",2) Then Return 0
-	Tpc.Tpc=New Tpc
-	Tpc\txt$=txt$
+	tPc.TPc=New TPc
+	tPc\txt$=txt$
 	Return 1
 End Function
 
 
 ;### String to Parse Cache
-Function loadstring_parsecache(txt$,sep$=Chr$(166),clear=1)
+Function LoadstringParsecache(txt$,sep$=Chr$(166),clear=1)
 	If clear Then
-		clear_parsecache()
-		p_env_script$=txt$				;For the event of a script dialog (script_dialogs.bb)
-		p_env_result$=""
+		ClearParsecache()
+		pEnvScript$=txt$				;For the event of a script dialog (script_dialogs.bb)
+		pEnvResult$=""
 	EndIf
 	Local substr$=txt$
 	Local pos,temp$
@@ -38,44 +38,44 @@ Function loadstring_parsecache(txt$,sep$=Chr$(166),clear=1)
 		temp$=Left(substr$,pos-1)
 		temp$=Trim(temp$)
 		If temp$<>"" Then
-			Tpc.Tpc=New Tpc
-			Tpc\txt$=temp$
+			tPc.TPc=New TPc
+			tPc\txt$=temp$
 		EndIf
 		substr$=Mid(substr$,pos+1,-1)
 	Wend
 	If substr$<>"" Then
-		Tpc.Tpc=New Tpc
-		Tpc\txt$=substr$
+		tPc.TPc=New TPc
+		tPc\txt$=substr$
 	EndIf
 End Function
 
 
 ;### Set Parse Environment
-Function parse_env(class=0,id=0,event$="",info$="")
-	p_env_class=class
-	p_env_id=id
-	p_env_event$=event$
-	p_env_info$=info$
+Function ParseEnv(class=0,id=0,event$="",info$="")
+	pEnvClass=class
+	pEnvID=id
+	pEnvEvent$=event$
+	pEnvInfo$=info$
 End Function
 
 ;### Set Parse Cache and Environment by Script Source
-Function set_parsecache(class,id,event$="",info$="")
+Function SetParsecache(class,id,event$="",info$="")
 	;Scripts
-	For Tx.Tx=Each Tx
-		If Tx\mode=0 Then
-			If Tx\parent_class=class Then
-				If Tx\parent_id=id Then
+	For tx.TX=Each TX
+		If tx\mode=0 Then
+			If tx\parentClass=class Then
+				If tx\parentID=id Then
 					;Event Check
 					If event$<>"" Then
-						If Instr(Tx\key$,Chr$(166)+event$)=0 Then Return 0
+						If Instr(tx\key$,Chr$(166)+event$)=0 Then Return 0
 					EndIf
 					;Add Parse Task
-					Tpt.Tpt=New Tpt
-					Tpt\class=class
-					Tpt\id=id
-					Tpt\event$=event$
-					Tpt\info$=info$
-					Tpt\script$=Tx\value$
+					tPt.TPt=New TPt
+					tPt\class=class
+					tPt\id=id
+					tPt\event$=event$
+					tPt\info$=info$
+					tPt\script$=tx\value$
 					;K!
 					Return 1
 				EndIf
@@ -85,14 +85,14 @@ Function set_parsecache(class,id,event$="",info$="")
 	;Global Script
 	If class=0 Then
 		If id=0 Then
-			If Instr(map_briefing_key$,Chr$(166)+event$) Then
+			If Instr(mapBriefingKey$,Chr$(166)+event$) Then
 				;Add Parse Task
-				Tpt.Tpt=New Tpt
-				Tpt\class=0
-				Tpt\id=0
-				Tpt\event$=event$
-				Tpt\info$=info$
-				Tpt\script$=map_briefing$
+				tPt.TPt=New TPt
+				tPt\class=0
+				tPt\id=0
+				tPt\event$=event$
+				tPt\info$=info$
+				tPt\script$=mapBriefing$
 			EndIf
 		EndIf
 	EndIf
@@ -101,101 +101,101 @@ Function set_parsecache(class,id,event$="",info$="")
 End Function
 
 ;### Parse an Global Event
-Function parse_globalevent(event$,info$="")
+Function ParseGlobalevent(event$,info$="")
 	;Game Script
-	If Instr(game_scriptk$,Chr$(166)+event$) Then
+	If Instr(gameScriptk$,Chr$(166)+event$) Then
 		;Add Parse Task
-		Tpt.Tpt=New Tpt
-		Tpt\class=-1
-		Tpt\id=0
-		Tpt\event$=event$
-		Tpt\info$=info$
-		Tpt\script$=game_script$
+		tPt.TPt=New TPt
+		tPt\class=-1
+		tPt\id=0
+		tPt\event$=event$
+		tPt\info$=info$
+		tPt\script$=gameScript$
 	EndIf
 	;Global Script
-	If Instr(map_briefing_key$,Chr$(166)+event$) Then
+	If Instr(mapBriefingKey$,Chr$(166)+event$) Then
 		;Add Parse Task
-		Tpt.Tpt=New Tpt
-		Tpt\class=0
-		Tpt\id=0
-		Tpt\event$=event$
-		Tpt\info$=info$
-		Tpt\script$=map_briefing$
+		tPt.TPt=New TPt
+		tPt\class=0
+		tPt\id=0
+		tPt\event$=event$
+		tPt\info$=info$
+		tPt\script$=mapBriefing$
 	EndIf
 	;Scripts
-	For Tx.Tx=Each Tx
-		If Tx\mode=0
-			If Instr(Tx\key$,Chr$(166)+event$) Then
+	For tx.TX=Each TX
+		If tx\mode=0
+			If Instr(tx\key$,Chr$(166)+event$) Then
 				;Add Parse Task
-				Tpt.Tpt=New Tpt
-				Tpt\class=Tx\parent_class
-				Tpt\id=Tx\parent_id
-				Tpt\event$=event$
-				Tpt\info$=info$
-				Tpt\script$=Tx\value$
+				tPt.TPt=New TPt
+				tPt\class=tx\parentClass
+				tPt\id=tx\parentID
+				tPt\event$=event$
+				tPt\info$=info$
+				tPt\script$=tx\value$
 			EndIf
 		EndIf
 	Next
 	;Object Definitions
-	For i=1 To Cobject_count
-		If Instr(Dobject_scriptk$(i),Chr$(166)+event$) Then
-			For Tobject.Tobject=Each Tobject
-				If Tobject\typ=i Then
+	For i=1 To cObjectCount
+		If Instr(dObjectScriptk$(i),Chr$(166)+event$) Then
+			For tObject.TObject=Each TObject
+				If tObject\typ=i Then
 					;Add Parse Task
-					Tpt.Tpt=New Tpt
-					Tpt\class=Cclass_object
-					Tpt\id=Tobject\id
-					Tpt\event$=event$
-					Tpt\info$=info$
-					Tpt\script$=Dobject_script$(i)
+					tPt.TPt=New TPt
+					tPt\class=CLASS_OBJECT
+					tPt\id=tObject\id
+					tPt\event$=event$
+					tPt\info$=info$
+					tPt\script$=dObjectScript$(i)
 				EndIf
 			Next
 		EndIf
 	Next
 	;Unit Definitions
-	For i=1 To Cunit_count
-		If Instr(Dunit_scriptk$(i),Chr$(166)+event$) Then
-			For Tunit.Tunit=Each Tunit
-				If Tunit\typ=i Then
+	For i=1 To cUnitCount
+		If Instr(dUnitScriptk$(i),Chr$(166)+event$) Then
+			For tUnit.TUnit=Each TUnit
+				If tUnit\typ=i Then
 					;Add Parse Task
-					Tpt.Tpt=New Tpt
-					Tpt\class=Cclass_unit
-					Tpt\id=Tunit\id
-					Tpt\event$=event$
-					Tpt\info$=info$
-					Tpt\script$=Dunit_script$(i)
+					tPt.TPt=New TPt
+					tPt\class=CLASS_UNIT
+					tPt\id=tUnit\id
+					tPt\event$=event$
+					tPt\info$=info$
+					tPt\script$=dUnitScript$(i)
 				EndIf
 			Next
 		EndIf
 	Next
 	;Item Definitions
-	For i=1 To Citem_count
-		If Instr(Ditem_scriptk$(i),Chr$(166)+event$) Then
-			For Titem.Titem=Each Titem
-				If Titem\typ=i Then
+	For i=1 To cItemCount
+		If Instr(dItemScriptk$(i),Chr$(166)+event$) Then
+			For tItem.TItem=Each TItem
+				If tItem\typ=i Then
 					;Add Parse Task
-					Tpt.Tpt=New Tpt
-					Tpt\class=Cclass_item
-					Tpt\id=Titem\id
-					Tpt\event$=event$
-					Tpt\info$=info$
-					Tpt\script$=Ditem_script$(i)
+					tPt.TPt=New TPt
+					tPt\class=CLASS_ITEM
+					tPt\id=tItem\id
+					tPt\event$=event$
+					tPt\info$=info$
+					tPt\script$=dItemScript$(i)
 				EndIf
 			Next
 		EndIf
 	Next
 	;Info Definitions
-	For i=1 To Cinfo_count
-		If Instr(Dinfo_scriptk$(i),Chr$(166)+event$) Then
-			For Tinfo.Tinfo=Each Tinfo
-				If Tinfo\typ=i Then
+	For i=1 To INFO_COUNT_MAX
+		If Instr(dInfoScriptk$(i),Chr$(166)+event$) Then
+			For tInfo.TInfo=Each TInfo
+				If tInfo\typ=i Then
 					;Add Parse Task
-					Tpt.Tpt=New Tpt
-					Tpt\class=Cclass_info
-					Tpt\id=Tinfo\id
-					Tpt\event$=event$
-					Tpt\info$=info$
-					Tpt\script$=Dinfo_script$(i)
+					tPt.TPt=New TPt
+					tPt\class=CLASS_INFO
+					tPt\id=tInfo\id
+					tPt\event$=event$
+					tPt\info$=info$
+					tPt\script$=dInfoScript$(i)
 				EndIf
 			Next
 		EndIf
@@ -204,67 +204,67 @@ End Function
 
 
 ;### Add a Parse Task
-Function parse_task(class,id,event$,info$,script$,result$="")
+Function ParseTask(class,id,event$,info$,script$,result$="")
 	;Add Parse Task
-	Tpt.Tpt=New Tpt
-	Tpt\class=class
-	Tpt\id=id
-	Tpt\event$=event$
-	Tpt\info$=info$
-	Tpt\script$=script$
-	Tpt\result$=result$
+	tPt.TPt=New TPt
+	tPt\class=class
+	tPt\id=id
+	tPt\event$=event$
+	tPt\info$=info$
+	tPt\script$=script$
+	tPt\result$=result$
 End Function
 
 
 ;### Parse All
-Function parse_all()
+Function ParseAll()
 	;Parse All Parse Tasks
-	For Tpt.Tpt=Each Tpt
-		If set_debug=1 Then con_add("PARSE: "+p_env_event$+ " @ "+p_env_class+","+p_env_id+" "+p_env_info$,Cbmpf_yellow)
-		p_env_class=Tpt\class
-		p_env_id=Tpt\id
-		p_env_event$=Tpt\event$
-		p_env_info$=Tpt\info$
-		loadstring_parsecache(Tpt\script$,Chr$(166))
-		p_env_result$=Tpt\result$
-		parse()
-		Delete Tpt
+	For tPt.TPt=Each TPt
+		If setDebug=1 Then ConAdd("PARSE: "+pEnvEvent$+ " @ "+pEnvClass+","+pEnvID+" "+pEnvInfo$,BMPF_YELLOW)
+		pEnvClass=tPt\class
+		pEnvID=tPt\id
+		pEnvEvent$=tPt\event$
+		pEnvInfo$=tPt\info$
+		LoadstringParsecache(tPt\script$,Chr$(166))
+		pEnvResult$=tPt\result$
+		Parse()
+		Delete tPt
 	Next
 	;Dump Vars (Locals for Kill Events)
-	If tmp_dumpvars=1 Then
-		For Tx.Tx=Each Tx
-			If Tx\mode=4 Then
-				If Tx\typ=1 Then
-					Delete Tx
+	If tmpDumpvars=1 Then
+		For tx.TX=Each TX
+			If tx\mode=4 Then
+				If tx\typ=1 Then
+					Delete tx
 				EndIf
 			EndIf
 		Next
-		tmp_dumpvars=0
+		tmpDumpvars=0
 	EndIf
 	;Dump Kill Cache
-	For Tpkill.Tpkill=Each Tpkill
-		FreeEntity Tpkill\h
-		Delete Tpkill
+	For tPkill.TPkill=Each TPkill
+		FreeEntity tPkill\h
+		Delete tPkill
 	Next
 End Function
 
 
 ;### Parse Selective
-Function parse_sel(class,id,event$)
+Function ParseSel(class,id,event$)
 	tasks=0
-	For Tpt.Tpt=Each Tpt
-		If Tpt\class=class Then
-			If Tpt\id=id Then
-				If Tpt\event$=event$ Then
-					p_env_class=Tpt\class
-					p_env_id=Tpt\id
-					p_env_event$=Tpt\event$
-					p_env_info$=Tpt\info$
-					loadstring_parsecache(Tpt\script$,Chr$(166))
-					p_env_result$=Tpt\result$
-					If set_debug=1 Then con_add("PARSE (OBJECT,EVENT): "+p_env_event$+ " @ "+p_env_class+","+p_env_id+" "+p_env_info$,Cbmpf_yellow)
-					parse()
-					Delete Tpt
+	For tPt.TPt=Each TPt
+		If tPt\class=class Then
+			If tPt\id=id Then
+				If tPt\event$=event$ Then
+					pEnvClass=tPt\class
+					pEnvID=tPt\id
+					pEnvEvent$=tPt\event$
+					pEnvInfo$=tPt\info$
+					LoadstringParsecache(tPt\script$,Chr$(166))
+					pEnvResult$=tPt\result$
+					If setDebug=1 Then ConAdd("PARSE (OBJECT,EVENT): "+pEnvEvent$+ " @ "+pEnvClass+","+pEnvID+" "+pEnvInfo$,BMPF_YELLOW)
+					Parse()
+					Delete tPt
 					tasks=tasks+1
 				EndIf
 			EndIf
@@ -275,54 +275,54 @@ End Function
 
 
 ;### Parse Selective Event
-Function parse_sel_event(event$,noskip=0)
-	For Tpt.Tpt=Each Tpt
-		If Tpt\event$=event$ Then
-			p_env_class=Tpt\class
-			p_env_id=Tpt\id
-			p_env_event$=Tpt\event$
-			p_env_info$=Tpt\info$
-			loadstring_parsecache(Tpt\script$,Chr$(166))
-			p_env_result$=Tpt\result$
-			If set_debug=1 Then con_add("PARSE (EVENT): "+p_env_event$+ " @ "+p_env_class+","+p_env_id+" "+p_env_info$,Cbmpf_yellow)
-			parse(noskip)
-			Delete Tpt
+Function ParseSelEvent(event$,noskip=0)
+	For tPt.TPt=Each TPt
+		If tPt\event$=event$ Then
+			pEnvClass=tPt\class
+			pEnvID=tPt\id
+			pEnvEvent$=tPt\event$
+			pEnvInfo$=tPt\info$
+			LoadstringParsecache(tPt\script$,Chr$(166))
+			pEnvResult$=tPt\result$
+			If setDebug=1 Then ConAdd("PARSE (EVENT): "+pEnvEvent$+ " @ "+pEnvClass+","+pEnvID+" "+pEnvInfo$,BMPF_YELLOW)
+			Parse(noskip)
+			Delete tPt
 		EndIf
 	Next
 End Function
 
 
 ;### Emulate Event
-Function parse_emuevent(class,id,event$,info$="")
+Function ParseEmuevent(class,id,event$,info$="")
 	;Definition
 	Select class
-		Case Cclass_object
-			If con_object(id) Then
-				If Instr(Dobject_scriptk$(TCobject\typ),Chr$(166)+event$) Then
-					parse_task(class,id,event$,info$,Dobject_script(TCobject\typ))
+		Case CLASS_OBJECT
+			If ConObject(id) Then
+				If Instr(dObjectScriptk$(tcObject\typ),Chr$(166)+event$) Then
+					ParseTask(class,id,event$,info$,dObjectScript(tcObject\typ))
 				EndIf
 			EndIf
-		Case Cclass_unit
-			If con_unit(id) Then
-				If Instr(Dunit_scriptk$(TCunit\typ),Chr$(166)+event$) Then
-					parse_task(class,id,event$,info$,Dunit_script(TCunit\typ))
+		Case CLASS_UNIT
+			If ConUnit(id) Then
+				If Instr(dUnitScriptk$(tcUnit\typ),Chr$(166)+event$) Then
+					ParseTask(class,id,event$,info$,dUnitScript(tcUnit\typ))
 				EndIf
 			EndIf
-		Case Cclass_item
-			If con_item(id) Then
-				If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+event$) Then
-					parse_task(class,id,event$,info$,Ditem_script(TCitem\typ))
+		Case CLASS_ITEM
+			If ConItem(id) Then
+				If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+event$) Then
+					ParseTask(class,id,event$,info$,dItemScript(tcItem\typ))
 				EndIf
 			EndIf
-		Case Cclass_info
-			If con_info(id) Then
-				If Instr(Dinfo_scriptk$(TCinfo\typ),Chr$(166)+event$) Then
-					parse_task(class,id,event$,info$,Dinfo_script(TCinfo\typ))
+		Case CLASS_INFO
+			If ConInfo(id) Then
+				If Instr(dInfoScriptk$(tcInfo\typ),Chr$(166)+event$) Then
+					ParseTask(class,id,event$,info$,dInfoScript(tcInfo\typ))
 				EndIf
 			EndIf
 	End Select
 	;Normal Scripts
-	set_parsecache(class,id,event$,info$)
+	SetParsecache(class,id,event$,info$)
 End Function
 
 
@@ -330,26 +330,26 @@ End Function
 
 
 ;### Extract Parameter
-Function param$(rawvar=0)
+Function Param$(rawvar=0)
 	Local i,s
 	Local start
 	Local brace
 	Local quote
 	
-	Local con_numerics=0
-	Local con_strings=0
-	Local con_dot=0
-	Local con_braces=0
+	Local conNumerics=0
+	Local conStrings=0
+	Local conDot=0
+	Local conBraces=0
 	
 	Local got=0
 	
-	If p_internal=0 Then
+	If pInternal=0 Then
 		
-		p_gotparam=0
+		pGotparam=0
 		
 		;Scan
-		For i=p_p To p_len
-			s=Asc(Mid(p_l$,i,1))
+		For i=pP To pLen
+			s=Asc(Mid(pL$,i,1))
 			
 			;Find Start
 			If start=0 Then
@@ -358,16 +358,16 @@ Function param$(rawvar=0)
 			
 			;Numerics
 			If s>47 And s<58 Then
-				con_numerics=con_numerics+1
+				conNumerics=conNumerics+1
 				
 			;Dot
 			ElseIf s=46 Then
-				con_dot=1
+				conDot=1
 			
 			;Quotes
 			ElseIf s=34 Then
 				quote=1-quote
-				con_strings=con_strings+1
+				conStrings=conStrings+1
 				If quote=0 Then
 					If brace=0 Then
 						got=1
@@ -379,7 +379,7 @@ Function param$(rawvar=0)
 			ElseIf s=40 Then
 				brace=brace+1
 			ElseIf s=41 Then
-				con_braces=con_braces+1
+				conBraces=conBraces+1
 				brace=brace-1
 				If brace<=0 Then
 					If quote=0 Then
@@ -414,8 +414,8 @@ Function param$(rawvar=0)
 		EndIf
 		
 		;Extract
-		txt$=Mid(p_l$,start,i-start+pend)
-		p_p=i+pend
+		txt$=Mid(pL$,start,i-start+pend)
+		pP=i+pend
 		
 		;Remove @
 		If Left(txt$,1)="@" Then txt$=Mid(txt$,2,-1)
@@ -426,41 +426,41 @@ Function param$(rawvar=0)
 		;Vars
 		If rawvar=0 Then
 			If Instr(txt$,"$")		
-				txt$=var_rep(txt$)
+				txt$=VarRep(txt$)
 			EndIf
 		Else
-			con_strings=1
+			conStrings=1
 		EndIf
 				
 		;Math
-		If con_strings=0 Then
-			If con_dot=0 Then
-				txt$=parse_math(txt$)
+		If conStrings=0 Then
+			If conDot=0 Then
+				txt$=ParseMath(txt$)
 			Else
-				If Len(txt$)>(con_numerics+1) Then
-					txt$=parse_math(txt$)
+				If Len(txt$)>(conNumerics+1) Then
+					txt$=ParseMath(txt$)
 				EndIf
 			EndIf
 		;Text?
 		Else
-			If con_braces>0 Then
-				txt$=parse_math(txt$)
+			If conBraces>0 Then
+				txt$=ParseMath(txt$)
 			Else
-				txt$=trimtext$(txt$)
+				txt$=Trimtext$(txt$)
 			EndIf
 		EndIf
 
 		;Return
-		p_gotparam=1
+		pGotparam=1
 		Return txt$
 		
 	;Internal
 	Else
 		
 		;Scan
-		Local l=Len(p_internaltxt$)
+		Local l=Len(pInternaltxt$)
 		For i=1 To l
-			s=Asc(Mid(p_internaltxt$,i,1))
+			s=Asc(Mid(pInternaltxt$,i,1))
 			
 			;Find Start
 			If start=0 Then
@@ -469,16 +469,16 @@ Function param$(rawvar=0)
 			
 			;Numerics
 			If s>47 And s<58 Then
-				con_numerics=con_numerics+1
+				conNumerics=conNumerics+1
 
 			;Dot
 			ElseIf s=46 Then
-				con_dot=1
+				conDot=1
 				
 			;Quotes
 			ElseIf s=34 Then
 				quote=1-quote
-				con_strings=con_strings+1
+				conStrings=conStrings+1
 				If quote=0 Then
 					If brace=0 Then
 						got=1
@@ -490,7 +490,7 @@ Function param$(rawvar=0)
 			ElseIf s=40 Then
 				brace=brace+1
 			ElseIf s=41 Then
-				con_braces=con_braces+1
+				conBraces=conBraces+1
 				brace=brace-1
 				If brace<=0 Then
 					If quote=0 Then
@@ -520,10 +520,10 @@ Function param$(rawvar=0)
 		EndIf
 		
 		;Extract
-		If p_internaltxt$="" Then
+		If pInternaltxt$="" Then
 			txt$=""
 		Else
-			txt$=Mid(p_internaltxt$,start,i-start+pend)
+			txt$=Mid(pInternaltxt$,start,i-start+pend)
 		EndIf
 		
 		;Remove @
@@ -537,32 +537,32 @@ Function param$(rawvar=0)
 		;Vars
 		If rawvar=0 Then
 			If Instr(txt$,"$")		
-				txt$=var_rep(txt$)
+				txt$=VarRep(txt$)
 			EndIf
 		Else
-			con_strings=1
+			conStrings=1
 		EndIf
 		
 		;Math
-		If con_strings=0 Then
-			If con_dot=0 Then
-				txt$=parse_math(txt$)
+		If conStrings=0 Then
+			If conDot=0 Then
+				txt$=ParseMath(txt$)
 			Else
-				If Len(txt$)>(con_numerics+1) Then
-					txt$=parse_math(txt$)
+				If Len(txt$)>(conNumerics+1) Then
+					txt$=ParseMath(txt$)
 				EndIf
 			EndIf
 		;Text?
 		Else
-			If con_braces>0 Then
-				txt$=parse_math(txt$)
+			If conBraces>0 Then
+				txt$=ParseMath(txt$)
 			Else
-				txt$=trimtext$(txt$)
+				txt$=Trimtext$(txt$)
 			EndIf
 		EndIf
 		
 		;Cut away
-		p_internaltxt$=Mid(p_internaltxt$,i+pend,-1)
+		pInternaltxt$=Mid(pInternaltxt$,i+pend,-1)
 		
 		;Return
 		Return txt$
@@ -572,23 +572,23 @@ End Function
 
 
 ;### Extract String Parameter
-Function params$()
+Function Params$()
 	Local i,s
 	Local start
 	Local brace
 	Local quote
 	
-	Local con_strings=0
+	Local conStrings=0
 	
 	Local got=0
 	
-	If p_internal=0 Then
+	If pInternal=0 Then
 		
-		p_gotparam=0
+		pGotparam=0
 		
 		;Scan
-		For i=p_p To p_len
-			s=Asc(Mid(p_l$,i,1))
+		For i=pP To pLen
+			s=Asc(Mid(pL$,i,1))
 			
 			;Find Start
 			If start=0 Then
@@ -598,7 +598,7 @@ Function params$()
 			;Quotes
 			If s=34 Then
 				quote=1-quote
-				con_strings=con_strings+1
+				conStrings=conStrings+1
 				If quote=0 Then
 					got=1
 					Exit
@@ -628,28 +628,28 @@ Function params$()
 		EndIf
 		
 		;Extract
-		txt$=Mid(p_l$,start,i-start+pend)
-		p_p=i+pend
+		txt$=Mid(pL$,start,i-start+pend)
+		pP=i+pend
 		
 		;Vars
 		If Instr(txt$,"$")		
-			txt$=var_rep(txt$)
+			txt$=VarRep(txt$)
 		EndIf
 		
 		;Text
-		txt$=trimtext$(txt$)
+		txt$=Trimtext$(txt$)
 		
 		;Return
-		p_gotparam=1
+		pGotparam=1
 		Return txt$
 		
 	;Internal
 	Else
 		
 		;Scan
-		Local l=Len(p_internaltxt$)
+		Local l=Len(pInternaltxt$)
 		For i=1 To l
-			s=Asc(Mid(p_internaltxt$,i,1))
+			s=Asc(Mid(pInternaltxt$,i,1))
 			
 			;Find Start
 			If start=0 Then
@@ -659,7 +659,7 @@ Function params$()
 			;Quotes
 			If s=34 Then
 				quote=1-quote
-				con_strings=con_strings+1
+				conStrings=conStrings+1
 				If quote=0 Then
 					got=1
 					Exit
@@ -688,18 +688,18 @@ Function params$()
 		EndIf
 		
 		;Extract
-		txt$=Mid(p_internaltxt$,start,i-start+pend)
+		txt$=Mid(pInternaltxt$,start,i-start+pend)
 		
 		;Vars
 		If Instr(txt$,"$")		
-			txt$=var_rep(txt$)
+			txt$=VarRep(txt$)
 		EndIf
 
 		;Text
-		txt$=trimtext$(txt$)
+		txt$=Trimtext$(txt$)
 
 		;Cut away
-		p_internaltxt$=Mid(p_internaltxt$,i+pend,-1)
+		pInternaltxt$=Mid(pInternaltxt$,i+pend,-1)
 		
 		;Return
 		Return txt$
@@ -718,27 +718,27 @@ End Function
 
 
 ;### Find and Jump to Brace (Mode Search for: 0 - opening&closing, 1 - opening, 2 - closing)
-Function parse_brace(mode=0,direct=1,matching=1)
+Function ParseBrace(mode=0,direct=1,matching=1)
 	Local s
 	Local tl,tp
-	Local temp_p_p=p_p
-	Local temp_p_len=p_len
+	Local tempPP=pP
+	Local tempPLen=pLen
 	Local comment=0,instring=0
 	Local level=1
-	For tl=p_pl To p_lines-1
-		temp_p_len=Len(Dpc$(tl))
-		For tp=temp_p_p To temp_p_len
+	For tl=pPl To pLines-1
+		tempPLen=Len(dPc$(tl))
+		For tp=tempPP To tempPLen
 		
-			s=Asc(Mid(Dpc$(tl),tp,1))
+			s=Asc(Mid(dPc$(tl),tp,1))
 			
 			;Strings / Comments
 			If s=34 And comment=0 Then instring=1-instring		;Ignore Strings
 			If instring=0 Then
-				If (Mid(Dpc$(tl),tp,2))="//" Then Exit			;Skip everything after //
+				If (Mid(dPc$(tl),tp,2))="//" Then Exit			;Skip everything after //
 				If comment=0 Then
-					If (Mid(Dpc$(tl),tp,2))="/*" Then comment=1	;Start Comment
+					If (Mid(dPc$(tl),tp,2))="/*" Then comment=1	;Start Comment
 				Else
-					If (Mid(Dpc$(tl),tp,2))="*/" Then comment=0	;End Comment
+					If (Mid(dPc$(tl),tp,2))="*/" Then comment=0	;End Comment
 				EndIf
 			EndIf
 			
@@ -754,14 +754,14 @@ Function parse_brace(mode=0,direct=1,matching=1)
 				If s=123 Then
 					If mode<2 Then
 						;DebugLog "*{ BRACE @ "+tl+"|"+tp
-						parse_setl(tl):p_p=tp:Return 1
+						ParseSetl(tl):pP=tp:Return 1
 					EndIf
 				;Closing Brace - Jump & Return 2
 				ElseIf s=125 Then
 					If mode=0 Or mode=2 Then
 						If ((matching=1 And level=0) Or matching=0) Then
 							;DebugLog "*} BRACE @ "+tl+"|"+tp
-							parse_setl(tl):p_p=tp:Return 2
+							ParseSetl(tl):pP=tp:Return 2
 						EndIf
 					EndIf
 				EndIf
@@ -773,11 +773,11 @@ Function parse_brace(mode=0,direct=1,matching=1)
 					If s<>9 Then
 						If comment=0 Then
 							If mode=0 Then
-								parse_error("expect","'{' or '}'")
+								ParseError("expect","'{' or '}'")
 							ElseIf mode=1 Then
-								parse_error("expect","'{'")
+								ParseError("expect","'{'")
 							ElseIf mode=2 Then
-								parse_error("expect","'}'")
+								ParseError("expect","'}'")
 							EndIf
 						EndIf
 					EndIf
@@ -792,10 +792,10 @@ End Function
 
 
 ;### Skip Spaces in Line, Return 0 if there is nothing beside spaces
-Function parse_skipspace()
+Function ParseSkipspace()
 	Local s
-	For p_p=p_p To p_len
-		s=Asc(Mid(p_l$,p_p,1))
+	For pP=pP To pLen
+		s=Asc(Mid(pL$,pP,1))
 		If s<>32 Then
 			If s<>9 Then
 				Return 1
@@ -806,31 +806,31 @@ Function parse_skipspace()
 End Function
 
 ;### Extract Command at current String Position
-Function parse_com()
+Function ParseCom()
 	Local s
-	Local start=p_p
+	Local start=pP
 	Local endc=0
-	p_com$=""
-	For p_p=p_p To p_len
-		s=Asc(Mid(p_l$,p_p,1))
+	pCom$=""
+	For pP=pP To pLen
+		s=Asc(Mid(pL$,pP,1))
 		
 		;End at Position that is not A-Z,a-z,0-9,_
-		If s<48 Then endc=p_p
-		If s>57 And s<65 Then endc=p_p
-		If s>90 And s<95 Then endc=p_p
-		If s=96 Then endc=p_p
-		If s>122 Then endc=p_p
+		If s<48 Then endc=pP
+		If s>57 And s<65 Then endc=pP
+		If s>90 And s<95 Then endc=pP
+		If s=96 Then endc=pP
+		If s>122 Then endc=pP
 		
 		If endc<>0 Then
-			If s=36 Then p_com$="$":Return 1
-			If s=64 Then p_com$="@":Return 1
+			If s=36 Then pCom$="$":Return 1
+			If s=64 Then pCom$="@":Return 1
 			Exit
 		EndIf
 	Next
 	
-	If endc=0 Then endc=p_p
+	If endc=0 Then endc=pP
 	If (endc)-start>0 Then
-		p_com$=Lower(Mid(p_l$,start,(endc)-start))
+		pCom$=Lower(Mid(pL$,start,(endc)-start))
 		Return 1
 	Else
 		Return 0
@@ -839,7 +839,7 @@ End Function
 
 
 ;### Parse Find End of Expression Part
-Function parse_end(txt$,pos)
+Function ParseEnd(txt$,pos)
 	Local i,s,l
 	l=Len(txt$)
 	For i=pos To l
@@ -857,10 +857,10 @@ Function parse_end(txt$,pos)
 End Function
 
 ;### Parameter (1) or Semikolon (0)
-Function parse_param()
+Function ParseParam()
 	Local s,i
-	For i=p_p To p_len
-		s=Asc(Mid(p_l$,i,1))
+	For i=pP To pLen
+		s=Asc(Mid(pL$,i,1))
 		If s<>32 Then
 			;Semikolon
 			If s=59 Then Return 0
@@ -873,54 +873,54 @@ End Function
 
 
 ;### Find and Jump to Semikolon
-Function parse_semi(error=1)
-	Local semitxt$=Mid(p_l$,p_p,-1)
+Function ParseSemi(error=1)
+	Local semitxt$=Mid(pL$,pP,-1)
 	Local s,i
-	For i=p_p To p_len
-		s=Asc(Mid(p_l$,i,1))
+	For i=pP To pLen
+		s=Asc(Mid(pL$,i,1))
 		If s<>32 Then
 			;Semikolon
-			If s=59 Then p_p=i+1:Return 1
+			If s=59 Then pP=i+1:Return 1
 			;Other
 			Exit
 		EndIf
 	Next
-	If error=1 Then parse_error("expect","semicolon")
+	If error=1 Then ParseError("expect","semicolon")
 	Return 0
 End Function
 
 
 ;### Find and Jump to Comma
-Function parse_comma(error=1)
+Function ParseComma(error=1)
 	Local s,i
 	
-	If p_internal=0 Then
+	If pInternal=0 Then
 	
-		For i=p_p To p_len
-			s=Asc(Mid(p_l$,i,1))
+		For i=pP To pLen
+			s=Asc(Mid(pL$,i,1))
 			If s<>32 Then
 				;Comma (Return 1)
-				If s=44 Then p_p=i+1:Return 1
+				If s=44 Then pP=i+1:Return 1
 				;Other
 				If error=1 Then Exit
 			EndIf
 		Next
 		;Nothing
-		If error=1 Then parse_error("expect","parameter resp. ','")
+		If error=1 Then ParseError("expect","parameter resp. ','")
 		Return 0
 		
 	Else
 		
 		;DebugLog "PARSE COMMA INTERNAL ("+error+") -> "+p_internaltxt$+" ("+p_com$+")"
 		
-		l=Len(p_internaltxt$)
+		l=Len(pInternaltxt$)
 		For i=1 To l
-			s=Asc(Mid(p_internaltxt$,i,1))
+			s=Asc(Mid(pInternaltxt$,i,1))
 			If s<>32 Then
 				;Comma (Return 1)
 				If s=44 Then
 					;Cut off
-					p_internaltxt$=Mid(p_internaltxt$,i+1,-1)
+					pInternaltxt$=Mid(pInternaltxt$,i+1,-1)
 					Return 1
 				EndIf
 				;Other
@@ -933,7 +933,7 @@ Function parse_comma(error=1)
 			EndIf
 		Next
 		;Nothing
-		If error=1 Then parse_error("expect","parameter resp. ','")
+		If error=1 Then ParseError("expect","parameter resp. ','")
 		Return 0
 	
 	EndIf
@@ -942,84 +942,84 @@ End Function
 
 
 ;### Find and Jump to Param/Semikolon
-Function parse_comsemi(error=1)
+Function ParseComsemi(error=1)
 	Local s
-	For p_p=p_p To p_len
-		s=Asc(Mid(p_l$,p_p,1))
+	For pP=pP To pLen
+		s=Asc(Mid(pL$,pP,1))
 		;Comma (Return 1)
-		If s=44 Then p_p=p_p+1:Return 1
+		If s=44 Then pP=pP+1:Return 1
 		;Semikolon (Return 2)
-		If s=59 Then p_p=p_p+1:Return 2
+		If s=59 Then pP=pP+1:Return 2
 	Next
 	;Nothing
-	If error Then parse_error("expect","parameter or semicolon")
+	If error Then ParseError("expect","parameter or semicolon")
 	Return 0
 End Function
 
 ;### Parser Set Jump Point
-Function parse_setjp(l,pos,level,typ$,name$)
-	Tpj.Tpj=New Tpj
-	Tpj\l=l
-	Tpj\pos=pos
-	Tpj\level=level
-	Tpj\typ$=typ$
-	Tpj\name$=name$
+Function ParseSetjp(l,pos,level,typ$,name$)
+	tPj.TPj=New TPj
+	tPj\l=l
+	tPj\pos=pos
+	tPj\level=level
+	tPj\typ$=typ$
+	tPj\name$=name$
 End Function
 
 ;### Parser Free Last Jump Point
-Function parse_freelastjp()
-	lastpj.Tpj=Last Tpj
+Function ParseFreelastjp()
+	lastpj.TPj=Last TPj
 	Delete lastpj
 End Function
 
 ;### Parse Set Line
-Function parse_setl(l)
-	p_pl=l					;Line
-	p_l$=Dpc$(p_pl)			;Line Text
-	p_len=Len(p_l$)			;Line Length
+Function ParseSetl(l)
+	pPl=l					;Line
+	pL$=dPc$(pPl)			;Line Text
+	pLen=Len(pL$)			;Line Length
 End Function
 
 
 ;### Get Bool of last Condition JP
-Function parse_getjpbool(level)
+Function ParseGetjpbool(level)
 	Local bool=-1
-	For Tpj.Tpj=Each Tpj
+	For tPj.TPj=Each TPj
 		;DebugLog "* Level: "+Tpj\level+" Typ: "+Tpj\typ$+" - Scanlevel: "+level
-		If Tpj\level=level Then
-			If Tpj\typ$="if" Or Tpj\typ$="elseif" Then
-				bool=Int(Tpj\name$)
+		If tPj\level=level Then
+			If tPj\typ$="if" Or tPj\typ$="elseif" Then
+				bool=Int(tPj\name$)
 			EndIf
 		EndIf
 	Next
-	If bool=-1 Then parse_error("else")
+	If bool=-1 Then ParseError("else")
 	Return bool
 End Function
 
 
 ;### Get Class out of String
-Function parse_getclass(txt$,mode=1)
+Function ParseGetclass(txt$,mode=1)
 	Select txt$
-		Case "object",Cclass_object Return Cclass_object
-		Case "unit",Cclass_unit Return Cclass_unit
-		Case "item",Cclass_item Return Cclass_item
-		Case "info",Cclass_info Return Cclass_info
-		Case "state",Cclass_state Return Cclass_state
+		Case "object",CLASS_OBJECT Return CLASS_OBJECT
+		Case "unit",CLASS_UNIT Return CLASS_UNIT
+		Case "item",CLASS_ITEM Return CLASS_ITEM
+		Case "info",CLASS_INFO Return CLASS_INFO
+		Case "state",CLASS_STATE Return CLASS_STATE
 	End Select
 	If mode=1 Then
 		If txt$="self" Or txt$="-1" Then Return -1
 	EndIf
-	If mode=0 Then parse_error("class",txt$)
+	If mode=0 Then ParseError("class",txt$)
 End Function
 
 
 ;### Get Class Text
-Function parse_getclasstxt$(class)
+Function ParseGetclasstxt$(class)
 	Select class
-		Case Cclass_object Return "object"
-		Case Cclass_unit Return "unit"
-		Case Cclass_item Return "item"
-		Case Cclass_info Return "info"
-		Case Cclass_state Return "state"
+		Case CLASS_OBJECT Return "object"
+		Case CLASS_UNIT Return "unit"
+		Case CLASS_ITEM Return "item"
+		Case CLASS_INFO Return "info"
+		Case CLASS_STATE Return "state"
 		Case -1 Return "self"
 		Default Return "unknown class"
 	End Select
@@ -1027,84 +1027,84 @@ End Function
 
 
 ;### Get State out of String
-Function parse_getstate(txt$)
+Function ParseGetState(txt$)
 	Select txt$
-		Case "bleeding",Cstate_bleeding Return Cstate_bleeding
-		Case "intoxication",Cstate_intoxication Return Cstate_intoxication
-		Case "pus",Cstate_pus Return Cstate_pus
-		Case "fire",Cstate_fire Return Cstate_fire
-		Case "eternalfire","eternal fire",Cstate_eternalfire Return Cstate_eternalfire
-		Case "frostbite",Cstate_frostbite Return Cstate_frostbite
-		Case "fracture",Cstate_fracture Return Cstate_fracture
-		Case "electroshock",Cstate_electroshock Return Cstate_electroshock
-		Case "bloodrush",Cstate_bloodrush Return Cstate_bloodrush
-		Case "dizzy",Cstate_dizzy Return Cstate_dizzy
-		Case "wet",Cstate_wet Return Cstate_wet
-		Case "fuddle",Cstate_fuddle Return Cstate_fuddle
+		Case "bleeding",STATE_BLEEDING Return STATE_BLEEDING
+		Case "intoxication",STATE_INTOXICATION Return STATE_INTOXICATION
+		Case "pus",STATE_PUS Return STATE_PUS
+		Case "fire",STATE_FIRE Return STATE_FIRE
+		Case "eternalfire","eternal fire",STATE_ETERNALFIRE Return STATE_ETERNALFIRE
+		Case "frostbite",STATE_FROSTBITE Return STATE_FROSTBITE
+		Case "fracture",STATE_FRACTURE Return STATE_FRACTURE
+		Case "electroshock",STATE_ELECTROSHOCK Return STATE_ELECTROSHOCK
+		Case "bloodrush",STATE_BLOODRUSH Return STATE_BLOODRUSH
+		Case "dizzy",STATE_DIZZY Return STATE_DIZZY
+		Case "wet",STATE_WET Return STATE_WET
+		Case "fuddle",STATE_FUDDLE Return STATE_FUDDLE
 		
-		Case "healing",Cstate_healing Return Cstate_healing
-		Case "invulnerability","invulnerable",Cstate_invulnerability Return Cstate_invulnerability
-		Case "tame",Cstate_tame Return Cstate_tame
+		Case "healing",STATE_HEALING Return STATE_HEALING
+		Case "invulnerability","invulnerable",STATE_INVULNERABILITY Return STATE_INVULNERABILITY
+		Case "tame",STATE_TAME Return STATE_TAME
 		
-		Case "action",Cstate_action Return Cstate_action
-		Case "flare",Cstate_flare Return Cstate_flare
-		Case "smoke",Cstate_smoke Return Cstate_smoke
-		Case "light",Cstate_light Return Cstate_light
-		Case "particles",Cstate_particles Return Cstate_particles
+		Case "action",STATE_ACTION Return STATE_ACTION
+		Case "flare",STATE_FLARE Return STATE_FLARE
+		Case "smoke",STATE_SMOKE Return STATE_SMOKE
+		Case "light",STATE_LIGHT Return STATE_LIGHT
+		Case "particles",STATE_PARTICLES Return STATE_PARTICLES
 
 		;Internal State Stuff
-		Case "physics",Cstate_phy Return Cstate_phy
-		Case "buildplace",Cstate_buildplace Return Cstate_buildplace
-		Case "link",Cstate_link Return Cstate_link
-		Case "ai_stick",Cstate_ai_stick Return Cstate_ai_stick
-		Case "speed","speedmod",Cstate_speedmod Return Cstate_speedmod
-		Case "ghost",Cstate_ghost Return Cstate_ghost
+		Case "physics",STATE_PHY Return STATE_PHY
+		Case "buildplace",STATE_BUILDPLACE Return STATE_BUILDPLACE
+		Case "link",STATE_LINK Return STATE_LINK
+		Case "ai_stick",STATE_AI_STICK Return STATE_AI_STICK
+		Case "speed","speedmod",STATE_SPEEDMOD Return STATE_SPEEDMOD
+		Case "ghost",STATE_GHOST Return STATE_GHOST
 		
 		Default
-			parse_error("state",txt$)
+			ParseError("state",txt$)
 			Return 0
 	End Select
 End Function
 
 
 ;### Get AI Signal
-Function parse_getaisignal(txt$)
+Function ParseGetaisignal(txt$)
 	Select txt$
-		Case "food","eat",ai_food Return ai_food
-		Case "attract","goto",ai_attract Return ai_attract
-		Case "distract","flee",ai_distract Return ai_distract
+		Case "food","eat",AI_FOOD Return AI_FOOD
+		Case "attract","goto",AI_ATTRACT Return AI_ATTRACT
+		Case "distract","flee",AI_DISTRACT Return AI_DISTRACT
 	
 		Default
-			parse_error("signal",txt$)
+			ParseError("signal",txt$)
 			Return 0
 	End Select
 End Function
 
 
 ;### Get AI Mode
-Function parse_getaimode(txt$)
+Function ParseGetaimode(txt$)
 	Select txt$
-		Case "food","eat" Return ai_getfood
-		Case "attract","goto" Return ai_movetarget
-		Case "distract","flee" Return ai_flee
-		Case "idle",ai_idle Return ai_idle
-		Case "move",ai_move Return ai_move
-		Case "movel",ai_movel Return ai_movel
-		Case "mover",ai_mover Return ai_mover
-		Case "turnl",ai_turnl Return ai_turnl
-		Case "turnr",ai_turnr Return ai_turnr
-		Case "return",ai_return Return ai_return
-		Case "sreturn",ai_return Return ai_sreturn
-		Case "hunt",ai_hunt Return ai_hunt
+		Case "food","eat" Return AI_GETFOOD
+		Case "attract","goto" Return AI_MOVETARGET
+		Case "distract","flee" Return AI_FLEE
+		Case "idle",AI_IDLE Return AI_IDLE
+		Case "move",AI_MOVE Return AI_MOVE
+		Case "movel",AI_MOVEL Return AI_MOVEL
+		Case "mover",AI_MOVER Return AI_MOVER
+		Case "turnl",AI_TURNL Return AI_TURNL
+		Case "turnr",AI_TURNR Return AI_TURNR
+		Case "return",AI_RETURN Return AI_RETURN
+		Case "sreturn",AI_RETURN Return AI_SRETURN
+		Case "hunt",AI_HUNT Return AI_HUNT
 		Default
-			parse_error("aimode",txt$)
+			ParseError("aimode",txt$)
 			Return 0
 	End Select	
 End Function
 
 
 ;### Is Int?
-Function parse_isint(txt$)
+Function ParseIsint(txt$)
 	Local l=Len(txt$)
 	Local s
 	For i=1 To l
@@ -1119,25 +1119,25 @@ End Function
 
 
 ;### Parse Kill Add
-Function parse_kill_add(class,id,model,spawntimer=0)
-	Tpkill.Tpkill=New Tpkill
-	Tpkill\class=class
-	Tpkill\id=id
-	Tpkill\h=model
-	Tpkill\spawntimer=spawntimer
+Function ParseKillAdd(class,id,model,spawntimer=0)
+	tPkill.TPkill=New TPkill
+	tPkill\class=class
+	tPkill\id=id
+	tPkill\h=model
+	tPkill\spawntimer=spawntimer
 End Function
 
 
 ;### Parse Kill Get
-Function parse_kill_get(class,id,value=0)
-	For Tpkill.Tpkill=Each Tpkill
-		If Tpkill\class=class Then
-			If Tpkill\id=id Then
+Function ParseKillGet(class,id,value=0)
+	For tPkill.TPkill=Each TPkill
+		If tPkill\class=class Then
+			If tPkill\id=id Then
 				Select value
 					;0 - Model
-					Case 0 Return Tpkill\h
+					Case 0 Return tPkill\h
 					;1 - Spawntimer
-					Case 1 Return Tpkill\spawntimer
+					Case 1 Return tPkill\spawntimer
 					;Default
 					Default Return 0
 				End Select
@@ -1149,19 +1149,19 @@ End Function
 
 
 ;### Load Script
-Function parse_loadscript$(file$,getstartl=1,startl$="")
+Function ParseLoadscript$(file$,getstartl=1,startl$="")
 	If Instr(file$,".")=0 Then Return file$
 	;con_add("loadscript "+file$)
 	stream=ReadFile(file$)
 	If stream=0 Then
-		If set_debug=1 Then con_add("ERROR: Unable to load external script '"+file$+"'",Cbmpf_red)
+		If setDebug=1 Then ConAdd("ERROR: Unable to load external script '"+file$+"'",BMPF_RED)
 		Return ""
 	EndIf
 	Local txt$=""
 	;Get Startline
 	If getstartl=1 Then
-		If parse_comma(0) Then							;Startline
-			startl$=params()
+		If ParseComma(0) Then							;Startline
+			startl$=Params()
 		EndIf
 	EndIf
 	;con_add("loadscript "+file$+" - startl: "+startl$)
@@ -1196,131 +1196,131 @@ End Function
 
 
 ;### Parse Error
-Function parse_error(id$,param$="")
+Function ParseError(id$,param$="")
 	;Error!
-	p_error=1
+	pError=1
 	
 	;Oppress?
-	If p_noerror>0 Then Return 0
+	If pNoerror>0 Then Return 0
 	
 	;Reset
-	Dim p_erd$(10)
+	Dim pErd$(10)
 
 	;Error Message
 	Select id$
 		Case "uk"
-			p_erd$(0)="'"+p_com$+"' is an unknown script command"
+			pErd$(0)="'"+pCom$+"' is an unknown script command"
 		Case "brackets"
-			p_erd$(0)="Mismatched brackets"
+			pErd$(0)="Mismatched brackets"
 		Case "wrongbrace"
-			p_erd$(0)="Opening brace '{' is not expected"
+			pErd$(0)="Opening brace '{' is not expected"
 		Case "expect"
-			p_erd$(0)="Expecting "+param$
+			pErd$(0)="Expecting "+param$
 		Case "var_name"
-			p_erd$(0)="'"+param$+"' is an invalid name for a variable!"
-			p_erd$(1)="You can use 'A-Z','a-z','0-9' And '_'"
+			pErd$(0)="'"+param$+"' is an invalid name for a variable!"
+			pErd$(1)="You can use 'A-Z','a-z','0-9' And '_'"
 		Case "zerodiv"
-			p_erd$(0)="Division by zero is not allowed "+param$
+			pErd$(0)="Division by zero is not allowed "+param$
 		Case "operators"
-			p_erd$(0)="Invalid term syntax: too many operators in '"+param$+"'"
+			pErd$(0)="Invalid term syntax: too many operators in '"+param$+"'"
 		Case "else"
-			p_erd$(0)="'else' or 'elseif' without matching 'if'"
+			pErd$(0)="'else' or 'elseif' without matching 'if'"
 		Case "class"
-			p_erd$(0)="'"+param$+"' is no valid class (object,unit,item,info,state[,self])"
+			pErd$(0)="'"+param$+"' is no valid class (object,unit,item,info,state[,self])"
 		Case "wrongclass"
-			p_erd$(0)="Class '"+param$+"' is not expected"
+			pErd$(0)="Class '"+param$+"' is not expected"
 		Case "model"
-			p_erd$(0)="'"+param$+"' command needs to be executed at a model (object,unit,item)"
+			pErd$(0)="'"+param$+"' command needs to be executed at a model (object,unit,item)"
 		Case "object"
-			p_erd$(0)="Object/Unit/Item/Info with ID '"+param$+"' does not exist"
+			pErd$(0)="Object/Unit/Item/Info with ID '"+param$+"' does not exist"
 		Case "infotype"
-			p_erd$(0)="Info of type '"+Dinfo_name$(Int(param$))+"' expected"
+			pErd$(0)="Info of type '"+dInfoName$(Int(param$))+"' expected"
 		Case "txtsource"
-			p_erd$(0)="'"+param$+"' is no valid text source"
-			p_erd$(1)="Use either an info id or a text file"
+			pErd$(0)="'"+param$+"' is no valid text source"
+			pErd$(1)="Use either an info id or a text file"
 		Case "typerange"
-			p_erd$(0)="Type '"+param$+"' is out of range"
+			pErd$(0)="Type '"+param$+"' is out of range"
 		Case "state"
-			p_erd$(0)="'"+param$+"' is no valid state"
+			pErd$(0)="'"+param$+"' is no valid state"
 		Case "signal"
-			p_erd$(0)="'"+param$+"' is no valid AI signal"
+			pErd$(0)="'"+param$+"' is no valid AI signal"
 		Case "aimode"
-			p_erd$(0)="'"+param$+"' is no valid AI mode"
+			pErd$(0)="'"+param$+"' is no valid AI mode"
 		Case "bwo"
-			p_erd$(0)="Expression '"+param$+"' begins with an unexpected operator!"
-			p_erd$(1)="Probably it is a part of a longer expression. Please set additional"
-			p_erd$(2)="brackets and/or use variables instead of functions."
+			pErd$(0)="Expression '"+param$+"' begins with an unexpected operator!"
+			pErd$(1)="Probably it is a part of a longer expression. Please set additional"
+			pErd$(2)="brackets and/or use variables instead of functions."
 		Case "alreadylooping"
-			p_erd$(0)="'loop' can not be used within a loop"
+			pErd$(0)="'loop' can not be used within a loop"
 		Case "looptype"
-			p_erd$(0)="'"+param$+"' is no valid loop type"
+			pErd$(0)="'"+param$+"' is no valid loop type"
 		Case "unexpected"
-			p_erd$(0)="Unexpected '"+param$+"'"
+			pErd$(0)="Unexpected '"+param$+"'"
 		Default
-			p_erd$(0)=id$
+			pErd$(0)=id$
 	End Select
 	
 	;Error Script & Location Details
-	p_erd$(5)="Script: "
-	Select p_env_class
+	pErd$(5)="Script: "
+	Select pEnvClass
 		Case -2
-			p_erd$(5)=p_erd$(5)+"Virtual Script (for object which has already been deleted)"
+			pErd$(5)=pErd$(5)+"Virtual Script (for object which has already been deleted)"
 		Case -1
-			p_erd$(5)=p_erd$(5)+"Game Script (game.inf)"
-		Case Cclass_global
-			p_erd$(5)=p_erd$(5)+"Global Map Script"
-		Case Cclass_object
-			If con_object(p_env_id) Then
-				p_erd$(5)=p_erd$(5)+"Object "+p_env_id+" ("+Dobject_name$(TCobject\typ)+" type "+TCobject\typ+")"
+			pErd$(5)=pErd$(5)+"Game Script (game.inf)"
+		Case CLASS_GLOBAL
+			pErd$(5)=pErd$(5)+"Global Map Script"
+		Case CLASS_OBJECT
+			If ConObject(pEnvID) Then
+				pErd$(5)=pErd$(5)+"Object "+pEnvID+" ("+dObjectName$(tcObject\typ)+" type "+tcObject\typ+")"
 			Else
-				p_erd$(5)=p_erd$(5)+"Object "+p_env_id+" (DOES NOT EXIST!)"
+				pErd$(5)=pErd$(5)+"Object "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
-		Case Cclass_unit
-			If con_unit(p_env_id) Then
-				p_erd$(5)=p_erd$(5)+"Unit "+p_env_id+" ("+Dunit_name$(TCunit\typ)+" type "+TCunit\typ+")"
+		Case CLASS_UNIT
+			If ConUnit(pEnvID) Then
+				pErd$(5)=pErd$(5)+"Unit "+pEnvID+" ("+dUnitName$(tcUnit\typ)+" type "+tcUnit\typ+")"
 			Else
-				p_erd$(5)=p_erd$(5)+"Unit "+p_env_id+" (DOES NOT EXIST!)"
+				pErd$(5)=pErd$(5)+"Unit "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
-		Case Cclass_item
-			If con_item(p_env_id) Then
-				p_erd$(5)=p_erd$(5)+"Item "+p_env_id+" ("+Ditem_name$(TCitem\typ)+" type "+TCitem\typ+")"
+		Case CLASS_ITEM
+			If ConItem(pEnvID) Then
+				pErd$(5)=pErd$(5)+"Item "+pEnvID+" ("+dItemName$(tcItem\typ)+" type "+tcItem\typ+")"
 			Else
-				p_erd$(5)=p_erd$(5)+"Item "+p_env_id+" (DOES NOT EXIST!)"
+				pErd$(5)=pErd$(5)+"Item "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
-		Case Cclass_info
-			If con_info(p_env_id) Then
-				p_erd$(5)=p_erd$(5)+"Info "+p_env_id+" ("+Dinfo_name$(TCinfo\typ)+" type "+TCinfo\typ+")"
+		Case CLASS_INFO
+			If ConInfo(pEnvID) Then
+				pErd$(5)=pErd$(5)+"Info "+pEnvID+" ("+dInfoName$(tcInfo\typ)+" type "+tcInfo\typ+")"
 			Else
-				p_erd$(5)=p_erd$(5)+"Info "+p_env_id+" (DOES NOT EXIST!)"
+				pErd$(5)=pErd$(5)+"Info "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
-		Case Cclass_state
-			If con_object(p_env_id) Then
-				p_erd$(5)=p_erd$(5)+"State "+p_env_id+" ("+Dstate_name$(TCstate\typ)+" type "+TCstate\typ+")"
+		Case CLASS_STATE
+			If ConObject(pEnvID) Then
+				pErd$(5)=pErd$(5)+"State "+pEnvID+" ("+dStateName$(tcState\typ)+" type "+tcState\typ+")"
 			Else
-				p_erd$(5)=p_erd$(5)+"State "+p_env_id+" (DOES NOT EXIST!)"
+				pErd$(5)=pErd$(5)+"State "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
 		Default
-			p_erd$(5)=p_erd$(5)+"UNKNOWN SCRIPT ("+p_env_class+", "+p_env_id+")"
+			pErd$(5)=pErd$(5)+"UNKNOWN SCRIPT ("+pEnvClass+", "+pEnvID+")"
 	End Select
-	If p_env_info$<>"" Then p_erd$(6)="Info: "+p_env_info$
-	If p_env_event$<>"" Then p_erd$(7)="Event: "+p_env_event$
-	p_erd$(8)="Row: "+(p_pl+1)
-	p_erd$(9)="Col: "+p_p
-	p_erd$(10)="Script: "+p_l$
+	If pEnvInfo$<>"" Then pErd$(6)="Info: "+pEnvInfo$
+	If pEnvEvent$<>"" Then pErd$(7)="Event: "+pEnvEvent$
+	pErd$(8)="Row: "+(pPl+1)
+	pErd$(9)="Col: "+pP
+	pErd$(10)="Script: "+pL$
 	
 	;Output
-	If set_debug=1 Then
-		sfx(sfx_fail)
-		con_open()
-		con_add()
-		con_add("SCRIPT ERROR:",Cbmpf_red)
+	If setDebug=1 Then
+		SFX(sfxFail)
+		ConOpen()
+		ConAdd()
+		ConAdd("SCRIPT ERROR:",BMPF_RED)
 		For i=0 To 10
-			If p_erd$(i)<>"" Then
-				con_add(p_erd$(i),Cbmpf_red)
+			If pErd$(i)<>"" Then
+				ConAdd(pErd$(i),BMPF_RED)
 			EndIf
 		Next
 	Else
-		con_add("SCRIPT ERROR: "+p_erd$(5)+" Row:"+(p_pl+1)+" Col:"+p_p+" ('debug' for details)",Cbmpf_red)
+		ConAdd("SCRIPT ERROR: "+pErd$(5)+" Row:"+(pPl+1)+" Col:"+pP+" ('debug' for details)",BMPF_RED)
 	EndIf
 	
 	;>>>>> DEBUG STOP
@@ -1329,47 +1329,47 @@ Function parse_error(id$,param$="")
 End Function
 
 
-Function parse_isevent(txt$)
+Function ParseIsevent(txt$)
 	If Instr(txt$,";") Then Return 0
 	Return 1
 End Function
 
 
-Function parse_classid()
-	tmp_gclass=0
-	tmp_gid=0
+Function ParseClassid()
+	tmpGclass=0
+	tmpGid=0
 	;Class
-	Local class$=param()
+	Local class$=Param()
 	Select class$
-		Case "object",Cclass_object tmp_gclass=Cclass_object
-		Case "unit",Cclass_unit tmp_gclass=Cclass_unit
-		Case "item",Cclass_item tmp_gclass=Cclass_item
-		Case "info",Cclass_info tmp_gclass=Cclass_info
-		Case "state",Cclass_state tmp_gclass=Cclass_state
-		Case "self" tmp_gclass=p_env_class : tmp_gid=p_env_id : Return
-		Case "player" tmp_gclass=Cclass_unit : tmp_gid=g_player : Return
+		Case "object",CLASS_OBJECT tmpGclass=CLASS_OBJECT
+		Case "unit",CLASS_UNIT tmpGclass=CLASS_UNIT
+		Case "item",CLASS_ITEM tmpGclass=CLASS_ITEM
+		Case "info",CLASS_INFO tmpGclass=CLASS_INFO
+		Case "state",CLASS_STATE tmpGclass=CLASS_STATE
+		Case "self" tmpGclass=pEnvClass : tmpGid=pEnvID : Return
+		Case "player" tmpGclass=CLASS_UNIT : tmpGid=gPlayer : Return
 	End Select
 	;ID
-	parse_comma(1)
-	tmp_gid=param()
+	ParseComma(1)
+	tmpGid=Param()
 	Return
 End Function
 
 
 ;Parse Setscript
-Function parse_editorsetscript(class,id)
+Function ParseEditorsetscript(class,id)
 	;Clear Parsecache
-	clear_parsecache()
+	ClearParsecache()
 	;Execute SetScript
-	If ed_setscript$<>"" Then
-		p_env_class=class
-		p_env_id=id
-		p_env_event$="edset"
-		p_env_info$="editor setscript"
-		loadstring_parsecache(ed_setscript$,Chr$(166))
-		parse(1)
+	If edSetscript$<>"" Then
+		pEnvClass=class
+		pEnvID=id
+		pEnvEvent$="edset"
+		pEnvInfo$="editor setscript"
+		LoadstringParsecache(edSetscript$,Chr$(166))
+		Parse(1)
 	EndIf
 	;Edset-Event
-	parse_emuevent(class,id,"edset","editor setscript")
-	parse_sel_event("edset",1)
+	ParseEmuevent(class,id,"edset","editor setscript")
+	ParseSelEvent("edset",1)
 End Function

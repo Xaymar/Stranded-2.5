@@ -5,61 +5,61 @@
 ;############################################ UNIT PATH
 
 ;Setup new Unit Path Controller
-Function up_setup(unit)
+Function UpSetup(unit)
 	;Delete old nodes/controller
-	For Tup.Tup=Each Tup
-		If Tup\unit=unit Then
-			Delete Tup
+	For tUp.TUp=Each TUp
+		If tUp\unit=unit Then
+			Delete tUp
 		EndIf
 	Next
 	;Create
-	Tup.Tup=New Tup
-	Tup\unit=unit
-	Tup\info=1
-	Tup\mode=0
+	tUp.TUp=New TUp
+	tUp\unit=unit
+	tUp\info=1
+	tUp\mode=0
 End Function
 
 
 ;Add Node
-Function up_addnode(unit,info)
+Function UpAddnode(unit,info)
 	;Count existing nodes
 	c=0
-	For Tup.Tup=Each Tup
-		If Tup\unit=unit Then
+	For tUp.TUp=Each TUp
+		If tUp\unit=unit Then
 			c=c+1
 		EndIf
 	Next
 	;Create
-	Tup.Tup=New Tup
-	Tup\unit=unit
-	Tup\info=info
-	Tup\mode=c
+	tUp.TUp=New TUp
+	tUp\unit=unit
+	tUp\info=info
+	tUp\mode=c
 	;Limit
 	If c>255 Then
-		If set_debug Then
-			con_add("ERROR: Unitpath nodes are limited to 256 per unit!",Cbmpf_red)
+		If setDebug Then
+			ConAdd("ERROR: Unitpath nodes are limited to 256 per unit!",BMPF_RED)
 		EndIf
-		Delete Tup
+		Delete tUp
 	EndIf
 	;con_add("unitpath add "+unit+" -> "+info)
 End Function
 
 
 ;Free Unitpath
-Function up_free(unit)
-	For Tup.Tup=Each Tup
-		If Tup\unit=unit Then
-			Delete Tup
+Function UpFree(unit)
+	For tUp.TUp=Each TUp
+		If tUp\unit=unit Then
+			Delete tUp
 		EndIf
 	Next
 End Function
 
 
 ;Unit has a Unitpath?
-Function up_controlled(unit)
-	For Tup.Tup=Each Tup
-		If Tup\unit=unit Then
-			If Tup\mode=0 Then
+Function UpControlled(unit)
+	For tUp.TUp=Each TUp
+		If tUp\unit=unit Then
+			If tUp\mode=0 Then
 				Return 1
 			EndIf
 		EndIf
@@ -69,19 +69,19 @@ End Function
 
 
 ;Unit Path Update
-Function up_update()
-	If g_unpaused=1 Then
+Function UpUpdate()
+	If gUnpaused=1 Then
 		;Go trough Unit Path Controllers
-		For Troot.Tup=Each Tup
-			If Troot\mode=0 Then
+		For tRoot.TUp=Each TUp
+			If tRoot\mode=0 Then
 				;Con Unit?
-				If con_unit(Troot\unit)
+				If ConUnit(tRoot\unit)
 				
 					;Find Node
 					found=0
-					For Tn.Tup=Each Tup
-						If Tn\unit=Troot\unit Then
-							If Tn\mode=Troot\info Then
+					For tn.TUp=Each TUp
+						If tn\unit=tRoot\unit Then
+							If tn\mode=tRoot\info Then
 								found=1
 								Exit
 							EndIf
@@ -92,91 +92,91 @@ Function up_update()
 					If found=1 Then
 					
 						;Con Info?
-						If con_info(Tn\info) Then
+						If ConInfo(tn\info) Then
 							
 							;Animation
-							ai_ani(ani_move)
-							TCunit\ai_mode=-1
-							TCunit\ai_duration=1000
-							TCunit\ai_timer=gt
+							AIAni(ANI_MOVE)
+							tcUnit\aiMode=-1
+							tcUnit\aiDuration=1000
+							tcUnit\aiTimer=gt
 							
 							;Cache
-							predist#=EntityDistance(TCunit\h,TCinfo\h)
-							If TCunit\states=1 Then
-								speed#=unit_speed#()*f
+							predist#=EntityDistance(tcUnit\h,tcInfo\h)
+							If tcUnit\states=1 Then
+								speed#=UnitSpeed#()*f
 							Else
-								speed#=Dunit_speed#(TCunit\typ)*f#
+								speed#=dUnitSpeed#(tcUnit\typ)*f#
 							EndIf
 							
 							If predist#>100. Then
-								angle#=DeltaYaw(TCunit\h,TCinfo\h)/5.
+								angle#=DeltaYaw(tcUnit\h,tcInfo\h)/5.
 							Else
-								angle#=DeltaYaw(TCunit\h,TCinfo\h)
+								angle#=DeltaYaw(tcUnit\h,tcInfo\h)
 							EndIf
 
 							
 							;Move to Info
-							Select Dunit_behaviour(TCunit\typ)
+							Select dUnitBehaviour(tcUnit\typ)
 								
 								;Watercraft
 								Case 501
-									RotateEntity TCunit\h,0,EntityYaw(TCunit\h)+angle#,0
-									MoveEntity TCunit\h,0,0,speed#
-									If e_tery(EntityX(TCunit\h),EntityZ(TCunit\h))>-1 Then
-										MoveEntity TCunit\h,0,0,-speed#
+									RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)+angle#,0
+									MoveEntity tcUnit\h,0,0,speed#
+									If ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))>-1 Then
+										MoveEntity tcUnit\h,0,0,-speed#
 									Else
-										If in_gt100go Then
-										p_add(EntityX(TCunit\h),1,EntityZ(TCunit\h),Cp_rwave,Rnd(10,20),Rnd(0.6,0.9))
+										If inGt100Go Then
+										PAdd(EntityX(tcUnit\h),1,EntityZ(tcUnit\h),P_RWAVE,Rnd(10,20),Rnd(0.6,0.9))
 									EndIf
 								EndIf
 									
 								;Normal Movement
 								Default
-									RotateEntity TCunit\h,0,EntityYaw(TCunit\h)+angle#,0
-									MoveEntity TCunit\h,0,0,speed#
+									RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)+angle#,0
+									MoveEntity tcUnit\h,0,0,speed#
 							
 							End Select
 							
 
 							;Info Node reached?
-							postdist#=EntityDistance(TCunit\h,TCinfo\h)
+							postdist#=EntityDistance(tcUnit\h,tcInfo\h)
 							If predist#<postdist# Then
-								If dist#(EntityX(TCunit\h),EntityZ(TCunit\h),EntityX(TCinfo\h),EntityZ(TCinfo\h))<(Dunit_speed#(TCunit\typ)*50.0) Then
+								If Dist#(EntityX(tcUnit\h),EntityZ(tcUnit\h),EntityX(tcInfo\h),EntityZ(tcInfo\h))<(dUnitSpeed#(tcUnit\typ)*50.0) Then
 									;Event @ Unit
-									If set_debug=1 Then con_add("unitpath "+Troot\unit+": reached node "+Troot\info+" @ info "+TCinfo\id,Cbmpf_green)
+									If setDebug=1 Then ConAdd("unitpath "+tRoot\unit+": reached node "+tRoot\info+" @ info "+tcInfo\id,BMPF_GREEN)
 									;con_add("reach node "+TCinfo\id+" predist: "+Int(predist#)+" postdist: "+Int(EntityDistance(TCunit\h,TCinfo\h)))
-									eventname$=zerofill(TCinfo\id,4)
-									set_parsecache(Cclass_unit,TCunit\id,"node"+eventname$)
-									If Instr(Dunit_scriptk$(TCunit\typ),Chr$(166)+"node"+eventname$) Then
-										parse_task(Cclass_unit,TCunit\id,"node"+eventname$,"reached by unit "+TCunit\id,Dunit_script(TCunit\typ))
-										parse_sel(Cclass_unit,TCunit\id,"node"+eventname$)
+									eventname$=Zerofill(tcInfo\id,4)
+									SetParsecache(CLASS_UNIT,tcUnit\id,"node"+eventname$)
+									If Instr(dUnitScriptk$(tcUnit\typ),Chr$(166)+"node"+eventname$) Then
+										ParseTask(CLASS_UNIT,tcUnit\id,"node"+eventname$,"reached by unit "+tcUnit\id,dUnitScript(tcUnit\typ))
+										ParseSel(CLASS_UNIT,tcUnit\id,"node"+eventname$)
 									EndIf
 									;Event @ Info Node
-									If TCinfo<>Null Then set_parsecache(Cclass_info,TCinfo\id,"reach")
+									If tcInfo<>Null Then SetParsecache(CLASS_INFO,tcInfo\id,"reach")
 									;Next Info Node!
-									If Troot<>Null Then Troot\info=Troot\info+1
+									If tRoot<>Null Then tRoot\info=tRoot\info+1
 									;Delete Info Node
-									If Tn<>Null Then Delete Tn
+									If tn<>Null Then Delete tn
 									;Undo Last Step
-									If TCunit<>Null Then
-										RotateEntity TCunit\h,0,EntityYaw(TCunit\h)-angle#,0
-										MoveEntity TCunit\h,0,0,-speed#							
-										ai_center()
+									If tcUnit<>Null Then
+										RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)-angle#,0
+										MoveEntity tcUnit\h,0,0,-speed#							
+										AICenter()
 									EndIf
 									
 									;End?
-									If TCunit<>Null Then
+									If tcUnit<>Null Then
 										c=0
-										For Tend.Tup=Each Tup
-											If Tend\unit=TCunit\id Then
+										For tEnd.TUp=Each TUp
+											If tEnd\unit=tcUnit\id Then
 												c=c+1
 											EndIf
 										Next
 										If c=1 Then
-											If set_debug=1 Then con_add("unitpath "+Troot\unit+": end (no more nodes found)",Cbmpf_red)
-											For Tend.Tup=Each Tup
-												If Tend\unit=TCunit\id Then
-													Delete Tend
+											If setDebug=1 Then ConAdd("unitpath "+tRoot\unit+": end (no more nodes found)",BMPF_RED)
+											For tEnd.TUp=Each TUp
+												If tEnd\unit=tcUnit\id Then
+													Delete tEnd
 												EndIf
 											Next
 										EndIf
@@ -186,26 +186,26 @@ Function up_update()
 							EndIf
 							
 						Else
-							If set_debug=1 Then con_add("unitpath "+Troot\unit+": skipping node "+Troot\info+" @ info "+Tn\info+" (info not found)",Cbmpf_red)
-							Troot\info=Troot\info+1
+							If setDebug=1 Then ConAdd("unitpath "+tRoot\unit+": skipping node "+tRoot\info+" @ info "+tn\info+" (info not found)",BMPF_RED)
+							tRoot\info=tRoot\info+1
 						EndIf
 					;Node not found -> delete Unit Path
 					Else
-						If set_debug=1 Then con_add("unitpath "+Troot\unit+": end (no more nodes found)",Cbmpf_red)
-						delid=Troot\unit
-						For Tdel.Tup=Each Tup
-							If Tdel\unit=delid Then
-								Delete Tdel
+						If setDebug=1 Then ConAdd("unitpath "+tRoot\unit+": end (no more nodes found)",BMPF_RED)
+						delid=tRoot\unit
+						For tDel.TUp=Each TUp
+							If tDel\unit=delid Then
+								Delete tDel
 							EndIf
 						Next	
 					EndIf
 				Else
 					;Unit does not exist -> delete Unit Path
-					If set_debug=1 Then con_add("unitpath "+Troot\unit+": End (units "+Troot\unit+" does Not exist)",Cbmpf_red)
-					delid=Troot\unit
-					For Tdel.Tup=Each Tup
-						If Tdel\unit=delid Then
-							Delete Tdel
+					If setDebug=1 Then ConAdd("unitpath "+tRoot\unit+": End (units "+tRoot\unit+" does Not exist)",BMPF_RED)
+					delid=tRoot\unit
+					For tDel.TUp=Each TUp
+						If tDel\unit=delid Then
+							Delete tDel
 						EndIf
 					Next
 				EndIf

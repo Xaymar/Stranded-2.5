@@ -6,64 +6,64 @@
 
 
 ;### Set Info
-Function set_info(id=-1,typ,x#,y#,z#)
+Function SetInfo(id=-1,typ,x#,y#,z#)
 	;Invalid typ? Cancel
-	If Len(Dinfo_name$(typ))=0 Then Return -1
+	If Len(dInfoName$(typ))=0 Then Return -1
 	
 	;Add at End
 	If id=-1 Then
-		info_serial=info_serial+1
-		id=info_serial
+		infoSerial=infoSerial+1
+		id=infoSerial
 	EndIf
 
 	;Create
-	Tinfo.Tinfo=New Tinfo
-	Tinfo\id=id
-	Tinfo\typ=typ	
+	tInfo.TInfo=New TInfo
+	tInfo\id=id
+	tInfo\typ=typ	
 	
 	;Adjust
-	If m_section=Csection_editor Then
-		Tinfo\h=CreateCube(sceneRoot)
-		ScaleEntity Tinfo\h,5,5,5
-		EntityBlend Tinfo\h,3
-		EntityColor Tinfo\h,0,255,0
-		EntityPickMode Tinfo\h,2,1
+	If mSection=SECTION_EDITOR Then
+		tInfo\h=CreateCube(sceneRoot)
+		ScaleEntity tInfo\h,5,5,5
+		EntityBlend tInfo\h,3
+		EntityColor tInfo\h,0,255,0
+		EntityPickMode tInfo\h,2,1
 	Else
-		Tinfo\h=CreatePivot(sceneRoot)
-		HideEntity Tinfo\h
+		tInfo\h=CreatePivot(sceneRoot)
+		HideEntity tInfo\h
 	EndIf
 	
 	;Sprite Info
 	If typ=5 Then
-		Tinfo\strings[0]=""				;Path
-		Tinfo\floats[0]=1.				;X Size
-		Tinfo\floats[1]=1.				;Y Size
-		Tinfo\ints[0]=255				;R
-		Tinfo\ints[1]=255				;G
-		Tinfo\ints[2]=255				;B
-		Tinfo\floats[2]=1.				;Alpha
-		Tinfo\strings[1]=0				;Blend
-		Tinfo\strings[2]=0				;Fix
+		tInfo\strings[0]=""				;Path
+		tInfo\floats[0]=1.				;X Size
+		tInfo\floats[1]=1.				;Y Size
+		tInfo\ints[0]=255				;R
+		tInfo\ints[1]=255				;G
+		tInfo\ints[2]=255				;B
+		tInfo\floats[2]=1.				;Alpha
+		tInfo\strings[1]=0				;Blend
+		tInfo\strings[2]=0				;Fix
 	EndIf
 		
 	;Position
-	PositionEntity Tinfo\h,x#,y#,z#
-	RegionRefreshInfo(Tinfo)
+	PositionEntity tInfo\h,x#,y#,z#
+	RegionRefreshInfo(tInfo)
 	
 	;Defvars
-	If tmp_loading=0 Then defvar_oncreate(Cclass_info,id,typ)
+	If tmpLoading=0 Then DefvarOncreate(CLASS_INFO,id,typ)
 	
 	;Okay
-	TCinfo.Tinfo=Tinfo
+	tcInfo.TInfo=tInfo
 End Function
 
 
 ;### Get Info ID by Handle
-Function get_info(searchhandle)
-	For Tinfo.Tinfo=Each Tinfo
-		If Tinfo\h=searchhandle Then 
-			TCinfo.Tinfo=Tinfo
-			Return Tinfo\id
+Function GetInfo(searchhandle)
+	For tInfo.TInfo=Each TInfo
+		If tInfo\h=searchhandle Then 
+			tcInfo.TInfo=tInfo
+			Return tInfo\id
 		EndIf
 	Next
 	Return -1
@@ -71,32 +71,32 @@ End Function
 
 
 ;### Set Info Container
-Function con_info(id)
-	For Tinfo.Tinfo=Each Tinfo
-		If Tinfo\id=id Then TCinfo.Tinfo=Tinfo:Return 1
+Function ConInfo(id)
+	For tInfo.TInfo=Each TInfo
+		If tInfo\id=id Then tcInfo.TInfo=tInfo:Return 1
 	Next
 	Return 0
 End Function
 
 
 ;### Free Info
-Function free_info(id)
-	For Tinfo.Tinfo=Each Tinfo	
-		If Tinfo\id=id Then
+Function FreeInfo(id)
+	For tInfo.TInfo=Each TInfo	
+		If tInfo\id=id Then
 			;Childs
-			free_childs(Cclass_info,id)
+			FreeChilds(CLASS_INFO,id)
 			;Delete
-			If Tinfo\h<>0 Then FreeEntity Tinfo\h
+			If tInfo\h<>0 Then FreeEntity tInfo\h
 			;Loudspeaker
-			If Tinfo\typ=47
-				If Tinfo\ints[0]<>0 Then FreeSound Tinfo\ints[0]
-				If Tinfo\ints[1]<>0 Then
-					StopChannel Tinfo\ints[1]
+			If tInfo\typ=47
+				If tInfo\ints[0]<>0 Then FreeSound tInfo\ints[0]
+				If tInfo\ints[1]<>0 Then
+					StopChannel tInfo\ints[1]
 				EndIf
 			EndIf
 			;Delete
-			RegionDetachInfo(Tinfo)
-			Delete Tinfo
+			RegionDetachInfo(tInfo)
+			Delete tInfo
 			;Ok
 			Return 1
 		EndIf
@@ -106,34 +106,34 @@ End Function
 
 
 ;### Draw Infos
-Function draw_info()
-	For Tinfo.Tinfo=Each Tinfo
+Function DrawInfo()
+	For tInfo.TInfo=Each TInfo
 		;In View
-		If EntityInView(Tinfo\h,cam) Then
-			dist=EntityDistance(Tinfo\h,cam)
+		If EntityInView(tInfo\h,cam) Then
+			dist=EntityDistance(tInfo\h,cam)
 			;Distance
 			If dist<1500 Then
 				;Icon
-				CameraProject(cam,EntityX(Tinfo\h),EntityY(Tinfo\h),EntityZ(Tinfo\h))
-				UiDrawImage gfx_icons,UiProjectedX()-16,UiProjectedY()-16,Dinfo_frame(Tinfo\typ)
-				If in_opt(0)=4 Then
+				CameraProject(cam,EntityX(tInfo\h),EntityY(tInfo\h),EntityZ(tInfo\h))
+				UIDrawImage gfxIcons,UIProjectedX()-16,UIProjectedY()-16,dInfoFrame(tInfo\typ)
+				If inOpt(0)=4 Then
 					;Details
 					If dist<1000 Then
 						;Text
-						bmpf_txt_c(UiProjectedX(),UiProjectedY()-30,"#"+Tinfo\id+" "+Dinfo_name$(Tinfo\typ),Cbmpf_tiny)
+						BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tInfo\id+" "+dInfoName$(tInfo\typ),BMPF_TINY)
 						;Special
-						Select Tinfo\typ
+						Select tInfo\typ
 							;Trigger Range
 							Case 10
-								editor_range(EntityX(Tinfo\h),EntityY(Tinfo\h),EntityZ(Tinfo\h),Tinfo\floats#[0])
+								EditorRange(EntityX(tInfo\h),EntityY(tInfo\h),EntityZ(tInfo\h),tInfo\floats#[0])
 							;Map Indication
 							Case 36
-								If Tinfo\ints[1]=1 Or in_cursor=1
-									UiDrawImage gfx_arrows,UiProjectedX(),UiProjectedY()+18,Tinfo\ints[0]
+								If tInfo\ints[1]=1 Or inCursor=1
+									UIDrawImage gfxArrows,UIProjectedX(),UIProjectedY()+18,tInfo\ints[0]
 								EndIf
 							;Areas
 							Case 41,42,43,44,45,46,47
-								editor_range(EntityX(Tinfo\h),EntityY(Tinfo\h),EntityZ(Tinfo\h),Tinfo\floats#[0])
+								EditorRange(EntityX(tInfo\h),EntityY(tInfo\h),EntityZ(tInfo\h),tInfo\floats#[0])
 						End Select
 					EndIf
 				EndIf
@@ -144,66 +144,66 @@ End Function
 
 
 ;### Update Info
-Function update_info()
+Function UpdateInfo()
 	Local c,t
-	Select TCinfo\typ
+	Select tcInfo\typ
 		;Trigger Range
 		Case 10
 			;Check Range Condition
-			If Int(TCinfo\floats[1])=1 Then
-				c=ha_inrange(TCinfo\h,TCinfo\floats#[0],TCinfo\ints[0],TCinfo\ints[1])
+			If Int(tcInfo\floats[1])=1 Then
+				c=HaInrange(tcInfo\h,tcInfo\floats#[0],tcInfo\ints[0],tcInfo\ints[1])
 				t=0
-				Select Int(TCinfo\floats[2])
-					Case 0 If c=TCinfo\ints[2] Then t=1			;=
-					Case 1 If c>TCinfo\ints[2] Then t=1			;>
-					Case 2 If c<TCinfo\ints[2] Then t=1			;<
-					Case 3 If c>=TCinfo\ints[2] Then t=1		;>=
-					Case 4 If c<=TCinfo\ints[2] Then t=1		;<=
-					Case 5 If c<>TCinfo\ints[2] Then t=1		;<>
+				Select Int(tcInfo\floats[2])
+					Case 0 If c=tcInfo\ints[2] Then t=1			;=
+					Case 1 If c>tcInfo\ints[2] Then t=1			;>
+					Case 2 If c<tcInfo\ints[2] Then t=1			;<
+					Case 3 If c>=tcInfo\ints[2] Then t=1		;>=
+					Case 4 If c<=tcInfo\ints[2] Then t=1		;<=
+					Case 5 If c<>tcInfo\ints[2] Then t=1		;<>
 				End Select
 				If t=1 Then
-					set_parsecache(Cclass_info,TCinfo\id,"trigger","triggered")
+					SetParsecache(CLASS_INFO,tcInfo\id,"trigger","triggered")
 				EndIf
 			EndIf
 		;Trigger Time
 		Case 11
 			;Check Time Condition
-			If Int(TCinfo\floats[1])=1 Then
-				Select TCinfo\ints[0]
+			If Int(tcInfo\floats[1])=1 Then
+				Select tcInfo\ints[0]
 					;Every X Seconds
 					Case 0
-						TCinfo\timer=TCinfo\timer+1
-						If TCinfo\timer>=TCinfo\ints[1] Then
-							TCinfo\timer=0
-							set_parsecache(Cclass_info,TCinfo\id,"trigger","triggered (every x seconds)")
+						tcInfo\timer=tcInfo\timer+1
+						If tcInfo\timer>=tcInfo\ints[1] Then
+							tcInfo\timer=0
+							SetParsecache(CLASS_INFO,tcInfo\id,"trigger","triggered (every x seconds)")
 						EndIf
 					;Every X Game Minutes
 					Case 1
-						If map_timeupdate Then
-							c=(map_day*24*60)+(map_hour*60)+map_minute
-							l=(map_lday*24*60)+(map_lhour*60)+map_lminute
-							TCinfo\timer=TCinfo\timer+(c-l)
-							If TCinfo\timer>=TCinfo\ints[1] Then
-								TCinfo\timer=0
-								set_parsecache(Cclass_info,TCinfo\id,"trigger","triggered (every x game minutes)")
+						If mapTimeupdate Then
+							c=(mapDay*24*60)+(mapHour*60)+mapMinute
+							l=(mapLday*24*60)+(mapLhour*60)+mapLminute
+							tcInfo\timer=tcInfo\timer+(c-l)
+							If tcInfo\timer>=tcInfo\ints[1] Then
+								tcInfo\timer=0
+								SetParsecache(CLASS_INFO,tcInfo\id,"trigger","triggered (every x game minutes)")
 							EndIf
 						EndIf
 					;At Special Gametime
 					Case 2
-						If map_timeupdate Then
-							If intime(TCinfo\ints[1],TCinfo\ints[2],Int(TCinfo\floats[0])) Then
+						If mapTimeupdate Then
+							If Intime(tcInfo\ints[1],tcInfo\ints[2],Int(tcInfo\floats[0])) Then
 								;Only triggered once - so deactivate!
-								TCinfo\floats[1]=0
-								info_vts()
+								tcInfo\floats[1]=0
+								InfoVts()
 								;Script
-								set_parsecache(Cclass_info,TCinfo\id,"trigger","triggered (at defined time)")
+								SetParsecache(CLASS_INFO,tcInfo\id,"trigger","triggered (at defined time)")
 							EndIf
 						EndIf
 					;Daily at defined Time
 					Case 3
-						If map_timeupdate Then
-							If indailytime(TCinfo\ints[1],TCinfo\ints[2]) Then
-								set_parsecache(Cclass_info,TCinfo\id,"trigger","triggered (daily at defined time)")
+						If mapTimeupdate Then
+							If Indailytime(tcInfo\ints[1],tcInfo\ints[2]) Then
+								SetParsecache(CLASS_INFO,tcInfo\id,"trigger","triggered (daily at defined time)")
 							EndIf
 						EndIf
 					;Sleep
@@ -214,67 +214,67 @@ Function update_info()
 		;Trigger Item Count
 		Case 12
 			;Check Count
-			If Int(TCinfo\floats[1])=1 Then
-				If TCinfo\ints[0]=0 Then
-					c=countstored_items(Cclass_unit,g_player,TCinfo\ints[2])
+			If Int(tcInfo\floats[1])=1 Then
+				If tcInfo\ints[0]=0 Then
+					c=CountstoredItems(CLASS_UNIT,gPlayer,tcInfo\ints[2])
 				Else
-					c=countstored_items(TCinfo\ints[0],TCinfo\ints[1],TCinfo\ints[2])
+					c=CountstoredItems(tcInfo\ints[0],tcInfo\ints[1],tcInfo\ints[2])
 				EndIf
 				;DebugLog "Itemcount "+c+" need to be "+Int(TCinfo\floats[0])
 				t=0
-				Select Int(TCinfo\floats[2])
-					Case 0 If c=Int(TCinfo\floats[0]) Then t=1
-					Case 1 If c>Int(TCinfo\floats[0]) Then t=1
-					Case 2 If c<Int(TCinfo\floats[0]) Then t=1
-					Case 3 If c>Int(TCinfo\floats[0]) Then t=1
-					Case 4 If c<Int(TCinfo\floats[0]) Then t=1
-					Case 5 If c<>Int(TCinfo\floats[0]) Then t=1
+				Select Int(tcInfo\floats[2])
+					Case 0 If c=Int(tcInfo\floats[0]) Then t=1
+					Case 1 If c>Int(tcInfo\floats[0]) Then t=1
+					Case 2 If c<Int(tcInfo\floats[0]) Then t=1
+					Case 3 If c>Int(tcInfo\floats[0]) Then t=1
+					Case 4 If c<Int(tcInfo\floats[0]) Then t=1
+					Case 5 If c<>Int(tcInfo\floats[0]) Then t=1
 				End Select
 				If t=1 Then
-					set_parsecache(Cclass_info,TCinfo\id,"trigger","triggered")
+					SetParsecache(CLASS_INFO,tcInfo\id,"trigger","triggered")
 				EndIf
 			EndIf
 		;Fishing Area
 		Case 43
 			;Spawn Bubbles
-			If (dist#(EntityX(TCinfo\h),EntityZ(TCinfo\h),EntityX(cam),EntityZ(cam))-TCinfo\floats[0])<500 Then
+			If (Dist#(EntityX(tcInfo\h),EntityZ(tcInfo\h),EntityX(cam),EntityZ(cam))-tcInfo\floats[0])<500 Then
 				dir=Rand(360)
-				dist#=Rnd(TCinfo\floats[0])
-				nx#=EntityX(TCinfo\h)+(Sin(dir)*dist#)
-				nz#=EntityZ(TCinfo\h)-(Cos(dir)*dist#)
-				p_add(nx#,1,nz#,Cp_rwave,Rnd(5,10),Rnd(0.9,1.5))
+				dist#=Rnd(tcInfo\floats[0])
+				nx#=EntityX(tcInfo\h)+(Sin(dir)*dist#)
+				nz#=EntityZ(tcInfo\h)-(Cos(dir)*dist#)
+				PAdd(nx#,1,nz#,P_RWAVE,Rnd(5,10),Rnd(0.9,1.5))
 				For x=0 To Rand(5,10)
 					dir=Rand(360)
-					dist#=Rnd(TCinfo\floats[0])
-					nx#=EntityX(TCinfo\h)+(Sin(dir)*dist#)
-					nz#=EntityZ(TCinfo\h)-(Cos(dir)*dist#)
-					p_add(nx#,-Rnd(5,50),nz#,10,Rnd(1,3))
+					dist#=Rnd(tcInfo\floats[0])
+					nx#=EntityX(tcInfo\h)+(Sin(dir)*dist#)
+					nz#=EntityZ(tcInfo\h)-(Cos(dir)*dist#)
+					PAdd(nx#,-Rnd(5,50),nz#,10,Rnd(1,3))
 				Next
 			EndIf
 		;AI Area
 		Case 46
 			;Attract / Distract
-			Select TCinfo\ints[0]
+			Select tcInfo\ints[0]
 				;0 - Attract
-				Case 0 ai_signal(Cclass_info,TCinfo\id,ai_attract,TCinfo\floats[0])
+				Case 0 AISignal(CLASS_INFO,tcInfo\id,AI_ATTRACT,tcInfo\floats[0])
 				;1 - Distract
-				Case 1ai_signal(Cclass_info,TCinfo\id,ai_distract,TCinfo\floats[0])
+				Case 1AISignal(CLASS_INFO,tcInfo\id,AI_DISTRACT,tcInfo\floats[0])
 			End Select
 		;Loudspeaker
 		Case 47
-			If TCinfo\ints[0]<>0 Then
+			If tcInfo\ints[0]<>0 Then
 				;Play Everywhere
-				If Int(TCinfo\floats[0])=0.0 Then
-					If TCinfo\ints[1]=0 Then TCinfo\ints[1]=sfx(TCinfo\ints[0])
+				If Int(tcInfo\floats[0])=0.0 Then
+					If tcInfo\ints[1]=0 Then tcInfo\ints[1]=SFX(tcInfo\ints[0])
 				;Play Local (3D from the info, silent from the range on, see SfxEmitRanged)
 				Else
-					dist#=EntityDistance(cam,TCinfo\h)
-					If dist#<=TCinfo\floats[0] Then
-						If TCinfo\ints[1]=0 Then TCinfo\ints[1]=SfxEmitRanged(TCinfo\ints[0],TCinfo\h,TCinfo\floats[0])
+					dist#=EntityDistance(cam,tcInfo\h)
+					If dist#<=tcInfo\floats[0] Then
+						If tcInfo\ints[1]=0 Then tcInfo\ints[1]=SFXEmitRanged(tcInfo\ints[0],tcInfo\h,tcInfo\floats[0])
 					Else
-						If TCinfo\ints[1]<>0 Then
-							StopChannel TCinfo\ints[1]
-							TCinfo\ints[1]=0
+						If tcInfo\ints[1]<>0 Then
+							StopChannel tcInfo\ints[1]
+							tcInfo\ints[1]=0
 						EndIf
 					EndIf
 				EndIf
@@ -284,42 +284,42 @@ End Function
 
 
 ;### Determine Serial Peak
-Function serialpeak_info()
+Function SerialpeakInfo()
 	Local peak=0
-	For Tinfo.Tinfo=Each Tinfo
-		If Tinfo\id>peak Then peak=Tinfo\id
+	For tInfo.TInfo=Each TInfo
+		If tInfo\id>peak Then peak=tInfo\id
 	Next
-	info_serial=peak
+	infoSerial=peak
 End Function
 
 
 ;### Vars to String
-Function info_vts()
-	TCinfo\vars$=TCinfo\ints[0]+Chr$(166)+TCinfo\ints[1]+Chr$(166)+TCinfo\ints[2]+Chr$(166)
-	TCinfo\vars$=TCinfo\vars$+TCinfo\floats#[0]+Chr$(166)+TCinfo\floats#[1]+Chr$(166)+TCinfo\floats#[2]+Chr$(166)
-	TCinfo\vars$=TCinfo\vars$+TCinfo\strings$[0]+Chr$(166)+TCinfo\strings$[1]+Chr$(166)+TCinfo\strings$[2]+Chr$(166)
+Function InfoVts()
+	tcInfo\vars$=tcInfo\ints[0]+Chr$(166)+tcInfo\ints[1]+Chr$(166)+tcInfo\ints[2]+Chr$(166)
+	tcInfo\vars$=tcInfo\vars$+tcInfo\floats#[0]+Chr$(166)+tcInfo\floats#[1]+Chr$(166)+tcInfo\floats#[2]+Chr$(166)
+	tcInfo\vars$=tcInfo\vars$+tcInfo\strings$[0]+Chr$(166)+tcInfo\strings$[1]+Chr$(166)+tcInfo\strings$[2]+Chr$(166)
 End Function
 
 ;### String to Vars
-Function info_stv()
-	split$(TCinfo\vars$, Chr$(166),8)
-	TCinfo\ints[0]=splits$(0)
-	TCinfo\ints[1]=splits$(1)
-	TCinfo\ints[2]=splits$(2)
-	TCinfo\floats#[0]=Float(splits$(3))
-	TCinfo\floats#[1]=Float(splits$(4))
-	TCinfo\floats#[2]=Float(splits$(5))
-	TCinfo\strings$[0]=splits$(6)
-	TCinfo\strings$[1]=splits$(7)
-	TCinfo\strings$[2]=splits$(8)
+Function InfoStv()
+	Split$(tcInfo\vars$, Chr$(166),8)
+	tcInfo\ints[0]=splits$(0)
+	tcInfo\ints[1]=splits$(1)
+	tcInfo\ints[2]=splits$(2)
+	tcInfo\floats#[0]=Float(splits$(3))
+	tcInfo\floats#[1]=Float(splits$(4))
+	tcInfo\floats#[2]=Float(splits$(5))
+	tcInfo\strings$[0]=splits$(6)
+	tcInfo\strings$[1]=splits$(7)
+	tcInfo\strings$[2]=splits$(8)
 End Function
 
 ;### Info Object in area of info typ
-Function info_area(typ,x#,z#)
-	For Tinfo.Tinfo=Each Tinfo
-		If Tinfo\typ=typ Then
+Function InfoArea(typ,x#,z#)
+	For tInfo.TInfo=Each TInfo
+		If tInfo\typ=typ Then
 			;Check
-			If (dist#(EntityX(Tinfo\h),EntityZ(Tinfo\h),x#,z#)-Tinfo\floats[0])<=0. Then
+			If (Dist#(EntityX(tInfo\h),EntityZ(tInfo\h),x#,z#)-tInfo\floats[0])<=0. Then
 				;Is in!
 				Return 1
 			EndIf
@@ -330,52 +330,52 @@ Function info_area(typ,x#,z#)
 End Function
 
 ;### Spawncontrol
-Function info_spawncontrol(Tinfo.Tinfo,force=0)
+Function InfoSpawncontrol(tInfo.TInfo,force=0)
 	Local c=0
 	Local pc=0
-	If Tinfo\typ=45 Then
+	If tInfo\typ=45 Then
 		;Daytimer Stuff
-		Tinfo\strings[2]=Int(Tinfo\strings[2])+1
-		If Int(Tinfo\strings[2])>=Int(Tinfo\strings[1]) Or force=1 Then
+		tInfo\strings[2]=Int(tInfo\strings[2])+1
+		If Int(tInfo\strings[2])>=Int(tInfo\strings[1]) Or force=1 Then
 			;Reset
-			Tinfo\strings[2]=0
+			tInfo\strings[2]=0
 			;Partial Count
-			pc=Int(Tinfo\strings[0])
+			pc=Int(tInfo\strings[0])
 			;Active?
-			If Int(Tinfo\floats[1])=1 Or force=1 Then
+			If Int(tInfo\floats[1])=1 Or force=1 Then
 				c=0
-				Select Tinfo\ints[0]
+				Select tInfo\ints[0]
 					;Spawn Objects
-					Case Cclass_object
-						For Tobject.Tobject=Each Tobject
-							If Tobject\typ=Tinfo\ints[1] Then
-								If dist#(EntityX(Tinfo\h),EntityZ(Tinfo\h),EntityX(Tobject\h),EntityZ(Tobject\h))<=Tinfo\floats[0] Then
+					Case CLASS_OBJECT
+						For tObject.TObject=Each TObject
+							If tObject\typ=tInfo\ints[1] Then
+								If Dist#(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(tObject\h),EntityZ(tObject\h))<=tInfo\floats[0] Then
 									c=c+1
 								EndIf
 							EndIf
 						Next
-						c=Tinfo\ints[2]-c
+						c=tInfo\ints[2]-c
 						If pc>0 And c>pc Then c=pc
 						If c>0 Then
 							For i=1 To c
 							 	a=Rand(360)
-								dist#=Rnd(Tinfo\floats[0])
+								dist#=Rnd(tInfo\floats[0])
 								xos#=Sin(a)*dist#
 								zos#=Cos(a)*dist#
-								set_object(-1,Tinfo\ints[1],EntityX(Tinfo\h)+xos#,EntityZ(Tinfo\h)+zos#)
-								If TCobject<>Null Then
+								SetObject(-1,tInfo\ints[1],EntityX(tInfo\h)+xos#,EntityZ(tInfo\h)+zos#)
+								If tcObject<>Null Then
 									;Rotate
-									RotateEntity TCobject\h,0,Rnd(360),0
+									RotateEntity tcObject\h,0,Rnd(360),0
 									;Event
-									set_parsecache(Cclass_object,TCobject\id,"spawn")
-									If Instr(Dobject_scriptk$(TCobject\typ),Chr$(166)+"spawn") Then
-										parse_task(Cclass_object,TCobject\id,"spawn","",Dobject_script(TCobject\typ))
+									SetParsecache(CLASS_OBJECT,tcObject\id,"spawn")
+									If Instr(dObjectScriptk$(tcObject\typ),Chr$(166)+"spawn") Then
+										ParseTask(CLASS_OBJECT,tcObject\id,"spawn","",dObjectScript(tcObject\typ))
 									EndIf
 									;FX
-									If EntityInView(TCobject\h,cam) Then
-										If EntityDistance(TCobject\h,cam)<3000 Then
-											For fx=1 To 5+(set_effects*10)
-												p_add(EntityX(TCobject\h)+Rnd(-20.,20.),EntityY(TCobject\h)+Rnd(-5.,5.),EntityZ(TCobject\h)+Rnd(-20.,20.),Cp_spawn,Rnd(3,6),Rnd(0.5,2))
+									If EntityInView(tcObject\h,cam) Then
+										If EntityDistance(tcObject\h,cam)<3000 Then
+											For fx=1 To 5+(setEffects*10)
+												PAdd(EntityX(tcObject\h)+Rnd(-20.,20.),EntityY(tcObject\h)+Rnd(-5.,5.),EntityZ(tcObject\h)+Rnd(-20.,20.),P_SPAWN,Rnd(3,6),Rnd(0.5,2))
 											Next
 										EndIf
 									EndIf
@@ -383,37 +383,37 @@ Function info_spawncontrol(Tinfo.Tinfo,force=0)
 							Next
 						EndIf
 					;Spawn Units
-					Case Cclass_unit
-						For Tunit.Tunit=Each Tunit
-							If Tunit\typ=Tinfo\ints[1] Then
-								If dist#(EntityX(Tinfo\h),EntityZ(Tinfo\h),EntityX(Tunit\h),EntityZ(Tunit\h))<=Tinfo\floats[0] Then
+					Case CLASS_UNIT
+						For tUnit.TUnit=Each TUnit
+							If tUnit\typ=tInfo\ints[1] Then
+								If Dist#(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(tUnit\h),EntityZ(tUnit\h))<=tInfo\floats[0] Then
 									c=c+1
 								EndIf
 							EndIf
 						Next
-						c=Tinfo\ints[2]-c
+						c=tInfo\ints[2]-c
 						If pc>0 And c>pc Then c=pc
 						If c>0 Then
 							For i=1 To c
 								a=Rand(360)
-								dist#=Rnd(Tinfo\floats[0])
+								dist#=Rnd(tInfo\floats[0])
 								xos#=Sin(a)*dist#
 								zos#=Cos(a)*dist#
-								set_unit(-1,Tinfo\ints[1],EntityX(Tinfo\h)+xos#,EntityZ(Tinfo\h)+zos#)
-								If TCunit<>Null Then
+								SetUnit(-1,tInfo\ints[1],EntityX(tInfo\h)+xos#,EntityZ(tInfo\h)+zos#)
+								If tcUnit<>Null Then
 									;Rotate
-									RotateEntity TCunit\h,0,Rnd(360),0
-									ai_ini()
+									RotateEntity tcUnit\h,0,Rnd(360),0
+									AIIni()
 									;Event
-									set_parsecache(Cclass_unit,TCunit\id,"spawn")
-									If Instr(Dunit_scriptk$(TCunit\typ),Chr$(166)+"spawn") Then
-										parse_task(Cclass_unit,TCunit\id,"spawn","",Dunit_script(TCunit\typ))
+									SetParsecache(CLASS_UNIT,tcUnit\id,"spawn")
+									If Instr(dUnitScriptk$(tcUnit\typ),Chr$(166)+"spawn") Then
+										ParseTask(CLASS_UNIT,tcUnit\id,"spawn","",dUnitScript(tcUnit\typ))
 									EndIf
 									;FX
-									If EntityInView(TCunit\h,cam) Then
-										If EntityDistance(TCunit\h,cam)<3000 Then
-											For fx=1 To 5+(set_effects*10)
-												p_add(EntityX(TCunit\h)+Rnd(-20.,20.),EntityY(TCunit\h)-Dunit_colyr#(TCunit\typ)+Rnd(-5.,5.),EntityZ(TCunit\h)+Rnd(-20.,20.),Cp_spawn,Rnd(3,6),Rnd(0.5,2))
+									If EntityInView(tcUnit\h,cam) Then
+										If EntityDistance(tcUnit\h,cam)<3000 Then
+											For fx=1 To 5+(setEffects*10)
+												PAdd(EntityX(tcUnit\h)+Rnd(-20.,20.),EntityY(tcUnit\h)-dUnitColyr#(tcUnit\typ)+Rnd(-5.,5.),EntityZ(tcUnit\h)+Rnd(-20.,20.),P_SPAWN,Rnd(3,6),Rnd(0.5,2))
 											Next
 										EndIf
 									EndIf
@@ -421,37 +421,37 @@ Function info_spawncontrol(Tinfo.Tinfo,force=0)
 							Next
 						EndIf
 					;Spawn Items
-					Case Cclass_item
-						For Titem.Titem=Each Titem
-							If Titem\typ=Tinfo\ints[1] Then
-								If dist#(EntityX(Tinfo\h),EntityZ(Tinfo\h),EntityX(Titem\h),EntityZ(Titem\h))<=Tinfo\floats[0] Then
+					Case CLASS_ITEM
+						For tItem.TItem=Each TItem
+							If tItem\typ=tInfo\ints[1] Then
+								If Dist#(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(tItem\h),EntityZ(tItem\h))<=tInfo\floats[0] Then
 									c=c+1
 								EndIf
 							EndIf
 						Next
-						c=Tinfo\ints[2]-c
+						c=tInfo\ints[2]-c
 						If pc>0 And c>pc Then c=pc
 						If c>0 Then
 							For i=1 To c
 								a=Rand(360)
-								dist#=Rnd(Tinfo\floats[0])
+								dist#=Rnd(tInfo\floats[0])
 								xos#=Sin(a)*dist#
 								zos#=Cos#(a)*dist#
-								ypos#=e_tery(EntityX(Tinfo\h)+xos#,EntityZ(Tinfo\h)+zos#)
-								set_item(-1,Tinfo\ints[1],EntityX(Tinfo\h)+xos#,ypos#,EntityZ(Tinfo\h)+zos#)
-								If TCitem<>Null Then
+								ypos#=ETery(EntityX(tInfo\h)+xos#,EntityZ(tInfo\h)+zos#)
+								SetItem(-1,tInfo\ints[1],EntityX(tInfo\h)+xos#,ypos#,EntityZ(tInfo\h)+zos#)
+								If tcItem<>Null Then
 									;Rotate
-									RotateEntity TCitem\h,0,Rnd(360),0
+									RotateEntity tcItem\h,0,Rnd(360),0
 									;Event
-									set_parsecache(Cclass_item,TCitem\id,"spawn")
-									If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"spawn") Then
-										parse_task(Cclass_item,TCitem\id,"spawn","",Ditem_script(TCitem\typ))
+									SetParsecache(CLASS_ITEM,tcItem\id,"spawn")
+									If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"spawn") Then
+										ParseTask(CLASS_ITEM,tcItem\id,"spawn","",dItemScript(tcItem\typ))
 									EndIf
 									;FX
-									If EntityInView(TCitem\h,cam) Then
-										If EntityDistance(TCitem\h,cam)<3000 Then
-											For fx=1 To 5+(set_effects*10)
-												p_add(EntityX(TCitem\h)+Rnd(-20.,20.),EntityY(TCitem\h)+Rnd(-5.,5.),EntityZ(TCitem\h)+Rnd(-20.,20.),Cp_spawn,Rnd(3,6),Rnd(0.5,2))
+									If EntityInView(tcItem\h,cam) Then
+										If EntityDistance(tcItem\h,cam)<3000 Then
+											For fx=1 To 5+(setEffects*10)
+												PAdd(EntityX(tcItem\h)+Rnd(-20.,20.),EntityY(tcItem\h)+Rnd(-5.,5.),EntityZ(tcItem\h)+Rnd(-20.,20.),P_SPAWN,Rnd(3,6),Rnd(0.5,2))
 											Next
 										EndIf
 									EndIf
@@ -465,14 +465,14 @@ Function info_spawncontrol(Tinfo.Tinfo,force=0)
 End Function
 
 ;### Setup Info Sprite
-Function info_setupsprite(i.Tinfo)
+Function InfoSetupsprite(i.TInfo)
 	Local x#=EntityX(i\h)
 	Local y#=EntityY(i\h)
 	Local z#=EntityZ(i\h)
 	usesprite=0
 	FreeEntity i\h
-	If i\Strings[0]<>"" Then
-		Local tex=load_res(i\strings[0],Cres_texture)
+	If i\strings[0]<>"" Then
+		Local tex=LoadRes(i\strings[0],RES_TEXTURE)
 		If tex<>0 Then
 			;Sprite
 			i\h=CreateSprite(sceneRoot)
@@ -491,7 +491,7 @@ Function info_setupsprite(i.Tinfo)
 			;Create Handle in order to make info clickable (Editor only)
 			Local temp=i\h
 			NameEntity temp,"model"
-			If m_section=Csection_editor Then
+			If mSection=SECTION_EDITOR Then
 				i\h=CreateCube(sceneRoot)
 				ScaleEntity i\h,5,5,5
 				EntityBlend i\h,3
@@ -503,7 +503,7 @@ Function info_setupsprite(i.Tinfo)
 		EndIf
 	EndIf
 	If usesprite=0 Then
-		If m_section=Csection_editor Then
+		If mSection=SECTION_EDITOR Then
 			i\h=CreateCube(sceneRoot)
 			ScaleEntity i\h,5,5,5
 			EntityBlend i\h,3
@@ -519,7 +519,7 @@ End Function
 
 
 ;### Setup Info Loudspeaker
-Function info_setuploudspeaker(i.Tinfo)
+Function InfoSetuploudspeaker(i.TInfo)
 	If i\strings[0]<>"" Then
 		;Stop and free what played before, the file or range may have changed
 		If i\ints[1]<>0 Then StopChannel i\ints[1]
@@ -538,12 +538,12 @@ Function info_setuploudspeaker(i.Tinfo)
 				;Play?
 				;Play Everywhere
 				If i\floats[0]=0.0 Then
-					If i\ints[1]=0 Then i\ints[1]=sfx(i\ints[0])
+					If i\ints[1]=0 Then i\ints[1]=SFX(i\ints[0])
 				EndIf
 			EndIf
 		EndIf
 	Else
-		If tmp_loading=0 Then
+		If tmpLoading=0 Then
 			;Stopsound
 			If i\ints[1]<>0 Then StopChannel i\ints[1]
 			i\ints[0]=0
@@ -554,19 +554,19 @@ End Function
 
 
 ;### Frap Routine
-Function frap_info()
-	Tinfo.Tinfo=TCinfo
+Function FrapInfo()
+	tInfo.TInfo=tcInfo
 	
 	;Setup
-	Local h=Tinfo\h
+	Local h=tInfo\h
 	Local size#=20.
 	Local piv=CreatePivot()
 	Local rx#=EntityX(h)
 	Local ry#=EntityY(h)
 	Local rz#=EntityZ(h)
 	CameraProject(cam,rx#,ry#,rz#)
-	Local rx2d=UiProjectedX()
-	Local ry2d=UiProjectedY()
+	Local rx2D=UIProjectedX()
+	Local ry2D=UIProjectedY()
 	Local px
 	Local py
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
@@ -574,62 +574,62 @@ Function frap_info()
 	Local s#=0.25
 	Local shift=KeyDown(42)+KeyDown(54)
 	
-	If EntityInView(Tinfo\h,cam) Then
+	If EntityInView(tInfo\h,cam) Then
 		
-		If rx2d>(in_editor_sidebar*210) Then
-			If ry2d>0 Then
+		If rx2D>(inEditorSidebar*210) Then
+			If ry2D>0 Then
 				
 				;(1) Red Pitch
-				UiColor 255,0,0
+				UIColor 255,0,0
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,size#,0,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
+				px=UIProjectedX()
+				py=UIProjectedY()
 				If px>210 Then
 					If py>0 Then
 				
-						UiLine rx2d,ry2d,px,py
-						UiDrawImage gfx_ex,px,py
+						UILine rx2D,ry2D,px,py
+						UIDrawImage gfxEx,px,py
 						
-						If in_frapdown=0 Then
-							If in_mx>px-5 Then
-								If in_my>py-5 Then
-									If in_mx<px+5 Then
-										If in_my<py+5 Then
-											UiDrawImage gfx_esel,px,py
-											If in_mdown(1) Then
-												in_mx=px
-												in_mxo=in_mx
-												in_my=py
-												in_myo=in_my
-												in_frapdown=1											
+						If inFrapdown=0 Then
+							If inMx>px-5 Then
+								If inMy>py-5 Then
+									If inMx<px+5 Then
+										If inMy<py+5 Then
+											UIDrawImage gfxEsel,px,py
+											If inMdown(1) Then
+												inMx=px
+												inMxo=inMx
+												inMy=py
+												inMyo=inMy
+												inFrapdown=1											
 												If shift=0 Then
-													in_cursorf=4
-													RotateEntity h,EntityPitch(h)+Float(Float(in_mxs#+in_mys#)*s#),EntityYaw(h),EntityRoll(h)
+													inCursorf=4
+													RotateEntity h,EntityPitch(h)+Float(Float(inMxs#+inMys#)*s#),EntityYaw(h),EntityRoll(h)
 												Else
-													in_cursorf=2
-													MoveEntity h,Float(Float(in_mxs#+in_mys#)*s#),0,0
+													inCursorf=2
+													MoveEntity h,Float(Float(inMxs#+inMys#)*s#),0,0
 												EndIf
 											EndIf
 										EndIf
 									EndIf
 								EndIf
 							EndIf
-						ElseIf in_frapdown=1 Then
-							UiDrawImage gfx_esel,px,py
-							If in_mdown(1) Then
-								in_mx=px
-								in_mxo=in_mx
-								in_my=py
-								in_myo=in_my
-								in_frapdown=1
+						ElseIf inFrapdown=1 Then
+							UIDrawImage gfxEsel,px,py
+							If inMdown(1) Then
+								inMx=px
+								inMxo=inMx
+								inMy=py
+								inMyo=inMy
+								inFrapdown=1
 								If shift=0 Then
-									in_cursorf=4
-									RotateEntity h,EntityPitch(h)+Float(Float(in_mxs#+in_mys#)*s#),EntityYaw(h),EntityRoll(h)
+									inCursorf=4
+									RotateEntity h,EntityPitch(h)+Float(Float(inMxs#+inMys#)*s#),EntityYaw(h),EntityRoll(h)
 								Else
-									in_cursorf=2
-									MoveEntity h,Float(Float(in_mxs#+in_mys#)*s#),0,0
+									inCursorf=2
+									MoveEntity h,Float(Float(inMxs#+inMys#)*s#),0,0
 								EndIf
 							EndIf
 						EndIf
@@ -638,56 +638,56 @@ Function frap_info()
 				EndIf
 					
 				;(2) Green Yaw
-				UiColor 0,255,0
+				UIColor 0,255,0
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,0,size#,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
-				If px>(in_editor_sidebar*210) Then
+				px=UIProjectedX()
+				py=UIProjectedY()
+				If px>(inEditorSidebar*210) Then
 					If py>0 Then
 				
-						UiLine rx2d,ry2d,px,py
-						UiDrawImage gfx_ey,px,py
+						UILine rx2D,ry2D,px,py
+						UIDrawImage gfxEy,px,py
 						
-						If in_frapdown=0 Then
-							If in_mx>px-5 Then
-								If in_my>py-5 Then
-									If in_mx<px+5 Then
-										If in_my<py+5 Then
-											UiDrawImage gfx_esel,px,py
-											If in_mdown(1) Then
-												in_mx=px
-												in_mxo=in_mx
-												in_my=py
-												in_myo=in_my
-												in_frapdown=2
+						If inFrapdown=0 Then
+							If inMx>px-5 Then
+								If inMy>py-5 Then
+									If inMx<px+5 Then
+										If inMy<py+5 Then
+											UIDrawImage gfxEsel,px,py
+											If inMdown(1) Then
+												inMx=px
+												inMxo=inMx
+												inMy=py
+												inMyo=inMy
+												inFrapdown=2
 												If shift=0 Then
-													in_cursorf=4
-													RotateEntity h,EntityPitch(h),EntityYaw(h)+Float(Float(in_mxs#+in_mys#)*s#),EntityRoll(h)
+													inCursorf=4
+													RotateEntity h,EntityPitch(h),EntityYaw(h)+Float(Float(inMxs#+inMys#)*s#),EntityRoll(h)
 												Else
-													in_cursorf=2
-													MoveEntity h,0,Float(Float(in_mxs#+in_mys#)*s#),0
+													inCursorf=2
+													MoveEntity h,0,Float(Float(inMxs#+inMys#)*s#),0
 												EndIf
 											EndIf
 										EndIf
 									EndIf
 								EndIf
 							EndIf
-						ElseIf in_frapdown=2 Then
-							UiDrawImage gfx_esel,px,py
-							If in_mdown(1) Then
-								in_mx=px
-								in_mxo=in_mx
-								in_my=py
-								in_myo=in_my
-								in_frapdown=2
+						ElseIf inFrapdown=2 Then
+							UIDrawImage gfxEsel,px,py
+							If inMdown(1) Then
+								inMx=px
+								inMxo=inMx
+								inMy=py
+								inMyo=inMy
+								inFrapdown=2
 								If shift=0 Then
-									in_cursorf=4
-									RotateEntity h,EntityPitch(h),EntityYaw(h)+Float(Float(in_mxs#+in_mys#)*s#),EntityRoll(h)
+									inCursorf=4
+									RotateEntity h,EntityPitch(h),EntityYaw(h)+Float(Float(inMxs#+inMys#)*s#),EntityRoll(h)
 								Else
-									in_cursorf=2
-									MoveEntity h,0,Float(Float(in_mxs#+in_mys#)*s#),0
+									inCursorf=2
+									MoveEntity h,0,Float(Float(inMxs#+inMys#)*s#),0
 								EndIf
 							EndIf
 						EndIf
@@ -696,58 +696,58 @@ Function frap_info()
 				EndIf
 				
 				;(3) Blue Roll
-				UiColor 0,0,255
+				UIColor 0,0,255
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,0,0,size#
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
-				If px>(in_editor_sidebar*210) Then
+				px=UIProjectedX()
+				py=UIProjectedY()
+				If px>(inEditorSidebar*210) Then
 					If py>0 Then
 						
-						UiLine rx2d,ry2d,px,py
+						UILine rx2D,ry2D,px,py
 						
 					
-						UiDrawImage gfx_ez,px,py
+						UIDrawImage gfxEz,px,py
 						
-						If in_frapdown=0 Then
-							If in_mx>px-5 Then
-								If in_my>py-5 Then
-									If in_mx<px+5 Then
-										If in_my<py+5 Then
-											UiDrawImage gfx_esel,px,py
-											If in_mdown(1) Then
-												in_mx=px
-												in_mxo=in_mx
-												in_my=py
-												in_myo=in_my
-												in_frapdown=3
+						If inFrapdown=0 Then
+							If inMx>px-5 Then
+								If inMy>py-5 Then
+									If inMx<px+5 Then
+										If inMy<py+5 Then
+											UIDrawImage gfxEsel,px,py
+											If inMdown(1) Then
+												inMx=px
+												inMxo=inMx
+												inMy=py
+												inMyo=inMy
+												inFrapdown=3
 												If shift=0 Then
-													in_cursorf=4
-													RotateEntity h,EntityPitch(h),EntityYaw(h),EntityRoll(h)+Float(Float(in_mxs#+in_mys#)*s#) 
+													inCursorf=4
+													RotateEntity h,EntityPitch(h),EntityYaw(h),EntityRoll(h)+Float(Float(inMxs#+inMys#)*s#) 
 												Else
-													in_cursorf=2
-													MoveEntity h,0,0,Float(Float(in_mxs#+in_mys#)*s#)
+													inCursorf=2
+													MoveEntity h,0,0,Float(Float(inMxs#+inMys#)*s#)
 												EndIf
 											EndIf
 										EndIf
 									EndIf
 								EndIf
 							EndIf
-						ElseIf in_frapdown=3 Then
-							UiDrawImage gfx_esel,px,py
-							If in_mdown(1) Then
-								in_mx=px
-								in_mxo=in_mx
-								in_my=py
-								in_myo=in_my
-								in_frapdown=3
+						ElseIf inFrapdown=3 Then
+							UIDrawImage gfxEsel,px,py
+							If inMdown(1) Then
+								inMx=px
+								inMxo=inMx
+								inMy=py
+								inMyo=inMy
+								inFrapdown=3
 								If shift=0 Then
-									in_cursorf=4
-									RotateEntity h,EntityPitch(h),EntityYaw(h),EntityRoll(h)+Float(Float(in_mxs#+in_mys#)*s#) 
+									inCursorf=4
+									RotateEntity h,EntityPitch(h),EntityYaw(h),EntityRoll(h)+Float(Float(inMxs#+inMys#)*s#) 
 								Else
-									in_cursorf=2
-									MoveEntity h,0,0,Float(Float(in_mxs#+in_mys#)*s#)
+									inCursorf=2
+									MoveEntity h,0,0,Float(Float(inMxs#+inMys#)*s#)
 								EndIf
 							EndIf	
 						EndIf
@@ -756,28 +756,28 @@ Function frap_info()
 				EndIf
 					
 				;(4) Green Center Position
-				px=rx2d
-				py=ry2d
-				UiDrawImage gfx_ey,px,py
+				px=rx2D
+				py=ry2D
+				UIDrawImage gfxEy,px,py
 				
-				If in_frapdown=0 Then
-					If in_mx>px-5 Then
-						If in_my>py-5 Then
-							If in_mx<px+5 Then
-								If in_my<py+5 Then
-									UiDrawImage gfx_esel,px,py
-									If in_mdown(1) Then
-										in_mx=px
-										in_mxo=in_mx
-										in_my=py
-										in_myo=in_my
-										in_frapdown=4
-										in_cursorf=2
-										TranslateEntity h,0,-in_mys#*s#,0
+				If inFrapdown=0 Then
+					If inMx>px-5 Then
+						If inMy>py-5 Then
+							If inMx<px+5 Then
+								If inMy<py+5 Then
+									UIDrawImage gfxEsel,px,py
+									If inMdown(1) Then
+										inMx=px
+										inMxo=inMx
+										inMy=py
+										inMyo=inMy
+										inFrapdown=4
+										inCursorf=2
+										TranslateEntity h,0,-inMys#*s#,0
 										mhp=CreatePivot()
 										PositionEntity mhp,EntityX(h),0,EntityZ(h)
 										RotateEntity mhp,0,EntityYaw(cam),0
-										MoveEntity mhp,-in_mxs#*s#,0,in_mzs#*s#
+										MoveEntity mhp,-inMxs#*s#,0,inMzs#*s#
 										PositionEntity h,EntityX(mhp),EntityY(h),EntityZ(mhp)
 										FreeEntity mhp
 									EndIf
@@ -785,42 +785,42 @@ Function frap_info()
 							EndIf
 						EndIf
 					EndIf
-				ElseIf in_frapdown=4 Then
-					UiDrawImage gfx_esel,px,py
-					If in_mdown(1) Then
-						in_mx=px
-						in_mxo=in_mx
-						in_my=py
-						in_myo=in_my
-						in_frapdown=4
-						in_cursorf=2
-						TranslateEntity h,0,-in_mys#*s#,0
+				ElseIf inFrapdown=4 Then
+					UIDrawImage gfxEsel,px,py
+					If inMdown(1) Then
+						inMx=px
+						inMxo=inMx
+						inMy=py
+						inMyo=inMy
+						inFrapdown=4
+						inCursorf=2
+						TranslateEntity h,0,-inMys#*s#,0
 						mhp=CreatePivot()
 						PositionEntity mhp,EntityX(h),0,EntityZ(h)
 						RotateEntity mhp,0,EntityYaw(cam),0
-						MoveEntity mhp,-in_mxs#*s#,0,in_mzs#*s#
+						MoveEntity mhp,-inMxs#*s#,0,inMzs#*s#
 						PositionEntity h,EntityX(mhp),EntityY(h),EntityZ(mhp)
 						FreeEntity mhp
 					EndIf
 				EndIf
 				
 				;Name
-				If in_frapdown=0 Then
-					CameraProject(cam,EntityX(Tinfo\h),EntityY(Tinfo\h),EntityZ(Tinfo\h))
-					bmpf_txt_c(UiProjectedX(),UiProjectedY()-30,"#"+Tinfo\id+" "+Dinfo_name$(Tinfo\typ),Cbmpf_tiny)
+				If inFrapdown=0 Then
+					CameraProject(cam,EntityX(tInfo\h),EntityY(tInfo\h),EntityZ(tInfo\h))
+					BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tInfo\id+" "+dInfoName$(tInfo\typ),BMPF_TINY)
 				EndIf
 				
 				;Info
-				in_edoverinfo$=ss$(se$(197),Dinfo_name$(Tinfo\typ))
+				inEdoverinfo$=Ss$(se$(197),dInfoName$(tInfo\typ))
 				
 			EndIf
 		EndIf			
 	EndIf
 					
 	;Free
-	If KeyHit(211) Then free_info(Tinfo\id):in_fraph=0
+	If KeyHit(211) Then FreeInfo(tInfo\id):inFraph=0
 		
 	;Leave FRAP Mode
-	If KeyHit(57) Then in_fraph=0
+	If KeyHit(57) Then inFraph=0
 		
 End Function

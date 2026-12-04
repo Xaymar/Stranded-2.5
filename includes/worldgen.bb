@@ -444,7 +444,7 @@ Function WorldGenDumpGray(wg.TWorldGen,bank,path$,lo#,hi#)
 			PokeByte(pixels,o+2,g)
 		Next
 	Next
-	Local ok=WorldGenWriteBmp(path$,points,points,pixels)
+	Local ok=WorldGenWriteBMP(path$,points,points,pixels)
 	FreeBank(pixels)
 	Return ok
 End Function
@@ -494,14 +494,14 @@ Function WorldGenDumpRelief(wg.TWorldGen,path$)
 			PokeByte(pixels,o+2,r)
 		Next
 	Next
-	Local ok=WorldGenWriteBmp(path$,points,points,pixels)
+	Local ok=WorldGenWriteBMP(path$,points,points,pixels)
 	FreeBank(pixels)
 	Return ok
 End Function
 
 ;Writes width*height BGR pixels (bottom row first) as a 24 bit BMP. Plain file output, so that it works in a
 ;headless process without any graphics.
-Function WorldGenWriteBmp(path$,width,height,pixels)
+Function WorldGenWriteBMP(path$,width,height,pixels)
 	Local rowBytes=(width*3+3) And (~3)
 	Local file=WriteFile(path$)
 	If file=0 Then Return 0

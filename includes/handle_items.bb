@@ -6,98 +6,98 @@
 
 
 ;### Set item
-Function set_item(id=-1,typ,x#=0,y#=0,z#=0,count=1,silent=0)
-	TCitem.Titem=Null
+Function SetItem(id=-1,typ,x#=0,y#=0,z#=0,count=1,silent=0)
+	tcItem.TItem=Null
 
 	;Invalid typ? Cancel
-	If Len(Ditem_name$(typ))=0 Then Return -1
+	If Len(dItemName$(typ))=0 Then Return -1
 
 	;Add at End
 	If id=-1 Then
-		item_serial=item_serial+1
-		id=item_serial
+		itemSerial=itemSerial+1
+		id=itemSerial
 	EndIf
 	
 	;Check Model
-	If Ditem_modelh(typ)=0 Then
-		load_item_model(typ)
+	If dItemModelh(typ)=0 Then
+		LoadItemModel(typ)
 	EndIf
 	
 	;Check Count
 	If count<=1 Then count=1
 	
 	;Create
-	Titem.Titem=New Titem
-	Titem\id=id
-	Titem\typ=typ
+	tItem.TItem=New TItem
+	tItem\id=id
+	tItem\typ=typ
 	Local h
-	If Ditem_modelh(typ)<>0 Then
-		h=CopyEntity(Ditem_modelh(typ),sceneRoot)
+	If dItemModelh(typ)<>0 Then
+		h=CopyEntity(dItemModelh(typ),sceneRoot)
 	Else
-		h=CopyEntity(game_defaultitemmodel,sceneRoot)
+		h=CopyEntity(gameDefaultitemmodel,sceneRoot)
 		EntityFX h,16
 	EndIf
-	Titem\h=h
-	Titem\count=count
+	tItem\h=h
+	tItem\count=count
 	
 	;Adjust
-	ScaleEntity h,Ditem_size#(typ,0),Ditem_size#(typ,1),Ditem_size#(typ,2)
-	EntityColor h,Ditem_color(typ,0),Ditem_color(typ,1),Ditem_color(typ,2)
-	If Ditem_fx(typ)<>0 Then EntityFX h,Ditem_fx(typ)
-	EntityAlpha h,Ditem_alpha#(typ)
+	ScaleEntity h,dItemSize#(typ,0),dItemSize#(typ,1),dItemSize#(typ,2)
+	EntityColor h,dItemColor(typ,0),dItemColor(typ,1),dItemColor(typ,2)
+	If dItemFX(typ)<>0 Then EntityFX h,dItemFX(typ)
+	EntityAlpha h,dItemAlpha#(typ)
 	EntityDepthFade h,DEPTH_FADE_MODEL	;Soft edges for see-through items (transparency.bb)
-	If Ditem_shininess#(typ)>0.0 EntityShininess h,Ditem_shininess#(typ)
-	If Ditem_blend(typ)<>0 Then EntityBlend h,Ditem_blend(typ)
+	If dItemShininess#(typ)>0.0 EntityShininess h,dItemShininess#(typ)
+	If dItemBlend(typ)<>0 Then EntityBlend h,dItemBlend(typ)
 	
 	;Values
-	Titem\health#=Ditem_health#(typ)
-	Titem\phy_fall=gt
+	tItem\health#=dItemHealth#(typ)
+	tItem\phyFall=gt
 	
 	;Position
 	PositionEntity h,x#,y#,z#
 	
 	;Pick
-	If Ditem_radius#(typ)=0. Then
+	If dItemRadius#(typ)=0. Then
 		EntityPickMode h,2,1
 		EntityRadius h,0.1
 		;EntityType h,Cworld_col
-		EntityType h,Cworld_itemcol
+		EntityType h,WORLD_ITEM_COL
 	Else
-		EntityRadius h,Ditem_radius#(typ)
+		EntityRadius h,dItemRadius#(typ)
 		EntityPickMode h,1,1
 		;EntityType h,Cworld_col
-		EntityType h,Cworld_itemcol
+		EntityType h,WORLD_ITEM_COL
 	EndIf
 		
 	;Region
-	RegionRefreshItem(Titem)
+	RegionRefreshItem(tItem)
 
 	;Event: on:create
 	If silent=0 Then
-		If tmp_loading=0 Then
-			set_parsecache(Cclass_item,Titem\id,"create")
-			If Instr(Ditem_scriptk$(Titem\typ),Chr$(166)+"create") Then
-				parse_task(Cclass_item,Titem\id,"create","",Ditem_script(Titem\typ))
+		If tmpLoading=0 Then
+			SetParsecache(CLASS_ITEM,tItem\id,"create")
+			If Instr(dItemScriptk$(tItem\typ),Chr$(166)+"create") Then
+				ParseTask(CLASS_ITEM,tItem\id,"create","",dItemScript(tItem\typ))
 			EndIf
 		EndIf
 	EndIf
 	
 	;Defvars
 	If silent=0 Then
-		If tmp_loading=0 Then defvar_oncreate(Cclass_item,id,typ)
+		If tmpLoading=0 Then DefvarOncreate(CLASS_ITEM,id,typ)
 	EndIf
 	
 	;Okay
-	TCitem.Titem=Titem
+	tcItem.TItem=tItem
 	Return id
 End Function
 
 
 ;### Store Item
 ;stores (sets the parent of) an item
-Function store_item(id,parentclass,parentid,parentmode=Cpm_in,x#=0,y#=0,z#=0)
-	For Titem.Titem=Each Titem
-		If Titem\id=id Then
+Function StoreItem(id,parentClass,parentID,parentMode=PM_IN,x#=0,y#=0,z#=0)
+	For tItem.TItem=Each TItem
+		If tItem\id=id Then
 			
 			;Determine if there is enough free capacity
 			;storemode
@@ -105,23 +105,23 @@ Function store_item(id,parentclass,parentid,parentmode=Cpm_in,x#=0,y#=0,z#=0)
 			;1 = full storage
 			;2 = partial storage
 			storemode=1
-			If parentmode=Cpm_in
+			If parentMode=PM_IN
 				storecount=0
 				free=-1
 				needed=0
 				;Determine free capacity
-				If parentclass=Cclass_object Then
-					If con_object(parentid) Then
-						free=capacity(parentclass,parentid,TCobject\typ)
+				If parentClass=CLASS_OBJECT Then
+					If ConObject(parentID) Then
+						free=Capacity(parentClass,parentID,tcObject\typ)
 					EndIf
-				ElseIf parentclass=Cclass_unit Then
-					If con_unit(parentid) Then
-						free=capacity(parentclass,parentid,TCunit\typ)
+				ElseIf parentClass=CLASS_UNIT Then
+					If ConUnit(parentID) Then
+						free=Capacity(parentClass,parentID,tcUnit\typ)
 					EndIf
 				EndIf
 				If free<>-1 Then
 					;Determine needed capacity
-					needed=Ditem_weight(Titem\typ)*Titem\count
+					needed=dItemWeight(tItem\typ)*tItem\count
 					
 					;DebugLog "<<<<<< STORE >>>>>>"
 					;DebugLog "Needed: "+needed+" Free: "+free
@@ -130,11 +130,11 @@ Function store_item(id,parentclass,parentid,parentmode=Cpm_in,x#=0,y#=0,z#=0)
 					If needed<=free Then
 						;Full Storage!
 						storemode=1
-					ElseIf Ditem_weight(Titem\typ)<=free Then
+					ElseIf dItemWeight(tItem\typ)<=free Then
 						;Partial Storage!
 						storemode=2
-						For i=1 To Titem\count
-							If (Ditem_weight(Titem\typ)*i)>free Then Exit
+						For i=1 To tItem\count
+							If (dItemWeight(tItem\typ)*i)>free Then Exit
 						Next
 						storecount=i-1
 					Else
@@ -153,31 +153,31 @@ Function store_item(id,parentclass,parentid,parentmode=Cpm_in,x#=0,y#=0,z#=0)
 			
 			;Same Items exists?
 			createnew=1
-			If parentmode=Cpm_in Then
-				For Texists.Titem=Each Titem
-					If Texists\id<>id Then ;Ignore Itself
-						If Texists\typ=Titem\typ Then
-							If Texists\parent_class=parentclass Then
-								If Texists\parent_id=parentid Then
+			If parentMode=PM_IN Then
+				For tExists.TItem=Each TItem
+					If tExists\id<>id Then ;Ignore Itself
+						If tExists\typ=tItem\typ Then
+							If tExists\parentClass=parentClass Then
+								If tExists\parentID=parentID Then
 									;Full Storage - Delete
 									If storemode=1 Then
 										;Delete old Item
-										Local oldcount=Titem\count
-										free_item(id)
+										Local oldcount=tItem\count
+										FreeItem(id)
 										;Add Amount of old Item to the existing Item
-										Texists\count=Texists\Count+oldcount
+										tExists\count=tExists\count+oldcount
 										;Swap Handle
-										Titem.Titem=Texists
+										tItem.TItem=tExists
 										createnew=0
 										Exit
 									;Partial Storage - Keep
 									Else
 										;Decrease Amount of old Item
-										Titem\count=Titem\count-storecount
+										tItem\count=tItem\count-storecount
 										;Add storecount to the existing Item
-										Texists\count=Texists\Count+storecount
+										tExists\count=tExists\count+storecount
 										;Swap Handle
-										Titem.Titem=Texists
+										tItem.TItem=tExists
 										createnew=0
 										Exit
 									EndIf
@@ -192,10 +192,10 @@ Function store_item(id,parentclass,parentid,parentmode=Cpm_in,x#=0,y#=0,z#=0)
 			If storemode=2 Then
 				If createnew=1 Then
 					;Decrease Amount of old Item
-					Titem\count=Titem\count-storecount
+					tItem\count=tItem\count-storecount
 					;Create New and Swap Handle
-					set_item(-1,Titem\typ,0,0,0,storecount,1)
-					Titem.Titem=TCitem
+					SetItem(-1,tItem\typ,0,0,0,storecount,1)
+					tItem.TItem=tcItem
 				EndIf
 			;Create new Item in Case of Total Storage and no same existing Item!
 			;(in order to put item on last position!
@@ -207,31 +207,31 @@ Function store_item(id,parentclass,parentid,parentmode=Cpm_in,x#=0,y#=0,z#=0)
 				;Create New and Sawp Handle
 				;set_item(-1,temptyp,0,0,0,storecount,1)
 				;Titem.Titem=TCitem
-				Insert Titem After Last Titem
+				Insert tItem After Last TItem
 			EndIf
 		
 			;Set Parent Stuff
-			Titem\parent_class=parentclass
-			Titem\parent_id=parentid
-			Titem\parent_mode=parentmode
+			tItem\parentClass=parentClass
+			tItem\parentID=parentID
+			tItem\parentMode=parentMode
 			
 			;Free Childs
-			free_childs(Cclass_item,Titem\id)
+			FreeChilds(CLASS_ITEM,tItem\id)
 			
 			;Position and Mode based Stuff
-			PositionEntity Titem\h,x#,y#,z#
-			If parentmode=Cpm_in Then
-				HideEntity Titem\h
+			PositionEntity tItem\h,x#,y#,z#
+			If parentMode=PM_IN Then
+				HideEntity tItem\h
 			Else
-				ShowEntity Titem\h
+				ShowEntity tItem\h
 			EndIf
 			
 			;Turn Object when stored Outside
-			If parentmode=Cpm_out Then
-				RotateEntity Titem\h,-90,Rand(360),0
-				TCitem.Titem=Titem
+			If parentMode=PM_OUT Then
+				RotateEntity tItem\h,-90,Rand(360),0
+				tcItem.TItem=tItem
 			EndIf
-			RegionRefreshItem(Titem)
+			RegionRefreshItem(tItem)
 			
 			Return 1
 		EndIf
@@ -244,35 +244,35 @@ End Function
 ;unstores an specified amount of an stored (item with parent) item
 ;and splits the item to 2 items if the amount is lower than the
 ;total amount of the item
-Function unstore_item(id,count=1,atparent=0,x#=0,y#=0,z#=0)
-	For Titem.Titem=Each Titem
-		If Titem\id=id Then
+Function UnstoreItem(id,count=1,atparent=0,x#=0,y#=0,z#=0)
+	For tItem.TItem=Each TItem
+		If tItem\id=id Then
 		
 			;Get Parent Position
 			If atparent Then
-				Local parenth=parent_h(Titem\parent_class,Titem\parent_id)
+				Local parenth=ParentH(tItem\parentClass,tItem\parentID)
 				x#=EntityX(parenth)
 				y#=EntityY(parenth)
 				z#=EntityZ(parenth)
 			EndIf
 			
 			;Count Stuff
-			If count<Titem\count Then
+			If count<tItem\count Then
 				;Decrease Count of stored Item and create new, unstored Item
-				Titem\count=Titem\count-count
-				set_item(-1,Titem\typ,x#,y#,z#,count)
+				tItem\count=tItem\count-count
+				SetItem(-1,tItem\typ,x#,y#,z#,count)
 			Else
 				;Just unstore the Item completely
-				Titem\parent_class=0
-				Titem\parent_id=0
-				Titem\parent_mode=0
-				Titem\if_sel=0
-				Titem\phy_fall=gt
-				Titem\phy_pause=0
-				PositionEntity Titem\h,x#,y#,z#
-				ShowEntity Titem\h
-				RegionRefreshItem(Titem)
-				TCitem.Titem=Titem
+				tItem\parentClass=0
+				tItem\parentID=0
+				tItem\parentMode=0
+				tItem\ifSel=0
+				tItem\phyFall=gt
+				tItem\phyPause=0
+				PositionEntity tItem\h,x#,y#,z#
+				ShowEntity tItem\h
+				RegionRefreshItem(tItem)
+				tcItem.TItem=tItem
 			EndIf
 			
 			Return 1
@@ -283,13 +283,13 @@ End Function
 
 
 ;### Count stored Items
-Function countstored_items(parent_class,parent_id,typ=0,dif=0)
+Function CountstoredItems(parentClass,parentID,typ=0,dif=0)
 	Local c=0,difc=0
-	For Titem.Titem=Each Titem
-		If Titem\parent_class=parent_class Then
-			If Titem\parent_id=parent_id Then
-				If Titem\typ=typ Or typ=0 Then
-					c=c+Titem\count
+	For tItem.TItem=Each TItem
+		If tItem\parentClass=parentClass Then
+			If tItem\parentID=parentID Then
+				If tItem\typ=typ Or typ=0 Then
+					c=c+tItem\count
 					difc=difc+1
 				EndIf
 			EndIf
@@ -308,21 +308,21 @@ End Function
 ;in order to reduce the global model and item amount.
 ;all surrounding items will be added to the item
 ;specified by the id parameter.
-Function merge_item(id,mergerange#=30.)
+Function MergeItem(id,mergerange#=30.)
 	Local mergecount=0
-	For Titem.Titem=Each Titem
-		If Titem\id=id Then
+	For tItem.TItem=Each TItem
+		If tItem\id=id Then
 			
 			;Finde Items with same Type which are in "merge range"
-			For Tmerge.Titem=Each Titem
-				If Tmerge\id<>Titem\id Then
-					If Tmerge\typ=Titem\typ Then
-						If Tmerge\parent_id=Titem\parent_id Then
-							If EntityDistance(Tmerge\h,Titem\h)<=mergerange# Then
+			For tMerge.TItem=Each TItem
+				If tMerge\id<>tItem\id Then
+					If tMerge\typ=tItem\typ Then
+						If tMerge\parentID=tItem\parentID Then
+							If EntityDistance(tMerge\h,tItem\h)<=mergerange# Then
 								;Add Count from merged Item to Item
-								Titem\count=Titem\count+Tmerge\count
+								tItem\count=tItem\count+tMerge\count
 								;Delete merged Item
-								free_item(Tmerge\id,-1)
+								FreeItem(tMerge\id,-1)
 								;Increase Mergecount for Return
 								mergecount=mergecount+1
 							EndIf
@@ -340,7 +340,7 @@ End Function
 
 ;### Combine Items
 ;Combines all selected Items
-Function combine_item(parentclass,parentid,forceid=-1)
+Function CombineItem(parentClass,parentID,forceid=-1)
 	Local con				;Conditions Total
 	Local conok				;Conditions Okay (types and counts)
 	Local conokc			;Conditions Okay (types but not counts)
@@ -349,16 +349,16 @@ Function combine_item(parentclass,parentid,forceid=-1)
 	Local selthis
 	
 	;Check all Combinations (Trcom root)
-	For Trcom.Tcom=Each Tcom
+	For tRcom.TCom=Each TCom
 		
 		
 		;Select Combination
 		selthis=0
-		If Trcom\mode=2 Then
+		If tRcom\mode=2 Then
 			If forceid=-1 Then
 				selthis=1
 			Else
-				If Trcom\id=forceid Then selthis=1
+				If tRcom\id=forceid Then selthis=1
 			EndIf
 		EndIf
 		
@@ -368,17 +368,17 @@ Function combine_item(parentclass,parentid,forceid=-1)
 			con=0									;Conditions Total
 			conok=0									;Conditions Okay 
 			conokc=0								;Conditions Okay (types but not counts)
-			For Tccom.Tcom=Each Tcom ;(Tccom)
-				If Tccom\id=Trcom\id Then
+			For tCcom.TCom=Each TCom ;(Tccom)
+				If tCcom\id=tRcom\id Then
 					;Req
-					If Tccom\mode=0 Then
+					If tCcom\mode=0 Then
 						con=con+1											; + 1 Condition
-						For Titem.Titem=Each Titem
-							If Titem\if_sel=1 Then
+						For tItem.TItem=Each TItem
+							If tItem\ifSel=1 Then
 								;Type exists?
-								If Titem\typ=Tccom\typ Then
+								If tItem\typ=tCcom\typ Then
 									;Enough?
-									If Titem\count>=Tccom\count Then
+									If tItem\count>=tCcom\count Then
 										conok=conok+1						; + 1 Condition Okay
 									EndIf
 									conokc=conokc+1
@@ -386,42 +386,42 @@ Function combine_item(parentclass,parentid,forceid=-1)
 							EndIf
 						Next
 					;GenID
-					ElseIf Tccom\mode=1 Then
-						genid=Tccom\typ
+					ElseIf tCcom\mode=1 Then
+						genid=tCcom\typ
 					EndIf
 				EndIf
 			Next
 			;Count selected
 			sel=0									;Selected Items
-			For Titem.Titem=Each Titem
-				If Titem\if_sel=1 Then
+			For tItem.TItem=Each TItem
+				If tItem\ifSel=1 Then
 					sel=sel+1
 				EndIf
 			Next
 			;Not to many selected?
 			If sel=con Then
 				;All Conditions Okay? / Count too low?
-				If (con=conok) Or (game_combiscreen>0 And con=conokc) Then
+				If (con=conok) Or (gameCombiscreen>0 And con=conokc) Then
 				
 					;Find Similar Combinations (only when unforced)
 					If forceid=-1 Then
-						If Trcom\gid<>0 Then
+						If tRcom\gid<>0 Then
 							;Similar Combinations!
-							If Trcom\gid>0 Then
+							If tRcom\gid>0 Then
 								;Open Combiscreen and cancel combi?
-								If game_combiscreen>0 Then
-									in_combi_gid=Trcom\gid
-									in_scr_scr=0
-									m_menu=Cmenu_if_combine
+								If gameCombiscreen>0 Then
+									inCombiGid=tRcom\gid
+									inScrScr=0
+									mMenu=MENU_IF_COMBINE
 									Return 1
 								EndIf
 							;No Similar Combinations!
-							ElseIf Trcom\gid<0 Then
+							ElseIf tRcom\gid<0 Then
 								;Open Combiscreen and cancel combi?
-								If game_combiscreen>1 Then
-									in_combi_gid=Trcom\gid
-									in_scr_scr=0
-									m_menu=Cmenu_if_combine
+								If gameCombiscreen>1 Then
+									inCombiGid=tRcom\gid
+									inScrScr=0
+									mMenu=MENU_IF_COMBINE
 									Return 1
 								EndIf
 							EndIf
@@ -432,44 +432,44 @@ Function combine_item(parentclass,parentid,forceid=-1)
 					If con=conok Then
 						;Locked?
 						locked=0
-						For Tx.Tx=Each Tx
-							If Tx\mode=50 Then
-								If Tx\key$=Trcom\aid$ Then
+						For tx.TX=Each TX
+							If tx\mode=50 Then
+								If tx\key$=tRcom\aid$ Then
 									locked=1
 									Exit
 								EndIf
 							EndIf
 						Next
 						If locked=0 Then
-							p_skipevent=0
-							If Trcom\script$<>"" Then
-								parse_task(0,0,"combine","(combinations.inf-script)",Trcom\script$)
-								parse_sel(0,0,"combine")
+							pSkipevent=0
+							If tRcom\script$<>"" Then
+								ParseTask(0,0,"combine","(combinations.inf-script)",tRcom\script$)
+								ParseSel(0,0,"combine")
 							EndIf
-							If p_skipevent=0 Then
+							If pSkipevent=0 Then
 								;Perform Combination (Tpcom)
-								For Tpcom.Tcom=Each Tcom
-									If Tpcom\id=Trcom\id Then
+								For tPcom.TCom=Each TCom
+									If tPcom\id=tRcom\id Then
 										;Req - Delete
-										If Tpcom\mode=0 Then
-											If Tpcom\del=1 Then
-												For Titem.Titem=Each Titem
-													If Titem\if_sel=1 Then
-														If Titem\typ=Tpcom\typ Then
+										If tPcom\mode=0 Then
+											If tPcom\del=1 Then
+												For tItem.TItem=Each TItem
+													If tItem\ifSel=1 Then
+														If tItem\typ=tPcom\typ Then
 															;FX
 															;p_combine(Tpcom\typ,genid)
 															;Delete
-															free_item(Titem\id,Tpcom\count)
+															FreeItem(tItem\id,tPcom\count)
 														EndIf
 													EndIf
 												Next
 											EndIf
 										;Gen - Create
-										ElseIf Tpcom\mode=1 Then
-											id=set_item(-1,Tpcom\typ,EntityX(cam),EntityY(cam),EntityZ(cam),Tpcom\count)
-											If store_item(id,parentclass,parentid)=0 Then
-												if_msg(sm$(181),Cbmpf_red)
-												sfx sfx_fail
+										ElseIf tPcom\mode=1 Then
+											id=SetItem(-1,tPcom\typ,EntityX(cam),EntityY(cam),EntityZ(cam),tPcom\count)
+											If StoreItem(id,parentClass,parentID)=0 Then
+												IfMsg(sm$(181),BMPF_RED)
+												sfx sfxFail
 											EndIf
 										EndIf
 									EndIf
@@ -479,12 +479,12 @@ Function combine_item(parentclass,parentid,forceid=-1)
 							Return 1
 						Else
 							;Negative
-							speech("negative")
+							Speech("negative")
 							Return 0
 						EndIf
 					Else
 						;Not Enough Items
-						speech("negative")
+						Speech("negative")
 						Return 0
 					EndIf
 				EndIf
@@ -499,37 +499,37 @@ Function combine_item(parentclass,parentid,forceid=-1)
 		
 	Next
 	;No Combination Performed
-	speech("negative")
+	Speech("negative")
 	Return 0
 End Function
 
 
 ;### Exchange Item (TCitem)
-Function exchange_item(class,id,count)
+Function ExchangeItem(class,id,count)
 	;con_add("EXCHANGE: "+Ditem_name(TCitem\typ)+"x"+count+" -> "+class+"#"+id)
 
 	;Check Count
-	If count>TCitem\count Then
-		count=TCitem\count
+	If count>tcItem\count Then
+		count=tcItem\count
 	EndIf
 	
 	;Check Capacity of current Destination
-	Local creq=Ditem_weight(TCitem\typ)*count
+	Local creq=dItemWeight(tcItem\typ)*count
 	Local cfree=0
 	Local cok=1
 	If creq<0 Then
 		;con_add("item low weight! - "+creq)
 		cok=0
-		Select TCitem\parent_class
-			Case Cclass_object
-				con_object(TCitem\parent_id)
-				cfree=capacity(TCitem\parent_class,TCitem\parent_id,TCobject\typ)
+		Select tcItem\parentClass
+			Case CLASS_OBJECT
+				ConObject(tcItem\parentID)
+				cfree=Capacity(tcItem\parentClass,tcItem\parentID,tcObject\typ)
 				If cfree>=Abs(creq) Then cok=1
-			Case Cclass_unit
-				con_unit(TCitem\parent_id)
-				cfree=capacity(TCitem\parent_class,TCitem\parent_id,TCunit\typ)
+			Case CLASS_UNIT
+				ConUnit(tcItem\parentID)
+				cfree=Capacity(tcItem\parentClass,tcItem\parentID,tcUnit\typ)
 				If cfree>=Abs(creq) Then cok=1
-			Case Cclass_info cok=1
+			Case CLASS_INFO cok=1
 		End Select
 		If cok=0 Then Return -1
 	EndIf
@@ -538,53 +538,53 @@ Function exchange_item(class,id,count)
 	cfree=0
 	cok=0
 	Select class
-		Case Cclass_object
-			con_object(id)
-			cfree=capacity(class,id,TCobject\typ)
+		Case CLASS_OBJECT
+			ConObject(id)
+			cfree=Capacity(class,id,tcObject\typ)
 			If cfree>=creq Then cok=1
-		Case Cclass_unit
-			con_unit(id)
-			cfree=capacity(class,id,TCunit\typ)
+		Case CLASS_UNIT
+			ConUnit(id)
+			cfree=Capacity(class,id,tcUnit\typ)
 			If cfree>=creq Then cok=1
-		Case Cclass_info cok=1
+		Case CLASS_INFO cok=1
 	End Select
 
 	;Not enough Capacity - Reduce count
 	If cok=0 Then
 		While ((creq>cfree) And (count>0))
 			count=count-1
-			creq=Ditem_weight(TCitem\typ)*count
+			creq=dItemWeight(tcItem\typ)*count
 		Wend
 		;Not enough Capacity! Cancel!
 		If count<=0 Then Return 0
 	EndIf
 	
 	;Drop Event?
-	p_skipevent=0
-	If TCitem\parent_class=Cclass_unit Then
-		If TCitem\parent_id=g_player Then
+	pSkipevent=0
+	If tcItem\parentClass=CLASS_UNIT Then
+		If tcItem\parentID=gPlayer Then
 			;Drop Event!
-			If set_parsecache(Cclass_item,TCitem\id,"drop") Then parse()
-			If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"drop") Then
-				parse_env(Cclass_item,TCitem\id,"drop")
-				loadstring_parsecache(Ditem_script(TCitem\typ))
-				parse()
+			If SetParsecache(CLASS_ITEM,tcItem\id,"drop") Then Parse()
+			If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"drop") Then
+				ParseEnv(CLASS_ITEM,tcItem\id,"drop")
+				LoadstringParsecache(dItemScript(tcItem\typ))
+				Parse()
 			EndIf
 		EndIf
 	EndIf
 	
-	If p_skipevent=1 Then Return -2
+	If pSkipevent=1 Then Return -2
 	
 	;Store!
-	If TCitem\count=count Then
+	If tcItem\count=count Then
 		;All Stored (increase count of existing)
-		For Titem.Titem=Each Titem
-			If Titem\parent_class=class Then
-				If Titem\parent_id=id Then
-					If Titem\typ=TCitem\typ Then
-						If Titem\id<>TCitem\id Then
-							Titem\count=Titem\count+TCitem\count
-							free_item(TCitem\id)
+		For tItem.TItem=Each TItem
+			If tItem\parentClass=class Then
+				If tItem\parentID=id Then
+					If tItem\typ=tcItem\typ Then
+						If tItem\id<>tcItem\id Then
+							tItem\count=tItem\count+tcItem\count
+							FreeItem(tcItem\id)
 							Return 1
 						EndIf
 					EndIf
@@ -592,37 +592,37 @@ Function exchange_item(class,id,count)
 			EndIf	
 		Next
 		;All Stored (change parent)
-		TCitem\parent_class=class
-		TCitem\parent_id=id
-		Insert TCitem After Last Titem
-		RegionRefreshItem(TCitem)
+		tcItem\parentClass=class
+		tcItem\parentID=id
+		Insert tcItem After Last TItem
+		RegionRefreshItem(tcItem)
 		Return 1
 	Else
 		;Only Some are stored!
 		;Reduce count
-		TCitem\count=TCitem\count-count
+		tcItem\count=tcItem\count-count
 		;Create and store new item
-		set_item(-1,TCitem\typ,0,0,0,count)
-		store_item(TCitem\id,class,id)
+		SetItem(-1,tcItem\typ,0,0,0,count)
+		StoreItem(tcItem\id,class,id)
 		Return 2
 	EndIf	
 End Function
 
 
 ;### Capacity of Object
-Function capacity(class,id,typ)
+Function Capacity(class,id,typ)
 	;Determine Total
 	Local total=0
 	Select class
-		Case Cclass_object total=Dobject_maxweight(typ)
-		Case Cclass_unit total=Dunit_maxweight(typ)
+		Case CLASS_OBJECT total=dObjectMaxweight(typ)
+		Case CLASS_UNIT total=dUnitMaxweight(typ)
 	End Select
 	Local used=0
 	;Determine Used
-	For Titem.Titem=Each Titem
-		If Titem\parent_class=class
-			If Titem\parent_id=id Then
-				used=used+(Ditem_weight(Titem\typ)*Titem\count)
+	For tItem.TItem=Each TItem
+		If tItem\parentClass=class
+			If tItem\parentID=id Then
+				used=used+(dItemWeight(tItem\typ)*tItem\count)
 			EndIf
 		EndIf
 	Next
@@ -632,55 +632,55 @@ End Function
 
 
 ;### Use Item
-Function use_item(id)
-	For Titem.Titem=Each Titem
-		If Titem\id=id Then
+Function UseItem(id)
+	For tItem.TItem=Each TItem
+		If tItem\id=id Then
 			
 			action=0
 			
 			;Use as weapon / tool
-			If item_istool(Ditem_behaviour$(Titem\typ)) Then
-				If m_menu=Cmenu_if_items Then
-					if_quickslot(0,1)	
+			If ItemIstool(dItemBehaviour$(tItem\typ)) Then
+				If mMenu=MENU_IF_ITEMS Then
+					IfQuickslot(0,1)	
 					action=1
 				EndIf
 			EndIf
 			
 			;Event: on:use
-			p_skipevent=0
-			set_parsecache(Cclass_item,Titem\id,"use")
-			If Instr(Ditem_scriptk$(Titem\typ),Chr$(166)+"use") Then
-				parse_task(Cclass_item,Titem\id,"use","",Ditem_script(Titem\typ))
-				tasks=parse_sel(Cclass_item,Titem\id,"use")
+			pSkipevent=0
+			SetParsecache(CLASS_ITEM,tItem\id,"use")
+			If Instr(dItemScriptk$(tItem\typ),Chr$(166)+"use") Then
+				ParseTask(CLASS_ITEM,tItem\id,"use","",dItemScript(tItem\typ))
+				tasks=ParseSel(CLASS_ITEM,tItem\id,"use")
 				If tasks>0 Then action=1
 			EndIf
 			
 			;Behaviour based Actions
-			If p_skipevent=0 Then
-				If Handle(Titem)<>0 Then
-					Select Ditem_behaviour$(Titem\typ)
+			If pSkipevent=0 Then
+				If Handle(tItem)<>0 Then
+					Select dItemBehaviour$(tItem\typ)
 						Case "watch"
 							action=1
-							If map_hour=13 And map_minute=37 Then
-								if_msg("13:37 "+sm$(36)+" - Y4y! t3h 3l!te!")
-								parse_globalevent("leet")
-								parse()
-								p_add(0,0,0,Cp_flash,0.06,0.75)
-								EntityColor TCp\h,0,255,0
+							If mapHour=13 And mapMinute=37 Then
+								IfMsg("13:37 "+sm$(36)+" - Y4y! t3h 3l!te!")
+								ParseGlobalevent("leet")
+								Parse()
+								PAdd(0,0,0,P_FLASH,0.06,0.75)
+								EntityColor tcP\h,0,255,0
 								
 							Else
-								if_msg(map_hour+":"+map_minute+" "+sm$(36))
+								IfMsg(mapHour+":"+mapMinute+" "+sm$(36))
 							EndIf
 						Case "map"
 							action=1
-							m_menu=Cmenu_if_map
+							mMenu=MENU_IF_MAP
 					End Select
 				EndIf
 			EndIf
 			
 			If action=0 Then
-				if_msg(sm$(196),Cbmpf_red)
-				speech("negative")
+				IfMsg(sm$(196),BMPF_RED)
+				Speech("negative")
 			EndIf
 			Return 1
 		EndIf
@@ -690,20 +690,20 @@ End Function
 
 
 ;### Eat Item
-Function eat_item(id)
-	For Titem.Titem=Each Titem
-		If Titem\id=id Then
+Function EatItem(id)
+	For tItem.TItem=Each TItem
+		If tItem\id=id Then
 			
 			;Event: on:eat
-			set_parsecache(Cclass_item,Titem\id,"eat")
-			If Instr(Ditem_scriptk$(Titem\typ),Chr$(166)+"eat") Then
-				parse_task(Cclass_item,Titem\id,"eat","",Ditem_script(Titem\typ))
-				action=parse_sel(Cclass_item,Titem\id,"eat")
+			SetParsecache(CLASS_ITEM,tItem\id,"eat")
+			If Instr(dItemScriptk$(tItem\typ),Chr$(166)+"eat") Then
+				ParseTask(CLASS_ITEM,tItem\id,"eat","",dItemScript(tItem\typ))
+				action=ParseSel(CLASS_ITEM,tItem\id,"eat")
 			EndIf
 			
 			If action=0 Then
-				if_msg(sm$(195),Cbmpf_red)
-				speech("negative")
+				IfMsg(sm$(195),BMPF_RED)
+				Speech("negative")
 			EndIf
 			Return 1
 		EndIf
@@ -713,11 +713,11 @@ End Function
 
 
 ;### Get Item ID by Handle
-Function get_item(searchhandle)
-	For Titem.Titem=Each Titem
-		If Titem\h=searchhandle Then
-			TCitem.Titem=Titem
-			Return Titem\id
+Function GetItem(searchhandle)
+	For tItem.TItem=Each TItem
+		If tItem\h=searchhandle Then
+			tcItem.TItem=tItem
+			Return tItem\id
 		EndIf
 	Next
 	Return -1
@@ -725,12 +725,12 @@ End Function
 
 
 ;### Get stored Item
-Function get_stored_item(typ,parent_class,parent_id)
-	For Titem.Titem=Each Titem
-		If Titem\typ=typ Then
-			If Titem\parent_class=parent_class Then
-				If Titem\parent_id=parent_id Then
-					TCitem.Titem=Titem
+Function GetStoredItem(typ,parentClass,parentID)
+	For tItem.TItem=Each TItem
+		If tItem\typ=typ Then
+			If tItem\parentClass=parentClass Then
+				If tItem\parentID=parentID Then
+					tcItem.TItem=tItem
 					Return 1
 				EndIf
 			EndIf
@@ -741,47 +741,47 @@ End Function
 
 
 ;### Set Item Container
-Function con_item(id)
-	For Titem.Titem=Each Titem
-		If Titem\id=id Then TCitem.Titem=Titem:Return 1
+Function ConItem(id)
+	For tItem.TItem=Each TItem
+		If tItem\id=id Then tcItem.TItem=tItem:Return 1
 	Next
 	Return 0
 End Function
 
 
 ;### Draw Item
-Function draw_item()
-	Titem.Titem=TCitem
-	If EntityInView(Titem\h,cam) Then
+Function DrawItem()
+	tItem.TItem=tcItem
+	If EntityInView(tItem\h,cam) Then
 		;Name
-		CameraProject(cam,EntityX(Titem\h),EntityY(Titem\h),EntityZ(Titem\h))
-		bmpf_txt_c(UiProjectedX(),UiProjectedY()-30,"#"+Titem\id+" "+Ditem_name$(Titem\typ)+" "+Titem\count+"x",Cbmpf_tiny)
+		CameraProject(cam,EntityX(tItem\h),EntityY(tItem\h),EntityZ(tItem\h))
+		BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tItem\id+" "+dItemName$(tItem\typ)+" "+tItem\count+"x",BMPF_TINY)
 		;Free Rotation and Position
 		If KeyHit(57) Then
-			in_fraph=Titem\h
+			inFraph=tItem\h
 		EndIf
 		;Info
-		in_edoverinfo$=ss$(se$(198),Ditem_name$(Titem\typ))
-		If KeyHit(211) Then free_item(Titem\id)
+		inEdoverinfo$=Ss$(se$(198),dItemName$(tItem\typ))
+		If KeyHit(211) Then FreeItem(tItem\id)
 	EndIf
 End Function
 
 
 ;### Free Item
-Function free_item(id,count=-1)
-	For Titem.Titem=Each Titem
-		If Titem\id=id Then
-			If count=-1 Or count>=Titem\count Then
+Function FreeItem(id,count=-1)
+	For tItem.TItem=Each TItem
+		If tItem\id=id Then
+			If count=-1 Or count>=tItem\count Then
 				;Childs
-				free_childs(Cclass_item,id)
+				FreeChilds(CLASS_ITEM,id)
 				;Delete
-				If Titem\h<>0 Then FreeEntity Titem\h
-				RegionDetachItem(Titem)
-				Delete Titem
+				If tItem\h<>0 Then FreeEntity tItem\h
+				RegionDetachItem(tItem)
+				Delete tItem
 				;Ok
 				Return 1
 			Else
-				Titem\count=Titem\count-count
+				tItem\count=tItem\count-count
 				Return 1
 			EndIf
 		EndIf
@@ -791,15 +791,15 @@ End Function
 
 
 ;### Update Items
-Function update_items()
-	For i=1 To g_itemlistc
-		h=g_itemlist(i)\h
+Function UpdateItems()
+	For i=1 To gItemlistc
+		h=gItemlist(i)\h
 		
 		;Fall
-		TranslateEntity h,0,-(Cworld_g#*f#*0.6),0
+		TranslateEntity h,0,-(WORLD_G#*f#*0.6),0
 		
 		;On Ground
-		tery#=e_tery(EntityX(h),EntityZ(h))
+		tery#=ETery(EntityX(h),EntityZ(h))
 		If EntityY(h)<(tery#+5) Then
 			PositionEntity h,EntityX(h),tery#,EntityZ(h)
 		EndIf
@@ -809,73 +809,73 @@ End Function
 
 
 ;### Determine Serial Peak
-Function serialpeak_item()
+Function SerialpeakItem()
 	Local peak=0
-	For Titem.Titem=Each Titem
-		If Titem\id>peak Then peak=Titem\id
+	For tItem.TItem=Each TItem
+		If tItem\id>peak Then peak=tItem\id
 	Next
-	item_serial=peak
+	itemSerial=peak
 End Function
 
 
 ;### Damage Item
-Function damage_item(damage#,kill=0,pickcords=0)
+Function DamageItem(damage#,kill=0,pickcords=0)
 	;FX
 	If pickcords=1 Then
-		material_fx(in_px#,in_py#,in_pz#,Ditem_mat(TCitem\typ))
+		MaterialFX(inPx#,inPy#,inPz#,dItemMat(tcItem\typ))
 	ElseIf pickcords=0
-		material_fx(EntityX(TCitem\h),EntityY(TCitem\h),EntityZ(TCitem\h),Ditem_mat(TCitem\typ))
+		MaterialFX(EntityX(tcItem\h),EntityY(tcItem\h),EntityZ(tcItem\h),dItemMat(tcItem\typ))
 	EndIf
 	;Just Seperate?
 	If kill=0 Then
-		If TCitem\parent_class<>0 Then
-			If TCitem\parent_mode=Cpm_out Then
+		If tcItem\parentClass<>0 Then
+			If tcItem\parentMode=PM_OUT Then
 			
 				;Event: on:use
-				p_skipevent=0
-				set_parsecache(Cclass_item,TCitem\id,"separate")
-				If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"separate") Then
-					parse_task(Cclass_item,TCitem\id,"separate","",Ditem_script(TCitem\typ))
-					parse_sel(Cclass_item,TCitem\id,"separate")
+				pSkipevent=0
+				SetParsecache(CLASS_ITEM,tcItem\id,"separate")
+				If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"separate") Then
+					ParseTask(CLASS_ITEM,tcItem\id,"separate","",dItemScript(tcItem\typ))
+					ParseSel(CLASS_ITEM,tcItem\id,"separate")
 				EndIf
-				If p_skipevent=0 Then
-					TCitem\parent_class=0
-					TCitem\parent_id=0
-					RegionRefreshItem(TCitem)
+				If pSkipevent=0 Then
+					tcItem\parentClass=0
+					tcItem\parentID=0
+					RegionRefreshItem(tcItem)
 					Return 0
 				EndIf
 			EndIf
 		EndIf
 	EndIf
 	;Decrease Health
-	If get_state(Cstate_invulnerability,Cclass_item,TCitem\id)=0 Then
-		TCitem\health#=TCitem\health#-damage#
-		If TCitem\health#<=0. Then
-			If TCitem\count>1 Then
-				TCitem\count=TCitem\count-1
-				TCitem\health#=Ditem_health#(TCitem\typ)
+	If GetState(STATE_INVULNERABILITY,CLASS_ITEM,tcItem\id)=0 Then
+		tcItem\health#=tcItem\health#-damage#
+		If tcItem\health#<=0. Then
+			If tcItem\count>1 Then
+				tcItem\count=tcItem\count-1
+				tcItem\health#=dItemHealth#(tcItem\typ)
 			EndIf
 		EndIf
 	EndIf
 	;Kill?
-	If TCitem\health#<=0. Or kill=1 Then
+	If tcItem\health#<=0. Or kill=1 Then
 		;Event: on:kill
-		Tkill.Titem=TCitem
-		set_parsecache(Cclass_item,TCitem\id,"kill")
-		If Instr(Ditem_scriptk$(TCitem\typ),Chr$(166)+"kill") Then
-			parse_task(Cclass_item,TCitem\id,"kill","",Ditem_script(TCitem\typ))
+		tKill.TItem=tcItem
+		SetParsecache(CLASS_ITEM,tcItem\id,"kill")
+		If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"kill") Then
+			ParseTask(CLASS_ITEM,tcItem\id,"kill","",dItemScript(tcItem\typ))
 			;parse_sel(Cclass_item,TCitem\id,"kill")
 		EndIf
-		Local tmp_killpivot=CreatePivot()
-		PositionEntity tmp_killpivot,EntityX(Tkill\h),EntityY(Tkill\h),EntityZ(Tkill\h)
-		RotateEntity tmp_killpivot,EntityPitch(Tkill\h),EntityYaw(Tkill\h),EntityRoll(Tkill\h)
-		tmp_h=0
-		tmp_killclass=Cclass_item
-		tmp_killid=Tkill\id
-		tmp_killmodel=tmp_killpivot
-		free_item(Tkill\id)
-		parse_kill_add(tmp_killclass,tmp_killid,tmp_killmodel)
-		tmp_kill=1
+		Local tmpKillpivot=CreatePivot()
+		PositionEntity tmpKillpivot,EntityX(tKill\h),EntityY(tKill\h),EntityZ(tKill\h)
+		RotateEntity tmpKillpivot,EntityPitch(tKill\h),EntityYaw(tKill\h),EntityRoll(tKill\h)
+		tmpH=0
+		tmpKillclass=CLASS_ITEM
+		tmpKillid=tKill\id
+		tmpKillmodel=tmpKillpivot
+		FreeItem(tKill\id)
+		ParseKillAdd(tmpKillclass,tmpKillid,tmpKillmodel)
+		tmpKill=1
 		Return 2
 	EndIf
 	Return 1
@@ -883,7 +883,7 @@ End Function
 
 
 ;### Is Tool?
-Function item_istool(behaviour$)
+Function ItemIstool(behaviour$)
 	Select behaviour$
 		Case "tool" Return 1
 		Case "weapon" Return 1
@@ -911,12 +911,12 @@ End Function
 
 
 ;### Get Random Stored Item
-Function item_getrandom(parent_class,parent_id)
+Function ItemGetrandom(parentClass,parentID)
 	Local c=0
 	;Find and Count
-	For Titem.Titem=Each Titem
-		If Titem\parent_class=parent_class Then
-			If Titem\parent_id=parent_id Then
+	For tItem.TItem=Each TItem
+		If tItem\parentClass=parentClass Then
+			If tItem\parentID=parentID Then
 				c=c+1
 			EndIf
 		EndIf
@@ -927,13 +927,13 @@ Function item_getrandom(parent_class,parent_id)
 	Local rnum=Rand(1,c)
 	;Select and Cache
 	c=0
-	For Titem.Titem=Each Titem
-		If Titem\parent_class=parent_class Then
-			If Titem\parent_id=parent_id Then
+	For tItem.TItem=Each TItem
+		If tItem\parentClass=parentClass Then
+			If tItem\parentID=parentID Then
 				c=c+1
 				;Return
 				If c=rnum Then
-					TCitem.Titem=Titem
+					tcItem.TItem=tItem
 					Return 1
 				EndIf
 			EndIf
@@ -943,19 +943,19 @@ End Function
 
 
 ;### Frap Routine
-Function frap_item()
-	Titem.Titem=TCitem
+Function FrapItem()
+	tItem.TItem=tcItem
 	
 	;Setup
-	Local h=Titem\h
+	Local h=tItem\h
 	Local size#=20.
 	Local piv=CreatePivot()
 	Local rx#=EntityX(h)
 	Local ry#=EntityY(h)
 	Local rz#=EntityZ(h)
 	CameraProject(cam,rx#,ry#,rz#)
-	Local rx2d=UiProjectedX()
-	Local ry2d=UiProjectedY()
+	Local rx2D=UIProjectedX()
+	Local ry2D=UIProjectedY()
 	Local px
 	Local py
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
@@ -963,53 +963,53 @@ Function frap_item()
 	Local s#=0.25
 	Local shift=KeyDown(42)+KeyDown(54)
 	
-	If EntityInView(Titem\h,cam) Then
+	If EntityInView(tItem\h,cam) Then
 		
-		If rx2d>(in_editor_sidebar*210) Then
-			If ry2d>0 Then
+		If rx2D>(inEditorSidebar*210) Then
+			If ry2D>0 Then
 				
 				;(1) Red Pitch
-				UiColor 255,0,0
+				UIColor 255,0,0
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,size#,0,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
+				px=UIProjectedX()
+				py=UIProjectedY()
 				If px>210 Then
 					If py>0 Then
 				
-						UiLine rx2d,ry2d,px,py
-						UiDrawImage gfx_ex,px,py
+						UILine rx2D,ry2D,px,py
+						UIDrawImage gfxEx,px,py
 						
-						If in_frapdown=0 Then
-							If in_mx>px-5 Then
-								If in_my>py-5 Then
-									If in_mx<px+5 Then
-										If in_my<py+5 Then
-											UiDrawImage gfx_esel,px,py
-											If in_mdown(1) Then
-												in_mx=px
-												in_mxo=in_mx
-												in_my=py
-												in_myo=in_my
-												in_frapdown=1											
-												in_cursorf=2
-												MoveEntity h,Float(Float(in_mxs#+in_mys#)*s#),0,0
+						If inFrapdown=0 Then
+							If inMx>px-5 Then
+								If inMy>py-5 Then
+									If inMx<px+5 Then
+										If inMy<py+5 Then
+											UIDrawImage gfxEsel,px,py
+											If inMdown(1) Then
+												inMx=px
+												inMxo=inMx
+												inMy=py
+												inMyo=inMy
+												inFrapdown=1											
+												inCursorf=2
+												MoveEntity h,Float(Float(inMxs#+inMys#)*s#),0,0
 											EndIf
 										EndIf
 									EndIf
 								EndIf
 							EndIf
-						ElseIf in_frapdown=1 Then
-							UiDrawImage gfx_esel,px,py
-							If in_mdown(1) Then
-								in_mx=px
-								in_mxo=in_mx
-								in_my=py
-								in_myo=in_my
-								in_frapdown=1
-								in_cursorf=2
-								MoveEntity h,Float(Float(in_mxs#+in_mys#)*s#),0,0
+						ElseIf inFrapdown=1 Then
+							UIDrawImage gfxEsel,px,py
+							If inMdown(1) Then
+								inMx=px
+								inMxo=inMx
+								inMy=py
+								inMyo=inMy
+								inFrapdown=1
+								inCursorf=2
+								MoveEntity h,Float(Float(inMxs#+inMys#)*s#),0,0
 							EndIf
 						EndIf
 						
@@ -1017,47 +1017,47 @@ Function frap_item()
 				EndIf
 					
 				;(2) Green Yaw
-				UiColor 0,255,0
+				UIColor 0,255,0
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,0,size#,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
-				If px>(in_editor_sidebar*210) Then
+				px=UIProjectedX()
+				py=UIProjectedY()
+				If px>(inEditorSidebar*210) Then
 					If py>0 Then
 				
-						UiLine rx2d,ry2d,px,py
-						UiDrawImage gfx_ey,px,py
+						UILine rx2D,ry2D,px,py
+						UIDrawImage gfxEy,px,py
 						
-						If in_frapdown=0 Then
-							If in_mx>px-5 Then
-								If in_my>py-5 Then
-									If in_mx<px+5 Then
-										If in_my<py+5 Then
-											UiDrawImage gfx_esel,px,py
-											If in_mdown(1) Then
-												in_mx=px
-												in_mxo=in_mx
-												in_my=py
-												in_myo=in_my
-												in_frapdown=2
-												in_cursorf=2
-												MoveEntity h,0,Float(Float(in_mxs#+in_mys#)*s#),0
+						If inFrapdown=0 Then
+							If inMx>px-5 Then
+								If inMy>py-5 Then
+									If inMx<px+5 Then
+										If inMy<py+5 Then
+											UIDrawImage gfxEsel,px,py
+											If inMdown(1) Then
+												inMx=px
+												inMxo=inMx
+												inMy=py
+												inMyo=inMy
+												inFrapdown=2
+												inCursorf=2
+												MoveEntity h,0,Float(Float(inMxs#+inMys#)*s#),0
 											EndIf
 										EndIf
 									EndIf
 								EndIf
 							EndIf
-						ElseIf in_frapdown=2 Then
-							UiDrawImage gfx_esel,px,py
-							If in_mdown(1) Then
-								in_mx=px
-								in_mxo=in_mx
-								in_my=py
-								in_myo=in_my
-								in_frapdown=2
-								in_cursorf=2
-								MoveEntity h,0,Float(Float(in_mxs#+in_mys#)*s#),0
+						ElseIf inFrapdown=2 Then
+							UIDrawImage gfxEsel,px,py
+							If inMdown(1) Then
+								inMx=px
+								inMxo=inMx
+								inMy=py
+								inMyo=inMy
+								inFrapdown=2
+								inCursorf=2
+								MoveEntity h,0,Float(Float(inMxs#+inMys#)*s#),0
 							EndIf
 						EndIf
 						
@@ -1065,47 +1065,47 @@ Function frap_item()
 				EndIf
 				
 				;(3) Blue Roll
-				UiColor 0,0,255
+				UIColor 0,0,255
 				PositionEntity piv,rx#,ry#,rz#
 				MoveEntity piv,0,0,size#
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
-				px=UiProjectedX()
-				py=UiProjectedY()
-				If px>(in_editor_sidebar*210) Then
+				px=UIProjectedX()
+				py=UIProjectedY()
+				If px>(inEditorSidebar*210) Then
 					If py>0 Then
 						
-						UiLine rx2d,ry2d,px,py
-						UiDrawImage gfx_ez,px,py
+						UILine rx2D,ry2D,px,py
+						UIDrawImage gfxEz,px,py
 						
-						If in_frapdown=0 Then
-							If in_mx>px-5 Then
-								If in_my>py-5 Then
-									If in_mx<px+5 Then
-										If in_my<py+5 Then
-											UiDrawImage gfx_esel,px,py
-											If in_mdown(1) Then
-												in_mx=px
-												in_mxo=in_mx
-												in_my=py
-												in_myo=in_my
-												in_frapdown=3
-												in_cursorf=2
-												MoveEntity h,0,0,Float(Float(in_mxs#+in_mys#)*s#)
+						If inFrapdown=0 Then
+							If inMx>px-5 Then
+								If inMy>py-5 Then
+									If inMx<px+5 Then
+										If inMy<py+5 Then
+											UIDrawImage gfxEsel,px,py
+											If inMdown(1) Then
+												inMx=px
+												inMxo=inMx
+												inMy=py
+												inMyo=inMy
+												inFrapdown=3
+												inCursorf=2
+												MoveEntity h,0,0,Float(Float(inMxs#+inMys#)*s#)
 											EndIf
 										EndIf
 									EndIf
 								EndIf
 							EndIf
-						ElseIf in_frapdown=3 Then
-							UiDrawImage gfx_esel,px,py
-							If in_mdown(1) Then
-								in_mx=px
-								in_mxo=in_mx
-								in_my=py
-								in_myo=in_my
-								in_frapdown=3
-								in_cursorf=2
-								MoveEntity h,0,0,Float(Float(in_mxs#+in_mys#)*s#)
+						ElseIf inFrapdown=3 Then
+							UIDrawImage gfxEsel,px,py
+							If inMdown(1) Then
+								inMx=px
+								inMxo=inMx
+								inMy=py
+								inMyo=inMy
+								inFrapdown=3
+								inCursorf=2
+								MoveEntity h,0,0,Float(Float(inMxs#+inMys#)*s#)
 							EndIf	
 						EndIf
 						
@@ -1113,28 +1113,28 @@ Function frap_item()
 				EndIf
 					
 				;(4) Green Center Position
-				px=rx2d
-				py=ry2d
-				UiDrawImage gfx_ey,px,py
+				px=rx2D
+				py=ry2D
+				UIDrawImage gfxEy,px,py
 				
-				If in_frapdown=0 Then
-					If in_mx>px-5 Then
-						If in_my>py-5 Then
-							If in_mx<px+5 Then
-								If in_my<py+5 Then
-									UiDrawImage gfx_esel,px,py
-									If in_mdown(1) Then
-										in_mx=px
-										in_mxo=in_mx
-										in_my=py
-										in_myo=in_my
-										in_frapdown=4
-										in_cursorf=2
-										TranslateEntity h,0,-in_mys#*s#,0
+				If inFrapdown=0 Then
+					If inMx>px-5 Then
+						If inMy>py-5 Then
+							If inMx<px+5 Then
+								If inMy<py+5 Then
+									UIDrawImage gfxEsel,px,py
+									If inMdown(1) Then
+										inMx=px
+										inMxo=inMx
+										inMy=py
+										inMyo=inMy
+										inFrapdown=4
+										inCursorf=2
+										TranslateEntity h,0,-inMys#*s#,0
 										mhp=CreatePivot()
 										PositionEntity mhp,EntityX(h),0,EntityZ(h)
 										RotateEntity mhp,0,EntityYaw(cam),0
-										MoveEntity mhp,-in_mxs#*s#,0,in_mzs#*s#
+										MoveEntity mhp,-inMxs#*s#,0,inMzs#*s#
 										PositionEntity h,EntityX(mhp),EntityY(h),EntityZ(mhp)
 										FreeEntity mhp
 									EndIf
@@ -1142,50 +1142,50 @@ Function frap_item()
 							EndIf
 						EndIf
 					EndIf
-				ElseIf in_frapdown=4 Then
-					UiDrawImage gfx_esel,px,py
-					If in_mdown(1) Then
-						in_mx=px
-						in_mxo=in_mx
-						in_my=py
-						in_myo=in_my
-						in_frapdown=4
-						in_cursorf=2
-						TranslateEntity h,0,-in_mys#*s#,0
+				ElseIf inFrapdown=4 Then
+					UIDrawImage gfxEsel,px,py
+					If inMdown(1) Then
+						inMx=px
+						inMxo=inMx
+						inMy=py
+						inMyo=inMy
+						inFrapdown=4
+						inCursorf=2
+						TranslateEntity h,0,-inMys#*s#,0
 						mhp=CreatePivot()
 						PositionEntity mhp,EntityX(h),0,EntityZ(h)
 						RotateEntity mhp,0,EntityYaw(cam),0
-						MoveEntity mhp,-in_mxs#*s#,0,in_mzs#*s#
+						MoveEntity mhp,-inMxs#*s#,0,inMzs#*s#
 						PositionEntity h,EntityX(mhp),EntityY(h),EntityZ(mhp)
 						FreeEntity mhp
 					EndIf
 				EndIf
 				
 				;Name
-				If in_frapdown=0 Then
-					CameraProject(cam,EntityX(Titem\h),EntityY(Titem\h),EntityZ(Titem\h))
-					bmpf_txt_c(UiProjectedX(),UiProjectedY()-30,"#"+Titem\id+" "+Ditem_name$(Titem\typ),Cbmpf_tiny)
+				If inFrapdown=0 Then
+					CameraProject(cam,EntityX(tItem\h),EntityY(tItem\h),EntityZ(tItem\h))
+					BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tItem\id+" "+dItemName$(tItem\typ),BMPF_TINY)
 				EndIf
 				
 				;Info
-				in_edoverinfo$=ss$(se$(197),Ditem_name$(Titem\typ))
+				inEdoverinfo$=Ss$(se$(197),dItemName$(tItem\typ))
 				
 			EndIf
 		EndIf			
 	EndIf
 	
 	;Free
-	If KeyHit(211) Then free_item(Titem\id):in_fraph=0
+	If KeyHit(211) Then FreeItem(tItem\id):inFraph=0
 		
 	;Leave FRAP Mode
-	If KeyHit(57) Then in_fraph=0
+	If KeyHit(57) Then inFraph=0
 		
 End Function
 
 
 ;Reset Item Physics
-Function item_phyreset()
-	For Titem.Titem=Each Titem
-		Titem\phy_pause=0
+Function ItemPhyreset()
+	For tItem.TItem=Each TItem
+		tItem\phyPause=0
 	Next
 End Function

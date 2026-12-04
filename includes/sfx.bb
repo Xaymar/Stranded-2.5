@@ -31,7 +31,7 @@ Const SFX_DRY_CUTOFF#=20000.0
 ;### Create the Listener
 ;The listener hears 3D sounds with a smooth falloff curve, the real size of the world and air absorption. The sounds of the world
 ;play on their own bus, whose low-pass muffles them under water (SfxUnderwater); music, ambience and the interface stay clear.
-Function SfxCreateListener(parent)
+Function SFXCreateListener(parent)
 	SetFalloff SFX_FALLOFF_CURVE
 	Local handle=CreateListener(parent,SFX_ROLLOFF#,SFX_DOPPLER#,SFX_METERS_PER_UNIT#)
 	ListenerAirAbsorption SFX_AIR_ABSORPTION#
@@ -44,7 +44,7 @@ End Function
 
 ;### Under Water
 ;Muffles the sounds of the world (1) or clears them again (0), with a short fade.
-Function SfxUnderwater(underwater)
+Function SFXUnderwater(underwater)
 	If sfxWaterFilter=0 Then Return
 	If underwater Then
 		AudioEffectParam sfxWaterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_WATER_CUTOFF#,SFX_WATER_FADE_MS
@@ -56,7 +56,7 @@ End Function
 
 ;### Load 3D Sound
 ;Loads a 3D sound with the range that every 3D sound of the game has. Returns the sound, 0 when it failed to load.
-Function SfxLoad3D(path$)
+Function SFXLoad3D(path$)
 	Local sound=Load3DSound(path$)
 	If sound<>0 Then SoundRange sound,SFX_RANGE_NEAR#,SFX_RANGE_FAR#
 	Return sound
@@ -66,15 +66,15 @@ End Function
 ;### In Range
 ;Whether a sound that the game only plays near the player (fire, fountains) should start for this entity: past the far distance
 ;it would be silent.
-Function SfxInRange(entity)
+Function SFXInRange(entity)
 	Return EntityDistance(cam,entity)<SFX_RANGE_FAR#
 End Function
 
 
 ;### Emit with a Range
 ;Plays a 3D sound from an entity with its own far distance (loudspeaker infos), silent from there on. Returns the channel.
-Function SfxEmitRanged(sound,entity,far#,volume#=1.)
-	Local chan=sfx_emit(sound,entity,volume#)
+Function SFXEmitRanged(sound,entity,far#,volume#=1.)
+	Local chan=SFXEmit(sound,entity,volume#)
 	If chan<>0 And far#>0. Then
 		Local near#=SFX_RANGE_NEAR#
 		If near#>=far# Then near#=0.
@@ -86,85 +86,85 @@ End Function
 
 
 ;### Update SFX Stuff
-Function sfx_update()
+Function SFXUpdate()
 
 	;Music
-	If mfx_chan<>0 Then
+	If mfxChan<>0 Then
 		;Repeat
-		If Not ChannelPlaying(mfx_chan) Then
-			mfx_chan=PlaySound(mfx_file)
+		If Not ChannelPlaying(mfxChan) Then
+			mfxChan=PlaySound(mfxFile)
 		EndIf
 		;Fading
-		If mfx_fade<>0 Then
+		If mfxFade<>0 Then
 			Local perc#
-			If mfx_fade=1 Then
+			If mfxFade=1 Then
 				;In
-				perc#=Float(gt-mfx_fadestart)/Float(mfx_fadeend)
-				If (gt-mfx_fadestart)>=mfx_fadeend Then
-					mfx_vol#=mfx_peakvol#*set_musicvolume#
-					mfx_fade=0
+				perc#=Float(gt-mfxFadeStart)/Float(mfxFadeend)
+				If (gt-mfxFadeStart)>=mfxFadeend Then
+					mfxVol#=mfxPeakvol#*setMusicvolume#
+					mfxFade=0
 				Else
-					mfx_vol#=Float(mfx_peakvol#*perc#)*set_musicvolume#
+					mfxVol#=Float(mfxPeakvol#*perc#)*setMusicvolume#
 				EndIf
 			Else
 				;Out
-				perc#=1.-Float(gt-mfx_fadestart)/Float(mfx_fadeend)
-				If (gt-mfx_fadestart)>=mfx_fadeend Then
-					mfx_fade=0
-					FreeSound(mfx_file)
-					mfx_file=0
-					mfx_filename$=""
-					mfx_chan=0
+				perc#=1.-Float(gt-mfxFadeStart)/Float(mfxFadeend)
+				If (gt-mfxFadeStart)>=mfxFadeend Then
+					mfxFade=0
+					FreeSound(mfxFile)
+					mfxFile=0
+					mfxFilename$=""
+					mfxChan=0
 				Else
-					mfx_vol#=Float(mfx_peakvol#*perc#)*set_musicvolume#
+					mfxVol#=Float(mfxPeakvol#*perc#)*setMusicvolume#
 				EndIf
 			EndIf
 		Else
 			;Use Peak-Volume @ no Fading
-			mfx_vol#=mfx_peakvol#*set_musicvolume#
+			mfxVol#=mfxPeakvol#*setMusicvolume#
 		EndIf
 		;Set Volume
-		ChannelVolume mfx_chan,mfx_vol#*set_musicvolume#
+		ChannelVolume mfxChan,mfxVol#*setMusicvolume#
 	EndIf
 	
 	;SFXs (free played sfx)
-	For Tsfx.Tsfx=Each Tsfx
-		If Not ChannelPlaying(Tsfx\chan) Then
-			FreeSound Tsfx\file
-			Delete Tsfx
+	For tSFX.TSFX=Each TSFX
+		If Not ChannelPlaying(tSFX\chan) Then
+			FreeSound tSFX\file
+			Delete tSFX
 		EndIf
 	Next
 	
 	;Ambient
 	If EntityY(cam)>0 Then
 		;Over Water
-		If amb_mode<>1 Then
-			SfxUnderwater(0)
-			If amb_chan<>0 Then StopChannel amb_chan
-			If amb_file<>0 Then
-				amb_chan=sfx(amb_file)
+		If ambMode<>1 Then
+			SFXUnderwater(0)
+			If ambChan<>0 Then StopChannel ambChan
+			If ambFile<>0 Then
+				ambChan=SFX(ambFile)
 			EndIf
-			amb_mode=1
+			ambMode=1
 		Else
-			If amb_chan<>0 Then
-				If ChannelPlaying(amb_chan)=0 Then
-					If amb_file<>0 Then
-						amb_chan=sfx(amb_file)
+			If ambChan<>0 Then
+				If ChannelPlaying(ambChan)=0 Then
+					If ambFile<>0 Then
+						ambChan=SFX(ambFile)
 					EndIf
 				EndIf
 			Else
-				If amb_file<>0 Then
-					amb_chan=sfx(amb_file)
+				If ambFile<>0 Then
+					ambChan=SFX(ambFile)
 				EndIf
 			EndIf
 		EndIf
 	Else
 		;Under Water
-		If amb_mode<>-1 Then
-			SfxUnderwater(1)
-			If amb_chan<>0 Then StopChannel amb_chan
-			amb_chan=sfx(sfx_dive)
-			amb_mode=-1
+		If ambMode<>-1 Then
+			SFXUnderwater(1)
+			If ambChan<>0 Then StopChannel ambChan
+			ambChan=SFX(sfxDive)
+			ambMode=-1
 		EndIf
 	EndIf
 
@@ -172,54 +172,54 @@ End Function
 
 
 ;### Play
-Function sfx_play(file$,vol#=1.,pan#=1.,pitch=0)
+Function SFXPlay(file$,vol#=1.,pan#=1.,pitch=0)
 	;con_add("play "+file$+" vol:"+vol+" pan:"+pan+" pitch:"+pitch)
-	Tsfx.Tsfx=New Tsfx
-	Tsfx\file=LoadSound("sfx\"+file$)
-	If Tsfx\file=0 Then
-		Delete Tsfx
+	tSFX.TSFX=New TSFX
+	tSFX\file=LoadSound("sfx\"+file$)
+	If tSFX\file=0 Then
+		Delete tSFX
 		Return 0
 	EndIf
-	Tsfx\chan=PlaySound(Tsfx\file)
-	ChannelVolume Tsfx\chan,vol#*set_fxvolume#
-	ChannelPan Tsfx\chan,pan#
+	tSFX\chan=PlaySound(tSFX\file)
+	ChannelVolume tSFX\chan,vol#*setFxvolume#
+	ChannelPan tSFX\chan,pan#
 	If pitch<>0 Then
-		ChannelPitch Tsfx\chan,pitch
+		ChannelPitch tSFX\chan,pitch
 	EndIf
 End Function
 
 
 ;### Music
-Function sfx_music(file$,vol#=1.)
-	If mfx_file<>0 Then FreeSound(mfx_file)
-	mfx_file=LoadSound("sfx\"+file$)
-	If mfx_file=0 Then
+Function SFXMusic(file$,vol#=1.)
+	If mfxFile<>0 Then FreeSound(mfxFile)
+	mfxFile=LoadSound("sfx\"+file$)
+	If mfxFile=0 Then
 		Return 0
 	EndIf
-	mfx_filename$=file$
-	mfx_chan=PlaySound(mfx_file)
-	mfx_fade=0
-	mfx_peakvol#=vol#
-	ChannelVolume mfx_chan,mfx_peakvol#*set_musicvolume#
+	mfxFilename$=file$
+	mfxChan=PlaySound(mfxFile)
+	mfxFade=0
+	mfxPeakvol#=vol#
+	ChannelVolume mfxChan,mfxPeakvol#*setMusicvolume#
 End Function
 
 
 ;### Stopsounds
-Function stopsounds()
-	For Tsfx.Tsfx=Each Tsfx
-		FreeSound Tsfx\file
-		Delete Tsfx
+Function Stopsounds()
+	For tSFX.TSFX=Each TSFX
+		FreeSound tSFX\file
+		Delete tSFX
 	Next
 End Function
 
 
 ;### SFX 3D
-Function sfx_3d(x,y,z,sound)
+Function SFX3D(x,y,z,sound)
 	Local emitter=CreatePivot()
 	PositionEntity emitter,x,y,z
 	Local chan=EmitSound(sound,emitter)
 	If chan<>0 Then
-		ChannelVolume chan,set_fxvolume#
+		ChannelVolume chan,setFxvolume#
 		ChannelBus chan,sfxWorldBus
 	EndIf
 	FreeEntity emitter
@@ -228,19 +228,19 @@ End Function
 
 ;### SFX
 ;Alternative Function: play (functions.bb, no volume control)
-Function sfx(sound,volume#=1.)
+Function SFX(sound,volume#=1.)
 	Local chan=PlaySound(sound)
 	If chan<>0 Then
-		ChannelVolume chan,set_fxvolume#*volume#
+		ChannelVolume chan,setFxvolume#*volume#
 	EndIf
 	Return chan
 End Function
 
 ;### SFX Emit
-Function sfx_emit(sound,emitter,volume#=1.)
+Function SFXEmit(sound,emitter,volume#=1.)
 	Local chan=EmitSound(sound,emitter)
 	If chan<>0 Then
-		ChannelVolume chan,set_fxvolume#*volume#
+		ChannelVolume chan,setFxvolume#*volume#
 		ChannelBus chan,sfxWorldBus
 	EndIf
 	Return chan
