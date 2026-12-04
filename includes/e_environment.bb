@@ -691,6 +691,14 @@ Function e_weather_set(kind)
 End Function
 
 
+;### Set one value of the weather on its own (0 to 1) or let it go again (below 0) (scripts, weather.bb)
+Function e_weather_part(part,value#)
+	WeatherSetPart(weather,part,value#)
+	e_weather_changed()
+	SkyCloudsSetCover(skyClouds,weather\cover)
+End Function
+
+
 ;### One game minute of weather (weather.bb), with the clock of the day (e_environment_tick)
 Function e_weather_minute()
 	WeatherMinute(weather,map_climate)

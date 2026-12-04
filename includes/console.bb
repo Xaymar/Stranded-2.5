@@ -426,7 +426,24 @@ End Function
 
 ;### Console Enter
 Function con_enter()
-	Select Trim(in_conin$)
+	;Commands with parameters
+	Local line$=Trim(in_conin$)
+	Local command$=Lower(ConWord(line$,0))
+	Select command$
+		Case "weather"
+			ConWeather(Trim(Mid(line$,Len(command$)+1)))
+			in_conin$=""
+			Return
+		Case "weatherpart"
+			ConWeatherPart(Trim(Mid(line$,Len(command$)+1)))
+			in_conin$=""
+			Return
+		Case "time"
+			ConTime(Trim(Mid(line$,Len(command$)+1)))
+			in_conin$=""
+			Return
+	End Select
+	Select line$
 		Case "clear","cls"
 			con_clear()
 		Case "close"
@@ -511,4 +528,139 @@ End Function
 ;### Console Open
 Function con_open()
 	con_toggle(1)
+End Function
+
+;### Word number index (from 0) of a line, words split by spaces
+Function ConWord$(line$, index)
+	Local i, start=1, count
+	line=Trim(line)
+	For i=1 To Len(line)+1
+		If i>Len(line) Or Mid(line,i,1)=" " Then
+			If i>start Then
+				If count=index Then Return Mid(line,start,i-start)
+				count=count+1
+			EndIf
+			start=i+1
+		EndIf
+	Next
+	Return ""
+End Function
+
+
+;### Weather (for screenshots and videos):
+;weather                      show the weather now
+;weather <kind> [minutes]     a kind right away, or changing to it over that many game minutes
+;weather hold                 keep the kind until the next weather command
+;weather next                 let the weather pick the next kind now
+Function ConWeather(args$)
+	If weather=Null Then con_add("ERROR: No weather",Cbmpf_red):Return
+	Local word1$=Lower(ConWord(args$,0))
+	Local word2$=ConWord(args$,1)
+	Local kind=WeatherFind(weather,word1$)
+	If word1$="" Then
+		;Only show it
+	ElseIf kind>=0 Then
+		If word2$<>"" Then
+			WeatherSet(weather,kind,Float(word2$))
+			e_weather_changed()
+		Else
+			e_weather_set(kind)
+		EndIf
+	ElseIf word1$="hold" Then
+		weather\holdMinutes=WEATHER_CONSOLE_HOLD
+		con_add("Weather holds "+weather\kind[weather\toKind]\name$+" until the next weather command",Cbmpf_green)
+		Return
+	ElseIf word1$="next" Then
+		If weather\mix<1. Then weather\mix=1.:weather\from=weather\toKind
+		weather\holdMinutes=0
+		e_weather_minute()
+	Else
+		con_add("ERROR: Unknown weather '"+word1$+"'",Cbmpf_red)
+		ConWeatherHelp()
+		Return
+	EndIf
+	ConWeatherShow()
+End Function
+
+
+;### One value of the weather on its own (the same values as the script command weatherpart):
+;weatherpart                          show the weather now
+;weatherpart <value> <0 to 1|auto>    set cover rain hail snow fog light thunder or wind on its own, auto hands it back
+;weatherpart auto                     hand all values back to the kinds
+Function ConWeatherPart(args$)
+	If weather=Null Then con_add("ERROR: No weather",Cbmpf_red):Return
+	Local word1$=Lower(ConWord(args$,0))
+	Local word2$=Lower(ConWord(args$,1))
+	Local i, part=WeatherPartFind(word1$)
+	If word1$="" Then
+		;Only show it
+	ElseIf word1$="auto" Then
+		For i=0 To WEATHER_PART_COUNT-1
+			weather\part[i]=-1.
+		Next
+		e_weather_part(0,-1.)
+	ElseIf part>=0 And word2$="auto" Then
+		e_weather_part(part,-1.)
+	ElseIf part>=0 And word2$<>"" Then
+		e_weather_part(part,Float(word2$))
+	Else
+		con_add("ERROR: weatherpart needs a value and 0 to 1 or auto, e.g. weatherpart rain 0.5",Cbmpf_red)
+		ConWeatherHelp()
+		Return
+	EndIf
+	ConWeatherShow()
+End Function
+
+
+;### Weather commands of the console
+Function ConWeatherHelp()
+	Local i, kinds$
+	For i=0 To WEATHER_COUNT-1
+		kinds$=kinds$+" "+weather\kind[i]\name$
+	Next
+	con_add("weather <kind> [minutes], kinds:"+kinds$)
+	con_add("weather hold, weather next")
+	con_add("weatherpart <value> <0 to 1|auto>, values: cover rain hail snow fog light thunder wind; weatherpart auto")
+End Function
+
+
+;### The weather now: the kinds and every value, * where it is set on its own
+Function ConWeatherShow()
+	Local i, values$
+	Local now$=weather\kind[weather\toKind]\name$
+	If weather\mix<1. Then now$=weather\kind[weather\from]\name$+" -> "+now$+" ("+Int(weather\mix*100.)+"%)"
+	con_add("Weather: "+now$,Cbmpf_over)
+	For i=0 To WEATHER_PART_COUNT-1
+		values$=values$+WeatherPartName(i)+" "+ConFloat(WeatherGetPart(weather,i))
+		If weather\part[i]>=0. Then values$=values$+"*"
+		values$=values$+"  "
+	Next
+	con_add(values$+"(* set on its own)")
+End Function
+Const WEATHER_CONSOLE_HOLD=1000000			;Game minutes 'weather hold' keeps a kind (about two years)
+
+
+;### A value with two decimals
+Function ConFloat$(value#)
+	Local hundredths=Int(value*100.)	;Int rounds
+	Return (hundredths/100)+"."+Right("0"+(hundredths Mod 100),2)
+End Function
+
+
+;### Time of day: time shows it, time <hh>[:mm] sets it
+Function ConTime(args$)
+	If args$<>"" Then
+		Local colon=Instr(args$,":")
+		If colon>0 Then
+			map_hour=Int(Left(args$,colon-1))
+			map_minute=Int(Mid(args$,colon+1))
+		Else
+			map_hour=Int(args$)
+			map_minute=0
+		EndIf
+		If map_hour<0 Or map_hour>23 Then map_hour=0
+		If map_minute<0 Or map_minute>59 Then map_minute=0
+		e_environment_update_light()
+	EndIf
+	con_add("Time: day "+map_day+", "+Right("0"+map_hour,2)+":"+Right("0"+map_minute,2),Cbmpf_over)
 End Function

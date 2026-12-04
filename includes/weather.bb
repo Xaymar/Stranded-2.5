@@ -12,6 +12,9 @@
 ;The wind is its own part of the weather: a direction and a strength that wander slowly by themselves. A kind of weather
 ;only adds a gust on top (windBoost), so a storm is windy but a sunny day can be windy or calm.
 ;
+;Each value can also be set on its own (WeatherSetPart, script weatherpart): it then stays at that value, whatever the
+;kinds do, until it is let go again (-1). So it can rain from a clear sky.
+;
 ;WeatherMinute is the simulation: it runs once per game minute where the world is simulated (the server, once the world
 ;runs there; co-op plan item 1.2) and WeatherWrite/WeatherRead carry the state to the players. Everything a player sees
 ;(sky, light, fog, rain, sound) only reads the values (e_environment.bb, sky_*.bb), so it works the same on every player.
@@ -33,6 +36,16 @@ Const WEATHER_HAIL_SNOW = 10
 Const WEATHER_SNOW = 11
 Const WEATHER_SNOWSTORM = 12
 Const WEATHER_COUNT = 13					;Type fields below hold WEATHER_COUNT values ([12])
+
+Const WEATHER_PART_COVER = 0				;The values of the weather, for WeatherSetPart and WeatherGetPart
+Const WEATHER_PART_RAIN = 1
+Const WEATHER_PART_HAIL = 2
+Const WEATHER_PART_SNOW = 3
+Const WEATHER_PART_FOG = 4
+Const WEATHER_PART_LIGHT = 5
+Const WEATHER_PART_THUNDER = 6
+Const WEATHER_PART_WIND = 7					;Strength of the wind (replaces the wind of the day and the gust)
+Const WEATHER_PART_COUNT = 8				;Type fields below hold WEATHER_PART_COUNT values ([7])
 
 Const WEATHER_CLIMATE_COUNT = 6				;map_climate: 0 normal, 1 arctic, 2 sun, 3 rain, 4 snow, 5 thunder
 
@@ -73,6 +86,7 @@ Type Weather
 	Field windDirection#, windBase#			;Wind of the day: direction it blows towards (degrees, 0 = +X, 90 = +Z), 0 to 1
 	Field windTargetDirection#, windTargetBase#
 	Field windMinutes						;Game minutes until the wind picks a new target
+	Field part#[7]							;Values set on their own (WEATHER_PART_*), -1 where the kinds decide
 	;The values now, blended between the two kinds (read only for everyone else)
 	Field cover#, rain#, hail#, snow#, fog#, light#, thunder#
 	Field wind#								;Strength of the wind now, 0 to 1: wind of the day and the gust of the weather
@@ -109,6 +123,9 @@ Function WeatherCreate.Weather(rainRatio, snowRatio)
 	w\windBase = 0.2
 	w\windTargetBase = 0.2
 	w\windMinutes = WEATHER_WIND_CHANGE_MIN
+	For c = 0 To WEATHER_PART_COUNT - 1
+		w\part[c] = -1.
+	Next
 	WeatherSet(w, WEATHER_SUN, 0.)
 	Return w
 End Function
@@ -289,6 +306,15 @@ Function WeatherBlend(w.Weather)
 	Local boost# = a\windBoost + (b\windBoost - a\windBoost) * t
 	w\wind = w\windBase + boost
 	If w\wind > 1. Then w\wind = 1.
+	;Values set on their own
+	If w\part[WEATHER_PART_COVER] >= 0. Then w\cover = w\part[WEATHER_PART_COVER]
+	If w\part[WEATHER_PART_RAIN] >= 0. Then w\rain = w\part[WEATHER_PART_RAIN]
+	If w\part[WEATHER_PART_HAIL] >= 0. Then w\hail = w\part[WEATHER_PART_HAIL]
+	If w\part[WEATHER_PART_SNOW] >= 0. Then w\snow = w\part[WEATHER_PART_SNOW]
+	If w\part[WEATHER_PART_FOG] >= 0. Then w\fog = w\part[WEATHER_PART_FOG]
+	If w\part[WEATHER_PART_LIGHT] >= 0. Then w\light = w\part[WEATHER_PART_LIGHT]
+	If w\part[WEATHER_PART_THUNDER] >= 0. Then w\thunder = w\part[WEATHER_PART_THUNDER]
+	If w\part[WEATHER_PART_WIND] >= 0. Then w\wind = w\part[WEATHER_PART_WIND]
 	w\windX = Cos(w\windDirection)
 	w\windZ = Sin(w\windDirection)
 End Function
@@ -299,10 +325,76 @@ End Function
 Function WeatherOldNumber(w.Weather)
 	Local k.WeatherKind = w\kind[w\from]
 	If w\mix >= 0.5 Then k = w\kind[w\toKind]
-	If k\snow >= WEATHER_WET Then Return 2
-	If k\rain + k\hail >= WEATHER_WET Then Return 1
-	If k\thunder >= 0.3 Then Return 3
+	Local rain# = k\rain, hail# = k\hail, snow# = k\snow, thunder# = k\thunder
+	If w\part[WEATHER_PART_RAIN] >= 0. Then rain = w\part[WEATHER_PART_RAIN]
+	If w\part[WEATHER_PART_HAIL] >= 0. Then hail = w\part[WEATHER_PART_HAIL]
+	If w\part[WEATHER_PART_SNOW] >= 0. Then snow = w\part[WEATHER_PART_SNOW]
+	If w\part[WEATHER_PART_THUNDER] >= 0. Then thunder = w\part[WEATHER_PART_THUNDER]
+	If snow >= WEATHER_WET Then Return 2
+	If rain + hail >= WEATHER_WET Then Return 1
+	If thunder >= 0.3 Then Return 3
 	Return 0
+End Function
+
+
+;### Number of a value by its name (cover, rain, hail, snow, fog, light, thunder, wind), -1 if there is none
+Function WeatherPartFind(name$)
+	Select Lower(name)
+		Case "cover" Return WEATHER_PART_COVER
+		Case "rain" Return WEATHER_PART_RAIN
+		Case "hail" Return WEATHER_PART_HAIL
+		Case "snow" Return WEATHER_PART_SNOW
+		Case "fog" Return WEATHER_PART_FOG
+		Case "light" Return WEATHER_PART_LIGHT
+		Case "thunder" Return WEATHER_PART_THUNDER
+		Case "wind" Return WEATHER_PART_WIND
+	End Select
+	Return -1
+End Function
+
+
+;### Set one value on its own (0 to 1), or let the kinds decide it again (below 0)
+Function WeatherSetPart(w.Weather, part, value#)
+	If part < 0 Or part >= WEATHER_PART_COUNT Then Return
+	If value < 0. Then
+		value = -1.
+	ElseIf value > 1. Then
+		value = 1.
+	EndIf
+	w\part[part] = value
+	WeatherBlend(w)
+End Function
+
+
+;### Name of a value (WEATHER_PART_*), for scripts and the console
+Function WeatherPartName$(part)
+	Select part
+		Case WEATHER_PART_COVER Return "cover"
+		Case WEATHER_PART_RAIN Return "rain"
+		Case WEATHER_PART_HAIL Return "hail"
+		Case WEATHER_PART_SNOW Return "snow"
+		Case WEATHER_PART_FOG Return "fog"
+		Case WEATHER_PART_LIGHT Return "light"
+		Case WEATHER_PART_THUNDER Return "thunder"
+		Case WEATHER_PART_WIND Return "wind"
+	End Select
+	Return ""
+End Function
+
+
+;### One value as it is now (set on its own or from the kinds)
+Function WeatherGetPart#(w.Weather, part)
+	Select part
+		Case WEATHER_PART_COVER Return w\cover
+		Case WEATHER_PART_RAIN Return w\rain
+		Case WEATHER_PART_HAIL Return w\hail
+		Case WEATHER_PART_SNOW Return w\snow
+		Case WEATHER_PART_FOG Return w\fog
+		Case WEATHER_PART_LIGHT Return w\light
+		Case WEATHER_PART_THUNDER Return w\thunder
+		Case WEATHER_PART_WIND Return w\wind
+	End Select
+	Return 0.
 End Function
 
 
@@ -324,20 +416,29 @@ Function WeatherFromOldNumber(number)
 End Function
 
 
-;### The weather as text, for saves: from, to, mix, change, hold, wind (direction, strength, targets, minutes)
+;### The weather as text, for saves: from, to, mix, change, hold, wind (direction, strength, targets, minutes), the values
+;set on their own
 Function WeatherSave$(w.Weather)
-	Return w\from + "," + w\toKind + "," + w\mix + "," + w\changeMinutes + "," + w\holdMinutes + "," + w\windDirection + "," + w\windBase + "," + w\windTargetDirection + "," + w\windTargetBase + "," + w\windMinutes
+	Local text$ = w\from + "," + w\toKind + "," + w\mix + "," + w\changeMinutes + "," + w\holdMinutes + "," + w\windDirection + "," + w\windBase + "," + w\windTargetDirection + "," + w\windTargetBase + "," + w\windMinutes
+	Local i
+	For i = 0 To WEATHER_PART_COUNT - 1
+		text = text + "," + w\part[i]
+	Next
+	Return text
 End Function
 
 
 ;### Read the weather back from WeatherSave
 Function WeatherLoad(w.Weather, text$)
-	Local part$[9], i, start = 1, comma
-	For i = 0 To 9
-		comma = Instr(text, ",", start)
-		If comma = 0 Then comma = Len(text) + 1
-		part[i] = Mid(text, start, comma - start)
-		start = comma + 1
+	Local part$[17], i, start = 1, comma
+	For i = 0 To 17
+		part[i] = "-1"
+		If start <= Len(text) Then
+			comma = Instr(text, ",", start)
+			If comma = 0 Then comma = Len(text) + 1
+			part[i] = Mid(text, start, comma - start)
+			start = comma + 1
+		EndIf
 	Next
 	w\from = Int(part[0])
 	w\toKind = Int(part[1])
@@ -351,17 +452,26 @@ Function WeatherLoad(w.Weather, text$)
 	w\windTargetDirection = Float(part[7])
 	w\windTargetBase = Float(part[8])
 	w\windMinutes = Int(part[9])
+	For i = 0 To WEATHER_PART_COUNT - 1
+		w\part[i] = Float(part[10 + i])
+		If w\part[i] < 0. Then w\part[i] = -1.
+	Next
 	WeatherBlend(w)
 End Function
 
 
-;### Send the weather to players: what they need to show it (the values and the wind), not how it goes on
+;### Send the weather to players: what they need to show it (the kinds, the wind and the values set on their own), not
+;how it goes on
 Function WeatherWrite(w.Weather, buf.TNetBuffer)
 	NetWriteByte(buf, w\from)
 	NetWriteByte(buf, w\toKind)
 	NetWriteFloat(buf, w\mix)
 	NetWriteFloat(buf, w\windDirection)
 	NetWriteFloat(buf, w\windBase)
+	Local i
+	For i = 0 To WEATHER_PART_COUNT - 1
+		NetWriteFloat(buf, w\part[i])
+	Next
 End Function
 
 
@@ -369,7 +479,14 @@ End Function
 Function WeatherRead(w.Weather, buf.TNetBuffer)
 	Local from = NetReadByte(buf), toKind = NetReadByte(buf)
 	Local mix# = NetReadFloat(buf), direction# = NetReadFloat(buf), base# = NetReadFloat(buf)
+	Local part#[7], i
+	For i = 0 To WEATHER_PART_COUNT - 1
+		part[i] = NetReadFloat(buf)
+	Next
 	If from >= WEATHER_COUNT Or toKind >= WEATHER_COUNT Then Return
+	For i = 0 To WEATHER_PART_COUNT - 1
+		w\part[i] = part[i]
+	Next
 	w\from = from
 	w\toKind = toKind
 	w\mix = mix
