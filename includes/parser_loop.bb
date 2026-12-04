@@ -30,7 +30,7 @@ Function parse_loop()
 				Case "objects","object",Cclass_object
 					p_looptype$="objects"
 					If parse_comma(0) Then p_loopargs$=Int(param())
-				Case "units","unit",Class_unit
+				Case "units","unit",Cclass_unit
 					p_looptype$="units"
 					If parse_comma(0) Then p_loopargs$=Int(param())
 				Case "items","item",Cclass_item
