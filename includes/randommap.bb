@@ -360,6 +360,17 @@ Function Randommapcreate()
 	ParseSelEvent("start")
 	ParseSelEvent("load")
 	
+	;The server of the session loads the same world: the random numbers of the game made it, so it goes to the server
+	;as a save in the cache folder (server_process.bb), until the server generates worlds itself
+	Local worldFile$=userFolders\cache$+"randommap.sav"
+	If SaveMap(worldFile$,"sav","") Then
+		sessionWorldFile$=worldFile$
+	Else
+		ConAdd("Unable to save the random map for the server to "+worldFile$,BMPF_RED)
+		sessionWorldFile$=""
+	EndIf
+	sessionWorldSerial=sessionWorldSerial+1
+	
 	
 	;Flush
 	FlushKeys()

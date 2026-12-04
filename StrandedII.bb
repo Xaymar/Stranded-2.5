@@ -262,7 +262,7 @@ While Not mPerformquit
 
 
 	;Everywhere
-	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,setModDir$,setDebug,serverRootDir$,setName$)
+	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,sessionWorldFile$,sessionWorldSerial,setModDir$,setDebug,serverRootDir$,setName$)
 	gframe=gframe+1
 	Console()
 	UIFlip
