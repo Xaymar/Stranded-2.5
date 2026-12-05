@@ -103,8 +103,17 @@ Function ServerUpdateNetwork(sv.TServerMain)
 			Case NET_EVENT_CONNECTED
 				ServerLog(sv,"Player '"+ev\peer\name$+"' joined from "+ev\peer\address$+":"+ev\peer\port+" in slot "+ev\peer\index)
 				RepServerJoin(sv\rep,ev\peer,Int(sv\worldTicks))
+				;Its commands move the player of its slot (player_net.bb)
+				If PlayerNetJoin(ev\peer\index)=Null Then ServerLog(sv,"The world has no player for slot "+ev\peer\index+" yet")
 			Case NET_EVENT_DISCONNECTED
-				If ev\peer<>Null Then ServerLog(sv,"Player '"+ev\peer\name$+"' left ("+NetReasonText(ev\reason)+")")
+				If ev\peer<>Null Then
+					ServerLog(sv,"Player '"+ev\peer\name$+"' left ("+NetReasonText(ev\reason)+")")
+					PlayerNetLeave(ev\peer\index)
+				EndIf
+			Case NET_EVENT_MESSAGE
+				If PlayerNetReceive(ev\peer\index,ev\payload,sv\rep\world)=0 Then
+					ServerLog(sv,"A message from player '"+ev\peer\name$+"' could not be read")
+				EndIf
 		End Select
 	Forever
 End Function
@@ -119,6 +128,7 @@ Function ServerLoadWorld(sv.TServerMain,file$)
 	sv\worldFile$=""
 	sv\worldTicks=0
 	ServerResetStats(sv)
+	PlayerNetClear()
 	If file$="" Or LoadMap(file$,"")=0 Then
 		ServerLog(sv,"Unable to load the world from '"+file$+"'")
 		RepServerSetWorld(sv\rep,"")
@@ -166,6 +176,7 @@ Function ServerTickWorld(sv.TServerMain)
 		mMenu=0
 		gUnpaused=1
 		startUs=Microseconds()
+		PlayerNetApply()
 		GameSimTick()
 		sv\worldTicks=sv\worldTicks+1
 		RepServerUpdate(sv\rep,sv\net,Int(sv\worldTicks))
@@ -178,6 +189,8 @@ Function ServerTickWorld(sv.TServerMain)
 	ServerDropSaveRequests()
 	If sv\statsTicks>=SERVER_STATS_TICKS Then
 		ServerLog(sv,"World: "+sv\statsTicks+" ticks, "+ServerMs$(sv\statsUs/sv\statsTicks)+" ms on average, "+ServerMs$(sv\statsMaxUs)+" ms at most, "+RepServerStats(sv\rep,sv\statsTicks/Float(SIM_TICK_RATE)))
+		Local commands$=PlayerNetInputStats()
+		If commands$<>"" Then ServerLog(sv,"Commands: "+commands$)
 		ServerResetStats(sv)
 	EndIf
 End Function

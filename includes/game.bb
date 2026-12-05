@@ -26,6 +26,8 @@ Function Game()
 	SimClockBeginTicks()
 	Local tick:Int
 	For tick=1 To simClock\frameTicks
+		;The server runs the same command for the local player (player_net.bb)
+		If serverProcess\connected Then PlayerNetCapture(serverProcess\commands,localPlayer)
 		GameSimTick()
 	Next
 	SimClockEndTicks()

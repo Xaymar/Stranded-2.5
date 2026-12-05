@@ -681,6 +681,7 @@ Type TPlayer
 	Field procType							;Process it is busy with (STATE_PC_*, 0 none), done in the tick (player_actions.bb)
 	Field procStart							;Game time the process started
 	Field procChild							;Process Child (the object of a build place)
+	Field netInput.TPlayerNetInput			;Server: commands that came over its connection (player_net.bb), Null when none
 End Type
 
 ;The player of this game. Code of the screen, input and sound uses it; the simulation will take a player as a parameter

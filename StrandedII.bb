@@ -136,6 +136,7 @@ Include "includes\game_functions.bb"		;Game Functions
 Include "includes\game_build.bb"			;Game Build
 Include "includes\game_input.bb"			;Game Input
 Include "includes\player_drive.bb"			;Driving Vehicles and Riding from the Movement Command, run by the Tick
+Include "includes\player_net.bb"			;Player Commands over the Network: the Game sends, the Server runs them
 Include "includes\game_focus.bb"			;Game Focus
 Include "includes\game_weapons.bb"			;Game Weapons
 Include "includes\game_sequences.bb"		;Game Sequences
