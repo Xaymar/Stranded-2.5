@@ -463,7 +463,7 @@ Function EEnvironmentUpdateWater(forced=0)
 					EndIf
 					;Wave SFX
 					If waveEntity<>0 Then
-						SFXEmit(sfxWave(Rand(0,2)),waveEntity,Rnd(0.3,0.6))
+						SimSoundAt(sfxWave(Rand(0,2)),waveEntity,Rnd(0.3,0.6))
 					EndIf
 				EndIf
 			EndIf
