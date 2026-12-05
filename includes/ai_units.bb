@@ -552,8 +552,8 @@ Function AIMovetarget(water=0)
 				AIMove(dUnitSpeed#(tcUnit\typ),90)
 			Else
 				MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
-				If Abs(EntityY(tcUnit\h)-EntityY(localPlayer\unit\h))>20. Then
-					If EntityY(tcUnit\h)>EntityY(localPlayer\unit\h) Then
+				If Abs(EntityY(tcUnit\h)-EntityY(target))>20. Then
+					If EntityY(tcUnit\h)>EntityY(target) Then
 						TranslateEntity tcUnit\h,0,-UnitSpeed#()/3.*f#,0
 					Else
 						TranslateEntity tcUnit\h,0,UnitSpeed#()/3.*f#,0
@@ -645,8 +645,8 @@ Function AIGetfood(water=0)
 				AIMove(dUnitSpeed#(tcUnit\typ),90)
 			Else
 				MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
-				If Abs(EntityY(tcUnit\h)-EntityY(localPlayer\unit\h))>20. Then
-					If EntityY(tcUnit\h)>EntityY(localPlayer\unit\h) Then
+				If Abs(EntityY(tcUnit\h)-EntityY(target))>20. Then
+					If EntityY(tcUnit\h)>EntityY(target) Then
 						TranslateEntity tcUnit\h,0,-UnitSpeed#()/3.*f#,0
 					Else
 						TranslateEntity tcUnit\h,0,UnitSpeed#()/3.*f#,0
@@ -693,8 +693,8 @@ Function AIFlee(water=0)
 			;Water
 			MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 			;Change Height
-			If Abs(EntityY(tcUnit\h)-EntityY(localPlayer\unit\h))>20. Then
-				If EntityY(tcUnit\h)>EntityY(localPlayer\unit\h) Then
+			If Abs(EntityY(tcUnit\h)-EntityY(target))>20. Then
+				If EntityY(tcUnit\h)>EntityY(target) Then
 					TranslateEntity tcUnit\h,0,-UnitSpeed#()/3.*f#,0
 				Else
 					TranslateEntity tcUnit\h,0,UnitSpeed#()/3.*f#,0
