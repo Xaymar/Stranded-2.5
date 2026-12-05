@@ -46,14 +46,19 @@ Select tcUnit\aiMode
 		AIReturn(1)
 	Case AI_HUNT
 		AIMovesound()
-		pitch=EntityPitch(tcUnit\h)+(DeltaPitch(tcUnit\h,localPlayer\unit\h)/(6.*f#))
-		RotateEntity tcUnit\h,pitch,EntityYaw(tcUnit\h)+(DeltaYaw(tcUnit\h,localPlayer\unit\h)/(9.*f#)),0
-		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
-		If EntityY(tcUnit\h)<ETery(EntityX(tcUnit\h)+30,EntityZ(tcUnit\h)) Then
-			PositionEntity tcUnit\h,EntityX(tcUnit\h),ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))+30,EntityZ(tcUnit\h)
-		EndIf
-		If EntityY(localPlayer\unit\h)<0.1 Then
+		aiPrey=AITarget(tcUnit)
+		If aiPrey=Null Then
 			AIMode(AI_RISE)
+		Else
+			pitch=EntityPitch(tcUnit\h)+(DeltaPitch(tcUnit\h,aiPrey\unit\h)/(6.*f#))
+			RotateEntity tcUnit\h,pitch,EntityYaw(tcUnit\h)+(DeltaYaw(tcUnit\h,aiPrey\unit\h)/(9.*f#)),0
+			MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
+			If EntityY(tcUnit\h)<ETery(EntityX(tcUnit\h)+30,EntityZ(tcUnit\h)) Then
+				PositionEntity tcUnit\h,EntityX(tcUnit\h),ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))+30,EntityZ(tcUnit\h)
+			EndIf
+			If EntityY(aiPrey\unit\h)<0.1 Then
+				AIMode(AI_RISE)
+			EndIf
 		EndIf
 	Case AI_ATTACK
 		AIMode(AI_RISE,Rand(3000,5000))
@@ -67,7 +72,7 @@ Select tcUnit\aiMode
 		;Fly away
 		If inT100Go Then
 			For tUnit.TUnit=Each TUnit
-				If tUnit\id=localPlayer\unitID Then
+				If PlayerByUnit(tUnit\id)<>Null Then
 					If EntityDistance (tUnit\h,tcUnit\h)<100 Then
 						AIMode(AI_RISE,Rand(2500,4000))
 					EndIf

@@ -311,6 +311,8 @@ End Function
 Function AICheck(attitude=0,landcheck=1,centercheck=1)
 	;Don't change mode during attacking-animation!
 	If tcUnit\aiMode<>AI_ATTACK Then
+		;Player this Unit turns to (players.bb)
+		Local target.TPlayer=AITarget(tcUnit)
 		
 		;Land Check
 		If landcheck=1 Then
@@ -355,11 +357,11 @@ Function AICheck(attitude=0,landcheck=1,centercheck=1)
 					Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(tcUnit\h,True),EntityZ(tcUnit\h,True),100)
 					While RegionCursorNext(rgnCursor)
 						tUnit.TUnit=rgnCursor\unit
-						If tUnit\id=localPlayer\unitID Then
+						If PlayerByUnit(tUnit\id)<>Null Then
 							If EntityDistance (tUnit\h,tcUnit\h)<100 Then
 								AIMode(AI_FLEE,10000)
 								tcUnit\aiTargetClass=CLASS_UNIT
-								tcUnit\aiTargetID=localPlayer\unitID
+								tcUnit\aiTargetID=tUnit\id
 							EndIf
 						EndIf
 					Wend
@@ -378,39 +380,39 @@ Function AICheck(attitude=0,landcheck=1,centercheck=1)
 					EndIf
 				EndIf
 			
-				If tame=0 Then
+				If tame=0 And target<>Null Then
 					;No Unitpath?
 					If tcUnit\aiMode<>-1 Then
 						;Attack
 						If tcUnit\aiMode<>AI_ATTACK Then
 							If tcUnit\aiMode<AIL_SUPERIOR Then
 								;In Attack Range?
-								If EntityDistance(tcUnit\h,localPlayer\unit\h)<dUnitAttackrange(tcUnit\typ) Then
+								If EntityDistance(tcUnit\h,target\unit\h)<dUnitAttackrange(tcUnit\typ) Then
 									;Alive?
-									If localPlayer\unit\health#>0. Then
+									If target\unit\health#>0. Then
 										;Not Tame?
 										doit=0
 										
 										;Check Line
-										If Checkattackline()=1 Then
+										If Checkattackline(target)=1 Then
 											;Damage
 											tempunit.TUnit=tcUnit
 											Select dUnitBehaviour(tcUnit\typ)
-												Case 0	GameDamage(localPlayer\unit\mh,dUnitDamage#(tcUnit\typ),tcUnit\h):doit=1
-												Case 6	AIShoot():doit=1
+												Case 0	GameDamage(target\unit\mh,dUnitDamage#(tcUnit\typ),tcUnit\h):doit=1
+												Case 6	AIShoot(target):doit=1
 												Case 302
-													If EntityY(localPlayer\unit\h)<0 Then
-														GameDamage(localPlayer\unit\mh,dUnitDamage#(tcUnit\typ),tcUnit\h)
+													If EntityY(target\unit\h)<0 Then
+														GameDamage(target\unit\mh,dUnitDamage#(tcUnit\typ),tcUnit\h)
 														doit=1
 													EndIf
 												Case 408
 													If tcUnit\aiMode<>AI_RISE Then
 														If tcUnit\aiMode<>AI_SRETURN And tcUnit\aiMode<>AI_RETURN Then
-															GameDamage(localPlayer\unit\mh,dUnitDamage#(tcUnit\typ),tcUnit\h)
+															GameDamage(target\unit\mh,dUnitDamage#(tcUnit\typ),tcUnit\h)
 															doit=1
 														EndIf
 													EndIf
-												Default	GameDamage(localPlayer\unit\mh,dUnitDamage#(tcUnit\typ),tcUnit\h):doit=1
+												Default	GameDamage(target\unit\mh,dUnitDamage#(tcUnit\typ),tcUnit\h):doit=1
 											End Select
 											tcUnit.TUnit=tempunit
 											If tame=1 Then doit=0
@@ -435,12 +437,12 @@ Function AICheck(attitude=0,landcheck=1,centercheck=1)
 							If tcUnit\aiMode<>AI_HUNT Then
 								If tcUnit\aiMode<AIL_SUPERIOR Then
 									;In Perception Range?
-									If EntityDistance(tcUnit\h,localPlayer\unit\h)<dUnitRange(tcUnit\typ) Then
+									If EntityDistance(tcUnit\h,target\unit\h)<dUnitRange(tcUnit\typ) Then
 										;Alive?
-										If localPlayer\unit\health#>0. Then
+										If target\unit\health#>0. Then
 											;Reachable?
 											;Player is in Water
-											If EntityY(localPlayer\unit\h)<0.1 Then
+											If EntityY(target\unit\h)<0.1 Then
 												If dUnitBehaviour(tcUnit\typ)>=300 Then
 													;Killerbird does not Attack Waterstuff!
 													If dUnitBehaviour(tcUnit\typ)<>408 Then
@@ -503,19 +505,25 @@ End Function
 
 ;### AI Hunt Player
 Function AIHunt(water=0)
+	;Player this Unit hunts (players.bb)
+	Local target.TPlayer=AITarget(tcUnit)
+	If target=Null Then
+		tcUnit\aiTimer=0
+		Return
+	EndIf
 	;Cancel Process at a low Distance
-	If Sqr((EntityX(tcUnit\h)-EntityX(localPlayer\unit\h))^2+(EntityZ(tcUnit\h)-EntityZ(localPlayer\unit\h))^2)<(Float(dUnitAttackrange(tcUnit\typ))/2) Then
+	If Sqr((EntityX(tcUnit\h)-EntityX(target\unit\h))^2+(EntityZ(tcUnit\h)-EntityZ(target\unit\h))^2)<(Float(dUnitAttackrange(tcUnit\typ))/2) Then
 		tcUnit\aiTimer=0
 	Else
 		;Turn to Player
-		RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)+(DeltaYaw(tcUnit\h,localPlayer\unit\h)/(5.*f#)),0
+		RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)+(DeltaYaw(tcUnit\h,target\unit\h)/(5.*f#)),0
 		;Move towards Player
 		If water=0 Then
 			AIMove(dUnitSpeed#(tcUnit\typ),90)
 		Else
 			MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
-			If Abs(EntityY(tcUnit\h)-EntityY(localPlayer\unit\h))>20. Then
-				If EntityY(tcUnit\h)>EntityY(localPlayer\unit\h) Then
+			If Abs(EntityY(tcUnit\h)-EntityY(target\unit\h))>20. Then
+				If EntityY(tcUnit\h)>EntityY(target\unit\h) Then
 					TranslateEntity tcUnit\h,0,-UnitSpeed#()/3.*f#,0
 				Else
 					TranslateEntity tcUnit\h,0,UnitSpeed#()/3.*f#,0
@@ -709,7 +717,10 @@ End Function
 ;### AI Attack
 Function AIAttack(turndelay#=30.)
 	;Turn to Target
-	RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)+(DeltaYaw(tcUnit\h,localPlayer\unit\h)/(5.*f#)),0
+	Local target.TPlayer=AITarget(tcUnit)
+	If target<>Null Then
+		RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)+(DeltaYaw(tcUnit\h,target\unit\h)/(5.*f#)),0
+	EndIf
 	;Keep mode while animating
 	If Animating(tcUnit\mh) Then
 		;Keep mode
@@ -738,10 +749,10 @@ End Function
 
 
 ;### AI Shoot
-Function AIShoot()
+Function AIShoot(victim.TPlayer)
 	;Target
 	t=CreatePivot()
-	PositionEntity t,EntityX(localPlayer\unit\h),EntityY(localPlayer\unit\h),EntityZ(localPlayer\unit\h)
+	PositionEntity t,EntityX(victim\unit\h),EntityY(victim\unit\h),EntityZ(victim\unit\h)
 	;Start
 	Local h=CreatePivot()
 	PositionEntity h,EntityX(tcUnit\h),EntityY(tcUnit\h)+dUnitEyes#(tcUnit\typ),EntityZ(tcUnit\h)
@@ -752,10 +763,10 @@ Function AIShoot()
 	inPe=0
 	EntityPickMode envSea2,0
 	EntityPickMode tcUnit\h,0
-	ShowEntity localPlayer\unit\mh
+	ShowEntity victim\unit\mh
 	inPe=EntityPick(h,dUnitAttackrange(tcUnit\typ))
 	EntityPickMode tcUnit\h,2,1
-	HideEntity localPlayer\unit\mh
+	HideEntity victim\unit\mh
 	inPx#=PickedX()
 	inPy#=PickedY()
 	inPz#=PickedZ()
@@ -903,6 +914,7 @@ End Function
 
 ;### Update Units
 Function UpdateUnit()
+	Local aiPrey.TPlayer		;Player an AI include (ai\*.bb) turns to
 	behaviour=dUnitBehaviour(tcUnit\typ)
 	
 	;MODES
@@ -1038,7 +1050,7 @@ Function UpdateUnit()
 				;500 - Vehicle
 				Case 500
 					;Stop Sound
-					If tcUnit\id<>localPlayer\drive Then
+					If PlayerDriving(tcUnit\id)=Null Then
 						If ChannelPlaying(tcUnit\chan)<>0 Then
 							StopChannel tcUnit\chan
 						EndIf
@@ -1052,7 +1064,7 @@ Function UpdateUnit()
 					PositionEntity tcUnit\vh,EntityX(tcUnit\mh,1),EntityY(tcUnit\mh,1),EntityZ(tcUnit\mh,1)
 					RotateEntity tcUnit\vh,0,EntityYaw(tcUnit\h),0
 					;Stop Sound
-					If tcUnit\id<>localPlayer\drive Then
+					If PlayerDriving(tcUnit\id)=Null Then
 						If ChannelPlaying(tcUnit\chan)<>0 Then
 							StopChannel tcUnit\chan
 						EndIf
@@ -1061,7 +1073,7 @@ Function UpdateUnit()
 				;502 - Aircraft
 				Case 502
 					;Stop Sound
-					If tcUnit\id<>localPlayer\drive Then
+					If PlayerDriving(tcUnit\id)=Null Then
 						If ChannelPlaying(tcUnit\chan)<>0 Then
 							StopChannel tcUnit\chan
 						EndIf
@@ -1297,7 +1309,7 @@ Function UpdateUnit()
 				Case 5
 					If tcUnit\vh<>0 Then HideEntity tcUnit\vh
 					;Fall
-					If localPlayer\drive<>tcUnit\id Then
+					If PlayerDriving(tcUnit\id)=Null Then
 						TranslateEntity tcUnit\h,0,-(WORLD_G#*f#*2.),0
 					EndIf
 					;Keep over Terrain
