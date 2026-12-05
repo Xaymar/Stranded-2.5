@@ -401,4 +401,5 @@ If unitCount=0 Then
 		LoadUnits()
 	EndIf
 EndIf
-IconsRenderMissing(ICON_KIND_UNIT)
+;The server draws nothing: no icons (it would also write blank ones to the cache, as headless drops pixel writes)
+If Not setServer Then IconsRenderMissing(ICON_KIND_UNIT)

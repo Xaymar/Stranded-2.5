@@ -10,11 +10,14 @@
 ;Game to server (the server's std:in):
 ;	token <hex>		The session token that players must show to join (sent first, never on the command line)
 ;	ping <n>		Asks for a pong with the same n
+;	load <file>		Load the world of the session from this map or save file (a path as the game opens it)
 ;	quit			Save what has to be saved and end
 ;
 ;Server to game (std:out):
 ;	ready <port>	The server listens for players on this UDP port
 ;	pong <n>		Answer to ping
+;	loaded <file>	The world from load is loaded and runs
+;	unloaded <file>	The world from load could not be loaded; the server keeps running without a world
 ;	bye <reason>	The server is about to end
 ;
 ;Server log (std:err):
@@ -27,12 +30,13 @@
 Const SERVER_MSG_TOKEN$="token"
 Const SERVER_MSG_PING$="ping"
 Const SERVER_MSG_QUIT$="quit"
+Const SERVER_MSG_LOAD$="load"
 Const SERVER_MSG_READY$="ready"
 Const SERVER_MSG_LOG$="log"
 Const SERVER_MSG_PONG$="pong"
 Const SERVER_MSG_BYE$="bye"
-
-Const SERVER_TICK_RATE=60				;Same as SIM_TICK_RATE (sim_clock.bb), which is declared after the server branches off
+Const SERVER_MSG_LOADED$="loaded"
+Const SERVER_MSG_UNLOADED$="unloaded"
 
 ;The kind of a control line (the first word)
 Function ServerMsgKind$(line$)

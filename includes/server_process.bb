@@ -16,8 +16,9 @@
 ;	3. KillProcess with force, SERVER_STOP_TIMEOUT_MS after that (SIGKILL, for a server that hangs)
 ;	4. BB_PROCESS_TIED, so the system ends it when the game crashes or is killed
 ;
-;Once the server is ready, the game connects to it as a player over UDP (net.bb) with the session token. The world
-;doesn't go over that connection yet (co-op plan, items 1.2 and 1.3); for now it shows that the two find each other.
+;Once the server is ready, the game connects to it as a player over UDP (net.bb) with the session token, and tells it
+;which world to load (load <file>) whenever the game loads one: a map, a save, or the random map it saved to the cache.
+;The world doesn't go over the connection yet (co-op plan, item 1.3): the server runs its own copy of it for now.
 
 Include "<process.bb>"
 
@@ -46,6 +47,7 @@ Type TServerProcess
 	Field net.TNetHost					;The game's end of the connection to the server, Null when there is none
 	Field connection.TNetPeer			;Its connection
 	Field connected						;The server accepted the game
+	Field worldSentSerial				;sessionWorldSerial of the world last sent to the server, -1 for none
 End Type
 
 Global serverProcess.TServerProcess=New TServerProcess
@@ -89,7 +91,12 @@ Function ServerProcessStart(sp.TServerProcess,modDir$,debug,rootDir$="")
 		currentDir$=CurrentDir()
 		ChangeDir(rootDir$)
 	EndIf
+	;The server runs headless. The runtime reads BLITZLLVM_HEADLESS only when a program starts, so setting it here
+	;changes nothing for the game, only for the server, which gets the environment of the game.
+	Local headless$=GetEnv("BLITZLLVM_HEADLESS")
+	SetEnv("BLITZLLVM_HEADLESS","1")
 	sp\process=CreateProcess(command$,BB_PROCESS_TIED Or BB_PROCESS_ERRORS)
+	SetEnv("BLITZLLVM_HEADLESS",headless$)
 	If currentDir$<>"" Then ChangeDir(currentDir$)
 	If sp\process=0 Then
 		ConAdd("SERVER: Unable to start '"+command$+"'",BMPF_RED)
@@ -103,6 +110,7 @@ Function ServerProcessStart(sp.TServerProcess,modDir$,debug,rootDir$="")
 	WriteLine sp\controlIn,SERVER_MSG_TOKEN$+" "+sp\token$
 	sp\state=SERVER_STATE_STARTING
 	sp\port=0
+	sp\worldSentSerial=-1
 	sp\deadlineUs=Microseconds()+SERVER_START_TIMEOUT_MS*1000
 	If sp\debug Then ConAdd("SERVER: Started process "+ProcessID(sp\process))
 	Return True
@@ -150,6 +158,10 @@ Function ServerProcessReadAll(sp.TServerProcess)
 					ServerConnect(sp)
 				EndIf
 			Case SERVER_MSG_PONG$
+			Case SERVER_MSG_LOADED$
+				If sp\debug Then ConAdd("SERVER: Loaded the world from '"+ServerMsgText(line$)+"'",BMPF_GREEN)
+			Case SERVER_MSG_UNLOADED$
+				ConAdd("SERVER: Unable to load the world from '"+ServerMsgText(line$)+"'",BMPF_RED)
 			Case SERVER_MSG_BYE$
 				If sp\debug Then ConAdd("SERVER: Ends ("+ServerMsgText(line$)+")")
 			Default
@@ -257,9 +269,20 @@ Function ServerProcessUpdate(sp.TServerProcess)
 	End Select
 End Function
 
+;Sends the server the world to load, when the game loaded another one since the last time
+Function ServerProcessSendWorld(sp.TServerProcess,worldFile$,worldSerial)
+	If sp\state<>SERVER_STATE_RUNNING Then Return
+	If sp\worldSentSerial=worldSerial Then Return
+	sp\worldSentSerial=worldSerial
+	If worldFile$="" Then Return
+	WriteLine sp\controlIn,SERVER_MSG_LOAD$+" "+worldFile$
+End Function
+
 ;Once per frame in the main loop: a session (wanted, a single-player game) has a server, everything else doesn't.
-;rootDir$ is the game folder with -inbb, "" otherwise. playerName$ is what the game connects to it with.
-Function ServerSessionUpdate(sp.TServerProcess,wanted,modDir$,debug,rootDir$="",playerName$="")
+;worldFile$ and worldSerial are the world of the session (sessionWorldFile$, sessionWorldSerial): the server loads it
+;again whenever worldSerial changes. rootDir$ is the game folder with -inbb, "" otherwise. playerName$ is what the game
+;connects to it with.
+Function ServerSessionUpdate(sp.TServerProcess,wanted,worldFile$,worldSerial,modDir$,debug,rootDir$="",playerName$="")
 	sp\playerName$=playerName$
 	If wanted Then
 		If sp\state=SERVER_STATE_STOPPED And sp\failed=0 Then ServerProcessStart(sp,modDir$,debug,rootDir$)
@@ -268,4 +291,5 @@ Function ServerSessionUpdate(sp.TServerProcess,wanted,modDir$,debug,rootDir$="",
 		If sp\state=SERVER_STATE_STARTING Or sp\state=SERVER_STATE_RUNNING Then ServerProcessStop(sp)
 	EndIf
 	ServerProcessUpdate(sp)
+	ServerProcessSendWorld(sp,worldFile$,worldSerial)
 End Function

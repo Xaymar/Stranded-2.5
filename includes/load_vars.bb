@@ -693,6 +693,8 @@ Global gSleep								;Sleep?
 
 Global mapName$							;Map Name (Name of loaded Map)
 Global mapPath$							;Map Path (Full Name + Path of loaded Map)
+Global sessionWorldFile$					;File the server of the session loads its world from (map, save, or the saved random map)
+Global sessionWorldSerial					;Counts the worlds the game loaded: the server loads sessionWorldFile$ again when it changes
 Global mapDay								;Map Time Day
 Global mapHour								;Map Time Hour
 Global mapMinute							;Map Time Minute
