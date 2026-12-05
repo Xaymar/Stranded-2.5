@@ -40,6 +40,7 @@ Type TServerMain
 	Field statsUs:UInt64				;Microseconds those ticks took
 	Field statsMaxUs:UInt64				;The longest of them
 	Field rep.TRepServer				;What the players got of the world
+	Field nextSerial					;Serial number of the next world loaded (serial), -1: count them
 End Type
 
 ;Sends a control line to the game
@@ -78,6 +79,8 @@ Function ServerReadControl(sv.TServerMain)
 				ServerLog(sv,"Got the session token")
 			Case SERVER_MSG_PING$
 				ServerSend(sv,SERVER_MSG_PONG$,ServerMsgText(line$))
+			Case SERVER_MSG_SERIAL$
+				sv\nextSerial=Int(ServerMsgText(line$))
 			Case SERVER_MSG_LOAD$
 				ServerLoadWorld(sv,ServerMsgText(line$))
 			Case SERVER_MSG_QUIT$
@@ -131,12 +134,14 @@ Function ServerLoadWorld(sv.TServerMain,file$)
 	PlayerNetClear()
 	If file$="" Or LoadMap(file$,"")=0 Then
 		ServerLog(sv,"Unable to load the world from '"+file$+"'")
-		RepServerSetWorld(sv\rep,"")
+		RepServerSetWorld(sv\rep,"",sv\nextSerial)
+		sv\nextSerial=-1
 		ServerSend(sv,SERVER_MSG_UNLOADED$,file$)
 		Return
 	EndIf
 	sv\worldFile$=file$
-	RepServerSetWorld(sv\rep,file$)
+	RepServerSetWorld(sv\rep,file$,sv\nextSerial)
+	sv\nextSerial=-1
 	ServerLog(sv,"Loaded the world from '"+file$+"' in "+((Microseconds()-startUs)/1000)+" ms: "+ServerWorldCounts$())
 	ServerSend(sv,SERVER_MSG_LOADED$,file$)
 End Function
@@ -216,6 +221,7 @@ End Function
 Function ServerMain(modDir$,port,logFolder$)
 	Local sv.TServerMain=New TServerMain
 	sv\rep=RepServerCreate()
+	sv\nextSerial=-1
 	;Wind sway of trees and plants only shows: the server would send every swaying tree 20 times per second
 	setWindsway=0
 	sv\controlIn=ReadFile("std:in")

@@ -300,6 +300,8 @@ Function ServerProcessSendWorld(sp.TServerProcess,worldFile$,worldSerial)
 	If sp\worldSentSerial=worldSerial Then Return
 	sp\worldSentSerial=worldSerial
 	If worldFile$="" Then Return
+	;The server's world gets the same serial number, so that the game knows when the mirror is of this world
+	WriteLine sp\controlIn,SERVER_MSG_SERIAL$+" "+worldSerial
 	WriteLine sp\controlIn,SERVER_MSG_LOAD$+" "+worldFile$
 End Function
 
