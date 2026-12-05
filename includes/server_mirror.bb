@@ -8,8 +8,11 @@
 ;the pose and the animation the server's unit has (replication.bb), between the last two snapshots. A unit the server
 ;doesn't have any more goes in the game too.
 ;
-;The game still simulates everything else (items, objects, damage, deaths, scripts) itself for now, until they follow
-;the server as well. The sounds of their AI come from the server (ServerMirrorSounds).
+;Health, hunger, thirst and exhaustion of the local player's unit and the health of units that follow the server come
+;from the server whenever the server's change (ServerMirrorStats): the AI hurts players on the server only.
+;
+;The game still simulates everything else (items, objects, deaths, scripts) itself for now, until they follow the
+;server as well. The sounds of their AI come from the server (ServerMirrorSounds).
 
 ;A unit of the game follows the server: alive, not played or driven by a player of the game, not a vehicle
 Function UnitFollowsServer(u.TUnit)
@@ -80,4 +83,37 @@ Function UnitByID.TUnit(id)
 		If u\id=id Then Return u
 	Next
 	Return Null
+End Function
+
+;Once per frame: health, hunger, thirst and exhaustion that changed on the server. The local player's unit takes all
+;four, and gets the blood and red screen of HurtUnit when it lost health; units that follow the server take their health.
+Function ServerMirrorStats(sp.TServerProcess)
+	Local rc.TRepClient=sp\rep
+	Local u.TUnit,e.TRepEntity,lost#
+	For u=Each TUnit
+		e=RepIndexGet(rc\index,CLASS_UNIT,u\id)
+		If e<>Null Then
+			If e\statsChanged Then
+				e\statsChanged=0
+				If u\id=localPlayer\unitID Then
+					lost#=u\health#-e\health#
+					u\hunger#=e\hunger#
+					u\thirst#=e\thirst#
+					u\exhaustion#=e\exhaustion#
+					If lost#>=1 And u\health#>0 Then
+						tcUnit=u
+						u\health#=e\health#
+						MaterialFX(EntityX(u\h),EntityY(u\h)+dUnitEyes#(u\typ),EntityZ(u\h),dUnitMat(u\typ))
+						PAdd(0,0,0,P_FLASH,0.06,0.75)
+						EntityColor tcP\h,255,0,0
+						If u\health#<=0 Then KillUnit()
+					ElseIf u\health#>0 Then
+						u\health#=e\health#
+					EndIf
+				ElseIf UnitFollowsServer(u) Then
+					u\health#=e\health#
+				EndIf
+			EndIf
+		EndIf
+	Next
 End Function

@@ -21,7 +21,8 @@
 ;sound:	Byte kind, Int unitID, String file, Float volume, then Float x, y, z (SIM_SOUND_POINT) or Byte slot (SIM_SOUND_PLAYER)
 ;
 ;entity:	Byte class, Int id, Short typ, pose, Float health, Byte parentClass, Int parentID, Int count (items),
-;			Short ani, Byte aniMode, Float aniSpeed (units: the animation playing, as AniUnit started it)
+;			Short ani, Byte aniMode, Float aniSpeed (units: the animation playing, as AniUnit started it),
+;			Float hunger, thirst, exhaustion (units)
 ;pose:		Byte class, Int id, Short chunkX, chunkY, chunkZ, Float relX, relY, relZ, Float pitch, yaw, roll
 ;
 ;Positions are chunk + relative (regions.bb), as everywhere in state, saves and the network. A spawn carries the pose,
@@ -54,6 +55,8 @@ Type TRepEntity
 	Field health#
 	Field parentClass,parentID,count	;Items
 	Field ani,aniMode,aniSpeed#			;Units: animation sequence, Animate mode and speed
+	Field hunger#,thirst#,exhaustion#	;Units
+	Field statsChanged					;Game: health, hunger, thirst or exhaustion changed since the game took them
 	Field seen							;Server: still there in the last scan
 	Field moved							;Server: pose changed since the last snapshot
 	Field tick							;Game: server tick of the pose
@@ -260,6 +263,9 @@ Function RepWriteEntity(buf.TNetBuffer,e.TRepEntity)
 	NetWriteShort(buf,e\ani)
 	NetWriteByte(buf,e\aniMode)
 	NetWriteFloat(buf,e\aniSpeed#)
+	NetWriteFloat(buf,e\hunger#)
+	NetWriteFloat(buf,e\thirst#)
+	NetWriteFloat(buf,e\exhaustion#)
 End Function
 
 ;############################################ SERVER
@@ -334,7 +340,7 @@ Function RepServerWriteChanges(rs.TRepServer,tick)
 End Function
 
 ;Notes one entity of the world in the scan: a spawn when it is new or became something else, else a move
-Function RepServerScanEntity(rs.TRepServer,class,id,typ,h,health#,parentClass=0,parentID=0,count=0,ani=0,aniMode=0,aniSpeed#=0)
+Function RepServerScanEntity(rs.TRepServer,class,id,typ,h,health#,parentClass=0,parentID=0,count=0,ani=0,aniMode=0,aniSpeed#=0,hunger#=0,thirst#=0,exhaustion#=0)
 	Local created
 	Local e.TRepEntity=RepIndexAdd(rs\index,class,id,created)
 	If e=Null Then Return
@@ -342,7 +348,10 @@ Function RepServerScanEntity(rs.TRepServer,class,id,typ,h,health#,parentClass=0,
 	Local posed=0
 	If h<>0 Then posed=RepTakePose(e,h)
 	If ani=0 Then aniMode=0:aniSpeed#=0
-	If created Or e\typ<>typ Or e\parentClass<>parentClass Or e\parentID<>parentID Or e\count<>count Or Abs(e\health#-health#)>=1 Or e\ani<>ani Or e\aniMode<>aniMode Or Abs(e\aniSpeed#-aniSpeed#)>0.001 Then
+	If created Or e\typ<>typ Or e\parentClass<>parentClass Or e\parentID<>parentID Or e\count<>count Or Abs(e\health#-health#)>=1 Or e\ani<>ani Or e\aniMode<>aniMode Or Abs(e\aniSpeed#-aniSpeed#)>0.001 Or Abs(e\hunger#-hunger#)>=1 Or Abs(e\thirst#-thirst#)>=1 Or Abs(e\exhaustion#-exhaustion#)>=1 Then
+		e\hunger#=hunger#
+		e\thirst#=thirst#
+		e\exhaustion#=exhaustion#
 		e\ani=ani
 		e\aniMode=aniMode
 		e\aniSpeed#=aniSpeed#
@@ -390,7 +399,7 @@ Function RepServerUpdate(rs.TRepServer,host.TNetHost,tick)
 		RepServerScanEntity(rs,CLASS_OBJECT,tObject\id,tObject\typ,tObject\h,tObject\health#)
 	Next
 	For tUnit=Each TUnit
-		RepServerScanEntity(rs,CLASS_UNIT,tUnit\id,tUnit\typ,tUnit\h,tUnit\health#,0,0,0,tUnit\ani,tUnit\aniMode,tUnit\aniSpeed#)
+		RepServerScanEntity(rs,CLASS_UNIT,tUnit\id,tUnit\typ,tUnit\h,tUnit\health#,0,0,0,tUnit\ani,tUnit\aniMode,tUnit\aniSpeed#,tUnit\hunger#,tUnit\thirst#,tUnit\exhaustion#)
 	Next
 	For tItem=Each TItem
 		;Items stored inside of something have no place in the world
@@ -530,6 +539,7 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 	Local kind=NetReadByte(buf)
 	Local world=NetReadInt(buf)
 	Local i,count,class,id,created,e.TRepEntity
+	Local health#,hunger#,thirst#,exhaustion#
 	Select kind
 		Case REP_MSG_WORLD
 			Local file$=NetReadString(buf)
@@ -552,13 +562,21 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 				e\typ=NetReadShort(buf)
 				NetReadByte(buf):NetReadInt(buf)		;Class and id again, as the pose has them
 				RepClientReadPose(buf,e,changesTick,created)
-				e\health#=NetReadFloat(buf)
+				health#=NetReadFloat(buf)
 				e\parentClass=NetReadByte(buf)
 				e\parentID=NetReadInt(buf)
 				e\count=NetReadInt(buf)
 				e\ani=NetReadShort(buf)
 				e\aniMode=NetReadByte(buf)
 				e\aniSpeed#=NetReadFloat(buf)
+				hunger#=NetReadFloat(buf)
+				thirst#=NetReadFloat(buf)
+				exhaustion#=NetReadFloat(buf)
+				If created=0 And (health#<>e\health# Or hunger#<>e\hunger# Or thirst#<>e\thirst# Or exhaustion#<>e\exhaustion#) Then e\statsChanged=1
+				e\health#=health#
+				e\hunger#=hunger#
+				e\thirst#=thirst#
+				e\exhaustion#=exhaustion#
 				rc\spawns=rc\spawns+1
 			Next
 			count=NetReadShort(buf)

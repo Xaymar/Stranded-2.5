@@ -39,6 +39,7 @@ Function Game()
 	If unitsFollowServer Then
 		ServerMirrorUnits(serverProcess)
 		ServerMirrorSounds(serverProcess)
+		ServerMirrorStats(serverProcess)
 	EndIf
 	
 	;Saves and map loads that scripts asked for in the ticks
