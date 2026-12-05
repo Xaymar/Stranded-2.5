@@ -153,9 +153,9 @@ End Function
 ;Items follow the server too, but the game also changes its own items right away when its player picks up, drops, uses
 ;or combines something (prediction). The server does the same a little later. So an item of the game that differs from
 ;the server's takes the server's state when the server's changes (the server did it too, or something else happened to
-;it), or when they still differ after MIRROR_ITEM_GRACE (the game guessed wrong). An item of the game that the server
-;doesn't have goes after that time too, and an item of the server that the game doesn't have is made when it comes or
-;changes, else after that time. Items that agree with the server lie, fall and float where the server has them.
+;it), or when they still differ after MIRROR_ITEM_GRACE (the game guessed wrong). An item that goes on the server goes
+;in the game right away; one the server never had (the game guessed) goes after that time. An item of the server that
+;the game doesn't have is made when it comes, else after that time (the game took it away ahead of the server). Items that agree with the server lie, fall and float where the server has them.
 
 Const MIRROR_ITEM_GRACE=1000			;Milliseconds the game's item may differ from the server's
 
@@ -220,6 +220,15 @@ Function ServerMirrorItems(sp.TServerProcess)
 		If h<>0 Then Object.TRepEntity(h)\seen=0
 	Next
 
+	;Items that went on the server
+	Local n,id
+	For n=0 To rc\goneCount-1
+		If PeekInt(rc\gone,8*n)=CLASS_ITEM Then
+			id=PeekInt(rc\gone,8*n+4)
+			If RepIndexGet(rc\index,CLASS_ITEM,id)=Null Then FreeItem(id)
+		EndIf
+	Next
+
 	;Items of the game
 	Local i.TItem=First TItem,nextI.TItem
 	Local x#,y#,z#,pitch#,yaw#,roll#
@@ -234,7 +243,7 @@ Function ServerMirrorItems(sp.TServerProcess)
 			;The server's item of this id is another one: it comes again below
 			If e\changed Or (i\mirrorMiss<>0 And now-i\mirrorMiss>=MIRROR_ITEM_GRACE) Then
 				FreeItem(i\id)
-				e\changed=1
+				e\fresh=1
 			Else
 				e\seen=1
 				If i\mirrorMiss=0 Then i\mirrorMiss=now
@@ -270,14 +279,16 @@ Function ServerMirrorItems(sp.TServerProcess)
 		If h<>0 Then
 			e=Object.TRepEntity(h)
 			If e\seen=0 Then
-				If e\changed Or (e\missSince<>0 And now-e\missSince>=MIRROR_ITEM_GRACE) Then
+				If e\fresh Or (e\missSince<>0 And now-e\missSince>=MIRROR_ITEM_GRACE) Then
 					ItemFromServer(rc,e)
 					e\changed=0
+					e\fresh=0
 					e\missSince=0
 				ElseIf e\missSince=0 Then
 					e\missSince=now
 				EndIf
 			Else
+				e\fresh=0
 				e\missSince=0
 			EndIf
 		EndIf

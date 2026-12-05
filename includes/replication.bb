@@ -59,6 +59,7 @@ Type TRepEntity
 	Field hunger#,thirst#,exhaustion#	;Units
 	Field statsChanged					;Game: health, hunger, thirst or exhaustion changed since the game took them
 	Field changed						;Game: came or changed since the game took it (server_mirror.bb)
+	Field fresh							;Game: came since the game took it
 	Field missSince						;Game: SimClockRunMs() since the game's entity differs from it, 0 when it agrees
 	Field seen							;Server: still there in the last scan. Game: the game has it (server_mirror.bb)
 	Field moved							;Server: pose changed since the last snapshot
@@ -112,6 +113,8 @@ Type TRepClient
 	Field filled						;The changes of the world came: the mirror has every entity
 	Field newUnits						;Bank of the ids (Int) of units that came since the game looked (server_mirror.bb)
 	Field newUnitCount
+	Field gone							;Bank of class and id (Int each) of objects and items that went since the game looked
+	Field goneCount
 End Type
 
 ;############################################ INDEX
@@ -532,6 +535,7 @@ Function RepClientCreate.TRepClient()
 	rc\world=-1
 	rc\clock#=-1
 	rc\newUnits=CreateBank(4*64)
+	rc\gone=CreateBank(8*64)
 	Return rc
 End Function
 
@@ -539,6 +543,7 @@ Function RepClientFree(rc.TRepClient)
 	If rc=Null Then Return
 	RepIndexFree(rc\index)
 	FreeBank rc\newUnits
+	FreeBank rc\gone
 	Delete rc
 End Function
 
@@ -560,6 +565,7 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 			rc\clock#=-1
 			rc\filled=0
 			rc\newUnitCount=0
+			rc\goneCount=0
 		Case REP_MSG_CHANGES
 			If world<>rc\world Then Return 1		;Of a world before this one
 			Local changesTick=NetReadInt(buf)
@@ -579,6 +585,7 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 				e\parentMode=NetReadByte(buf)
 				e\count=NetReadInt(buf)
 				e\changed=1
+				If created Then e\fresh=1
 				e\ani=NetReadShort(buf)
 				e\aniMode=NetReadByte(buf)
 				e\aniSpeed#=NetReadFloat(buf)
@@ -597,6 +604,7 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 				class=NetReadByte(buf)
 				id=NetReadInt(buf)
 				RepIndexRemove(rc\index,RepIndexGet(rc\index,class,id))
+				If class=CLASS_OBJECT Or class=CLASS_ITEM Then RepClientNoteGone(rc,class,id)
 				rc\despawns=rc\despawns+1
 			Next
 			If buf\overflow Then rc\broken=rc\broken+1:Return 0
@@ -653,6 +661,14 @@ Function RepClientNoteNewUnit(rc.TRepClient,id)
 	If 4*rc\newUnitCount+4>BankSize(rc\newUnits) Then ResizeBank rc\newUnits,BankSize(rc\newUnits)*2
 	PokeInt rc\newUnits,4*rc\newUnitCount,id
 	rc\newUnitCount=rc\newUnitCount+1
+End Function
+
+;Notes an object or item that went, for the game to take it away right away (server_mirror.bb)
+Function RepClientNoteGone(rc.TRepClient,class,id)
+	If 8*rc\goneCount+8>BankSize(rc\gone) Then ResizeBank rc\gone,BankSize(rc\gone)*2
+	PokeInt rc\gone,8*rc\goneCount,class
+	PokeInt rc\gone,8*rc\goneCount+4,id
+	rc\goneCount=rc\goneCount+1
 End Function
 
 ;Forgets the sounds from the server the game didn't play
