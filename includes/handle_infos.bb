@@ -143,6 +143,21 @@ Function DrawInfo()
 End Function
 
 
+;### Item Count Trigger (info 12): does count meet the condition of info?
+Function InfoItemCountMet(info.TInfo,count)
+	Local need=Int(info\floats[0])
+	Select Int(info\floats[2])
+		Case 0 Return count=need
+		Case 1 Return count>need
+		Case 2 Return count<need
+		Case 3 Return count>need
+		Case 4 Return count<need
+		Case 5 Return count<>need
+	End Select
+	Return 0
+End Function
+
+
 ;### Update Info
 Function UpdateInfo()
 	Local c,t
@@ -215,21 +230,21 @@ Function UpdateInfo()
 		Case 12
 			;Check Count
 			If Int(tcInfo\floats[1])=1 Then
+				t=0
 				If tcInfo\ints[0]=0 Then
-					c=CountstoredItems(CLASS_UNIT,localPlayer\unitID,tcInfo\ints[2])
+					;Player: any player's count will do
+					Local player.TPlayer
+					For player=Each TPlayer
+						c=CountstoredItems(CLASS_UNIT,player\unitID,tcInfo\ints[2])
+						If InfoItemCountMet(tcInfo,c) Then
+							t=1
+							Exit
+						EndIf
+					Next
 				Else
 					c=CountstoredItems(tcInfo\ints[0],tcInfo\ints[1],tcInfo\ints[2])
+					t=InfoItemCountMet(tcInfo,c)
 				EndIf
-				;DebugLog "Itemcount "+c+" need to be "+Int(TCinfo\floats[0])
-				t=0
-				Select Int(tcInfo\floats[2])
-					Case 0 If c=Int(tcInfo\floats[0]) Then t=1
-					Case 1 If c>Int(tcInfo\floats[0]) Then t=1
-					Case 2 If c<Int(tcInfo\floats[0]) Then t=1
-					Case 3 If c>Int(tcInfo\floats[0]) Then t=1
-					Case 4 If c<Int(tcInfo\floats[0]) Then t=1
-					Case 5 If c<>Int(tcInfo\floats[0]) Then t=1
-				End Select
 				If t=1 Then
 					SetParsecache(CLASS_INFO,tcInfo\id,"trigger","triggered")
 				EndIf

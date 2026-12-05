@@ -48,3 +48,15 @@ Function AITarget.TPlayer(unit.TUnit)
 	Next
 	Return best
 End Function
+
+
+;### Is any player's unit within range of entity h?
+Function PlayerNear(h,range#)
+	Local player.TPlayer
+	For player=Each TPlayer
+		If player\unit<>Null Then
+			If EntityDistance(player\unit\h,h)<range# Then Return 1
+		EndIf
+	Next
+	Return 0
+End Function
