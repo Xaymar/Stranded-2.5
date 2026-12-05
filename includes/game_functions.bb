@@ -554,7 +554,7 @@ Function GameAttack1()
 		EndIf
 		ParseSel(CLASS_UNIT,tcUnit\id,"attack1")
 		If pSkipevent=0 Then
-			If GameWpnNone(gPlayer) Then SFXEmit(sfxSwingSlow,cam)
+			If GameWpnNone(gPlayer) Then SimSoundPlayer(sfxSwingSlow)
 		EndIf
 	
 	;Weapon
@@ -596,49 +596,49 @@ Function GameAttack1()
 				Case "useenv" GameUse()
 								
 				;Hammer
-				Case "hammer" If GameWpnBlade(gPlayer) Then SFXEmit(sfxSwingSlow,cam)
+				Case "hammer" If GameWpnBlade(gPlayer) Then SimSoundPlayer(sfxSwingSlow)
 				
 				;Spade
-				Case "spade" If GameWpnBlade(gPlayer) Then SFXEmit(sfxSwingSlow,cam)
+				Case "spade" If GameWpnBlade(gPlayer) Then SimSoundPlayer(sfxSwingSlow)
 				
 				;Net
-				Case "net" If GameWpnBlade(gPlayer) Then SFXEmit(sfxSwingSlow,cam)
+				Case "net" If GameWpnBlade(gPlayer) Then SimSoundPlayer(sfxSwingSlow)
 				
 				;Fisihingrod
-				Case "fishingrod" If GameWpnBlade(gPlayer) Then SFXEmit(sfxSwingSlow,cam)
+				Case "fishingrod" If GameWpnBlade(gPlayer) Then SimSoundPlayer(sfxSwingSlow)
 				
 				;Torch
-				Case "torch" If GameWpnBlade(gPlayer) Then SFXEmit(sfxSwingSlow,cam)
+				Case "torch" If GameWpnBlade(gPlayer) Then SimSoundPlayer(sfxSwingSlow)
 				
 				;Blades
-				Case "slowblade" If GameWpnBlade(gPlayer) Then SFXEmit(sfxSwingSlow,cam)
-				Case "blade" If GameWpnBlade(gPlayer) Then SFXEmit(sfxSwingSlow,cam)
-				Case "fastblade" If GameWpnBlade(gPlayer) Then SFXEmit(sfxSwingFast,cam)
+				Case "slowblade" If GameWpnBlade(gPlayer) Then SimSoundPlayer(sfxSwingSlow)
+				Case "blade" If GameWpnBlade(gPlayer) Then SimSoundPlayer(sfxSwingSlow)
+				Case "fastblade" If GameWpnBlade(gPlayer) Then SimSoundPlayer(sfxSwingFast)
 				
 				;Distance
-				Case "slingshot" If GameWpnDistance(gPlayer) Then SFXEmit(sfxSwingFast,cam) 
-				Case "bow" If GameWpnDistance(gPlayer) Then SFXEmit(sfxSwingFast,cam) 
+				Case "slingshot" If GameWpnDistance(gPlayer) Then SimSoundPlayer(sfxSwingFast) 
+				Case "bow" If GameWpnDistance(gPlayer) Then SimSoundPlayer(sfxSwingFast) 
 				Case "launcher"
 					If GameWpnDistance(gPlayer) Then
-						SFXEmit(sfxLaunch,cam)
+						SimSoundPlayer(sfxLaunch)
 						If setEffects>0 Then
 							For i=1 To 5
 								PAdd(EntityX(cam)+Rnd(-3,3),EntityY(cam)+Rnd(-3,3),EntityZ(cam)+Rnd(-3,3),P_SMOKE,Rnd(5,7),Rnd(0.4,0.7))
 							Next
 						EndIf
 					EndIf
-				Case "catapult" If GameWpnDistance(gPlayer) Then SFXEmit(sfxSwingFast,cam)
+				Case "catapult" If GameWpnDistance(gPlayer) Then SimSoundPlayer(sfxSwingFast)
 				
 				;Distance (Fire)
-				Case "pistol" If GameWpnDistancef(gPlayer) Then SFXEmit(sfxPistol,cam)
+				Case "pistol" If GameWpnDistancef(gPlayer) Then SimSoundPlayer(sfxPistol)
 				Case "gun" GameWpnDistancef(gPlayer)
 				Case "machinegun" GameWpnDistancef(gPlayer)
 				
 				;Distance (Selfthrow)
 				Case "selfthrow" GameWpnSelfthrow(gPlayer)
-				Case "spear" If GameWpnSelfthrow(gPlayer) Then SFXEmit(sfxSwingFast,cam)
-				Case "killthrow" If GameWpnSelfthrow(gPlayer) Then SFXEmit(sfxSwingFast,cam) 
-				Case "throw" If GameWpnSelfthrow(gPlayer) Then SFXEmit(sfxSwingFast,cam)
+				Case "spear" If GameWpnSelfthrow(gPlayer) Then SimSoundPlayer(sfxSwingFast)
+				Case "killthrow" If GameWpnSelfthrow(gPlayer) Then SimSoundPlayer(sfxSwingFast) 
+				Case "throw" If GameWpnSelfthrow(gPlayer) Then SimSoundPlayer(sfxSwingFast)
 				
 				;Default
 				Default
@@ -647,11 +647,11 @@ Function GameAttack1()
 					If Instr(dItemBehaviour$(tcUnit\playerWeapon),"selfthrow") Then
 						GameWpnSelfthrow(gPlayer)
 					ElseIf Instr(dItemBehaviour$(tcUnit\playerWeapon),"spear") Then
-						If GameWpnSelfthrow(gPlayer) Then SFXEmit(sfxSwingFast,cam)
+						If GameWpnSelfthrow(gPlayer) Then SimSoundPlayer(sfxSwingFast)
 					ElseIf Instr(dItemBehaviour$(tcUnit\playerWeapon),"killthrow") Then
-						If GameWpnSelfthrow(gPlayer) Then SFXEmit(sfxSwingFast,cam)
+						If GameWpnSelfthrow(gPlayer) Then SimSoundPlayer(sfxSwingFast)
 					ElseIf Instr(dItemBehaviour$(tcUnit\playerWeapon),"throw") Then
-						If GameWpnSelfthrow(gPlayer) Then SFXEmit(sfxSwingFast,cam)
+						If GameWpnSelfthrow(gPlayer) Then SimSoundPlayer(sfxSwingFast)
 					;Just Use Item
 					Else
 						If inKeyhit(KEY_ATTACK1) Then
@@ -1312,7 +1312,7 @@ Function GameCatch(range#=200)
 	EntityPickMode gCplayer\h,2,1
 	
 	;SFX
-	SFXEmit(sfxSwingSlow,cam)
+	SimSoundPlayer(sfxSwingSlow)
 	
 	;FX
 	PAdd(Rand(-1,2),0,0,P_ATTACK,12,0.5)
@@ -1428,7 +1428,7 @@ Function GameExplosion(x#,y#,z#,range#=50.,damage#=50.,style=1)
 				EntityBlend tcP\h,1
 			Next
 			;SFX
-			SFX3D(x#,y#,z#,sfxPang)
+			SimSoundPoint(x#,y#,z#,sfxPang)
 	End Select
 	;P
 	FreeEntity p

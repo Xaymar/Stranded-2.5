@@ -79,7 +79,7 @@ Function SetState(typ,parentClass,parentID)
 				tState\valueF#=tState\valueF#-wet#
 				h=ParentH(parentClass,parentID)
 				If h<>0 Then
-					SFXEmit(sfxFizzle,h)
+					SimSoundAt(sfxFizzle,h)
 					PAdd(EntityX(h),EntityY(h),EntityZ(h),P_SMOKE,Rnd(3,5),Rnd(0.6,0.9))
 					EntityColor tcP\h,240,240,240
 					EntityBlend tcP\h,3
@@ -122,7 +122,7 @@ Function SetState(typ,parentClass,parentID)
 				tState\valueF#=tState\valueF#-fire#
 				h=ParentH(parentClass,parentID)
 				If h<>0 Then
-					SFXEmit(sfxFizzle,h)
+					SimSoundAt(sfxFizzle,h)
 					PAdd(EntityX(h),EntityY(h),EntityZ(h),P_SMOKE,Rnd(3,5),Rnd(0.6,0.9))
 					EntityColor tcP\h,240,240,240
 					EntityBlend tcP\h,3
@@ -139,7 +139,7 @@ Function SetState(typ,parentClass,parentID)
 						If c\typ=STATE_ETERNALFIRE Then
 							h=ParentH(parentClass,parentID)
 							If h<>0 Then
-								SFXEmit(sfxFizzle,h)
+								SimSoundAt(sfxFizzle,h)
 								For i=1 To 3
 									PAdd(EntityX(h)+Rnd(-5,5),EntityY(h)+Rnd(-5,5),EntityZ(h)+Rnd(-5,5),P_SMOKE,Rnd(3,5),Rnd(0.6,0.9))
 									EntityColor tcP\h,240,240,240
@@ -174,7 +174,7 @@ Function SetState(typ,parentClass,parentID)
 							FreeState(STATE_WET,parentClass,parentID)
 							h=ParentH(parentClass,parentID)
 							If h<>0 Then
-								SFXEmit(sfxFizzle,h)
+								SimSoundAt(sfxFizzle,h)
 								For i=1 To 3
 									PAdd(EntityX(h)+Rnd(-5,5),EntityY(h)+Rnd(-5,5),EntityZ(h)+Rnd(-5,5),P_SMOKE,Rnd(3,5),Rnd(0.6,0.9))
 									EntityColor tcP\h,240,240,240
@@ -601,7 +601,7 @@ Function UpdateState()
 					If tmpRy#<0 Then
 						h=ParentH(tState\parentClass,tState\parentID)
 						If h<>0 Then
-							SFXEmit(sfxFizzle,h)
+							SimSoundAt(sfxFizzle,h)
 							PAdd(EntityX(h),EntityY(h),EntityZ(h),P_SMOKE,Rnd(3,5),Rnd(0.6,0.9))
 							EntityColor tcP\h,240,240,240
 							EntityBlend tcP\h,3
@@ -706,7 +706,7 @@ Function UpdateState()
 										EntityColor tcP\h,255,255,150
 									EndIf
 									If Rand(4)=1 Then
-										SFX3D(tmpX#,tmpY#,tmpZ#,sfxSpark(Rand(0,3)))
+										SimSoundPoint(tmpX#,tmpY#,tmpZ#,sfxSpark(Rand(0,3)))
 									EndIf
 								EndIf
 							EndIf
