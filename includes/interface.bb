@@ -9,7 +9,7 @@
 Function Interface()
 	
 	;Player Alive?
-	Local alive=0,dropTyp
+	Local alive=0,dropTyp,tradeArgs
 	If localPlayer\unitID<>0 Then
 		If localPlayer\unit\health>0. Then alive=1
 	EndIf
@@ -1134,41 +1134,12 @@ Function Interface()
 										If inMrelease(1) Then
 											Play(sfxClick)
 											over=1
-											;Check Sell Conditions
-											For tRd2.TTrade=Each TTrade
-												If tRd2\id=tRd\id Then
-													If tRd2\mode=1 Then
-														If CountstoredItems(CLASS_UNIT,localPlayer\unitID,tRd2\typ)<tRd2\count Then
-															over=0
-															Exit
-														EndIf
-													EndIf
-												EndIf
-											Next
-											;Trade?
-											If over=1 Then
+											;Trade (player_requests.bb): here and on the server
+											tradeArgs=PlayerTradeArgs(tRd\id)
+											PlayerRequestSend(serverProcess,PLAYER_REQ_TRADE,tradeArgs)
+											If PlayerTradeItems(localPlayer,tradeArgs) Then
 												;TRADE OKAY!
 												Speech("positive")
-												;Free Sells
-												For tRd2.TTrade=Each TTrade
-													If tRd2\id=tRd\id Then
-														If tRd2\mode=1 Then
-															If GetStoredItem(tRd2\typ,CLASS_UNIT,localPlayer\unitID) Then
-																FreeItem(tcItem\id,tRd2\count)
-															EndIf
-														EndIf
-													EndIf
-												Next
-												;Get Buys
-												For tRd2.TTrade=Each TTrade
-													If tRd2\id=tRd\id Then
-														If tRd2\mode=2 Then
-															If SetItem(-1,tRd2\typ,EntityX(cam),EntityY(cam),EntityZ(cam),tRd2\count)>=0 Then
-																StoreItem(tcItem\id,CLASS_UNIT,localPlayer\unitID)
-															EndIf
-														EndIf
-													EndIf
-												Next
 											Else
 												;TRADE FAILED!
 												Speech("negative")
@@ -1999,6 +1970,7 @@ Function Interface()
 							;Player -> Object
 							If tcItem\parentID=localPlayer\unitID And tcItem\parentClass=CLASS_UNIT Then
 								If inExAllowstore=1 Then
+									PlayerRequestExchange(tcItem\id,inExClass,inExID,c)
 									exreturn=ExchangeItem(inExClass,inExID,c)
 									If exreturn=0 Then
 										IfMsg(sm$(181),BMPF_RED)
@@ -2024,6 +1996,7 @@ Function Interface()
 								EndIf
 							;Object -> Player
 							Else
+								PlayerRequestExchange(tcItem\id,CLASS_UNIT,localPlayer\unitID,c)
 								exreturn=ExchangeItem(CLASS_UNIT,localPlayer\unitID,c)
 								If exreturn=0 Then
 									IfMsg(sm$(181),BMPF_RED)
@@ -2930,6 +2903,7 @@ Function IfDrop()
 				
 				If GetStoredItem(inDndTyp,inExClass,inExID) Then
 					If IfExchangeAllowed(inDndTyp) Then
+						PlayerRequestExchange(tcItem\id,CLASS_UNIT,localPlayer\unitID,tcItem\count)
 						exreturn=ExchangeItem(CLASS_UNIT,localPlayer\unitID,tcItem\count)
 						If exreturn=0 Then
 							IfMsg(sm$(181),BMPF_RED)
@@ -2963,6 +2937,7 @@ Function IfDrop()
 				If GetStoredItem(inDndTyp,CLASS_UNIT,localPlayer\unitID)
 					If inExAllowstore=1 Then
 						If IfExchangeAllowed(inDndTyp) Then
+							PlayerRequestExchange(tcItem\id,inExClass,inExID,tcItem\count)
 							exreturn=ExchangeItem(inExClass,inExID,tcItem\count)
 							If exreturn=0 Then
 								IfMsg(sm$(181),BMPF_RED)
