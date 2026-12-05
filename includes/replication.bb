@@ -54,10 +54,11 @@ Type TRepEntity
 	Field pitch#,yaw#,roll#
 	Field health#
 	Field parentClass,parentID,count	;Items
+	Field parentMode					;Items: PM_IN or PM_OUT when they have a parent
 	Field ani,aniMode,aniSpeed#			;Units: animation sequence, Animate mode and speed
 	Field hunger#,thirst#,exhaustion#	;Units
 	Field statsChanged					;Game: health, hunger, thirst or exhaustion changed since the game took them
-	Field seen							;Server: still there in the last scan
+	Field seen							;Server: still there in the last scan.
 	Field moved							;Server: pose changed since the last snapshot
 	Field tick							;Game: server tick of the pose
 	Field prevTick						;Game: server tick of the pose before (moves from there to the pose)
@@ -261,6 +262,7 @@ Function RepWriteEntity(buf.TNetBuffer,e.TRepEntity)
 	NetWriteFloat(buf,e\health#)
 	NetWriteByte(buf,e\parentClass)
 	NetWriteInt(buf,e\parentID)
+	NetWriteByte(buf,e\parentMode)
 	NetWriteInt(buf,e\count)
 	NetWriteShort(buf,e\ani)
 	NetWriteByte(buf,e\aniMode)
@@ -342,7 +344,7 @@ Function RepServerWriteChanges(rs.TRepServer,tick)
 End Function
 
 ;Notes one entity of the world in the scan: a spawn when it is new or became something else, else a move
-Function RepServerScanEntity(rs.TRepServer,class,id,typ,h,health#,parentClass=0,parentID=0,count=0,ani=0,aniMode=0,aniSpeed#=0,hunger#=0,thirst#=0,exhaustion#=0)
+Function RepServerScanEntity(rs.TRepServer,class,id,typ,h,health#,parentClass=0,parentID=0,parentMode=0,count=0,ani=0,aniMode=0,aniSpeed#=0,hunger#=0,thirst#=0,exhaustion#=0)
 	Local created
 	Local e.TRepEntity=RepIndexAdd(rs\index,class,id,created)
 	If e=Null Then Return
@@ -350,7 +352,7 @@ Function RepServerScanEntity(rs.TRepServer,class,id,typ,h,health#,parentClass=0,
 	Local posed=0
 	If h<>0 Then posed=RepTakePose(e,h)
 	If ani=0 Then aniMode=0:aniSpeed#=0
-	If created Or e\typ<>typ Or e\parentClass<>parentClass Or e\parentID<>parentID Or e\count<>count Or Abs(e\health#-health#)>=1 Or e\ani<>ani Or e\aniMode<>aniMode Or Abs(e\aniSpeed#-aniSpeed#)>0.001 Or Abs(e\hunger#-hunger#)>=1 Or Abs(e\thirst#-thirst#)>=1 Or Abs(e\exhaustion#-exhaustion#)>=1 Then
+	If created Or e\typ<>typ Or e\parentClass<>parentClass Or e\parentID<>parentID Or e\parentMode<>parentMode Or e\count<>count Or Abs(e\health#-health#)>=1 Or e\ani<>ani Or e\aniMode<>aniMode Or Abs(e\aniSpeed#-aniSpeed#)>0.001 Or Abs(e\hunger#-hunger#)>=1 Or Abs(e\thirst#-thirst#)>=1 Or Abs(e\exhaustion#-exhaustion#)>=1 Then
 		e\hunger#=hunger#
 		e\thirst#=thirst#
 		e\exhaustion#=exhaustion#
@@ -361,6 +363,7 @@ Function RepServerScanEntity(rs.TRepServer,class,id,typ,h,health#,parentClass=0,
 		e\health#=health#
 		e\parentClass=parentClass
 		e\parentID=parentID
+		e\parentMode=parentMode
 		e\count=count
 		e\moved=0
 		;The count is a Short: more than 65535 changes in one scan go out with the next ones
@@ -401,14 +404,14 @@ Function RepServerUpdate(rs.TRepServer,host.TNetHost,tick)
 		RepServerScanEntity(rs,CLASS_OBJECT,tObject\id,tObject\typ,tObject\h,tObject\health#)
 	Next
 	For tUnit=Each TUnit
-		RepServerScanEntity(rs,CLASS_UNIT,tUnit\id,tUnit\typ,tUnit\h,tUnit\health#,0,0,0,tUnit\ani,tUnit\aniMode,tUnit\aniSpeed#,tUnit\hunger#,tUnit\thirst#,tUnit\exhaustion#)
+		RepServerScanEntity(rs,CLASS_UNIT,tUnit\id,tUnit\typ,tUnit\h,tUnit\health#,0,0,0,0,tUnit\ani,tUnit\aniMode,tUnit\aniSpeed#,tUnit\hunger#,tUnit\thirst#,tUnit\exhaustion#)
 	Next
 	For tItem=Each TItem
 		;Items stored inside of something have no place in the world
 		If tItem\parentClass=0 Or tItem\parentMode=PM_OUT Then
-			RepServerScanEntity(rs,CLASS_ITEM,tItem\id,tItem\typ,tItem\h,tItem\health#,tItem\parentClass,tItem\parentID,tItem\count)
+			RepServerScanEntity(rs,CLASS_ITEM,tItem\id,tItem\typ,tItem\h,tItem\health#,tItem\parentClass,tItem\parentID,tItem\parentMode,tItem\count)
 		Else
-			RepServerScanEntity(rs,CLASS_ITEM,tItem\id,tItem\typ,0,tItem\health#,tItem\parentClass,tItem\parentID,tItem\count)
+			RepServerScanEntity(rs,CLASS_ITEM,tItem\id,tItem\typ,0,tItem\health#,tItem\parentClass,tItem\parentID,tItem\parentMode,tItem\count)
 		EndIf
 	Next
 	For tInfo=Each TInfo
@@ -571,6 +574,7 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 				health#=NetReadFloat(buf)
 				e\parentClass=NetReadByte(buf)
 				e\parentID=NetReadInt(buf)
+				e\parentMode=NetReadByte(buf)
 				e\count=NetReadInt(buf)
 				e\ani=NetReadShort(buf)
 				e\aniMode=NetReadByte(buf)
