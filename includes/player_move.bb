@@ -69,6 +69,23 @@ Function PlayerSimMove(player.TPlayer)
 		RotateEntity h,player\cmdPitch#,player\cmdYaw#,0
 	EndIf
 	
+	;Dive: the eyes of the unit under water, air runs out
+	If EntityY(h)+dUnitEyes#(tcUnit\typ)<0. Then
+		If player\dive=0 Then
+			PlayerSound(player,sfxStartdive)
+			player\dive=1
+		EndIf
+	Else
+		If player\dive=1 Then
+			player\dive=0
+			PlayerSound(player,sfxSplash2)
+			If gt-player\airTimer>1500 Then
+				PlayerSound(player,sfxGasp)
+			EndIf
+		EndIf
+		player\airTimer=gt
+	EndIf
+	
 	;Walk, swim, dive and jump: only alive, not frozen and not driving
 	If tcUnit\health#<=0. Then Return
 	If tcUnit\freeze<>0 Then Return
