@@ -9,7 +9,7 @@
 Function Interface()
 	
 	;Player Alive?
-	Local alive=0
+	Local alive=0,dropTyp
 	If localPlayer\unitID<>0 Then
 		If localPlayer\unit\health>0. Then alive=1
 	EndIf
@@ -646,12 +646,14 @@ Function Interface()
 					
 					;Use
 					If GUIIbutton(ix,542,ICON_CHECK,sm$(151),selcount=1 And actv=1,0,18) Then
+						PlayerRequest(PLAYER_REQ_USE,tcItem\id)
 						UseItem(tcItem\id)
 					EndIf
 					
 					;Eat
 					ix=ix+37
 					If GUIIbutton(ix,542,ICON_EAT,sm$(194),selcount=1 And actv=1,0,19) Then
+						PlayerRequest(PLAYER_REQ_EAT,tcItem\id)
 						EatItem(tcItem\id)
 					EndIf
 					
@@ -667,25 +669,17 @@ Function Interface()
 					;Combine
 					ix=ix+37+37
 					If GUIIbutton(ix,542,ICON_INC,sm$(152),selcount>1 And actv=1,0,31) Then
+						PlayerRequestCombine(-1)
 						CombineItem(CLASS_UNIT,localPlayer\unitID)
 					EndIf
 					
 					;Drop
 					ix=ix+37+37
 					If GUIIbutton(ix,542,ICON_X,sm$(153)+" (1x)",selcount=1 And actv=1,0,32) Then
-						;Event: on:drop
-						pSkipevent=0
-						If SetParsecache(CLASS_ITEM,tcItem\id,"drop") Then Parse()
-						If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"drop") Then
-							ParseEnv(CLASS_ITEM,tcItem\id,"drop")
-							LoadstringParsecache(dItemScript(tcItem\typ))
-							Parse()
-						EndIf
-						;Unstore
-						If pSkipevent=0 Then
-							PAdd2D(selx,sely,-2,tcItem\typ)
-							If UnstoreItem(tcItem\id,1,1) Then MergeItem(tcItem\id)
-						EndIf
+						;Drop (player_requests.bb)
+						dropTyp=tcItem\typ
+						PlayerRequest(PLAYER_REQ_DROP,tcItem\id,1,2)
+						If PlayerDropItem(localPlayer,tcItem\id,1) Then PAdd2D(selx,sely,-2,dropTyp)
 					EndIf
 					
 					;Drop More
@@ -696,21 +690,14 @@ Function Interface()
 								half=tcItem\count/2
 								ix=ix+37
 								If GUIIbutton(ix,542,ICON_X,sm$(153)+" ("+half+"x)",selcount=1 And actv=1) Then
-									;Event: on:drop
-									pSkipevent=0
-									If SetParsecache(CLASS_ITEM,tcItem\id,"drop") Then Parse()
-									If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"drop") Then
-										ParseEnv(CLASS_ITEM,tcItem\id,"drop")
-										LoadstringParsecache(dItemScript(tcItem\typ))
-										Parse()
-									EndIf
-									;Unstore
-									If pSkipevent=0 Then
+									;Drop half (player_requests.bb)
+									dropTyp=tcItem\typ
+									PlayerRequest(PLAYER_REQ_DROP,tcItem\id,half,2)
+									If PlayerDropItem(localPlayer,tcItem\id,half) Then
 										For i=1 To half
-											PAdd2D(selx,sely,-2,tcItem\typ)
+											PAdd2D(selx,sely,-2,dropTyp)
 											If i=10 Then Exit
 										Next
-										If UnstoreItem(tcItem\id,half,1) Then MergeItem(tcItem\id)
 									EndIf
 								EndIf
 								BmpfTxtC(ix+16,542+19,half,BMPF_TINY)
@@ -718,21 +705,14 @@ Function Interface()
 								ix=ix+37
 								half=tcItem\count
 								If GUIIbutton(ix,542,ICON_X,sm$(153)+" ("+tcItem\count+"x)",selcount=1 And actv=1) Then
-									;Event: on:drop
-									pSkipevent=0
-									If SetParsecache(CLASS_ITEM,tcItem\id,"drop") Then Parse()
-									If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"drop") Then
-										ParseEnv(CLASS_ITEM,tcItem\id,"drop")
-										LoadstringParsecache(dItemScript(tcItem\typ))
-										Parse()
-									EndIf
-									;Unstore
-									If pSkipevent=0 Then
+									;Drop all (player_requests.bb)
+									dropTyp=tcItem\typ
+									PlayerRequest(PLAYER_REQ_DROP,tcItem\id,half,2)
+									If PlayerDropItem(localPlayer,tcItem\id,half) Then
 										For i=1 To half
-											PAdd2D(selx,sely,-2,tcItem\typ)
+											PAdd2D(selx,sely,-2,dropTyp)
 											If i=20 Then Exit
 										Next
-										If UnstoreItem(tcItem\id,tcItem\count,1) Then MergeItem(tcItem\id)
 									EndIf
 								EndIf
 								BmpfTxtC(ix+16,542+19,tcItem\count,BMPF_TINY)
@@ -1645,6 +1625,7 @@ Function Interface()
 													GUITt(inMx,inMy,Ss$(sm$(199),txt$))
 												EndIf
 												If inMrelease(1) Then
+													PlayerRequestCombine(tCom\id)
 													CombineItem(CLASS_UNIT,localPlayer\unitID,tCom\id)
 												EndIf
 											EndIf
@@ -2927,21 +2908,14 @@ Function IfDrop()
 		If inDndSrc=0 Then
 			If GetStoredItem(inDndTyp,CLASS_UNIT,localPlayer\unitID) Then
 			
-				;Event: on:drop
-				pSkipevent=0
-				If SetParsecache(CLASS_ITEM,tcItem\id,"drop") Then Parse()
-				If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"drop") Then
-					ParseEnv(CLASS_ITEM,tcItem\id,"drop")
-					LoadstringParsecache(dItemScript(tcItem\typ))
-					Parse()
-				EndIf
-				;Unstore
-				If pSkipevent=0 Then
-					If PAdd2D(inMx-inDndPivotx,inMy-inDndPivoty,-2,tcItem\typ) Then
+				;Drop all of it (player_requests.bb)
+				Local dropTyp=tcItem\typ,dropCount=tcItem\count
+				PlayerRequest(PLAYER_REQ_DROP,tcItem\id,dropCount,2)
+				If PlayerDropItem(localPlayer,tcItem\id,dropCount) Then
+					If PAdd2D(inMx-inDndPivotx,inMy-inDndPivoty,-2,dropTyp) Then
 						tcP\fx#=0
 						tcP\fy#=0
 					EndIf
-					If UnstoreItem(tcItem\id,tcItem\count,1) Then MergeItem(tcItem\id)
 				EndIf
 				
 			EndIf

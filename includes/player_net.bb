@@ -164,7 +164,9 @@ End Function
 ;read.
 Function PlayerNetReceive(slot,buf.TNetBuffer,world)
 	buf\pos=0
-	If NetReadByte(buf)<>PLAYER_MSG_COMMANDS Then Return 0
+	Local kind=NetReadByte(buf)
+	If kind=PLAYER_MSG_REQUEST Then Return PlayerRequestReceive(slot,buf,world)
+	If kind<>PLAYER_MSG_COMMANDS Then Return 0
 	Local msgWorld=NetReadInt(buf)
 	Local count=NetReadByte(buf)
 	If buf\overflow Or NetReadLeft(buf)<count*PLAYER_NET_COMMAND_SIZE Then Return 0
