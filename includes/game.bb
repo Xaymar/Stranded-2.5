@@ -61,7 +61,9 @@ Function Game()
 	;Interface
 	Interface()
 	
-	;Normal Game Input
+	;Normal Game Input: actions, and the movement command the next ticks run (player_move.bb)
+	localPlayer\cmdKeys=0
+	localPlayer\cmdLook=0
 	If mMenu=0 Then
 		GameInputNormal()
 	EndIf
@@ -107,9 +109,17 @@ End Function
 
 
 ;### One fixed 60 Hz tick of the game simulation (sim_clock.bb). f# is SIM_TICK_F# here.
-;Player movement from input, the camera, rendering, particles and the interface run once per frame in game().
+;Input (into commands, player_move.bb), the camera, rendering, particles and the interface run once per frame in game().
 Function GameSimTick()
 	SimClockBeginTick(gUnpaused)
+	
+	;Movement commands of every player (player_move.bb)
+	Local player.TPlayer
+	If mMenu=0 Then
+		For player=Each TPlayer
+			PlayerSimMove(player)
+		Next
+	EndIf
 	
 	;Update Items
 	CullItems()
@@ -122,7 +132,6 @@ Function GameSimTick()
 	EndIf
 	
 	;Player Collision and Teleport, for every player
-	Local player.TPlayer
 	For player=Each TPlayer
 		If mMenu=0 Then
 			If player\drive=0 Then

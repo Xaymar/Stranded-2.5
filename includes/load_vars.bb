@@ -333,7 +333,6 @@ Global inShTxt$							;Script Helper Text
 Global inShCmd$							;Script Helper Command
 Global inShUpdate							;Script Helper Update? (Force)
 
-Global inLastjump							;Last Jump
 
 Dim inSb(9)								;Script Button Exists
 Dim inSbIcon(9)							;Script Button Icon
@@ -673,6 +672,10 @@ Type TPlayer
 	Field drive								;ID of the unit (vehicle) it drives, 0 when it drives nothing
 	Field tpForce							;Ticks its unit is still put at the teleport target (teleport bug fix)
 	Field tpX#,tpY#,tpZ#					;Teleport target
+	Field lastJump							;Game time of the last jump (exhaustion once per jump)
+	Field cmdKeys							;Movement command: PLAYER_CMD_* keys held down (player_move.bb)
+	Field cmdLook							;Movement command: 1 when it says where the player looks
+	Field cmdPitch#,cmdYaw#					;Movement command: where the player looks
 End Type
 
 ;The player of this game. Code of the screen, input and sound uses it; the simulation will take a player as a parameter

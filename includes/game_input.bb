@@ -8,27 +8,6 @@
 Function GameInputNormal()
 	tcUnit.TUnit=localPlayer\unit
 	If Handle(tcUnit)=0 Then RuntimeError("Missing Player Data (game_input_normal)")
-	h=tcUnit\h
-	
-	;Hurt
-	If inGt5000Go Then
-		If tcUnit\health>0. Then
-			damage#=0
-			If tcUnit\hunger#>=dUnitStore#(tcUnit\typ) Then
-				damage#=damage#+gameExhDamage#(0)
-			EndIf	
-			If tcUnit\thirst#>=dUnitStore#(tcUnit\typ) Then
-				damage#=damage#+gameExhDamage#(1)
-			EndIf
-			If tcUnit\exhaustion#>=dUnitStore#(tcUnit\typ) Then
-				damage#=damage#+gameExhDamage#(2)
-			EndIf
-			If damage#>0. Then
-				HurtUnit(damage#)
-				If Handle(tcUnit)=0 Then Return
-			EndIf
-		EndIf
-	EndIf
 	
 	;Control only if Console is closed!
 	If inConsole=0 Then
@@ -75,201 +54,8 @@ Function GameInputNormal()
 					;Walk
 					Else
 					
-						;Move Speed Influence by States
-						speed#=dUnitSpeed#(tcUnit\typ)
-						If tcUnit\states=1 Then
-							For tState.TState=Each TState
-								If dStateA(tState\typ) Then
-									If tState\parentClass=CLASS_UNIT Then
-										If tState\parentID=1 Then
-											Select tState\typ
-												Case STATE_FROSTBITE speed#=speed#*0.5
-												Case STATE_FRACTURE speed#=speed#*0.5
-												Case STATE_ELECTROSHOCK speed#=speed#*0.5
-												Case STATE_BLOODRUSH speed#=speed#*tState\valueF#
-												Case STATE_SPEEDMOD speed#=tState\valueF#
-											End Select
-										EndIf
-									EndIf
-								EndIf
-							Next
-						EndIf
-						
-						;2 Directional Movement - Speed Decrease
-						mLr=0
-						mFb=0
-						If inKeydown(KEY_FORWARD) Then
-							mFb=1
-						ElseIf inKeydown(KEY_BACKWARD) Then
-							mFb=1
-						EndIf 
-						If inKeydown(KEY_LEFT) Then
-							mLr=1
-						ElseIf inKeydown(KEY_RIGHT) Then
-							mLr=1
-						EndIf
-						If mFb=1 Then
-							If mLr=1 Then
-								speed#=speed#*0.75
-							EndIf
-						EndIf
-						
-						x=0
-						moved=0
-						;Move Land
-						If EntityY(tcUnit\h)>0.-(dUnitColyr(tcUnit\typ)/2.) Then
-							localPlayer\swim=0
-							;Jumpmove
-							If (gt-tcUnit\phyJump#)<0. Then
-								If inKeydown(KEY_FORWARD) Then
-									GameMove(speed#*gameJumpfac#,90)
-								EndIf
-								If inKeydown(KEY_BACKWARD) Then
-									GameMove(speed#*gameJumpfac#,270)
-								EndIf
-								If inKeydown(KEY_LEFT) Then
-									GameMove(speed#*gameJumpfac#,180)
-								EndIf
-								If inKeydown(KEY_RIGHT) Then
-									GameMove(speed#*gameJumpfac#,0)
-								EndIf					
-							;Move
-							Else
-								If inKeydown(KEY_FORWARD) Then
-									GameMove(speed#,90)
-									moved=1
-								EndIf
-								If inKeydown(KEY_BACKWARD) Then
-									GameMove(speed#,270)
-									moved=1
-								EndIf
-								If inKeydown(KEY_LEFT) Then
-									GameMove(speed#,180)
-									moved=1
-								EndIf
-								If inKeydown(KEY_RIGHT) Then
-									GameMove(speed#,0)
-									moved=1
-								EndIf
-								If moved=1 Then
-									;Exhaust
-									If inGt100Go Then GameExhaust(gameExhMove#(0),gameExhMove#(1),gameExhMove#(2))
-									;Move Sound
-									If ms-localPlayer\stepMs>500 Then
-										If gt-tcUnit\phyFall<20 Then
-											;Land
-											If (EntityY(tcUnit\h)-dUnitColyr(tcUnit\typ))>0. Then
-												;Collision? -> Sound depending on Object\Item Material
-												If EntityCollided(tcUnit\h,WORLD_COL) Then
-													PlayerStepSound(localPlayer)
-												;No Collision? -> Normal Step Sound
-												Else
-													;Only on Ground (avoid Step Sound while in air!)
-													If Abs((EntityY(tcUnit\h)-dUnitColyr(tcUnit\typ))-ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h)))<5. Then
-														PlayerSound(localPlayer,sfxStep(Rand(0,3)))
-													EndIf
-												EndIf
-											;Water
-											Else
-												PlayerSound(localPlayer,sfxWaterstep)
-												PAdd(EntityX(tcUnit\h),1,EntityZ(tcUnit\h),P_RWAVE,Rnd(5,10),Rnd(0.9,1.5))
-												PAdd(EntityX(tcUnit\h),1,EntityZ(tcUnit\h),P_SPLASH,Rnd(15,20),1.)
-											EndIf
-											;Reset Move Sound Timer
-											localPlayer\stepMs=ms
-										EndIf
-									EndIf
-								EndIf
-							EndIf
-						;Move Water
-						Else
-							;Start Swim
-							If localPlayer\swim=0 Then
-								localPlayer\swim=1
-								;Dive in at corresponding Fall Speed
-								If (gt-tcUnit\phyFall)>50 Then
-									;par=gt-TCunit\phy_fall
-									;If par>Cworld_facct Then par=Cworld_facct
-									;tot=Cworld_facct
-									;perc#=Float(Float(par)/Float(tot))
-									;phy_set(Cclass_unit,TCunit\id,0,1.*perc#,0,0,0.1,0)
-									;con_add("Dive "+par+"/"+tot+" -> "+perc#+"%")
-								EndIf
-							EndIf
-							;Move
-							divey#=EntityY(tcUnit\h)
-							If inKeydown(KEY_FORWARD) Then
-								MoveEntity tcUnit\h,0,0,(speed#*f#*0.8)
-								moved=1
-							EndIf
-							If inKeydown(KEY_BACKWARD) Then
-								MoveEntity tcUnit\h,0,0,-(speed#*f#*0.8)
-								moved=1
-							EndIf
-							If inKeydown(KEY_LEFT) Then
-								MoveEntity tcUnit\h,-(speed#*f#*0.8),0,0
-								moved=1
-							EndIf
-							If inKeydown(KEY_RIGHT) Then
-								MoveEntity tcUnit\h,(speed#*f#*0.8),0,0
-								moved=1
-							EndIf
-							;Keep on Water Surface (avoids jerks)
-							If EntityY(tcUnit\h)>0.-(dUnitColyr(tcUnit\typ)/2.) Then
-								PositionEntity tcUnit\h,EntityX(tcUnit\h),-(dUnitColyr(tcUnit\typ)/2.),EntityZ(tcUnit\h)							
-							EndIf
-							;Waves
-							If inGt100Go Then
-								If EntityY(cam)>0 Then
-									PAdd(EntityX(tcUnit\h)+Rnd(-3,3),1,EntityZ(tcUnit\h)+Rnd(-3,3),P_RWAVE,Rnd(3,6),Rnd(0.3,0.7))
-								EndIf					
-							EndIf
-							;Sound + Exhaust
-							If moved=1 Then
-								If inGt100Go Then GameExhaust(gameExhSwim#(0),gameExhSwim#(1),gameExhSwim#(2))
-								If ms-localPlayer\stepMs>1000 Then
-									PlayerSound(localPlayer,sfxSwim)
-									localPlayer\stepMs=ms
-								EndIf
-							EndIf
-							
-							;Damage (Air Lack)
-							If gameDivetime>-1 Then
-								If (gt-localPlayer\airTimer)>=gameDivetime Then
-									If inGt1000Go Then
-										;SFX
-										PlayerSound(localPlayer,sfxDrown)
-										;Bubbles
-										For i=1 To 5
-											PAdd(EntityX(cam)+Rnd(-5,5),EntityY(cam)-10,EntityZ(cam)+Rnd(-5,5),10,Rnd(1,3))
-										Next
-										;Damage
-										HurtUnit(gameDivedamage#,0,-1)
-									EndIf
-								EndIf
-							EndIf
-						EndIf
-						
-						;Jump	
-						If inKeydown(KEY_JUMP) Then
-							If inJumprehit=1 Then
-								If (gt-tcUnit\phyFt)<10 Then
-									If localPlayer\dive=0 Then
-										If ColJump() Then
-											tcUnit\phyJump#=gt+gameJumptime
-											;Exhaust
-											If (gt-inLastjump)>100 Then
-												If EntityY(tcUnit\h)>0 Then
-													GameExhaust(gameExhJump#(0),gameExhJump#(1),gameExhJump#(2))
-												EndIf
-												inLastjump=gt
-											EndIf
-										EndIf
-									EndIf
-								EndIf
-							EndIf
-						EndIf
-						
+						;Movement: a command the tick runs (player_move.bb)
+						localPlayer\cmdKeys=PlayerInputMoveKeys()
 					EndIf
 						
 					;Use
@@ -347,8 +133,8 @@ Function GameInputNormal()
 					RotateEntity cam,EntityPitch(cam)+inMys,EntityYaw(cam),EntityRoll(cam)
 				EndIf
 			EndIf
-			;Rotate Player Model
-			RotateEntity h,EntityPitch(cam),EntityYaw(cam),0
+			;Where the player looks: part of the movement command (player_move.bb)
+			PlayerInputLook(localPlayer)
 			
 			;Chat
 			If inKeyhit(KEY_CHAT) Then
@@ -381,8 +167,8 @@ Function GameInputNormal()
 					RotateEntity cam,EntityPitch(cam)+inMys,EntityYaw(cam),EntityRoll(cam)
 				EndIf
 			EndIf
-			;Rotate Player Model
-			RotateEntity h,EntityPitch(cam),EntityYaw(cam),0
+			;Where the player looks: part of the movement command (player_move.bb)
+			PlayerInputLook(localPlayer)
 			
 		EndIf
 	EndIf

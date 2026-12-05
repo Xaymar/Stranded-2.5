@@ -278,7 +278,9 @@ Function EClear()
 	Dim inSkyoverride(4)
 	
 	;Last Jump
-	inLastjump=0
+	localPlayer\lastJump=0
+	localPlayer\cmdKeys=0
+	localPlayer\cmdLook=0
 	
 	;Teleport
 	localPlayer\tpForce=0
