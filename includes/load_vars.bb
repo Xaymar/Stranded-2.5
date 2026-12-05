@@ -676,6 +676,9 @@ Type TPlayer
 	Field cmdKeys							;Movement command: PLAYER_CMD_* keys held down (player_move.bb)
 	Field cmdLook							;Movement command: 1 when it says where the player looks
 	Field cmdPitch#,cmdYaw#					;Movement command: where the player looks
+	Field cmdHits							;Action command: PLAYER_ACT_* keys hit since the last tick (player_actions.bb)
+	Field cmdWeapon							;Action command: item type to take in hand with PLAYER_ACT_WEAPON, -1 hands
+	Field eye								;Pivot at the eyes of its unit, turned where it looks: actions aim from it
 End Type
 
 ;The player of this game. Code of the screen, input and sound uses it; the simulation will take a player as a parameter

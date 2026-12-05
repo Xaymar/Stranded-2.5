@@ -281,6 +281,7 @@ Function EClear()
 	localPlayer\lastJump=0
 	localPlayer\cmdKeys=0
 	localPlayer\cmdLook=0
+	localPlayer\cmdHits=0
 	
 	;Teleport
 	localPlayer\tpForce=0

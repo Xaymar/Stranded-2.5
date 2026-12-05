@@ -659,7 +659,7 @@ Function Interface()
 					ix=ix+37+37
 					If GUIIbutton(ix,542,ICON_HAND,sm$(188),selcount=1 And actv=1,0,20) Then
 						If Handle(localPlayer\unit) Then
-							GameUseasweapon(tcItem\typ)
+							PlayerInputWeapon(localPlayer,tcItem\typ)
 							mMenu=0
 						EndIf
 					EndIf

@@ -61,11 +61,13 @@ Function Game()
 	;Interface
 	Interface()
 	
-	;Normal Game Input: actions, and the movement command the next ticks run (player_move.bb)
+	;Normal Game Input: the movement and action commands the next ticks run (player_move.bb, player_actions.bb)
 	localPlayer\cmdKeys=0
 	localPlayer\cmdLook=0
 	If mMenu=0 Then
 		GameInputNormal()
+	Else
+		localPlayer\cmdHits=0								;Keys hit before a menu opened are dropped
 	EndIf
 	
 	;Change Menu Input
@@ -113,11 +115,12 @@ End Function
 Function GameSimTick()
 	SimClockBeginTick(gUnpaused)
 	
-	;Movement commands of every player (player_move.bb)
+	;Movement and action commands of every player (player_move.bb, player_actions.bb)
 	Local player.TPlayer
 	If mMenu=0 Then
 		For player=Each TPlayer
 			PlayerSimMove(player)
+			PlayerSimActions(player)
 		Next
 	EndIf
 	

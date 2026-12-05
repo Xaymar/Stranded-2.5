@@ -58,35 +58,8 @@ Function GameInputNormal()
 						localPlayer\cmdKeys=PlayerInputMoveKeys()
 					EndIf
 						
-					;Use
-					If inKeyhit(KEY_USE) Then GameUse()
-					
-					;Weapon 1-9 Direct Selection
-					If KeyHit(2) Then GameUseasweapon(inQuickslot(1))
-					If KeyHit(3) Then GameUseasweapon(inQuickslot(2))
-					If KeyHit(4) Then GameUseasweapon(inQuickslot(3))
-					If KeyHit(5) Then GameUseasweapon(inQuickslot(4))
-					If KeyHit(6) Then GameUseasweapon(inQuickslot(5))
-					If KeyHit(7) Then GameUseasweapon(inQuickslot(6))
-					If KeyHit(8) Then GameUseasweapon(inQuickslot(7))
-					If KeyHit(9) Then GameUseasweapon(inQuickslot(8))
-					If KeyHit(10) Then GameUseasweapon(inQuickslot(9))
-					If KeyHit(11) Then GameUseasweapon(-1) ;(Hands)
-					
-					;Weapon Scroll
-					If inKeyhit(KEY_NEXT) Then
-						GameScrollweapon(1)
-					ElseIf inKeyhit(KEY_PREV) Then
-						GameScrollweapon(0)
-					EndIf
-					
-					;Weapon Attack 1
-					If inKeydown(KEY_ATTACK1) Then
-						GameAttack1()
-					;Weapon Attack 2
-					ElseIf inKeyhit(KEY_ATTACK2) Then
-						GameAttack2()
-					EndIf
+					;Use, Weapons, Attack: a command the tick runs (player_actions.bb)
+					PlayerInputActions(localPlayer)
 					
 					;Sleep
 					If inKeyhit(KEY_SLEEP) Then

@@ -89,6 +89,7 @@ Include "includes\handle_objects.bb"		;Object Functions
 Include "includes\handle_units.bb"			;Unit Functions
 Include "includes\players.bb"				;Players: by Unit, Driver, AI Target
 Include "includes\player_move.bb"			;Player Movement: Commands from Input, run by the Tick
+Include "includes\player_actions.bb"		;Player Actions: Use, Attack, Weapons as Commands, run by the Tick
 Include "includes\handle_items.bb"			;Item Functions
 Include "includes\handle_infos.bb"			;Info Functions
 Include "includes\handle_states.bb"			;State Functions
