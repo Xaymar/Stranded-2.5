@@ -110,9 +110,6 @@ Function TerrainMeshFree(tm.TTerrainMesh)
 	If tm=Null Then Return
 	If tm\root<>0 Then
 		FreeEntity(tm\root)					;Frees the chunks with it
-		;BlitzLLVM #966: a new mesh that gets the handle of a freed one and is built the same way (the next map's chunks)
-		;keeps being picked with the old triangles. A pick in between lets the pick backend forget the freed meshes.
-		LinePick(0,0,0,0,1,0)
 	EndIf
 	Local level
 	For level=0 To tm\levels-1
