@@ -12,9 +12,10 @@
 ;menu and the main loop of the game never run in the server.
 ;
 ;The game sends it the world of the session (load <file>: a map, a save, or the random map the game saved). The server
-;loads it with the same code as the game (LoadMap) and runs the same simulation tick (GameSimTick) at 60 Hz. For now it
-;is a copy of the game's world that nobody sees: the world goes over the network with the client module (co-op plan,
-;item 1.3), then the game stops simulating its own copy. Saves and map changes stay with the game until item 1.5.
+;loads it with the same code as the game (LoadMap) and runs the same simulation tick (GameSimTick) at 60 Hz. It sends
+;the world to the players (replication.bb): everything on joining and on every new world, then what came, went and
+;moved, 20 times per second. The game still simulates its own copy for now and only compares it with what it gets;
+;next it builds its world from it instead. Saves and map changes stay with the game until item 1.5.
 ;
 ;The server ends when the game sends quit, or when its std:in reaches its end (the game closed it or is gone). The
 ;game also starts it tied to itself (BB_PROCESS_TIED), so the system ends it when the game crashes.
@@ -38,6 +39,7 @@ Type TServerMain
 	Field statsTicks					;Ticks since the last stats line
 	Field statsUs:UInt64				;Microseconds those ticks took
 	Field statsMaxUs:UInt64				;The longest of them
+	Field rep.TRepServer				;What the players got of the world
 End Type
 
 ;Sends a control line to the game
@@ -89,8 +91,8 @@ Function ServerReadControl(sv.TServerMain)
 	If sv\quit$="" And Eof(sv\controlIn) Then sv\quit$="the game is gone"
 End Function
 
-;Takes what players sent and sends what is due. Players only come and go for now: the world doesn't go over the
-;network yet (co-op plan, item 1.3), so their messages are dropped.
+;Takes what players sent and lets players in, who get the world. Players send nothing yet (their input comes with
+;co-op plan item 2.2), so their messages are dropped.
 Function ServerUpdateNetwork(sv.TServerMain)
 	NetHostUpdate(sv\net)
 	Local ev.TNetEvent
@@ -100,6 +102,7 @@ Function ServerUpdateNetwork(sv.TServerMain)
 		Select ev\kind
 			Case NET_EVENT_CONNECTED
 				ServerLog(sv,"Player '"+ev\peer\name$+"' joined from "+ev\peer\address$+":"+ev\peer\port+" in slot "+ev\peer\index)
+				RepServerJoin(sv\rep,ev\peer,Int(sv\worldTicks))
 			Case NET_EVENT_DISCONNECTED
 				If ev\peer<>Null Then ServerLog(sv,"Player '"+ev\peer\name$+"' left ("+NetReasonText(ev\reason)+")")
 		End Select
@@ -118,10 +121,12 @@ Function ServerLoadWorld(sv.TServerMain,file$)
 	ServerResetStats(sv)
 	If file$="" Or LoadMap(file$,"")=0 Then
 		ServerLog(sv,"Unable to load the world from '"+file$+"'")
+		RepServerSetWorld(sv\rep,"")
 		ServerSend(sv,SERVER_MSG_UNLOADED$,file$)
 		Return
 	EndIf
 	sv\worldFile$=file$
+	RepServerSetWorld(sv\rep,file$)
 	ServerLog(sv,"Loaded the world from '"+file$+"' in "+((Microseconds()-startUs)/1000)+" ms: "+ServerWorldCounts$())
 	ServerSend(sv,SERVER_MSG_LOADED$,file$)
 End Function
@@ -162,8 +167,9 @@ Function ServerTickWorld(sv.TServerMain)
 		gUnpaused=1
 		startUs=Microseconds()
 		GameSimTick()
-		tookUs=Microseconds()-startUs
 		sv\worldTicks=sv\worldTicks+1
+		RepServerUpdate(sv\rep,sv\net,Int(sv\worldTicks))
+		tookUs=Microseconds()-startUs
 		sv\statsTicks=sv\statsTicks+1
 		sv\statsUs=sv\statsUs+tookUs
 		If tookUs>sv\statsMaxUs Then sv\statsMaxUs=tookUs
@@ -171,7 +177,7 @@ Function ServerTickWorld(sv.TServerMain)
 	SimClockEndTicks()
 	ServerDropSaveRequests()
 	If sv\statsTicks>=SERVER_STATS_TICKS Then
-		ServerLog(sv,"World: "+sv\statsTicks+" ticks, "+ServerMs$(sv\statsUs/sv\statsTicks)+" ms on average, "+ServerMs$(sv\statsMaxUs)+" ms at most")
+		ServerLog(sv,"World: "+sv\statsTicks+" ticks, "+ServerMs$(sv\statsUs/sv\statsTicks)+" ms on average, "+ServerMs$(sv\statsMaxUs)+" ms at most, "+RepServerStats(sv\rep,sv\statsTicks/Float(SIM_TICK_RATE)))
 		ServerResetStats(sv)
 	EndIf
 End Function
@@ -196,6 +202,9 @@ End Function
 ;Runs the server until it ends, then ends the program. Called by StrandedII.bb once the mod is loaded.
 Function ServerMain(modDir$,port,logFolder$)
 	Local sv.TServerMain=New TServerMain
+	sv\rep=RepServerCreate()
+	;Wind sway of trees and plants only shows: the server would send every swaying tree 20 times per second
+	setWindsway=0
 	sv\controlIn=ReadFile("std:in")
 	sv\controlOut=WriteFile("std:out")
 	sv\logOut=WriteFile("std:err")
