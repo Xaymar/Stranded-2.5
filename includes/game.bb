@@ -30,6 +30,9 @@ Function Game()
 	Next
 	SimClockEndTicks()
 	
+	;Saves and map loads that scripts asked for in the ticks
+	GameRunSaveRequests()
+	
 	;Set Camera
 	GameSetcam()
 	
@@ -103,6 +106,66 @@ Function Game()
 		setDebugRtPoststuff$=(MilliSecs()-ct)+" ms Poststuff"
 	EndIf
 	
+End Function
+
+
+;### Saves and map loads that scripts asked for (quicksave, quickload, autosave, autoload, loadmap, savemap). They run
+;once per frame after the ticks, not inside one: saving and loading draw a load screen and replace the whole world,
+;which the simulation must not do in the middle of a tick (co-op plan, item 0.2). The server never runs them: the game
+;does, and sends the server the world it loads, until saves move to the server (item 1.5).
+Function GameRunSaveRequests()
+	If inQuicksave>0 Then
+		For tInQuicksave.TInQuicksave=Each TInQuicksave
+			tmpLoadmapcmdmap$=tInQuicksave\map$
+			Select tInQuicksave\mode
+				;Quicksave
+				Case 1
+					Delete tInQuicksave
+					If gameMLoadsave=1 Then
+						SaveMap(userFolders\saves$+"QUICKSAVE.sav","sav","")
+					EndIf
+				;Quickload
+				Case 2
+					Delete tInQuicksave
+					If FileType(userFolders\saves$+"QUICKSAVE.sav")=1 Then
+						If gameMLoadsave=1 Then
+							LoadMap(userFolders\saves$+"QUICKSAVE.sav","")
+						EndIf
+					EndIf
+				;Autosave
+				Case 3
+					Delete tInQuicksave
+					If gameMLoadsave=1 Then
+						SaveMap(userFolders\saves$+"AUTOSAVE.sav","sav","")
+						For tp.TP=Each TP
+							If tp\typ=-1 Then Delete tp
+						Next
+					EndIf
+				;Autoload
+				Case 4
+					Delete tInQuicksave
+					If FileType(userFolders\saves$+"AUTOSAVE.sav")=1 Then
+						If gameMLoadsave=1 Then
+							LoadMap(userFolders\saves$+"AUTOSAVE.sav","")
+						EndIf
+					EndIf
+				;Loadmap
+				Case 5
+					Delete tInQuicksave
+					LoadMap(tmpLoadmapcmdmap$,"")
+				;Savemap
+				Case 6
+					If SaveMap(tmpLoadmapcmdmap$,"map","",tInQuicksave\skills,tInQuicksave\items,tInQuicksave\vars,tInQuicksave\diary,tInQuicksave\states,tInQuicksave\locks)=0 Then
+						ParseError("Failed to save "+tmpLoadmapcmdmap$)
+					EndIf
+					For tp.TP=Each TP
+						If tp\typ=-1 Then Delete tp
+					Next
+					Delete tInQuicksave
+			End Select
+		Next
+		inQuicksave=0
+	EndIf
 End Function
 
 

@@ -25,6 +25,7 @@ Function GameMP()
 	
 	;Update
 	Cull()
+	GameRunSaveRequests()
 	
 	GrassSpread()
 	EEnvironmentTick()

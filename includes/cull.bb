@@ -148,68 +148,7 @@ Function Cull()
 	;Parse Scripts
 	ParseAll()
 	
-	;The server (-server) leaves saving and changing the map to the game for now: the game sends it the world it loads.
-	;Saves move to the server with co-op plan item 1.5.
-	If inQuicksave>0 And setServer Then
-		For tInQuicksave.TInQuicksave=Each TInQuicksave
-			Delete tInQuicksave
-		Next
-		inQuicksave=0
-	EndIf
-
-	;Perform Quicksave/Quickload/Autosave/Autoload
-	If inQuicksave>0 Then
-		For tInQuicksave.TInQuicksave=Each TInQuicksave
-			tmpLoadmapcmdmap$=tInQuicksave\map$
-			Select tInQuicksave\mode
-				;Quicksave
-				Case 1
-					Delete tInQuicksave
-					If gameMLoadsave=1 Then
-						SaveMap(userFolders\saves$+"QUICKSAVE.sav","sav","")
-					EndIf
-				;Quickload
-				Case 2
-					Delete tInQuicksave
-					If FileType(userFolders\saves$+"QUICKSAVE.sav")=1 Then
-						If gameMLoadsave=1 Then
-							LoadMap(userFolders\saves$+"QUICKSAVE.sav","")
-						EndIf
-					EndIf
-				;Autosave
-				Case 3
-					Delete tInQuicksave
-					If gameMLoadsave=1 Then
-						SaveMap(userFolders\saves$+"AUTOSAVE.sav","sav","")
-						For tp.TP=Each TP
-							If tp\typ=-1 Then Delete tp
-						Next
-					EndIf
-				;Autoload
-				Case 4
-					Delete tInQuicksave
-					If FileType(userFolders\saves$+"AUTOSAVE.sav")=1 Then
-						If gameMLoadsave=1 Then
-							LoadMap(userFolders\saves$+"AUTOSAVE.sav","")
-						EndIf
-					EndIf
-				;Loadmap
-				Case 5
-					Delete tInQuicksave
-					LoadMap(tmpLoadmapcmdmap$,"")
-				;Savemap
-				Case 6
-					If SaveMap(tmpLoadmapcmdmap$,"map","",tInQuicksave\skills,tInQuicksave\items,tInQuicksave\vars,tInQuicksave\diary,tInQuicksave\states,tInQuicksave\locks)=0 Then
-						ParseError("Failed to save "+tmpLoadmapcmdmap$)
-					EndIf
-					For tp.TP=Each TP
-						If tp\typ=-1 Then Delete tp
-					Next
-					Delete tInQuicksave
-			End Select
-		Next
-		inQuicksave=0
-	EndIf
+	;Saves and map loads that scripts asked for run after the ticks (GameRunSaveRequests, game.bb)
 	
 	;Debug Times
 	If setDebugRt Then
