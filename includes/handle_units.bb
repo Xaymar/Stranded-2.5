@@ -465,14 +465,14 @@ End Function
 
 
 ;### Spawn Items at Unit
-Function SpawnUnitItems(unitid,unittyp)
+Function SpawnUnitItems(unitID,unittyp)
 	;Spawn
 	For tFind.TFind=Each TFind
 		If tFind\class=CLASS_UNIT Then
 			If tFind\parent=unittyp Then
 				id=SetItem(-1,tFind\typ,0,0,0,tFind\max)
 				If id<>0 Then
-					StoreItem(id,CLASS_UNIT,unitid)
+					StoreItem(id,CLASS_UNIT,unitID)
 				EndIf
 			EndIf
 		EndIf

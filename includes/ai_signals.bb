@@ -168,8 +168,8 @@ Function AIBehavioursignal(class,id,mode,typ,range=300)
 End Function
 
 ;### AI Behaviour Signal
-Function AIUnitmode(unitid,mode,targetClass=0,targetid=0)
-	If ConUnit(unitid) Then
+Function AIUnitmode(unitID,mode,targetClass=0,targetid=0)
+	If ConUnit(unitID) Then
 		AIMode(mode)
 		tcUnit\aiTargetClass=targetClass
 		tcUnit\aiTargetID=targetid

@@ -1282,23 +1282,23 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "unitpath"
 			unitidstr$=Param()						;Unit
 			If unitidstr$="self" Then
-				unitid=pEnvID
+				unitID=pEnvID
 			Else
-				unitid=Int(unitidstr$)
+				unitID=Int(unitidstr$)
 			EndIf
-			UpSetup(unitid)
+			UpSetup(unitID)
 			ParseComma(1)
 			id=Param()								;Node 1
-			UpAddnode(unitid,id)
+			UpAddnode(unitID,id)
 			While ParseComma(0)
 				id=Param()							;Node X
-				UpAddnode(unitid,id)
+				UpAddnode(unitID,id)
 			Wend
 			
 		;free unitpath
 		Case "freeunitpath"
-			unitid=Param()							;Unit
-			UpFree(unitid)
+			unitID=Param()							;Unit
+			UpFree(unitID)
 			
 		;wateralpha
 		Case "wateralpha"
@@ -1439,12 +1439,12 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "revive"
 			unitidstr$=Param()									;Unit
 			If unitidstr$="self" Then
-				unitid=pEnvID
+				unitID=pEnvID
 			Else
-				unitid=Int(unitidstr$)
+				unitID=Int(unitidstr$)
 			EndIf
 			For tcUnit.TUnit=Each TUnit
-				If tcUnit\id=unitid Then
+				If tcUnit\id=unitID Then
 					;Health
 					If tcUnit\healthMax#>0. Then
 						tcUnit\health#=dUnitHealth#(tcUnit\typ)
@@ -3535,11 +3535,11 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "vomit"
 			unitidstr$=Param()									;Unit
 			If unitidstr$="self" Then
-				unitid=pEnvID
+				unitID=pEnvID
 			Else
-				unitid=Int(unitidstr$)
+				unitID=Int(unitidstr$)
 			EndIf
-			If ConUnit(unitid) Then
+			If ConUnit(unitID) Then
 				For i=1 To 15
 					PAdd(EntityX(tcUnit\h)+Rnd(-5,5),EntityY(tcUnit\h)+Rnd(-5,5)+dUnitEyes#(tcUnit\typ),EntityZ(tcUnit\h)+Rnd(-5,5),P_SUBSPLATTER,Rnd(4,5),Rnd(0.9,3.))
 					tcP\frame=2
@@ -5431,9 +5431,9 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "ai_mode"
 			unitidstr$=Param()								;Unit
 			If unitidstr$="self" Then
-				unitid=pEnvID
+				unitID=pEnvID
 			Else
-				unitid=Int(unitidstr$)
+				unitID=Int(unitidstr$)
 			EndIf
 			ParseComma(1)
 			mode=ParseGetaimode(Param())					;Mode
@@ -5445,7 +5445,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				ParseComma(1)
 				id=Param()										;ID
 			EndIf
-			AIUnitmode(unitid,mode,classint,id)
+			AIUnitmode(unitID,mode,classint,id)
 			
 		;ai_eater
 		Case "ai_eater"
@@ -5456,9 +5456,9 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "ai_stay"
 			unitidstr$=Param()								;Unit
 			If unitidstr$="self" Then
-				unitid=pEnvID
+				unitID=pEnvID
 			Else
-				unitid=Int(unitidstr$)
+				unitID=Int(unitidstr$)
 			EndIf
 			id=1
 			If ParseComma(0) Then							;Set/Delete
@@ -5466,10 +5466,10 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			EndIf
 			If id=1 Then
 				;Set
-				SetState(STATE_AI_STICK,CLASS_UNIT,unitid)
+				SetState(STATE_AI_STICK,CLASS_UNIT,unitID)
 			Else
 				;Delete
-				FreeState(STATE_AI_STICK,CLASS_UNIT,unitid)
+				FreeState(STATE_AI_STICK,CLASS_UNIT,unitID)
 			EndIf
 			
 		;ai_center
@@ -5477,15 +5477,15 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If ParseParam() Then
 				unitidstr$=Param()								;Unit
 				If unitidstr$="self" Then
-					unitid=pEnvID
+					unitID=pEnvID
 				Else
-					unitid=Int(unitidstr$)
+					unitID=Int(unitidstr$)
 				EndIf
 			Else
-				unitid=pEnvID
+				unitID=pEnvID
 			EndIf
 			For tUnit.TUnit=Each TUnit
-				If tUnit\id=unitid Then
+				If tUnit\id=unitID Then
 					tUnit\aiCx#=EntityX(tUnit\h)
 					tUnit\aiCz#=EntityZ(tUnit\h)
 					If tUnit\aiCh<>0 Then
