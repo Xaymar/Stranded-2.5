@@ -681,6 +681,7 @@ Type TPlayer
 	Field procType							;Process it is busy with (STATE_PC_*, 0 none), done in the tick (player_actions.bb)
 	Field procStart							;Game time the process started
 	Field procChild							;Process Child (the object of a build place)
+	Field sleeping							;Went to sleep, waits for the other players (game_functions.bb)
 End Type
 
 ;The player of this game. Code of the screen, input and sound uses it; the simulation will take a player as a parameter

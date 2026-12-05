@@ -2159,7 +2159,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			
 		;sleep
 		Case "sleep"
-			GameSleep(localPlayer)
+			GameSleep(localPlayer,1)
 			
 		;find
 		Case "find"
