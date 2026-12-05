@@ -41,7 +41,7 @@ Function ProAdd(spawner,typ,pitch#,yaw#)
 	;Position & Rotation
 	If unitspawn=1 Then
 		RotateEntity h,pitch#,yaw#,Rnd(0,360)
-		If tcUnit\id=gPlayer Then
+		If tcUnit\id=localPlayer\unitID Then
 			;Spawn Player Shots at cam (due to y pos bug while riding)
 			PositionEntity h,EntityX(cam),EntityY(cam),EntityZ(cam)
 		Else
@@ -468,7 +468,7 @@ Function ProUpdate()
 							EndIf
 						EndIf
 						;Impact Event at Weapon which fired projectile
-						If GetStoredItem(pvAttackWeapon,CLASS_UNIT,gPlayer) Then
+						If GetStoredItem(pvAttackWeapon,CLASS_UNIT,localPlayer\unitID) Then
 							SetParsecache(CLASS_ITEM,tcItem\id,"impact")
 							If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"impact") Then
 								ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
@@ -481,7 +481,7 @@ Function ProUpdate()
 						EndIf
 						;Impact Event at Projectile Itself
 						If pvAttackAmmo<>pvAttackWeapon Then
-							If GetStoredItem(pvAttackAmmo,CLASS_UNIT,gPlayer) Then
+							If GetStoredItem(pvAttackAmmo,CLASS_UNIT,localPlayer\unitID) Then
 								SetParsecache(CLASS_ITEM,tcItem\id,"impact")
 								If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"impact") Then
 									ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
@@ -509,7 +509,7 @@ Function ProUpdate()
 				pvImpactY#=EntityY(tPro\h)
 				pvImpactZ#=EntityZ(tPro\h)
 				pvImpactGround=1
-				If GetStoredItem(pvAttackWeapon,CLASS_UNIT,gPlayer) Then
+				If GetStoredItem(pvAttackWeapon,CLASS_UNIT,localPlayer\unitID) Then
 					SetParsecache(CLASS_ITEM,tcItem\id,"impact")
 					If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"impact") Then
 						ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
@@ -521,7 +521,7 @@ Function ProUpdate()
 					EndIf
 				EndIf
 				If pvAttackAmmo<>pvAttackWeapon Then
-					If GetStoredItem(pvAttackAmmo,CLASS_UNIT,gPlayer) Then
+					If GetStoredItem(pvAttackAmmo,CLASS_UNIT,localPlayer\unitID) Then
 						SetParsecache(CLASS_ITEM,tcItem\id,"impact")
 						If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"impact") Then
 							ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))

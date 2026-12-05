@@ -88,11 +88,11 @@ Function GameMP()
 		;Send Position
 		For tUDPCon.TUDPCon=Each TUDPCon
 			UDPSend(tUDPCon\ip,tUDPCon\port,50,1)
-			UDPWByte(gPlayer)
-			UDPWFloat(EntityX(gCplayer\h))
-			UDPWFloat(EntityY(gCplayer\h))
-			UDPWFloat(EntityZ(gCplayer\h))
-			UDPWFloat(EntityYaw(gCplayer\h))
+			UDPWByte(localPlayer\unitID)
+			UDPWFloat(EntityX(localPlayer\unit\h))
+			UDPWFloat(EntityY(localPlayer\unit\h))
+			UDPWFloat(EntityZ(localPlayer\unit\h))
+			UDPWFloat(EntityYaw(localPlayer\unit\h))
 		Next
 	EndIf
 	

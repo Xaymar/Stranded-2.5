@@ -75,7 +75,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			EndIf
 			;Parameter Stuff
 			If ParseParam() Then
-				cunit=gPlayer
+				cunit=localPlayer\unitID
 				chealth#=Param()									;P1 - Health
 				If ParseComma(0) Then chunger#=Param()				;P2 - Hunger
 				If ParseComma(0) Then cthirst#=Param()				;P3 - Thirst
@@ -148,7 +148,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		;Jade
 		Case "jade"
 			cvalue#=Param()
-			If ConUnit(gPlayer) Then
+			If ConUnit(localPlayer\unitID) Then
 				tcUnit\hunger#=tcUnit\hunger#+cvalue#
 				tcUnit\thirst#=tcUnit\thirst#+cvalue#
 				tcUnit\exhaustion#=tcUnit\exhaustion#+cvalue#
@@ -295,8 +295,8 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				ParseComma(1)
 				zpos#=Param()									;Z
 			Else
-				xpos#=EntityX(gCplayer\h)
-				zpos#=EntityZ(gCplayer\h)
+				xpos#=EntityX(localPlayer\unit\h)
+				zpos#=EntityZ(localPlayer\unit\h)
 			EndIf
 			pReturn$=0
 			Select classint
@@ -615,7 +615,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 							;New
 							itemid=SetItem(-1,newtype,0,0,0,newcount)
 							If itemid>-1 Then
-								StoreItem(itemid,CLASS_UNIT,gPlayer)
+								StoreItem(itemid,CLASS_UNIT,localPlayer\unitID)
 							EndIf
 						EndIf
 					EndIf
@@ -626,7 +626,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			Else
 				For tItem.TItem=Each TItem
 					If tItem\parentClass=CLASS_UNIT Then
-						If tItem\parentID=gPlayer Then
+						If tItem\parentID=localPlayer\unitID Then
 							If tItem\typ=newtype Then
 								If tItem\count>=c Then
 									;FX
@@ -636,7 +636,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 									;New
 									itemid=SetItem(-1,newnewtype,0,0,0,newcount)
 									If itemid>-1 Then
-										StoreItem(itemid,CLASS_UNIT,gPlayer)
+										StoreItem(itemid,CLASS_UNIT,localPlayer\unitID)
 									EndIf
 								EndIf
 								Exit
@@ -1082,7 +1082,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			EndIf
 			If ConUnit(id) Then
 				;Set Drive
-				gDrive=id
+				localPlayer\drive=id
 				;Rotate Cam to View of Vehicle
 				RotateEntity cam,EntityPitch(cam),EntityYaw(tcUnit\h),EntityRoll(cam)
 				;Get Vehicle Stuff
@@ -1098,10 +1098,10 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			
 		;Getoff
 		Case "getoff"
-			If ConUnit(gDrive) Then
+			If ConUnit(localPlayer\drive) Then
 				AIMode(AI_IDLE)
 			EndIf
-			gDrive=0
+			localPlayer\drive=0
 			
 		;Climate: the weather of the climate (weather.bb)
 		Case "climate"
@@ -1282,23 +1282,23 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "unitpath"
 			unitidstr$=Param()						;Unit
 			If unitidstr$="self" Then
-				unitid=pEnvID
+				unitID=pEnvID
 			Else
-				unitid=Int(unitidstr$)
+				unitID=Int(unitidstr$)
 			EndIf
-			UpSetup(unitid)
+			UpSetup(unitID)
 			ParseComma(1)
 			id=Param()								;Node 1
-			UpAddnode(unitid,id)
+			UpAddnode(unitID,id)
 			While ParseComma(0)
 				id=Param()							;Node X
-				UpAddnode(unitid,id)
+				UpAddnode(unitID,id)
 			Wend
 			
 		;free unitpath
 		Case "freeunitpath"
-			unitid=Param()							;Unit
-			UpFree(unitid)
+			unitID=Param()							;Unit
+			UpFree(unitID)
 			
 		;wateralpha
 		Case "wateralpha"
@@ -1439,12 +1439,12 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "revive"
 			unitidstr$=Param()									;Unit
 			If unitidstr$="self" Then
-				unitid=pEnvID
+				unitID=pEnvID
 			Else
-				unitid=Int(unitidstr$)
+				unitID=Int(unitidstr$)
 			EndIf
 			For tcUnit.TUnit=Each TUnit
-				If tcUnit\id=unitid Then
+				If tcUnit\id=unitID Then
 					;Health
 					If tcUnit\healthMax#>0. Then
 						tcUnit\health#=dUnitHealth#(tcUnit\typ)
@@ -1461,8 +1461,8 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					;AI Initiale (without setting center)
 					AIIni(0)
 					;Player?
-					If tcUnit\id=gPlayer Then
-						gPlayerDead=0
+					If tcUnit\id=localPlayer\unitID Then
+						localPlayer\dead=0
 					EndIf
 					Exit
 				EndIf
@@ -1710,9 +1710,9 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					If ParseComma(0) Then
 						offset=Param()						;Offset
 					EndIf
-					If gCplayer<>Null Then
+					If localPlayer\unit<>Null Then
 						PositionEntity p,x,y,z
-						PointEntity p,gCplayer\h
+						PointEntity p,localPlayer\unit\h
 					EndIf
 					If ParseComma(0) Then
 						prWpn=Int(Param())
@@ -2108,12 +2108,12 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		;Get Player Value
 		Case "getplayervalue"
 			typ=Param()
-			If Handle(gCplayer) Then
+			If Handle(localPlayer\unit) Then
 				Select typ
-					Case 1 pReturn$=gCplayer\health#
-					Case 2 pReturn$=gCplayer\hunger#
-					Case 3 pReturn$=gCplayer\thirst#
-					Case 4 pReturn$=gCplayer\exhaustion#
+					Case 1 pReturn$=localPlayer\unit\health#
+					Case 2 pReturn$=localPlayer\unit\hunger#
+					Case 3 pReturn$=localPlayer\unit\thirst#
+					Case 4 pReturn$=localPlayer\unit\exhaustion#
 					Default ParseError("expect"," 1,2,3 or 4 as parameter for 'getplayervalue'")
 				End Select
 			EndIf
@@ -2150,10 +2150,10 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		;air
 		Case "air"
 			p=Param()
-			If gDive<>0 Then
-				gAirtimer=gAirtimer+p
-				If gAirtimer>gt Then
-					gAirtimer=gt
+			If localPlayer\dive<>0 Then
+				localPlayer\airTimer=localPlayer\airTimer+p
+				If localPlayer\airTimer>gt Then
+					localPlayer\airTimer=gt
 				EndIf
 			EndIf
 			
@@ -3535,11 +3535,11 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "vomit"
 			unitidstr$=Param()									;Unit
 			If unitidstr$="self" Then
-				unitid=pEnvID
+				unitID=pEnvID
 			Else
-				unitid=Int(unitidstr$)
+				unitID=Int(unitidstr$)
 			EndIf
-			If ConUnit(unitid) Then
+			If ConUnit(unitID) Then
 				For i=1 To 15
 					PAdd(EntityX(tcUnit\h)+Rnd(-5,5),EntityY(tcUnit\h)+Rnd(-5,5)+dUnitEyes#(tcUnit\typ),EntityZ(tcUnit\h)+Rnd(-5,5),P_SUBSPLATTER,Rnd(4,5),Rnd(0.9,3.))
 					tcP\frame=2
@@ -4391,7 +4391,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		;Playergotitem
 		Case "playergotitem"
 			itemtyp=Param()									;Item Typ
-			haveCount=CountstoredItems(CLASS_UNIT,gPlayer,itemtyp)
+			haveCount=CountstoredItems(CLASS_UNIT,localPlayer\unitID,itemtyp)
 			pReturn$=haveCount
 			
 		;Day
@@ -4716,8 +4716,8 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			EndIf
 			h1=ParentH(classint,id)
 			If h1<>0 Then
-				If gCplayer\h<>0 Then
-					pReturn$=EntityDistance(gCplayer\h,h1)
+				If localPlayer\unit\h<>0 Then
+					pReturn$=EntityDistance(localPlayer\unit\h,h1)
 				Else
 					pReturn$=0
 				EndIf
@@ -4925,15 +4925,15 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			
 		;Riding
 		Case "riding"
-			pReturn$=gDrive
+			pReturn$=localPlayer\drive
 			
 		;Player Weapon
 		Case "getplayerweapon"
-			If Handle(gCplayer)<>0 Then pReturn$=gCplayer\playerWeapon
+			If Handle(localPlayer\unit)<>0 Then pReturn$=localPlayer\unit\playerWeapon
 		
 		;Player Ammo
 		Case "getplayerammo"
-			If Handle(gCplayer)<>0 Then pReturn$=gCplayer\playerAmmo
+			If Handle(localPlayer\unit)<>0 Then pReturn$=localPlayer\unit\playerAmmo
 			
 		;Weather
 		Case "getweather"
@@ -5431,9 +5431,9 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "ai_mode"
 			unitidstr$=Param()								;Unit
 			If unitidstr$="self" Then
-				unitid=pEnvID
+				unitID=pEnvID
 			Else
-				unitid=Int(unitidstr$)
+				unitID=Int(unitidstr$)
 			EndIf
 			ParseComma(1)
 			mode=ParseGetaimode(Param())					;Mode
@@ -5445,7 +5445,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				ParseComma(1)
 				id=Param()										;ID
 			EndIf
-			AIUnitmode(unitid,mode,classint,id)
+			AIUnitmode(unitID,mode,classint,id)
 			
 		;ai_eater
 		Case "ai_eater"
@@ -5456,9 +5456,9 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "ai_stay"
 			unitidstr$=Param()								;Unit
 			If unitidstr$="self" Then
-				unitid=pEnvID
+				unitID=pEnvID
 			Else
-				unitid=Int(unitidstr$)
+				unitID=Int(unitidstr$)
 			EndIf
 			id=1
 			If ParseComma(0) Then							;Set/Delete
@@ -5466,10 +5466,10 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			EndIf
 			If id=1 Then
 				;Set
-				SetState(STATE_AI_STICK,CLASS_UNIT,unitid)
+				SetState(STATE_AI_STICK,CLASS_UNIT,unitID)
 			Else
 				;Delete
-				FreeState(STATE_AI_STICK,CLASS_UNIT,unitid)
+				FreeState(STATE_AI_STICK,CLASS_UNIT,unitID)
 			EndIf
 			
 		;ai_center
@@ -5477,15 +5477,15 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If ParseParam() Then
 				unitidstr$=Param()								;Unit
 				If unitidstr$="self" Then
-					unitid=pEnvID
+					unitID=pEnvID
 				Else
-					unitid=Int(unitidstr$)
+					unitID=Int(unitidstr$)
 				EndIf
 			Else
-				unitid=pEnvID
+				unitID=pEnvID
 			EndIf
 			For tUnit.TUnit=Each TUnit
-				If tUnit\id=unitid Then
+				If tUnit\id=unitID Then
 					tUnit\aiCx#=EntityX(tUnit\h)
 					tUnit\aiCz#=EntityZ(tUnit\h)
 					If tUnit\aiCh<>0 Then

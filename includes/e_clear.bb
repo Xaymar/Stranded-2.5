@@ -230,12 +230,12 @@ Function EClear()
 	mapBriefingKey$=""
 	
 	;Player
-	gPlayer=0
-	gPlayerDead=0
-	gAirtimer=0
-	gDive=0
-	gSwim=0
-	gDrive=0
+	localPlayer\unitID=0
+	localPlayer\dead=0
+	localPlayer\airTimer=0
+	localPlayer\dive=0
+	localPlayer\swim=0
+	localPlayer\drive=0
 	gSleep=0
 		
 	;GT

@@ -8,7 +8,7 @@
 ;### Build
 Function GameBuild()
 	;Timer Stuff
-	ConUnit(gPlayer)
+	ConUnit(localPlayer\unitID)
 	If gt-tcUnit\playerLastattack<dItemRate(tcUnit\playerWeapon) Then Return 0
 	tcUnit\playerLastattack=gt
 	;Scan for nearby buildplace
@@ -53,7 +53,7 @@ Function GameBuild()
 							EndIf
 							;Not complete, try to complete!
 							If ok=0 Then
-								If GetStoredItem(tBui\typ,CLASS_UNIT,gPlayer) Then
+								If GetStoredItem(tBui\typ,CLASS_UNIT,localPlayer\unitID) Then
 									FreeItem(tcItem\id,1)
 									SetItem(-1,tBui\typ)
 									PAdd2D(uiWidth/2,uiHeight/2,-2,tBui\typ)
@@ -150,7 +150,7 @@ Function GameBuild()
 						EndIf
 					EndIf
 					;Free Build Process State
-					FreeState(STATE_PC_BUILD,CLASS_UNIT,gPlayer)
+					FreeState(STATE_PC_BUILD,CLASS_UNIT,localPlayer\unitID)
 					;Return
 					RegionCursorEnd(rgnCursor)
 					Return 1

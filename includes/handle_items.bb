@@ -562,7 +562,7 @@ Function ExchangeItem(class,id,count)
 	;Drop Event?
 	pSkipevent=0
 	If tcItem\parentClass=CLASS_UNIT Then
-		If tcItem\parentID=gPlayer Then
+		If tcItem\parentID=localPlayer\unitID Then
 			;Drop Event!
 			If SetParsecache(CLASS_ITEM,tcItem\id,"drop") Then Parse()
 			If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"drop") Then

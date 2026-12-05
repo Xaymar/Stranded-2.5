@@ -1347,7 +1347,7 @@ Function ParseClassid()
 		Case "info",CLASS_INFO tmpGclass=CLASS_INFO
 		Case "state",CLASS_STATE tmpGclass=CLASS_STATE
 		Case "self" tmpGclass=pEnvClass : tmpGid=pEnvID : Return
-		Case "player" tmpGclass=CLASS_UNIT : tmpGid=gPlayer : Return
+		Case "player" tmpGclass=CLASS_UNIT : tmpGid=localPlayer\unitID : Return
 	End Select
 	;ID
 	ParseComma(1)

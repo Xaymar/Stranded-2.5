@@ -269,7 +269,7 @@ Function RegionRefreshUnit(u.TUnit)
 	r\unitCount=r\unitCount+1
 	If regionWorld\ready Then
 		If r\showUnits=0 Then
-			If u\id<>gPlayer Then HideEntity u\h
+			If u\id<>localPlayer\unitID Then HideEntity u\h
 		EndIf
 	EndIf
 End Function
@@ -529,7 +529,7 @@ Function RegionsUpdate()
 
 	RegionCursorsReset()
 	RegionSweep()
-	If gCplayer<>Null Then RegionRefreshUnit(gCplayer)
+	If localPlayer\unit<>Null Then RegionRefreshUnit(localPlayer\unit)
 
 	regionWorld\frame=regionWorld\frame+1
 	oldFirst=regionWorld\firstListed
@@ -538,8 +538,8 @@ Function RegionsUpdate()
 	;Players
 	Local centers=0
 	If mSection=SECTION_GAME_SP Then
-		If gCplayer<>Null Then
-			RegionsMark(EntityX(gCplayer\h,True),EntityZ(gCplayer\h,True),REGION_SIM_RANGE,1,0,0,0)
+		If localPlayer\unit<>Null Then
+			RegionsMark(EntityX(localPlayer\unit\h,True),EntityZ(localPlayer\unit\h,True),REGION_SIM_RANGE,1,0,0,0)
 			centers=1
 		EndIf
 	ElseIf mSection=SECTION_GAME_MP Then
@@ -613,7 +613,7 @@ Function RegionApplyMarks(r.TRegion)
 	If r\showUnits=1 And r\markUnits=0 Then
 		u=r\firstUnit
 		While u<>Null
-			If u\id<>gPlayer Then HideEntity u\h
+			If u\id<>localPlayer\unitID Then HideEntity u\h
 			u=u\rgnNext
 		Wend
 	EndIf

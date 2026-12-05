@@ -216,7 +216,7 @@ Function UpdateInfo()
 			;Check Count
 			If Int(tcInfo\floats[1])=1 Then
 				If tcInfo\ints[0]=0 Then
-					c=CountstoredItems(CLASS_UNIT,gPlayer,tcInfo\ints[2])
+					c=CountstoredItems(CLASS_UNIT,localPlayer\unitID,tcInfo\ints[2])
 				Else
 					c=CountstoredItems(tcInfo\ints[0],tcInfo\ints[1],tcInfo\ints[2])
 				EndIf

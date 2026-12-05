@@ -304,7 +304,7 @@ Function HurtUnit(damage#,kill=0,pickcords=0)
 			tcUnit\health#=0
 		EndIf
 		;Player Hit Sound
-		If tcUnit\id=gPlayer Then
+		If tcUnit\id=localPlayer\unitID Then
 			If tcUnit\health#>0 Then
 				If Rand(5)<>2 Then
 					SimSoundAt(sfxHumanhit(Rand(0,4)),tcUnit\h)
@@ -318,7 +318,7 @@ Function HurtUnit(damage#,kill=0,pickcords=0)
 		MaterialFX(EntityX(tcUnit\h),EntityY(tcUnit\h)+dUnitEyes#(tcUnit\typ),EntityZ(tcUnit\h),dUnitMat(tcUnit\typ))
 	EndIf
 	;Player? Redscreen
-	If tcUnit\id=gPlayer Then
+	If tcUnit\id=localPlayer\unitID Then
 		PAdd(0,0,0,P_FLASH,0.06,0.75)
 		EntityColor tcP\h,255,0,0
 	EndIf
@@ -359,7 +359,7 @@ Function HurtUnit(damage#,kill=0,pickcords=0)
 					ElseIf action=2 Then
 						AIMode(AI_FLEE,10000)
 						tcUnit\aiTargetClass=CLASS_UNIT
-						tcUnit\aiTargetID=gPlayer
+						tcUnit\aiTargetID=localPlayer\unitID
 					EndIf
 				EndIf
 			EndIf
@@ -436,8 +436,8 @@ Function KillUnit()
 		;Unit Paths
 		UpFree(tKill\id)
 		;Player
-		If tKill\id=gPlayer Then
-			gPlayerDead=1
+		If tKill\id=localPlayer\unitID Then
+			localPlayer\dead=1
 		EndIf
 		
 		;p_fragment(Tkill\mh)
@@ -465,14 +465,14 @@ End Function
 
 
 ;### Spawn Items at Unit
-Function SpawnUnitItems(unitid,unittyp)
+Function SpawnUnitItems(unitID,unittyp)
 	;Spawn
 	For tFind.TFind=Each TFind
 		If tFind\class=CLASS_UNIT Then
 			If tFind\parent=unittyp Then
 				id=SetItem(-1,tFind\typ,0,0,0,tFind\max)
 				If id<>0 Then
-					StoreItem(id,CLASS_UNIT,unitid)
+					StoreItem(id,CLASS_UNIT,unitID)
 				EndIf
 			EndIf
 		EndIf
@@ -872,12 +872,12 @@ Function Checkattackline()
 	If dUnitEyes(tcUnit\typ)=0 Then
 		Return 1
 	Else
-		If gCplayer<>Null Then
+		If localPlayer\unit<>Null Then
 			Local p1=CreateCube()
 			PositionEntity p1,EntityX(tcUnit\h),EntityY(tcUnit\h)-dUnitEyes(tcUnit\typ),EntityZ(tcUnit\h)
 			EntityPickMode p1,2,1
 			EntityPickMode tcUnit\mh,0
-			v=EntityVisible(p1,gCplayer\h)
+			v=EntityVisible(p1,localPlayer\unit\h)
 			EntityPickMode tcUnit\mh,2,1
 			FreeEntity p1
 			Return v

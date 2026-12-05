@@ -10,8 +10,8 @@ Function Interface()
 	
 	;Player Alive?
 	Local alive=0
-	If gPlayer<>0 Then
-		If gCplayer\health>0. Then alive=1
+	If localPlayer\unitID<>0 Then
+		If localPlayer\unit\health>0. Then alive=1
 	EndIf
 	If alive=0 Then
 		;Dead Message
@@ -80,7 +80,7 @@ Function Interface()
 			
 			;### Values
 			Local perc
-			ConUnit(gPlayer)
+			ConUnit(localPlayer\unitID)
 			Local typ=tcUnit\typ
 			UIDrawImage gfxIfValues,0,0
 			
@@ -128,7 +128,7 @@ Function Interface()
 				x=200
 				For tState.TState=Each TState
 					If tState\parentClass=CLASS_UNIT Then
-						If tState\parentID=gPlayer Then
+						If tState\parentID=localPlayer\unitID Then
 							If tState\typ<50 Then
 								UIDrawImage gfxState,x,2,inStatefxf
 								UIDrawImage gfxStates,x,2,dStateFrame(tState\typ)
@@ -240,10 +240,10 @@ Function Interface()
 			If inFocus<>0 Then
 				FocusDraw()
 			;Air
-			ElseIf gDive<>0 Then
+			ElseIf localPlayer\dive<>0 Then
 				If gameDivetime<>-1 Then
 					;No more Air
-					If (gt-gAirtimer)>=gameDivetime Then
+					If (gt-localPlayer\airTimer)>=gameDivetime Then
 						BmpfTxtC(uiWidth/2,35,sm$(168),BMPF_RED)
 						If inCursor Then
 							GUIHealthbar#(uiWidth/2-51,55,0,1,1,gfxBarThirst)
@@ -251,7 +251,7 @@ Function Interface()
 					;Air
 					Else
 						BmpfTxtC(uiWidth/2,35,sm$(168))
-						GUIHealthbar#(uiWidth/2-51,55,gameDivetime-(gt-gAirtimer),gameDivetime,1,gfxBarThirst)
+						GUIHealthbar#(uiWidth/2-51,55,gameDivetime-(gt-localPlayer\airTimer),gameDivetime,1,gfxBarThirst)
 					EndIf
 				EndIf
 			EndIf
@@ -435,7 +435,7 @@ Function Interface()
 					x=0
 					For tState.TState=Each TState
 						If tState\parentClass=CLASS_UNIT Then
-							If tState\parentID=gPlayer Then
+							If tState\parentID=localPlayer\unitID Then
 								If tState\typ<50 Then
 									;Draw
 									UIDrawImage gfxState,236+x,150,inStatefxf
@@ -509,7 +509,7 @@ Function Interface()
 					
 					For tItem.TItem=Each TItem
 						If tItem\parentClass=CLASS_UNIT Then
-							If tItem\parentID=gPlayer Then
+							If tItem\parentID=localPlayer\unitID Then
 								j=j+1
 								
 								;Visible
@@ -592,7 +592,7 @@ Function Interface()
 					x=0
 					For tItem.TItem=Each TItem
 						If tItem\parentClass=CLASS_UNIT Then
-							If tItem\parentID=gPlayer Then
+							If tItem\parentID=localPlayer\unitID Then
 								x=x+(dItemWeight(tItem\typ)*tItem\count)
 							EndIf
 						EndIf
@@ -658,7 +658,7 @@ Function Interface()
 					;Take in Hand
 					ix=ix+37+37
 					If GUIIbutton(ix,542,ICON_HAND,sm$(188),selcount=1 And actv=1,0,20) Then
-						If Handle(gCplayer.TUnit) Then
+						If Handle(localPlayer\unit) Then
 							GameUseasweapon(tcItem\typ)
 							mMenu=0
 						EndIf
@@ -667,7 +667,7 @@ Function Interface()
 					;Combine
 					ix=ix+37+37
 					If GUIIbutton(ix,542,ICON_INC,sm$(152),selcount>1 And actv=1,0,31) Then
-						CombineItem(CLASS_UNIT,gPlayer)
+						CombineItem(CLASS_UNIT,localPlayer\unitID)
 					EndIf
 					
 					;Drop
@@ -1097,7 +1097,7 @@ Function Interface()
 												UIDrawBlock gfxIfItemback,x,y
 												UIDrawImage dItemIconh(tRd2\typ),x,y
 												
-												exc=CountstoredItems(CLASS_UNIT,gPlayer,tRd2\typ)
+												exc=CountstoredItems(CLASS_UNIT,localPlayer\unitID,tRd2\typ)
 												If exc>=tRd2\count Then
 													GUIIconboxc(x,y,tRd2\count,1)
 												Else
@@ -1131,7 +1131,7 @@ Function Interface()
 												;Tooltip
 												If inMx>=x And inMx<=x+40 Then
 													If inMy>=y And inMy<=y+40 Then
-														exc=CountstoredItems(CLASS_UNIT,gPlayer,tRd2\typ)
+														exc=CountstoredItems(CLASS_UNIT,localPlayer\unitID,tRd2\typ)
 														GUITt(inMx,inMy,Ss$(sm$(204),tRd2\count,dItemName(tRd2\typ),exc))
 													EndIf
 												EndIf
@@ -1158,7 +1158,7 @@ Function Interface()
 											For tRd2.TTrade=Each TTrade
 												If tRd2\id=tRd\id Then
 													If tRd2\mode=1 Then
-														If CountstoredItems(CLASS_UNIT,gPlayer,tRd2\typ)<tRd2\count Then
+														If CountstoredItems(CLASS_UNIT,localPlayer\unitID,tRd2\typ)<tRd2\count Then
 															over=0
 															Exit
 														EndIf
@@ -1173,7 +1173,7 @@ Function Interface()
 												For tRd2.TTrade=Each TTrade
 													If tRd2\id=tRd\id Then
 														If tRd2\mode=1 Then
-															If GetStoredItem(tRd2\typ,CLASS_UNIT,gPlayer) Then
+															If GetStoredItem(tRd2\typ,CLASS_UNIT,localPlayer\unitID) Then
 																FreeItem(tcItem\id,tRd2\count)
 															EndIf
 														EndIf
@@ -1184,7 +1184,7 @@ Function Interface()
 													If tRd2\id=tRd\id Then
 														If tRd2\mode=2 Then
 															If SetItem(-1,tRd2\typ,EntityX(cam),EntityY(cam),EntityZ(cam),tRd2\count)>=0 Then
-																StoreItem(tcItem\id,CLASS_UNIT,gPlayer)
+																StoreItem(tcItem\id,CLASS_UNIT,localPlayer\unitID)
 															EndIf
 														EndIf
 													EndIf
@@ -1645,7 +1645,7 @@ Function Interface()
 													GUITt(inMx,inMy,Ss$(sm$(199),txt$))
 												EndIf
 												If inMrelease(1) Then
-													CombineItem(CLASS_UNIT,gPlayer,tCom\id)
+													CombineItem(CLASS_UNIT,localPlayer\unitID,tCom\id)
 												EndIf
 											EndIf
 										EndIf
@@ -1666,7 +1666,7 @@ Function Interface()
 								For tReq.TCom=Each TCom
 									If tReq\id=tCom\id Then
 										If tReq\mode=0 Then
-											exc=CountstoredItems(CLASS_UNIT,gPlayer,tReq\typ)
+											exc=CountstoredItems(CLASS_UNIT,localPlayer\unitID,tReq\typ)
 											
 											;Draw
 											UIDrawBlock gfxIfItemback,436+x,83+y
@@ -1693,7 +1693,7 @@ Function Interface()
 								
 								;Count
 								If c=1 Then
-									exc=CountstoredItems(CLASS_UNIT,gPlayer,gentyp)
+									exc=CountstoredItems(CLASS_UNIT,localPlayer\unitID,gentyp)
 									If exc=0 Then
 										BmpfTxtR(742-20,83+y,"0",BMPF_RED)
 									Else
@@ -1827,7 +1827,7 @@ Function Interface()
 					If inExOnly<>"" Then restrictedex=1
 					For tItem.TItem=Each TItem
 						If tItem\parentClass=CLASS_UNIT Then
-							If tItem\parentID=gPlayer Then
+							If tItem\parentID=localPlayer\unitID Then
 								j=j+1
 								If j>inScrScr Then
 									;Iconbox
@@ -1886,7 +1886,7 @@ Function Interface()
 					x=0
 					For tItem.TItem=Each TItem
 						If tItem\parentClass=CLASS_UNIT Then
-							If tItem\parentID=gPlayer Then
+							If tItem\parentID=localPlayer\unitID Then
 								x=x+(dItemWeight(tItem\typ)*tItem\count)
 							EndIf
 						EndIf
@@ -1963,7 +1963,7 @@ Function Interface()
 						inScrScr2=0
 						;Deselect Items at Object
 						For tItem.TItem=Each TItem
-							If tItem\parentClass<>CLASS_UNIT Or tItem\parentID<>gPlayer Then
+							If tItem\parentClass<>CLASS_UNIT Or tItem\parentID<>localPlayer\unitID Then
 								tItem\ifSel=0
 							EndIf
 						Next
@@ -2016,7 +2016,7 @@ Function Interface()
 						End Select
 						If IfExchangeAllowed(tcItem\typ) Then
 							;Player -> Object
-							If tcItem\parentID=gPlayer And tcItem\parentClass=CLASS_UNIT Then
+							If tcItem\parentID=localPlayer\unitID And tcItem\parentClass=CLASS_UNIT Then
 								If inExAllowstore=1 Then
 									exreturn=ExchangeItem(inExClass,inExID,c)
 									If exreturn=0 Then
@@ -2031,7 +2031,7 @@ Function Interface()
 										inExSel=0
 										For tItem.TItem=Each TItem
 											If tItem\parentClass=CLASS_UNIT Then
-												If tItem\parentID=gPlayer Then
+												If tItem\parentID=localPlayer\unitID Then
 													inExSel=tItem\id
 													Exit
 												EndIf
@@ -2043,7 +2043,7 @@ Function Interface()
 								EndIf
 							;Object -> Player
 							Else
-								exreturn=ExchangeItem(CLASS_UNIT,gPlayer,c)
+								exreturn=ExchangeItem(CLASS_UNIT,localPlayer\unitID,c)
 								If exreturn=0 Then
 									IfMsg(sm$(181),BMPF_RED)
 									sfx sfxFail
@@ -2201,7 +2201,7 @@ Function Interface()
 							FreeState(STATE_INVULNERABILITY,CLASS_UNIT,1)
 						EndIf
 						If ConUnit(1) Then
-							gPlayerDead=0
+							localPlayer\dead=0
 							tcUnit\healthMax#=dUnitHealth#(tcUnit\typ)
 							tcUnit\health#=dUnitHealth#(tcUnit\typ)
 							EntityType tcUnit\h,dUnitCol(tcUnit\typ)
@@ -2327,14 +2327,14 @@ Function Interface()
 										id=SetItem(-1,i,EntityX(cam),EntityY(cam),EntityZ(cam),1)
 										If id>0 Then
 											MergeItem(id)
-											StoreItem(id,CLASS_UNIT,gPlayer)
+											StoreItem(id,CLASS_UNIT,localPlayer\unitID)
 										EndIf
 									;right click -> +10
 									ElseIf click=2 Then
 										id=SetItem(-1,i,EntityX(cam),EntityY(cam),EntityZ(cam),10)
 										If id>0 Then
 											MergeItem(id)
-											StoreItem(id,CLASS_UNIT,gPlayer)
+											StoreItem(id,CLASS_UNIT,localPlayer\unitID)
 										EndIf
 									EndIf
 								EndIf
@@ -2557,12 +2557,12 @@ Function Interface()
 									For tUDPCon.TUDPCon=Each TUDPCon
 										UDPSend(tUDPCon\ip,tUDPCon\port,100,1)
 										UDPWByte(1)
-										UDPWByte(gPlayer)
+										UDPWByte(localPlayer\unitID)
 										UDPWTxt(inChat$)
 									Next
 								EndIf
 								;Local Say
-								ConUnit(gPlayer)
+								ConUnit(localPlayer\unitID)
 								IfMsg(tcUnit\playerName$+": "+inChat$,0,CHATSHOW)
 							EndIf
 						EndIf		
@@ -2711,7 +2711,7 @@ Function IfExchange(class,id,allowstore=0,only$="")
 	Next
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=CLASS_UNIT Then
-			If tItem\parentID=gPlayer Then
+			If tItem\parentID=localPlayer\unitID Then
 				inExSel=tItem\id
 				Return 1
 			EndIf
@@ -2925,7 +2925,7 @@ Function IfDrop()
 	;Drop
 	If Not UIInWindow(inMx+uiActiveX,inMy+uiActiveY) Then
 		If inDndSrc=0 Then
-			If GetStoredItem(inDndTyp,CLASS_UNIT,gPlayer) Then
+			If GetStoredItem(inDndTyp,CLASS_UNIT,localPlayer\unitID) Then
 			
 				;Event: on:drop
 				pSkipevent=0
@@ -2956,7 +2956,7 @@ Function IfDrop()
 				
 				If GetStoredItem(inDndTyp,inExClass,inExID) Then
 					If IfExchangeAllowed(inDndTyp) Then
-						exreturn=ExchangeItem(CLASS_UNIT,gPlayer,tcItem\count)
+						exreturn=ExchangeItem(CLASS_UNIT,localPlayer\unitID,tcItem\count)
 						If exreturn=0 Then
 							IfMsg(sm$(181),BMPF_RED)
 							sfx sfxFail
@@ -2986,7 +2986,7 @@ Function IfDrop()
 		ElseIf winX>=236 And winX<=725 And winY>=347 And winY<=521 Then
 			If inDndSrc=0 Then
 				
-				If GetStoredItem(inDndTyp,CLASS_UNIT,gPlayer)
+				If GetStoredItem(inDndTyp,CLASS_UNIT,localPlayer\unitID)
 					If inExAllowstore=1 Then
 						If IfExchangeAllowed(inDndTyp) Then
 							exreturn=ExchangeItem(inExClass,inExID,tcItem\count)
@@ -3002,7 +3002,7 @@ Function IfDrop()
 								inExSel=0
 								For tItem.TItem=Each TItem
 									If tItem\parentClass=CLASS_UNIT Then
-										If tItem\parentID=gPlayer Then
+										If tItem\parentID=localPlayer\unitID Then
 											inExSel=tItem\id
 											Exit
 										EndIf
