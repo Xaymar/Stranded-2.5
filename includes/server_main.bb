@@ -169,10 +169,22 @@ Function ServerTickWorld(sv.TServerMain)
 		If tookUs>sv\statsMaxUs Then sv\statsMaxUs=tookUs
 	Next
 	SimClockEndTicks()
+	ServerDropSaveRequests()
 	If sv\statsTicks>=SERVER_STATS_TICKS Then
 		ServerLog(sv,"World: "+sv\statsTicks+" ticks, "+ServerMs$(sv\statsUs/sv\statsTicks)+" ms on average, "+ServerMs$(sv\statsMaxUs)+" ms at most")
 		ServerResetStats(sv)
 	EndIf
+End Function
+
+;Saves and map loads that scripts asked for stay with the game for now (GameRunSaveRequests, game.bb): the game sends
+;the server the world it loads. Saves move to the server with co-op plan item 1.5.
+Function ServerDropSaveRequests()
+	If inQuicksave=0 Then Return
+	Local request.TInQuicksave
+	For request=Each TInQuicksave
+		Delete request
+	Next
+	inQuicksave=0
 End Function
 
 ;Microseconds as milliseconds with two decimals

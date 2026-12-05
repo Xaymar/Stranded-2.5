@@ -220,6 +220,7 @@ Function Menu()
 	
 	;Update
 	Cull()
+	GameRunSaveRequests()
 	
 	GrassSpread()
 	EEnvironmentTick()
