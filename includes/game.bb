@@ -22,13 +22,25 @@ Function Game()
 		EndIf
 	EndIf
 	
+	;Units follow the server once its world is the game's (server_mirror.bb)
+	unitsFollowServer=ServerMirrorReady(serverProcess,sessionWorldSerial)
+	
 	;Simulation: the fixed 60 Hz ticks that are due (sim_clock.bb), f# is one tick in each of them
 	SimClockBeginTicks()
 	Local tick:Int
 	For tick=1 To simClock\frameTicks
+		;The server runs the same command for the local player (player_net.bb)
+		If serverProcess\connected Then PlayerNetCapture(serverProcess\commands,localPlayer)
 		GameSimTick()
 	Next
 	SimClockEndTicks()
+	
+	;Units that follow the server take its pose and animation
+	If unitsFollowServer Then
+		ServerMirrorUnits(serverProcess)
+		ServerMirrorSounds(serverProcess)
+		ServerMirrorStats(serverProcess)
+	EndIf
 	
 	;Saves and map loads that scripts asked for in the ticks
 	GameRunSaveRequests()
@@ -64,9 +76,13 @@ Function Game()
 	;Interface
 	Interface()
 	
-	;Normal Game Input
+	;Normal Game Input: the movement and action commands the next ticks run (player_move.bb, player_actions.bb)
+	localPlayer\cmdKeys=0
+	localPlayer\cmdLook=0
 	If mMenu=0 Then
 		GameInputNormal()
+	Else
+		localPlayer\cmdHits=0								;Keys hit before a menu opened are dropped
 	EndIf
 	
 	;Change Menu Input
@@ -170,9 +186,20 @@ End Function
 
 
 ;### One fixed 60 Hz tick of the game simulation (sim_clock.bb). f# is SIM_TICK_F# here.
-;Player movement from input, the camera, rendering, particles and the interface run once per frame in game().
+;Input (into commands, player_move.bb), the camera, rendering, particles and the interface run once per frame in game().
 Function GameSimTick()
 	SimClockBeginTick(gUnpaused)
+	
+	;Movement and action commands of every player (player_move.bb, player_actions.bb)
+	Local player.TPlayer
+	If mMenu=0 Then
+		For player=Each TPlayer
+			PlayerSimMove(player)
+			PlayerSimDriveCommand(player)
+			PlayerSimActions(player)
+			PlayerSimProcess(player)
+		Next
+	EndIf
 	
 	;Update Items
 	CullItems()
@@ -184,23 +211,23 @@ Function GameSimTick()
 		setDebugRtUpdateworld$=(MilliSecs()-ct)+" ms Update"
 	EndIf
 	
-	;Player Collision
-	If mMenu=0 Then
-		If localPlayer\drive=0 Then
-			If Handle(localPlayer\unit) Then
-				tcUnit.TUnit=localPlayer\unit
-				ColPlayer()
+	;Player Collision and Teleport, for every player
+	For player=Each TPlayer
+		If mMenu=0 Then
+			If player\drive=0 Then
+				If Handle(player\unit) Then
+					tcUnit.TUnit=player\unit
+					ColPlayer()
+				EndIf
 			EndIf
 		EndIf
-	EndIf
-	
-	;Teleport
-	If inTpforce>0 Then
-		inTpforce=inTpforce-1
-		If Handle(localPlayer\unit) Then
-			PositionEntity localPlayer\unit\h,inTp#(0),inTp#(1),inTp#(2)
+		If player\tpForce>0 Then
+			player\tpForce=player\tpForce-1
+			If Handle(player\unit) Then
+				PositionEntity player\unit\h,player\tpX#,player\tpY#,player\tpZ#
+			EndIf
 		EndIf
-	EndIf
+	Next
 	
 	;Update Objects / Units / Infos / Timer / Parse Scripts
 	Cull()
@@ -213,5 +240,12 @@ Function GameSimTick()
 	UpUpdate()
 	If gUnpaused Then
 		ProUpdate()
+	EndIf
+	
+	;Players driving sit on their vehicles (player_drive.bb)
+	If mMenu=0 Then
+		For player=Each TPlayer
+			PlayerSeat(player)
+		Next
 	EndIf
 End Function

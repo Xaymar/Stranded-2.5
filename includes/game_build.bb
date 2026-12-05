@@ -61,10 +61,10 @@ Function GameBuild()
 									IfMsg(Ss$(sm$(172),dItemName$(tBui\typ)),BMPF_GREEN)
 									SFXEmit sfxBuild,cam
 									;Build Process
-									pcTyp=STATE_PC_BUILD
-									pcGt=gt
-									pcChild=tObject\id
-									inFocus=pcTyp
+									localPlayer\procType=STATE_PC_BUILD
+									localPlayer\procStart=gt
+									localPlayer\procChild=tObject\id
+									inFocus=localPlayer\procType
 									;Return
 									RegionCursorEnd(rgnCursor)
 									Return 1
@@ -158,10 +158,10 @@ Function GameBuild()
 					IfMsg(sm$(174),BMPF_RED)
 					sfx sfxFail
 					;Build Process
-					pcTyp=STATE_PC_BUILD
-					pcGt=gt
-					pcChild=tObject\id
-					inFocus=pcTyp
+					localPlayer\procType=STATE_PC_BUILD
+					localPlayer\procStart=gt
+					localPlayer\procChild=tObject\id
+					inFocus=localPlayer\procType
 				EndIf
 				RegionCursorEnd(rgnCursor)
 				Return 0

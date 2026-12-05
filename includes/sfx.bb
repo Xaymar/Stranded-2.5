@@ -59,6 +59,7 @@ End Function
 Function SFXLoad3D(path$)
 	Local sound=Load3DSound(path$)
 	If sound<>0 Then SoundRange sound,SFX_RANGE_NEAR#,SFX_RANGE_FAR#
+	SoundNameAdd(sound,path$)
 	Return sound
 End Function
 

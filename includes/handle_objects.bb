@@ -377,23 +377,19 @@ Function UpdateObjectBehaviour()
 		Case "closekill"
 			;Distance
 			If inGt100Go=1 Then
-				If localPlayer\unit<>Null Then
-					If EntityDistance(localPlayer\unit\h,tcObject\h)<50 Then
-						DamageObject(0,1)
-					EndIf
+				If PlayerNear(tcObject\h,50) Then
+					DamageObject(0,1)
 				EndIf
 			EndIf
 		;Closetrigger
 		Case "closetrigger"
 			;Distance
 			If inGt500Go=1 Then
-				If localPlayer\unit<>Null Then
-					If EntityDistance(localPlayer\unit\h,tcObject\h)<50 Then
-						;Event: on:trigger
-						SetParsecache(CLASS_OBJECT,tcObject\id,"trigger")
-						If Instr(dObjectScriptk$(tcObject\typ),Chr$(166)+"trigger") Then
-							ParseTask(CLASS_OBJECT,tcObject\id,"trigger","",dObjectScript(tcObject\typ))
-						EndIf
+				If PlayerNear(tcObject\h,50) Then
+					;Event: on:trigger
+					SetParsecache(CLASS_OBJECT,tcObject\id,"trigger")
+					If Instr(dObjectScriptk$(tcObject\typ),Chr$(166)+"trigger") Then
+						ParseTask(CLASS_OBJECT,tcObject\id,"trigger","",dObjectScript(tcObject\typ))
 					EndIf
 				EndIf
 			EndIf		

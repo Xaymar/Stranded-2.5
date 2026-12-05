@@ -55,6 +55,7 @@ Global blackframe							;Blackframe (countdown)
 
 Global setDebug							;Debug Mode
 Global setServer=0						;-server: run as the server of a session (server_main.bb)
+Global unitsFollowServer=0				;This frame units follow the server (server_mirror.bb): their AI doesn't run in the game
 Global setServerListenPort=0					;-port: UDP port of the server, 0 lets the system pick one
 Global setWorldGen=0						;-worldgen: generate a world headless and end (worldgen_main.bb)
 Global setWorldGenSeed=0					;Its seed, 0 picks one
@@ -333,7 +334,6 @@ Global inShTxt$							;Script Helper Text
 Global inShCmd$							;Script Helper Command
 Global inShUpdate							;Script Helper Update? (Force)
 
-Global inLastjump							;Last Jump
 
 Dim inSb(9)								;Script Button Exists
 Dim inSbIcon(9)							;Script Button Icon
@@ -353,8 +353,6 @@ Dim inSiimgMask(39)						;Script Image Masked?
 Dim inSiimgX(39)							;Script Image X
 Dim inSiimgY(39)							;Script Image Y
 
-Global inTpforce							;Player Teleport Force
-Dim inTp#(2)								;Player Teleport Debug
 
 Global inSticktoslide=0					;Move Mouse to Scrollbar
 Global inSticktoslidex						;Move to X
@@ -414,29 +412,27 @@ Global inBuildcamh							;Build Cam Height
 
 ;############################################ PROCESS
 
-Global pcTyp								;Process Typ
 Global pcValue								;Process Value
-Global pcChild								;Process Child
 Global pcTxt$								;Process Text
-Global pcGt								;Process Timer
 
 
 ;############################################ VEHICLE
 
-Global vSpeed#								;Vehicle current Speed
-
-Global vTopspeed#							;Vehicle Topspeed
-Global vTurnspeed#							;Vehicle Turnspeed
-Global vAcceleration#						;Vehicle Acceleration
-Global vFriction#							;Vehicle Friction
-Global vSteering							;Vehicle Steering
+;What a player drives: its state and the data of the vehicle (player_drive.bb)
+Type TVehicleControl
+	Field speed#							;Vehicle current Speed
+	Field steer								;Steerposition
+	Field top#								;Vehicle Topspeed
+	Field turn#								;Vehicle Turnspeed
+	Field acceleration#						;Vehicle Acceleration
+	Field friction#							;Vehicle Friction
+	Field steering							;Vehicle Steering
 											;0 - normal, not speed based
 											;1 - based on speed (no speed, no steering)
 											;2 - relativ to speed (no speed, slow steering)
-Global vMaxdepth							;Vehicle Max. Depth
-Global vFlyspeed#							;Vehicle Speed req. for inc. height
-
-Global vSteerpos							;Steerposition
+	Field maxDepth							;Vehicle Max. Depth
+	Field flySpeed#							;Vehicle Speed req. for inc. height
+End Type
 
 
 
@@ -673,11 +669,26 @@ Type TPlayer
 	Field dive								;Under water
 	Field swim								;Swimming
 	Field drive								;ID of the unit (vehicle) it drives, 0 when it drives nothing
+	Field tpForce							;Ticks its unit is still put at the teleport target (teleport bug fix)
+	Field tpX#,tpY#,tpZ#					;Teleport target
+	Field lastJump							;Game time of the last jump (exhaustion once per jump)
+	Field cmdKeys							;Movement command: PLAYER_CMD_* keys held down (player_move.bb)
+	Field cmdLook							;Movement command: 1 when it says where the player looks
+	Field cmdPitch#,cmdYaw#					;Movement command: where the player looks
+	Field cmdHits							;Action command: PLAYER_ACT_* keys hit since the last tick (player_actions.bb)
+	Field cmdWeapon							;Action command: item type to take in hand with PLAYER_ACT_WEAPON, -1 hands
+	Field eye								;Pivot at the eyes of its unit, turned where it looks: actions aim from it
+	Field vehicle.TVehicleControl			;What it drives (player_drive.bb)
+	Field procType							;Process it is busy with (STATE_PC_*, 0 none), done in the tick (player_actions.bb)
+	Field procStart							;Game time the process started
+	Field procChild							;Process Child (the object of a build place)
+	Field netInput.TPlayerNetInput			;Server: commands that came over its connection (player_net.bb), Null when none
 End Type
 
 ;The player of this game. Code of the screen, input and sound uses it; the simulation will take a player as a parameter
 ;instead (co-op plan, item 0.3), so that the server runs every player the same way.
 Global localPlayer.TPlayer=New TPlayer
+localPlayer\vehicle=New TVehicleControl
 
 Dim gObjectlist.TObject(0)					;Active Object List
 Global gObjectlistc						;Active Object List Count
@@ -807,6 +818,8 @@ Type TUnit
 	Field phyFally#						;Fall Y
 	
 	Field ani								;Current Animation
+	Field aniMode							;Its Animate mode (0 stopped)
+	Field aniSpeed#							;Its speed
 	
 	Field states							;Unit got states influencing its behaviour? (0/1)
 	

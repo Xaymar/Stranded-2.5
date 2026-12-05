@@ -48,3 +48,48 @@ Function AITarget.TPlayer(unit.TUnit)
 	Next
 	Return best
 End Function
+
+
+;### Is any player's unit within range of entity h?
+Function PlayerNear(h,range#)
+	Local player.TPlayer
+	For player=Each TPlayer
+		If player\unit<>Null Then
+			If EntityDistance(player\unit\h,h)<range# Then Return 1
+		EndIf
+	Next
+	Return 0
+End Function
+
+
+;### A sound player makes (steps, swimming, breath): its own player hears it as its own,
+;everybody else hears it from its unit (sim_sounds.bb)
+Function PlayerSound(player.TPlayer,sound,volume#=1.)
+	If player=localPlayer Then
+		SimSoundPlayer(sound,volume#,player\slot)
+	ElseIf player\unit<>Null Then
+		SimSoundAt(sound,player\unit\h,volume#)
+	EndIf
+End Function
+
+
+;### Step sound of player's unit on what it collided with: the material of an object, item or vehicle, else the ground
+Function PlayerStepSound(player.TPlayer)
+	Local other=CollisionEntity(player\unit\h,1)
+	If GetObject(other)<>-1 Then
+		If Handle(tcObject) Then MaterialStepsfx(dObjectMat(tcObject\typ),player)
+		Return
+	EndIf
+	If GetItem(other)<>-1 Then
+		If Handle(tcItem) Then MaterialStepsfx(dItemMat(tcItem\typ),player)
+		Return
+	EndIf
+	Local vehicle.TUnit
+	For vehicle=Each TUnit
+		If vehicle\vh=other Then
+			MaterialStepsfx(dUnitMat(vehicle\typ),player)
+			Return
+		EndIf
+	Next
+	If mMenu<>MENU_IF_MOVIE Then PlayerSound(player,sfxStep(Rand(0,3)))
+End Function

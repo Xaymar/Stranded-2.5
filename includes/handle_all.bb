@@ -17,9 +17,14 @@ Function HaInrange(h,range,class,typ=0)
 					EndIf
 				Next
 			Else
-				If EntityDistance(h,localPlayer\unit\h)<=range Then
-					c=c+1
-				EndIf
+				Local player.TPlayer
+				For player=Each TPlayer
+					If player\unit<>Null Then
+						If EntityDistance(h,player\unit\h)<=range Then
+							c=c+1
+						EndIf
+					EndIf
+				Next
 			EndIf
 		;Object
 		Case CLASS_OBJECT
@@ -553,11 +558,12 @@ Function HaSetpos(setph,classint,id,setpx$,setpy$,setpz$)
 	RegionRefreshByID(classint,id)
 	;Player Teleport Bug FIX
 	If classint=CLASS_UNIT Then
-		If id=localPlayer\unitID Then
-			inTpforce=3
-			inTp#(0)=Float(setpx$)
-			inTp#(1)=Float(setpy$)
-			inTp#(2)=Float(setpz$)
+		Local player.TPlayer=PlayerByUnit(id)
+		If player<>Null Then
+			player\tpForce=3
+			player\tpX#=Float(setpx$)
+			player\tpY#=Float(setpy$)
+			player\tpZ#=Float(setpz$)
 		EndIf
 	EndIf
 End Function

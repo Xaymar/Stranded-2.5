@@ -40,6 +40,7 @@ Type TServerMain
 	Field statsUs:UInt64				;Microseconds those ticks took
 	Field statsMaxUs:UInt64				;The longest of them
 	Field rep.TRepServer				;What the players got of the world
+	Field nextSerial					;Serial number of the next world loaded (serial), -1: count them
 End Type
 
 ;Sends a control line to the game
@@ -78,6 +79,8 @@ Function ServerReadControl(sv.TServerMain)
 				ServerLog(sv,"Got the session token")
 			Case SERVER_MSG_PING$
 				ServerSend(sv,SERVER_MSG_PONG$,ServerMsgText(line$))
+			Case SERVER_MSG_SERIAL$
+				sv\nextSerial=Int(ServerMsgText(line$))
 			Case SERVER_MSG_LOAD$
 				ServerLoadWorld(sv,ServerMsgText(line$))
 			Case SERVER_MSG_QUIT$
@@ -103,8 +106,17 @@ Function ServerUpdateNetwork(sv.TServerMain)
 			Case NET_EVENT_CONNECTED
 				ServerLog(sv,"Player '"+ev\peer\name$+"' joined from "+ev\peer\address$+":"+ev\peer\port+" in slot "+ev\peer\index)
 				RepServerJoin(sv\rep,ev\peer,Int(sv\worldTicks))
+				;Its commands move the player of its slot (player_net.bb)
+				If PlayerNetJoin(ev\peer\index)=Null Then ServerLog(sv,"The world has no player for slot "+ev\peer\index+" yet")
 			Case NET_EVENT_DISCONNECTED
-				If ev\peer<>Null Then ServerLog(sv,"Player '"+ev\peer\name$+"' left ("+NetReasonText(ev\reason)+")")
+				If ev\peer<>Null Then
+					ServerLog(sv,"Player '"+ev\peer\name$+"' left ("+NetReasonText(ev\reason)+")")
+					PlayerNetLeave(ev\peer\index)
+				EndIf
+			Case NET_EVENT_MESSAGE
+				If PlayerNetReceive(ev\peer\index,ev\payload,sv\rep\world)=0 Then
+					ServerLog(sv,"A message from player '"+ev\peer\name$+"' could not be read")
+				EndIf
 		End Select
 	Forever
 End Function
@@ -119,14 +131,17 @@ Function ServerLoadWorld(sv.TServerMain,file$)
 	sv\worldFile$=""
 	sv\worldTicks=0
 	ServerResetStats(sv)
+	PlayerNetClear()
 	If file$="" Or LoadMap(file$,"")=0 Then
 		ServerLog(sv,"Unable to load the world from '"+file$+"'")
-		RepServerSetWorld(sv\rep,"")
+		RepServerSetWorld(sv\rep,"",sv\nextSerial)
+		sv\nextSerial=-1
 		ServerSend(sv,SERVER_MSG_UNLOADED$,file$)
 		Return
 	EndIf
 	sv\worldFile$=file$
-	RepServerSetWorld(sv\rep,file$)
+	RepServerSetWorld(sv\rep,file$,sv\nextSerial)
+	sv\nextSerial=-1
 	ServerLog(sv,"Loaded the world from '"+file$+"' in "+((Microseconds()-startUs)/1000)+" ms: "+ServerWorldCounts$())
 	ServerSend(sv,SERVER_MSG_LOADED$,file$)
 End Function
@@ -166,9 +181,11 @@ Function ServerTickWorld(sv.TServerMain)
 		mMenu=0
 		gUnpaused=1
 		startUs=Microseconds()
+		PlayerNetApply()
 		GameSimTick()
 		sv\worldTicks=sv\worldTicks+1
 		RepServerUpdate(sv\rep,sv\net,Int(sv\worldTicks))
+		RepServerSendSounds(sv\rep,sv\net)
 		tookUs=Microseconds()-startUs
 		sv\statsTicks=sv\statsTicks+1
 		sv\statsUs=sv\statsUs+tookUs
@@ -178,6 +195,8 @@ Function ServerTickWorld(sv.TServerMain)
 	ServerDropSaveRequests()
 	If sv\statsTicks>=SERVER_STATS_TICKS Then
 		ServerLog(sv,"World: "+sv\statsTicks+" ticks, "+ServerMs$(sv\statsUs/sv\statsTicks)+" ms on average, "+ServerMs$(sv\statsMaxUs)+" ms at most, "+RepServerStats(sv\rep,sv\statsTicks/Float(SIM_TICK_RATE)))
+		Local commands$=PlayerNetInputStats()
+		If commands$<>"" Then ServerLog(sv,"Commands: "+commands$)
 		ServerResetStats(sv)
 	EndIf
 End Function
@@ -203,6 +222,7 @@ End Function
 Function ServerMain(modDir$,port,logFolder$)
 	Local sv.TServerMain=New TServerMain
 	sv\rep=RepServerCreate()
+	sv\nextSerial=-1
 	;Wind sway of trees and plants only shows: the server would send every swaying tree 20 times per second
 	setWindsway=0
 	sv\controlIn=ReadFile("std:in")

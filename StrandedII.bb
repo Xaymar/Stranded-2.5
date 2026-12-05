@@ -89,6 +89,8 @@ Include "includes\sim_clock.bb"				;Fixed 60 Hz simulation clock
 Include "includes\handle_objects.bb"		;Object Functions
 Include "includes\handle_units.bb"			;Unit Functions
 Include "includes\players.bb"				;Players: by Unit, Driver, AI Target
+Include "includes\player_move.bb"			;Player Movement: Commands from Input, run by the Tick
+Include "includes\player_actions.bb"		;Player Actions: Use, Attack, Weapons as Commands, run by the Tick
 Include "includes\handle_items.bb"			;Item Functions
 Include "includes\handle_infos.bb"			;Info Functions
 Include "includes\handle_states.bb"			;State Functions
@@ -133,7 +135,8 @@ Include "includes\game.bb"					;Game
 Include "includes\game_functions.bb"		;Game Functions
 Include "includes\game_build.bb"			;Game Build
 Include "includes\game_input.bb"			;Game Input
-Include "includes\game_input_vehicles.bb"	;Game Input for Vehicles
+Include "includes\player_drive.bb"			;Driving Vehicles and Riding from the Movement Command, run by the Tick
+Include "includes\player_net.bb"			;Player Commands over the Network: the Game sends, the Server runs them
 Include "includes\game_focus.bb"			;Game Focus
 Include "includes\game_weapons.bb"			;Game Weapons
 Include "includes\game_sequences.bb"		;Game Sequences
@@ -171,6 +174,7 @@ Include "includes\mp_game.bb"				;Multiplayer Game Loop
 Include "includes\mp_game_functions.bb"		;Multiplayer Game Functions
 
 Include "includes\server_process.bb"		;Starts and ends the server process of a session
+Include "includes\server_mirror.bb"			;The Game follows the World of its Server
 
 Include "includes\mods.bb"
 

@@ -488,7 +488,7 @@ Function Interface()
 					
 					;Sleep
 					If GUIIbutton(742,542,ICON_SLEEP,sm$(164)) Then
-						GameSleep()
+						localPlayer\cmdHits=localPlayer\cmdHits Or PLAYER_ACT_SLEEP
 						mMenu=0
 					EndIf
 					
@@ -659,7 +659,7 @@ Function Interface()
 					ix=ix+37+37
 					If GUIIbutton(ix,542,ICON_HAND,sm$(188),selcount=1 And actv=1,0,20) Then
 						If Handle(localPlayer\unit) Then
-							GameUseasweapon(tcItem\typ)
+							PlayerInputWeapon(localPlayer,tcItem\typ)
 							mMenu=0
 						EndIf
 					EndIf

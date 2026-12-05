@@ -765,7 +765,7 @@ Function LoadMapExtensions()
 					localPlayer\drive=Int(tx\value$)
 					If ConUnit(localPlayer\drive) Then
 						;Get Vehicle Stuff
-						GameInputVehicledata(tcUnit\typ)
+						PlayerDriveStart(localPlayer,tcUnit\typ)
 						;Set Mode
 						tcUnit\aiMode=0
 						tcUnit\aiDuration=5000

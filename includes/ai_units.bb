@@ -111,6 +111,8 @@ Function AIIni(setupcenter=1)
 	If tcUnit\health<=0 Then
 		tcUnit\freeze=0
 		tcUnit\ani=dUnitAniDie(tcUnit\typ,1)
+		tcUnit\aniMode=3
+		tcUnit\aniSpeed#=dUnitAniDie(tcUnit\typ,0)
 		Animate tcUnit\mh,3,dUnitAniDie(tcUnit\typ,0),dUnitAniDie(tcUnit\typ,1)
 		tcUnit\healthMax#=0.
 		EntityType tcUnit\h,0
@@ -915,6 +917,7 @@ End Function
 ;### Update Units
 Function UpdateUnit()
 	Local aiPrey.TPlayer		;Player an AI include (ai\*.bb) turns to
+	Local stepPlayer.TPlayer	;Player whose unit landed
 	behaviour=dUnitBehaviour(tcUnit\typ)
 	
 	;MODES
@@ -1138,38 +1141,15 @@ Function UpdateUnit()
 							EndIf
 							If col=1 Then
 								;Hit Ground! - Player Movement Sounds
-								If tcUnit\id=localPlayer\unitID Then
-									If localPlayer\drive=0 Then
+								stepPlayer=PlayerByUnit(tcUnit\id)
+								If stepPlayer<>Null Then
+									If stepPlayer\drive=0 Then
 										If EntityCollided(tcUnit\h,WORLD_COL) Then
-											If GetObject(CollisionEntity(tcUnit\h,1))<>-1 Then
-												If Handle(tcObject) Then
-													MaterialStepsfx(dObjectMat(tcObject\typ))	
-												EndIf
-											ElseIf GetItem(CollisionEntity(tcUnit\h,1))<>-1 Then
-												If Handle(tcItem) Then
-													MaterialStepsfx(dItemMat(tcItem\typ))	
-												EndIf
-											Else
-												colwithunit=0
-												For tUnit.TUnit=Each TUnit
-													If tUnit\vh=CollisionEntity(tcUnit\h,1) Then
-														MaterialStepsfx(dUnitMat(tUnit\typ))	
-														colwithunit=1
-														Exit
-													EndIf
-												Next
-												If colwithunit=0 Then
-													If mMenu<>MENU_IF_MOVIE Then
-														SFX(sfxStep(Rand(0,3)))
-													EndIf
-												EndIf
-											EndIf
-										Else
-											If mMenu<>MENU_IF_MOVIE Then
-												SFX(sfxStep(Rand(0,3)))
-											EndIf
+											PlayerStepSound(stepPlayer)
+										ElseIf mMenu<>MENU_IF_MOVIE Then
+											PlayerSound(stepPlayer,sfxStep(Rand(0,3)))
 										EndIf
-										localPlayer\stepMs=ms
+										stepPlayer\stepMs=ms
 									EndIf
 								EndIf
 							EndIf

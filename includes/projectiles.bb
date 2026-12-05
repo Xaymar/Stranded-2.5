@@ -41,9 +41,10 @@ Function ProAdd(spawner,typ,pitch#,yaw#)
 	;Position & Rotation
 	If unitspawn=1 Then
 		RotateEntity h,pitch#,yaw#,Rnd(0,360)
-		If tcUnit\id=localPlayer\unitID Then
-			;Spawn Player Shots at cam (due to y pos bug while riding)
-			PositionEntity h,EntityX(cam),EntityY(cam),EntityZ(cam)
+		If PlayerByUnit(tcUnit\id)<>Null Then
+			;Spawn Player Shots at its eyes (due to y pos bug while riding)
+			Local eye=PlayerEyeOf(tcUnit\id)
+			PositionEntity h,EntityX(eye),EntityY(eye),EntityZ(eye)
 		Else
 			;Spawn Shots at Unit
 			PositionEntity h,EntityX(tcUnit\h),EntityY(tcUnit\h)+dUnitEyes#(tcUnit\typ),EntityZ(tcUnit\h)

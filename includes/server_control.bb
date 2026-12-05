@@ -10,6 +10,8 @@
 ;Game to server (the server's std:in):
 ;	token <hex>		The session token that players must show to join (sent first, never on the command line)
 ;	ping <n>		Asks for a pong with the same n
+;	serial <n>		The next world loaded has the serial number n in replication (sessionWorldSerial); without it the
+;					server counts its worlds itself
 ;	load <file>		Load the world of the session from this map or save file (a path as the game opens it)
 ;	quit			Save what has to be saved and end
 ;
@@ -31,6 +33,7 @@ Const SERVER_MSG_TOKEN$="token"
 Const SERVER_MSG_PING$="ping"
 Const SERVER_MSG_QUIT$="quit"
 Const SERVER_MSG_LOAD$="load"
+Const SERVER_MSG_SERIAL$="serial"
 Const SERVER_MSG_READY$="ready"
 Const SERVER_MSG_LOG$="log"
 Const SERVER_MSG_PONG$="pong"

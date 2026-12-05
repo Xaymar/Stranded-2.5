@@ -63,7 +63,7 @@ Function PAdd(x#,y#,z#,typ,size#=1.,a#=1.)
 			RotateSprite tp\h,Rand(360)
 			tp\fy#=Rnd(0.05,0.1)
 			tp\a#=a#
-			If localPlayer\dive=1 Then
+			If EntityY(cam)<=0 Then
 				PositionEntity tp\h,x#,-1,z#
 				RotateEntity tp\h,-90,0,-90
 			Else

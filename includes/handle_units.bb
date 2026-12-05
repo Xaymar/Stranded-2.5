@@ -416,6 +416,8 @@ Function KillUnit()
 			tKill\freeze=0
 			If tKill\ani<>dUnitAniDie(tKill\typ,1) Then
 				tKill\ani=dUnitAniDie(tKill\typ,1)
+				tKill\aniMode=3
+				tKill\aniSpeed#=dUnitAniDie(tKill\typ,0)
 				Animate tKill\mh,3,dUnitAniDie(tKill\typ,0),dUnitAniDie(tKill\typ,1)
 				;SFX
 				SimSoundset(dUnitSFX(tKill\typ),SND_DIE,tKill\h)
@@ -488,6 +490,8 @@ End Function
 Function AniUnit(mode,speed#,seq,transition#=1.,override=0)
 	If tcUnit\ani<>seq Or override=1 Then
 		tcUnit\ani=seq
+		tcUnit\aniMode=mode
+		tcUnit\aniSpeed#=speed#
 		Animate tcUnit\mh,mode,speed#,seq,transition#
 	EndIf
 End Function
@@ -764,6 +768,7 @@ Function FreezeUnit(unit.TUnit,mode=1)
 	If mode=1 Then
 		unit\freeze=1
 		unit\ani=0
+		unit\aniMode=0
 		Animate unit\mh,0
 	Else
 		unit\freeze=0
@@ -841,6 +846,8 @@ Function UnitScriptani(id,f1,f2,speed#,mode=3)
 							If tSani\h<>0 Then
 								Animate tUnit\mh,0
 								tUnit\ani=tSani\h
+								tUnit\aniMode=mode
+								tUnit\aniSpeed#=speed#
 								Animate tUnit\mh,mode,speed#,tSani\h,1.
 								tUnit\aiMode=AI_SANI
 								tUnit\aiTimer=gt+10000
@@ -860,6 +867,8 @@ Function UnitScriptani(id,f1,f2,speed#,mode=3)
 			If tSani\h<>0 Then
 				Animate tUnit\mh,0
 				tUnit\ani=tSani\h
+				tUnit\aniMode=mode
+				tUnit\aniSpeed#=speed#
 				Animate tUnit\mh,mode,speed#,tSani\h,1.
 				tUnit\aiMode=AI_SANI
 				tUnit\aiTimer=gt+10000

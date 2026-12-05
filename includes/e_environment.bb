@@ -190,9 +190,9 @@ Function EEnvironmentUpdate()
 	SkyCloudsMove(skyClouds,f#,EntityX(cam,True),EntityZ(cam,True),weather\windX,weather\windZ,weather\wind)
 	
 	;Weather (weather.bb): rain, hail and snow around the camera, the sound of the rain and thunder
-	;Over Water
+	;Over Water (the camera)
 	lensaf#=1.0-0.7*weather\cover*weather\cover
-	If localPlayer\dive=0 Then
+	If EntityY(cam)>0 Then
 		EWeatherFall()
 	;Under Water	
 	Else
@@ -398,18 +398,6 @@ Function EEnvironmentUpdateWater(forced=0)
 		EntityFX envSky,SKY_DOME_FX
 		SkyCloudsFog(skyClouds,0)
 		
-		;Dive
-		If localPlayer\dive=1 Then
-			localPlayer\dive=0
-			sfx sfxSplash2
-			If gt-localPlayer\airTimer>1500 Then
-				sfx sfxGasp
-			EndIf
-		EndIf
-		
-		;Air Timer
-		localPlayer\airTimer=gt
-			
 		;Fog: the color of the horizon (e_sky_colors: black at night, grey under clouds), closer in bad weather
 		If setFog=1 Or mapFog(3)>0 Then
 			Local fogFar#=((500.*setViewfac#)+350)*EWeatherFogScale()
@@ -479,12 +467,6 @@ Function EEnvironmentUpdateWater(forced=0)
 		RotateEntity envSea2,0,0,-180
 		EntityFX envSky,SKY_DOME_FX-8	;Fogged under water
 		SkyCloudsFog(skyClouds,1)
-		
-		;Dive
-		If localPlayer\dive=0 Then
-			sfx sfxStartdive
-			localPlayer\dive=1
-		EndIf
 		
 		;Fog
 		CameraFogMode cam,FOG_MODE_RAY

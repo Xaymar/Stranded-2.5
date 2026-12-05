@@ -93,72 +93,21 @@ Function GameSetcam()
 				h=localPlayer\unit\h
 				typ=localPlayer\unit\typ
 				HideEntity localPlayer\unit\mh
-				;Drive
-				If localPlayer\drive>0 Then
-					;Player Still Living?
-					If localPlayer\unit\health#>0. Then
-						;Unit exists?
-						If ConUnit(localPlayer\drive) Then
-							;Unit "living"?
-							If tcUnit\healthMax#>0. Then
-								HideEntity h
-								PositionEntity h,EntityX(tcUnit\h),EntityY(tcUnit\h)+dUnitDriveoffset#(tcUnit\typ),EntityZ(tcUnit\h)
-								ShowEntity h
-								PositionEntity cam,EntityX(h),EntityY(h)+dUnitEyes#(typ),EntityZ(h)
-								PositionEntity camxz,EntityX(cam),0,EntityZ(cam)
-								;Reset AI Timer (Avoid AI Movement)
-								tcUnit\aiMode=0
-								tcUnit\aiDuration=5000
-								tcUnit\aiTimer=gt
-								;Reset Center
-								If Sqr((EntityX(tcUnit\h)-tcUnit\aiCx#)^2+(EntityZ(tcUnit\h)-tcUnit\aiCz#)^2)>200 Then
-									tcUnit\aiCx#=EntityX(tcUnit\h)
-									tcUnit\aiCz#=EntityZ(tcUnit\h)
-								EndIf
-							;"Dead" Unit, stop driving!
-							Else
-								localPlayer\drive=0
-								PositionEntity cam,EntityX(h),EntityY(h)+dUnitEyes#(typ),EntityZ(h)
-								PositionEntity camxz,EntityX(cam),0,EntityZ(cam)
-								Return 1
-							EndIf
-						;Stop Driving when driven unit does not exist
-						Else
-							localPlayer\drive=0
-							PositionEntity cam,EntityX(h),EntityY(h)+dUnitEyes#(typ),EntityZ(h)
-							PositionEntity camxz,EntityX(cam),0,EntityZ(cam)
-							Return 1
-						EndIf
-					;Stop Driving when killed!
-					Else
-						localPlayer\drive=0
-						PositionEntity cam,EntityX(h),EntityY(cam),EntityZ(h)
-						TranslateEntity cam,0,-(1.5*f#),0
-						y#=ETery(EntityX(cam),EntityZ(cam))
-						If EntityY(cam)<(y#+8) Then
-							PositionEntity cam,EntityX(cam),y#+8,EntityZ(cam)
-						EndIf
-						PositionEntity camxz,EntityX(cam),0,EntityZ(cam)
-						Return 1
-					EndIf				
-				;Normal
+				;Living (driving: PlayerSeat put the unit on the vehicle in the tick)
+				If localPlayer\unit\health#>0. Then
+					PositionEntity cam,EntityX(h),EntityY(h)+dUnitEyes#(typ),EntityZ(h)
+					PositionEntity camxz,EntityX(cam),0,EntityZ(cam)
+					Return 1
+				;Dead
 				Else
-					;Living
-					If localPlayer\unit\health#>0. Then
-						PositionEntity cam,EntityX(h),EntityY(h)+dUnitEyes#(typ),EntityZ(h)
-						PositionEntity camxz,EntityX(cam),0,EntityZ(cam)
-						Return 1
-					;Dead
-					Else
-						PositionEntity cam,EntityX(h),EntityY(cam),EntityZ(h)
-						TranslateEntity cam,0,-(1.5*f#),0
-						y#=ETery(EntityX(cam),EntityZ(cam))
-						If EntityY(cam)<(y#+8) Then
-							PositionEntity cam,EntityX(cam),y#+8,EntityZ(cam)
-						EndIf
-						PositionEntity camxz,EntityX(cam),0,EntityZ(cam)
-						Return 1
+					PositionEntity cam,EntityX(h),EntityY(cam),EntityZ(h)
+					TranslateEntity cam,0,-(1.5*f#),0
+					y#=ETery(EntityX(cam),EntityZ(cam))
+					If EntityY(cam)<(y#+8) Then
+						PositionEntity cam,EntityX(cam),y#+8,EntityZ(cam)
 					EndIf
+					PositionEntity camxz,EntityX(cam),0,EntityZ(cam)
+					Return 1
 				EndIf
 			EndIf
 			Return 0	
@@ -246,15 +195,15 @@ End Function
 
 
 ;### Use
-Function GameUse()
+Function GameUse(player.TPlayer)
 	
 	;Stop Driving
-	If localPlayer\drive>0 Then
+	If player\drive>0 Then
 		
 		;Event: on:getoff
 		pSkipevent=0
 		For tUnit.TUnit=Each TUnit
-			If tUnit\id=localPlayer\drive Then
+			If tUnit\id=player\drive Then
 				SetParsecache(CLASS_UNIT,tUnit\id,"getoff")
 				If Instr(dUnitScriptk$(tUnit\typ),Chr$(166)+"getoff") Then
 					ParseTask(CLASS_UNIT,tUnit\id,"getoff","",dUnitScript(tUnit\typ))
@@ -266,10 +215,10 @@ Function GameUse()
 		
 		;Get off if not skipped
 		If pSkipevent=0 Then
-			If ConUnit(localPlayer\drive) Then
+			If ConUnit(player\drive) Then
 				AIMode(AI_IDLE)
 			EndIf
-			localPlayer\drive=0
+			player\drive=0
 		EndIf
 		
 		Return 1
@@ -278,30 +227,11 @@ Function GameUse()
 	Else
 	
 		;Pick (without water -> items and stuff have a higher priority!)
-		Local target=CreatePivot()
-		PositionEntity target,EntityX(cam),EntityY(cam),EntityZ(cam)
-		RotateEntity target,EntityPitch(cam),EntityYaw(cam),EntityRoll(cam)
-		MoveEntity target,0,0,WORLD_USERANGE
-		EntityPickMode localPlayer\unit\h,0
-		inPe=0
-		inPe=LinePick(EntityX(cam),EntityY(cam),EntityZ(cam),EntityX(target)-EntityX(cam),EntityY(target)-EntityY(cam),EntityZ(target)-EntityZ(cam),WORLD_USERADIUS)
-		inPx#=PickedX()
-		inPy#=PickedY()
-		inPz#=PickedZ()
-		EntityPickMode localPlayer\unit\h,2,1
+		PlayerPick(player,WORLD_USERANGE)
 		;Picked nothing or terrain -> repick including the water
 		If inPe=0 Or TerrainMeshOwns(terrainMesh,inPe) Then
-			EntityPickMode envSea2,2,1
-			EntityPickMode localPlayer\unit\h,0
-			inPe=0
-			inPe=LinePick(EntityX(cam),EntityY(cam),EntityZ(cam),EntityX(target)-EntityX(cam),EntityY(target)-EntityY(cam),EntityZ(target)-EntityZ(cam),WORLD_USERADIUS)
-			inPx#=PickedX()
-			inPy#=PickedY()
-			inPz#=PickedZ()
-			EntityPickMode envSea2,0
-			EntityPickMode localPlayer\unit\h,2,1
+			PlayerPick(player,WORLD_USERANGE,1)
 		EndIf
-		FreeEntity target
 		;Script Vars
 		pcUseX#=inPx#
 		pcUseY#=inPy#
@@ -344,17 +274,17 @@ Function GameUse()
 			If Handle(tcItem)<>0 Then
 				stored=0
 				itemtyp=tcItem\typ
-				oldcount=CountstoredItems(CLASS_UNIT,localPlayer\unitID,itemtyp,0)
-				stored=StoreItem(x,CLASS_UNIT,localPlayer\unitID)
-				count=CountstoredItems(CLASS_UNIT,localPlayer\unitID,itemtyp,0)
+				oldcount=CountstoredItems(CLASS_UNIT,player\unitID,itemtyp,0)
+				stored=StoreItem(x,CLASS_UNIT,player\unitID)
+				count=CountstoredItems(CLASS_UNIT,player\unitID,itemtyp,0)
 				If stored<>0 Then
-					PAdd2D(uiWidth/2,uiHeight/2,-2,itemtyp)
-					IfMsg(Ss$(sm$(180),dItemName$(itemtyp),(count-oldcount)) ,BMPF_GREEN)
-					sfx sfxCollect
+					If player=localPlayer Then PAdd2D(uiWidth/2,uiHeight/2,-2,itemtyp)
+					PlayerMessage(player,Ss$(sm$(180),dItemName$(itemtyp),(count-oldcount)),BMPF_GREEN)
+					PlayerSound(player,sfxCollect)
 				Else
-					IfMsg(sm$(181),BMPF_RED)
-					sfx sfxFail
-					Speech("nospace")
+					PlayerMessage(player,sm$(181),BMPF_RED)
+					PlayerSound(player,sfxFail)
+					If player=localPlayer Then Speech("nospace")
 				EndIf
 			EndIf
 		EndIf
@@ -375,17 +305,7 @@ Function GameUse()
 						EntityPickMode tcObject\h,0
 						
 						;Pick Again
-						target=CreatePivot()
-						PositionEntity target,EntityX(cam),EntityY(cam),EntityZ(cam)
-						RotateEntity target,EntityPitch(cam),EntityYaw(cam),EntityRoll(cam)
-						MoveEntity target,0,0,WORLD_USERANGE
-						EntityPickMode localPlayer\unit\h,0
-						inPe=0
-						inPe=LinePick(EntityX(cam),EntityY(cam),EntityZ(cam),EntityX(target)-EntityX(cam),EntityY(target)-EntityY(cam),EntityZ(target)-EntityZ(cam),WORLD_USERADIUS)
-						inPx#=PickedX()
-						inPy#=PickedY()
-						inPz#=PickedZ()
-						EntityPickMode localPlayer\unit\h,2,1
+						PlayerPick(player,WORLD_USERANGE)
 						
 						;Enable Picking on Parent Object
 						If dObjectCol(tcObject\typ)>0 Then
@@ -407,16 +327,16 @@ Function GameUse()
 								If Handle(tcItem)<>0 Then
 									stored=0
 									itemtyp=tcItem\typ
-									oldcount=CountstoredItems(CLASS_UNIT,localPlayer\unitID,itemtyp,0)
-									stored=StoreItem(x2,CLASS_UNIT,localPlayer\unitID)
-									count=CountstoredItems(CLASS_UNIT,localPlayer\unitID,itemtyp,0)
+									oldcount=CountstoredItems(CLASS_UNIT,player\unitID,itemtyp,0)
+									stored=StoreItem(x2,CLASS_UNIT,player\unitID)
+									count=CountstoredItems(CLASS_UNIT,player\unitID,itemtyp,0)
 									If stored<>0 Then
-										PAdd2D(uiWidth/2,uiHeight/2,-2,itemtyp)
-										IfMsg(Ss$(sm$(180),dItemName$(itemtyp),(count-oldcount)),BMPF_GREEN)
-										sfx sfxCollect
+										If player=localPlayer Then PAdd2D(uiWidth/2,uiHeight/2,-2,itemtyp)
+										PlayerMessage(player,Ss$(sm$(180),dItemName$(itemtyp),(count-oldcount)),BMPF_GREEN)
+										PlayerSound(player,sfxCollect)
 									Else
-										IfMsg(sm$(181),BMPF_RED)
-										sfx sfxFail
+										PlayerMessage(player,sm$(181),BMPF_RED)
+										PlayerSound(player,sfxFail)
 									EndIf
 								EndIf
 							EndIf
@@ -448,23 +368,24 @@ End Function
 
 
 ;### Use as weapon
-Function GameUseasweapon(typ)
+Function GameUseasweapon(typ,player.TPlayer=Null)
+	If player=Null Then player=localPlayer
 	If typ=-1 Then
-		ConUnit(localPlayer\unitID)
+		ConUnit(player\unitID)
 		tcUnit\playerWeapon=0
 		tcUnit\playerAmmo=0
 		Return 1
 	EndIf
 	If typ=0 Then Return 0
-	ConUnit(localPlayer\unitID)
+	ConUnit(player\unitID)
 	;Player got item of this type?
 	For tItem.TItem=Each TItem
 		If tItem\typ=typ Then
 			If tItem\parentClass=CLASS_UNIT
-				If tItem\parentID=localPlayer\unitID Then
+				If tItem\parentID=player\unitID Then
 					tcUnit\playerWeapon=typ
 					tcUnit\playerAmmo=0
-					GameAmmo(localPlayer\unitID)
+					GameAmmo(player\unitID)
 					;inhand Event
 					If Instr(dItemScriptk$(typ),Chr$(166)+"inhand") Then
 						ParseTask(CLASS_ITEM,tItem\id,"inhand","",dItemScript(typ))
@@ -479,18 +400,18 @@ End Function
 
 
 ;### Scrollweapon
-Function GameScrollweapon(dir)
+Function GameScrollweapon(dir,player.TPlayer)
 	Local i,current,oldweapon
-	ConUnit(localPlayer\unitID)
+	ConUnit(player\unitID)
 	;No weapon? Find one!
 	If tcUnit\playerWeapon=0 Then
 		If dir=1 Then
 			For i=1 To 9
-				If GameUseasweapon(inQuickslot(i)) Then Return 1
+				If GameUseasweapon(inQuickslot(i),player) Then Return 1
 			Next
 		Else
 			For i=9 To 1 Step -1
-				If GameUseasweapon(inQuickslot(i)) Then Return 1
+				If GameUseasweapon(inQuickslot(i),player) Then Return 1
 			Next
 		EndIf
 		Return 0
@@ -505,14 +426,14 @@ Function GameScrollweapon(dir)
 		;Find & use next
 		current=current+1
 		For i=current To 9
-			If GameUseasweapon(inQuickslot(i)) Then Return 1
+			If GameUseasweapon(inQuickslot(i),player) Then Return 1
 		Next
 		If oldweapon<>0 Then
-			GameUseasweapon(-1)
+			GameUseasweapon(-1,player)
 			Return 1
 		EndIf
 		For i=1 To 9
-			If GameUseasweapon(inQuickslot(i)) Then Return 1
+			If GameUseasweapon(inQuickslot(i),player) Then Return 1
 		Next
 	;Prev weapon
 	Else
@@ -524,23 +445,23 @@ Function GameScrollweapon(dir)
 		current=current-1
 		If current>0 Then
 			For i=current To 1 Step -1
-				If GameUseasweapon(inQuickslot(i)) Then Return 1
+				If GameUseasweapon(inQuickslot(i),player) Then Return 1
 			Next
 		EndIf
 		If oldweapon<>0 Then
-			GameUseasweapon(-1)
+			GameUseasweapon(-1,player)
 			Return 1
 		EndIf
 		For i=9 To 1 Step -1
-			If GameUseasweapon(inQuickslot(i)) Then Return 1
+			If GameUseasweapon(inQuickslot(i),player) Then Return 1
 		Next
 	EndIf
 End Function
 
 
 ;### Attack 1
-Function GameAttack1()
-	ConUnit(localPlayer\unitID)
+Function GameAttack1(player.TPlayer,hit)
+	ConUnit(player\unitID)
 	
 	 ;pro_add(g_player,21,EntityPitch(cam),EntityYaw(cam))
 	
@@ -554,7 +475,7 @@ Function GameAttack1()
 		EndIf
 		ParseSel(CLASS_UNIT,tcUnit\id,"attack1")
 		If pSkipevent=0 Then
-			If GameWpnNone(localPlayer\unitID) Then SimSoundPlayer(sfxSwingSlow)
+			If GameWpnNone(player\unitID) Then PlayerSound(player,sfxSwingSlow)
 		EndIf
 	
 	;Weapon
@@ -565,7 +486,7 @@ Function GameAttack1()
 		For tItem.TItem=Each TItem
 			If tItem\typ=tcUnit\playerWeapon Then
 				If tItem\parentClass=CLASS_UNIT
-					If tItem\parentID=localPlayer\unitID Then
+					If tItem\parentID=player\unitID Then
 						wexists=1
 						Exit
 					EndIf
@@ -580,84 +501,84 @@ Function GameAttack1()
 		
 		;Event: on:attack1
 		pSkipevent=0
-		If GetStoredItem(tcUnit\playerWeapon,CLASS_UNIT,localPlayer\unitID) Then
+		If GetStoredItem(tcUnit\playerWeapon,CLASS_UNIT,player\unitID) Then
 			SetParsecache(CLASS_ITEM,tcItem\id,"attack1")
 			If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"attack1") Then
 				ParseTask(CLASS_ITEM,tcItem\id,"attack1","",dItemScript(tcItem\typ))
 			EndIf
 			ParseSel(CLASS_ITEM,tcItem\id,"attack1")
 		EndIf
-		ParseEmuevent(CLASS_UNIT,localPlayer\unitID,"attack1")
+		ParseEmuevent(CLASS_UNIT,player\unitID,"attack1")
 
 		If pSkipevent=0 Then
 			Select dItemBehaviour$(tcUnit\playerWeapon)
 				
 				;Use
-				Case "useenv" GameUse()
+				Case "useenv" GameUse(player)
 								
 				;Hammer
-				Case "hammer" If GameWpnBlade(localPlayer\unitID) Then SimSoundPlayer(sfxSwingSlow)
+				Case "hammer" If GameWpnBlade(player\unitID) Then PlayerSound(player,sfxSwingSlow)
 				
 				;Spade
-				Case "spade" If GameWpnBlade(localPlayer\unitID) Then SimSoundPlayer(sfxSwingSlow)
+				Case "spade" If GameWpnBlade(player\unitID) Then PlayerSound(player,sfxSwingSlow)
 				
 				;Net
-				Case "net" If GameWpnBlade(localPlayer\unitID) Then SimSoundPlayer(sfxSwingSlow)
+				Case "net" If GameWpnBlade(player\unitID) Then PlayerSound(player,sfxSwingSlow)
 				
 				;Fisihingrod
-				Case "fishingrod" If GameWpnBlade(localPlayer\unitID) Then SimSoundPlayer(sfxSwingSlow)
+				Case "fishingrod" If GameWpnBlade(player\unitID) Then PlayerSound(player,sfxSwingSlow)
 				
 				;Torch
-				Case "torch" If GameWpnBlade(localPlayer\unitID) Then SimSoundPlayer(sfxSwingSlow)
+				Case "torch" If GameWpnBlade(player\unitID) Then PlayerSound(player,sfxSwingSlow)
 				
 				;Blades
-				Case "slowblade" If GameWpnBlade(localPlayer\unitID) Then SimSoundPlayer(sfxSwingSlow)
-				Case "blade" If GameWpnBlade(localPlayer\unitID) Then SimSoundPlayer(sfxSwingSlow)
-				Case "fastblade" If GameWpnBlade(localPlayer\unitID) Then SimSoundPlayer(sfxSwingFast)
+				Case "slowblade" If GameWpnBlade(player\unitID) Then PlayerSound(player,sfxSwingSlow)
+				Case "blade" If GameWpnBlade(player\unitID) Then PlayerSound(player,sfxSwingSlow)
+				Case "fastblade" If GameWpnBlade(player\unitID) Then PlayerSound(player,sfxSwingFast)
 				
 				;Distance
-				Case "slingshot" If GameWpnDistance(localPlayer\unitID) Then SimSoundPlayer(sfxSwingFast) 
-				Case "bow" If GameWpnDistance(localPlayer\unitID) Then SimSoundPlayer(sfxSwingFast) 
+				Case "slingshot" If GameWpnDistance(player\unitID) Then PlayerSound(player,sfxSwingFast) 
+				Case "bow" If GameWpnDistance(player\unitID) Then PlayerSound(player,sfxSwingFast) 
 				Case "launcher"
-					If GameWpnDistance(localPlayer\unitID) Then
-						SimSoundPlayer(sfxLaunch)
+					If GameWpnDistance(player\unitID) Then
+						PlayerSound(player,sfxLaunch)
 						If setEffects>0 Then
 							For i=1 To 5
-								PAdd(EntityX(cam)+Rnd(-3,3),EntityY(cam)+Rnd(-3,3),EntityZ(cam)+Rnd(-3,3),P_SMOKE,Rnd(5,7),Rnd(0.4,0.7))
+								PAdd(EntityX(player\eye)+Rnd(-3,3),EntityY(player\eye)+Rnd(-3,3),EntityZ(player\eye)+Rnd(-3,3),P_SMOKE,Rnd(5,7),Rnd(0.4,0.7))
 							Next
 						EndIf
 					EndIf
-				Case "catapult" If GameWpnDistance(localPlayer\unitID) Then SimSoundPlayer(sfxSwingFast)
+				Case "catapult" If GameWpnDistance(player\unitID) Then PlayerSound(player,sfxSwingFast)
 				
 				;Distance (Fire)
-				Case "pistol" If GameWpnDistancef(localPlayer\unitID) Then SimSoundPlayer(sfxPistol)
-				Case "gun" GameWpnDistancef(localPlayer\unitID)
-				Case "machinegun" GameWpnDistancef(localPlayer\unitID)
+				Case "pistol" If GameWpnDistancef(player\unitID) Then PlayerSound(player,sfxPistol)
+				Case "gun" GameWpnDistancef(player\unitID)
+				Case "machinegun" GameWpnDistancef(player\unitID)
 				
 				;Distance (Selfthrow)
-				Case "selfthrow" GameWpnSelfthrow(localPlayer\unitID)
-				Case "spear" If GameWpnSelfthrow(localPlayer\unitID) Then SimSoundPlayer(sfxSwingFast)
-				Case "killthrow" If GameWpnSelfthrow(localPlayer\unitID) Then SimSoundPlayer(sfxSwingFast) 
-				Case "throw" If GameWpnSelfthrow(localPlayer\unitID) Then SimSoundPlayer(sfxSwingFast)
+				Case "selfthrow" GameWpnSelfthrow(player\unitID)
+				Case "spear" If GameWpnSelfthrow(player\unitID) Then PlayerSound(player,sfxSwingFast)
+				Case "killthrow" If GameWpnSelfthrow(player\unitID) Then PlayerSound(player,sfxSwingFast) 
+				Case "throw" If GameWpnSelfthrow(player\unitID) Then PlayerSound(player,sfxSwingFast)
 				
 				;Default
 				Default
 				
 					;Determine by Instr.
 					If Instr(dItemBehaviour$(tcUnit\playerWeapon),"selfthrow") Then
-						GameWpnSelfthrow(localPlayer\unitID)
+						GameWpnSelfthrow(player\unitID)
 					ElseIf Instr(dItemBehaviour$(tcUnit\playerWeapon),"spear") Then
-						If GameWpnSelfthrow(localPlayer\unitID) Then SimSoundPlayer(sfxSwingFast)
+						If GameWpnSelfthrow(player\unitID) Then PlayerSound(player,sfxSwingFast)
 					ElseIf Instr(dItemBehaviour$(tcUnit\playerWeapon),"killthrow") Then
-						If GameWpnSelfthrow(localPlayer\unitID) Then SimSoundPlayer(sfxSwingFast)
+						If GameWpnSelfthrow(player\unitID) Then PlayerSound(player,sfxSwingFast)
 					ElseIf Instr(dItemBehaviour$(tcUnit\playerWeapon),"throw") Then
-						If GameWpnSelfthrow(localPlayer\unitID) Then SimSoundPlayer(sfxSwingFast)
+						If GameWpnSelfthrow(player\unitID) Then PlayerSound(player,sfxSwingFast)
 					;Just Use Item
 					Else
-						If inKeyhit(KEY_ATTACK1) Then
+						If hit Then
 							For tItem.TItem=Each TItem
 								If tItem\parentClass=CLASS_UNIT Then
-									If tItem\parentID=localPlayer\unitID Then
+									If tItem\parentID=player\unitID Then
 										If tItem\typ=tcUnit\playerWeapon Then
 											UseItem(tItem\id)
 										EndIf
@@ -675,13 +596,13 @@ End Function
 
 
 ;### Attack 2
-Function GameAttack2()
-	ConUnit(localPlayer\unitID)
+Function GameAttack2(player.TPlayer)
+	ConUnit(player\unitID)
 	
 	;No Weapon (Hands)
 	If tcUnit\playerWeapon=0 Then
-		GameUse()
-		ParseEmuevent(CLASS_UNIT,localPlayer\unitID,"attack2")
+		GameUse(player)
+		ParseEmuevent(CLASS_UNIT,player\unitID,"attack2")
 	
 	;Weapon
 	Else
@@ -691,7 +612,7 @@ Function GameAttack2()
 		For tItem.TItem=Each TItem
 			If tItem\typ=tcUnit\playerWeapon Then
 				If tItem\parentClass=CLASS_UNIT
-					If tItem\parentID=localPlayer\unitID Then
+					If tItem\parentID=player\unitID Then
 						wexists=1
 						Exit
 					EndIf
@@ -702,54 +623,54 @@ Function GameAttack2()
 		
 		;Event: on:attack2
 		pSkipevent=0
-		If GetStoredItem(tcUnit\playerWeapon,CLASS_UNIT,localPlayer\unitID) Then
+		If GetStoredItem(tcUnit\playerWeapon,CLASS_UNIT,player\unitID) Then
 			SetParsecache(CLASS_ITEM,tcItem\id,"attack2")
 			If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"attack2") Then
 				ParseTask(CLASS_ITEM,tcItem\id,"attack2","",dItemScript(tcItem\typ))
 			EndIf
 			ParseSel(CLASS_ITEM,tcItem\id,"attack2")
 		EndIf
-		ParseEmuevent(CLASS_UNIT,localPlayer\unitID,"attack2")
+		ParseEmuevent(CLASS_UNIT,player\unitID,"attack2")
 	
 		If pSkipevent=0 Then
 			Select dItemBehaviour$(tcUnit\playerWeapon)
 			
 				;Hammer
-				Case "hammer" GameBuild()
+				Case "hammer" If player=localPlayer Then GameBuild()
 				
 				;Spade
 				Case "spade"
-					If pcTyp=0 Then
+					If player\procType=0 Then
 						;Add Dig State
-						pcTyp=STATE_PC_DIG
-						pcGt=gt
-						inFocus=pcTyp
+						player\procType=STATE_PC_DIG
+						player\procStart=gt
+						If player=localPlayer Then inFocus=player\procType
 					EndIf
 				
 				;Fishingrod
 				Case "fishingrod"
-					If pcTyp=0 Then
+					If player\procType=0 Then
 						;Add Fish State
-						pcTyp=STATE_PC_FISH
-						pcGt=gt
-						inFocus=pcTyp
-						sfx sfxFish
+						player\procType=STATE_PC_FISH
+						player\procStart=gt
+						If player=localPlayer Then inFocus=player\procType
+						PlayerSound(player,sfxFish)
 					EndIf
 					
 				;Net
 				Case "net"
-					GameCatch(dItemSpeed#(tcUnit\playerWeapon))
+					GameCatch(player,dItemSpeed#(tcUnit\playerWeapon))
 				
 				;Distance
-				Case "slingshot" GameAmmo(localPlayer\unitID)
-				Case "bow" GameAmmo(localPlayer\unitID)
-				Case "launcher"	GameAmmo(localPlayer\unitID)
-				Case "catapult"	GameAmmo(localPlayer\unitID)
+				Case "slingshot" GameAmmo(player\unitID)
+				Case "bow" GameAmmo(player\unitID)
+				Case "launcher"	GameAmmo(player\unitID)
+				Case "catapult"	GameAmmo(player\unitID)
 				
 				;Distance (Fire)
-				Case "pistol" GameAmmo(localPlayer\unitID)
-				Case "gun" GameAmmo(localPlayer\unitID)
-				Case "machinegun" GameAmmo(localPlayer\unitID)
+				Case "pistol" GameAmmo(player\unitID)
+				Case "gun" GameAmmo(player\unitID)
+				Case "machinegun" GameAmmo(player\unitID)
 			
 			End Select
 		EndIf
@@ -976,7 +897,7 @@ End Function
 
 
 ;### Sleep
-Function GameSleep()
+Function GameSleep(player.TPlayer)
 	;Script Event Sleep
 	ParseGlobalevent("sleep")
 	tmpSkipevent=0
@@ -1024,11 +945,13 @@ Function GameSleep()
 		EndIf
 					
 		;Fadesprite
-		PAdd(0,0,0,P_FLASH,0.01,1.5)
-		EntityColor tcP\h,0,0,0
+		If player=localPlayer Then
+			PAdd(0,0,0,P_FLASH,0.01,1.5)
+			EntityColor tcP\h,0,0,0
+		EndIf
 		
 		;SFX
-		sfx sfxSleep
+		PlayerSound(player,sfxSleep)
 		
 		;Update Light
 		EEnvironmentUpdateLight()
@@ -1052,42 +975,43 @@ End Function
 
 
 ;### Dig
-Function GameDig(range=100)
+Function GameDig(player.TPlayer,range=100)
+	Local eye=PlayerEyeUpdate(player)
 	skip=0
 	ConAdd("DIG")
 	;Infos
 	For tInfo.TInfo=Each TInfo
-		If EntityDistance(tInfo\h,cam)<range Then
+		If EntityDistance(tInfo\h,eye)<range Then
 			skip=SetParsecache(CLASS_INFO,tInfo\id,"dig")
 		EndIf
 		;Digging Area
 		If tInfo\typ=42 Then
-			If (Dist#(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(cam),EntityZ(cam))-tInfo\floats[0])<range Then
+			If (Dist#(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(eye),EntityZ(eye))-tInfo\floats[0])<range Then
 				If skip=0 Then
 					skip=SetParsecache(CLASS_INFO,tInfo\id,"dig")
 				EndIf
 				If ItemGetrandom(CLASS_INFO,tInfo\id) Then
 					p=CreatePivot()
-					PositionEntity p,EntityX(cam),EntityY(cam),EntityZ(cam)
-					RotateEntity p,0,EntityYaw(cam),0
+					PositionEntity p,EntityX(eye),EntityY(eye),EntityZ(eye)
+					RotateEntity p,0,EntityYaw(eye),0
 					MoveEntity p,0,0,50
 					stored=0
 					If UnstoreItem(tcItem\id,1,0,EntityX(p),ETery(EntityX(p),EntityZ(p))+20,EntityZ(p))
 						If Handle(tcItem)<>0 Then
 							itemtyp=tcItem\typ
 							count=tcItem\count
-							If StoreItem(tcItem\id,CLASS_UNIT,localPlayer\unitID)<>0 Then
-								PAdd2D(uiWidth/2,uiHeight/2,-2,itemtyp)
-								IfMsg(Ss$(sm$(180),dItemName$(itemtyp),count),BMPF_GREEN)
-								sfx sfxCollect
+							If StoreItem(tcItem\id,CLASS_UNIT,player\unitID)<>0 Then
+								If player=localPlayer Then PAdd2D(uiWidth/2,uiHeight/2,-2,itemtyp)
+								PlayerMessage(player,Ss$(sm$(180),dItemName$(itemtyp),count),BMPF_GREEN)
+								PlayerSound(player,sfxCollect)
 								stored=1
 							EndIf
 						EndIf
 					EndIf
 					FreeEntity p
 					If stored=0 Then
-						IfMsg(sm$(181),BMPF_RED)
-						sfx sfxFail
+						PlayerMessage(player,sm$(181),BMPF_RED)
+						PlayerSound(player,sfxFail)
 					EndIf
 					;If countstored_items(Cclass_info,Tinfo\id)=0 Then
 						;free_info(Tinfo\id)
@@ -1103,10 +1027,10 @@ Function GameDig(range=100)
 	ConAdd("DIG NOINFO")
 	;Objects
 	;Only the regions the range touches (regions.bb)
-	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(cam,True),EntityZ(cam,True),range)
+	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(eye,True),EntityZ(eye,True),range)
 	While RegionCursorNext(rgnCursor)
 		tObject.TObject=rgnCursor\object
-		If EntityDistance(tObject\h,cam)<range Then
+		If EntityDistance(tObject\h,eye)<range Then
 			skip=SetParsecache(CLASS_OBJECT,tObject\id,"dig")
 			If Instr(dObjectScriptk$(tObject\typ),Chr$(166)+"dig") Then
 				ParseTask(CLASS_OBJECT,tObject\id,"dig","",dObjectScript(tObject\typ))
@@ -1118,10 +1042,10 @@ Function GameDig(range=100)
 	RegionCursorEnd(rgnCursor)
 	ConAdd("DIG NOOBJECT")
 	;Only the regions the range touches (regions.bb)
-	rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(cam,True),EntityZ(cam,True),range)
+	rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(eye,True),EntityZ(eye,True),range)
 	While RegionCursorNext(rgnCursor)
 		tUnit.TUnit=rgnCursor\unit
-		If EntityDistance(tUnit\h,cam)<range Then
+		If EntityDistance(tUnit\h,eye)<range Then
 			skip=SetParsecache(CLASS_UNIT,tUnit\id,"dig")
 			If Instr(dUnitScriptk$(tUnit\typ),Chr$(166)+"dig") Then
 				ParseTask(CLASS_UNIT,tUnit\id,"dig","",dUnitScript(tUnit\typ))
@@ -1133,11 +1057,11 @@ Function GameDig(range=100)
 	RegionCursorEnd(rgnCursor)
 	ConAdd("DIG NOUNIT")
 	;Only the regions the range touches (regions.bb)
-	rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,EntityX(cam,True),EntityZ(cam,True),range)
+	rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,EntityX(eye,True),EntityZ(eye,True),range)
 	While RegionCursorNext(rgnCursor)
 		tItem.TItem=rgnCursor\item
 		If tItem\parentMode<>PM_IN Then
-			If EntityDistance(tItem\h,cam)<range Then
+			If EntityDistance(tItem\h,eye)<range Then
 				skip=SetParsecache(CLASS_ITEM,tItem\id,"dig")
 				If Instr(dItemScriptk$(tItem\typ),Chr$(166)+"dig") Then
 					ParseTask(CLASS_ITEM,tItem\id,"dig","",dItemScript(tItem\typ))
@@ -1156,37 +1080,38 @@ End Function
 
 
 ;### Fish
-Function GameFish(range=150)
+Function GameFish(player.TPlayer,range=150)
+	Local eye=PlayerEyeUpdate(player)
 	;Infos
 	For tInfo.TInfo=Each TInfo
-		If EntityDistance(tInfo\h,cam)<range Then
+		If EntityDistance(tInfo\h,eye)<range Then
 			skip=SetParsecache(CLASS_INFO,tInfo\id,"fish")
 		EndIf
 		;Fishing Area
 		If tInfo\typ=43 Then
-			If (Dist#(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(cam),EntityZ(cam))-tInfo\floats[0])<range Then
+			If (Dist#(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(eye),EntityZ(eye))-tInfo\floats[0])<range Then
 				If ItemGetrandom(CLASS_INFO,tInfo\id) Then
 					p=CreatePivot()
-					PositionEntity p,EntityX(cam),EntityY(cam),EntityZ(cam)
-					RotateEntity p,0,EntityYaw(cam),0
+					PositionEntity p,EntityX(eye),EntityY(eye),EntityZ(eye)
+					RotateEntity p,0,EntityYaw(eye),0
 					MoveEntity p,0,0,50
 					stored=0
 					If UnstoreItem(tcItem\id,1,0,EntityX(p),ETery(EntityX(p),EntityZ(p))+20,EntityZ(p))
 						If Handle(tcItem)<>0 Then
 							itemtyp=tcItem\typ
 							count=tcItem\count
-							If StoreItem(tcItem\id,CLASS_UNIT,localPlayer\unitID)<>0 Then
-								PAdd2D(uiWidth/2,uiHeight/2,-2,itemtyp)
-								IfMsg(Ss$(sm$(180),dItemName$(itemtyp),count),BMPF_GREEN)
-								sfx sfxCollect
+							If StoreItem(tcItem\id,CLASS_UNIT,player\unitID)<>0 Then
+								If player=localPlayer Then PAdd2D(uiWidth/2,uiHeight/2,-2,itemtyp)
+								PlayerMessage(player,Ss$(sm$(180),dItemName$(itemtyp),count),BMPF_GREEN)
+								PlayerSound(player,sfxCollect)
 								stored=1
 							EndIf
 						EndIf
 					EndIf
 					FreeEntity p
 					If stored=0 Then
-						IfMsg(sm$(181),BMPF_RED)
-						sfx sfxFail
+						PlayerMessage(player,sm$(181),BMPF_RED)
+						PlayerSound(player,sfxFail)
 					EndIf
 					;If countstored_items(Cclass_info,Tinfo\id)=0 Then
 					;	free_info(Tinfo\id)
@@ -1201,10 +1126,10 @@ Function GameFish(range=150)
 	Next
 	;Objects
 	;Only the regions the range touches (regions.bb)
-	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(cam,True),EntityZ(cam,True),range)
+	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(eye,True),EntityZ(eye,True),range)
 	While RegionCursorNext(rgnCursor)
 		tObject.TObject=rgnCursor\object
-		If EntityDistance(tObject\h,cam)<range Then
+		If EntityDistance(tObject\h,eye)<range Then
 			skip=SetParsecache(CLASS_OBJECT,tObject\id,"fish")
 			If Instr(dObjectScriptk$(tObject\typ),Chr$(166)+"fish") Then
 				ParseTask(CLASS_OBJECT,tObject\id,"fish","",dObjectScript(tObject\typ))
@@ -1215,10 +1140,10 @@ Function GameFish(range=150)
 	Wend
 	RegionCursorEnd(rgnCursor)
 	;Only the regions the range touches (regions.bb)
-	rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(cam,True),EntityZ(cam,True),range)
+	rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(eye,True),EntityZ(eye,True),range)
 	While RegionCursorNext(rgnCursor)
 		tUnit.TUnit=rgnCursor\unit
-		If EntityDistance(tUnit\h,cam)<range Then
+		If EntityDistance(tUnit\h,eye)<range Then
 			skip=SetParsecache(CLASS_UNIT,tUnit\id,"fish")
 			If Instr(dUnitScriptk$(tUnit\typ),Chr$(166)+"fish") Then
 				ParseTask(CLASS_UNIT,tUnit\id,"fish","",dUnitScript(tUnit\typ))
@@ -1229,10 +1154,10 @@ Function GameFish(range=150)
 	Wend
 	RegionCursorEnd(rgnCursor)
 	;Only the regions the range touches (regions.bb)
-	rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,EntityX(cam,True),EntityZ(cam,True),range)
+	rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,EntityX(eye,True),EntityZ(eye,True),range)
 	While RegionCursorNext(rgnCursor)
 		tItem.TItem=rgnCursor\item
-		If EntityDistance(tItem\h,cam)<range Then
+		If EntityDistance(tItem\h,eye)<range Then
 			If tItem\parentMode<>PM_IN Then
 				skip=SetParsecache(CLASS_ITEM,tItem\id,"fish")
 				If Instr(dItemScriptk$(tItem\typ),Chr$(166)+"fish") Then
@@ -1246,22 +1171,22 @@ Function GameFish(range=150)
 	RegionCursorEnd(rgnCursor)
 	;Nothing - Check if there is Water
 	Local success=0
-	EntityPickMode localPlayer\unit\h,0
+	EntityPickMode player\unit\h,0
 	EntityPickMode envSea2,2,1
-	h=CameraPick (cam,setScrx/2,setScry/2)
+	h=CameraPick (eye,setScrx/2,setScry/2)
 	If h=envSea2 Then
 		p=CreatePivot()
 		PositionEntity p,PickedX(),PickedY(),PickedZ()
-		If EntityDistance(p,cam)<=100 Then
+		If EntityDistance(p,eye)<=100 Then
 			success=1
 		EndIf
 		FreeEntity p
 	EndIf
 	If success=0 Then
 		Local c=CreateCamera()
-		PositionEntity c,EntityX(cam),EntityY(cam),EntityZ(cam)
+		PositionEntity c,EntityX(eye),EntityY(eye),EntityZ(eye)
 		For i=1 To 4
-			RotateEntity c,0,EntityYaw(cam),0
+			RotateEntity c,0,EntityYaw(eye),0
 			MoveEntity c,0,0,25
 			tery=TerrainFieldY(terrain,EntityX(c),EntityZ(c))
 			If tery<0 Then tery=0
@@ -1278,7 +1203,7 @@ Function GameFish(range=150)
 		FreeEntity c
 	EndIf
 	EntityPickMode envSea2,0
-	EntityPickMode localPlayer\unit\h,2,1
+	EntityPickMode player\unit\h,2,1
 	If success=1 Then
 		;Water -> Success
 		ParseGlobalevent("fish_success")
@@ -1290,29 +1215,17 @@ Function GameFish(range=150)
 End Function
 
 ;### Net
-Function GameCatch(range#=200)
+Function GameCatch(player.TPlayer,range#=200)
 	;Timer Stuff
-	ConUnit(localPlayer\unitID)
+	ConUnit(player\unitID)
 	If gt-tcUnit\playerLastattack<dItemRate(tcUnit\playerWeapon) Then Return 0
 	tcUnit\playerLastattack=gt
 	
 	;Pick
-	Local target=CreatePivot()
-	PositionEntity target,EntityX(cam),EntityY(cam),EntityZ(cam)
-	RotateEntity target,EntityPitch(cam),EntityYaw(cam),EntityRoll(cam)
-	MoveEntity target,0,0,range#
-	EntityPickMode localPlayer\unit\h,0
-	EntityPickMode envSea2,0
-	inPe=0
-	inPe=LinePick(EntityX(cam),EntityY(cam),EntityZ(cam),EntityX(target)-EntityX(cam),EntityY(target)-EntityY(cam),EntityZ(target)-EntityZ(cam),WORLD_USERADIUS)
-	inPx#=PickedX()
-	inPy#=PickedY()
-	inPz#=PickedZ()
-	FreeEntity target
-	EntityPickMode localPlayer\unit\h,2,1
+	PlayerPick(player,range#)
 	
 	;SFX
-	SimSoundPlayer(sfxSwingSlow)
+	PlayerSound(player,sfxSwingSlow)
 	
 	;FX
 	PAdd(Rand(-1,2),0,0,P_ATTACK,12,0.5)

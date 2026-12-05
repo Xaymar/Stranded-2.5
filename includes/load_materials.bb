@@ -142,22 +142,22 @@ End Function
 
 
 ;### Material Step SFX
-Function MaterialStepsfx(material)
+Function MaterialStepsfx(material,player.TPlayer)
 	;No Material Step FX in Sequences
 	If mMenu<>MENU_IF_MOVIE Then
 		Select material
 			;Wood
 			Case MAT_WOOD
-				SFX(sfxWoodstep(Rand(0,1)))
+				PlayerSound(player,sfxWoodstep(Rand(0,1)))
 			;Stone
 			Case MAT_STONE 
-				SFX(sfxStonestep(Rand(0,1)))
+				PlayerSound(player,sfxStonestep(Rand(0,1)))
 			;Water
 			Case MAT_WATER
-				SFX(sfxWaterstep)
+				PlayerSound(player,sfxWaterstep)
 			;Default
 			Default
-				SFX(sfxStep(Rand(0,3)))
+				PlayerSound(player,sfxStep(Rand(0,3)))
 		End Select
 	EndIf
 End Function
