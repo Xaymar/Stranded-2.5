@@ -661,16 +661,23 @@ Global mbSprite							;Motionblur Sprite
 
 ;############################################ GAME (g_)
 
-Global gPlayer								;Player ID (Units)
-Global gPlayerMst							;Player MoveSoundTimer
-Global gPlayerDead						;Player Dead
-Global gCplayer.TUnit						;Player Container
+;A player of the session (co-op plan, item 0.3): the unit it plays and what belongs to it alone. Single-player has one.
+;What is per player and kept with the unit (vitals, inventory, weapon, ammo) stays in TUnit.
+Type TPlayer
+	Field slot								;0 to 7, the slot of its connection on the server
+	Field unitID							;ID of the unit it plays (units 1 to 99 are players), 0 before it has one
+	Field unit.TUnit						;That unit
+	Field dead								;Died, waits to respawn
+	Field stepMs							;MilliSecs() of the last step or swim sound
+	Field airTimer							;Last time it had air (diving)
+	Field dive								;Under water
+	Field swim								;Swimming
+	Field drive								;ID of the unit (vehicle) it drives, 0 when it drives nothing
+End Type
 
-Global gAirtimer							;Player Last Air Timer
-Global gDive								;Player Diving?
-Global gSwim								;Player Swimming?
-
-Global gDrive								;Player Drive Unit ID (0=Drive Nothing)
+;The player of this game. Code of the screen, input and sound uses it; the simulation will take a player as a parameter
+;instead (co-op plan, item 0.3), so that the server runs every player the same way.
+Global localPlayer.TPlayer=New TPlayer
 
 Dim gObjectlist.TObject(0)					;Active Object List
 Global gObjectlistc						;Active Object List Count

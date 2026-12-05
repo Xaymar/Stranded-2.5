@@ -10,7 +10,7 @@ Function GameInputVehicles()
 	
 	;Find Vehicle Unit
 	For tUnit.TUnit=Each TUnit
-		If tUnit\id=gDrive Then
+		If tUnit\id=localPlayer\drive Then
 			
 			;Vehicle is follows a unit path?
 			If UpControlled(tUnit\id)=0 Then

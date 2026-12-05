@@ -634,7 +634,7 @@ Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otL
 		;Items
 		For tItem.TItem=Each TItem
 			If tItem\parentClass=CLASS_UNIT Then
-				If tItem\parentID=gPlayer Then
+				If tItem\parentID=localPlayer\unitID Then
 					tXc.TXc=New TXc
 					tXc\mode=7
 					tXc\typ=tItem\typ
@@ -650,17 +650,17 @@ Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otL
 			tXc\value$=inQuickslot(i)
 		Next
 		;Weapon and Ammo
-		If Handle(gCplayer) Then
+		If Handle(localPlayer\unit) Then
 			;Weapon
 			tXc.TXc=New TXc
 			tXc\typ=10
 			tXc\mode=8
-			tXc\value$=gCplayer\playerWeapon
+			tXc\value$=localPlayer\unit\playerWeapon
 			;Ammo
 			tXc.TXc=New TXc
 			tXc\typ=11
 			tXc\mode=8
-			tXc\value$=gCplayer\playerAmmo
+			tXc\value$=localPlayer\unit\playerAmmo
 		EndIf
 	EndIf
 	;Cache Global Vars?
@@ -697,7 +697,7 @@ Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otL
 	If otStates Then
 		For tState.TState=Each TState
 			If tState\parentClass=CLASS_UNIT Then
-				If tState\parentID=gPlayer Then
+				If tState\parentID=localPlayer\unitID Then
 					tXc.TXc=New TXc
 					tXc\mode=9
 					tXc\typ=tState\typ

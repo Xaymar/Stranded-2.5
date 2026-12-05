@@ -483,7 +483,7 @@ Function LoadMap(path$,pw$)
 	ConAdd("")
 	If mSection=SECTION_GAME_SP Then
 		If mapMode$="map" Then
-			gPlayer=1
+			localPlayer\unitID=1
 			GamePlayerspawn(1)
 			GameSetplayer(1)
 		Else
@@ -497,16 +497,16 @@ Function LoadMap(path$,pw$)
 		If tXc\mode=7 Then
 			citem=SetItem(-1,tXc\typ,0,0,0,Int(tXc\value$))
 			If citem>-1 Then
-				StoreItem(citem,CLASS_UNIT,gPlayer)
+				StoreItem(citem,CLASS_UNIT,localPlayer\unitID)
 			EndIf
 		;8 Player Quickslot/Weapon/Ammo
 		ElseIf tXc\mode=8 Then
 			If tXc\typ<10 Then
 				inQuickslot(tXc\typ)=Int(tXc\value$)
 			ElseIf tXc\typ=10 Then
-				gCplayer\playerWeapon=Int(tXc\value$)
+				localPlayer\unit\playerWeapon=Int(tXc\value$)
 			ElseIf tXc\typ=11 Then
-				gCplayer\playerAmmo=Int(tXc\value$)
+				localPlayer\unit\playerAmmo=Int(tXc\value$)
 			EndIf
 		;9 Player State
 		ElseIf tXc\mode=9 Then
@@ -762,8 +762,8 @@ Function LoadMapExtensions()
 			Select tx\key$
 				;Drive/Ride
 				Case "g_drive"
-					gDrive=Int(tx\value$)
-					If ConUnit(gDrive) Then
+					localPlayer\drive=Int(tx\value$)
+					If ConUnit(localPlayer\drive) Then
 						;Get Vehicle Stuff
 						GameInputVehicledata(tcUnit\typ)
 						;Set Mode

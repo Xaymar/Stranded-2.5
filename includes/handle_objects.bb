@@ -244,7 +244,7 @@ Function SearchObject(id,itemtyp)
 					SetItem(-1,tFind\typ,0,0,0,findcount)
 					PAdd2D(inMx,inMy,-2,tcItem\typ)
 					IfMsg(dItemName$(tcItem\typ)+" gefunden!",BMPF_GREEN)
-					StoreItem(tcItem\id,CLASS_UNIT,gPlayer,PM_IN)
+					StoreItem(tcItem\id,CLASS_UNIT,localPlayer\unitID,PM_IN)
 				EndIf
 				;Close Screen when object is killed?
 				If ConObject(id)=0 Then mMenu=0
@@ -259,7 +259,7 @@ End Function
 ;### Find Item at Object
 Function FindObject(id)
 	Local wpn
-	If ConUnit(gPlayer)
+	If ConUnit(localPlayer\unitID)
 		wpn=tcUnit\playerWeapon
 	Else
 		Return 0
@@ -295,9 +295,9 @@ Function FindObject(id)
 								SetItem(-1,tFind\typ,EntityX(cam),EntityY(cam),EntityZ(cam),findcount)
 								PAdd2D(inMx,inMy,-2,tcItem\typ)
 								itemtyp=tcItem\typ
-								oldcount=CountstoredItems(CLASS_UNIT,gPlayer,itemtyp,0)
-								If StoreItem(tcItem\id,CLASS_UNIT,gPlayer,PM_IN)<>0 Then
-									count=CountstoredItems(CLASS_UNIT,gPlayer,itemtyp,0)
+								oldcount=CountstoredItems(CLASS_UNIT,localPlayer\unitID,itemtyp,0)
+								If StoreItem(tcItem\id,CLASS_UNIT,localPlayer\unitID,PM_IN)<>0 Then
+									count=CountstoredItems(CLASS_UNIT,localPlayer\unitID,itemtyp,0)
 									IfMsg(Ss$(sm$(180),dItemName$(itemtyp),(count-oldcount)),BMPF_GREEN)
 									sfx sfxCollect
 								Else
@@ -377,8 +377,8 @@ Function UpdateObjectBehaviour()
 		Case "closekill"
 			;Distance
 			If inGt100Go=1 Then
-				If gCplayer<>Null Then
-					If EntityDistance(gCplayer\h,tcObject\h)<50 Then
+				If localPlayer\unit<>Null Then
+					If EntityDistance(localPlayer\unit\h,tcObject\h)<50 Then
 						DamageObject(0,1)
 					EndIf
 				EndIf
@@ -387,8 +387,8 @@ Function UpdateObjectBehaviour()
 		Case "closetrigger"
 			;Distance
 			If inGt500Go=1 Then
-				If gCplayer<>Null Then
-					If EntityDistance(gCplayer\h,tcObject\h)<50 Then
+				If localPlayer\unit<>Null Then
+					If EntityDistance(localPlayer\unit\h,tcObject\h)<50 Then
 						;Event: on:trigger
 						SetParsecache(CLASS_OBJECT,tcObject\id,"trigger")
 						If Instr(dObjectScriptk$(tcObject\typ),Chr$(166)+"trigger") Then

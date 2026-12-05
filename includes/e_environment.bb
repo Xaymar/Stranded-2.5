@@ -192,7 +192,7 @@ Function EEnvironmentUpdate()
 	;Weather (weather.bb): rain, hail and snow around the camera, the sound of the rain and thunder
 	;Over Water
 	lensaf#=1.0-0.7*weather\cover*weather\cover
-	If gDive=0 Then
+	If localPlayer\dive=0 Then
 		EWeatherFall()
 	;Under Water	
 	Else
@@ -399,16 +399,16 @@ Function EEnvironmentUpdateWater(forced=0)
 		SkyCloudsFog(skyClouds,0)
 		
 		;Dive
-		If gDive=1 Then
-			gDive=0
+		If localPlayer\dive=1 Then
+			localPlayer\dive=0
 			sfx sfxSplash2
-			If gt-gAirtimer>1500 Then
+			If gt-localPlayer\airTimer>1500 Then
 				sfx sfxGasp
 			EndIf
 		EndIf
 		
 		;Air Timer
-		gAirtimer=gt
+		localPlayer\airTimer=gt
 			
 		;Fog: the color of the horizon (e_sky_colors: black at night, grey under clouds), closer in bad weather
 		If setFog=1 Or mapFog(3)>0 Then
@@ -481,9 +481,9 @@ Function EEnvironmentUpdateWater(forced=0)
 		SkyCloudsFog(skyClouds,1)
 		
 		;Dive
-		If gDive=0 Then
+		If localPlayer\dive=0 Then
 			sfx sfxStartdive
-			gDive=1
+			localPlayer\dive=1
 		EndIf
 		
 		;Fog

@@ -123,9 +123,9 @@ Function GameSimTick()
 	
 	;Player Collision
 	If mMenu=0 Then
-		If gDrive=0 Then
-			If Handle(gCplayer) Then
-				tcUnit.TUnit=gCplayer.TUnit
+		If localPlayer\drive=0 Then
+			If Handle(localPlayer\unit) Then
+				tcUnit.TUnit=localPlayer\unit
 				ColPlayer()
 			EndIf
 		EndIf
@@ -134,8 +134,8 @@ Function GameSimTick()
 	;Teleport
 	If inTpforce>0 Then
 		inTpforce=inTpforce-1
-		If Handle(gCplayer) Then
-			PositionEntity gCplayer\h,inTp#(0),inTp#(1),inTp#(2)
+		If Handle(localPlayer\unit) Then
+			PositionEntity localPlayer\unit\h,inTp#(0),inTp#(1),inTp#(2)
 		EndIf
 	EndIf
 	

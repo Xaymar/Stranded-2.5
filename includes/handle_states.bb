@@ -735,7 +735,7 @@ Function UpdateState()
 				EndIf
 				;Motionblur
 				If tState\parentClass=CLASS_UNIT Then
-					If tState\parentID=gPlayer Then
+					If tState\parentID=localPlayer\unitID Then
 						MbOverride(0.4)
 					EndIf
 				EndIf
@@ -744,7 +744,7 @@ Function UpdateState()
 			Case STATE_DIZZY
 				;Motionblur
 				If tState\parentClass=CLASS_UNIT Then
-					If tState\parentID=gPlayer Then
+					If tState\parentID=localPlayer\unitID Then
 						MbOverride(0.75)
 						setXinvert=1
 					EndIf
@@ -773,7 +773,7 @@ Function UpdateState()
 				EndIf
 				;Motionblur
 				If tState\parentClass=CLASS_UNIT Then
-					If tState\parentID=gPlayer Then
+					If tState\parentID=localPlayer\unitID Then
 						 MbOverride(0.90)
 					EndIf
 				EndIf

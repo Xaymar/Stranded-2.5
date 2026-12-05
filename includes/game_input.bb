@@ -6,7 +6,7 @@
 
 ;### Normal Game Input
 Function GameInputNormal()
-	tcUnit.TUnit=gCplayer
+	tcUnit.TUnit=localPlayer\unit
 	If Handle(tcUnit)=0 Then RuntimeError("Missing Player Data (game_input_normal)")
 	h=tcUnit\h
 	
@@ -68,7 +68,7 @@ Function GameInputNormal()
 				If tcUnit\freeze=0 Then
 					
 					;Drive
-					If gDrive>0 Then
+					If localPlayer\drive>0 Then
 						
 						GameInputVehicles()
 						
@@ -118,7 +118,7 @@ Function GameInputNormal()
 						moved=0
 						;Move Land
 						If EntityY(tcUnit\h)>0.-(dUnitColyr(tcUnit\typ)/2.) Then
-							gSwim=0
+							localPlayer\swim=0
 							;Jumpmove
 							If (gt-tcUnit\phyJump#)<0. Then
 								If inKeydown(KEY_FORWARD) Then
@@ -155,7 +155,7 @@ Function GameInputNormal()
 									;Exhaust
 									If inGt100Go Then GameExhaust(gameExhMove#(0),gameExhMove#(1),gameExhMove#(2))
 									;Move Sound
-									If ms-gPlayerMst>500 Then
+									If ms-localPlayer\stepMs>500 Then
 										If gt-tcUnit\phyFall<20 Then
 											;Land
 											If (EntityY(tcUnit\h)-dUnitColyr(tcUnit\typ))>0. Then
@@ -196,7 +196,7 @@ Function GameInputNormal()
 												PAdd(EntityX(tcUnit\h),1,EntityZ(tcUnit\h),P_SPLASH,Rnd(15,20),1.)
 											EndIf
 											;Reset Move Sound Timer
-											gPlayerMst=ms
+											localPlayer\stepMs=ms
 										EndIf
 									EndIf
 								EndIf
@@ -204,8 +204,8 @@ Function GameInputNormal()
 						;Move Water
 						Else
 							;Start Swim
-							If gSwim=0 Then
-								gSwim=1
+							If localPlayer\swim=0 Then
+								localPlayer\swim=1
 								;Dive in at corresponding Fall Speed
 								If (gt-tcUnit\phyFall)>50 Then
 									;par=gt-TCunit\phy_fall
@@ -247,15 +247,15 @@ Function GameInputNormal()
 							;Sound + Exhaust
 							If moved=1 Then
 								If inGt100Go Then GameExhaust(gameExhSwim#(0),gameExhSwim#(1),gameExhSwim#(2))
-								If ms-gPlayerMst>1000 Then
+								If ms-localPlayer\stepMs>1000 Then
 									SFX(sfxSwim)
-									gPlayerMst=ms
+									localPlayer\stepMs=ms
 								EndIf
 							EndIf
 							
 							;Damage (Air Lack)
 							If gameDivetime>-1 Then
-								If (gt-gAirtimer)>=gameDivetime Then
+								If (gt-localPlayer\airTimer)>=gameDivetime Then
 									If inGt1000Go Then
 										;SFX
 										sfx sfxDrown
@@ -274,7 +274,7 @@ Function GameInputNormal()
 						If inKeydown(KEY_JUMP) Then
 							If inJumprehit=1 Then
 								If (gt-tcUnit\phyFt)<10 Then
-									If gDive=0 Then
+									If localPlayer\dive=0 Then
 										If ColJump() Then
 											tcUnit\phyJump#=gt+gameJumptime
 											;Exhaust

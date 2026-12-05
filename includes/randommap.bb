@@ -350,7 +350,7 @@ Function Randommapcreate()
 	tmpLoading=0
 	
 	;Player
-	gPlayer=1
+	localPlayer\unitID=1
 	GamePlayerspawn(1)
 	GameSetplayer(1)
 	

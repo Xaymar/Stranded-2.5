@@ -17,7 +17,7 @@ Function HaInrange(h,range,class,typ=0)
 					EndIf
 				Next
 			Else
-				If EntityDistance(h,gCplayer\h)<=range Then
+				If EntityDistance(h,localPlayer\unit\h)<=range Then
 					c=c+1
 				EndIf
 			EndIf
@@ -553,7 +553,7 @@ Function HaSetpos(setph,classint,id,setpx$,setpy$,setpz$)
 	RegionRefreshByID(classint,id)
 	;Player Teleport Bug FIX
 	If classint=CLASS_UNIT Then
-		If id=gPlayer Then
+		If id=localPlayer\unitID Then
 			inTpforce=3
 			inTp#(0)=Float(setpx$)
 			inTp#(1)=Float(setpy$)

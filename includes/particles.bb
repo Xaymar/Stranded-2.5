@@ -63,7 +63,7 @@ Function PAdd(x#,y#,z#,typ,size#=1.,a#=1.)
 			RotateSprite tp\h,Rand(360)
 			tp\fy#=Rnd(0.05,0.1)
 			tp\a#=a#
-			If gDive=1 Then
+			If localPlayer\dive=1 Then
 				PositionEntity tp\h,x#,-1,z#
 				RotateEntity tp\h,-90,0,-90
 			Else
@@ -1266,7 +1266,7 @@ Function PItemposition(typ)
 	x=0:y=0:j=0
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=CLASS_UNIT Then
-			If tItem\parentID=gPlayer Then
+			If tItem\parentID=localPlayer\unitID Then
 				j=j+1
 				If j>inScrScr Then
 					If tItem\typ=typ Then

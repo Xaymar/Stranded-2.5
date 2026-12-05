@@ -271,7 +271,7 @@ Function ConListplayers()
 	ConAdd("*** Player List ***",0)
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id<100 Then
-			If tUnit\id=gPlayer Then
+			If tUnit\id=localPlayer\unitID Then
 				ConAdd("#"+tUnit\id+" "+tUnit\playerName$+" ("+DottedIP(tUnit\playerIP)+":"+tUnit\playerPort+")", BMPF_GREEN)
 			Else
 				ConAdd("#"+tUnit\id+" "+tUnit\playerName$+" ("+DottedIP(tUnit\playerIP)+":"+tUnit\playerPort+")", BMPF_YELLOW)

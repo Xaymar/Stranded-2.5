@@ -125,9 +125,9 @@ Function SeqUpdate()
 	
 	;Show/Hide Player
 	If seqHideplayer=1 Then
-		HideEntity gCplayer\mh
+		HideEntity localPlayer\unit\mh
 	Else
-		ShowEntity gCplayer\mh
+		ShowEntity localPlayer\unit\mh
 	EndIf
 	
 	;Sequence Events

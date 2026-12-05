@@ -471,7 +471,7 @@ Function SaveMapExtensions(mode$="",sItems=1)
 		tx.TX=New TX
 		tx\mode=6
 		tx\key$="g_drive"
-		tx\value$=gDrive
+		tx\value$=localPlayer\drive
 		;Weather (weather.bb)
 		tx.TX=New TX
 		tx\mode=6

@@ -83,7 +83,7 @@ Function GameWpnDistance(player)
 			Return 1
 		Else
 			;Noammo
-			If GetStoredItem(gCplayer\playerWeapon,CLASS_UNIT,gCplayer\id)
+			If GetStoredItem(localPlayer\unit\playerWeapon,CLASS_UNIT,localPlayer\unit\id)
 				If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"noammo") Then
 					ParseTask(CLASS_ITEM,tcItem\id,"noammo","",dItemScript(tcItem\typ))
 				EndIf
@@ -118,24 +118,24 @@ Function GameWpnDistancef(player)
 		;Fire
 		If gotammo Then
 			;Script Vars
-			pvAttackDamage#=Float(dItemDamage(gCplayer\playerWeapon))*Float(dItemDamage(gCplayer\playerAmmo))
-			pvAttackWeapon=gCplayer\playerWeapon
-			pvAttackAmmo=gCplayer\playerAmmo
+			pvAttackDamage#=Float(dItemDamage(localPlayer\unit\playerWeapon))*Float(dItemDamage(localPlayer\unit\playerAmmo))
+			pvAttackWeapon=localPlayer\unit\playerWeapon
+			pvAttackAmmo=localPlayer\unit\playerAmmo
 		
 			;Start
 			Local h=CreatePivot()
 			RotateEntity h,EntityPitch(cam),EntityYaw(cam),0
 			PositionEntity h,EntityX(tcUnit\h),EntityY(tcUnit\h)+dUnitEyes#(tcUnit\typ),EntityZ(tcUnit\h)
-			If gDrive<>0 Then
+			If localPlayer\drive<>0 Then
 				PositionEntity h,EntityX(cam),EntityY(cam),EntityZ(cam)
 			EndIf
 			MoveEntity h,0,0,dUnitColxr#(tcUnit\typ)+5.
 			;Pick
 			inPe=0
 			EntityPickMode envSea2,0
-			EntityPickMode gCplayer\h,0
+			EntityPickMode localPlayer\unit\h,0
 			inPe=EntityPick(h,dItemSpeed#(tcUnit\playerWeapon))
-			EntityPickMode gCplayer\h,2,1
+			EntityPickMode localPlayer\unit\h,2,1
 			inPx#=PickedX()
 			inPy#=PickedY()
 			inPz#=PickedZ()
@@ -223,13 +223,13 @@ Function GameWpnDistancef(player)
 					pvImpactY#=inPy#
 					pvImpactZ#=inPz#
 					pvImpactGround=1
-					If GetStoredItem(gCplayer\playerWeapon,CLASS_UNIT,gPlayer) Then
+					If GetStoredItem(localPlayer\unit\playerWeapon,CLASS_UNIT,localPlayer\unitID) Then
 						SetParsecache(CLASS_ITEM,tcItem\id,"impact")
 						If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"impact") Then
 							ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
 						EndIf
 					EndIf
-					If GetStoredItem(gCplayer\playerAmmo,CLASS_UNIT,gPlayer) Then
+					If GetStoredItem(localPlayer\unit\playerAmmo,CLASS_UNIT,localPlayer\unitID) Then
 						SetParsecache(CLASS_ITEM,tcItem\id,"impact")
 						If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"impact") Then
 							ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
@@ -238,12 +238,12 @@ Function GameWpnDistancef(player)
 				;Object?
 				Else
 					;State (by weapon)
-					If dItemWstate(gCplayer\playerWeapon)<>0 Then
-						AttachState(inPe,dItemWstate(gCplayer\playerWeapon))
+					If dItemWstate(localPlayer\unit\playerWeapon)<>0 Then
+						AttachState(inPe,dItemWstate(localPlayer\unit\playerWeapon))
 					EndIf
 					;State (by ammo)
-					If dItemWstate(gCplayer\playerAmmo)<>0 Then
-						AttachState(inPe,dItemWstate(gCplayer\playerAmmo))
+					If dItemWstate(localPlayer\unit\playerAmmo)<>0 Then
+						AttachState(inPe,dItemWstate(localPlayer\unit\playerAmmo))
 					EndIf			
 					;Damage
 					pvImpactClass=0
@@ -259,13 +259,13 @@ Function GameWpnDistancef(player)
 						pvImpactClass=tmpClass
 						pvImpactID=tmpID
 						pvImpactKill=tmpKill
-						If GetStoredItem(gCplayer\playerWeapon,CLASS_UNIT,gPlayer) Then
+						If GetStoredItem(localPlayer\unit\playerWeapon,CLASS_UNIT,localPlayer\unitID) Then
 							SetParsecache(CLASS_ITEM,tcItem\id,"impact")
 							If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"impact") Then
 								ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
 							EndIf
 						EndIf
-						If GetStoredItem(gCplayer\playerAmmo,CLASS_UNIT,gPlayer) Then
+						If GetStoredItem(localPlayer\unit\playerAmmo,CLASS_UNIT,localPlayer\unitID) Then
 							SetParsecache(CLASS_ITEM,tcItem\id,"impact")
 							If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"impact") Then
 								ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
@@ -277,7 +277,7 @@ Function GameWpnDistancef(player)
 			Return 1
 		Else
 			;Noammo
-			If GetStoredItem(gCplayer\playerWeapon,CLASS_UNIT,gCplayer\id)
+			If GetStoredItem(localPlayer\unit\playerWeapon,CLASS_UNIT,localPlayer\unit\id)
 				If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"noammo") Then
 					ParseTask(CLASS_ITEM,tcItem\id,"noammo","",dItemScript(tcItem\typ))
 				EndIf
@@ -332,7 +332,7 @@ Function GameWpnfuncPick(h,range#,damage#,player)
 	PositionEntity target,EntityX(cam),EntityY(cam),EntityZ(cam)
 	RotateEntity target,EntityPitch(cam),EntityYaw(cam),EntityRoll(cam)
 	MoveEntity target,0,0,range#
-	EntityPickMode gCplayer\h,0
+	EntityPickMode localPlayer\unit\h,0
 	EntityPickMode envSea2,0
 	inPe=0
 	inPe=LinePick(EntityX(cam),EntityY(cam),EntityZ(cam),EntityX(target)-EntityX(cam),EntityY(target)-EntityY(cam),EntityZ(target)-EntityZ(cam),WORLD_USERADIUS)
@@ -340,7 +340,7 @@ Function GameWpnfuncPick(h,range#,damage#,player)
 	inPy#=PickedY()
 	inPz#=PickedZ()
 	FreeEntity target
-	EntityPickMode gCplayer\h,2,1
+	EntityPickMode localPlayer\unit\h,2,1
 	
 	;Attack FX
 	PAdd(Rand(-1,2),0,0,P_ATTACK,12,0.5)
@@ -349,12 +349,12 @@ Function GameWpnfuncPick(h,range#,damage#,player)
 	
 		;Script Vars
 		pvAttackDamage#=damage#
-		pvAttackWeapon=gCplayer\playerWeapon
+		pvAttackWeapon=localPlayer\unit\playerWeapon
 		pvAttackAmmo=0
 		
 		;State
-		If dItemWstate(gCplayer\playerWeapon)<>0 Then
-			AttachState(inPe,dItemWstate(gCplayer\playerWeapon),-1,0)
+		If dItemWstate(localPlayer\unit\playerWeapon)<>0 Then
+			AttachState(inPe,dItemWstate(localPlayer\unit\playerWeapon),-1,0)
 		EndIf
 		
 		;Damage
@@ -379,7 +379,7 @@ Function GameWpnfuncPick(h,range#,damage#,player)
 			pvImpactClass=tmpClass
 			pvImpactID=tmpID
 			pvImpactKill=tmpKill
-			If GetStoredItem(gCplayer\playerWeapon,CLASS_UNIT,gPlayer) Then
+			If GetStoredItem(localPlayer\unit\playerWeapon,CLASS_UNIT,localPlayer\unitID) Then
 				SetParsecache(CLASS_ITEM,tcItem\id,"impact")
 				If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"impact") Then
 					ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))

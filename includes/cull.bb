@@ -11,7 +11,7 @@
 
 Function Cull()
 	ccull=MilliSecs()
-	ConUnit(gPlayer)
+	ConUnit(localPlayer\unitID)
 	
 	;Regions: what is simulated (around players) and what is in view (around the camera)
 	Local cursor.TRegionCursor,r.TRegion
@@ -66,7 +66,7 @@ Function Cull()
 			tcUnit.TUnit=cursor\unit
 			r=cursor\region
 			c=c+1
-			If tcUnit\id<>gPlayer Then
+			If tcUnit\id<>localPlayer\unitID Then
 				;Hide in regions out of view range
 				If r\showUnits=0 Then
 					HideEntity tcUnit\h
@@ -76,7 +76,7 @@ Function Cull()
 				EndIf
 			EndIf
 			;Update (simulation, only in active regions)
-			If r\active Or tcUnit\id=gPlayer Then
+			If r\active Or tcUnit\id=localPlayer\unitID Then
 				If gUnpaused Then
 					UpdateUnit()
 					If cursor\unit<>Null Then RegionRefreshUnit(cursor\unit)
