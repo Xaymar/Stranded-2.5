@@ -12,8 +12,8 @@
 ;Health, hunger, thirst and exhaustion of the local player's unit and the health of units that follow the server come
 ;from the server whenever the server's change (ServerMirrorStats): the AI hurts players on the server only.
 ;
-;Items follow the server as well (ServerMirrorItems, below). The game still simulates everything else (objects,
-;deaths, scripts) itself for now, until they follow the server too. The sounds of their AI come from the server (ServerMirrorSounds).
+;Items and objects follow the server as well (ServerMirrorItems, ServerMirrorObjects, below). The game still runs
+;everything else (deaths, scripts, states) itself for now, until they follow the server too. The sounds of their AI come from the server (ServerMirrorSounds).
 
 ;A unit of the game follows the server: alive, not played or driven by a player of the game, not a vehicle
 Function UnitFollowsServer(u.TUnit)
@@ -281,6 +281,153 @@ Function ServerMirrorItems(sp.TServerProcess)
 			If e\seen=0 Then
 				If e\fresh Or (e\missSince<>0 And now-e\missSince>=MIRROR_ITEM_GRACE) Then
 					ItemFromServer(rc,e)
+					e\changed=0
+					e\fresh=0
+					e\missSince=0
+				ElseIf e\missSince=0 Then
+					e\missSince=now
+				EndIf
+			Else
+				e\fresh=0
+				e\missSince=0
+			EndIf
+		EndIf
+	Next
+End Function
+
+;############################################ OBJECTS
+;Objects follow the server like items: the game still hits, builds and fells them itself right away (prediction), and
+;an object that differs from the server's (type, health) takes the server's state when the server's changes, or after
+;MIRROR_OBJECT_GRACE. An object that goes on the server falls in the game right away (without its kill events, which
+;ran on the server); one the server never had goes after that time. An object of the server that the game doesn't have
+;is made when it comes, else after that time. Objects stand where the server has them.
+
+Const MIRROR_OBJECT_GRACE=1000			;Milliseconds the game's object may differ from the server's
+
+;The object with an id, Null when there is none
+Function ObjectByID.TObject(id)
+	Local o.TObject
+	For o=Each TObject
+		If o\id=id Then Return o
+	Next
+	Return Null
+End Function
+
+;The object went on the server: it falls like a killed one (DamageObject), but its kill events ran on the server. Its
+;items drop as they did there.
+Function ObjectGoneOnServer(o.TObject)
+	DropChilds(CLASS_OBJECT,o\id,1,o\h)
+	If dObjectBehaviour$(o\typ)="tree" Then SimSoundAt(sfxTreefall,o\h)
+	tmpH=0
+	FreeObject(o\id,1,1,0)
+	If tmpH<>0 Then
+		tmpPh=tmpH
+		PAdd(0,0,0,P_FALL)
+		EntityType tmpH,0
+		EntityPickMode tmpH,0,0
+	EndIf
+End Function
+
+;Puts the object where the server has it
+Function ObjectTakeServerPose(rc.TRepClient,o.TObject)
+	Local x#,y#,z#,pitch#,yaw#,roll#
+	RepClientPose(rc,CLASS_OBJECT,o\id,x#,y#,z#,pitch#,yaw#,roll#)
+	PositionEntity o\h,x#,y#,z#,True
+	RotateEntity o\h,pitch#,yaw#,roll#,True
+	If o\ch<>0 Then
+		PositionEntity o\ch,x#,y#,z#,True
+		RotateEntity o\ch,pitch#,yaw#,roll#,True
+	EndIf
+	RegionRefreshObject(o)
+End Function
+
+;Makes the server's object in the game, without its create events, which ran on the server
+Function ObjectFromServer(rc.TRepClient,e.TRepEntity)
+	Local x#,y#,z#
+	RepClientPosition(rc,CLASS_OBJECT,e\id,x#,y#,z#)
+	Local loading=tmpLoading
+	tmpLoading=1
+	SetObject(e\id,e\typ,x#,z#)
+	tmpLoading=loading
+	Local o.TObject=tcObject
+	If o=Null Then Return
+	o\health#=e\health#
+	ObjectTakeServerPose(rc,o)
+	o\mirrorTick=e\tick
+	If e\id>objectSerial Then objectSerial=e\id
+End Function
+
+;Once per frame after ServerMirrorItems: objects of the game follow the server's
+Function ServerMirrorObjects(sp.TServerProcess)
+	Local rc.TRepClient=sp\rep
+	Local now=SimClockRunMs()
+	If now=0 Then now=1
+	Local bank=rc\index\banks[CLASS_OBJECT-1],offset,h,e.TRepEntity
+	For offset=0 To BankSize(bank)-4 Step 4
+		h=PeekInt(bank,offset)
+		If h<>0 Then Object.TRepEntity(h)\seen=0
+	Next
+
+	;Objects that went on the server
+	Local n,id,o.TObject
+	For n=0 To rc\goneCount-1
+		If PeekInt(rc\gone,8*n)=CLASS_OBJECT Then
+			id=PeekInt(rc\gone,8*n+4)
+			If RepIndexGet(rc\index,CLASS_OBJECT,id)=Null Then
+				o=ObjectByID(id)
+				If o<>Null Then ObjectGoneOnServer(o)
+			EndIf
+		EndIf
+	Next
+
+	;Objects of the game
+	Local nextO.TObject
+	o=First TObject
+	While o<>Null
+		nextO=After o
+		e=RepIndexGet(rc\index,CLASS_OBJECT,o\id)
+		If e=Null Then
+			;Gone on the server, or the game made it before the server did
+			If o\mirrorMiss=0 Then o\mirrorMiss=now
+			If now-o\mirrorMiss>=MIRROR_OBJECT_GRACE Then FreeObject(o\id)
+		ElseIf o\typ<>e\typ Then
+			;The server's object of this id is another one: it comes again below
+			If e\fresh Or (o\mirrorMiss<>0 And now-o\mirrorMiss>=MIRROR_OBJECT_GRACE) Then
+				FreeObject(o\id)
+				e\fresh=1
+			Else
+				e\seen=1
+				If o\mirrorMiss=0 Then o\mirrorMiss=now
+			EndIf
+		Else
+			e\seen=1
+			If Abs(o\health#-e\health#)<1 Then
+				o\mirrorMiss=0
+				e\changed=0
+			ElseIf e\changed Or (o\mirrorMiss<>0 And now-o\mirrorMiss>=MIRROR_OBJECT_GRACE) Then
+				o\health#=e\health#
+				o\mirrorMiss=0
+				e\changed=0
+			ElseIf o\mirrorMiss=0 Then
+				o\mirrorMiss=now
+			EndIf
+			;Where the server has it, until the pose of its last snapshot is reached
+			If o\mirrorTick<>e\tick Or rc\clock#<e\tick Then
+				ObjectTakeServerPose(rc,o)
+				If rc\clock#>=e\tick Then o\mirrorTick=e\tick
+			EndIf
+		EndIf
+		o=nextO
+	Wend
+
+	;Objects of the server the game doesn't have
+	For offset=0 To BankSize(bank)-4 Step 4
+		h=PeekInt(bank,offset)
+		If h<>0 Then
+			e=Object.TRepEntity(h)
+			If e\seen=0 Then
+				If e\fresh Or (e\missSince<>0 And now-e\missSince>=MIRROR_OBJECT_GRACE) Then
+					ObjectFromServer(rc,e)
 					e\changed=0
 					e\fresh=0
 					e\missSince=0
