@@ -80,14 +80,14 @@ Function PlayerPick(player.TPlayer,range#,sea=0)
 	If eye=0 Then eye=PlayerEyeUpdate(player)
 	TFormVector 0,0,range#,eye,0
 	Local dx#=TFormedX(),dy#=TFormedY(),dz#=TFormedZ()
-	If player\unit<>Null Then EntityPickMode player\unit\h,0
+	If Handle(player\unit)<>0 Then EntityPickMode player\unit\h,0
 	If sea Then EntityPickMode envSea2,2,1
 	inPe=LinePick(EntityX(eye,True),EntityY(eye,True),EntityZ(eye,True),dx#,dy#,dz#,WORLD_USERADIUS)
 	inPx#=PickedX()
 	inPy#=PickedY()
 	inPz#=PickedZ()
 	If sea Then EntityPickMode envSea2,0
-	If player\unit<>Null Then EntityPickMode player\unit\h,2,1
+	If Handle(player\unit)<>0 Then EntityPickMode player\unit\h,2,1
 	Return inPe
 End Function
 

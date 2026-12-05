@@ -1710,7 +1710,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					If ParseComma(0) Then
 						offset=Param()						;Offset
 					EndIf
-					If localPlayer\unit<>Null Then
+					If Handle(localPlayer\unit)<>0 Then
 						PositionEntity p,x,y,z
 						PointEntity p,localPlayer\unit\h
 					EndIf

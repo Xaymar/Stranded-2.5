@@ -876,7 +876,7 @@ Function Checkattackline(target.TPlayer)
 	If dUnitEyes(tcUnit\typ)=0 Then
 		Return 1
 	Else
-		If target\unit<>Null Then
+		If Handle(target\unit)<>0 Then
 			Local p1=CreateCube()
 			PositionEntity p1,EntityX(tcUnit\h),EntityY(tcUnit\h)-dUnitEyes(tcUnit\typ),EntityZ(tcUnit\h)
 			EntityPickMode p1,2,1
