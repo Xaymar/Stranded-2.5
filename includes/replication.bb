@@ -107,6 +107,8 @@ Type TRepClient
 	Field spawns,despawns,poses			;Received since the last call of RepClientStats
 	Field broken						;Messages that could not be read
 	Field filled						;The changes of the world came: the mirror has every entity
+	Field newUnits						;Bank of the ids (Int) of units that came since the game looked (server_mirror.bb)
+	Field newUnitCount
 End Type
 
 ;############################################ INDEX
@@ -524,12 +526,14 @@ Function RepClientCreate.TRepClient()
 	rc\index=RepIndexCreate()
 	rc\world=-1
 	rc\clock#=-1
+	rc\newUnits=CreateBank(4*64)
 	Return rc
 End Function
 
 Function RepClientFree(rc.TRepClient)
 	If rc=Null Then Return
 	RepIndexFree(rc\index)
+	FreeBank rc\newUnits
 	Delete rc
 End Function
 
@@ -550,6 +554,7 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 			rc\lastTick=0
 			rc\clock#=-1
 			rc\filled=0
+			rc\newUnitCount=0
 		Case REP_MSG_CHANGES
 			If world<>rc\world Then Return 1		;Of a world before this one
 			Local changesTick=NetReadInt(buf)
@@ -562,6 +567,7 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 				e\typ=NetReadShort(buf)
 				NetReadByte(buf):NetReadInt(buf)		;Class and id again, as the pose has them
 				RepClientReadPose(buf,e,changesTick,created)
+				If created And class=CLASS_UNIT Then RepClientNoteNewUnit(rc,id)
 				health#=NetReadFloat(buf)
 				e\parentClass=NetReadByte(buf)
 				e\parentID=NetReadInt(buf)
@@ -633,6 +639,13 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 			Return 0
 	End Select
 	Return 1
+End Function
+
+;Notes a unit that came, for the game to make it if it has none (server_mirror.bb)
+Function RepClientNoteNewUnit(rc.TRepClient,id)
+	If 4*rc\newUnitCount+4>BankSize(rc\newUnits) Then ResizeBank rc\newUnits,BankSize(rc\newUnits)*2
+	PokeInt rc\newUnits,4*rc\newUnitCount,id
+	rc\newUnitCount=rc\newUnitCount+1
 End Function
 
 ;Forgets the sounds from the server the game didn't play

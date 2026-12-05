@@ -6,7 +6,8 @@
 ;Once the mirror holds the game's world (ServerMirrorReady), the units of the game that no local player
 ;plays or drives stop thinking and moving for themselves: their AI runs on the server only, and every frame they take
 ;the pose and the animation the server's unit has (replication.bb), between the last two snapshots. A unit the server
-;doesn't have any more goes in the game too.
+;doesn't have any more goes in the game too, and a unit that came on the server and that the game doesn't have is made
+;(ServerMirrorSpawnUnits), without its create events, which ran on the server.
 ;
 ;Health, hunger, thirst and exhaustion of the local player's unit and the health of units that follow the server come
 ;from the server whenever the server's change (ServerMirrorStats): the AI hurts players on the server only.
@@ -116,4 +117,34 @@ Function ServerMirrorStats(sp.TServerProcess)
 			EndIf
 		EndIf
 	Next
+End Function
+
+;Once per frame before ServerMirrorUnits: units that came on the server and that the game doesn't have are made, where
+;the server has them
+Function ServerMirrorSpawnUnits(sp.TServerProcess)
+	Local rc.TRepClient=sp\rep
+	If rc\newUnitCount=0 Then Return
+	Local i,id,e.TRepEntity,loading
+	Local x#,y#,z#,pitch#,yaw#,roll#
+	For i=0 To rc\newUnitCount-1
+		id=PeekInt(rc\newUnits,4*i)
+		e=RepIndexGet(rc\index,CLASS_UNIT,id)
+		If e<>Null Then
+			If e\health#>0 And UnitByID(id)=Null Then
+				RepClientPose(rc,CLASS_UNIT,id,x#,y#,z#,pitch#,yaw#,roll#)
+				loading=tmpLoading
+				tmpLoading=1
+				SetUnit(id,e\typ,x#,z#)
+				tmpLoading=loading
+				If tcUnit<>Null Then
+					tcUnit\health#=e\health#
+					PositionEntity tcUnit\h,x#,y#,z#,True
+					RotateEntity tcUnit\h,pitch#,yaw#,roll#,True
+					RegionRefreshUnit(tcUnit)
+					If id>unitSerial Then unitSerial=id
+				EndIf
+			EndIf
+		EndIf
+	Next
+	rc\newUnitCount=0
 End Function
