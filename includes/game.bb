@@ -37,6 +37,7 @@ Function Game()
 	
 	;Units that follow the server take its pose and animation
 	If unitsFollowServer Then
+		ServerMirrorSpawnUnits(serverProcess)
 		ServerMirrorUnits(serverProcess)
 		ServerMirrorSounds(serverProcess)
 		ServerMirrorStats(serverProcess)
