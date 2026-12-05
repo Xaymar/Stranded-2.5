@@ -361,6 +361,8 @@ Function GameBuildsetupUpdate()
 				ok=1
 			EndIf
 			If ok=1 Then
+				;Here and on the server (player_requests.bb)
+				PlayerRequestBuild(EntityX(inBuildsetupDummy),EntityZ(inBuildsetupDummy),EntityYaw(inBuildsetupDummy),inBuildsetupTyp)
 				If GameBuildplace(EntityX(inBuildsetupDummy),EntityZ(inBuildsetupDummy),EntityYaw(inBuildsetupDummy),inBuildsetupTyp) Then
 					IfMsg(sm$(175),BMPF_GREEN)
 					Speech("buildingsite")
