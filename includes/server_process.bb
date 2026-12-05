@@ -262,11 +262,19 @@ Function ServerConnectionUpdate(sp.TServerProcess)
 				EndIf
 		End Select
 	Forever
+	RepClientClock(sp\rep)
 	If sp\debug And sp\connected And Microseconds()>=sp\repReportUs Then
 		sp\repReportUs=Microseconds()+SERVER_REP_REPORT_US
 		ConAdd("SERVER: World "+RepClientStats(sp\rep))
 		ConAdd("SERVER: Found in the game: "+RepClientCompare(sp\rep))
 	EndIf
+End Function
+
+;The game is connected and its mirror holds the world of worldSerial (sessionWorldSerial), the one the game loaded
+Function ServerMirrorReady(sp.TServerProcess,worldSerial)
+	If sp\connected=0 Then Return False
+	If sp\rep=Null Then Return False
+	Return sp\rep\world=worldSerial
 End Function
 
 ;Once per frame: reads the server's lines, notices its end and the timeouts

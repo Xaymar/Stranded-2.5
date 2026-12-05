@@ -21,6 +21,9 @@
 ;
 ;Positions are chunk + relative (regions.bb), as everywhere in state, saves and the network. A spawn carries the pose,
 ;so a pose in a snapshot only goes out when the entity moved since the last one sent.
+;
+;The game shows the mirror REP_INTERP_TICKS behind the newest snapshot (RepClientClock), between the two last poses of
+;every entity (RepClientPose), so that entities move smoothly although poses come only 20 times per second.
 
 Const REP_MSG_WORLD=1
 Const REP_MSG_CHANGES=2
@@ -32,6 +35,9 @@ Const REP_SNAPSHOT_MAX=1000				;Bytes of a snapshot message, so that it fits in 
 Const REP_MOVE_EPSILON#=0.01			;Units an entity has to move to be sent again
 Const REP_TURN_EPSILON#=0.1				;Degrees it has to turn
 Const REP_CLASSES=4						;CLASS_OBJECT to CLASS_INFO
+Const REP_INTERP_TICKS#=6				;The game shows the mirror 6 ticks (100 ms) behind the newest snapshot: two snapshots
+Const REP_CLOCK_SNAP#=30				;Its clock jumps when it is more than 30 ticks off, else it follows slowly
+Const REP_CLOCK_FOLLOW#=0.05			;Share of the difference it follows per frame
 
 ;What one side knows about an entity
 Type TRepEntity
@@ -43,6 +49,10 @@ Type TRepEntity
 	Field parentClass,parentID,count	;Items
 	Field seen							;Server: still there in the last scan
 	Field moved							;Server: pose changed since the last snapshot
+	Field tick							;Game: server tick of the pose
+	Field prevTick						;Game: server tick of the pose before (moves from there to the pose)
+	Field prevX#,prevY#,prevZ#			;Game: the pose before, in world floats
+	Field prevPitch#,prevYaw#,prevRoll#
 End Type
 
 ;Entities of one side, found by class and id: a bank per class with the handle of the TRepEntity at 4*id
@@ -71,6 +81,9 @@ Type TRepClient
 	Field world							;Serial number of the world of the mirror, -1 before the first
 	Field file$
 	Field lastTick						;Tick of the newest snapshot taken
+	Field lastTickUs:UInt64				;Microseconds() when it came
+	Field clock#						;Server tick the game shows (RepClientClock), -1 before the first snapshot
+	Field clockUs:UInt64				;Microseconds() of the last RepClientClock
 	Field spawns,despawns,poses			;Received since the last call of RepClientStats
 	Field broken						;Messages that could not be read
 End Type
@@ -435,6 +448,7 @@ Function RepClientCreate.TRepClient()
 	Local rc.TRepClient=New TRepClient
 	rc\index=RepIndexCreate()
 	rc\world=-1
+	rc\clock#=-1
 	Return rc
 End Function
 
@@ -458,9 +472,10 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 			rc\world=world
 			rc\file$=file$
 			rc\lastTick=0
+			rc\clock#=-1
 		Case REP_MSG_CHANGES
 			If world<>rc\world Then Return 1		;Of a world before this one
-			NetReadInt(buf)
+			Local changesTick=NetReadInt(buf)
 			count=NetReadShort(buf)
 			For i=1 To count
 				class=NetReadByte(buf)
@@ -469,7 +484,7 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 				If e=Null Or buf\overflow Then rc\broken=rc\broken+1:Return 0
 				e\typ=NetReadShort(buf)
 				NetReadByte(buf):NetReadInt(buf)		;Class and id again, as the pose has them
-				RepReadPose(buf,e)
+				RepClientReadPose(buf,e,changesTick,created)
 				e\health#=NetReadFloat(buf)
 				e\parentClass=NetReadByte(buf)
 				e\parentID=NetReadInt(buf)
@@ -489,13 +504,14 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 			Local tick=NetReadInt(buf)
 			;Unreliable: an older snapshot that comes late is dropped
 			If tick<rc\lastTick Then Return 1
+			If tick>rc\lastTick Then rc\lastTickUs=Microseconds()
 			rc\lastTick=tick
 			count=NetReadShort(buf)
 			For i=1 To count
 				class=NetReadByte(buf)
 				id=NetReadInt(buf)
 				;An entity the changes didn't bring yet: its spawn has the pose
-				RepReadPose(buf,RepIndexGet(rc\index,class,id))
+				RepClientReadPose(buf,RepIndexGet(rc\index,class,id),tick,0)
 				rc\poses=rc\poses+1
 			Next
 			If buf\overflow Then rc\broken=rc\broken+1:Return 0
@@ -503,6 +519,86 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 			Return 0
 	End Select
 	Return 1
+End Function
+
+;Reads a pose of tick into e (Null: drops it). The pose e had becomes the one before, which it moves from (spawned: it
+;has none before, it stands there).
+Function RepClientReadPose(buf.TNetBuffer,e.TRepEntity,tick,spawned)
+	If e<>Null And spawned=0 Then
+		e\prevX#=ChunkToWorld(e\chunkX,e\relX#)
+		e\prevY#=ChunkToWorld(e\chunkY,e\relY#)
+		e\prevZ#=ChunkToWorld(e\chunkZ,e\relZ#)
+		e\prevPitch#=e\pitch#
+		e\prevYaw#=e\yaw#
+		e\prevRoll#=e\roll#
+		;Poses only come when an entity moved: until a snapshot before this one it stood at the pose before
+		e\prevTick=e\tick
+		If e\prevTick<tick-REP_SNAPSHOT_TICKS Then e\prevTick=tick-REP_SNAPSHOT_TICKS
+	EndIf
+	RepReadPose(buf,e)
+	If e=Null Then Return
+	e\tick=tick
+	If spawned Then
+		e\prevX#=ChunkToWorld(e\chunkX,e\relX#)
+		e\prevY#=ChunkToWorld(e\chunkY,e\relY#)
+		e\prevZ#=ChunkToWorld(e\chunkZ,e\relZ#)
+		e\prevPitch#=e\pitch#
+		e\prevYaw#=e\yaw#
+		e\prevRoll#=e\roll#
+		e\prevTick=tick
+	EndIf
+End Function
+
+;Once per frame: moves the clock of the mirror on, REP_INTERP_TICKS behind the newest snapshot. It runs at the rate of
+;the ticks and follows the snapshots slowly, so that their jitter doesn't show.
+Function RepClientClock(rc.TRepClient)
+	If rc\lastTick<=0 Then Return
+	Local now:UInt64=Microseconds()
+	Local usPerTick#=1000000.0/SIM_TICK_RATE
+	Local target#=rc\lastTick+(now-rc\lastTickUs)/usPerTick#-REP_INTERP_TICKS#
+	If rc\clock#<0 Or Abs(target#-rc\clock#)>REP_CLOCK_SNAP# Then
+		rc\clock#=target#
+	Else
+		rc\clock#=rc\clock#+(now-rc\clockUs)/usPerTick#
+		rc\clock#=rc\clock#+(target#-rc\clock#)*REP_CLOCK_FOLLOW#
+	EndIf
+	rc\clockUs=now
+End Function
+
+;Where the game shows an entity of the mirror at its clock: between its pose before and its pose. False when the mirror
+;doesn't have it.
+Function RepClientPose(rc.TRepClient,class,id,Out x#,Out y#,Out z#,Out pitch#,Out yaw#,Out roll#)
+	Local e.TRepEntity=RepIndexGet(rc\index,class,id)
+	If e=Null Then
+		x#=0:y#=0:z#=0:pitch#=0:yaw#=0:roll#=0
+		Return False
+	EndIf
+	x#=ChunkToWorld(e\chunkX,e\relX#)
+	y#=ChunkToWorld(e\chunkY,e\relY#)
+	z#=ChunkToWorld(e\chunkZ,e\relZ#)
+	pitch#=e\pitch#:yaw#=e\yaw#:roll#=e\roll#
+	If e\tick<=e\prevTick Or rc\clock#>=e\tick Then Return True
+	Local t#=(rc\clock#-e\prevTick)/Float(e\tick-e\prevTick)
+	If t#<0 Then t#=0
+	x#=e\prevX#+(x#-e\prevX#)*t#
+	y#=e\prevY#+(y#-e\prevY#)*t#
+	z#=e\prevZ#+(z#-e\prevZ#)*t#
+	pitch#=RepAngleLerp#(e\prevPitch#,pitch#,t#)
+	yaw#=RepAngleLerp#(e\prevYaw#,yaw#,t#)
+	roll#=RepAngleLerp#(e\prevRoll#,roll#,t#)
+	Return True
+End Function
+
+;From angle a to b by t (0 to 1), the short way round
+Function RepAngleLerp#(a#,b#,t#)
+	Local d#=b#-a#
+	While d#>180
+		d#=d#-360
+	Wend
+	While d#<-180
+		d#=d#+360
+	Wend
+	Return a#+d#*t#
 End Function
 
 ;Where the mirror has an entity, in world floats. False when it doesn't have it.
