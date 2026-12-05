@@ -22,9 +22,8 @@ Function Game()
 		EndIf
 	EndIf
 	
-	;With -mirror units follow the server once its world is the game's (server_mirror.bb)
-	unitsFollowServer=0
-	If setMirror Then unitsFollowServer=ServerMirrorReady(serverProcess,sessionWorldSerial)
+	;Units follow the server once its world is the game's (server_mirror.bb)
+	unitsFollowServer=ServerMirrorReady(serverProcess,sessionWorldSerial)
 	
 	;Simulation: the fixed 60 Hz ticks that are due (sim_clock.bb), f# is one tick in each of them
 	SimClockBeginTicks()

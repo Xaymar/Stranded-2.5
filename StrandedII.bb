@@ -174,7 +174,7 @@ Include "includes\mp_game.bb"				;Multiplayer Game Loop
 Include "includes\mp_game_functions.bb"		;Multiplayer Game Functions
 
 Include "includes\server_process.bb"		;Starts and ends the server process of a session
-Include "includes\server_mirror.bb"			;The Game follows the World of its Server (-mirror)
+Include "includes\server_mirror.bb"			;The Game follows the World of its Server
 
 Include "includes\mods.bb"
 

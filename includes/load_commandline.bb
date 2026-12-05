@@ -56,10 +56,6 @@ Function ParseCommandline()
 					Case "-server"
 						setServer=1
 						pP=pP+Len(cmd$)
-					;units follow the server's world (co-op, while it is half done)
-					Case "-mirror"
-						ConAdd("COMMANDLINE: Units follow the server",BMPF_GREEN):setMirror=1
-						pP=pP+Len(cmd$)
 					;port of the server
 					Case "-port"
 						pP=pP+Len(cmd$)
