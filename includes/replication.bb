@@ -15,16 +15,26 @@
 ;									Short despawns, despawns * (Byte class, Int id)
 ;	REP_MSG_SNAPSHOT	unreliable	Int world, Int tick,			Where entities moved, 20 times per second; every
 ;									Short count, count * pose			message stands alone (at most one fragment)
+;	REP_MSG_SOUNDS		unreliable	Int world, Short count,			Sounds the AI of units made (sim_sounds.bb), after
+;									count * sound						every tick that made some
 ;
-;entity:	Byte class, Int id, Short typ, pose, Float health, Byte parentClass, Int parentID, Int count (items)
+;sound:	Byte kind, Int unitID, String file, Float volume, then Float x, y, z (SIM_SOUND_POINT) or Byte slot (SIM_SOUND_PLAYER)
+;
+;entity:	Byte class, Int id, Short typ, pose, Float health, Byte parentClass, Int parentID, Int count (items),
+;			Short ani, Byte aniMode, Float aniSpeed (units: the animation playing, as AniUnit started it),
+;			Float hunger, thirst, exhaustion (units)
 ;pose:		Byte class, Int id, Short chunkX, chunkY, chunkZ, Float relX, relY, relZ, Float pitch, yaw, roll
 ;
 ;Positions are chunk + relative (regions.bb), as everywhere in state, saves and the network. A spawn carries the pose,
 ;so a pose in a snapshot only goes out when the entity moved since the last one sent.
+;
+;The game shows the mirror REP_INTERP_TICKS behind the newest snapshot (RepClientClock), between the two last poses of
+;every entity (RepClientPose), so that entities move smoothly although poses come only 20 times per second.
 
 Const REP_MSG_WORLD=1
 Const REP_MSG_CHANGES=2
 Const REP_MSG_SNAPSHOT=3
+Const REP_MSG_SOUNDS=4
 
 Const REP_SNAPSHOT_TICKS=3				;Every 3rd tick: 20 snapshots per second at the 60 Hz tick
 Const REP_POSE_SIZE=35					;Bytes of a pose
@@ -32,6 +42,9 @@ Const REP_SNAPSHOT_MAX=1000				;Bytes of a snapshot message, so that it fits in 
 Const REP_MOVE_EPSILON#=0.01			;Units an entity has to move to be sent again
 Const REP_TURN_EPSILON#=0.1				;Degrees it has to turn
 Const REP_CLASSES=4						;CLASS_OBJECT to CLASS_INFO
+Const REP_INTERP_TICKS#=6				;The game shows the mirror 6 ticks (100 ms) behind the newest snapshot: two snapshots
+Const REP_CLOCK_SNAP#=30				;Its clock jumps when it is more than 30 ticks off, else it follows slowly
+Const REP_CLOCK_FOLLOW#=0.05			;Share of the difference it follows per frame
 
 ;What one side knows about an entity
 Type TRepEntity
@@ -41,8 +54,15 @@ Type TRepEntity
 	Field pitch#,yaw#,roll#
 	Field health#
 	Field parentClass,parentID,count	;Items
+	Field ani,aniMode,aniSpeed#			;Units: animation sequence, Animate mode and speed
+	Field hunger#,thirst#,exhaustion#	;Units
+	Field statsChanged					;Game: health, hunger, thirst or exhaustion changed since the game took them
 	Field seen							;Server: still there in the last scan
 	Field moved							;Server: pose changed since the last snapshot
+	Field tick							;Game: server tick of the pose
+	Field prevTick						;Game: server tick of the pose before (moves from there to the pose)
+	Field prevX#,prevY#,prevZ#			;Game: the pose before, in world floats
+	Field prevPitch#,prevYaw#,prevRoll#
 End Type
 
 ;Entities of one side, found by class and id: a bank per class with the handle of the TRepEntity at 4*id
@@ -65,14 +85,30 @@ Type TRepServer
 	Field bytesSent						;Since the last call of RepServerStats
 End Type
 
+;A sound from the server the game didn't play yet (server_mirror.bb)
+Type TRepSound
+	Field kind							;SIM_SOUND_*
+	Field unitID						;Unit whose AI made it
+	Field sound							;The game's sound of that file
+	Field volume#
+	Field x#,y#,z#
+	Field slot
+End Type
+
 ;The game's side: the mirror of the server's world
 Type TRepClient
 	Field index.TRepIndex
 	Field world							;Serial number of the world of the mirror, -1 before the first
 	Field file$
 	Field lastTick						;Tick of the newest snapshot taken
+	Field lastTickUs:UInt64				;Microseconds() when it came
+	Field clock#						;Server tick the game shows (RepClientClock), -1 before the first snapshot
+	Field clockUs:UInt64				;Microseconds() of the last RepClientClock
 	Field spawns,despawns,poses			;Received since the last call of RepClientStats
 	Field broken						;Messages that could not be read
+	Field filled						;The changes of the world came: the mirror has every entity
+	Field newUnits						;Bank of the ids (Int) of units that came since the game looked (server_mirror.bb)
+	Field newUnitCount
 End Type
 
 ;############################################ INDEX
@@ -226,6 +262,12 @@ Function RepWriteEntity(buf.TNetBuffer,e.TRepEntity)
 	NetWriteByte(buf,e\parentClass)
 	NetWriteInt(buf,e\parentID)
 	NetWriteInt(buf,e\count)
+	NetWriteShort(buf,e\ani)
+	NetWriteByte(buf,e\aniMode)
+	NetWriteFloat(buf,e\aniSpeed#)
+	NetWriteFloat(buf,e\hunger#)
+	NetWriteFloat(buf,e\thirst#)
+	NetWriteFloat(buf,e\exhaustion#)
 End Function
 
 ;############################################ SERVER
@@ -239,10 +281,15 @@ Function RepServerCreate.TRepServer()
 	Return rs
 End Function
 
-;A new world was loaded (file$ "": there is no world). Everyone gets it from the next scan on.
-Function RepServerSetWorld(rs.TRepServer,file$)
+;A new world was loaded (file$ "": there is no world). Everyone gets it from the next scan on. serial is its serial
+;number (the game's sessionWorldSerial), -1 to count on from the world before.
+Function RepServerSetWorld(rs.TRepServer,file$,serial=-1)
 	RepIndexClear(rs\index)
-	rs\world=rs\world+1
+	If serial>=0 Then
+		rs\world=serial
+	Else
+		rs\world=rs\world+1
+	EndIf
 	rs\file$=file$
 	rs\active=(file$<>"")
 	rs\announced=0
@@ -295,14 +342,21 @@ Function RepServerWriteChanges(rs.TRepServer,tick)
 End Function
 
 ;Notes one entity of the world in the scan: a spawn when it is new or became something else, else a move
-Function RepServerScanEntity(rs.TRepServer,class,id,typ,h,health#,parentClass=0,parentID=0,count=0)
+Function RepServerScanEntity(rs.TRepServer,class,id,typ,h,health#,parentClass=0,parentID=0,count=0,ani=0,aniMode=0,aniSpeed#=0,hunger#=0,thirst#=0,exhaustion#=0)
 	Local created
 	Local e.TRepEntity=RepIndexAdd(rs\index,class,id,created)
 	If e=Null Then Return
 	e\seen=1
 	Local posed=0
 	If h<>0 Then posed=RepTakePose(e,h)
-	If created Or e\typ<>typ Or e\parentClass<>parentClass Or e\parentID<>parentID Or e\count<>count Or Abs(e\health#-health#)>=1 Then
+	If ani=0 Then aniMode=0:aniSpeed#=0
+	If created Or e\typ<>typ Or e\parentClass<>parentClass Or e\parentID<>parentID Or e\count<>count Or Abs(e\health#-health#)>=1 Or e\ani<>ani Or e\aniMode<>aniMode Or Abs(e\aniSpeed#-aniSpeed#)>0.001 Or Abs(e\hunger#-hunger#)>=1 Or Abs(e\thirst#-thirst#)>=1 Or Abs(e\exhaustion#-exhaustion#)>=1 Then
+		e\hunger#=hunger#
+		e\thirst#=thirst#
+		e\exhaustion#=exhaustion#
+		e\ani=ani
+		e\aniMode=aniMode
+		e\aniSpeed#=aniSpeed#
 		e\typ=typ
 		e\health#=health#
 		e\parentClass=parentClass
@@ -347,7 +401,7 @@ Function RepServerUpdate(rs.TRepServer,host.TNetHost,tick)
 		RepServerScanEntity(rs,CLASS_OBJECT,tObject\id,tObject\typ,tObject\h,tObject\health#)
 	Next
 	For tUnit=Each TUnit
-		RepServerScanEntity(rs,CLASS_UNIT,tUnit\id,tUnit\typ,tUnit\h,tUnit\health#)
+		RepServerScanEntity(rs,CLASS_UNIT,tUnit\id,tUnit\typ,tUnit\h,tUnit\health#,0,0,0,tUnit\ani,tUnit\aniMode,tUnit\aniSpeed#,tUnit\hunger#,tUnit\thirst#,tUnit\exhaustion#)
 	Next
 	For tItem=Each TItem
 		;Items stored inside of something have no place in the world
@@ -417,6 +471,47 @@ Function RepServerSendSnapshot(rs.TRepServer,host.TNetHost,tick,count)
 	rs\bytesSent=rs\bytesSent+rs\buf\length*NetHostPeerCount(host)
 End Function
 
+;After every tick: the sounds the AI of units made in it go to everyone, and the queue is emptied
+Function RepServerSendSounds(rs.TRepServer,host.TNetHost)
+	Local s.TSimSound,count=0,path$
+	For s=Each TSimSound
+		path$=SoundNameOf(s\sound)
+		If rs\active And path$<>"" Then
+			If count=0 Then
+				NetBufferClear(rs\spawns)
+			ElseIf rs\spawns\length+Len(path$)+30>REP_SNAPSHOT_MAX Then
+				RepServerWriteSounds(rs,host,count)
+				count=0
+				NetBufferClear(rs\spawns)
+			EndIf
+			NetWriteByte(rs\spawns,s\kind)
+			NetWriteInt(rs\spawns,s\unitID)
+			NetWriteString(rs\spawns,path$)
+			NetWriteFloat(rs\spawns,s\volume#)
+			If s\kind=SIM_SOUND_POINT Then
+				NetWriteFloat(rs\spawns,s\x#)
+				NetWriteFloat(rs\spawns,s\y#)
+				NetWriteFloat(rs\spawns,s\z#)
+			Else
+				NetWriteByte(rs\spawns,s\slot)
+			EndIf
+			count=count+1
+		EndIf
+		Delete s
+	Next
+	If count>0 Then RepServerWriteSounds(rs,host,count)
+End Function
+
+Function RepServerWriteSounds(rs.TRepServer,host.TNetHost,count)
+	NetBufferClear(rs\buf)
+	NetWriteByte(rs\buf,REP_MSG_SOUNDS)
+	NetWriteInt(rs\buf,rs\world)
+	NetWriteShort(rs\buf,count)
+	NetWriteBytes(rs\buf,rs\spawns\bank,0,rs\spawns\length)
+	NetBroadcast(host,NET_CHANNEL_UNRELIABLE,rs\buf)
+	rs\bytesSent=rs\bytesSent+rs\buf\length*NetHostPeerCount(host)
+End Function
+
 ;"n entities, x KiB/s" since the last call, seconds is how long that was
 Function RepServerStats$(rs.TRepServer,seconds#)
 	Local text$=rs\index\count+" entities, "+Int(rs\bytesSent/1024.0/seconds#)+" KiB/s to the players"
@@ -430,12 +525,15 @@ Function RepClientCreate.TRepClient()
 	Local rc.TRepClient=New TRepClient
 	rc\index=RepIndexCreate()
 	rc\world=-1
+	rc\clock#=-1
+	rc\newUnits=CreateBank(4*64)
 	Return rc
 End Function
 
 Function RepClientFree(rc.TRepClient)
 	If rc=Null Then Return
 	RepIndexFree(rc\index)
+	FreeBank rc\newUnits
 	Delete rc
 End Function
 
@@ -445,6 +543,7 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 	Local kind=NetReadByte(buf)
 	Local world=NetReadInt(buf)
 	Local i,count,class,id,created,e.TRepEntity
+	Local health#,hunger#,thirst#,exhaustion#
 	Select kind
 		Case REP_MSG_WORLD
 			Local file$=NetReadString(buf)
@@ -453,9 +552,12 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 			rc\world=world
 			rc\file$=file$
 			rc\lastTick=0
+			rc\clock#=-1
+			rc\filled=0
+			rc\newUnitCount=0
 		Case REP_MSG_CHANGES
 			If world<>rc\world Then Return 1		;Of a world before this one
-			NetReadInt(buf)
+			Local changesTick=NetReadInt(buf)
 			count=NetReadShort(buf)
 			For i=1 To count
 				class=NetReadByte(buf)
@@ -464,11 +566,23 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 				If e=Null Or buf\overflow Then rc\broken=rc\broken+1:Return 0
 				e\typ=NetReadShort(buf)
 				NetReadByte(buf):NetReadInt(buf)		;Class and id again, as the pose has them
-				RepReadPose(buf,e)
-				e\health#=NetReadFloat(buf)
+				RepClientReadPose(buf,e,changesTick,created)
+				If created And class=CLASS_UNIT Then RepClientNoteNewUnit(rc,id)
+				health#=NetReadFloat(buf)
 				e\parentClass=NetReadByte(buf)
 				e\parentID=NetReadInt(buf)
 				e\count=NetReadInt(buf)
+				e\ani=NetReadShort(buf)
+				e\aniMode=NetReadByte(buf)
+				e\aniSpeed#=NetReadFloat(buf)
+				hunger#=NetReadFloat(buf)
+				thirst#=NetReadFloat(buf)
+				exhaustion#=NetReadFloat(buf)
+				If created=0 And (health#<>e\health# Or hunger#<>e\hunger# Or thirst#<>e\thirst# Or exhaustion#<>e\exhaustion#) Then e\statsChanged=1
+				e\health#=health#
+				e\hunger#=hunger#
+				e\thirst#=thirst#
+				e\exhaustion#=exhaustion#
 				rc\spawns=rc\spawns+1
 			Next
 			count=NetReadShort(buf)
@@ -479,25 +593,147 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 				rc\despawns=rc\despawns+1
 			Next
 			If buf\overflow Then rc\broken=rc\broken+1:Return 0
+			rc\filled=1
 		Case REP_MSG_SNAPSHOT
 			If world<>rc\world Then Return 1
 			Local tick=NetReadInt(buf)
 			;Unreliable: an older snapshot that comes late is dropped
 			If tick<rc\lastTick Then Return 1
+			If tick>rc\lastTick Then rc\lastTickUs=Microseconds()
 			rc\lastTick=tick
 			count=NetReadShort(buf)
 			For i=1 To count
 				class=NetReadByte(buf)
 				id=NetReadInt(buf)
 				;An entity the changes didn't bring yet: its spawn has the pose
-				RepReadPose(buf,RepIndexGet(rc\index,class,id))
+				RepClientReadPose(buf,RepIndexGet(rc\index,class,id),tick,0)
 				rc\poses=rc\poses+1
+			Next
+			If buf\overflow Then rc\broken=rc\broken+1:Return 0
+		Case REP_MSG_SOUNDS
+			If world<>rc\world Then Return 1
+			count=NetReadShort(buf)
+			Local rs.TRepSound,soundKind,unitID,path$,volume#
+			For i=1 To count
+				soundKind=NetReadByte(buf)
+				unitID=NetReadInt(buf)
+				path$=NetReadString(buf)
+				volume#=NetReadFloat(buf)
+				If buf\overflow Then rc\broken=rc\broken+1:Return 0
+				rs=New TRepSound
+				rs\kind=soundKind
+				rs\unitID=unitID
+				rs\sound=SoundByName(path$)
+				rs\volume#=volume#
+				If soundKind=SIM_SOUND_POINT Then
+					rs\x#=NetReadFloat(buf)
+					rs\y#=NetReadFloat(buf)
+					rs\z#=NetReadFloat(buf)
+				Else
+					rs\slot=NetReadByte(buf)
+				EndIf
+				If rs\sound=0 Then Delete rs
 			Next
 			If buf\overflow Then rc\broken=rc\broken+1:Return 0
 		Default
 			Return 0
 	End Select
 	Return 1
+End Function
+
+;Notes a unit that came, for the game to make it if it has none (server_mirror.bb)
+Function RepClientNoteNewUnit(rc.TRepClient,id)
+	If 4*rc\newUnitCount+4>BankSize(rc\newUnits) Then ResizeBank rc\newUnits,BankSize(rc\newUnits)*2
+	PokeInt rc\newUnits,4*rc\newUnitCount,id
+	rc\newUnitCount=rc\newUnitCount+1
+End Function
+
+;Forgets the sounds from the server the game didn't play
+Function RepClientDropSounds()
+	Local rs.TRepSound
+	For rs=Each TRepSound
+		Delete rs
+	Next
+End Function
+
+;Reads a pose of tick into e (Null: drops it). The pose e had becomes the one before, which it moves from (spawned: it
+;has none before, it stands there).
+Function RepClientReadPose(buf.TNetBuffer,e.TRepEntity,tick,spawned)
+	If e<>Null And spawned=0 Then
+		e\prevX#=ChunkToWorld(e\chunkX,e\relX#)
+		e\prevY#=ChunkToWorld(e\chunkY,e\relY#)
+		e\prevZ#=ChunkToWorld(e\chunkZ,e\relZ#)
+		e\prevPitch#=e\pitch#
+		e\prevYaw#=e\yaw#
+		e\prevRoll#=e\roll#
+		;Poses only come when an entity moved: until a snapshot before this one it stood at the pose before
+		e\prevTick=e\tick
+		If e\prevTick<tick-REP_SNAPSHOT_TICKS Then e\prevTick=tick-REP_SNAPSHOT_TICKS
+	EndIf
+	RepReadPose(buf,e)
+	If e=Null Then Return
+	e\tick=tick
+	If spawned Then
+		e\prevX#=ChunkToWorld(e\chunkX,e\relX#)
+		e\prevY#=ChunkToWorld(e\chunkY,e\relY#)
+		e\prevZ#=ChunkToWorld(e\chunkZ,e\relZ#)
+		e\prevPitch#=e\pitch#
+		e\prevYaw#=e\yaw#
+		e\prevRoll#=e\roll#
+		e\prevTick=tick
+	EndIf
+End Function
+
+;Once per frame: moves the clock of the mirror on, REP_INTERP_TICKS behind the newest snapshot. It runs at the rate of
+;the ticks and follows the snapshots slowly, so that their jitter doesn't show.
+Function RepClientClock(rc.TRepClient)
+	If rc\lastTick<=0 Then Return
+	Local now:UInt64=Microseconds()
+	Local usPerTick#=1000000.0/SIM_TICK_RATE
+	Local target#=rc\lastTick+(now-rc\lastTickUs)/usPerTick#-REP_INTERP_TICKS#
+	If rc\clock#<0 Or Abs(target#-rc\clock#)>REP_CLOCK_SNAP# Then
+		rc\clock#=target#
+	Else
+		rc\clock#=rc\clock#+(now-rc\clockUs)/usPerTick#
+		rc\clock#=rc\clock#+(target#-rc\clock#)*REP_CLOCK_FOLLOW#
+	EndIf
+	rc\clockUs=now
+End Function
+
+;Where the game shows an entity of the mirror at its clock: between its pose before and its pose. False when the mirror
+;doesn't have it.
+Function RepClientPose(rc.TRepClient,class,id,Out x#,Out y#,Out z#,Out pitch#,Out yaw#,Out roll#)
+	Local e.TRepEntity=RepIndexGet(rc\index,class,id)
+	If e=Null Then
+		x#=0:y#=0:z#=0:pitch#=0:yaw#=0:roll#=0
+		Return False
+	EndIf
+	x#=ChunkToWorld(e\chunkX,e\relX#)
+	y#=ChunkToWorld(e\chunkY,e\relY#)
+	z#=ChunkToWorld(e\chunkZ,e\relZ#)
+	pitch#=e\pitch#:yaw#=e\yaw#:roll#=e\roll#
+	If e\tick<=e\prevTick Or rc\clock#>=e\tick Then Return True
+	Local t#=(rc\clock#-e\prevTick)/Float(e\tick-e\prevTick)
+	If t#<0 Then t#=0
+	x#=e\prevX#+(x#-e\prevX#)*t#
+	y#=e\prevY#+(y#-e\prevY#)*t#
+	z#=e\prevZ#+(z#-e\prevZ#)*t#
+	pitch#=RepAngleLerp#(e\prevPitch#,pitch#,t#)
+	yaw#=RepAngleLerp#(e\prevYaw#,yaw#,t#)
+	roll#=RepAngleLerp#(e\prevRoll#,roll#,t#)
+	Return True
+End Function
+
+;From angle a to b by t (0 to 1), the short way round
+Function RepAngleLerp#(a#,b#,t#)
+	Local d#=b#-a#
+	While d#>180
+		d#=d#-360
+	Wend
+	While d#<-180
+		d#=d#+360
+	Wend
+	Return a#+d#*t#
 End Function
 
 ;Where the mirror has an entity, in world floats. False when it doesn't have it.

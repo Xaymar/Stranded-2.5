@@ -111,6 +111,8 @@ Function AIIni(setupcenter=1)
 	If tcUnit\health<=0 Then
 		tcUnit\freeze=0
 		tcUnit\ani=dUnitAniDie(tcUnit\typ,1)
+		tcUnit\aniMode=3
+		tcUnit\aniSpeed#=dUnitAniDie(tcUnit\typ,0)
 		Animate tcUnit\mh,3,dUnitAniDie(tcUnit\typ,0),dUnitAniDie(tcUnit\typ,1)
 		tcUnit\healthMax#=0.
 		EntityType tcUnit\h,0

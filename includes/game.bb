@@ -22,13 +22,26 @@ Function Game()
 		EndIf
 	EndIf
 	
+	;Units follow the server once its world is the game's (server_mirror.bb)
+	unitsFollowServer=ServerMirrorReady(serverProcess,sessionWorldSerial)
+	
 	;Simulation: the fixed 60 Hz ticks that are due (sim_clock.bb), f# is one tick in each of them
 	SimClockBeginTicks()
 	Local tick:Int
 	For tick=1 To simClock\frameTicks
+		;The server runs the same command for the local player (player_net.bb)
+		If serverProcess\connected Then PlayerNetCapture(serverProcess\commands,localPlayer)
 		GameSimTick()
 	Next
 	SimClockEndTicks()
+	
+	;Units that follow the server take its pose and animation
+	If unitsFollowServer Then
+		ServerMirrorSpawnUnits(serverProcess)
+		ServerMirrorUnits(serverProcess)
+		ServerMirrorSounds(serverProcess)
+		ServerMirrorStats(serverProcess)
+	EndIf
 	
 	;Saves and map loads that scripts asked for in the ticks
 	GameRunSaveRequests()

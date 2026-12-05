@@ -18,8 +18,9 @@
 ;
 ;Once the server is ready, the game connects to it as a player over UDP (net.bb) with the session token, and tells it
 ;which world to load (load <file>) whenever the game loads one: a map, a save, or the random map it saved to the cache.
-;The server sends its world over the connection, and the game keeps it in a mirror (replication.bb). The game still
-;simulates its own copy for now; with -debug it shows every 10 seconds how the two compare.
+;The server sends its world over the connection, and the game keeps it in a mirror (replication.bb). The game sends the
+;command of the local player of every tick, which the server runs for the player of its slot (player_net.bb). The game
+;still simulates its own copy for now; with -debug it shows every 10 seconds how the two compare.
 
 Include "<process.bb>"
 
@@ -51,6 +52,7 @@ Type TServerProcess
 	Field worldSentSerial				;sessionWorldSerial of the world last sent to the server, -1 for none
 	Field rep.TRepClient				;The server's world as it came over the connection, Null while not connected
 	Field repReportUs:UInt64			;Microseconds() of the next comparison in the console (-debug)
+	Field commands.TPlayerNetOutput		;Commands of the local player to send, Null while not connected
 End Type
 
 Const SERVER_REP_REPORT_US=10000000		;Compare the mirror with the game's world every 10 seconds (-debug)
@@ -220,6 +222,7 @@ Function ServerConnect(sp.TServerProcess)
 	sp\connected=0
 	sp\rep=RepClientCreate()
 	sp\repReportUs=Microseconds()+SERVER_REP_REPORT_US
+	sp\commands=PlayerNetOutputCreate()
 End Function
 
 ;Leaves the server (it is told) and closes the connection
@@ -231,11 +234,17 @@ Function ServerDisconnect(sp.TServerProcess)
 	sp\connected=0
 	RepClientFree(sp\rep)
 	sp\rep=Null
+	PlayerNetOutputFree(sp\commands)
+	sp\commands=Null
 End Function
 
 ;Once per frame: what came from the server over the network: the connection and the world (replication.bb)
 Function ServerConnectionUpdate(sp.TServerProcess)
 	If sp\net=Null Then Return
+	;Sounds of the frame before that the game didn't play (server_mirror.bb)
+	RepClientDropSounds()
+	;The commands of the ticks of this frame (player_net.bb), sent with this update
+	If sp\connected Then PlayerNetSend(sp\commands,sp\connection,sp\rep\world)
 	NetHostUpdate(sp\net)
 	Local ev.TNetEvent
 	Repeat
@@ -255,11 +264,21 @@ Function ServerConnectionUpdate(sp.TServerProcess)
 				EndIf
 		End Select
 	Forever
+	RepClientClock(sp\rep)
 	If sp\debug And sp\connected And Microseconds()>=sp\repReportUs Then
 		sp\repReportUs=Microseconds()+SERVER_REP_REPORT_US
 		ConAdd("SERVER: World "+RepClientStats(sp\rep))
 		ConAdd("SERVER: Found in the game: "+RepClientCompare(sp\rep))
 	EndIf
+End Function
+
+;The game is connected and its mirror holds the world of worldSerial (sessionWorldSerial), the one the game loaded,
+;with every entity of it
+Function ServerMirrorReady(sp.TServerProcess,worldSerial)
+	If sp\connected=0 Then Return False
+	If sp\rep=Null Then Return False
+	If sp\rep\filled=0 Then Return False
+	Return sp\rep\world=worldSerial
 End Function
 
 ;Once per frame: reads the server's lines, notices its end and the timeouts
@@ -293,6 +312,8 @@ Function ServerProcessSendWorld(sp.TServerProcess,worldFile$,worldSerial)
 	If sp\worldSentSerial=worldSerial Then Return
 	sp\worldSentSerial=worldSerial
 	If worldFile$="" Then Return
+	;The server's world gets the same serial number, so that the game knows when the mirror is of this world
+	WriteLine sp\controlIn,SERVER_MSG_SERIAL$+" "+worldSerial
 	WriteLine sp\controlIn,SERVER_MSG_LOAD$+" "+worldFile$
 End Function
 

@@ -55,6 +55,7 @@ Global blackframe							;Blackframe (countdown)
 
 Global setDebug							;Debug Mode
 Global setServer=0						;-server: run as the server of a session (server_main.bb)
+Global unitsFollowServer=0				;This frame units follow the server (server_mirror.bb): their AI doesn't run in the game
 Global setServerListenPort=0					;-port: UDP port of the server, 0 lets the system pick one
 Global setWorldGen=0						;-worldgen: generate a world headless and end (worldgen_main.bb)
 Global setWorldGenSeed=0					;Its seed, 0 picks one
@@ -682,6 +683,7 @@ Type TPlayer
 	Field procStart							;Game time the process started
 	Field procChild							;Process Child (the object of a build place)
 	Field sleeping							;Went to sleep, waits for the other players (game_functions.bb)
+	Field netInput.TPlayerNetInput			;Server: commands that came over its connection (player_net.bb), Null when none
 End Type
 
 ;The player of this game. Code of the screen, input and sound uses it; the simulation will take a player as a parameter
@@ -817,6 +819,8 @@ Type TUnit
 	Field phyFally#						;Fall Y
 	
 	Field ani								;Current Animation
+	Field aniMode							;Its Animate mode (0 stopped)
+	Field aniSpeed#							;Its speed
 	
 	Field states							;Unit got states influencing its behaviour? (0/1)
 	
