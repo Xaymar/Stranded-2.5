@@ -36,7 +36,7 @@ End Function
 
 
 ;### Run the movement command of player for one tick: hunger, thirst and exhaustion damage, looking, walking,
-;swimming, diving and jumping. Driving stays in the vehicle input (game_input_vehicles.bb) for now.
+;swimming, diving and jumping. Driving runs from the same command in PlayerSimDrive (player_drive.bb).
 Function PlayerSimMove(player.TPlayer)
 	tcUnit.TUnit=player\unit
 	If Handle(tcUnit)=0 Then Return

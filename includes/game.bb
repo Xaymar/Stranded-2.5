@@ -120,6 +120,7 @@ Function GameSimTick()
 	If mMenu=0 Then
 		For player=Each TPlayer
 			PlayerSimMove(player)
+			PlayerSimDriveCommand(player)
 			PlayerSimActions(player)
 		Next
 	EndIf
@@ -163,5 +164,12 @@ Function GameSimTick()
 	UpUpdate()
 	If gUnpaused Then
 		ProUpdate()
+	EndIf
+	
+	;Players driving sit on their vehicles (player_drive.bb)
+	If mMenu=0 Then
+		For player=Each TPlayer
+			PlayerSeat(player)
+		Next
 	EndIf
 End Function

@@ -420,20 +420,21 @@ Global pcGt								;Process Timer
 
 ;############################################ VEHICLE
 
-Global vSpeed#								;Vehicle current Speed
-
-Global vTopspeed#							;Vehicle Topspeed
-Global vTurnspeed#							;Vehicle Turnspeed
-Global vAcceleration#						;Vehicle Acceleration
-Global vFriction#							;Vehicle Friction
-Global vSteering							;Vehicle Steering
+;What a player drives: its state and the data of the vehicle (player_drive.bb)
+Type TVehicleControl
+	Field speed#							;Vehicle current Speed
+	Field steer								;Steerposition
+	Field top#								;Vehicle Topspeed
+	Field turn#								;Vehicle Turnspeed
+	Field acceleration#						;Vehicle Acceleration
+	Field friction#							;Vehicle Friction
+	Field steering							;Vehicle Steering
 											;0 - normal, not speed based
 											;1 - based on speed (no speed, no steering)
 											;2 - relativ to speed (no speed, slow steering)
-Global vMaxdepth							;Vehicle Max. Depth
-Global vFlyspeed#							;Vehicle Speed req. for inc. height
-
-Global vSteerpos							;Steerposition
+	Field maxDepth							;Vehicle Max. Depth
+	Field flySpeed#							;Vehicle Speed req. for inc. height
+End Type
 
 
 
@@ -679,11 +680,13 @@ Type TPlayer
 	Field cmdHits							;Action command: PLAYER_ACT_* keys hit since the last tick (player_actions.bb)
 	Field cmdWeapon							;Action command: item type to take in hand with PLAYER_ACT_WEAPON, -1 hands
 	Field eye								;Pivot at the eyes of its unit, turned where it looks: actions aim from it
+	Field vehicle.TVehicleControl			;What it drives (player_drive.bb)
 End Type
 
 ;The player of this game. Code of the screen, input and sound uses it; the simulation will take a player as a parameter
 ;instead (co-op plan, item 0.3), so that the server runs every player the same way.
 Global localPlayer.TPlayer=New TPlayer
+localPlayer\vehicle=New TVehicleControl
 
 Dim gObjectlist.TObject(0)					;Active Object List
 Global gObjectlistc						;Active Object List Count

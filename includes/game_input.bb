@@ -46,17 +46,8 @@ Function GameInputNormal()
 				;Onliy when not frozen
 				If tcUnit\freeze=0 Then
 					
-					;Drive
-					If localPlayer\drive>0 Then
-						
-						GameInputVehicles()
-						
-					;Walk
-					Else
-					
-						;Movement: a command the tick runs (player_move.bb)
-						localPlayer\cmdKeys=PlayerInputMoveKeys()
-					EndIf
+					;Movement (walking or driving): a command the tick runs (player_move.bb, player_drive.bb)
+					localPlayer\cmdKeys=PlayerInputMoveKeys()
 						
 					;Use, Weapons, Attack: a command the tick runs (player_actions.bb)
 					PlayerInputActions(localPlayer)

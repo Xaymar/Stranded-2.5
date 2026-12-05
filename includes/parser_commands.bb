@@ -1086,7 +1086,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				;Rotate Cam to View of Vehicle
 				RotateEntity cam,EntityPitch(cam),EntityYaw(tcUnit\h),EntityRoll(cam)
 				;Get Vehicle Stuff
-				GameInputVehicledata(tcUnit\typ)
+				PlayerDriveStart(localPlayer,tcUnit\typ)
 				;Set Mode
 				tcUnit\aiMode=0
 				tcUnit\aiDuration=5000

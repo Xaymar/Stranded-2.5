@@ -93,72 +93,21 @@ Function GameSetcam()
 				h=localPlayer\unit\h
 				typ=localPlayer\unit\typ
 				HideEntity localPlayer\unit\mh
-				;Drive
-				If localPlayer\drive>0 Then
-					;Player Still Living?
-					If localPlayer\unit\health#>0. Then
-						;Unit exists?
-						If ConUnit(localPlayer\drive) Then
-							;Unit "living"?
-							If tcUnit\healthMax#>0. Then
-								HideEntity h
-								PositionEntity h,EntityX(tcUnit\h),EntityY(tcUnit\h)+dUnitDriveoffset#(tcUnit\typ),EntityZ(tcUnit\h)
-								ShowEntity h
-								PositionEntity cam,EntityX(h),EntityY(h)+dUnitEyes#(typ),EntityZ(h)
-								PositionEntity camxz,EntityX(cam),0,EntityZ(cam)
-								;Reset AI Timer (Avoid AI Movement)
-								tcUnit\aiMode=0
-								tcUnit\aiDuration=5000
-								tcUnit\aiTimer=gt
-								;Reset Center
-								If Sqr((EntityX(tcUnit\h)-tcUnit\aiCx#)^2+(EntityZ(tcUnit\h)-tcUnit\aiCz#)^2)>200 Then
-									tcUnit\aiCx#=EntityX(tcUnit\h)
-									tcUnit\aiCz#=EntityZ(tcUnit\h)
-								EndIf
-							;"Dead" Unit, stop driving!
-							Else
-								localPlayer\drive=0
-								PositionEntity cam,EntityX(h),EntityY(h)+dUnitEyes#(typ),EntityZ(h)
-								PositionEntity camxz,EntityX(cam),0,EntityZ(cam)
-								Return 1
-							EndIf
-						;Stop Driving when driven unit does not exist
-						Else
-							localPlayer\drive=0
-							PositionEntity cam,EntityX(h),EntityY(h)+dUnitEyes#(typ),EntityZ(h)
-							PositionEntity camxz,EntityX(cam),0,EntityZ(cam)
-							Return 1
-						EndIf
-					;Stop Driving when killed!
-					Else
-						localPlayer\drive=0
-						PositionEntity cam,EntityX(h),EntityY(cam),EntityZ(h)
-						TranslateEntity cam,0,-(1.5*f#),0
-						y#=ETery(EntityX(cam),EntityZ(cam))
-						If EntityY(cam)<(y#+8) Then
-							PositionEntity cam,EntityX(cam),y#+8,EntityZ(cam)
-						EndIf
-						PositionEntity camxz,EntityX(cam),0,EntityZ(cam)
-						Return 1
-					EndIf				
-				;Normal
+				;Living (driving: PlayerSeat put the unit on the vehicle in the tick)
+				If localPlayer\unit\health#>0. Then
+					PositionEntity cam,EntityX(h),EntityY(h)+dUnitEyes#(typ),EntityZ(h)
+					PositionEntity camxz,EntityX(cam),0,EntityZ(cam)
+					Return 1
+				;Dead
 				Else
-					;Living
-					If localPlayer\unit\health#>0. Then
-						PositionEntity cam,EntityX(h),EntityY(h)+dUnitEyes#(typ),EntityZ(h)
-						PositionEntity camxz,EntityX(cam),0,EntityZ(cam)
-						Return 1
-					;Dead
-					Else
-						PositionEntity cam,EntityX(h),EntityY(cam),EntityZ(h)
-						TranslateEntity cam,0,-(1.5*f#),0
-						y#=ETery(EntityX(cam),EntityZ(cam))
-						If EntityY(cam)<(y#+8) Then
-							PositionEntity cam,EntityX(cam),y#+8,EntityZ(cam)
-						EndIf
-						PositionEntity camxz,EntityX(cam),0,EntityZ(cam)
-						Return 1
+					PositionEntity cam,EntityX(h),EntityY(cam),EntityZ(h)
+					TranslateEntity cam,0,-(1.5*f#),0
+					y#=ETery(EntityX(cam),EntityZ(cam))
+					If EntityY(cam)<(y#+8) Then
+						PositionEntity cam,EntityX(cam),y#+8,EntityZ(cam)
 					EndIf
+					PositionEntity camxz,EntityX(cam),0,EntityZ(cam)
+					Return 1
 				EndIf
 			EndIf
 			Return 0	
