@@ -533,6 +533,12 @@ Function LoadMap(path$,pw$)
 	
 	;Regions (positions and parents of items are set after creation)
 	RegionsRefreshAll()
+	
+	;The server of the session loads the same world (server_process.bb)
+	If mSection=SECTION_GAME_SP Then
+		sessionWorldFile$=path$
+		sessionWorldSerial=sessionWorldSerial+1
+	EndIf
 
 	;Parse Scripts
 	tmpLoading=0

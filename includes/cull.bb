@@ -148,6 +148,15 @@ Function Cull()
 	;Parse Scripts
 	ParseAll()
 	
+	;The server (-server) leaves saving and changing the map to the game for now: the game sends it the world it loads.
+	;Saves move to the server with co-op plan item 1.5.
+	If inQuicksave>0 And setServer Then
+		For tInQuicksave.TInQuicksave=Each TInQuicksave
+			Delete tInQuicksave
+		Next
+		inQuicksave=0
+	EndIf
+
 	;Perform Quicksave/Quickload/Autosave/Autoload
 	If inQuicksave>0 Then
 		For tInQuicksave.TInQuicksave=Each TInQuicksave
