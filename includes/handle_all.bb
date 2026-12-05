@@ -553,11 +553,12 @@ Function HaSetpos(setph,classint,id,setpx$,setpy$,setpz$)
 	RegionRefreshByID(classint,id)
 	;Player Teleport Bug FIX
 	If classint=CLASS_UNIT Then
-		If id=localPlayer\unitID Then
-			inTpforce=3
-			inTp#(0)=Float(setpx$)
-			inTp#(1)=Float(setpy$)
-			inTp#(2)=Float(setpz$)
+		Local player.TPlayer=PlayerByUnit(id)
+		If player<>Null Then
+			player\tpForce=3
+			player\tpX#=Float(setpx$)
+			player\tpY#=Float(setpy$)
+			player\tpZ#=Float(setpz$)
 		EndIf
 	EndIf
 End Function

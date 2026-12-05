@@ -121,23 +121,24 @@ Function GameSimTick()
 		setDebugRtUpdateworld$=(MilliSecs()-ct)+" ms Update"
 	EndIf
 	
-	;Player Collision
-	If mMenu=0 Then
-		If localPlayer\drive=0 Then
-			If Handle(localPlayer\unit) Then
-				tcUnit.TUnit=localPlayer\unit
-				ColPlayer()
+	;Player Collision and Teleport, for every player
+	Local player.TPlayer
+	For player=Each TPlayer
+		If mMenu=0 Then
+			If player\drive=0 Then
+				If Handle(player\unit) Then
+					tcUnit.TUnit=player\unit
+					ColPlayer()
+				EndIf
 			EndIf
 		EndIf
-	EndIf
-	
-	;Teleport
-	If inTpforce>0 Then
-		inTpforce=inTpforce-1
-		If Handle(localPlayer\unit) Then
-			PositionEntity localPlayer\unit\h,inTp#(0),inTp#(1),inTp#(2)
+		If player\tpForce>0 Then
+			player\tpForce=player\tpForce-1
+			If Handle(player\unit) Then
+				PositionEntity player\unit\h,player\tpX#,player\tpY#,player\tpZ#
+			EndIf
 		EndIf
-	EndIf
+	Next
 	
 	;Update Objects / Units / Infos / Timer / Parse Scripts
 	Cull()

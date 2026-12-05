@@ -281,7 +281,7 @@ Function EClear()
 	inLastjump=0
 	
 	;Teleport
-	inTpforce=0
+	localPlayer\tpForce=0
 	
 	;Editor
 	inFraph=0

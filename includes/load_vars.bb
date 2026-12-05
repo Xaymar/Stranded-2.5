@@ -353,8 +353,6 @@ Dim inSiimgMask(39)						;Script Image Masked?
 Dim inSiimgX(39)							;Script Image X
 Dim inSiimgY(39)							;Script Image Y
 
-Global inTpforce							;Player Teleport Force
-Dim inTp#(2)								;Player Teleport Debug
 
 Global inSticktoslide=0					;Move Mouse to Scrollbar
 Global inSticktoslidex						;Move to X
@@ -673,6 +671,8 @@ Type TPlayer
 	Field dive								;Under water
 	Field swim								;Swimming
 	Field drive								;ID of the unit (vehicle) it drives, 0 when it drives nothing
+	Field tpForce							;Ticks its unit is still put at the teleport target (teleport bug fix)
+	Field tpX#,tpY#,tpZ#					;Teleport target
 End Type
 
 ;The player of this game. Code of the screen, input and sound uses it; the simulation will take a player as a parameter
