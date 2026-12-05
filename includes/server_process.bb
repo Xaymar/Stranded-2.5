@@ -241,6 +241,8 @@ End Function
 ;Once per frame: what came from the server over the network: the connection and the world (replication.bb)
 Function ServerConnectionUpdate(sp.TServerProcess)
 	If sp\net=Null Then Return
+	;Sounds of the frame before that the game didn't play (server_mirror.bb)
+	RepClientDropSounds()
 	;The commands of the ticks of this frame (player_net.bb), sent with this update
 	If sp\connected Then PlayerNetSend(sp\commands,sp\connection,sp\rep\world)
 	NetHostUpdate(sp\net)

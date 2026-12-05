@@ -82,7 +82,9 @@ Function Cull()
 					unitMoves=1
 					If unitsFollowServer Then unitMoves=1-UnitFollowsServer(tcUnit)
 					If unitMoves Then
+						simSoundUnit=tcUnit\id
 						UpdateUnit()
+						simSoundUnit=0
 						If cursor\unit<>Null Then RegionRefreshUnit(cursor\unit)
 					EndIf
 				EndIf

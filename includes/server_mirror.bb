@@ -9,7 +9,7 @@
 ;doesn't have any more goes in the game too.
 ;
 ;The game still simulates everything else (items, objects, damage, deaths, scripts) itself for now; the switch goes once
-;they follow the server as well. Sounds of the units come from the server's AI, which plays none yet.
+;they follow the server as well. The sounds of their AI come from the server (ServerMirrorSounds).
 
 ;A unit of the game follows the server: alive, not played or driven by a player of the game, not a vehicle
 Function UnitFollowsServer(u.TUnit)
@@ -51,4 +51,33 @@ Function ServerMirrorUnits(sp.TServerProcess)
 		EndIf
 		u=nextU
 	Wend
+End Function
+
+;Once per frame after ServerMirrorUnits: the sounds the server's AI made for units that follow the server play here.
+;The rest the game made itself.
+Function ServerMirrorSounds(sp.TServerProcess)
+	Local rs.TRepSound,u.TUnit,mySlot=0
+	If sp\connection<>Null Then mySlot=sp\connection\remoteIndex
+	For rs=Each TRepSound
+		u=UnitByID(rs\unitID)
+		If u<>Null Then
+			If UnitFollowsServer(u) Then
+				If rs\kind=SIM_SOUND_POINT Then
+					SimSoundPoint(rs\x#,rs\y#,rs\z#,rs\sound,rs\volume#)
+				ElseIf rs\slot=mySlot Then
+					SimSoundPlayer(rs\sound,rs\volume#,rs\slot)
+				EndIf
+			EndIf
+		EndIf
+		Delete rs
+	Next
+End Function
+
+;The unit with an id, Null when there is none
+Function UnitByID.TUnit(id)
+	Local u.TUnit
+	For u=Each TUnit
+		If u\id=id Then Return u
+	Next
+	Return Null
 End Function

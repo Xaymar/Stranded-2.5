@@ -15,6 +15,10 @@
 ;									Short despawns, despawns * (Byte class, Int id)
 ;	REP_MSG_SNAPSHOT	unreliable	Int world, Int tick,			Where entities moved, 20 times per second; every
 ;									Short count, count * pose			message stands alone (at most one fragment)
+;	REP_MSG_SOUNDS		unreliable	Int world, Short count,			Sounds the AI of units made (sim_sounds.bb), after
+;									count * sound						every tick that made some
+;
+;sound:	Byte kind, Int unitID, String file, Float volume, then Float x, y, z (SIM_SOUND_POINT) or Byte slot (SIM_SOUND_PLAYER)
 ;
 ;entity:	Byte class, Int id, Short typ, pose, Float health, Byte parentClass, Int parentID, Int count (items),
 ;			Short ani, Byte aniMode, Float aniSpeed (units: the animation playing, as AniUnit started it)
@@ -29,6 +33,7 @@
 Const REP_MSG_WORLD=1
 Const REP_MSG_CHANGES=2
 Const REP_MSG_SNAPSHOT=3
+Const REP_MSG_SOUNDS=4
 
 Const REP_SNAPSHOT_TICKS=3				;Every 3rd tick: 20 snapshots per second at the 60 Hz tick
 Const REP_POSE_SIZE=35					;Bytes of a pose
@@ -75,6 +80,16 @@ Type TRepServer
 	Field despawns.TNetBuffer
 	Field spawnCount,despawnCount
 	Field bytesSent						;Since the last call of RepServerStats
+End Type
+
+;A sound from the server the game didn't play yet (server_mirror.bb)
+Type TRepSound
+	Field kind							;SIM_SOUND_*
+	Field unitID						;Unit whose AI made it
+	Field sound							;The game's sound of that file
+	Field volume#
+	Field x#,y#,z#
+	Field slot
 End Type
 
 ;The game's side: the mirror of the server's world
@@ -445,6 +460,47 @@ Function RepServerSendSnapshot(rs.TRepServer,host.TNetHost,tick,count)
 	rs\bytesSent=rs\bytesSent+rs\buf\length*NetHostPeerCount(host)
 End Function
 
+;After every tick: the sounds the AI of units made in it go to everyone, and the queue is emptied
+Function RepServerSendSounds(rs.TRepServer,host.TNetHost)
+	Local s.TSimSound,count=0,path$
+	For s=Each TSimSound
+		path$=SoundNameOf(s\sound)
+		If rs\active And path$<>"" Then
+			If count=0 Then
+				NetBufferClear(rs\spawns)
+			ElseIf rs\spawns\length+Len(path$)+30>REP_SNAPSHOT_MAX Then
+				RepServerWriteSounds(rs,host,count)
+				count=0
+				NetBufferClear(rs\spawns)
+			EndIf
+			NetWriteByte(rs\spawns,s\kind)
+			NetWriteInt(rs\spawns,s\unitID)
+			NetWriteString(rs\spawns,path$)
+			NetWriteFloat(rs\spawns,s\volume#)
+			If s\kind=SIM_SOUND_POINT Then
+				NetWriteFloat(rs\spawns,s\x#)
+				NetWriteFloat(rs\spawns,s\y#)
+				NetWriteFloat(rs\spawns,s\z#)
+			Else
+				NetWriteByte(rs\spawns,s\slot)
+			EndIf
+			count=count+1
+		EndIf
+		Delete s
+	Next
+	If count>0 Then RepServerWriteSounds(rs,host,count)
+End Function
+
+Function RepServerWriteSounds(rs.TRepServer,host.TNetHost,count)
+	NetBufferClear(rs\buf)
+	NetWriteByte(rs\buf,REP_MSG_SOUNDS)
+	NetWriteInt(rs\buf,rs\world)
+	NetWriteShort(rs\buf,count)
+	NetWriteBytes(rs\buf,rs\spawns\bank,0,rs\spawns\length)
+	NetBroadcast(host,NET_CHANNEL_UNRELIABLE,rs\buf)
+	rs\bytesSent=rs\bytesSent+rs\buf\length*NetHostPeerCount(host)
+End Function
+
 ;"n entities, x KiB/s" since the last call, seconds is how long that was
 Function RepServerStats$(rs.TRepServer,seconds#)
 	Local text$=rs\index\count+" entities, "+Int(rs\bytesSent/1024.0/seconds#)+" KiB/s to the players"
@@ -530,10 +586,43 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 				rc\poses=rc\poses+1
 			Next
 			If buf\overflow Then rc\broken=rc\broken+1:Return 0
+		Case REP_MSG_SOUNDS
+			If world<>rc\world Then Return 1
+			count=NetReadShort(buf)
+			Local rs.TRepSound,soundKind,unitID,path$,volume#
+			For i=1 To count
+				soundKind=NetReadByte(buf)
+				unitID=NetReadInt(buf)
+				path$=NetReadString(buf)
+				volume#=NetReadFloat(buf)
+				If buf\overflow Then rc\broken=rc\broken+1:Return 0
+				rs=New TRepSound
+				rs\kind=soundKind
+				rs\unitID=unitID
+				rs\sound=SoundByName(path$)
+				rs\volume#=volume#
+				If soundKind=SIM_SOUND_POINT Then
+					rs\x#=NetReadFloat(buf)
+					rs\y#=NetReadFloat(buf)
+					rs\z#=NetReadFloat(buf)
+				Else
+					rs\slot=NetReadByte(buf)
+				EndIf
+				If rs\sound=0 Then Delete rs
+			Next
+			If buf\overflow Then rc\broken=rc\broken+1:Return 0
 		Default
 			Return 0
 	End Select
 	Return 1
+End Function
+
+;Forgets the sounds from the server the game didn't play
+Function RepClientDropSounds()
+	Local rs.TRepSound
+	For rs=Each TRepSound
+		Delete rs
+	Next
 End Function
 
 ;Reads a pose of tick into e (Null: drops it). The pose e had becomes the one before, which it moves from (spawned: it

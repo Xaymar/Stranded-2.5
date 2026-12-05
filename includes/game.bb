@@ -37,7 +37,10 @@ Function Game()
 	SimClockEndTicks()
 	
 	;Units that follow the server take its pose and animation
-	If unitsFollowServer Then ServerMirrorUnits(serverProcess)
+	If unitsFollowServer Then
+		ServerMirrorUnits(serverProcess)
+		ServerMirrorSounds(serverProcess)
+	EndIf
 	
 	;Saves and map loads that scripts asked for in the ticks
 	GameRunSaveRequests()

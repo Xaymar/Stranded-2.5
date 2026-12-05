@@ -185,6 +185,7 @@ Function ServerTickWorld(sv.TServerMain)
 		GameSimTick()
 		sv\worldTicks=sv\worldTicks+1
 		RepServerUpdate(sv\rep,sv\net,Int(sv\worldTicks))
+		RepServerSendSounds(sv\rep,sv\net)
 		tookUs=Microseconds()-startUs
 		sv\statsTicks=sv\statsTicks+1
 		sv\statsUs=sv\statsUs+tookUs

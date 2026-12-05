@@ -66,7 +66,7 @@ End Function
 ;everybody else hears it from its unit (sim_sounds.bb)
 Function PlayerSound(player.TPlayer,sound,volume#=1.)
 	If player=localPlayer Then
-		SimSoundPlayer(sound,volume#)
+		SimSoundPlayer(sound,volume#,player\slot)
 	ElseIf player\unit<>Null Then
 		SimSoundAt(sound,player\unit\h,volume#)
 	EndIf
