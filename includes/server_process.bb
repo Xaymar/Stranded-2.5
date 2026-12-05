@@ -270,10 +270,12 @@ Function ServerConnectionUpdate(sp.TServerProcess)
 	EndIf
 End Function
 
-;The game is connected and its mirror holds the world of worldSerial (sessionWorldSerial), the one the game loaded
+;The game is connected and its mirror holds the world of worldSerial (sessionWorldSerial), the one the game loaded,
+;with every entity of it
 Function ServerMirrorReady(sp.TServerProcess,worldSerial)
 	If sp\connected=0 Then Return False
 	If sp\rep=Null Then Return False
+	If sp\rep\filled=0 Then Return False
 	Return sp\rep\world=worldSerial
 End Function
 

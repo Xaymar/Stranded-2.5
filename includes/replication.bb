@@ -88,6 +88,7 @@ Type TRepClient
 	Field clockUs:UInt64				;Microseconds() of the last RepClientClock
 	Field spawns,despawns,poses			;Received since the last call of RepClientStats
 	Field broken						;Messages that could not be read
+	Field filled						;The changes of the world came: the mirror has every entity
 End Type
 
 ;############################################ INDEX
@@ -482,6 +483,7 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 			rc\file$=file$
 			rc\lastTick=0
 			rc\clock#=-1
+			rc\filled=0
 		Case REP_MSG_CHANGES
 			If world<>rc\world Then Return 1		;Of a world before this one
 			Local changesTick=NetReadInt(buf)
@@ -511,6 +513,7 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 				rc\despawns=rc\despawns+1
 			Next
 			If buf\overflow Then rc\broken=rc\broken+1:Return 0
+			rc\filled=1
 		Case REP_MSG_SNAPSHOT
 			If world<>rc\world Then Return 1
 			Local tick=NetReadInt(buf)

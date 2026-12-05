@@ -55,6 +55,8 @@ Global blackframe							;Blackframe (countdown)
 
 Global setDebug							;Debug Mode
 Global setServer=0						;-server: run as the server of a session (server_main.bb)
+Global setMirror=0						;-mirror: units follow the server's world (server_mirror.bb), until the rest does too
+Global unitsFollowServer=0				;This frame units follow the server (server_mirror.bb): their AI doesn't run in the game
 Global setServerListenPort=0					;-port: UDP port of the server, 0 lets the system pick one
 Global setWorldGen=0						;-worldgen: generate a world headless and end (worldgen_main.bb)
 Global setWorldGenSeed=0					;Its seed, 0 picks one
