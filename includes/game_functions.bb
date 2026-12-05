@@ -896,70 +896,123 @@ End Function
 
 
 
-;### Sleep
-Function GameSleep(player.TPlayer)
+;### Sleep: player goes to sleep. The night passes once every living player sleeps (co-op decision, 2026-12-05);
+;alone, it passes at once. everyone=1 (the script command sleep) lets it pass at once for every player.
+Function GameSleep(player.TPlayer,everyone=0)
 	;Script Event Sleep
 	ParseGlobalevent("sleep")
 	tmpSkipevent=0
 	ParseSelEvent("sleep")
+	If tmpSkipevent<>0 Then Return
 	
-	If tmpSkipevent=0 Then
-	
-		gSleep=1 ;reset in cull.bb
-	
-		;Change Time
-		If mapTimeupdate=0 Then
-			mapLday=mapDay
-			mapLhour=mapHour
-			mapLminute=mapMinute
-			;Inc. Hour
-			If mapLminute>=60 Then
-				mapLminute=0
-				mapLhour=mapLhour+1
-				;Inc. Day
-				If mapLhour>=24 Then
-					mapLhour=0
-					mapLday=mapLday+1
-				EndIf
-			EndIf
-			mapTimeupdate=1
+	player\sleeping=1
+	If everyone=0 Then
+		If PlayersAllAsleep()=0 Then
+			PlayerMessage(player,sm$(212))
+			Return
 		EndIf
-		;Update
-		inTgametime=gt
-		;Change Time or Just the Day
-		If Not mapFreezetime Then
-			;Sleep until next Morning
-			If mapHour>=12 Then
-				mapHour=7
-				mapMinute=0
-				;Change Day Update Stuff
-				GameCd()
-				mapDay=mapDay+1
-			;Sleep 6 hours
-			Else
-				mapHour=mapHour+6
-			EndIf
-		Else
-			;Time frozen -> Just Increase Day!
-			mapDay=mapDay+1
-		EndIf
-					
-		;Fadesprite
-		If player=localPlayer Then
-			PAdd(0,0,0,P_FLASH,0.01,1.5)
-			EntityColor tcP\h,0,0,0
-		EndIf
-		
-		;SFX
-		PlayerSound(player,sfxSleep)
-		
-		;Update Light
-		EEnvironmentUpdateLight()
-		
 	EndIf
+	GameSleepPass()
+End Function
+
+
+;### Every living player sleeps (players who went to sleep, dead ones and ones without a unit don't count)
+Function PlayersAllAsleep()
+	Local player.TPlayer
+	For player=Each TPlayer
+		If player\sleeping=0 Then
+			If Handle(player\unit)<>0 Then
+				If player\unit\health#>0. Then Return 0
+			EndIf
+		EndIf
+	Next
+	Return 1
+End Function
+
+
+;### Before the actions of a tick: a sleeping player who moves or acts gets up again, a dead one stops sleeping
+Function PlayerSimSleep(player.TPlayer)
+	If player\sleeping=0 Then Return
+	If Handle(player\unit)=0 Then
+		player\sleeping=0
+	ElseIf player\unit\health#<=0. Then
+		player\sleeping=0
+	ElseIf player\cmdKeys<>0 Or player\cmdHits-(player\cmdHits And PLAYER_ACT_SLEEP)<>0 Then
+		player\sleeping=0
+	EndIf
+End Function
+
+
+;### After the actions of a tick: the night passes when the last awake player went to sleep, died or left
+Function PlayersSleepUpdate()
+	Local player.TPlayer
+	For player=Each TPlayer
+		If player\sleeping Then
+			If PlayersAllAsleep() Then GameSleepPass()
+			Return
+		EndIf
+	Next
+End Function
+
+
+;### The night passes (or 6 hours before noon); every sleeping player wakes up
+Function GameSleepPass()
+	gSleep=1 ;reset in cull.bb
+
+	;Change Time
+	If mapTimeupdate=0 Then
+		mapLday=mapDay
+		mapLhour=mapHour
+		mapLminute=mapMinute
+		;Inc. Hour
+		If mapLminute>=60 Then
+			mapLminute=0
+			mapLhour=mapLhour+1
+			;Inc. Day
+			If mapLhour>=24 Then
+				mapLhour=0
+				mapLday=mapLday+1
+			EndIf
+		EndIf
+		mapTimeupdate=1
+	EndIf
+	;Update
+	inTgametime=gt
+	;Change Time or Just the Day
+	If Not mapFreezetime Then
+		;Sleep until next Morning
+		If mapHour>=12 Then
+			mapHour=7
+			mapMinute=0
+			;Change Day Update Stuff
+			GameCd()
+			mapDay=mapDay+1
+		;Sleep 6 hours
+		Else
+			mapHour=mapHour+6
+		EndIf
+	Else
+		;Time frozen -> Just Increase Day!
+		mapDay=mapDay+1
+	EndIf
+				
+	;Every sleeper wakes up: fade (local player) and sound
+	Local player.TPlayer
+	For player=Each TPlayer
+		If player\sleeping Then
+			player\sleeping=0
+			If player=localPlayer Then
+				PAdd(0,0,0,P_FLASH,0.01,1.5)
+				EntityColor tcP\h,0,0,0
+			EndIf
+			PlayerSound(player,sfxSleep)
+		EndIf
+	Next
 	
-	;g_sleep=0 reset in cull.bb
-	;reset in cull.bb because of script command
+	;Update Light
+	EEnvironmentUpdateLight()
+	
+	;gSleep=0 reset in cull.bb because of script command
 End Function
 
 

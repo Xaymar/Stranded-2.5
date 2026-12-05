@@ -36,7 +36,7 @@ Function AITarget.TPlayer(unit.TUnit)
 	Local player.TPlayer,best.TPlayer
 	Local bestAlive=-1,bestDist#,alive,dist#
 	For player=Each TPlayer
-		If player\unit<>Null Then
+		If Handle(player\unit)<>0 Then
 			alive=(player\unit\health#>0.)
 			dist#=EntityDistance(unit\h,player\unit\h)
 			If alive>bestAlive Or (alive=bestAlive And dist#<bestDist#) Then
@@ -54,7 +54,7 @@ End Function
 Function PlayerNear(h,range#)
 	Local player.TPlayer
 	For player=Each TPlayer
-		If player\unit<>Null Then
+		If Handle(player\unit)<>0 Then
 			If EntityDistance(player\unit\h,h)<range# Then Return 1
 		EndIf
 	Next
@@ -67,7 +67,7 @@ End Function
 Function PlayerSound(player.TPlayer,sound,volume#=1.)
 	If player=localPlayer Then
 		SimSoundPlayer(sound,volume#,player\slot)
-	ElseIf player\unit<>Null Then
+	ElseIf Handle(player\unit)<>0 Then
 		SimSoundAt(sound,player\unit\h,volume#)
 	EndIf
 End Function

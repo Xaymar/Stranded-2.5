@@ -532,7 +532,7 @@ Function RegionsUpdate()
 	RegionSweep()
 	Local player.TPlayer
 	For player=Each TPlayer
-		If player\unit<>Null Then RegionRefreshUnit(player\unit)
+		If Handle(player\unit)<>0 Then RegionRefreshUnit(player\unit)
 	Next
 
 	regionWorld\frame=regionWorld\frame+1
@@ -543,7 +543,7 @@ Function RegionsUpdate()
 	Local centers=0
 	If mSection=SECTION_GAME_SP Then
 		For player=Each TPlayer
-			If player\unit<>Null Then
+			If Handle(player\unit)<>0 Then
 				;The server has no view: what it simulates around a player is shown, so that it collides
 				RegionsMark(EntityX(player\unit\h,True),EntityZ(player\unit\h,True),REGION_SIM_RANGE,1,setServer,setServer,setServer)
 				centers=centers+1
