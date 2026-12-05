@@ -151,6 +151,7 @@ Include "includes\physics.bb"				;Physics
 Include "includes\collisions.bb"			;Collisions
 
 Include "includes\sfx.bb"					;SFX Stuff
+Include "includes\sim_sounds.bb"			;Sounds of the Simulation, played by the Frame
 
 Include "includes\unrealsoftware.bb"		;Unrealsoftware
 
@@ -263,6 +264,7 @@ While Not mPerformquit
 
 
 	;Everywhere
+	SimSoundsPlay(cam)
 	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,sessionWorldFile$,sessionWorldSerial,setModDir$,setDebug,serverRootDir$,setName$)
 	gframe=gframe+1
 	Console()

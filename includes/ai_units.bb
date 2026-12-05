@@ -198,19 +198,19 @@ Function AIMode(mode,duration=0,setani=1)
 					Case 1
 						If dUnitAniIdle1(tcUnit\typ,0)<>0. Then
 							AIAni(ANI_IDLE1)
-							PlaySoundset(dUnitSFX(tcUnit\typ),SND_IDLE1,tcUnit\h)
+							SimSoundset(dUnitSFX(tcUnit\typ),SND_IDLE1,tcUnit\h)
 							playidle=1
 						EndIf
 					Case 2
 						If dUnitAniIdle2(tcUnit\typ,0)<>0. Then
 							AIAni(ANI_IDLE2)
-							PlaySoundset(dUnitSFX(tcUnit\typ),SND_IDLE2,tcUnit\h)
+							SimSoundset(dUnitSFX(tcUnit\typ),SND_IDLE2,tcUnit\h)
 							playidle=1
 						EndIf
 					Case 3
 						If dUnitAniIdle3(tcUnit\typ,0)<>0. Then
 							AIAni(ANI_IDLE3)
-							PlaySoundset(dUnitSFX(tcUnit\typ),SND_IDLE3,tcUnit\h)
+							SimSoundset(dUnitSFX(tcUnit\typ),SND_IDLE3,tcUnit\h)
 							playidle=1
 						EndIf
 				End Select
@@ -416,7 +416,7 @@ Function AICheck(attitude=0,landcheck=1,centercheck=1)
 											If tame=1 Then doit=0
 											If doit=1 Then
 												;Sound / FX
-												PlaySoundset(dUnitSFX(tcUnit\typ),SND_ATTACK,tcUnit\h)
+												SimSoundset(dUnitSFX(tcUnit\typ),SND_ATTACK,tcUnit\h)
 												AIMode(AI_ATTACK)
 												;Event
 												SetParsecache(CLASS_UNIT,tcUnit\id,"ai_attack")
@@ -447,7 +447,7 @@ Function AICheck(attitude=0,landcheck=1,centercheck=1)
 														AIMode(AI_HUNT,10000)
 														If ms-tcUnit\lastspot>5000 Then
 															tcUnit\lastspot=ms
-															PlaySoundset(dUnitSFX(tcUnit\typ),SND_SPOT,tcUnit\h)
+															SimSoundset(dUnitSFX(tcUnit\typ),SND_SPOT,tcUnit\h)
 														EndIf
 													EndIf
 												EndIf
@@ -457,7 +457,7 @@ Function AICheck(attitude=0,landcheck=1,centercheck=1)
 													AIMode(AI_HUNT,10000)
 													If ms-tcUnit\lastspot>5000 Then
 														tcUnit\lastspot=ms
-														PlaySoundset(dUnitSFX(tcUnit\typ),SND_SPOT,tcUnit\h)
+														SimSoundset(dUnitSFX(tcUnit\typ),SND_SPOT,tcUnit\h)
 													EndIf
 												;Killerbird (408) Attack
 												ElseIf dUnitBehaviour(tcUnit\typ)=408 Then
@@ -465,7 +465,7 @@ Function AICheck(attitude=0,landcheck=1,centercheck=1)
 														AIMode(AI_HUNT,10000)
 														If ms-tcUnit\lastspot>5000 Then
 															tcUnit\lastspot=ms
-															PlaySoundset(dUnitSFX(tcUnit\typ),SND_SPOT,tcUnit\h)
+															SimSoundset(dUnitSFX(tcUnit\typ),SND_SPOT,tcUnit\h)
 														EndIf
 													EndIf
 												EndIf
@@ -587,7 +587,7 @@ Function AIGetfood(water=0)
 				tcUnit\aiDuration=5000
 				tcUnit\aiTimer=gt
 				AIAni(ANI_ATTACK)
-				PlaySoundset(dUnitSFX(tcUnit\typ),SND_ATTACK,tcUnit\h)
+				SimSoundset(dUnitSFX(tcUnit\typ),SND_ATTACK,tcUnit\h)
 				SFXEmit sfxEat,tcUnit\h
 				
 				;Script

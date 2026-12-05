@@ -1231,7 +1231,7 @@ Function PExplosion(x#,y#,z#,size#)
 		EndIf
 	Next
 	;SFX
-	SFX3D(x#,y#,z#,sfxExplode(Rand(0,3)))
+	SimSoundPoint(x#,y#,z#,sfxExplode(Rand(0,3)))
 End Function
 
 

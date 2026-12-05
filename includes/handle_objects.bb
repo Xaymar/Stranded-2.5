@@ -434,7 +434,7 @@ Function DamageObject(damage#,kill=0,pickcords=0)
 		DropChilds(CLASS_OBJECT,tKill\id,1,tKill\h)
 		;Behaviour based Stuff
 		Select dObjectBehaviour$(tKill\typ)
-			Case "tree" SFXEmit(sfxTreefall,tKill\h)
+			Case "tree" SimSoundAt(sfxTreefall,tKill\h)
 		End Select
 		;Free
 		tmpH=0
