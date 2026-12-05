@@ -58,7 +58,9 @@ Type TRepEntity
 	Field ani,aniMode,aniSpeed#			;Units: animation sequence, Animate mode and speed
 	Field hunger#,thirst#,exhaustion#	;Units
 	Field statsChanged					;Game: health, hunger, thirst or exhaustion changed since the game took them
-	Field seen							;Server: still there in the last scan.
+	Field changed						;Game: came or changed since the game took it (server_mirror.bb)
+	Field missSince						;Game: SimClockRunMs() since the game's entity differs from it, 0 when it agrees
+	Field seen							;Server: still there in the last scan. Game: the game has it (server_mirror.bb)
 	Field moved							;Server: pose changed since the last snapshot
 	Field tick							;Game: server tick of the pose
 	Field prevTick						;Game: server tick of the pose before (moves from there to the pose)
@@ -576,6 +578,7 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 				e\parentID=NetReadInt(buf)
 				e\parentMode=NetReadByte(buf)
 				e\count=NetReadInt(buf)
+				e\changed=1
 				e\ani=NetReadShort(buf)
 				e\aniMode=NetReadByte(buf)
 				e\aniSpeed#=NetReadFloat(buf)
