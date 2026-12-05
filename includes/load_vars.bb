@@ -817,6 +817,8 @@ Type TUnit
 	Field phyFally#						;Fall Y
 	
 	Field ani								;Current Animation
+	Field aniMode							;Its Animate mode (0 stopped)
+	Field aniSpeed#							;Its speed
 	
 	Field states							;Unit got states influencing its behaviour? (0/1)
 	
