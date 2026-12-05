@@ -13,8 +13,8 @@ Function FocusUpdate()
 			inFocus=0
 			
 			;Get Focus by Process?
-			If pcTyp<>0 Then
-				inFocus=pcTyp	
+			If localPlayer\procType<>0 Then
+				inFocus=localPlayer\procType
 			EndIf
 			
 			;Pick
@@ -55,8 +55,10 @@ Function FocusUpdate()
 End Function
 	
 
-;Draw Focus Stuff
+;Draw Focus Stuff (the processes of the local player: the tick finishes them, PlayerSimProcess)
 Function FocusDraw()
+	If localPlayer\procType=0 And inFocus>99 Then inFocus=0
+	Local started=localPlayer\procStart
 	If inFocus<>0 Then
 		Select inFocus	
 			;1 - Text
@@ -71,58 +73,31 @@ Function FocusDraw()
 				
 			;Process Build
 			Case STATE_PC_BUILD
-				GameBuildfocus(pcChild)
-				If (gt-pcGt)>=3000 Then
-					pcTyp=0:inFocus=0
-				EndIf
+				GameBuildfocus(localPlayer\procChild)
 				
 			;Process Dig
 			Case STATE_PC_DIG
 				BmpfTxtC(uiWidth/2,35,sm$(178))
 				x=uiWidth/2-51:y=55
-				perc=Float(Float(gt-pcGt)/Float(gameDigtime))*100.
+				perc=Float(Float(gt-started)/Float(gameDigtime))*100.
 				UIDrawBlock gfxIfBarback,x,y
 				UIDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
-				If inT500Go Then sfx sfxDig
-				If (gt-pcGt)>=gameDigtime Then
-					pcTyp=0:inFocus=0
-					GameDig()
-				EndIf
 			
 			;Process Fish
 			Case STATE_PC_FISH
 				BmpfTxtC(uiWidth/2,35,sm$(179))
 				x=uiWidth/2-51:y=55
-				perc=Float(Float(gt-pcGt)/Float(gameFishtime))*100.
+				perc=Float(Float(gt-started)/Float(gameFishtime))*100.
 				UIDrawBlock gfxIfBarback,x,y
 				UIDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
-				If (gt-pcGt)>=gameFishtime Then
-					pcTyp=0:inFocus=0
-					GameFish()
-				EndIf
 				
 			;Process Custom
 			Case STATE_PC_CUSTOM
 				BmpfTxtC(uiWidth/2,35,inPcCustom$)
 				x=uiWidth/2-51:y=55
-				perc=Float(Float(gt-pcGt)/Float(inPcCustomt))*100.
+				perc=Float(Float(gt-started)/Float(inPcCustomt))*100.
 				UIDrawBlock gfxIfBarback,x,y
 				UIDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
-				If (gt-pcGt)>=inPcCustomt Then
-					;Quit Process
-					pcTyp=0
-					inFocus=0
-					;Return to Menu
-					If inPcMenu<>0 Then
-						mMenu=inPcMenu
-						UIMoveMouse(inPcMenuX,inPcMenuY)
-						inPcMenu=0
-					EndIf
-					;Event
-					If inPcEvent$<>"" Then
-						ParseGlobalevent(inPcEvent$)
-					EndIf
-				EndIf
 				
 				
 		End Select

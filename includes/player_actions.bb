@@ -15,6 +15,7 @@ Const PLAYER_ACT_ATTACK2=4					;cmdHits: attack 2
 Const PLAYER_ACT_WEAPON=8					;cmdHits: take cmdWeapon in hand
 Const PLAYER_ACT_NEXT=16					;cmdHits: next weapon
 Const PLAYER_ACT_PREV=32					;cmdHits: previous weapon
+Const PLAYER_ACT_SLEEP=64					;cmdHits: sleep
 
 
 ;### Action keys of the local input: hits are added until a tick runs them
@@ -120,4 +121,48 @@ Function PlayerSimActions(player.TPlayer)
 	ElseIf hits And PLAYER_ACT_ATTACK2 Then
 		GameAttack2(player)
 	EndIf
+	;Sleep
+	If hits And PLAYER_ACT_SLEEP Then GameSleep(player)
+End Function
+
+
+;### Finish the process player is busy with (build, dig, fish, custom) once its time is over
+Function PlayerSimProcess(player.TPlayer)
+	If player\procType=0 Then Return
+	If Handle(player\unit)=0 Then Return
+	If player\unit\health#<=0. Then Return
+	Local elapsed=gt-player\procStart
+	Select player\procType
+		;Build: shows the build place for a while
+		Case STATE_PC_BUILD
+			If elapsed>=3000 Then player\procType=0
+		;Dig
+		Case STATE_PC_DIG
+			If inT500Go Then PlayerSound(player,sfxDig)
+			If elapsed>=gameDigtime Then
+				player\procType=0
+				GameDig(player)
+			EndIf
+		;Fish
+		Case STATE_PC_FISH
+			If elapsed>=gameFishtime Then
+				player\procType=0
+				GameFish(player)
+			EndIf
+		;Custom (process script command)
+		Case STATE_PC_CUSTOM
+			If elapsed>=inPcCustomt Then
+				player\procType=0
+				;Return to Menu
+				If player=localPlayer And inPcMenu<>0 Then
+					mMenu=inPcMenu
+					UIMoveMouse(inPcMenuX,inPcMenuY)
+					inPcMenu=0
+				EndIf
+				;Event
+				If inPcEvent$<>"" Then
+					ParseGlobalevent(inPcEvent$)
+				EndIf
+			EndIf
+	End Select
 End Function

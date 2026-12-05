@@ -41,7 +41,7 @@ Function GameInputNormal()
 		If tcUnit\health#>0. Then
 			
 			;Only when Process Allows it
-			If pcTyp<150 Then
+			If localPlayer\procType<150 Then
 			
 				;Onliy when not frozen
 				If tcUnit\freeze=0 Then
@@ -54,7 +54,7 @@ Function GameInputNormal()
 					
 					;Sleep
 					If inKeyhit(KEY_SLEEP) Then
-						GameSleep()
+						localPlayer\cmdHits=localPlayer\cmdHits Or PLAYER_ACT_SLEEP
 					EndIf
 					
 					If gameMLoadsave=1 Then

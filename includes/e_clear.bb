@@ -259,11 +259,11 @@ Function EClear()
 	inFoPerc=0
 	inFoID=0
 	inFoTimer=0
-	pcTyp=0
+	localPlayer\procType=0
 	pcValue=0
-	pcChild=0
+	localPlayer\procChild=0
 	pcTxt$=""
-	pcGt=0
+	localPlayer\procStart=0
 	inPcCustom$=""
 	inPcCustomt=0
 	inPcEvent$=0

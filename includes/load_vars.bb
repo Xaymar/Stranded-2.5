@@ -411,11 +411,8 @@ Global inBuildcamh							;Build Cam Height
 
 ;############################################ PROCESS
 
-Global pcTyp								;Process Typ
 Global pcValue								;Process Value
-Global pcChild								;Process Child
 Global pcTxt$								;Process Text
-Global pcGt								;Process Timer
 
 
 ;############################################ VEHICLE
@@ -681,6 +678,9 @@ Type TPlayer
 	Field cmdWeapon							;Action command: item type to take in hand with PLAYER_ACT_WEAPON, -1 hands
 	Field eye								;Pivot at the eyes of its unit, turned where it looks: actions aim from it
 	Field vehicle.TVehicleControl			;What it drives (player_drive.bb)
+	Field procType							;Process it is busy with (STATE_PC_*, 0 none), done in the tick (player_actions.bb)
+	Field procStart							;Game time the process started
+	Field procChild							;Process Child (the object of a build place)
 End Type
 
 ;The player of this game. Code of the screen, input and sound uses it; the simulation will take a player as a parameter

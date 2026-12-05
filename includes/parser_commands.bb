@@ -2159,7 +2159,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			
 		;sleep
 		Case "sleep"
-			GameSleep()
+			GameSleep(localPlayer)
 			
 		;find
 		Case "find"
@@ -2494,9 +2494,9 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				inPcEvent$=""
 			EndIf
 			;Start Custom Process
-			pcTyp=STATE_PC_CUSTOM
-			pcGt=gt
-			inFocus=pcTyp
+			localPlayer\procType=STATE_PC_CUSTOM
+			localPlayer\procStart=gt
+			inFocus=localPlayer\procType
 			inPcMenu=0
 			If mSection<>SECTION_MENU Then
 				If mMenu<>0 Then

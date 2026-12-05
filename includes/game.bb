@@ -122,6 +122,7 @@ Function GameSimTick()
 			PlayerSimMove(player)
 			PlayerSimDriveCommand(player)
 			PlayerSimActions(player)
+			PlayerSimProcess(player)
 		Next
 	EndIf
 	

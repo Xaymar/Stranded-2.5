@@ -488,7 +488,7 @@ Function Interface()
 					
 					;Sleep
 					If GUIIbutton(742,542,ICON_SLEEP,sm$(164)) Then
-						GameSleep()
+						localPlayer\cmdHits=localPlayer\cmdHits Or PLAYER_ACT_SLEEP
 						mMenu=0
 					EndIf
 					

@@ -640,20 +640,20 @@ Function GameAttack2(player.TPlayer)
 				
 				;Spade
 				Case "spade"
-					If pcTyp=0 And player=localPlayer Then
+					If player\procType=0 Then
 						;Add Dig State
-						pcTyp=STATE_PC_DIG
-						pcGt=gt
-						inFocus=pcTyp
+						player\procType=STATE_PC_DIG
+						player\procStart=gt
+						If player=localPlayer Then inFocus=player\procType
 					EndIf
 				
 				;Fishingrod
 				Case "fishingrod"
-					If pcTyp=0 And player=localPlayer Then
+					If player\procType=0 Then
 						;Add Fish State
-						pcTyp=STATE_PC_FISH
-						pcGt=gt
-						inFocus=pcTyp
+						player\procType=STATE_PC_FISH
+						player\procStart=gt
+						If player=localPlayer Then inFocus=player\procType
 						PlayerSound(player,sfxFish)
 					EndIf
 					
@@ -897,7 +897,7 @@ End Function
 
 
 ;### Sleep
-Function GameSleep()
+Function GameSleep(player.TPlayer)
 	;Script Event Sleep
 	ParseGlobalevent("sleep")
 	tmpSkipevent=0
@@ -945,11 +945,13 @@ Function GameSleep()
 		EndIf
 					
 		;Fadesprite
-		PAdd(0,0,0,P_FLASH,0.01,1.5)
-		EntityColor tcP\h,0,0,0
+		If player=localPlayer Then
+			PAdd(0,0,0,P_FLASH,0.01,1.5)
+			EntityColor tcP\h,0,0,0
+		EndIf
 		
 		;SFX
-		sfx sfxSleep
+		PlayerSound(player,sfxSleep)
 		
 		;Update Light
 		EEnvironmentUpdateLight()
@@ -973,42 +975,43 @@ End Function
 
 
 ;### Dig
-Function GameDig(range=100)
+Function GameDig(player.TPlayer,range=100)
+	Local eye=PlayerEyeUpdate(player)
 	skip=0
 	ConAdd("DIG")
 	;Infos
 	For tInfo.TInfo=Each TInfo
-		If EntityDistance(tInfo\h,cam)<range Then
+		If EntityDistance(tInfo\h,eye)<range Then
 			skip=SetParsecache(CLASS_INFO,tInfo\id,"dig")
 		EndIf
 		;Digging Area
 		If tInfo\typ=42 Then
-			If (Dist#(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(cam),EntityZ(cam))-tInfo\floats[0])<range Then
+			If (Dist#(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(eye),EntityZ(eye))-tInfo\floats[0])<range Then
 				If skip=0 Then
 					skip=SetParsecache(CLASS_INFO,tInfo\id,"dig")
 				EndIf
 				If ItemGetrandom(CLASS_INFO,tInfo\id) Then
 					p=CreatePivot()
-					PositionEntity p,EntityX(cam),EntityY(cam),EntityZ(cam)
-					RotateEntity p,0,EntityYaw(cam),0
+					PositionEntity p,EntityX(eye),EntityY(eye),EntityZ(eye)
+					RotateEntity p,0,EntityYaw(eye),0
 					MoveEntity p,0,0,50
 					stored=0
 					If UnstoreItem(tcItem\id,1,0,EntityX(p),ETery(EntityX(p),EntityZ(p))+20,EntityZ(p))
 						If Handle(tcItem)<>0 Then
 							itemtyp=tcItem\typ
 							count=tcItem\count
-							If StoreItem(tcItem\id,CLASS_UNIT,localPlayer\unitID)<>0 Then
-								PAdd2D(uiWidth/2,uiHeight/2,-2,itemtyp)
-								IfMsg(Ss$(sm$(180),dItemName$(itemtyp),count),BMPF_GREEN)
-								sfx sfxCollect
+							If StoreItem(tcItem\id,CLASS_UNIT,player\unitID)<>0 Then
+								If player=localPlayer Then PAdd2D(uiWidth/2,uiHeight/2,-2,itemtyp)
+								PlayerMessage(player,Ss$(sm$(180),dItemName$(itemtyp),count),BMPF_GREEN)
+								PlayerSound(player,sfxCollect)
 								stored=1
 							EndIf
 						EndIf
 					EndIf
 					FreeEntity p
 					If stored=0 Then
-						IfMsg(sm$(181),BMPF_RED)
-						sfx sfxFail
+						PlayerMessage(player,sm$(181),BMPF_RED)
+						PlayerSound(player,sfxFail)
 					EndIf
 					;If countstored_items(Cclass_info,Tinfo\id)=0 Then
 						;free_info(Tinfo\id)
@@ -1024,10 +1027,10 @@ Function GameDig(range=100)
 	ConAdd("DIG NOINFO")
 	;Objects
 	;Only the regions the range touches (regions.bb)
-	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(cam,True),EntityZ(cam,True),range)
+	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(eye,True),EntityZ(eye,True),range)
 	While RegionCursorNext(rgnCursor)
 		tObject.TObject=rgnCursor\object
-		If EntityDistance(tObject\h,cam)<range Then
+		If EntityDistance(tObject\h,eye)<range Then
 			skip=SetParsecache(CLASS_OBJECT,tObject\id,"dig")
 			If Instr(dObjectScriptk$(tObject\typ),Chr$(166)+"dig") Then
 				ParseTask(CLASS_OBJECT,tObject\id,"dig","",dObjectScript(tObject\typ))
@@ -1039,10 +1042,10 @@ Function GameDig(range=100)
 	RegionCursorEnd(rgnCursor)
 	ConAdd("DIG NOOBJECT")
 	;Only the regions the range touches (regions.bb)
-	rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(cam,True),EntityZ(cam,True),range)
+	rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(eye,True),EntityZ(eye,True),range)
 	While RegionCursorNext(rgnCursor)
 		tUnit.TUnit=rgnCursor\unit
-		If EntityDistance(tUnit\h,cam)<range Then
+		If EntityDistance(tUnit\h,eye)<range Then
 			skip=SetParsecache(CLASS_UNIT,tUnit\id,"dig")
 			If Instr(dUnitScriptk$(tUnit\typ),Chr$(166)+"dig") Then
 				ParseTask(CLASS_UNIT,tUnit\id,"dig","",dUnitScript(tUnit\typ))
@@ -1054,11 +1057,11 @@ Function GameDig(range=100)
 	RegionCursorEnd(rgnCursor)
 	ConAdd("DIG NOUNIT")
 	;Only the regions the range touches (regions.bb)
-	rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,EntityX(cam,True),EntityZ(cam,True),range)
+	rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,EntityX(eye,True),EntityZ(eye,True),range)
 	While RegionCursorNext(rgnCursor)
 		tItem.TItem=rgnCursor\item
 		If tItem\parentMode<>PM_IN Then
-			If EntityDistance(tItem\h,cam)<range Then
+			If EntityDistance(tItem\h,eye)<range Then
 				skip=SetParsecache(CLASS_ITEM,tItem\id,"dig")
 				If Instr(dItemScriptk$(tItem\typ),Chr$(166)+"dig") Then
 					ParseTask(CLASS_ITEM,tItem\id,"dig","",dItemScript(tItem\typ))
@@ -1077,37 +1080,38 @@ End Function
 
 
 ;### Fish
-Function GameFish(range=150)
+Function GameFish(player.TPlayer,range=150)
+	Local eye=PlayerEyeUpdate(player)
 	;Infos
 	For tInfo.TInfo=Each TInfo
-		If EntityDistance(tInfo\h,cam)<range Then
+		If EntityDistance(tInfo\h,eye)<range Then
 			skip=SetParsecache(CLASS_INFO,tInfo\id,"fish")
 		EndIf
 		;Fishing Area
 		If tInfo\typ=43 Then
-			If (Dist#(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(cam),EntityZ(cam))-tInfo\floats[0])<range Then
+			If (Dist#(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(eye),EntityZ(eye))-tInfo\floats[0])<range Then
 				If ItemGetrandom(CLASS_INFO,tInfo\id) Then
 					p=CreatePivot()
-					PositionEntity p,EntityX(cam),EntityY(cam),EntityZ(cam)
-					RotateEntity p,0,EntityYaw(cam),0
+					PositionEntity p,EntityX(eye),EntityY(eye),EntityZ(eye)
+					RotateEntity p,0,EntityYaw(eye),0
 					MoveEntity p,0,0,50
 					stored=0
 					If UnstoreItem(tcItem\id,1,0,EntityX(p),ETery(EntityX(p),EntityZ(p))+20,EntityZ(p))
 						If Handle(tcItem)<>0 Then
 							itemtyp=tcItem\typ
 							count=tcItem\count
-							If StoreItem(tcItem\id,CLASS_UNIT,localPlayer\unitID)<>0 Then
-								PAdd2D(uiWidth/2,uiHeight/2,-2,itemtyp)
-								IfMsg(Ss$(sm$(180),dItemName$(itemtyp),count),BMPF_GREEN)
-								sfx sfxCollect
+							If StoreItem(tcItem\id,CLASS_UNIT,player\unitID)<>0 Then
+								If player=localPlayer Then PAdd2D(uiWidth/2,uiHeight/2,-2,itemtyp)
+								PlayerMessage(player,Ss$(sm$(180),dItemName$(itemtyp),count),BMPF_GREEN)
+								PlayerSound(player,sfxCollect)
 								stored=1
 							EndIf
 						EndIf
 					EndIf
 					FreeEntity p
 					If stored=0 Then
-						IfMsg(sm$(181),BMPF_RED)
-						sfx sfxFail
+						PlayerMessage(player,sm$(181),BMPF_RED)
+						PlayerSound(player,sfxFail)
 					EndIf
 					;If countstored_items(Cclass_info,Tinfo\id)=0 Then
 					;	free_info(Tinfo\id)
@@ -1122,10 +1126,10 @@ Function GameFish(range=150)
 	Next
 	;Objects
 	;Only the regions the range touches (regions.bb)
-	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(cam,True),EntityZ(cam,True),range)
+	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(eye,True),EntityZ(eye,True),range)
 	While RegionCursorNext(rgnCursor)
 		tObject.TObject=rgnCursor\object
-		If EntityDistance(tObject\h,cam)<range Then
+		If EntityDistance(tObject\h,eye)<range Then
 			skip=SetParsecache(CLASS_OBJECT,tObject\id,"fish")
 			If Instr(dObjectScriptk$(tObject\typ),Chr$(166)+"fish") Then
 				ParseTask(CLASS_OBJECT,tObject\id,"fish","",dObjectScript(tObject\typ))
@@ -1136,10 +1140,10 @@ Function GameFish(range=150)
 	Wend
 	RegionCursorEnd(rgnCursor)
 	;Only the regions the range touches (regions.bb)
-	rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(cam,True),EntityZ(cam,True),range)
+	rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(eye,True),EntityZ(eye,True),range)
 	While RegionCursorNext(rgnCursor)
 		tUnit.TUnit=rgnCursor\unit
-		If EntityDistance(tUnit\h,cam)<range Then
+		If EntityDistance(tUnit\h,eye)<range Then
 			skip=SetParsecache(CLASS_UNIT,tUnit\id,"fish")
 			If Instr(dUnitScriptk$(tUnit\typ),Chr$(166)+"fish") Then
 				ParseTask(CLASS_UNIT,tUnit\id,"fish","",dUnitScript(tUnit\typ))
@@ -1150,10 +1154,10 @@ Function GameFish(range=150)
 	Wend
 	RegionCursorEnd(rgnCursor)
 	;Only the regions the range touches (regions.bb)
-	rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,EntityX(cam,True),EntityZ(cam,True),range)
+	rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,EntityX(eye,True),EntityZ(eye,True),range)
 	While RegionCursorNext(rgnCursor)
 		tItem.TItem=rgnCursor\item
-		If EntityDistance(tItem\h,cam)<range Then
+		If EntityDistance(tItem\h,eye)<range Then
 			If tItem\parentMode<>PM_IN Then
 				skip=SetParsecache(CLASS_ITEM,tItem\id,"fish")
 				If Instr(dItemScriptk$(tItem\typ),Chr$(166)+"fish") Then
@@ -1167,22 +1171,22 @@ Function GameFish(range=150)
 	RegionCursorEnd(rgnCursor)
 	;Nothing - Check if there is Water
 	Local success=0
-	EntityPickMode localPlayer\unit\h,0
+	EntityPickMode player\unit\h,0
 	EntityPickMode envSea2,2,1
-	h=CameraPick (cam,setScrx/2,setScry/2)
+	h=CameraPick (eye,setScrx/2,setScry/2)
 	If h=envSea2 Then
 		p=CreatePivot()
 		PositionEntity p,PickedX(),PickedY(),PickedZ()
-		If EntityDistance(p,cam)<=100 Then
+		If EntityDistance(p,eye)<=100 Then
 			success=1
 		EndIf
 		FreeEntity p
 	EndIf
 	If success=0 Then
 		Local c=CreateCamera()
-		PositionEntity c,EntityX(cam),EntityY(cam),EntityZ(cam)
+		PositionEntity c,EntityX(eye),EntityY(eye),EntityZ(eye)
 		For i=1 To 4
-			RotateEntity c,0,EntityYaw(cam),0
+			RotateEntity c,0,EntityYaw(eye),0
 			MoveEntity c,0,0,25
 			tery=TerrainFieldY(terrain,EntityX(c),EntityZ(c))
 			If tery<0 Then tery=0
@@ -1199,7 +1203,7 @@ Function GameFish(range=150)
 		FreeEntity c
 	EndIf
 	EntityPickMode envSea2,0
-	EntityPickMode localPlayer\unit\h,2,1
+	EntityPickMode player\unit\h,2,1
 	If success=1 Then
 		;Water -> Success
 		ParseGlobalevent("fish_success")
