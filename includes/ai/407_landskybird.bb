@@ -54,7 +54,7 @@ Select tcUnit\aiMode
 		;Fly away
 		If inT100Go Then
 			For tUnit.TUnit=Each TUnit
-				If tUnit\id=localPlayer\unitID Then
+				If PlayerByUnit(tUnit\id)<>Null Then
 					If EntityDistance (tUnit\h,tcUnit\h)<100 Then
 						AIMode(AI_RISE)
 					EndIf

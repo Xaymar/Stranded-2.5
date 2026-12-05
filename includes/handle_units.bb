@@ -357,9 +357,13 @@ Function HurtUnit(damage#,kill=0,pickcords=0)
 						EndIf
 					;flee
 					ElseIf action=2 Then
-						AIMode(AI_FLEE,10000)
-						tcUnit\aiTargetClass=CLASS_UNIT
-						tcUnit\aiTargetID=localPlayer\unitID
+						;Flee from the nearest player (the attacker is not known here)
+						Local fleeFrom.TPlayer=AITarget(tcUnit)
+						If fleeFrom<>Null Then
+							AIMode(AI_FLEE,10000)
+							tcUnit\aiTargetClass=CLASS_UNIT
+							tcUnit\aiTargetID=fleeFrom\unitID
+						EndIf
 					EndIf
 				EndIf
 			EndIf
@@ -868,16 +872,16 @@ End Function
 
 
 ;Check Attack Line
-Function Checkattackline()
+Function Checkattackline(target.TPlayer)
 	If dUnitEyes(tcUnit\typ)=0 Then
 		Return 1
 	Else
-		If localPlayer\unit<>Null Then
+		If target\unit<>Null Then
 			Local p1=CreateCube()
 			PositionEntity p1,EntityX(tcUnit\h),EntityY(tcUnit\h)-dUnitEyes(tcUnit\typ),EntityZ(tcUnit\h)
 			EntityPickMode p1,2,1
 			EntityPickMode tcUnit\mh,0
-			v=EntityVisible(p1,localPlayer\unit\h)
+			v=EntityVisible(p1,target\unit\h)
 			EntityPickMode tcUnit\mh,2,1
 			FreeEntity p1
 			Return v
