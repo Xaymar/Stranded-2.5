@@ -161,37 +161,17 @@ Function GameInputNormal()
 											If (EntityY(tcUnit\h)-dUnitColyr(tcUnit\typ))>0. Then
 												;Collision? -> Sound depending on Object\Item Material
 												If EntityCollided(tcUnit\h,WORLD_COL) Then
-													If GetObject(CollisionEntity(tcUnit\h,1))<>-1 Then
-														If Handle(tcObject) Then
-															MaterialStepsfx(dObjectMat(tcObject\typ))	
-														EndIf
-													ElseIf GetItem(CollisionEntity(tcUnit\h,1))<>-1 Then
-														If Handle(tcItem) Then
-															MaterialStepsfx(dItemMat(tcItem\typ))	
-														EndIf
-													Else
-														colwithunit=0
-														For tUnit.TUnit=Each TUnit
-															If tUnit\vh=CollisionEntity(tcUnit\h,1) Then
-																MaterialStepsfx(dUnitMat(tUnit\typ))	
-																colwithunit=1
-																Exit
-															EndIf
-														Next
-														If colwithunit=0 Then
-															SFX(sfxStep(Rand(0,3)))
-														EndIf
-													EndIf
+													PlayerStepSound(localPlayer)
 												;No Collision? -> Normal Step Sound
 												Else
 													;Only on Ground (avoid Step Sound while in air!)
 													If Abs((EntityY(tcUnit\h)-dUnitColyr(tcUnit\typ))-ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h)))<5. Then
-														SFX(sfxStep(Rand(0,3)))
+														PlayerSound(localPlayer,sfxStep(Rand(0,3)))
 													EndIf
 												EndIf
 											;Water
 											Else
-												SFX(sfxWaterstep)
+												PlayerSound(localPlayer,sfxWaterstep)
 												PAdd(EntityX(tcUnit\h),1,EntityZ(tcUnit\h),P_RWAVE,Rnd(5,10),Rnd(0.9,1.5))
 												PAdd(EntityX(tcUnit\h),1,EntityZ(tcUnit\h),P_SPLASH,Rnd(15,20),1.)
 											EndIf
@@ -248,7 +228,7 @@ Function GameInputNormal()
 							If moved=1 Then
 								If inGt100Go Then GameExhaust(gameExhSwim#(0),gameExhSwim#(1),gameExhSwim#(2))
 								If ms-localPlayer\stepMs>1000 Then
-									SFX(sfxSwim)
+									PlayerSound(localPlayer,sfxSwim)
 									localPlayer\stepMs=ms
 								EndIf
 							EndIf
@@ -258,7 +238,7 @@ Function GameInputNormal()
 								If (gt-localPlayer\airTimer)>=gameDivetime Then
 									If inGt1000Go Then
 										;SFX
-										sfx sfxDrown
+										PlayerSound(localPlayer,sfxDrown)
 										;Bubbles
 										For i=1 To 5
 											PAdd(EntityX(cam)+Rnd(-5,5),EntityY(cam)-10,EntityZ(cam)+Rnd(-5,5),10,Rnd(1,3))
