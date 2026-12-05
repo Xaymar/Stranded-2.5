@@ -34,7 +34,7 @@ Function ParseMath#(txt$)
 		Return ParseMathSt#(txt$)
 	;Brackets -> Split
 	Else
-		Local depth,maxdepth
+		Local depth,maxDepth
 		;Dissolve all brackets
 		While Instr(txt$,"(")>0 
 			DebugLog ""
@@ -42,19 +42,19 @@ Function ParseMath#(txt$)
 			l=Len(txt$)
 			;Find "deepest" bracket
 			depth=0
-			maxdepth=0
+			maxDepth=0
 			For i=1 To l
 				s=Asc(Mid(txt$,i,1))
 				If s=40 Or s=41 Then
 					If s=40 Then
 						depth=depth+1
-						If depth>maxdepth Then maxdepth=depth
+						If depth>maxDepth Then maxDepth=depth
 					Else
 						depth=depth-1
 					EndIf
 				EndIf
 			Next
-			DebugLog "Bracket depth: "+maxdepth
+			DebugLog "Bracket depth: "+maxDepth
 			;Extract deepest bracket
 			depth=0
 			Local brs	;Bracket start
@@ -64,10 +64,10 @@ Function ParseMath#(txt$)
 				If s=40 Or s=41 Then
 					If s=40 Then
 						depth=depth+1
-						If depth=maxdepth Then brs=i+1
+						If depth=maxDepth Then brs=i+1
 						
 					Else
-						If depth=maxdepth Then bre=i-1:Exit
+						If depth=maxDepth Then bre=i-1:Exit
 						depth=depth-1
 					EndIf
 				EndIf

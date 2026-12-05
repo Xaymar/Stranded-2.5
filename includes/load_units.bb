@@ -144,8 +144,8 @@ Function LoadUnits()
 							friction#=0.04
 							steering=2
 							maxd=3
-							flyspeed#=3.
-							dUnitV$(i)=acceleration#+","+friction#+","+steering+","+maxd+","+flyspeed#
+							flySpeed#=3.
+							dUnitV$(i)=acceleration#+","+friction#+","+steering+","+maxd+","+flySpeed#
 							
 							;Progress 60 - 80
 							If loadUnitsC>0 Then
@@ -312,19 +312,19 @@ Function LoadUnits()
 						;Vehicle Values
 						Case "acceleration"
 							acceleration#=Float(val$)
-							dUnitV$(i)=acceleration#+","+friction#+","+steering+","+maxd+","+flyspeed#	
+							dUnitV$(i)=acceleration#+","+friction#+","+steering+","+maxd+","+flySpeed#	
 						Case "friction"
 							friction#=Float(val$)
-							dUnitV$(i)=acceleration#+","+friction#+","+steering+","+maxd+","+flyspeed#
+							dUnitV$(i)=acceleration#+","+friction#+","+steering+","+maxd+","+flySpeed#
 						Case "steering"
 							steering=Int(val$)
-							dUnitV$(i)=acceleration#+","+friction#+","+steering+","+maxd+","+flyspeed#
+							dUnitV$(i)=acceleration#+","+friction#+","+steering+","+maxd+","+flySpeed#
 						Case "maxdepth"
 							maxd=Int(val$)
-							dUnitV$(i)=acceleration#+","+friction#+","+steering+","+maxd+","+flyspeed#
+							dUnitV$(i)=acceleration#+","+friction#+","+steering+","+maxd+","+flySpeed#
 						Case "flyspeed"
-							flyspeed#=Float(val$)
-							dUnitV$(i)=acceleration#+","+friction#+","+steering+","+maxd+","+flyspeed#
+							flySpeed#=Float(val$)
+							dUnitV$(i)=acceleration#+","+friction#+","+steering+","+maxd+","+flySpeed#
 													
 						;Description
 						Case "description"
