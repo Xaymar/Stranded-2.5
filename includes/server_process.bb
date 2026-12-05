@@ -18,7 +18,8 @@
 ;
 ;Once the server is ready, the game connects to it as a player over UDP (net.bb) with the session token, and tells it
 ;which world to load (load <file>) whenever the game loads one: a map, a save, or the random map it saved to the cache.
-;The world doesn't go over the connection yet (co-op plan, item 1.3): the server runs its own copy of it for now.
+;The server sends its world over the connection, and the game keeps it in a mirror (replication.bb). The game still
+;simulates its own copy for now; with -debug it shows every 10 seconds how the two compare.
 
 Include "<process.bb>"
 
@@ -48,7 +49,11 @@ Type TServerProcess
 	Field connection.TNetPeer			;Its connection
 	Field connected						;The server accepted the game
 	Field worldSentSerial				;sessionWorldSerial of the world last sent to the server, -1 for none
+	Field rep.TRepClient				;The server's world as it came over the connection, Null while not connected
+	Field repReportUs:UInt64			;Microseconds() of the next comparison in the console (-debug)
 End Type
+
+Const SERVER_REP_REPORT_US=10000000		;Compare the mirror with the game's world every 10 seconds (-debug)
 
 Global serverProcess.TServerProcess=New TServerProcess
 
@@ -213,6 +218,8 @@ Function ServerConnect(sp.TServerProcess)
 	sp\net=NetHostCreate(transport,False)
 	sp\connection=NetHostConnect(sp\net,"127.0.0.1",sp\port,sp\token$,sp\playerName$)
 	sp\connected=0
+	sp\rep=RepClientCreate()
+	sp\repReportUs=Microseconds()+SERVER_REP_REPORT_US
 End Function
 
 ;Leaves the server (it is told) and closes the connection
@@ -222,9 +229,11 @@ Function ServerDisconnect(sp.TServerProcess)
 	sp\net=Null
 	sp\connection=Null
 	sp\connected=0
+	RepClientFree(sp\rep)
+	sp\rep=Null
 End Function
 
-;Once per frame: what came from the server over the network. Nothing but the connection itself yet.
+;Once per frame: what came from the server over the network: the connection and the world (replication.bb)
 Function ServerConnectionUpdate(sp.TServerProcess)
 	If sp\net=Null Then Return
 	NetHostUpdate(sp\net)
@@ -240,8 +249,17 @@ Function ServerConnectionUpdate(sp.TServerProcess)
 				;The process ending is reported by ServerProcessEnded; this is the connection alone
 				If sp\state=SERVER_STATE_RUNNING Then ConAdd("SERVER: Connection lost ("+NetReasonText(ev\reason)+")",BMPF_RED)
 				sp\connected=0
+			Case NET_EVENT_MESSAGE
+				If RepClientReceive(sp\rep,ev\payload)=0 Then
+					If sp\debug Then ConAdd("SERVER: A message could not be read",BMPF_RED)
+				EndIf
 		End Select
 	Forever
+	If sp\debug And sp\connected And Microseconds()>=sp\repReportUs Then
+		sp\repReportUs=Microseconds()+SERVER_REP_REPORT_US
+		ConAdd("SERVER: World "+RepClientStats(sp\rep))
+		ConAdd("SERVER: Found in the game: "+RepClientCompare(sp\rep))
+	EndIf
 End Function
 
 ;Once per frame: reads the server's lines, notices its end and the timeouts
