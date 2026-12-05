@@ -195,11 +195,13 @@ Function GameSimTick()
 	Local player.TPlayer
 	If mMenu=0 Then
 		For player=Each TPlayer
+			PlayerSimSleep(player)
 			PlayerSimMove(player)
 			PlayerSimDriveCommand(player)
 			PlayerSimActions(player)
 			PlayerSimProcess(player)
 		Next
+		PlayersSleepUpdate()
 	EndIf
 	
 	;Update Items

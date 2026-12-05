@@ -19,7 +19,7 @@ Function HaInrange(h,range,class,typ=0)
 			Else
 				Local player.TPlayer
 				For player=Each TPlayer
-					If player\unit<>Null Then
+					If Handle(player\unit)<>0 Then
 						If EntityDistance(h,player\unit\h)<=range Then
 							c=c+1
 						EndIf
