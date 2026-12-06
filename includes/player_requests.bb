@@ -194,7 +194,9 @@ Function PlayerRequestReceive(slot,buf.TNetBuffer,world)
 	If msgWorld<>world Then Return 1
 	Local player.TPlayer=PlayerBySlot(slot)
 	If player=Null Then Return 1
+	scriptPlayer=player
 	PlayerRunRequest(player,request,count)
+	scriptPlayer=Null
 	Return 1
 End Function
 

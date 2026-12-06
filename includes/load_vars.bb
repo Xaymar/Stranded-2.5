@@ -473,6 +473,8 @@ Global pEnvEvent$							;Parse Environment Event
 Global pEnvInfo$							;Parse Environment Info
 Global pEnvResult$						;Parse Environment Answer of a Script Dialog (dialogresult())
 Global pEnvScript$						;Parse Environment Script (for the event of a script dialog)
+Global pEnvPlayer.TPlayer					;Parse Environment Player: the player the script means (ParsePlayer)
+Global scriptPlayer.TPlayer				;Player whose action runs now (its tick, its request), Null: the local player
 
 Global pSkipevent							;Parse Skip Event Action
 
@@ -1146,6 +1148,7 @@ Type TPt
 	Field info$								;Info
 	Field script$							;Script which has to be parsed
 	Field result$							;Answer of a script dialog (dialogresult())
+	Field player.TPlayer					;Player whose action set it off (scriptPlayer), Null: the local player
 End Type
 
 ;Parse Loop Jump

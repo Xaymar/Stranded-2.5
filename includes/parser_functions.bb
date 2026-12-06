@@ -213,6 +213,15 @@ Function ParseTask(class,id,event$,info$,script$,result$="")
 	tPt\info$=info$
 	tPt\script$=script$
 	tPt\result$=result$
+	tPt\player=scriptPlayer
+End Function
+
+
+;### The player a script means ("player", getplayervalue, ...): the one whose action set it off, else the local player
+Function ParsePlayer.TPlayer()
+	If Handle(pEnvPlayer)<>0 Then Return pEnvPlayer
+	If Handle(scriptPlayer)<>0 Then Return scriptPlayer
+	Return localPlayer
 End Function
 
 
@@ -227,7 +236,9 @@ Function ParseAll()
 		pEnvInfo$=tPt\info$
 		LoadstringParsecache(tPt\script$,Chr$(166))
 		pEnvResult$=tPt\result$
+		pEnvPlayer=tPt\player
 		Parse()
+		pEnvPlayer=Null
 		Delete tPt
 	Next
 	;Dump Vars (Locals for Kill Events)
@@ -1347,7 +1358,7 @@ Function ParseClassid()
 		Case "info",CLASS_INFO tmpGclass=CLASS_INFO
 		Case "state",CLASS_STATE tmpGclass=CLASS_STATE
 		Case "self" tmpGclass=pEnvClass : tmpGid=pEnvID : Return
-		Case "player" tmpGclass=CLASS_UNIT : tmpGid=localPlayer\unitID : Return
+		Case "player" tmpGclass=CLASS_UNIT : tmpGid=ParsePlayer()\unitID : Return
 	End Select
 	;ID
 	ParseComma(1)
