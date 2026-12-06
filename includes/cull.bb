@@ -218,7 +218,8 @@ Function CullItems()
 				ShowEntity tItem\h
 				If tItem\parentClass=0 Then
 					;Unstored Items fall (only while shown: hidden entities don't collide)
-					If gUnpaused And r\active Then
+					;Items that follow the server fall there (server_mirror.bb)
+					If gUnpaused And r\active And ItemFollowsServer(tItem)=0 Then
 						If tItem\phyPause<=0 Then
 							ItemPhysics(tItem)
 							If cursor\item<>Null Then RegionRefreshItem(cursor\item)

@@ -12,6 +12,7 @@
 ;- Simulation: regions within REGION_SIM_RANGE of a player are active. Only they run AI, object behaviours and item
 ;  physics; the others are dormant and catch up when they wake (RegionWake).
 ;- Presentation: cull() only visits the regions that are active or in view range of the camera, never whole lists.
+;  The server has no view: it shows its active regions, as hidden entities don't collide.
 ;- Range queries visit only the regions that the range touches (RegionCursorBox).
 ;
 ;Moving or freeing an entity must keep the registry up to date: set_*/free_* do it, code that moves an entity calls
@@ -543,7 +544,8 @@ Function RegionsUpdate()
 	If mSection=SECTION_GAME_SP Then
 		For player=Each TPlayer
 			If Handle(player\unit)<>0 Then
-				RegionsMark(EntityX(player\unit\h,True),EntityZ(player\unit\h,True),REGION_SIM_RANGE,1,0,0,0)
+				;The server has no view: what it simulates around a player is shown, so that it collides
+				RegionsMark(EntityX(player\unit\h,True),EntityZ(player\unit\h,True),REGION_SIM_RANGE,1,setServer,setServer,setServer)
 				centers=centers+1
 			EndIf
 		Next
@@ -559,9 +561,11 @@ Function RegionsUpdate()
 	If centers=0 Then RegionsMark(camX#,camZ#,REGION_SIM_RANGE,1,0,0,0)
 
 	;Camera
-	RegionsMark(camX#,camZ#,regionWorld\viewObjects#,0,1,0,0)
-	RegionsMark(camX#,camZ#,regionWorld\viewUnits#,0,0,1,0)
-	RegionsMark(camX#,camZ#,regionWorld\viewItems#,0,0,0,1)
+	If setServer=0 Then
+		RegionsMark(camX#,camZ#,regionWorld\viewObjects#,0,1,0,0)
+		RegionsMark(camX#,camZ#,regionWorld\viewUnits#,0,0,1,0)
+		RegionsMark(camX#,camZ#,regionWorld\viewItems#,0,0,0,1)
+	EndIf
 
 	;Regions that dropped out of the list entirely
 	r=oldFirst

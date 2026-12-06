@@ -35,13 +35,15 @@ Function Game()
 	Next
 	SimClockEndTicks()
 	
-	;Units that follow the server take its pose and animation
+	;Units and items that follow the server take its state
 	If unitsFollowServer Then
 		ServerMirrorSpawnUnits(serverProcess)
 		ServerMirrorUnits(serverProcess)
 		ServerMirrorSounds(serverProcess)
 		ServerMirrorStats(serverProcess)
+		ServerMirrorItems(serverProcess)
 	EndIf
+	If serverProcess\rep<>Null Then serverProcess\rep\goneCount=0
 	
 	;Saves and map loads that scripts asked for in the ticks
 	GameRunSaveRequests()

@@ -12,8 +12,8 @@
 ;Health, hunger, thirst and exhaustion of the local player's unit and the health of units that follow the server come
 ;from the server whenever the server's change (ServerMirrorStats): the AI hurts players on the server only.
 ;
-;The game still simulates everything else (items, objects, deaths, scripts) itself for now, until they follow the
-;server as well. The sounds of their AI come from the server (ServerMirrorSounds).
+;Items follow the server as well (ServerMirrorItems, below). The game still simulates everything else (objects,
+;deaths, scripts) itself for now, until they follow the server too. The sounds of their AI come from the server (ServerMirrorSounds).
 
 ;A unit of the game follows the server: alive, not played or driven by a player of the game, not a vehicle
 Function UnitFollowsServer(u.TUnit)
@@ -147,4 +147,150 @@ Function ServerMirrorSpawnUnits(sp.TServerProcess)
 		EndIf
 	Next
 	rc\newUnitCount=0
+End Function
+
+;############################################ ITEMS
+;Items follow the server too, but the game also changes its own items right away when its player picks up, drops, uses
+;or combines something (prediction). The server does the same a little later. So an item of the game that differs from
+;the server's takes the server's state when the server's changes (the server did it too, or something else happened to
+;it), or when they still differ after MIRROR_ITEM_GRACE (the game guessed wrong). An item that goes on the server goes
+;in the game right away; one the server never had (the game guessed) goes after that time. An item of the server that
+;the game doesn't have is made when it comes, else after that time (the game took it away ahead of the server). Items that agree with the server lie, fall and float where the server has them.
+
+Const MIRROR_ITEM_GRACE=1000			;Milliseconds the game's item may differ from the server's
+
+;An item of the game lies where the server has it: the server's world is followed, and the item agrees with it
+Function ItemFollowsServer(i.TItem)
+	If unitsFollowServer=0 Then Return False
+	Return i\mirrorMiss=0
+End Function
+
+;The item agrees with the server's
+Function ItemAgreesWithServer(i.TItem,e.TRepEntity)
+	If i\typ<>e\typ Or i\count<>e\count Then Return False
+	If i\parentClass<>e\parentClass Or i\parentID<>e\parentID Then Return False
+	If i\parentClass<>0 And i\parentMode<>e\parentMode Then Return False
+	Return True
+End Function
+
+;The item takes count, health and parent of the server's (same type)
+Function ItemTakeServer(i.TItem,e.TRepEntity)
+	i\count=e\count
+	i\health#=e\health#
+	If i\parentClass<>e\parentClass Or i\parentID<>e\parentID Or i\parentMode<>e\parentMode Then
+		i\parentClass=e\parentClass
+		i\parentID=e\parentID
+		i\parentMode=e\parentMode
+		If i\parentClass=0 Then i\parentMode=0
+		i\ifSel=0
+		i\phyFall=gt
+		i\phyPause=0
+		i\mirrorTick=0
+		If RegionItemInWorld(i) Then
+			ShowEntity i\h
+		Else
+			HideEntity i\h
+		EndIf
+		RegionRefreshItem(i)
+	EndIf
+	i\mirrorMiss=0
+End Function
+
+;Makes the server's item in the game, without its create events, which ran on the server
+Function ItemFromServer(rc.TRepClient,e.TRepEntity)
+	Local x#,y#,z#,pitch#,yaw#,roll#
+	RepClientPose(rc,CLASS_ITEM,e\id,x#,y#,z#,pitch#,yaw#,roll#)
+	If SetItem(e\id,e\typ,x#,y#,z#,e\count,1)=-1 Then Return
+	Local i.TItem=tcItem
+	RotateEntity i\h,pitch#,yaw#,roll#,True
+	i\mirrorTick=-1
+	ItemTakeServer(i,e)
+	RegionRefreshItem(i)
+	If e\id>itemSerial Then itemSerial=e\id
+End Function
+
+;Once per frame after the ticks, before the camera: items of the game follow the server's
+Function ServerMirrorItems(sp.TServerProcess)
+	Local rc.TRepClient=sp\rep
+	Local now=SimClockRunMs()
+	If now=0 Then now=1
+	Local bank=rc\index\banks[CLASS_ITEM-1],offset,h,e.TRepEntity
+	For offset=0 To BankSize(bank)-4 Step 4
+		h=PeekInt(bank,offset)
+		If h<>0 Then Object.TRepEntity(h)\seen=0
+	Next
+
+	;Items that went on the server
+	Local n,id
+	For n=0 To rc\goneCount-1
+		If PeekInt(rc\gone,8*n)=CLASS_ITEM Then
+			id=PeekInt(rc\gone,8*n+4)
+			If RepIndexGet(rc\index,CLASS_ITEM,id)=Null Then FreeItem(id)
+		EndIf
+	Next
+
+	;Items of the game
+	Local i.TItem=First TItem,nextI.TItem
+	Local x#,y#,z#,pitch#,yaw#,roll#
+	While i<>Null
+		nextI=After i
+		e=RepIndexGet(rc\index,CLASS_ITEM,i\id)
+		If e=Null Then
+			;Gone on the server, or the game made it before the server did
+			If i\mirrorMiss=0 Then i\mirrorMiss=now
+			If now-i\mirrorMiss>=MIRROR_ITEM_GRACE Then FreeItem(i\id)
+		ElseIf i\typ<>e\typ Then
+			;The server's item of this id is another one: it comes again below
+			If e\changed Or (i\mirrorMiss<>0 And now-i\mirrorMiss>=MIRROR_ITEM_GRACE) Then
+				FreeItem(i\id)
+				e\fresh=1
+			Else
+				e\seen=1
+				If i\mirrorMiss=0 Then i\mirrorMiss=now
+			EndIf
+		Else
+			e\seen=1
+			If ItemAgreesWithServer(i,e) Then
+				i\mirrorMiss=0
+				e\changed=0
+			ElseIf e\changed Or (i\mirrorMiss<>0 And now-i\mirrorMiss>=MIRROR_ITEM_GRACE) Then
+				ItemTakeServer(i,e)
+				e\changed=0
+			ElseIf i\mirrorMiss=0 Then
+				i\mirrorMiss=now
+			EndIf
+			;Where the server has it, until the pose of its last snapshot is reached
+			If i\mirrorMiss=0 And RegionItemInWorld(i) Then
+				If i\mirrorTick<>e\tick Or rc\clock#<e\tick Then
+					RepClientPose(rc,CLASS_ITEM,i\id,x#,y#,z#,pitch#,yaw#,roll#)
+					PositionEntity i\h,x#,y#,z#,True
+					RotateEntity i\h,pitch#,yaw#,roll#,True
+					RegionRefreshItem(i)
+					If rc\clock#>=e\tick Then i\mirrorTick=e\tick
+				EndIf
+			EndIf
+		EndIf
+		i=nextI
+	Wend
+
+	;Items of the server the game doesn't have
+	For offset=0 To BankSize(bank)-4 Step 4
+		h=PeekInt(bank,offset)
+		If h<>0 Then
+			e=Object.TRepEntity(h)
+			If e\seen=0 Then
+				If e\fresh Or (e\missSince<>0 And now-e\missSince>=MIRROR_ITEM_GRACE) Then
+					ItemFromServer(rc,e)
+					e\changed=0
+					e\fresh=0
+					e\missSince=0
+				ElseIf e\missSince=0 Then
+					e\missSince=now
+				EndIf
+			Else
+				e\fresh=0
+				e\missSince=0
+			EndIf
+		EndIf
+	Next
 End Function
