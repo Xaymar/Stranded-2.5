@@ -42,8 +42,6 @@ Type TTerrainMesh
 	Field chunks							;Bank of one mesh handle per chunk (index z*chunksPerSide+x), 0 = not built
 	Field skirts							;Bank of the skirt mesh of each chunk (a child of the chunk, never picked)
 	Field brush								;Brush of every chunk
-	Field lookup							;Bank: hash set of the chunk handles (open addressing, 0 = empty)
-	Field lookupMask						;Slots in lookup - 1 (a power of 2 minus 1)
 	Field pickMode,pickObscurer				;EntityPickMode of every chunk
 
 	;Level of detail
@@ -71,12 +69,6 @@ Function TerrainMeshCreate.TTerrainMesh(f.TTerrainField,parent=0)
 	tm\chunks=CreateBank(count*4)
 	tm\skirts=CreateBank(count*4)
 	tm\brush=CreateBrush()
-	Local slots=16
-	While slots<count*2
-		slots=slots*2
-	Wend
-	tm\lookup=CreateBank(slots*4)
-	tm\lookupMask=slots-1
 	tm\pickMode=2
 	tm\pickObscurer=1
 
@@ -123,7 +115,6 @@ Function TerrainMeshFree(tm.TTerrainMesh)
 	Next
 	If tm\chunks<>0 Then FreeBank(tm\chunks)
 	If tm\skirts<>0 Then FreeBank(tm\skirts)
-	If tm\lookup<>0 Then FreeBank(tm\lookup)
 	If tm\shownList<>0 Then FreeBank(tm\shownList)
 	If tm\nextList<>0 Then FreeBank(tm\nextList)
 	If tm\brush<>0 Then FreeBrush(tm\brush)
@@ -155,35 +146,10 @@ Function TerrainMeshPickMode(tm.TTerrainMesh,mode,obscurer=1)
 	Next
 End Function
 
-;Is h one of the chunks (for example the entity a pick found)? Looks only at the hash set, not at the entity:
-;BlitzLLVM #967, any command that reads an entity makes the next pick look at every pickable entity again.
+;Is h one of the meshes of the terrain (for example the entity a pick found)? Picks only ever find chunks.
 Function TerrainMeshOwns(tm.TTerrainMesh,h)
 	If h=0 Or tm=Null Then Return 0
-	Local i=TerrainMeshHash(h) And tm\lookupMask
-	Local slot
-	Repeat
-		slot=PeekInt(tm\lookup,i*4)
-		If slot=h Then Return 1
-		If slot=0 Then Return 0
-		i=(i+1) And tm\lookupMask
-	Forever
-End Function
-
-;Puts a chunk handle into the hash set
-Function TerrainMeshRemember(tm.TTerrainMesh,h)
-	Local i=TerrainMeshHash(h) And tm\lookupMask
-	While PeekInt(tm\lookup,i*4)<>0
-		If PeekInt(tm\lookup,i*4)=h Then Return
-		i=(i+1) And tm\lookupMask
-	Wend
-	PokeInt(tm\lookup,i*4,h)
-End Function
-
-;Spreads handles over the hash set (handles are often consecutive)
-Function TerrainMeshHash(h)
-	h=h Xor (h Shl 13)
-	h=h Xor (h Shr 17)
-	Return h Xor (h Shl 5)
+	Return GetParent(h)=tm\root
 End Function
 
 ;Puts the brush on every made node and skirt again
@@ -400,7 +366,6 @@ Function TerrainMeshBuildNode(tm.TTerrainMesh,level,nx,nz)
 			PaintEntity skirt,tm\brush
 			EntityPickMode skirt,0
 			PokeInt(tm\skirts,index*4,skirt)
-			TerrainMeshRemember(tm,h)
 			PaintEntity h,tm\brush
 			EntityPickMode h,tm\pickMode,tm\pickObscurer
 		Else
