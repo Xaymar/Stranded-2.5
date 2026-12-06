@@ -372,8 +372,6 @@ Type TInQuicksave
 End Type
 
 Global inPcCustom$						;Custom Process Text
-Global inPcCustomt						;Custom Process Timer
-Global inPcEvent$							;Custom Process Event
 Global inPcMenu							;Custom Process Menu Return
 Global inPcMenuX							;Custom Process Menu Return Mouse X
 Global inPcMenuY							;Custom Process Menu Return Mouse Y
@@ -685,6 +683,8 @@ Type TPlayer
 	Field procType							;Process it is busy with (STATE_PC_*, 0 none), done in the tick (player_actions.bb)
 	Field procStart							;Game time the process started
 	Field procChild							;Process Child (the object of a build place)
+	Field procTime							;Custom process (process script command): how long it takes
+	Field procEvent$						;Custom process: event when it's done
 	Field sleeping							;Went to sleep, waits for the other players (game_functions.bb)
 	Field netInput.TPlayerNetInput			;Server: commands that came over its connection (player_net.bb), Null when none
 End Type

@@ -2499,14 +2499,14 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "process"
 			inPcCustom$=Params()										;Title
 			If ParseComma(0) Then
-				inPcCustomt=Param()									;Time
+				ParsePlayer()\procTime=Param()							;Time
 			Else
-				inPcCustomt=5000
+				ParsePlayer()\procTime=5000
 			EndIf
 			If ParseComma(0) Then										;Event
-				inPcEvent$=Params()
+				ParsePlayer()\procEvent$=Params()
 			Else
-				inPcEvent$=""
+				ParsePlayer()\procEvent$=""
 			EndIf
 			;Start Custom Process
 			ParsePlayer()\procType=STATE_PC_CUSTOM
