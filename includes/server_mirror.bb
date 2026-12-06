@@ -17,12 +17,11 @@
 ;below). The game still runs scripts itself for now, until they follow the server too. The sounds of their AI come from
 ;the server (ServerMirrorSounds).
 
-;A unit of the game follows the server: not played or driven by a player of the game, not a vehicle. Dead ones too:
-;the server has their corpse and takes it away.
+;A unit of the game follows the server: not played or driven by a player of the game. Dead ones too: the server has
+;their corpse and takes it away. Vehicles too, unless the local player drives them: those the game drives itself.
 Function UnitFollowsServer(u.TUnit)
 	If PlayerByUnit(u\id)<>Null Then Return False
 	If PlayerDriving(u\id)<>Null Then Return False
-	If dUnitBehaviour(u\typ)>=500 Then Return False
 	Return True
 End Function
 
@@ -42,6 +41,11 @@ Function ServerMirrorUnits(sp.TServerProcess)
 				RepClientPose(rc,CLASS_UNIT,u\id,x#,y#,z#,pitch#,yaw#,roll#)
 				PositionEntity u\h,x#,y#,z#,True
 				RotateEntity u\h,pitch#,yaw#,roll#,True
+				;The collision model of a vehicle goes along, as the vehicle's AI puts it (ai_units.bb)
+				If u\vh<>0 Then
+					PositionEntity u\vh,EntityX(u\mh,True),EntityY(u\mh,True),EntityZ(u\mh,True)
+					RotateEntity u\vh,0,EntityYaw(u\h,True),0
+				EndIf
 				RegionRefreshUnit(u)
 				If e\ani<>u\ani Or e\aniMode<>u\aniMode Then
 					u\ani=e\ani
