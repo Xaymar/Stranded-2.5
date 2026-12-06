@@ -136,31 +136,18 @@ Function ScriptShowDialogClose(dialog.ScriptDialog)
 	show\params$=Handle(dialog)
 End Function
 
-;Game: the player answered a dialog of the server (PLAYER_REQ_DIALOG: handle, length, the answer 4 characters per Int)
+;Game: the player answered a dialog of the server (PLAYER_REQ_DIALOG: handle, the answer as text)
 Function ScriptShowDialogAnswer(dialog.ScriptDialog,result$)
-	Local count=Len(result$)
-	If count>4*(PLAYER_REQ_MAX_ARGS-2) Then count=4*(PLAYER_REQ_MAX_ARGS-2)
 	PokeInt playerRequestArgs,0,dialog\serverHandle
-	PokeInt playerRequestArgs,4,count
-	Local i
-	For i=0 To count-1
-		PokeByte playerRequestArgs,8+i,Asc(Mid(result$,i+1,1))
-	Next
-	PlayerRequestSend(serverProcess,PLAYER_REQ_DIALOG,2+(count+3)/4)
+	PlayerRequestSend(serverProcess,PLAYER_REQ_DIALOG,1,result$)
 End Function
 
 ;Server: PLAYER_REQ_DIALOG of player with count arguments
-Function ScriptShowDialogAnswered(player.TPlayer,count)
-	If count<2 Then Return
+Function ScriptShowDialogAnswered(player.TPlayer,count,result$)
+	If count<1 Then Return
 	Local dialog.ScriptDialog=Object.ScriptDialog(PeekInt(playerRequestArgs,0))
 	If dialog=Null Then Return
 	If dialog\slot<>-1 And dialog\slot<>player\slot Then Return
-	Local length=PeekInt(playerRequestArgs,4)
-	If length<0 Or length>4*(count-2) Then Return
-	Local result$="",i
-	For i=0 To length-1
-		result$=result$+Chr(PeekByte(playerRequestArgs,8+i))
-	Next
 	ScriptDialogAnswer(dialog,result$)
 End Function
 
