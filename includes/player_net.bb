@@ -11,7 +11,8 @@
 ;	PLAYER_MSG_COMMANDS		Byte kind, Int world, Byte count, count * command (oldest first)
 ;command:	Int seq, Byte keys, Byte look, Byte hits, Short weapon, Float pitch, Float yaw
 ;
-;Every message repeats the last PLAYER_NET_REDUNDANCY commands, so that a lost message loses nothing. The server takes
+;Every message carries the commands taken since the last one, at least the last PLAYER_NET_REDUNDANCY, so that a lost
+;message loses nothing. The server takes
 ;each sequence number once. World is the serial number of the world of the game's mirror: commands meant for another
 ;world than the server's are dropped.
 ;
@@ -29,7 +30,8 @@
 Const PLAYER_MSG_COMMANDS=16			;Kinds 1 to 15 are replication (replication.bb)
 Const PLAYER_MSG_ACK=19					;17 requests (player_requests.bb), 18 script commands (script_show.bb)
 
-Const PLAYER_NET_REDUNDANCY=4			;Commands in every message
+Const PLAYER_NET_REDUNDANCY=4			;Commands in every message at least
+Const PLAYER_NET_SEND_MAX=16			;Commands in a message at most (the game keeps that many)
 Const PLAYER_NET_COMMAND_SIZE=17		;Bytes of a command on the wire
 Const PLAYER_NET_QUEUE=16				;Commands the server holds per player
 Const PLAYER_NET_QUEUE_MAX=4			;More waiting than this: the oldest are run together
@@ -41,7 +43,7 @@ Const PLAYER_NET_CORRECT_MIN#=1.0		;Smaller differences to the server stay
 
 ;The game's side: the last commands sent
 Type TPlayerNetOutput
-	Field ring							;Bank of PLAYER_NET_REDUNDANCY entries
+	Field ring							;Bank of PLAYER_NET_SEND_MAX entries
 	Field seq							;Sequence number of the newest command, 0 before the first
 	Field fresh							;Commands taken since the last send
 	Field buf.TNetBuffer
@@ -76,8 +78,8 @@ End Function
 
 Function PlayerNetOutputCreate.TPlayerNetOutput()
 	Local out.TPlayerNetOutput=New TPlayerNetOutput
-	out\ring=CreateBank(PLAYER_NET_REDUNDANCY*PLAYER_NET_ENTRY)
-	out\buf=NetBufferCreate(128)
+	out\ring=CreateBank(PLAYER_NET_SEND_MAX*PLAYER_NET_ENTRY)
+	out\buf=NetBufferCreate(8+PLAYER_NET_SEND_MAX*PLAYER_NET_COMMAND_SIZE)
 	out\history=CreateBank(PLAYER_NET_HISTORY*PLAYER_NET_HISTORY_ENTRY)
 	Return out
 End Function
@@ -94,7 +96,7 @@ End Function
 Function PlayerNetCapture(out.TPlayerNetOutput,player.TPlayer)
 	If out=Null Or player=Null Then Return
 	out\seq=out\seq+1
-	Local offset=(out\seq Mod PLAYER_NET_REDUNDANCY)*PLAYER_NET_ENTRY
+	Local offset=(out\seq Mod PLAYER_NET_SEND_MAX)*PLAYER_NET_ENTRY
 	PlayerNetPokeEntry(out\ring,offset,player\cmdKeys,player\cmdLook,player\cmdHits,player\cmdWeapon,player\cmdPitch#,player\cmdYaw#)
 	out\fresh=out\fresh+1
 End Function
@@ -148,10 +150,12 @@ End Function
 ;Sends the commands taken since the last send, with the ones before for redundancy. world is the mirror's world.
 Function PlayerNetSend(out.TPlayerNetOutput,peer.TNetPeer,world)
 	If out=Null Or out\fresh=0 Then Return
+	Local count=out\fresh
 	out\fresh=0
 	If peer=Null Or world<0 Then Return
-	Local count=out\seq
-	If count>PLAYER_NET_REDUNDANCY Then count=PLAYER_NET_REDUNDANCY
+	If count<PLAYER_NET_REDUNDANCY Then count=PLAYER_NET_REDUNDANCY
+	If count>PLAYER_NET_SEND_MAX Then count=PLAYER_NET_SEND_MAX
+	If count>out\seq Then count=out\seq
 	Local buf.TNetBuffer=out\buf
 	NetBufferClear(buf)
 	NetWriteByte(buf,PLAYER_MSG_COMMANDS)
@@ -159,7 +163,7 @@ Function PlayerNetSend(out.TPlayerNetOutput,peer.TNetPeer,world)
 	NetWriteByte(buf,count)
 	Local seq,offset
 	For seq=out\seq-count+1 To out\seq
-		offset=(seq Mod PLAYER_NET_REDUNDANCY)*PLAYER_NET_ENTRY
+		offset=(seq Mod PLAYER_NET_SEND_MAX)*PLAYER_NET_ENTRY
 		NetWriteInt(buf,seq)
 		NetWriteByte(buf,PeekByte(out\ring,offset))
 		NetWriteByte(buf,PeekByte(out\ring,offset+1))
