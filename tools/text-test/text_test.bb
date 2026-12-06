@@ -122,9 +122,9 @@ DeleteFile(path$)
 ;Packets carry the UTF-8 bytes
 Local bank=CreateBank(64),nextOffset
 s$=u$+Chr($20AC)+Chr($5C71)
-Local after=NetPokeString(bank,0,s$)
-Check(t,"packet length",PeekShort(bank,0)=ByteLen(s$) And after=2+ByteLen(s$),PeekShort(bank,0)+" bytes")
-Check(t,"packet round trip",NetPeekString$(bank,0,64,nextOffset)=s$ And nextOffset=after)
+Local afterString=NetPokeString(bank,0,s$)
+Check(t,"packet length",PeekShort(bank,0)=ByteLen(s$) And afterString=2+ByteLen(s$),PeekShort(bank,0)+" bytes")
+Check(t,"packet round trip",NetPeekString$(bank,0,64,nextOffset)=s$ And nextOffset=afterString)
 Local buf.TNetBuffer=NetBufferCreate()
 NetWriteString(buf,s$)
 buf\pos=0
