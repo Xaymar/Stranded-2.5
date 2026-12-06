@@ -465,11 +465,11 @@ Function Interface()
 								UIDrawImage gfxCheck(2),236,191+y
 								If tx\value$<>0 Then
 									If GUITxtb(255,190+y,tx\stuff$+" ("+tx\value$+")") Then
-										ParseGlobalevent("skill_"+Replace(tx\key$," ","_"),"menu click at skill")
+										ScriptPlayerEvent("skill_"+Replace(tx\key$," ","_"))
 									EndIf
 								Else
 									If GUITxtb(255,190+y,tx\stuff$) Then
-										ParseGlobalevent("skill_"+Replace(tx\key$," ","_"),"menu click at skill")
+										ScriptPlayerEvent("skill_"+Replace(tx\key$," ","_"))
 									EndIf
 								EndIf
 								y=y+20
