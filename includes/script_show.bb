@@ -11,7 +11,8 @@
 ;show once.
 ;
 ;Message (server to game, reliable):
-;	PLAYER_MSG_SCRIPT	Int world, Short count, count * (String command, String parameters)
+;	PLAYER_MSG_SCRIPT	Int world, Short count, count * (String command, String parameters, Int class, Int id)
+;Class and id are where the script ran (pEnvClass, pEnvID), for parameters such as "self".
 ;Parameters are the values the server got, each in quotes, separated by commas: the way commands that scripts call as
 ;functions get theirs (pInternaltxt$).
 ;
@@ -40,6 +41,8 @@ Type TScriptShow
 	Field slot							;Slot of the player, -1: every player
 	Field command$
 	Field params$
+	Field envClass						;Where the script ran (pEnvClass, pEnvID)
+	Field envID
 End Type
 
 Const SCRIPT_SHOW_DIALOG$="@dialog"
@@ -342,6 +345,8 @@ Function ScriptShowQueue.TScriptShow(command$)
 	Local show.TScriptShow=New TScriptShow
 	show\slot=ScriptShowSlot()
 	show\command$=command$
+	show\envClass=pEnvClass
+	show\envID=pEnvID
 	Return show
 End Function
 
@@ -619,6 +624,8 @@ Function ScriptShowSend(host.TNetHost,world)
 					If show\slot=-1 Or show\slot=slot Then
 						NetWriteString(scriptShowBuf,show\command$)
 						NetWriteString(scriptShowBuf,show\params$)
+						NetWriteInt(scriptShowBuf,show\envClass)
+						NetWriteInt(scriptShowBuf,show\envID)
 					EndIf
 				Next
 				NetSend(peer,NET_CHANNEL_RELIABLE,scriptShowBuf)
@@ -645,10 +652,12 @@ End Function
 ;Game: runs the commands of a PLAYER_MSG_SCRIPT message (the kind byte is read). Returns 0 if it can't be read.
 Function ScriptShowReceive(buf.TNetBuffer,world)
 	If NetReadInt(buf)<>world Then Return 1
-	Local count=NetReadShort(buf),i,command$,params$
+	Local count=NetReadShort(buf),i,command$,params$,envClass,envID,outerClass,outerID
 	For i=1 To count
 		command$=NetReadString(buf)
 		params$=NetReadString(buf)
+		envClass=NetReadInt(buf)
+		envID=NetReadInt(buf)
 		If buf\overflow Then Return 0
 		If command$=SCRIPT_SHOW_DIALOG Then
 			ScriptShowDialogOpen(params$)
@@ -668,9 +677,15 @@ Function ScriptShowReceive(buf.TNetBuffer,world)
 			ScriptShowLockOpen(params$)
 		Else
 			scriptShowFromServer=1
+			outerClass=pEnvClass
+			outerID=pEnvID
+			pEnvClass=envClass
+			pEnvID=envID
 			pCom$=command$
 			pInternaltxt$=params$
 			ParseCommands(0,1)
+			pEnvClass=outerClass
+			pEnvID=outerID
 			scriptShowFromServer=0
 		EndIf
 	Next
