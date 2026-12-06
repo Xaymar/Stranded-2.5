@@ -88,7 +88,8 @@ End Function
 
 ;### Color the dome: horizon color (hr,hg,hb, the fog color), sun color (sr,sg,sb, the light cycle color) and the sun.
 ;Under thick clouds (s\overcast) the sky is one color, as the clouds spread the light, and the sun hardly glows.
-Function SkyDomeUpdate(d.SkyDome, s.SkyLight, hr#, hg#, hb#, sr#, sg#, sb#)
+;hidden: 0 to 1, how much the fog hides the sky (a whiteout, e_environment.bb): all of it takes the fog color.
+Function SkyDomeUpdate(d.SkyDome, s.SkyLight, hr#, hg#, hb#, sr#, sg#, sb#, hidden# = 0.)
 	If d = Null Then Return
 	Local count = CountVertices(d\surface)
 	Local i, x#, y#, z#, up#, t#, glow#, cosSun#, r#, g#, b#
@@ -122,6 +123,9 @@ Function SkyDomeUpdate(d.SkyDome, s.SkyLight, hr#, hg#, hb#, sr#, sg#, sb#)
 			g = g + sg * glow
 			b = b + sb * glow
 		EndIf
+		r = r + (hr - r) * hidden
+		g = g + (hg - g) * hidden
+		b = b + (hb - b) * hidden
 		VertexColor d\surface, i, SkyClamp(r), SkyClamp(g), SkyClamp(b)
 	Next
 End Function
