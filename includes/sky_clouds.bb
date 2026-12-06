@@ -45,10 +45,12 @@ Const SKY_CLOUD_OVERCAST_AMBIENT# = 0.4	;More of the sky color when the clouds h
 Const SKY_CLOUD_OVERCAST_GREY# = 0.7		;How much of the color of the sky full cover takes out of the clouds (grey)
 Const SKY_CLOUD_FX = 1+2+8+16+32			;Full bright, vertex colors, no fog, both sides, alpha of the vertices
 Const SKY_CLOUD_COVER_STEP# = 0.004		;Change of the cover from which a bowl is cut again (a step of the edges too small to see)
+Const SKY_CLOUD_SEAL# = 0.9					;Cover from which the gaps close, until at 1 the top bowl is solid everywhere
 
 Type SkyClouds
 	Field mesh[3], surface[3], texture[3]	;Per bowl, from the top (0) down; 3 = SKY_CLOUD_LAYERS - 1
 	Field density							;Bank, one byte of noise (0 to 255) per texel
+	Field densityMin#						;Thinnest density in the bank, 0 to 1: full cover cuts below it
 	Field colors							;Bank, the pixel (ARGB) for each of the 256 densities, made per cut
 	Field cover#							;0 to 1: part of the sky covered now (the light of the clouds follows it at once)
 	Field layerCover#[3]					;Cover each bowl's texture was cut for (-1: not cut yet)
@@ -143,7 +145,7 @@ End Function
 
 ;### Fill the density bank with layered value noise: each layer has twice the cells and half the strength of the last
 Function SkyCloudsNoise(c.SkyClouds)
-	Local px, py, octave, period, cellX, cellY, value#, strength#, total#, fx#, fy#, a#, b#
+	Local px, py, octave, period, cellX, cellY, value#, strength#, total#, fx#, fy#, a#, b#, density, thinnest = 255
 	For py = 0 To SKY_CLOUD_SIZE - 1
 		For px = 0 To SKY_CLOUD_SIZE - 1
 			value = 0.
@@ -166,9 +168,12 @@ Function SkyCloudsNoise(c.SkyClouds)
 				strength = strength * 0.5
 				period = period * 2
 			Next
-			PokeByte c\density, py * SKY_CLOUD_SIZE + px, Int(255. * value / total)
+			density = Int(255. * value / total)
+			If density < thinnest Then thinnest = density
+			PokeByte c\density, py * SKY_CLOUD_SIZE + px, density
 		Next
 	Next
+	c\densityMin = thinnest / 255.
 End Function
 
 
@@ -195,10 +200,17 @@ End Function
 
 
 ;### Cut the density into the texture of one bowl at the cover now: clear below the threshold, solid a little above, the
-;thick middle darker. Layered noise is mostly around 0.5: no cover cuts at 0.75, full cover at 0.2. Each lower bowl cuts
+;thick middle darker. Layered noise is mostly around 0.5: no cover cuts at 0.75, and the cut goes down by 0.55 at full
+;cover. That still leaves the thinnest tenth of the sky with gaps, so from SKY_CLOUD_SEAL on the cut sinks further, until
+;at full cover it is below the thinnest density in the bank and the top bowl covers the whole sky. Each lower bowl cuts
 ;higher. The pixel of each of the 256 densities is worked out first, then the texture is filled from that table.
 Function SkyCloudsCut(c.SkyClouds, layer)
-	Local threshold# = 0.75 - 0.55 * c\cover + SKY_CLOUD_LAYER_THIN * layer
+	Local threshold# = 0.75 - 0.55 * c\cover
+	If c\cover > SKY_CLOUD_SEAL Then
+		Local sealed# = c\densityMin - SKY_CLOUD_SOFT - 0.01
+		If sealed < threshold Then threshold = threshold + (sealed - threshold) * SkySmooth((c\cover - SKY_CLOUD_SEAL) / (1. - SKY_CLOUD_SEAL))
+	EndIf
+	threshold = threshold + SKY_CLOUD_LAYER_THIN * layer
 	Local d, density#, alpha#, thick#, shade
 	For d = 0 To 255
 		density = d / 255.
