@@ -22,6 +22,7 @@
 ;	PLAYER_REQ_DIALOG		handle; text: the answer				ScriptDialogAnswer of a script dialog (script_show.bb)
 ;	PLAYER_REQ_UI			handle, mode; text: script or event	A button or dialogue of the server (script_show.bb)
 ;	PLAYER_REQ_SEQSKIP		-									The player skipped the sequence (game_sequences.bb)
+;	PLAYER_REQ_EVENT		text: event							Script keys and skill clicks (ScriptPlayerEvent)
 ;
 ;The server only does a request with items in the inventory of the player's unit (exchange: or going there).
 
@@ -37,6 +38,7 @@ Const PLAYER_REQ_BUILD=7
 Const PLAYER_REQ_DIALOG=8
 Const PLAYER_REQ_UI=9
 Const PLAYER_REQ_SEQSKIP=10
+Const PLAYER_REQ_EVENT=11
 
 Const PLAYER_REQ_MAX_ARGS=64			;Arguments of a request (items in a combination and more)
 
@@ -258,5 +260,7 @@ Function PlayerRunRequest(player.TPlayer,request,count)
 			ScriptShowUIRequested(player,count,playerRequestText$)
 		Case PLAYER_REQ_SEQSKIP
 			If seqSkipable=1 Then SeqSkip()
+		Case PLAYER_REQ_EVENT
+			ScriptPlayerEventRun(playerRequestText$)
 	End Select
 End Function

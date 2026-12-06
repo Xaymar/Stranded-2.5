@@ -289,6 +289,25 @@ Function ScriptShowQuote$(value$)
 	Return Chr(34)+Replace(value$,Chr(34),"'")+Chr(34)
 End Function
 
+;Game: an event the player sets off (script keys of game.inf, clicks at skills). It runs on the server while the game
+;follows it.
+Function ScriptPlayerEvent(event$)
+	If unitsFollowServer Then
+		PlayerRequestSend(serverProcess,PLAYER_REQ_EVENT,0,event$)
+	Else
+		ScriptPlayerEventRun(event$)
+	EndIf
+End Function
+
+;Runs an event of ScriptPlayerEvent (server: for the player of the request). Only these kinds of events.
+Function ScriptPlayerEventRun(event$)
+	If Left(event$,6)="keyhit" Or Left(event$,7)="keydown" Or Left(event$,10)="keyrelease" Then
+		If Instr(gameScriptk$,Chr$(166)+event$) Then ParseTask(0,0,event$,"",gameScript$)
+	ElseIf Left(event$,6)="skill_" Then
+		ParseGlobalevent(event$,"menu click at skill")
+	EndIf
+End Function
+
 ;Game: the player clicked a part of a clickscreen (info: for the script)
 Function ScriptClickscreenClick(tCscr.TCscr,info$)
 	If tCscr\serverHandle<>0 Then
