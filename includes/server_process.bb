@@ -16,6 +16,10 @@
 ;	3. KillProcess with force, SERVER_STOP_TIMEOUT_MS after that (SIGKILL, for a server that hangs)
 ;	4. BB_PROCESS_TIED, so the system ends it when the game crashes or is killed
 ;
+;A game can also join the server of another game (-join address:port token): it starts no server, connects to that
+;one, loads the world the server says it has (REP_MSG_WORLD) and plays the unit of its slot (slot+1, player_net.bb).
+;The game that started a server shows in its console how others join it.
+;
 ;Once the server is ready, the game connects to it as a player over UDP (net.bb) with the session token, and tells it
 ;which world to load (load <file>) whenever the game loads one: a map, a save, or the random map it saved to the cache.
 ;The server sends its world over the connection, and the game keeps it in a mirror (replication.bb). The game sends the
@@ -53,6 +57,9 @@ Type TServerProcess
 	Field rep.TRepClient				;The server's world as it came over the connection, Null while not connected
 	Field repReportUs:UInt64			;Microseconds() of the next comparison in the console (-debug)
 	Field commands.TPlayerNetOutput		;Commands of the local player to send, Null while not connected
+	Field remote						;The game joined the server of another game: no process of its own
+	Field remoteAddress$				;Where that server is
+	Field joinedWorld					;Remote: serial number of the server's world the game loaded, -1 for none
 End Type
 
 Const SERVER_REP_REPORT_US=10000000		;Compare the mirror with the game's world every 10 seconds (-debug)
@@ -162,6 +169,7 @@ Function ServerProcessReadAll(sp.TServerProcess)
 					sp\port=Int(ServerMsgText(line$))
 					sp\state=SERVER_STATE_RUNNING
 					If sp\debug Then ConAdd("SERVER: Ready on UDP port "+sp\port,BMPF_GREEN)
+					ConAdd("SERVER: Others join this game with -join <your address>:"+sp\port+" "+sp\token$,BMPF_GREEN)
 					ServerConnect(sp)
 				EndIf
 			Case SERVER_MSG_PONG$
@@ -209,8 +217,8 @@ Function ServerProcessEnded(sp.TServerProcess)
 	sp\token$=""
 End Function
 
-;Connects the game to its server as a player
-Function ServerConnect(sp.TServerProcess)
+;Connects the game to its server as a player (address: of a server the game joined)
+Function ServerConnect(sp.TServerProcess,address$="127.0.0.1")
 	ServerDisconnect(sp)
 	Local transport.TNetTransport=NetTransportUDP(0)
 	If transport=Null Then
@@ -218,7 +226,7 @@ Function ServerConnect(sp.TServerProcess)
 		Return
 	EndIf
 	sp\net=NetHostCreate(transport,False)
-	sp\connection=NetHostConnect(sp\net,"127.0.0.1",sp\port,sp\token$,sp\playerName$)
+	sp\connection=NetHostConnect(sp\net,address$,sp\port,sp\token$,sp\playerName$)
 	sp\connected=0
 	sp\rep=RepClientCreate()
 	sp\repReportUs=Microseconds()+SERVER_REP_REPORT_US
@@ -330,6 +338,10 @@ End Function
 ;connects to it with.
 Function ServerSessionUpdate(sp.TServerProcess,wanted,worldFile$,worldSerial,modDir$,debug,rootDir$="",playerName$="")
 	sp\playerName$=playerName$
+	If sp\remote Then
+		ServerJoinUpdate(sp,wanted)
+		Return
+	EndIf
 	If wanted Then
 		If sp\state=SERVER_STATE_STOPPED And sp\failed=0 Then ServerProcessStart(sp,modDir$,debug,rootDir$)
 	Else
@@ -338,4 +350,71 @@ Function ServerSessionUpdate(sp.TServerProcess,wanted,worldFile$,worldSerial,mod
 	EndIf
 	ServerProcessUpdate(sp)
 	ServerProcessSendWorld(sp,worldFile$,worldSerial)
+End Function
+
+;############################################ JOINING THE SERVER OF ANOTHER GAME
+
+;Joins the server at address:port with its token, instead of starting one
+Function ServerJoin(sp.TServerProcess,address$,port,token$,playerName$)
+	If sp\state<>SERVER_STATE_STOPPED Then ServerProcessStop(sp,True)
+	sp\playerName$=playerName$
+	sp\remote=1
+	sp\remoteAddress$=address$
+	sp\port=port
+	sp\token$=token$
+	sp\joinedWorld=-1
+	ConAdd("SERVER: Joining "+address$+":"+port,BMPF_GREEN)
+	ServerConnect(sp,address$)
+End Function
+
+;Leaves the server the game joined
+Function ServerLeave(sp.TServerProcess)
+	ServerDisconnect(sp)
+	sp\remote=0
+	sp\joinedWorld=-1
+	sp\token$=""
+End Function
+
+;Once per frame while joined: the connection, the world of the server, the unit of the local player. wanted is 0 once
+;the player left the game.
+Function ServerJoinUpdate(sp.TServerProcess,wanted)
+	If sp\joinedWorld>=0 And wanted=0 Then
+		ServerLeave(sp)
+		Return
+	EndIf
+	Local wasConnected=sp\connected
+	ServerConnectionUpdate(sp)
+	If sp\net=Null Then Return
+	If wasConnected And sp\connected=0 Then
+		ConAdd("SERVER: Lost the connection to "+sp\remoteAddress$+":"+sp\port,BMPF_RED)
+		ServerLeave(sp)
+		If mSection=SECTION_GAME_SP Then MenuStart()
+		Return
+	EndIf
+	If sp\connected=0 Or sp\rep=Null Then Return
+	;The server has another world: load it
+	If sp\rep\world>=0 And sp\rep\file$<>"" And sp\rep\world<>sp\joinedWorld Then
+		sp\joinedWorld=sp\rep\world
+		mSection=SECTION_GAME_SP
+		mMenu=0
+		setDebugTestmap=0
+		LoadMap(sp\rep\file$,"")
+		;The mirror is of the server's world: its serial number, not the one LoadMap counted
+		sessionWorldFile$=sp\rep\file$
+		sessionWorldSerial=sp\rep\world
+	EndIf
+	ServerJoinBindPlayer(sp)
+End Function
+
+;Joined: the local player plays the unit of the slot the server gave the game, once the unit came from the server
+Function ServerJoinBindPlayer(sp.TServerProcess)
+	If sp\connection=Null Or sp\joinedWorld<0 Then Return
+	Local id=sp\connection\remoteIndex+1
+	If localPlayer\unitID=id Then Return
+	Local u.TUnit=UnitByID(id)
+	If u=Null Then Return
+	;The unit played before (unit 1 of the map) is someone else's now: it is seen and follows the server
+	If Handle(localPlayer\unit)<>0 Then ShowEntity localPlayer\unit\mh
+	GameSetplayer(id)
+	ConAdd("SERVER: Playing unit "+id,BMPF_GREEN)
 End Function
