@@ -20,6 +20,12 @@
 ;PLAYER_REQ_DIALOG; the server runs the event of the dialog for that player (dialogresult() is the answer) and sends
 ;SCRIPT_SHOW_DIALOG_CLOSE to every player, so a dialog that went to everyone closes everywhere after the first answer.
 ;exec never runs on the server: no player there could allow it.
+;
+;Buttons (button) and dialogues (dialogue) work the same way: the server keeps their scripts (TScriptUI) and sends what
+;the game shows (SCRIPT_SHOW_BUTTON, SCRIPT_SHOW_DIALOGUE; a button in a dialogue opens the page its script names).
+;Scripts of a dialogue page run on the server too, so its buttons and texts come from there. What the player clicks comes back as PLAYER_REQ_UI with the
+;handle: the server runs the script of the button, or the script or event of the dialogue that the game names, if the
+;dialogue has it. Text that msgbox and msg_extend take from the buffer (add) goes ahead as SCRIPT_SHOW_BUFFER.
 
 Const PLAYER_MSG_SCRIPT=18
 
@@ -32,6 +38,28 @@ End Type
 
 Const SCRIPT_SHOW_DIALOG$="@dialog"
 Const SCRIPT_SHOW_DIALOG_CLOSE$="@dialogclose"
+Const SCRIPT_SHOW_BUTTON$="@button"
+Const SCRIPT_SHOW_DIALOGUE$="@dialogue"
+Const SCRIPT_SHOW_BUFFER$="@buffer"
+
+;What PLAYER_REQ_UI asks for
+Const SCRIPT_UI_CLICK=1					;The button was clicked: its script, event click
+Const SCRIPT_UI_RUN=2					;Run this script of the dialogue
+Const SCRIPT_UI_EVENT=3					;Send this event of the dialogue to every script
+
+Const SCRIPT_UI_BUTTON=1
+Const SCRIPT_UI_DIALOGUE=2
+
+;Server: a button or dialogue a player has
+Type TScriptUI
+	Field kind							;SCRIPT_UI_BUTTON, SCRIPT_UI_DIALOGUE
+	Field slot							;The player it went to, -1: every player
+	Field id							;Button: its id
+	Field text$							;Button: its script. Dialogue: the whole dialogue.
+End Type
+
+Global scriptShowDialogue				;Game: handle of the server's dialogue shown, 0: a local one
+Global scriptShowParamCount				;Parameters ScriptShowParams read
 
 Global scriptShowBuf.TNetBuffer=NetBufferCreate(256)
 Global scriptShowFromServer				;Game: the command running came from the server
@@ -45,7 +73,7 @@ Function ScriptShowCommand(command$)
 			Return True
 		Case "flash","blur","vomit","closemenu","showentry"
 			Return True
-		Case "msgwin","imagewin","decisionwin","inputwin"
+		Case "msgwin","imagewin","decisionwin","inputwin","button","freebutton","dialogue"
 			Return True
 	End Select
 	Return False
@@ -64,10 +92,12 @@ End Function
 ;Reads the parameters of the command being parsed, evaluated, in the form of pInternaltxt$
 Function ScriptShowParams$()
 	Local params$="",value$,s
+	scriptShowParamCount=0
 	s=ScriptShowNextChar()
 	If s=0 Or s=59 Then Return ""
 	Repeat
 		value$=Param()
+		scriptShowParamCount=scriptShowParamCount+1
 		params$=params$+Chr(34)+Replace(value$,Chr(34),"'")+Chr(34)
 		;Like the commands themselves: the next comma of the line, if any
 		If ParseComma(0)=0 Then Exit
@@ -82,10 +112,19 @@ Function ScriptShowTake(internal)
 	If internal Then Return 0
 	If scriptShowFromServer Then Return 0
 	If setServer Then
-		;Dialogs open on the server (ScriptDialogOpen sends them)
-		If ScriptShowDialogCommand(pCom$) Then Return 0
+		;Dialogs, buttons and dialogues run on the server (and send what the game shows)
+		If ScriptShowServerCommand(pCom$) Then Return 0
+		;msgbox and msg_extend without a source show the buffer
+		Local buffer.TScriptShow,bufferAt=ScriptShowBufferParam(pCom$)
+		If bufferAt>0 And pvBuffer$<>"" Then
+			buffer=ScriptShowQueue(SCRIPT_SHOW_BUFFER)
+			buffer\params$=pvBuffer$
+		EndIf
 		Local show.TScriptShow=ScriptShowQueue(pCom$)
 		show\params$=ScriptShowParams()
+		If buffer<>Null Then
+			If scriptShowParamCount<bufferAt Then pvBuffer$="" Else Delete buffer
+		EndIf
 		Return 1
 	EndIf
 	If unitsFollowServer Then
@@ -95,10 +134,19 @@ Function ScriptShowTake(internal)
 	Return 0
 End Function
 
-;The command opens a dialog
-Function ScriptShowDialogCommand(command$)
+;The command shows the buffer (add) when it has fewer parameters than this, 0: it never does
+Function ScriptShowBufferParam(command$)
 	Select command$
-		Case "msgwin","imagewin","decisionwin","inputwin"
+		Case "msgbox" Return 2
+		Case "msg_extend" Return 1
+	End Select
+	Return 0
+End Function
+
+;The command runs on the server, which sends what the game shows
+Function ScriptShowServerCommand(command$)
+	Select command$
+		Case "msgwin","imagewin","decisionwin","inputwin","button","dialogue"
 			Return True
 	End Select
 	Return False
@@ -136,46 +184,168 @@ Function ScriptShowDialogClose(dialog.ScriptDialog)
 	show\params$=Handle(dialog)
 End Function
 
-;Game: the player answered a dialog of the server (PLAYER_REQ_DIALOG: handle, length, the answer 4 characters per Int)
+;Game: the player answered a dialog of the server (PLAYER_REQ_DIALOG: handle, the answer as text)
 Function ScriptShowDialogAnswer(dialog.ScriptDialog,result$)
-	Local count=Len(result$)
-	If count>4*(PLAYER_REQ_MAX_ARGS-2) Then count=4*(PLAYER_REQ_MAX_ARGS-2)
 	PokeInt playerRequestArgs,0,dialog\serverHandle
-	PokeInt playerRequestArgs,4,count
-	Local i
-	For i=0 To count-1
-		PokeByte playerRequestArgs,8+i,Asc(Mid(result$,i+1,1))
-	Next
-	PlayerRequestSend(serverProcess,PLAYER_REQ_DIALOG,2+(count+3)/4)
+	PlayerRequestSend(serverProcess,PLAYER_REQ_DIALOG,1,result$)
 End Function
 
 ;Server: PLAYER_REQ_DIALOG of player with count arguments
-Function ScriptShowDialogAnswered(player.TPlayer,count)
-	If count<2 Then Return
+Function ScriptShowDialogAnswered(player.TPlayer,count,result$)
+	If count<1 Then Return
 	Local dialog.ScriptDialog=Object.ScriptDialog(PeekInt(playerRequestArgs,0))
 	If dialog=Null Then Return
 	If dialog\slot<>-1 And dialog\slot<>player\slot Then Return
-	Local length=PeekInt(playerRequestArgs,4)
-	If length<0 Or length>4*(count-2) Then Return
-	Local result$="",i
-	For i=0 To length-1
-		result$=result$+Chr(PeekByte(playerRequestArgs,8+i))
-	Next
 	ScriptDialogAnswer(dialog,result$)
+End Function
+
+;Server: a button command of a script (frame: icon or image, script: what it runs)
+Function ScriptShowButton(id,frame$,title$,script$)
+	Local slot=ScriptShowSlot(),ui.TScriptUI
+	;Replaces the button the player had
+	For ui=Each TScriptUI
+		If ui\kind=SCRIPT_UI_BUTTON And ui\slot=slot And ui\id=id Then Delete ui
+	Next
+	ui=New TScriptUI
+	ui\kind=SCRIPT_UI_BUTTON
+	ui\slot=slot
+	ui\id=id
+	ui\text$=script$
+	Local show.TScriptShow=ScriptShowQueue(SCRIPT_SHOW_BUTTON)
+	show\slot=slot
+	Local sep$=Chr(31)
+	show\params$=Handle(ui)+sep$+id+sep$+frame$+sep$+title$+sep$+script$
+End Function
+
+;Server: a dialogue command of a script (dialogue: its text)
+Function ScriptShowDialogue(page$,dialogue$)
+	Local slot=ScriptShowSlot(),ui.TScriptUI
+	For ui=Each TScriptUI
+		If ui\kind=SCRIPT_UI_DIALOGUE And ui\slot=slot Then Delete ui
+	Next
+	ui=New TScriptUI
+	ui\kind=SCRIPT_UI_DIALOGUE
+	ui\slot=slot
+	ui\text$=dialogue$
+	Local show.TScriptShow=ScriptShowQueue(SCRIPT_SHOW_DIALOGUE)
+	show\slot=slot
+	Local sep$=Chr(31)
+	show\params$=Handle(ui)+sep$+page$+sep$+dialogue$
+End Function
+
+;Game: the player clicked script button i
+Function ScriptButtonClick(i)
+	If inSbServer(i)<>0 Then
+		ScriptShowUIRequest(inSbServer(i),SCRIPT_UI_CLICK,"")
+	ElseIf ParseIsevent(inSbScr$(i)) Then
+		ParseGlobalevent(inSbScr$(i),"Script Button Click")
+	Else
+		ParseTask(0,0,"click","Script Button Click",inSbScr$(i))
+	EndIf
+End Function
+
+;Dialogue: runs a script of the dialogue (on the server, if the dialogue came from there)
+Function ScriptDialogueRun(script$,info$)
+	If scriptShowDialogue<>0 Then
+		ScriptShowUIRequest(scriptShowDialogue,SCRIPT_UI_RUN,script$)
+	Else
+		ParseTask(0,0,"",info$,script$)
+	EndIf
+End Function
+
+;Dialogue: sends an event of the dialogue to every script (on the server, if the dialogue came from there)
+Function ScriptDialogueEvent(event$,info$)
+	If scriptShowDialogue<>0 Then
+		ScriptShowUIRequest(scriptShowDialogue,SCRIPT_UI_EVENT,event$)
+	Else
+		ParseGlobalevent(event$,info$)
+	EndIf
+End Function
+
+;Game: PLAYER_REQ_UI for the server's button or dialogue
+Function ScriptShowUIRequest(serverHandle,mode,text$)
+	PokeInt playerRequestArgs,0,serverHandle
+	PokeInt playerRequestArgs,4,mode
+	PlayerRequestSend(serverProcess,PLAYER_REQ_UI,2,text$)
+End Function
+
+;Server: PLAYER_REQ_UI of player with count arguments
+Function ScriptShowUIRequested(player.TPlayer,count,text$)
+	If count<2 Then Return
+	Local ui.TScriptUI=Object.TScriptUI(PeekInt(playerRequestArgs,0))
+	If ui=Null Then Return
+	If ui\slot<>-1 And ui\slot<>player\slot Then Return
+	Select PeekInt(playerRequestArgs,4)
+		Case SCRIPT_UI_CLICK
+			If ui\kind<>SCRIPT_UI_BUTTON Then Return
+			If ParseIsevent(ui\text$) Then
+				ParseGlobalevent(ui\text$,"Script Button Click")
+			Else
+				ParseTask(0,0,"click","Script Button Click",ui\text$)
+			EndIf
+		Case SCRIPT_UI_RUN
+			;Only what the dialogue has
+			If ui\kind<>SCRIPT_UI_DIALOGUE Or text$="" Then Return
+			If Instr(ui\text$,text$)=0 Then Return
+			ParseTask(0,0,"","dialogue script",text$)
+		Case SCRIPT_UI_EVENT
+			If ui\kind<>SCRIPT_UI_DIALOGUE Or text$="" Then Return
+			If Instr(ui\text$,text$)=0 Then Return
+			ParseGlobalevent(text$,"dialogue button event")
+	End Select
+End Function
+
+;Game: a button of the server (params of SCRIPT_SHOW_BUTTON)
+Function ScriptShowButtonOpen(params$)
+	Local id=Int(ScriptShowPart(params$,1))
+	If id<0 Or id>9 Then Return
+	Local frame$=ScriptShowPart(params$,2)
+	inSb(id)=1
+	inSbIcon(id)=Int(frame$)
+	inSbTxt$(id)=ScriptShowPart(params$,3)
+	inSbScr$(id)=ScriptShowPart(params$,4)	;Dialogues: the page it opens
+	inSbHandle(id)=0
+	If Len(frame$)>2 Then
+		inSbHandle(id)=LoadRes(frame$,RES_IMAGE,1)
+		If inSbHandle(id)=0 Then
+			inSbIcon(id)=ICON_OK
+		Else
+			inSbIcon(id)=-1
+		EndIf
+	EndIf
+	inSbServer(id)=Int(ScriptShowPart(params$,0))
+End Function
+
+;Game: a dialogue of the server (params of SCRIPT_SHOW_DIALOGUE)
+Function ScriptShowDialogueOpen(params$)
+	inMsgtitle$="Dialogue"
+	inDlgPage$=ScriptShowPart(params$,1)
+	inDlg$=ScriptShowPart(params$,2)
+	If mMenu=MENU_IF_BUILDSETUP Then FreeEntity inBuildsetupDummy
+	If mSection<>SECTION_MENU Then mMenu=MENU_IF_DLG
+	inScrScr=0
+	scriptShowDialogue=Int(ScriptShowPart(params$,0))
+	ParseDialogue(inDlgPage$)
+	inBlockclose=ms
+End Function
+
+;Part n (from 0) of text split at Chr(31), "" when it has fewer
+Function ScriptShowPart$(text$,n)
+	Local start=1,at,i
+	For i=1 To n
+		at=Instr(text$,Chr(31),start)
+		If at=0 Then Return ""
+		start=at+1
+	Next
+	at=Instr(text$,Chr(31),start)
+	If at=0 Then Return Mid(text$,start)
+	Return Mid(text$,start,at-start)
 End Function
 
 ;Game: a dialog of the server opens (params of SCRIPT_SHOW_DIALOG)
 Function ScriptShowDialogOpen(params$)
-	Local parts$[7],i,at
-	For i=0 To 5
-		at=Instr(params$,Chr(31))
-		If at=0 Then Return
-		parts$[i]=Left(params$,at-1)
-		params$=Mid(params$,at+1)
-	Next
-	parts$[6]=params$
-	Local dialog.ScriptDialog=ScriptDialogOpen(Int(parts$[1]),parts$[3],Int(parts$[2]),parts$[4],parts$[5],parts$[6],"")
-	dialog\serverHandle=Int(parts$[0])
+	Local dialog.ScriptDialog=ScriptDialogOpen(Int(ScriptShowPart(params$,1)),ScriptShowPart(params$,3),Int(ScriptShowPart(params$,2)),ScriptShowPart(params$,4),ScriptShowPart(params$,5),ScriptShowPart(params$,6),"")
+	dialog\serverHandle=Int(ScriptShowPart(params$,0))
 End Function
 
 ;Game: the server's dialog with this handle was answered
@@ -220,11 +390,15 @@ Function ScriptShowSend(host.TNetHost,world)
 	Next
 End Function
 
-;Server: forgets the commands (no world, or a new one)
+;Server: forgets the commands, buttons and dialogues (no world, or a new one)
 Function ScriptShowClear()
 	Local show.TScriptShow
 	For show=Each TScriptShow
 		Delete show
+	Next
+	Local ui.TScriptUI
+	For ui=Each TScriptUI
+		Delete ui
 	Next
 End Function
 
@@ -240,6 +414,12 @@ Function ScriptShowReceive(buf.TNetBuffer,world)
 			ScriptShowDialogOpen(params$)
 		ElseIf command$=SCRIPT_SHOW_DIALOG_CLOSE Then
 			ScriptShowDialogClosed(Int(params$))
+		ElseIf command$=SCRIPT_SHOW_BUTTON Then
+			ScriptShowButtonOpen(params$)
+		ElseIf command$=SCRIPT_SHOW_DIALOGUE Then
+			ScriptShowDialogueOpen(params$)
+		ElseIf command$=SCRIPT_SHOW_BUFFER Then
+			pvBuffer$=params$
 		Else
 			scriptShowFromServer=1
 			pCom$=command$

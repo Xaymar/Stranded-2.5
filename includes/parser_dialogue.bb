@@ -14,10 +14,10 @@ Function ParseDialogue(page$)
 					Case "close" mMenu=0 : Return 0
 				End Select
 			Case "script"
-				ParseTask(0,0,"","dialogue button script",param$)
+				ScriptDialogueRun(param$,"dialogue button script")
 				Return 0
 			Case "event"
-				ParseGlobalevent(param$,"dialogue button event")
+				ScriptDialogueEvent(param$,"dialogue button event")
 		End Select
 	EndIf
 	
@@ -85,6 +85,7 @@ Function ParseDialogue(page$)
 								inSbTxt$(bi)=Trimspace(Mid(val$,co+1,-1))
 								inSbScr$(bi)=Trimspace(Left(val$,co-1))
 								inSbHandle(bi)=0
+								inSbServer(bi)=0
 								bi=bi+1
 							Else
 								ParseError("dialogue 'button' expects 'page,text' (no comma found)")
@@ -102,6 +103,7 @@ Function ParseDialogue(page$)
 								inSbTxt$(bi)=Trimspace(Mid(val$,co2+1,-1))
 								inSbScr$(bi)=Trimspace(Mid(val$,co+1,co2-(co+1)))
 								inSbHandle(bi)=0
+								inSbServer(bi)=0
 								frame$=Trim(Left(val$,co-1))
 								If Len(frame$)>2 Then
 									inSbHandle(bi)=LoadRes(frame$,RES_IMAGE,1)
@@ -225,7 +227,7 @@ Function ParseDialogue(page$)
 	
 	;Execute Script
 	If script$<>"" Then
-		ParseTask(0,0,"","dialogue script",script$)
+		ScriptDialogueRun(script$,"dialogue script")
 	EndIf
 	
 	;Page not Found

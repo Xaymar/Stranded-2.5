@@ -1016,20 +1016,12 @@ Function Interface()
 							;Frame Button
 							If inSbIcon(i)>-1 Then
 								If GUIIbutton(236,y,inSbIcon(i),inSbTxt$(i)) Then
-									If ParseIsevent(inSbScr$(i)) Then
-										ParseGlobalevent(inSbScr$(i),"Script Button Click")
-									Else
-										ParseTask(0,0,"click","Script Button Click",inSbScr$(i))
-									EndIf
+									ScriptButtonClick(i)
 								EndIf
 							;Image Button
 							Else
 								If GUIIbuttona(236,y,inSbHandle(i),inSbTxt$(i)) Then
-									If ParseIsevent(inSbScr$(i)) Then
-										ParseGlobalevent(inSbScr$(i),"Script Button Click")
-									Else
-										ParseTask(0,0,"click","Script Button Click",inSbScr$(i))
-									EndIf
+									ScriptButtonClick(i)
 								EndIf
 							EndIf
 							BmpfTxt(236+40,y+7,inSbTxt$(i),0)
