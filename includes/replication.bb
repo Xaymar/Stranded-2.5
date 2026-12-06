@@ -17,7 +17,11 @@
 ;									Short count, count * pose			message stands alone (at most one fragment)
 ;	REP_MSG_SOUNDS		unreliable	Int world, Short count,			Sounds the AI of units made (sim_sounds.bb), after
 ;									count * sound						every tick that made some
+;	REP_MSG_STATES		reliable	Int world, Short count,			States that came or changed, and states that went
+;									count * state, Short gone,			(fire, poison, ...: TState); all of them on joining
+;									gone * (Short typ, Byte parentClass, Int parentID)
 ;
+;state:	Short typ, Byte parentClass, Int parentID, Int value, Float valueF, Float x, y, z
 ;sound:	Byte kind, Int unitID, String file, Float volume, then Float x, y, z (SIM_SOUND_POINT) or Byte slot (SIM_SOUND_PLAYER)
 ;
 ;entity:	Byte class, Int id, Short typ, pose, Float health, Byte parentClass, Int parentID, Byte parentMode,
@@ -36,6 +40,7 @@ Const REP_MSG_WORLD=1
 Const REP_MSG_CHANGES=2
 Const REP_MSG_SNAPSHOT=3
 Const REP_MSG_SOUNDS=4
+Const REP_MSG_STATES=5
 
 Const REP_SNAPSHOT_TICKS=3				;Every 3rd tick: 20 snapshots per second at the 60 Hz tick
 Const REP_POSE_SIZE=35					;Bytes of a pose
@@ -70,6 +75,17 @@ Type TRepEntity
 	Field prevPitch#,prevYaw#,prevRoll#
 End Type
 
+;A state (TState) as the server sent it. States have no id: parent and type tell them apart. Either side has one list
+;of them, as the server and the game are separate processes.
+Type TRepState
+	Field typ,parentClass,parentID
+	Field value,valueF#
+	Field x#,y#,z#
+	Field seen							;Server: still there in the last scan. Game: the game has it (server_mirror.bb)
+	Field fresh							;Game: came or changed since the game took it
+	Field missSince						;Game: SimClockRunMs() since the game lacks it, 0 when it has it
+End Type
+
 ;Entities of one side, found by class and id: a bank per class with the handle of the TRepEntity at 4*id
 Type TRepIndex
 	Field banks[REP_CLASSES]
@@ -87,6 +103,9 @@ Type TRepServer
 	Field spawns.TNetBuffer				;Entities of the changes being built
 	Field despawns.TNetBuffer
 	Field spawnCount,despawnCount
+	Field states.TNetBuffer				;States of the message being built: came or changed, and gone
+	Field statesGone.TNetBuffer
+	Field stateCount,stateGoneCount
 	Field bytesSent						;Since the last call of RepServerStats
 End Type
 
@@ -114,6 +133,8 @@ Type TRepClient
 	Field filled						;The changes of the world came: the mirror has every entity
 	Field newUnits						;Bank of the ids (Int) of units that came since the game looked (server_mirror.bb)
 	Field newUnitCount
+	Field statesGone					;Bank of type, parent class and parent id (Int each) of states that went
+	Field stateGoneCount
 	Field gone							;Bank of class and id (Int each) of objects and items that went since the game looked
 	Field goneCount
 End Type
@@ -286,6 +307,8 @@ Function RepServerCreate.TRepServer()
 	rs\buf=NetBufferCreate(1024)
 	rs\spawns=NetBufferCreate(4096)
 	rs\despawns=NetBufferCreate(256)
+	rs\states=NetBufferCreate(256)
+	rs\statesGone=NetBufferCreate(64)
 	Return rs
 End Function
 
@@ -293,6 +316,7 @@ End Function
 ;number (the game's sessionWorldSerial), -1 to count on from the world before.
 Function RepServerSetWorld(rs.TRepServer,file$,serial=-1)
 	RepIndexClear(rs\index)
+	RepStatesClear()
 	If serial>=0 Then
 		rs\world=serial
 	Else
@@ -333,6 +357,18 @@ Function RepServerJoin(rs.TRepServer,peer.TNetPeer,tick)
 	NetBufferClear(rs\despawns)
 	rs\despawnCount=0
 	RepServerWriteChanges(rs,tick)
+	NetSend(peer,NET_CHANNEL_RELIABLE,rs\buf)
+	rs\bytesSent=rs\bytesSent+rs\buf\length
+	;Every state it has
+	NetBufferClear(rs\states)
+	NetBufferClear(rs\statesGone)
+	rs\stateCount=0
+	rs\stateGoneCount=0
+	Local st.TRepState
+	For st=Each TRepState
+		RepWriteState(rs,st)
+	Next
+	RepServerWriteStates(rs)
 	NetSend(peer,NET_CHANNEL_RELIABLE,rs\buf)
 	rs\bytesSent=rs\bytesSent+rs\buf\length
 End Function
@@ -442,6 +478,12 @@ Function RepServerUpdate(rs.TRepServer,host.TNetHost,tick)
 		NetBroadcast(host,NET_CHANNEL_RELIABLE,rs\buf)
 		rs\bytesSent=rs\bytesSent+rs\buf\length*NetHostPeerCount(host)
 	EndIf
+	RepServerScanStates(rs)
+	If rs\stateCount>0 Or rs\stateGoneCount>0 Then
+		RepServerWriteStates(rs)
+		NetBroadcast(host,NET_CHANNEL_RELIABLE,rs\buf)
+		rs\bytesSent=rs\bytesSent+rs\buf\length*NetHostPeerCount(host)
+	EndIf
 
 	;Snapshot of what moved, in messages of one fragment each
 	Local count=0
@@ -537,6 +579,7 @@ Function RepClientCreate.TRepClient()
 	rc\clock#=-1
 	rc\newUnits=CreateBank(4*64)
 	rc\gone=CreateBank(8*64)
+	rc\statesGone=CreateBank(12*16)
 	Return rc
 End Function
 
@@ -545,6 +588,7 @@ Function RepClientFree(rc.TRepClient)
 	RepIndexFree(rc\index)
 	FreeBank rc\newUnits
 	FreeBank rc\gone
+	FreeBank rc\statesGone
 	Delete rc
 End Function
 
@@ -567,6 +611,8 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 			rc\filled=0
 			rc\newUnitCount=0
 			rc\goneCount=0
+			RepStatesClear()
+			rc\stateGoneCount=0
 		Case REP_MSG_CHANGES
 			If world<>rc\world Then Return 1		;Of a world before this one
 			Local changesTick=NetReadInt(buf)
@@ -625,6 +671,10 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 				RepClientReadPose(buf,RepIndexGet(rc\index,class,id),tick,0)
 				rc\poses=rc\poses+1
 			Next
+			If buf\overflow Then rc\broken=rc\broken+1:Return 0
+		Case REP_MSG_STATES
+			If world<>rc\world Then Return 1
+			RepClientReceiveStates(rc,buf)
 			If buf\overflow Then rc\broken=rc\broken+1:Return 0
 		Case REP_MSG_SOUNDS
 			If world<>rc\world Then Return 1
@@ -837,4 +887,141 @@ Function RepDistance#(h,x#,y#,z#)
 	If h=0 Then Return 0
 	Local dx#=EntityX(h,True)-x#,dy#=EntityY(h,True)-y#,dz#=EntityZ(h,True)-z#
 	Return Sqr(dx#*dx#+dy#*dy#+dz#*dz#)
+End Function
+
+;############################################ STATES
+
+;States of these types go to the game: not the short pushes of STATE_PHY, nor processes (the player's, 100 and up)
+Function RepStateReplicated(typ)
+	If typ=STATE_PHY Then Return False
+	Return typ<100
+End Function
+
+;The state of a type on a parent, Null when there is none
+Function RepStateFind.TRepState(typ,parentClass,parentID)
+	Local st.TRepState
+	For st=Each TRepState
+		If st\typ=typ And st\parentID=parentID And st\parentClass=parentClass Then Return st
+	Next
+	Return Null
+End Function
+
+Function RepStatesClear()
+	Local st.TRepState
+	For st=Each TRepState
+		Delete st
+	Next
+End Function
+
+;Adds a state that came or changed to the message being built
+Function RepWriteState(rs.TRepServer,st.TRepState)
+	If rs\stateCount>=65535 Then Return
+	NetWriteShort(rs\states,st\typ)
+	NetWriteByte(rs\states,st\parentClass)
+	NetWriteInt(rs\states,st\parentID)
+	NetWriteInt(rs\states,st\value)
+	NetWriteFloat(rs\states,st\valueF#)
+	NetWriteFloat(rs\states,st\x#)
+	NetWriteFloat(rs\states,st\y#)
+	NetWriteFloat(rs\states,st\z#)
+	rs\stateCount=rs\stateCount+1
+End Function
+
+;Finds the states that came, changed or went since the last scan
+Function RepServerScanStates(rs.TRepServer)
+	NetBufferClear(rs\states)
+	NetBufferClear(rs\statesGone)
+	rs\stateCount=0
+	rs\stateGoneCount=0
+	Local st.TRepState,tState.TState,changed
+	For st=Each TRepState
+		st\seen=0
+	Next
+	For tState=Each TState
+		If RepStateReplicated(tState\typ) Then
+			st=RepStateFind(tState\typ,tState\parentClass,tState\parentID)
+			changed=0
+			If st=Null Then
+				st=New TRepState
+				st\typ=tState\typ
+				st\parentClass=tState\parentClass
+				st\parentID=tState\parentID
+				changed=1
+			ElseIf st\value<>tState\value Or Abs(st\valueF#-tState\valueF#)>=0.5 Then
+				changed=1
+			ElseIf Abs(st\x#-tState\x#)>=0.5 Or Abs(st\y#-tState\y#)>=0.5 Or Abs(st\z#-tState\z#)>=0.5 Then
+				changed=1
+			EndIf
+			st\seen=1
+			If changed Then
+				st\value=tState\value
+				st\valueF#=tState\valueF#
+				st\x#=tState\x#
+				st\y#=tState\y#
+				st\z#=tState\z#
+				RepWriteState(rs,st)
+			EndIf
+		EndIf
+	Next
+	For st=Each TRepState
+		If st\seen=0 Then
+			If rs\stateGoneCount<65535 Then
+				NetWriteShort(rs\statesGone,st\typ)
+				NetWriteByte(rs\statesGone,st\parentClass)
+				NetWriteInt(rs\statesGone,st\parentID)
+				rs\stateGoneCount=rs\stateGoneCount+1
+				Delete st
+			EndIf
+		EndIf
+	Next
+End Function
+
+;The states collected in states and statesGone as one message in buf
+Function RepServerWriteStates(rs.TRepServer)
+	NetBufferClear(rs\buf)
+	NetWriteByte(rs\buf,REP_MSG_STATES)
+	NetWriteInt(rs\buf,rs\world)
+	NetWriteShort(rs\buf,rs\stateCount)
+	If rs\states\length>0 Then NetWriteBytes(rs\buf,rs\states\bank,0,rs\states\length)
+	NetWriteShort(rs\buf,rs\stateGoneCount)
+	If rs\statesGone\length>0 Then NetWriteBytes(rs\buf,rs\statesGone\bank,0,rs\statesGone\length)
+End Function
+
+;Reads the states of REP_MSG_STATES (after the world) into the mirror
+Function RepClientReceiveStates(rc.TRepClient,buf.TNetBuffer)
+	Local i,count,typ,parentClass,parentID,st.TRepState
+	count=NetReadShort(buf)
+	For i=1 To count
+		typ=NetReadShort(buf)
+		parentClass=NetReadByte(buf)
+		parentID=NetReadInt(buf)
+		If buf\overflow Then Return
+		st=RepStateFind(typ,parentClass,parentID)
+		If st=Null Then
+			st=New TRepState
+			st\typ=typ
+			st\parentClass=parentClass
+			st\parentID=parentID
+		EndIf
+		st\value=NetReadInt(buf)
+		st\valueF#=NetReadFloat(buf)
+		st\x#=NetReadFloat(buf)
+		st\y#=NetReadFloat(buf)
+		st\z#=NetReadFloat(buf)
+		st\fresh=1
+	Next
+	count=NetReadShort(buf)
+	For i=1 To count
+		typ=NetReadShort(buf)
+		parentClass=NetReadByte(buf)
+		parentID=NetReadInt(buf)
+		If buf\overflow Then Return
+		st=RepStateFind(typ,parentClass,parentID)
+		If st<>Null Then Delete st
+		If 12*rc\stateGoneCount+12>BankSize(rc\statesGone) Then ResizeBank rc\statesGone,BankSize(rc\statesGone)*2
+		PokeInt rc\statesGone,12*rc\stateGoneCount,typ
+		PokeInt rc\statesGone,12*rc\stateGoneCount+4,parentClass
+		PokeInt rc\statesGone,12*rc\stateGoneCount+8,parentID
+		rc\stateGoneCount=rc\stateGoneCount+1
+	Next
 End Function

@@ -13,8 +13,8 @@
 ;from the server whenever the server's change (ServerMirrorStats): the AI hurts players on the server only.
 ;
 ;A unit that dies on the server dies in the game too (UnitDiedOnServer), and its corpse keeps following the server.
-;Items and objects follow the server as well (ServerMirrorItems, ServerMirrorObjects, below). The game still runs
-;everything else (scripts, states) itself for now, until they follow the server too. The sounds of their AI come from
+;Items, objects and states follow the server as well (ServerMirrorItems, ServerMirrorObjects, ServerMirrorStates,
+;below). The game still runs scripts itself for now, until they follow the server too. The sounds of their AI come from
 ;the server (ServerMirrorSounds).
 
 ;A unit of the game follows the server: not played or driven by a player of the game, not a vehicle. Dead ones too:
@@ -457,6 +457,92 @@ Function ServerMirrorObjects(sp.TServerProcess)
 				e\fresh=0
 				e\missSince=0
 			EndIf
+		EndIf
+	Next
+End Function
+
+;############################################ STATES
+;States (fire, poison, bleeding, ...) follow the server like items: the game still adds and frees its own right away
+;(prediction). A state that goes on the server goes in the game right away; one the server never had goes after
+;MIRROR_STATE_GRACE. A state of the server that the game lacks is added when it comes or changes, else after that time.
+;Their values are the server's whenever the server's change. Processes of players and short pushes (STATE_PHY) stay
+;with the game (RepStateReplicated).
+
+Const MIRROR_STATE_GRACE=1000			;Milliseconds the game's states may differ from the server's
+
+;The state takes the values of the server's
+Function StateTakeServer(tState.TState,st.TRepState)
+	tState\value=st\value
+	tState\valueF#=st\valueF#
+	tState\x#=st\x#
+	tState\y#=st\y#
+	tState\z#=st\z#
+	tcState=tState
+	LookState()
+End Function
+
+;Once per frame after ServerMirrorObjects: states of the game follow the server's
+Function ServerMirrorStates(sp.TServerProcess)
+	Local rc.TRepClient=sp\rep
+	Local now=SimClockRunMs()
+	If now=0 Then now=1
+	Local st.TRepState
+	For st=Each TRepState
+		st\seen=0
+	Next
+
+	;States that went on the server
+	Local n
+	For n=0 To rc\stateGoneCount-1
+		If RepStateFind(PeekInt(rc\statesGone,12*n),PeekInt(rc\statesGone,12*n+4),PeekInt(rc\statesGone,12*n+8))=Null Then
+			FreeState(PeekInt(rc\statesGone,12*n),PeekInt(rc\statesGone,12*n+4),PeekInt(rc\statesGone,12*n+8))
+		EndIf
+	Next
+
+	;States of the game
+	Local tState.TState=First TState,nextState.TState,freeing=0
+	While tState<>Null
+		nextState=After tState
+		If RepStateReplicated(tState\typ) Then
+			st=RepStateFind(tState\typ,tState\parentClass,tState\parentID)
+			If st=Null Then
+				If tState\mirrorMiss=0 Then tState\mirrorMiss=now
+				If now-tState\mirrorMiss>=MIRROR_STATE_GRACE Then tState\mirrorMiss=-1:freeing=1
+			Else
+				tState\mirrorMiss=0
+				st\seen=1
+				If st\fresh Then
+					StateTakeServer(tState,st)
+					st\fresh=0
+				EndIf
+			EndIf
+		EndIf
+		tState=nextState
+	Wend
+	;FreeState may free more than one state (links): free one at a time
+	While freeing
+		freeing=0
+		For tState=Each TState
+			If tState\mirrorMiss=-1 Then
+				FreeState(tState\typ,tState\parentClass,tState\parentID)
+				freeing=1
+				Exit
+			EndIf
+		Next
+	Wend
+
+	;States of the server the game lacks
+	For st=Each TRepState
+		If st\seen=0 Then
+			If st\fresh Or (st\missSince<>0 And now-st\missSince>=MIRROR_STATE_GRACE) Then
+				If SetState(st\typ,st\parentClass,st\parentID) Then StateTakeServer(tcState,st)
+				st\fresh=0
+				st\missSince=0
+			ElseIf st\missSince=0 Then
+				st\missSince=now
+			EndIf
+		Else
+			st\missSince=0
 		EndIf
 	Next
 End Function
