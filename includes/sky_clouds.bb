@@ -14,6 +14,9 @@
 ;textures every frame. The clouds drift with the wind and stay in place
 ;in the world when the camera moves (PositionTexture), are lit by the sun or the moon and the sky with vertex colors,
 ;are brightest towards the sun and fade out towards the horizon, where the fog is.
+;How thick the clouds are (SkyCloudsSetThickness) is apart from the cover and needs no new cut, only vertex colors: thin
+;clouds (below SKY_CLOUD_SOLID) are see-through veils without the thick underside of the lower bowls, thick ones are
+;solid and darker, so a fully covered sky can be a bright, thin veil or a dark storm.
 
 Const SKY_CLOUD_SIZE = 512					;Width and height of the cloud textures in texels
 Const SKY_CLOUD_OCTAVES = 5					;Layers of noise, from SKY_CLOUD_CELLS cells across the texture, doubling
@@ -40,9 +43,11 @@ Const SKY_CLOUD_SHADE# = 0.3				;How much darker the thick middle of a cloud is 
 Const SKY_CLOUD_AMBIENT# = 0.6				;Share of the horizon (sky) color in the color of the clouds
 Const SKY_CLOUD_LIGHT# = 0.75				;Share of the sun or moon light
 Const SKY_CLOUD_GLOW# = 0.5					;Extra light of the clouds close to the sun
-Const SKY_CLOUD_OVERCAST_DARK# = 0.35		;How much darker full cover makes the clouds
+Const SKY_CLOUD_OVERCAST_DARK# = 0.35		;How much darker the thickest clouds are
 Const SKY_CLOUD_OVERCAST_AMBIENT# = 0.4	;More of the sky color when the clouds hold back the sun (s\overcast): they glow grey
-Const SKY_CLOUD_OVERCAST_GREY# = 0.7		;How much of the color of the sky full cover takes out of the clouds (grey)
+Const SKY_CLOUD_OVERCAST_GREY# = 0.7		;How much of the color of the sky the thickest clouds take out (grey)
+Const SKY_CLOUD_SOLID# = 0.5				;Thickness from which the clouds are solid, with their full underside
+Const SKY_CLOUD_THIN_ALPHA# = 0.25			;Opacity of the thinnest clouds (thickness 0) as a part of solid ones
 Const SKY_CLOUD_FX = 1+2+8+16+32			;Full bright, vertex colors, no fog, both sides, alpha of the vertices
 Const SKY_CLOUD_COVER_STEP# = 0.004		;Change of the cover from which a bowl is cut again (a step of the edges too small to see)
 Const SKY_CLOUD_SEAL# = 0.9					;Cover from which the gaps close, until at 1 the top bowl is solid everywhere
@@ -53,6 +58,7 @@ Type SkyClouds
 	Field densityMin#						;Thinnest density in the bank, 0 to 1: full cover cuts below it
 	Field colors							;Bank, the pixel (ARGB) for each of the 256 densities, made per cut
 	Field cover#							;0 to 1: part of the sky covered now (the light of the clouds follows it at once)
+	Field thickness#						;0 to 1: how thick the clouds are (SkyCloudsSetThickness)
 	Field layerCover#[3]					;Cover each bowl's texture was cut for (-1: not cut yet)
 	Field windU#, windV#					;Drift so far, in repeats of the texture
 End Type
@@ -79,6 +85,7 @@ Function SkyCloudsCreate.SkyClouds(parent, cover#)
 		c\layerCover[layer] = -1.
 	Next
 	SkyCloudsSetCover(c, cover, True)
+	c\thickness = 1.
 	Return c
 End Function
 
@@ -233,6 +240,15 @@ Function SkyCloudsCut(c.SkyClouds, layer)
 End Function
 
 
+;### Set how thick the clouds are (0 thin veils to 1 dark storm clouds); SkyCloudsUpdate shows it
+Function SkyCloudsSetThickness(c.SkyClouds, thickness#)
+	If c = Null Then Return
+	If thickness < 0. Then thickness = 0.
+	If thickness > 1. Then thickness = 1.
+	c\thickness = thickness
+End Function
+
+
 ;### Drift with the wind (windX,windZ: its direction, wind: its strength 0 to 1, weather.bb) and keep the clouds in place
 ;in the world when the camera (x,z) moves. The bowl moves with the camera, so the texture moves the other way, scaled
 ;down as if the clouds were SKY_CLOUD_WORLD_HEIGHT high.
@@ -260,13 +276,17 @@ Function SkyCloudsFog(c.SkyClouds, fogged)
 End Function
 
 
-;### Light the clouds: horizon color (hr,hg,hb, the fog color) and the light of the sun or moon (SkyLight)
+;### Light the clouds: horizon color (hr,hg,hb, the fog color), the light of the sun or moon (SkyLight) and how thick
+;they are (SkyCloudsSetThickness)
 Function SkyCloudsUpdate(c.SkyClouds, s.SkyLight, hr#, hg#, hb#)
 	If c = Null Then Return
 	Local layer, count, i, x#, y#, z#, length#, cosSun#, glow#, fade#, r#, g#, b#, grey#
-	Local dark# = 1. - SKY_CLOUD_OVERCAST_DARK * c\cover * c\cover
+	Local dark# = 1. - SKY_CLOUD_OVERCAST_DARK * c\thickness * c\thickness
 	Local ambient# = SKY_CLOUD_AMBIENT + SKY_CLOUD_OVERCAST_AMBIENT * s\overcast
-	Local greyShare# = SKY_CLOUD_OVERCAST_GREY * c\cover * c\cover
+	Local greyShare# = SKY_CLOUD_OVERCAST_GREY * c\thickness * c\thickness
+	;Thin clouds are see-through and have no thick underside (the lower bowls fade out)
+	Local solid# = SkySmooth(c\thickness / SKY_CLOUD_SOLID)
+	Local opacity# = SKY_CLOUD_THIN_ALPHA + (1. - SKY_CLOUD_THIN_ALPHA) * solid
 	;The side of the sky the light comes from: the sun by day, the moon (opposite) by night
 	Local sign# = 1.
 	If s\sunY < 0. Then sign = -1.
@@ -297,8 +317,8 @@ Function SkyCloudsUpdate(c.SkyClouds, s.SkyLight, hr#, hg#, hb#)
 			r = r + (grey - r) * greyShare
 			g = g + (grey - g) * greyShare
 			b = b + (grey - b) * greyShare
-			VertexColor c\surface[layer], i, SkyClamp(r), SkyClamp(g), SkyClamp(b), fade * layerAlpha
+			VertexColor c\surface[layer], i, SkyClamp(r), SkyClamp(g), SkyClamp(b), fade * layerAlpha * opacity
 		Next
-		layerAlpha = layerAlpha * SKY_CLOUD_LAYER_ALPHA
+		layerAlpha = layerAlpha * SKY_CLOUD_LAYER_ALPHA * solid
 	Next
 End Function

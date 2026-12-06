@@ -1141,7 +1141,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			newweatherpart#=Float(Param())
 			newweather=WeatherPartFind(newclimate$)
 			If newweather<0 Then
-				ParseError("'"+newclimate$+"' is no part of the weather (cover, rain, hail, snow, fog, light, thunder, wind)")
+				ParseError("'"+newclimate$+"' is no part of the weather (cover, thickness, rain, hail, snow, fog, light, thunder, wind)")
 			Else
 				EWeatherPart(newweather,newweatherpart#)
 			EndIf
@@ -4944,7 +4944,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			newclimate$=Param()
 			newweather=WeatherPartFind(newclimate$)
 			If newweather<0 Then
-				ParseError("'"+newclimate$+"' is no part of the weather (cover, rain, hail, snow, fog, light, thunder, wind)")
+				ParseError("'"+newclimate$+"' is no part of the weather (cover, thickness, rain, hail, snow, fog, light, thunder, wind)")
 			Else
 				pReturn$=WeatherGetPart(weather,newweather)
 			EndIf

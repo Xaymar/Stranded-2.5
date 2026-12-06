@@ -191,7 +191,7 @@ Function EEnvironmentUpdate()
 	
 	;Weather (weather.bb): rain, hail and snow around the camera, the sound of the rain and thunder
 	;Over Water (the camera)
-	lensaf#=1.0-0.7*weather\cover*weather\cover
+	lensaf#=1.0-0.7*EWeatherCloudBlock()
 	If EntityY(cam)>0 Then
 		EWeatherFall()
 	;Under Water	
@@ -209,7 +209,7 @@ Function EEnvironmentUpdate()
 	
 	;Moon: opposite the sun, fades in as it rises (sky_light.bb)
 	If skyLight\moonFactor>0.0 Then
-		EntityAlpha envMoon,skyLight\moonFactor*(1.-0.9*weather\cover*weather\cover)	;Behind the clouds
+		EntityAlpha envMoon,skyLight\moonFactor*(1.-0.9*EWeatherCloudBlock())	;Behind the clouds
 		SkyPositionBody(skyLight,envMoon,cam,1)
 		ShowEntity envMoon
 	Else
@@ -343,6 +343,7 @@ Function EEnvironmentUpdateLight()
 	skyLight\overcast=1.-weather\light
 	SkyLightUpdate(skyLight,mapHour*60+minute,rf,gf,bf)
 	SkyCloudsSetCover(skyClouds,weather\cover)
+	SkyCloudsSetThickness(skyClouds,weather\thickness)
 	ESkyColors()
 End Function
 
@@ -1188,6 +1189,15 @@ Function ESkyColors()
 	weather\fogR=hr : Weather\fogG=hg : Weather\fogB=hb
 	SkyDomeUpdate(skyDome,skyLight,hr,hg,hb,envCol(0),envCol(1),envCol(2))
 	SkyCloudsUpdate(skyClouds,skyLight,hr,hg,hb)
+End Function
+
+
+;### How much the clouds hide the sun and moon (0 to 1): more cover and thicker clouds hide more, a thin veil lets
+;them shine through
+Function EWeatherCloudBlock#()
+	Local thick#=weather\thickness/SKY_CLOUD_SOLID
+	If thick>1. Then thick=1.
+	Return weather\cover*weather\cover*thick
 End Function
 
 
