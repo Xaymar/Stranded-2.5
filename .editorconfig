@@ -9,8 +9,6 @@ charset = utf-8
 indent_style = tab
 indent_size = 4
 
-# Game data that the game reads at runtime. BlitzLLVM strings are bytes and are drawn as Windows-1252, and the
-# data uses byte 166 ("¦") as a separator, so these files must stay Windows-1252 (they hold no bytes 0x80-0x9F,
-# where Latin-1 and Windows-1252 differ). Source files (*.bb) are UTF-8: use Chr$() for characters above 127.
-[*.{inf,s2s,bkp,cfg,template}]
-charset = latin1
+# Game data that the game reads at runtime (*.inf, *.s2s, *.bkp, *.cfg, *.template) is UTF-8 like the sources.
+# Windows-1252 files of Stranded II still load: the game turns bytes that aren't UTF-8 into their Windows-1252
+# characters (includes/text.bb).
