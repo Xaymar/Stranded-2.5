@@ -20,7 +20,8 @@
 ;
 ;sound:	Byte kind, Int unitID, String file, Float volume, then Float x, y, z (SIM_SOUND_POINT) or Byte slot (SIM_SOUND_PLAYER)
 ;
-;entity:	Byte class, Int id, Short typ, pose, Float health, Byte parentClass, Int parentID, Int count (items),
+;entity:	Byte class, Int id, Short typ, pose, Float health, Byte parentClass, Int parentID, Byte parentMode,
+;			Int count (items),
 ;			Short ani, Byte aniMode, Float aniSpeed (units: the animation playing, as AniUnit started it),
 ;			Float hunger, thirst, exhaustion (units)
 ;pose:		Byte class, Int id, Short chunkX, chunkY, chunkZ, Float relX, relY, relZ, Float pitch, yaw, roll
