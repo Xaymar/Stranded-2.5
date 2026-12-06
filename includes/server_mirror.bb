@@ -316,10 +316,10 @@ End Function
 
 ;############################################ OBJECTS
 ;Objects follow the server like items: the game still hits, builds and fells them itself right away (prediction), and
-;an object that differs from the server's (type, health) takes the server's state when the server's changes, or after
-;MIRROR_OBJECT_GRACE. An object that goes on the server falls in the game right away (without its kill events, which
-;ran on the server); one the server never had goes after that time. An object of the server that the game doesn't have
-;is made when it comes, else after that time. Objects stand where the server has them.
+;an object that differs from the server's (type, health, day timer: growth) takes the server's state when the server's
+;changes, or after MIRROR_OBJECT_GRACE. An object that goes on the server falls in the game right away (without its
+;kill events, which ran on the server); one the server never had goes after that time. An object of the server that
+;the game doesn't have is made when it comes, else after that time. Objects stand where the server has them.
 
 Const MIRROR_OBJECT_GRACE=1000			;Milliseconds the game's object may differ from the server's
 
@@ -370,6 +370,8 @@ Function ObjectFromServer(rc.TRepClient,e.TRepEntity)
 	tmpLoading=loading
 	Local o.TObject=tcObject
 	If o=Null Then Return
+	o\daytimer=e\timer
+	GrowObject(o)
 	o\health#=e\health#
 	ObjectTakeServerPose(rc,o)
 	o\mirrorTick=e\tick
@@ -420,10 +422,14 @@ Function ServerMirrorObjects(sp.TServerProcess)
 			EndIf
 		Else
 			e\seen=1
-			If Abs(o\health#-e\health#)<1 Then
+			If Abs(o\health#-e\health#)<1 And o\daytimer=e\timer Then
 				o\mirrorMiss=0
 				e\changed=0
 			ElseIf e\changed Or (o\mirrorMiss<>0 And now-o\mirrorMiss>=MIRROR_OBJECT_GRACE) Then
+				If o\daytimer<>e\timer Then
+					o\daytimer=e\timer
+					GrowObject(o)
+				EndIf
 				o\health#=e\health#
 				o\mirrorMiss=0
 				e\changed=0

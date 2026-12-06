@@ -27,7 +27,7 @@
 ;entity:	Byte class, Int id, Short typ, pose, Float health, Byte parentClass, Int parentID, Byte parentMode,
 ;			Int count (items),
 ;			Short ani, Byte aniMode, Float aniSpeed (units: the animation playing, as AniUnit started it),
-;			Float hunger, thirst, exhaustion (units)
+;			Float hunger, thirst, exhaustion (units), Int timer (objects: day timer)
 ;pose:		Byte class, Int id, Short chunkX, chunkY, chunkZ, Float relX, relY, relZ, Float pitch, yaw, roll
 ;
 ;Positions are chunk + relative (regions.bb), as everywhere in state, saves and the network. A spawn carries the pose,
@@ -63,6 +63,7 @@ Type TRepEntity
 	Field parentMode					;Items: PM_IN or PM_OUT when they have a parent
 	Field ani,aniMode,aniSpeed#			;Units: animation sequence, Animate mode and speed
 	Field hunger#,thirst#,exhaustion#	;Units
+	Field timer							;Objects: day timer (growth, spawning items)
 	Field statsChanged					;Game: health, hunger, thirst or exhaustion changed since the game took them
 	Field changed						;Game: came or changed since the game took it (server_mirror.bb)
 	Field fresh							;Game: came since the game took it
@@ -297,6 +298,7 @@ Function RepWriteEntity(buf.TNetBuffer,e.TRepEntity)
 	NetWriteFloat(buf,e\hunger#)
 	NetWriteFloat(buf,e\thirst#)
 	NetWriteFloat(buf,e\exhaustion#)
+	NetWriteInt(buf,e\timer)
 End Function
 
 ;############################################ SERVER
@@ -386,7 +388,7 @@ Function RepServerWriteChanges(rs.TRepServer,tick)
 End Function
 
 ;Notes one entity of the world in the scan: a spawn when it is new or became something else, else a move
-Function RepServerScanEntity(rs.TRepServer,class,id,typ,h,health#,parentClass=0,parentID=0,parentMode=0,count=0,ani=0,aniMode=0,aniSpeed#=0,hunger#=0,thirst#=0,exhaustion#=0)
+Function RepServerScanEntity(rs.TRepServer,class,id,typ,h,health#,parentClass=0,parentID=0,parentMode=0,count=0,ani=0,aniMode=0,aniSpeed#=0,hunger#=0,thirst#=0,exhaustion#=0,timer=0)
 	Local created
 	Local e.TRepEntity=RepIndexAdd(rs\index,class,id,created)
 	If e=Null Then Return
@@ -394,10 +396,11 @@ Function RepServerScanEntity(rs.TRepServer,class,id,typ,h,health#,parentClass=0,
 	Local posed=0
 	If h<>0 Then posed=RepTakePose(e,h)
 	If ani=0 Then aniMode=0:aniSpeed#=0
-	If created Or e\typ<>typ Or e\parentClass<>parentClass Or e\parentID<>parentID Or e\parentMode<>parentMode Or e\count<>count Or Abs(e\health#-health#)>=1 Or e\ani<>ani Or e\aniMode<>aniMode Or Abs(e\aniSpeed#-aniSpeed#)>0.001 Or Abs(e\hunger#-hunger#)>=1 Or Abs(e\thirst#-thirst#)>=1 Or Abs(e\exhaustion#-exhaustion#)>=1 Then
+	If created Or e\typ<>typ Or e\parentClass<>parentClass Or e\parentID<>parentID Or e\parentMode<>parentMode Or e\count<>count Or Abs(e\health#-health#)>=1 Or e\ani<>ani Or e\aniMode<>aniMode Or Abs(e\aniSpeed#-aniSpeed#)>0.001 Or Abs(e\hunger#-hunger#)>=1 Or Abs(e\thirst#-thirst#)>=1 Or Abs(e\exhaustion#-exhaustion#)>=1 Or e\timer<>timer Then
 		e\hunger#=hunger#
 		e\thirst#=thirst#
 		e\exhaustion#=exhaustion#
+		e\timer=timer
 		e\ani=ani
 		e\aniMode=aniMode
 		e\aniSpeed#=aniSpeed#
@@ -443,7 +446,7 @@ Function RepServerUpdate(rs.TRepServer,host.TNetHost,tick)
 	Next
 	Local tObject.TObject,tUnit.TUnit,tItem.TItem,tInfo.TInfo
 	For tObject=Each TObject
-		RepServerScanEntity(rs,CLASS_OBJECT,tObject\id,tObject\typ,tObject\h,tObject\health#)
+		RepServerScanEntity(rs,CLASS_OBJECT,tObject\id,tObject\typ,tObject\h,tObject\health#,0,0,0,0,0,0,0,0,0,0,tObject\daytimer)
 	Next
 	For tUnit=Each TUnit
 		RepServerScanEntity(rs,CLASS_UNIT,tUnit\id,tUnit\typ,tUnit\h,tUnit\health#,0,0,0,0,tUnit\ani,tUnit\aniMode,tUnit\aniSpeed#,tUnit\hunger#,tUnit\thirst#,tUnit\exhaustion#)
@@ -639,6 +642,7 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 				hunger#=NetReadFloat(buf)
 				thirst#=NetReadFloat(buf)
 				exhaustion#=NetReadFloat(buf)
+				e\timer=NetReadInt(buf)
 				If created=0 And (health#<>e\health# Or hunger#<>e\hunger# Or thirst#<>e\thirst# Or exhaustion#<>e\exhaustion#) Then e\statsChanged=1
 				e\health#=health#
 				e\hunger#=hunger#
