@@ -190,13 +190,7 @@ Function GameInputMenu()
 		ElseIf mMenu=MENU_IF_MOVIE
 			If inEscape Then
 				If seqSkipable=1 Then
-					Local time=(SimClockRunMs()-seqStart)+1
-					ht=0
-					For tSeq.TSeq=Each TSeq
-						Delete tSeq
-					Next
-					SeqEnd()
-					ParseGlobalevent("skipsequence","sequence skipped by user")
+					SeqSkip()
 				EndIf
 			EndIf
 		EndIf

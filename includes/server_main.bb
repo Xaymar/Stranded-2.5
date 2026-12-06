@@ -185,6 +185,7 @@ Function ServerTickWorld(sv.TServerMain)
 		PlayerNetApply()
 		GameSimTick()
 		sv\worldTicks=sv\worldTicks+1
+		SeqServerUpdate()
 		RepServerUpdate(sv\rep,sv\net,Int(sv\worldTicks))
 		RepServerSendSounds(sv\rep,sv\net)
 		ScriptShowSend(sv\net,sv\rep\world)

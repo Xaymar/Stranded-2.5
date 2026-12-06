@@ -540,6 +540,7 @@ Global seqBlend							;Sequence Blend Mode (0=closed,1=opened)
 Global seqBlendp#							;Sequence Blend Position
 
 Global seqStart							;Sequence Start (SimClockRunMs)
+Global seqPlayer.TPlayer					;Server: the player the sequence's events and scripts mean (Null: none)
 
 Global seqSkipable							;Sequence Skipable
 
