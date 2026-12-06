@@ -12,15 +12,16 @@
 ;Health, hunger, thirst and exhaustion of the local player's unit and the health of units that follow the server come
 ;from the server whenever the server's change (ServerMirrorStats): the AI hurts players on the server only.
 ;
-;Items and objects follow the server as well (ServerMirrorItems, ServerMirrorObjects, below). The game still runs
-;everything else (deaths, scripts, states) itself for now, until they follow the server too. The sounds of their AI come from the server (ServerMirrorSounds).
+;A unit that dies on the server dies in the game too (UnitDiedOnServer), and its corpse keeps following the server.
+;Items, objects and states follow the server as well (ServerMirrorItems, ServerMirrorObjects, ServerMirrorStates,
+;below). The game still runs scripts itself for now, until they follow the server too. The sounds of their AI come from
+;the server (ServerMirrorSounds).
 
-;A unit of the game follows the server: alive, not played or driven by a player of the game, not a vehicle
+;A unit of the game follows the server: not played or driven by a player of the game. Dead ones too: the server has
+;their corpse and takes it away. Vehicles too, unless the local player drives them: those the game drives itself.
 Function UnitFollowsServer(u.TUnit)
-	If u\health#<=0. Then Return False
 	If PlayerByUnit(u\id)<>Null Then Return False
 	If PlayerDriving(u\id)<>Null Then Return False
-	If dUnitBehaviour(u\typ)>=500 Then Return False
 	Return True
 End Function
 
@@ -40,6 +41,11 @@ Function ServerMirrorUnits(sp.TServerProcess)
 				RepClientPose(rc,CLASS_UNIT,u\id,x#,y#,z#,pitch#,yaw#,roll#)
 				PositionEntity u\h,x#,y#,z#,True
 				RotateEntity u\h,pitch#,yaw#,roll#,True
+				;The collision model of a vehicle goes along, as the vehicle's AI puts it (ai_units.bb)
+				If u\vh<>0 Then
+					PositionEntity u\vh,EntityX(u\mh,True),EntityY(u\mh,True),EntityZ(u\mh,True)
+					RotateEntity u\vh,0,EntityYaw(u\h,True),0
+				EndIf
 				RegionRefreshUnit(u)
 				If e\ani<>u\ani Or e\aniMode<>u\aniMode Then
 					u\ani=e\ani
@@ -113,10 +119,27 @@ Function ServerMirrorStats(sp.TServerProcess)
 					EndIf
 				ElseIf UnitFollowsServer(u) Then
 					u\health#=e\health#
+					If e\health#<=0 And u\healthMax#>0 Then UnitDiedOnServer(u)
 				EndIf
 			EndIf
 		EndIf
 	Next
+End Function
+
+;A unit that follows the server died there: it dies in the game like in KillUnit, but without its items and kill events,
+;which came and ran on the server. Its death animation comes from the server.
+Function UnitDiedOnServer(u.TUnit)
+	u\health#=0
+	u\healthMax#=0
+	u\freeze=0
+	SimSoundset(dUnitSFX(u\typ),SND_DIE,u\h)
+	EntityType u\h,0
+	EntityPickMode u\mh,2,1
+	Local st.TState
+	For st=Each TState
+		If st\parentClass=CLASS_UNIT And st\parentID=u\id Then FreeState(st\typ,CLASS_UNIT,u\id)
+	Next
+	UpFree(u\id)
 End Function
 
 ;Once per frame before ServerMirrorUnits: units that came on the server and that the game doesn't have are made, where
@@ -297,10 +320,10 @@ End Function
 
 ;############################################ OBJECTS
 ;Objects follow the server like items: the game still hits, builds and fells them itself right away (prediction), and
-;an object that differs from the server's (type, health) takes the server's state when the server's changes, or after
-;MIRROR_OBJECT_GRACE. An object that goes on the server falls in the game right away (without its kill events, which
-;ran on the server); one the server never had goes after that time. An object of the server that the game doesn't have
-;is made when it comes, else after that time. Objects stand where the server has them.
+;an object that differs from the server's (type, health, day timer: growth) takes the server's state when the server's
+;changes, or after MIRROR_OBJECT_GRACE. An object that goes on the server falls in the game right away (without its
+;kill events, which ran on the server); one the server never had goes after that time. An object of the server that
+;the game doesn't have is made when it comes, else after that time. Objects stand where the server has them.
 
 Const MIRROR_OBJECT_GRACE=1000			;Milliseconds the game's object may differ from the server's
 
@@ -351,6 +374,8 @@ Function ObjectFromServer(rc.TRepClient,e.TRepEntity)
 	tmpLoading=loading
 	Local o.TObject=tcObject
 	If o=Null Then Return
+	o\daytimer=e\timer
+	GrowObject(o)
 	o\health#=e\health#
 	ObjectTakeServerPose(rc,o)
 	o\mirrorTick=e\tick
@@ -401,10 +426,14 @@ Function ServerMirrorObjects(sp.TServerProcess)
 			EndIf
 		Else
 			e\seen=1
-			If Abs(o\health#-e\health#)<1 Then
+			If Abs(o\health#-e\health#)<1 And o\daytimer=e\timer Then
 				o\mirrorMiss=0
 				e\changed=0
 			ElseIf e\changed Or (o\mirrorMiss<>0 And now-o\mirrorMiss>=MIRROR_OBJECT_GRACE) Then
+				If o\daytimer<>e\timer Then
+					o\daytimer=e\timer
+					GrowObject(o)
+				EndIf
 				o\health#=e\health#
 				o\mirrorMiss=0
 				e\changed=0
@@ -438,6 +467,92 @@ Function ServerMirrorObjects(sp.TServerProcess)
 				e\fresh=0
 				e\missSince=0
 			EndIf
+		EndIf
+	Next
+End Function
+
+;############################################ STATES
+;States (fire, poison, bleeding, ...) follow the server like items: the game still adds and frees its own right away
+;(prediction). A state that goes on the server goes in the game right away; one the server never had goes after
+;MIRROR_STATE_GRACE. A state of the server that the game lacks is added when it comes or changes, else after that time.
+;Their values are the server's whenever the server's change. Processes of players and short pushes (STATE_PHY) stay
+;with the game (RepStateReplicated).
+
+Const MIRROR_STATE_GRACE=1000			;Milliseconds the game's states may differ from the server's
+
+;The state takes the values of the server's
+Function StateTakeServer(tState.TState,st.TRepState)
+	tState\value=st\value
+	tState\valueF#=st\valueF#
+	tState\x#=st\x#
+	tState\y#=st\y#
+	tState\z#=st\z#
+	tcState=tState
+	LookState()
+End Function
+
+;Once per frame after ServerMirrorObjects: states of the game follow the server's
+Function ServerMirrorStates(sp.TServerProcess)
+	Local rc.TRepClient=sp\rep
+	Local now=SimClockRunMs()
+	If now=0 Then now=1
+	Local st.TRepState
+	For st=Each TRepState
+		st\seen=0
+	Next
+
+	;States that went on the server
+	Local n
+	For n=0 To rc\stateGoneCount-1
+		If RepStateFind(PeekInt(rc\statesGone,12*n),PeekInt(rc\statesGone,12*n+4),PeekInt(rc\statesGone,12*n+8))=Null Then
+			FreeState(PeekInt(rc\statesGone,12*n),PeekInt(rc\statesGone,12*n+4),PeekInt(rc\statesGone,12*n+8))
+		EndIf
+	Next
+
+	;States of the game
+	Local tState.TState=First TState,nextState.TState,freeing=0
+	While tState<>Null
+		nextState=After tState
+		If RepStateReplicated(tState\typ) Then
+			st=RepStateFind(tState\typ,tState\parentClass,tState\parentID)
+			If st=Null Then
+				If tState\mirrorMiss=0 Then tState\mirrorMiss=now
+				If now-tState\mirrorMiss>=MIRROR_STATE_GRACE Then tState\mirrorMiss=-1:freeing=1
+			Else
+				tState\mirrorMiss=0
+				st\seen=1
+				If st\fresh Then
+					StateTakeServer(tState,st)
+					st\fresh=0
+				EndIf
+			EndIf
+		EndIf
+		tState=nextState
+	Wend
+	;FreeState may free more than one state (links): free one at a time
+	While freeing
+		freeing=0
+		For tState=Each TState
+			If tState\mirrorMiss=-1 Then
+				FreeState(tState\typ,tState\parentClass,tState\parentID)
+				freeing=1
+				Exit
+			EndIf
+		Next
+	Wend
+
+	;States of the server the game lacks
+	For st=Each TRepState
+		If st\seen=0 Then
+			If st\fresh Or (st\missSince<>0 And now-st\missSince>=MIRROR_STATE_GRACE) Then
+				If SetState(st\typ,st\parentClass,st\parentID) Then StateTakeServer(tcState,st)
+				st\fresh=0
+				st\missSince=0
+			ElseIf st\missSince=0 Then
+				st\missSince=now
+			EndIf
+		Else
+			st\missSince=0
 		EndIf
 	Next
 End Function

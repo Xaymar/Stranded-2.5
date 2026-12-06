@@ -918,6 +918,8 @@ Type TState
 	Field light								;Light Handle
 	
 	Field chan								;Channel for SFX
+	
+	Field mirrorMiss						;SimClockRunMs() since the server lacks it, 0 when it has it (server_mirror.bb)
 End Type
 
 

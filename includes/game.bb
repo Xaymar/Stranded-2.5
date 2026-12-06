@@ -35,7 +35,7 @@ Function Game()
 	Next
 	SimClockEndTicks()
 	
-	;Units, items and objects that follow the server take its state
+	;Units, items, objects and states that follow the server take its state
 	If unitsFollowServer Then
 		ServerMirrorSpawnUnits(serverProcess)
 		ServerMirrorUnits(serverProcess)
@@ -43,8 +43,12 @@ Function Game()
 		ServerMirrorStats(serverProcess)
 		ServerMirrorItems(serverProcess)
 		ServerMirrorObjects(serverProcess)
+		ServerMirrorStates(serverProcess)
 	EndIf
-	If serverProcess\rep<>Null Then serverProcess\rep\goneCount=0
+	If serverProcess\rep<>Null Then
+		serverProcess\rep\goneCount=0
+		serverProcess\rep\stateGoneCount=0
+	EndIf
 	
 	;Saves and map loads that scripts asked for in the ticks
 	GameRunSaveRequests()
