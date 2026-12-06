@@ -381,7 +381,7 @@ Function PlayerNetApply()
 	Next
 End Function
 
-;Server, after a tick: every PLAYER_NET_ACK_TICKS ticks each connected player hears which of their commands ran last
+;Server, after a tick: every PLAYER_NET_ACK_TICKS ticks each connected player hears which of their commands its unit has run
 ;and where their unit is
 Function PlayerNetSendAcks(host.TNetHost,world,tick,buf.TNetBuffer)
 	If tick Mod PLAYER_NET_ACK_TICKS<>0 Then Return
@@ -393,7 +393,8 @@ Function PlayerNetSendAcks(host.TNetHost,world,tick,buf.TNetBuffer)
 				NetBufferClear(buf)
 				NetWriteByte(buf,PLAYER_MSG_ACK)
 				NetWriteInt(buf,world)
-				NetWriteInt(buf,player\netInput\ranSeq)
+				;Ticks run without a command stood in for the commands after the last one run
+				NetWriteInt(buf,player\netInput\ranSeq+player\netInput\late)
 				NetWriteFloat(buf,EntityX(player\unit\h))
 				NetWriteFloat(buf,EntityY(player\unit\h))
 				NetWriteFloat(buf,EntityZ(player\unit\h))
