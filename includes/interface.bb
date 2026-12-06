@@ -2615,6 +2615,7 @@ Function IfQuickslot(forceslot=0,msg=0)
 					EndIf
 				EndIf
 			EndIf
+			PlayerRequestQuickslots()
 			IfUnselectitems()
 			Return 1
 		EndIf
