@@ -1,325 +1,325 @@
-on¦basic¦:Ereignis { Befehle }
-if¦basic¦ (Bedingung) {Befehle} elseif (Bedingung) {Befehle} else {Befehle}
-skip¦basic¦
-skipevent¦basic¦
-msg¦interface¦ "Nachricht" [,Schrift] [,Anzeigedauer]
-msgbox¦interface¦ "Titel" [,"Quelle"]
-map¦interface¦
-equip¦interface, player, items¦ [Item Typ]
-diary¦diary¦ "Titel" [,"Quelle"]
-freeentry¦diary, free¦ ["Titel"]
-modifyentry¦diary¦ "Titel" [,"Quelle"]
-extendentry¦diary¦ "Titel" [,"Quelle"]
-modifyentryline¦diary¦ "Titel", Zeile, "Text"
-hideindicator¦map indicators¦ ID
-showindicator¦map indicators¦ ID
-hideindicators¦map indicators¦
-showindicators¦map indicators¦
-setindicatorlook¦map indicators¦ ID, Aussehen
-setindicatorinfo¦map indicators¦ ID, "Info"
-stoptrigger¦infos¦ ID
-starttrigger¦infos¦ ID
-stoptriggers¦infos¦
-starttriggers¦infos¦
-lockbuilding¦buildings¦ Building-ID
-unlockbuilding¦buildings¦ Building-ID
-lockbuildings¦buildings¦
-unlockbuildings¦buildings¦
-eat¦player¦ [Energie] [,Hunger] [,Durst] [,Müdigkeit]
-drink¦player¦ [Energie] [,Hunger] [,Durst] [,Müdigkeit]
-consume¦player¦ [Energie] [,Hunger] [,Durst] [,Müdigkeit]
-maxhealth¦objects, return¦ "Klasse", ID [,Änderung]
-jade¦player¦ Wert
-con¦misc¦ "Befehl"
-exec¦misc¦ "Datei/Befehl"
-def_free¦objects, free¦ "Klasse", Typ
-def_extend¦objects¦ "Klasse", Typ, "Quelle"
-def_override¦objects¦ "Klasse", Typ, "Quelle"
-create¦objects, return¦ "Klasse", Typ [, X, Z] [, Menge]
-add¦buffer¦ "Text"
-clear¦buffer, free¦
-loadfile¦buffer, return¦ "Datei" [,"Bereich"]
-flash¦effects¦ Rot, Grün, Blau [,Geschw.] [,Alpha]
-play¦sounds¦ "Datei" [,Lautstärke] [,Pan] [,Pitch]
-stopsounds¦sounds¦
-music¦sounds¦ "Datei" [,Lautstärke] [,Fade-Dauer]
-stopmusic¦sounds¦
-fademusic¦sounds¦ Dauer
-musicvolume¦sounds¦ Lautstärke
-color¦models¦ Rot, Grün, Blau [, "Klasse", ID]
-blend¦models¦ Modus [, "Klasse", ID]
-alpha¦models¦ Alpha [, "Klasse", ID]
-scale¦models¦ X, Y, Z [, "Klasse", ID]
-fx¦models¦ Modus [, "Klasse", ID]
-shininess¦models¦ Wert [, "Klasse", ID]
-addstate¦states¦ "Klasse", ID, "State"
-freescripts¦free¦
-freevars¦variables, free¦ [Locals]
-free¦free¦ "Klasse", ID [,Anzahl]
-freestate¦states, free¦ "Klasse", ID [,"State"]
-playergotitem¦return, player, items¦ Typ
-day¦return¦
-hour¦return¦
-minute¦return¦
-random¦return¦ Obergrenze oder Untergrenze, Obergrenze
-savevars¦variables, return¦ ["Datei"] [, "Variablen"]
-loadvars¦variables, return¦ ["Datei"]
-inrange¦return, player¦ "Klasse", ID [,Radius] [,"Klasse2", ID2]
-count_inrange¦return, player¦ "Klasse", Typ [,Radius] [,"Klasse2", ID2]
-count_behaviourinrange¦return, player, objects¦ "Klasse", "Verhalten" [,Radius] [,"Klasse2",ID2]
-hit_damage¦return¦
-hit_weapon¦return¦
-count_stored¦items, return¦ "Klasse", ID [,Typ]
-gotstate¦states, return¦ "Klasse", ID, "State"
-count_state¦states, return¦ "State"
-distance¦return¦ "Klasse", ID, "Klasse", ID
-playerdistance¦return, player¦ "Klasse", ID
-inview¦return, player¦ "Klasse", ID
-getx¦return¦ "Klasse", ID
-gety¦return¦ "Klasse", ID
-getz¦return¦ "Klasse", ID
-exists¦return¦ "Klasse", ID
-seqstart¦sequences¦ [Streifen], [Überspringbar]
-seqend¦sequences¦ Zeit
-seqmsg¦sequences¦ Zeit, "Text" [,Farbe] [,Position]
-seqmsgclear¦sequences¦ Zeit [,Position]
-seqsound¦sequences¦ Zeit, "Datei" [,Lautstärke] [,Pan] [,Pitch]
-seqbar¦sequences¦ Zeit, Modus
-hidebar¦sequences¦ Zeit
-showbar¦sequences¦ Zeit
-seqflash¦sequences¦ Zeit [,R] [,G] [,B] [,Geschw.] [,Alpha]
-seqevent¦sequences¦ Zeit, "Ereignis" [,"Klasse", ID]
-setcam¦sequences¦ Zeit, ID
-movecam¦sequences¦ Zeit, Zielzeit, ID
-campath¦sequences¦ Zeit, Schrittzeit, ID ... [,ID]
-timedcampath¦sequences¦ Zeit, Schrittzeit, ID ... [,Schrittzeit, ID]
-button¦interface¦ ID, Text [,"Icon"] [,"Script"]
-abs¦variables, return¦ Wert
-varexists¦variables, return¦ "Variable"
-rename¦variables¦ "Variable" "Name"
-quicksave¦misc¦
-quickload¦misc¦
-loadmap¦misc¦ "Map"[,Skills][,Items][,Variablen][,Tagebuch][,States][,Buildlocks]
-msgwin¦interface¦ "Text" [,Schrift][,"Bild"]
-imagewin¦interface¦ "Bild"
-decisionwin¦interface, return¦ "Text" [,Schrift] [,"Abbruch"] [,"Okay"] [,"Bild"]
-echo¦misc¦ "Text"
-alteritem¦items¦ Anzahl, Typ [, neue Anzahl] [, neuer Typ]
-setskill¦skills, player¦ "Skill" [,Wert] [,"Bezeichnung"]
-incskill¦skills, player¦  "Skill" [,Wert] [,"Bezeichnung"]
-gotskill¦skills, player, return¦ "Skill"
-skillvalue¦skills, player, return¦ "Skill"
-freeskill¦skills, player, free¦ "Skill"
-model¦models¦  "Model" [, "Klasse", ID]
-quit¦misc¦
-credits¦misc¦
-temp¦ variables¦ "Variable" ... [,"Variable"]
-tempall¦variables¦
-freevar¦variables, free¦ "Variable" ... [,"Variable"]
-local¦variables¦ "Variable" ... [,"Variable"]
-getlocal¦variables, return¦ "Klasse", ID, "Variable"
-setlocal¦variables¦ "Klasse", ID, "Variable" [,Wert]
-gt¦return¦
-currentclass¦return¦
-currentid¦return¦
-freescript¦free¦ "Klasse", ID
-addscript¦objects¦ "Klasse", ID, "Quelle"
-setpos¦objects¦ "Klasse", ID, X, Y, Z
-store¦items¦ ItemID, "Klasse", ID [,Außen]
-unstore¦items, return¦ ItemID [,Anzahl]
-setrot¦objects¦ "Klasse", ID, Pitch, Yaw, Roll
-getyaw¦return¦ "Klasse", ID
-kill¦objects¦ ID
-damage¦objects¦ "Klasse", ID, Wert
-heal¦objects¦ "Klasse", ID, Wert
-player_speed¦player¦ Wert
-player_damage¦player¦ Wert
-player_attackrange¦player¦ Wert
-player_maxweight¦player¦ Wert
-player_mat¦player¦ "Material"
-inarea_freshwater¦return¦ "Klasse", ID
-inarea_dig¦return¦ "Klasse", ID
-inarea_fish¦return¦ "Klasse", ID
-inarea¦return¦ "Klasse", ID
-freestored¦items, free¦ "Klasse", ID, Typ [,Anzahl]
-setamount¦items¦ ID, Anzahl
-getstored¦items, return¦ "Klasse", ID [, Typ]
-getamount¦items, return¦ ID
-lives¦return¦ "Klasse", ID
-impact_class¦return¦
-impact_id¦return¦
-ride¦player¦ [ID]
-getoff¦player¦
-riding¦player, return¦
-impact_kill¦return¦
-player_weapon¦player¦ Typ
-player_ammo¦player¦ Typ
-getplayerweapon¦player, return¦
-getplayerammo¦player, return¦
-climate¦weather¦ "Klima"
-weather¦weather¦ "Wetter"
-getweather¦weather, return¦
-fry¦effects, player¦
-rainratio¦weather¦ Prozent
-snowratio¦weather¦ Prozent
-texture¦models¦ "Textur" [, "Klasse", ID]
-impact_first¦return¦
-impact_amount¦return¦
-freespace¦return¦ X, Y, Z [,Radius] [,Objects] [,Units] [,Items] [,Infos]
-impact_ground¦return¦
-impact_x¦return¦
-impact_y¦return¦
-impact_z¦return¦
-freebutton¦interface, free¦ ID
-statecolor¦states¦ "Klasse", ID, "State", R, G, B
-statesize¦states¦ "Klasse", ID, "State", Größe
-statevalue¦states¦ "Klasse", ID, "State", Wert
-timer¦timers¦ "Klasse", ID, Dauer [,Wiederholungen] [,Quelle] 
-freetimers¦timers, free¦ "Klasse", ID [,"Quelle"]
-timercount¦timers, return¦ "Klasse", ID
-getstatevalue¦states, return¦ "Klasse", ID, "State" [,Wert]
-downloadfile¦misc, return¦ "Server", "Pfad", "Datei"
-callscript¦misc, return¦ "Server", "Pfad" [,Ausführen]
-fileexists¦misc, return¦ "Pfad"
-getpitch¦return¦ "Klasse", ID
-getroll¦return¦ "Klasse", ID
-showentry¦diary¦ "Titel" [,SFX]
-corona¦effects¦ X, Z [,Radius] [,R,G,B], [Geschw.], [Unit-ID]
-compare_material¦return¦ "Klasse", ID, "Material"
-compare_behaviour¦return, objects¦ "Klasse", ID, "Behaviour"
-exchange¦interface¦ "Klasse", ID [,Einlagern]
-seqfade¦sequences¦ Startzeit, Endzeit [,R] [,G] [,B] [,Modus]
-seqscript¦sequences¦ Zeit, "Quelle"
-selectplace¦interface¦ "Text" [,Kamera-Höhe]
-selectplace_x¦interface, return¦
-selectplace_y¦interface, return¦
-selectplace_z¦interface, return¦
-closemenu¦interface¦
-cammode¦sequences¦ Zeit, Modus [,"Klasse", ID]
-health¦objects, return¦ "Klasse", ID [,Änderung]
-type¦return¦ "Klasse", ID
-int¦return¦ Zahl
-event¦basic¦ "Ereignis" [,"Klasse", ID]
-spawntimer¦objects¦ ObjectID [,Wert]
-use_x¦return¦
-use_y¦return¦
-use_z¦return¦
-areal_event¦basic¦ "Event", X,Y,Z [, Radius] [,Event-Limit]
-terrainy¦return¦ X, Z
-playerspotted¦player, return¦
-getplayervalue¦player, return¦ Wert
-trigger¦infos¦ ID
-seqtimemode¦sequences¦ Modus [,Absolut]
-cracklock¦interface¦ "Text", Modus, "Kombination"
-seqcls¦sequences¦ Zeit, Modus [,R] [,G] [,B]
-process¦interface¦ "Titel" [,Zeit] [,"Ereignis"]
-unitpath¦objects¦ UnitID, ID ... [,ID]
-freeunitpath¦objects, free¦ UnitID
-ai_signal¦objects¦ "KI-Signal" [, Radius] [, "Klasse", ID]
-ai_typesignal¦objects¦ "KI-Signal", Typ [, Radius] [, "Klasse", ID]
-ai_behavioursignal¦ objects¦ "KI-Signal", "Behaviour" [, Radius] [, "Klasse", ID]
-ai_mode¦ objects¦ Unit-ID, "Modus" [, "Ziel-Klasse", Ziel-ID]
-wateralpha¦misc¦ Alpha
-text¦interface¦ ID, "Text" [,Schrift]
-freetext¦interface, free¦ ID
-dialogue¦interface¦ "Startseite", "Quelle"
-terraintexture¦misc¦ "Bilddatei" [,Gras]
-alterobject¦objects¦ Object-ID, Object-Typ
-@¦basic¦Befehl
-thunder¦effects, weather¦
-areal_state¦states¦ "State", X,Y,Z [, Radius]
-explosion¦effects¦ X,Y,Z [, Radius] [, Schaden] [, Style]
-sin¦return¦ Wert
-cos¦return¦ Wert
-tan¦return¦ Wert
-blur¦effects¦ Stärke
-setday¦misc¦ Tag
-sethour¦misc¦ Stunde
-setminute¦misc¦ Minute
-ai_eater¦objects, return¦
-vomit¦objects, effects¦ UnitID
-parent_class¦items, return¦ ItemID
-parent_id¦items, return¦ ItemID
-loop¦basic¦ ("Modus" [,Anzahl/Typ]) { Befehle }
-loop_id¦basic, return¦
-exit¦basic¦
-speech¦misc¦ "Datei", [Abbrechen, Nummer]
-autosave¦misc¦
-autoload¦misc¦
-menu¦interface, return¦
-revive¦objects¦ Unit-ID
-seqimage¦sequences¦ Zeit, "Bild" [,Maskiert]
-ai_stay¦objects¦ Unit-ID [, Modus]
-setat¦objects¦ "Klasse", ID, "Ziel-Klasse", Ziel-ID
-seqhideplayer¦sequences¦ Zeit [,Verstecken]
-scantarget¦player, return¦ [Reichweite]
-targetclass¦player, return¦
-targetid¦player, return¦
-targetx¦player, return¦
-targety¦player, return¦
-targetz¦player, return¦
-targetdistance¦player, return¦
-mapsize¦return¦
-msg_extend¦interface¦ Quelle
-msg_replace¦interface¦ "von", "zu"
-freeze¦object, player¦ [Unit-ID], [Modus]
-terrain¦misc, return¦ X, Z, Modus [, Höhe]
-storage¦objects, items, return¦ "Klasse", ID [,Modus]
-randomcreate¦objects, return¦ "Klasse", Typ [, Y Min, Y Max] [, Menge]
-intersect¦objects, return¦ "Klasse", ID [,"Klasse 2", ID 2]
-air¦player¦ Luft-Zeit
-jumptime¦player¦ Zeit
-jumpfactor¦ player¦ Faktor#
-count¦return¦ "Klasse", Typ
-projectile¦misc¦ Item-Typ,X,Y,Z,Modus, ... ,[,Offset][,Waffe][,Geschw.][,Schaden][,Drag]
-info_sprite¦infos, effects¦ Info-ID [,"Datei"][,X,Y][,R,G,B][,Alpha][,Blend][,Fix]
-builtat¦buildings, return¦ Object-ID
-particle¦effects¦ X,Y,Z,Typ [,Größe][,Alpha]
-particlec¦effects¦ Rot, Grün, Blau
-defparam¦return¦ "Klasse", Typ, "Parameter"
-loadani¦models, objects, return¦ Unit-Typ, Startframe, Endframe
-animate¦models, objects, return¦ Unit-ID, Startframe, Endframe, Geschw. [,Modus]
-info_loudspeaker¦infos, effects¦ Info-ID, "Datei" [,Radius]
-info_spawncontrol¦infos¦ Info-ID, Radius, Klasse, Typ, Teil, Max, Tage
-sleep¦player¦
-sleeping¦player, return¦
-seqimagetext¦sequences¦ Zeit,"Text",X,Y [,Farbe] [,Ausrichtung]
-watertexture¦misc¦ "Bilddatei"
-growtime¦objects, return¦ Typ
-skillname¦skills¦ "Skill", "Bezeichnung"
-viewline¦misc, return¦ X1,Y1,Z1,X2,Y2,Z2
-skytexture¦misc¦ "Himmelname"
-find¦player, items¦ Item-Typ [,Menge]
-state¦states, return¦
-camfollow¦sequences¦ Zeit,"Klasse",ID,X,Y,Z
-ambientsfx¦sounds¦ "Datei"
-text3d¦objects¦ "Klasse",ID,"Text"[,Schrift][,Offset][,Sichtweite]
-lensflares¦misc, effects, weather¦ Modus
-savemap¦misc¦ "Map"[,Skills][,Items][,Variablen][,Tagebuch][,States][,Buildlocks]
-locked¦buildings, items, return¦ Building-ID/Combi-ID
-grasscolor¦misc¦ Rot, Grün, Blau
-lastbuildingsite¦buildings, return¦
-getsetting¦ misc, return¦ Einstellung
-image¦interface¦ ID, "Bild", X, Y [,Maskiert]
-compass¦interface, player¦ Anzeigen
-skycolor¦misc, effects¦ Modus [,Rot,Grün,Blau][,Mischen]
-cscr¦interface¦ ["Bild"] [,Schließbar]
-cscr_text¦interface¦ "Text",X,Y [,Farbe][,"Script"]
-cscr_image¦interface¦ "Bild",X,Y [,"Script"]
-savemapimage¦misc¦ "Pfad", [,Größe]
-lockcombi¦items¦ "Kombinations-ID"
-unlockcombi¦items¦ "Kombinations-ID"
-lockcombis¦items¦
-unlockcombis¦items¦
-loadmaptakeover¦misc, return¦
-buffer¦buffer, return¦
-extendscript¦objects¦ "Klasse", ID, "Quelle"
-behaviour¦objects, return¦ "Klasse",Typ-ID
-name¦objects, return¦ "Klasse", Typ-ID
-debug¦misc, return¦ "Klasse/Modus" [,ID]
-inputwin¦interface, return, strings¦ "Text" [,Schrift] [,"Abbruch"] [,"Okay"] [,"Bild"]
-length¦strings, return¦ "String"
-trim¦strings, return¦ "String"
-replace¦strings, return¦ "String","Von","Zu"
-split¦strings, return¦ "String","Trennzeichen",Teil
-extract¦strings, return¦ "String", Start [,Länge]
+onÂ¦basicÂ¦:Ereignis { Befehle }
+ifÂ¦basicÂ¦ (Bedingung) {Befehle} elseif (Bedingung) {Befehle} else {Befehle}
+skipÂ¦basicÂ¦
+skipeventÂ¦basicÂ¦
+msgÂ¦interfaceÂ¦ "Nachricht" [,Schrift] [,Anzeigedauer]
+msgboxÂ¦interfaceÂ¦ "Titel" [,"Quelle"]
+mapÂ¦interfaceÂ¦
+equipÂ¦interface, player, itemsÂ¦ [Item Typ]
+diaryÂ¦diaryÂ¦ "Titel" [,"Quelle"]
+freeentryÂ¦diary, freeÂ¦ ["Titel"]
+modifyentryÂ¦diaryÂ¦ "Titel" [,"Quelle"]
+extendentryÂ¦diaryÂ¦ "Titel" [,"Quelle"]
+modifyentrylineÂ¦diaryÂ¦ "Titel", Zeile, "Text"
+hideindicatorÂ¦map indicatorsÂ¦ ID
+showindicatorÂ¦map indicatorsÂ¦ ID
+hideindicatorsÂ¦map indicatorsÂ¦
+showindicatorsÂ¦map indicatorsÂ¦
+setindicatorlookÂ¦map indicatorsÂ¦ ID, Aussehen
+setindicatorinfoÂ¦map indicatorsÂ¦ ID, "Info"
+stoptriggerÂ¦infosÂ¦ ID
+starttriggerÂ¦infosÂ¦ ID
+stoptriggersÂ¦infosÂ¦
+starttriggersÂ¦infosÂ¦
+lockbuildingÂ¦buildingsÂ¦ Building-ID
+unlockbuildingÂ¦buildingsÂ¦ Building-ID
+lockbuildingsÂ¦buildingsÂ¦
+unlockbuildingsÂ¦buildingsÂ¦
+eatÂ¦playerÂ¦ [Energie] [,Hunger] [,Durst] [,MÃ¼digkeit]
+drinkÂ¦playerÂ¦ [Energie] [,Hunger] [,Durst] [,MÃ¼digkeit]
+consumeÂ¦playerÂ¦ [Energie] [,Hunger] [,Durst] [,MÃ¼digkeit]
+maxhealthÂ¦objects, returnÂ¦ "Klasse", ID [,Ã„nderung]
+jadeÂ¦playerÂ¦ Wert
+conÂ¦miscÂ¦ "Befehl"
+execÂ¦miscÂ¦ "Datei/Befehl"
+def_freeÂ¦objects, freeÂ¦ "Klasse", Typ
+def_extendÂ¦objectsÂ¦ "Klasse", Typ, "Quelle"
+def_overrideÂ¦objectsÂ¦ "Klasse", Typ, "Quelle"
+createÂ¦objects, returnÂ¦ "Klasse", Typ [, X, Z] [, Menge]
+addÂ¦bufferÂ¦ "Text"
+clearÂ¦buffer, freeÂ¦
+loadfileÂ¦buffer, returnÂ¦ "Datei" [,"Bereich"]
+flashÂ¦effectsÂ¦ Rot, GrÃ¼n, Blau [,Geschw.] [,Alpha]
+playÂ¦soundsÂ¦ "Datei" [,LautstÃ¤rke] [,Pan] [,Pitch]
+stopsoundsÂ¦soundsÂ¦
+musicÂ¦soundsÂ¦ "Datei" [,LautstÃ¤rke] [,Fade-Dauer]
+stopmusicÂ¦soundsÂ¦
+fademusicÂ¦soundsÂ¦ Dauer
+musicvolumeÂ¦soundsÂ¦ LautstÃ¤rke
+colorÂ¦modelsÂ¦ Rot, GrÃ¼n, Blau [, "Klasse", ID]
+blendÂ¦modelsÂ¦ Modus [, "Klasse", ID]
+alphaÂ¦modelsÂ¦ Alpha [, "Klasse", ID]
+scaleÂ¦modelsÂ¦ X, Y, Z [, "Klasse", ID]
+fxÂ¦modelsÂ¦ Modus [, "Klasse", ID]
+shininessÂ¦modelsÂ¦ Wert [, "Klasse", ID]
+addstateÂ¦statesÂ¦ "Klasse", ID, "State"
+freescriptsÂ¦freeÂ¦
+freevarsÂ¦variables, freeÂ¦ [Locals]
+freeÂ¦freeÂ¦ "Klasse", ID [,Anzahl]
+freestateÂ¦states, freeÂ¦ "Klasse", ID [,"State"]
+playergotitemÂ¦return, player, itemsÂ¦ Typ
+dayÂ¦returnÂ¦
+hourÂ¦returnÂ¦
+minuteÂ¦returnÂ¦
+randomÂ¦returnÂ¦ Obergrenze oder Untergrenze, Obergrenze
+savevarsÂ¦variables, returnÂ¦ ["Datei"] [, "Variablen"]
+loadvarsÂ¦variables, returnÂ¦ ["Datei"]
+inrangeÂ¦return, playerÂ¦ "Klasse", ID [,Radius] [,"Klasse2", ID2]
+count_inrangeÂ¦return, playerÂ¦ "Klasse", Typ [,Radius] [,"Klasse2", ID2]
+count_behaviourinrangeÂ¦return, player, objectsÂ¦ "Klasse", "Verhalten" [,Radius] [,"Klasse2",ID2]
+hit_damageÂ¦returnÂ¦
+hit_weaponÂ¦returnÂ¦
+count_storedÂ¦items, returnÂ¦ "Klasse", ID [,Typ]
+gotstateÂ¦states, returnÂ¦ "Klasse", ID, "State"
+count_stateÂ¦states, returnÂ¦ "State"
+distanceÂ¦returnÂ¦ "Klasse", ID, "Klasse", ID
+playerdistanceÂ¦return, playerÂ¦ "Klasse", ID
+inviewÂ¦return, playerÂ¦ "Klasse", ID
+getxÂ¦returnÂ¦ "Klasse", ID
+getyÂ¦returnÂ¦ "Klasse", ID
+getzÂ¦returnÂ¦ "Klasse", ID
+existsÂ¦returnÂ¦ "Klasse", ID
+seqstartÂ¦sequencesÂ¦ [Streifen], [Ãœberspringbar]
+seqendÂ¦sequencesÂ¦ Zeit
+seqmsgÂ¦sequencesÂ¦ Zeit, "Text" [,Farbe] [,Position]
+seqmsgclearÂ¦sequencesÂ¦ Zeit [,Position]
+seqsoundÂ¦sequencesÂ¦ Zeit, "Datei" [,LautstÃ¤rke] [,Pan] [,Pitch]
+seqbarÂ¦sequencesÂ¦ Zeit, Modus
+hidebarÂ¦sequencesÂ¦ Zeit
+showbarÂ¦sequencesÂ¦ Zeit
+seqflashÂ¦sequencesÂ¦ Zeit [,R] [,G] [,B] [,Geschw.] [,Alpha]
+seqeventÂ¦sequencesÂ¦ Zeit, "Ereignis" [,"Klasse", ID]
+setcamÂ¦sequencesÂ¦ Zeit, ID
+movecamÂ¦sequencesÂ¦ Zeit, Zielzeit, ID
+campathÂ¦sequencesÂ¦ Zeit, Schrittzeit, ID ... [,ID]
+timedcampathÂ¦sequencesÂ¦ Zeit, Schrittzeit, ID ... [,Schrittzeit, ID]
+buttonÂ¦interfaceÂ¦ ID, Text [,"Icon"] [,"Script"]
+absÂ¦variables, returnÂ¦ Wert
+varexistsÂ¦variables, returnÂ¦ "Variable"
+renameÂ¦variablesÂ¦ "Variable" "Name"
+quicksaveÂ¦miscÂ¦
+quickloadÂ¦miscÂ¦
+loadmapÂ¦miscÂ¦ "Map"[,Skills][,Items][,Variablen][,Tagebuch][,States][,Buildlocks]
+msgwinÂ¦interfaceÂ¦ "Text" [,Schrift][,"Bild"]
+imagewinÂ¦interfaceÂ¦ "Bild"
+decisionwinÂ¦interface, returnÂ¦ "Text" [,Schrift] [,"Abbruch"] [,"Okay"] [,"Bild"]
+echoÂ¦miscÂ¦ "Text"
+alteritemÂ¦itemsÂ¦ Anzahl, Typ [, neue Anzahl] [, neuer Typ]
+setskillÂ¦skills, playerÂ¦ "Skill" [,Wert] [,"Bezeichnung"]
+incskillÂ¦skills, playerÂ¦  "Skill" [,Wert] [,"Bezeichnung"]
+gotskillÂ¦skills, player, returnÂ¦ "Skill"
+skillvalueÂ¦skills, player, returnÂ¦ "Skill"
+freeskillÂ¦skills, player, freeÂ¦ "Skill"
+modelÂ¦modelsÂ¦  "Model" [, "Klasse", ID]
+quitÂ¦miscÂ¦
+creditsÂ¦miscÂ¦
+tempÂ¦ variablesÂ¦ "Variable" ... [,"Variable"]
+tempallÂ¦variablesÂ¦
+freevarÂ¦variables, freeÂ¦ "Variable" ... [,"Variable"]
+localÂ¦variablesÂ¦ "Variable" ... [,"Variable"]
+getlocalÂ¦variables, returnÂ¦ "Klasse", ID, "Variable"
+setlocalÂ¦variablesÂ¦ "Klasse", ID, "Variable" [,Wert]
+gtÂ¦returnÂ¦
+currentclassÂ¦returnÂ¦
+currentidÂ¦returnÂ¦
+freescriptÂ¦freeÂ¦ "Klasse", ID
+addscriptÂ¦objectsÂ¦ "Klasse", ID, "Quelle"
+setposÂ¦objectsÂ¦ "Klasse", ID, X, Y, Z
+storeÂ¦itemsÂ¦ ItemID, "Klasse", ID [,AuÃŸen]
+unstoreÂ¦items, returnÂ¦ ItemID [,Anzahl]
+setrotÂ¦objectsÂ¦ "Klasse", ID, Pitch, Yaw, Roll
+getyawÂ¦returnÂ¦ "Klasse", ID
+killÂ¦objectsÂ¦ ID
+damageÂ¦objectsÂ¦ "Klasse", ID, Wert
+healÂ¦objectsÂ¦ "Klasse", ID, Wert
+player_speedÂ¦playerÂ¦ Wert
+player_damageÂ¦playerÂ¦ Wert
+player_attackrangeÂ¦playerÂ¦ Wert
+player_maxweightÂ¦playerÂ¦ Wert
+player_matÂ¦playerÂ¦ "Material"
+inarea_freshwaterÂ¦returnÂ¦ "Klasse", ID
+inarea_digÂ¦returnÂ¦ "Klasse", ID
+inarea_fishÂ¦returnÂ¦ "Klasse", ID
+inareaÂ¦returnÂ¦ "Klasse", ID
+freestoredÂ¦items, freeÂ¦ "Klasse", ID, Typ [,Anzahl]
+setamountÂ¦itemsÂ¦ ID, Anzahl
+getstoredÂ¦items, returnÂ¦ "Klasse", ID [, Typ]
+getamountÂ¦items, returnÂ¦ ID
+livesÂ¦returnÂ¦ "Klasse", ID
+impact_classÂ¦returnÂ¦
+impact_idÂ¦returnÂ¦
+rideÂ¦playerÂ¦ [ID]
+getoffÂ¦playerÂ¦
+ridingÂ¦player, returnÂ¦
+impact_killÂ¦returnÂ¦
+player_weaponÂ¦playerÂ¦ Typ
+player_ammoÂ¦playerÂ¦ Typ
+getplayerweaponÂ¦player, returnÂ¦
+getplayerammoÂ¦player, returnÂ¦
+climateÂ¦weatherÂ¦ "Klima"
+weatherÂ¦weatherÂ¦ "Wetter"
+getweatherÂ¦weather, returnÂ¦
+fryÂ¦effects, playerÂ¦
+rainratioÂ¦weatherÂ¦ Prozent
+snowratioÂ¦weatherÂ¦ Prozent
+textureÂ¦modelsÂ¦ "Textur" [, "Klasse", ID]
+impact_firstÂ¦returnÂ¦
+impact_amountÂ¦returnÂ¦
+freespaceÂ¦returnÂ¦ X, Y, Z [,Radius] [,Objects] [,Units] [,Items] [,Infos]
+impact_groundÂ¦returnÂ¦
+impact_xÂ¦returnÂ¦
+impact_yÂ¦returnÂ¦
+impact_zÂ¦returnÂ¦
+freebuttonÂ¦interface, freeÂ¦ ID
+statecolorÂ¦statesÂ¦ "Klasse", ID, "State", R, G, B
+statesizeÂ¦statesÂ¦ "Klasse", ID, "State", GrÃ¶ÃŸe
+statevalueÂ¦statesÂ¦ "Klasse", ID, "State", Wert
+timerÂ¦timersÂ¦ "Klasse", ID, Dauer [,Wiederholungen] [,Quelle] 
+freetimersÂ¦timers, freeÂ¦ "Klasse", ID [,"Quelle"]
+timercountÂ¦timers, returnÂ¦ "Klasse", ID
+getstatevalueÂ¦states, returnÂ¦ "Klasse", ID, "State" [,Wert]
+downloadfileÂ¦misc, returnÂ¦ "Server", "Pfad", "Datei"
+callscriptÂ¦misc, returnÂ¦ "Server", "Pfad" [,AusfÃ¼hren]
+fileexistsÂ¦misc, returnÂ¦ "Pfad"
+getpitchÂ¦returnÂ¦ "Klasse", ID
+getrollÂ¦returnÂ¦ "Klasse", ID
+showentryÂ¦diaryÂ¦ "Titel" [,SFX]
+coronaÂ¦effectsÂ¦ X, Z [,Radius] [,R,G,B], [Geschw.], [Unit-ID]
+compare_materialÂ¦returnÂ¦ "Klasse", ID, "Material"
+compare_behaviourÂ¦return, objectsÂ¦ "Klasse", ID, "Behaviour"
+exchangeÂ¦interfaceÂ¦ "Klasse", ID [,Einlagern]
+seqfadeÂ¦sequencesÂ¦ Startzeit, Endzeit [,R] [,G] [,B] [,Modus]
+seqscriptÂ¦sequencesÂ¦ Zeit, "Quelle"
+selectplaceÂ¦interfaceÂ¦ "Text" [,Kamera-HÃ¶he]
+selectplace_xÂ¦interface, returnÂ¦
+selectplace_yÂ¦interface, returnÂ¦
+selectplace_zÂ¦interface, returnÂ¦
+closemenuÂ¦interfaceÂ¦
+cammodeÂ¦sequencesÂ¦ Zeit, Modus [,"Klasse", ID]
+healthÂ¦objects, returnÂ¦ "Klasse", ID [,Ã„nderung]
+typeÂ¦returnÂ¦ "Klasse", ID
+intÂ¦returnÂ¦ Zahl
+eventÂ¦basicÂ¦ "Ereignis" [,"Klasse", ID]
+spawntimerÂ¦objectsÂ¦ ObjectID [,Wert]
+use_xÂ¦returnÂ¦
+use_yÂ¦returnÂ¦
+use_zÂ¦returnÂ¦
+areal_eventÂ¦basicÂ¦ "Event", X,Y,Z [, Radius] [,Event-Limit]
+terrainyÂ¦returnÂ¦ X, Z
+playerspottedÂ¦player, returnÂ¦
+getplayervalueÂ¦player, returnÂ¦ Wert
+triggerÂ¦infosÂ¦ ID
+seqtimemodeÂ¦sequencesÂ¦ Modus [,Absolut]
+cracklockÂ¦interfaceÂ¦ "Text", Modus, "Kombination"
+seqclsÂ¦sequencesÂ¦ Zeit, Modus [,R] [,G] [,B]
+processÂ¦interfaceÂ¦ "Titel" [,Zeit] [,"Ereignis"]
+unitpathÂ¦objectsÂ¦ UnitID, ID ... [,ID]
+freeunitpathÂ¦objects, freeÂ¦ UnitID
+ai_signalÂ¦objectsÂ¦ "KI-Signal" [, Radius] [, "Klasse", ID]
+ai_typesignalÂ¦objectsÂ¦ "KI-Signal", Typ [, Radius] [, "Klasse", ID]
+ai_behavioursignalÂ¦ objectsÂ¦ "KI-Signal", "Behaviour" [, Radius] [, "Klasse", ID]
+ai_modeÂ¦ objectsÂ¦ Unit-ID, "Modus" [, "Ziel-Klasse", Ziel-ID]
+wateralphaÂ¦miscÂ¦ Alpha
+textÂ¦interfaceÂ¦ ID, "Text" [,Schrift]
+freetextÂ¦interface, freeÂ¦ ID
+dialogueÂ¦interfaceÂ¦ "Startseite", "Quelle"
+terraintextureÂ¦miscÂ¦ "Bilddatei" [,Gras]
+alterobjectÂ¦objectsÂ¦ Object-ID, Object-Typ
+@Â¦basicÂ¦Befehl
+thunderÂ¦effects, weatherÂ¦
+areal_stateÂ¦statesÂ¦ "State", X,Y,Z [, Radius]
+explosionÂ¦effectsÂ¦ X,Y,Z [, Radius] [, Schaden] [, Style]
+sinÂ¦returnÂ¦ Wert
+cosÂ¦returnÂ¦ Wert
+tanÂ¦returnÂ¦ Wert
+blurÂ¦effectsÂ¦ StÃ¤rke
+setdayÂ¦miscÂ¦ Tag
+sethourÂ¦miscÂ¦ Stunde
+setminuteÂ¦miscÂ¦ Minute
+ai_eaterÂ¦objects, returnÂ¦
+vomitÂ¦objects, effectsÂ¦ UnitID
+parent_classÂ¦items, returnÂ¦ ItemID
+parent_idÂ¦items, returnÂ¦ ItemID
+loopÂ¦basicÂ¦ ("Modus" [,Anzahl/Typ]) { Befehle }
+loop_idÂ¦basic, returnÂ¦
+exitÂ¦basicÂ¦
+speechÂ¦miscÂ¦ "Datei", [Abbrechen, Nummer]
+autosaveÂ¦miscÂ¦
+autoloadÂ¦miscÂ¦
+menuÂ¦interface, returnÂ¦
+reviveÂ¦objectsÂ¦ Unit-ID
+seqimageÂ¦sequencesÂ¦ Zeit, "Bild" [,Maskiert]
+ai_stayÂ¦objectsÂ¦ Unit-ID [, Modus]
+setatÂ¦objectsÂ¦ "Klasse", ID, "Ziel-Klasse", Ziel-ID
+seqhideplayerÂ¦sequencesÂ¦ Zeit [,Verstecken]
+scantargetÂ¦player, returnÂ¦ [Reichweite]
+targetclassÂ¦player, returnÂ¦
+targetidÂ¦player, returnÂ¦
+targetxÂ¦player, returnÂ¦
+targetyÂ¦player, returnÂ¦
+targetzÂ¦player, returnÂ¦
+targetdistanceÂ¦player, returnÂ¦
+mapsizeÂ¦returnÂ¦
+msg_extendÂ¦interfaceÂ¦ Quelle
+msg_replaceÂ¦interfaceÂ¦ "von", "zu"
+freezeÂ¦object, playerÂ¦ [Unit-ID], [Modus]
+terrainÂ¦misc, returnÂ¦ X, Z, Modus [, HÃ¶he]
+storageÂ¦objects, items, returnÂ¦ "Klasse", ID [,Modus]
+randomcreateÂ¦objects, returnÂ¦ "Klasse", Typ [, Y Min, Y Max] [, Menge]
+intersectÂ¦objects, returnÂ¦ "Klasse", ID [,"Klasse 2", ID 2]
+airÂ¦playerÂ¦ Luft-Zeit
+jumptimeÂ¦playerÂ¦ Zeit
+jumpfactorÂ¦ playerÂ¦ Faktor#
+countÂ¦returnÂ¦ "Klasse", Typ
+projectileÂ¦miscÂ¦ Item-Typ,X,Y,Z,Modus, ... ,[,Offset][,Waffe][,Geschw.][,Schaden][,Drag]
+info_spriteÂ¦infos, effectsÂ¦ Info-ID [,"Datei"][,X,Y][,R,G,B][,Alpha][,Blend][,Fix]
+builtatÂ¦buildings, returnÂ¦ Object-ID
+particleÂ¦effectsÂ¦ X,Y,Z,Typ [,GrÃ¶ÃŸe][,Alpha]
+particlecÂ¦effectsÂ¦ Rot, GrÃ¼n, Blau
+defparamÂ¦returnÂ¦ "Klasse", Typ, "Parameter"
+loadaniÂ¦models, objects, returnÂ¦ Unit-Typ, Startframe, Endframe
+animateÂ¦models, objects, returnÂ¦ Unit-ID, Startframe, Endframe, Geschw. [,Modus]
+info_loudspeakerÂ¦infos, effectsÂ¦ Info-ID, "Datei" [,Radius]
+info_spawncontrolÂ¦infosÂ¦ Info-ID, Radius, Klasse, Typ, Teil, Max, Tage
+sleepÂ¦playerÂ¦
+sleepingÂ¦player, returnÂ¦
+seqimagetextÂ¦sequencesÂ¦ Zeit,"Text",X,Y [,Farbe] [,Ausrichtung]
+watertextureÂ¦miscÂ¦ "Bilddatei"
+growtimeÂ¦objects, returnÂ¦ Typ
+skillnameÂ¦skillsÂ¦ "Skill", "Bezeichnung"
+viewlineÂ¦misc, returnÂ¦ X1,Y1,Z1,X2,Y2,Z2
+skytextureÂ¦miscÂ¦ "Himmelname"
+findÂ¦player, itemsÂ¦ Item-Typ [,Menge]
+stateÂ¦states, returnÂ¦
+camfollowÂ¦sequencesÂ¦ Zeit,"Klasse",ID,X,Y,Z
+ambientsfxÂ¦soundsÂ¦ "Datei"
+text3dÂ¦objectsÂ¦ "Klasse",ID,"Text"[,Schrift][,Offset][,Sichtweite]
+lensflaresÂ¦misc, effects, weatherÂ¦ Modus
+savemapÂ¦miscÂ¦ "Map"[,Skills][,Items][,Variablen][,Tagebuch][,States][,Buildlocks]
+lockedÂ¦buildings, items, returnÂ¦ Building-ID/Combi-ID
+grasscolorÂ¦miscÂ¦ Rot, GrÃ¼n, Blau
+lastbuildingsiteÂ¦buildings, returnÂ¦
+getsettingÂ¦ misc, returnÂ¦ Einstellung
+imageÂ¦interfaceÂ¦ ID, "Bild", X, Y [,Maskiert]
+compassÂ¦interface, playerÂ¦ Anzeigen
+skycolorÂ¦misc, effectsÂ¦ Modus [,Rot,GrÃ¼n,Blau][,Mischen]
+cscrÂ¦interfaceÂ¦ ["Bild"] [,SchlieÃŸbar]
+cscr_textÂ¦interfaceÂ¦ "Text",X,Y [,Farbe][,"Script"]
+cscr_imageÂ¦interfaceÂ¦ "Bild",X,Y [,"Script"]
+savemapimageÂ¦miscÂ¦ "Pfad", [,GrÃ¶ÃŸe]
+lockcombiÂ¦itemsÂ¦ "Kombinations-ID"
+unlockcombiÂ¦itemsÂ¦ "Kombinations-ID"
+lockcombisÂ¦itemsÂ¦
+unlockcombisÂ¦itemsÂ¦
+loadmaptakeoverÂ¦misc, returnÂ¦
+bufferÂ¦buffer, returnÂ¦
+extendscriptÂ¦objectsÂ¦ "Klasse", ID, "Quelle"
+behaviourÂ¦objects, returnÂ¦ "Klasse",Typ-ID
+nameÂ¦objects, returnÂ¦ "Klasse", Typ-ID
+debugÂ¦misc, returnÂ¦ "Klasse/Modus" [,ID]
+inputwinÂ¦interface, return, stringsÂ¦ "Text" [,Schrift] [,"Abbruch"] [,"Okay"] [,"Bild"]
+lengthÂ¦strings, returnÂ¦ "String"
+trimÂ¦strings, returnÂ¦ "String"
+replaceÂ¦strings, returnÂ¦ "String","Von","Zu"
+splitÂ¦strings, returnÂ¦ "String","Trennzeichen",Teil
+extractÂ¦strings, returnÂ¦ "String", Start [,LÃ¤nge]
