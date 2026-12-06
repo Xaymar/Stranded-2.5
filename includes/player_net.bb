@@ -23,9 +23,11 @@
 ;moves its unit at once when the player presses a key.
 ;	PLAYER_MSG_ACK			Byte kind, Int world, Int seq, Float x, y, z
 ;
-;The two clocks tick at the same rate but not in step, so the server keeps a few commands queued: when it has none, the
-;player keeps walking as in the last one (without its hits); when too many wait, the oldest are run together (their hits
-;kept) so that the delay doesn't grow.
+;The two clocks tick at the same rate but not in step, and a slow game sends the commands of several ticks at once, so
+;the server queues them. When none waits, the player keeps walking as in the last one (without its hits), and the next
+;command that comes is run together with the one after it (hits kept) so that the player doesn't walk further than on
+;the game. When some always wait for PLAYER_NET_QUEUE_WINDOW ticks, the oldest are run together so that the delay
+;doesn't grow.
 
 Const PLAYER_MSG_COMMANDS=16			;Kinds 1 to 15 are replication (replication.bb)
 Const PLAYER_MSG_ACK=19					;17 requests (player_requests.bb), 18 script commands (script_show.bb)
@@ -33,8 +35,10 @@ Const PLAYER_MSG_ACK=19					;17 requests (player_requests.bb), 18 script command
 Const PLAYER_NET_REDUNDANCY=4			;Commands in every message at least
 Const PLAYER_NET_SEND_MAX=16			;Commands in a message at most (the game keeps that many)
 Const PLAYER_NET_COMMAND_SIZE=17		;Bytes of a command on the wire
-Const PLAYER_NET_QUEUE=16				;Commands the server holds per player
-Const PLAYER_NET_QUEUE_MAX=4			;More waiting than this: the oldest are run together
+Const PLAYER_NET_QUEUE=32				;Commands the server holds per player
+Const PLAYER_NET_QUEUE_KEEP=2			;Commands that may wait all the time
+Const PLAYER_NET_QUEUE_WINDOW=30		;Ticks over which the fewest waiting are counted
+Const PLAYER_NET_LATE_MAX=8				;Ticks run without a command that later commands make up for, at most
 Const PLAYER_NET_ENTRY=20				;Bytes of a command in a queue: keys, look, hits, -, Int weapon, Float pitch, yaw, Int seq
 Const PLAYER_NET_HISTORY=128			;Positions of the local player's unit the game keeps (2 seconds)
 Const PLAYER_NET_HISTORY_ENTRY=16		;Int seq, Float x, y, z
@@ -59,6 +63,8 @@ Type TPlayerNetInput
 	Field lastSeq						;Newest sequence number taken
 	Field lastKeys						;Keys of the last command run, held while none waits
 	Field ranSeq						;Sequence number of the last command run
+	Field late							;Ticks run without a command that the next commands make up for
+	Field fewest,windowTicks			;Fewest commands waiting in this window, its ticks so far
 	Field received,run,starved,merged	;Since the last call of PlayerNetInputStats
 End Type
 
@@ -336,9 +342,21 @@ Function PlayerNetApply()
 	For player=Each TPlayer
 		in=player\netInput
 		If in<>Null Then
-			While in\count>PLAYER_NET_QUEUE_MAX
+			;Ticks run without a command: the commands that came late for them are run together
+			While in\late>0 And in\count>1
 				PlayerNetMergeOldest(in)
+				in\late=in\late-1
 			Wend
+			;Some always waited: the delay shrinks to PLAYER_NET_QUEUE_KEEP
+			If in\windowTicks=0 Or in\count<in\fewest Then in\fewest=in\count
+			in\windowTicks=in\windowTicks+1
+			If in\windowTicks>=PLAYER_NET_QUEUE_WINDOW Then
+				While in\fewest>PLAYER_NET_QUEUE_KEEP And in\count>1
+					PlayerNetMergeOldest(in)
+					in\fewest=in\fewest-1
+				Wend
+				in\windowTicks=0
+			EndIf
 			If in\count>0 Then
 				offset=in\head*PLAYER_NET_ENTRY
 				player\cmdKeys=PeekByte(in\ring,offset)
@@ -357,6 +375,7 @@ Function PlayerNetApply()
 				player\cmdKeys=in\lastKeys
 				player\cmdLook=0
 				in\starved=in\starved+1
+				If in\late<PLAYER_NET_LATE_MAX Then in\late=in\late+1
 			EndIf
 		EndIf
 	Next
