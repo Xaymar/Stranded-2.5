@@ -15,17 +15,29 @@
 ;each sequence number once. World is the serial number of the world of the game's mirror: commands meant for another
 ;world than the server's are dropped.
 ;
+;The server says, a few times a second, which command of a player it ran last and where that player's unit was then
+;(PLAYER_MSG_ACK, unreliable, to that player only). The game keeps where its unit was after each of its own ticks
+;(PlayerNetRecord); when the two differ, the unit moves by the difference, and so do the positions the game kept for
+;the commands after it (PlayerNetReconcile). So the server's world decides where every player is, and the game still
+;moves its unit at once when the player presses a key.
+;	PLAYER_MSG_ACK			Byte kind, Int world, Int seq, Float x, y, z
+;
 ;The two clocks tick at the same rate but not in step, so the server keeps a few commands queued: when it has none, the
 ;player keeps walking as in the last one (without its hits); when too many wait, the oldest are run together (their hits
 ;kept) so that the delay doesn't grow.
 
 Const PLAYER_MSG_COMMANDS=16			;Kinds 1 to 15 are replication (replication.bb)
+Const PLAYER_MSG_ACK=19					;17 requests (player_requests.bb), 18 script commands (script_show.bb)
 
 Const PLAYER_NET_REDUNDANCY=4			;Commands in every message
 Const PLAYER_NET_COMMAND_SIZE=17		;Bytes of a command on the wire
 Const PLAYER_NET_QUEUE=16				;Commands the server holds per player
 Const PLAYER_NET_QUEUE_MAX=4			;More waiting than this: the oldest are run together
-Const PLAYER_NET_ENTRY=16				;Bytes of a command in a queue: keys, look, hits, -, Int weapon, Float pitch, yaw
+Const PLAYER_NET_ENTRY=20				;Bytes of a command in a queue: keys, look, hits, -, Int weapon, Float pitch, yaw, Int seq
+Const PLAYER_NET_HISTORY=128			;Positions of the local player's unit the game keeps (2 seconds)
+Const PLAYER_NET_HISTORY_ENTRY=16		;Int seq, Float x, y, z
+Const PLAYER_NET_ACK_TICKS=3			;The server says which command it ran every this many ticks
+Const PLAYER_NET_CORRECT_MIN#=1.0		;Smaller differences to the server stay
 
 ;The game's side: the last commands sent
 Type TPlayerNetOutput
@@ -33,6 +45,9 @@ Type TPlayerNetOutput
 	Field seq							;Sequence number of the newest command, 0 before the first
 	Field fresh							;Commands taken since the last send
 	Field buf.TNetBuffer
+	Field history						;Bank of PLAYER_NET_HISTORY positions of the unit after the tick of a command
+	Field ackSeq						;Newest command the server said it ran
+	Field corrections					;Times the unit was moved to where the server has it
 End Type
 
 ;The server's side: the commands of one player that came and wait for a tick
@@ -41,18 +56,20 @@ Type TPlayerNetInput
 	Field head,count					;Oldest waiting entry, how many wait
 	Field lastSeq						;Newest sequence number taken
 	Field lastKeys						;Keys of the last command run, held while none waits
+	Field ranSeq						;Sequence number of the last command run
 	Field received,run,starved,merged	;Since the last call of PlayerNetInputStats
 End Type
 
 ;############################################ QUEUE ENTRIES
 
-Function PlayerNetPokeEntry(bank,offset,keys,look,hits,weapon,pitch#,yaw#)
+Function PlayerNetPokeEntry(bank,offset,keys,look,hits,weapon,pitch#,yaw#,seq=0)
 	PokeByte bank,offset,keys
 	PokeByte bank,offset+1,look
 	PokeByte bank,offset+2,hits
 	PokeInt bank,offset+4,weapon
 	PokeFloat bank,offset+8,pitch#
 	PokeFloat bank,offset+12,yaw#
+	PokeInt bank,offset+16,seq
 End Function
 
 ;############################################ GAME
@@ -61,12 +78,14 @@ Function PlayerNetOutputCreate.TPlayerNetOutput()
 	Local out.TPlayerNetOutput=New TPlayerNetOutput
 	out\ring=CreateBank(PLAYER_NET_REDUNDANCY*PLAYER_NET_ENTRY)
 	out\buf=NetBufferCreate(128)
+	out\history=CreateBank(PLAYER_NET_HISTORY*PLAYER_NET_HISTORY_ENTRY)
 	Return out
 End Function
 
 Function PlayerNetOutputFree(out.TPlayerNetOutput)
 	If out=Null Then Return
 	FreeBank out\ring
+	FreeBank out\history
 	NetBufferFree(out\buf)
 	Delete out
 End Function
@@ -78,6 +97,52 @@ Function PlayerNetCapture(out.TPlayerNetOutput,player.TPlayer)
 	Local offset=(out\seq Mod PLAYER_NET_REDUNDANCY)*PLAYER_NET_ENTRY
 	PlayerNetPokeEntry(out\ring,offset,player\cmdKeys,player\cmdLook,player\cmdHits,player\cmdWeapon,player\cmdPitch#,player\cmdYaw#)
 	out\fresh=out\fresh+1
+End Function
+
+;After the tick of the command PlayerNetCapture took: where player's unit is now
+Function PlayerNetRecord(out.TPlayerNetOutput,player.TPlayer)
+	If out=Null Or player=Null Then Return
+	If Handle(player\unit)=0 Then Return
+	Local offset=(out\seq Mod PLAYER_NET_HISTORY)*PLAYER_NET_HISTORY_ENTRY
+	PokeInt out\history,offset,out\seq
+	PokeFloat out\history,offset+4,EntityX(player\unit\h)
+	PokeFloat out\history,offset+8,EntityY(player\unit\h)
+	PokeFloat out\history,offset+12,EntityZ(player\unit\h)
+End Function
+
+;PLAYER_MSG_ACK (kind read) for the game's world: moves player's unit by how far it is from where the server had it
+;after the same command. Returns 0 when it can't be read.
+Function PlayerNetReconcile(out.TPlayerNetOutput,player.TPlayer,buf.TNetBuffer,world)
+	Local msgWorld=NetReadInt(buf)
+	Local seq=NetReadInt(buf)
+	Local x#=NetReadFloat(buf),y#=NetReadFloat(buf),z#=NetReadFloat(buf)
+	If buf\overflow Then Return 0
+	If out=Null Or player=Null Or msgWorld<>world Then Return 1
+	;Unreliable: an older one that came late says nothing new
+	If seq<=out\ackSeq Or seq>out\seq Then Return 1
+	out\ackSeq=seq
+	If Handle(player\unit)=0 Or player\drive<>0 Or player\unit\health#<=0. Then Return 1
+	Local offset=(seq Mod PLAYER_NET_HISTORY)*PLAYER_NET_HISTORY_ENTRY
+	If PeekInt(out\history,offset)<>seq Then Return 1
+	Local dx#=x#-PeekFloat(out\history,offset+4)
+	Local dy#=y#-PeekFloat(out\history,offset+8)
+	Local dz#=z#-PeekFloat(out\history,offset+12)
+	If dx#*dx#+dy#*dy#+dz#*dz#<PLAYER_NET_CORRECT_MIN#*PLAYER_NET_CORRECT_MIN# Then Return 1
+	;The unit and the positions after that command move by the difference
+	Local h=player\unit\h
+	PositionEntity h,EntityX(h)+dx#,EntityY(h)+dy#,EntityZ(h)+dz#
+	ResetEntity h
+	Local s
+	For s=seq+1 To out\seq
+		offset=(s Mod PLAYER_NET_HISTORY)*PLAYER_NET_HISTORY_ENTRY
+		If PeekInt(out\history,offset)=s Then
+			PokeFloat out\history,offset+4,PeekFloat(out\history,offset+4)+dx#
+			PokeFloat out\history,offset+8,PeekFloat(out\history,offset+8)+dy#
+			PokeFloat out\history,offset+12,PeekFloat(out\history,offset+12)+dz#
+		EndIf
+	Next
+	out\corrections=out\corrections+1
+	Return 1
 End Function
 
 ;Sends the commands taken since the last send, with the ones before for redundancy. world is the mirror's world.
@@ -240,7 +305,7 @@ Function PlayerNetReceive(slot,buf.TNetBuffer,world)
 				PlayerNetMergeOldest(in)
 			EndIf
 			offset=((in\head+in\count) Mod PLAYER_NET_QUEUE)*PLAYER_NET_ENTRY
-			PlayerNetPokeEntry(in\ring,offset,keys,look,hits,weapon,pitch#,yaw#)
+			PlayerNetPokeEntry(in\ring,offset,keys,look,hits,weapon,pitch#,yaw#,seq)
 			in\count=in\count+1
 		EndIf
 	Next
@@ -279,6 +344,7 @@ Function PlayerNetApply()
 				player\cmdPitch#=PeekFloat(in\ring,offset+8)
 				player\cmdYaw#=PeekFloat(in\ring,offset+12)
 				in\lastKeys=player\cmdKeys
+				in\ranSeq=PeekInt(in\ring,offset+16)
 				in\head=(in\head+1) Mod PLAYER_NET_QUEUE
 				in\count=in\count-1
 				in\run=in\run+1
@@ -287,6 +353,28 @@ Function PlayerNetApply()
 				player\cmdKeys=in\lastKeys
 				player\cmdLook=0
 				in\starved=in\starved+1
+			EndIf
+		EndIf
+	Next
+End Function
+
+;Server, after a tick: every PLAYER_NET_ACK_TICKS ticks each connected player hears which of their commands ran last
+;and where their unit is
+Function PlayerNetSendAcks(host.TNetHost,world,tick,buf.TNetBuffer)
+	If tick Mod PLAYER_NET_ACK_TICKS<>0 Then Return
+	Local player.TPlayer,peer.TNetPeer
+	For player=Each TPlayer
+		If player\netInput<>Null And player\slot>=0 And player\slot<NET_MAX_PEERS Then
+			peer=host\peers[player\slot]
+			If peer<>Null And player\netInput\ranSeq>0 And Handle(player\unit)<>0 Then
+				NetBufferClear(buf)
+				NetWriteByte(buf,PLAYER_MSG_ACK)
+				NetWriteInt(buf,world)
+				NetWriteInt(buf,player\netInput\ranSeq)
+				NetWriteFloat(buf,EntityX(player\unit\h))
+				NetWriteFloat(buf,EntityY(player\unit\h))
+				NetWriteFloat(buf,EntityZ(player\unit\h))
+				NetSend(peer,NET_CHANNEL_UNRELIABLE,buf)
 			EndIf
 		EndIf
 	Next
