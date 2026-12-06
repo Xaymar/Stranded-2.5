@@ -26,7 +26,7 @@
 ;The two clocks tick at the same rate but not in step, and a slow game sends the commands of several ticks at once, so
 ;the server queues them. When none waits, the player keeps walking as in the last one (without its hits), and the next
 ;command that comes is run together with the one after it (hits kept) so that the player doesn't walk further than on
-;the game. When some always wait for PLAYER_NET_QUEUE_WINDOW ticks, the oldest are run together so that the delay
+;the game; after PLAYER_NET_LATE_MAX such ticks the player stands. When some always wait for PLAYER_NET_QUEUE_WINDOW ticks, the oldest are run together so that the delay
 ;doesn't grow.
 
 Const PLAYER_MSG_COMMANDS=16			;Kinds 1 to 15 are replication (replication.bb)
@@ -38,7 +38,7 @@ Const PLAYER_NET_COMMAND_SIZE=17		;Bytes of a command on the wire
 Const PLAYER_NET_QUEUE=32				;Commands the server holds per player
 Const PLAYER_NET_QUEUE_KEEP=2			;Commands that may wait all the time
 Const PLAYER_NET_QUEUE_WINDOW=30		;Ticks over which the fewest waiting are counted
-Const PLAYER_NET_LATE_MAX=8				;Ticks run without a command that later commands make up for, at most
+Const PLAYER_NET_LATE_MAX=8				;Ticks the player keeps walking without a command, made up for by later commands
 Const PLAYER_NET_ENTRY=20				;Bytes of a command in a queue: keys, look, hits, -, Int weapon, Float pitch, yaw, Int seq
 Const PLAYER_NET_HISTORY=128			;Positions of the local player's unit the game keeps (2 seconds)
 Const PLAYER_NET_HISTORY_ENTRY=16		;Int seq, Float x, y, z
@@ -373,11 +373,16 @@ Function PlayerNetApply()
 				in\count=in\count-1
 				in\run=in\run+1
 			Else
-				;Late: keeps walking as before, looks where it looked
-				player\cmdKeys=in\lastKeys
+				;Late: keeps walking as before for a few ticks, looks where it looked. A game that runs fewer ticks than
+				;the server sends fewer commands, and its player walks only as far as there are commands.
+				If in\late<PLAYER_NET_LATE_MAX Then
+					player\cmdKeys=in\lastKeys
+					in\late=in\late+1
+				Else
+					player\cmdKeys=0
+				EndIf
 				player\cmdLook=0
 				in\starved=in\starved+1
-				If in\late<PLAYER_NET_LATE_MAX Then in\late=in\late+1
 			EndIf
 		EndIf
 	Next
