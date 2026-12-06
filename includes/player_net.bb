@@ -138,10 +138,59 @@ Function PlayerNetJoin.TPlayer(slot)
 	Return player
 End Function
 
-;The connection in slot is gone: its player stands still
+;Server: a player for a connection the world has none for (slot 0 is the game that started the server, it plays
+;unit 1 of the map): a new player unit (id slot+1) at a spawn point of the map. Returns it, Null when there is none.
+Function PlayerNetSpawn.TPlayer(slot)
+	If slot<1 Or slot>=NET_MAX_PEERS Then Return Null
+	Local id=slot+1
+	Local player.TPlayer=PlayerBySlot(slot)
+	If player=Null Then
+		player=New TPlayer
+		player\slot=slot
+	EndIf
+	player\unitID=id
+	player\dead=0
+	GamePlayerspawn(id)
+	If ConUnit(id)=0 Then
+		Delete player
+		Return Null
+	EndIf
+	player\unit=tcUnit
+	Return player
+End Function
+
+;Server: the players of the slots that joined (not slot 0) leave the world: their units go
+Function PlayerNetRemove(slot)
+	Local player.TPlayer=PlayerBySlot(slot)
+	If player=Null Or slot=0 Then Return
+	PlayerNetInputFree(player\netInput)
+	If player\eye<>0 Then FreeEntity player\eye
+	If player\unitID<>0 Then FreeUnit(player\unitID)
+	Delete player
+End Function
+
+;Server: after a world was loaded, every connection that joined gets a player in it
+Function PlayerNetSpawnAll(host.TNetHost)
+	Local slot,peer.TNetPeer
+	For slot=1 To NET_MAX_PEERS-1
+		peer=host\peers[slot]
+		If peer<>Null Then
+			If peer\state=NET_PEER_CONNECTED Then
+				PlayerNetRemove(slot)
+				If PlayerNetSpawn(slot)<>Null Then PlayerNetJoin(slot)
+			EndIf
+		EndIf
+	Next
+End Function
+
+;The connection in slot is gone: its player stands still, a player that joined leaves the world
 Function PlayerNetLeave(slot)
 	Local player.TPlayer=PlayerBySlot(slot)
 	If player=Null Then Return
+	If slot>0 Then
+		PlayerNetRemove(slot)
+		Return
+	EndIf
 	PlayerNetInputFree(player\netInput)
 	player\netInput=Null
 	player\cmdKeys=0

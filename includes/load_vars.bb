@@ -57,6 +57,9 @@ Global setDebug							;Debug Mode
 Global setServer=0						;-server: run as the server of a session (server_main.bb)
 Global unitsFollowServer=0				;This frame units follow the server (server_mirror.bb): their AI doesn't run in the game
 Global setServerListenPort=0					;-port: UDP port of the server, 0 lets the system pick one
+Global setJoinAddress$=""						;-join address:port token: join the server of another game (server_process.bb)
+Global setJoinPort
+Global setJoinToken$
 Global setWorldGen=0						;-worldgen: generate a world headless and end (worldgen_main.bb)
 Global setWorldGenSeed=0					;Its seed, 0 picks one
 Global setWorldGenSize=256				;Its size in terrain cells
