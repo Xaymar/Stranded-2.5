@@ -304,7 +304,6 @@ Global inConscroll							;Console Scroll
 
 Global inMxsmooth#,inMysmooth#			;Smooth Movement
 
-Dim inQuickslot(9)							;Item Quickslots
 
 Global inFocus								;Focus Type (0=Off)
 Global inFoX,inFoY						;Focus Position
@@ -686,6 +685,7 @@ Type TPlayer
 	Field procChild							;Process Child (the object of a build place)
 	Field procTime							;Custom process (process script command): how long it takes
 	Field procEvent$						;Custom process: event when it's done
+	Field quickslot[9]						;Item types in the quickslots 1-9 (0 unused), what the weapon keys select
 	Field sleeping							;Went to sleep, waits for the other players (game_functions.bb)
 	Field netInput.TPlayerNetInput			;Server: commands that came over its connection (player_net.bb), Null when none
 End Type

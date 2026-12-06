@@ -536,7 +536,7 @@ Function Interface()
 									GUIIconboxc(236+x,63+y,tItem\count)
 									;Iconquickslot
 									For i=1 To 9
-										If inQuickslot(i)=tItem\typ Then
+										If localPlayer\quickslot[i]=tItem\typ Then
 											GUIIconboxqs(236+x,63+y,i)
 											Exit
 										EndIf
@@ -2571,28 +2571,28 @@ Function IfQuickslot(forceslot=0,msg=0)
 		If tItem\ifSel=1 Then
 			;Forced
 			If forceslot>0 Then
-				If inQuickslot(forceslot)=tItem\typ Then
-					inQuickslot(forceslot)=0
+				If localPlayer\quickslot[forceslot]=tItem\typ Then
+					localPlayer\quickslot[forceslot]=0
 					If msg=1 Then
 						IfMsg(Ss$(sm$(198),dItemName$(tItem\typ)))
 					EndIf
 				Else
-					inQuickslot(forceslot)=tItem\typ
+					localPlayer\quickslot[forceslot]=tItem\typ
 					If msg=1 Then
 						IfMsg(Ss$(sm$(197),dItemName$(tItem\typ),forceslot))
 					EndIf
 				EndIf
 				For i=1 To 9
 					If i<>forceslot Then
-						If inQuickslot(i)=tItem\typ Then inQuickslot(i)=0
+						If localPlayer\quickslot[i]=tItem\typ Then localPlayer\quickslot[i]=0
 					EndIf
 				Next
 			;Free
 			Else
 				found=0
 				For i=1 To 9
-					If inQuickslot(i)=tItem\typ Then
-						inQuickslot(i)=0
+					If localPlayer\quickslot[i]=tItem\typ Then
+						localPlayer\quickslot[i]=0
 						found=1
 						If msg=1 Then
 							IfMsg(Ss$(sm$(198),dItemName$(tItem\typ)))
@@ -2601,8 +2601,8 @@ Function IfQuickslot(forceslot=0,msg=0)
 				Next
 				If found=0 Then
 					For i=1 To 9
-						If inQuickslot(i)=0 Then
-							inQuickslot(i)=tItem\typ
+						If localPlayer\quickslot[i]=0 Then
+							localPlayer\quickslot[i]=tItem\typ
 							found=1
 							If msg=1 Then
 								IfMsg(Ss$(sm$(197),dItemName$(tItem\typ),i))
@@ -2611,10 +2611,11 @@ Function IfQuickslot(forceslot=0,msg=0)
 						EndIf
 					Next
 					If found=0 Then
-						inQuickslot(1)=tItem\typ
+						localPlayer\quickslot[1]=tItem\typ
 					EndIf
 				EndIf
 			EndIf
+			PlayerRequestQuickslots()
 			IfUnselectitems()
 			Return 1
 		EndIf

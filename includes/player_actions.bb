@@ -25,7 +25,7 @@ Function PlayerInputActions(player.TPlayer)
 	;Weapon 1-9 Direct Selection, 0 for the Hands
 	Local i
 	For i=1 To 9
-		If KeyHit(i+1) Then PlayerInputWeapon(player,inQuickslot(i))
+		If KeyHit(i+1) Then PlayerInputWeapon(player,player\quickslot[i])
 	Next
 	If KeyHit(11) Then PlayerInputWeapon(player,-1)
 	;Weapon Scroll
