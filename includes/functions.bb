@@ -81,37 +81,16 @@ End Function
 
 ;### Code
 ;Encode by:
-;- shifting the ascii codes by adding key value
+;- shifting the bytes by adding key value
 ;- reversion of the string
+;Works on the bytes (UTF-8 or the Windows-1252 of old maps), so the result is binary: decode it before using it as text.
 Function Code$(txt$,key,mode=0)
 	Local char,out$
-	;Encode
-	If mode=0 Then
-		For i=1 To Len(txt$)
-			char=Asc(Mid(txt$,i,1))
-			char=char+key
-			While char>255
-				char=char-256
-			Wend
-			While char<0
-				char=char+256
-			Wend
-			out$=Chr(char)+out$
-		Next
-	;Decode
-	Else
-		For i=1 To Len(txt$)
-			char=Asc(Mid(txt$,i,1))
-			char=char-key
-			While char>255
-				char=char-256
-			Wend
-			While char<0
-				char=char+256
-			Wend
-			out$=Chr(char)+out$
-		Next
-	EndIf
+	If mode<>0 Then key=-key
+	For i=1 To ByteLen(txt$)
+		char=(ByteAsc(txt$,i)+key) And 255
+		out$=ByteChr$(char)+out$
+	Next
 	;Return
 	Return out$
 End Function
@@ -242,14 +221,14 @@ Function Meshline(x1#,y1#,z1#,x2#,y2#,z2#,thick#=0.3)
 End Function
 
 
-;### Invertstring
+;### Invertstring (of the bytes; the result is binary)
 Function Strinv$(txt$)
-	l=Len(txt$)
+	l=ByteLen(txt$)
 	nt$=""
 	For i=1 To l
-		byte=Asc(Mid(txt$,i,1))
+		byte=ByteAsc(txt$,i)
 		byte=255-byte
-		nt$=nt$+Chr(byte)
+		nt$=nt$+ByteChr$(byte)
 	Next
 	Return nt$
 End Function
