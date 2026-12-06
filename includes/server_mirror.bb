@@ -12,12 +12,14 @@
 ;Health, hunger, thirst and exhaustion of the local player's unit and the health of units that follow the server come
 ;from the server whenever the server's change (ServerMirrorStats): the AI hurts players on the server only.
 ;
+;A unit that dies on the server dies in the game too (UnitDiedOnServer), and its corpse keeps following the server.
 ;Items and objects follow the server as well (ServerMirrorItems, ServerMirrorObjects, below). The game still runs
-;everything else (deaths, scripts, states) itself for now, until they follow the server too. The sounds of their AI come from the server (ServerMirrorSounds).
+;everything else (scripts, states) itself for now, until they follow the server too. The sounds of their AI come from
+;the server (ServerMirrorSounds).
 
-;A unit of the game follows the server: alive, not played or driven by a player of the game, not a vehicle
+;A unit of the game follows the server: not played or driven by a player of the game, not a vehicle. Dead ones too:
+;the server has their corpse and takes it away.
 Function UnitFollowsServer(u.TUnit)
-	If u\health#<=0. Then Return False
 	If PlayerByUnit(u\id)<>Null Then Return False
 	If PlayerDriving(u\id)<>Null Then Return False
 	If dUnitBehaviour(u\typ)>=500 Then Return False
@@ -113,10 +115,27 @@ Function ServerMirrorStats(sp.TServerProcess)
 					EndIf
 				ElseIf UnitFollowsServer(u) Then
 					u\health#=e\health#
+					If e\health#<=0 And u\healthMax#>0 Then UnitDiedOnServer(u)
 				EndIf
 			EndIf
 		EndIf
 	Next
+End Function
+
+;A unit that follows the server died there: it dies in the game like in KillUnit, but without its items and kill events,
+;which came and ran on the server. Its death animation comes from the server.
+Function UnitDiedOnServer(u.TUnit)
+	u\health#=0
+	u\healthMax#=0
+	u\freeze=0
+	SimSoundset(dUnitSFX(u\typ),SND_DIE,u\h)
+	EntityType u\h,0
+	EntityPickMode u\mh,2,1
+	Local st.TState
+	For st=Each TState
+		If st\parentClass=CLASS_UNIT And st\parentID=u\id Then FreeState(st\typ,CLASS_UNIT,u\id)
+	Next
+	UpFree(u\id)
 End Function
 
 ;Once per frame before ServerMirrorUnits: units that came on the server and that the game doesn't have are made, where
