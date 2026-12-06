@@ -28,6 +28,9 @@
 ;dialogue has it. selectplace, cracklock and the clickable texts and images of clickscreens (cscr_text, cscr_image) too:
 ;the server keeps who gets the event or the script, the game sends the place clicked (SCRIPT_UI_PLACE), whether the lock
 ;cracked (SCRIPT_UI_LOCK) or the click (SCRIPT_UI_CLICK). process runs on the server, the game shows its bar.
+;Sequences (seqstart, seq* and the camera commands) go to the game and run on the server too, which keeps only their
+;seqevent and seqscript: those run there when their time comes (SeqServerUpdate), the game drops them. Skipping a
+;sequence goes to the server as PLAYER_REQ_SEQSKIP.
 ;Text that msgbox and msg_extend take from the buffer (add) goes ahead as SCRIPT_SHOW_BUFFER.
 
 Const PLAYER_MSG_SCRIPT=18
@@ -93,6 +96,8 @@ Function ScriptShowCommand(command$)
 			Return True
 		Case "selectplace","cracklock","process","cscr","cscr_text","cscr_image"
 			Return True
+		Case "seqstart","seqtimemode","seqend","seqmsg","seqmsgclear","seqsound","seqbar","hidbar","showbar","seqflash","seqfade","seqcls","seqimage","seqimagetext","seqevent","seqscript","seqhideplayer","setcam","sc","movecam","mc","campath","timedcampath","cammode","camfollow"
+			Return True
 	End Select
 	Return False
 End Function
@@ -148,6 +153,7 @@ Function ScriptShowTake(internal)
 		EndIf
 		Local show.TScriptShow=ScriptShowQueue(pCom$)
 		show\params$=ScriptShowParams()
+		If ScriptShowSequenceCommand(pCom$) Then ScriptShowRunHere(show\params$)
 		If buffer<>Null Then
 			If scriptShowParamCount<bufferAt Then pvBuffer$="" Else Delete buffer
 		EndIf
@@ -292,6 +298,23 @@ Function ScriptLockTried(cracked)
 	PokeInt playerRequestArgs,4,SCRIPT_UI_LOCK
 	PokeInt playerRequestArgs,8,cracked
 	PlayerRequestSend(serverProcess,PLAYER_REQ_UI,3)
+End Function
+
+;The command belongs to a sequence: it goes to the game and runs on the server too
+Function ScriptShowSequenceCommand(command$)
+	Select command$
+		Case "seqstart","seqtimemode","seqend","seqmsg","seqmsgclear","seqsound","seqbar","hidbar","showbar","seqflash","seqfade","seqcls","seqimage","seqimagetext","seqevent","seqscript","seqhideplayer","setcam","sc","movecam","mc","campath","timedcampath","cammode","camfollow"
+			Return True
+	End Select
+	Return False
+End Function
+
+;Server: runs the command being parsed with the parameters it read (like the game does)
+Function ScriptShowRunHere(params$)
+	Local command$=pCom$
+	pInternaltxt$=params$
+	ParseCommands(0,1)
+	pCom$=command$
 End Function
 
 ;The command shows the buffer (add) when it has fewer parameters than this, 0: it never does

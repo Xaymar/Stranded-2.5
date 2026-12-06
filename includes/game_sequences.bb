@@ -96,8 +96,11 @@ Function SeqStart()
 	;Fades of the last sequence are timed by its start, so they would be wrong (black) for the new one
 	PKillseqfade()
 	;Start
-	If mSection=SECTION_GAME_SP Then mMenu=MENU_IF_MOVIE
+	If mSection=SECTION_GAME_SP And setServer=0 Then mMenu=MENU_IF_MOVIE
 	seqStart=SimClockRunMs()
+	;Server: the player the events and scripts of the sequence mean
+	seqPlayer=Null
+	If Handle(pEnvPlayer)<>0 Or Handle(scriptPlayer)<>0 Then seqPlayer=ParsePlayer()
 	;Activate Sequence Debug?
 	If setDebug=1 Then
 		setDebugSeq=1
@@ -113,6 +116,48 @@ Function SeqEnd()
 	seqBlend=0
 	;CLS off
 	seqCls=0
+End Function
+
+
+;### Server: runs the events and scripts of the sequence when their time comes, forgets the rest (the games show it)
+Function SeqServerUpdate()
+	If First TSeq=Null Then Return
+	Local time=(SimClockRunMs()-seqStart)+1
+	Local outer.TPlayer=scriptPlayer
+	If seqPlayer<>Null Then
+		If Handle(seqPlayer)<>0 Then scriptPlayer=seqPlayer
+	EndIf
+	Local tSeq.TSeq
+	For tSeq=Each TSeq
+		If time>tSeq\t Then
+			Select tSeq\event$
+				Case "event"
+					If tSeq\in[0]=0 Then
+						ParseGlobalevent(tSeq\txt$[0],"performed by seqevent")
+					Else
+						ParseEmuevent(tSeq\in[0],tSeq\in[1],tSeq\txt$[0])
+					EndIf
+				Case "script"
+					ParseTask(0,0,"sequence","triggered by seqscript command",tSeq\txt$[0])
+			End Select
+			Delete tSeq
+		EndIf
+	Next
+	scriptPlayer=outer
+End Function
+
+;### Skips the sequence (the player pressed escape)
+Function SeqSkip()
+	Local tSeq.TSeq
+	For tSeq=Each TSeq
+		Delete tSeq
+	Next
+	SeqEnd()
+	If unitsFollowServer Then
+		PlayerRequest(PLAYER_REQ_SEQSKIP)
+	Else
+		ParseGlobalevent("skipsequence","sequence skipped by user")
+	EndIf
 End Function
 
 
@@ -699,4 +744,8 @@ Function SeqAddevent(event$)
 		Default ConAdd("INTERNAL ERROR: invalid event '"+event$+"' for seq_addevent",BMPF_RED)
 			
 	End Select
+	;The game gets the events and scripts of the server's sequences, but they run on the server (SeqServerUpdate)
+	If scriptShowFromServer Then
+		If event$="event" Or event$="script" Then Delete tSeq
+	EndIf
 End Function
