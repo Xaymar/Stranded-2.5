@@ -11,7 +11,8 @@
 ;show once.
 ;
 ;Message (server to game, reliable):
-;	PLAYER_MSG_SCRIPT	Int world, Short count, count * (String command, String parameters)
+;	PLAYER_MSG_SCRIPT	Int world, Short count, count * (String command, String parameters, Int class, Int id)
+;Class and id are where the script ran (pEnvClass, pEnvID), for parameters such as "self".
 ;Parameters are the values the server got, each in quotes, separated by commas: the way commands that scripts call as
 ;functions get theirs (pInternaltxt$).
 ;
@@ -28,6 +29,10 @@
 ;dialogue has it. selectplace, cracklock and the clickable texts and images of clickscreens (cscr_text, cscr_image) too:
 ;the server keeps who gets the event or the script, the game sends the place clicked (SCRIPT_UI_PLACE), whether the lock
 ;cracked (SCRIPT_UI_LOCK) or the click (SCRIPT_UI_CLICK). process runs on the server, the game shows its bar.
+;Commands that change what every player sees of the world (sky, water, terrain, weather, time, the looks of entities,
+;effects, the shared diary, indicators, combinations and buildings known, the player_* values of the players' unit
+;type) and what one player has (skills, equip, compass) run on the server and in the games: they go to every game, or to the player's
+;(ScriptShowSharedCommand). Text they take from the buffer goes ahead as SCRIPT_SHOW_BUFFER.
 ;Sequences (seqstart, seq* and the camera commands) go to the game and run on the server too, which keeps only their
 ;seqevent and seqscript: those run there when their time comes (SeqServerUpdate), the game drops them. Skipping a
 ;sequence goes to the server as PLAYER_REQ_SEQSKIP.
@@ -40,6 +45,8 @@ Type TScriptShow
 	Field slot							;Slot of the player, -1: every player
 	Field command$
 	Field params$
+	Field envClass						;Where the script ran (pEnvClass, pEnvID)
+	Field envID
 End Type
 
 Const SCRIPT_SHOW_DIALOG$="@dialog"
@@ -47,6 +54,9 @@ Const SCRIPT_SHOW_DIALOG_CLOSE$="@dialogclose"
 Const SCRIPT_SHOW_BUTTON$="@button"
 Const SCRIPT_SHOW_DIALOGUE$="@dialogue"
 Const SCRIPT_SHOW_BUFFER$="@buffer"
+
+Const SCRIPT_SHOW_PLAYER=1				;ScriptShowSharedCommand: to the game of the script's player
+Const SCRIPT_SHOW_EVERYONE=2			;to every game
 Const SCRIPT_SHOW_CLICKSCREEN$="@cscr"
 Const SCRIPT_SHOW_PLACE$="@selectplace"
 Const SCRIPT_SHOW_LOCK$="@cracklock"
@@ -90,11 +100,19 @@ Function ScriptShowCommand(command$)
 			Return True
 		Case "play","stopsounds","music","stopmusic","fademusic","musicvolume","speech"
 			Return True
-		Case "flash","blur","vomit","closemenu","showentry"
+		Case "flash","blur","vomit","closemenu","showentry","map","ambientsfx"
 			Return True
 		Case "msgwin","imagewin","decisionwin","inputwin","button","freebutton","dialogue"
 			Return True
 		Case "selectplace","cracklock","process","cscr","cscr_text","cscr_image"
+			Return True
+		Case "terrain","climate","weather","weatherpart","rainratio","snowratio","wateralpha","watertexture","terraintexture","skytexture","grasscolor","lensflares","skycolor","setday","sethour","setminute"
+			Return True
+		Case "color","blend","alpha","scale","fx","shininess","model","texture","statecolor","statesize","text3d","info_sprite","loadani","animate","corona","thunder","explosion","explode","particle","particlec"
+			Return True
+		Case "diary","freeentry","modifyentry","modifyentryline","extendentry","freediary","lockcombi","lockcombis","unlockcombi","unlockcombis","lockbuilding","lockbuildings","unlockbuilding","unlockbuildings","hideindicator","showindicator","hideindicators","showindicators","setindicatorlook","setindicatorinfo"
+			Return True
+		Case "player_speed","player_damage","player_attackrange","player_maxweight","player_mat","player_weapon","player_ammo","jumptime","jumpfactor","setskill","incskill","freeskill","equip","compass"
 			Return True
 		Case "seqstart","seqtimemode","seqend","seqmsg","seqmsgclear","seqsound","seqbar","hidbar","showbar","seqflash","seqfade","seqcls","seqimage","seqimagetext","seqevent","seqscript","seqhideplayer","setcam","sc","movecam","mc","campath","timedcampath","cammode","camfollow"
 			Return True
@@ -153,8 +171,20 @@ Function ScriptShowTake(internal)
 		EndIf
 		Local show.TScriptShow=ScriptShowQueue(pCom$)
 		show\params$=ScriptShowParams()
-		If ScriptShowSequenceCommand(pCom$) Then ScriptShowRunHere(show\params$)
-		If buffer<>Null Then
+		Local shared=ScriptShowSharedCommand(pCom$)
+		If shared>0 Then
+			If pvBuffer$<>"" And buffer=Null Then
+				buffer=ScriptShowQueue(SCRIPT_SHOW_BUFFER)
+				buffer\params$=pvBuffer$
+				Insert buffer Before show
+			EndIf
+			If shared=SCRIPT_SHOW_EVERYONE Then
+				show\slot=-1
+				If buffer<>Null Then buffer\slot=-1
+			EndIf
+			ScriptShowRunHere(show\params$)
+		EndIf
+		If buffer<>Null And bufferAt>0 Then
 			If scriptShowParamCount<bufferAt Then pvBuffer$="" Else Delete buffer
 		EndIf
 		Return 1
@@ -300,13 +330,24 @@ Function ScriptLockTried(cracked)
 	PlayerRequestSend(serverProcess,PLAYER_REQ_UI,3)
 End Function
 
-;The command belongs to a sequence: it goes to the game and runs on the server too
-Function ScriptShowSequenceCommand(command$)
+;The command runs on the server and goes to the games: SCRIPT_SHOW_EVERYONE to every game, SCRIPT_SHOW_PLAYER to the
+;game of the player the script means, 0: it doesn't
+Function ScriptShowSharedCommand(command$)
 	Select command$
+		Case "terrain","climate","weather","weatherpart","rainratio","snowratio","wateralpha","watertexture","terraintexture","skytexture","grasscolor","lensflares","skycolor","setday","sethour","setminute"
+			Return SCRIPT_SHOW_EVERYONE
+		Case "color","blend","alpha","scale","fx","shininess","model","texture","statecolor","statesize","text3d","info_sprite","loadani","animate","corona","thunder","explosion","explode","particle","particlec"
+			Return SCRIPT_SHOW_EVERYONE
+		Case "diary","freeentry","modifyentry","modifyentryline","extendentry","freediary","lockcombi","lockcombis","unlockcombi","unlockcombis","lockbuilding","lockbuildings","unlockbuilding","unlockbuildings","hideindicator","showindicator","hideindicators","showindicators","setindicatorlook","setindicatorinfo"
+			Return SCRIPT_SHOW_EVERYONE
+		Case "player_speed","player_damage","player_attackrange","player_maxweight","player_mat","player_weapon","player_ammo","jumptime","jumpfactor"
+			Return SCRIPT_SHOW_EVERYONE			;They change the unit type of the players
+		Case "setskill","incskill","freeskill","equip","compass"
+			Return SCRIPT_SHOW_PLAYER
 		Case "seqstart","seqtimemode","seqend","seqmsg","seqmsgclear","seqsound","seqbar","hidbar","showbar","seqflash","seqfade","seqcls","seqimage","seqimagetext","seqevent","seqscript","seqhideplayer","setcam","sc","movecam","mc","campath","timedcampath","cammode","camfollow"
-			Return True
+			Return SCRIPT_SHOW_PLAYER
 	End Select
-	Return False
+	Return 0
 End Function
 
 ;Server: runs the command being parsed with the parameters it read (like the game does)
@@ -342,6 +383,8 @@ Function ScriptShowQueue.TScriptShow(command$)
 	Local show.TScriptShow=New TScriptShow
 	show\slot=ScriptShowSlot()
 	show\command$=command$
+	show\envClass=pEnvClass
+	show\envID=pEnvID
 	Return show
 End Function
 
@@ -619,6 +662,8 @@ Function ScriptShowSend(host.TNetHost,world)
 					If show\slot=-1 Or show\slot=slot Then
 						NetWriteString(scriptShowBuf,show\command$)
 						NetWriteString(scriptShowBuf,show\params$)
+						NetWriteInt(scriptShowBuf,show\envClass)
+						NetWriteInt(scriptShowBuf,show\envID)
 					EndIf
 				Next
 				NetSend(peer,NET_CHANNEL_RELIABLE,scriptShowBuf)
@@ -645,10 +690,12 @@ End Function
 ;Game: runs the commands of a PLAYER_MSG_SCRIPT message (the kind byte is read). Returns 0 if it can't be read.
 Function ScriptShowReceive(buf.TNetBuffer,world)
 	If NetReadInt(buf)<>world Then Return 1
-	Local count=NetReadShort(buf),i,command$,params$
+	Local count=NetReadShort(buf),i,command$,params$,envClass,envID,outerClass,outerID
 	For i=1 To count
 		command$=NetReadString(buf)
 		params$=NetReadString(buf)
+		envClass=NetReadInt(buf)
+		envID=NetReadInt(buf)
 		If buf\overflow Then Return 0
 		If command$=SCRIPT_SHOW_DIALOG Then
 			ScriptShowDialogOpen(params$)
@@ -668,9 +715,15 @@ Function ScriptShowReceive(buf.TNetBuffer,world)
 			ScriptShowLockOpen(params$)
 		Else
 			scriptShowFromServer=1
+			outerClass=pEnvClass
+			outerID=pEnvID
+			pEnvClass=envClass
+			pEnvID=envID
 			pCom$=command$
 			pInternaltxt$=params$
 			ParseCommands(0,1)
+			pEnvClass=outerClass
+			pEnvID=outerID
 			scriptShowFromServer=0
 		EndIf
 	Next
