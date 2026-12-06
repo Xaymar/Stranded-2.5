@@ -151,7 +151,7 @@ Function PlayerSimProcess(player.TPlayer)
 			EndIf
 		;Custom (process script command)
 		Case STATE_PC_CUSTOM
-			If elapsed>=inPcCustomt Then
+			If elapsed>=player\procTime Then
 				player\procType=0
 				;Return to Menu
 				If player=localPlayer And inPcMenu<>0 Then
@@ -160,8 +160,8 @@ Function PlayerSimProcess(player.TPlayer)
 					inPcMenu=0
 				EndIf
 				;Event
-				If inPcEvent$<>"" Then
-					ParseGlobalevent(inPcEvent$)
+				If player\procEvent$<>"" Then
+					ParseGlobalevent(player\procEvent$)
 				EndIf
 			EndIf
 	End Select

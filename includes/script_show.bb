@@ -25,7 +25,10 @@
 ;the game shows (SCRIPT_SHOW_BUTTON, SCRIPT_SHOW_DIALOGUE; a button in a dialogue opens the page its script names).
 ;Scripts of a dialogue page run on the server too, so its buttons and texts come from there. What the player clicks comes back as PLAYER_REQ_UI with the
 ;handle: the server runs the script of the button, or the script or event of the dialogue that the game names, if the
-;dialogue has it. Text that msgbox and msg_extend take from the buffer (add) goes ahead as SCRIPT_SHOW_BUFFER.
+;dialogue has it. selectplace, cracklock and the clickable texts and images of clickscreens (cscr_text, cscr_image) too:
+;the server keeps who gets the event or the script, the game sends the place clicked (SCRIPT_UI_PLACE), whether the lock
+;cracked (SCRIPT_UI_LOCK) or the click (SCRIPT_UI_CLICK). process runs on the server, the game shows its bar.
+;Text that msgbox and msg_extend take from the buffer (add) goes ahead as SCRIPT_SHOW_BUFFER.
 
 Const PLAYER_MSG_SCRIPT=18
 
@@ -41,25 +44,38 @@ Const SCRIPT_SHOW_DIALOG_CLOSE$="@dialogclose"
 Const SCRIPT_SHOW_BUTTON$="@button"
 Const SCRIPT_SHOW_DIALOGUE$="@dialogue"
 Const SCRIPT_SHOW_BUFFER$="@buffer"
+Const SCRIPT_SHOW_CLICKSCREEN$="@cscr"
+Const SCRIPT_SHOW_PLACE$="@selectplace"
+Const SCRIPT_SHOW_LOCK$="@cracklock"
 
 ;What PLAYER_REQ_UI asks for
 Const SCRIPT_UI_CLICK=1					;The button was clicked: its script, event click
 Const SCRIPT_UI_RUN=2					;Run this script of the dialogue
 Const SCRIPT_UI_EVENT=3					;Send this event of the dialogue to every script
+Const SCRIPT_UI_PLACE=4					;selectplace: the place clicked (Float x, y, z)
+Const SCRIPT_UI_LOCK=5					;cracklock: 1 cracked, 0 failed
 
 Const SCRIPT_UI_BUTTON=1
 Const SCRIPT_UI_DIALOGUE=2
+Const SCRIPT_UI_CLICKSCREEN=3
+;SCRIPT_UI_PLACE, SCRIPT_UI_LOCK: kinds with the number of their request
 
 ;Server: a button or dialogue a player has
 Type TScriptUI
-	Field kind							;SCRIPT_UI_BUTTON, SCRIPT_UI_DIALOGUE
+	Field kind							;SCRIPT_UI_*
 	Field slot							;The player it went to, -1: every player
 	Field id							;Button: its id
-	Field text$							;Button: its script. Dialogue: the whole dialogue.
+	Field text$							;Button, clickscreen: its script. Dialogue: the whole dialogue.
+	Field ownerClass					;selectplace, cracklock: who gets the event
+	Field ownerID
 End Type
 
 Global scriptShowDialogue				;Game: handle of the server's dialogue shown, 0: a local one
 Global scriptShowParamCount				;Parameters ScriptShowParams read
+Const SCRIPT_SHOW_MAX_PARAMS=32
+Global scriptShowParamStarts=CreateBank(4*SCRIPT_SHOW_MAX_PARAMS)	;Where each of them starts in the text
+Global scriptShowPlace					;Game: handle of the server's selectplace, 0: a local one
+Global scriptShowLock					;Game: handle of the server's cracklock, 0: a local one
 
 Global scriptShowBuf.TNetBuffer=NetBufferCreate(256)
 Global scriptShowFromServer				;Game: the command running came from the server
@@ -74,6 +90,8 @@ Function ScriptShowCommand(command$)
 		Case "flash","blur","vomit","closemenu","showentry"
 			Return True
 		Case "msgwin","imagewin","decisionwin","inputwin","button","freebutton","dialogue"
+			Return True
+		Case "selectplace","cracklock","process","cscr","cscr_text","cscr_image"
 			Return True
 	End Select
 	Return False
@@ -97,6 +115,7 @@ Function ScriptShowParams$()
 	If s=0 Or s=59 Then Return ""
 	Repeat
 		value$=Param()
+		If scriptShowParamCount<SCRIPT_SHOW_MAX_PARAMS Then PokeInt scriptShowParamStarts,4*scriptShowParamCount,Len(params$)
 		scriptShowParamCount=scriptShowParamCount+1
 		params$=params$+Chr(34)+Replace(value$,Chr(34),"'")+Chr(34)
 		;Like the commands themselves: the next comma of the line, if any
@@ -114,6 +133,13 @@ Function ScriptShowTake(internal)
 	If setServer Then
 		;Dialogs, buttons and dialogues run on the server (and send what the game shows)
 		If ScriptShowServerCommand(pCom$) Then Return 0
+		;Clickable parts of a clickscreen keep their script here
+		Local eventAt=ScriptShowClickscreenEvent(pCom$)
+		If eventAt>0 Then
+			ScriptShowClickscreen(eventAt)
+			Return 1
+		EndIf
+		If pCom$="cscr" Then ScriptShowUIFree(SCRIPT_UI_CLICKSCREEN,ScriptShowSlot())
 		;msgbox and msg_extend without a source show the buffer
 		Local buffer.TScriptShow,bufferAt=ScriptShowBufferParam(pCom$)
 		If bufferAt>0 And pvBuffer$<>"" Then
@@ -134,6 +160,140 @@ Function ScriptShowTake(internal)
 	Return 0
 End Function
 
+;Parameter n (from 1) of params$ that ScriptShowParams just read, without its quotes
+Function ScriptShowParamValue$(params$,n)
+	If n<1 Or n>scriptShowParamCount Or n>SCRIPT_SHOW_MAX_PARAMS Then Return ""
+	Local start=PeekInt(scriptShowParamStarts,4*(n-1))
+	Local ends=Len(params$)
+	If n<scriptShowParamCount And n<SCRIPT_SHOW_MAX_PARAMS Then ends=PeekInt(scriptShowParamStarts,4*n)-1
+	Return Mid(params$,start+2,ends-start-2)
+End Function
+
+;The command is a clickable part of a clickscreen: the parameter that is its script (source), 0: it isn't
+Function ScriptShowClickscreenEvent(command$)
+	Select command$
+		Case "cscr_text" Return 7
+		Case "cscr_image" Return 5
+	End Select
+	Return 0
+End Function
+
+;Server: cscr_text or cscr_image. The script stays here, the game gets the command without it.
+Function ScriptShowClickscreen(eventAt)
+	Local params$=ScriptShowParams(),script$
+	If scriptShowParamCount>=eventAt Then
+		Local source$=ScriptShowParamValue(params$,eventAt)
+		If Int(source$)<>0 Then
+			Local tx.TX
+			For tx=Each TX
+				If tx\parentClass=CLASS_INFO And tx\parentID=Int(source$) Then
+					script$=tx\value$
+					Exit
+				EndIf
+			Next
+		Else
+			script$=ParseLoadscript(source$,0,ScriptShowParamValue(params$,eventAt+1))
+		EndIf
+		params$=Left(params$,PeekInt(scriptShowParamStarts,4*(eventAt-1))-1)
+	Else
+		script$=pvBuffer$
+		pvBuffer$=""
+	EndIf
+	Local ui.TScriptUI=ScriptShowUINew(SCRIPT_UI_CLICKSCREEN,0)
+	ui\text$=script$
+	Local show.TScriptShow=ScriptShowQueue(SCRIPT_SHOW_CLICKSCREEN)
+	show\slot=ui\slot
+	show\params$=Handle(ui)+Chr(31)+pCom$+Chr(31)+params$
+End Function
+
+;Server: a new TScriptUI of kind for the player the script means. once: it replaces the one of that kind they had.
+Function ScriptShowUINew.TScriptUI(kind,once)
+	Local slot=ScriptShowSlot()
+	If once Then ScriptShowUIFree(kind,slot)
+	Local ui.TScriptUI=New TScriptUI
+	ui\kind=kind
+	ui\slot=slot
+	ui\ownerClass=pEnvClass
+	ui\ownerID=pEnvID
+	Return ui
+End Function
+
+;Server: forgets the TScriptUI of kind that went to slot
+Function ScriptShowUIFree(kind,slot)
+	Local ui.TScriptUI
+	For ui=Each TScriptUI
+		If ui\kind=kind And ui\slot=slot Then Delete ui
+	Next
+End Function
+
+;Server: selectplace (the event goes to the script that ran it)
+Function ScriptShowPlace(title$,height#)
+	Local ui.TScriptUI=ScriptShowUINew(SCRIPT_UI_PLACE,1)
+	Local show.TScriptShow=ScriptShowQueue(SCRIPT_SHOW_PLACE)
+	show\slot=ui\slot
+	show\params$=Handle(ui)+Chr(31)+height#+Chr(31)+title$
+End Function
+
+;Server: cracklock (the events go to the script that ran it)
+Function ScriptShowLock(title$,mode,code$)
+	Local ui.TScriptUI=ScriptShowUINew(SCRIPT_UI_LOCK,1)
+	Local show.TScriptShow=ScriptShowQueue(SCRIPT_SHOW_LOCK)
+	show\slot=ui\slot
+	show\params$=Handle(ui)+Chr(31)+mode+Chr(31)+code$+Chr(31)+title$
+End Function
+
+;Server: process started for the player the script means, their game shows its bar
+Function ScriptShowProcess(title$,time)
+	Local show.TScriptShow=ScriptShowQueue("process")
+	show\params$=ScriptShowQuote(title$)+","+ScriptShowQuote(time)
+End Function
+
+;A value as a parameter of pInternaltxt$
+Function ScriptShowQuote$(value$)
+	Return Chr(34)+Replace(value$,Chr(34),"'")+Chr(34)
+End Function
+
+;Game: the player clicked a part of a clickscreen (info: for the script)
+Function ScriptClickscreenClick(tCscr.TCscr,info$)
+	If tCscr\serverHandle<>0 Then
+		ScriptShowUIRequest(tCscr\serverHandle,SCRIPT_UI_CLICK,"")
+	ElseIf ParseIsevent(tCscr\event$) Then
+		ParseGlobalevent(tCscr\event$,info$)
+	Else
+		ParseTask(0,0,"click",info$,tCscr\event$)
+	EndIf
+End Function
+
+;Game: the player clicked a place for selectplace at pcSpX/Y/Z
+Function ScriptPlaceClicked()
+	If scriptShowPlace=0 Then
+		ParseEmuevent(pcSpClass,pcSpID,"selectplace")
+		Return
+	EndIf
+	PokeInt playerRequestArgs,0,scriptShowPlace
+	PokeInt playerRequestArgs,4,SCRIPT_UI_PLACE
+	PokeFloat playerRequestArgs,8,pcSpX#
+	PokeFloat playerRequestArgs,12,pcSpY#
+	PokeFloat playerRequestArgs,16,pcSpZ#
+	PlayerRequestSend(serverProcess,PLAYER_REQ_UI,5)
+End Function
+
+;Game: the lock of cracklock cracked (1) or the code was wrong (0)
+Function ScriptLockTried(cracked)
+	If scriptShowLock=0 Then
+		If cracked Then
+			ParseEmuevent(pcClClass,pcClID,"cracklock_success")
+		Else
+			ParseEmuevent(pcClClass,pcClID,"cracklock_failure")
+		EndIf
+		Return
+	EndIf
+	PokeInt playerRequestArgs,0,scriptShowLock
+	PokeInt playerRequestArgs,4,SCRIPT_UI_LOCK
+	PokeInt playerRequestArgs,8,cracked
+	PlayerRequestSend(serverProcess,PLAYER_REQ_UI,3)
+End Function
+
 ;The command shows the buffer (add) when it has fewer parameters than this, 0: it never does
 Function ScriptShowBufferParam(command$)
 	Select command$
@@ -147,6 +307,8 @@ End Function
 Function ScriptShowServerCommand(command$)
 	Select command$
 		Case "msgwin","imagewin","decisionwin","inputwin","button","dialogue"
+			Return True
+		Case "selectplace","cracklock","process"
 			Return True
 	End Select
 	Return False
@@ -277,7 +439,7 @@ Function ScriptShowUIRequested(player.TPlayer,count,text$)
 	If ui\slot<>-1 And ui\slot<>player\slot Then Return
 	Select PeekInt(playerRequestArgs,4)
 		Case SCRIPT_UI_CLICK
-			If ui\kind<>SCRIPT_UI_BUTTON Then Return
+			If ui\kind<>SCRIPT_UI_BUTTON And ui\kind<>SCRIPT_UI_CLICKSCREEN Then Return
 			If ParseIsevent(ui\text$) Then
 				ParseGlobalevent(ui\text$,"Script Button Click")
 			Else
@@ -292,6 +454,20 @@ Function ScriptShowUIRequested(player.TPlayer,count,text$)
 			If ui\kind<>SCRIPT_UI_DIALOGUE Or text$="" Then Return
 			If Instr(ui\text$,text$)=0 Then Return
 			ParseGlobalevent(text$,"dialogue button event")
+		Case SCRIPT_UI_PLACE
+			If ui\kind<>SCRIPT_UI_PLACE Or count<5 Then Return
+			pcSpX#=PeekFloat(playerRequestArgs,8)
+			pcSpY#=PeekFloat(playerRequestArgs,12)
+			pcSpZ#=PeekFloat(playerRequestArgs,16)
+			ParseEmuevent(ui\ownerClass,ui\ownerID,"selectplace")
+		Case SCRIPT_UI_LOCK
+			If ui\kind<>SCRIPT_UI_LOCK Or count<3 Then Return
+			If PeekInt(playerRequestArgs,8) Then
+				ParseEmuevent(ui\ownerClass,ui\ownerID,"cracklock_success")
+				Delete ui
+			Else
+				ParseEmuevent(ui\ownerClass,ui\ownerID,"cracklock_failure")
+			EndIf
 	End Select
 End Function
 
@@ -340,6 +516,47 @@ Function ScriptShowPart$(text$,n)
 	at=Instr(text$,Chr(31),start)
 	If at=0 Then Return Mid(text$,start)
 	Return Mid(text$,start,at-start)
+End Function
+
+;Game: a clickable part of the server's clickscreen (params of SCRIPT_SHOW_CLICKSCREEN)
+Function ScriptShowClickscreenOpen(params$)
+	Local handle=Int(ScriptShowPart(params$,0))
+	Local at=Instr(params$,Chr(31))
+	at=Instr(params$,Chr(31),at+1)
+	If at=0 Then Return
+	Local previous.TCscr=Last TCscr
+	pvBuffer$=""
+	scriptShowFromServer=1
+	pCom$=ScriptShowPart(params$,1)
+	pInternaltxt$=Mid(params$,at+1)
+	ParseCommands(0,1)
+	scriptShowFromServer=0
+	Local made.TCscr=Last TCscr
+	If made<>previous Then made\serverHandle=handle
+End Function
+
+;Game: the server's selectplace (params of SCRIPT_SHOW_PLACE)
+Function ScriptShowPlaceOpen(params$)
+	scriptShowPlace=Int(ScriptShowPart(params$,0))
+	pcSpHeight#=Float(ScriptShowPart(params$,1))
+	pcSpTxt$=ScriptShowPart(params$,2)
+	pcSpX#=0
+	pcSpY#=0
+	pcSpZ#=0
+	If mSection<>SECTION_MENU Then mMenu=MENU_IF_SELPLACE
+	inBlockclose=ms
+End Function
+
+;Game: the server's cracklock (params of SCRIPT_SHOW_LOCK)
+Function ScriptShowLockOpen(params$)
+	FlushKeys()
+	scriptShowLock=Int(ScriptShowPart(params$,0))
+	pcClMode=Int(ScriptShowPart(params$,1))
+	pcClCode$=ScriptShowPart(params$,2)
+	plClTitle$=ScriptShowPart(params$,3)
+	pcClPos=1
+	If mSection<>SECTION_MENU Then mMenu=MENU_IF_CRACKLOCK
+	inBlockclose=ms
 End Function
 
 ;Game: a dialog of the server opens (params of SCRIPT_SHOW_DIALOG)
@@ -420,6 +637,12 @@ Function ScriptShowReceive(buf.TNetBuffer,world)
 			ScriptShowDialogueOpen(params$)
 		ElseIf command$=SCRIPT_SHOW_BUFFER Then
 			pvBuffer$=params$
+		ElseIf command$=SCRIPT_SHOW_CLICKSCREEN Then
+			ScriptShowClickscreenOpen(params$)
+		ElseIf command$=SCRIPT_SHOW_PLACE Then
+			ScriptShowPlaceOpen(params$)
+		ElseIf command$=SCRIPT_SHOW_LOCK Then
+			ScriptShowLockOpen(params$)
 		Else
 			scriptShowFromServer=1
 			pCom$=command$

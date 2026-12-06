@@ -265,8 +265,8 @@ Function EClear()
 	pcTxt$=""
 	localPlayer\procStart=0
 	inPcCustom$=""
-	inPcCustomt=0
-	inPcEvent$=0
+	localPlayer\procTime=0
+	localPlayer\procEvent$=""
 	inPcMenu=0
 	inPcMenuX=0
 	inPcMenuY=0

@@ -95,7 +95,7 @@ Function FocusDraw()
 			Case STATE_PC_CUSTOM
 				BmpfTxtC(uiWidth/2,35,inPcCustom$)
 				x=uiWidth/2-51:y=55
-				perc=Float(Float(gt-started)/Float(inPcCustomt))*100.
+				perc=Float(Float(gt-started)/Float(localPlayer\procTime))*100.
 				UIDrawBlock gfxIfBarback,x,y
 				UIDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
 				
