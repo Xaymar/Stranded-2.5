@@ -20,6 +20,8 @@
 ;PLAYER_REQ_DIALOG; the server runs the event of the dialog for that player (dialogresult() is the answer) and sends
 ;SCRIPT_SHOW_DIALOG_CLOSE to every player, so a dialog that went to everyone closes everywhere after the first answer.
 ;exec never runs on the server: no player there could allow it.
+;
+;Text that msgbox and msg_extend take from the buffer (add) goes ahead as SCRIPT_SHOW_BUFFER.
 
 Const PLAYER_MSG_SCRIPT=18
 
@@ -32,6 +34,9 @@ End Type
 
 Const SCRIPT_SHOW_DIALOG$="@dialog"
 Const SCRIPT_SHOW_DIALOG_CLOSE$="@dialogclose"
+Const SCRIPT_SHOW_BUFFER$="@buffer"
+
+Global scriptShowParamCount				;Parameters ScriptShowParams read
 
 Global scriptShowBuf.TNetBuffer=NetBufferCreate(256)
 Global scriptShowFromServer				;Game: the command running came from the server
@@ -64,10 +69,12 @@ End Function
 ;Reads the parameters of the command being parsed, evaluated, in the form of pInternaltxt$
 Function ScriptShowParams$()
 	Local params$="",value$,s
+	scriptShowParamCount=0
 	s=ScriptShowNextChar()
 	If s=0 Or s=59 Then Return ""
 	Repeat
 		value$=Param()
+		scriptShowParamCount=scriptShowParamCount+1
 		params$=params$+Chr(34)+Replace(value$,Chr(34),"'")+Chr(34)
 		;Like the commands themselves: the next comma of the line, if any
 		If ParseComma(0)=0 Then Exit
@@ -84,14 +91,32 @@ Function ScriptShowTake(internal)
 	If setServer Then
 		;Dialogs open on the server (ScriptDialogOpen sends them)
 		If ScriptShowDialogCommand(pCom$) Then Return 0
+		;msgbox and msg_extend without a source show the buffer
+		Local buffer.TScriptShow,bufferAt=ScriptShowBufferParam(pCom$)
+		If bufferAt>0 And pvBuffer$<>"" Then
+			buffer=ScriptShowQueue(SCRIPT_SHOW_BUFFER)
+			buffer\params$=pvBuffer$
+		EndIf
 		Local show.TScriptShow=ScriptShowQueue(pCom$)
 		show\params$=ScriptShowParams()
+		If buffer<>Null Then
+			If scriptShowParamCount<bufferAt Then pvBuffer$="" Else Delete buffer
+		EndIf
 		Return 1
 	EndIf
 	If unitsFollowServer Then
 		ScriptShowParams()
 		Return 1
 	EndIf
+	Return 0
+End Function
+
+;The command shows the buffer (add) when it has fewer parameters than this, 0: it never does
+Function ScriptShowBufferParam(command$)
+	Select command$
+		Case "msgbox" Return 2
+		Case "msg_extend" Return 1
+	End Select
 	Return 0
 End Function
 
@@ -227,6 +252,8 @@ Function ScriptShowReceive(buf.TNetBuffer,world)
 			ScriptShowDialogOpen(params$)
 		ElseIf command$=SCRIPT_SHOW_DIALOG_CLOSE Then
 			ScriptShowDialogClosed(Int(params$))
+		ElseIf command$=SCRIPT_SHOW_BUFFER Then
+			pvBuffer$=params$
 		Else
 			scriptShowFromServer=1
 			pCom$=command$
