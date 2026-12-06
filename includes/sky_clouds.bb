@@ -248,8 +248,9 @@ Function SkyCloudsFog(c.SkyClouds, fogged)
 End Function
 
 
-;### Light the clouds: horizon color (hr,hg,hb, the fog color) and the light of the sun or moon (SkyLight)
-Function SkyCloudsUpdate(c.SkyClouds, s.SkyLight, hr#, hg#, hb#)
+;### Light the clouds: horizon color (hr,hg,hb, the fog color) and the light of the sun or moon (SkyLight). hidden: 0 to 1,
+;how much the fog hides them (a whiteout, e_environment.bb)
+Function SkyCloudsUpdate(c.SkyClouds, s.SkyLight, hr#, hg#, hb#, hidden# = 0.)
 	If c = Null Then Return
 	Local layer, count, i, x#, y#, z#, length#, cosSun#, glow#, fade#, r#, g#, b#, grey#
 	Local dark# = 1. - SKY_CLOUD_OVERCAST_DARK * c\cover * c\cover
@@ -259,7 +260,7 @@ Function SkyCloudsUpdate(c.SkyClouds, s.SkyLight, hr#, hg#, hb#)
 	Local sign# = 1.
 	If s\sunY < 0. Then sign = -1.
 	Local fadeStart# = SKY_CLOUD_RADIUS - SKY_CLOUD_FADE
-	Local layerDark#, layerAlpha# = 1.
+	Local layerDark#, layerAlpha# = 1. - hidden
 	For layer = 0 To SKY_CLOUD_LAYERS - 1
 		layerDark = dark * (1. - SKY_CLOUD_LAYER_DARK * layer)
 		count = CountVertices(c\surface[layer])
