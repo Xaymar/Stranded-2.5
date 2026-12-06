@@ -47,7 +47,7 @@ Const SKY_CLOUD_OVERCAST_DARK# = 0.35		;How much darker the thickest clouds are
 Const SKY_CLOUD_OVERCAST_AMBIENT# = 0.4	;More of the sky color when the clouds hold back the sun (s\overcast): they glow grey
 Const SKY_CLOUD_OVERCAST_GREY# = 0.7		;How much of the color of the sky the thickest clouds take out (grey)
 Const SKY_CLOUD_SOLID# = 0.5				;Thickness from which the clouds are solid, with their full underside
-Const SKY_CLOUD_THIN_ALPHA# = 0.25			;Opacity of the thinnest clouds (thickness 0) as a part of solid ones
+Const SKY_CLOUD_THIN_ALPHA# = 0.4			;Opacity of the thinnest clouds (thickness 0) as a part of solid ones
 Const SKY_CLOUD_FX = 1+2+8+16+32			;Full bright, vertex colors, no fog, both sides, alpha of the vertices
 Const SKY_CLOUD_COVER_STEP# = 0.004		;Change of the cover from which a bowl is cut again (a step of the edges too small to see)
 Const SKY_CLOUD_SEAL# = 0.9					;Cover from which the gaps close, until at 1 the top bowl is solid everywhere
@@ -285,7 +285,8 @@ Function SkyCloudsUpdate(c.SkyClouds, s.SkyLight, hr#, hg#, hb#, hidden# = 0.)
 	Local ambient# = SKY_CLOUD_AMBIENT + SKY_CLOUD_OVERCAST_AMBIENT * s\overcast
 	Local greyShare# = SKY_CLOUD_OVERCAST_GREY * c\thickness * c\thickness
 	;Thin clouds are see-through and have no thick underside (the lower bowls fade out)
-	Local solid# = SkySmooth(c\thickness / SKY_CLOUD_SOLID)
+	Local solid# = c\thickness / SKY_CLOUD_SOLID
+	If solid > 1. Then solid = 1.
 	Local opacity# = SKY_CLOUD_THIN_ALPHA + (1. - SKY_CLOUD_THIN_ALPHA) * solid
 	;The side of the sky the light comes from: the sun by day, the moon (opposite) by night
 	Local sign# = 1.
