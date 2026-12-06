@@ -32,6 +32,7 @@ Function Game()
 		;The server runs the same command for the local player (player_net.bb)
 		If serverProcess\connected Then PlayerNetCapture(serverProcess\commands,localPlayer)
 		GameSimTick()
+		If serverProcess\connected Then PlayerNetRecord(serverProcess\commands,localPlayer)
 	Next
 	SimClockEndTicks()
 	

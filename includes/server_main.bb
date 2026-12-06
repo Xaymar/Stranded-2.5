@@ -40,6 +40,7 @@ Type TServerMain
 	Field statsUs:UInt64				;Microseconds those ticks took
 	Field statsMaxUs:UInt64				;The longest of them
 	Field rep.TRepServer				;What the players got of the world
+	Field ackBuf.TNetBuffer			;Where each player's unit is, for that player (PLAYER_MSG_ACK)
 	Field nextSerial					;Serial number of the next world loaded (serial), -1: count them
 End Type
 
@@ -192,6 +193,7 @@ Function ServerTickWorld(sv.TServerMain)
 		sv\worldTicks=sv\worldTicks+1
 		SeqServerUpdate()
 		RepServerUpdate(sv\rep,sv\net,Int(sv\worldTicks))
+		PlayerNetSendAcks(sv\net,sv\rep\world,Int(sv\worldTicks),sv\ackBuf)
 		RepServerSendSounds(sv\rep,sv\net)
 		ScriptShowSend(sv\net,sv\rep\world)
 		tookUs=Microseconds()-startUs
@@ -230,6 +232,7 @@ End Function
 Function ServerMain(modDir$,port,logFolder$)
 	Local sv.TServerMain=New TServerMain
 	sv\rep=RepServerCreate()
+	sv\ackBuf=NetBufferCreate(32)
 	sv\nextSerial=-1
 	;Wind sway of trees and plants only shows: the server would send every swaying tree 20 times per second
 	setWindsway=0

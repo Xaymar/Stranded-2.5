@@ -269,9 +269,14 @@ Function ServerConnectionUpdate(sp.TServerProcess)
 			Case NET_EVENT_MESSAGE
 				Local messageRead
 				ev\payload\pos=0
-				If ev\payload\length>0 And NetReadByte(ev\payload)=PLAYER_MSG_SCRIPT Then
+				Local kind=-1
+				If ev\payload\length>0 Then kind=NetReadByte(ev\payload)
+				If kind=PLAYER_MSG_SCRIPT Then
 					messageRead=ScriptShowReceive(ev\payload,sp\rep\world)
+				ElseIf kind=PLAYER_MSG_ACK Then
+					messageRead=PlayerNetReconcile(sp\commands,localPlayer,ev\payload,sp\rep\world)
 				Else
+					ev\payload\pos=0
 					messageRead=RepClientReceive(sp\rep,ev\payload)
 				EndIf
 				If messageRead=0 Then
