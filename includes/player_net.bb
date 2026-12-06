@@ -43,7 +43,8 @@ Const PLAYER_NET_ENTRY=20				;Bytes of a command in a queue: keys, look, hits, -
 Const PLAYER_NET_HISTORY=128			;Positions of the local player's unit the game keeps (2 seconds)
 Const PLAYER_NET_HISTORY_ENTRY=16		;Int seq, Float x, y, z
 Const PLAYER_NET_ACK_TICKS=3			;The server says which command it ran every this many ticks
-Const PLAYER_NET_CORRECT_MIN#=1.0		;Smaller differences to the server stay
+Const PLAYER_NET_CORRECT_MIN#=1.0		;Smaller differences to the server stay (across)
+Const PLAYER_NET_CORRECT_Y#=16.0		;Smaller differences in height stay: ground, water and falling settle them
 
 ;The game's side: the last commands sent
 Type TPlayerNetOutput
@@ -135,7 +136,8 @@ Function PlayerNetReconcile(out.TPlayerNetOutput,player.TPlayer,buf.TNetBuffer,w
 	Local dx#=x#-PeekFloat(out\history,offset+4)
 	Local dy#=y#-PeekFloat(out\history,offset+8)
 	Local dz#=z#-PeekFloat(out\history,offset+12)
-	If dx#*dx#+dy#*dy#+dz#*dz#<PLAYER_NET_CORRECT_MIN#*PLAYER_NET_CORRECT_MIN# Then Return 1
+	If Abs(dy#)<PLAYER_NET_CORRECT_Y# Then dy#=0.
+	If dy#=0. And dx#*dx#+dz#*dz#<PLAYER_NET_CORRECT_MIN#*PLAYER_NET_CORRECT_MIN# Then Return 1
 	;The unit and the positions after that command move by the difference
 	Local h=player\unit\h
 	PositionEntity h,EntityX(h)+dx#,EntityY(h)+dy#,EntityZ(h)+dz#
