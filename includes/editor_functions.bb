@@ -101,7 +101,7 @@ Function EditorIniSc()
 	Local stream=ReadFile(setRootDir$+"core\scriptcommands.inf")
 	If stream<>0 Then
 		While Not Eof(stream)
-			in$=ReadLine(stream)
+			in$=ReadTextLine(stream)
 			in$=Trim(in$)
 			If in$<>"" Then
 				Split$(in$,Chr$(166),3)

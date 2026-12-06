@@ -834,7 +834,7 @@ script=start
 		freevar $c;
 	}
 	on:use {
-		msgbox "Kr‰uterbeet","sys/scripts/herbalgarden.s2s";
+		msgbox "Kr√§uterbeet","sys/scripts/herbalgarden.s2s";
 	}
 script=end
 description=start

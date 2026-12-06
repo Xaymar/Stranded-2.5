@@ -38,15 +38,7 @@
 *.inf		text
 *.cfg		text
 *.decls		text
-
-# Game data in Windows-1252 (see .editorconfig), kept as is. The encoding attribute tells git gui/gitk
-# how to show them; the files themselves are never re-encoded.
 *.s2s		text
-*.inf		encoding=cp1252
-*.s2s		encoding=cp1252
-*.bkp		encoding=cp1252
-*.cfg		encoding=cp1252
-*.template	encoding=cp1252
 
 # Binary files with text extensions; never convert line endings in them.
 core/menumap.template							-text
