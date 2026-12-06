@@ -201,13 +201,16 @@ Function GameSimTick()
 	;Movement and action commands of every player (player_move.bb, player_actions.bb)
 	Local player.TPlayer
 	If mMenu=0 Then
+		;Scripts these set off mean that player (ParsePlayer)
 		For player=Each TPlayer
+			scriptPlayer=player
 			PlayerSimSleep(player)
 			PlayerSimMove(player)
 			PlayerSimDriveCommand(player)
 			PlayerSimActions(player)
 			PlayerSimProcess(player)
 		Next
+		scriptPlayer=Null
 		PlayersSleepUpdate()
 	EndIf
 	

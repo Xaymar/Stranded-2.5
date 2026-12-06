@@ -75,7 +75,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			EndIf
 			;Parameter Stuff
 			If ParseParam() Then
-				cunit=localPlayer\unitID
+				cunit=ParsePlayer()\unitID
 				chealth#=Param()									;P1 - Health
 				If ParseComma(0) Then chunger#=Param()				;P2 - Hunger
 				If ParseComma(0) Then cthirst#=Param()				;P3 - Thirst
@@ -148,7 +148,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		;Jade
 		Case "jade"
 			cvalue#=Param()
-			If ConUnit(localPlayer\unitID) Then
+			If ConUnit(ParsePlayer()\unitID) Then
 				tcUnit\hunger#=tcUnit\hunger#+cvalue#
 				tcUnit\thirst#=tcUnit\thirst#+cvalue#
 				tcUnit\exhaustion#=tcUnit\exhaustion#+cvalue#
@@ -295,8 +295,8 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				ParseComma(1)
 				zpos#=Param()									;Z
 			Else
-				xpos#=EntityX(localPlayer\unit\h)
-				zpos#=EntityZ(localPlayer\unit\h)
+				xpos#=EntityX(ParsePlayer()\unit\h)
+				zpos#=EntityZ(ParsePlayer()\unit\h)
 			EndIf
 			pReturn$=0
 			Select classint
@@ -615,7 +615,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 							;New
 							itemid=SetItem(-1,newtype,0,0,0,newcount)
 							If itemid>-1 Then
-								StoreItem(itemid,CLASS_UNIT,localPlayer\unitID)
+								StoreItem(itemid,CLASS_UNIT,ParsePlayer()\unitID)
 							EndIf
 						EndIf
 					EndIf
@@ -626,7 +626,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			Else
 				For tItem.TItem=Each TItem
 					If tItem\parentClass=CLASS_UNIT Then
-						If tItem\parentID=localPlayer\unitID Then
+						If tItem\parentID=ParsePlayer()\unitID Then
 							If tItem\typ=newtype Then
 								If tItem\count>=c Then
 									;FX
@@ -636,7 +636,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 									;New
 									itemid=SetItem(-1,newnewtype,0,0,0,newcount)
 									If itemid>-1 Then
-										StoreItem(itemid,CLASS_UNIT,localPlayer\unitID)
+										StoreItem(itemid,CLASS_UNIT,ParsePlayer()\unitID)
 									EndIf
 								EndIf
 								Exit
@@ -1082,11 +1082,11 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			EndIf
 			If ConUnit(id) Then
 				;Set Drive
-				localPlayer\drive=id
+				ParsePlayer()\drive=id
 				;Rotate Cam to View of Vehicle
 				RotateEntity cam,EntityPitch(cam),EntityYaw(tcUnit\h),EntityRoll(cam)
 				;Get Vehicle Stuff
-				PlayerDriveStart(localPlayer,tcUnit\typ)
+				PlayerDriveStart(ParsePlayer(),tcUnit\typ)
 				;Set Mode
 				tcUnit\aiMode=0
 				tcUnit\aiDuration=5000
@@ -1098,10 +1098,10 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			
 		;Getoff
 		Case "getoff"
-			If ConUnit(localPlayer\drive) Then
+			If ConUnit(ParsePlayer()\drive) Then
 				AIMode(AI_IDLE)
 			EndIf
-			localPlayer\drive=0
+			ParsePlayer()\drive=0
 			
 		;Climate: the weather of the climate (weather.bb)
 		Case "climate"
@@ -1461,8 +1461,8 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					;AI Initiale (without setting center)
 					AIIni(0)
 					;Player?
-					If tcUnit\id=localPlayer\unitID Then
-						localPlayer\dead=0
+					If tcUnit\id=ParsePlayer()\unitID Then
+						ParsePlayer()\dead=0
 					EndIf
 					Exit
 				EndIf
@@ -1710,9 +1710,9 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					If ParseComma(0) Then
 						offset=Param()						;Offset
 					EndIf
-					If Handle(localPlayer\unit)<>0 Then
+					If Handle(ParsePlayer()\unit)<>0 Then
 						PositionEntity p,x,y,z
-						PointEntity p,localPlayer\unit\h
+						PointEntity p,ParsePlayer()\unit\h
 					EndIf
 					If ParseComma(0) Then
 						prWpn=Int(Param())
@@ -2108,12 +2108,12 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		;Get Player Value
 		Case "getplayervalue"
 			typ=Param()
-			If Handle(localPlayer\unit) Then
+			If Handle(ParsePlayer()\unit) Then
 				Select typ
-					Case 1 pReturn$=localPlayer\unit\health#
-					Case 2 pReturn$=localPlayer\unit\hunger#
-					Case 3 pReturn$=localPlayer\unit\thirst#
-					Case 4 pReturn$=localPlayer\unit\exhaustion#
+					Case 1 pReturn$=ParsePlayer()\unit\health#
+					Case 2 pReturn$=ParsePlayer()\unit\hunger#
+					Case 3 pReturn$=ParsePlayer()\unit\thirst#
+					Case 4 pReturn$=ParsePlayer()\unit\exhaustion#
 					Default ParseError("expect"," 1,2,3 or 4 as parameter for 'getplayervalue'")
 				End Select
 			EndIf
@@ -2150,16 +2150,16 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		;air
 		Case "air"
 			p=Param()
-			If localPlayer\dive<>0 Then
-				localPlayer\airTimer=localPlayer\airTimer+p
-				If localPlayer\airTimer>gt Then
-					localPlayer\airTimer=gt
+			If ParsePlayer()\dive<>0 Then
+				ParsePlayer()\airTimer=ParsePlayer()\airTimer+p
+				If ParsePlayer()\airTimer>gt Then
+					ParsePlayer()\airTimer=gt
 				EndIf
 			EndIf
 			
 		;sleep
 		Case "sleep"
-			GameSleep(localPlayer,1)
+			GameSleep(ParsePlayer(),1)
 			
 		;find
 		Case "find"
@@ -2494,9 +2494,9 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				inPcEvent$=""
 			EndIf
 			;Start Custom Process
-			localPlayer\procType=STATE_PC_CUSTOM
-			localPlayer\procStart=gt
-			inFocus=localPlayer\procType
+			ParsePlayer()\procType=STATE_PC_CUSTOM
+			ParsePlayer()\procStart=gt
+			inFocus=ParsePlayer()\procType
 			inPcMenu=0
 			If mSection<>SECTION_MENU Then
 				If mMenu<>0 Then
@@ -4391,7 +4391,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		;Playergotitem
 		Case "playergotitem"
 			itemtyp=Param()									;Item Typ
-			haveCount=CountstoredItems(CLASS_UNIT,localPlayer\unitID,itemtyp)
+			haveCount=CountstoredItems(CLASS_UNIT,ParsePlayer()\unitID,itemtyp)
 			pReturn$=haveCount
 			
 		;Day
@@ -4716,8 +4716,8 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			EndIf
 			h1=ParentH(classint,id)
 			If h1<>0 Then
-				If localPlayer\unit\h<>0 Then
-					pReturn$=EntityDistance(localPlayer\unit\h,h1)
+				If ParsePlayer()\unit\h<>0 Then
+					pReturn$=EntityDistance(ParsePlayer()\unit\h,h1)
 				Else
 					pReturn$=0
 				EndIf
@@ -4925,15 +4925,15 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			
 		;Riding
 		Case "riding"
-			pReturn$=localPlayer\drive
+			pReturn$=ParsePlayer()\drive
 			
 		;Player Weapon
 		Case "getplayerweapon"
-			If Handle(localPlayer\unit)<>0 Then pReturn$=localPlayer\unit\playerWeapon
+			If Handle(ParsePlayer()\unit)<>0 Then pReturn$=ParsePlayer()\unit\playerWeapon
 		
 		;Player Ammo
 		Case "getplayerammo"
-			If Handle(localPlayer\unit)<>0 Then pReturn$=localPlayer\unit\playerAmmo
+			If Handle(ParsePlayer()\unit)<>0 Then pReturn$=ParsePlayer()\unit\playerAmmo
 			
 		;Weather
 		Case "getweather"
