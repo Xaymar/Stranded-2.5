@@ -8,6 +8,15 @@ Function ParseCommands(jumptosemi=1,internal=0)
 	pReturn$=""
 	pInternal=internal
 	
+	;Commands that only show something go from the server to the games (script_show.bb)
+	If ScriptShowCommand(pCom$) Then
+		If ScriptShowTake(internal) Then
+			If jumptosemi=1 Then ParseSemi()
+			pInternal=0
+			Return
+		EndIf
+	EndIf
+	
 	;Seq Debug
 	;If set_debug_seq
 	;	con_add("debug seq cmd: "+p_com$)

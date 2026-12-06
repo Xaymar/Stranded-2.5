@@ -259,7 +259,14 @@ Function ServerConnectionUpdate(sp.TServerProcess)
 				If sp\state=SERVER_STATE_RUNNING Then ConAdd("SERVER: Connection lost ("+NetReasonText(ev\reason)+")",BMPF_RED)
 				sp\connected=0
 			Case NET_EVENT_MESSAGE
-				If RepClientReceive(sp\rep,ev\payload)=0 Then
+				Local messageRead
+				ev\payload\pos=0
+				If ev\payload\length>0 And NetReadByte(ev\payload)=PLAYER_MSG_SCRIPT Then
+					messageRead=ScriptShowReceive(ev\payload,sp\rep\world)
+				Else
+					messageRead=RepClientReceive(sp\rep,ev\payload)
+				EndIf
+				If messageRead=0 Then
 					If sp\debug Then ConAdd("SERVER: A message could not be read",BMPF_RED)
 				EndIf
 		End Select
