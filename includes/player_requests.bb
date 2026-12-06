@@ -19,6 +19,7 @@
 ;	PLAYER_REQ_EXCHANGE		item id, class, id, count			ExchangeItem of the item to class/id
 ;	PLAYER_REQ_TRADE		triples of mode, type, count		PlayerTradeItems: gives mode 1, gets mode 2
 ;	PLAYER_REQ_BUILD		Float x, z, yaw, type				GameBuildplace (floats sent as their bits)
+;	PLAYER_REQ_DIALOG		handle, length, characters			ScriptDialogAnswer of a script dialog (script_show.bb)
 ;
 ;The server only does a request with items in the inventory of the player's unit (exchange: or going there).
 
@@ -31,6 +32,7 @@ Const PLAYER_REQ_COMBINE=4
 Const PLAYER_REQ_EXCHANGE=5
 Const PLAYER_REQ_TRADE=6
 Const PLAYER_REQ_BUILD=7
+Const PLAYER_REQ_DIALOG=8
 
 Const PLAYER_REQ_MAX_ARGS=64			;Arguments of a request (items in a combination and more)
 
@@ -242,5 +244,7 @@ Function PlayerRunRequest(player.TPlayer,request,count)
 		Case PLAYER_REQ_BUILD
 			If count<4 Then Return
 			GameBuildplace(PeekFloat(playerRequestArgs,0),PeekFloat(playerRequestArgs,4),PeekFloat(playerRequestArgs,8),PeekInt(playerRequestArgs,12))
+		Case PLAYER_REQ_DIALOG
+			ScriptShowDialogAnswered(player,count)
 	End Select
 End Function

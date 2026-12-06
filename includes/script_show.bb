@@ -14,6 +14,12 @@
 ;	PLAYER_MSG_SCRIPT	Int world, Short count, count * (String command, String parameters)
 ;Parameters are the values the server got, each in quotes, separated by commas: the way commands that scripts call as
 ;functions get theirs (pInternaltxt$).
+;
+;Dialogs (msgwin, imagewin, decisionwin, inputwin) open on the server, which keeps them and sends the command
+;SCRIPT_SHOW_DIALOG with its handle and what the game shows (fields separated by Chr(31)). The game answers with
+;PLAYER_REQ_DIALOG; the server runs the event of the dialog for that player (dialogresult() is the answer) and sends
+;SCRIPT_SHOW_DIALOG_CLOSE to every player, so a dialog that went to everyone closes everywhere after the first answer.
+;exec never runs on the server: no player there could allow it.
 
 Const PLAYER_MSG_SCRIPT=18
 
@@ -23,6 +29,9 @@ Type TScriptShow
 	Field command$
 	Field params$
 End Type
+
+Const SCRIPT_SHOW_DIALOG$="@dialog"
+Const SCRIPT_SHOW_DIALOG_CLOSE$="@dialogclose"
 
 Global scriptShowBuf.TNetBuffer=NetBufferCreate(256)
 Global scriptShowFromServer				;Game: the command running came from the server
@@ -35,6 +44,8 @@ Function ScriptShowCommand(command$)
 		Case "play","stopsounds","music","stopmusic","fademusic","musicvolume","speech"
 			Return True
 		Case "flash","blur","vomit","closemenu","showentry"
+			Return True
+		Case "msgwin","imagewin","decisionwin","inputwin"
 			Return True
 	End Select
 	Return False
@@ -71,10 +82,9 @@ Function ScriptShowTake(internal)
 	If internal Then Return 0
 	If scriptShowFromServer Then Return 0
 	If setServer Then
-		Local show.TScriptShow=New TScriptShow
-		show\slot=-1
-		If Handle(pEnvPlayer)<>0 Or Handle(scriptPlayer)<>0 Then show\slot=ParsePlayer()\slot
-		show\command$=pCom$
+		;Dialogs open on the server (ScriptDialogOpen sends them)
+		If ScriptShowDialogCommand(pCom$) Then Return 0
+		Local show.TScriptShow=ScriptShowQueue(pCom$)
 		show\params$=ScriptShowParams()
 		Return 1
 	EndIf
@@ -83,6 +93,100 @@ Function ScriptShowTake(internal)
 		Return 1
 	EndIf
 	Return 0
+End Function
+
+;The command opens a dialog
+Function ScriptShowDialogCommand(command$)
+	Select command$
+		Case "msgwin","imagewin","decisionwin","inputwin"
+			Return True
+	End Select
+	Return False
+End Function
+
+;Server: a command for the player the script means (every player when no player set it off), sent after the tick
+Function ScriptShowQueue.TScriptShow(command$)
+	Local show.TScriptShow=New TScriptShow
+	show\slot=ScriptShowSlot()
+	show\command$=command$
+	Return show
+End Function
+
+;Server: slot of the player the running script means, -1 when no player set it off
+Function ScriptShowSlot()
+	If Handle(pEnvPlayer)<>0 Or Handle(scriptPlayer)<>0 Then Return ParsePlayer()\slot
+	Return -1
+End Function
+
+;Server: a script opened the dialog, it goes to the player. Returns 0 when the server can't keep it (exec).
+Function ScriptShowDialog(dialog.ScriptDialog)
+	If dialog\kind=SCRIPT_DIALOG_EXEC Then Return 0
+	dialog\slot=ScriptShowSlot()
+	Local show.TScriptShow=ScriptShowQueue(SCRIPT_SHOW_DIALOG)
+	show\slot=dialog\slot
+	Local sep$=Chr(31)
+	show\params$=Handle(dialog)+sep$+dialog\kind+sep$+dialog\font+sep$+dialog\text$+sep$+dialog\cancel$+sep$+dialog\okay$+sep$+dialog\imagePath$
+	Return 1
+End Function
+
+;Server: the dialog is answered, every game closes it
+Function ScriptShowDialogClose(dialog.ScriptDialog)
+	Local show.TScriptShow=ScriptShowQueue(SCRIPT_SHOW_DIALOG_CLOSE)
+	show\slot=-1
+	show\params$=Handle(dialog)
+End Function
+
+;Game: the player answered a dialog of the server (PLAYER_REQ_DIALOG: handle, length, the answer 4 characters per Int)
+Function ScriptShowDialogAnswer(dialog.ScriptDialog,result$)
+	Local count=Len(result$)
+	If count>4*(PLAYER_REQ_MAX_ARGS-2) Then count=4*(PLAYER_REQ_MAX_ARGS-2)
+	PokeInt playerRequestArgs,0,dialog\serverHandle
+	PokeInt playerRequestArgs,4,count
+	Local i
+	For i=0 To count-1
+		PokeByte playerRequestArgs,8+i,Asc(Mid(result$,i+1,1))
+	Next
+	PlayerRequestSend(serverProcess,PLAYER_REQ_DIALOG,2+(count+3)/4)
+End Function
+
+;Server: PLAYER_REQ_DIALOG of player with count arguments
+Function ScriptShowDialogAnswered(player.TPlayer,count)
+	If count<2 Then Return
+	Local dialog.ScriptDialog=Object.ScriptDialog(PeekInt(playerRequestArgs,0))
+	If dialog=Null Then Return
+	If dialog\slot<>-1 And dialog\slot<>player\slot Then Return
+	Local length=PeekInt(playerRequestArgs,4)
+	If length<0 Or length>4*(count-2) Then Return
+	Local result$="",i
+	For i=0 To length-1
+		result$=result$+Chr(PeekByte(playerRequestArgs,8+i))
+	Next
+	ScriptDialogAnswer(dialog,result$)
+End Function
+
+;Game: a dialog of the server opens (params of SCRIPT_SHOW_DIALOG)
+Function ScriptShowDialogOpen(params$)
+	Local parts$[7],i,at
+	For i=0 To 5
+		at=Instr(params$,Chr(31))
+		If at=0 Then Return
+		parts$[i]=Left(params$,at-1)
+		params$=Mid(params$,at+1)
+	Next
+	parts$[6]=params$
+	Local dialog.ScriptDialog=ScriptDialogOpen(Int(parts$[1]),parts$[3],Int(parts$[2]),parts$[4],parts$[5],parts$[6],"")
+	dialog\serverHandle=Int(parts$[0])
+End Function
+
+;Game: the server's dialog with this handle was answered
+Function ScriptShowDialogClosed(serverHandle)
+	Local dialog.ScriptDialog
+	For dialog=Each ScriptDialog
+		If dialog\serverHandle=serverHandle Then
+			ScriptDialogFree(dialog)
+			Return
+		EndIf
+	Next
 End Function
 
 ;Server, after every tick: the commands go to the players
@@ -132,11 +236,17 @@ Function ScriptShowReceive(buf.TNetBuffer,world)
 		command$=NetReadString(buf)
 		params$=NetReadString(buf)
 		If buf\overflow Then Return 0
-		scriptShowFromServer=1
-		pCom$=command$
-		pInternaltxt$=params$
-		ParseCommands(0,1)
-		scriptShowFromServer=0
+		If command$=SCRIPT_SHOW_DIALOG Then
+			ScriptShowDialogOpen(params$)
+		ElseIf command$=SCRIPT_SHOW_DIALOG_CLOSE Then
+			ScriptShowDialogClosed(Int(params$))
+		Else
+			scriptShowFromServer=1
+			pCom$=command$
+			pInternaltxt$=params$
+			ParseCommands(0,1)
+			scriptShowFromServer=0
+		EndIf
 	Next
 	Return 1
 End Function
