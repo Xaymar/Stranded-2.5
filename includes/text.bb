@@ -154,3 +154,28 @@ End Function
 Function ReadTextString$(stream)
 	Return TextFromCp1252$(ReadString(stream))
 End Function
+
+
+;############################################ OBFUSCATION
+;Maps hide their password and the names of their attachments, and the variable cache its names and values.
+
+;Code$: shifts every byte by key (mode 1 shifts back) and reverses them.
+;Strinv$: inverts every byte.
+;Both work on the bytes (UTF-8, or the Windows-1252 of old maps) and give binary strings, the same bytes Stranded II
+;wrote: undo them, then TextFromCp1252$ the result before using it as text.
+Function Code$(txt$,key,mode=0)
+	Local i,out$
+	If mode<>0 Then key=-key
+	For i=1 To ByteLen(txt$)
+		out$=ByteChr$((ByteAsc(txt$,i)+key) And 255)+out$
+	Next
+	Return out$
+End Function
+
+Function Strinv$(txt$)
+	Local i,out$
+	For i=1 To ByteLen(txt$)
+		out$=out$+ByteChr$(255-ByteAsc(txt$,i))
+	Next
+	Return out$
+End Function
