@@ -2416,17 +2416,23 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					;Buffer Source
 					inSbScr$(id)=pvBuffer$:pvBuffer$=""					;Use Buffer as Source
 				EndIf
-				;Setup Button
-				inSb(id)=1
-				inSbIcon(id)=frame
-				inSbTxt$(id)=title$
-				inSbHandle(id)=0
-				If Len(frame$)>2 Then
-					inSbHandle(id)=LoadRes(frame$,RES_IMAGE,1)
-					If inSbHandle(id)=0 Then
-						inSbIcon(id)=ICON_OK
-					Else
-						inSbIcon(id)=-1
+				;Setup Button (the server keeps the script and sends the button to the player)
+				If setServer Then
+					ScriptShowButton(id,frame$,title$,inSbScr$(id))
+					inSbScr$(id)=""
+				Else
+					inSb(id)=1
+					inSbIcon(id)=frame
+					inSbTxt$(id)=title$
+					inSbHandle(id)=0
+					inSbServer(id)=0
+					If Len(frame$)>2 Then
+						inSbHandle(id)=LoadRes(frame$,RES_IMAGE,1)
+						If inSbHandle(id)=0 Then
+							inSbIcon(id)=ICON_OK
+						Else
+							inSbIcon(id)=-1
+						EndIf
 					EndIf
 				EndIf
 			Else
@@ -2608,7 +2614,11 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			EndIf
 			If txt$=0 Or txt$="" Then
 				ParseError("txtsource",source$)
+			ElseIf setServer Then
+				;The server keeps it and sends it to the player
+				ScriptShowDialogue(inDlgPage$,txt$)
 			Else
+				scriptShowDialogue=0
 				inDlg$=txt$
 				If mMenu=MENU_IF_BUILDSETUP Then
 					FreeEntity inBuildsetupDummy

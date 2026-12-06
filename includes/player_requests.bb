@@ -20,6 +20,7 @@
 ;	PLAYER_REQ_TRADE		triples of mode, type, count		PlayerTradeItems: gives mode 1, gets mode 2
 ;	PLAYER_REQ_BUILD		Float x, z, yaw, type				GameBuildplace (floats sent as their bits)
 ;	PLAYER_REQ_DIALOG		handle; text: the answer				ScriptDialogAnswer of a script dialog (script_show.bb)
+;	PLAYER_REQ_UI			handle, mode; text: script or event	A button or dialogue of the server (script_show.bb)
 ;
 ;The server only does a request with items in the inventory of the player's unit (exchange: or going there).
 
@@ -33,6 +34,7 @@ Const PLAYER_REQ_EXCHANGE=5
 Const PLAYER_REQ_TRADE=6
 Const PLAYER_REQ_BUILD=7
 Const PLAYER_REQ_DIALOG=8
+Const PLAYER_REQ_UI=9
 
 Const PLAYER_REQ_MAX_ARGS=64			;Arguments of a request (items in a combination and more)
 
@@ -250,5 +252,7 @@ Function PlayerRunRequest(player.TPlayer,request,count)
 			GameBuildplace(PeekFloat(playerRequestArgs,0),PeekFloat(playerRequestArgs,4),PeekFloat(playerRequestArgs,8),PeekInt(playerRequestArgs,12))
 		Case PLAYER_REQ_DIALOG
 			ScriptShowDialogAnswered(player,count,playerRequestText$)
+		Case PLAYER_REQ_UI
+			ScriptShowUIRequested(player,count,playerRequestText$)
 	End Select
 End Function

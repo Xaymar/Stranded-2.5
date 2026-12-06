@@ -340,6 +340,7 @@ Dim inSbIcon(9)							;Script Button Icon
 Dim inSbTxt$(9)							;Script Button Text
 Dim inSbScr$(9)							;Script Button Script
 Dim inSbHandle(9)							;Script Button Icon Handle
+Dim inSbServer(9)							;Script Button of the server: its handle there (script_show.bb)
 
 Dim inSitxt(19)							;Script Hud
 Dim inSitxtTxt$(19)						;Script Hud Text
