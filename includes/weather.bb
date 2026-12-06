@@ -119,7 +119,7 @@ Function WeatherCreate.Weather(rainRatio, snowRatio)
 	w\kind[9]  = WeatherKindNew("hail",            0.95, 0.,   0.8,  0.,   0.4,  0.45, 0.25, 0.35)
 	w\kind[10] = WeatherKindNew("hailsnow",        0.95, 0.,   0.4,  0.5,  0.5,  0.5,  0.,   0.3)
 	w\kind[11] = WeatherKindNew("snow",            0.9,  0.,   0.,   0.6,  0.5,  0.6,  0.,   0.15)
-	w\kind[12] = WeatherKindNew("snowstorm",       1.,   0.,   0.,   1.,   0.85, 0.35, 0.,   0.8)
+	w\kind[12] = WeatherKindNew("snowstorm",       1.,   0.,   0.,   1.,   1.,   0.35, 0.,   0.8)
 	w\start = WeatherKindNew("start",               0.,   0.,   0.,   0.,   0.,   1.,   0.,   0.)
 	Local c
 	For c = 0 To WEATHER_CLIMATE_COUNT - 1

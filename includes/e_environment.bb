@@ -1191,9 +1191,20 @@ Function ESkyColors()
 End Function
 
 
-;### How far the fog reaches in this weather, as a part of the clear view
+;### How far the fog reaches in this weather, as a part of the clear view. Up to WEATHER_FOG_THICK the fog comes closer
+;evenly; above it, it closes in on WEATHER_FOG_WHITEOUT units from the camera whatever the view setting, so the thickest
+;fog (a snowstorm) leaves practically nothing to see.
 Function EWeatherFogScale#()
-	Return 1.-WEATHER_FOG_CLOSER*weather\fog
+	Local fog#=weather\fog
+	If fog<0. Then fog=0.
+	If fog>1. Then fog=1.
+	If fog<=WEATHER_FOG_THICK Then Return 1.-WEATHER_FOG_CLOSER*fog
+	Local clear#=(500.*setViewfac#)+350
+	Local thick#=clear*(1.-WEATHER_FOG_CLOSER*WEATHER_FOG_THICK)
+	Local whiteout#=WEATHER_FOG_WHITEOUT
+	If whiteout>thick Then whiteout=thick
+	Local t#=(fog-WEATHER_FOG_THICK)/(1.-WEATHER_FOG_THICK)
+	Return (thick+(whiteout-thick)*t)/clear
 End Function
 
 
@@ -1209,7 +1220,9 @@ Function EWeatherFogNearScale#()
 End Function
 Const WEATHER_FOG_GREY#=0.8					;How grey the horizon and fog get under full cover
 Const WEATHER_FOG_DARK#=0.35				;How much darker they get
-Const WEATHER_FOG_CLOSER#=0.75				;How much closer the fog comes at full weather fog
+Const WEATHER_FOG_CLOSER#=0.75				;How much closer the fog comes per weather fog, up to WEATHER_FOG_THICK
+Const WEATHER_FOG_THICK#=0.8					;Weather fog from which the fog closes in on WEATHER_FOG_WHITEOUT
+Const WEATHER_FOG_WHITEOUT#=90.				;Where the fog is full at weather fog 1, in units from the camera
 Const WEATHER_FOG_NEAR#=0.3					;Where the fog starts, as a part of where it is full
 Const WEATHER_FOG_NEAR_CLOSER#=0.95			;How much closer the start of the fog comes in the strongest weather
 
