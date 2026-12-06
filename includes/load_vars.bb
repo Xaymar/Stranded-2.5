@@ -784,6 +784,8 @@ Type TObject
 	Field rgn.TRegion,rgnPrev.TObject,rgnNext.TObject	;Region it is filed in (regions.bb)
 	Field chunkX,chunkY,chunkZ			;Chunk of the position
 	Field relX#,relY#,relZ#				;Position inside the chunk
+	Field mirrorMiss					;SimClockRunMs() since it differs from the server's object, 0 when it agrees (server_mirror.bb)
+	Field mirrorTick					;Server tick of the last pose of the server it took
 End Type
 
 

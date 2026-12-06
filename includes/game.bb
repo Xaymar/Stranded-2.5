@@ -35,13 +35,14 @@ Function Game()
 	Next
 	SimClockEndTicks()
 	
-	;Units and items that follow the server take its state
+	;Units, items and objects that follow the server take its state
 	If unitsFollowServer Then
 		ServerMirrorSpawnUnits(serverProcess)
 		ServerMirrorUnits(serverProcess)
 		ServerMirrorSounds(serverProcess)
 		ServerMirrorStats(serverProcess)
 		ServerMirrorItems(serverProcess)
+		ServerMirrorObjects(serverProcess)
 	EndIf
 	If serverProcess\rep<>Null Then serverProcess\rep\goneCount=0
 	
