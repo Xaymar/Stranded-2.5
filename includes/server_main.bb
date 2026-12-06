@@ -107,6 +107,10 @@ Function ServerUpdateNetwork(sv.TServerMain)
 				ServerLog(sv,"Player '"+ev\peer\name$+"' joined from "+ev\peer\address$+":"+ev\peer\port+" in slot "+ev\peer\index)
 				RepServerJoin(sv\rep,ev\peer,Int(sv\worldTicks))
 				;Its commands move the player of its slot (player_net.bb)
+				;A player who joins a running world gets a unit of their own
+				If sv\worldFile$<>"" And ev\peer\index>0 Then
+					If PlayerNetSpawn(ev\peer\index)<>Null Then ServerLog(sv,"Player '"+ev\peer\name$+"' plays unit "+(ev\peer\index+1))
+				EndIf
 				If PlayerNetJoin(ev\peer\index)=Null Then ServerLog(sv,"The world has no player for slot "+ev\peer\index+" yet")
 			Case NET_EVENT_DISCONNECTED
 				If ev\peer<>Null Then
@@ -140,6 +144,7 @@ Function ServerLoadWorld(sv.TServerMain,file$)
 		Return
 	EndIf
 	sv\worldFile$=file$
+	PlayerNetSpawnAll(sv\net)
 	RepServerSetWorld(sv\rep,file$,sv\nextSerial)
 	ScriptShowClear()
 	sv\nextSerial=-1
