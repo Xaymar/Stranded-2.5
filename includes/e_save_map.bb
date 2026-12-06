@@ -89,7 +89,7 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	
 	;Interface
 	For i=0 To 9
-		WriteString(stream,inQuickslot(i))				;Quickslot
+		WriteString(stream,localPlayer\quickslot[i])				;Quickslot
 	Next
 	
 	
