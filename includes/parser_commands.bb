@@ -2477,7 +2477,10 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			pcSpZ#=0
 			pcSpClass=pEnvClass
 			pcSpID=pEnvID
-			If mSection<>SECTION_MENU Then
+			scriptShowPlace=0
+			If setServer Then
+				ScriptShowPlace(pcSpTxt$,pcSpHeight#)
+			ElseIf mSection<>SECTION_MENU Then
 				mMenu=MENU_IF_SELPLACE
 			EndIf
 			;Closeblock
@@ -2511,9 +2514,10 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			;Start Custom Process
 			ParsePlayer()\procType=STATE_PC_CUSTOM
 			ParsePlayer()\procStart=gt
+			If setServer Then ScriptShowProcess(inPcCustom$,ParsePlayer()\procTime)
 			inFocus=ParsePlayer()\procType
 			inPcMenu=0
-			If mSection<>SECTION_MENU Then
+			If mSection<>SECTION_MENU And setServer=0 Then
 				If mMenu<>0 Then
 					inPcMenu=mMenu
 					inPcMenuX=inMx
@@ -2533,7 +2537,10 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			pcClClass=pEnvClass
 			pcClID=pEnvID
 			pcClPos=1
-			If mSection<>SECTION_MENU Then
+			scriptShowLock=0
+			If setServer Then
+				ScriptShowLock(plClTitle$,pcClMode,pcClCode$)
+			ElseIf mSection<>SECTION_MENU Then
 				mMenu=MENU_IF_CRACKLOCK
 			EndIf
 			;Closeblock

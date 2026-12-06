@@ -1437,6 +1437,7 @@ Type TCscr
 	Field event$
 	Field align
 	Field tooltip$
+	Field serverHandle				;Its script is on the server: its handle there (script_show.bb)
 End Type
 
 
