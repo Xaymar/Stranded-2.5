@@ -573,7 +573,7 @@ script=end
 button=action:close,Whaaaaaah!
 
 page=unalien
-title=Häuptling
+title=HÃ¤uptling
 text=start
 A trespassing illegal immigrant! Go away! Burrrrn!
 
@@ -878,7 +878,7 @@ script=end
 button=action:close,Bye
 
 page=done
-title=Häuptling
+title=HÃ¤uptling
 text=start
 Ship be ready, good friend!
 With best wishes from whole tribe.
@@ -892,7 +892,7 @@ script=start
 script=end
 
 page=donenofuel
-title=Häuptling
+title=HÃ¤uptling
 text=start
 You not can go with ship?
 text=end

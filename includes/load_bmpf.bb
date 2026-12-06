@@ -9,6 +9,7 @@ Dim bmpfImage(BMPF_COUNT)
 Dim bmpfFrames(BMPF_COUNT)
 Dim bmpfFramesx(BMPF_COUNT)
 Dim bmpfFramesy(BMPF_COUNT)
+;Width and frame of every character, by its Windows-1252 byte (Cp1252Byte)
 Dim bmpfFramesw(255,BMPF_COUNT)
 Dim bmpfFramesc(255,BMPF_COUNT)
 
@@ -70,7 +71,7 @@ Function BmpfTxt(x,y,txt$,id=0)
 	Local strlen=Len(txt$)
 	Local i,sign
 	For i=1 To strlen
-		sign=Asc(Mid(txt$,i,1))
+		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
 		If sign<>32 Then
 			UIDrawImage bmpfImage(id),x,y,bmpfFramesc(sign,id)
 			x=x+bmpfFramesw(sign,id)
@@ -86,7 +87,7 @@ Function BmpfTxtC(x,y,txt$,id=0)
 	Local strlen=Len(txt$)
 	Local i,sign,offset
 	For i=1 To strlen
-		sign=Asc(Mid(txt$,i,1))
+		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
 		If sign<>32 Then
 			offset=offset+bmpfFramesw(sign,id)
 		Else
@@ -95,7 +96,7 @@ Function BmpfTxtC(x,y,txt$,id=0)
 	Next
 	x=x-(offset/2)
 	For i=1 To strlen
-		sign=Asc(Mid(txt$,i,1))
+		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
 		If sign<>32 Then
 			UIDrawImage bmpfImage(id),x,y,bmpfFramesc(sign,id)
 			x=x+bmpfFramesw(sign,id)
@@ -111,7 +112,7 @@ Function BmpfTxtR(x,y,txt$,id=0)
 	Local strlen=Len(txt$)
 	Local i,sign
 	For i=strlen To 1 Step -1
-		sign=Asc(Mid(txt$,i,1))
+		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
 		If sign<>32 Then
 			x=x-bmpfFramesw(sign,id)
 			UIDrawImage bmpfImage(id),x,y,bmpfFramesc(sign,id)
@@ -127,7 +128,7 @@ Function BmpfLen(txt$,id=0)
 	Local strlen=Len(txt$)
 	Local x,i,sign
 	For i=1 To strlen
-		sign=Asc(Mid(txt$,i,1))
+		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
 		If sign<>32 Then
 			x=x+bmpfFramesw(sign,id)
 		Else
@@ -144,7 +145,7 @@ Function BmpfTrim$(txt$,id,maxlen)
 	
 	;Länge ermitteln
 	For i=1 To strlen
-		sign=Asc(Mid(txt$,i,1))
+		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
 		If sign<>32 Then
 			x=x+bmpfFramesw(sign,id)
 		Else
@@ -155,7 +156,7 @@ Function BmpfTrim$(txt$,id,maxlen)
 	;Letztes Zeichen weg, bis maxlen erreicht
 	While x>maxlen
 		If Len(txt$)=0 Then Return ""
-		sign=Asc(Right(txt$,1))
+		sign=Cp1252Byte(Asc(Right(txt$,1)))
 		If sign<>32 Then
 			x=x-bmpfFramesw(sign,id)
 		Else
@@ -279,7 +280,7 @@ Function BmpfTxtRect(x,y,w,h,txt$,id=0,scroll=0)
 	strlen=Len(txt$)
 	For i=1 To strlen
 		;Zeichenlänge
-		sign=Asc(Mid(txt$,i,1))
+		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
 		If sign<>32 Then
 			x=x+bmpfFramesw(sign,id)
 		Else
@@ -367,7 +368,7 @@ Function BmpfTxtScroll(x#,y,txt$,id=0,ml,scroll#)
 	Local i,sign
 	x#=x#+scroll#
 	For i=1 To strlen
-		sign=Asc(Mid(txt$,i,1))
+		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
 		If sign<>32 Then
 			If x#>=sx# And x#+20<ml Then
 				UIDrawImage bmpfImage(id),x,y,bmpfFramesc(sign,id)
@@ -415,7 +416,7 @@ Function BmpfTxtMl(x,y,txt$,id,maxlen)
 	Local strlen=Len(txt$)
 	Local i,sign
 	For i=1 To strlen
-		sign=Asc(Mid(txt$,i,1))
+		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
 		If (sign<>32)
 			If (x+bmpfFramesw(sign,id))>maxlen Then Return 0
 			UIDrawImage bmpfImage(id),x,y,bmpfFramesc(sign,id)
@@ -434,7 +435,7 @@ Function BmpfTxtMlLen(x,y,txt$,id,maxlen)
 	Local i,sign
 	Local sx=x
 	For i=1 To strlen
-		sign=Asc(Mid(txt$,i,1))
+		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
 		If (sign<>32)
 			If (x+bmpfFramesw(sign,id))>maxlen Then Return (x-sx)
 			x=x+bmpfFramesw(sign,id)
@@ -452,7 +453,7 @@ Function BmpfTxtMlMarked(x,y,txt$,id,maxlen,ms,me)
 	Local strlen=Len(txt$)
 	Local i,sign
 	For i=1 To strlen
-		sign=Asc(Mid(txt$,i,1))
+		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
 		If (sign<>32)
 			If (x+bmpfFramesw(sign,id))>maxlen Then Return 0
 			If i>ms And i<=me Then
@@ -477,7 +478,7 @@ Function BmpfTxtPos(txt$,id,pos)
 	Local i,sign,os
 	If pos<=3 Then Return 0
 	For i=1 To strlen
-		sign=Asc(Mid(txt$,i,1))
+		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
 		If sign<>32 Then
 			os=bmpfFramesw(sign,id)
 		Else

@@ -22,6 +22,7 @@
 ;With "-connect <port> <token>" it only connects to a server on this computer, such as StrandedII -server, prints
 ;"connected <slot>" or "failed <reason>", leaves and ends. CI uses it to check the real server.
 
+Include "../../includes/text.bb"
 Include "../../includes/net.bb"
 
 Const TEST_TOKEN$="0123456789ABCDEF0123456789ABCDEF"

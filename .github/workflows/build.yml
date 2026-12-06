@@ -249,6 +249,18 @@ jobs:
             echo "- \`${first%% ms=*}\`" >> "$GITHUB_STEP_SUMMARY"
           done
 
+      # Text encoding (includes/text.bb, see tools/text-test/text_test.bb): Windows-1252 text of Stranded II read as
+      # UTF-8, font glyphs, raw bytes, map password obfuscation and strings in packets.
+      - name: Text encoding test
+        run: |
+          exe=text_test
+          [ "$RUNNER_OS" != Windows ] || exe=text_test.exe
+          mkdir -p "$RUNNER_TEMP/text-test"
+          "$BLITZCC" -o "$RUNNER_TEMP/text-test/$exe" tools/text-test/text_test.bb
+          BLITZLLVM_HEADLESS=1 "$RUNNER_TEMP/text-test/$exe" | tee "$RUNNER_TEMP/text-test.log"
+          if grep -q '^FAIL' "$RUNNER_TEMP/text-test.log"; then echo "::error::The text encoding test failed."; exit 1; fi
+          grep -q ' passed, 0 failed$' "$RUNNER_TEMP/text-test.log" || { echo "::error::The text encoding test did not finish."; exit 1; }
+
       # The network layer (includes/net.bb, see tools/net-test/net_test.bb): its own tests over loopback (also with loss
       # and latency) and UDP, then a player connecting to the real server process with the right and a wrong token.
       - name: Network test
