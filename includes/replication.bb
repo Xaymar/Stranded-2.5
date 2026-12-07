@@ -33,8 +33,10 @@
 ;Positions are chunk + relative (regions.bb), as everywhere in state, saves and the network. A spawn carries the pose,
 ;so a pose in a snapshot only goes out when the entity moved since the last one sent.
 ;
-;The game shows the mirror REP_INTERP_TICKS behind the newest snapshot (RepClientClock), between the two last poses of
-;every entity (RepClientPose), so that entities move smoothly although poses come only 20 times per second.
+;The game shows the mirror REP_INTERP_TICKS behind the newest snapshot (RepClientClock), between the last three poses of
+;every entity (RepClientPose), so that entities move smoothly although poses come only 20 times per second. Its clock is
+;3 to 6 ticks behind the newest pose, so it is always between the two poses before it: with only the last two kept, it
+;stood at the one before until the next snapshot came, and the entities moved in 20 Hz steps.
 
 Const REP_MSG_WORLD=1
 Const REP_MSG_CHANGES=2
@@ -74,6 +76,9 @@ Type TRepEntity
 	Field prevTick						;Game: server tick of the pose before (moves from there to the pose)
 	Field prevX#,prevY#,prevZ#			;Game: the pose before, in world floats
 	Field prevPitch#,prevYaw#,prevRoll#
+	Field olderTick						;Game: server tick of the pose before the one before
+	Field olderX#,olderY#,olderZ#		;Game: the pose before the one before, in world floats
+	Field olderPitch#,olderYaw#,olderRoll#
 End Type
 
 ;A state (TState) as the server sent it. States have no id: parent and type tell them apart. Either side has one list
@@ -738,6 +743,9 @@ End Function
 ;has none before, it stands there).
 Function RepClientReadPose(buf.TNetBuffer,e.TRepEntity,tick,spawned)
 	If e<>Null And spawned=0 Then
+		e\olderX#=e\prevX#:e\olderY#=e\prevY#:e\olderZ#=e\prevZ#
+		e\olderPitch#=e\prevPitch#:e\olderYaw#=e\prevYaw#:e\olderRoll#=e\prevRoll#
+		e\olderTick=e\prevTick
 		e\prevX#=ChunkToWorld(e\chunkX,e\relX#)
 		e\prevY#=ChunkToWorld(e\chunkY,e\relY#)
 		e\prevZ#=ChunkToWorld(e\chunkZ,e\relZ#)
@@ -746,7 +754,15 @@ Function RepClientReadPose(buf.TNetBuffer,e.TRepEntity,tick,spawned)
 		e\prevRoll#=e\roll#
 		;Poses only come when an entity moved: until a snapshot before this one it stood at the pose before
 		e\prevTick=e\tick
-		If e\prevTick<tick-REP_SNAPSHOT_TICKS Then e\prevTick=tick-REP_SNAPSHOT_TICKS
+		If e\prevTick<tick-REP_SNAPSHOT_TICKS Then
+			e\prevTick=tick-REP_SNAPSHOT_TICKS
+			;It stood: the pose before the one before is the same one, a snapshot earlier
+			e\olderX#=e\prevX#:e\olderY#=e\prevY#:e\olderZ#=e\prevZ#
+			e\olderPitch#=e\prevPitch#:e\olderYaw#=e\prevYaw#:e\olderRoll#=e\prevRoll#
+			e\olderTick=e\prevTick-REP_SNAPSHOT_TICKS
+		ElseIf e\olderTick<e\prevTick-REP_SNAPSHOT_TICKS Then
+			e\olderTick=e\prevTick-REP_SNAPSHOT_TICKS
+		EndIf
 	EndIf
 	RepReadPose(buf,e)
 	If e=Null Then Return
@@ -759,6 +775,9 @@ Function RepClientReadPose(buf.TNetBuffer,e.TRepEntity,tick,spawned)
 		e\prevYaw#=e\yaw#
 		e\prevRoll#=e\roll#
 		e\prevTick=tick
+		e\olderX#=e\prevX#:e\olderY#=e\prevY#:e\olderZ#=e\prevZ#
+		e\olderPitch#=e\pitch#:e\olderYaw#=e\yaw#:e\olderRoll#=e\roll#
+		e\olderTick=tick
 	EndIf
 End Function
 
@@ -778,8 +797,8 @@ Function RepClientClock(rc.TRepClient)
 	rc\clockUs=now
 End Function
 
-;Where the game shows an entity of the mirror at its clock: between its pose before and its pose. False when the mirror
-;doesn't have it.
+;Where the game shows an entity of the mirror at its clock: between the two of its last three poses that the clock is
+;between. False when the mirror doesn't have it.
 Function RepClientPose(rc.TRepClient,class,id,Out x#,Out y#,Out z#,Out pitch#,Out yaw#,Out roll#)
 	Local e.TRepEntity=RepIndexGet(rc\index,class,id)
 	If e=Null Then
@@ -791,8 +810,23 @@ Function RepClientPose(rc.TRepClient,class,id,Out x#,Out y#,Out z#,Out pitch#,Ou
 	z#=ChunkToWorld(e\chunkZ,e\relZ#)
 	pitch#=e\pitch#:yaw#=e\yaw#:roll#=e\roll#
 	If e\tick<=e\prevTick Or rc\clock#>=e\tick Then Return True
-	Local t#=(rc\clock#-e\prevTick)/Float(e\tick-e\prevTick)
-	If t#<0 Then t#=0
+	Local t#
+	If rc\clock#<e\prevTick Then
+		;Between the pose before the one before and the pose before
+		x#=e\prevX#:y#=e\prevY#:z#=e\prevZ#
+		pitch#=e\prevPitch#:yaw#=e\prevYaw#:roll#=e\prevRoll#
+		If e\prevTick<=e\olderTick Then Return True
+		t#=(rc\clock#-e\olderTick)/Float(e\prevTick-e\olderTick)
+		If t#<0 Then t#=0
+		x#=e\olderX#+(x#-e\olderX#)*t#
+		y#=e\olderY#+(y#-e\olderY#)*t#
+		z#=e\olderZ#+(z#-e\olderZ#)*t#
+		pitch#=RepAngleLerp#(e\olderPitch#,pitch#,t#)
+		yaw#=RepAngleLerp#(e\olderYaw#,yaw#,t#)
+		roll#=RepAngleLerp#(e\olderRoll#,roll#,t#)
+		Return True
+	EndIf
+	t#=(rc\clock#-e\prevTick)/Float(e\tick-e\prevTick)
 	x#=e\prevX#+(x#-e\prevX#)*t#
 	y#=e\prevY#+(y#-e\prevY#)*t#
 	z#=e\prevZ#+(z#-e\prevZ#)*t#
