@@ -10,8 +10,8 @@
 ;start (SkyCloudsCreate) and kept as a density per texel in a bank. How much of the sky is covered (0 clear to 1
 ;overcast) cuts that density into the alpha of one texture per bowl (SkyCloudsSetCover), so weather can drive it. While
 ;the weather changes, the cover changes a little every frame: then one bowl is cut again per frame, the one furthest
-;behind, and only once it is SKY_CLOUD_COVER_STEP behind, so the clouds grow and shrink smoothly without cutting all four
-;textures every frame. The clouds drift with the wind and stay in place
+;behind, and only once it is SKY_CLOUD_COVER_STEP behind, so the clouds grow and shrink smoothly without cutting every
+;texture every frame. The clouds drift with the wind and stay in place
 ;in the world when the camera moves (PositionTexture), are lit by the sun or the moon and the sky with vertex colors,
 ;are brightest towards the sun and fade out towards the horizon, where the fog is.
 ;How thick the clouds are (SkyCloudsSetThickness) is apart from the cover and needs no new cut, only vertex colors: thin
@@ -23,12 +23,12 @@ Const SKY_CLOUD_OCTAVES = 5					;Layers of noise, from SKY_CLOUD_CELLS cells acr
 Const SKY_CLOUD_CELLS = 16					;Cells of the coarsest noise across the texture: the size of the big cloud shapes
 Const SKY_CLOUD_SEED = 7919					;Which pattern the noise makes
 Const SKY_CLOUD_HEIGHT# = 220.				;Height of the top bowl over the camera, inside the sky dome (radius 1000)
-Const SKY_CLOUD_LAYERS = 4					;Bowls: the cloud layer and the thinning ones below it (Type fields hold 4)
-Const SKY_CLOUD_LAYER_GAP# = 12.			;Height between two bowls
-Const SKY_CLOUD_LAYER_THIN# = 0.045			;Density a bowl needs more than the one above it to show a cloud
-Const SKY_CLOUD_LAYER_ALPHA# = 0.7			;Opacity of a bowl as a part of the one above it
-Const SKY_CLOUD_LAYER_DARK# = 0.08			;How much darker each bowl is than the one above it (shaded underside)
-Const SKY_CLOUD_ORDER = 8					;EntityOrder of the top bowl, the lower ones count down from it (dome: 10)
+Const SKY_CLOUD_LAYERS = 8					;Bowls: the cloud layer and the thinning ones below it
+Const SKY_CLOUD_LAYER_GAP# = 6.			;Height between two bowls
+Const SKY_CLOUD_LAYER_THIN# = 0.0225		;Density a bowl needs more than the one above it to show a cloud
+Const SKY_CLOUD_LAYER_ALPHA# = 0.84			;Opacity of a bowl as a part of the one above it
+Const SKY_CLOUD_LAYER_DARK# = 0.04			;How much darker each bowl is than the one above it (shaded underside)
+Const SKY_CLOUD_ORDER = 9					;EntityOrder of the top bowl, the lower ones count down from it (dome: 10, ground: 1)
 Const SKY_CLOUD_EDGE_HEIGHT# = 30.			;Height of the rim of the bowl: the clouds meet the sky just above the horizon
 Const SKY_CLOUD_RADIUS# = 950.				;Radius of the rim
 Const SKY_CLOUD_FADE# = 450.				;Distance from the rim over which the clouds fade out
@@ -53,13 +53,15 @@ Const SKY_CLOUD_COVER_STEP# = 0.004		;Change of the cover from which a bowl is c
 Const SKY_CLOUD_SEAL# = 0.9					;Cover from which the gaps close, until at 1 the top bowl is solid everywhere
 
 Type SkyClouds
-	Field mesh[3], surface[3], texture[3]	;Per bowl, from the top (0) down; 3 = SKY_CLOUD_LAYERS - 1
+	Field mesh[SKY_CLOUD_LAYERS - 1]		;Per bowl, from the top (0) down
+	Field surface[SKY_CLOUD_LAYERS - 1]
+	Field texture[SKY_CLOUD_LAYERS - 1]
 	Field density							;Bank, one byte of noise (0 to 255) per texel
 	Field densityMin#						;Thinnest density in the bank, 0 to 1: full cover cuts below it
 	Field colors							;Bank, the pixel (ARGB) for each of the 256 densities, made per cut
 	Field cover#							;0 to 1: part of the sky covered now (the light of the clouds follows it at once)
 	Field thickness#						;0 to 1: how thick the clouds are (SkyCloudsSetThickness)
-	Field layerCover#[3]					;Cover each bowl's texture was cut for (-1: not cut yet)
+	Field layerCover#[SKY_CLOUD_LAYERS - 1]	;Cover each bowl's texture was cut for (-1: not cut yet)
 	Field windU#, windV#					;Drift so far, in repeats of the texture
 End Type
 
