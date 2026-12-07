@@ -8,7 +8,7 @@
 ;the game time (gt) and the wind of the weather, so the server and every player work out the same water at the same
 ;tick, and gameplay (swimming, floating items, boats) can ask for the height of the sea anywhere without any state.
 ;
-;The waves come in SEA_WAVE_BANDS bands (long swell, waves of the wind, short chop), and each band has one wave in each of
+;The waves come in SEA_WAVE_BANDS bands (long swell, waves of the wind, short chop, ripples), and each band has one wave in each of
 ;SEA_WAVE_DIRECTIONS directions around the compass. The wind decides how high each one is: the waves that run with the
 ;wind are high, the ones across it low, the ones against it gone. The directions themselves never turn: when the wind
 ;turns, the heights fade from one direction over to the next. A wave that turned would shift the water far away from the
@@ -27,14 +27,15 @@
 
 Const SEA_LEVEL# = 0.						;Height of the calm sea
 
-Const SEA_WAVE_BANDS = 3					;Swell, wind waves, chop
+Const SEA_WAVE_BANDS = 4					;Swell, wind waves, chop, ripples
 Const SEA_WAVE_DIRECTIONS = 8				;Directions of each band, evenly around the compass
-Const SEA_WAVE_COUNT = 24					;SEA_WAVE_BANDS * SEA_WAVE_DIRECTIONS; Type fields below hold [23]
+Const SEA_WAVE_COUNT = 32					;SEA_WAVE_BANDS * SEA_WAVE_DIRECTIONS; Type fields below hold [31]
 Const SEA_WAVE_GRAVITY# = 98.1				;Gravity in units per second^2 (1 unit is 10 cm)
 
 Const SEA_WAVE_SWELL_PERIOD = 5000			;Period of a band in ms: the swell is about 39 m long,
 Const SEA_WAVE_WIND_PERIOD = 2800			;the waves of the wind about 12 m,
-Const SEA_WAVE_CHOP_PERIOD = 1400			;the chop about 3 m
+Const SEA_WAVE_CHOP_PERIOD = 1400			;the chop about 3 m,
+Const SEA_WAVE_RIPPLE_PERIOD = 800			;the ripples about 1 m
 
 Const SEA_WAVE_SWELL_CALM# = 1.5			;Height (amplitude, half of crest to trough) of a band in units without wind...
 Const SEA_WAVE_SWELL_STORM# = 8.0			;...and in the strongest wind
@@ -42,6 +43,8 @@ Const SEA_WAVE_WIND_CALM# = 0.5
 Const SEA_WAVE_WIND_STORM# = 4.0
 Const SEA_WAVE_CHOP_CALM# = 0.25
 Const SEA_WAVE_CHOP_STORM# = 0.9
+Const SEA_WAVE_RIPPLE_CALM# = 0.08
+Const SEA_WAVE_RIPPLE_STORM# = 0.3
 
 Const SEA_WAVE_SHARP_CALM# = 0.35			;How sharp the crests are (sum of Q * k * A, 1 makes cusps) without wind...
 Const SEA_WAVE_SHARP_STORM# = 0.8			;...and in the strongest wind
@@ -56,24 +59,28 @@ Const SEA_WAVE_RIDE# = 8.					;What swims less than this below the surface rides
 
 Type SeaWaves
 	;The waves, fixed when the waves are made
-	Field periodMs[23]						;Period in ms
-	Field dirX#[23], dirZ#[23]				;Direction the wave runs to (unit vector)
-	Field turnX#[23], turnZ#[23]			;Turns of phase per unit along X and Z (direction / length)
-	Field kRad#[23]							;Radians of phase per unit (2 pi / length), for the slope
-	Field phase#[23]						;Phase at the origin at time 0 (turns)
-	Field band[23]							;0 swell, 1 wind, 2 chop
+	Field periodMs[31]						;Period in ms
+	Field dirX#[31], dirZ#[31]				;Direction the wave runs to (unit vector)
+	Field turnX#[31], turnZ#[31]			;Turns of phase per unit along X and Z (direction / length)
+	Field kRad#[31]							;Radians of phase per unit (2 pi / length), for the slope
+	Field phase#[31]						;Phase at the origin at time 0 (turns)
+	Field band[31]							;0 swell, 1 wind, 2 chop, 3 ripples
 
 	;Set by the wind (SeaWavesSetWind)
-	Field amplitude#[23]					;Height of each wave (units)
-	Field sharp#[23]						;Push back and forth of each wave (units): Q * A
-	Field active[23]						;Waves that are high enough to count, activeCount of them
+	Field amplitude#[31]					;Height of each wave (units)
+	Field sharp#[31]						;Push back and forth of each wave (units): Q * A
+	Field active[31]						;Waves that are high enough to count, activeCount of them
 	Field activeCount
 	Field wind#, windX#, windZ#				;The wind they were set for
 	Field top#								;No wave reaches higher than this over the sea level (sum of the heights)
 
 	;Time the phases are for (SeaWavesAt), and the phase of each wave at the origin then (turns)
 	Field timeMs, timeFracMs#
-	Field timePhase#[23]
+	Field timePhase#[31]
+
+	;How much of each band SeaWavesSample moves the water by (shape) and tilts the normal by (normal), 0 to 1: less detail
+	;far away (sea_surface.bb). The normal can keep a band farther than the shape, so the reflection stays rough.
+	Field detailShape#[3], detailNormal#[3]
 
 	;Result of SeaWavesSample: how far the water at a point moves, and the normal of the surface there
 	Field outX#, outY#, outZ#
@@ -97,7 +104,8 @@ Function SeaWavesCreate.SeaWaves()
 			Select b
 				Case 0 period=SEA_WAVE_SWELL_PERIOD
 				Case 1 period=SEA_WAVE_WIND_PERIOD
-				Default period=SEA_WAVE_CHOP_PERIOD
+				Case 2 period=SEA_WAVE_CHOP_PERIOD
+				Default period=SEA_WAVE_RIPPLE_PERIOD
 			End Select
 			;Each direction a bit longer or shorter (+-9%), so the waves of a band don't add up to a regular pattern
 			period=period+((period*(((d*5) Mod 7)-3))/33)
@@ -116,6 +124,7 @@ Function SeaWavesCreate.SeaWaves()
 	SeaWavesSetWind(s,0.,1.,0.)
 	s\timeMs=-1
 	SeaWavesAt(s,0,0.)
+	SeaWavesFullDetail(s)
 	Return s
 End Function
 
@@ -132,8 +141,8 @@ Function SeaWavesSetWind(s.SeaWaves,wind#,windX#,windZ#)
 	;How much each direction gets: cos^2 of the angle to the wind, nothing against it. The waves of a band together have
 	;the height of the band where they meet in phase as squares (sqr of the sum of the squares), so a band is as high
 	;whether the wind blows along one direction or between two.
-	Local weightSum#[2]
-	Local weight#[23]
+	Local weightSum#[3]
+	Local weight#[31]
 	Local i, b, c#
 	For i=0 To SEA_WAVE_COUNT-1
 		c#=(s\dirX#[i]*windX#)+(s\dirZ#[i]*windZ#)
@@ -152,7 +161,8 @@ Function SeaWavesSetWind(s.SeaWaves,wind#,windX#,windZ#)
 		Select b
 			Case 0 bandHeight#=SEA_WAVE_SWELL_CALM#+((SEA_WAVE_SWELL_STORM#-SEA_WAVE_SWELL_CALM#)*wind#)
 			Case 1 bandHeight#=SEA_WAVE_WIND_CALM#+((SEA_WAVE_WIND_STORM#-SEA_WAVE_WIND_CALM#)*wind#)
-			Default bandHeight#=SEA_WAVE_CHOP_CALM#+((SEA_WAVE_CHOP_STORM#-SEA_WAVE_CHOP_CALM#)*wind#)
+			Case 2 bandHeight#=SEA_WAVE_CHOP_CALM#+((SEA_WAVE_CHOP_STORM#-SEA_WAVE_CHOP_CALM#)*wind#)
+			Default bandHeight#=SEA_WAVE_RIPPLE_CALM#+((SEA_WAVE_RIPPLE_STORM#-SEA_WAVE_RIPPLE_CALM#)*wind#)
 		End Select
 		If weightSum#[b]>0. Then
 			s\amplitude#[i]=bandHeight#*weight#[i]/weightSum#[b]
@@ -200,22 +210,30 @@ Function SeaWavesAt(s.SeaWaves,timeMs,fracMs#)
 End Function
 
 
+;### All bands with all their height and tilt (the simulation)
+Function SeaWavesFullDetail(s.SeaWaves)
+	Local b
+	For b=0 To SEA_WAVE_BANDS-1
+		s\detailShape#[b]=1.
+		s\detailNormal#[b]=1.
+	Next
+End Function
+
+
 ;### The water that is at rest at x, z: where it is moved to at the time (outX/outY/outZ, relative to x, SEA_LEVEL, z)
-;and the normal of the surface there (normalX/Y/Z), at the time of SeaWavesAt. height scales all waves (shore),
-;swell/wind/chop each band (0 to 1, for less detail far away).
+;and the normal of the surface there (normalX/Y/Z), at the time of SeaWavesAt. height scales all waves (shore), the
+;detail fields each band (SeaWavesFullDetail for all of it).
 ;Sine and cosine: the phase u in turns is brought to -0.5..0.5, a parabola through the sine (u * (8 - 16 |u|)) is then
 ;corrected by 0.225 * (p * |p| - p), which is within 0.001 of the sine. The cosine is the sine a quarter turn later.
-Function SeaWavesSample(s.SeaWaves,x#,z#,height#=1.,swell#=1.,wind#=1.,chop#=1.)
+Function SeaWavesSample(s.SeaWaves,x#,z#,height#=1.)
 	Local dx#=0., dy#=0., dz#=0., nx#=0., ny#=1., nz#=0.
-	Local n, i, scale#, u#, p#, c#, sn#, a#, ka#, push#
+	Local n, i, b, scale#, tilt#, u#, p#, c#, sn#, a#, ka#, push#
 	For n=0 To s\activeCount-1
 		i=s\active[n]
-		Select s\band[i]
-			Case 0 scale#=height#*swell#
-			Case 1 scale#=height#*wind#
-			Default scale#=height#*chop#
-		End Select
-		If scale#>0. Then
+		b=s\band[i]
+		scale#=height#*s\detailShape#[b]
+		tilt#=height#*s\detailNormal#[b]
+		If tilt#>0. Then
 			u#=(s\turnX#[i]*x#)+(s\turnZ#[i]*z#)+s\timePhase#[i]
 			u#=u#-Floor(u#+0.5)
 			p#=u#*(8.-(16.*Abs(u#)))
@@ -225,14 +243,14 @@ Function SeaWavesSample(s.SeaWaves,x#,z#,height#=1.,swell#=1.,wind#=1.,chop#=1.)
 			p#=u#*(8.-(16.*Abs(u#)))
 			c#=p#+(0.225*((p#*Abs(p#))-p#))
 			a#=s\amplitude#[i]*scale#
-			ka#=s\kRad#[i]*a#
 			push#=s\sharp#[i]*scale#
 			dy#=dy#+(a#*sn#)
 			dx#=dx#+(push#*s\dirX#[i]*c#)
 			dz#=dz#+(push#*s\dirZ#[i]*c#)
+			ka#=s\kRad#[i]*s\amplitude#[i]*tilt#
 			nx#=nx#-(s\dirX#[i]*ka#*c#)
 			nz#=nz#-(s\dirZ#[i]*ka#*c#)
-			ny#=ny#-(push#*s\kRad#[i]*sn#)
+			ny#=ny#-(s\sharp#[i]*tilt#*s\kRad#[i]*sn#)
 		EndIf
 	Next
 	s\outX#=dx#
@@ -250,6 +268,7 @@ End Function
 Function SeaWaveHeight#(s.SeaWaves,heights.TTerrainField,x#,z#,timeMs,fracMs#=0.)
 	If s=Null Then Return SEA_LEVEL#
 	SeaWavesAt(s,timeMs,fracMs#)
+	SeaWavesFullDetail(s)
 	Local height#=SeaWavesShore(heights,x#,z#)
 	Local restX#=x#, restZ#=z#, pass
 	For pass=1 To 2

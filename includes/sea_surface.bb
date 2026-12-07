@@ -17,7 +17,7 @@
 ;level, but isn't drawn (alpha 0).
 ;
 ;A wave needs a few vertices along its length, or it flickers as the disc slides through it with the camera. So each
-;band of waves fades out over the rings where the vertices get too far apart for it: the chop close to the camera, the
+;band of waves fades out over the rings where the vertices get too far apart for it: the ripples close to the camera, the
 ;swell much farther. Rings where no band is left stay flat and are never touched again.
 
 Const SEA_SURFACE_RINGS = 80				;Rings of vertices around the camera, each growth times as far as the one before
@@ -26,6 +26,8 @@ Const SEA_SURFACE_FIRST# = 2.0				;Radius of the first ring
 Const SEA_SURFACE_RADIUS# = 3000.			;Radius of the last ring: the far plane of the main camera
 Const SEA_SURFACE_LOD_FULL# = 0.125			;A band has its full height up to vertices this far apart, in parts of its length...
 Const SEA_SURFACE_LOD_NONE# = 0.25			;...and is gone from this far apart
+Const SEA_SURFACE_TILT_FULL# = 0.125			;The same for how much a band tilts the normals
+Const SEA_SURFACE_TILT_NONE# = 0.25
 Const SEA_SURFACE_TILE# = 200.				;Units per repeat of the water texture
 Const SEA_SURFACE_REFLECTION_LIFT# = 1.		;The reflection is this much over the water
 Const SEA_SURFACE_WATER_COLOR = 225			;Color of the water texture on calm water (vertex color, 255 = as it is)
@@ -36,7 +38,8 @@ Type SeaSurface
 	Field rings, segments					;Of each disc
 	Field growth#							;Radius of a ring / radius of the ring before
 	Field dynamicRings						;Rings that the waves move (from the center); the rest is flat
-	Field lod#[383]							;Part of its height each band has on a ring: ring * SEA_WAVE_BANDS + band
+	Field lodShape#[511]					;Part of its height each band has on a ring: ring * SEA_WAVE_BANDS + band
+	Field lodNormal#[511]					;Part of its tilt of the normals
 	Field segmentCos#[127], segmentSin#[127]
 	Field water								;Disc with the water texture (envSeaWater)
 	Field reflection						;Disc with the reflection (envSea), 0 when there is none
@@ -63,26 +66,28 @@ Function SeaSurfaceCreate.SeaSurface()
 	Local spacing#=radial#
 	If tangential#>spacing# Then spacing#=tangential#
 	Local radius#=SEA_SURFACE_FIRST#
-	Local ring, band, length#, apart#, lod#
+	Local ring, band, apart#, normal#
 	s\dynamicRings=0
 	For ring=0 To s\rings-1
 		For band=0 To SEA_WAVE_BANDS-1
-			length#=SeaSurfaceBandLength(band)
-			apart#=radius#*spacing#/length#
-			If apart#<=SEA_SURFACE_LOD_FULL# Then
-				lod#=1.
-			ElseIf apart#>=SEA_SURFACE_LOD_NONE# Then
-				lod#=0.
-			Else
-				lod#=(SEA_SURFACE_LOD_NONE#-apart#)/(SEA_SURFACE_LOD_NONE#-SEA_SURFACE_LOD_FULL#)
-				lod#=lod#*lod#*(3.-(2.*lod#))
-			EndIf
-			s\lod#[(ring*SEA_WAVE_BANDS)+band]=lod#
-			If lod#>0. Then s\dynamicRings=ring+1
+			apart#=radius#*spacing#/SeaSurfaceBandLength(band)
+			s\lodShape#[(ring*SEA_WAVE_BANDS)+band]=SeaSurfaceFade(apart#,SEA_SURFACE_LOD_FULL#,SEA_SURFACE_LOD_NONE#)
+			normal#=SeaSurfaceFade(apart#,SEA_SURFACE_TILT_FULL#,SEA_SURFACE_TILT_NONE#)
+			s\lodNormal#[(ring*SEA_WAVE_BANDS)+band]=normal#
+			If normal#>0. Then s\dynamicRings=ring+1
 		Next
 		radius#=radius#*s\growth#
 	Next
 	Return s
+End Function
+
+
+;### 1 up to full, 0 from none, smooth in between
+Function SeaSurfaceFade#(value#,full#,none#)
+	If value#<=full# Then Return 1.
+	If value#>=none# Then Return 0.
+	Local t#=(none#-value#)/(none#-full#)
+	Return t#*t#*(3.-(2.*t#))
 End Function
 
 
@@ -92,7 +97,8 @@ Function SeaSurfaceBandLength#(band)
 	Select band
 		Case 0 period#=Float(SEA_WAVE_SWELL_PERIOD)/1000.
 		Case 1 period#=Float(SEA_WAVE_WIND_PERIOD)/1000.
-		Default period#=Float(SEA_WAVE_CHOP_PERIOD)/1000.
+		Case 2 period#=Float(SEA_WAVE_CHOP_PERIOD)/1000.
+		Default period#=Float(SEA_WAVE_RIPPLE_PERIOD)/1000.
 	End Select
 	period#=period#*0.91
 	Return SEA_WAVE_GRAVITY#*period#*period#/(2.*Pi)
@@ -167,15 +173,17 @@ Function SeaSurfaceUpdate(s.SeaSurface,waves.SeaWaves,heights.TTerrainField,camX
 	If top#<0.01 Then top#=0.01
 	Local viewX#, viewY#, viewZ#, viewLength#, facing#, alpha#, shade#, color
 	Local radius#=0., ring, segment, vertex, firstVertex, vertexCount
-	Local restX#, restZ#, x#, y#, z#, height#, swell#, wind#, chop#
+	Local restX#, restZ#, x#, y#, z#, height#, band, lodRing
 	For ring=-1 To s\dynamicRings-1
 		If ring<0 Then
-			firstVertex=0 : vertexCount=1
-			swell#=s\lod#[0] : wind#=s\lod#[1] : chop#=s\lod#[2]
+			firstVertex=0 : vertexCount=1 : lodRing=0
 		Else
-			firstVertex=1+(ring*s\segments) : vertexCount=s\segments
-			swell#=s\lod#[ring*SEA_WAVE_BANDS] : wind#=s\lod#[(ring*SEA_WAVE_BANDS)+1] : chop#=s\lod#[(ring*SEA_WAVE_BANDS)+2]
+			firstVertex=1+(ring*s\segments) : vertexCount=s\segments : lodRing=ring*SEA_WAVE_BANDS
 		EndIf
+		For band=0 To SEA_WAVE_BANDS-1
+			waves\detailShape#[band]=s\lodShape#[lodRing+band]
+			waves\detailNormal#[band]=s\lodNormal#[lodRing+band]
+		Next
 		For segment=0 To vertexCount-1
 			vertex=firstVertex+segment
 			If ring<0 Then
@@ -185,7 +193,7 @@ Function SeaSurfaceUpdate(s.SeaSurface,waves.SeaWaves,heights.TTerrainField,camX
 				restZ#=s\segmentSin#[segment]*radius#
 			EndIf
 			height#=SeaWavesShore(heights,camX#+restX#,camZ#+restZ#)
-			SeaWavesSample(waves,camX#+restX#,camZ#+restZ#,height#,swell#,wind#,chop#)
+			SeaWavesSample(waves,camX#+restX#,camZ#+restZ#,height#)
 			x#=restX#+waves\outX#
 			y#=waves\outY#
 			z#=restZ#+waves\outZ#
