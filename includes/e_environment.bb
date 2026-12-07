@@ -777,10 +777,10 @@ Function EWeatherFall()
 		If ChannelPlaying(envWeatherchan) Then StopChannel envWeatherchan
 		envWeatherchan=0
 	EndIf
-	;Rain, hail and snow: one sprite per drop around the camera (weather_fall.bb), as many as the effects setting allows
+	;Rain, hail and snow: one sprite per drop around the camera (weather_fall.bb), as many as the effects setting allows.
+	;The world goes on while a menu like the inventory is open (the server runs on its own), so the weather does too.
 	WeatherFallShow(weatherFall,1)
-	WeatherFallUpdate(weatherFall,f#,gUnpaused,cam,weather\rain,weather\hail,weather\snow,(setEffects+1)/3.,weather\windX,weather\windZ,weather\wind,weather\fogR,weather\fogG,weather\fogB,skyLight\daylight)
-	If gUnpaused=0 Then Return
+	WeatherFallUpdate(weatherFall,f#,1,cam,weather\rain,weather\hail,weather\snow,(setEffects+1)/3.,weather\windX,weather\windZ,weather\wind,weather\fogR,weather\fogG,weather\fogB,skyLight\daylight)
 
 	;Thunder: a chance every second, some with a flash
 	If inT1000Go=1 And weather\thunder>0. Then
