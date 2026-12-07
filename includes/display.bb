@@ -272,9 +272,15 @@ Function ApplyRenderQuality()
 End Function
 
 
-;### The frame rate limit from the settings. Every Flip of the game is a Flip 1 (UIFlip), which keeps it.
+;### The frame rate limit from the settings. Every Flip of the game is a Flip 1 (UIFlip), which keeps it. The server
+;(-server) has no limit: it never shows a frame, but its loading screens still Flip, and with a limit each of those
+;waited a frame (loading the mod took seconds longer, and its clock lagged behind).
 Function ApplyFrameRateLimit()
-	SetGraphicsRefreshRate Float(ValidFrameRateLimit(frameRateLimit))
+	If setServer Then
+		SetGraphicsRefreshRate 0.0
+	Else
+		SetGraphicsRefreshRate Float(ValidFrameRateLimit(frameRateLimit))
+	EndIf
 End Function
 
 
