@@ -55,6 +55,7 @@ Include "includes\sky_light.bb"				;Sun and Moon Light that follows the Clock
 Include "includes\sky_dome.bb"				;Generated Sky
 Include "includes\sky_clouds.bb"				;Generated Clouds under the Sky
 Include "includes\weather.bb"				;Weather: kinds, climates, wind
+Include "includes\sea_waves.bb"				;Sea Waves: Gerstner waves by the wind, height of the sea anywhere
 Include "includes\weather_fall.bb"			;Rain, hail and snow around the camera, one sprite per drop
 Include "includes\weather_marks.bb"			;Rings, splashes and puddles where the rain lands
 Include "includes\weather_cover.bb"			;Where rain, hail and snow land: a grid of picked heights around the camera

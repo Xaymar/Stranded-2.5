@@ -1266,6 +1266,40 @@ Function ETery#(x#,z#)
 	Return y#
 End Function
 
+;### Waves by the wind of the weather now (sea_waves.bb). Cheap when the wind didn't change.
+Function SeaWavesSync()
+	If seaWaves=Null Then seaWaves=SeaWavesCreate()
+	If weather=Null Then Return
+	SeaWavesSetWind(seaWaves,weather\wind,weather\windX,weather\windZ)
+End Function
+
+;### Height of the sea surface at x, z in the game time of this tick: for the simulation (swimming, floating, boats).
+;The same on the server and every player.
+Function SeaHeight#(x#,z#)
+	SeaWavesSync()
+	Return SeaWaveHeight(seaWaves,terrain,x#,z#,gt)
+End Function
+
+;### Is y over the waves at x, z in this tick? Quick for anything higher than any wave can reach.
+Function SeaAbove(x#,z#,y#)
+	SeaWavesSync()
+	If y#>SEA_LEVEL#+seaWaves\top# Then Return True
+	Return y#>SeaWaveHeight(seaWaves,terrain,x#,z#,gt)
+End Function
+
+;### Height of the sea surface at x, z as it is drawn in this frame (things that only show, such as ripples)
+Function SeaHeightDrawn#(x#,z#)
+	SeaWavesSync()
+	Return SeaWaveHeight(seaWaves,terrain,x#,z#,seaWaves\renderGt,seaWaves\renderFracMs#)
+End Function
+
+;### Height of the sea surface at the camera as it is drawn in this frame (under or over the water)
+Function SeaHeightAtCamera#()
+	SeaWavesSync()
+	Return SeaWaveHeight(seaWaves,terrain,EntityX(cam,True),EntityZ(cam,True),seaWaves\renderGt,seaWaves\renderFracMs#)
+End Function
+
+
 ;### Ground Collision
 Function EGc(h,add#)
 	;DEBUG
