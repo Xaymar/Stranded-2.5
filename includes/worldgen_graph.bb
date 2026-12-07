@@ -711,3 +711,142 @@ Function WorldGraphDumpLine(pixels,size,x0#,z0#,x1#,z1#,r,gr,b)
 		EndIf
 	Next
 End Function
+
+;############################################ Heap
+;A binary heap of numbers (corners, sites) by Float key, lowest key first, ties by the lower number: the order never
+;depends on how the items went in, so searches over the graph give the same result everywhere.
+
+Type TWorldHeap
+	Field items								;Bank of Ints
+	Field keys								;Bank of Floats
+	Field count
+End Type
+
+Function WorldHeapCreate.TWorldHeap(capacity)
+	Local h.TWorldHeap=New TWorldHeap
+	If capacity<16 Then capacity=16
+	h\items=CreateBank(capacity*4)
+	h\keys=CreateBank(capacity*4)
+	Return h
+End Function
+
+Function WorldHeapFree(h.TWorldHeap)
+	If h=Null Then Return
+	FreeBank(h\items)
+	FreeBank(h\keys)
+	Delete h
+End Function
+
+Function WorldHeapLess(h.TWorldHeap,i,j)
+	Local ki#=PeekFloat(h\keys,i*4)
+	Local kj#=PeekFloat(h\keys,j*4)
+	If ki#<kj# Then Return True
+	If ki#>kj# Then Return False
+	Return PeekInt(h\items,i*4)<PeekInt(h\items,j*4)
+End Function
+
+Function WorldHeapSwap(h.TWorldHeap,i,j)
+	Local item=PeekInt(h\items,i*4)
+	Local key#=PeekFloat(h\keys,i*4)
+	PokeInt(h\items,i*4,PeekInt(h\items,j*4))
+	PokeFloat(h\keys,i*4,PeekFloat(h\keys,j*4))
+	PokeInt(h\items,j*4,item)
+	PokeFloat(h\keys,j*4,key#)
+End Function
+
+Function WorldHeapPush(h.TWorldHeap,item,key#)
+	If h\count*4>=BankSize(h\items) Then
+		ResizeBank(h\items,BankSize(h\items)*2)
+		ResizeBank(h\keys,BankSize(h\keys)*2)
+	EndIf
+	Local i=h\count
+	h\count=h\count+1
+	PokeInt(h\items,i*4,item)
+	PokeFloat(h\keys,i*4,key#)
+	Local p
+	While i>0
+		p=(i-1)/2
+		If Not WorldHeapLess(h,i,p) Then Exit
+		WorldHeapSwap(h,i,p)
+		i=p
+	Wend
+End Function
+
+;Takes the item with the lowest key; WorldHeapTopKey before it gives that key
+Function WorldHeapPop(h.TWorldHeap)
+	Local top=PeekInt(h\items,0)
+	h\count=h\count-1
+	If h\count>0 Then
+		PokeInt(h\items,0,PeekInt(h\items,h\count*4))
+		PokeFloat(h\keys,0,PeekFloat(h\keys,h\count*4))
+		Local i=0
+		Local l,r,m
+		Repeat
+			l=i*2+1
+			r=l+1
+			m=i
+			If l<h\count Then
+				If WorldHeapLess(h,l,m) Then m=l
+			EndIf
+			If r<h\count Then
+				If WorldHeapLess(h,r,m) Then m=r
+			EndIf
+			If m=i Then Exit
+			WorldHeapSwap(h,i,m)
+			i=m
+		Forever
+	EndIf
+	Return top
+End Function
+
+Function WorldHeapTopKey#(h.TWorldHeap)
+	Return PeekFloat(h\keys,0)
+End Function
+
+;Shortest distances along edges from the corners whose dist is 0 (others start below 0, unreached), each edge costing
+;its length times cost# of its edge (a Float per edge, or 0 for plain length). Corners where allowed (a Byte per
+;corner, or 0 for all) is 0 are never entered. Writes the distances into dist and, when via is not 0, the edge each
+;corner was reached by (-1 for a start or unreached corner).
+Function WorldGraphCornerDistances(g.TWorldGraph,dist,cost,allowed,via)
+	Local nc=g\cornerCount
+	Local h.TWorldHeap=WorldHeapCreate(nc)
+	Local done=CreateBank(nc)
+	Local c,k,e,o
+	Local dc#,nd#,dx#,dz#
+	For c=0 To nc-1
+		If via<>0 Then PokeInt(via,c*4,-1)
+		If PeekFloat(dist,c*4)=0.0 Then WorldHeapPush(h,c,0.0)
+	Next
+	While h\count>0
+		dc#=WorldHeapTopKey(h)
+		c=WorldHeapPop(h)
+		If PeekByte(done,c)=0 Then
+			PokeByte(done,c,1)
+			For k=0 To WorldGraphCornerEdgeCount(g,c)-1
+				e=WorldGraphCornerEdge(g,c,k)
+				o=WorldGraphEdgeOther(g,e,c)
+				If PeekByte(done,o)=0 Then
+					If allowed=0 Then
+						nd#=1.0
+					Else
+						nd#=Float(PeekByte(allowed,o))
+					EndIf
+					If nd#>0.0 Then
+						dx#=PeekFloat(g\cornerX,o*4)-PeekFloat(g\cornerX,c*4)
+						dz#=PeekFloat(g\cornerZ,o*4)-PeekFloat(g\cornerZ,c*4)
+						nd#=Sqr(dx#*dx#+dz#*dz#)
+						If cost<>0 Then nd#=nd#*PeekFloat(cost,e*4)
+						nd#=dc#+nd#
+						If PeekFloat(dist,o*4)<0.0 Or nd#<PeekFloat(dist,o*4) Then
+							PokeFloat(dist,o*4,nd#)
+							If via<>0 Then PokeInt(via,o*4,e)
+							WorldHeapPush(h,o,nd#)
+						EndIf
+					EndIf
+				EndIf
+			Next
+		EndIf
+	Wend
+	FreeBank(done)
+	WorldHeapFree(h)
+End Function
