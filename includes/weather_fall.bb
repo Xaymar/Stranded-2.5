@@ -15,6 +15,8 @@
 ;the amount follows the weather the way real rain does, from the top down. The edges of the box are further away than
 ;EntityAutoFade lets the drops be seen, so nothing pops in or out where drops start again.
 ;
+;Past the box the rain is drawn as scrolling sheets of streaks around the camera (weather_sheets.bb).
+;
 ;The pictures of the drops are made once at the start (WeatherFallTexture): a thin streak for rain (a drop as it looks
 ;while it falls past in a frame), a shorter and thicker one for hail and a soft disc for snow. Their color follows the
 ;horizon and the light of the sun or moon, so they are bright by day and dark at night. Rain and hail lean with the wind
@@ -77,6 +79,7 @@ Type WeatherFall
 	Field hidden							;1 under water
 	Field marks.WeatherMarks				;What the rain leaves where it lands (weather_marks.bb)
 	Field cover.WeatherCover				;Where the drops land (weather_cover.bb)
+	Field sheets.WeatherSheets				;Far rain past the box (weather_sheets.bb)
 End Type
 
 ;### One drop, stone or flake
@@ -112,6 +115,7 @@ Function WeatherFallCreate.WeatherFall(parent)
 		WeatherFallTemplate(w, w\kind[k], k)
 	Next
 	w\marks = WeatherMarksCreate(w\root)
+	w\sheets = WeatherSheetsCreate(w\root)
 	w\cover = WeatherCoverCreate()
 	w\fill = 1
 	Return w
@@ -308,6 +312,10 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 			grow = grow - 1
 		Wend
 	Next
+
+	;Far rain past the box
+	k = w\kind[WEATHER_FALL_RAIN]
+	WeatherSheetsUpdate(w\sheets, f, moving, camX, camY, camZ, rain, driftX[WEATHER_FALL_RAIN], driftZ[WEATHER_FALL_RAIN], k\r, k\g, k\b)
 
 	WeatherCoverBegin(w\cover, camY)
 	a = rain
