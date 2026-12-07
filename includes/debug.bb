@@ -71,6 +71,10 @@ Function Debug()
 		BmpfTxtR(uiWidth-3,y,"cam: "+Int(EntityX(cam))+"|"+Int(EntityY(cam))+"|"+Int(EntityZ(cam)),5):y=y+12
 		;Cam Rotation
 		BmpfTxtR(uiWidth-3,y,"pitch: "+Int(EntityPitch(cam))+" yaw: "+Int(EntityYaw(cam)),5):y=y+12
+		;Times the server moved the local player's unit to where it has it (PlayerNetReconcile)
+		If serverProcess\connected And serverProcess\commands<>Null Then
+			BmpfTxtR(uiWidth-3,y,"server corrections: "+serverProcess\commands\corrections,5):y=y+12
+		EndIf
 	
 	EndIf
 	
