@@ -14,7 +14,7 @@ Const WEATHER_SHEETS = 3						;Sheets around the camera; Type fields below hold 
 Const WEATHER_SHEET_SEGMENTS = 32			;Pieces of the ring of a sheet
 Const WEATHER_SHEET_ROWS = 4					;Rows of vertices of a sheet (heights and fade below)
 Const WEATHER_SHEET_TEXTURE = 256			;Size of the pictures of streaks
-Const WEATHER_SHEET_ALPHA# = 0.45			;How much a sheet shows in full rain (less rain: by rain^1.5)
+Const WEATHER_SHEET_ALPHA# = 1.				;How much a sheet shows in full rain (less rain: by rain^1.75)
 
 
 Type WeatherSheet
@@ -84,7 +84,8 @@ Function WeatherSheetNew.WeatherSheet(s.WeatherSheets, parent, radius#, tileU#, 
 		Next
 	Next
 	EntityTexture sheet\mesh, texture
-	EntityFX sheet\mesh, 1 + 2					;Full bright, colors and fade from the vertices
+	EntityFX sheet\mesh, 1 + 2 + 32				;Full bright, colors and alpha from the vertices (EntityAlpha
+												;doesn't apply with vertex colors), always blended
 	EntityBlend sheet\mesh, 1
 	EntityPickMode sheet\mesh, 0
 	Return sheet
@@ -156,12 +157,11 @@ Function WeatherSheetsUpdate(s.WeatherSheets, f#, moving, camX#, camY#, camZ#, r
 	EndIf
 	If rain > 1. Then rain = 1.
 	WeatherSheetsShow(s, 1)
-	Local alpha# = WEATHER_SHEET_ALPHA * rain ^ 1.5
+	Local alpha# = WEATHER_SHEET_ALPHA * rain ^ 1.75
 	Local sheet.WeatherSheet, i, n, row, vertex, angle#, along#, lean#, u#
 	For i = 0 To WEATHER_SHEETS - 1
 		sheet = s\sheet[i]
 		PositionEntity sheet\mesh, camX, camY, camZ, True
-		EntityAlpha sheet\mesh, alpha
 		If moving Then
 			sheet\scroll = sheet\scroll + sheet\speed * f / sheet\tileV
 			sheet\scroll = sheet\scroll - Floor(sheet\scroll)
@@ -175,7 +175,7 @@ Function WeatherSheetsUpdate(s.WeatherSheets, f#, moving, camX#, camY#, camZ#, r
 				vertex = n * WEATHER_SHEET_ROWS + row
 				u = along + s\rowY[row] * lean / sheet\tileU
 				VertexTexCoords sheet\surface, vertex, u, -s\rowY[row] / sheet\tileV - sheet\scroll
-				VertexColor sheet\surface, vertex, r, g, b, s\rowAlpha[row]
+				VertexColor sheet\surface, vertex, r, g, b, s\rowAlpha[row] * alpha
 			Next
 		Next
 	Next
