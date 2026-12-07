@@ -207,7 +207,7 @@ Function EEnvironmentUpdate()
 		EndIf
 	EndIf
 	
-	;Moon: opposite the sun, fades in as it rises (sky_light.bb)
+	;Moon: where its phase puts it, fades in as it rises (sky_light.bb)
 	If skyLight\moonFactor>0.0 Then
 		EntityAlpha envMoon,skyLight\moonFactor*(1.-0.9*EWeatherCloudBlock())	;Behind the clouds
 		SkyPositionBody(skyLight,envMoon,cam,1)
@@ -341,6 +341,7 @@ Function EEnvironmentUpdateLight()
 	;Sun or moon light and ambient light (sky_light.bb)
 	;Clouds hold back the light by the weather (weather.bb)
 	skyLight\overcast=1.-weather\light
+	skyLight\moonPhase=SkyMoonPhase(mapDay,mapHour*60+minute)
 	SkyLightUpdate(skyLight,mapHour*60+minute,rf,gf,bf)
 	SkyCloudsSetCover(skyClouds,weather\cover)
 	SkyCloudsSetThickness(skyClouds,weather\thickness)
