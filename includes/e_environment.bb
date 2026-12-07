@@ -749,6 +749,18 @@ Function EWeatherClimate(climate)
 End Function
 
 
+;### Units can be picked (1) or not (0), for the picks of where rain lands (weather_cover.bb): units move, so they are
+;no cover. All units can be picked otherwise (EntityPickMode 2, obscurer).
+Function WeatherCoverUnitsPickable(pickable)
+	Local u.TUnit
+	For u=Each TUnit
+		If u\mh<>0 Then
+			If pickable Then EntityPickMode u\mh,2,1 Else EntityPickMode u\mh,0
+		EndIf
+	Next
+End Function
+
+
 ;### Rain, hail and snow around the camera (weather_fall.bb), the sound of rain and hail and thunder (every frame, over water)
 Function EWeatherFall()
 	;Rain and hail sound as loud as they fall
