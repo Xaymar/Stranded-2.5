@@ -15,6 +15,8 @@
 ;the amount follows the weather the way real rain does, from the top down. The edges of the box are further away than
 ;EntityAutoFade lets the drops be seen, so nothing pops in or out where drops start again.
 ;
+;Past the box the rain is drawn as scrolling sheets of streaks around the camera (weather_sheets.bb).
+;
 ;The pictures of the drops are made once at the start (WeatherFallTexture): a thin streak for rain (a drop as it looks
 ;while it falls past in a frame), a shorter and thicker one for hail and a soft disc for snow. Their color follows the
 ;horizon and the light of the sun or moon, so they are bright by day and dark at night. Rain and hail lean with the wind
@@ -32,6 +34,7 @@ Const WEATHER_FALL_HAIL = 1
 Const WEATHER_FALL_SNOW = 2
 Const WEATHER_FALL_KINDS = 3				;Type fields below hold WEATHER_FALL_KINDS values ([2])
 
+Const WEATHER_FALL_RAIN_CURVE# = 1.75		;Share of the rain pool that falls: rain^this (drizzle 6%, rain 35%, heavy rain 75%)
 Const WEATHER_FALL_SEA# = 1.				;Height of the sea surface: drops end there
 Const WEATHER_FALL_FILL_US = 250000		;A drop that was put away for at least this long while the pool was
 										;full starts at the top; after a reset they start anywhere in the box
@@ -77,6 +80,7 @@ Type WeatherFall
 	Field hidden							;1 under water
 	Field marks.WeatherMarks				;What the rain leaves where it lands (weather_marks.bb)
 	Field cover.WeatherCover				;Where the drops land (weather_cover.bb)
+	Field sheets.WeatherSheets				;Far rain past the box (weather_sheets.bb)
 End Type
 
 ;### One drop, stone or flake
@@ -112,6 +116,7 @@ Function WeatherFallCreate.WeatherFall(parent)
 		WeatherFallTemplate(w, w\kind[k], k)
 	Next
 	w\marks = WeatherMarksCreate(w\root)
+	w\sheets = WeatherSheetsCreate(w\root)
 	w\cover = WeatherCoverCreate()
 	w\fill = 1
 	Return w
@@ -281,8 +286,10 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 		a = amount[kindIndex]
 		If a < 0. Then a = 0.
 		If a > 1. Then a = 1.
-		;More drops than the amount says at little rain, so drizzle can be seen
-		k\wanted = Int(k\poolMax * quality * Sqr(a))
+		;Rain: few drops at little rain (drizzle is light), most in heavy rain. Hail and snow: more drops than the
+		;amount says at little of it, so a few flakes can be seen
+		If kindIndex = WEATHER_FALL_RAIN Then a = a ^ WEATHER_FALL_RAIN_CURVE Else a = Sqr(a)
+		k\wanted = Int(k\poolMax * quality * a)
 		driftX[kindIndex] = windX * wind * k\wind
 		driftZ[kindIndex] = windZ * wind * k\wind
 		;Share of white against the color of the air: rain is mostly see-through water, hail and snow are white
@@ -308,6 +315,10 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 			grow = grow - 1
 		Wend
 	Next
+
+	;Far rain past the box
+	k = w\kind[WEATHER_FALL_RAIN]
+	WeatherSheetsUpdate(w\sheets, f, moving, camX, camY, camZ, rain, driftX[WEATHER_FALL_RAIN], driftZ[WEATHER_FALL_RAIN], k\r, k\g, k\b)
 
 	WeatherCoverBegin(w\cover, camY)
 	a = rain

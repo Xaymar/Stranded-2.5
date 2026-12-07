@@ -23,8 +23,8 @@ Const WEATHER_COVER_BYTES = 24				;Per cell: world cell x, z (Int), height, norm
 Const WEATHER_COVER_UNKNOWN = $7FFFFFFF		;World cell x of a cell that holds nothing yet
 Const WEATHER_COVER_PICKS = 48				;Cells picked per frame at most for drops that ask
 Const WEATHER_COVER_REFRESH = 8				;Known cells picked again per frame
-Const WEATHER_COVER_PICK_HEIGHT# = 60.		;Picks start this far over the camera
-Const WEATHER_COVER_PICK_DEPTH# = 400.		;and reach this far down
+Const WEATHER_COVER_PICK_HEIGHT# = 1000.	;Picks start this far over the camera (over cliffs, arches and high roofs)
+Const WEATHER_COVER_PICK_DEPTH# = 1400.	;and reach this far down (400 under the camera)
 Const WEATHER_COVER_SEA# = 1.				;Height of the sea surface: a pick that finds nothing above it lands on the water
 
 Type WeatherCover
