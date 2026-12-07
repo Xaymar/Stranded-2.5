@@ -57,6 +57,7 @@ Include "includes\sky_clouds.bb"				;Generated Clouds under the Sky
 Include "includes\weather.bb"				;Weather: kinds, climates, wind
 Include "includes\weather_fall.bb"			;Rain, hail and snow around the camera, one sprite per drop
 Include "includes\weather_marks.bb"			;Rings, splashes and puddles where the rain lands
+Include "includes\weather_cover.bb"			;Where rain, hail and snow land: a grid of picked heights around the camera
 Include "includes\load_setup.bb"			;Load & Setup Graphics, Title, Camera, Random
 Include "includes\load_bmpf.bb"				;Load Bitmapfonts
 BmpfLoadscreen(s$(1),6)
