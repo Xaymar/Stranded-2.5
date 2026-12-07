@@ -179,6 +179,7 @@ Include "includes\mp_game_functions.bb"		;Multiplayer Game Functions
 Include "includes\server_process.bb"		;Starts and ends the server process of a session
 Include "includes\server_mirror.bb"			;The Game follows the World of its Server
 Include "includes\player_requests.bb"		;Player Requests from the Menus: the Game does them and sends them to the Server
+Include "includes\cheats.bb"				;Cheats of the Debug Menu: on the Server while the Game follows it
 
 Include "includes\mods.bb"
 
