@@ -17,7 +17,9 @@
 ;The pictures of the drops are made once at the start (WeatherFallTexture): a thin streak for rain (a drop as it looks
 ;while it falls past in a frame), a shorter and thicker one for hail and a soft disc for snow. Their color follows the
 ;horizon and the light of the sun or moon, so they are bright by day and dark at night. Rain and hail lean with the wind
-;the way it moves them across the screen.
+;the way it moves them across the screen. A streak is how far a drop falls while the eye sees it; looking up or down
+;the drops come towards the eye or go away from it, so the streaks get shorter (WEATHER_FALL_STEEP_LENGTH) instead of
+;fanning out over the screen like stars.
 ;
 ;The air is never even: each drop takes the wind a little turned and a little stronger or weaker, and has a small drift
 ;of its own, so drops cross each other a little instead of all falling in step. Now and then one strays further from the
@@ -33,6 +35,8 @@ Const WEATHER_FALL_FILL_US = 250000		;A drop that was put away for at least this
 										;full starts at the top; after a reset they start anywhere in the box
 Const WEATHER_FALL_NIGHT_WHITE# = 70.		;How bright white drops are at night (0 to 255), by day 255
 Const WEATHER_FALL_GROW = 400				;Drops a pool makes at most per frame (CopyEntity), so it grows without a hitch
+Const WEATHER_FALL_STEEP_LENGTH# = 0.2		;Length of rain and hail streaks looking straight up or down (part of their length)
+Const WEATHER_FALL_STEEP_STEP# = 0.05		;Change of that part from which all streaks are scaled again
 Const WEATHER_FALL_TURN# = 8.				;Degrees a drop turns away from the wind at most
 Const WEATHER_FALL_GUST# = 0.2				;How much stronger or weaker than the wind a drop drifts at most (part of it)
 Const WEATHER_FALL_SCATTER# = 0.04			;Drift of a drop's own at most, as a part of how fast it falls
@@ -60,6 +64,7 @@ Type WeatherFallKind
 	Field lengthMin#, lengthMax#			;Half the height of the sprite
 	Field r#, g#, b#						;Color now
 	Field spawnCredit#						;Drops that may start at the top this frame (a fraction carries over)
+	Field lengthScale#						;Part of their length the streaks are scaled to now (by the camera pitch)
 End Type
 
 ;### The weather around the camera
@@ -80,6 +85,7 @@ Type WeatherDrop
 	Field x#, y#, z#
 	Field speed#
 	Field phase#							;Of the swing (snow)
+	Field width#, length#					;Half the width and height of its sprite at full length
 	Field turnCos#, turnSin#				;How much it turns the wind away (WEATHER_FALL_TURN)
 	Field gust#								;How strong it takes the wind, 1 for as it is
 	Field ownX#, ownZ#						;Drift of its own per frame step in calm air (WEATHER_FALL_SCATTER)
@@ -127,6 +133,7 @@ Function WeatherFallKindNew.WeatherFallKind(w.WeatherFall, poolMax, radius#, ahe
 	k\lengthMin = lengthMin
 	k\lengthMax = lengthMax
 	k\r = 255. : k\g = 255. : k\b = 255.
+	k\lengthScale = 1.
 	Return k
 End Function
 
@@ -245,6 +252,9 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 	Local camX# = EntityX(camera, True), camY# = EntityY(camera, True), camZ# = EntityZ(camera, True)
 	TFormVector 0, 0, 1, camera, 0
 	Local forwardX# = TFormedX(), forwardZ# = TFormedZ()
+	;How steep the camera looks up or down: the streaks are shorter the steeper it looks
+	Local steep# = Abs(TFormedY())
+	Local lengthScale# = 1. - (1. - WEATHER_FALL_STEEP_LENGTH) * steep * steep
 	Local length# = Sqr(forwardX * forwardX + forwardZ * forwardZ)
 	If length > 0.001 Then
 		forwardX = forwardX / length
@@ -259,7 +269,7 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 	amount[WEATHER_FALL_RAIN] = rain
 	amount[WEATHER_FALL_HAIL] = hail
 	amount[WEATHER_FALL_SNOW] = snow
-	Local driftX#[2], driftZ#[2]
+	Local driftX#[2], driftZ#[2], rescale[2]
 	Local kindIndex, k.WeatherFallKind, a#, grow, mix#
 	Local white# = WEATHER_FALL_NIGHT_WHITE + (255. - WEATHER_FALL_NIGHT_WHITE) * daylight
 	For kindIndex = 0 To WEATHER_FALL_KINDS - 1
@@ -276,6 +286,11 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 		k\r = WeatherFallClamp(fogR * (1. - mix) + white * mix)
 		k\g = WeatherFallClamp(fogG * (1. - mix) + white * mix)
 		k\b = WeatherFallClamp(fogB * (1. - mix) + white * mix + 8.)
+		;Streaks scaled again once the camera pitch changed their length enough (rain and hail)
+		If kindIndex <> WEATHER_FALL_SNOW And Abs(lengthScale - k\lengthScale) >= WEATHER_FALL_STEEP_STEP Then
+			k\lengthScale = lengthScale
+			rescale[kindIndex] = 1
+		EndIf
 		;Drops that may start at the top this frame: as many as land in a full box in that time
 		If moving Then
 			k\spawnCredit = k\spawnCredit + Float(k\poolMax) * quality * f * (k\speedMin + k\speedMax) * 0.5 / (k\top + k\bottom)
@@ -305,6 +320,7 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 	Local fill = w\fill
 	For d = Each WeatherDrop
 		k = w\kind[d\kind]
+		If rescale[d\kind] Then ScaleSprite d\sprite, d\width, d\length * k\lengthScale
 		half = k\radius
 		centerX = camX + forwardX * k\ahead
 		centerZ = camZ + forwardZ * k\ahead
@@ -394,12 +410,14 @@ Function WeatherDropNew.WeatherDrop(k.WeatherFallKind, kindIndex)
 	Local d.WeatherDrop = New WeatherDrop
 	d\kind = kindIndex
 	d\sprite = CopyEntity(k\template, GetParent(k\template))
-	Local width# = Rnd(k\widthMin, k\widthMax)
+	d\width = Rnd(k\widthMin, k\widthMax)
 	If kindIndex = WEATHER_FALL_SNOW Then
-		ScaleSprite d\sprite, width, width
+		d\length = d\width
+		ScaleSprite d\sprite, d\width, d\width
 		RotateSprite d\sprite, Rnd(360.)
 	Else
-		ScaleSprite d\sprite, width, Rnd(k\lengthMin, k\lengthMax)
+		d\length = Rnd(k\lengthMin, k\lengthMax)
+		ScaleSprite d\sprite, d\width, d\length * k\lengthScale
 	EndIf
 	d\speed = Rnd(k\speedMin, k\speedMax)
 	d\phase = Rnd(6.283)
