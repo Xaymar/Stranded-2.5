@@ -31,7 +31,7 @@ Const SEA_SURFACE_LOD_NONE# = 0.25			;...and is gone from this far apart
 Const SEA_SURFACE_TILT_FULL# = 0.25			;The same for how much a band tilts the normals
 Const SEA_SURFACE_TILT_NONE# = 0.5
 Const SEA_SURFACE_TILE# = 200.				;Units per repeat of the water texture
-Const SEA_SURFACE_REFLECTION_LIFT# = 1.		;The reflection is this much over the water
+Const SEA_SURFACE_REFLECTION_LIFT# = 0.5	;The reflection is this much over the water
 Const SEA_SURFACE_WATER_COLOR = 225			;Color of the water texture on calm water (vertex color, 255 = as it is)
 Const SEA_SURFACE_CREST_LIGHT# = 0.12		;Crests this much lighter and troughs this much darker
 Const SEA_SURFACE_FACING_DARK# = 1.2		;Slopes that face the camera darker by this much of their slope
