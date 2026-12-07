@@ -144,6 +144,10 @@ Function WeatherFallTemplate(w.WeatherFall, k.WeatherFallKind, kind)
 	k\template = CreateSprite(w\root)
 	EntityTexture k\template, k\texture
 	EntityBlend k\template, 1
+	;Upright streaks all face the way the camera looks, not the camera itself, so drops behind it
+	;(seen when looking up or down) show their back: draw both sides (16). Lit two-sided drops come
+	;out dark, so they are full bright (1); their colour already follows the sky light
+	EntityFX k\template, 1 + 16
 	;Drops fade out before the edges of the box, where they start again
 	EntityAutoFade k\template, k\radius * 0.5, k\radius * 0.92
 	Select kind
