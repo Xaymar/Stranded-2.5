@@ -144,7 +144,7 @@ Function CreateSeaSurface(s.SeaSurface,parent,kind)
 			Next
 		Next
 		If kind=0 Then
-			EntityFX mesh,2+8+32				;Vertex alpha (Fresnel), no fog, always blended
+			EntityFX mesh,2+32					;Vertex alpha (Fresnel), always blended, fogged like the water below it
 			EntityColor mesh,255,255,255		;The reflection is not tinted: the water color comes from the water below
 			EntityDepthFade mesh,DEPTH_FADE_SEA	;Soft shore line (transparency.bb)
 			s\block[k]\reflection=mesh
