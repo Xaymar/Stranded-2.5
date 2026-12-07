@@ -583,7 +583,7 @@ End Function
 
 ;### One value of the weather on its own (the same values as the script command weatherpart):
 ;weatherpart                          show the weather now
-;weatherpart <value> <0 to 1|auto>    set cover rain hail snow fog light thunder or wind on its own, auto hands it back
+;weatherpart <value> <0 to 1|auto>    set cover thickness rain hail snow fog light thunder or wind on its own, auto hands it back
 ;weatherpart auto                     hand all values back to the kinds
 Function ConWeatherPart(args$)
 	If weather=Null Then ConAdd("ERROR: No weather",BMPF_RED):Return
@@ -618,7 +618,7 @@ Function ConWeatherHelp()
 	Next
 	ConAdd("weather <kind> [minutes], kinds:"+kinds$)
 	ConAdd("weather hold, weather next")
-	ConAdd("weatherpart <value> <0 to 1|auto>, values: cover rain hail snow fog light thunder wind; weatherpart auto")
+	ConAdd("weatherpart <value> <0 to 1|auto>, values: cover thickness rain hail snow fog light thunder wind; weatherpart auto")
 End Function
 
 

@@ -191,7 +191,7 @@ Function EEnvironmentUpdate()
 	
 	;Weather (weather.bb): rain, hail and snow around the camera, the sound of the rain and thunder
 	;Over Water (the camera)
-	lensaf#=1.0-0.7*weather\cover*weather\cover
+	lensaf#=1.0-0.7*EWeatherCloudBlock()
 	If EntityY(cam)>0 Then
 		EWeatherFall()
 	;Under Water	
@@ -209,7 +209,7 @@ Function EEnvironmentUpdate()
 	
 	;Moon: opposite the sun, fades in as it rises (sky_light.bb)
 	If skyLight\moonFactor>0.0 Then
-		EntityAlpha envMoon,skyLight\moonFactor*(1.-0.9*weather\cover*weather\cover)	;Behind the clouds
+		EntityAlpha envMoon,skyLight\moonFactor*(1.-0.9*EWeatherCloudBlock())	;Behind the clouds
 		SkyPositionBody(skyLight,envMoon,cam,1)
 		ShowEntity envMoon
 	Else
@@ -343,6 +343,7 @@ Function EEnvironmentUpdateLight()
 	skyLight\overcast=1.-weather\light
 	SkyLightUpdate(skyLight,mapHour*60+minute,rf,gf,bf)
 	SkyCloudsSetCover(skyClouds,weather\cover)
+	SkyCloudsSetThickness(skyClouds,weather\thickness)
 	ESkyColors()
 End Function
 
@@ -1186,14 +1187,44 @@ Function ESkyColors()
 	hg=(hg+(grey-hg)*overcast*WEATHER_FOG_GREY)*(1.-WEATHER_FOG_DARK*overcast)
 	hb=(hb+(grey-hb)*overcast*WEATHER_FOG_GREY)*(1.-WEATHER_FOG_DARK*overcast)
 	weather\fogR=hr : Weather\fogG=hg : Weather\fogB=hb
-	SkyDomeUpdate(skyDome,skyLight,hr,hg,hb,envCol(0),envCol(1),envCol(2))
-	SkyCloudsUpdate(skyClouds,skyLight,hr,hg,hb)
+	Local whiteout#=EWeatherWhiteout()
+	SkyDomeUpdate(skyDome,skyLight,hr,hg,hb,envCol(0),envCol(1),envCol(2),whiteout)
+	SkyCloudsUpdate(skyClouds,skyLight,hr,hg,hb,whiteout)
 End Function
 
 
-;### How far the fog reaches in this weather, as a part of the clear view
+;### How much the clouds hide the sun and moon (0 to 1): more cover and thicker clouds hide more, a thin veil lets
+;them shine through
+Function EWeatherCloudBlock#()
+	Local thick#=weather\thickness/SKY_CLOUD_SOLID
+	If thick>1. Then thick=1.
+	Return weather\cover*weather\cover*thick
+End Function
+
+
+;### How far the fog reaches in this weather, as a part of the clear view. Up to WEATHER_FOG_THICK the fog comes closer
+;evenly; above it, it closes in on WEATHER_FOG_WHITEOUT units from the camera whatever the view setting, so the thickest
+;fog (a snowstorm) leaves practically nothing to see.
 Function EWeatherFogScale#()
-	Return 1.-WEATHER_FOG_CLOSER*weather\fog
+	Local fog#=weather\fog
+	If fog<0. Then fog=0.
+	If fog>1. Then fog=1.
+	If fog<=WEATHER_FOG_THICK Then Return 1.-WEATHER_FOG_CLOSER*fog
+	Local clear#=(500.*setViewfac#)+350
+	Local thick#=clear*(1.-WEATHER_FOG_CLOSER*WEATHER_FOG_THICK)
+	Local whiteout#=WEATHER_FOG_WHITEOUT
+	If whiteout>thick Then whiteout=thick
+	Return (thick+(whiteout-thick)*EWeatherWhiteout())/clear
+End Function
+
+
+;### How far the fog has closed in on WEATHER_FOG_WHITEOUT: 0 up to weather fog WEATHER_FOG_THICK, 1 at weather fog 1.
+;The clouds fade out with it and the sky dome takes the fog color, so in a whiteout the sky is the color of the fog too.
+Function EWeatherWhiteout#()
+	Local t#=(weather\fog-WEATHER_FOG_THICK)/(1.-WEATHER_FOG_THICK)
+	If t<0. Then Return 0.
+	If t>1. Then Return 1.
+	Return t
 End Function
 
 
@@ -1209,7 +1240,9 @@ Function EWeatherFogNearScale#()
 End Function
 Const WEATHER_FOG_GREY#=0.8					;How grey the horizon and fog get under full cover
 Const WEATHER_FOG_DARK#=0.35				;How much darker they get
-Const WEATHER_FOG_CLOSER#=0.75				;How much closer the fog comes at full weather fog
+Const WEATHER_FOG_CLOSER#=0.75				;How much closer the fog comes per weather fog, up to WEATHER_FOG_THICK
+Const WEATHER_FOG_THICK#=0.8					;Weather fog from which the fog closes in on WEATHER_FOG_WHITEOUT
+Const WEATHER_FOG_WHITEOUT#=90.				;Where the fog is full at weather fog 1, in units from the camera
 Const WEATHER_FOG_NEAR#=0.3					;Where the fog starts, as a part of where it is full
 Const WEATHER_FOG_NEAR_CLOSER#=0.95			;How much closer the start of the fog comes in the strongest weather
 
