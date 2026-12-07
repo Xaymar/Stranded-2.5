@@ -38,13 +38,13 @@ Const SEA_WAVE_CHOP_PERIOD = 1400			;the chop about 3 m,
 Const SEA_WAVE_RIPPLE_PERIOD = 800			;the ripples about 1 m
 
 Const SEA_WAVE_SWELL_CALM# = 1.5			;Height (amplitude, half of crest to trough) of a band in units without wind...
-Const SEA_WAVE_SWELL_STORM# = 8.0			;...and in the strongest wind
+Const SEA_WAVE_SWELL_STORM# = 24.0			;...and in the strongest wind
 Const SEA_WAVE_WIND_CALM# = 0.5
-Const SEA_WAVE_WIND_STORM# = 4.0
+Const SEA_WAVE_WIND_STORM# = 12.0
 Const SEA_WAVE_CHOP_CALM# = 0.25
-Const SEA_WAVE_CHOP_STORM# = 0.9
+Const SEA_WAVE_CHOP_STORM# = 2.0
 Const SEA_WAVE_RIPPLE_CALM# = 0.08
-Const SEA_WAVE_RIPPLE_STORM# = 0.3
+Const SEA_WAVE_RIPPLE_STORM# = 0.8
 
 Const SEA_WAVE_SHARP_CALM# = 0.35			;How sharp the crests are (sum of Q * k * A, 1 makes cusps) without wind...
 Const SEA_WAVE_SHARP_STORM# = 0.8			;...and in the strongest wind
