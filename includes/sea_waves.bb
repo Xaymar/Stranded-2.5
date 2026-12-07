@@ -52,6 +52,11 @@ Const SEA_WAVE_SHARP_STORM# = 0.8			;...and in the strongest wind
 Const SEA_WAVE_SHORE_DEPTH# = 60.			;Depth of the water (units) from which the waves have their full height
 Const SEA_WAVE_SHORE_MIN# = 0.2				;Part of their height the waves keep where the water ends
 
+Const SEA_WAVE_SHELTER_FETCH# = 1500.		;Open water (units) behind land that the waves need to grow back to their full height
+Const SEA_WAVE_SHELTER_MIN# = 0.15			;Part of their height the waves have right behind land (the lee of an island)
+Const SEA_WAVE_SHELTER_GRIDS = 8			;Directions the lee is known for: every 45 degrees, along the terrain grid
+Const SEA_WAVE_SHELTER_REBUILD_MS = 500		;While the terrain changes (editor), the lee is made again at most this often
+
 Const SEA_WAVE_MIN_AMPLITUDE# = 0.02		;Waves lower than this are left out
 Const SEA_WAVE_TICK_MS# = 16.666667			;Game time of one tick (sim_clock.bb)
 Const SEA_WAVE_LAST_TICK_MS = 17			;Game time back to the tick before (16 or 17 ms; close enough for riding)
@@ -65,6 +70,7 @@ Type SeaWaves
 	Field kRad#[31]							;Radians of phase per unit (2 pi / length), for the slope
 	Field phase#[31]						;Phase at the origin at time 0 (turns)
 	Field band[31]							;0 swell, 1 wind, 2 chop, 3 ripples
+	Field shelterGrid[31]					;Lee grid of the direction closest to the wave's
 
 	;Set by the wind (SeaWavesSetWind)
 	Field amplitude#[31]					;Height of each wave (units)
@@ -73,6 +79,15 @@ Type SeaWaves
 	Field activeCount
 	Field wind#, windX#, windZ#				;The wind they were set for
 	Field top#								;No wave reaches higher than this over the sea level (sum of the heights)
+
+	;Lee of the land (SeaWavesShelterBuild): per grid direction a Bank of Floats on the points of the terrain field, the part
+	;of their height the waves running that way have there. Grids the active waves use, and their values at the last point
+	;of SeaWavesShelterAt (1 without a terrain).
+	Field shelter[7]
+	Field shelterPoints, shelterOriginX#, shelterOriginZ#
+	Field shelterField.TTerrainField, shelterChanges, shelterBuiltMs
+	Field shelterUsed[7]
+	Field shelterAt#[7]
 
 	;Time the phases are for (SeaWavesAt), and the phase of each wave at the origin then (turns)
 	Field timeMs, timeFracMs#
@@ -118,7 +133,11 @@ Function SeaWavesCreate.SeaWaves()
 			s\kRad#[i]=(2.*Pi)/length#
 			s\phase#[i]=Float(((i*137)+(b*59)) Mod 360)/360.
 			s\band[i]=b
+			s\shelterGrid[i]=(d+Floor((Float(b)*15./45.)+0.5)) Mod SEA_WAVE_SHELTER_GRIDS
 		Next
+	Next
+	For d=0 To SEA_WAVE_SHELTER_GRIDS-1
+		s\shelterAt#[d]=1.
 	Next
 	s\wind#=-1.
 	SeaWavesSetWind(s,0.,1.,0.)
@@ -177,12 +196,16 @@ Function SeaWavesSetWind(s.SeaWaves,wind#,windX#,windZ#)
 	If slopeSum#>0. Then q#=(SEA_WAVE_SHARP_CALM#+((SEA_WAVE_SHARP_STORM#-SEA_WAVE_SHARP_CALM#)*wind#))/slopeSum#
 	s\activeCount=0
 	s\top#=0.
+	For i=0 To SEA_WAVE_SHELTER_GRIDS-1
+		s\shelterUsed[i]=0
+	Next
 	For i=0 To SEA_WAVE_COUNT-1
 		s\top#=s\top#+s\amplitude#[i]
 		s\sharp#[i]=q#*s\amplitude#[i]
 		If s\amplitude#[i]>=SEA_WAVE_MIN_AMPLITUDE# Then
 			s\active[s\activeCount]=i
 			s\activeCount=s\activeCount+1
+			s\shelterUsed[s\shelterGrid[i]]=1
 		EndIf
 	Next
 End Function
@@ -195,6 +218,142 @@ Function SeaWavesShore#(heights.TTerrainField,x#,z#)
 	If depth#>=SEA_WAVE_SHORE_DEPTH# Then Return 1.
 	If depth#<=0. Then Return SEA_WAVE_SHORE_MIN#
 	Return SEA_WAVE_SHORE_MIN#+((1.-SEA_WAVE_SHORE_MIN#)*(depth#/SEA_WAVE_SHORE_DEPTH#))
+End Function
+
+
+;### Lee of the land: behind an island (seen along the way a wave runs) the waves are lower, and they grow back over
+;SEA_WAVE_SHELTER_FETCH of open water. Known per 45 degrees on the points of the terrain field; each wave uses the
+;direction closest to its own. Made again when the terrain field changes. Deterministic: the server makes the same.
+Function SeaWavesShelterSync(s.SeaWaves,heights.TTerrainField)
+	If heights=Null Then
+		If s\shelterPoints>0 Then SeaWavesShelterFree(s)
+		Return
+	EndIf
+	If s\shelterPoints>0 And heights=s\shelterField Then
+		If heights\changes=s\shelterChanges Then Return
+		If (MilliSecs()-s\shelterBuiltMs)<SEA_WAVE_SHELTER_REBUILD_MS Then Return
+	EndIf
+	SeaWavesShelterBuild(s,heights)
+End Function
+
+Function SeaWavesShelterFree(s.SeaWaves)
+	Local d
+	For d=0 To SEA_WAVE_SHELTER_GRIDS-1
+		If s\shelter[d]<>0 Then FreeBank(s\shelter[d])
+		s\shelter[d]=0
+		s\shelterAt#[d]=1.
+	Next
+	s\shelterPoints=0
+	s\shelterField=Null
+End Function
+
+Function SeaWavesShelterBuild(s.SeaWaves,heights.TTerrainField)
+	SeaWavesShelterFree(s)
+	Local n=heights\points
+	s\shelterField=heights
+	s\shelterChanges=heights\changes
+	s\shelterBuiltMs=MilliSecs()
+	s\shelterPoints=n
+	s\shelterOriginX#=heights\originX#
+	s\shelterOriginZ#=heights\originZ#
+
+	;Land: the points at or over the sea level
+	Local land=CreateBank(n*n)
+	Local x, z, j, k, idx
+	For z=0 To n-1
+		For x=0 To n-1
+			If ((TerrainFieldGet(heights,x,z)-0.5)*Float(WORLD_HEIGHT))>=SEA_LEVEL# Then PokeByte(land,(z*n)+x,1)
+		Next
+	Next
+
+	Local fetch=CreateBank(n*n*4), temp=CreateBank(n*n*4)
+	Local d, sx, sz, px, pz, stepLength#, open#, t#, grid
+	For d=0 To SEA_WAVE_SHELTER_GRIDS-1
+		sx=Floor(Cos(Float(d)*45.)+0.5)
+		sz=Floor(Sin(Float(d)*45.)+0.5)
+		stepLength#=Float(WORLD_SIZE)*Sqr(Float((sx*sx)+(sz*sz)))
+		;Open water back against the way the waves run, up to the fetch. The point a step back is always done before.
+		For j=0 To n-1
+			If sz>=0 Then z=j Else z=n-1-j
+			For k=0 To n-1
+				If sx>=0 Then x=k Else x=n-1-k
+				idx=(z*n)+x
+				If PeekByte(land,idx)<>0 Then
+					open#=0.
+				Else
+					px=x-sx : pz=z-sz
+					If px<0 Or pz<0 Or px>=n Or pz>=n Then
+						open#=SEA_WAVE_SHELTER_FETCH#
+					Else
+						open#=PeekFloat(fetch,((pz*n)+px)*4)+stepLength#
+						If open#>SEA_WAVE_SHELTER_FETCH# Then open#=SEA_WAVE_SHELTER_FETCH#
+					EndIf
+				EndIf
+				PokeFloat(fetch,idx*4,open#)
+			Next
+		Next
+		;Part of the height: smooth from the minimum right behind the land to 1 at the full fetch
+		grid=CreateBank(n*n*4)
+		For idx=0 To (n*n)-1
+			t#=PeekFloat(fetch,idx*4)/SEA_WAVE_SHELTER_FETCH#
+			PokeFloat(grid,idx*4,SEA_WAVE_SHELTER_MIN#+((1.-SEA_WAVE_SHELTER_MIN#)*t#*t#*(3.-(2.*t#))))
+		Next
+		;The waves bend into the lee a little (diffraction): soften the edges
+		SeaWavesShelterBlur(grid,temp,n)
+		SeaWavesShelterBlur(temp,grid,n)
+		s\shelter[d]=grid
+	Next
+	FreeBank(land)
+	FreeBank(fetch)
+	FreeBank(temp)
+End Function
+
+;3x3 box blur of n*n Floats from source into target, the edges clamped
+Function SeaWavesShelterBlur(source,target,n)
+	Local x, z, ox, oz, px, pz, sum#
+	For z=0 To n-1
+		For x=0 To n-1
+			sum#=0.
+			For oz=-1 To 1
+				pz=z+oz
+				If pz<0 Then pz=0
+				If pz>=n Then pz=n-1
+				For ox=-1 To 1
+					px=x+ox
+					If px<0 Then px=0
+					If px>=n Then px=n-1
+					sum#=sum#+PeekFloat(source,((pz*n)+px)*4)
+				Next
+			Next
+			PokeFloat(target,((z*n)+x)*4,sum#/9.)
+		Next
+	Next
+End Function
+
+;Lee at the world position x, z for the grids the active waves use, into shelterAt (bilinear between the points)
+Function SeaWavesShelterAt(s.SeaWaves,x#,z#)
+	Local n=s\shelterPoints
+	If n<2 Then Return
+	Local lx#=(x#-s\shelterOriginX#)/Float(WORLD_SIZE)
+	Local lz#=(z#-s\shelterOriginZ#)/Float(WORLD_SIZE)
+	If lx#<0. Then lx#=0.
+	If lz#<0. Then lz#=0.
+	If lx#>Float(n-1) Then lx#=Float(n-1)
+	If lz#>Float(n-1) Then lz#=Float(n-1)
+	Local cx=Floor(lx#), cz=Floor(lz#)
+	If cx>n-2 Then cx=n-2
+	If cz>n-2 Then cz=n-2
+	Local fx#=lx#-Float(cx), fz#=lz#-Float(cz)
+	Local i=((cz*n)+cx)*4, row=n*4
+	Local d, bank, a#, b#
+	For d=0 To SEA_WAVE_SHELTER_GRIDS-1
+		If s\shelterUsed[d]<>0 Then
+			bank=s\shelter[d]
+			a#=PeekFloat(bank,i)+((PeekFloat(bank,i+4)-PeekFloat(bank,i))*fx#)
+			b#=PeekFloat(bank,i+row)+((PeekFloat(bank,i+row+4)-PeekFloat(bank,i+row))*fx#)
+			s\shelterAt#[d]=a#+((b#-a#)*fz#)
+		EndIf
+	Next
 End Function
 
 
@@ -227,12 +386,13 @@ End Function
 ;corrected by 0.225 * (p * |p| - p), which is within 0.001 of the sine. The cosine is the sine a quarter turn later.
 Function SeaWavesSample(s.SeaWaves,x#,z#,height#=1.)
 	Local dx#=0., dy#=0., dz#=0., nx#=0., ny#=1., nz#=0.
-	Local n, i, b, scale#, tilt#, u#, p#, c#, sn#, a#, ka#, push#
+	Local n, i, b, lee#, scale#, tilt#, u#, p#, c#, sn#, a#, ka#, push#
 	For n=0 To s\activeCount-1
 		i=s\active[n]
 		b=s\band[i]
-		scale#=height#*s\detailShape#[b]
-		tilt#=height#*s\detailNormal#[b]
+		lee#=height#*s\shelterAt#[s\shelterGrid[i]]
+		scale#=lee#*s\detailShape#[b]
+		tilt#=lee#*s\detailNormal#[b]
 		If tilt#>0. Then
 			u#=(s\turnX#[i]*x#)+(s\turnZ#[i]*z#)+s\timePhase#[i]
 			u#=u#-Floor(u#+0.5)
@@ -270,6 +430,7 @@ Function SeaWaveHeight#(s.SeaWaves,heights.TTerrainField,x#,z#,timeMs,fracMs#=0.
 	SeaWavesAt(s,timeMs,fracMs#)
 	SeaWavesFullDetail(s)
 	Local height#=SeaWavesShore(heights,x#,z#)
+	SeaWavesShelterAt(s,x#,z#)
 	Local restX#=x#, restZ#=z#, pass
 	For pass=1 To 2
 		SeaWavesSample(s,restX#,restZ#,height#)

@@ -1293,6 +1293,7 @@ Function SeaWavesSync()
 	If seaWaves=Null Then seaWaves=SeaWavesCreate()
 	If weather=Null Then Return
 	SeaWavesSetWind(seaWaves,weather\wind,weather\windX,weather\windZ)
+	SeaWavesShelterSync(seaWaves,terrain)
 End Function
 
 ;### Height of the sea surface at x, z in the game time of this tick: for the simulation (swimming, floating, boats).

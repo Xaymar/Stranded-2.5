@@ -203,6 +203,7 @@ Function SeaSurfaceUpdate(s.SeaSurface,waves.SeaWaves,heights.TTerrainField,camX
 				restZ#=s\segmentSin#[segment]*radius#
 			EndIf
 			height#=SeaWavesShore(heights,camX#+restX#,camZ#+restZ#)
+			SeaWavesShelterAt(waves,camX#+restX#,camZ#+restZ#)
 			SeaWavesSample(waves,camX#+restX#,camZ#+restZ#,height#)
 			x#=restX#+waves\outX#
 			y#=waves\outY#
