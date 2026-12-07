@@ -19,7 +19,7 @@ Const WEATHER_MARK_PUDDLE = 2
 Const WEATHER_MARK_KINDS = 3				;Type fields below hold WEATHER_MARK_KINDS values ([2])
 
 Const WEATHER_MARK_RATE# = 10.				;Marks per frame step (f#) at full rain and the best effects setting (500/s)
-Const WEATHER_MARK_SEA# = 1.05				;Height of the rings on the sea (the sea surface is at 1)
+Const WEATHER_MARK_SEA# = 1.05				;Height of the rings over the waves (the reflection is 1 over the water)
 Const WEATHER_MARK_FLAT# = 0.6				;Splashes only where the surface faces up at least this much (normal y)
 Const WEATHER_MARK_PUDDLE_FLAT# = 0.9		;Puddles only on ground this flat
 Const WEATHER_MARK_PUDDLE_CHANCE# = 0.03	;Share of the picks on flat ground that make a puddle
@@ -181,7 +181,8 @@ Function WeatherMarksLand(m.WeatherMarks, x#, y#, z#, nx#, ny#, nz#, water)
 	If m\credit < 1. Then Return
 	m\credit = m\credit - 1.
 	If water Then
-		WeatherMarkAdd(m, WEATHER_MARK_RIPPLE, x, WEATHER_MARK_SEA, z, 0., 1., 0., m\r, m\g, m\b)
+		;On the waves where it landed (sea_waves.bb)
+		WeatherMarkAdd(m, WEATHER_MARK_RIPPLE, x, SeaHeightDrawn(x, z) + WEATHER_MARK_SEA, z, 0., 1., 0., m\r, m\g, m\b)
 	ElseIf ny >= WEATHER_MARK_FLAT Then
 		WeatherMarkAdd(m, WEATHER_MARK_SPLASH, x, y, z, 0., 1., 0., m\r, m\g, m\b)
 		If m\rain >= WEATHER_MARK_PUDDLE_MIN And ny >= WEATHER_MARK_PUDDLE_FLAT And m\kind[WEATHER_MARK_PUDDLE]\count < WEATHER_MARK_PUDDLE_MAX Then
