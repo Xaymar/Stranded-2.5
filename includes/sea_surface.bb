@@ -137,8 +137,14 @@ Function CreateSeaSurface(s.SeaSurface,parent)
 		outer=inner+s\segments
 		For segment=0 To s\segments-1
 			nextSegment=(segment+1) Mod s\segments
-			AddTriangle surface,inner+segment,inner+nextSegment,outer+nextSegment
-			AddTriangle surface,inner+segment,outer+nextSegment,outer+segment
+			;Diagonals alternate like a checkerboard (as BlitzLLVM terrains do), so the shading shows no stripes of triangles
+			If ((ring+segment) And 1)=0 Then
+				AddTriangle surface,inner+segment,inner+nextSegment,outer+nextSegment
+				AddTriangle surface,inner+segment,outer+nextSegment,outer+segment
+			Else
+				AddTriangle surface,inner+segment,inner+nextSegment,outer+segment
+				AddTriangle surface,inner+nextSegment,outer+nextSegment,outer+segment
+			EndIf
 		Next
 	Next
 	UpdateNormals mesh
