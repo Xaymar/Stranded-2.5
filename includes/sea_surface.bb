@@ -118,7 +118,8 @@ Function SeaSurfaceBandLength#(band)
 		Case 0 period#=Float(SEA_WAVE_SWELL_PERIOD)/1000.
 		Case 1 period#=Float(SEA_WAVE_WIND_PERIOD)/1000.
 		Case 2 period#=Float(SEA_WAVE_CHOP_PERIOD)/1000.
-		Default period#=Float(SEA_WAVE_RIPPLE_PERIOD)/1000.
+		Case 3 period#=Float(SEA_WAVE_RIPPLE_PERIOD)/1000.
+		Default period#=Float(SEA_WAVE_LONG_PERIOD)/1000.
 	End Select
 	period#=period#*0.91
 	Return SEA_WAVE_GRAVITY#*period#*period#/(2.*Pi)
