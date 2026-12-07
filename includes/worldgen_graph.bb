@@ -30,7 +30,7 @@
 
 Const WORLDGEN_STAGE_GRAPH=2				;Stage seed of the graph (worldgen.bb has the other stages)
 
-Const WORLDGEN_GRAPH_SPACING=8				;Grid square of a site, in cells (8 cells = 51 m): 1024 sites on 256 cells
+Const WORLDGEN_GRAPH_SPACING=64				;Grid square of a site, in cells (64 cells = 410 m): 256 sites on 1024 cells
 Const WORLDGEN_GRAPH_JITTER#=0.4			;Most a site moves from the middle of its square, in squares
 Const WORLDGEN_GRAPH_MAX_SIDES=16			;Most corners (and neighbours) a polygon can have
 Const WORLDGEN_GRAPH_CLIP_MAX=64			;Most vertices while a polygon is cut
@@ -94,7 +94,11 @@ Function WorldGraphBuild.TWorldGraph(cells,spacing,worldSeed)
 	g\cells=cells
 	g\spacing=spacing
 	g\side=cells/spacing
-	If g\side<2 Then g\side=2
+	If g\side<2 Then
+		;Small maps still get 2 x 2 sites
+		g\side=2
+		g\spacing=cells/2
+	EndIf
 	g\siteCount=g\side*g\side
 	g\seed=WorldGenStageSeed(worldSeed,WORLDGEN_STAGE_GRAPH)
 
@@ -135,7 +139,7 @@ Function WorldGraphBuild.TWorldGraph(cells,spacing,worldSeed)
 
 	;Sites
 	Local i,j,s
-	Local sp#=Float(spacing)
+	Local sp#=Float(g\spacing)
 	For j=0 To g\side-1
 		For i=0 To g\side-1
 			s=j*g\side+i
@@ -562,10 +566,26 @@ Function WorldGraphEdgePath(g.TWorldGraph,e,depth,roughness#)
 	Local sb=PeekInt(g\edgeSiteB,e*4)
 	Local ax#=PeekFloat(g\cornerX,ca*4),az#=PeekFloat(g\cornerZ,ca*4)
 	Local cx#=PeekFloat(g\cornerX,cb*4),cz#=PeekFloat(g\cornerZ,cb*4)
+	Local bx#=PeekFloat(g\siteX,sa*4),bz#=PeekFloat(g\siteZ,sa*4)
+	Local dx#=PeekFloat(g\siteX,sb*4),dz#=PeekFloat(g\siteZ,sb*4)
+	;A short edge between far sites has a long thin quad, and its line would wander far out into a spike. Pull the
+	;sites towards the middle of the edge, to at most 3/4 of the edge's length: the smaller quad is inside the old one
+	Local mx#=(ax#+cx#)*0.5,mz#=(az#+cz#)*0.5
+	Local reach#=Sqr((cx#-ax#)*(cx#-ax#)+(cz#-az#)*(cz#-az#))*0.75
+	Local d#=Sqr((bx#-mx#)*(bx#-mx#)+(bz#-mz#)*(bz#-mz#))
+	If d#>reach# Then
+		bx#=mx#+(bx#-mx#)*reach#/d#
+		bz#=mz#+(bz#-mz#)*reach#/d#
+	EndIf
+	d#=Sqr((dx#-mx#)*(dx#-mx#)+(dz#-mz#)*(dz#-mz#))
+	If d#>reach# Then
+		dx#=mx#+(dx#-mx#)*reach#/d#
+		dz#=mz#+(dz#-mz#)*reach#/d#
+	EndIf
 	PokeFloat(g\pathBank,0,ax#)
 	PokeFloat(g\pathBank,4,az#)
 	g\pathCount=1
-	WorldGraphSubdivide(g,e,1,depth,roughness#,ax#,az#,PeekFloat(g\siteX,sa*4),PeekFloat(g\siteZ,sa*4),cx#,cz#,PeekFloat(g\siteX,sb*4),PeekFloat(g\siteZ,sb*4))
+	WorldGraphSubdivide(g,e,1,depth,roughness#,ax#,az#,bx#,bz#,cx#,cz#,dx#,dz#)
 	Return g\pathCount
 End Function
 
@@ -592,16 +612,15 @@ Function WorldGraphSubdivide(g.TWorldGraph,e,node,depth,roughness#,ax#,az#,bx#,b
 	EndIf
 	Local p#=0.5+(WorldHashFloat(e,node*4,g\seed)-0.5)*0.6*roughness#
 	Local q#=0.5+(WorldHashFloat(e,node*4+1,g\seed)-0.5)*0.6*roughness#
-	Local s#=1.0-(WorldHashFloat(e,node*4+2,g\seed)-0.5)*0.8*roughness#
-	Local t#=1.0-(WorldHashFloat(e,node*4+3,g\seed)-0.5)*0.8*roughness#
-	;E on A-D, F on B-C, G on A-B, I on D-C, H between E and F: the new middle of the line
+	;E on A-D, F on B-C, G on A-B, I on D-C, H between E and F: the new middle of the line. In quad coordinates A is
+	;0,0 B 0,1 C 1,1 D 1,0 and H is p,q, so the two halves A-G-H-E and H-F-C-I tile the quad without folding over
 	Local ex#=ax#+(dx#-ax#)*p#,ez#=az#+(dz#-az#)*p#
 	Local fx#=bx#+(cx#-bx#)*p#,fz#=bz#+(cz#-bz#)*p#
 	Local gx#=ax#+(bx#-ax#)*q#,gz#=az#+(bz#-az#)*q#
 	Local ix#=dx#+(cx#-dx#)*q#,iz#=dz#+(cz#-dz#)*q#
 	Local hx#=ex#+(fx#-ex#)*q#,hz#=ez#+(fz#-ez#)*q#
-	WorldGraphSubdivide(g,e,node*2,depth-1,roughness#,ax#,az#,gx#+(bx#-gx#)*(1.0-s#),gz#+(bz#-gz#)*(1.0-s#),hx#,hz#,ex#+(dx#-ex#)*(1.0-t#),ez#+(dz#-ez#)*(1.0-t#))
-	WorldGraphSubdivide(g,e,node*2+1,depth-1,roughness#,hx#,hz#,fx#+(cx#-fx#)*(1.0-s#),fz#+(cz#-fz#)*(1.0-s#),cx#,cz#,ix#+(dx#-ix#)*(1.0-t#),iz#+(dz#-iz#)*(1.0-t#))
+	WorldGraphSubdivide(g,e,node*2,depth-1,roughness#,ax#,az#,gx#,gz#,hx#,hz#,ex#,ez#)
+	WorldGraphSubdivide(g,e,node*2+1,depth-1,roughness#,hx#,hz#,fx#,fz#,cx#,cz#,ix#,iz#)
 End Function
 
 ;############################################ Checks and pictures
@@ -647,9 +666,11 @@ Function WorldGraphDump(g.TWorldGraph,wg.TWorldGen,path$,scale)
 	Next
 	;Edges
 	Local e,k,n
+	;About one segment per 4 pixels
 	Local depth=2
-	If g\spacing*scale>=16 Then depth=3
-	If g\spacing*scale>=32 Then depth=4
+	While depth<7 And (g\spacing*scale Shr depth)>4
+		depth=depth+1
+	Wend
 	For e=0 To g\edgeCount-1
 		n=WorldGraphEdgePath(g,e,depth,0.7)
 		For k=0 To n-2
