@@ -49,7 +49,7 @@ Function ConsoleDraw()
 	ElseIf key=4 Then
 		inConin$=""
 	ElseIf key=8 Then
-		If Len(inConin$)>0 Then inConin$=LSet(inConin$, Len(inConin$)-1)
+		If StringLength(inConin$)>0 Then inConin$=StringLeft(inConin$,StringLength(inConin$)-1)
 	ElseIf key=13 Then
 		ConEnter()
 	EndIf
@@ -329,10 +329,10 @@ Function ConListscripts()
 		ConAdd("Script @ 0,0 (Map Script)")
 		txt$=mapBriefing$
 		Repeat
-			x=Instr(txt$,Chr$(166))
+			x=Instr(txt$,Char(166))
 			If x<>0 Then
 				ConAdd(Left(txt$,x-1))
-				txt$=Mid(txt$,x+1)
+				txt$=Mid(txt$,x+SEPARATOR_BYTES)
 			Else
 				ConAdd(txt$)
 				Exit
@@ -345,10 +345,10 @@ Function ConListscripts()
 				ConAdd("Script @ "+tScr\parentClass+","+tScr\parentID,BMPF_YELLOW)
 				txt$=tScr\value$
 				Repeat
-					x=Instr(txt$,Chr$(166))
+					x=Instr(txt$,Char(166))
 					If x<>0 Then
 						ConAdd(Left(txt$,x-1))
-						txt$=Mid(txt$,x+1)
+						txt$=Mid(txt$,x+SEPARATOR_BYTES)
 					Else
 						ConAdd(txt$)
 						Exit
@@ -358,10 +358,10 @@ Function ConListscripts()
 				ConAdd("Script @ "+tScr\parentClass+","+tScr\parentID+" - PARENT DOES NOT EXIST! -> DELETED",BMPF_RED)
 				txt$=tScr\value$
 				Repeat
-					x=Instr(txt$,Chr$(166))
+					x=Instr(txt$,Char(166))
 					If x<>0 Then
 						ConAdd(Left(txt$,x-1))
-						txt$=Mid(txt$,x+1)
+						txt$=Mid(txt$,x+SEPARATOR_BYTES)
 					Else
 						ConAdd(txt$)
 						Exit

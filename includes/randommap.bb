@@ -32,7 +32,7 @@ Function LoadRandommap(loadid=0)
 			If stream=0 Then RuntimeError("Unable to read sys\"+file$)
 	
 			While Not Eof(stream)
-				in$=ReadTextLine(stream)
+				in$=ReadLine(stream)
 				equal=Instr(in$,"=")
 				If Left(in$,1)="#" Then equal=0
 				If equal>0 Then
@@ -159,18 +159,18 @@ Function LoadRandommap(loadid=0)
 							If readok=1 Then
 								If val$="start" Then
 									While Not Eof(stream)
-										val$=ReadTextLine(stream)
+										val$=ReadLine(stream)
 										If val$="script=end" Then
 											Exit
 										Else
-											randomScript$=randomScript$+Trim(val$)+Chr$(166)
+											randomScript$=randomScript$+Trim(val$)+Char(166)
 										EndIf
 									Wend
 								EndIf
 							Else
 								If val$="start" Then
 									While Not Eof(stream)
-										val$=ReadTextLine(stream)
+										val$=ReadLine(stream)
 										If val$="script=end" Then
 											Exit
 										EndIf

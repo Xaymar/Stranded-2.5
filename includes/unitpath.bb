@@ -147,7 +147,7 @@ Function UpUpdate()
 									;con_add("reach node "+TCinfo\id+" predist: "+Int(predist#)+" postdist: "+Int(EntityDistance(TCunit\h,TCinfo\h)))
 									eventname$=Zerofill(tcInfo\id,4)
 									SetParsecache(CLASS_UNIT,tcUnit\id,"node"+eventname$)
-									If Instr(dUnitScriptk$(tcUnit\typ),Chr$(166)+"node"+eventname$) Then
+									If Instr(dUnitScriptk$(tcUnit\typ),Char(166)+"node"+eventname$) Then
 										ParseTask(CLASS_UNIT,tcUnit\id,"node"+eventname$,"reached by unit "+tcUnit\id,dUnitScript(tcUnit\typ))
 										ParseSel(CLASS_UNIT,tcUnit\id,"node"+eventname$)
 									EndIf

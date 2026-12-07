@@ -97,7 +97,7 @@ Function TCPCallscript(server$,path$)
 		;Read Content
 		While Not Eof(tcP)
 			in$=ReadLine(tcP)
-			pvBuffer$=pvBuffer$+in$+Chr$(166)
+			pvBuffer$=pvBuffer$+in$+Char(166)
 		Wend
 		;Close Stream
 		CloseTCPStream tcP

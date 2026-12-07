@@ -130,7 +130,7 @@ Function AIAni(typ)
 			AniUnit(3,dUnitAniIdle1(tcUnit\typ,0),dUnitAniIdle1(tcUnit\typ,1))
 			;Event
 			SetParsecache(CLASS_UNIT,tcUnit\id,"ai_idle1")
-			If Instr(dUnitScriptk$(tcUnit\typ),Chr$(166)+"ai_idle1") Then
+			If Instr(dUnitScriptk$(tcUnit\typ),Char(166)+"ai_idle1") Then
 				ParseTask(CLASS_UNIT,tcUnit\id,"ai_idle1","",dUnitScript(tcUnit\typ))
 			EndIf
 		;Idle 2
@@ -139,7 +139,7 @@ Function AIAni(typ)
 			AniUnit(3,dUnitAniIdle2(tcUnit\typ,0),dUnitAniIdle2(tcUnit\typ,1))
 			;Event
 			SetParsecache(CLASS_UNIT,tcUnit\id,"ai_idle2")
-			If Instr(dUnitScriptk$(tcUnit\typ),Chr$(166)+"ai_idle2") Then
+			If Instr(dUnitScriptk$(tcUnit\typ),Char(166)+"ai_idle2") Then
 				ParseTask(CLASS_UNIT,tcUnit\id,"ai_idle2","",dUnitScript(tcUnit\typ))
 			EndIf
 		;Idle 3
@@ -148,7 +148,7 @@ Function AIAni(typ)
 			AniUnit(3,dUnitAniIdle3(tcUnit\typ,0),dUnitAniIdle3(tcUnit\typ,1))
 			;Event
 			SetParsecache(CLASS_UNIT,tcUnit\id,"ai_idle3")
-			If Instr(dUnitScriptk$(tcUnit\typ),Chr$(166)+"ai_idle3") Then
+			If Instr(dUnitScriptk$(tcUnit\typ),Char(166)+"ai_idle3") Then
 				ParseTask(CLASS_UNIT,tcUnit\id,"ai_idle3","",dUnitScript(tcUnit\typ))
 			EndIf
 		;Move
@@ -424,7 +424,7 @@ Function AICheck(attitude=0,landcheck=1,centercheck=1)
 												AIMode(AI_ATTACK)
 												;Event
 												SetParsecache(CLASS_UNIT,tcUnit\id,"ai_attack")
-												If Instr(dUnitScriptk$(tcUnit\typ),Chr$(166)+"ai_attack") Then
+												If Instr(dUnitScriptk$(tcUnit\typ),Char(166)+"ai_attack") Then
 													ParseTask(CLASS_UNIT,tcUnit\id,"ai_attack","",dUnitScript(tcUnit\typ))
 												EndIf
 												ParseSel(CLASS_UNIT,tcUnit\id,"ai_attack")

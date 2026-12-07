@@ -2321,7 +2321,7 @@ Function Interface()
 					
 					;Okay
 					If GUIIbutton(742,542,ICON_OK, sm$(5)) Then
-						cheatscript$=GUITbSavestring$(Chr$(166))
+						cheatscript$=GUITbSavestring$(Char(166))
 						ParseTask(0,0,"cheat","Cheat Script Execution",cheatscript$)
 						mMenu=0
 					EndIf

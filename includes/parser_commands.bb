@@ -201,19 +201,19 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				Select classint
 					Case CLASS_OBJECT
 						If typ<1 Or typ>cObjectCount Then ParseError("typerange",typ)
-						dObjectScript$(typ)=dObjectScript$(typ)+Chr$(166)+txt$
+						dObjectScript$(typ)=dObjectScript$(typ)+Char(166)+txt$
 						dObjectScriptk$(typ)=PreparseString$(dObjectScript$(typ))
 					Case CLASS_UNIT
 						If typ<1 Or typ>cUnitCount Then ParseError("typerange",typ)
-						dUnitScript$(typ)=dUnitScript$(typ)+Chr$(166)+txt$
+						dUnitScript$(typ)=dUnitScript$(typ)+Char(166)+txt$
 						dUnitScriptk$(typ)=PreparseString$(dUnitScript$(typ))
 					Case CLASS_ITEM
 						If typ<1 Or typ>cItemCount Then ParseError("typerange",typ)
-						dItemScript$(typ)=dItemScript$(typ)+Chr$(166)+txt$
+						dItemScript$(typ)=dItemScript$(typ)+Char(166)+txt$
 						dItemScriptk$(typ)=PreparseString$(dItemScript$(typ))
 					Case CLASS_INFO
 						If typ<1 Or typ>INFO_COUNT_MAX Then ParseError("typerange",typ)
-						dInfoScript$(typ)=dInfoScript$(typ)+Chr$(166)+txt$
+						dInfoScript$(typ)=dInfoScript$(typ)+Char(166)+txt$
 						dInfoScriptk$(typ)=PreparseString$(dInfoScript$(typ))
 					Default
 						ParseError("wrongclass",ParseGetclasstxt$(classint))
@@ -410,7 +410,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				tObject.TObject=rgnCursor\object
 				If EntityDistance(tObject\h,tempp)<range Then
 					skip=SetParsecache(CLASS_OBJECT,tObject\id,event$)
-					If Instr(dObjectScriptk$(tObject\typ),Chr$(166)+event$) Then
+					If Instr(dObjectScriptk$(tObject\typ),Char(166)+event$) Then
 						ParseTask(CLASS_OBJECT,tObject\id,event$,"",dObjectScript(tObject\typ))
 						skip=1
 					EndIf
@@ -429,7 +429,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					tUnit.TUnit=rgnCursor\unit
 					If EntityDistance(tUnit\h,tempp)<range Then
 						skip=SetParsecache(CLASS_UNIT,tUnit\id,event$)
-						If Instr(dUnitScriptk$(tUnit\typ),Chr$(166)+event$) Then
+						If Instr(dUnitScriptk$(tUnit\typ),Char(166)+event$) Then
 							ParseTask(CLASS_UNIT,tUnit\id,event$,"",dUnitScript(tUnit\typ))
 							skip=1
 						EndIf
@@ -450,7 +450,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					If tItem\parentMode=PM_OUT Then
 						If EntityDistance(tItem\h,tempp)<range Then
 							skip=SetParsecache(CLASS_ITEM,tItem\id,event$)
-							If Instr(dItemScriptk$(tItem\typ),Chr$(166)+event$) Then
+							If Instr(dItemScriptk$(tItem\typ),Char(166)+event$) Then
 								ParseTask(CLASS_ITEM,tItem\id,event$,"",dItemScript(tItem\typ))
 								skip=1
 							EndIf
@@ -471,7 +471,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					tInfo.TInfo=rgnCursor\info
 					If EntityDistance(tInfo\h,tempp)<range Then
 						skip=SetParsecache(CLASS_INFO,tInfo\id,event$)
-						If Instr(dInfoScriptk$(tInfo\typ),Chr$(166)+event$) Then
+						If Instr(dInfoScriptk$(tInfo\typ),Char(166)+event$) Then
 							ParseTask(CLASS_INFO,tInfo\id,event$,"",dInfoScript(tInfo\typ))
 							skip=1
 						EndIf
@@ -697,7 +697,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			Else
 				;Global
 				If classint=0 Then
-					;map_briefing$=map_briefing$+Chr(166)+txt$
+					;map_briefing$=map_briefing$+Char(166)+txt$
 					mapBriefing$=txt$
 					mapBriefingKey$=PreparseString$(mapBriefing$)
 				EndIf
@@ -708,7 +708,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				;	If Tx\parent_class=classint Then
 				;		If Tx\parent_id=id Then
 				;			scriptsaved=1
-				;			Tx\value$=Tx\value$+Chr(166)+txt$
+				;			Tx\value$=Tx\value$+Char(166)+txt$
 				;			Tx\key$=preparse_string$(Tx\value$)
 				;		EndIf
 				;	EndIf
@@ -766,7 +766,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				scriptsaved=0
 				;Global
 				If classint=0 Then
-					mapBriefing$=mapBriefing$+Chr(166)+txt$
+					mapBriefing$=mapBriefing$+Char(166)+txt$
 					;map_briefing$=txt$
 					mapBriefingKey$=PreparseString$(mapBriefing$)
 					scriptsaved=1
@@ -777,7 +777,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 						If tx\parentID=id Then
 							If tx\mode=0 Then
 								scriptsaved=1
-								tx\value$=tx\value$+Chr(166)+txt$
+								tx\value$=tx\value$+Char(166)+txt$
 								tx\key$=PreparseString$(tx\value$)
 								Exit
 							EndIf
@@ -2190,7 +2190,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			If pvBuffer$="" Then
 				pvBuffer$=Params()
 			Else
-				pvBuffer$=pvBuffer$+Chr$(166)+Params()
+				pvBuffer$=pvBuffer$+Char(166)+Params()
 			EndIf
 
 		;Clear - free buffer
@@ -2307,10 +2307,10 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				If txt$=0 Or txt$="" Then
 					ParseError("txtsource",source$)
 				Else
-					inMsgText$=inMsgText$+Chr$(166)+txt$
+					inMsgText$=inMsgText$+Char(166)+txt$
 				EndIf
 			Else
-				inMsgText$=inMsgText$+Chr$(166)+pvBuffer$:pvBuffer$=""	;Use Buffer as Source
+				inMsgText$=inMsgText$+Char(166)+pvBuffer$:pvBuffer$=""	;Use Buffer as Source
 			EndIf
 			
 		;Message Replace
@@ -2955,12 +2955,12 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			For tx.TX=Each TX
 				If tx\mode=2 Then 
 					If tx\key$=entry$ Then
-						c=Cinstr(tx\value$,Chr$(166))
-						Split$(tx\value$,Chr$(166),c)
+						c=Cinstr(tx\value$,Char(166))
+						Split$(tx\value$,Char(166),c)
 						splits$(entryl)=newline$
 						tx\value$=""
 						For i=0 To c
-							tx\value$=tx\value$+splits$(i)+Chr$(166)
+							tx\value$=tx\value$+splits$(i)+Char(166)
 						Next
 						Exit
 					EndIf
@@ -2991,7 +2991,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					For tx.TX=Each TX
 						If tx\mode=2 Then 
 							If tx\key$=entry$ Then
-								tx\value$=tx\value$+Chr$(166)+txt$
+								tx\value$=tx\value$+Char(166)+txt$
 								Exit
 							EndIf
 						EndIf
@@ -3001,7 +3001,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 				For tx.TX=Each TX										;Use Buffer as Source
 					If tx\mode=2 Then 
 						If tx\key$=entry$ Then
-							tx\value$=tx\value$+Chr$(166)+pvBuffer$
+							tx\value$=tx\value$+Char(166)+pvBuffer$
 							pvBuffer$=""
 							Exit
 						EndIf

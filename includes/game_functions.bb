@@ -205,7 +205,7 @@ Function GameUse(player.TPlayer)
 		For tUnit.TUnit=Each TUnit
 			If tUnit\id=player\drive Then
 				SetParsecache(CLASS_UNIT,tUnit\id,"getoff")
-				If Instr(dUnitScriptk$(tUnit\typ),Chr$(166)+"getoff") Then
+				If Instr(dUnitScriptk$(tUnit\typ),Char(166)+"getoff") Then
 					ParseTask(CLASS_UNIT,tUnit\id,"getoff","",dUnitScript(tUnit\typ))
 				EndIf
 				ParseSel(CLASS_UNIT,tUnit\id,"getoff")
@@ -265,7 +265,7 @@ Function GameUse(player.TPlayer)
 		;Event: on:collect
 		pSkipevent=0
 		SetParsecache(CLASS_ITEM,x,"collect")
-		If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"collect") Then
+		If Instr(dItemScriptk$(tcItem\typ),Char(166)+"collect") Then
 			ParseTask(CLASS_ITEM,x,"collect","",dItemScript(tcItem\typ))
 		EndIf
 		ParseSel(CLASS_ITEM,x,"collect")
@@ -318,7 +318,7 @@ Function GameUse(player.TPlayer)
 							;Event: on:collect
 							pSkipevent=0
 							SetParsecache(CLASS_ITEM,x2,"collect")
-							If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"collect") Then
+							If Instr(dItemScriptk$(tcItem\typ),Char(166)+"collect") Then
 								ParseTask(CLASS_ITEM,x2,"collect","",dItemScript(tcItem\typ))
 							EndIf
 							ParseSel(CLASS_ITEM,x2,"collect")
@@ -387,7 +387,7 @@ Function GameUseasweapon(typ,player.TPlayer=Null)
 					tcUnit\playerAmmo=0
 					GameAmmo(player\unitID)
 					;inhand Event
-					If Instr(dItemScriptk$(typ),Chr$(166)+"inhand") Then
+					If Instr(dItemScriptk$(typ),Char(166)+"inhand") Then
 						ParseTask(CLASS_ITEM,tItem\id,"inhand","",dItemScript(typ))
 					EndIf
 					Return 1
@@ -470,7 +470,7 @@ Function GameAttack1(player.TPlayer,hit)
 	If tcUnit\playerWeapon=0 Then
 		pSkipevent=0
 		SetParsecache(CLASS_UNIT,tcUnit\id,"attack1")
-		If Instr(dUnitScriptk$(tcUnit\typ),Chr$(166)+"attack1") Then
+		If Instr(dUnitScriptk$(tcUnit\typ),Char(166)+"attack1") Then
 			ParseTask(CLASS_UNIT,tcUnit\id,"attack1","",dUnitScript(tcUnit\typ))
 		EndIf
 		ParseSel(CLASS_UNIT,tcUnit\id,"attack1")
@@ -503,7 +503,7 @@ Function GameAttack1(player.TPlayer,hit)
 		pSkipevent=0
 		If GetStoredItem(tcUnit\playerWeapon,CLASS_UNIT,player\unitID) Then
 			SetParsecache(CLASS_ITEM,tcItem\id,"attack1")
-			If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"attack1") Then
+			If Instr(dItemScriptk$(tcItem\typ),Char(166)+"attack1") Then
 				ParseTask(CLASS_ITEM,tcItem\id,"attack1","",dItemScript(tcItem\typ))
 			EndIf
 			ParseSel(CLASS_ITEM,tcItem\id,"attack1")
@@ -625,7 +625,7 @@ Function GameAttack2(player.TPlayer)
 		pSkipevent=0
 		If GetStoredItem(tcUnit\playerWeapon,CLASS_UNIT,player\unitID) Then
 			SetParsecache(CLASS_ITEM,tcItem\id,"attack2")
-			If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"attack2") Then
+			If Instr(dItemScriptk$(tcItem\typ),Char(166)+"attack2") Then
 				ParseTask(CLASS_ITEM,tcItem\id,"attack2","",dItemScript(tcItem\typ))
 			EndIf
 			ParseSel(CLASS_ITEM,tcItem\id,"attack2")
@@ -835,7 +835,7 @@ Function GameDamage(entity,damage#,causer,pickcords=0,bycollisionpivot=0)
 		If causer=localPlayer\unitID Then
 			;Event: on:hit
 			SetParsecache(CLASS_ITEM,tcItem\id,"hit")
-			If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"hit") Then
+			If Instr(dItemScriptk$(tcItem\typ),Char(166)+"hit") Then
 				ParseTask(CLASS_ITEM,tcItem\id,"hit","",dItemScript(tcItem\typ))
 			EndIf
 		EndIf
@@ -850,7 +850,7 @@ Function GameDamage(entity,damage#,causer,pickcords=0,bycollisionpivot=0)
 		If causer=localPlayer\unitID Then
 			;Event: on:hit
 			SetParsecache(CLASS_UNIT,tcUnit\id,"hit")
-			If Instr(dUnitScriptk$(tcUnit\typ),Chr$(166)+"hit") Then
+			If Instr(dUnitScriptk$(tcUnit\typ),Char(166)+"hit") Then
 				ParseTask(CLASS_UNIT,tcUnit\id,"hit","",dUnitScript(tcUnit\typ))
 			EndIf
 		EndIf
@@ -865,7 +865,7 @@ Function GameDamage(entity,damage#,causer,pickcords=0,bycollisionpivot=0)
 		If causer=localPlayer\unitID Then
 			;Event: on:hit
 			SetParsecache(CLASS_OBJECT,tcObject\id,"hit")
-			If Instr(dObjectScriptk$(tcObject\typ),Chr$(166)+"hit") Then
+			If Instr(dObjectScriptk$(tcObject\typ),Char(166)+"hit") Then
 				ParseTask(CLASS_OBJECT,tcObject\id,"hit","",dObjectScript(tcObject\typ))
 			EndIf
 		EndIf
@@ -1085,7 +1085,7 @@ Function GameDig(player.TPlayer,range=100)
 		tObject.TObject=rgnCursor\object
 		If EntityDistance(tObject\h,eye)<range Then
 			skip=SetParsecache(CLASS_OBJECT,tObject\id,"dig")
-			If Instr(dObjectScriptk$(tObject\typ),Chr$(166)+"dig") Then
+			If Instr(dObjectScriptk$(tObject\typ),Char(166)+"dig") Then
 				ParseTask(CLASS_OBJECT,tObject\id,"dig","",dObjectScript(tObject\typ))
 				skip=1
 			EndIf
@@ -1100,7 +1100,7 @@ Function GameDig(player.TPlayer,range=100)
 		tUnit.TUnit=rgnCursor\unit
 		If EntityDistance(tUnit\h,eye)<range Then
 			skip=SetParsecache(CLASS_UNIT,tUnit\id,"dig")
-			If Instr(dUnitScriptk$(tUnit\typ),Chr$(166)+"dig") Then
+			If Instr(dUnitScriptk$(tUnit\typ),Char(166)+"dig") Then
 				ParseTask(CLASS_UNIT,tUnit\id,"dig","",dUnitScript(tUnit\typ))
 				skip=1
 			EndIf
@@ -1116,7 +1116,7 @@ Function GameDig(player.TPlayer,range=100)
 		If tItem\parentMode<>PM_IN Then
 			If EntityDistance(tItem\h,eye)<range Then
 				skip=SetParsecache(CLASS_ITEM,tItem\id,"dig")
-				If Instr(dItemScriptk$(tItem\typ),Chr$(166)+"dig") Then
+				If Instr(dItemScriptk$(tItem\typ),Char(166)+"dig") Then
 					ParseTask(CLASS_ITEM,tItem\id,"dig","",dItemScript(tItem\typ))
 					skip=1
 				EndIf
@@ -1184,7 +1184,7 @@ Function GameFish(player.TPlayer,range=150)
 		tObject.TObject=rgnCursor\object
 		If EntityDistance(tObject\h,eye)<range Then
 			skip=SetParsecache(CLASS_OBJECT,tObject\id,"fish")
-			If Instr(dObjectScriptk$(tObject\typ),Chr$(166)+"fish") Then
+			If Instr(dObjectScriptk$(tObject\typ),Char(166)+"fish") Then
 				ParseTask(CLASS_OBJECT,tObject\id,"fish","",dObjectScript(tObject\typ))
 				skip=1
 			EndIf
@@ -1198,7 +1198,7 @@ Function GameFish(player.TPlayer,range=150)
 		tUnit.TUnit=rgnCursor\unit
 		If EntityDistance(tUnit\h,eye)<range Then
 			skip=SetParsecache(CLASS_UNIT,tUnit\id,"fish")
-			If Instr(dUnitScriptk$(tUnit\typ),Chr$(166)+"fish") Then
+			If Instr(dUnitScriptk$(tUnit\typ),Char(166)+"fish") Then
 				ParseTask(CLASS_UNIT,tUnit\id,"fish","",dUnitScript(tUnit\typ))
 				skip=1
 			EndIf
@@ -1213,7 +1213,7 @@ Function GameFish(player.TPlayer,range=150)
 		If EntityDistance(tItem\h,eye)<range Then
 			If tItem\parentMode<>PM_IN Then
 				skip=SetParsecache(CLASS_ITEM,tItem\id,"fish")
-				If Instr(dItemScriptk$(tItem\typ),Chr$(166)+"fish") Then
+				If Instr(dItemScriptk$(tItem\typ),Char(166)+"fish") Then
 					ParseTask(CLASS_ITEM,tItem\id,"fish","",dItemScript(tItem\typ))
 					skip=1
 				EndIf
@@ -1295,7 +1295,7 @@ Function GameCatch(player.TPlayer,range#=200)
 				Case CLASS_OBJECT
 					tObject.TObject=tcObject
 					skip=SetParsecache(CLASS_OBJECT,tObject\id,"catch")
-					If Instr(dObjectScriptk$(tObject\typ),Chr$(166)+"catch") Then
+					If Instr(dObjectScriptk$(tObject\typ),Char(166)+"catch") Then
 						ParseTask(CLASS_OBJECT,tObject\id,"catch","",dObjectScript(tObject\typ))
 						skip=1
 					EndIf
@@ -1304,7 +1304,7 @@ Function GameCatch(player.TPlayer,range#=200)
 				Case CLASS_UNIT
 					tUnit.TUnit=tcUnit
 					skip=SetParsecache(CLASS_UNIT,tUnit\id,"catch")
-					If Instr(dUnitScriptk$(tUnit\typ),Chr$(166)+"catch") Then
+					If Instr(dUnitScriptk$(tUnit\typ),Char(166)+"catch") Then
 						ParseTask(CLASS_UNIT,tUnit\id,"catch","",dUnitScript(tUnit\typ))
 						skip=1
 					EndIf
@@ -1313,7 +1313,7 @@ Function GameCatch(player.TPlayer,range#=200)
 				Case CLASS_ITEM
 					tItem.TItem=tcItem
 					skip=SetParsecache(CLASS_ITEM,tItem\id,"catch")
-					If Instr(dItemScriptk$(tItem\typ),Chr$(166)+"catch") Then
+					If Instr(dItemScriptk$(tItem\typ),Char(166)+"catch") Then
 						ParseTask(CLASS_ITEM,tItem\id,"catch","",dItemScript(tItem\typ))
 						skip=1
 					EndIf
