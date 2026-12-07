@@ -69,8 +69,8 @@ Function PlayerSimMove(player.TPlayer)
 		RotateEntity h,player\cmdPitch#,player\cmdYaw#,0
 	EndIf
 	
-	;Dive: the eyes of the unit under water, air runs out
-	If EntityY(h)+dUnitEyes#(tcUnit\typ)<0. Then
+	;Dive: the eyes of the unit under the waves, air runs out
+	If EntityY(h)+dUnitEyes#(tcUnit\typ)<SeaHeight(EntityX(h),EntityZ(h)) Then
 		If player\dive=0 Then
 			PlayerSound(player,sfxStartdive)
 			player\dive=1
@@ -131,8 +131,10 @@ Function PlayerSimMove(player.TPlayer)
 	EndIf
 	
 	moved=0
+	;Height of the waves where the player is (sea_waves.bb)
+	Local sea#=SeaHeight(EntityX(tcUnit\h),EntityZ(tcUnit\h))
 	;Move Land
-	If EntityY(tcUnit\h)>0.-(dUnitColyr(tcUnit\typ)/2.) Then
+	If EntityY(tcUnit\h)>sea#-(dUnitColyr(tcUnit\typ)/2.) Then
 		player\swim=0
 		;Jumpmove
 		If (gt-tcUnit\phyJump#)<0. Then
@@ -173,7 +175,7 @@ Function PlayerSimMove(player.TPlayer)
 				If ms-player\stepMs>500 Then
 					If gt-tcUnit\phyFall<20 Then
 						;Land
-						If (EntityY(tcUnit\h)-dUnitColyr(tcUnit\typ))>0. Then
+						If (EntityY(tcUnit\h)-dUnitColyr(tcUnit\typ))>sea# Then
 							;Collision? -> Sound depending on Object\Item Material
 							If EntityCollided(tcUnit\h,WORLD_COL) Then
 								PlayerStepSound(player)
@@ -187,8 +189,8 @@ Function PlayerSimMove(player.TPlayer)
 						;Water
 						Else
 							PlayerSound(player,sfxWaterstep)
-							PAdd(EntityX(tcUnit\h),1,EntityZ(tcUnit\h),P_RWAVE,Rnd(5,10),Rnd(0.9,1.5))
-							PAdd(EntityX(tcUnit\h),1,EntityZ(tcUnit\h),P_SPLASH,Rnd(15,20),1.)
+							PAdd(EntityX(tcUnit\h),sea#+1,EntityZ(tcUnit\h),P_RWAVE,Rnd(5,10),Rnd(0.9,1.5))
+							PAdd(EntityX(tcUnit\h),sea#+1,EntityZ(tcUnit\h),P_SPLASH,Rnd(15,20),1.)
 						EndIf
 						;Reset Move Sound Timer
 						player\stepMs=ms
@@ -229,14 +231,15 @@ Function PlayerSimMove(player.TPlayer)
 			MoveEntity tcUnit\h,(speed#*f#*0.8),0,0
 			moved=1
 		EndIf
-		;Keep on Water Surface (avoids jerks)
-		If EntityY(tcUnit\h)>0.-(dUnitColyr(tcUnit\typ)/2.) Then
-			PositionEntity tcUnit\h,EntityX(tcUnit\h),-(dUnitColyr(tcUnit\typ)/2.),EntityZ(tcUnit\h)							
+		;Keep on Water Surface (avoids jerks): on the waves where the player swam to
+		sea#=SeaHeight(EntityX(tcUnit\h),EntityZ(tcUnit\h))
+		If EntityY(tcUnit\h)>sea#-(dUnitColyr(tcUnit\typ)/2.) Then
+			PositionEntity tcUnit\h,EntityX(tcUnit\h),sea#-(dUnitColyr(tcUnit\typ)/2.),EntityZ(tcUnit\h)
 		EndIf
 		;Waves
 		If inGt100Go Then
-			If EntityY(tcUnit\h)+dUnitEyes#(tcUnit\typ)>0 Then
-				PAdd(EntityX(tcUnit\h)+Rnd(-3,3),1,EntityZ(tcUnit\h)+Rnd(-3,3),P_RWAVE,Rnd(3,6),Rnd(0.3,0.7))
+			If EntityY(tcUnit\h)+dUnitEyes#(tcUnit\typ)>sea# Then
+				PAdd(EntityX(tcUnit\h)+Rnd(-3,3),sea#+1,EntityZ(tcUnit\h)+Rnd(-3,3),P_RWAVE,Rnd(3,6),Rnd(0.3,0.7))
 			EndIf					
 		EndIf
 		;Sound + Exhaust
@@ -273,7 +276,7 @@ Function PlayerSimMove(player.TPlayer)
 					tcUnit\phyJump#=gt+gameJumptime
 					;Exhaust
 					If (gt-player\lastJump)>100 Then
-						If EntityY(tcUnit\h)>0 Then
+						If EntityY(tcUnit\h)>SeaHeight(EntityX(tcUnit\h),EntityZ(tcUnit\h)) Then
 							GameExhaust(gameExhJump#(0),gameExhJump#(1),gameExhJump#(2))
 						EndIf
 						player\lastJump=gt

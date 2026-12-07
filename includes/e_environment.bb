@@ -1301,6 +1301,21 @@ Function SeaAbove(x#,z#,y#)
 	Return y#>SeaWaveHeight(seaWaves,terrain,x#,z#,gt)
 End Function
 
+;### An entity that floats (at the waves less below) or swims close below them goes up and down with the water in this
+;tick: by how much the waves rose or fell where it is since the last tick, but never out of the water. Deeper down
+;(SEA_WAVE_RIDE) or out of the water it stays where it is.
+Function SeaUnitRide(h,below#)
+	SeaWavesSync()
+	Local x#=EntityX(h), y#=EntityY(h), z#=EntityZ(h)
+	If y#+below#>SEA_LEVEL#+seaWaves\top#+0.01 Then Return
+	Local lastY#=SeaWaveHeight(seaWaves,terrain,x#,z#,gt-SEA_WAVE_LAST_TICK_MS)-below#
+	If y#>lastY#+0.01 Or y#<lastY#-SEA_WAVE_RIDE# Then Return
+	Local nowY#=SeaWaveHeight(seaWaves,terrain,x#,z#,gt)-below#
+	y#=y#+(nowY#-lastY#)
+	If y#>nowY# Then y#=nowY#
+	PositionEntity h,x#,y#,z#
+End Function
+
 ;### Height of the sea surface at x, z as it is drawn in this frame (things that only show, such as ripples)
 Function SeaHeightDrawn#(x#,z#)
 	SeaWavesSync()

@@ -1091,8 +1091,10 @@ Function UpdateUnit()
 			Select mode
 				;0 - Land/Swim
 				Case 0
+					;Ride the waves: what swims at or close below the surface goes up and down with the water (sea_waves.bb)
+					SeaUnitRide(tcUnit\h,dUnitColyr(tcUnit\typ)/2.)
 					;Land
-					If EntityY(tcUnit\h)>0.-(dUnitColyr(tcUnit\typ)/2.) Then
+					If SeaAbove(EntityX(tcUnit\h),EntityZ(tcUnit\h),EntityY(tcUnit\h)+(dUnitColyr(tcUnit\typ)/2.)) Then
 						;Jump
 						If (gt-tcUnit\phyJump#)<0. Then
 							par=tcUnit\phyJump-gt
@@ -1201,9 +1203,10 @@ Function UpdateUnit()
 					If EntityY(tcUnit\h)<(tery#+dUnitColyr(tcUnit\typ)) Then
 						PositionEntity tcUnit\h,EntityX(tcUnit\h),tery#+dUnitColyr(tcUnit\typ),EntityZ(tcUnit\h)
 					EndIf
-					;Keep under Water Surface (push down when too high)
-					If EntityY(tcUnit\h)>-10 Then
-						PositionEntity tcUnit\h,EntityX(tcUnit\h),-10,EntityZ(tcUnit\h)
+					;Keep under Water Surface (push down when too high), under the troughs of the waves
+					Local fishTop#=SeaHeight(EntityX(tcUnit\h),EntityZ(tcUnit\h))-10.
+					If EntityY(tcUnit\h)>fishTop# Then
+						PositionEntity tcUnit\h,EntityX(tcUnit\h),fishTop#,EntityZ(tcUnit\h)
 					EndIf
 				;3 - Sky
 				Case 3
