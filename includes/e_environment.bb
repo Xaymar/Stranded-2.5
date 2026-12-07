@@ -366,7 +366,7 @@ Function EEnvironmentUpdateWater(forced=0)
 	;Waves: by the wind of the weather, at the time between the ticks that this frame shows (sea_waves.bb), moving the
 	;discs of the sea around the camera (sea_surface.bb)
 	SeaWavesSync()
-	SeaWavesRenderTime(seaWaves,gt,SimClockTickFraction())
+	SeaWavesRenderTime(seaWaves,gt,SimClockAlpha())
 	SeaSurfaceUpdate(seaSurface,seaWaves,terrain,EntityX(cam,True),EntityY(cam,True),EntityZ(cam,True))
 	Local camSea#=SeaHeightAtCamera()
 

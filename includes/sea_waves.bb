@@ -281,7 +281,7 @@ Function SeaWaveHeight#(s.SeaWaves,heights.TTerrainField,x#,z#,timeMs,fracMs#=0.
 End Function
 
 
-;### Time the sea is drawn at in this frame: gt and the part of the tick that passed (SimClockTickFraction). It only
+;### Time the sea is drawn at in this frame: gt and the part of the tick that passed (SimClockAlpha). It only
 ;ever goes forward within a tick, so it holds still where gt does (editor).
 Function SeaWavesRenderTime(s.SeaWaves,timeMs,tickFraction#)
 	If timeMs<>s\renderGt Then
