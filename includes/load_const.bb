@@ -79,7 +79,7 @@ Const MENU_ED_MAP=201
 
 
 ;Interface
-Const MENU_IF_CHAR=1						;Menus with Inferface + Sidebar (Game paused)
+Const MENU_IF_CHAR=1						;Menus with Inferface + Sidebar
 Const MENU_IF_ITEMS=2
 Const MENU_IF_DIARY=3
 Const MENU_IF_LOAD_GAME=10
@@ -97,16 +97,16 @@ Const MENU_IF_DEBUG_MENU_ITEMS=41
 Const MENU_IF_DEBUG_MENU_SCRIPT=42
 Const MENU_IF_QUIT=50
 
-Const MENU_IF_CLICKSCREEN=60				;Menus with Nothing (Game paused)
+Const MENU_IF_CLICKSCREEN=60				;Menus with Nothing
 Const MENU_IF_DIALOG=61					;Script dialogs (script_dialogs.bb)
 
 
-Const MENU_IF_MOVIE=100					;Menus with Nothing (Game unpaused)
+Const MENU_IF_MOVIE=100					;Sequences and Menus with Nothing
 Const MENU_IF_CHEAT=102
 Const MENU_IF_USE=200
 
 
-Const MENU_IF_BUILDSETUP=300				;Menus with Interface only (Game unpaused)
+Const MENU_IF_BUILDSETUP=300				;Menus with Interface only
 Const MENU_IF_SELPLACE=301
 Const MENU_IF_DEBUG=302
 Const MENU_IF_CHAT=305

@@ -9,8 +9,9 @@ Function Game()
 	;Script Dialogs take over the screen (script_dialogs.bb)
 	ScriptDialogUpdateMenu()
 	
-	;Unpaused?
-	gUnpaused=(mMenu=0) Or (mMenu>=MENU_IF_MOVIE)
+	;Menus don't pause the game: the world runs on the server, which goes on like in co-op (game time, particles, waves,
+	;projectiles and weather with it). Menus only take the player's input.
+	gUnpaused=1
 	
 	;Input (once per frame; game time advances in the ticks)
 	Getinput(0)
