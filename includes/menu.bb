@@ -180,7 +180,7 @@ Function MenuSet(menu,save=1)
 			If stream=0 Then RuntimeError("Unable to read sys\credits.inf")
 			While Not Eof(stream)
 				tTbt.TTbt=New TTbt
-				tTbt\txt$=ReadLine(stream)
+				tTbt\txt$=ReadTextLine(stream)
 			Wend
 			CloseFile(stream)
 	End Select

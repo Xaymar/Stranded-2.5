@@ -32,6 +32,7 @@ Const GAME_VERSION$="1.0.0.1"
 
 ;Includes
 Include "includes\load_const.bb"			;Load Constants
+Include "includes\text.bb"				;Text Encoding: UTF-8 strings, Windows-1252 files of Stranded II, bytes
 Include "includes\terrain_field.bb"			;Terrain Heights in Chunks (no graphics, server too)
 Include "includes\load_vars.bb"				;Load Vars
 Include "includes\load_commandline.bb"		;Load Commandline

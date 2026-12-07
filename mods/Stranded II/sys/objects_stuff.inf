@@ -156,7 +156,7 @@ script=start
 	}
 script=end
 description=start
-Liefert Hanfblätter und kann angepflanzt werden. Aus den Hanfblättern können Joints gedreht werden.
+Liefert HanfblÃ¤tter und kann angepflanzt werden. Aus den HanfblÃ¤ttern kÃ¶nnen Joints gedreht werden.
 description=end
 
 ### Stump

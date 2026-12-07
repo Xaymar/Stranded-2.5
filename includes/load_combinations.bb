@@ -26,7 +26,7 @@ Function LoadCombinations()
 			If stream=0 Then RuntimeError("Unable to read sys\"+file$)
 		
 			While Not Eof(stream)
-				in$=ReadLine(stream)
+				in$=ReadTextLine(stream)
 				equal=Instr(in$,"=")
 				If Left(in$,1)="#" Then equal=0
 				If equal>0 Then
@@ -112,7 +112,7 @@ Function LoadCombinations()
 								If tCom\id=tComSerial Then
 									If tCom\mode=2 Then
 										While Not Eof(stream)
-											val$=ReadLine(stream)
+											val$=ReadTextLine(stream)
 											If val$="script=end" Then
 												Exit
 											Else
