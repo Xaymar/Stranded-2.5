@@ -1311,7 +1311,7 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			
 		;wateralpha
 		Case "wateralpha"
-			EntityAlpha envSea2,Float(Param())		;Alpha
+			EntityAlpha envSeaWater,Float(Param())	;Alpha
 			
 		;watertexture
 		Case "watertexture"

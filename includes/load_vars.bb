@@ -605,6 +605,7 @@ Global terGroundy#							;Terrain Ground Y
 ;############################################ ENVIRONMENT VARS (env_)
 
 Global envSea,envSea2,envSeascr#			;Sea Handle and Stuff
+Global envSeaWater						;Sea surface with the water texture (sea_surface.bb)
 Global envSeasinus#						;Sea Sinus
 Global envSky								;Sky Handle (mesh of skyDome)
 Global skyDome.SkyDome						;Generated sky (sky_dome.bb)

@@ -13,18 +13,16 @@
 ;Each face is drawn twice: first the sky (with its clouds) alone without the clip plane, then the world with it. The mirrored
 ;camera is below the water, so the clip plane would also cut away the sky close to the horizon (everything the camera sees
 ;at less than atan(2 * height / sky size) above it), and the far sea would reflect the clear color instead of the sky.
-;The sea itself is a disc around the camera (CreateSeaSurface) that is not fogged: the reflection camera already fogs what it
+;The sea itself is a disc around the camera (sea_surface.bb), moved by the waves, that is not fogged: the reflection camera already fogs what it
 ;reflects by the length of the reflected ray, and the sky is never fogged, so the sea reflects it up to the horizon. How much
 ;of the reflection shows grows toward the horizon like real water does (Fresnel, Schlick's approximation), per ring of vertices.
+;The waves tilt the normals of its vertices, so the reflection moves with them. It is still made for a flat sea at the
+;sea level: the waves are low against what is reflected, so the mirrored camera doesn't follow them.
 
 Const WATER_REFLECTION_FACES = 5			;-X, +Z, +X, -Z, +Y. -Y is never read while the camera is above the water.
 Const WATER_REFLECTION_RANGE# = 3000.		;Far plane of the reflection without fog, as the main camera
 Const WATER_REFLECTION_SKY# = 0.5			;Sky size in parts of the far plane (corners stay inside it)
 
-Const SEA_SURFACE_RINGS = 48				;Rings of vertices around the camera, each SEA_SURFACE_GROWTH times as far as the one before
-Const SEA_SURFACE_SEGMENTS = 64				;Vertices per ring
-Const SEA_SURFACE_FIRST# = 1.0				;Radius of the first ring
-Const SEA_SURFACE_RADIUS# = 3000.			;Radius of the last ring: the far plane of the main camera
 Const SEA_SURFACE_NEAR_ALPHA# = 0.4			;Reflection looking straight down
 Const SEA_SURFACE_FAR_ALPHA# = 0.95			;Reflection at the horizon (the water below never quite disappears)
 
@@ -52,6 +50,7 @@ Function SetupWaterReflection()
 	If size=0 Then
 		FreeWaterReflection()
 		If envSea<>0 Then HideEntity envSea
+		If seaSurface<>Null Then seaSurface\reflection=0
 		Return
 	EndIf
 
@@ -91,82 +90,42 @@ Function AttachWaterReflection()
 	If envSea=0 Then Return
 	If waterReflection=Null Then
 		HideEntity envSea
+		If seaSurface<>Null Then seaSurface\reflection=0
 		Return
 	EndIf
 	EntityTexture envSea,waterReflection\texture
 	ShowEntity envSea
+	If seaSurface<>Null Then seaSurface\reflection=envSea
 	waterReflection\seaHeight#=-1
 End Function
 
 
-;### The sea surface that shows the reflection: a disc of rings around its center, which follows the camera. The rings get
-;wider with the distance, so close to the camera there are enough vertices for the reflection, which is worked out per
-;vertex, and far away the triangles stay few. The center vertex is first, then ring after ring, starting at the angle 0.
-Function CreateSeaSurface(parent)
-	Local mesh=CreateMesh(parent)
-	Local surface=CreateSurface(mesh)
-	Local growth#=(SEA_SURFACE_RADIUS#/SEA_SURFACE_FIRST#)^(1.0/Float(SEA_SURFACE_RINGS-1))
-	Local radius#=SEA_SURFACE_FIRST#
-	Local ring, segment, angle#
-
-	AddVertex surface,0,0,0
-	For ring=0 To SEA_SURFACE_RINGS-1
-		For segment=0 To SEA_SURFACE_SEGMENTS-1
-			angle#=360.0*Float(segment)/Float(SEA_SURFACE_SEGMENTS)
-			AddVertex surface,Cos(angle#)*radius#,0,Sin(angle#)*radius#
-		Next
-		radius#=radius#*growth#
-	Next
-
-	;Triangles face up (clockwise seen from above)
-	Local inner, outer, nextSegment
-	For segment=0 To SEA_SURFACE_SEGMENTS-1
-		nextSegment=(segment+1) Mod SEA_SURFACE_SEGMENTS
-		AddTriangle surface,0,1+nextSegment,1+segment
-	Next
-	For ring=0 To SEA_SURFACE_RINGS-2
-		inner=1+(ring*SEA_SURFACE_SEGMENTS)
-		outer=inner+SEA_SURFACE_SEGMENTS
-		For segment=0 To SEA_SURFACE_SEGMENTS-1
-			nextSegment=(segment+1) Mod SEA_SURFACE_SEGMENTS
-			AddTriangle surface,inner+segment,inner+nextSegment,outer+nextSegment
-			AddTriangle surface,inner+segment,outer+nextSegment,outer+segment
-		Next
-	Next
-	UpdateNormals mesh
-
-	;Vertex colors and alpha (2), no fog (8), always blended (32)
-	EntityFX mesh,2+8+32
-	Return mesh
-End Function
-
-
-;### Keep the sea surface under the camera, and make the alpha of its rings for the height of the camera: the flatter the
-;view ray meets the water, the more of the reflection shows (Schlick: F = F0 + (1 - F0) * (1 - cos)^5).
+;### Make the alpha of the flat rings of the sea surface for the height of the camera: the flatter the view ray meets
+;the water, the more of the reflection shows (SeaSurfaceFresnel). The rings that the waves move get theirs per vertex
+;with the normal of the waves (SeaSurfaceUpdate), which also keeps the disc under the camera.
 Function UpdateSeaSurface()
 	Local level#=EntityY(envSea,True)
-	PositionEntity envSea,EntityX(cam,True),level#,EntityZ(cam,True),True
-
 	Local height#=EntityY(cam,True)-level#
 	If height#<0.1 Then height#=0.1
 	If Abs(height#-waterReflection\seaHeight#)<0.05*height# Then Return
 	waterReflection\seaHeight#=height#
 
 	Local surface=GetSurface(envSea,1)
-	Local growth#=(SEA_SURFACE_RADIUS#/SEA_SURFACE_FIRST#)^(1.0/Float(SEA_SURFACE_RINGS-1))
+	Local rings=seaSurface\rings, segments=seaSurface\segments
+	Local growth#=seaSurface\growth#
 	Local radius#=0
-	Local ring, segment, vertex, grazing#, alpha#
-	For ring=-1 To SEA_SURFACE_RINGS-1
-		grazing#=1.0-(height#/Sqr((height#*height#)+(radius#*radius#)))
-		alpha#=SEA_SURFACE_NEAR_ALPHA#+((SEA_SURFACE_FAR_ALPHA#-SEA_SURFACE_NEAR_ALPHA#)*(grazing#^5))
+	Local ring, segment, vertex, alpha#
+	For ring=-1 To rings-1
 		If ring<0 Then
-			VertexColor surface,0,255,255,255,alpha#
 			radius#=SEA_SURFACE_FIRST#
 		Else
-			vertex=1+(ring*SEA_SURFACE_SEGMENTS)
-			For segment=0 To SEA_SURFACE_SEGMENTS-1
-				VertexColor surface,vertex+segment,255,255,255,alpha#
-			Next
+			If ring>=seaSurface\dynamicRings Then
+				alpha#=SeaSurfaceFresnel(height#/Sqr((height#*height#)+(radius#*radius#)))
+				vertex=1+(ring*segments)
+				For segment=0 To segments-1
+					VertexColor surface,vertex+segment,255,255,255,alpha#
+				Next
+			EndIf
 			radius#=radius#*growth#
 		EndIf
 	Next
@@ -212,6 +171,7 @@ Function UpdateWaterReflection(forced=0)
 	HideEntity cam
 	HideEntity envSea
 	HideEntity envSea2
+	If envSeaWater<>0 Then HideEntity envSeaWater
 
 	Local face
 	For face=0 To WATER_REFLECTION_FACES-1
@@ -229,6 +189,7 @@ Function UpdateWaterReflection(forced=0)
 	ShowEntity cam
 	ShowEntity envSea
 	ShowEntity envSea2
+	If envSeaWater<>0 Then ShowEntity envSeaWater
 	PositionEntity envSky,EntityX(cam,True),EntityY(cam,True),EntityZ(cam,True)
 	ScaleEntity envSky,1,1,1
 End Function

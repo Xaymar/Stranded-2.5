@@ -15,20 +15,25 @@ Const FOG_MODE_RAY=2
 ;- Light
 Function EEnvironment(update=1)
 
-	;Sea 1
+	;Waves (sea_waves.bb) and the discs they move (sea_surface.bb)
+	If seaWaves=Null Then seaWaves=SeaWavesCreate()
+	If seaSurface=Null Then seaSurface=SeaSurfaceCreate()
+	;Sea 1: the reflection
 	If envSea<>0 Then FreeEntity envSea
-	envSea=CreateSeaSurface(sceneRoot)	;Disc around the camera, alpha and no fog (water_reflection.bb)
-	EntityColor envSea,255,255,255	;The reflection is not tinted: the water color comes from env_sea2
+	envSea=CreateSeaSurface(seaSurface,sceneRoot)	;Disc around the camera, moved by the waves
+	EntityFX envSea,2+8+32				;Vertex alpha (Fresnel, water_reflection.bb), no fog, always blended
+	EntityColor envSea,255,255,255		;The reflection is not tinted: the water color comes from the water below
 	EntityDepthFade envSea,DEPTH_FADE_SEA	;Soft shore line (transparency.bb)
-	PositionEntity envSea,0,1,0
+	PositionEntity envSea,0,SEA_LEVEL#+SEA_SURFACE_REFLECTION_LIFT#,0
 	AttachWaterReflection()				;Cube map reflection (water_reflection.bb)
-	;Sea 2
+	;Sea 2: the flat plane at the sea level, which picks hit; not drawn
 	If envSea2<>0 Then FreeEntity envSea2
 	envSea2=CreatePlane(1,sceneRoot)
-	EntityTexture envSea2,gfxWater
-	;ScaleTexture gfx_water,0.001,0.001
-	ScaleTexture gfxWater,200,200
+	EntityAlpha envSea2,0
 	RotateEntity envSea2,0,0,0
+	;The water: the same waves with the water texture
+	If envSeaWater<>0 Then FreeEntity envSeaWater
+	envSeaWater=CreateSeaWater(seaSurface,sceneRoot,gfxWater)
 	
 	;Sky
 	ESkyCreate()
@@ -350,9 +355,16 @@ End Function
 
 ;### Update Water
 Function EEnvironmentUpdateWater(forced=0)
-	;Scroll Water Textures
+	;Waves: by the wind of the weather, at the time between the ticks that this frame shows (sea_waves.bb), moving the
+	;discs of the sea around the camera (sea_surface.bb)
+	SeaWavesSync()
+	SeaWavesRenderTime(seaWaves,gt,SimClockTickFraction())
+	SeaSurfaceUpdate(seaSurface,seaWaves,terrain,EntityX(cam,True),EntityY(cam,True),EntityZ(cam,True))
+	Local camSea#=SeaHeightAtCamera()
+
+	;Scroll Water Textures (the texture stays in place in the world while the disc moves with the camera)
 	envSeascr#=(envSeascr#+0.0003*f#) Mod 128
-	PositionTexture gfxWater,envSeascr#,envSeascr#
+	SeaSurfaceTexture(gfxWater,EntityX(cam,True),EntityZ(cam,True),envSeascr#)
 	
 	;Water Sinus
 	envSeasinus#=(envSeasinus#+2.*f#) Mod 360
@@ -392,10 +404,11 @@ Function EEnvironmentUpdateWater(forced=0)
 	UISetBuffer BackBuffer()
 	
 	;Over Water
-	If EntityY(cam)>0 Then
+	If EntityY(cam)>camSea# Then
 		
 		;Surface + Sky
 		RotateEntity envSea2,0,0,0
+		EntityFX envSeaWater,2
 		EntityFX envSky,SKY_DOME_FX
 		SkyCloudsFog(skyClouds,0)
 		
@@ -464,8 +477,9 @@ Function EEnvironmentUpdateWater(forced=0)
 	;Under Water
 	Else
 		
-		;Surface + Sky
+		;Surface + Sky: the water is seen from below
 		RotateEntity envSea2,0,0,-180
+		EntityFX envSeaWater,2+16
 		EntityFX envSky,SKY_DOME_FX-8	;Fogged under water
 		SkyCloudsFog(skyClouds,1)
 		
@@ -503,12 +517,12 @@ Function EEnvironmentUpdateWater(forced=0)
 	
 	EndIf
 	
-	;Cam Pos
-	If Abs(EntityY(cam))<1.3 Then
-		If EntityY(cam)>0. Then
-			PositionEntity cam,EntityX(cam),1.3,EntityZ(cam)
+	;Cam Pos: not right in the water surface
+	If Abs(EntityY(cam)-camSea#)<1.3 Then
+		If EntityY(cam)>camSea# Then
+			PositionEntity cam,EntityX(cam),camSea#+1.3,EntityZ(cam)
 		Else
-			PositionEntity cam,EntityX(cam),-1.3,EntityZ(cam)
+			PositionEntity cam,EntityX(cam),camSea#-1.3,EntityZ(cam)
 		EndIf
 	EndIf
 End Function
