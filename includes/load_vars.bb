@@ -57,6 +57,9 @@ Global setDebug							;Debug Mode
 Global setServer=0						;-server: run as the server of a session (server_main.bb)
 Global unitsFollowServer=0				;This frame units follow the server (server_mirror.bb): their AI doesn't run in the game
 Global setServerListenPort=0					;-port: UDP port of the server, 0 lets the system pick one
+Global setJoinAddress$=""						;-join address:port token: join the server of another game (server_process.bb)
+Global setJoinPort
+Global setJoinToken$
 Global setWorldGen=0						;-worldgen: generate a world headless and end (worldgen_main.bb)
 Global setWorldGenSeed=0					;Its seed, 0 picks one
 Global setWorldGenSize=256				;Its size in terrain cells
@@ -304,7 +307,6 @@ Global inConscroll							;Console Scroll
 
 Global inMxsmooth#,inMysmooth#			;Smooth Movement
 
-Dim inQuickslot(9)							;Item Quickslots
 
 Global inFocus								;Focus Type (0=Off)
 Global inFoX,inFoY						;Focus Position
@@ -686,6 +688,7 @@ Type TPlayer
 	Field procChild							;Process Child (the object of a build place)
 	Field procTime							;Custom process (process script command): how long it takes
 	Field procEvent$						;Custom process: event when it's done
+	Field quickslot[9]						;Item types in the quickslots 1-9 (0 unused), what the weapon keys select
 	Field sleeping							;Went to sleep, waits for the other players (game_functions.bb)
 	Field netInput.TPlayerNetInput			;Server: commands that came over its connection (player_net.bb), Null when none
 End Type

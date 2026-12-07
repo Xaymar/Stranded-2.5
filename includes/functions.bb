@@ -595,7 +595,7 @@ Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otL
 			tXc.TXc=New TXc
 			tXc\typ=i
 			tXc\mode=8
-			tXc\value$=inQuickslot(i)
+			tXc\value$=localPlayer\quickslot[i]
 		Next
 		;Weapon and Ammo
 		If Handle(localPlayer\unit) Then

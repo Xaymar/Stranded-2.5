@@ -107,7 +107,7 @@ Function LoadMap(path$,pw$)
 		
 	;Interface
 	For i=0 To 9
-		inQuickslot(i)=ReadString(stream)				;Quickslot
+		localPlayer\quickslot[i]=ReadString(stream)				;Quickslot
 	Next
 	
 	;Debug
@@ -502,7 +502,7 @@ Function LoadMap(path$,pw$)
 		;8 Player Quickslot/Weapon/Ammo
 		ElseIf tXc\mode=8 Then
 			If tXc\typ<10 Then
-				inQuickslot(tXc\typ)=Int(tXc\value$)
+				localPlayer\quickslot[tXc\typ]=Int(tXc\value$)
 			ElseIf tXc\typ=10 Then
 				localPlayer\unit\playerWeapon=Int(tXc\value$)
 			ElseIf tXc\typ=11 Then

@@ -237,6 +237,9 @@ MenuStart()
 Global serverRootDir$=""
 If setInbb Then serverRootDir$=setRootDir$
 
+;-join: the server of another game, instead of a game of our own
+If setJoinAddress$<>"" Then ServerJoin(serverProcess,setJoinAddress$,setJoinPort,setJoinToken$,setName$)
+
 While Not mPerformquit
 	
 	
