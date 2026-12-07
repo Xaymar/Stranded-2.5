@@ -37,6 +37,8 @@
 ;seqevent and seqscript: those run there when their time comes (SeqServerUpdate), the game drops them. Skipping a
 ;sequence goes to the server as PLAYER_REQ_SEQSKIP.
 ;Text that msgbox and msg_extend take from the buffer (add) goes ahead as SCRIPT_SHOW_BUFFER.
+;Map loads (loadmap) go to the game that started the server, which loads the map and sends the server the new world
+;(GameRunSaveRequests, game.bb). The server never loads a map for a script itself.
 
 Const PLAYER_MSG_SCRIPT=18
 
@@ -57,6 +59,7 @@ Const SCRIPT_SHOW_BUFFER$="@buffer"
 
 Const SCRIPT_SHOW_PLAYER=1				;ScriptShowSharedCommand: to the game of the script's player
 Const SCRIPT_SHOW_EVERYONE=2			;to every game
+Const SCRIPT_SHOW_HOST_SLOT=0			;Slot of the game that started the server (player_net.bb)
 Const SCRIPT_SHOW_CLICKSCREEN$="@cscr"
 Const SCRIPT_SHOW_PLACE$="@selectplace"
 Const SCRIPT_SHOW_LOCK$="@cracklock"
@@ -116,6 +119,8 @@ Function ScriptShowCommand(command$)
 			Return True
 		Case "seqstart","seqtimemode","seqend","seqmsg","seqmsgclear","seqsound","seqbar","hidbar","showbar","seqflash","seqfade","seqcls","seqimage","seqimagetext","seqevent","seqscript","seqhideplayer","setcam","sc","movecam","mc","campath","timedcampath","cammode","camfollow"
 			Return True
+		Case "loadmap"
+			Return True
 	End Select
 	Return False
 End Function
@@ -156,6 +161,13 @@ Function ScriptShowTake(internal)
 	If setServer Then
 		;Dialogs, buttons and dialogues run on the server (and send what the game shows)
 		If ScriptShowServerCommand(pCom$) Then Return 0
+		;Map loads go to the game that started the server, whoever ran the script
+		If ScriptShowHostCommand(pCom$) Then
+			Local mapLoad.TScriptShow=ScriptShowQueue(pCom$)
+			mapLoad\slot=SCRIPT_SHOW_HOST_SLOT
+			mapLoad\params$=ScriptShowParams()
+			Return 1
+		EndIf
 		;Clickable parts of a clickscreen keep their script here
 		Local eventAt=ScriptShowClickscreenEvent(pCom$)
 		If eventAt>0 Then
@@ -395,6 +407,11 @@ Function ScriptShowServerCommand(command$)
 			Return True
 	End Select
 	Return False
+End Function
+
+;The command goes to the game that started the server (slot SCRIPT_SHOW_HOST_SLOT) and runs there only
+Function ScriptShowHostCommand(command$)
+	Return command$="loadmap"
 End Function
 
 ;Server: a command for the player the script means (every player when no player set it off), sent after the tick
