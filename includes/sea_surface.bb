@@ -23,8 +23,8 @@
 ;A wave needs a few vertices along its length, or it flickers between them. So each band of waves fades out with the
 ;distance from the camera where the cells can get too wide for it: the ripples close to the camera, the swell much
 ;farther. The fade goes by the distance alone (not by the level), so it is smooth and the same on both sides of the edge
-;between two levels. The tilt of the normals reaches twice as far as the shape, so the reflection stays rough beyond
-;where the vertices can still show the waves.
+;between two levels. The normals fade with the shape, so the shading always matches
+;the waves that are drawn.
 
 Const SEA_SURFACE_LEVELS = 6				;Levels: the last one reaches 2^(levels-1) * LEVEL_CELLS * FINEST / 2 from the camera
 Const SEA_SURFACE_LEVEL_CELLS = 48			;Cells per side of a level (4 blocks)
@@ -34,14 +34,16 @@ Const SEA_SURFACE_DISTANCE_CELLS# = 11.		;A level lies at least this many of its
 										;12 of them around a point at most one cell away), so cells there are at most distance / 11
 Const SEA_SURFACE_LOD_FULL# = 0.25			;A band has its full height up to vertices this far apart, in parts of its length...
 Const SEA_SURFACE_LOD_NONE# = 0.5			;...and is gone from this far apart
-Const SEA_SURFACE_TILT_FULL# = 0.5			;The same for how much a band tilts the normals
-Const SEA_SURFACE_TILT_NONE# = 1.0
+Const SEA_SURFACE_TILT_FULL# = 0.25		;The same for how much a band tilts the normals: with the shape, so the shading always
+Const SEA_SURFACE_TILT_NONE# = 0.5			;matches the waves that are there
 Const SEA_SURFACE_RADIUS# = 3000.			;The sea ends in a circle this far from the camera (the far plane of the main camera)
 Const SEA_SURFACE_TILE# = 200.				;Units per repeat of the water texture
 Const SEA_SURFACE_REFLECTION_LIFT# = 0.5	;The reflection is this much over the water
 Const SEA_SURFACE_WATER_COLOR = 225			;Color of the water texture on calm water (vertex color, 255 = as it is)
 Const SEA_SURFACE_CREST_LIGHT# = 0.12		;Crests this much lighter and troughs this much darker
 Const SEA_SURFACE_FACING_DARK# = 1.2		;Slopes that face the camera darker by this much of their slope
+Const SEA_SURFACE_SHADE_FULL# = 100.		;The crest and slope shading is full up to this far from the camera...
+Const SEA_SURFACE_SHADE_NONE# = 300.		;...and gone from here on (it showed the vertices of the coarse levels)
 Const SEA_SURFACE_SHADE_MIN# = 0.8			;The shading never makes the water darker than this (steep storm slopes went near black)
 
 ;One block of a level: a mesh for the water and one for the reflection
@@ -418,7 +420,8 @@ Function SeaSurfaceBlockUpdate(s.SeaSurface,b.SeaBlock,waves.SeaWaves,heights.TT
 				;The texture stays on the place in the world that the vertex belongs to
 				VertexTexCoords waterSurface,v,s\restX#[v],-s\restZ#[v]
 				;Lighter crests, darker troughs and slopes that face the camera (the part of the slope towards it)
-				shade#=1.+(SEA_SURFACE_CREST_LIGHT#*s\vy#[v]/top#)+(SEA_SURFACE_FACING_DARK#*((s\nx#[v]*viewX#)+(s\nz#[v]*viewZ#))/viewLength#)
+				shade#=(SEA_SURFACE_CREST_LIGHT#*s\vy#[v]/top#)+(SEA_SURFACE_FACING_DARK#*((s\nx#[v]*viewX#)+(s\nz#[v]*viewZ#))/viewLength#)
+				shade#=1.+(shade#*SeaSurfaceFade(viewLength#,SEA_SURFACE_SHADE_FULL#,SEA_SURFACE_SHADE_NONE#))
 				If shade#<SEA_SURFACE_SHADE_MIN# Then shade#=SEA_SURFACE_SHADE_MIN#
 				color=Int(Float(SEA_SURFACE_WATER_COLOR)*shade#)
 				If color>255 Then color=255
