@@ -674,8 +674,8 @@ Function UIText(x,y,txt$,centerX=0,centerY=0)
 	Local font.UIFont=UIFontOf()
 	Local i,c,width
 	If centerX Then
-		For i=1 To Len(txt$)
-			width=width+font\width[Cp1252Byte(Asc(Mid(txt$,i,1)))]
+		For i=1 To StringLength(txt$)
+			width=width+font\width[Cp1252Byte(CodePoint(StringMid(txt$,i,1)))]
 		Next
 		x=x-width/2
 	EndIf
@@ -684,8 +684,8 @@ Function UIText(x,y,txt$,centerX=0,centerY=0)
 	Local argb=$FF000000 Or (uiColorR Shl 16) Or (uiColorG Shl 8) Or uiColorB
 	Local left#=Float(x+uiActiveX),top#=Float(y+uiActiveY),bottom#=top+Float(font\cellH)
 	Local u#,v#,w
-	For i=1 To Len(txt$)
-		c=Cp1252Byte(Asc(Mid(txt$,i,1)))
+	For i=1 To StringLength(txt$)
+		c=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
 		w=font\width[c]
 		If c>32 And w>0 Then
 			u#=Float((c Mod 16)*font\cellW)
@@ -704,7 +704,7 @@ Function UIFontOf.UIFont()
 	font=New UIFont
 	Local c
 	For c=0 To 255
-		font\width[c]=StringWidth(Chr(Cp1252CodePoint(c)))
+		font\width[c]=StringWidth(Char(Cp1252CodePoint(c)))
 		If font\width[c]>font\cellW Then font\cellW=font\width[c]
 	Next
 	font\cellH=FontHeight()
@@ -717,7 +717,7 @@ Function UIFontOf.UIFont()
 	Cls
 	Color 255,255,255
 	For c=33 To 255
-		Text (c Mod 16)*font\cellW,(c/16)*font\cellH,Chr(Cp1252CodePoint(c))
+		Text (c Mod 16)*font\cellW,(c/16)*font\cellH,Char(Cp1252CodePoint(c))
 	Next
 	SetBuffer buffer
 	Color uiColorR,uiColorG,uiColorB

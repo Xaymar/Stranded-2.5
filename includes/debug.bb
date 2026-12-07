@@ -296,10 +296,10 @@ Function Dbugcmdchilds(class,id)
 				If tx\parentID=id Then
 					txt$=tx\value$
 					Repeat
-						x=Instr(txt$,Chr$(166))
+						x=Instr(txt$,Char(166))
 						If x<>0 Then
 							ConAdd(Left(txt$,x-1))
-							txt$=Mid(txt$,x+1)
+							txt$=Mid(txt$,x+SEPARATOR_BYTES)
 						Else
 							ConAdd(txt$)
 							Exit

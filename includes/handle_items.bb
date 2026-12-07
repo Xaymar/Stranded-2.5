@@ -76,7 +76,7 @@ Function SetItem(id=-1,typ,x#=0,y#=0,z#=0,count=1,silent=0)
 	If silent=0 Then
 		If tmpLoading=0 Then
 			SetParsecache(CLASS_ITEM,tItem\id,"create")
-			If Instr(dItemScriptk$(tItem\typ),Chr$(166)+"create") Then
+			If Instr(dItemScriptk$(tItem\typ),Char(166)+"create") Then
 				ParseTask(CLASS_ITEM,tItem\id,"create","",dItemScript(tItem\typ))
 			EndIf
 		EndIf
@@ -565,7 +565,7 @@ Function ExchangeItem(class,id,count)
 		If tcItem\parentID=localPlayer\unitID Then
 			;Drop Event!
 			If SetParsecache(CLASS_ITEM,tcItem\id,"drop") Then Parse()
-			If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"drop") Then
+			If Instr(dItemScriptk$(tcItem\typ),Char(166)+"drop") Then
 				ParseEnv(CLASS_ITEM,tcItem\id,"drop")
 				LoadstringParsecache(dItemScript(tcItem\typ))
 				Parse()
@@ -649,7 +649,7 @@ Function UseItem(id)
 			;Event: on:use
 			pSkipevent=0
 			SetParsecache(CLASS_ITEM,tItem\id,"use")
-			If Instr(dItemScriptk$(tItem\typ),Chr$(166)+"use") Then
+			If Instr(dItemScriptk$(tItem\typ),Char(166)+"use") Then
 				ParseTask(CLASS_ITEM,tItem\id,"use","",dItemScript(tItem\typ))
 				tasks=ParseSel(CLASS_ITEM,tItem\id,"use")
 				If tasks>0 Then action=1
@@ -696,7 +696,7 @@ Function EatItem(id)
 			
 			;Event: on:eat
 			SetParsecache(CLASS_ITEM,tItem\id,"eat")
-			If Instr(dItemScriptk$(tItem\typ),Chr$(166)+"eat") Then
+			If Instr(dItemScriptk$(tItem\typ),Char(166)+"eat") Then
 				ParseTask(CLASS_ITEM,tItem\id,"eat","",dItemScript(tItem\typ))
 				action=ParseSel(CLASS_ITEM,tItem\id,"eat")
 			EndIf
@@ -834,7 +834,7 @@ Function DamageItem(damage#,kill=0,pickcords=0)
 				;Event: on:use
 				pSkipevent=0
 				SetParsecache(CLASS_ITEM,tcItem\id,"separate")
-				If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"separate") Then
+				If Instr(dItemScriptk$(tcItem\typ),Char(166)+"separate") Then
 					ParseTask(CLASS_ITEM,tcItem\id,"separate","",dItemScript(tcItem\typ))
 					ParseSel(CLASS_ITEM,tcItem\id,"separate")
 				EndIf
@@ -862,7 +862,7 @@ Function DamageItem(damage#,kill=0,pickcords=0)
 		;Event: on:kill
 		tKill.TItem=tcItem
 		SetParsecache(CLASS_ITEM,tcItem\id,"kill")
-		If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"kill") Then
+		If Instr(dItemScriptk$(tcItem\typ),Char(166)+"kill") Then
 			ParseTask(CLASS_ITEM,tcItem\id,"kill","",dItemScript(tcItem\typ))
 			;parse_sel(Cclass_item,TCitem\id,"kill")
 		EndIf

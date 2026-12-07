@@ -82,7 +82,7 @@ Function LoadItems()
 			stream=ReadFile("sys\"+file$)
 			If stream=0 Then RuntimeError("Unable to read sys\"+file$)
 			While Not Eof(stream)
-				in$=ReadTextLine(stream)
+				in$=ReadLine(stream)
 				equal=Instr(in$,"=")
 				If Left(in$,1)="#" Then equal=0
 				If equal>0 Then
@@ -187,11 +187,11 @@ Function LoadItems()
 						Case "script"
 							If val$="start" Then
 								While Not Eof(stream)
-									val$=ReadTextLine(stream)
+									val$=ReadLine(stream)
 									If val$="script=end" Then
 										Exit
 									Else
-										dItemScript$(i)=dItemScript$(i)+Trim(val$)+Chr$(166)
+										dItemScript$(i)=dItemScript$(i)+Trim(val$)+Char(166)
 									EndIf
 								Wend
 								dItemScripto$(i)=dItemScript$(i)
@@ -205,11 +205,11 @@ Function LoadItems()
 						Case "description"
 							If val$="start" Then
 								While Not Eof(stream)
-									val$=ReadTextLine(stream)
+									val$=ReadLine(stream)
 									If val$="description=end" Then
 										Exit
 									Else
-										dItemDescr$(i)=dItemDescr$(i)+Trim(val$)+Chr$(166)
+										dItemDescr$(i)=dItemDescr$(i)+Trim(val$)+Char(166)
 									EndIf
 								Wend
 							EndIf

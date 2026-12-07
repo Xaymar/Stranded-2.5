@@ -61,12 +61,12 @@ End Function
 Function UDPWTiny(value$)
 	tUDPMsg.TUDPMsg=Last TUDPMsg
 	size=BankSize(tUDPMsg\db)
-	l=ByteLen(value$)
+	l=Len(value$)
 	If l>255 Then l=255
 	ResizeBank tUDPMsg\db,size+UDP_SIZE_TINY+l
 	PokeByte tUDPMsg\db,size,l
 	For i=1 To l
-		PokeByte tUDPMsg\db,size+i,ByteAsc(value$,i)
+		PokeByte tUDPMsg\db,size+i,Asc(Mid(value$,i,1))
 	Next
 End Function
 
@@ -74,12 +74,12 @@ End Function
 Function UDPWTxt(value$)
 	tUDPMsg.TUDPMsg=Last TUDPMsg
 	size=BankSize(tUDPMsg\db)
-	l=ByteLen(value$)
+	l=Len(value$)
 	If l>65535 Then l=65535
 	ResizeBank tUDPMsg\db,size+UDP_SIZE_TXT+l
 	PokeShort tUDPMsg\db,size,l
 	For i=1 To l
-		PokeByte tUDPMsg\db,size+i+1,ByteAsc(value$,i)
+		PokeByte tUDPMsg\db,size+i+1,Asc(Mid(value$,i,1))
 	Next
 End Function
 
@@ -136,7 +136,7 @@ Function UDPRTiny$()
 	value$=""
 	For i=1 To l
 		byte=PeekByte(udpIndb,udpIndbp+i)
-		value$=value$+ByteChr$(byte)
+		value$=value$+Chr(byte)
 	Next
 	udpIndbp=udpIndbp+UDP_SIZE_TINY+l
 	Return value$
@@ -148,7 +148,7 @@ Function UDPRTxt$()
 	value$=""
 	For i=1 To l
 		byte=PeekByte(udpIndb,udpIndbp+i+1)
-		value$=value$+ByteChr$(byte)
+		value$=value$+Chr(byte)
 	Next
 	udpIndbp=udpIndbp+UDP_SIZE_TXT+l
 	Return value$

@@ -66,7 +66,7 @@ Function LoadMap(path$,pw$)
 
 	;Password Header
 	Local pwkey=ReadByte(stream)				;Code Key
-	Local readpw$=ReadLine(stream)				;Password
+	Local readpw$=ReadRawLine$(stream)				;Password
 	;Check Password (Editor only)
 	If mSection=SECTION_EDITOR Then			
 		If TextFromCp1252$(Code(readpw$,pwkey,1))<>pw$ Then
@@ -90,11 +90,11 @@ Function LoadMap(path$,pw$)
 	mapHour=ReadByte(stream)							;Map Time Hour
 	mapMinute=ReadByte(stream)							;Map Time Minute
 	mapFreezetime=ReadByte(stream)						;Map Time frozen?
-	mapSkybox$=ReadTextString(stream)					;Map Skybox
+	mapSkybox$=ReadString(stream)						;Map Skybox
 	mapMultiplayer=ReadByte(stream)					;Map Multiplayer
 	mapClimate=ReadByte(stream)						;Map Climate
-	mapMusic$=ReadTextString(stream)					;Map Music
-	mapBriefing$=ReadTextString(stream)				;Map Briefing (Global Map Script)
+	mapMusic$=ReadString(stream)						;Map Music
+	mapBriefing$=ReadString(stream)					;Map Briefing (Global Map Script)
 	mapFog(0)=ReadByte(stream)							;Map Fog R
 	mapFog(1)=ReadByte(stream)							;Map Fog G
 	mapFog(2)=ReadByte(stream)							;Map Fog B
@@ -107,7 +107,7 @@ Function LoadMap(path$,pw$)
 		
 	;Interface
 	For i=0 To 9
-		inQuickslot(i)=ReadTextString(stream)			;Quickslot
+		localPlayer\quickslot[i]=ReadString(stream)				;Quickslot
 	Next
 	
 	;Debug
@@ -308,7 +308,7 @@ Function LoadMap(path$,pw$)
 		pitch#=ReadFloat(stream)										;Pitch
 		yaw#=ReadFloat(stream)											;Yaw
 		RotateEntity tcInfo\h,pitch#,yaw#,0								;ROTATE
-		tcInfo\vars$=ReadTextString(stream)								;Vars
+		tcInfo\vars$=ReadString(stream)									;Vars
 		InfoStv()														;String to Vars
 		Select typ
 			Case 5 InfoSetupsprite(tcInfo)
@@ -335,7 +335,7 @@ Function LoadMap(path$,pw$)
 			tcState\fz#=ReadFloat(stream)								;FZ
 			tcState\value=ReadInt(stream)								;Value
 			tcState\valueF#=ReadFloat(stream)							;Value Float
-			tcState\valueS$=ReadTextString(stream)						;Value String
+			tcState\valueS$=ReadString(stream)							;Value String
 			LookState()
 		Else
 			ReadFloat(stream):ReadFloat(stream):ReadFloat(stream)
@@ -356,9 +356,9 @@ Function LoadMap(path$,pw$)
 		tx\parentClass=ReadByte(stream)								;Parent Class
 		tx\parentID=ReadInt(stream)									;Parent ID
 		tx\mode=ReadInt(stream)											;Mode
-		tx\key$=ReadTextString(stream)									;Key
-		tx\value$=ReadTextString(stream)								;Value
-		tx\stuff$=ReadTextString(stream)								;Stuff
+		tx\key$=ReadString(stream)										;Key
+		tx\value$=ReadString(stream)									;Value
+		tx\stuff$=ReadString(stream)									;Stuff
 	Next
 	LoadMapExtensions()
 	;Debug
@@ -443,7 +443,7 @@ Function LoadMap(path$,pw$)
 				Delete tAt
 			Next
 			While Not Eof(stream)
-				atfile$=TextFromCp1252$(Strinv$(ReadLine(stream)))
+				atfile$=TextFromCp1252$(Strinv$(ReadRawLine$(stream)))
 				atsize=ReadInt(stream)
 				tAt.TAt=New TAt
 				tAt\path$=atfile$
@@ -502,7 +502,7 @@ Function LoadMap(path$,pw$)
 		;8 Player Quickslot/Weapon/Ammo
 		ElseIf tXc\mode=8 Then
 			If tXc\typ<10 Then
-				inQuickslot(tXc\typ)=Int(tXc\value$)
+				localPlayer\quickslot[tXc\typ]=Int(tXc\value$)
 			ElseIf tXc\typ=10 Then
 				localPlayer\unit\playerWeapon=Int(tXc\value$)
 			ElseIf tXc\typ=11 Then
@@ -512,7 +512,7 @@ Function LoadMap(path$,pw$)
 		ElseIf tXc\mode=9 Then
 			SetState(tXc\typ,tXc\parentClass,tXc\parentID)
 			If GetState(tXc\typ,tXc\parentClass,tXc\parentID)
-				Split$(tXc\stuff$,Chr$(191),15)
+				Split$(tXc\stuff$,Char(191),15)
 				tcState\x#=Float(splits(0))
 				tcState\y#=Float(splits(1))
 				tcState\z#=Float(splits(2))
@@ -890,7 +890,7 @@ Function LoadRecent(add$="")
 		EndIf
 		;Read
 		While Not Eof(file)
-			in$=ReadTextLine(file)
+			in$=ReadLine(file)
 			If in$<>"" Then
 				If in$<>add$ Then
 					tRecent.TRecent=New TRecent

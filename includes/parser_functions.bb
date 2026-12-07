@@ -25,12 +25,13 @@ End Function
 
 
 ;### String to Parse Cache
-Function LoadstringParsecache(txt$,sep$=Chr$(166),clear=1)
+Function LoadstringParsecache(txt$,sep$="",clear=1)
 	If clear Then
 		ClearParsecache()
 		pEnvScript$=txt$				;For the event of a script dialog (script_dialogs.bb)
 		pEnvResult$=""
 	EndIf
+	If sep$="" Then sep$=Char(166)
 	Local substr$=txt$
 	Local pos,temp$
 	While Instr(substr$,sep$)
@@ -41,7 +42,7 @@ Function LoadstringParsecache(txt$,sep$=Chr$(166),clear=1)
 			tPc.TPc=New TPc
 			tPc\txt$=temp$
 		EndIf
-		substr$=Mid(substr$,pos+1,-1)
+		substr$=Mid(substr$,pos+Len(sep$),-1)
 	Wend
 	If substr$<>"" Then
 		tPc.TPc=New TPc
@@ -67,7 +68,7 @@ Function SetParsecache(class,id,event$="",info$="")
 				If tx\parentID=id Then
 					;Event Check
 					If event$<>"" Then
-						If Instr(tx\key$,Chr$(166)+event$)=0 Then Return 0
+						If Instr(tx\key$,Char(166)+event$)=0 Then Return 0
 					EndIf
 					;Add Parse Task
 					tPt.TPt=New TPt
@@ -85,7 +86,7 @@ Function SetParsecache(class,id,event$="",info$="")
 	;Global Script
 	If class=0 Then
 		If id=0 Then
-			If Instr(mapBriefingKey$,Chr$(166)+event$) Then
+			If Instr(mapBriefingKey$,Char(166)+event$) Then
 				;Add Parse Task
 				tPt.TPt=New TPt
 				tPt\class=0
@@ -103,7 +104,7 @@ End Function
 ;### Parse an Global Event
 Function ParseGlobalevent(event$,info$="")
 	;Game Script
-	If Instr(gameScriptk$,Chr$(166)+event$) Then
+	If Instr(gameScriptk$,Char(166)+event$) Then
 		;Add Parse Task
 		tPt.TPt=New TPt
 		tPt\class=-1
@@ -113,7 +114,7 @@ Function ParseGlobalevent(event$,info$="")
 		tPt\script$=gameScript$
 	EndIf
 	;Global Script
-	If Instr(mapBriefingKey$,Chr$(166)+event$) Then
+	If Instr(mapBriefingKey$,Char(166)+event$) Then
 		;Add Parse Task
 		tPt.TPt=New TPt
 		tPt\class=0
@@ -125,7 +126,7 @@ Function ParseGlobalevent(event$,info$="")
 	;Scripts
 	For tx.TX=Each TX
 		If tx\mode=0
-			If Instr(tx\key$,Chr$(166)+event$) Then
+			If Instr(tx\key$,Char(166)+event$) Then
 				;Add Parse Task
 				tPt.TPt=New TPt
 				tPt\class=tx\parentClass
@@ -138,7 +139,7 @@ Function ParseGlobalevent(event$,info$="")
 	Next
 	;Object Definitions
 	For i=1 To cObjectCount
-		If Instr(dObjectScriptk$(i),Chr$(166)+event$) Then
+		If Instr(dObjectScriptk$(i),Char(166)+event$) Then
 			For tObject.TObject=Each TObject
 				If tObject\typ=i Then
 					;Add Parse Task
@@ -154,7 +155,7 @@ Function ParseGlobalevent(event$,info$="")
 	Next
 	;Unit Definitions
 	For i=1 To cUnitCount
-		If Instr(dUnitScriptk$(i),Chr$(166)+event$) Then
+		If Instr(dUnitScriptk$(i),Char(166)+event$) Then
 			For tUnit.TUnit=Each TUnit
 				If tUnit\typ=i Then
 					;Add Parse Task
@@ -170,7 +171,7 @@ Function ParseGlobalevent(event$,info$="")
 	Next
 	;Item Definitions
 	For i=1 To cItemCount
-		If Instr(dItemScriptk$(i),Chr$(166)+event$) Then
+		If Instr(dItemScriptk$(i),Char(166)+event$) Then
 			For tItem.TItem=Each TItem
 				If tItem\typ=i Then
 					;Add Parse Task
@@ -186,7 +187,7 @@ Function ParseGlobalevent(event$,info$="")
 	Next
 	;Info Definitions
 	For i=1 To INFO_COUNT_MAX
-		If Instr(dInfoScriptk$(i),Chr$(166)+event$) Then
+		If Instr(dInfoScriptk$(i),Char(166)+event$) Then
 			For tInfo.TInfo=Each TInfo
 				If tInfo\typ=i Then
 					;Add Parse Task
@@ -234,7 +235,7 @@ Function ParseAll()
 		pEnvID=tPt\id
 		pEnvEvent$=tPt\event$
 		pEnvInfo$=tPt\info$
-		LoadstringParsecache(tPt\script$,Chr$(166))
+		LoadstringParsecache(tPt\script$,Char(166))
 		pEnvResult$=tPt\result$
 		pEnvPlayer=tPt\player
 		Parse()
@@ -271,7 +272,7 @@ Function ParseSel(class,id,event$)
 					pEnvID=tPt\id
 					pEnvEvent$=tPt\event$
 					pEnvInfo$=tPt\info$
-					LoadstringParsecache(tPt\script$,Chr$(166))
+					LoadstringParsecache(tPt\script$,Char(166))
 					pEnvResult$=tPt\result$
 					If setDebug=1 Then ConAdd("PARSE (OBJECT,EVENT): "+pEnvEvent$+ " @ "+pEnvClass+","+pEnvID+" "+pEnvInfo$,BMPF_YELLOW)
 					Parse()
@@ -293,7 +294,7 @@ Function ParseSelEvent(event$,noskip=0)
 			pEnvID=tPt\id
 			pEnvEvent$=tPt\event$
 			pEnvInfo$=tPt\info$
-			LoadstringParsecache(tPt\script$,Chr$(166))
+			LoadstringParsecache(tPt\script$,Char(166))
 			pEnvResult$=tPt\result$
 			If setDebug=1 Then ConAdd("PARSE (EVENT): "+pEnvEvent$+ " @ "+pEnvClass+","+pEnvID+" "+pEnvInfo$,BMPF_YELLOW)
 			Parse(noskip)
@@ -309,25 +310,25 @@ Function ParseEmuevent(class,id,event$,info$="")
 	Select class
 		Case CLASS_OBJECT
 			If ConObject(id) Then
-				If Instr(dObjectScriptk$(tcObject\typ),Chr$(166)+event$) Then
+				If Instr(dObjectScriptk$(tcObject\typ),Char(166)+event$) Then
 					ParseTask(class,id,event$,info$,dObjectScript(tcObject\typ))
 				EndIf
 			EndIf
 		Case CLASS_UNIT
 			If ConUnit(id) Then
-				If Instr(dUnitScriptk$(tcUnit\typ),Chr$(166)+event$) Then
+				If Instr(dUnitScriptk$(tcUnit\typ),Char(166)+event$) Then
 					ParseTask(class,id,event$,info$,dUnitScript(tcUnit\typ))
 				EndIf
 			EndIf
 		Case CLASS_ITEM
 			If ConItem(id) Then
-				If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+event$) Then
+				If Instr(dItemScriptk$(tcItem\typ),Char(166)+event$) Then
 					ParseTask(class,id,event$,info$,dItemScript(tcItem\typ))
 				EndIf
 			EndIf
 		Case CLASS_INFO
 			If ConInfo(id) Then
-				If Instr(dInfoScriptk$(tcInfo\typ),Chr$(166)+event$) Then
+				If Instr(dInfoScriptk$(tcInfo\typ),Char(166)+event$) Then
 					ParseTask(class,id,event$,info$,dInfoScript(tcInfo\typ))
 				EndIf
 			EndIf
@@ -1181,25 +1182,25 @@ Function ParseLoadscript$(file$,getstartl=1,startl$="")
 	;Normal Read
 	If startl$="" Then
 		While Not Eof(stream)
-			txt$=txt$+ReadTextLine(stream)+Chr$(166)
+			txt$=txt$+ReadLine(stream)+Char(166)
 		Wend
 	;Partial Read
 	Else
 		Local cacheit=0
 		Local in$
 		While Not Eof(stream)
-			in$=ReadTextLine(stream)
+			in$=ReadLine(stream)
 			If cacheit=1 Then
 				If Left(in$,3)="//~" Then Exit
-				txt$=txt$+in$+Chr$(166)
+				txt$=txt$+in$+Char(166)
 			Else
 				If in$="//~"+startl$ Then cacheit=1
 			EndIf
 		Wend
 	EndIf
 	;Remove End Break
-	If Right(txt$,1)=Chr$(166) Then
-		txt$=Left(txt$,Len(txt$)-1)
+	If Right(txt$,SEPARATOR_BYTES)=Char(166) Then
+		txt$=Left(txt$,Len(txt$)-SEPARATOR_BYTES)
 	EndIf
 	;Close
 	CloseFile stream
@@ -1379,7 +1380,7 @@ Function ParseEditorsetscript(class,id)
 		pEnvID=id
 		pEnvEvent$="edset"
 		pEnvInfo$="editor setscript"
-		LoadstringParsecache(edSetscript$,Chr$(166))
+		LoadstringParsecache(edSetscript$,Char(166))
 		Parse(1)
 	EndIf
 	;Edset-Event

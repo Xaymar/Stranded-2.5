@@ -139,12 +139,12 @@ Function GameBuild()
 					Next
 					;Event: on:build_finish
 					If typ>0 Then
-						If Instr(dObjectScriptk$(typ),Chr$(166)+"build_finish") Then
+						If Instr(dObjectScriptk$(typ),Char(166)+"build_finish") Then
 							ParseTask(CLASS_OBJECT,buildid,"build_finish","",dObjectScript$(typ))
 							ParseSelEvent("build_finish")
 						EndIf
 					Else
-						If Instr(dUnitScriptk$(Abs(typ)),Chr$(166)+"build_finish") Then
+						If Instr(dUnitScriptk$(Abs(typ)),Char(166)+"build_finish") Then
 							ParseTask(CLASS_UNIT,buildid,"build_finish","",dUnitScript$(typ))
 							ParseSelEvent("build_finish")
 						EndIf
@@ -186,12 +186,12 @@ Function GameBuildsetupStart(typ,changeh=0)
 	;Event: on:build_setup
 	pSkipevent=0
 	If typ>0 Then
-		If Instr(dObjectScriptk$(typ),Chr$(166)+"build_setup") Then
+		If Instr(dObjectScriptk$(typ),Char(166)+"build_setup") Then
 			ParseTask(0,0,"build_setup","",dObjectScript$(typ))
 			ParseSelEvent("build_setup")
 		EndIf
 	Else
-		If Instr(dUnitScriptk$(Abs(typ)),Chr$(166)+"build_setup") Then
+		If Instr(dUnitScriptk$(Abs(typ)),Char(166)+"build_setup") Then
 			ParseTask(0,0,"build_setup","",dUnitScript$(Abs(typ)))
 			ParseSelEvent("build_setup")
 		EndIf
@@ -402,12 +402,12 @@ Function GameBuildplace(x#,z#,yaw#,typ)
 	;Event: on:build_start
 	pSkipevent=0
 	If typ>0 Then
-		If Instr(dObjectScriptk$(typ),Chr$(166)+"build_start") Then
+		If Instr(dObjectScriptk$(typ),Char(166)+"build_start") Then
 			ParseTask(0,0,"build_start","",dObjectScript$(typ))
 			ParseSelEvent("build_start")
 		EndIf
 	Else
-		If Instr(dUnitScriptk$(Abs(typ)),Chr$(166)+"build_start") Then
+		If Instr(dUnitScriptk$(Abs(typ)),Char(166)+"build_start") Then
 			ParseTask(0,0,"build_start","",dUnitScript$(Abs(typ)))
 			ParseSelEvent("build_start")
 		EndIf

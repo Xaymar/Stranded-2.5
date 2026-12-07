@@ -72,6 +72,34 @@ Function ParseCommandline()
 							ConAdd("COMMANDLINE: '"+param$+"' is no valid port",BMPF_RED)
 							setServerListenPort=0
 						EndIf
+					;join the server of another game: -join address:port token (server_process.bb)
+					Case "-join"
+						pP=pP+Len(cmd$)
+						For i=0 To 1
+							While pP<=pLen And Mid(setCmd$,pP,1)=" "
+								pP=pP+1
+							Wend
+							param$=""
+							While pP<=pLen And Mid(setCmd$,pP,1)<>" "
+								param$=param$+Mid(setCmd$,pP,1)
+								pP=pP+1
+							Wend
+							If i=0 Then
+								setJoinAddress$=param$
+							Else
+								setJoinToken$=param$
+							EndIf
+						Next
+						If Instr(setJoinAddress$,":")>0 Then
+							setJoinPort=Int(Mid(setJoinAddress$,Instr(setJoinAddress$,":")+1))
+							setJoinAddress$=Left(setJoinAddress$,Instr(setJoinAddress$,":")-1)
+						EndIf
+						If setJoinAddress$="" Or setJoinPort<1 Or setJoinPort>65535 Then
+							ConAdd("COMMANDLINE: -join needs address:port token",BMPF_RED)
+							setJoinAddress$=""
+						Else
+							ConAdd("COMMANDLINE: Joining "+setJoinAddress$+":"+setJoinPort,BMPF_GREEN)
+						EndIf
 					;worldgen: generate a world headless, write its layers and hash, and end (worldgen_main.bb)
 					Case "-worldgen"
 						setWorldGen=1

@@ -376,9 +376,9 @@ Function GUIInput(x,y,w,id,active=1,tt$="")
 			Local key=inKey
 			Local pre$
 			;Add
-			If (key>31 And key<127) Or (Instr(Chr$(196)+Chr$(228)+Chr$(214)+Chr$(246)+Chr$(220)+Chr$(252)+Chr$(223),Chr(key))>0) Then
+			If (key>31 And key<127) Or (Instr(Char(196)+Char(228)+Char(214)+Char(246)+Char(220)+Char(252)+Char(223),KeyChar$(key))>0) Then
 				pre$=inInput$(id)
-				inInput$(id)=inInput$(id)+Chr(key)
+				inInput$(id)=inInput$(id)+KeyChar$(key)
 				If BmpfLen(inInput$(id),0)>w-3 Then
 					inInput$(id)=pre$
 				EndIf
@@ -387,7 +387,7 @@ Function GUIInput(x,y,w,id,active=1,tt$="")
 				inInput$(id)=""
 			;BS
 			ElseIf key=8 Then
-				If Len(inInput$(id))>0 Then inInput$(id)=LSet(inInput$(id), Len(inInput$(id))-1)
+				If StringLength(inInput$(id))>0 Then inInput$(id)=StringLeft(inInput$(id),StringLength(inInput$(id))-1)
 			EndIf
 			;Ctrl
 			If KeyDown(29) Or KeyDown(157) Then
@@ -737,7 +737,7 @@ Function GUIInputstr$(txt$,ml=-1)
 		txt$=""
 	;BS
 	ElseIf key=8 Then
-		If Len(txt$)>0 Then txt$=LSet(txt$, Len(txt$)-1)
+		If StringLength(txt$)>0 Then txt$=StringLeft(txt$,StringLength(txt$)-1)
 	EndIf
 	;Ctrl
 	If KeyDown(29) Or KeyDown(157) Then
@@ -1640,9 +1640,9 @@ Function GUIWinCommandLoop()
 							;	Exit
 							;Else
 								If Len(in$)>2 Then
-									If (Instr(in$,Chr$(166))>0) Then
+									If (Instr(in$,Char(166))>0) Then
 										WriteLine(stream,in$)
-										Split(in$,Chr$(166),1)
+										Split(in$,Char(166),1)
 										ConAdd("Loading '"+splits$(0)+"'...")
 										loadedlines=loadedlines+1
 									Else

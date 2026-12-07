@@ -39,11 +39,9 @@ Function ParseDialogue(page$)
 	i=0
 	c=1
 	l=Len(inDlg$)
-	For i=1 To l
-		If Mid(inDlg$,i,1)=Chr$(166) Then c=c+1
-	Next
+	c=c+Cinstr(inDlg$,Char(166))
 	;Split Lines
-	Split$(inDlg$,Chr$(166),c)
+	Split$(inDlg$,Char(166),c)
 	;Parse
 	bi=0				;Button Index
 	ti=0				;Trade Index
@@ -131,7 +129,7 @@ Function ParseDialogue(page$)
 								If val$="script=end" Then
 									Exit
 								Else
-									script$=script$+val$+Chr$(166)
+									script$=script$+val$+Char(166)
 								EndIf
 								i=i+1
 							Wend
@@ -145,7 +143,7 @@ Function ParseDialogue(page$)
 								If val$="text=end" Then
 									Exit
 								Else
-									inMsgText$=inMsgText$+val$+Chr$(166)
+									inMsgText$=inMsgText$+val$+Char(166)
 								EndIf
 								i=i+1
 							Wend
@@ -218,11 +216,11 @@ Function ParseDialogue(page$)
 	Wend
 	
 	;Clearup (Remove ¦)
-	While Left(inMsgText$,1)=Chr$(166)
-		inMsgText$=Right(inMsgText$,Len(inMsgText$)-1)
+	While Left(inMsgText$,SEPARATOR_BYTES)=Char(166)
+		inMsgText$=Right(inMsgText$,Len(inMsgText$)-SEPARATOR_BYTES)
 	Wend
-	While Right(inMsgText$,1)=Chr$(166)
-		inMsgText$=Left(inMsgText$,Len(inMsgText$)-1)
+	While Right(inMsgText$,SEPARATOR_BYTES)=Char(166)
+		inMsgText$=Left(inMsgText$,Len(inMsgText$)-SEPARATOR_BYTES)
 	Wend
 	
 	;Execute Script

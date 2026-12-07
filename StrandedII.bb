@@ -220,7 +220,7 @@ If setServer Then ServerMain(setModDir$,setServerListenPort,userFolders\cache$)
 
 ;############################################ START
 
-SimClockStart()
+SimClockStart(False)					;Flip 1 and the frame rate limit pace the frames (display.bb), not the clock
 ConWelcome()
 Unrealsoftware()
 
@@ -237,6 +237,9 @@ MenuStart()
 ;Game folder the server process starts in with -inbb (server_process.bb)
 Global serverRootDir$=""
 If setInbb Then serverRootDir$=setRootDir$
+
+;-join: the server of another game, instead of a game of our own
+If setJoinAddress$<>"" Then ServerJoin(serverProcess,setJoinAddress$,setJoinPort,setJoinToken$,setName$)
 
 While Not mPerformquit
 	

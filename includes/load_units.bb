@@ -98,7 +98,7 @@ Function LoadUnits()
 			stream=ReadFile("sys\"+file$)
 			If stream=0 Then RuntimeError("Unable to read sys\"+file$)
 			While Not Eof(stream)
-				in$=ReadTextLine(stream)
+				in$=ReadLine(stream)
 				equal=Instr(in$,"=")
 				If Left(in$,1)="#" Then equal=0
 				If equal>0 Then
@@ -288,11 +288,11 @@ Function LoadUnits()
 						Case "script"
 							If val$="start" Then
 								While Not Eof(stream)
-									val$=ReadTextLine(stream)
+									val$=ReadLine(stream)
 									If val$="script=end" Then
 										Exit
 									Else
-										dUnitScript$(i)=dUnitScript$(i)+Trim(val$)+Chr$(166)
+										dUnitScript$(i)=dUnitScript$(i)+Trim(val$)+Char(166)
 									EndIf
 								Wend
 								dUnitScripto$(i)=dUnitScript$(i)
@@ -330,11 +330,11 @@ Function LoadUnits()
 						Case "description"
 							If val$="start" Then
 								While Not Eof(stream)
-									val$=ReadTextLine(stream)
+									val$=ReadLine(stream)
 									If val$="description=end" Then
 										Exit
 									Else
-										dUnitDescr$(i)=dUnitDescr$(i)+Trim(val$)+Chr$(166)
+										dUnitDescr$(i)=dUnitDescr$(i)+Trim(val$)+Char(166)
 									EndIf
 								Wend
 							EndIf

@@ -113,7 +113,7 @@ Function SetObject(id=-1,typ,x#,z#,yaw#=0)
 	;Event: on:create
 	If tmpLoading=0 Then
 		SetParsecache(CLASS_OBJECT,tObject\id,"create")
-		If Instr(dObjectScriptk$(tObject\typ),Chr$(166)+"create") Then
+		If Instr(dObjectScriptk$(tObject\typ),Char(166)+"create") Then
 			ParseTask(CLASS_OBJECT,tObject\id,"create","",dObjectScript(tObject\typ))
 		EndIf
 	EndIf
@@ -206,7 +206,7 @@ Function UseObject(id)
 		
 			;Event: on:use
 			SetParsecache(CLASS_OBJECT,tObject\id,"use")
-			If Instr(dObjectScriptk$(tObject\typ),Chr$(166)+"use") Then
+			If Instr(dObjectScriptk$(tObject\typ),Char(166)+"use") Then
 				ParseTask(CLASS_OBJECT,tObject\id,"use","",dObjectScript(tObject\typ))
 			EndIf
 			
@@ -388,7 +388,7 @@ Function UpdateObjectBehaviour()
 				If PlayerNear(tcObject\h,50) Then
 					;Event: on:trigger
 					SetParsecache(CLASS_OBJECT,tcObject\id,"trigger")
-					If Instr(dObjectScriptk$(tcObject\typ),Chr$(166)+"trigger") Then
+					If Instr(dObjectScriptk$(tcObject\typ),Char(166)+"trigger") Then
 						ParseTask(CLASS_OBJECT,tcObject\id,"trigger","",dObjectScript(tcObject\typ))
 					EndIf
 				EndIf
@@ -422,7 +422,7 @@ Function DamageObject(damage#,kill=0,pickcords=0)
 		tKill.TObject=tcObject
 		;Event: on:kill
 		SetParsecache(CLASS_OBJECT,tcObject\id,"kill")
-		If Instr(dObjectScriptk$(tcObject\typ),Chr$(166)+"kill") Then
+		If Instr(dObjectScriptk$(tcObject\typ),Char(166)+"kill") Then
 			ParseTask(CLASS_OBJECT,tcObject\id,"kill","",dObjectScript(tcObject\typ))
 			;parse_sel(Cclass_object,TCobject\id,"kill")
 		EndIf

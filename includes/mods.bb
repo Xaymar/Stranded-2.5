@@ -290,7 +290,7 @@ Function ModCheck()
 	If stream<>0 Then
 		found=0
 		While Not Eof(stream)
-			cmod$=ReadTextLine(stream)
+			cmod$=ReadLine(stream)
 			If cmod$=setModDir$ Then
 				found=1
 				Exit
