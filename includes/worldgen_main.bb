@@ -11,7 +11,9 @@
 ;seed 0 (or none) picks one, size is in terrain cells (a power of 2 from 16 to 1024, default 256), preset is one of
 ;WORLDGEN_PRESET_* (default 0, normal).
 ;
-;Prints: worldgen version=<n> seed=<seed> size=<cells> preset=<preset> height=<8 hex digits> ms=<time> dir=<folder>
+;Prints: worldgen version=<n> seed=<seed> size=<cells> preset=<preset> height=<8 hex digits> graph=<8 hex digits>
+;        sites=<n> corners=<n> edges=<n> slivers=<n> ms=<time> dir=<folder>
+;and, before it, a line "worldgen error: ..." when the polygon graph came out broken.
 
 Function WorldGenMain(seed,cells,preset,cacheFolder$)
 	SetEnv("BLITZLLVM_HEADLESS","1")
@@ -31,6 +33,8 @@ Function WorldGenMain(seed,cells,preset,cacheFolder$)
 
 	Local wg.TWorldGen=WorldGenCreate(seed,cells,preset)
 	WorldGenHeight(wg)
+	Local g.TWorldGraph=WorldGraphBuild(cells,WORLDGEN_GRAPH_SPACING,wg\seed)
+	If g\errors>0 Then WriteLine out,"worldgen error: the polygon graph has "+g\errors+" errors"
 
 	Local folder$=cacheFolder$+"worldgen\"
 	MakeFolders(folder$)
@@ -39,8 +43,10 @@ Function WorldGenMain(seed,cells,preset,cacheFolder$)
 	WorldGenDumpGray(wg,wg\height,name$+"height.bmp",0.4,0.8)
 	WorldGenDumpGray(wg,wg\island,name$+"island.bmp",0.0,1.0)
 	WorldGenDumpGray(wg,wg\mountains,name$+"mountains.bmp",0.0,1.0)
+	WorldGraphDump(g,wg,name$+"graph.bmp",2)
 
-	WriteLine out,"worldgen version="+WORLDGEN_VERSION+" seed="+wg\seed+" size="+cells+" preset="+preset+" height="+Hex(Int(WorldGenLayerHash(wg\height)))+" ms="+(wg\genMicros/1000)+" dir="+folder$
+	WriteLine out,"worldgen version="+WORLDGEN_VERSION+" seed="+wg\seed+" size="+cells+" preset="+preset+" height="+Hex(Int(WorldGenLayerHash(wg\height)))+" graph="+Hex(Int(WorldGraphHash(g)))+" sites="+g\siteCount+" corners="+g\cornerCount+" edges="+g\edgeCount+" slivers="+g\slivers+" ms="+((wg\genMicros+g\genMicros)/1000)+" dir="+folder$
+	WorldGraphFree(g)
 	WorldGenFree(wg)
 	CloseFile(out)
 	End

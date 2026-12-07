@@ -241,10 +241,12 @@ jobs:
             echo
           } >> "$GITHUB_STEP_SUMMARY"
           for preset in 0 2 5; do
-            first=$("./${{ matrix.exe }}" -worldgen 12345 256 $preset | grep '^worldgen ')
-            second=$("./${{ matrix.exe }}" -worldgen 12345 256 $preset | grep '^worldgen ')
-            echo "$first"
+            output=$("./${{ matrix.exe }}" -worldgen 12345 256 $preset)
+            first=$(echo "$output" | grep '^worldgen version')
+            second=$("./${{ matrix.exe }}" -worldgen 12345 256 $preset | grep '^worldgen version')
+            echo "$output"
             [ -n "$first" ] || { echo "::error::-worldgen printed nothing for preset $preset."; exit 1; }
+            if echo "$output" | grep -q '^worldgen error'; then echo "::error::$(echo "$output" | grep '^worldgen error')"; exit 1; fi
             [ "${first%% ms=*}" = "${second%% ms=*}" ] || { echo "::error::The same seed gave two different worlds: $first / $second"; exit 1; }
             echo "- \`${first%% ms=*}\`" >> "$GITHUB_STEP_SUMMARY"
           done
