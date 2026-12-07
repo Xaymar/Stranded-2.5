@@ -26,10 +26,10 @@ Const SEA_SURFACE_RINGS = 80				;Rings of vertices around the camera, each growt
 Const SEA_SURFACE_SEGMENTS = 96			;Vertices per ring
 Const SEA_SURFACE_FIRST# = 2.0				;Radius of the first ring
 Const SEA_SURFACE_RADIUS# = 3000.			;Radius of the last ring: the far plane of the main camera
-Const SEA_SURFACE_LOD_FULL# = 0.125			;A band has its full height up to vertices this far apart, in parts of its length...
-Const SEA_SURFACE_LOD_NONE# = 0.25			;...and is gone from this far apart
-Const SEA_SURFACE_TILT_FULL# = 0.25			;The same for how much a band tilts the normals
-Const SEA_SURFACE_TILT_NONE# = 0.5
+Const SEA_SURFACE_LOD_FULL# = 0.25			;A band has its full height up to vertices this far apart, in parts of its length...
+Const SEA_SURFACE_LOD_NONE# = 0.5			;...and is gone from this far apart
+Const SEA_SURFACE_TILT_FULL# = 0.5			;The same for how much a band tilts the normals
+Const SEA_SURFACE_TILT_NONE# = 1.0
 Const SEA_SURFACE_TILE# = 200.				;Units per repeat of the water texture
 Const SEA_SURFACE_REFLECTION_LIFT# = 0.5	;The reflection is this much over the water
 Const SEA_SURFACE_WATER_COLOR = 225			;Color of the water texture on calm water (vertex color, 255 = as it is)
