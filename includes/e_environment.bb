@@ -58,11 +58,8 @@ Function EEnvironment(update=1)
 	EAddflare(1,0.2,0.2,-5,-2)
 	
 	;Moon
-	If envMoon<>0 Then FreeEntity envMoon
-	envMoon=CreateSprite(sceneRoot)
-	EntityTexture envMoon,gfxMoon
-	ScaleSprite envMoon,SKY_MOON_SIZE,SKY_MOON_SIZE
-	EntityFX envMoon,1+8
+	SkyMoonFree(skyMoon)
+	skyMoon=SkyMoonCreate(sceneRoot,gfxMoon)
 	
 	;Ground
 	If envGround<>0 Then FreeEntity envGround
@@ -207,14 +204,8 @@ Function EEnvironmentUpdate()
 		EndIf
 	EndIf
 	
-	;Moon: where its phase puts it, fades in as it rises (sky_light.bb)
-	If skyLight\moonFactor>0.0 Then
-		EntityAlpha envMoon,skyLight\moonFactor*(1.-0.9*EWeatherCloudBlock())	;Behind the clouds
-		SkyPositionBody(skyLight,envMoon,cam,1)
-		ShowEntity envMoon
-	Else
-		HideEntity envMoon
-	EndIf
+	;Moon: where its phase puts it, fades in as it rises, behind the clouds (sky_light.bb, sky_moon.bb)
+	SkyMoonUpdate(skyMoon,skyLight,cam,skyLight\moonFactor*(1.-0.9*EWeatherCloudBlock()))
 	
 	;Lensflares
 	ShowEntity envLenssun

@@ -52,6 +52,7 @@ Include "includes\ui_render.bb"			;Interface drawn in 3D, scaled from 1920x1080
 Include "includes\load_settings.bb"			;Load Settings
 Include "includes\load_strings.bb"			;Load Strings
 Include "includes\sky_light.bb"				;Sun and Moon Light that follows the Clock
+Include "includes\sky_moon.bb"				;Moon in its Phase
 Include "includes\sky_dome.bb"				;Generated Sky
 Include "includes\sky_clouds.bb"				;Generated Clouds under the Sky
 Include "includes\weather.bb"				;Weather: kinds, climates, wind
