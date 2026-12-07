@@ -35,6 +35,7 @@ Const SEA_SURFACE_REFLECTION_LIFT# = 0.5	;The reflection is this much over the w
 Const SEA_SURFACE_WATER_COLOR = 225			;Color of the water texture on calm water (vertex color, 255 = as it is)
 Const SEA_SURFACE_CREST_LIGHT# = 0.12		;Crests this much lighter and troughs this much darker
 Const SEA_SURFACE_FACING_DARK# = 1.2		;Slopes that face the camera darker by this much of their slope
+Const SEA_SURFACE_SHADE_MIN# = 0.8		;The shading never makes the water darker than this (steep storm slopes went near black)
 
 Type SeaSurface
 	Field rings, segments					;Of each disc
@@ -211,6 +212,7 @@ Function SeaSurfaceUpdate(s.SeaSurface,waves.SeaWaves,heights.TTerrainField,camX
 				VertexNormal waterSurface,vertex,waves\normalX#,waves\normalY#,waves\normalZ#
 				;Lighter crests, darker troughs and slopes that face the camera (the part of the slope towards it)
 				shade#=1.+(SEA_SURFACE_CREST_LIGHT#*y#/top#)+(SEA_SURFACE_FACING_DARK#*((waves\normalX#*viewX#)+(waves\normalZ#*viewZ#))/viewLength#)
+				If shade#<SEA_SURFACE_SHADE_MIN# Then shade#=SEA_SURFACE_SHADE_MIN#
 				color=Int(Float(SEA_SURFACE_WATER_COLOR)*shade#)
 				If color<0 Then color=0
 				If color>255 Then color=255
