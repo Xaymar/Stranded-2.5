@@ -55,8 +55,8 @@ Const SKY_CLOUD_SOLID# = 0.5				;Thickness from which the clouds are solid, with
 Const SKY_CLOUD_THIN_ALPHA# = 0.4			;Opacity of the thinnest clouds (thickness 0) as a part of solid ones
 Const SKY_CLOUD_FX = 1+2+8+16+32			;Full bright, vertex colors, no fog, both sides, alpha of the vertices
 Const SKY_CLOUD_COVER_STEP# = 0.004		;Change of the cover from which a bowl is cut again (a step of the edges too small to see)
-Const SKY_CLOUD_DETAIL_CELLS = 64			;Cells of the coarsest detail noise across the texture
-Const SKY_CLOUD_DETAIL_OCTAVES = 3
+Const SKY_CLOUD_DETAIL_CELLS = 32			;Cells of the coarsest detail noise across the texture (more, or more octaves, look grainy)
+Const SKY_CLOUD_DETAIL_OCTAVES = 2
 Const SKY_CLOUD_DETAIL_WEAR# = 0.9			;Density the lowest bowl loses or gains, from lowest to highest detail (the others less)
 Const SKY_CLOUD_SEAL# = 0.9					;Cover from which the gaps close, until at 1 the top bowl is solid everywhere
 
