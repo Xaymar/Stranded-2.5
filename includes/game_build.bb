@@ -212,15 +212,15 @@ Function GameBuildsetupStart(typ,changeh=0)
 		Local x#=EntityX(cam)
 		Local z#=EntityZ(cam)
 		;Buildsetup at Water Surface?
-		inBuildsetupWatersurface=0
+		inBuildsetupWaterSurface=0
 		If typ>0 Then
 			If dObjectBehaviour$(typ)="aligntowater" Then
-				inBuildsetupWatersurface=1
+				inBuildsetupWaterSurface=1
 			ElseIf dObjectBehaviour$(typ)="buildingsite_water" Then
-				inBuildsetupWatersurface=1
+				inBuildsetupWaterSurface=1
 			EndIf
 		Else
-			If dUnitAlign(Abs(typ))=1 Then inBuildsetupWatersurface=1
+			If dUnitAlign(Abs(typ))=1 Then inBuildsetupWaterSurface=1
 		EndIf
 		;Pos
 		PositionEntity inBuildsetupDummy,x#,ETery(x#,z#),z#
@@ -253,7 +253,7 @@ Function GameBuildsetupStart(typ,changeh=0)
 		If inBuildsetupSpace<>6 Then
 			GamePicking(0)
 		EndIf
-		If inBuildsetupWatersurface=1 Then
+		If inBuildsetupWaterSurface=1 Then
 			EntityPickMode envSea2,2,1
 		Else
 			EntityPickMode envSea2,0
