@@ -117,10 +117,11 @@ Function EClear()
 		envItemchan=0
 	EndIf
 	;Moon
-	If envMoon<>0 Then
-		FreeEntity envMoon
-		envMoon=0
-	EndIf
+	SkyMoonFree(skyMoon)
+	skyMoon=Null
+	;Sun
+	SkySunFree(skySun)
+	skySun=Null
 	
 
 	;### Grass

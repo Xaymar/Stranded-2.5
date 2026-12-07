@@ -288,9 +288,6 @@ Function SkyCloudsUpdate(c.SkyClouds, s.SkyLight, hr#, hg#, hb#, hidden# = 0.)
 	Local solid# = c\thickness / SKY_CLOUD_SOLID
 	If solid > 1. Then solid = 1.
 	Local opacity# = SKY_CLOUD_THIN_ALPHA + (1. - SKY_CLOUD_THIN_ALPHA) * solid
-	;The side of the sky the light comes from: the sun by day, the moon (opposite) by night
-	Local sign# = 1.
-	If s\sunY < 0. Then sign = -1.
 	Local fadeStart# = SKY_CLOUD_RADIUS - SKY_CLOUD_FADE
 	Local layerDark#, layerAlpha# = 1. - hidden
 	For layer = 0 To SKY_CLOUD_LAYERS - 1
@@ -304,7 +301,7 @@ Function SkyCloudsUpdate(c.SkyClouds, s.SkyLight, hr#, hg#, hb#, hidden# = 0.)
 			fade = 1. - SkySmooth((Sqr(x * x + z * z) - fadeStart) / SKY_CLOUD_FADE)
 			;Brighter towards the light, like the glow of the sky
 			length = Sqr(x * x + y * y + z * z)
-			cosSun = (x * s\sunX + y * s\sunY + z * s\sunZ) * sign / length
+			cosSun = (x * s\fromX + y * s\fromY + z * s\fromZ) / length	;Towards the sun by day, the moon by night
 			glow = 0.
 			If cosSun > 0. Then
 				glow = cosSun * cosSun

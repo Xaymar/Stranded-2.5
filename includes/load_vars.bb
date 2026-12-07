@@ -636,7 +636,8 @@ Global envItemchan							;Itemchannel (Item SFX)
 Global envLenspivot						;Lenspivot (Cam Child Pivot for Lensflares)
 Global envLenssun							;Lenssun (Virtual Sun for Lensflares)
 
-Global envMoon								;Moon Sprite Handle
+Global skyMoon.SkyMoon						;Moon (sky_moon.bb)
+Global skySun.SkySun						;Sun Disc (sky_sun.bb)
 
 
 
