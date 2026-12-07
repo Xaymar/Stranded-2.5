@@ -66,6 +66,7 @@ Type SeaSurface
 
 	;Scratch for one block: the vertices relative to the block, and their normals
 	Field vx#[168], vy#[168], vz#[168], nx#[168], ny#[168], nz#[168]	;(BLOCK_CELLS + 1)^2
+	Field restX#[168], restZ#[168]			;Place in the world of each vertex before the waves move it
 End Type
 Global seaSurface.SeaSurface
 
@@ -305,14 +306,40 @@ Function SeaSurfaceUpdate(s.SeaSurface,waves.SeaWaves,heights.TTerrainField,camX
 		b=s\block[k]
 		If b\hasTriangles Then
 			inView=0
-			If b\water<>0 Then
-				If EntityInView(b\water,camera) Then inView=1
-			ElseIf b\reflection<>0 Then
-				If EntityInView(b\reflection,camera) Then inView=1
-			EndIf
+			inView=SeaSurfaceBlockInView(s,b,waves\top#,camera)
 			If inView Then SeaSurfaceBlockUpdate(s,b,waves,heights,camX#,camY#,camZ#)
 		EndIf
 	Next
+End Function
+
+
+;### Whether a block can be in view of the camera: the box of the block (with the highest waves above and below)
+;against the view of the camera (CameraZoom 1: 90 degrees across, the height by the aspect). Out of view when all 8
+;corners are on the outer side of the same edge of the view. The meshes' own bounds (EntityInView) are those of the
+;vertices they had last, which can be far from where the waves are now (a block left flat under the waves).
+Function SeaSurfaceBlockInView(s.SeaSurface,b.SeaBlock,top#,camera)
+	Local n=SEA_SURFACE_BLOCK_CELLS, h#=s\spacing#[b\level]
+	Local x0#=Float(s\startX[b\level]+(b\bx*n))*h#, z0#=Float(s\startZ[b\level]+(b\bz*n))*h#
+	Local size#=Float(n)*h#
+	Local vertical#=Float(GraphicsHeight())/Float(GraphicsWidth())
+	Local outside=31, corner, x#, y#, z#, cx#, cy#, cz#, mask
+	For corner=0 To 7
+		x#=x0# : z#=z0# : y#=SEA_LEVEL#-top#-2.
+		If (corner And 1) Then x#=x0#+size#
+		If (corner And 2) Then z#=z0#+size#
+		If (corner And 4) Then y#=SEA_LEVEL#+top#+2.
+		TFormPoint x#,y#,z#,0,camera
+		cx#=TFormedX() : cy#=TFormedY() : cz#=TFormedZ()
+		mask=0
+		If cx#>cz# Then mask=mask Or 1
+		If cx#<-cz# Then mask=mask Or 2
+		If cy#>cz#*vertical# Then mask=mask Or 4
+		If cy#<-cz#*vertical# Then mask=mask Or 8
+		If cz#<0. Then mask=mask Or 16
+		outside=outside And mask
+		If outside=0 Then Return True
+	Next
+	Return False
 End Function
 
 
@@ -340,9 +367,12 @@ Function SeaSurfaceBlockUpdate(s.SeaSurface,b.SeaBlock,waves.SeaWaves,heights.TT
 			SeaWavesShelterAt(waves,worldX#,worldZ#)
 			SeaWavesSample(waves,worldX#,worldZ#,height#)
 			v=(j*(n+1))+i
-			s\vx#[v]=(Float(i)*h#)+waves\outX#
+			s\restX#[v]=worldX#
+			s\restZ#[v]=worldZ#
+			s\vx#[v]=(worldX#-originX#)+waves\outX#
 			s\vy#[v]=waves\outY#
-			s\vz#[v]=(Float(j)*h#)+waves\outZ#
+			s\vz#[v]=(worldZ#-originZ#)+waves\outZ#
+			worldZ#=originZ#+(Float(j)*h#)
 			s\nx#[v]=waves\normalX#
 			s\ny#[v]=waves\normalY#
 			s\nz#[v]=waves\normalZ#
@@ -379,7 +409,7 @@ Function SeaSurfaceBlockUpdate(s.SeaSurface,b.SeaBlock,waves.SeaWaves,heights.TT
 				VertexCoords waterSurface,v,s\vx#[v],s\vy#[v],s\vz#[v]
 				VertexNormal waterSurface,v,s\nx#[v],s\ny#[v],s\nz#[v]
 				;The texture stays on the place in the world that the vertex belongs to
-				VertexTexCoords waterSurface,v,originX#+(Float(i)*h#),-(originZ#+(Float(j)*h#))
+				VertexTexCoords waterSurface,v,s\restX#[v],-s\restZ#[v]
 				;Lighter crests, darker troughs and slopes that face the camera (the part of the slope towards it)
 				shade#=1.+(SEA_SURFACE_CREST_LIGHT#*s\vy#[v]/top#)+(SEA_SURFACE_FACING_DARK#*((s\nx#[v]*viewX#)+(s\nz#[v]*viewZ#))/viewLength#)
 				If shade#<SEA_SURFACE_SHADE_MIN# Then shade#=SEA_SURFACE_SHADE_MIN#
