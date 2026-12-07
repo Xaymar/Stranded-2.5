@@ -407,11 +407,11 @@ Function GameScrollweapon(dir,player.TPlayer)
 	If tcUnit\playerWeapon=0 Then
 		If dir=1 Then
 			For i=1 To 9
-				If GameUseasweapon(inQuickslot(i),player) Then Return 1
+				If GameUseasweapon(player\quickslot[i],player) Then Return 1
 			Next
 		Else
 			For i=9 To 1 Step -1
-				If GameUseasweapon(inQuickslot(i),player) Then Return 1
+				If GameUseasweapon(player\quickslot[i],player) Then Return 1
 			Next
 		EndIf
 		Return 0
@@ -421,31 +421,31 @@ Function GameScrollweapon(dir,player.TPlayer)
 	If dir=1 Then
 		;Determine current
 		For i=1 To 9
-			If inQuickslot(i)=oldweapon Then current=i:Exit
+			If player\quickslot[i]=oldweapon Then current=i:Exit
 		Next
 		;Find & use next
 		current=current+1
 		For i=current To 9
-			If GameUseasweapon(inQuickslot(i),player) Then Return 1
+			If GameUseasweapon(player\quickslot[i],player) Then Return 1
 		Next
 		If oldweapon<>0 Then
 			GameUseasweapon(-1,player)
 			Return 1
 		EndIf
 		For i=1 To 9
-			If GameUseasweapon(inQuickslot(i),player) Then Return 1
+			If GameUseasweapon(player\quickslot[i],player) Then Return 1
 		Next
 	;Prev weapon
 	Else
 		;Determine current
 		For i=1 To 9
-			If inQuickslot(i)=oldweapon Then current=i:Exit
+			If player\quickslot[i]=oldweapon Then current=i:Exit
 		Next
 		;Find & use next
 		current=current-1
 		If current>0 Then
 			For i=current To 1 Step -1
-				If GameUseasweapon(inQuickslot(i),player) Then Return 1
+				If GameUseasweapon(player\quickslot[i],player) Then Return 1
 			Next
 		EndIf
 		If oldweapon<>0 Then
@@ -453,7 +453,7 @@ Function GameScrollweapon(dir,player.TPlayer)
 			Return 1
 		EndIf
 		For i=9 To 1 Step -1
-			If GameUseasweapon(inQuickslot(i),player) Then Return 1
+			If GameUseasweapon(player\quickslot[i],player) Then Return 1
 		Next
 	EndIf
 End Function
