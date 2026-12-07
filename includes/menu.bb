@@ -53,6 +53,7 @@ Function MenuSet(menu,save=1)
 				setMb=inCheck(5)
 				setMbAlpha#=Float(inSlider(8))/100.
 				transparencyQuality=ValidTransparencyQuality(inSlider(9))
+				frameRateLimit=FrameRateLimitFromIndex(inSlider(10))
 				;Display changed? It is applied with OK
 				If setScrx<>setScrxC Or setScry<>setScryC Or windowMode<>windowModeChoice Then
 					setReboot=1
@@ -127,6 +128,7 @@ Function MenuSet(menu,save=1)
 			inCheck(5)=setMb
 			inSlider(8)=setMbAlpha#*100.
 			inSlider(9)=transparencyQuality
+			inSlider(10)=FrameRateLimitIndex(frameRateLimit)
 		;Settings SFX
 		Case MENU_SET_SFX
 			inSlider(0)=setMusicvolume#*100.
@@ -418,6 +420,11 @@ Function Menu()
 						Case 3 BmpfTxt(436,123,sm$(82))
 						Case 4 BmpfTxt(436,123,sm$(83))
 					End Select
+					
+					;Frame Rate Limit (display.bb)
+					BmpfTxt(236,143,StringOr$(sm$(213),"Frame Rate")+":")
+					GUISlider(636,143,FRAME_RATE_CHOICES-1,10)
+					BmpfTxt(436,143,FrameRateLimitName$(FrameRateLimitFromIndex(inSlider(10))))
 					
 					BmpfTxt(236,163,sm$(84)+":")
 					GUISlider(636,163,2,3)
