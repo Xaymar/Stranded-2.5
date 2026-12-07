@@ -6,12 +6,13 @@
 ;Rain, hail and snow around the camera, one sprite per drop, stone or flake. Each kind has a pool of drops that are
 ;copies of one hidden sprite, so they share its square and its texture and BlitzLLVM draws them as instances of one
 ;call. The drops live in a box around the camera that reaches further ahead of it than behind it: what leaves the box on
-;one side comes back on the other, and a drop that lands starts again at the top. Where a drop lands is found once,
-;when it starts (and again if it wraps around the box), in the grid of where things are (weather_cover.bb): a roof, a
-;tree or the ground, or the sea. So it doesn't rain under a roof, and a drop needs no pick of its own. Where the grid
-;doesn't know a cell yet, the drop falls to the sea or the bottom of the box, as if nothing were there. How much falls (weather.bb: rain, hail, snow) says how many drops of the pool fall: drops that
-;land are put away while there are too many, and put away ones start at the top while there are too few, so the amount
-;follows the weather the way real rain does, from the top down. The edges of the box are further away than
+;one side comes back on the other (looking up or down the box is centered on the camera), and a drop that lands starts
+;again at the top. Where a drop lands is found once, when it starts (and again if it wraps around the box), in the grid
+;of where things are (weather_cover.bb): a roof, a tree or the ground, or the sea. So it doesn't rain under a roof, and
+;a drop needs no pick of its own. Where the grid doesn't know a cell yet, the drop falls to the sea or the bottom of the
+;box, as if nothing were there. How much falls (weather.bb: rain, hail, snow) says how many drops of the pool fall:
+;drops that land are put away while there are too many, and put away ones start at the top while there are too few, so
+;the amount follows the weather the way real rain does, from the top down. The edges of the box are further away than
 ;EntityAutoFade lets the drops be seen, so nothing pops in or out where drops start again.
 ;
 ;The pictures of the drops are made once at the start (WeatherFallTexture): a thin streak for rain (a drop as it looks
@@ -256,6 +257,9 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 	Local steep# = Abs(TFormedY())
 	Local lengthScale# = 1. - (1. - WEATHER_FALL_STEEP_LENGTH) * steep * steep
 	Local length# = Sqr(forwardX * forwardX + forwardZ * forwardZ)
+	;The box reaches ahead of the camera only as far as it looks ahead: looking up it is all around it
+	Local aheadShare# = length
+	If aheadShare > 1. Then aheadShare = 1.
 	If length > 0.001 Then
 		forwardX = forwardX / length
 		forwardZ = forwardZ / length
@@ -322,8 +326,8 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 		k = w\kind[d\kind]
 		If rescale[d\kind] Then ScaleSprite d\sprite, d\width, d\length * k\lengthScale
 		half = k\radius
-		centerX = camX + forwardX * k\ahead
-		centerZ = camZ + forwardZ * k\ahead
+		centerX = camX + forwardX * k\ahead * aheadShare
+		centerZ = camZ + forwardZ * k\ahead * aheadShare
 		If d\falling Then
 			moveX = (driftX[d\kind] * d\turnCos - driftZ[d\kind] * d\turnSin) * d\gust + d\ownX * scatter
 			moveZ = (driftX[d\kind] * d\turnSin + driftZ[d\kind] * d\turnCos) * d\gust + d\ownZ * scatter
