@@ -32,6 +32,8 @@ Type ScriptDialog
 	Field ownerClass					;Where the script that opened the dialog runs
 	Field ownerID
 	Field ownerScript$
+	Field serverHandle					;Game: the dialog came from the server, its handle there (script_show.bb)
+	Field slot							;Server: the player it went to, -1: every player
 End Type
 
 Global scriptDialogMenuBefore			;m_menu of the game before the dialogs took over the screen
@@ -52,6 +54,13 @@ Function ScriptDialogOpen.ScriptDialog(kind,text$,font=0,cancel$="",okay$="",ima
 	dialog\ownerClass=pEnvClass
 	dialog\ownerID=pEnvID
 	dialog\ownerScript$=pEnvScript$
+	;Server: no screen, the dialog goes to the player (the answer comes back as a request)
+	If setServer Then
+		If ScriptShowDialog(dialog)=0 Then
+			Delete dialog
+			Return Null
+		EndIf
+	EndIf
 	Return dialog
 End Function
 
@@ -166,9 +175,12 @@ End Function
 
 ;### The player answered: send the event and show the next dialog
 Function ScriptDialogAnswer(dialog.ScriptDialog,result$)
-	Flushinput()
+	If Not setServer Then Flushinput()
 
-	If dialog\kind=SCRIPT_DIALOG_EXEC Then
+	If dialog\serverHandle<>0 Then
+		;The event runs on the server
+		ScriptShowDialogAnswer(dialog,result$)
+	ElseIf dialog\kind=SCRIPT_DIALOG_EXEC Then
 		If result$="1" Then
 			ConAdd("Executing '"+dialog\text$+"' ...",BMPF_YELLOW)
 			ExecFile(dialog\text$)
@@ -178,9 +190,17 @@ Function ScriptDialogAnswer(dialog.ScriptDialog,result$)
 	ElseIf dialog\event$<>"" Then
 		ScriptDialogSendEvent(dialog,result$)
 	EndIf
+	If setServer Then ScriptShowDialogClose(dialog)
 
+	ScriptDialogFree(dialog)
+End Function
+
+
+;### Forget one dialog and show the next
+Function ScriptDialogFree(dialog.ScriptDialog)
 	If dialog\image<>0 Then UIFreeImage dialog\image
 	Delete dialog
+	If setServer Then Return
 
 	;Last one: back to the menu the game was in
 	If First ScriptDialog=Null Then

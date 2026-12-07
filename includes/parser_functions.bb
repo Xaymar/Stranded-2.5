@@ -870,6 +870,8 @@ End Function
 ;### Parameter (1) or Semikolon (0)
 Function ParseParam()
 	Local s,i
+	;Parameters of a command called as a function (or sent by the server): what is left of them
+	If pInternal Then Return Trim(pInternaltxt$)<>""
 	For i=pP To pLen
 		s=Asc(Mid(pL$,i,1))
 		If s<>32 Then

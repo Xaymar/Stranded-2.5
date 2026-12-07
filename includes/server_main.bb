@@ -141,6 +141,7 @@ Function ServerLoadWorld(sv.TServerMain,file$)
 	EndIf
 	sv\worldFile$=file$
 	RepServerSetWorld(sv\rep,file$,sv\nextSerial)
+	ScriptShowClear()
 	sv\nextSerial=-1
 	ServerLog(sv,"Loaded the world from '"+file$+"' in "+((Microseconds()-startUs)/1000)+" ms: "+ServerWorldCounts$())
 	ServerSend(sv,SERVER_MSG_LOADED$,file$)
@@ -184,8 +185,10 @@ Function ServerTickWorld(sv.TServerMain)
 		PlayerNetApply()
 		GameSimTick()
 		sv\worldTicks=sv\worldTicks+1
+		SeqServerUpdate()
 		RepServerUpdate(sv\rep,sv\net,Int(sv\worldTicks))
 		RepServerSendSounds(sv\rep,sv\net)
+		ScriptShowSend(sv\net,sv\rep\world)
 		tookUs=Microseconds()-startUs
 		sv\statsTicks=sv\statsTicks+1
 		sv\statsUs=sv\statsUs+tookUs

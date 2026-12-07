@@ -465,11 +465,11 @@ Function Interface()
 								UIDrawImage gfxCheck(2),236,191+y
 								If tx\value$<>0 Then
 									If GUITxtb(255,190+y,tx\stuff$+" ("+tx\value$+")") Then
-										ParseGlobalevent("skill_"+Replace(tx\key$," ","_"),"menu click at skill")
+										ScriptPlayerEvent("skill_"+Replace(tx\key$," ","_"))
 									EndIf
 								Else
 									If GUITxtb(255,190+y,tx\stuff$) Then
-										ParseGlobalevent("skill_"+Replace(tx\key$," ","_"),"menu click at skill")
+										ScriptPlayerEvent("skill_"+Replace(tx\key$," ","_"))
 									EndIf
 								EndIf
 								y=y+20
@@ -1016,20 +1016,12 @@ Function Interface()
 							;Frame Button
 							If inSbIcon(i)>-1 Then
 								If GUIIbutton(236,y,inSbIcon(i),inSbTxt$(i)) Then
-									If ParseIsevent(inSbScr$(i)) Then
-										ParseGlobalevent(inSbScr$(i),"Script Button Click")
-									Else
-										ParseTask(0,0,"click","Script Button Click",inSbScr$(i))
-									EndIf
+									ScriptButtonClick(i)
 								EndIf
 							;Image Button
 							Else
 								If GUIIbuttona(236,y,inSbHandle(i),inSbTxt$(i)) Then
-									If ParseIsevent(inSbScr$(i)) Then
-										ParseGlobalevent(inSbScr$(i),"Script Button Click")
-									Else
-										ParseTask(0,0,"click","Script Button Click",inSbScr$(i))
-									EndIf
+									ScriptButtonClick(i)
 								EndIf
 							EndIf
 							BmpfTxt(236+40,y+7,inSbTxt$(i),0)
@@ -2081,7 +2073,7 @@ Function Interface()
 							;Cracked!
 							If pcClPos>Len(pcClCode$) Then
 								;Event
-								ParseEmuevent(pcClClass,pcClID,"cracklock_success")
+								ScriptLockTried(1)
 								;Close Menu
 								mMenu=0
 							EndIf
@@ -2090,7 +2082,7 @@ Function Interface()
 							;Reset
 							pcClPos=1
 							;Event
-							ParseEmuevent(pcClClass,pcClID,"cracklock_failure")
+							ScriptLockTried(0)
 							;Failure Sound
 							SFX(sfxFail)
 						EndIf
@@ -2395,11 +2387,7 @@ Function Interface()
 									Default x=tCscr\x
 								End Select
 								If GUITxtb(x,tCscr\y,tCscr\txt$,1,tCscr\col,tCscr\tooltip$) Then
-									If ParseIsevent(tCscr\event$) Then
-										ParseGlobalevent(tCscr\event$,"Script Text Click")
-									Else
-										ParseTask(0,0,"click","Script Text Click",tCscr\event$)
-									EndIf
+									ScriptClickscreenClick(tCscr,"Script Text Click")
 								EndIf
 							;Image
 							Case 2
@@ -2415,11 +2403,7 @@ Function Interface()
 													If inMrelease(1) Then
 														Play(sfxClick)
 														Flushinput()
-														If ParseIsevent(tCscr\event$) Then
-															ParseGlobalevent(tCscr\event$,"Script Image Click")
-														Else
-															ParseTask(0,0,"click","Script Image Click",tCscr\event$)
-														EndIf
+														ScriptClickscreenClick(tCscr,"Script Image Click")
 													EndIf
 												EndIf
 											EndIf
@@ -2473,7 +2457,7 @@ Function Interface()
 							pcSpY#=PickedY()
 							pcSpZ#=PickedZ()
 							;Event
-							ParseEmuevent(pcSpClass,pcSpID,"selectplace")
+							ScriptPlaceClicked()
 						EndIf
 					EndIf
 				
@@ -2555,7 +2539,7 @@ Function IfMsg(msg$,col=0,showtime=3000)
 	tMsg\col=col
 	tMsg\age=ms+showtime
 	tMsg\scroll#=0.1
-	Insert tMsg Before First TMsg
+	Insert tMsg before First TMsg
 End Function
 
 

@@ -127,6 +127,7 @@ Include "includes\parser_math.bb"			;Parser Math
 Include "includes\parser_dialogue.bb"		;Parser Dialogue
 Include "includes\parser_loop.bb"			;Parser Loop
 Include "includes\script_dialogs.bb"		;Script Dialogs (msgwin, decisionwin, inputwin, ...)
+Include "includes\script_show.bb"			;Script Commands that only show something: the Server sends them to the Games
 
 Include "includes\editor.bb"				;Editor
 Include "includes\editor_menus.bb"			;Editor Menus

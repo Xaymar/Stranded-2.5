@@ -8,6 +8,15 @@ Function ParseCommands(jumptosemi=1,internal=0)
 	pReturn$=""
 	pInternal=internal
 	
+	;Commands that only show something go from the server to the games (script_show.bb)
+	If ScriptShowCommand(pCom$) Then
+		If ScriptShowTake(internal) Then
+			If jumptosemi=1 Then ParseSemi()
+			pInternal=0
+			Return
+		EndIf
+	EndIf
+	
 	;Seq Debug
 	;If set_debug_seq
 	;	con_add("debug seq cmd: "+p_com$)
@@ -2407,17 +2416,23 @@ Function ParseCommands(jumptosemi=1,internal=0)
 					;Buffer Source
 					inSbScr$(id)=pvBuffer$:pvBuffer$=""					;Use Buffer as Source
 				EndIf
-				;Setup Button
-				inSb(id)=1
-				inSbIcon(id)=frame
-				inSbTxt$(id)=title$
-				inSbHandle(id)=0
-				If Len(frame$)>2 Then
-					inSbHandle(id)=LoadRes(frame$,RES_IMAGE,1)
-					If inSbHandle(id)=0 Then
-						inSbIcon(id)=ICON_OK
-					Else
-						inSbIcon(id)=-1
+				;Setup Button (the server keeps the script and sends the button to the player)
+				If setServer Then
+					ScriptShowButton(id,frame$,title$,inSbScr$(id))
+					inSbScr$(id)=""
+				Else
+					inSb(id)=1
+					inSbIcon(id)=frame
+					inSbTxt$(id)=title$
+					inSbHandle(id)=0
+					inSbServer(id)=0
+					If Len(frame$)>2 Then
+						inSbHandle(id)=LoadRes(frame$,RES_IMAGE,1)
+						If inSbHandle(id)=0 Then
+							inSbIcon(id)=ICON_OK
+						Else
+							inSbIcon(id)=-1
+						EndIf
 					EndIf
 				EndIf
 			Else
@@ -2462,7 +2477,10 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			pcSpZ#=0
 			pcSpClass=pEnvClass
 			pcSpID=pEnvID
-			If mSection<>SECTION_MENU Then
+			scriptShowPlace=0
+			If setServer Then
+				ScriptShowPlace(pcSpTxt$,pcSpHeight#)
+			ElseIf mSection<>SECTION_MENU Then
 				mMenu=MENU_IF_SELPLACE
 			EndIf
 			;Closeblock
@@ -2484,21 +2502,22 @@ Function ParseCommands(jumptosemi=1,internal=0)
 		Case "process"
 			inPcCustom$=Params()										;Title
 			If ParseComma(0) Then
-				inPcCustomt=Param()									;Time
+				ParsePlayer()\procTime=Param()							;Time
 			Else
-				inPcCustomt=5000
+				ParsePlayer()\procTime=5000
 			EndIf
 			If ParseComma(0) Then										;Event
-				inPcEvent$=Params()
+				ParsePlayer()\procEvent$=Params()
 			Else
-				inPcEvent$=""
+				ParsePlayer()\procEvent$=""
 			EndIf
 			;Start Custom Process
 			ParsePlayer()\procType=STATE_PC_CUSTOM
 			ParsePlayer()\procStart=gt
+			If setServer Then ScriptShowProcess(inPcCustom$,ParsePlayer()\procTime)
 			inFocus=ParsePlayer()\procType
 			inPcMenu=0
-			If mSection<>SECTION_MENU Then
+			If mSection<>SECTION_MENU And setServer=0 Then
 				If mMenu<>0 Then
 					inPcMenu=mMenu
 					inPcMenuX=inMx
@@ -2518,7 +2537,10 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			pcClClass=pEnvClass
 			pcClID=pEnvID
 			pcClPos=1
-			If mSection<>SECTION_MENU Then
+			scriptShowLock=0
+			If setServer Then
+				ScriptShowLock(plClTitle$,pcClMode,pcClCode$)
+			ElseIf mSection<>SECTION_MENU Then
 				mMenu=MENU_IF_CRACKLOCK
 			EndIf
 			;Closeblock
@@ -2599,7 +2621,11 @@ Function ParseCommands(jumptosemi=1,internal=0)
 			EndIf
 			If txt$=0 Or txt$="" Then
 				ParseError("txtsource",source$)
+			ElseIf setServer Then
+				;The server keeps it and sends it to the player
+				ScriptShowDialogue(inDlgPage$,txt$)
 			Else
+				scriptShowDialogue=0
 				inDlg$=txt$
 				If mMenu=MENU_IF_BUILDSETUP Then
 					FreeEntity inBuildsetupDummy

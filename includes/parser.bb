@@ -14,6 +14,11 @@ Function Parse(noskip=0)
 			Return 0
 		EndIf
 	EndIf
+	;While the game follows the server, the scripts of the world run there (script_show.bb sends what they show)
+	If unitsFollowServer And noskip=0 Then
+		ClearParsecache()
+		Return 0
+	EndIf
 	
 	;Error at Crossparsing!
 	If pParseinprogress=1 Then

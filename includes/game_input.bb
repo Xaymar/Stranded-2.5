@@ -19,17 +19,17 @@ Function GameInputNormal()
 					If gameScriptkeyn$(i)<>0 Then
 						If inKeyhit(i+21) Then
 							If Instr(gameScriptk$,Chr$(166)+"keyhit"+Zerofill$(i,2)) Then
-								ParseTask(0,0,"keyhit"+Zerofill$(i,2),"",gameScript$)
+								ScriptPlayerEvent("keyhit"+Zerofill$(i,2))
 							EndIf
 						EndIf
 						If inKeydown(i+21) Then
 							If Instr(gameScriptk$,Chr$(166)+"keydown"+Zerofill$(i,2)) Then
-								ParseTask(0,0,"keydown"+Zerofill$(i,2),"",gameScript$)
+								ScriptPlayerEvent("keydown"+Zerofill$(i,2))
 							EndIf
 						EndIf
 						If inKeyrelease(i+21) Then
 							If Instr(gameScriptk$,Chr$(166)+"keyrelease"+Zerofill$(i,2)) Then
-								ParseTask(0,0,"keyrelease"+Zerofill$(i,2),"",gameScript$)
+								ScriptPlayerEvent("keyrelease"+Zerofill$(i,2))
 							EndIf
 						EndIf
 					EndIf
@@ -190,13 +190,7 @@ Function GameInputMenu()
 		ElseIf mMenu=MENU_IF_MOVIE
 			If inEscape Then
 				If seqSkipable=1 Then
-					Local time=(SimClockRunMs()-seqStart)+1
-					ht=0
-					For tSeq.TSeq=Each TSeq
-						Delete tSeq
-					Next
-					SeqEnd()
-					ParseGlobalevent("skipsequence","sequence skipped by user")
+					SeqSkip()
 				EndIf
 			EndIf
 		EndIf

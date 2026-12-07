@@ -9,7 +9,7 @@
 ;the commands of the ticks, requests go out reliably, one message each.
 ;
 ;Message (game to server, reliable):
-;	PLAYER_MSG_REQUEST		Byte kind, Int world, Byte request, Byte count, count * Int argument
+;	PLAYER_MSG_REQUEST		Byte kind, Int world, Byte request, Byte count, count * Int argument, String text
 ;
 ;Requests and their arguments:
 ;	PLAYER_REQ_USE			item id								UseItem
@@ -19,6 +19,10 @@
 ;	PLAYER_REQ_EXCHANGE		item id, class, id, count			ExchangeItem of the item to class/id
 ;	PLAYER_REQ_TRADE		triples of mode, type, count		PlayerTradeItems: gives mode 1, gets mode 2
 ;	PLAYER_REQ_BUILD		Float x, z, yaw, type				GameBuildplace (floats sent as their bits)
+;	PLAYER_REQ_DIALOG		handle; text: the answer				ScriptDialogAnswer of a script dialog (script_show.bb)
+;	PLAYER_REQ_UI			handle, mode; text: script or event	A button or dialogue of the server (script_show.bb)
+;	PLAYER_REQ_SEQSKIP		-									The player skipped the sequence (game_sequences.bb)
+;	PLAYER_REQ_EVENT		text: event							Script keys and skill clicks (ScriptPlayerEvent)
 ;
 ;The server only does a request with items in the inventory of the player's unit (exchange: or going there).
 
@@ -31,11 +35,16 @@ Const PLAYER_REQ_COMBINE=4
 Const PLAYER_REQ_EXCHANGE=5
 Const PLAYER_REQ_TRADE=6
 Const PLAYER_REQ_BUILD=7
+Const PLAYER_REQ_DIALOG=8
+Const PLAYER_REQ_UI=9
+Const PLAYER_REQ_SEQSKIP=10
+Const PLAYER_REQ_EVENT=11
 
 Const PLAYER_REQ_MAX_ARGS=64			;Arguments of a request (items in a combination and more)
 
 Global playerRequestBuf.TNetBuffer=NetBufferCreate(64)
 Global playerRequestArgs=CreateBank(4*PLAYER_REQ_MAX_ARGS)
+Global playerRequestText$				;Text of the request (dialog answers, scripts)
 
 ;############################################ GAME
 
@@ -97,8 +106,8 @@ Function PlayerRequestCombine(forceid)
 	PlayerRequestSend(serverProcess,PLAYER_REQ_COMBINE,count)
 End Function
 
-;The request with the first count arguments of playerRequestArgs
-Function PlayerRequestSend(sp.TServerProcess,request,count)
+;The request with the first count arguments of playerRequestArgs and a text
+Function PlayerRequestSend(sp.TServerProcess,request,count,text$="")
 	If sp\connected=0 Then Return
 	If sp\rep=Null Then Return
 	Local buf.TNetBuffer=playerRequestBuf
@@ -111,6 +120,7 @@ Function PlayerRequestSend(sp.TServerProcess,request,count)
 	For i=0 To count-1
 		NetWriteInt(buf,PeekInt(playerRequestArgs,4*i))
 	Next
+	NetWriteString(buf,text$)
 	NetSend(sp\connection,NET_CHANNEL_RELIABLE,buf)
 End Function
 
@@ -191,6 +201,8 @@ Function PlayerRequestReceive(slot,buf.TNetBuffer,world)
 	For i=0 To count-1
 		PokeInt playerRequestArgs,4*i,NetReadInt(buf)
 	Next
+	playerRequestText$=NetReadString(buf)
+	If buf\overflow Then Return 0
 	If msgWorld<>world Then Return 1
 	Local player.TPlayer=PlayerBySlot(slot)
 	If player=Null Then Return 1
@@ -242,5 +254,13 @@ Function PlayerRunRequest(player.TPlayer,request,count)
 		Case PLAYER_REQ_BUILD
 			If count<4 Then Return
 			GameBuildplace(PeekFloat(playerRequestArgs,0),PeekFloat(playerRequestArgs,4),PeekFloat(playerRequestArgs,8),PeekInt(playerRequestArgs,12))
+		Case PLAYER_REQ_DIALOG
+			ScriptShowDialogAnswered(player,count,playerRequestText$)
+		Case PLAYER_REQ_UI
+			ScriptShowUIRequested(player,count,playerRequestText$)
+		Case PLAYER_REQ_SEQSKIP
+			If seqSkipable=1 Then SeqSkip()
+		Case PLAYER_REQ_EVENT
+			ScriptPlayerEventRun(playerRequestText$)
 	End Select
 End Function
