@@ -20,11 +20,21 @@ Const DISPLAY_MIN_HEIGHT=600
 Const RENDER_DITHER=1					;Dither: noise instead of bands in gradients (sky, fog)
 Const RENDER_ANTIALIAS=2				;AntiAlias: SMAA T2x on what the cameras draw to the BackBuffer
 
+;Frame rate limit (SetGraphicsRefreshRate). Flip 1 waits for the display and keeps the limit, which also works on a display
+;with a variable refresh rate. The simulation stays at its fixed 60 ticks per second (sim_clock.bb) whatever the limit is.
+Const FRAME_RATE_UNLIMITED=0			;No limit: as many frames as the display shows (Flip 1 still waits for it)
+Const FRAME_RATE_MIN=30					;The settings offer FRAME_RATE_MIN to FRAME_RATE_MAX in steps of FRAME_RATE_STEP...
+Const FRAME_RATE_MAX=120
+Const FRAME_RATE_STEP=10
+Const FRAME_RATE_CHOICES=11				;...and Unlimited after them: (MAX-MIN)/STEP+2 places on the slider
+Const FRAME_RATE_DEFAULT=60				;One frame per tick of the simulation
+
 Global windowMode=WINDOW_MODE_FULLSCREEN	;The window mode in use
 Global windowModeChoice=WINDOW_MODE_FULLSCREEN	;The window mode picked in the settings, applied with them
 Global displayModeCount					;How many entries the DisplayMode list has
 Global displayModeListMode				;The window mode the list was made for
 Global displayModeChoiceIndex			;The resolution picked in the settings, a position in the list
+Global frameRateLimit=FRAME_RATE_DEFAULT	;Most frames per second, or FRAME_RATE_UNLIMITED (settings.cfg)
 
 ;A resolution the settings offer, sorted from small to large
 Type DisplayMode
@@ -258,6 +268,45 @@ Function ApplyRenderQuality()
 	;Keep running when the window is not in front. Graphics3D turns AutoSuspend on for fullscreen, which would stop a co-op
 	;client from talking to its server while tabbed out.
 	AutoSuspend False
+	ApplyFrameRateLimit()
+End Function
+
+
+;### The frame rate limit from the settings. Every Flip of the game is a Flip 1 (UIFlip), which keeps it.
+Function ApplyFrameRateLimit()
+	SetGraphicsRefreshRate Float(ValidFrameRateLimit(frameRateLimit))
+End Function
+
+
+;### A limit the settings offer: a step from FRAME_RATE_MIN to FRAME_RATE_MAX, or FRAME_RATE_UNLIMITED
+Function ValidFrameRateLimit(limit)
+	If limit=FRAME_RATE_UNLIMITED Then Return FRAME_RATE_UNLIMITED
+	If limit<FRAME_RATE_MIN Then Return FRAME_RATE_MIN
+	If limit>FRAME_RATE_MAX Then Return FRAME_RATE_MAX
+	Return FRAME_RATE_MIN+((limit-FRAME_RATE_MIN+FRAME_RATE_STEP/2)/FRAME_RATE_STEP)*FRAME_RATE_STEP
+End Function
+
+
+;### Place of a limit on the settings slider (0 to FRAME_RATE_CHOICES-1, Unlimited last)
+Function FrameRateLimitIndex(limit)
+	limit=ValidFrameRateLimit(limit)
+	If limit=FRAME_RATE_UNLIMITED Then Return FRAME_RATE_CHOICES-1
+	Return (limit-FRAME_RATE_MIN)/FRAME_RATE_STEP
+End Function
+
+
+;### The limit at a place of the settings slider
+Function FrameRateLimitFromIndex(index)
+	If index>=FRAME_RATE_CHOICES-1 Then Return FRAME_RATE_UNLIMITED
+	If index<0 Then index=0
+	Return FRAME_RATE_MIN+index*FRAME_RATE_STEP
+End Function
+
+
+;### Name of a limit, from the strings of the mod (English when the mod has none)
+Function FrameRateLimitName$(limit)
+	If limit=FRAME_RATE_UNLIMITED Then Return StringOr$(sm$(214),"Unlimited")
+	Return limit+" FPS"
 End Function
 
 
