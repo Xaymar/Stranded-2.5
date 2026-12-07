@@ -255,6 +255,8 @@ Function CullItems()
 End Function
 
 
+Const ITEM_FLOAT_BAND# = 1.				;An item this close to where it floats rides the waves there
+
 ;### Let an unstored item fall, swim or hover
 Function ItemPhysics(tItem.TItem)
 	;Physics Unpaused
@@ -267,27 +269,36 @@ Function ItemPhysics(tItem.TItem)
 		perc#=Float(Float(par)/Float(tot))
 		swim=dMatSwim(dItemMat(tItem\typ))
 		If swim<>0 Then
+			;Where it floats: one unit below the waves (sea_waves.bb)
+			Local floatY#=-1.
+			If SeaAbove(EntityX(tItem\h),EntityZ(tItem\h),EntityY(tItem\h)-ITEM_FLOAT_BAND#+1.) Then
+				floatY#=EntityY(tItem\h)-ITEM_FLOAT_BAND#-1.	;Over the waves: falls in any case
+			Else
+				floatY#=SeaHeight(EntityX(tItem\h),EntityZ(tItem\h))-1.
+			EndIf
 			;Swim
 			If swim=1 Then
 				;Position
-				If EntityY(tItem\h)>-1 Then
+				If EntityY(tItem\h)>floatY#+ITEM_FLOAT_BAND# Then
 					;Fall
 					TranslateEntity tItem\h,0,-(WORLD_G#*f#*(1.5*perc#)),0
-				ElseIf EntityY(tItem\h)<>-1 Then
+				ElseIf EntityY(tItem\h)<floatY#-ITEM_FLOAT_BAND# Then
 					;Escalate
 					TranslateEntity tItem\h,0,0.45*f#,0
-					If EntityY(tItem\h)>-1 Then
-						PositionEntity tItem\h,EntityX(tItem\h),-1,EntityZ(tItem\h)
+					If EntityY(tItem\h)>floatY# Then
+						PositionEntity tItem\h,EntityX(tItem\h),floatY#,EntityZ(tItem\h)
 						tItem\phyFall=gt
 					EndIf
 				Else
-					;Wooble
+					;Ride the waves and wooble
+					PositionEntity tItem\h,EntityX(tItem\h),floatY#,EntityZ(tItem\h)
+					tItem\phyFall=gt
 					RotateEntity tItem\h,Sin(inWa#+(tItem\id*20)),EntityYaw(tItem\h),Cos(inWa#+(tItem\id*20))
 				EndIf
 			;Hover
 			ElseIf swim=2 Then
 				;Position
-				If EntityY(tItem\h)>-1 Then
+				If EntityY(tItem\h)>floatY# Then
 					;Fall
 					TranslateEntity tItem\h,0,-(WORLD_G#*f#*(1.5*perc#)),0
 				Else
