@@ -124,6 +124,15 @@ Function SimClockRunMs:Int()
 	Return Int(simClock\ranTicks*1000/SIM_TICK_RATE)
 End Function
 
+;Part of its tick that the current frame is at, 0 to 1: how far the game time is past the last tick, for what is drawn
+;between ticks (waves of the sea). 0 when the server paces the frames by its timer.
+Function SimClockTickFraction#()
+	If simClock=Null Then Return 0.
+	If simClock\timer<>0 Then Return 0.
+	Local phase:Int=Int((((simClock\lastFrameUs-simClock\baseUs)+SIM_TICK_LEAD_US)*SIM_TICK_RATE) Mod 1000000)
+	Return Float(phase)/1000000.
+End Function
+
 ;Forgets the ticks that are due, after something that took long on purpose (loading a map).
 Function SimClockResync()
 	Local nowUs:UInt64=Microseconds()
