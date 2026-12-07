@@ -291,6 +291,11 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 	Next
 
 	WeatherCoverBegin(w\cover, camY)
+	a = rain
+	If a < 0. Then a = 0.
+	If a > 1. Then a = 1.
+	k = w\kind[WEATHER_FALL_RAIN]
+	WeatherMarksBegin(w\marks, f, moving, a, quality, k\r, k\g, k\b, fogR, fogG, fogB)
 
 	;Every drop: fall, drift, wrap around the box, land and start again. Each drop drifts with the wind turned and scaled
 	;its own way, plus a drift of its own that gusty air makes stronger; the streak leans by how fast that moves it
@@ -330,6 +335,11 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 				WeatherDropLand(d, w\cover, moveX, moveZ)
 			EndIf
 			If d\y < d\landY Or d\y < camY - k\bottom Then
+				;Rain leaves a mark where it landed on something known
+				If d\kind = WEATHER_FALL_RAIN And d\landKnown And d\y >= camY - k\bottom Then
+					WeatherCoverFind(w\cover, d\x, d\z)
+					WeatherMarksLand(w\marks, d\x, d\landY, d\z, w\cover\nx, w\cover\ny, w\cover\nz, w\cover\water)
+				EndIf
 				If k\falling > k\wanted Then
 					d\falling = 0
 					k\falling = k\falling - 1
@@ -373,13 +383,8 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 	Next
 	If fill = 0 Then w\fill = 0
 
-	;Rings, splashes and puddles where the rain lands
-	k = w\kind[WEATHER_FALL_RAIN]
-	a = rain
-	If a < 0. Then a = 0.
-	If a > 1. Then a = 1.
-	WeatherMarksUpdate(w\marks, f, moving, a, quality, k\r, k\g, k\b, fogR, fogG, fogB, camX + forwardX * WEATHER_MARK_AHEAD, camZ + forwardZ * WEATHER_MARK_AHEAD, camY)
-	;Pick a few known cells again
+	;Rings, splashes and puddles age; pick a few known cells again
+	WeatherMarksUpdate(w\marks, f, moving)
 	WeatherCoverEnd(w\cover)
 End Function
 
