@@ -68,10 +68,10 @@ End Function
 
 ;############################################ Draw Font (left)
 Function BmpfTxt(x,y,txt$,id=0)
-	Local strlen=Len(txt$)
+	Local strlen=StringLength(txt$)
 	Local i,sign
 	For i=1 To strlen
-		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
 		If sign<>32 Then
 			UIDrawImage bmpfImage(id),x,y,bmpfFramesc(sign,id)
 			x=x+bmpfFramesw(sign,id)
@@ -84,10 +84,10 @@ End Function
 
 ;############################################ Draw Font (center)
 Function BmpfTxtC(x,y,txt$,id=0)
-	Local strlen=Len(txt$)
+	Local strlen=StringLength(txt$)
 	Local i,sign,offset
 	For i=1 To strlen
-		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
 		If sign<>32 Then
 			offset=offset+bmpfFramesw(sign,id)
 		Else
@@ -96,7 +96,7 @@ Function BmpfTxtC(x,y,txt$,id=0)
 	Next
 	x=x-(offset/2)
 	For i=1 To strlen
-		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
 		If sign<>32 Then
 			UIDrawImage bmpfImage(id),x,y,bmpfFramesc(sign,id)
 			x=x+bmpfFramesw(sign,id)
@@ -109,10 +109,10 @@ End Function
 
 ;############################################ Draw Font (right)
 Function BmpfTxtR(x,y,txt$,id=0)
-	Local strlen=Len(txt$)
+	Local strlen=StringLength(txt$)
 	Local i,sign
 	For i=strlen To 1 Step -1
-		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
 		If sign<>32 Then
 			x=x-bmpfFramesw(sign,id)
 			UIDrawImage bmpfImage(id),x,y,bmpfFramesc(sign,id)
@@ -125,10 +125,10 @@ End Function
 
 ;############################################ Font len
 Function BmpfLen(txt$,id=0)
-	Local strlen=Len(txt$)
+	Local strlen=StringLength(txt$)
 	Local x,i,sign
 	For i=1 To strlen
-		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
 		If sign<>32 Then
 			x=x+bmpfFramesw(sign,id)
 		Else
@@ -140,12 +140,12 @@ End Function
 
 ;############################################ Trimlen
 Function BmpfTrim$(txt$,id,maxlen)
-	Local strlen=Len(txt$)
+	Local strlen=StringLength(txt$)
 	Local x,i,sign
 	
 	;Länge ermitteln
 	For i=1 To strlen
-		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
 		If sign<>32 Then
 			x=x+bmpfFramesw(sign,id)
 		Else
@@ -155,14 +155,14 @@ Function BmpfTrim$(txt$,id,maxlen)
 	
 	;Letztes Zeichen weg, bis maxlen erreicht
 	While x>maxlen
-		If Len(txt$)=0 Then Return ""
-		sign=Cp1252Byte(Asc(Right(txt$,1)))
+		If StringLength(txt$)=0 Then Return ""
+		sign=Cp1252Byte(CodePoint(StringRight(txt$,1)))
 		If sign<>32 Then
 			x=x-bmpfFramesw(sign,id)
 		Else
 			x=x+bmpfFramesx(id)/2
 		EndIf
-		txt$=Left(txt$,Len(txt$)-1)
+		txt$=StringLeft(txt$,StringLength(txt$)-1)
 	Wend
 	
 	Return txt$
@@ -171,7 +171,7 @@ End Function
 
 ;############################################ Draw Font in Rect
 Function BmpfTxtRect(x,y,w,h,txt$,id=0,scroll=0)
-	Local strlen=Len(txt$)
+	Local strlen=StringLength(txt$)
 	Local rx=x
 	Local ry=y
 	Local i,lastspace,sign,add
@@ -277,10 +277,10 @@ Function BmpfTxtRect(x,y,w,h,txt$,id=0,scroll=0)
 	x=0
 	tmpLines=0
 	tmpLinesvisible=0
-	strlen=Len(txt$)
+	strlen=StringLength(txt$)
 	For i=1 To strlen
 		;Zeichenlänge
-		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
 		If sign<>32 Then
 			x=x+bmpfFramesw(sign,id)
 		Else
@@ -293,7 +293,7 @@ Function BmpfTxtRect(x,y,w,h,txt$,id=0,scroll=0)
 			If lastspace=0 Then lastspace=i-1
 			x=0
 			tBmpfS.TBmpfS=New TBmpfS
-			tBmpfS\s$=Trimspace(Mid(txt$,lastbreak,lastspace-lastbreak))
+			tBmpfS\s$=Trimspace(StringMid(txt$,lastbreak,lastspace-lastbreak))
 			i=lastspace
 			lastbreak=lastspace+add
 			lastspace=0
@@ -314,7 +314,7 @@ Function BmpfTxtRect(x,y,w,h,txt$,id=0,scroll=0)
 	Next
 	;Lastline
 	tBmpfS.TBmpfS=New TBmpfS
-	tBmpfS\s$=Trimspace(Mid(txt$,lastbreak,-1))
+	tBmpfS\s$=Trimspace(StringMid(txt$,lastbreak,-1))
 	tmpLines=tmpLines+1
 		
 	;Ausgeben unter Berücksichtigung des Scrolls
@@ -364,11 +364,11 @@ End Function
 ;############################################ Draw Font (scroll)
 Function BmpfTxtScroll(x#,y,txt$,id=0,ml,scroll#)
 	Local sx#=x#
-	Local strlen=Len(txt$)
+	Local strlen=StringLength(txt$)
 	Local i,sign
 	x#=x#+scroll#
 	For i=1 To strlen
-		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
 		If sign<>32 Then
 			If x#>=sx# And x#+20<ml Then
 				UIDrawImage bmpfImage(id),x,y,bmpfFramesc(sign,id)
@@ -413,10 +413,10 @@ End Function
 
 ;############################################ Draw Font (left, maxlength)
 Function BmpfTxtMl(x,y,txt$,id,maxlen)
-	Local strlen=Len(txt$)
+	Local strlen=StringLength(txt$)
 	Local i,sign
 	For i=1 To strlen
-		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
 		If (sign<>32)
 			If (x+bmpfFramesw(sign,id))>maxlen Then Return 0
 			UIDrawImage bmpfImage(id),x,y,bmpfFramesc(sign,id)
@@ -431,11 +431,11 @@ End Function
 
 ;############################################ Maxlength Text lenght
 Function BmpfTxtMlLen(x,y,txt$,id,maxlen)
-	Local strlen=Len(txt$)
+	Local strlen=StringLength(txt$)
 	Local i,sign
 	Local sx=x
 	For i=1 To strlen
-		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
 		If (sign<>32)
 			If (x+bmpfFramesw(sign,id))>maxlen Then Return (x-sx)
 			x=x+bmpfFramesw(sign,id)
@@ -450,10 +450,10 @@ End Function
 ;############################################ Draw Font Marked (left, maxlength)
 Function BmpfTxtMlMarked(x,y,txt$,id,maxlen,ms,me)
 	UIColor 84,51,0
-	Local strlen=Len(txt$)
+	Local strlen=StringLength(txt$)
 	Local i,sign
 	For i=1 To strlen
-		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
 		If (sign<>32)
 			If (x+bmpfFramesw(sign,id))>maxlen Then Return 0
 			If i>ms And i<=me Then
@@ -474,11 +474,11 @@ End Function
 
 ;############################################ Position
 Function BmpfTxtPos(txt$,id,pos)
-	Local strlen=Len(txt$)
+	Local strlen=StringLength(txt$)
 	Local i,sign,os
 	If pos<=3 Then Return 0
 	For i=1 To strlen
-		sign=Cp1252Byte(Asc(Mid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
 		If sign<>32 Then
 			os=bmpfFramesw(sign,id)
 		Else
