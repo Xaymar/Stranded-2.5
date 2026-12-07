@@ -64,6 +64,8 @@ Function EEnvironment(update=1)
 	;Sun
 	SkySunFree(skySun)
 	skySun=SkySunCreate(sceneRoot,cam)
+	SkyEyeFree(skyEye)
+	skyEye=SkyEyeCreate(cam)
 	
 	;Ground
 	If envGround<>0 Then FreeEntity envGround
@@ -295,11 +297,13 @@ Function EEnvironmentUpdate()
 	EndIf
 	HideEntity envLenssun	
 	
-	;Glare: the screen turns whiter looking towards the sun while it can be seen, with the lens flares (sky_sun.bb)
+	;Glare and eye adaptation: looking towards the sun while it can be seen, with the lens flares (sky_sun.bb, sky_eye.bb)
 	If setLightfx=1 And setFlarefx=1 Then
 		SkySunGlare(skySun,skyLight,cam,showf*lensaf#,f#)
+		SkyEyeUpdate(skyEye,skyLight,cam,showf*lensaf#,f#)
 	Else
 		SkySunGlare(skySun,skyLight,cam,0.,f#)
+		SkyEyeUpdate(skyEye,skyLight,cam,0.,f#)
 	EndIf
 
 End Function
