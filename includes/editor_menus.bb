@@ -2321,7 +2321,7 @@ Function EditorSetmenu(menu,param=-1)
 			;Fog
 			inCheck(7)=mapFog(3)
 			;Briefing/Global Scripts
-			GUITbLoadstring(mapBriefing$,Chr$(166))
+			GUITbLoadstring(mapBriefing$,Char(166))
 			
 		;Object Properties
 		Case MENU_ED_OBJECTS
@@ -2335,7 +2335,7 @@ Function EditorSetmenu(menu,param=-1)
 					If tx\parentClass=CLASS_OBJECT Then
 						If tx\parentID=Int(inInput(3)) Then
 							If tx\mode=0 Then
-								GUITbLoadstring(tx\value$,Chr$(166))
+								GUITbLoadstring(tx\value$,Char(166))
 							EndIf
 						EndIf
 					EndIf
@@ -2353,7 +2353,7 @@ Function EditorSetmenu(menu,param=-1)
 					If tx\parentClass=CLASS_UNIT Then
 						If tx\parentID=Int(inInput(3)) Then
 							If tx\mode=0 Then
-								GUITbLoadstring(tx\value$,Chr$(166))
+								GUITbLoadstring(tx\value$,Char(166))
 							EndIf
 						EndIf
 					EndIf
@@ -2371,7 +2371,7 @@ Function EditorSetmenu(menu,param=-1)
 					If tx\parentClass=CLASS_ITEM Then
 						If tx\parentID=Int(inInput(3)) Then
 							If tx\mode=0 Then
-								GUITbLoadstring(tx\value$,Chr$(166))
+								GUITbLoadstring(tx\value$,Char(166))
 							EndIf
 						EndIf
 					EndIf
@@ -2441,7 +2441,7 @@ Function EditorSetmenu(menu,param=-1)
 					If tx\parentClass=CLASS_INFO Then
 						If tx\parentID=Int(inInput(3)) Then
 							If tx\mode=0 Then
-								GUITbLoadstring(tx\value$,Chr$(166))
+								GUITbLoadstring(tx\value$,Char(166))
 							EndIf
 						EndIf
 					EndIf
@@ -2454,15 +2454,15 @@ Function EditorSetmenu(menu,param=-1)
 			;in_input(4)=Script Parent ID
 			GUITbLoadstring("","")
 			If inPrevmenu=MENU_ED_SETTINGS
-				GUITbLoadstring(mapBriefing$,Chr$(166))
+				GUITbLoadstring(mapBriefing$,Char(166))
 			ElseIf Int(inInput(3))=-1 Then
-				GUITbLoadstring(edSetscript$,Chr$(166))
+				GUITbLoadstring(edSetscript$,Char(166))
 			Else
 				For tx.TX=Each TX
 					If tx\parentClass=Int(inInput(3)) Then
 						If tx\parentID=Int(inInput(4)) Then
 							If tx\mode=0 Then
-								GUITbLoadstring(tx\value$,Chr$(166))
+								GUITbLoadstring(tx\value$,Char(166))
 								Exit
 							EndIf
 						EndIf
@@ -2507,14 +2507,14 @@ Function EditorSavescript(class,id=0)
 	;Global Scripts
 	If class=0 Then
 		If GUITbFilled() Then
-			mapBriefing$=GUITbSavestring$(Chr$(166))
+			mapBriefing$=GUITbSavestring$(Char(166))
 		Else
 			mapBriefing$=""
 		EndIf
 		Return 1
 	ElseIf class=-1 Then
 		If GUITbFilled() Then
-			edSetscript$=GUITbSavestring$(Chr$(166))
+			edSetscript$=GUITbSavestring$(Char(166))
 		Else
 			edSetscript$=""
 		EndIf
@@ -2526,7 +2526,7 @@ Function EditorSavescript(class,id=0)
 			If tx\parentID=id Then
 				If tx\mode=0 Then
 					If GUITbFilled() Then
-						tx\value$=GUITbSavestring$(Chr$(166))
+						tx\value$=GUITbSavestring$(Char(166))
 						Return 1
 					Else
 						Delete tx
@@ -2541,7 +2541,7 @@ Function EditorSavescript(class,id=0)
 		tx.TX=New TX
 		tx\parentClass=class
 		tx\parentID=id
-		tx\value$=GUITbSavestring$(Chr$(166))
+		tx\value$=GUITbSavestring$(Char(166))
 		Return 1
 	Else
 		Return 0
@@ -2582,7 +2582,7 @@ Function EditorSaveSettings()
 	mapFog(3)=inCheck(7)
 	;Briefing / Global Scripts
 	If GUITbFilled() Then
-		mapBriefing$=GUITbSavestring$(Chr$(166))
+		mapBriefing$=GUITbSavestring$(Char(166))
 	Else
 		mapBriefing$=""
 	EndIf

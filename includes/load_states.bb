@@ -68,7 +68,7 @@ Function LoadStates()
 							If val$="script=end" Then
 								Exit
 							Else
-								dStateScript$(i)=dStateScript$(i)+Trim(val$)+Chr$(166)
+								dStateScript$(i)=dStateScript$(i)+Trim(val$)+Char(166)
 							EndIf
 						Wend
 					EndIf

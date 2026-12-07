@@ -137,7 +137,7 @@ Function PlayerDropItem(player.TPlayer,id,count)
 	;Event: on:drop
 	pSkipevent=0
 	If SetParsecache(CLASS_ITEM,tcItem\id,"drop") Then Parse()
-	If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"drop") Then
+	If Instr(dItemScriptk$(tcItem\typ),Char(166)+"drop") Then
 		ParseEnv(CLASS_ITEM,tcItem\id,"drop")
 		LoadstringParsecache(dItemScript(tcItem\typ))
 		Parse()

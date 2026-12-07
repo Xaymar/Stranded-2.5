@@ -197,7 +197,7 @@ Function LoadObjects()
 									If val$="script=end" Then
 										Exit
 									Else
-										dObjectScript$(i)=dObjectScript$(i)+Trim(val$)+Chr$(166)
+										dObjectScript$(i)=dObjectScript$(i)+Trim(val$)+Char(166)
 									EndIf
 								Wend
 								dObjectScripto$(i)=dObjectScript$(i)
@@ -246,7 +246,7 @@ Function LoadObjects()
 									If val$="description=end" Then
 										Exit
 									Else
-										dObjectDescr$(i)=dObjectDescr$(i)+Trim(val$)+Chr$(166)
+										dObjectDescr$(i)=dObjectDescr$(i)+Trim(val$)+Char(166)
 									EndIf
 								Wend
 							EndIf

@@ -19,7 +19,7 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	
 	;Main Header
 	BmpfLoadscreen(s$(10),10)
-	WriteLine(stream,"### Stranded II Mapfile "+Chr$(169)+"by Unreal Software 2004-2007")
+	WriteLine(stream,"### Stranded II Mapfile "+Char(169)+"by Unreal Software 2004-2007")
 	WriteLine(stream,GAME_VERSION$)					;Version
 	WriteLine(stream,CurrentDate())				;Date
 	WriteLine(stream,CurrentTime())				;Time

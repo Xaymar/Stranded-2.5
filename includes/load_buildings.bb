@@ -158,7 +158,7 @@ Function LoadBuildings()
 											If val$="script=end" Then
 												Exit
 											Else
-												tBui\script$=tBui\script$+Trim(val$)+Chr$(166)
+												tBui\script$=tBui\script$+Trim(val$)+Char(166)
 											EndIf
 										Wend
 										Exit

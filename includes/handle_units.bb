@@ -109,7 +109,7 @@ Function SetUnit(id=-1,typ,x#,z#)
 	;Event: on:create
 	If tmpLoading=0 Then
 		SetParsecache(CLASS_UNIT,tUnit\id,"create")
-		If Instr(dUnitScriptk$(tUnit\typ),Chr$(166)+"create") Then
+		If Instr(dUnitScriptk$(tUnit\typ),Char(166)+"create") Then
 			ParseTask(CLASS_UNIT,tUnit\id,"create","",dUnitScript(tUnit\typ))
 		EndIf
 	EndIf
@@ -234,7 +234,7 @@ Function UseUnit(id)
 			;Event: on:use
 			pSkipevent=0
 			SetParsecache(CLASS_UNIT,tUnit\id,"use")
-			If Instr(dUnitScriptk$(tUnit\typ),Chr$(166)+"use") Then
+			If Instr(dUnitScriptk$(tUnit\typ),Char(166)+"use") Then
 				ParseTask(CLASS_UNIT,tUnit\id,"use","",dUnitScript(tUnit\typ))
 			EndIf
 			ParseSel(CLASS_UNIT,tUnit\id,"use")
@@ -397,7 +397,7 @@ Function KillUnit()
 		SpawnUnitItems(tcUnit\id,tcUnit\typ)
 		;Event: on:kill
 		SetParsecache(CLASS_UNIT,tcUnit\id,"kill")
-		If Instr(dUnitScriptk$(tcUnit\typ),Chr$(166)+"kill") Then
+		If Instr(dUnitScriptk$(tcUnit\typ),Char(166)+"kill") Then
 			ParseTask(CLASS_UNIT,tcUnit\id,"kill","",dUnitScript(tcUnit\typ))
 			;parse_sel(Cclass_unit,TCunit\id,"kill")
 		EndIf

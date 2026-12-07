@@ -163,7 +163,7 @@ Function LoadRandommap(loadid=0)
 										If val$="script=end" Then
 											Exit
 										Else
-											randomScript$=randomScript$+Trim(val$)+Chr$(166)
+											randomScript$=randomScript$+Trim(val$)+Char(166)
 										EndIf
 									Wend
 								EndIf

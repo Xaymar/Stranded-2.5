@@ -653,7 +653,7 @@ Function HaPastechilds(class,id,vars=1,items=1,states=1,script=0)
 						For tx.TX=Each TX
 							If tx\parentClass=class Then
 								If tx\parentID=id Then
-									tx\value$=tx\value+Chr$(166)+tCopy\valueS$
+									tx\value$=tx\value+Char(166)+tCopy\valueS$
 									tx\key$=PreparseString$(tx\value$)
 									found=1
 									Exit

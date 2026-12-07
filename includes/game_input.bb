@@ -18,17 +18,17 @@ Function GameInputNormal()
 				If gameScriptkey(i)<>0 Then
 					If gameScriptkeyn$(i)<>0 Then
 						If inKeyhit(i+21) Then
-							If Instr(gameScriptk$,Chr$(166)+"keyhit"+Zerofill$(i,2)) Then
+							If Instr(gameScriptk$,Char(166)+"keyhit"+Zerofill$(i,2)) Then
 								ScriptPlayerEvent("keyhit"+Zerofill$(i,2))
 							EndIf
 						EndIf
 						If inKeydown(i+21) Then
-							If Instr(gameScriptk$,Chr$(166)+"keydown"+Zerofill$(i,2)) Then
+							If Instr(gameScriptk$,Char(166)+"keydown"+Zerofill$(i,2)) Then
 								ScriptPlayerEvent("keydown"+Zerofill$(i,2))
 							EndIf
 						EndIf
 						If inKeyrelease(i+21) Then
-							If Instr(gameScriptk$,Chr$(166)+"keyrelease"+Zerofill$(i,2)) Then
+							If Instr(gameScriptk$,Char(166)+"keyrelease"+Zerofill$(i,2)) Then
 								ScriptPlayerEvent("keyrelease"+Zerofill$(i,2))
 							EndIf
 						EndIf

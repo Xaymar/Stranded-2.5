@@ -292,7 +292,7 @@ Function LoadUnits()
 									If val$="script=end" Then
 										Exit
 									Else
-										dUnitScript$(i)=dUnitScript$(i)+Trim(val$)+Chr$(166)
+										dUnitScript$(i)=dUnitScript$(i)+Trim(val$)+Char(166)
 									EndIf
 								Wend
 								dUnitScripto$(i)=dUnitScript$(i)
@@ -334,7 +334,7 @@ Function LoadUnits()
 									If val$="description=end" Then
 										Exit
 									Else
-										dUnitDescr$(i)=dUnitDescr$(i)+Trim(val$)+Chr$(166)
+										dUnitDescr$(i)=dUnitDescr$(i)+Trim(val$)+Char(166)
 									EndIf
 								Wend
 							EndIf

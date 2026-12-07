@@ -116,7 +116,7 @@ Function LoadCombinations()
 											If val$="script=end" Then
 												Exit
 											Else
-												tCom\script$=tCom\script$+Trim(val$)+Chr$(166)
+												tCom\script$=tCom\script$+Trim(val$)+Char(166)
 											EndIf
 										Wend
 									EndIf

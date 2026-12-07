@@ -14,6 +14,9 @@
 ;- Drawing and typing go by character: the bitmap fonts and the UI font hold the 256 characters of Windows-1252, and
 ;  Cp1252Byte gives the glyph of a character. GetKey gives Windows-1252 codes: KeyChar$ makes the character.
 
+;The separator of script lines and fields, Char(166) (the broken bar), is this many bytes long
+Const SEPARATOR_BYTES=2
+
 ;The code point of a Windows-1252 byte. Bytes 128-159 differ from Unicode; the five that Windows-1252 leaves undefined
 ;(129, 141, 143, 144, 157) stay U+0081 and so on, like Windows does.
 Function Cp1252CodePoint(b)

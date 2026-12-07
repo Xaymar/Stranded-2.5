@@ -512,7 +512,7 @@ Function LoadMap(path$,pw$)
 		ElseIf tXc\mode=9 Then
 			SetState(tXc\typ,tXc\parentClass,tXc\parentID)
 			If GetState(tXc\typ,tXc\parentClass,tXc\parentID)
-				Split$(tXc\stuff$,Chr$(191),15)
+				Split$(tXc\stuff$,Char(191),15)
 				tcState\x#=Float(splits(0))
 				tcState\y#=Float(splits(1))
 				tcState\z#=Float(splits(2))

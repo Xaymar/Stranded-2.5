@@ -223,7 +223,7 @@ Function BmpfTxtRect(x,y,w,h,txt$,id=0,scroll=0)
 			;Image
 			If Mid(txt$,i,5)="$img=" Then
 				nomorecheck=1
-				pend=Instr(txt$,Chr$(166),i+1)
+				pend=Instr(txt$,Char(166),i+1)
 				path$=Trim(Mid(txt$,i+5,pend-(i+5)))
 				found=0
 				For tBmpfImg.TBmpfImg=Each TBmpfImg
@@ -247,14 +247,14 @@ Function BmpfTxtRect(x,y,w,h,txt$,id=0,scroll=0)
 					imgh=Ceil(Float(imgh)/20.)-1
 					addstr$=""
 					For i=1 To imgh
-						addstr$=addstr$+Chr$(166)
+						addstr$=addstr$+Char(166)
 					Next
 				EndIf
-				txt$=Left(txt$,pend)+addstr$+Mid(txt$,pend,-1)
+				txt$=Left(txt$,pend-1)+Char(166)+addstr$+Mid(txt$,pend,-1)
 			EndIf
 			;Normal Vars (per Line)
 			If nomorecheck=0 Then
-				pend=Instr(txt$,Chr$(166),i+1)
+				pend=Instr(txt$,Char(166),i+1)
 				If pend>0 Then
 					path$=Mid(txt$,i,pend-i)
 					path$=VarRep$(path$)

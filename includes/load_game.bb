@@ -185,7 +185,7 @@ Function LoadGame()
 									If val$="script=end" Then
 										Exit
 									Else
-										gameScript$=gameScript$+Trim(val$)+Chr$(166)
+										gameScript$=gameScript$+Trim(val$)+Char(166)
 									EndIf
 								Wend
 								gameScriptk$=PreparseString$(gameScript$)

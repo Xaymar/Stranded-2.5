@@ -1640,9 +1640,9 @@ Function GUIWinCommandLoop()
 							;	Exit
 							;Else
 								If Len(in$)>2 Then
-									If (Instr(in$,Chr$(166))>0) Then
+									If (Instr(in$,Char(166))>0) Then
 										WriteLine(stream,in$)
-										Split(in$,Chr$(166),1)
+										Split(in$,Char(166),1)
 										ConAdd("Loading '"+splits$(0)+"'...")
 										loadedlines=loadedlines+1
 									Else

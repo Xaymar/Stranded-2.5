@@ -44,28 +44,28 @@ End Function
 
 ;### Count Instr
 Function Cinstr(txt$,sign$)
-	Local i,l
 	Local c=0
-	l=Len(txt$)
-	For i=1 To c
-		If Mid(txt$,i,1)=sign$ Then
-			c=c+1
-		EndIf
-	Next
+	Local p=Instr(txt$,sign$)
+	While p>0
+		c=c+1
+		p=Instr(txt$,sign$,p+Len(sign$))
+	Wend
 	Return c
 End Function
 
 ;### Split String
 Function Split$(txt$, sign$=",",limit=10)
-	Local num, p1, p2
-	num=0
+	Local num, start=1, p
 	If limit<=0 Then limit=Len(txt$)
 	Dim splits$(limit)
 	For num=0 To limit
-		p1=p2
-		p2=Instr(txt$, sign$, p1+1)
-		splits$(num)=Mid(txt$, p1+1, p2-(p1+1))
-		If p2=0 Then Exit
+		p=Instr(txt$, sign$, start)
+		If p=0 Then
+			splits$(num)=Mid(txt$, start, -1)
+			Exit
+		EndIf
+		splits$(num)=Mid(txt$, start, p-start)
+		start=p+Len(sign$)
 	Next
 	Return limit
 End Function
@@ -651,10 +651,10 @@ Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otL
 					tXc\typ=tState\typ
 					tXc\parentClass=tState\parentClass
 					tXc\parentID=tState\parentID
-					tXc\stuff$=tState\x#+Chr$(191)+tState\y#+Chr$(191)+tState\z#
-					tXc\stuff$=tXc\stuff$+Chr$(191)+tState\fx#+Chr$(191)+tState\fy#+Chr$(191)+tState\fz#
-					tXc\stuff$=tXc\stuff$+Chr$(191)+tState\value+Chr$(191)+tState\valueF#+Chr$(191)+tState\valueS$
-					tXc\stuff$=tXc\stuff$+Chr$(191)+tState\r+Chr$(191)+tState\g+Chr$(191)+tState\b
+					tXc\stuff$=tState\x#+Char(191)+tState\y#+Char(191)+tState\z#
+					tXc\stuff$=tXc\stuff$+Char(191)+tState\fx#+Char(191)+tState\fy#+Char(191)+tState\fz#
+					tXc\stuff$=tXc\stuff$+Char(191)+tState\value+Char(191)+tState\valueF#+Char(191)+tState\valueS$
+					tXc\stuff$=tXc\stuff$+Char(191)+tState\r+Char(191)+tState\g+Char(191)+tState\b
 				EndIf
 			EndIf
 		Next

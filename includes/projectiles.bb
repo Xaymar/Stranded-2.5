@@ -471,12 +471,12 @@ Function ProUpdate()
 						;Impact Event at Weapon which fired projectile
 						If GetStoredItem(pvAttackWeapon,CLASS_UNIT,localPlayer\unitID) Then
 							SetParsecache(CLASS_ITEM,tcItem\id,"impact")
-							If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"impact") Then
+							If Instr(dItemScriptk$(tcItem\typ),Char(166)+"impact") Then
 								ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
 							EndIf
 						Else
 							SetParsecache(-2,0,"impact")
-							If Instr(dItemScriptk$(pvAttackWeapon),Chr$(166)+"impact") Then
+							If Instr(dItemScriptk$(pvAttackWeapon),Char(166)+"impact") Then
 								ParseTask(-2,0,"impact","",dItemScript(pvAttackWeapon))
 							EndIf
 						EndIf
@@ -484,12 +484,12 @@ Function ProUpdate()
 						If pvAttackAmmo<>pvAttackWeapon Then
 							If GetStoredItem(pvAttackAmmo,CLASS_UNIT,localPlayer\unitID) Then
 								SetParsecache(CLASS_ITEM,tcItem\id,"impact")
-								If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"impact") Then
+								If Instr(dItemScriptk$(tcItem\typ),Char(166)+"impact") Then
 									ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
 								EndIf
 							Else
 								SetParsecache(-2,0,"impact")
-								If Instr(dItemScriptk$(pvAttackAmmo),Chr$(166)+"impact") Then
+								If Instr(dItemScriptk$(pvAttackAmmo),Char(166)+"impact") Then
 									ParseTask(-2,0,"impact","",dItemScript(pvAttackAmmo))
 								EndIf
 							EndIf
@@ -512,24 +512,24 @@ Function ProUpdate()
 				pvImpactGround=1
 				If GetStoredItem(pvAttackWeapon,CLASS_UNIT,localPlayer\unitID) Then
 					SetParsecache(CLASS_ITEM,tcItem\id,"impact")
-					If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"impact") Then
+					If Instr(dItemScriptk$(tcItem\typ),Char(166)+"impact") Then
 						ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
 					EndIf
 				Else
 					SetParsecache(-2,0,"impact")
-					If Instr(dItemScriptk$(pvAttackWeapon),Chr$(166)+"impact") Then
+					If Instr(dItemScriptk$(pvAttackWeapon),Char(166)+"impact") Then
 						ParseTask(-2,0,"impact","",dItemScript(pvAttackWeapon))
 					EndIf
 				EndIf
 				If pvAttackAmmo<>pvAttackWeapon Then
 					If GetStoredItem(pvAttackAmmo,CLASS_UNIT,localPlayer\unitID) Then
 						SetParsecache(CLASS_ITEM,tcItem\id,"impact")
-						If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"impact") Then
+						If Instr(dItemScriptk$(tcItem\typ),Char(166)+"impact") Then
 							ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
 						EndIf
 					Else
 						SetParsecache(-2,0,"impact")
-						If Instr(dItemScriptk$(pvAttackAmmo),Chr$(166)+"impact") Then
+						If Instr(dItemScriptk$(pvAttackAmmo),Char(166)+"impact") Then
 						ParseTask(-2,0,"impact","",dItemScript(pvAttackAmmo))
 						EndIf
 					EndIf
@@ -580,7 +580,7 @@ Function ProUpdate()
 					pSkipevent=0
 					If tcItem<>Null Then
 						If SetParsecache(CLASS_ITEM,tcItem\id,"drop") Then Parse()
-						If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"drop") Then
+						If Instr(dItemScriptk$(tcItem\typ),Char(166)+"drop") Then
 							ParseEnv(CLASS_ITEM,tcItem\id,"drop")
 							LoadstringParsecache(dItemScript(tcItem\typ))
 							Parse()

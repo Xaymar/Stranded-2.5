@@ -191,7 +191,7 @@ Function LoadItems()
 									If val$="script=end" Then
 										Exit
 									Else
-										dItemScript$(i)=dItemScript$(i)+Trim(val$)+Chr$(166)
+										dItemScript$(i)=dItemScript$(i)+Trim(val$)+Char(166)
 									EndIf
 								Wend
 								dItemScripto$(i)=dItemScript$(i)
@@ -209,7 +209,7 @@ Function LoadItems()
 									If val$="description=end" Then
 										Exit
 									Else
-										dItemDescr$(i)=dItemDescr$(i)+Trim(val$)+Chr$(166)
+										dItemDescr$(i)=dItemDescr$(i)+Trim(val$)+Char(166)
 									EndIf
 								Wend
 							EndIf

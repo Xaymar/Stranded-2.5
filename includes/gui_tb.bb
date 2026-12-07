@@ -567,18 +567,18 @@ Function GUITbTostrmarked$()
 		
 		;Add Row
 		If i>inMsRow And i<inMeRow Then
-			full$=full$+Chr$(166)+tTbt\txt$
+			full$=full$+Char(166)+tTbt\txt$
 		EndIf
 		
 		i=i+1
 	Next
 	
 	If full$="" Then
-		txt$=s$+Chr$(166)+e$
+		txt$=s$+Char(166)+e$
 	Else
-		txt$=s$+full$+Chr$(166)+e$
+		txt$=s$+full$+Char(166)+e$
 	EndIf
-	If endingbreak=1 Then txt$=txt$+Chr$(166)
+	If endingbreak=1 Then txt$=txt$+Char(166)
 	
 	Return txt$
 End Function
@@ -586,8 +586,8 @@ End Function
 
 ;### Resplit (after Paste!)
 Function GUITbResplit()
-	tmp$=GUITbSavestring(Chr$(166))
-	GUITbLoadstring(tmp$,Chr$(166),0)
+	tmp$=GUITbSavestring(Char(166))
+	GUITbLoadstring(tmp$,Char(166),0)
 End Function
 
 
@@ -609,7 +609,7 @@ Function GUITbLoadstring(txt$,sep$="",clearmode=1)
 			pos=Instr(substr$,sep$)
 			tTbt.TTbt=New TTbt
 			tTbt\txt$=Left(substr$,pos-1)
-			substr$=Mid(substr$,pos+1,-1)
+			substr$=Mid(substr$,pos+Len(sep$),-1)
 		Wend
 		If substr$<>"" Then
 			tTbt.TTbt=New TTbt
@@ -672,7 +672,7 @@ End Function
 Function GUITbInsert(txt$)
 	;Replace
 	txt$=Replace(txt$,Chr(9),"   ")			;Tabs
-	txt$=Replace(txt$,Chr(13)+Chr(10),Chr$(166))	;Linebreaks
+	txt$=Replace(txt$,Chr(13)+Chr(10),Char(166))	;Linebreaks
 	
 	;DebugLog "insert: "+txt$
 	Local row=0
@@ -769,7 +769,7 @@ Function GUITbTr1$(t$)
 	;Tab
 	t$=Replace(t$,"   ",Chr(9))
 	;Break
-	t$=Replace(t$,Chr$(166),Chr(13)+Chr(10))
+	t$=Replace(t$,Char(166),Chr(13)+Chr(10))
 	;Return
 	Return t$
 End Function
@@ -779,7 +779,7 @@ Function GUITbTr2$(t$)
 	;Tab
 	t$=Replace(t$,Chr(9),"   ")
 	;Break
-	t$=Replace(t$,Chr(13)+Chr(10),Chr$(166))
+	t$=Replace(t$,Chr(13)+Chr(10),Char(166))
 	;Return
 	Return t$
 End Function
