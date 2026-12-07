@@ -1328,11 +1328,12 @@ End Function
 
 
 ;### Addflare
+Const LENSFLARE_SCALE#=0.33					;All flares at a third of their listed size: at full size they stack into a blob about 4 times the sun disc
 Function EAddflare(sprite,scale#,alpha#,order,offset#)
 	fl.TLensf=New TLensf
 	fl\h=CreateSprite(envLenspivot)
 	EntityTexture fl\h,gfxPFlare(sprite)
-	ScaleSprite fl\h,scale#,scale#
+	ScaleSprite fl\h,scale#*LENSFLARE_SCALE,scale#*LENSFLARE_SCALE
 	EntityAlpha fl\h,0.0
 	EntityOrder fl\h,order
 	EntityBlend fl\h,3
