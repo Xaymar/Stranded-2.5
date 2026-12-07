@@ -212,7 +212,9 @@ Function ServerTickWorld(sv.TServerMain)
 End Function
 
 ;Saves and map loads that scripts asked for stay with the game for now (GameRunSaveRequests, game.bb): the game sends
-;the server the world it loads. Saves move to the server with co-op plan item 1.5.
+;the server the world it loads. The scripts run here, so loadmap goes to the game that started the server
+;(ScriptShowHostCommand, script_show.bb) and only the requests left here are dropped. Saves move to the server with
+;co-op plan item 1.5.
 Function ServerDropSaveRequests()
 	If inQuicksave=0 Then Return
 	Local request.TInQuicksave
