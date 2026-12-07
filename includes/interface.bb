@@ -2141,18 +2141,7 @@ Function Interface()
 					;Invulnerable
 					y=y+20
 					If GUIIbutton(236,y,ICON_OK,"Invulnerability / Revive") Then
-						If GetState(STATE_INVULNERABILITY,CLASS_UNIT,1)=0 Then
-							SetState(STATE_INVULNERABILITY,CLASS_UNIT,1)
-						Else
-							FreeState(STATE_INVULNERABILITY,CLASS_UNIT,1)
-						EndIf
-						If ConUnit(1) Then
-							localPlayer\dead=0
-							tcUnit\healthMax#=dUnitHealth#(tcUnit\typ)
-							tcUnit\health#=dUnitHealth#(tcUnit\typ)
-							EntityType tcUnit\h,dUnitCol(tcUnit\typ)
-							EntityPickMode tcUnit\mh,2,1
-						EndIf
+						Cheat(CHEAT_INVULNERABLE)
 						mMenu=0
 						IfMsg("< invulnerability / revive cheat >",BMPF_YELLOW)
 					EndIf
@@ -2161,12 +2150,7 @@ Function Interface()
 					;Reset Values
 					y=y+37
 					If GUIIbutton(236,y,ICON_OK,"Reset Values") Then
-						If ConUnit(1) Then
-							tcUnit\hunger#=0
-							tcUnit\thirst#=0
-							tcUnit\exhaustion#=0
-							UnitValues()
-						EndIf
+						Cheat(CHEAT_RESET_VALUES)
 						mMenu=0
 						IfMsg("< reset values cheat >",BMPF_YELLOW)
 					EndIf
@@ -2175,13 +2159,7 @@ Function Interface()
 					;Remove States
 					y=y+37
 					If GUIIbutton(236,y,ICON_OK,"Remove States") Then
-						For tState.TState=Each TState
-							If tState\parentClass=CLASS_UNIT Then
-								If tState\parentID=1 Then
-									FreeState(tState\typ,CLASS_UNIT,1)
-								EndIf
-							EndIf
-						Next
+						Cheat(CHEAT_REMOVE_STATES)
 						mMenu=0
 						IfMsg("< remove states cheat >",BMPF_YELLOW)
 					EndIf
@@ -2199,46 +2177,9 @@ Function Interface()
 					;Buildplace Items
 					y=y+37
 					If GUIIbutton(236,y,ICON_OK,"Buildplace Items") Then
-						;Find Buildplace
-						For tObject.TObject=Each TObject
-							If tObject\typ=setBuildplaceid Or tObject\typ=setBuildplacewaterid Then
-								If EntityDistance(cam,tObject\h)<75 Then
-									If GetState(STATE_BUILDPLACE,CLASS_OBJECT,tObject\id)<>0 Then
-										;Delete stored Items
-										For tItem.TItem=Each TItem
-											If tItem\parentClass=CLASS_OBJECT Then
-												If tItem\parentID=tObject\id Then
-													FreeItem(tItem\id)
-												EndIf
-											EndIf
-										Next
-										;Fill
-										buiid=0
-										;Get Building Type ID
-										For tBui.TBui=Each TBui
-											If tBui\mode=2 Then
-												If tBui\typ=tcState\value Then
-													buiid=tBui\id
-													Exit
-												EndIf
-											EndIf
-										Next
-										;Create Items
-										For tBui.TBui=Each TBui
-											If tBui\mode=0
-												If tBui\id=buiid Then
-													itemid=SetItem(-1,tBui\typ,0,0,0,tBui\count)
-													StoreItem(itemid,CLASS_OBJECT,tObject\id)
-												EndIf
-											EndIf
-										Next
-										mMenu=0
-										IfMsg("< buildplace items cheat >",BMPF_YELLOW)
-										Exit
-									EndIf
-								EndIf
-							EndIf
-						Next
+						Cheat(CHEAT_BUILDPLACE_ITEMS)
+						mMenu=0
+						IfMsg("< buildplace items cheat >",BMPF_YELLOW)
 					EndIf
 					BmpfTxt(273,y,"Buildplace Items")
 					BmpfTxt(273,y+16,"Store required Items in next Buildplace",BMPF_TINY)
@@ -2270,18 +2211,10 @@ Function Interface()
 								If click>0 Then
 									;left click -> +1
 									If click=1 Then
-										id=SetItem(-1,i,EntityX(cam),EntityY(cam),EntityZ(cam),1)
-										If id>0 Then
-											MergeItem(id)
-											StoreItem(id,CLASS_UNIT,localPlayer\unitID)
-										EndIf
+										Cheat(CHEAT_GIVE_ITEM,i,1)
 									;right click -> +10
 									ElseIf click=2 Then
-										id=SetItem(-1,i,EntityX(cam),EntityY(cam),EntityZ(cam),10)
-										If id>0 Then
-											MergeItem(id)
-											StoreItem(id,CLASS_UNIT,localPlayer\unitID)
-										EndIf
+										Cheat(CHEAT_GIVE_ITEM,i,10)
 									EndIf
 								EndIf
 								x=x+45
