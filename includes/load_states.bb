@@ -32,7 +32,7 @@ Function LoadStates()
 	Local in$,var$,val$
 	Local i,equal
 	While Not Eof(stream)
-		in$=ReadTextLine(stream)
+		in$=ReadLine(stream)
 		equal=Instr(in$,"=")
 		If Left(in$,1)="#" Then equal=0
 		If equal>0 Then
@@ -64,7 +64,7 @@ Function LoadStates()
 					If i<29 Then RuntimeError("States from 1-29 are fixed states which cannot have a script")
 					If val$="start" Then
 						While Not Eof(stream)
-							val$=ReadTextLine(stream)
+							val$=ReadLine(stream)
 							If val$="script=end" Then
 								Exit
 							Else

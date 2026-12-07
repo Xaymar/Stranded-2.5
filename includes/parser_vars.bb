@@ -465,9 +465,9 @@ Function VarCacheLoad(file$)
 	Local var$,value$
 	If stream<>0 Then
 		While Not Eof(stream)
-			var$=ReadString(stream)
+			var$=ReadRawString$(stream)
 			var$=TextFromCp1252$(Code$(var$,5,1))
-			value$=ReadString(stream)
+			value$=ReadRawString$(stream)
 			value$=TextFromCp1252$(Code$(value$,7,1))
 			VarSet(var$,value$)
 		Wend

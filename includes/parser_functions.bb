@@ -1181,14 +1181,14 @@ Function ParseLoadscript$(file$,getstartl=1,startl$="")
 	;Normal Read
 	If startl$="" Then
 		While Not Eof(stream)
-			txt$=txt$+ReadTextLine(stream)+Chr$(166)
+			txt$=txt$+ReadLine(stream)+Chr$(166)
 		Wend
 	;Partial Read
 	Else
 		Local cacheit=0
 		Local in$
 		While Not Eof(stream)
-			in$=ReadTextLine(stream)
+			in$=ReadLine(stream)
 			If cacheit=1 Then
 				If Left(in$,3)="//~" Then Exit
 				txt$=txt$+in$+Chr$(166)

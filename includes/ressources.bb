@@ -19,7 +19,7 @@ Function LoadRes(path$,typ,mode=1)
 			Local stream=ReadFile(path$)
 			Local in$
 			If stream<>0 Then
-				in$=ReadTextLine(stream)
+				in$=ReadLine(stream)
 				path$=Path$(path$)+Trim(in$)
 				CloseFile(stream)
 			Else
