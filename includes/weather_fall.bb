@@ -18,9 +18,10 @@
 ;The pictures of the drops are made once at the start (WeatherFallTexture): a thin streak for rain (a drop as it looks
 ;while it falls past in a frame), a shorter and thicker one for hail and a soft disc for snow. Their color follows the
 ;horizon and the light of the sun or moon, so they are bright by day and dark at night. Rain and hail lean with the wind
-;the way it moves them across the screen. A streak is how far a drop falls while the eye sees it; looking up or down
-;the drops come towards the eye or go away from it, so the streaks get shorter (WEATHER_FALL_STEEP_LENGTH) instead of
-;fanning out over the screen like stars.
+;the way it moves them across the screen, and each streak turns towards the camera (not just the way it looks, or the
+;drops to the side and behind it would be seen edge-on). A streak is how far a drop falls while the eye sees it; looking
+;up or down the drops come towards the eye or go away from it, so the streaks get shorter (WEATHER_FALL_STEEP_LENGTH)
+;instead of fanning out over the screen like stars.
 ;
 ;The air is never even: each drop takes the wind a little turned and a little stronger or weaker, and has a small drift
 ;of its own, so drops cross each other a little instead of all falling in step. Now and then one strays further from the
@@ -144,18 +145,14 @@ Function WeatherFallTemplate(w.WeatherFall, k.WeatherFallKind, kind)
 	k\template = CreateSprite(w\root)
 	EntityTexture k\template, k\texture
 	EntityBlend k\template, 1
-	;Upright streaks all face the way the camera looks, not the camera itself, so drops behind it
-	;(seen when looking up or down) show their back: draw both sides (16). Lit two-sided drops come
-	;out dark, so they are full bright (1); their colour already follows the sky light
-	EntityFX k\template, 1 + 16
 	;Drops fade out before the edges of the box, where they start again
 	EntityAutoFade k\template, k\radius * 0.5, k\radius * 0.92
 	Select kind
 		Case WEATHER_FALL_RAIN
-			SpriteViewMode k\template, 4		;Stands up and turns with the camera: a streak from above is short
+			SpriteViewMode k\template, 2		;Fixed: each streak stands up and is turned towards the camera itself
 			EntityAlpha k\template, 0.85
 		Case WEATHER_FALL_HAIL
-			SpriteViewMode k\template, 4
+			SpriteViewMode k\template, 2
 			EntityAlpha k\template, 0.85
 		Default
 			EntityAlpha k\template, 0.9			;Snow faces the camera from every side
@@ -270,7 +267,6 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 	Else
 		forwardX = 0. : forwardZ = 1.
 	EndIf
-	Local rightX# = forwardZ, rightZ# = -forwardX
 
 	;Per kind: how many drops and their color
 	Local amount#[2]
@@ -374,8 +370,7 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 				EndIf
 			EndIf
 			If d\falling Then
-				PositionEntity d\sprite, d\x, d\y, d\z
-				If d\kind <> WEATHER_FALL_SNOW Then RotateSprite d\sprite, ATan2(moveX * rightX + moveZ * rightZ, d\speed)
+				WeatherDropPlace(d, camX, camZ, moveX, moveZ)
 			EndIf
 		ElseIf k\falling < k\wanted Then
 			;Start a put away drop: at the top, or anywhere when the box fills anew
@@ -393,8 +388,7 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 				;Filling the box: a drop that would start below where it lands starts above it instead
 				If fill And d\y < d\landY And d\landY < camY + k\top Then d\y = Rnd(d\landY, camY + k\top)
 				ShowEntity d\sprite
-				PositionEntity d\sprite, d\x, d\y, d\z
-				If d\kind <> WEATHER_FALL_SNOW Then RotateSprite d\sprite, ATan2(moveX * rightX + moveZ * rightZ, d\speed)
+				WeatherDropPlace(d, camX, camZ, moveX, moveZ)
 			EndIf
 		EndIf
 	Next
@@ -464,6 +458,20 @@ Function WeatherDropLand(d.WeatherDrop, c.WeatherCover, moveX#, moveZ#)
 	d\landKnown = c\known
 End Function
 
+
+;### Move a drop's sprite to it and turn it
+Function WeatherDropPlace(d.WeatherDrop, camX#, camZ#, moveX#, moveZ#)
+	PositionEntity d\sprite, d\x, d\y, d\z
+	If d\kind = WEATHER_FALL_SNOW Then Return
+	;Streaks stand up facing the camera and lean by how fast the drift moves them across the screen against the fall
+	Local dx# = d\x - camX, dz# = d\z - camZ
+	Local length# = Sqr(dx * dx + dz * dz)
+	If length < 0.001 Then Return
+	dx = dx / length
+	dz = dz / length
+	RotateEntity d\sprite, 0, ATan2(-dx, dz), 0
+	RotateSprite d\sprite, ATan2(moveX * dz - moveZ * dx, d\speed)
+End Function
 
 ;### Pick how a drop strays from the wind while it falls: most a little, now and then one further
 Function WeatherDropStray(d.WeatherDrop)
