@@ -61,6 +61,10 @@ Function EEnvironment(update=1)
 	SkyMoonFree(skyMoon)
 	skyMoon=SkyMoonCreate(sceneRoot,gfxMoon)
 	
+	;Sun
+	SkySunFree(skySun)
+	skySun=SkySunCreate(sceneRoot)
+	
 	;Ground
 	If envGround<>0 Then FreeEntity envGround
 	envGround=CreatePlane(1,sceneRoot)
@@ -206,6 +210,9 @@ Function EEnvironmentUpdate()
 	
 	;Moon: where its phase puts it, fades in as it rises, behind the clouds (sky_light.bb, sky_moon.bb)
 	SkyMoonUpdate(skyMoon,skyLight,cam,skyLight\moonFactor*(1.-0.9*EWeatherCloudBlock()))
+	
+	;Sun disc: where the sun stands, as big as the moon, behind the clouds (sky_sun.bb)
+	SkySunUpdate(skySun,skyLight,cam,1.-0.9*EWeatherCloudBlock())
 	
 	;Lensflares
 	ShowEntity envLenssun

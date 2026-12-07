@@ -119,6 +119,9 @@ Function EClear()
 	;Moon
 	SkyMoonFree(skyMoon)
 	skyMoon=Null
+	;Sun
+	SkySunFree(skySun)
+	skySun=Null
 	
 
 	;### Grass
