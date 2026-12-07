@@ -17,6 +17,10 @@
 ;while it falls past in a frame), a shorter and thicker one for hail and a soft disc for snow. Their color follows the
 ;horizon and the light of the sun or moon, so they are bright by day and dark at night. Rain and hail lean with the wind
 ;the way it moves them across the screen.
+;
+;The air is never even: each drop takes the wind a little turned and a little stronger or weaker, and has a small drift
+;of its own, so drops cross each other a little instead of all falling in step. Now and then one strays further from the
+;wind than the rest (WEATHER_FALL_STRAY_*). A drop picks how it strays every time it starts at the top.
 
 Const WEATHER_FALL_RAIN = 0
 Const WEATHER_FALL_HAIL = 1
@@ -28,6 +32,14 @@ Const WEATHER_FALL_FILL_US = 250000		;A drop that was put away for at least this
 										;full starts at the top; after a reset they start anywhere in the box
 Const WEATHER_FALL_NIGHT_WHITE# = 70.		;How bright white drops are at night (0 to 255), by day 255
 Const WEATHER_FALL_GROW = 400				;Drops a pool makes at most per frame (CopyEntity), so it grows without a hitch
+Const WEATHER_FALL_TURN# = 8.				;Degrees a drop turns away from the wind at most
+Const WEATHER_FALL_GUST# = 0.2				;How much stronger or weaker than the wind a drop drifts at most (part of it)
+Const WEATHER_FALL_SCATTER# = 0.04			;Drift of a drop's own at most, as a part of how fast it falls
+Const WEATHER_FALL_SCATTER_CALM# = 0.4		;Share of that drift in calm air; full wind adds 1 (gusty air scatters more)
+Const WEATHER_FALL_STRAY_CHANCE# = 0.06	;Share of drops that stray further: these use the values below
+Const WEATHER_FALL_STRAY_TURN# = 35.
+Const WEATHER_FALL_STRAY_GUST# = 0.5
+Const WEATHER_FALL_STRAY_SCATTER# = 0.15
 
 ;### One kind of drop: how it looks and falls, and its pool
 Type WeatherFallKind
@@ -45,7 +57,6 @@ Type WeatherFallKind
 	Field flutter#							;Sideways swing per frame step (snow)
 	Field widthMin#, widthMax#				;Half the width of the sprite
 	Field lengthMin#, lengthMax#			;Half the height of the sprite
-	Field lean#								;Angle the drop leans with the wind on screen (rain, hail)
 	Field r#, g#, b#						;Color now
 	Field spawnCredit#						;Drops that may start at the top this frame (a fraction carries over)
 End Type
@@ -67,6 +78,9 @@ Type WeatherDrop
 	Field x#, y#, z#
 	Field speed#
 	Field phase#							;Of the swing (snow)
+	Field turnCos#, turnSin#				;How much it turns the wind away (WEATHER_FALL_TURN)
+	Field gust#								;How strong it takes the wind, 1 for as it is
+	Field ownX#, ownZ#						;Drift of its own per frame step in calm air (WEATHER_FALL_SCATTER)
 End Type
 
 
@@ -234,7 +248,7 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 	EndIf
 	Local rightX# = forwardZ, rightZ# = -forwardX
 
-	;Per kind: how many drops, their color and lean
+	;Per kind: how many drops and their color
 	Local amount#[2]
 	amount[WEATHER_FALL_RAIN] = rain
 	amount[WEATHER_FALL_HAIL] = hail
@@ -256,8 +270,6 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 		k\r = WeatherFallClamp(fogR * (1. - mix) + white * mix)
 		k\g = WeatherFallClamp(fogG * (1. - mix) + white * mix)
 		k\b = WeatherFallClamp(fogB * (1. - mix) + white * mix + 8.)
-		;The streak leans by how fast the wind moves it across the screen against how fast it falls
-		k\lean = ATan2(driftX[kindIndex] * rightX + driftZ[kindIndex] * rightZ, (k\speedMin + k\speedMax) * 0.5)
 		;Drops that may start at the top this frame: as many as land in a full box in that time
 		If moving Then
 			k\spawnCredit = k\spawnCredit + Float(k\poolMax) * quality * f * (k\speedMin + k\speedMax) * 0.5 / (k\top + k\bottom)
@@ -272,8 +284,11 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 		Wend
 	Next
 
-	;Every drop: fall, drift, wrap around the box, land and start again
-	Local d.WeatherDrop, centerX#, centerZ#, half#, dx#, dz#
+	;Every drop: fall, drift, wrap around the box, land and start again. Each drop drifts with the wind turned and scaled
+	;its own way, plus a drift of its own that gusty air makes stronger; the streak leans by how fast that moves it
+	;across the screen against how fast it falls.
+	Local scatter# = WEATHER_FALL_SCATTER_CALM + wind
+	Local d.WeatherDrop, centerX#, centerZ#, half#, dx#, dz#, moveX#, moveZ#
 	Local fill = w\fill
 	For d = Each WeatherDrop
 		k = w\kind[d\kind]
@@ -281,10 +296,12 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 		centerX = camX + forwardX * k\ahead
 		centerZ = camZ + forwardZ * k\ahead
 		If d\falling Then
+			moveX = (driftX[d\kind] * d\turnCos - driftZ[d\kind] * d\turnSin) * d\gust + d\ownX * scatter
+			moveZ = (driftX[d\kind] * d\turnSin + driftZ[d\kind] * d\turnCos) * d\gust + d\ownZ * scatter
 			If moving Then
 				d\y = d\y - d\speed * f
-				d\x = d\x + driftX[d\kind] * f
-				d\z = d\z + driftZ[d\kind] * f
+				d\x = d\x + moveX * f
+				d\z = d\z + moveZ * f
 				If k\flutter > 0. Then
 					d\phase = d\phase + 0.05 * f
 					d\x = d\x + Sin(d\phase * 57.29578) * k\flutter * f
@@ -311,7 +328,7 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 			EndIf
 			If d\falling Then
 				PositionEntity d\sprite, d\x, d\y, d\z
-				If d\kind <> WEATHER_FALL_SNOW Then RotateSprite d\sprite, k\lean
+				If d\kind <> WEATHER_FALL_SNOW Then RotateSprite d\sprite, ATan2(moveX * rightX + moveZ * rightZ, d\speed)
 			EndIf
 		ElseIf k\falling < k\wanted Then
 			;Start a put away drop: at the top, or anywhere when the box fills anew
@@ -325,7 +342,11 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 				k\falling = k\falling + 1
 				ShowEntity d\sprite
 				PositionEntity d\sprite, d\x, d\y, d\z
-				If d\kind <> WEATHER_FALL_SNOW Then RotateSprite d\sprite, k\lean
+				If d\kind <> WEATHER_FALL_SNOW Then
+					moveX = (driftX[d\kind] * d\turnCos - driftZ[d\kind] * d\turnSin) * d\gust + d\ownX * scatter
+					moveZ = (driftX[d\kind] * d\turnSin + driftZ[d\kind] * d\turnCos) * d\gust + d\ownZ * scatter
+					RotateSprite d\sprite, ATan2(moveX * rightX + moveZ * rightZ, d\speed)
+				EndIf
 			EndIf
 		EndIf
 	Next
@@ -380,8 +401,28 @@ Function WeatherDropStart(d.WeatherDrop, k.WeatherFallKind, centerX#, centerZ#, 
 		;A little spread, so drops that start in the same frame don't fall as a layer
 		d\y = camY + k\top - Rnd(0., d\speed * 2.)
 	EndIf
+	WeatherDropStray(d)
 	d\falling = 1
 	EntityColor d\sprite, k\r, k\g, k\b
+End Function
+
+
+;### Pick how a drop strays from the wind while it falls: most a little, now and then one further
+Function WeatherDropStray(d.WeatherDrop)
+	Local turn# = WEATHER_FALL_TURN, gust# = WEATHER_FALL_GUST, scatter# = WEATHER_FALL_SCATTER
+	If Rnd(1.) < WEATHER_FALL_STRAY_CHANCE Then
+		turn = WEATHER_FALL_STRAY_TURN
+		gust = WEATHER_FALL_STRAY_GUST
+		scatter = WEATHER_FALL_STRAY_SCATTER
+	EndIf
+	Local angle# = Rnd(-turn, turn)
+	d\turnCos = Cos(angle)
+	d\turnSin = Sin(angle)
+	d\gust = 1. + Rnd(-gust, gust)
+	angle = Rnd(360.)
+	scatter = d\speed * Rnd(scatter)
+	d\ownX = Cos(angle) * scatter
+	d\ownZ = Sin(angle) * scatter
 End Function
 
 
