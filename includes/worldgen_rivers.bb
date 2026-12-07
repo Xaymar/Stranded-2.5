@@ -14,6 +14,9 @@
 ;    edge. The river's flow at an edge is the flow of its upper corner, which sets its width.
 ; 4. Each head of a river (a river corner no river flows into) climbs on up the chain that brings it the most water,
 ;    up to where no water comes from: rivers rise in the hills and mountains as streams, not out of flat land.
+; 5. Branches: every river corner counts the sources above it (1 at a head, the sum of the rivers joining at a
+;    confluence). Width mostly follows that count, so a river steps up where another joins, and only grows a little
+;    along the way from the rain of the land around it.
 ;
 ;Per edge: flow (0: no river). Per corner: river (1 when a river passes or starts there), lake (1 when the river
 ;crosses a filled lake there). Lakes are kept on a river only: a filled dip no river reaches stays dry land for now.
@@ -22,8 +25,9 @@
 
 Const WORLDGEN_RIVER_MIN_FLOW#=8.0			;Rain that must drain through a corner before it counts as river (see worldgen_drainage.bb)
 Const WORLDGEN_RIVER_SITES_PER=30			;Land polygons per river an island keeps
-Const WORLDGEN_RIVER_MIN_WIDTH#=4.0			;Width where a stream becomes a river, in metres (streams above are 2..4 m)
-Const WORLDGEN_RIVER_WIDTH_GAIN#=2.5		;Metres of width per square root of the flow above the source's
+Const WORLDGEN_RIVER_BRANCH_WIDTH#=3.0		;Width of a river fed by one source, in metres
+Const WORLDGEN_RIVER_BRANCH_POWER#=0.8		;Width grows with (sources above)^this: 2 sources 1.7x, 4 sources 3x
+Const WORLDGEN_RIVER_RAIN_WIDTH#=0.25		;Metres of width per square root of the flow (rain gathered along the way)
 
 Type TWorldRivers
 	Field cornerCount,edgeCount
@@ -31,6 +35,7 @@ Type TWorldRivers
 	Field cornerRiver						;Bank of Bytes: 1 on a river
 	Field cornerLake						;Bank of Bytes: 1 where a river crosses a filled lake
 	Field edgeFlow							;Bank of Floats: water a river carries along the edge (0: none)
+	Field edgeBranches						;Bank of Ints: sources above the edge (0: no river)
 	Field mouths							;Bank of Ints: the mouths of the kept rivers, biggest first
 	Field rivers							;Kept rivers (= mouths)
 	Field riverEdges,riverLakes
@@ -49,6 +54,7 @@ Function WorldRiversBuild.TWorldRivers(g.TWorldGraph,sh.TWorldShape,d.TWorldDrai
 	rv\cornerRiver=CreateBank(nc)
 	rv\cornerLake=CreateBank(nc)
 	rv\edgeFlow=CreateBank(g\edgeCount*4)
+	rv\edgeBranches=CreateBank(g\edgeCount*4)
 	rv\mouths=CreateBank(16*4)
 
 	;1. Basins, lowest corners first: a corner's downhill corner always comes before it in the flood order
@@ -147,6 +153,21 @@ Function WorldRiversBuild.TWorldRivers(g.TWorldGraph,sh.TWorldShape,d.TWorldDrai
 		Forever
 	Next
 	FreeBank(heads)
+	;5. Sources above every river corner, highest first (the flood order backwards)
+	Local branches=CreateBank(nc*4)
+	For i=nc-1 To 0 Step -1
+		c=PeekInt(d\order,i*4)
+		If PeekByte(rv\cornerRiver,c)=1 Then
+			If PeekInt(branches,c*4)=0 Then PokeInt(branches,c*4,1)
+			dn=PeekInt(d\cornerDown,c*4)
+			e=PeekInt(d\cornerDownEdge,c*4)
+			If dn>=0 And e>=0 Then
+				PokeInt(rv\edgeBranches,e*4,PeekInt(branches,c*4))
+				PokeInt(branches,dn*4,PeekInt(branches,dn*4)+PeekInt(branches,c*4))
+			EndIf
+		EndIf
+	Next
+	FreeBank(branches)
 	;The corner a river ends at is on it too (the mouth, which has no edge of its own)
 	For k=0 To rv\rivers-1
 		PokeByte(rv\cornerRiver,PeekInt(rv\mouths,k*4),1)
@@ -176,7 +197,7 @@ End Function
 Function WorldRiversFree(rv.TWorldRivers)
 	If rv=Null Then Return
 	FreeBank(rv\cornerBasin):FreeBank(rv\cornerRiver):FreeBank(rv\cornerLake)
-	FreeBank(rv\edgeFlow):FreeBank(rv\mouths)
+	FreeBank(rv\edgeFlow):FreeBank(rv\edgeBranches):FreeBank(rv\mouths)
 	Delete rv
 End Function
 
@@ -215,8 +236,14 @@ End Function
 Function WorldRiversEdgeWidth#(rv.TWorldRivers,e)
 	Local f#=PeekFloat(rv\edgeFlow,e*4)
 	If f#<=0.0 Then Return 0.0
-	If f#<=WORLDGEN_RIVER_MIN_FLOW# Then Return WORLDGEN_RIVER_MIN_WIDTH#*(0.5+0.5*f#/WORLDGEN_RIVER_MIN_FLOW#)
-	Return WORLDGEN_RIVER_MIN_WIDTH#+WORLDGEN_RIVER_WIDTH_GAIN#*Sqr(f#-WORLDGEN_RIVER_MIN_FLOW#)
+	Local b#=Float(PeekInt(rv\edgeBranches,e*4))
+	If b#<1.0 Then b#=1.0
+	Return WORLDGEN_RIVER_BRANCH_WIDTH#*(b#^WORLDGEN_RIVER_BRANCH_POWER#)+WORLDGEN_RIVER_RAIN_WIDTH#*Sqr(f#)
+End Function
+
+;Sources above edge e (0: no river)
+Function WorldRiversEdgeBranches(rv.TWorldRivers,e)
+	Return PeekInt(rv\edgeBranches,e*4)
 End Function
 
 Function WorldRiversCornerRiver(rv.TWorldRivers,c)
@@ -235,6 +262,7 @@ Function WorldRiversHash:UInt(rv.TWorldRivers)
 	Local i
 	For i=0 To rv\edgeCount-1
 		h=(h Xor UInt(PeekInt(rv\edgeFlow,i*4)))*16777619u
+		h=(h Xor UInt(PeekInt(rv\edgeBranches,i*4)))*16777619u
 	Next
 	For i=0 To rv\cornerCount-1
 		h=(h Xor UInt(PeekByte(rv\cornerLake,i)))*16777619u
@@ -242,7 +270,7 @@ Function WorldRiversHash:UInt(rv.TWorldRivers)
 	Return h
 End Function
 
-;Draws the polygons by height, the fault lines dark red, the rivers blue (1 pixel per 13 m of width, at least 1) and
+;Draws the polygons by height, the fault lines dark red, the rivers blue (1 pixel per 3.2 m of width, at least 1) and
 ;their lakes as blue discs. scale pixels per cell.
 Function WorldRiversDump(rv.TWorldRivers,sh.TWorldShape,g.TWorldGraph,path$,scale)
 	Local size=g\cells*scale
