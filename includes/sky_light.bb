@@ -35,6 +35,7 @@ Const SKY_OVERCAST_SUN# = 0.85				;How much of the sun light thick clouds take a
 Const SKY_OVERCAST_AMBIENT# = 0.5			;How much more ambient light thick clouds give (light spread by the clouds)
 Const SKY_DUSK# = 6.						;Degrees below the horizon at which the last daylight is gone (fog is black then)
 Const SKY_BODY_DISTANCE# = 2400.			;Distance of the sun (lens flare) and moon sprite from the camera
+Const SKY_MOON_SIZE# = 80.					;Half the width of the moon sprite at SKY_BODY_DISTANCE (about 3.8 degrees across)
 
 Type SkyLight
 	Field light								;Directional light (sun or moon)
