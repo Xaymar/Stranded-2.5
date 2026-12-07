@@ -13,9 +13,9 @@
 ;Each face is drawn twice: first the sky (with its clouds) alone without the clip plane, then the world with it. The mirrored
 ;camera is below the water, so the clip plane would also cut away the sky close to the horizon (everything the camera sees
 ;at less than atan(2 * height / sky size) above it), and the far sea would reflect the clear color instead of the sky.
-;The sea itself is a disc around the camera (sea_surface.bb), moved by the waves, that is not fogged: the reflection camera already fogs what it
+;The sea itself is made of blocks around the camera (sea_surface.bb), moved by the waves, that is not fogged: the reflection camera already fogs what it
 ;reflects by the length of the reflected ray, and the sky is never fogged, so the sea reflects it up to the horizon. How much
-;of the reflection shows grows toward the horizon like real water does (Fresnel, Schlick's approximation), per ring of vertices.
+;of the reflection shows grows toward the horizon like real water does (Fresnel, Schlick's approximation), per vertex.
 ;The waves tilt the normals of its vertices, so the reflection moves with them. It is still made for a flat sea at the
 ;sea level: the waves are low against what is reflected, so the mirrored camera doesn't follow them.
 
@@ -33,7 +33,6 @@ Type WaterReflection
 	Field size								;Width and height of a cube face in pixels
 	Field interval							;Milliseconds between two updates (0 = every frame)
 	Field lastUpdate						;MilliSecs() of the last update
-	Field seaHeight#						;Camera height above the sea that the alpha of the sea surface was made for (-1 = none)
 End Type
 Global waterReflection.WaterReflection
 
@@ -94,42 +93,9 @@ Function AttachWaterReflection()
 		If seaSurface<>Null Then seaSurface\reflection=0
 		Return
 	EndIf
-	EntityTexture envSea,waterReflection\texture
+	If seaSurface<>Null Then SeaSurfaceReflectionTexture(seaSurface,waterReflection\texture)
 	ShowEntity envSea
 	If seaSurface<>Null Then seaSurface\reflection=envSea
-	waterReflection\seaHeight#=-1
-End Function
-
-
-;### Make the alpha of the flat rings of the sea surface for the height of the camera: the flatter the view ray meets
-;the water, the more of the reflection shows (SeaSurfaceFresnel). The rings that the waves move get theirs per vertex
-;with the normal of the waves (SeaSurfaceUpdate), which also keeps the disc under the camera.
-Function UpdateSeaSurface()
-	Local level#=EntityY(envSea,True)
-	Local height#=EntityY(cam,True)-level#
-	If height#<0.1 Then height#=0.1
-	If Abs(height#-waterReflection\seaHeight#)<0.05*height# Then Return
-	waterReflection\seaHeight#=height#
-
-	Local surface=GetSurface(envSea,1)
-	Local rings=seaSurface\rings, segments=seaSurface\segments
-	Local growth#=seaSurface\growth#
-	Local radius#=0
-	Local ring, segment, vertex, alpha#
-	For ring=-1 To rings-1
-		If ring<0 Then
-			radius#=SEA_SURFACE_FIRST#
-		Else
-			If ring>=seaSurface\dynamicRings Then
-				alpha#=SeaSurfaceFresnel(height#/Sqr((height#*height#)+(radius#*radius#)))
-				vertex=1+(ring*segments)
-				For segment=0 To segments-1
-					VertexColor surface,vertex+segment,255,255,255,alpha#
-				Next
-			EndIf
-			radius#=radius#*growth#
-		EndIf
-	Next
 End Function
 
 
@@ -146,7 +112,6 @@ End Function
 ;### Update: render the cube map (only while the camera is above the water)
 Function UpdateWaterReflection(forced=0)
 	If waterReflection=Null Or envSea=0 Then Return
-	UpdateSeaSurface()
 	Local now=MilliSecs()
 	If forced=0 And (now-waterReflection\lastUpdate)<waterReflection\interval Then Return
 	waterReflection\lastUpdate=now

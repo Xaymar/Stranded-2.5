@@ -76,10 +76,7 @@ Function EClear()
 		FreeEntity envSeaWater
 		envSeaWater=0
 	EndIf
-	If seaSurface<>Null Then
-		seaSurface\water=0
-		seaSurface\reflection=0
-	EndIf
+	If seaSurface<>Null Then SeaSurfaceForget(seaSurface)
 	If gfxWaterimgCustom<>0 Then
 		UIFreeImage gfxWaterimgCustom
 		UISetBuffer TextureBuffer(gfxWater)

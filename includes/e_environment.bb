@@ -15,15 +15,12 @@ Const FOG_MODE_RAY=2
 ;- Light
 Function EEnvironment(update=1)
 
-	;Waves (sea_waves.bb) and the discs they move (sea_surface.bb)
+	;Waves (sea_waves.bb) and the blocks of the sea they move (sea_surface.bb)
 	If seaWaves=Null Then seaWaves=SeaWavesCreate()
 	If seaSurface=Null Then seaSurface=SeaSurfaceCreate()
 	;Sea 1: the reflection
 	If envSea<>0 Then FreeEntity envSea
-	envSea=CreateSeaSurface(seaSurface,sceneRoot)	;Disc around the camera, moved by the waves
-	EntityFX envSea,2+8+32				;Vertex alpha (Fresnel, water_reflection.bb), no fog, always blended
-	EntityColor envSea,255,255,255		;The reflection is not tinted: the water color comes from the water below
-	EntityDepthFade envSea,DEPTH_FADE_SEA	;Soft shore line (transparency.bb)
+	envSea=CreateSeaSurface(seaSurface,sceneRoot,0)	;Blocks around the camera, moved by the waves (pivot)
 	PositionEntity envSea,0,SEA_LEVEL#+SEA_SURFACE_REFLECTION_LIFT#,0
 	AttachWaterReflection()				;Cube map reflection (water_reflection.bb)
 	;Sea 2: the flat plane at the sea level, which picks hit; not drawn
@@ -364,15 +361,15 @@ End Function
 ;### Update Water
 Function EEnvironmentUpdateWater(forced=0)
 	;Waves: by the wind of the weather, at the time between the ticks that this frame shows (sea_waves.bb), moving the
-	;discs of the sea around the camera (sea_surface.bb)
+	;blocks of the sea around the camera (sea_surface.bb)
 	SeaWavesSync()
 	SeaWavesRenderTime(seaWaves,gt,SimClockAlpha())
-	SeaSurfaceUpdate(seaSurface,seaWaves,terrain,EntityX(cam,True),EntityY(cam,True),EntityZ(cam,True))
+	SeaSurfaceUpdate(seaSurface,seaWaves,terrain,EntityX(cam,True),EntityY(cam,True),EntityZ(cam,True),cam)
 	Local camSea#=SeaHeightAtCamera()
 
-	;Scroll Water Textures (the texture stays in place in the world while the disc moves with the camera)
+	;Scroll Water Textures
 	envSeascr#=(envSeascr#+0.0003*f#) Mod 128
-	SeaSurfaceTexture(gfxWater,EntityX(cam,True),EntityZ(cam,True),envSeascr#)
+	SeaSurfaceTexture(gfxWater,envSeascr#)
 	
 	;Water Sinus
 	envSeasinus#=(envSeasinus#+2.*f#) Mod 360
@@ -416,7 +413,7 @@ Function EEnvironmentUpdateWater(forced=0)
 		
 		;Surface + Sky
 		RotateEntity envSea2,0,0,0
-		EntityFX envSeaWater,2
+		SeaSurfaceWaterFX(seaSurface,2)
 		EntityFX envSky,SKY_DOME_FX
 		SkyCloudsFog(skyClouds,0)
 		
@@ -487,7 +484,7 @@ Function EEnvironmentUpdateWater(forced=0)
 		
 		;Surface + Sky: the water is seen from below
 		RotateEntity envSea2,0,0,-180
-		EntityFX envSeaWater,2+16
+		SeaSurfaceWaterFX(seaSurface,2+16)
 		EntityFX envSky,SKY_DOME_FX-8	;Fogged under water
 		SkyCloudsFog(skyClouds,1)
 		
