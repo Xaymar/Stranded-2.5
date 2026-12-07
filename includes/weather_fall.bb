@@ -34,6 +34,7 @@ Const WEATHER_FALL_HAIL = 1
 Const WEATHER_FALL_SNOW = 2
 Const WEATHER_FALL_KINDS = 3				;Type fields below hold WEATHER_FALL_KINDS values ([2])
 
+Const WEATHER_FALL_RAIN_CURVE# = 1.75		;Share of the rain pool that falls: rain^this (drizzle 6%, rain 35%, heavy rain 75%)
 Const WEATHER_FALL_SEA# = 1.				;Height of the sea surface: drops end there
 Const WEATHER_FALL_FILL_US = 250000		;A drop that was put away for at least this long while the pool was
 										;full starts at the top; after a reset they start anywhere in the box
@@ -285,8 +286,10 @@ Function WeatherFallUpdate(w.WeatherFall, f#, moving, camera, rain#, hail#, snow
 		a = amount[kindIndex]
 		If a < 0. Then a = 0.
 		If a > 1. Then a = 1.
-		;More drops than the amount says at little rain, so drizzle can be seen
-		k\wanted = Int(k\poolMax * quality * Sqr(a))
+		;Rain: few drops at little rain (drizzle is light), most in heavy rain. Hail and snow: more drops than the
+		;amount says at little of it, so a few flakes can be seen
+		If kindIndex = WEATHER_FALL_RAIN Then a = a ^ WEATHER_FALL_RAIN_CURVE Else a = Sqr(a)
+		k\wanted = Int(k\poolMax * quality * a)
 		driftX[kindIndex] = windX * wind * k\wind
 		driftZ[kindIndex] = windZ * wind * k\wind
 		;Share of white against the color of the air: rain is mostly see-through water, hail and snow are white
