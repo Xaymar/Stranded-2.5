@@ -93,3 +93,62 @@ Function PlayerStepSound(player.TPlayer)
 	Next
 	If mMenu<>MENU_IF_MOVIE Then PlayerSound(player,sfxStep(Rand(0,3)))
 End Function
+
+
+
+;############################################ View of the local player
+;The unit of a player moves in the 60 Hz ticks, but the game draws as many frames as the frame rate limit allows, and
+;the units that follow the server move smoothly between their snapshots (RepClientPose). A camera put right on the unit
+;would jump once per tick and stand still in between, so everything seen from it stutters. The view is instead drawn
+;between where the unit was after the last two ticks (SimClockAlpha), and a correction of the server (PlayerNetReconcile)
+;fades in over a few frames instead of jumping.
+
+Const PLAYER_VIEW_SNAP#=64.0				;Moved farther in one tick (teleport, respawn, map load): the view jumps along
+Const PLAYER_VIEW_CORRECT_RATE#=0.14		;How fast a correction fades in, per f#: half of it in about 5 (100 ms)
+
+;### After every tick: where player's unit is now
+Function PlayerViewRecord(player.TPlayer)
+	If player=Null Then Return
+	If player\unitID=0 Or player\unit=Null Then
+		player\viewValid=0
+		Return
+	EndIf
+	Local h=player\unit\h
+	Local x#=EntityX(h),y#=EntityY(h),z#=EntityZ(h)
+	Local dx#=x#-player\viewX#,dy#=y#-player\viewY#,dz#=z#-player\viewZ#
+	If player\viewValid=0 Or dx#*dx#+dy#*dy#+dz#*dz#>PLAYER_VIEW_SNAP#*PLAYER_VIEW_SNAP# Then
+		player\viewPrevX#=x#:player\viewPrevY#=y#:player\viewPrevZ#=z#
+		player\viewOffX#=0.:player\viewOffY#=0.:player\viewOffZ#=0.
+		player\viewValid=1
+	Else
+		player\viewPrevX#=player\viewX#:player\viewPrevY#=player\viewY#:player\viewPrevZ#=player\viewZ#
+	EndIf
+	player\viewX#=x#:player\viewY#=y#:player\viewZ#=z#
+End Function
+
+;### The server moved player's unit by dx,dy,dz (PlayerNetReconcile): the view keeps where it was and catches up
+Function PlayerViewCorrect(player.TPlayer,dx#,dy#,dz#)
+	If player=Null Then Return
+	If player\viewValid=0 Then Return
+	player\viewPrevX#=player\viewPrevX#+dx#:player\viewPrevY#=player\viewPrevY#+dy#:player\viewPrevZ#=player\viewPrevZ#+dz#
+	player\viewX#=player\viewX#+dx#:player\viewY#=player\viewY#+dy#:player\viewZ#=player\viewZ#+dz#
+	player\viewOffX#=player\viewOffX#-dx#:player\viewOffY#=player\viewOffY#-dy#:player\viewOffZ#=player\viewOffZ#-dz#
+	If player\viewOffX#*player\viewOffX#+player\viewOffY#*player\viewOffY#+player\viewOffZ#*player\viewOffZ#>PLAYER_VIEW_SNAP#*PLAYER_VIEW_SNAP# Then
+		player\viewOffX#=0.:player\viewOffY#=0.:player\viewOffZ#=0.
+	EndIf
+End Function
+
+;### Once per frame: where the view of player is drawn. False when it has no unit to follow (then use the unit).
+Function PlayerViewPosition(player.TPlayer,Out x#,Out y#,Out z#)
+	x#=0.:y#=0.:z#=0.
+	If player=Null Then Return False
+	If player\viewValid=0 Then Return False
+	;The correction fades out with the time the frame took (f# outside of the ticks)
+	Local keep#=Exp(-PLAYER_VIEW_CORRECT_RATE#*f#)
+	player\viewOffX#=player\viewOffX#*keep#:player\viewOffY#=player\viewOffY#*keep#:player\viewOffZ#=player\viewOffZ#*keep#
+	Local alpha#=SimClockAlpha()
+	x#=player\viewPrevX#+(player\viewX#-player\viewPrevX#)*alpha#+player\viewOffX#
+	y#=player\viewPrevY#+(player\viewY#-player\viewPrevY#)*alpha#+player\viewOffY#
+	z#=player\viewPrevZ#+(player\viewZ#-player\viewPrevZ#)*alpha#+player\viewOffZ#
+	Return True
+End Function

@@ -95,7 +95,13 @@ Function GameSetcam()
 				HideEntity localPlayer\unit\mh
 				;Living (driving: PlayerSeat put the unit on the vehicle in the tick)
 				If localPlayer\unit\health#>0. Then
-					PositionEntity cam,EntityX(h),EntityY(h)+dUnitEyes#(typ),EntityZ(h)
+					;Between the last two ticks, so that it doesn't jump once per tick (players.bb)
+					Local viewX#,viewY#,viewZ#
+					If PlayerViewPosition(localPlayer,viewX#,viewY#,viewZ#) Then
+						PositionEntity cam,viewX#,viewY#+dUnitEyes#(typ),viewZ#
+					Else
+						PositionEntity cam,EntityX(h),EntityY(h)+dUnitEyes#(typ),EntityZ(h)
+					EndIf
 					PositionEntity camxz,EntityX(cam),0,EntityZ(cam)
 					Return 1
 				;Dead
