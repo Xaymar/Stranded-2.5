@@ -14,7 +14,11 @@
 ;texture every frame. The clouds drift with the wind and stay in place
 ;in the world when the camera moves (PositionTexture), are lit by the sun or the moon and the sky with vertex colors,
 ;are brightest towards the sun and fade out towards the horizon, where the fog is.
-;The lower bowls are cut at half the size of the top one (soft anyway, and a quarter of the work of a cut).
+;The bowls below the top one are worn by a second, finer noise (the detail bank, made once): where it is low, the cut
+;sees less density, where it is high more, so the edge of a lower bowl frays in and out instead of following the top one.
+;Each bowl reads the detail at another place and the lower ones fray more, so the underside of a cloud is ragged and
+;wispy instead of a stack of the same shape shrinking step by step. The wear is part of the cut, so it sticks to its
+;cloud. The lower bowls are cut at half the size of the top one (soft anyway, and a quarter of the work of a cut).
 ;How thick the clouds are (SkyCloudsSetThickness) is apart from the cover and needs no new cut, only vertex colors: thin
 ;clouds (below SKY_CLOUD_SOLID) are see-through veils without the thick underside of the lower bowls, thick ones are
 ;solid and darker, so a fully covered sky can be a bright, thin veil or a dark storm.
@@ -52,12 +56,16 @@ Const SKY_CLOUD_THIN_ALPHA# = 0.4			;Opacity of the thinnest clouds (thickness 0
 Const SKY_CLOUD_FX = 1+2+8+16+32			;Full bright, vertex colors, no fog, both sides, alpha of the vertices
 Const SKY_CLOUD_COVER_STEP# = 0.004		;Change of the cover from which a bowl is cut again (a step of the edges too small to see)
 Const SKY_CLOUD_LOWER_SIZE = 256			;Width and height of the textures of the lower bowls
+Const SKY_CLOUD_DETAIL_CELLS = 32			;Cells of the coarsest detail noise across a lower bowl's texture
+Const SKY_CLOUD_DETAIL_OCTAVES = 3
+Const SKY_CLOUD_DETAIL_WEAR# = 0.9			;Density the lowest bowl loses or gains, from lowest to highest detail (the others less)
 Const SKY_CLOUD_SEAL# = 0.9					;Cover from which the gaps close, until at 1 the top bowl is solid everywhere
 
 Type SkyClouds
 	Field mesh[SKY_CLOUD_LAYERS - 1]		;Per bowl, from the top (0) down
 	Field surface[SKY_CLOUD_LAYERS - 1]
 	Field texture[SKY_CLOUD_LAYERS - 1]
+	Field detail							;Bank, one byte of detail noise (0 to 255) per texel of a lower bowl
 	Field density							;Bank, one byte of noise (0 to 255) per texel
 	Field densityMin#						;Thinnest density in the bank, 0 to 1: full cover cuts below it
 	Field colors							;Bank, the pixel (ARGB) for each of the 256 densities, made per cut
@@ -82,6 +90,8 @@ Function SkyCloudsCreate.SkyClouds(parent, cover#)
 	c\density = CreateBank(SKY_CLOUD_SIZE * SKY_CLOUD_SIZE)
 	c\colors = CreateBank(256 * 4)
 	SkyCloudsNoise(c)
+	c\detail = CreateBank(SKY_CLOUD_LOWER_SIZE * SKY_CLOUD_LOWER_SIZE)
+	SkyCloudsDetail(c)
 	Local layer
 	For layer = 0 To SKY_CLOUD_LAYERS - 1
 		c\texture[layer] = CreateTexture(SkyCloudsLayerSize(layer), SkyCloudsLayerSize(layer), 1+2+8)
@@ -144,6 +154,7 @@ Function SkyCloudsFree(c.SkyClouds)
 		If c\mesh[layer] <> 0 Then FreeEntity c\mesh[layer]
 		If c\texture[layer] <> 0 Then FreeTexture c\texture[layer]
 	Next
+	If c\detail <> 0 Then FreeBank c\detail
 	If c\density <> 0 Then FreeBank c\density
 	If c\colors <> 0 Then FreeBank c\colors
 	Delete c
@@ -161,37 +172,52 @@ Function SkyCloudsHash#(x, y, period, octave)
 End Function
 
 
-;### Fill the density bank with layered value noise: each layer has twice the cells and half the strength of the last
+;### Layered value noise, 0 to 1, at texel px,py of a size x size texture that repeats: octaves layers, each with twice
+;the cells and half the strength of the last, the first with cells cells across; seed picks the pattern
+Function SkyCloudsValueNoise#(px, py, size, cells, octaves, seed)
+	Local octave, period = cells, cellX, cellY, value#, strength# = 1., total#, fx#, fy#, a#, b#
+	For octave = 0 To octaves - 1
+		fx = Float(px) * period / size
+		fy = Float(py) * period / size
+		cellX = Int(Floor(fx))
+		cellY = Int(Floor(fy))
+		fx = SkySmooth(fx - cellX)
+		fy = SkySmooth(fy - cellY)
+		a = SkyCloudsHash(cellX, cellY, period, octave + seed)
+		a = a + (SkyCloudsHash(cellX + 1, cellY, period, octave + seed) - a) * fx
+		b = SkyCloudsHash(cellX, cellY + 1, period, octave + seed)
+		b = b + (SkyCloudsHash(cellX + 1, cellY + 1, period, octave + seed) - b) * fx
+		value = value + (a + (b - a) * fy) * strength
+		total = total + strength
+		strength = strength * 0.5
+		period = period * 2
+	Next
+	Return value / total
+End Function
+
+
+;### Fill the density bank with the cloud noise
 Function SkyCloudsNoise(c.SkyClouds)
-	Local px, py, octave, period, cellX, cellY, value#, strength#, total#, fx#, fy#, a#, b#, density, thinnest = 255
+	Local px, py, density, thinnest = 255
 	For py = 0 To SKY_CLOUD_SIZE - 1
 		For px = 0 To SKY_CLOUD_SIZE - 1
-			value = 0.
-			strength = 1.
-			total = 0.
-			period = SKY_CLOUD_CELLS
-			For octave = 0 To SKY_CLOUD_OCTAVES - 1
-				fx = Float(px) * period / SKY_CLOUD_SIZE
-				fy = Float(py) * period / SKY_CLOUD_SIZE
-				cellX = Int(Floor(fx))
-				cellY = Int(Floor(fy))
-				fx = SkySmooth(fx - cellX)
-				fy = SkySmooth(fy - cellY)
-				a = SkyCloudsHash(cellX, cellY, period, octave)
-				a = a + (SkyCloudsHash(cellX + 1, cellY, period, octave) - a) * fx
-				b = SkyCloudsHash(cellX, cellY + 1, period, octave)
-				b = b + (SkyCloudsHash(cellX + 1, cellY + 1, period, octave) - b) * fx
-				value = value + (a + (b - a) * fy) * strength
-				total = total + strength
-				strength = strength * 0.5
-				period = period * 2
-			Next
-			density = Int(255. * value / total)
+			density = Int(255. * SkyCloudsValueNoise(px, py, SKY_CLOUD_SIZE, SKY_CLOUD_CELLS, SKY_CLOUD_OCTAVES, 0))
 			If density < thinnest Then thinnest = density
 			PokeByte c\density, py * SKY_CLOUD_SIZE + px, density
 		Next
 	Next
 	c\densityMin = thinnest / 255.
+End Function
+
+
+;### Fill the detail bank with a finer noise that frays the edges of the lower bowls
+Function SkyCloudsDetail(c.SkyClouds)
+	Local px, py
+	For py = 0 To SKY_CLOUD_LOWER_SIZE - 1
+		For px = 0 To SKY_CLOUD_LOWER_SIZE - 1
+			PokeByte c\detail, py * SKY_CLOUD_LOWER_SIZE + px, Int(255. * SkyCloudsValueNoise(px, py, SKY_CLOUD_LOWER_SIZE, SKY_CLOUD_DETAIL_CELLS, SKY_CLOUD_DETAIL_OCTAVES, 100))
+		Next
+	Next
 End Function
 
 
@@ -247,12 +273,18 @@ Function SkyCloudsCut(c.SkyClouds, layer)
 			Next
 		Next
 	Else
-		;The lower bowls are smaller: they take every stp-th density
-		Local stp = SKY_CLOUD_SIZE / SKY_CLOUD_LOWER_SIZE
+		;The lower bowls are smaller: they take every stp-th density, moved up or down by the detail. Each reads
+		;the detail shifted by its own amount (wrapped, the detail repeats seamlessly), the lower ones fray more.
+		Local stp = SKY_CLOUD_SIZE / SKY_CLOUD_LOWER_SIZE, mask = SKY_CLOUD_LOWER_SIZE - 1
+		Local wear = Int(256. * SKY_CLOUD_DETAIL_WEAR * layer / (SKY_CLOUD_LAYERS - 1))
+		Local shiftX = layer * 83, shiftY = layer * 151, detailRow, worn
 		For py = 0 To SKY_CLOUD_LOWER_SIZE - 1
 			row = py * stp * SKY_CLOUD_SIZE
+			detailRow = ((py + shiftY) And mask) * SKY_CLOUD_LOWER_SIZE
 			For px = 0 To SKY_CLOUD_LOWER_SIZE - 1
-				WritePixelFast px, py, PeekInt(c\colors, PeekByte(c\density, row + px * stp) Shl 2), buffer
+				worn = PeekByte(c\density, row + px * stp) + (((PeekByte(c\detail, detailRow + ((px + shiftX) And mask)) - 128) * wear) Sar 8)
+				If worn < 0 Then worn = 0 ElseIf worn > 255 Then worn = 255
+				WritePixelFast px, py, PeekInt(c\colors, worn Shl 2), buffer
 			Next
 		Next
 	EndIf
