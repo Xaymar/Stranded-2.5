@@ -61,7 +61,7 @@ Function EEnvironment(update=1)
 	If envMoon<>0 Then FreeEntity envMoon
 	envMoon=CreateSprite(sceneRoot)
 	EntityTexture envMoon,gfxMoon
-	ScaleSprite envMoon,200,200
+	ScaleSprite envMoon,SKY_MOON_SIZE,SKY_MOON_SIZE
 	EntityFX envMoon,1+8
 	
 	;Ground
