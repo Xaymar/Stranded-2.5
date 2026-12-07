@@ -24,6 +24,7 @@
 ;	PLAYER_REQ_SEQSKIP		-									The player skipped the sequence (game_sequences.bb)
 ;	PLAYER_REQ_EVENT		text: event							Script keys and skill clicks (ScriptPlayerEvent)
 ;	PLAYER_REQ_QUICKSLOTS	item types of quickslots 1-9		The player's quickslots (weapon keys, scrolling)
+;	PLAYER_REQ_SCRIPT		text: script						A cheat script of the debug menu (only the game that started the server)
 ;
 ;The server only does a request with items in the inventory of the player's unit (exchange: or going there).
 
@@ -41,6 +42,7 @@ Const PLAYER_REQ_UI=9
 Const PLAYER_REQ_SEQSKIP=10
 Const PLAYER_REQ_EVENT=11
 Const PLAYER_REQ_QUICKSLOTS=12
+Const PLAYER_REQ_SCRIPT=13
 
 Const PLAYER_REQ_MAX_ARGS=64			;Arguments of a request (items in a combination and more)
 
@@ -278,5 +280,8 @@ Function PlayerRunRequest(player.TPlayer,request,count)
 			For i=1 To 9
 				player\quickslot[i]=PeekInt(playerRequestArgs,4*(i-1))
 			Next
+		Case PLAYER_REQ_SCRIPT
+			;Cheats are for the game that started the server, not for players who joined it
+			If player\slot=0 Then ParseTask(0,0,"cheat","Cheat Script Execution",playerRequestText$)
 	End Select
 End Function

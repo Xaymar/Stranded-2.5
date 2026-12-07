@@ -2322,7 +2322,12 @@ Function Interface()
 					;Okay
 					If GUIIbutton(742,542,ICON_OK, sm$(5)) Then
 						cheatscript$=GUITbSavestring$(Char(166))
-						ParseTask(0,0,"cheat","Cheat Script Execution",cheatscript$)
+						;The world runs on the server: the script does too while the game follows it
+						If unitsFollowServer Then
+							PlayerRequestSend(serverProcess,PLAYER_REQ_SCRIPT,0,cheatscript$)
+						Else
+							ParseTask(0,0,"cheat","Cheat Script Execution",cheatscript$)
+						EndIf
 						mMenu=0
 					EndIf
 					;Cancel
