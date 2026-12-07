@@ -336,7 +336,7 @@ Function SeaSurfaceBlockUpdate(s.SeaSurface,b.SeaBlock,waves.SeaWaves,heights.TT
 				waves\detailShape#[band]=SeaSurfaceFade(apart#/s\bandLength#[band],SEA_SURFACE_LOD_FULL#,SEA_SURFACE_LOD_NONE#)
 				waves\detailNormal#[band]=SeaSurfaceFade(apart#/s\bandLength#[band],SEA_SURFACE_TILT_FULL#,SEA_SURFACE_TILT_NONE#)
 			Next
-			height#=SeaWavesShore(heights,worldX#,worldZ#)
+			height#=SeaWavesShore(waves,heights,worldX#,worldZ#)
 			SeaWavesShelterAt(waves,worldX#,worldZ#)
 			SeaWavesSample(waves,worldX#,worldZ#,height#)
 			v=(j*(n+1))+i

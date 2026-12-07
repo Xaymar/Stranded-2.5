@@ -52,7 +52,8 @@ Const SEA_WAVE_LONG_STORM# = 16.0
 Const SEA_WAVE_SHARP_CALM# = 0.35			;How sharp the crests are (sum of Q * k * A, 1 makes cusps) without wind...
 Const SEA_WAVE_SHARP_STORM# = 0.8			;...and in the strongest wind
 
-Const SEA_WAVE_SHORE_DEPTH# = 60.			;Depth of the water (units) from which the waves have their full height
+Const SEA_WAVE_SHORE_DEPTH# = 60.			;Depth of the water (units) from which the waves have their full height, at least...
+Const SEA_WAVE_SHORE_TOPS# = 1.5			;...this many times as deep as the waves can get, so their troughs never bare the sea floor
 Const SEA_WAVE_SHORE_MIN# = 0.2				;Part of their height the waves keep where the water ends
 
 Const SEA_WAVE_SHELTER_FETCH# = 1500.		;Open water (units) behind land that the waves need to grow back to their full height
@@ -217,12 +218,14 @@ End Function
 
 
 ;### How much of their height the waves have at a point: less where the water is shallow (terrain field)
-Function SeaWavesShore#(heights.TTerrainField,x#,z#)
+Function SeaWavesShore#(s.SeaWaves,heights.TTerrainField,x#,z#)
 	If heights=Null Then Return 1.
 	Local depth#=SEA_LEVEL#-TerrainFieldY(heights,x#,z#)
-	If depth#>=SEA_WAVE_SHORE_DEPTH# Then Return 1.
+	Local full#=s\top#*SEA_WAVE_SHORE_TOPS#
+	If full#<SEA_WAVE_SHORE_DEPTH# Then full#=SEA_WAVE_SHORE_DEPTH#
+	If depth#>=full# Then Return 1.
 	If depth#<=0. Then Return SEA_WAVE_SHORE_MIN#
-	Return SEA_WAVE_SHORE_MIN#+((1.-SEA_WAVE_SHORE_MIN#)*(depth#/SEA_WAVE_SHORE_DEPTH#))
+	Return SEA_WAVE_SHORE_MIN#+((1.-SEA_WAVE_SHORE_MIN#)*(depth#/full#))
 End Function
 
 
@@ -434,7 +437,7 @@ Function SeaWaveHeight#(s.SeaWaves,heights.TTerrainField,x#,z#,timeMs,fracMs#=0.
 	If s=Null Then Return SEA_LEVEL#
 	SeaWavesAt(s,timeMs,fracMs#)
 	SeaWavesFullDetail(s)
-	Local height#=SeaWavesShore(heights,x#,z#)
+	Local height#=SeaWavesShore(s,heights,x#,z#)
 	SeaWavesShelterAt(s,x#,z#)
 	Local restX#=x#, restZ#=z#, pass
 	For pass=1 To 2
