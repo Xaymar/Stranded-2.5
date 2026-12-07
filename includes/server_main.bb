@@ -248,7 +248,7 @@ Function ServerMain(modDir$,port,logFolder$)
 	sv\net\accepting=0
 	sv\port=NetHostPort(sv\net)
 	;The clock of the simulation (sim_clock.bb) paces the server: it sleeps until the next tick is due
-	SimClockStart()
+	SimClockStart(True)
 	ServerLog(sv,"Listening on UDP port "+sv\port)
 	ServerSend(sv,SERVER_MSG_READY$,sv\port)
 

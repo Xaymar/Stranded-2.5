@@ -219,7 +219,7 @@ If setServer Then ServerMain(setModDir$,setServerListenPort,userFolders\cache$)
 
 ;############################################ START
 
-SimClockStart()
+SimClockStart(False)					;Flip 1 and the frame rate limit pace the frames (display.bb), not the clock
 ConWelcome()
 Unrealsoftware()
 
