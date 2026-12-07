@@ -122,8 +122,6 @@ Function EClear()
 	;Sun
 	SkySunFree(skySun)
 	skySun=Null
-	SkyEyeFree(skyEye)
-	skyEye=Null
 	
 
 	;### Grass

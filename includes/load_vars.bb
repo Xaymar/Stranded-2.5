@@ -638,7 +638,6 @@ Global envLenssun							;Lenssun (Virtual Sun for Lensflares)
 
 Global skyMoon.SkyMoon						;Moon (sky_moon.bb)
 Global skySun.SkySun						;Sun Disc (sky_sun.bb)
-Global skyEye.SkyEye						;Eye Adaptation (sky_eye.bb)
 
 
 
