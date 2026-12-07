@@ -19,7 +19,8 @@
 ;The waves tilt the normals of its vertices, so the reflection moves with them. It is still made for a flat sea at the
 ;sea level: the waves are low against what is reflected, so the mirrored camera doesn't follow them.
 
-Const WATER_REFLECTION_FACES = 5			;-X, +Z, +X, -Z, +Y. -Y is never read while the camera is above the water.
+Const WATER_REFLECTION_FACES = 6			;-X, +Z, +X, -Z, +Y, and -Y with only the fog color: steep wave normals
+										;reflect the view ray down, which showed a black face.
 Const WATER_REFLECTION_RANGE# = 3000.		;Far plane of the reflection without fog, as the main camera
 Const WATER_REFLECTION_SKY# = 0.5			;Sky size in parts of the far plane (corners stay inside it)
 
@@ -182,8 +183,18 @@ Function UpdateWaterReflection(forced=0)
 			Case 2 RotateEntity camera,0,-90,0		;+X
 			Case 3 RotateEntity camera,0,180,0		;-Z
 			Case 4 RotateEntity camera,-90,0,0		;+Y
+			Case 5 RotateEntity camera,90,0,0		;-Y
 		End Select
-		RenderWaterReflectionFace(camera)
+		If face<5 Then
+			RenderWaterReflectionFace(camera)
+		Else
+			;Down the ray would meet other water far away: the color of the fog at the horizon, cleared without drawing
+			HideEntity sceneRoot
+			SetCameraClipPlaneEnabled camera,0,0
+			CameraClsMode camera,1,1
+			RenderCamera camera
+			ShowEntity sceneRoot
+		EndIf
 	Next
 
 	ShowEntity cam
