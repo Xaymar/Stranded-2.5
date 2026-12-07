@@ -7,19 +7,26 @@
 ;sun and moon are seen at about the same size. Its picture is a plain disc with a soft edge, made at the start. It takes
 ;the color of the sun light at its elevation (white high up, orange to red low down) and is drawn additive, so it is never
 ;darker than the sky behind it. The lens flares stay as they were.
+;Glare: like many games of its time, the screen turns whiter the closer the view looks towards the sun while it can be seen
+;(SkySunGlare). It is a big additive sprite in front of the camera in the color of the sun.
 
 Const SKY_SUN_TEXTURE = 64					;Size of the disc picture in pixels
 Const SKY_SUN_EDGE# = 1.5					;Width of the soft edge in pixels
 Const SKY_SUN_HORIZON# = 2.					;Degrees below and above the horizon over which the disc fades in
+Const SKY_SUN_GLARE# = 0.35					;Strength of the glare when looking straight at the sun
+Const SKY_SUN_GLARE_POWER# = 12.			;How quickly the glare falls off away from the sun (cosine of the angle to this power)
+Const SKY_SUN_GLARE_FADE# = 0.05			;How fast the glare follows when the sun comes out or goes behind something, per frame
 
 Type SkySun
 	Field sprite
 	Field texture
+	Field glare								;Additive sprite in front of the camera
+	Field glareAlpha#						;Glare shown now (follows the target slowly)
 End Type
 
 
 ;### Make the sun disc
-Function SkySunCreate.SkySun(parent)
+Function SkySunCreate.SkySun(parent, camera)
 	Local u.SkySun = New SkySun
 	u\texture = CreateTexture(SKY_SUN_TEXTURE, SKY_SUN_TEXTURE, 1 + 2 + 16 + 32)
 	Local buffer = TextureBuffer(u\texture)
@@ -40,6 +47,14 @@ Function SkySunCreate.SkySun(parent)
 	EntityFX u\sprite, 1 + 8
 	EntityBlend u\sprite, 3
 	HideEntity u\sprite
+	;Glare: big enough to cover the screen at any zoom, just past the near plane of the camera
+	u\glare = CreateSprite(camera)
+	PositionEntity u\glare, 0, 0, 1.5
+	ScaleSprite u\glare, 50, 50
+	EntityFX u\glare, 1 + 8
+	EntityBlend u\glare, 3
+	EntityOrder u\glare, -10
+	HideEntity u\glare
 	Return u
 End Function
 
@@ -48,6 +63,7 @@ End Function
 Function SkySunFree(u.SkySun)
 	If u = Null Then Return
 	FreeEntity u\sprite
+	FreeEntity u\glare
 	FreeTexture u\texture
 	Delete u
 End Function
@@ -73,4 +89,28 @@ Function SkySunUpdate(u.SkySun, s.SkyLight, camera, visible#)
 	EntityColor u\sprite, 255. * s\sunR[degree] / top, 255. * s\sunG[degree] / top, 255. * s\sunB[degree] / top
 	EntityAlpha u\sprite, alpha
 	ShowEntity u\sprite
+End Function
+
+
+;### Whiten the screen the closer the camera looks towards the sun; seen# (0 to 1) is how much of the sun can be seen from
+;the camera (0 when something is in front of it), f# the frame factor
+Function SkySunGlare(u.SkySun, s.SkyLight, camera, seen#, f#)
+	TFormNormal 0, 0, 1, camera, 0
+	Local towards# = TFormedX() * s\sunX + TFormedY() * s\sunY + TFormedZ() * s\sunZ
+	Local target# = 0.
+	If towards > 0. Then target = SKY_SUN_GLARE * seen * towards ^ SKY_SUN_GLARE_POWER
+	If u\glareAlpha < target Then
+		u\glareAlpha = u\glareAlpha + SKY_SUN_GLARE_FADE * f
+		If u\glareAlpha > target Then u\glareAlpha = target
+	ElseIf u\glareAlpha > target Then
+		u\glareAlpha = u\glareAlpha - SKY_SUN_GLARE_FADE * f
+		If u\glareAlpha < target Then u\glareAlpha = target
+	EndIf
+	If u\glareAlpha <= 0. Then
+		HideEntity u\glare
+		Return
+	EndIf
+	EntityColor u\glare, s\lightR, s\lightG, s\lightB
+	EntityAlpha u\glare, u\glareAlpha
+	ShowEntity u\glare
 End Function
