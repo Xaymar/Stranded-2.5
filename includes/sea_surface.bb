@@ -150,6 +150,7 @@ End Function
 Function CreateSeaWater(s.SeaSurface,parent,texture)
 	Local mesh=CreateSeaSurface(s,parent)
 	EntityFX mesh,2						;Vertex colors (shading of the waves)
+	EntityLighting mesh,1				;Lit per pixel, so the sun follows the wave normals between the vertices
 	EntityTexture mesh,texture
 	ScaleTexture texture,SEA_SURFACE_TILE#,SEA_SURFACE_TILE#
 	s\water=mesh
