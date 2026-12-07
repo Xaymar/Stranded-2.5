@@ -14,6 +14,9 @@
 ;textures every frame. The clouds drift with the wind and stay in place
 ;in the world when the camera moves (PositionTexture), are lit by the sun or the moon and the sky with vertex colors,
 ;are brightest towards the sun and fade out towards the horizon, where the fog is.
+;How thick the clouds are (SkyCloudsSetThickness) is apart from the cover and needs no new cut, only vertex colors: thin
+;clouds (below SKY_CLOUD_SOLID) are see-through veils without the thick underside of the lower bowls, thick ones are
+;solid and darker, so a fully covered sky can be a bright, thin veil or a dark storm.
 
 Const SKY_CLOUD_SIZE = 512					;Width and height of the cloud textures in texels
 Const SKY_CLOUD_OCTAVES = 5					;Layers of noise, from SKY_CLOUD_CELLS cells across the texture, doubling
@@ -40,17 +43,22 @@ Const SKY_CLOUD_SHADE# = 0.3				;How much darker the thick middle of a cloud is 
 Const SKY_CLOUD_AMBIENT# = 0.6				;Share of the horizon (sky) color in the color of the clouds
 Const SKY_CLOUD_LIGHT# = 0.75				;Share of the sun or moon light
 Const SKY_CLOUD_GLOW# = 0.5					;Extra light of the clouds close to the sun
-Const SKY_CLOUD_OVERCAST_DARK# = 0.35		;How much darker full cover makes the clouds
+Const SKY_CLOUD_OVERCAST_DARK# = 0.35		;How much darker the thickest clouds are
 Const SKY_CLOUD_OVERCAST_AMBIENT# = 0.4	;More of the sky color when the clouds hold back the sun (s\overcast): they glow grey
-Const SKY_CLOUD_OVERCAST_GREY# = 0.7		;How much of the color of the sky full cover takes out of the clouds (grey)
+Const SKY_CLOUD_OVERCAST_GREY# = 0.7		;How much of the color of the sky the thickest clouds take out (grey)
+Const SKY_CLOUD_SOLID# = 0.5				;Thickness from which the clouds are solid, with their full underside
+Const SKY_CLOUD_THIN_ALPHA# = 0.4			;Opacity of the thinnest clouds (thickness 0) as a part of solid ones
 Const SKY_CLOUD_FX = 1+2+8+16+32			;Full bright, vertex colors, no fog, both sides, alpha of the vertices
 Const SKY_CLOUD_COVER_STEP# = 0.004		;Change of the cover from which a bowl is cut again (a step of the edges too small to see)
+Const SKY_CLOUD_SEAL# = 0.9					;Cover from which the gaps close, until at 1 the top bowl is solid everywhere
 
 Type SkyClouds
 	Field mesh[3], surface[3], texture[3]	;Per bowl, from the top (0) down; 3 = SKY_CLOUD_LAYERS - 1
 	Field density							;Bank, one byte of noise (0 to 255) per texel
+	Field densityMin#						;Thinnest density in the bank, 0 to 1: full cover cuts below it
 	Field colors							;Bank, the pixel (ARGB) for each of the 256 densities, made per cut
 	Field cover#							;0 to 1: part of the sky covered now (the light of the clouds follows it at once)
+	Field thickness#						;0 to 1: how thick the clouds are (SkyCloudsSetThickness)
 	Field layerCover#[3]					;Cover each bowl's texture was cut for (-1: not cut yet)
 	Field windU#, windV#					;Drift so far, in repeats of the texture
 End Type
@@ -77,6 +85,7 @@ Function SkyCloudsCreate.SkyClouds(parent, cover#)
 		c\layerCover[layer] = -1.
 	Next
 	SkyCloudsSetCover(c, cover, True)
+	c\thickness = 1.
 	Return c
 End Function
 
@@ -143,7 +152,7 @@ End Function
 
 ;### Fill the density bank with layered value noise: each layer has twice the cells and half the strength of the last
 Function SkyCloudsNoise(c.SkyClouds)
-	Local px, py, octave, period, cellX, cellY, value#, strength#, total#, fx#, fy#, a#, b#
+	Local px, py, octave, period, cellX, cellY, value#, strength#, total#, fx#, fy#, a#, b#, density, thinnest = 255
 	For py = 0 To SKY_CLOUD_SIZE - 1
 		For px = 0 To SKY_CLOUD_SIZE - 1
 			value = 0.
@@ -166,9 +175,12 @@ Function SkyCloudsNoise(c.SkyClouds)
 				strength = strength * 0.5
 				period = period * 2
 			Next
-			PokeByte c\density, py * SKY_CLOUD_SIZE + px, Int(255. * value / total)
+			density = Int(255. * value / total)
+			If density < thinnest Then thinnest = density
+			PokeByte c\density, py * SKY_CLOUD_SIZE + px, density
 		Next
 	Next
+	c\densityMin = thinnest / 255.
 End Function
 
 
@@ -195,10 +207,17 @@ End Function
 
 
 ;### Cut the density into the texture of one bowl at the cover now: clear below the threshold, solid a little above, the
-;thick middle darker. Layered noise is mostly around 0.5: no cover cuts at 0.75, full cover at 0.2. Each lower bowl cuts
+;thick middle darker. Layered noise is mostly around 0.5: no cover cuts at 0.75, and the cut goes down by 0.55 at full
+;cover. That still leaves the thinnest tenth of the sky with gaps, so from SKY_CLOUD_SEAL on the cut sinks further, until
+;at full cover it is below the thinnest density in the bank and the top bowl covers the whole sky. Each lower bowl cuts
 ;higher. The pixel of each of the 256 densities is worked out first, then the texture is filled from that table.
 Function SkyCloudsCut(c.SkyClouds, layer)
-	Local threshold# = 0.75 - 0.55 * c\cover + SKY_CLOUD_LAYER_THIN * layer
+	Local threshold# = 0.75 - 0.55 * c\cover
+	If c\cover > SKY_CLOUD_SEAL Then
+		Local sealed# = c\densityMin - SKY_CLOUD_SOFT - 0.01
+		If sealed < threshold Then threshold = threshold + (sealed - threshold) * SkySmooth((c\cover - SKY_CLOUD_SEAL) / (1. - SKY_CLOUD_SEAL))
+	EndIf
+	threshold = threshold + SKY_CLOUD_LAYER_THIN * layer
 	Local d, density#, alpha#, thick#, shade
 	For d = 0 To 255
 		density = d / 255.
@@ -218,6 +237,15 @@ Function SkyCloudsCut(c.SkyClouds, layer)
 	Next
 	UnlockBuffer buffer
 	c\layerCover[layer] = c\cover
+End Function
+
+
+;### Set how thick the clouds are (0 thin veils to 1 dark storm clouds); SkyCloudsUpdate shows it
+Function SkyCloudsSetThickness(c.SkyClouds, thickness#)
+	If c = Null Then Return
+	If thickness < 0. Then thickness = 0.
+	If thickness > 1. Then thickness = 1.
+	c\thickness = thickness
 End Function
 
 
@@ -248,18 +276,23 @@ Function SkyCloudsFog(c.SkyClouds, fogged)
 End Function
 
 
-;### Light the clouds: horizon color (hr,hg,hb, the fog color) and the light of the sun or moon (SkyLight)
-Function SkyCloudsUpdate(c.SkyClouds, s.SkyLight, hr#, hg#, hb#)
+;### Light the clouds: horizon color (hr,hg,hb, the fog color), the light of the sun or moon (SkyLight) and how thick
+;they are (SkyCloudsSetThickness). hidden: 0 to 1, how much the fog hides them (a whiteout, e_environment.bb)
+Function SkyCloudsUpdate(c.SkyClouds, s.SkyLight, hr#, hg#, hb#, hidden# = 0.)
 	If c = Null Then Return
 	Local layer, count, i, x#, y#, z#, length#, cosSun#, glow#, fade#, r#, g#, b#, grey#
-	Local dark# = 1. - SKY_CLOUD_OVERCAST_DARK * c\cover * c\cover
+	Local dark# = 1. - SKY_CLOUD_OVERCAST_DARK * c\thickness * c\thickness
 	Local ambient# = SKY_CLOUD_AMBIENT + SKY_CLOUD_OVERCAST_AMBIENT * s\overcast
-	Local greyShare# = SKY_CLOUD_OVERCAST_GREY * c\cover * c\cover
+	Local greyShare# = SKY_CLOUD_OVERCAST_GREY * c\thickness * c\thickness
+	;Thin clouds are see-through and have no thick underside (the lower bowls fade out)
+	Local solid# = c\thickness / SKY_CLOUD_SOLID
+	If solid > 1. Then solid = 1.
+	Local opacity# = SKY_CLOUD_THIN_ALPHA + (1. - SKY_CLOUD_THIN_ALPHA) * solid
 	;The side of the sky the light comes from: the sun by day, the moon (opposite) by night
 	Local sign# = 1.
 	If s\sunY < 0. Then sign = -1.
 	Local fadeStart# = SKY_CLOUD_RADIUS - SKY_CLOUD_FADE
-	Local layerDark#, layerAlpha# = 1.
+	Local layerDark#, layerAlpha# = 1. - hidden
 	For layer = 0 To SKY_CLOUD_LAYERS - 1
 		layerDark = dark * (1. - SKY_CLOUD_LAYER_DARK * layer)
 		count = CountVertices(c\surface[layer])
@@ -285,8 +318,8 @@ Function SkyCloudsUpdate(c.SkyClouds, s.SkyLight, hr#, hg#, hb#)
 			r = r + (grey - r) * greyShare
 			g = g + (grey - g) * greyShare
 			b = b + (grey - b) * greyShare
-			VertexColor c\surface[layer], i, SkyClamp(r), SkyClamp(g), SkyClamp(b), fade * layerAlpha
+			VertexColor c\surface[layer], i, SkyClamp(r), SkyClamp(g), SkyClamp(b), fade * layerAlpha * opacity
 		Next
-		layerAlpha = layerAlpha * SKY_CLOUD_LAYER_ALPHA
+		layerAlpha = layerAlpha * SKY_CLOUD_LAYER_ALPHA * solid
 	Next
 End Function
