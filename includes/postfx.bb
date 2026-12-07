@@ -181,7 +181,7 @@ End Function
 ;############################################ Dive Wobble on? (camera under water, 2D effects on)
 Function PostFXWobbleOn()
 	If set2Dfx=0 Then Return False
-	Return EntityY(cam)<0
+	Return Not CameraOverWater()
 End Function
 
 

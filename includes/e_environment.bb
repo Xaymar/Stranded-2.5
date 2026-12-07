@@ -197,7 +197,7 @@ Function EEnvironmentUpdate()
 	;Weather (weather.bb): rain, hail and snow around the camera, the sound of the rain and thunder
 	;Over Water (the camera)
 	lensaf#=1.0-0.7*EWeatherCloudBlock()
-	If EntityY(cam)>0 Then
+	If CameraOverWater() Then
 		EWeatherFall()
 	;Under Water	
 	Else
@@ -1305,6 +1305,11 @@ End Function
 Function SeaHeightDrawn#(x#,z#)
 	SeaWavesSync()
 	Return SeaWaveHeight(seaWaves,terrain,x#,z#,seaWaves\renderGt,seaWaves\renderFracMs#)
+End Function
+
+;### Is the camera over the water surface as it is drawn in this frame?
+Function CameraOverWater()
+	Return EntityY(cam,True)>SeaHeightAtCamera()
 End Function
 
 ;### Height of the sea surface at the camera as it is drawn in this frame (under or over the water)

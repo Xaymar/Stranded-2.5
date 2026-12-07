@@ -137,7 +137,7 @@ Function SFXUpdate()
 	Next
 	
 	;Ambient
-	If EntityY(cam)>0 Then
+	If CameraOverWater() Then
 		;Over Water
 		If ambMode<>1 Then
 			SFXUnderwater(0)
