@@ -214,8 +214,8 @@ End Function
 ;### The event goes to the script that opened the dialog if it has it, else to every script (like the event command with "global")
 ;A script without the event can be a few commands of a button or a clickscreen text; those would run again, not the event.
 Function ScriptDialogSendEvent(dialog.ScriptDialog,result$)
-	Local keys$=PreparseString$(dialog\ownerScript$)+Chr$(166)
-	If Instr(keys$,Chr$(166)+dialog\event$+Chr$(166))>0 Then
+	Local keys$=PreparseString$(dialog\ownerScript$)+Char(166)
+	If Instr(keys$,Char(166)+dialog\event$+Char(166))>0 Then
 		ParseTask(dialog\ownerClass,dialog\ownerID,dialog\event$,"Script Dialog",dialog\ownerScript$,result$)
 		Return
 	EndIf

@@ -58,6 +58,7 @@ Function LoadSettings()
 		setMb=1
 		setMbAlpha#=0.35
 		transparencyQuality=TRANSPARENCY_NORMAL
+		frameRateLimit=FRAME_RATE_DEFAULT
 	Else
 		;Load
 		ReadLine(stream)
@@ -76,7 +77,7 @@ Function LoadSettings()
 		set2Dfx=ReadLine(stream)
 		setLightfx=ReadLine(stream)
 		setWindsway=ReadLine(stream)
-		setName$=ReadTextLine(stream)
+		setName$=ReadLine(stream)
 		setServerPort=ReadLine(stream)
 		setFog=ReadLine(stream)
 		setHwmultitex=ReadLine(stream)
@@ -87,6 +88,13 @@ Function LoadSettings()
 		If Not IsWindowMode(windowModeChoice) Then windowModeChoice=WINDOW_MODE_FULLSCREEN
 		;Added by Stranded 2.5; older files end before it and get Normal
 		transparencyQuality=ValidTransparencyQuality(Int(ReadLine(stream)))
+		;Added by Stranded 2.5; older files end before it and get the default (an empty line would read as 0, Unlimited)
+		Local frameRateLine$=ReadLine(stream)
+		If frameRateLine$="" Then
+			frameRateLimit=FRAME_RATE_DEFAULT
+		Else
+			frameRateLimit=ValidFrameRateLimit(Int(frameRateLine$))
+		EndIf
 		CloseFile(stream)
 	EndIf
 	
@@ -163,11 +171,15 @@ Function SaveSettings()
 	WriteLine(stream,setMbAlpha#)
 	WriteLine(stream,windowModeChoice)
 	WriteLine(stream,transparencyQuality)
+	WriteLine(stream,frameRateLimit)
 	CloseFile(stream)
 	
 	;Setup
 	
 	;Order Independent Transparency: applied before the next frame (PostFxBegin)
+	
+	;Frame Rate Limit: SetGraphicsRefreshRate may change at any time, the next Flip keeps it
+	ApplyFrameRateLimit()
 	
 	;Viewrange
 	Select setViewrange

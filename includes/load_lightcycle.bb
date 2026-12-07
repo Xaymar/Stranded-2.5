@@ -16,7 +16,7 @@ Function LoadLightcycle()
 	Local in$,var$,val$,varint
 	Local i,equal
 	While Not Eof(stream)
-		in$=ReadTextLine(stream)
+		in$=ReadLine(stream)
 		equal=Instr(in$,"=")
 		If Left(in$,1)="#" Then equal=0
 		If equal>0 Then

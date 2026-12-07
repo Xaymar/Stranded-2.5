@@ -23,6 +23,7 @@
 ;	PLAYER_REQ_UI			handle, mode; text: script or event	A button or dialogue of the server (script_show.bb)
 ;	PLAYER_REQ_SEQSKIP		-									The player skipped the sequence (game_sequences.bb)
 ;	PLAYER_REQ_EVENT		text: event							Script keys and skill clicks (ScriptPlayerEvent)
+;	PLAYER_REQ_QUICKSLOTS	item types of quickslots 1-9		The player's quickslots (weapon keys, scrolling)
 ;
 ;The server only does a request with items in the inventory of the player's unit (exchange: or going there).
 
@@ -39,6 +40,7 @@ Const PLAYER_REQ_DIALOG=8
 Const PLAYER_REQ_UI=9
 Const PLAYER_REQ_SEQSKIP=10
 Const PLAYER_REQ_EVENT=11
+Const PLAYER_REQ_QUICKSLOTS=12
 
 Const PLAYER_REQ_MAX_ARGS=64			;Arguments of a request (items in a combination and more)
 
@@ -63,6 +65,15 @@ Function PlayerRequestExchange(id,class,toID,count)
 	PokeInt playerRequestArgs,8,toID
 	PokeInt playerRequestArgs,12,count
 	PlayerRequestSend(serverProcess,PLAYER_REQ_EXCHANGE,4)
+End Function
+
+;Sends PLAYER_REQ_QUICKSLOTS: the quickslots of the local player
+Function PlayerRequestQuickslots()
+	Local i
+	For i=1 To 9
+		PokeInt playerRequestArgs,4*(i-1),localPlayer\quickslot[i]
+	Next
+	PlayerRequestSend(serverProcess,PLAYER_REQ_QUICKSLOTS,9)
 End Function
 
 ;Sends PLAYER_REQ_BUILD: a building site of typ at x, z, turned by yaw
@@ -137,7 +148,7 @@ Function PlayerDropItem(player.TPlayer,id,count)
 	;Event: on:drop
 	pSkipevent=0
 	If SetParsecache(CLASS_ITEM,tcItem\id,"drop") Then Parse()
-	If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"drop") Then
+	If Instr(dItemScriptk$(tcItem\typ),Char(166)+"drop") Then
 		ParseEnv(CLASS_ITEM,tcItem\id,"drop")
 		LoadstringParsecache(dItemScript(tcItem\typ))
 		Parse()
@@ -262,5 +273,10 @@ Function PlayerRunRequest(player.TPlayer,request,count)
 			If seqSkipable=1 Then SeqSkip()
 		Case PLAYER_REQ_EVENT
 			ScriptPlayerEventRun(playerRequestText$)
+		Case PLAYER_REQ_QUICKSLOTS
+			If count<9 Then Return
+			For i=1 To 9
+				player\quickslot[i]=PeekInt(playerRequestArgs,4*(i-1))
+			Next
 	End Select
 End Function

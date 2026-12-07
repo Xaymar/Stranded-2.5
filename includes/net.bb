@@ -353,13 +353,13 @@ End Function
 
 ;The bytes of the UTF-8 text, at most 65535
 Function NetWriteString(buf.TNetBuffer,text$)
-	Local count=ByteLen(text$)
+	Local count=Len(text$)
 	If count>65535 Then count=65535
 	NetBufferReserve(buf,2+count)
 	PokeShort(buf\bank,buf\length,count)
 	Local i
 	For i=1 To count
-		PokeByte(buf\bank,buf\length+1+i,ByteAsc(text$,i))
+		PokeByte(buf\bank,buf\length+1+i,Asc(Mid(text$,i,1)))
 	Next
 	buf\length=buf\length+2+count
 End Function
@@ -412,7 +412,7 @@ Function NetReadString$(buf.TNetBuffer)
 	If Not NetReadCheck(buf,count) Then Return ""
 	Local text$="",i
 	For i=0 To count-1
-		text$=text$+ByteChr$(PeekByte(buf\bank,buf\pos+i))
+		text$=text$+Chr(PeekByte(buf\bank,buf\pos+i))
 	Next
 	buf\pos=buf\pos+count
 	Return text$
@@ -428,12 +428,12 @@ End Function
 
 ;Strings in packets: UShort length and UTF-8 bytes, cut at maxLength bytes. Returns the offset after it, or -1 past size.
 Function NetPokeString(bank,offset,text$,maxLength=NET_MAX_STRING)
-	Local count=ByteLen(text$)
+	Local count=Len(text$)
 	If count>maxLength Then count=maxLength
 	PokeShort(bank,offset,count)
 	Local i
 	For i=1 To count
-		PokeByte(bank,offset+1+i,ByteAsc(text$,i))
+		PokeByte(bank,offset+1+i,Asc(Mid(text$,i,1)))
 	Next
 	Return offset+2+count
 End Function
@@ -445,7 +445,7 @@ Function NetPeekString$(bank,offset,size,Out nextOffset,maxLength=NET_MAX_STRING
 	If count>maxLength Or offset+2+count>size Then Return ""
 	Local text$="",i
 	For i=0 To count-1
-		text$=text$+ByteChr$(PeekByte(bank,offset+2+i))
+		text$=text$+Chr(PeekByte(bank,offset+2+i))
 	Next
 	nextOffset=offset+2+count
 	Return text$

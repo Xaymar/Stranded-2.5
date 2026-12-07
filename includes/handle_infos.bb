@@ -310,14 +310,14 @@ End Function
 
 ;### Vars to String
 Function InfoVts()
-	tcInfo\vars$=tcInfo\ints[0]+Chr$(166)+tcInfo\ints[1]+Chr$(166)+tcInfo\ints[2]+Chr$(166)
-	tcInfo\vars$=tcInfo\vars$+tcInfo\floats#[0]+Chr$(166)+tcInfo\floats#[1]+Chr$(166)+tcInfo\floats#[2]+Chr$(166)
-	tcInfo\vars$=tcInfo\vars$+tcInfo\strings$[0]+Chr$(166)+tcInfo\strings$[1]+Chr$(166)+tcInfo\strings$[2]+Chr$(166)
+	tcInfo\vars$=tcInfo\ints[0]+Char(166)+tcInfo\ints[1]+Char(166)+tcInfo\ints[2]+Char(166)
+	tcInfo\vars$=tcInfo\vars$+tcInfo\floats#[0]+Char(166)+tcInfo\floats#[1]+Char(166)+tcInfo\floats#[2]+Char(166)
+	tcInfo\vars$=tcInfo\vars$+tcInfo\strings$[0]+Char(166)+tcInfo\strings$[1]+Char(166)+tcInfo\strings$[2]+Char(166)
 End Function
 
 ;### String to Vars
 Function InfoStv()
-	Split$(tcInfo\vars$, Chr$(166),8)
+	Split$(tcInfo\vars$, Char(166),8)
 	tcInfo\ints[0]=splits$(0)
 	tcInfo\ints[1]=splits$(1)
 	tcInfo\ints[2]=splits$(2)
@@ -383,7 +383,7 @@ Function InfoSpawncontrol(tInfo.TInfo,force=0)
 									RotateEntity tcObject\h,0,Rnd(360),0
 									;Event
 									SetParsecache(CLASS_OBJECT,tcObject\id,"spawn")
-									If Instr(dObjectScriptk$(tcObject\typ),Chr$(166)+"spawn") Then
+									If Instr(dObjectScriptk$(tcObject\typ),Char(166)+"spawn") Then
 										ParseTask(CLASS_OBJECT,tcObject\id,"spawn","",dObjectScript(tcObject\typ))
 									EndIf
 									;FX
@@ -421,7 +421,7 @@ Function InfoSpawncontrol(tInfo.TInfo,force=0)
 									AIIni()
 									;Event
 									SetParsecache(CLASS_UNIT,tcUnit\id,"spawn")
-									If Instr(dUnitScriptk$(tcUnit\typ),Chr$(166)+"spawn") Then
+									If Instr(dUnitScriptk$(tcUnit\typ),Char(166)+"spawn") Then
 										ParseTask(CLASS_UNIT,tcUnit\id,"spawn","",dUnitScript(tcUnit\typ))
 									EndIf
 									;FX
@@ -459,7 +459,7 @@ Function InfoSpawncontrol(tInfo.TInfo,force=0)
 									RotateEntity tcItem\h,0,Rnd(360),0
 									;Event
 									SetParsecache(CLASS_ITEM,tcItem\id,"spawn")
-									If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"spawn") Then
+									If Instr(dItemScriptk$(tcItem\typ),Char(166)+"spawn") Then
 										ParseTask(CLASS_ITEM,tcItem\id,"spawn","",dItemScript(tcItem\typ))
 									EndIf
 									;FX

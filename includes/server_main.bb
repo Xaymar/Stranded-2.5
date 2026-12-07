@@ -40,6 +40,7 @@ Type TServerMain
 	Field statsUs:UInt64				;Microseconds those ticks took
 	Field statsMaxUs:UInt64				;The longest of them
 	Field rep.TRepServer				;What the players got of the world
+	Field ackBuf.TNetBuffer			;Where each player's unit is, for that player (PLAYER_MSG_ACK)
 	Field nextSerial					;Serial number of the next world loaded (serial), -1: count them
 End Type
 
@@ -107,6 +108,10 @@ Function ServerUpdateNetwork(sv.TServerMain)
 				ServerLog(sv,"Player '"+ev\peer\name$+"' joined from "+ev\peer\address$+":"+ev\peer\port+" in slot "+ev\peer\index)
 				RepServerJoin(sv\rep,ev\peer,Int(sv\worldTicks))
 				;Its commands move the player of its slot (player_net.bb)
+				;A player who joins a running world gets a unit of their own
+				If sv\worldFile$<>"" And ev\peer\index>0 Then
+					If PlayerNetSpawn(ev\peer\index)<>Null Then ServerLog(sv,"Player '"+ev\peer\name$+"' plays unit "+(ev\peer\index+1))
+				EndIf
 				If PlayerNetJoin(ev\peer\index)=Null Then ServerLog(sv,"The world has no player for slot "+ev\peer\index+" yet")
 			Case NET_EVENT_DISCONNECTED
 				If ev\peer<>Null Then
@@ -140,6 +145,7 @@ Function ServerLoadWorld(sv.TServerMain,file$)
 		Return
 	EndIf
 	sv\worldFile$=file$
+	PlayerNetSpawnAll(sv\net)
 	RepServerSetWorld(sv\rep,file$,sv\nextSerial)
 	ScriptShowClear()
 	sv\nextSerial=-1
@@ -187,6 +193,7 @@ Function ServerTickWorld(sv.TServerMain)
 		sv\worldTicks=sv\worldTicks+1
 		SeqServerUpdate()
 		RepServerUpdate(sv\rep,sv\net,Int(sv\worldTicks))
+		PlayerNetSendAcks(sv\net,sv\rep\world,Int(sv\worldTicks),sv\ackBuf)
 		RepServerSendSounds(sv\rep,sv\net)
 		ScriptShowSend(sv\net,sv\rep\world)
 		tookUs=Microseconds()-startUs
@@ -225,6 +232,7 @@ End Function
 Function ServerMain(modDir$,port,logFolder$)
 	Local sv.TServerMain=New TServerMain
 	sv\rep=RepServerCreate()
+	sv\ackBuf=NetBufferCreate(32)
 	sv\nextSerial=-1
 	;Wind sway of trees and plants only shows: the server would send every swaying tree 20 times per second
 	setWindsway=0
@@ -248,7 +256,7 @@ Function ServerMain(modDir$,port,logFolder$)
 	sv\net\accepting=0
 	sv\port=NetHostPort(sv\net)
 	;The clock of the simulation (sim_clock.bb) paces the server: it sleeps until the next tick is due
-	SimClockStart()
+	SimClockStart(True)
 	ServerLog(sv,"Listening on UDP port "+sv\port)
 	ServerSend(sv,SERVER_MSG_READY$,sv\port)
 

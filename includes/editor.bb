@@ -421,7 +421,7 @@ Function Editor()
 					
 					;Setscript
 					If GUIIbutton(5+37,538,ICON_SCRIPT,se$(226)) Then
-						GUITbLoadstring(edSetscript$,Chr$(166))
+						GUITbLoadstring(edSetscript$,Char(166))
 						inInput(3)=-1
 						EditorSetmenu(MENU_ED_SCRIPTS)
 					EndIf					
@@ -541,7 +541,7 @@ Function Editor()
 					
 					;Setscript
 					If GUIIbutton(5+37,538,ICON_SCRIPT,se$(226)) Then
-						GUITbLoadstring(edSetscript$,Chr$(166))
+						GUITbLoadstring(edSetscript$,Char(166))
 						inInput(3)=-1
 						EditorSetmenu(MENU_ED_SCRIPTS)
 					EndIf	
@@ -648,7 +648,7 @@ Function Editor()
 					
 					;Setscript
 					If GUIIbutton(5+37,538,ICON_SCRIPT,se$(226)) Then
-						GUITbLoadstring(edSetscript$,Chr$(166))
+						GUITbLoadstring(edSetscript$,Char(166))
 						inInput(3)=-1
 						EditorSetmenu(MENU_ED_SCRIPTS)
 					EndIf	
@@ -755,7 +755,7 @@ Function Editor()
 					
 					;Setscript
 					If GUIIbutton(5+37,538,ICON_SCRIPT,se$(226)) Then
-						GUITbLoadstring(edSetscript$,Chr$(166))
+						GUITbLoadstring(edSetscript$,Char(166))
 						inInput(3)=-1
 						EditorSetmenu(MENU_ED_SCRIPTS)
 					EndIf	

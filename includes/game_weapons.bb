@@ -86,7 +86,7 @@ Function GameWpnDistance(player)
 		Else
 			;Noammo
 			If GetStoredItem(shooter\playerWeapon,CLASS_UNIT,player)
-				If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"noammo") Then
+				If Instr(dItemScriptk$(tcItem\typ),Char(166)+"noammo") Then
 					ParseTask(CLASS_ITEM,tcItem\id,"noammo","",dItemScript(tcItem\typ))
 				EndIf
 			EndIf
@@ -226,13 +226,13 @@ Function GameWpnDistancef(player)
 					pvImpactGround=1
 					If GetStoredItem(shooter\playerWeapon,CLASS_UNIT,player) Then
 						SetParsecache(CLASS_ITEM,tcItem\id,"impact")
-						If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"impact") Then
+						If Instr(dItemScriptk$(tcItem\typ),Char(166)+"impact") Then
 							ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
 						EndIf
 					EndIf
 					If GetStoredItem(shooter\playerAmmo,CLASS_UNIT,player) Then
 						SetParsecache(CLASS_ITEM,tcItem\id,"impact")
-						If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"impact") Then
+						If Instr(dItemScriptk$(tcItem\typ),Char(166)+"impact") Then
 							ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
 						EndIf
 					EndIf
@@ -262,13 +262,13 @@ Function GameWpnDistancef(player)
 						pvImpactKill=tmpKill
 						If GetStoredItem(shooter\playerWeapon,CLASS_UNIT,player) Then
 							SetParsecache(CLASS_ITEM,tcItem\id,"impact")
-							If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"impact") Then
+							If Instr(dItemScriptk$(tcItem\typ),Char(166)+"impact") Then
 								ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
 							EndIf
 						EndIf
 						If GetStoredItem(shooter\playerAmmo,CLASS_UNIT,player) Then
 							SetParsecache(CLASS_ITEM,tcItem\id,"impact")
-							If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"impact") Then
+							If Instr(dItemScriptk$(tcItem\typ),Char(166)+"impact") Then
 								ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
 							EndIf
 						EndIf
@@ -279,7 +279,7 @@ Function GameWpnDistancef(player)
 		Else
 			;Noammo
 			If GetStoredItem(shooter\playerWeapon,CLASS_UNIT,player)
-				If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"noammo") Then
+				If Instr(dItemScriptk$(tcItem\typ),Char(166)+"noammo") Then
 					ParseTask(CLASS_ITEM,tcItem\id,"noammo","",dItemScript(tcItem\typ))
 				EndIf
 			EndIf
@@ -374,7 +374,7 @@ Function GameWpnfuncPick(range#,damage#,player)
 			pvImpactKill=tmpKill
 			If GetStoredItem(shooter\playerWeapon,CLASS_UNIT,player) Then
 				SetParsecache(CLASS_ITEM,tcItem\id,"impact")
-				If Instr(dItemScriptk$(tcItem\typ),Chr$(166)+"impact") Then
+				If Instr(dItemScriptk$(tcItem\typ),Char(166)+"impact") Then
 					ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
 				EndIf
 			EndIf

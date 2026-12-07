@@ -76,7 +76,7 @@ Function LoadObjects()
 			stream=ReadFile("sys\"+file$)
 			If stream=0 Then RuntimeError("Unable to read sys\"+file$)
 			While Not Eof(stream)
-				in$=ReadTextLine(stream)
+				in$=ReadLine(stream)
 				equal=Instr(in$,"=")
 				If Left(in$,1)="#" Then equal=0
 				If equal>0 Then
@@ -193,11 +193,11 @@ Function LoadObjects()
 						Case "script"
 							If val$="start" Then
 								While Not Eof(stream)
-									val$=ReadTextLine(stream)
+									val$=ReadLine(stream)
 									If val$="script=end" Then
 										Exit
 									Else
-										dObjectScript$(i)=dObjectScript$(i)+Trim(val$)+Chr$(166)
+										dObjectScript$(i)=dObjectScript$(i)+Trim(val$)+Char(166)
 									EndIf
 								Wend
 								dObjectScripto$(i)=dObjectScript$(i)
@@ -242,11 +242,11 @@ Function LoadObjects()
 						Case "description"
 							If val$="start" Then
 								While Not Eof(stream)
-									val$=ReadTextLine(stream)
+									val$=ReadLine(stream)
 									If val$="description=end" Then
 										Exit
 									Else
-										dObjectDescr$(i)=dObjectDescr$(i)+Trim(val$)+Chr$(166)
+										dObjectDescr$(i)=dObjectDescr$(i)+Trim(val$)+Char(166)
 									EndIf
 								Wend
 							EndIf
