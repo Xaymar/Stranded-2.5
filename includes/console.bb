@@ -49,7 +49,7 @@ Function ConsoleDraw()
 	ElseIf key=4 Then
 		inConin$=""
 	ElseIf key=8 Then
-		If Len(inConin$)>0 Then inConin$=LSet(inConin$, Len(inConin$)-1)
+		If StringLength(inConin$)>0 Then inConin$=StringLeft(inConin$,StringLength(inConin$)-1)
 	ElseIf key=13 Then
 		ConEnter()
 	EndIf
