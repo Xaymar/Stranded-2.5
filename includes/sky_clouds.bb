@@ -14,6 +14,7 @@
 ;texture every frame. The clouds drift with the wind and stay in place
 ;in the world when the camera moves (PositionTexture), are lit by the sun or the moon and the sky with vertex colors,
 ;are brightest towards the sun and fade out towards the horizon, where the fog is.
+;The lower bowls are cut at half the size of the top one (soft anyway, and a quarter of the work of a cut).
 ;How thick the clouds are (SkyCloudsSetThickness) is apart from the cover and needs no new cut, only vertex colors: thin
 ;clouds (below SKY_CLOUD_SOLID) are see-through veils without the thick underside of the lower bowls, thick ones are
 ;solid and darker, so a fully covered sky can be a bright, thin veil or a dark storm.
@@ -50,6 +51,7 @@ Const SKY_CLOUD_SOLID# = 0.5				;Thickness from which the clouds are solid, with
 Const SKY_CLOUD_THIN_ALPHA# = 0.4			;Opacity of the thinnest clouds (thickness 0) as a part of solid ones
 Const SKY_CLOUD_FX = 1+2+8+16+32			;Full bright, vertex colors, no fog, both sides, alpha of the vertices
 Const SKY_CLOUD_COVER_STEP# = 0.004		;Change of the cover from which a bowl is cut again (a step of the edges too small to see)
+Const SKY_CLOUD_LOWER_SIZE = 256			;Width and height of the textures of the lower bowls
 Const SKY_CLOUD_SEAL# = 0.9					;Cover from which the gaps close, until at 1 the top bowl is solid everywhere
 
 Type SkyClouds
@@ -82,13 +84,20 @@ Function SkyCloudsCreate.SkyClouds(parent, cover#)
 	SkyCloudsNoise(c)
 	Local layer
 	For layer = 0 To SKY_CLOUD_LAYERS - 1
-		c\texture[layer] = CreateTexture(SKY_CLOUD_SIZE, SKY_CLOUD_SIZE, 1+2+8)
+		c\texture[layer] = CreateTexture(SkyCloudsLayerSize(layer), SkyCloudsLayerSize(layer), 1+2+8)
 		SkyCloudsBowl(c, layer, parent)
 		c\layerCover[layer] = -1.
 	Next
 	SkyCloudsSetCover(c, cover, True)
 	c\thickness = 1.
 	Return c
+End Function
+
+
+;### Width and height of the texture of a bowl
+Function SkyCloudsLayerSize(layer)
+	If layer = 0 Then Return SKY_CLOUD_SIZE
+	Return SKY_CLOUD_LOWER_SIZE
 End Function
 
 
@@ -228,15 +237,25 @@ Function SkyCloudsCut(c.SkyClouds, layer)
 		shade = Int(255. * (1. - SKY_CLOUD_SHADE * thick))
 		PokeInt c\colors, d Shl 2, (Int(alpha * 255.) Shl 24) Or (shade Shl 16) Or (shade Shl 8) Or shade
 	Next
-	Local buffer = TextureBuffer(c\texture[layer])
-	Local px, py, row
+	Local buffer = TextureBuffer(c\texture[layer]), px, py, row
 	LockBuffer buffer
-	For py = 0 To SKY_CLOUD_SIZE - 1
-		row = py * SKY_CLOUD_SIZE
-		For px = 0 To SKY_CLOUD_SIZE - 1
-			WritePixelFast px, py, PeekInt(c\colors, PeekByte(c\density, row + px) Shl 2), buffer
+	If layer = 0 Then
+		For py = 0 To SKY_CLOUD_SIZE - 1
+			row = py * SKY_CLOUD_SIZE
+			For px = 0 To SKY_CLOUD_SIZE - 1
+				WritePixelFast px, py, PeekInt(c\colors, PeekByte(c\density, row + px) Shl 2), buffer
+			Next
 		Next
-	Next
+	Else
+		;The lower bowls are smaller: they take every stp-th density
+		Local stp = SKY_CLOUD_SIZE / SKY_CLOUD_LOWER_SIZE
+		For py = 0 To SKY_CLOUD_LOWER_SIZE - 1
+			row = py * stp * SKY_CLOUD_SIZE
+			For px = 0 To SKY_CLOUD_LOWER_SIZE - 1
+				WritePixelFast px, py, PeekInt(c\colors, PeekByte(c\density, row + px * stp) Shl 2), buffer
+			Next
+		Next
+	EndIf
 	UnlockBuffer buffer
 	c\layerCover[layer] = c\cover
 End Function
