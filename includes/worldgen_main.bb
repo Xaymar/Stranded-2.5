@@ -13,7 +13,7 @@
 ;
 ;Prints: worldgen version=<n> seed=<seed> size=<cells> preset=<preset> height=<8 hex digits> graph=<8 hex digits>
 ;        sites=<n> corners=<n> edges=<n> slivers=<n> shape=<8 hex digits> faults=<n> drainage=<8 hex digits>
-;        lakes=<n> ms=<time> dir=<folder>
+;        lakes=<n> rivers=<8 hex digits> riverCount=<n> riverEdges=<n> ms=<time> dir=<folder>
 ;and, before it, a line "worldgen error: ..." when the polygon graph came out broken.
 
 Function WorldGenMain(seed,cells,preset,cacheFolder$)
@@ -38,6 +38,7 @@ Function WorldGenMain(seed,cells,preset,cacheFolder$)
 	If g\errors>0 Then WriteLine out,"worldgen error: the polygon graph has "+g\errors+" errors"
 	Local sh.TWorldShape=WorldShapeBuild(g,wg)
 	Local dr.TWorldDrainage=WorldDrainageBuild(g,sh)
+	Local rv.TWorldRivers=WorldRiversBuild(g,sh,dr)
 
 	Local folder$=cacheFolder$+"worldgen\"
 	MakeFolders(folder$)
@@ -48,8 +49,10 @@ Function WorldGenMain(seed,cells,preset,cacheFolder$)
 	WorldGenDumpGray(wg,wg\mountains,name$+"mountains.bmp",0.0,1.0)
 	WorldGraphDump(g,wg,name$+"graph.bmp",2)
 	WorldDrainageDump(dr,sh,g,name$+"drainage.bmp",2)
+	WorldRiversDump(rv,sh,g,name$+"rivers.bmp",2)
 
-	WriteLine out,"worldgen version="+WORLDGEN_VERSION+" seed="+wg\seed+" size="+cells+" preset="+preset+" height="+Hex(Int(WorldGenLayerHash(wg\height)))+" graph="+Hex(Int(WorldGraphHash(g)))+" sites="+g\siteCount+" corners="+g\cornerCount+" edges="+g\edgeCount+" slivers="+g\slivers+" shape="+Hex(Int(WorldShapeHash(sh)))+" faults="+sh\faults+" drainage="+Hex(Int(WorldDrainageHash(dr)))+" lakes="+dr\lakeCorners+" ms="+((wg\genMicros+g\genMicros+sh\genMicros+dr\genMicros)/1000)+" dir="+folder$
+	WriteLine out,"worldgen version="+WORLDGEN_VERSION+" seed="+wg\seed+" size="+cells+" preset="+preset+" height="+Hex(Int(WorldGenLayerHash(wg\height)))+" graph="+Hex(Int(WorldGraphHash(g)))+" sites="+g\siteCount+" corners="+g\cornerCount+" edges="+g\edgeCount+" slivers="+g\slivers+" shape="+Hex(Int(WorldShapeHash(sh)))+" faults="+sh\faults+" drainage="+Hex(Int(WorldDrainageHash(dr)))+" lakes="+dr\lakeCorners+" rivers="+Hex(Int(WorldRiversHash(rv)))+" riverCount="+rv\rivers+" riverEdges="+rv\riverEdges+" ms="+((wg\genMicros+g\genMicros+sh\genMicros+dr\genMicros+rv\genMicros)/1000)+" dir="+folder$
+	WorldRiversFree(rv)
 	WorldDrainageFree(dr)
 	WorldShapeFree(sh)
 	WorldGraphFree(g)

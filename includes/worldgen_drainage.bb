@@ -12,8 +12,9 @@
 ;Per corner:
 ; - level: height after the fill, the level water stands at (a lake surface where it is above the ground)
 ; - down: the next corner downhill (-1 at the sea, on the coast line and at the map edge) and downEdge, the edge to it
-; - flow: how many land corners drain through it, itself included (0 at the sea): a big flow is a big river, and the
-;   flow of a mouth is all the water that reaches the sea there
+; - flow: the rain of all land corners that drain through it, itself included (1 per corner at the coast, up to 3 in
+;   the mountains; 0 at the sea): a big flow is a big river, and the flow of a mouth is all the water that reaches the
+;   sea there
 ; - kind: WORLDGEN_DRAIN_SEA, _LAND, _LAKE or _MOUTH (a corner on the coast line: water flows off into the sea)
 ;
 ;Deterministic like the graph: the flood takes corners lowest first, ties by corner number.
@@ -217,7 +218,8 @@ Function WorldDrainageSteepest(d.TWorldDrainage,g.TWorldGraph)
 	Next
 End Function
 
-;Every land and lake corner sends its own unit of water and all it receives down its link. Highest first, which is
+;Every land and lake corner sends its own rain and all it receives down its link. Rain is 1 at the coast and up to 3
+;high up (air rising over mountains rains out), until the climate stage gives real rainfall. Highest first, which is
 ;the flood order backwards: a corner's link always leads to a lower level, which the flood took earlier.
 Function WorldDrainageFlow(d.TWorldDrainage)
 	Local i,c,dn
@@ -226,7 +228,7 @@ Function WorldDrainageFlow(d.TWorldDrainage)
 	For i=d\cornerCount-1 To 0 Step -1
 		c=PeekInt(d\order,i*4)
 		If PeekByte(d\cornerKind,c)<>WORLDGEN_DRAIN_SEA Then
-			f#=PeekFloat(d\cornerFlow,c*4)+1.0
+			f#=PeekFloat(d\cornerFlow,c*4)+1.0+2.0*WorldSmoothstep(WORLDGEN_SEA#,WORLDGEN_SEA#+0.2,PeekFloat(d\cornerHeight,c*4))
 			PokeFloat(d\cornerFlow,c*4,f#)
 			If f#>d\maxFlow# Then d\maxFlow#=f#
 			dn=PeekInt(d\cornerDown,c*4)
@@ -255,37 +257,12 @@ End Function
 ;dots. scale pixels per cell.
 Function WorldDrainageDump(d.TWorldDrainage,sh.TWorldShape,g.TWorldGraph,path$,scale)
 	Local size=g\cells*scale
-	Local pixels=CreateBank(size*size*3)
-	Local px,pz,s,o,r,gr,b
-	Local h#,t#
-	For pz=0 To size-1
-		For px=0 To size-1
-			s=WorldGraphSiteAt(g,(Float(px)+0.5)/Float(scale),(Float(pz)+0.5)/Float(scale))
-			h#=PeekFloat(sh\siteHeight,s*4)
-			If h#<WORLDGEN_SEA# Then
-				t#=WorldSmoothstep(WORLDGEN_SEA#-0.1,WORLDGEN_SEA#,h#)
-				r=20+Int(t#*40.0):gr=50+Int(t#*80.0):b=110+Int(t#*80.0)
-			Else
-				t#=(h#-WORLDGEN_SEA#)/0.3
-				If t#>1.0 Then t#=1.0
-				If t#<0.4 Then
-					r=90+Int(t#*150.0):gr=160-Int(t#*40.0):b=70
-				ElseIf t#<0.8 Then
-					r=150-Int((t#-0.4)*50.0):gr=140-Int((t#-0.4)*50.0):b=110+Int((t#-0.4)*50.0)
-				Else
-					r=180+Int((t#-0.8)*350.0):gr=180+Int((t#-0.8)*350.0):b=180+Int((t#-0.8)*350.0)
-				EndIf
-			EndIf
-			o=(pz*size+px)*3
-			PokeByte(pixels,o,b):PokeByte(pixels,o+1,gr):PokeByte(pixels,o+2,r)
-		Next
-	Next
+	Local pixels=WorldShapeDumpBase(sh,g,scale)
+	Local px,pz,o
+	Local t#
 	;Downhill links
-	Local depth=2
-	While depth<7 And (g\spacing*scale Shr depth)>4
-		depth=depth+1
-	Wend
-	Local c,e,k,n,w,dx,dz,cr,cg,cb,i
+	Local depth=WorldGraphDumpDepth(g,scale)
+	Local c,e,k,w,dx,dz,cr,cg,cb
 	Local f#
 	For c=0 To d\cornerCount-1
 		e=PeekInt(d\cornerDownEdge,c*4)
@@ -294,28 +271,10 @@ Function WorldDrainageDump(d.TWorldDrainage,sh.TWorldShape,g.TWorldGraph,path$,s
 			t#=Log(f#)/Log(WorldGenMaxF(d\maxFlow#,2.0))
 			w=Int(t#*3.0)
 			cr=Int(150.0-t#*130.0):cg=Int(190.0-t#*120.0):cb=Int(230.0-t#*30.0)
-			n=WorldGraphEdgePath(g,e,depth,0.7)
-			For k=0 To n-2
-				For dz=0 To w
-					For dx=0 To w
-						WorldGraphDumpLine(pixels,size,PeekFloat(g\pathBank,k*8)*scale+dx,PeekFloat(g\pathBank,k*8+4)*scale+dz,PeekFloat(g\pathBank,k*8+8)*scale+dx,PeekFloat(g\pathBank,k*8+12)*scale+dz,cr,cg,cb)
-					Next
-				Next
-			Next
+			WorldGraphDumpEdge(g,pixels,scale,e,depth,w,cr,cg,cb)
 		EndIf
 	Next
-	;Fault lines
-	For k=0 To sh\faultEdgeCount-1
-		e=PeekInt(sh\faultEdges,k*4)
-		n=WorldGraphEdgePath(g,e,depth,0.7)
-		For i=0 To n-2
-			For dz=0 To 2
-				For dx=0 To 2
-					WorldGraphDumpLine(pixels,size,PeekFloat(g\pathBank,i*8)*scale+dx,PeekFloat(g\pathBank,i*8+4)*scale+dz,PeekFloat(g\pathBank,i*8+8)*scale+dx,PeekFloat(g\pathBank,i*8+12)*scale+dz,140,30,30)
-				Next
-			Next
-		Next
-	Next
+	WorldShapeDumpFaults(sh,g,pixels,scale)
 	;Lake corners
 	For c=0 To d\cornerCount-1
 		If PeekByte(d\cornerKind,c)=WORLDGEN_DRAIN_LAKE Then

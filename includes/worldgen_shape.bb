@@ -354,3 +354,46 @@ Function WorldShapeHash:UInt(sh.TWorldShape)
 	Next
 	Return h
 End Function
+
+;############################################ Pictures
+
+;A picture of the whole map at scale pixels per cell (BGR, for WorldGenWriteBMP), each polygon coloured by its height:
+;sea blue by depth, land green to brown to white
+Function WorldShapeDumpBase(sh.TWorldShape,g.TWorldGraph,scale)
+	Local size=g\cells*scale
+	Local pixels=CreateBank(size*size*3)
+	Local px,pz,s,o,r,gr,b
+	Local h#,t#
+	For pz=0 To size-1
+		For px=0 To size-1
+			s=WorldGraphSiteAt(g,(Float(px)+0.5)/Float(scale),(Float(pz)+0.5)/Float(scale))
+			h#=PeekFloat(sh\siteHeight,s*4)
+			If h#<WORLDGEN_SEA# Then
+				t#=WorldSmoothstep(WORLDGEN_SEA#-0.1,WORLDGEN_SEA#,h#)
+				r=20+Int(t#*40.0):gr=50+Int(t#*80.0):b=110+Int(t#*80.0)
+			Else
+				t#=(h#-WORLDGEN_SEA#)/0.3
+				If t#>1.0 Then t#=1.0
+				If t#<0.4 Then
+					r=90+Int(t#*150.0):gr=160-Int(t#*40.0):b=70
+				ElseIf t#<0.8 Then
+					r=150-Int((t#-0.4)*50.0):gr=140-Int((t#-0.4)*50.0):b=110+Int((t#-0.4)*50.0)
+				Else
+					r=180+Int((t#-0.8)*350.0):gr=180+Int((t#-0.8)*350.0):b=180+Int((t#-0.8)*350.0)
+				EndIf
+			EndIf
+			o=(pz*size+px)*3
+			PokeByte(pixels,o,b):PokeByte(pixels,o+1,gr):PokeByte(pixels,o+2,r)
+		Next
+	Next
+	Return pixels
+End Function
+
+;Draws the fault lines dark red
+Function WorldShapeDumpFaults(sh.TWorldShape,g.TWorldGraph,pixels,scale)
+	Local depth=WorldGraphDumpDepth(g,scale)
+	Local k
+	For k=0 To sh\faultEdgeCount-1
+		WorldGraphDumpEdge(g,pixels,scale,PeekInt(sh\faultEdges,k*4),depth,2,140,30,30)
+	Next
+End Function

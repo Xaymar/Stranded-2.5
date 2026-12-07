@@ -665,17 +665,10 @@ Function WorldGraphDump(g.TWorldGraph,wg.TWorldGen,path$,scale)
 		Next
 	Next
 	;Edges
-	Local e,k,n
-	;About one segment per 4 pixels
-	Local depth=2
-	While depth<7 And (g\spacing*scale Shr depth)>4
-		depth=depth+1
-	Wend
+	Local e
+	Local depth=WorldGraphDumpDepth(g,scale)
 	For e=0 To g\edgeCount-1
-		n=WorldGraphEdgePath(g,e,depth,0.7)
-		For k=0 To n-2
-			WorldGraphDumpLine(pixels,size,PeekFloat(g\pathBank,k*8)*scale,PeekFloat(g\pathBank,k*8+4)*scale,PeekFloat(g\pathBank,k*8+8)*scale,PeekFloat(g\pathBank,k*8+12)*scale,20,20,20)
-		Next
+		WorldGraphDumpEdge(g,pixels,scale,e,depth,0,20,20,20)
 	Next
 	;Sites
 	For s=0 To g\siteCount-1
@@ -697,6 +690,32 @@ Function WorldGraphCell(g.TWorldGraph,v#)
 	If i<0 Then Return 0
 	If i>g\cells Then Return g\cells
 	Return i
+End Function
+
+;Subdivision depth for drawing noisy edges at scale pixels per cell: about one segment per 4 pixels
+Function WorldGraphDumpDepth(g.TWorldGraph,scale)
+	Local depth=2
+	While depth<7 And (g\spacing*scale Shr depth)>4
+		depth=depth+1
+	Wend
+	Return depth
+End Function
+
+;Draws edge e as a noisy line, thick+1 pixels wide, into a picture of the whole map at scale pixels per cell
+Function WorldGraphDumpEdge(g.TWorldGraph,pixels,scale,e,depth,thick,r,gr,b)
+	Local size=g\cells*scale
+	Local n=WorldGraphEdgePath(g,e,depth,0.7)
+	Local k,dx,dz
+	Local x0#,z0#,x1#,z1#
+	For k=0 To n-2
+		x0#=PeekFloat(g\pathBank,k*8)*scale:z0#=PeekFloat(g\pathBank,k*8+4)*scale
+		x1#=PeekFloat(g\pathBank,k*8+8)*scale:z1#=PeekFloat(g\pathBank,k*8+12)*scale
+		For dz=0 To thick
+			For dx=0 To thick
+				WorldGraphDumpLine(pixels,size,x0#+dx,z0#+dz,x1#+dx,z1#+dz,r,gr,b)
+			Next
+		Next
+	Next
 End Function
 
 Function WorldGraphDumpLine(pixels,size,x0#,z0#,x1#,z1#,r,gr,b)
