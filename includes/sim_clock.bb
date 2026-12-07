@@ -47,6 +47,7 @@ Type TSimClock
 	Field timer:Int							;CreateTimer handle that paces the main loop, 0 when Flip paces it
 	Field lastFrameUs:UInt64				;Microseconds() when the current frame started
 	Field frameF#							;f# of the current frame outside of the ticks
+	Field frameAlpha#						;How far the current frame is into its tick, 0 to 1 (SimClockAlpha)
 	Field baseUs:UInt64						;Microseconds() at tick 0
 	Field ticksElapsed:UInt64				;Ticks since baseUs that frames took (ran or dropped)
 	Field lastFrameTicksElapsed:UInt64		;ticksElapsed before the current frame
@@ -77,7 +78,9 @@ Function SimClockWaitFrame()
 	If simClock\timer<>0 Then WaitTimer(simClock\timer)
 	Local nowUs:UInt64=Microseconds()
 	If simClock\timer=0 Then SimClockLockPhase(nowUs)
-	Local due:UInt64=((nowUs-simClock\baseUs)+SIM_TICK_LEAD_US)*SIM_TICK_RATE/1000000
+	Local position:UInt64=((nowUs-simClock\baseUs)+SIM_TICK_LEAD_US)*SIM_TICK_RATE
+	Local due:UInt64=position/1000000
+	simClock\frameAlpha#=Float(Int(position Mod 1000000))/1000000.0
 	Local ticks:Int=0
 	If due>simClock\ticksElapsed Then ticks=Int(due-simClock\ticksElapsed)
 	If ticks>SIM_MAX_TICKS_PER_FRAME Then ticks=SIM_MAX_TICKS_PER_FRAME
@@ -115,6 +118,13 @@ Function SimClockLockPhase(nowUs:UInt64)
 	ElseIf moveUs<0 Then
 		simClock\baseUs=simClock\baseUs-stepUs
 	EndIf
+End Function
+
+;How far the current frame is into its tick, from 0 (the tick just started) to 1. What the game draws between the last two
+;ticks is drawn this far from the one before to the last one, so that it moves smoothly when there are more frames than
+;ticks (120 frames per second: two frames per tick) or the frames don't line up with the ticks.
+Function SimClockAlpha#()
+	Return simClock\frameAlpha#
 End Function
 
 ;Milliseconds that frames ran since the clock started. Unlike MilliSecs() it leaves out the time that was dropped:

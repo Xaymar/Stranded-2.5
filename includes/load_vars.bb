@@ -637,7 +637,8 @@ Global envItemchan							;Itemchannel (Item SFX)
 Global envLenspivot						;Lenspivot (Cam Child Pivot for Lensflares)
 Global envLenssun							;Lenssun (Virtual Sun for Lensflares)
 
-Global envMoon								;Moon Sprite Handle
+Global skyMoon.SkyMoon						;Moon (sky_moon.bb)
+Global skySun.SkySun						;Sun Disc (sky_sun.bb)
 
 
 
@@ -692,6 +693,10 @@ Type TPlayer
 	Field quickslot[9]						;Item types in the quickslots 1-9 (0 unused), what the weapon keys select
 	Field sleeping							;Went to sleep, waits for the other players (game_functions.bb)
 	Field netInput.TPlayerNetInput			;Server: commands that came over its connection (player_net.bb), Null when none
+	Field viewValid							;Game: the view below follows its unit (players.bb, PlayerViewRecord)
+	Field viewPrevX#,viewPrevY#,viewPrevZ#	;Game: where its unit was after the tick before the last one
+	Field viewX#,viewY#,viewZ#				;Game: where its unit was after the last tick
+	Field viewOffX#,viewOffY#,viewOffZ#		;Game: what a correction of the server moved it by, still to be shown (fades out)
 End Type
 
 ;The player of this game. Code of the screen, input and sound uses it; the simulation will take a player as a parameter

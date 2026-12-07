@@ -5,7 +5,9 @@
 ;############################################ Sky Light (Sun and Moon)
 ;One directional light that is the sun by day and the moon by night. It follows the clock of the map: the sun rises in
 ;the east (+X) at SKY_SUNRISE_MINUTE, crosses the sky tilted towards -Z by SKY_TILT degrees and sets in the west (-X) at
-;SKY_SUNSET_MINUTE. The moon stands opposite the sun, so it is up exactly while the sun is down.
+;SKY_SUNSET_MINUTE. The moon goes the same path, behind the sun by its phase (SkyMoonPhase): it rises with the sun at new
+;moon and stands opposite the sun at full moon. Moon light and the ambient light of the night follow how much of the moon
+;is lit, from none at new moon to the full moon light.
 ;The sun has the color of a 5800 K black body, reddened and dimmed by the air it shines through: the longer the way
 ;through the air (low sun), the more blue, then green, is scattered out. That color is worked out per degree of
 ;elevation once at the start (SkyLightCreate) and interpolated. The moon has a fixed faint blue. A second, weak light
@@ -35,14 +37,20 @@ Const SKY_OVERCAST_SUN# = 0.85				;How much of the sun light thick clouds take a
 Const SKY_OVERCAST_AMBIENT# = 0.5			;How much more ambient light thick clouds give (light spread by the clouds)
 Const SKY_DUSK# = 6.						;Degrees below the horizon at which the last daylight is gone (fog is black then)
 Const SKY_BODY_DISTANCE# = 2400.			;Distance of the sun (lens flare) and moon sprite from the camera
+Const SKY_MOON_MONTH# = 29.53				;Game days from one new moon to the next
+Const SKY_MOON_SIZE# = 80.					;Half the width of the moon sprite at SKY_BODY_DISTANCE (about 3.8 degrees across)
 
 Type SkyLight
 	Field light								;Directional light (sun or moon)
 	Field bounce							;Directional light from the opposite side (light thrown back)
 	Field sunR#[90], sunG#[90], sunB#[90]	;Sun color at the ground per degree of elevation (0 to 90), 0 to 1
-	Field sunX#, sunY#, sunZ#				;Unit vector from the world towards the sun (the moon is the opposite)
+	Field sunX#, sunY#, sunZ#				;Unit vector from the world towards the sun
 	Field sunFactor#						;0 to 1: how much the sun is up (0 below the horizon)
-	Field moonFactor#						;0 to 1: how much the moon is up
+	Field moonPhase#						;0 to 1: 0 new moon, 0.5 full moon (set before SkyLightUpdate, see SkyMoonPhase)
+	Field moonX#, moonY#, moonZ#			;Unit vector from the world towards the moon
+	Field moonLit#							;0 to 1: how much of the moon's face the sun lights
+	Field moonFactor#						;0 to 1: how much the moon is up (0 below the horizon)
+	Field fromX#, fromY#, fromZ#			;Unit vector towards whichever lights the world now: the sun by day, the moon by night
 	Field daylight#							;0 to 1: daylight in the air, 0 from SKY_DUSK below the horizon (night fog is black)
 	Field lightR#, lightG#, lightB#			;Color of the sun or moon light now, 0 to 255 (clouds are lit with it)
 	Field overcast#							;0 to 1: how much the clouds hold back the light (set by the weather)
@@ -102,7 +110,16 @@ Function SkyLightUpdate(s.SkyLight, minute#, r#, g#, b#)
 	s\sunZ = -Sin(angle) * Sin(SKY_TILT)
 	Local elevation# = ASin(s\sunY)
 	s\sunFactor = SkySmooth(elevation / SKY_TWILIGHT)
-	s\moonFactor = SkySmooth(-elevation / SKY_TWILIGHT)
+	Local night# = SkySmooth(-elevation / SKY_TWILIGHT)
+
+	;The moon is behind the sun on the same path by its phase: with the sun at new moon, opposite it at full moon. How much
+	;of it is lit follows from where the two stand, so the light and the look of the moon always agree.
+	Local moonAngle# = angle - 360. * s\moonPhase
+	s\moonX = Cos(moonAngle)
+	s\moonY = Sin(moonAngle) * Cos(SKY_TILT)
+	s\moonZ = -Sin(moonAngle) * Sin(SKY_TILT)
+	s\moonLit = (1. - (s\sunX * s\moonX + s\sunY * s\moonY + s\sunZ * s\moonZ)) * 0.5
+	s\moonFactor = SkySmooth(ASin(s\moonY) / SKY_TWILIGHT)
 	s\daylight = SkySmooth((elevation + SKY_DUSK) / (SKY_DUSK + SKY_TWILIGHT))
 
 	;The light comes from whichever is up and points away from it
@@ -120,19 +137,23 @@ Function SkyLightUpdate(s.SkyLight, minute#, r#, g#, b#)
 		lb = (s\sunB[degree] + (s\sunB[degree + 1] - s\sunB[degree]) * part) * strength
 		dx = -s\sunX : dy = -s\sunY : dz = -s\sunZ
 	Else
-		Local moon# = s\moonFactor * (1. - SKY_OVERCAST_SUN * s\overcast)
+		;Fades in as the sun sets, as the moon rises and with how much of it is lit
+		Local moon# = night * s\moonFactor * s\moonLit * (1. - SKY_OVERCAST_SUN * s\overcast)
 		lr = SKY_MOON_R * moon
 		lg = SKY_MOON_G * moon
 		lb = SKY_MOON_B * moon
-		dx = s\sunX : dy = s\sunY : dz = s\sunZ
+		dx = -s\moonX : dy = -s\moonY : dz = -s\moonZ
 	EndIf
+	s\fromX = -dx : s\fromY = -dy : s\fromZ = -dz
 	RotateEntity s\light, VectorPitch(dx, dy, dz), VectorYaw(dx, dy, dz), 0
 	s\lightR = SkyClamp(lr) : s\lightG = SkyClamp(lg) : s\lightB = SkyClamp(lb)
 	LightColor s\light, s\lightR, s\lightG, s\lightB
 	;Light thrown back: the same color, weaker, from exactly the opposite side
 	RotateEntity s\bounce, VectorPitch(-dx, -dy, -dz), VectorYaw(-dx, -dy, -dz), 0
 	LightColor s\bounce, SkyClamp(lr * SKY_BOUNCE), SkyClamp(lg * SKY_BOUNCE), SkyClamp(lb * SKY_BOUNCE)
+	;At night the ambient light is the light of the moon: the full light cycle ambient at full moon, none at new moon
 	Local ambient# = SKY_AMBIENT_SHARE * (1. + SKY_OVERCAST_AMBIENT * s\overcast)
+	ambient = ambient * (1. - (1. - s\daylight) * (1. - s\moonFactor * s\moonLit))
 	AmbientLight r * ambient, g * ambient, b * ambient
 End Function
 
@@ -147,7 +168,14 @@ End Function
 
 ;### Put an entity where the sun (moon=0) or the moon (moon=1) stands, seen from a camera
 Function SkyPositionBody(s.SkyLight, entity, camera, moon)
-	Local sign# = 1.
-	If moon Then sign = -1.
-	PositionEntity entity, EntityX(camera, True) + s\sunX * sign * SKY_BODY_DISTANCE, EntityY(camera, True) + s\sunY * sign * SKY_BODY_DISTANCE, EntityZ(camera, True) + s\sunZ * sign * SKY_BODY_DISTANCE, True
+	Local x# = s\sunX, y# = s\sunY, z# = s\sunZ
+	If moon Then x = s\moonX : y = s\moonY : z = s\moonZ
+	PositionEntity entity, EntityX(camera, True) + x * SKY_BODY_DISTANCE, EntityY(camera, True) + y * SKY_BODY_DISTANCE, EntityZ(camera, True) + z * SKY_BODY_DISTANCE, True
+End Function
+
+
+;### Phase of the moon at a time of the map: 0 new moon, 0.5 full moon. Day 1 starts close to full moon.
+Function SkyMoonPhase#(day, minute#)
+	Local phase# = 0.5 + ((day - 1) + minute / SKY_DAY_MINUTES) / SKY_MOON_MONTH
+	Return phase - Floor(phase)
 End Function

@@ -52,6 +52,9 @@ Include "includes\ui_render.bb"			;Interface drawn in 3D, scaled from 1920x1080
 Include "includes\load_settings.bb"			;Load Settings
 Include "includes\load_strings.bb"			;Load Strings
 Include "includes\sky_light.bb"				;Sun and Moon Light that follows the Clock
+Include "includes\sky_moon.bb"				;Moon in its Phase
+Include "includes\sky_sun.bb"				;Sun Disc
+Include "includes\sky_eye.bb"				;Eye Adaptation to the Sun
 Include "includes\sky_dome.bb"				;Generated Sky
 Include "includes\sky_clouds.bb"				;Generated Clouds under the Sky
 Include "includes\weather.bb"				;Weather: kinds, climates, wind
@@ -59,6 +62,7 @@ Include "includes\sea_waves.bb"				;Sea Waves: Gerstner waves by the wind, heigh
 Include "includes\weather_fall.bb"			;Rain, hail and snow around the camera, one sprite per drop
 Include "includes\weather_marks.bb"			;Rings, splashes and puddles where the rain lands
 Include "includes\weather_cover.bb"			;Where rain, hail and snow land: a grid of picked heights around the camera
+Include "includes\weather_sheets.bb"			;Far rain: scrolling sheets of streaks around the camera
 Include "includes\load_setup.bb"			;Load & Setup Graphics, Title, Camera, Random
 Include "includes\load_bmpf.bb"				;Load Bitmapfonts
 BmpfLoadscreen(s$(1),6)

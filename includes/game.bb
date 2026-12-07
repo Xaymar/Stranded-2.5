@@ -34,6 +34,7 @@ Function Game()
 		If serverProcess\connected Then PlayerNetCapture(serverProcess\commands,localPlayer)
 		GameSimTick()
 		If serverProcess\connected Then PlayerNetRecord(serverProcess\commands,localPlayer)
+		PlayerViewRecord(localPlayer)		;The camera is drawn between the last two ticks (players.bb)
 	Next
 	SimClockEndTicks()
 	

@@ -142,6 +142,7 @@ Function PlayerNetReconcile(out.TPlayerNetOutput,player.TPlayer,buf.TNetBuffer,w
 	Local h=player\unit\h
 	PositionEntity h,EntityX(h)+dx#,EntityY(h)+dy#,EntityZ(h)+dz#
 	ResetEntity h
+	PlayerViewCorrect(player,dx#,dy#,dz#)	;The camera catches up over a few frames instead of jumping (players.bb)
 	Local s
 	For s=seq+1 To out\seq
 		offset=(s Mod PLAYER_NET_HISTORY)*PLAYER_NET_HISTORY_ENTRY

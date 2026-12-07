@@ -63,11 +63,12 @@ Function EEnvironment(update=1)
 	EAddflare(1,0.2,0.2,-5,-2)
 	
 	;Moon
-	If envMoon<>0 Then FreeEntity envMoon
-	envMoon=CreateSprite(sceneRoot)
-	EntityTexture envMoon,gfxMoon
-	ScaleSprite envMoon,200,200
-	EntityFX envMoon,1+8
+	SkyMoonFree(skyMoon)
+	skyMoon=SkyMoonCreate(sceneRoot,gfxMoon)
+	
+	;Sun
+	SkySunFree(skySun)
+	skySun=SkySunCreate(sceneRoot,cam)
 	
 	;Ground
 	If envGround<>0 Then FreeEntity envGround
@@ -212,14 +213,11 @@ Function EEnvironmentUpdate()
 		EndIf
 	EndIf
 	
-	;Moon: opposite the sun, fades in as it rises (sky_light.bb)
-	If skyLight\moonFactor>0.0 Then
-		EntityAlpha envMoon,skyLight\moonFactor*(1.-0.9*EWeatherCloudBlock())	;Behind the clouds
-		SkyPositionBody(skyLight,envMoon,cam,1)
-		ShowEntity envMoon
-	Else
-		HideEntity envMoon
-	EndIf
+	;Moon: where its phase puts it, fades in as it rises, behind the clouds (sky_light.bb, sky_moon.bb)
+	SkyMoonUpdate(skyMoon,skyLight,cam,skyLight\moonFactor*(1.-0.9*EWeatherCloudBlock()))
+	
+	;Sun disc: where the sun stands, as big as the moon, behind the clouds (sky_sun.bb)
+	SkySunUpdate(skySun,skyLight,cam,1.-0.9*EWeatherCloudBlock())
 	
 	;Lensflares
 	ShowEntity envLenssun
@@ -301,6 +299,15 @@ Function EEnvironmentUpdate()
 		Next
 	EndIf
 	HideEntity envLenssun	
+	
+	;Glare and eye adaptation: looking towards the sun while it can be seen, with the lens flares (sky_sun.bb, sky_eye.bb)
+	If setLightfx=1 And setFlarefx=1 Then
+		SkySunGlare(skySun,skyLight,cam,showf*lensaf#,f#)
+		If postFX<>Null Then SkyEyeUpdate(postFX\eye,skyLight,cam,showf*lensaf#,f#)
+	Else
+		SkySunGlare(skySun,skyLight,cam,0.,f#)
+		If postFX<>Null Then SkyEyeUpdate(postFX\eye,skyLight,cam,0.,f#)
+	EndIf
 
 End Function
 
@@ -346,6 +353,7 @@ Function EEnvironmentUpdateLight()
 	;Sun or moon light and ambient light (sky_light.bb)
 	;Clouds hold back the light by the weather (weather.bb)
 	skyLight\overcast=1.-weather\light
+	skyLight\moonPhase=SkyMoonPhase(mapDay,mapHour*60+minute)
 	SkyLightUpdate(skyLight,mapHour*60+minute,rf,gf,bf)
 	SkyCloudsSetCover(skyClouds,weather\cover)
 	SkyCloudsSetThickness(skyClouds,weather\thickness)
@@ -1397,11 +1405,12 @@ End Function
 
 
 ;### Addflare
+Const LENSFLARE_SCALE#=0.33					;All flares at a third of their listed size: at full size they stack into a blob about 4 times the sun disc
 Function EAddflare(sprite,scale#,alpha#,order,offset#)
 	fl.TLensf=New TLensf
 	fl\h=CreateSprite(envLenspivot)
 	EntityTexture fl\h,gfxPFlare(sprite)
-	ScaleSprite fl\h,scale#,scale#
+	ScaleSprite fl\h,scale#*LENSFLARE_SCALE,scale#*LENSFLARE_SCALE
 	EntityAlpha fl\h,0.0
 	EntityOrder fl\h,order
 	EntityBlend fl\h,3
