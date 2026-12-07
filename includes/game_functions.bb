@@ -636,7 +636,7 @@ Function GameAttack2(player.TPlayer)
 			Select dItemBehaviour$(tcUnit\playerWeapon)
 			
 				;Hammer
-				Case "hammer" If player=localPlayer Then GameBuild()
+				Case "hammer" GameBuild(player)
 				
 				;Spade
 				Case "spade"

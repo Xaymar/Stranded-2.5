@@ -6,17 +6,18 @@
 
 
 ;### Build
-Function GameBuild()
+Function GameBuild(player.TPlayer)
 	;Timer Stuff
-	ConUnit(localPlayer\unitID)
+	If ConUnit(player\unitID)=0 Then Return 0
 	If gt-tcUnit\playerLastattack<dItemRate(tcUnit\playerWeapon) Then Return 0
 	tcUnit\playerLastattack=gt
-	;Scan for nearby buildplace
+	;Scan for nearby buildplace, from the eyes of the player (the server has no camera of the player)
+	Local eye=PlayerEyeUpdate(player)
 	;Only the regions the range touches (regions.bb)
-	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(cam,True),EntityZ(cam,True),75)
+	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(eye,True),EntityZ(eye,True),75)
 	While RegionCursorNext(rgnCursor)
 		tObject.TObject=rgnCursor\object
-		If EntityDistance(cam,tObject\h)<75 Then
+		If EntityDistance(eye,tObject\h)<75 Then
 			If GetState(STATE_BUILDPLACE,CLASS_OBJECT,tObject\id) Then
 				;Get State
 				If GetState(STATE_BUILDPLACE,CLASS_OBJECT,tObject\id)=0 Then RegionCursorEnd(rgnCursor):Return 0
@@ -53,18 +54,15 @@ Function GameBuild()
 							EndIf
 							;Not complete, try to complete!
 							If ok=0 Then
-								If GetStoredItem(tBui\typ,CLASS_UNIT,localPlayer\unitID) Then
+								If GetStoredItem(tBui\typ,CLASS_UNIT,player\unitID) Then
 									FreeItem(tcItem\id,1)
 									SetItem(-1,tBui\typ)
-									PAdd2D(uiWidth/2,uiHeight/2,-2,tBui\typ)
+									If player=localPlayer Then PAdd2D(uiWidth/2,uiHeight/2,-2,tBui\typ)
 									StoreItem(tcItem\id,CLASS_OBJECT,tObject\id)
-									IfMsg(Ss$(sm$(172),dItemName$(tBui\typ)),BMPF_GREEN)
-									SFXEmit sfxBuild,cam
+									PlayerMessage(player,Ss$(sm$(172),dItemName$(tBui\typ)),BMPF_GREEN)
+									PlayerSound(player,sfxBuild)
 									;Build Process
-									localPlayer\procType=STATE_PC_BUILD
-									localPlayer\procStart=gt
-									localPlayer\procChild=tObject\id
-									inFocus=localPlayer\procType
+									GameBuildProcess(player,tObject\id)
 									;Return
 									RegionCursorEnd(rgnCursor)
 									Return 1
@@ -76,92 +74,18 @@ Function GameBuild()
 				;Finished?
 				If total=complete Then
 					;Finished MSG + Sound
-					IfMsg(sm$(173),BMPF_GREEN)
-					SFXEmit sfxBuildFinish,cam
-					buildclass=0
-					buildid=0
-					;Object (Positive Type)
-					If typ>0 Then
-						SetObject(-1,typ,EntityX(tObject\h),EntityZ(tObject\h),EntityYaw(tObject\h))
-						buildclass=CLASS_OBJECT
-						buildid=tcObject\id
-						;Disable Collision, Add Ghost State
-						If dObjectCol(tcObject\typ)>0 Then
-							If tcObject\ch<>0 Then
-								EntityType tcObject\ch,0
-							Else
-								EntityType tcObject\h,0
-							EndIf
-						EndIf
-						SetState(STATE_GHOST,buildclass,buildid)
-					;Unit (Negative Type)
-					Else
-						SetUnit(-1,Abs(typ),EntityX(tObject\h),EntityZ(tObject\h))
-						RotateEntity tcUnit\h,0,EntityYaw(tObject\h),0
-						buildclass=CLASS_UNIT
-						buildid=tcUnit\id
-					EndIf
-					;Smoke FX
-					Local y=ETery(EntityX(tObject\h),EntityZ(tObject\h))
-					For i=1 To 15
-						PAdd(EntityX(tObject\h)+Rnd(-10,10),y+Rand(2,5),EntityZ(tObject\h)+Rnd(-10,10),20,Rnd(5,10),Rnd(0.3,1.5))
-					Next
-					;DebugLog Tobject\id
-					;Link
-					For tState.TState=Each TState
-						If tState\typ=STATE_LINK Then
-							;DebugLog "linkstate found value = "+Tstate\value+" ("+Tobject\id+")"
-							If tState\value=tObject\id Then
-								;DebugLog "value = buildplace id!"
-								If buildclass=CLASS_OBJECT Then
-									SetState(STATE_LINK,tState\parentClass,tState\parentID)
-									tcState\value=buildid
-									;DebugLog "addstate "+TCstate\parent_id+" -> "+buildid
-									Exit
-								EndIf
-							EndIf
-						EndIf
-					Next
-					;Free Buildplace
-					If tObject<>Null Then
-						FreeObject(tObject\id)
-					EndIf
-					;Event: on:build
-					For tBui.TBui=Each TBui
-						If tBui\mode=2 Then
-							If tBui\id=id Then
-								If tBui\script$<>"" Then
-									ParseTask(buildclass,buildid,"build","(buildings.inf-script)",tBui\script$)
-								EndIf
-								Exit
-							EndIf
-						EndIf
-					Next
-					;Event: on:build_finish
-					If typ>0 Then
-						If Instr(dObjectScriptk$(typ),Char(166)+"build_finish") Then
-							ParseTask(CLASS_OBJECT,buildid,"build_finish","",dObjectScript$(typ))
-							ParseSelEvent("build_finish")
-						EndIf
-					Else
-						If Instr(dUnitScriptk$(Abs(typ)),Char(166)+"build_finish") Then
-							ParseTask(CLASS_UNIT,buildid,"build_finish","",dUnitScript$(typ))
-							ParseSelEvent("build_finish")
-						EndIf
-					EndIf
-					;Free Build Process State
-					FreeState(STATE_PC_BUILD,CLASS_UNIT,localPlayer\unitID)
+					PlayerMessage(player,sm$(173),BMPF_GREEN)
+					PlayerSound(player,sfxBuildFinish)
+					;The building comes from the server while the game follows it (server_mirror.bb)
+					If unitsFollowServer=0 Then GameBuildFinish(player,tObject,typ,id)
 					;Return
 					RegionCursorEnd(rgnCursor)
 					Return 1
 				Else
-					IfMsg(sm$(174),BMPF_RED)
-					sfx sfxFail
+					PlayerMessage(player,sm$(174),BMPF_RED)
+					PlayerSound(player,sfxFail)
 					;Build Process
-					localPlayer\procType=STATE_PC_BUILD
-					localPlayer\procStart=gt
-					localPlayer\procChild=tObject\id
-					inFocus=localPlayer\procType
+					GameBuildProcess(player,tObject\id)
 				EndIf
 				RegionCursorEnd(rgnCursor)
 				Return 0
@@ -170,9 +94,91 @@ Function GameBuild()
 	Wend
 	RegionCursorEnd(rgnCursor)
 	;Open Build Menu
-	inBuildg$=""
-	mMenu=MENU_IF_BUILD
-	inScrScr=0
+	If player=localPlayer And setServer=0 Then
+		inBuildg$=""
+		mMenu=MENU_IF_BUILD
+		inScrScr=0
+	EndIf
+End Function
+
+
+;### player looks at the building site siteID for a while (PlayerSimProcess)
+Function GameBuildProcess(player.TPlayer,siteID)
+	player\procType=STATE_PC_BUILD
+	player\procStart=gt
+	player\procChild=siteID
+	If player=localPlayer Then inFocus=player\procType
+End Function
+
+
+;### The building site of building id (type typ: object > 0, unit < 0) has everything: the building replaces it
+Function GameBuildFinish(player.TPlayer,site.TObject,typ,id)
+	Local buildclass=0,buildid=0,i,tBui.TBui,tState.TState
+	;Object (Positive Type)
+	If typ>0 Then
+		SetObject(-1,typ,EntityX(site\h),EntityZ(site\h),EntityYaw(site\h))
+		buildclass=CLASS_OBJECT
+		buildid=tcObject\id
+		;Disable Collision, Add Ghost State
+		If dObjectCol(tcObject\typ)>0 Then
+			If tcObject\ch<>0 Then
+				EntityType tcObject\ch,0
+			Else
+				EntityType tcObject\h,0
+			EndIf
+		EndIf
+		SetState(STATE_GHOST,buildclass,buildid)
+	;Unit (Negative Type)
+	Else
+		SetUnit(-1,Abs(typ),EntityX(site\h),EntityZ(site\h))
+		RotateEntity tcUnit\h,0,EntityYaw(site\h),0
+		buildclass=CLASS_UNIT
+		buildid=tcUnit\id
+	EndIf
+	;Smoke FX
+	Local y=ETery(EntityX(site\h),EntityZ(site\h))
+	For i=1 To 15
+		PAdd(EntityX(site\h)+Rnd(-10,10),y+Rand(2,5),EntityZ(site\h)+Rnd(-10,10),20,Rnd(5,10),Rnd(0.3,1.5))
+	Next
+	;Link
+	For tState=Each TState
+		If tState\typ=STATE_LINK Then
+			If tState\value=site\id Then
+				If buildclass=CLASS_OBJECT Then
+					SetState(STATE_LINK,tState\parentClass,tState\parentID)
+					tcState\value=buildid
+					Exit
+				EndIf
+			EndIf
+		EndIf
+	Next
+	;Free Buildplace
+	FreeObject(site\id)
+	;Event: on:build
+	For tBui=Each TBui
+		If tBui\mode=2 Then
+			If tBui\id=id Then
+				If tBui\script$<>"" Then
+					ParseTask(buildclass,buildid,"build","(buildings.inf-script)",tBui\script$)
+				EndIf
+				Exit
+			EndIf
+		EndIf
+	Next
+	;Event: on:build_finish
+	If typ>0 Then
+		If Instr(dObjectScriptk$(typ),Char(166)+"build_finish") Then
+			ParseTask(CLASS_OBJECT,buildid,"build_finish","",dObjectScript$(typ))
+			ParseSelEvent("build_finish")
+		EndIf
+	Else
+		If Instr(dUnitScriptk$(Abs(typ)),Char(166)+"build_finish") Then
+			ParseTask(CLASS_UNIT,buildid,"build_finish","",dUnitScript$(typ))
+			ParseSelEvent("build_finish")
+		EndIf
+	EndIf
+	;Free Build Process State
+	FreeState(STATE_PC_BUILD,CLASS_UNIT,player\unitID)
 End Function
 
 
