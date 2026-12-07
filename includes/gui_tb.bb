@@ -638,7 +638,7 @@ Function GUITbLoadfile(file$)
 	Next
 	While Not Eof(stream)
 		tTbt.TTbt=New TTbt
-		tTbt\txt$=ReadLine(stream)
+		tTbt\txt$=ReadTextLine(stream)
 		tTbt\txt$=Replace(tTbt\txt$,Chr(9),"   ")
 	Wend
 	CloseFile(stream)

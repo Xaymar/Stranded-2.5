@@ -73,7 +73,7 @@ Type UIFont
 	Field image
 	Field cellW,cellH
 	Field entry.UIImage
-	Field width[255]					;Width of every character
+	Field width[255]					;Width of every character, by its Windows-1252 byte (Cp1252Byte)
 End Type
 
 
@@ -675,7 +675,7 @@ Function UIText(x,y,txt$,centerX=0,centerY=0)
 	Local i,c,width
 	If centerX Then
 		For i=1 To Len(txt$)
-			width=width+font\width[Asc(Mid(txt$,i,1)) And 255]
+			width=width+font\width[Cp1252Byte(Asc(Mid(txt$,i,1)))]
 		Next
 		x=x-width/2
 	EndIf
@@ -685,7 +685,7 @@ Function UIText(x,y,txt$,centerX=0,centerY=0)
 	Local left#=Float(x+uiActiveX),top#=Float(y+uiActiveY),bottom#=top+Float(font\cellH)
 	Local u#,v#,w
 	For i=1 To Len(txt$)
-		c=Asc(Mid(txt$,i,1)) And 255
+		c=Cp1252Byte(Asc(Mid(txt$,i,1)))
 		w=font\width[c]
 		If c>32 And w>0 Then
 			u#=Float((c Mod 16)*font\cellW)
@@ -704,7 +704,7 @@ Function UIFontOf.UIFont()
 	font=New UIFont
 	Local c
 	For c=0 To 255
-		font\width[c]=StringWidth(Chr(c))
+		font\width[c]=StringWidth(Chr(Cp1252CodePoint(c)))
 		If font\width[c]>font\cellW Then font\cellW=font\width[c]
 	Next
 	font\cellH=FontHeight()
@@ -717,7 +717,7 @@ Function UIFontOf.UIFont()
 	Cls
 	Color 255,255,255
 	For c=33 To 255
-		Text (c Mod 16)*font\cellW,(c/16)*font\cellH,Chr(c)
+		Text (c Mod 16)*font\cellW,(c/16)*font\cellH,Chr(Cp1252CodePoint(c))
 	Next
 	SetBuffer buffer
 	Color uiColorR,uiColorG,uiColorB

@@ -120,7 +120,7 @@ on:changeday {
 					if ($subevent==1){
 						$lastfire=day();
 						msg "Feuer, Feuer!",3,10000;
-						msg "Ein Gebäude brennt!",3,10000;
+						msg "Ein GebÃ¤ude brennt!",3,10000;
 					}
 				}
 			}

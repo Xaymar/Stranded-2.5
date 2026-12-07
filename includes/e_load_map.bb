@@ -69,7 +69,7 @@ Function LoadMap(path$,pw$)
 	Local readpw$=ReadLine(stream)				;Password
 	;Check Password (Editor only)
 	If mSection=SECTION_EDITOR Then			
-		If Code(pw$,pwkey,0)<>readpw$ Then
+		If TextFromCp1252$(Code(readpw$,pwkey,1))<>pw$ Then
 			;RuntimeError "|"+code(readpw$,pwkey,1)+"|"			
 			ConAdd("ERROR: Invalid Map Password!",BMPF_RED)
 			tmpLoading=0
@@ -80,7 +80,7 @@ Function LoadMap(path$,pw$)
 	
 	;Debug
 	If setDebugLoad=1 Then
-		GUIMsg("Map PW Key: "+pwkey+", PW: "+Code(readpw$,pwkey,1)+" (len: "+Len(readpw$)+")")
+		GUIMsg("Map PW Key: "+pwkey+", PW: "+TextFromCp1252$(Code(readpw$,pwkey,1))+" (len: "+Len(readpw$)+")")
 	EndIf
 	
 	;Map Vars
@@ -90,11 +90,11 @@ Function LoadMap(path$,pw$)
 	mapHour=ReadByte(stream)							;Map Time Hour
 	mapMinute=ReadByte(stream)							;Map Time Minute
 	mapFreezetime=ReadByte(stream)						;Map Time frozen?
-	mapSkybox$=ReadString(stream)						;Map Skybox
+	mapSkybox$=ReadTextString(stream)					;Map Skybox
 	mapMultiplayer=ReadByte(stream)					;Map Multiplayer
 	mapClimate=ReadByte(stream)						;Map Climate
-	mapMusic$=ReadString(stream)						;Map Music
-	mapBriefing$=ReadString(stream)					;Map Briefing (Global Map Script)
+	mapMusic$=ReadTextString(stream)					;Map Music
+	mapBriefing$=ReadTextString(stream)				;Map Briefing (Global Map Script)
 	mapFog(0)=ReadByte(stream)							;Map Fog R
 	mapFog(1)=ReadByte(stream)							;Map Fog G
 	mapFog(2)=ReadByte(stream)							;Map Fog B
@@ -107,7 +107,7 @@ Function LoadMap(path$,pw$)
 		
 	;Interface
 	For i=0 To 9
-		localPlayer\quickslot[i]=ReadString(stream)				;Quickslot
+		localPlayer\quickslot[i]=ReadTextString(stream)			;Quickslot
 	Next
 	
 	;Debug
@@ -308,7 +308,7 @@ Function LoadMap(path$,pw$)
 		pitch#=ReadFloat(stream)										;Pitch
 		yaw#=ReadFloat(stream)											;Yaw
 		RotateEntity tcInfo\h,pitch#,yaw#,0								;ROTATE
-		tcInfo\vars$=ReadString(stream)									;Vars
+		tcInfo\vars$=ReadTextString(stream)								;Vars
 		InfoStv()														;String to Vars
 		Select typ
 			Case 5 InfoSetupsprite(tcInfo)
@@ -335,7 +335,7 @@ Function LoadMap(path$,pw$)
 			tcState\fz#=ReadFloat(stream)								;FZ
 			tcState\value=ReadInt(stream)								;Value
 			tcState\valueF#=ReadFloat(stream)							;Value Float
-			tcState\valueS$=ReadString(stream)							;Value String
+			tcState\valueS$=ReadTextString(stream)						;Value String
 			LookState()
 		Else
 			ReadFloat(stream):ReadFloat(stream):ReadFloat(stream)
@@ -356,9 +356,9 @@ Function LoadMap(path$,pw$)
 		tx\parentClass=ReadByte(stream)								;Parent Class
 		tx\parentID=ReadInt(stream)									;Parent ID
 		tx\mode=ReadInt(stream)											;Mode
-		tx\key$=ReadString(stream)										;Key
-		tx\value$=ReadString(stream)									;Value
-		tx\stuff$=ReadString(stream)									;Stuff
+		tx\key$=ReadTextString(stream)									;Key
+		tx\value$=ReadTextString(stream)								;Value
+		tx\stuff$=ReadTextString(stream)								;Stuff
 	Next
 	LoadMapExtensions()
 	;Debug
@@ -443,7 +443,7 @@ Function LoadMap(path$,pw$)
 				Delete tAt
 			Next
 			While Not Eof(stream)
-				atfile$=Strinv$(ReadLine(stream))
+				atfile$=TextFromCp1252$(Strinv$(ReadLine(stream)))
 				atsize=ReadInt(stream)
 				tAt.TAt=New TAt
 				tAt\path$=atfile$
@@ -890,7 +890,7 @@ Function LoadRecent(add$="")
 		EndIf
 		;Read
 		While Not Eof(file)
-			in$=ReadLine(file)
+			in$=ReadTextLine(file)
 			If in$<>"" Then
 				If in$<>add$ Then
 					tRecent.TRecent=New TRecent
