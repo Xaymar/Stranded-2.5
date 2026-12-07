@@ -36,6 +36,7 @@ Const SEA_SURFACE_LOD_FULL# = 0.25			;A band has its full height up to vertices 
 Const SEA_SURFACE_LOD_NONE# = 0.5			;...and is gone from this far apart
 Const SEA_SURFACE_TILT_FULL# = 0.5			;The same for how much a band tilts the normals
 Const SEA_SURFACE_TILT_NONE# = 1.0
+Const SEA_SURFACE_RADIUS# = 3000.			;The sea ends in a circle this far from the camera (the far plane of the main camera)
 Const SEA_SURFACE_TILE# = 200.				;Units per repeat of the water texture
 Const SEA_SURFACE_REFLECTION_LIFT# = 0.5	;The reflection is this much over the water
 Const SEA_SURFACE_WATER_COLOR = 225			;Color of the water texture on calm water (vertex color, 255 = as it is)
@@ -354,6 +355,12 @@ Function SeaSurfaceBlockUpdate(s.SeaSurface,b.SeaBlock,waves.SeaWaves,heights.TT
 		worldZ#=originZ#+(Float(j)*h#)
 		For i=0 To n
 			worldX#=originX#+(Float(i)*h#)
+			;The sea ends in a circle around the camera, not in the square of the last level
+			distance#=Sqr(((worldX#-camX#)*(worldX#-camX#))+((worldZ#-camZ#)*(worldZ#-camZ#)))
+			If distance#>SEA_SURFACE_RADIUS# Then
+				worldX#=camX#+((worldX#-camX#)*SEA_SURFACE_RADIUS#/distance#)
+				worldZ#=camZ#+((worldZ#-camZ#)*SEA_SURFACE_RADIUS#/distance#)
+			EndIf
 			;Widest the cells can be at this distance (Chebyshev, like the levels), and the detail of each band for it
 			distance#=Abs(worldX#-camX#)
 			If Abs(worldZ#-camZ#)>distance# Then distance#=Abs(worldZ#-camZ#)
