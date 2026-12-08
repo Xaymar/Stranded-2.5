@@ -334,7 +334,7 @@ Function WorldBiomesDump(wg.TWorldGen,path$)
 			If h#>=WORLDGEN_SEA# And x>0 And z>0 And x<points-1 And z<points-1 Then
 				dhx#=(WorldGenGet(wg\height,points,x+1,z)-WorldGenGet(wg\height,points,x-1,z))*WORLDGEN_HEIGHT_METRES#
 				dhz#=(WorldGenGet(wg\height,points,x,z+1)-WorldGenGet(wg\height,points,x,z-1))*WORLDGEN_HEIGHT_METRES#
-				shade#=1.0+(-dhx#+dhz#)*0.06
+				shade#=1.0+(-dhx#+dhz#)*0.02
 				If shade#<0.45 Then shade#=0.45
 				If shade#>1.5 Then shade#=1.5
 				r=WorldBiomesMinI(Int(Float(r)*shade#),255)

@@ -603,13 +603,13 @@ Function WorldTerrainDump(wg.TWorldGen,path$)
 				r=20+Int(tt#*60.0):gr=60+Int(tt#*110.0):b=120+Int(tt#*90.0)
 			ElseIf above#<2.0 Then
 				r=220:gr=205:b=150
-			ElseIf above#<20.0 Then
-				tt#=(above#-2.0)/18.0
-				r=80+Int(tt#*20.0):gr=150-Int(tt#*10.0):b=60
-			ElseIf above#<70.0 Then
-				tt#=(above#-20.0)/50.0
-				r=100+Int(tt#*40.0):gr=140-Int(tt#*25.0):b=60+Int(tt#*50.0)
 			ElseIf above#<100.0 Then
+				tt#=(above#-2.0)/98.0
+				r=80+Int(tt#*20.0):gr=150-Int(tt#*10.0):b=60
+			ElseIf above#<350.0 Then
+				tt#=(above#-100.0)/250.0
+				r=100+Int(tt#*40.0):gr=140-Int(tt#*25.0):b=60+Int(tt#*50.0)
+			ElseIf above#<550.0 Then
 				r=140:gr=135:b=130
 			Else
 				r=240:gr=240:b=245
@@ -617,7 +617,7 @@ Function WorldTerrainDump(wg.TWorldGen,path$)
 			If h#>=WORLDGEN_SEA# And x>0 And z>0 And x<points-1 And z<points-1 Then
 				dhx#=(WorldGenGet(wg\height,points,x+1,z)-WorldGenGet(wg\height,points,x-1,z))*WORLDGEN_HEIGHT_METRES#
 				dhz#=(WorldGenGet(wg\height,points,x,z+1)-WorldGenGet(wg\height,points,x,z-1))*WORLDGEN_HEIGHT_METRES#
-				shade#=1.0+(-dhx#+dhz#)*0.06
+				shade#=1.0+(-dhx#+dhz#)*0.02
 				If shade#<0.45 Then shade#=0.45
 				If shade#>1.5 Then shade#=1.5
 				r=Int(Float(r)*shade#):gr=Int(Float(gr)*shade#):b=Int(Float(b)*shade#)

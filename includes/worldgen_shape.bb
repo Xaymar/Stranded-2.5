@@ -386,7 +386,7 @@ Function WorldShapeDumpBase(sh.TWorldShape,g.TWorldGraph,scale)
 				t#=WorldSmoothstep(WORLDGEN_SEA#-32.0/WORLDGEN_HEIGHT_METRES#,WORLDGEN_SEA#,h#)
 				r=20+Int(t#*40.0):gr=50+Int(t#*80.0):b=110+Int(t#*80.0)
 			Else
-				t#=(h#-WORLDGEN_SEA#)*WORLDGEN_HEIGHT_METRES#/96.0
+				t#=(h#-WORLDGEN_SEA#)*WORLDGEN_HEIGHT_METRES#/800.0
 				If t#>1.0 Then t#=1.0
 				If t#<0.4 Then
 					r=90+Int(t#*150.0):gr=160-Int(t#*40.0):b=70
