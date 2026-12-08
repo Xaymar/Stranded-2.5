@@ -45,7 +45,7 @@ Function LoadMap(path$,pw$)
 		tmpLoading=0
 		Return 0
 	EndIf
-	ReadLine(stream)
+	Local heightScale#=MapHeightScale#(ReadLine(stream))	;Terrain height range the heightmap was made for
 	ReadLine(stream)
 	ReadLine(stream)
 	ReadLine(stream)							;###
@@ -178,7 +178,7 @@ Function LoadMap(path$,pw$)
 		ETerrain(terSize,"generated")
 		For x=0 To terSize
 			For y=0 To terSize
-				TerrainFieldSet(terrain,x,y,ReadFloat(stream))	;Height
+				TerrainFieldSet(terrain,x,y,WORLDGEN_SEA#+(ReadFloat(stream)-WORLDGEN_SEA#)*heightScale#)	;Height
 			Next
 		Next
 		TerrainMeshUpdate(terrainMesh)						;Build the chunks, so that picks find the ground while loading

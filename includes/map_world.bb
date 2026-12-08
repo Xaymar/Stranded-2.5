@@ -17,6 +17,9 @@
 ;  Int cells, Int changed points, then per point: Int index (z*points+x), Float height
 ;A plain map (no header line) keeps the full heightmap of Stranded II.
 ;
+;The second free line holds the terrain height range in units ("height <WORLD_HEIGHT>"). Plain heightmaps of a map
+;without it were made for WORLD_HEIGHT_CLASSIC and are scaled on load (MapHeightScale).
+;
 ;A save of another WORLDGEN_VERSION can't be loaded: the same seed would give another island. A map whose terrain
 ;was changed in more than MAP_WORLD_MAX_CHANGES of its points is saved as a plain map instead (the changes would be
 ;bigger than the heights).
@@ -108,6 +111,21 @@ Function MapWorldWord$(line$,n)
 	p=Instr(line$," ",start)
 	If p=0 Then Return Mid(line$,start)
 	Return Mid(line$,start,p-start)
+End Function
+
+;Header line with the terrain height range (WORLD_HEIGHT) the heights of a map were made for
+Function MapHeightHeader$()
+	Return "height "+WORLD_HEIGHT
+End Function
+
+;Factor from the heights of a map to this game's heights, from its height header line: maps without one (Stranded II and
+;older saves) were made for WORLD_HEIGHT_CLASSIC. Heights are scaled around the sea level, so the ground stays at the same
+;place in units.
+Function MapHeightScale#(line$)
+	Local units=WORLD_HEIGHT_CLASSIC
+	If Left(line$,7)="height " Then units=Int(Mid(line$,8))
+	If units<=0 Then units=WORLD_HEIGHT_CLASSIC
+	Return Float(units)/Float(WORLD_HEIGHT)
 End Function
 
 Type TMapWorldHeader

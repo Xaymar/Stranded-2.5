@@ -51,7 +51,7 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	Else
 		WriteLine(stream,"")
 	EndIf
-	WriteLine(stream,"")
+	WriteLine(stream,MapHeightHeader$())			;Terrain height range the heightmap was made for
 	WriteLine(stream,"")
 	WriteLine(stream,"")
 	WriteLine(stream,"###")						;###

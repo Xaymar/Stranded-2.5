@@ -824,8 +824,8 @@ Function ETerrain(size,texColor$)
 	terrainMesh=TerrainMeshCreate(terrain,sceneRoot)
 	For x=0 To terSize
 	For z=0 To terSize
-		TerrainFieldSet(terrain,x,z,Rnd(0.5,0.52))
-		If Rand(50)=1 TerrainFieldSet(terrain,x,z,1)
+		TerrainFieldSet(terrain,x,z,0.5+Rnd(0.0,0.02)*WORLD_HEIGHT_STEP#)
+		If Rand(50)=1 TerrainFieldSet(terrain,x,z,0.5+0.5*WORLD_HEIGHT_STEP#)
 	Next
 	Next
 	

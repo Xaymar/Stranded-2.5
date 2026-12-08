@@ -5,7 +5,9 @@
 ;############################################ World (Cworld)
 
 Const WORLD_SIZE=64						;Terrain X/Z Size
-Const WORLD_HEIGHT=3200					;Terrain Height
+Const WORLD_HEIGHT=25600					;Terrain Height: heights 0..1 span 2560 m, the sea is at 0.5 (peaks up to 1280 m)
+Const WORLD_HEIGHT_CLASSIC=3200			;Terrain Height of Stranded II: plain maps without a height line were made for it
+Const WORLD_HEIGHT_STEP#=Float(WORLD_HEIGHT_CLASSIC)/Float(WORLD_HEIGHT)	;Editor height steps keep their size in units
 Const WORLD_MSCALE#=2						;Mesh Scale
 
 Const WORLD_G#=9.81						;World Gravity
