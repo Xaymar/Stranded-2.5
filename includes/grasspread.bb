@@ -38,19 +38,24 @@ Function GrassMap()
 	;Generate Colormap Array (grass_rgb) out of the Terrain Color Texture (ter_tex_color)
 	grassMapsize=TextureHeight(terTexColor)
 	Dim grassRGB(grassMapsize,grassMapsize,3)
-	UISetBuffer TextureBuffer(terTexColor)
-	LockBuffer TextureBuffer(terTexColor)
-	For x=0 To grassMapsize-1
-		For y=0 To grassMapsize-1
-			rgb=ReadPixelFast(x,y)
-			grassRGB(x,y,0)=(rgb And $FF0000)/$10000
-			grassRGB(x,y,1)=(rgb And $FF00)/$100
-			grassRGB(x,y,2)=rgb And $FF
-			grassRGB(x,y,3)=1
+	If mapWorld<>Null Then
+		;A generated world knows its colours and grass from its biomes (map_world.bb)
+		MapWorldGrass()
+	Else
+		UISetBuffer TextureBuffer(terTexColor)
+		LockBuffer TextureBuffer(terTexColor)
+		For x=0 To grassMapsize-1
+			For y=0 To grassMapsize-1
+				rgb=ReadPixelFast(x,y)
+				grassRGB(x,y,0)=(rgb And $FF0000)/$10000
+				grassRGB(x,y,1)=(rgb And $FF00)/$100
+				grassRGB(x,y,2)=rgb And $FF
+				grassRGB(x,y,3)=1
+			Next
 		Next
-	Next
-	UnlockBuffer TextureBuffer(terTexColor)
-	UISetBuffer BackBuffer()
+		UnlockBuffer TextureBuffer(terTexColor)
+		UISetBuffer BackBuffer()
+	EndIf
 	;Calculate Value needed to get the Colormap Position
 	grassF#=Float(Float(Float(terSize)/Float(grassMapsize))*Float(WORLD_SIZE))
 	;Perform spread
@@ -63,6 +68,11 @@ End Function
 
 ;############################################ Deactivate Grass by Heightmap
 Function GrassHeightmap()
+	;A generated world has grass where its biomes have it
+	If mapWorld<>Null Then
+		MapWorldGrass()
+		Return
+	EndIf
 	Local size=terSize
 	Local ctexsize=TextureHeight(terTexColor)
 	Local texsize=ctexsize-1

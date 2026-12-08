@@ -140,21 +140,23 @@ Function LoadMap(path$,pw$)
 	
 	;Colormap
 	BmpfLoadscreen(s$(22),20)					
-	h=ReadInt(stream)									;Colortexture Size
-	terTexColor=CreateTexture(h,h,256+4096)
-	UISetBuffer TextureBuffer(terTexColor)
-	LockBuffer TextureBuffer(terTexColor)
-	For x=0 To h-1
-		For y=0 To h-1
-			r=ReadByte(stream)							;R
-			g=ReadByte(stream)							;G
-			b=ReadByte(stream)							;B
-			rgb=255*$1000000 + r*$10000 + g*$100 + b
-			WritePixelFast(x,y,rgb)
+	h=ReadInt(stream)									;Colortexture Size (0: a generated map that gets it from its biomes)
+	If h>0 Then
+		terTexColor=CreateTexture(h,h,256+4096)
+		UISetBuffer TextureBuffer(terTexColor)
+		LockBuffer TextureBuffer(terTexColor)
+		For x=0 To h-1
+			For y=0 To h-1
+				r=ReadByte(stream)							;R
+				g=ReadByte(stream)							;G
+				b=ReadByte(stream)							;B
+				rgb=255*$1000000 + r*$10000 + g*$100 + b
+				WritePixelFast(x,y,rgb)
+			Next
 		Next
-	Next
-	UnlockBuffer TextureBuffer(terTexColor)
-	UISetBuffer BackBuffer()
+		UnlockBuffer TextureBuffer(terTexColor)
+		UISetBuffer BackBuffer()
+	EndIf
 	
 	;Debug
 	If setDebugLoad=1 Then GUIMsg("Colormap loaded ("+h+"x"+h+")")
@@ -189,11 +191,13 @@ Function LoadMap(path$,pw$)
 	;Grassmap
 	BmpfLoadscreen(s$(24),35)
 	GrassMap()
-	For x=0 To h
-		For y=0 To h
-			grassRGB(x,y,3)=ReadByte(stream)			;Gras? 1/0
+	If h>0 Then
+		For x=0 To h
+			For y=0 To h
+				grassRGB(x,y,3)=ReadByte(stream)			;Gras? 1/0
+			Next
 		Next
-	Next
+	EndIf
 	GrassSpread()
 	
 	;Debug

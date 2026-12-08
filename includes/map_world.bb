@@ -8,6 +8,9 @@
 ;header and only the terrain points the player or the editor changed; loading generates the world again from the
 ;seed and puts the changes back. A whole 1024-cell island would otherwise be 4 MB of heights in every save.
 ;
+;The colour map and the grass of such a map come from its biomes (MapWorldColormap, MapWorldGrass); a save leaves
+;them out (colour map size 0, no grass section) unless they were painted in the editor.
+;
 ;Header line (the first of the free lines after the type format line):
 ;  worldgen <version> <seed> <cells> <preset>
 ;Heightmap section of such a save:
@@ -118,8 +121,12 @@ Function MapWorldReadHeights(stream,hd.TMapWorldHeader)
 	Local cells=ReadInt(stream)
 	If cells<>hd\cells Then Return 0
 	terSize=cells
+	;A save without a colour map gets one from the biomes
+	Local paint=(terTexColor=0)
+	If paint Then terTexColor=CreateTexture(MapWorldColormapSize(cells),MapWorldColormapSize(cells),1+4096)
 	ETerrain(terSize,"generated")
 	MapWorldGenerate(hd\seed,hd\cells,hd\preset)
+	If paint Then MapWorldColormap()
 	Local points=cells+1
 	Local count=ReadInt(stream)
 	Local i,index
@@ -130,4 +137,112 @@ Function MapWorldReadHeights(stream,hd.TMapWorldHeader)
 	Next
 	If count>0 Then TerrainMeshUpdate(terrainMesh)
 	Return 1
+End Function
+
+;############################################ Colour map and grass from the biomes
+
+;Texels per side of the colour map of a generated map: 2 cells a texel, 128 to 512
+Function MapWorldColormapSize(cells)
+	Local size=cells/2
+	If size<128 Then size=128
+	If size>512 Then size=512
+	Return size
+End Function
+
+;Colour ($RRGGBB) of texel px, py of a colour map of size texels: the mean of the biome colours of the points it
+;covers, with a little hashed noise. Texel x, y lies over cell x, z (see EditorGencolormap).
+Function MapWorldColormapRGB(px,py,size)
+	Local wg.TWorldGen=mapWorld\wg
+	Local points=wg\points
+	Local stp=wg\cells/size
+	If stp<1 Then stp=1
+	Local x0=px*wg\cells/size
+	Local z0=py*wg\cells/size
+	Local x,z,rgb,n
+	Local r,g,b
+	For z=z0 To WorldTerrainClampI(z0+stp-1,points-1)
+		For x=x0 To WorldTerrainClampI(x0+stp-1,points-1)
+			rgb=WorldBiomeColor(PeekByte(wg\biome,z*points+x))
+			r=r+((rgb Shr 16) And 255)
+			g=g+((rgb Shr 8) And 255)
+			b=b+(rgb And 255)
+			n=n+1
+		Next
+	Next
+	Local noise=Int(WorldHashFloat(px,py,wg\seed)*9.0)-4
+	r=WorldTerrainClampI(r/n+noise,255)
+	g=WorldTerrainClampI(g/n+noise,255)
+	b=WorldTerrainClampI(b/n+noise,255)
+	Return (r Shl 16) Or (g Shl 8) Or b
+End Function
+
+;1 when grass grows on texel px, py: the biome at its first point has grass
+Function MapWorldGrassFlag(px,py,size)
+	Local wg.TWorldGen=mapWorld\wg
+	Local x=px*wg\cells/size
+	Local z=py*wg\cells/size
+	Select PeekByte(wg\biome,z*wg\points+x)
+		Case WORLDGEN_BIOME_GRASSLAND,WORLDGEN_BIOME_SAVANNA,WORLDGEN_BIOME_FOREST,WORLDGEN_BIOME_RAINFOREST,WORLDGEN_BIOME_RIVERBANK,WORLDGEN_BIOME_SWAMP
+			Return 1
+		Case WORLDGEN_BIOME_SCRUB
+			;Tufts only
+			If WorldHashFloat(px,py,wg\seed+1)<0.3 Then Return 1
+	End Select
+	Return 0
+End Function
+
+;Draws the colour map of the generated world into terTexColor
+Function MapWorldColormap()
+	Local size=TextureHeight(terTexColor)
+	Local x,y
+	UISetBuffer TextureBuffer(terTexColor)
+	LockBuffer TextureBuffer(terTexColor)
+	For x=0 To size-1
+		For y=0 To size-1
+			WritePixelFast x,y,$FF000000 Or MapWorldColormapRGB(x,y,size)
+		Next
+	Next
+	UnlockBuffer TextureBuffer(terTexColor)
+	UISetBuffer BackBuffer()
+End Function
+
+;Fills the grass colours and where grass grows (grassRGB of GrassMap) from the biomes, without reading the texture
+Function MapWorldGrass()
+	Local x,y,rgb
+	For x=0 To grassMapsize-1
+		For y=0 To grassMapsize-1
+			rgb=MapWorldColormapRGB(x,y,grassMapsize)
+			grassRGB(x,y,0)=(rgb Shr 16) And 255
+			grassRGB(x,y,1)=(rgb Shr 8) And 255
+			grassRGB(x,y,2)=rgb And 255
+			grassRGB(x,y,3)=MapWorldGrassFlag(x,y,grassMapsize)
+		Next
+	Next
+End Function
+
+;1 when the colour map or the grass of the map differ from what the biomes give (painted in the editor): then a save
+;keeps them. Reads the texture back, as saving a colour map always did.
+Function MapWorldPaintChanged()
+	If mapWorld=Null Or terTexColor=0 Then Return 1
+	Local size=TextureHeight(terTexColor)
+	If size<>MapWorldColormapSize(mapWorld\wg\cells) Then Return 1
+	Local x,y,changed
+	UISetBuffer TextureBuffer(terTexColor)
+	LockBuffer TextureBuffer(terTexColor)
+	For x=0 To size-1
+		For y=0 To size-1
+			If (ReadPixelFast(x,y) And $FFFFFF)<>MapWorldColormapRGB(x,y,size) Then changed=1:Exit
+		Next
+		If changed Then Exit
+	Next
+	UnlockBuffer TextureBuffer(terTexColor)
+	UISetBuffer BackBuffer()
+	If changed Then Return 1
+	If grassMapsize<>size Then Return 1
+	For x=0 To size-1
+		For y=0 To size-1
+			If grassRGB(x,y,3)<>MapWorldGrassFlag(x,y,size) Then Return 1
+		Next
+	Next
+	Return 0
 End Function

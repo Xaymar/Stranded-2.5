@@ -102,9 +102,12 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	
 	;### Maps
 	
-	;Colormap
+	;Colormap: a generated map leaves it out (size 0) unless it was painted, and gets it from its biomes on load
 	BmpfLoadscreen(s$(11),20)
+	Local keepPaint=0
+	If keepSeed Then keepPaint=(MapWorldPaintChanged()=0)
 	h=TextureHeight(terTexColor)						;Colortexture Size
+	If keepPaint Then h=0
 	WriteInt(stream,h)
 	UISetBuffer TextureBuffer(terTexColor)
 	LockBuffer TextureBuffer(terTexColor)
@@ -132,13 +135,15 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 		Next
 	EndIf
 	
-	;Grassmap
+	;Grassmap (left out with the colormap)
 	BmpfLoadscreen(s$(13),35)
-	For x=0 To h
-		For y=0 To h
-			WriteByte(stream,grassRGB(x,y,3))			;Gras? 1/0
+	If keepPaint=0 Then
+		For x=0 To h
+			For y=0 To h
+				WriteByte(stream,grassRGB(x,y,3))			;Gras? 1/0
+			Next
 		Next
-	Next
+	EndIf
 	
 		
 	;### Stuff
