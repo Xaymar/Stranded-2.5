@@ -16,8 +16,8 @@
 ;        lakes=<n> rivers=<8 hex digits> riverCount=<n> riverEdges=<n> dryEdges=<n> volcanoes=<8 hex digits>
 ;        volcanoCount=<n> lavaEdges=<n> climate=<8 hex digits> ponds=<n> lagoons=<n> springs=<n>
 ;        riverPoints=<n> lakePoints=<n> raisedPoints=<n> ms=<time> terrainMs=<time> dir=<folder>
-;Everything from ms= on is timing or paths, which differ between runs.
-;and, before it, a line "worldgen error: ..." when the polygon graph came out broken.
+;and, before it, a line "worldgen error: ..." when the polygon graph came out broken. Everything from ms= on is timing
+;or a path, which differ between runs.
 
 Function WorldGenMain(seed,cells,preset,cacheFolder$)
 	SetEnv("BLITZLLVM_HEADLESS","1")
