@@ -18,11 +18,12 @@
 
 Const WORLDGEN_STAGE_SHAPE=3				;Stage seed of the shape
 Const WORLDGEN_SHAPE_MAX_FAULTS=2
-Const WORLDGEN_SHAPE_COAST#=0.004			;Height of the coast line above the sea (a beach)
-Const WORLDGEN_SHAPE_LOWLAND#=0.08			;Rise from the coast to the middle of the island
-Const WORLDGEN_SHAPE_RANGE#=0.26			;Height of a mountain range above the land around it (at full strength)
-Const WORLDGEN_SHAPE_RANGE_WIDTH#=2.5		;Half the width of a range, in graph spacings
-Const WORLDGEN_SHAPE_SEA_DEPTH#=0.12		;Depth of the open sea below sea level
+Const WORLDGEN_SHAPE_COAST#=1.28/WORLDGEN_HEIGHT_METRES#	;Height of the coast line above the sea (a beach)
+Const WORLDGEN_SHAPE_LOWLAND#=110.0/WORLDGEN_HEIGHT_METRES#	;Rise from the coast to the middle of the island
+Const WORLDGEN_SHAPE_RANGE#=500.0/WORLDGEN_HEIGHT_METRES#	;Height of a mountain range above the land around it (at full strength)
+Const WORLDGEN_SHAPE_RANGE_WIDTH#=3.2		;Half the width of a range, in graph spacings
+Const WORLDGEN_SHAPE_COAST_SLOPE#=0.6		;Most the land rises per metre away from the coast, on average (about 31 degrees)
+Const WORLDGEN_SHAPE_SEA_DEPTH#=38.4/WORLDGEN_HEIGHT_METRES#	;Depth of the open sea below sea level
 
 Const WORLDGEN_CORNER_SEA=0					;All polygons around the corner are sea (or the map edge)
 Const WORLDGEN_CORNER_COAST=1				;Land and sea polygons meet here
@@ -308,26 +309,32 @@ Function WorldShapeHeights(sh.TWorldShape,g.TWorldGraph)
 		If PeekByte(sh\cornerKind,c)=WORLDGEN_CORNER_SEA Then
 			;Shelf near the coast, then down to the open sea
 			t#=WorldSmoothstep(0.0,Float(g\spacing)*2.0,-coast#)
-			h#=WORLDGEN_SEA#-0.01-WORLDGEN_SHAPE_SEA_DEPTH#*t#
+			h#=WORLDGEN_SEA#-3.2/WORLDGEN_HEIGHT_METRES#-WORLDGEN_SHAPE_SEA_DEPTH#*t#
 		ElseIf PeekByte(sh\cornerKind,c)=WORLDGEN_CORNER_COAST Then
 			h#=WORLDGEN_SEA#+WORLDGEN_SHAPE_COAST#
 		Else
 			;Lowland: rises towards the middle, with some rolling noise that fades in away from the coast
 			t#=coast#/WorldGenMaxF(sh\maxCoast#,1.0)
 			h#=WORLDGEN_SEA#+WORLDGEN_SHAPE_COAST#+WORLDGEN_SHAPE_LOWLAND#*WorldSmoothstep(0.0,1.0,t#)
-			h#=h#+(WorldFbm(x#/96.0,z#/96.0,sh\seed+23,3)-0.5)*0.08*WorldSmoothstep(0.0,Float(g\spacing),coast#)
-			;Mountain range: steep near the fault, peaks and saddles along it
+			h#=h#+(WorldFbm(x#/96.0,z#/96.0,sh\seed+23,3)-0.5)*60.0/WORLDGEN_HEIGHT_METRES#*WorldSmoothstep(0.0,Float(g\spacing),coast#)
+			;Mountain range: a crest on the fault, peaks and saddles along it, lower towards the coast
 			fault#=PeekFloat(sh\cornerFault,c*4)
 			If fault#>=0.0 And fault#<width# Then
 				t#=1.0-fault#/width#
 				peak#=0.45+0.75*WorldFbm(x#/160.0,z#/160.0,sh\seed+37,2)
-				h#=h#+WORLDGEN_SHAPE_RANGE#*peak#*t#*t#*WorldSmoothstep(0.0,Float(g\spacing)*0.75,coast#)
+				h#=h#+WORLDGEN_SHAPE_RANGE#*peak#*t#^1.5*WorldSmoothstep(0.0,Float(g\spacing)*3.0,coast#)
 			EndIf
+			h#=WorldGenMinF(h#,WorldShapeCoastCap#(coast#))
 			If h#>1.0 Then h#=1.0
 		EndIf
 		PokeFloat(sh\cornerHeight,c*4,h#)
 	Next
 	WorldShapeSiteHeights(sh,g)
+End Function
+
+;Highest a land corner may be at a distance (cells) from the coast: no wall of rock rises straight out of the sea
+Function WorldShapeCoastCap#(coast#)
+	Return WORLDGEN_SEA#+WORLDGEN_SHAPE_COAST#+WorldGenMaxF(coast#,0.0)*WORLDGEN_CELL_METRES#*WORLDGEN_SHAPE_COAST_SLOPE#/WORLDGEN_HEIGHT_METRES#
 End Function
 
 ;Site heights as the mean of their corners (again after a later stage changed corner heights)
@@ -376,10 +383,10 @@ Function WorldShapeDumpBase(sh.TWorldShape,g.TWorldGraph,scale)
 			s=WorldGraphSiteAt(g,(Float(px)+0.5)/Float(scale),(Float(pz)+0.5)/Float(scale))
 			h#=PeekFloat(sh\siteHeight,s*4)
 			If h#<WORLDGEN_SEA# Then
-				t#=WorldSmoothstep(WORLDGEN_SEA#-0.1,WORLDGEN_SEA#,h#)
+				t#=WorldSmoothstep(WORLDGEN_SEA#-32.0/WORLDGEN_HEIGHT_METRES#,WORLDGEN_SEA#,h#)
 				r=20+Int(t#*40.0):gr=50+Int(t#*80.0):b=110+Int(t#*80.0)
 			Else
-				t#=(h#-WORLDGEN_SEA#)/0.3
+				t#=(h#-WORLDGEN_SEA#)*WORLDGEN_HEIGHT_METRES#/800.0
 				If t#>1.0 Then t#=1.0
 				If t#<0.4 Then
 					r=90+Int(t#*150.0):gr=160-Int(t#*40.0):b=70

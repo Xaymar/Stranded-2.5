@@ -215,6 +215,8 @@ Function EditorGenmap(ctexsize=128)
 	End Select
 	;Create Terrain Color Texture
 	BmpfLoadscreen("Initialing")
+	;The colour map of a generated world comes from its biomes (map_world.bb), 2 cells a texel
+	ctexsize=MapWorldColormapSize(size)
 	terTexColor=CreateTexture(ctexsize,ctexsize,1+4096)
 	;Initiale Terrain and Environment
 	ETerrain(size,"generated")
@@ -223,17 +225,17 @@ Function EditorGenmap(ctexsize=128)
 	;### Generate the Island (worldgen.bb)
 	BmpfLoadscreen("Generating Terrain")
 	;Landscape type of the menus = preset of the generator; a new seed every time
-	Local wg.TWorldGen=WorldGenCreate(0,size,inOpt(4))
-	WorldGenHeight(wg)
-	WorldGenApplyTerrain(wg,terrain)
-	TerrainMeshUpdate(terrainMesh)
-	mapSeed=wg\seed
-	ConAdd("World seed "+wg\seed+" ("+size+" cells, preset "+inOpt(4)+", "+(wg\genMicros/1000)+" ms)")
-	WorldGenFree(wg)
+	MapWorldGenerate(0,size,inOpt(4))
 End Function
 
 ;############################################ Generate Color Map
 Function EditorGencolormap(updatecolorset=1)
+	;A generated world colours its terrain by its biomes
+	If mapWorld<>Null Then
+		If mSection=SECTION_EDITOR Then BmpfLoadscreen("Generating Colormap")
+		MapWorldColormap()
+		Return
+	EndIf
 	If mSection=SECTION_EDITOR Then BmpfLoadscreen("Generating Colormap")
 	Local ctexsize=TextureHeight(terTexColor)
 	Local size=terSize

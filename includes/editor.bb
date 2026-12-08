@@ -194,15 +194,15 @@ Function Editor()
 				
 				
 				;Terrain Options
-				If GUIIbutton(5,186+37,ICON_UP,se$(14),mMenu=0) Then ETerraincompleteh(0.01)
-				If GUIIbutton(5+37,186+37,ICON_DOWN,se$(15),mMenu=0) Then ETerraincompleteh(-0.01)
+				If GUIIbutton(5,186+37,ICON_UP,se$(14),mMenu=0) Then ETerraincompleteh(0.01*WORLD_HEIGHT_STEP#)
+				If GUIIbutton(5+37,186+37,ICON_DOWN,se$(15),mMenu=0) Then ETerraincompleteh(-0.01*WORLD_HEIGHT_STEP#)
 				If GUIIbutton(5+37+37,186+37,ICON_SMOOTH,se$(16),mMenu=0) Then ETerrainsmooth()
-				If GUIIbutton(5+37+37+37,186+37,ICON_DISTORT,se$(17),mMenu=0) Then ETerraindistort(0.05)
+				If GUIIbutton(5+37+37+37,186+37,ICON_DISTORT,se$(17),mMenu=0) Then ETerraindistort(0.05*WORLD_HEIGHT_STEP#)
 				If GUIIbutton(5+37+37+37+37,186+37,ICON_SETTOTERRAIN,se$(18),mMenu=0) Then EditorSettoterrain()
 				
 				;Terrain Border Options
-				If GUIIbutton(5,186+37+37,ICON_BORDERUP,se$(19),mMenu=0) Then ETerrainborder(-1,0.01)
-				If GUIIbutton(5+37,186+37+37,ICON_BORDERDOWN,se$(20),mMenu=0) Then ETerrainborder(-1,-0.01)
+				If GUIIbutton(5,186+37+37,ICON_BORDERUP,se$(19),mMenu=0) Then ETerrainborder(-1,0.01*WORLD_HEIGHT_STEP#)
+				If GUIIbutton(5+37,186+37+37,ICON_BORDERDOWN,se$(20),mMenu=0) Then ETerrainborder(-1,-0.01*WORLD_HEIGHT_STEP#)
 				If GUIIbutton(5+37+37,186+37+37,ICON_BORDER,se$(21),mMenu=0) Then ETerrainborder(TerrainFieldGet(terrain,0,0))
 				
 				;Terrain Instant Editing Brush
@@ -310,17 +310,17 @@ Function Editor()
 				;Action HEIGHT
 				If inMzs#<>0 Then
 					Select inEdtertool
-						Case 0 ETerraintrans(x,z,0.01*inMzs#,inEdbrush+1)
+						Case 0 ETerraintrans(x,z,0.01*WORLD_HEIGHT_STEP#*inMzs#,inEdbrush+1)
 						Case 1 ETerrainflatten(x,z,inEdbrush+1)
 						Case 2 ETerrainsmoothp(x,z,inEdbrush+1)
-						Case 3 ETerraindistortp(x,z,0.01*inMzs#,inEdbrush+1)
+						Case 3 ETerraindistortp(x,z,0.01*WORLD_HEIGHT_STEP#*inMzs#,inEdbrush+1)
 					End Select
 				EndIf
 				If KeyDown(27) Or KeyDown(78) Then
-					If inT50Go Then ETerraintrans(x,z,0.01*f#,inEdbrush+1)
+					If inT50Go Then ETerraintrans(x,z,0.01*WORLD_HEIGHT_STEP#*f#,inEdbrush+1)
 				EndIf
 				If KeyDown(53) Or KeyDown(74) Then
-					If inT50Go Then ETerraintrans(x,z,-0.01*f#,inEdbrush+1)
+					If inT50Go Then ETerraintrans(x,z,-0.01*WORLD_HEIGHT_STEP#*f#,inEdbrush+1)
 				EndIf
 				
 				;Action Paint

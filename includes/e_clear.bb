@@ -9,8 +9,8 @@ Function EClear()
 	;Frame
 	frame=0
 	
-	;World seed (set again by editor_genmap)
-	mapSeed=0
+	;Generated world and its seed (set again by EditorGenmap and by loading a generated map)
+	MapWorldFree()
 	
 	;### Temp
 	tmpX#=0

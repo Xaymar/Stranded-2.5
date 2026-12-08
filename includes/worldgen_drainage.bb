@@ -25,7 +25,7 @@ Const WORLDGEN_DRAIN_SEA=0					;Sea (below sea level and joined to the map edge)
 Const WORLDGEN_DRAIN_LAND=1
 Const WORLDGEN_DRAIN_LAKE=2					;Filled: water stands above the ground here
 Const WORLDGEN_DRAIN_MOUTH=3				;On the coast line: water ends here in the sea next to it
-Const WORLDGEN_DRAIN_STEP#=0.00001			;Rise per corner across a filled lake, so that its links stay downhill
+Const WORLDGEN_DRAIN_STEP#=0.0032/WORLDGEN_HEIGHT_METRES#	;Rise per corner across a filled lake, so that its links stay downhill
 
 Type TWorldDrainage
 	Field cornerCount
@@ -242,7 +242,7 @@ Function WorldDrainageFlow(d.TWorldDrainage,vo.TWorldVolcanoes)
 	For i=d\cornerCount-1 To 0 Step -1
 		c=PeekInt(d\order,i*4)
 		If PeekByte(d\cornerKind,c)<>WORLDGEN_DRAIN_SEA Then
-			rain#=1.0+2.0*WorldSmoothstep(WORLDGEN_SEA#,WORLDGEN_SEA#+0.2,PeekFloat(d\cornerHeight,c*4))
+			rain#=1.0+2.0*WorldSmoothstep(WORLDGEN_SEA#,WORLDGEN_SEA#+300.0/WORLDGEN_HEIGHT_METRES#,PeekFloat(d\cornerHeight,c*4))
 			heat#=0.0
 			If vo<>Null Then heat#=WorldGenMinF(PeekFloat(vo\cornerHeat,c*4)*4.0,1.0)
 			f#=PeekFloat(d\cornerFlow,c*4)+rain#

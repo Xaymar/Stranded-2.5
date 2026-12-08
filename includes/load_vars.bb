@@ -734,6 +734,7 @@ Global mapSkybox$,mapSkyboxh				;Map Skybox
 Global mapMultiplayer						;Map Multiplayer
 Global mapClimate							;Map Climate
 Global mapSeed								;Seed the map was generated from (worldgen.bb), 0 if it was not
+Global mapWorld.TWorldBuild				;The generated world of the map (map_world.bb), Null if it was not generated
 Global mapMusic$,mapMusich$				;Map Music
 Global mapBriefing$						;Map Briefing (Map Script)
 Global mapBriefingKey$					;Map Briefing Keys (Script Preparsing)
