@@ -216,7 +216,7 @@ Function Menu()
 	EEnvironmentUpdateWater()
 	setDebugRtRender=MilliSecs()
 	PostFXBegin()
-	RenderWorld()
+	RenderWorldWithSea()
 	PostFXEnd()
 	setDebugRtRender=MilliSecs()-setDebugRtRender
 	

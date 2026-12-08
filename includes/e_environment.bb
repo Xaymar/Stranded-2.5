@@ -18,19 +18,15 @@ Function EEnvironment(update=1)
 	;Waves (sea_waves.bb) and the blocks of the sea they move (sea_surface.bb)
 	If seaWaves=Null Then seaWaves=SeaWavesCreate()
 	If seaSurface=Null Then seaSurface=SeaSurfaceCreate()
-	;Sea 1: the reflection
+	;Sea 1: the water and its reflection
 	If envSea<>0 Then FreeEntity envSea
-	envSea=CreateSeaSurface(seaSurface,sceneRoot,0)	;Blocks around the camera, moved by the waves (pivot)
-	PositionEntity envSea,0,SEA_LEVEL#+SEA_SURFACE_REFLECTION_LIFT#,0
+	envSea=CreateSeaSurface(seaSurface,sceneRoot,gfxWater)	;Blocks around the camera, moved by the waves (pivot)
 	AttachWaterReflection()				;Cube map reflection (water_reflection.bb)
 	;Sea 2: the flat plane at the sea level, which picks hit; not drawn
 	If envSea2<>0 Then FreeEntity envSea2
 	envSea2=CreatePlane(1,sceneRoot)
 	EntityAlpha envSea2,0
 	RotateEntity envSea2,0,0,0
-	;The water: the same waves with the water texture
-	If envSeaWater<>0 Then FreeEntity envSeaWater
-	envSeaWater=CreateSeaWater(seaSurface,sceneRoot,gfxWater)
 	
 	;Sky
 	ESkyCreate()

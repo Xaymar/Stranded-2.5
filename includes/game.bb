@@ -71,7 +71,7 @@ Function Game()
 	;Render
 	setDebugRtRender=MilliSecs()
 	PostFXBegin()											;Motion Blur, Water 2D FX (Dive)
-	RenderWorld()											;Render
+	RenderWorldWithSea()											;Render
 	PostFXEnd()
 	setDebugRtRender=MilliSecs()-setDebugRtRender
 	If KeyHit(59) Then Screenshot()							;F1 -> Screenshot

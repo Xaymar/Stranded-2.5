@@ -50,8 +50,7 @@ Function SetupWaterReflection()
 	;No reflection
 	If size=0 Then
 		FreeWaterReflection()
-		If envSea<>0 Then HideEntity envSea
-		If seaSurface<>Null Then seaSurface\reflection=0
+		If seaSurface<>Null Then SeaSurfaceReflectionTexture(seaSurface,0)
 		Return
 	EndIf
 
@@ -85,18 +84,60 @@ Function SetupWaterReflection()
 End Function
 
 
-;### Give env_sea the cube map, or hide it without a reflection. e_environment makes env_sea again with every map, and
-;the new entity can get the handle of the old one, so this is called there and not decided by comparing handles.
+;### Give the sea the cube map, or none without a reflection. e_environment makes the sea again with every map, so
+;this is called there.
 Function AttachWaterReflection()
-	If envSea=0 Then Return
+	If seaSurface=Null Then Return
 	If waterReflection=Null Then
-		HideEntity envSea
-		If seaSurface<>Null Then seaSurface\reflection=0
+		SeaSurfaceReflectionTexture(seaSurface,0)
+	Else
+		SeaSurfaceReflectionTexture(seaSurface,waterReflection\texture)
+	EndIf
+End Function
+
+
+;### RenderWorld, with the sea drawn twice when it has a reflection: first the sky, the ground plane and the water
+;alone (the sky and the ground draw without a depth test, EntityOrder, so they must come before the water), then the rest
+;of the world over them with the sea as the reflection (blended by the Fresnel in the vertex alpha). The world comes
+;after the water, so the see-through things in front of the sea (rain, particles, leaves) are drawn over the reflection
+;and not under it, and the shore line of the reflection fades against the terrain (EntityDepthFade).
+Function RenderWorldWithSea()
+	If seaSurface=Null Or envSea=0 Or envSky=0 Then
+		RenderWorld()
 		Return
 	EndIf
-	If seaSurface<>Null Then SeaSurfaceReflectionTexture(seaSurface,waterReflection\texture)
-	ShowEntity envSea
-	If seaSurface<>Null Then seaSurface\reflection=envSea
+	SeaSurfaceLook(seaSurface,1)
+	;Without a reflection, or under water (the reflection faces up and is not seen from below), only the water
+	If seaSurface\reflection=0 Or CameraOverWater()=False Then
+		RenderWorld()
+		Return
+	EndIf
+
+	;The sky, the ground and the water, lit by the lights of the scene: they leave sceneRoot for a moment, so that hiding
+	;it hides everything else
+	EntityParent envSky,0
+	If envGround<>0 Then EntityParent envGround,0
+	EntityParent envSea,0
+	SceneLightsParent(0)
+	HideEntity sceneRoot
+	RenderCamera cam
+	ShowEntity sceneRoot
+	SceneLightsParent(sceneRoot)
+	EntityParent envSea,sceneRoot
+	If envGround<>0 Then EntityParent envGround,sceneRoot
+	EntityParent envSky,sceneRoot
+
+	;The world over them, keeping their color and depth, with the sea as the reflection
+	SeaSurfaceLook(seaSurface,2)
+	;The ground again, but with the depth test, so that it stays under the water (ETerrainground sets its order)
+	HideEntity envSky
+	If envGround<>0 Then EntityOrder envGround,0
+	CameraClsMode cam,0,0
+	RenderWorld()
+	CameraClsMode cam,1,1
+	If envGround<>0 And terGroundy<=0 Then EntityOrder envGround,1
+	ShowEntity envSky
+	SeaSurfaceLook(seaSurface,1)
 End Function
 
 
@@ -138,7 +179,6 @@ Function UpdateWaterReflection(forced=0)
 	HideEntity cam
 	HideEntity envSea
 	HideEntity envSea2
-	If envSeaWater<>0 Then HideEntity envSeaWater
 
 	Local face
 	For face=0 To WATER_REFLECTION_FACES-1
@@ -166,7 +206,6 @@ Function UpdateWaterReflection(forced=0)
 	ShowEntity cam
 	ShowEntity envSea
 	ShowEntity envSea2
-	If envSeaWater<>0 Then ShowEntity envSeaWater
 	PositionEntity envSky,EntityX(cam,True),EntityY(cam,True),EntityZ(cam,True)
 	ScaleEntity envSky,1,1,1
 End Function
@@ -217,4 +256,21 @@ Function UpdateWaterReflectionFog()
 	CameraRange camera,1,WaterReflectionFar()
 	;What the sky does not cover (close to the horizon) gets the color of the fog or the sky
 	CameraClsColor camera,r,g,b
+End Function
+
+
+;### Move all lights of the scene under another parent (0 or sceneRoot): the sun and its bounce (sky_light.bb), the light
+;of a held torch, and the lights of fires, electro shocks and light states (handle_states.bb). Their places in the world
+;stay as they are.
+Function SceneLightsParent(parent)
+	If skyLight<>Null Then
+		EntityParent skyLight\light,parent
+		EntityParent skyLight\bounce,parent
+	EndIf
+	If envItemlight<>0 Then EntityParent envItemlight,parent
+	Local state.TState
+	For state=Each TState
+		If state\light<>0 Then EntityParent state\light,parent
+		If state\typ=STATE_LIGHT And state\h<>0 Then EntityParent state\h,parent
+	Next
 End Function

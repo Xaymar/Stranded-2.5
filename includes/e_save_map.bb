@@ -441,7 +441,7 @@ Function SaveMapImage(mode$)
 		Next
 	EndIf
 	If PostFXRenderToImage(mapImage)=False Then
-		RenderWorld()
+		RenderWorldWithSea()
 		GrabImage mapImage,0,0
 	EndIf
 	;Resize Image

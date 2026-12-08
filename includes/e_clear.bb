@@ -72,10 +72,6 @@ Function EClear()
 		FreeEntity envSea2
 		envSea2=0
 	EndIf
-	If envSeaWater<>0 Then
-		FreeEntity envSeaWater
-		envSeaWater=0
-	EndIf
 	If seaSurface<>Null Then SeaSurfaceForget(seaSurface)
 	If gfxWaterimgCustom<>0 Then
 		UIFreeImage gfxWaterimgCustom

@@ -20,7 +20,7 @@ Function GameMP()
 	TerrainMeshViewFrom(terrainMesh,cam)						;Terrain level of detail around the camera
 	EEnvironmentUpdateWater()	
 	PostFXBegin()
-	RenderWorld()
+	RenderWorldWithSea()
 	PostFXEnd()
 	
 	;Update

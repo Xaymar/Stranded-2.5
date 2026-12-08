@@ -13,10 +13,11 @@
 ;Where two levels meet, the edge vertices of the finer one between two vertices of the coarser one sit on the line
 ;between them, so there are no cracks.
 ;
-;Two copies share the same waves: the water (envSeaWater, the water texture, lit per pixel) and the reflection over it
-;(envSea, water_reflection.bb), half a unit higher. Each vertex of the reflection shows as much of it as the angle between
-;the view ray and the normal of the wave there makes (Fresnel, Schlick): slopes that turn away from the camera mirror the
-;sky, the ones that face it show the water. The water gets lighter on the crests and darker in the troughs and on the
+;One mesh per block is drawn twice (RenderWorldWithSea, water_reflection.bb): first as the water (the water texture, lit
+;per pixel), then as the reflection over it (the cube map, half a unit higher). The vertex colors carry both: the shading
+;of the water, and in the alpha how much of the reflection shows, by the angle between the view ray and the normal of the
+;wave there (Fresnel, Schlick): slopes that turn away from the camera mirror the sky, the ones that face it show the
+;water. The water ignores the alpha (no EntityFX 32). It gets lighter on the crests and darker in the troughs and on the
 ;slopes that face the camera, so the waves read even where the reflection is faint. envSea2, the old flat plane, stays as
 ;what picks and line picks hit at the sea level, but isn't drawn (alpha 0).
 ;
@@ -46,10 +47,10 @@ Const SEA_SURFACE_SHADE_FULL# = 100.		;The crest and slope shading is full up to
 Const SEA_SURFACE_SHADE_NONE# = 300.		;...and gone from here on (it showed the vertices of the coarse levels)
 Const SEA_SURFACE_SHADE_MIN# = 0.8			;The shading never makes the water darker than this (steep storm slopes went near black)
 
-;One block of a level: a mesh for the water and one for the reflection
+;One block of a level: its mesh
 Type SeaBlock
 	Field level, bx, bz						;Level, and place in it (0..3)
-	Field water, reflection					;Meshes (0 when there is none)
+	Field mesh								;Mesh (0 when there is none)
 	Field hasTriangles						;0 while the level before it covers all of it
 End Type
 
@@ -63,9 +64,11 @@ Type SeaSurface
 	Field bandLength#[7]					;Shortest length of the waves of each band
 	Field block.SeaBlock[255]
 	Field blockCount
-	Field water								;Pivot of the water blocks (envSeaWater)
-	Field reflection						;Pivot of the reflection blocks (envSea), 0 when there is none
-	Field waterFX, waterAlpha#				;What the water blocks got last (SeaSurfaceWaterFX/Alpha)
+	Field pivot								;Pivot of the blocks (envSea)
+	Field reflection						;1 while the blocks have a reflection (cube map) to draw
+	Field waterTexture, reflectionTexture	;Water texture, and the cube map of the reflection (0 for none)
+	Field waterFX, waterAlpha#				;EntityFX and alpha of the water (SeaSurfaceWaterFX/Alpha)
+	Field look								;Look the blocks have now: 0 none yet, 1 water, 2 reflection
 
 	;Scratch for one block: the vertices relative to the block, and their normals
 	Field vx#[168], vy#[168], vz#[168], nx#[168], ny#[168], nz#[168]	;(BLOCK_CELLS + 1)^2
@@ -100,7 +103,7 @@ Function SeaSurfaceCreate.SeaSurface()
 			Next
 		Next
 	Next
-	s\waterFX=-1
+	s\waterFX=2
 	s\waterAlpha#=1.
 	Return s
 End Function
@@ -130,11 +133,13 @@ Function SeaSurfaceBandLength#(band)
 End Function
 
 
-;### The meshes of all blocks under one pivot: kind 0 the reflection (envSea), 1 the water (envSeaWater). The
-;vertices of a block are relative to its corner, flat until the waves move them.
-Function CreateSeaSurface(s.SeaSurface,parent,kind)
+;### The meshes of all blocks under one pivot (envSea), with the water texture. The vertices of a block are relative
+;to its corner, flat until the waves move them.
+Function CreateSeaSurface(s.SeaSurface,parent,texture)
 	Local pivot=CreatePivot(parent)
 	Local n=SEA_SURFACE_BLOCK_CELLS, i, j, k, mesh, surface, h#
+	s\waterTexture=texture
+	ScaleTexture texture,SEA_SURFACE_TILE#,SEA_SURFACE_TILE#
 	For k=0 To s\blockCount-1
 		h#=s\spacing#[s\block[k]\level]
 		mesh=CreateMesh(pivot)
@@ -145,16 +150,8 @@ Function CreateSeaSurface(s.SeaSurface,parent,kind)
 				VertexNormal surface,(j*(n+1))+i,0,1,0
 			Next
 		Next
-		If kind=0 Then
-			EntityFX mesh,2+32					;Vertex alpha (Fresnel), always blended, fogged like the water below it
-			EntityColor mesh,255,255,255		;The reflection is not tinted: the water color comes from the water below
-			EntityDepthFade mesh,DEPTH_FADE_SEA	;Soft shore line (transparency.bb)
-			s\block[k]\reflection=mesh
-		Else
-			EntityFX mesh,2						;Vertex colors (shading of the waves)
-			EntityLighting mesh,1				;Lit per pixel, so the sun follows the wave normals between the vertices
-			s\block[k]\water=mesh
-		EndIf
+		EntityDepthFade mesh,DEPTH_FADE_SEA		;Soft shore line of the reflection (transparency.bb; nothing on the solid water)
+		s\block[k]\mesh=mesh
 	Next
 	;Triangles are made when the levels are placed (SeaSurfaceUpdate)
 	Local level
@@ -162,61 +159,65 @@ Function CreateSeaSurface(s.SeaSurface,parent,kind)
 		s\built[level]=0
 		s\placed[level]=0
 	Next
-	If kind=0 Then s\reflection=pivot Else s\water=pivot
+	s\pivot=pivot
+	s\look=0
+	SeaSurfaceLook(s,1)
 	Return pivot
 End Function
 
 
-;### The water: the blocks with the water texture, lit and fogged like the old plane
-Function CreateSeaWater(s.SeaSurface,parent,texture)
-	Local pivot=CreateSeaSurface(s,parent,1)
-	Local k
-	For k=0 To s\blockCount-1
-		EntityTexture s\block[k]\water,texture
-	Next
-	ScaleTexture texture,SEA_SURFACE_TILE#,SEA_SURFACE_TILE#
-	s\waterFX=-1
-	s\waterAlpha#=1.
-	Return pivot
-End Function
-
-
-;### The pivots were freed (e_clear): forget the meshes
+;### The pivot was freed (e_clear): forget the meshes
 Function SeaSurfaceForget(s.SeaSurface)
 	Local k
 	For k=0 To s\blockCount-1
-		s\block[k]\water=0
-		s\block[k]\reflection=0
+		s\block[k]\mesh=0
 	Next
-	s\water=0
+	s\pivot=0
 	s\reflection=0
 End Function
 
 
-;### Settings of all water blocks (only when they change)
+;### What the water looks like: EntityFX (2, or 2+16 seen from below) and alpha
 Function SeaSurfaceWaterFX(s.SeaSurface,fx)
-	If s\water=0 Or fx=s\waterFX Then Return
+	If fx=s\waterFX Then Return
 	s\waterFX=fx
-	Local k
-	For k=0 To s\blockCount-1
-		EntityFX s\block[k]\water,fx
-	Next
+	If s\look=1 Then s\look=0 : SeaSurfaceLook(s,1)
 End Function
 
 Function SeaSurfaceWaterAlpha(s.SeaSurface,alpha#)
-	If s\water=0 Then Return
 	s\waterAlpha#=alpha#
-	Local k
-	For k=0 To s\blockCount-1
-		EntityAlpha s\block[k]\water,alpha#
-	Next
+	If s\look=1 Then s\look=0 : SeaSurfaceLook(s,1)
 End Function
 
-;### The cube map of the reflection on all reflection blocks (water_reflection.bb)
+
+;### The cube map of the reflection (water_reflection.bb), 0 for none
 Function SeaSurfaceReflectionTexture(s.SeaSurface,texture)
-	Local k
+	s\reflectionTexture=texture
+	s\reflection=(texture<>0)
+End Function
+
+
+;### Draw the blocks as the water (1) or as the reflection (2), which lies a little higher
+Function SeaSurfaceLook(s.SeaSurface,look)
+	If s\pivot=0 Or look=s\look Then Return
+	s\look=look
+	;The water: vertex colors (shading of the waves) without their alpha, lit per pixel, so the sun follows the wave
+	;normals between the vertices. The reflection: vertex alpha (Fresnel), always blended, lit per vertex as before (per
+	;pixel the cube map draws dark lines along the crests, BlitzLLVM #1078).
+	Local texture=s\waterTexture, fx=s\waterFX, alpha#=s\waterAlpha#, y#=SEA_LEVEL#, lighting=1
+	If look=2 Then
+		texture=s\reflectionTexture : fx=2+32 : alpha#=1. : y#=SEA_LEVEL#+SEA_SURFACE_REFLECTION_LIFT# : lighting=0
+	EndIf
+	PositionEntity s\pivot,0,y#,0,True
+	Local k, mesh
 	For k=0 To s\blockCount-1
-		If s\block[k]\reflection<>0 Then EntityTexture s\block[k]\reflection,texture
+		mesh=s\block[k]\mesh
+		If mesh<>0 Then
+			EntityTexture mesh,texture
+			EntityFX mesh,fx
+			EntityAlpha mesh,alpha#
+			EntityLighting mesh,lighting
+		EndIf
 	Next
 End Function
 
@@ -225,10 +226,8 @@ End Function
 ;alternate like a checkerboard on the cells of the world (as BlitzLLVM terrains do), so the shading shows no stripes.
 Function SeaSurfaceBlockTriangles(s.SeaSurface,b.SeaBlock,holeX,holeZ)
 	Local n=SEA_SURFACE_BLOCK_CELLS, hole=SEA_SURFACE_LEVEL_CELLS/2
-	Local i, j, cx, cz, v, count=0, mesh, surface, kind
-	For kind=0 To 1
-		If kind=0 Then mesh=b\reflection Else mesh=b\water
-		If mesh<>0 Then
+	Local i, j, cx, cz, v, count=0, mesh=b\mesh, surface
+	If mesh<>0 Then
 			surface=GetSurface(mesh,1)
 			ClearSurface surface,False,True
 			count=0
@@ -250,8 +249,7 @@ Function SeaSurfaceBlockTriangles(s.SeaSurface,b.SeaBlock,holeX,holeZ)
 				Next
 			Next
 			If count>0 Then ShowEntity mesh Else HideEntity mesh
-		EndIf
-	Next
+	EndIf
 	b\hasTriangles=(count>0)
 End Function
 
@@ -259,9 +257,7 @@ End Function
 ;### Place the levels around the camera, and move the vertices of the blocks in view by the waves at the time the sea
 ;is drawn (SeaWavesRenderTime). camY is the height of the camera.
 Function SeaSurfaceUpdate(s.SeaSurface,waves.SeaWaves,heights.TTerrainField,camX#,camY#,camZ#,camera)
-	If s\water=0 And s\reflection=0 Then Return
-	If s\water<>0 Then PositionEntity s\water,0,SEA_LEVEL#,0,True
-	If s\reflection<>0 Then PositionEntity s\reflection,0,SEA_LEVEL#+SEA_SURFACE_REFLECTION_LIFT#,0,True
+	If s\pivot=0 Then Return
 	SeaWavesAt(waves,waves\renderGt,waves\renderFracMs#)
 
 	;Place the levels: in steps of two cells, the level before in the middle (one cell off at most)
@@ -296,8 +292,7 @@ Function SeaSurfaceUpdate(s.SeaSurface,waves.SeaWaves,heights.TTerrainField,camX
 			For k=0 To s\blockCount-1
 				b=s\block[k]
 				If b\level=level Then
-					If b\water<>0 Then PositionEntity b\water,Float(startX+(b\bx*n))*h#,0,Float(startZ+(b\bz*n))*h#
-					If b\reflection<>0 Then PositionEntity b\reflection,Float(startX+(b\bx*n))*h#,0,Float(startZ+(b\bz*n))*h#
+					If b\mesh<>0 Then PositionEntity b\mesh,Float(startX+(b\bx*n))*h#,0,Float(startZ+(b\bz*n))*h#
 				EndIf
 			Next
 		EndIf
@@ -394,10 +389,9 @@ Function SeaSurfaceBlockUpdate(s.SeaSurface,b.SeaBlock,waves.SeaWaves,heights.TT
 	If b\bz=0 Then SeaSurfaceBlockEdge(s,0,1,n)
 	If b\bz=(side/n)-1 Then SeaSurfaceBlockEdge(s,n*(n+1),1,n)
 
-	;Write the vertices: shading of the water, Fresnel of the reflection
-	Local waterSurface=0, reflectionSurface=0
-	If b\water<>0 Then waterSurface=GetSurface(b\water,1)
-	If b\reflection<>0 And s\reflection<>0 Then reflectionSurface=GetSurface(b\reflection,1)
+	;Write the vertices: shading of the water, Fresnel of the reflection in the alpha
+	If b\mesh=0 Then Return
+	Local surface=GetSurface(b\mesh,1)
 	Local eye#=camY#-(SEA_LEVEL#+SEA_SURFACE_REFLECTION_LIFT#)
 	If eye#<0.1 Then eye#=0.1
 	Local top#=waves\top#
@@ -414,24 +408,17 @@ Function SeaSurfaceBlockUpdate(s.SeaSurface,b.SeaBlock,waves.SeaWaves,heights.TT
 			facing#=-((viewX#*s\nx#[v])+(viewY#*s\ny#[v])+(viewZ#*s\nz#[v]))/viewLength#
 			If facing#<0. Then facing#=0.
 			If facing#>1. Then facing#=1.
-			If waterSurface<>0 Then
-				VertexCoords waterSurface,v,s\vx#[v],s\vy#[v],s\vz#[v]
-				VertexNormal waterSurface,v,s\nx#[v],s\ny#[v],s\nz#[v]
-				;The texture stays on the place in the world that the vertex belongs to
-				VertexTexCoords waterSurface,v,s\restX#[v],-s\restZ#[v]
-				;Lighter crests, darker troughs and slopes that face the camera (the part of the slope towards it)
-				shade#=(SEA_SURFACE_CREST_LIGHT#*s\vy#[v]/top#)+(SEA_SURFACE_FACING_DARK#*((s\nx#[v]*viewX#)+(s\nz#[v]*viewZ#))/viewLength#)
-				shade#=1.+(shade#*SeaSurfaceFade(viewLength#,SEA_SURFACE_SHADE_FULL#,SEA_SURFACE_SHADE_NONE#))
-				If shade#<SEA_SURFACE_SHADE_MIN# Then shade#=SEA_SURFACE_SHADE_MIN#
-				color=Int(Float(SEA_SURFACE_WATER_COLOR)*shade#)
-				If color>255 Then color=255
-				VertexColor waterSurface,v,color,color,color
-			EndIf
-			If reflectionSurface<>0 Then
-				VertexCoords reflectionSurface,v,s\vx#[v],s\vy#[v],s\vz#[v]
-				VertexNormal reflectionSurface,v,s\nx#[v],s\ny#[v],s\nz#[v]
-				VertexColor reflectionSurface,v,255,255,255,SeaSurfaceFresnel(facing#)
-			EndIf
+			VertexCoords surface,v,s\vx#[v],s\vy#[v],s\vz#[v]
+			VertexNormal surface,v,s\nx#[v],s\ny#[v],s\nz#[v]
+			;The texture stays on the place in the world that the vertex belongs to
+			VertexTexCoords surface,v,s\restX#[v],-s\restZ#[v]
+			;Lighter crests, darker troughs and slopes that face the camera (the part of the slope towards it)
+			shade#=(SEA_SURFACE_CREST_LIGHT#*s\vy#[v]/top#)+(SEA_SURFACE_FACING_DARK#*((s\nx#[v]*viewX#)+(s\nz#[v]*viewZ#))/viewLength#)
+			shade#=1.+(shade#*SeaSurfaceFade(viewLength#,SEA_SURFACE_SHADE_FULL#,SEA_SURFACE_SHADE_NONE#))
+			If shade#<SEA_SURFACE_SHADE_MIN# Then shade#=SEA_SURFACE_SHADE_MIN#
+			color=Int(Float(SEA_SURFACE_WATER_COLOR)*shade#)
+			If color>255 Then color=255
+			VertexColor surface,v,color,color,color,SeaSurfaceFresnel(facing#)
 		Next
 	Next
 End Function
