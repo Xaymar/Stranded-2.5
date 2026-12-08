@@ -49,6 +49,7 @@ Type TWorldGen
 	Field height							;Terrain height 0..1 (worldgen_terrain.bb)
 	Field water								;Surface of rivers, lakes and ponds 0..1, 0 where there is none (worldgen_terrain.bb)
 	Field island							;Island mask 0..1 (0 open sea, 1 land)
+	Field biome								;Bank of points*points Bytes: WORLDGEN_BIOME_* (worldgen_biomes.bb)
 
 	;Seeds of the noise fields of the island stage, drawn from its generator
 	Field seedWarpX
@@ -75,6 +76,7 @@ Function WorldGenCreate.TWorldGen(seed,cells,preset=WORLDGEN_PRESET_NORMAL)
 	wg\height=CreateBank(bytes)
 	wg\water=CreateBank(bytes)
 	wg\island=CreateBank(bytes)
+	wg\biome=CreateBank(wg\points*wg\points)
 	Return wg
 End Function
 
@@ -84,6 +86,7 @@ Function WorldGenFree(wg.TWorldGen)
 	If wg\height<>0 Then FreeBank(wg\height)
 	If wg\water<>0 Then FreeBank(wg\water)
 	If wg\island<>0 Then FreeBank(wg\island)
+	If wg\biome<>0 Then FreeBank(wg\biome)
 	Delete wg
 End Function
 
@@ -112,7 +115,6 @@ Function WorldGenSet(bank,points,x,z,value#)
 	PokeFloat(bank,(z*points+x)*4,value#)
 End Function
 
-;FNV-1a over the bits of a layer, to check that a seed gives the same world
 ;A layer between its points (x, z in cells), bilinear; outside the map it takes the nearest edge point
 Function WorldGenSample#(bank,points,x#,z#)
 	Local cells#=Float(points-1)
@@ -133,6 +135,18 @@ Function WorldGenSample#(bank,points,x#,z#)
 	Return (a#+(b#-a#)*fx#)+((c#+(d#-c#)*fx#)-(a#+(b#-a#)*fx#))*fz#
 End Function
 
+;FNV-1a over every byte of a bank (a layer of Bytes)
+Function WorldGenBankHash:UInt(bank)
+	Local h:UInt=2166136261u
+	Local size=BankSize(bank)
+	Local i
+	For i=0 To size-1
+		h=(h Xor UInt(PeekByte(bank,i)))*16777619u
+	Next
+	Return h
+End Function
+
+;FNV-1a over the bits of a layer, to check that a seed gives the same world
 Function WorldGenLayerHash:UInt(bank)
 	Local h:UInt=2166136261u
 	Local size=BankSize(bank)

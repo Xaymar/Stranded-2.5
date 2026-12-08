@@ -15,8 +15,10 @@
 ;        graph=<8 hex digits> sites=<n> corners=<n> edges=<n> slivers=<n> shape=<8 hex digits> faults=<n> drainage=<8 hex digits>
 ;        lakes=<n> rivers=<8 hex digits> riverCount=<n> riverEdges=<n> dryEdges=<n> volcanoes=<8 hex digits>
 ;        volcanoCount=<n> lavaEdges=<n> climate=<8 hex digits> ponds=<n> lagoons=<n> springs=<n>
-;        riverPoints=<n> lakePoints=<n> raisedPoints=<n> terrainMs=<time> ms=<time> dir=<folder>
-;and, before it, a line "worldgen error: ..." when the polygon graph came out broken.
+;        riverPoints=<n> lakePoints=<n> raisedPoints=<n> terrainMs=<time> biome=<8 hex digits> biomeMs=<time>
+;        ms=<time> dir=<folder>
+;then a line "worldgen biomes <name>=<points> ..." with the points of every biome there is, and, before both, a
+;line "worldgen error: ..." when the polygon graph came out broken.
 
 Function WorldGenMain(seed,cells,preset,cacheFolder$)
 	SetEnv("BLITZLLVM_HEADLESS","1")
@@ -56,8 +58,16 @@ Function WorldGenMain(seed,cells,preset,cacheFolder$)
 	WorldRiversDump(rv,sh,vo,g,name$+"rivers.bmp",2)
 	WorldClimateDump(cl,sh,rv,vo,g,name$+"temperature.bmp",2,0)
 	WorldClimateDump(cl,sh,rv,vo,g,name$+"wetness.bmp",2,1)
+	WorldBiomesDump(wg,name$+"biomes.bmp")
+	Local bi.TWorldBiomes=b\bi
+	Local biomes$=""
+	Local i
+	For i=0 To WORLDGEN_BIOME_COUNT-1
+		If WorldBiomesCount(bi,i)>0 Then biomes$=biomes$+" "+WorldBiomeName$(i)+"="+WorldBiomesCount(bi,i)
+	Next
 
-	WriteLine out,"worldgen version="+WORLDGEN_VERSION+" seed="+wg\seed+" size="+cells+" preset="+preset+" height="+Hex(Int(WorldGenLayerHash(wg\height)))+" water="+Hex(Int(WorldGenLayerHash(wg\water)))+" graph="+Hex(Int(WorldGraphHash(g)))+" sites="+g\siteCount+" corners="+g\cornerCount+" edges="+g\edgeCount+" slivers="+g\slivers+" shape="+Hex(Int(WorldShapeHash(sh)))+" faults="+sh\faults+" drainage="+Hex(Int(WorldDrainageHash(dr)))+" lakes="+dr\lakeCorners+" rivers="+Hex(Int(WorldRiversHash(rv)))+" riverCount="+rv\rivers+" riverEdges="+rv\riverEdges+" dryEdges="+rv\dryEdges+" volcanoes="+Hex(Int(WorldVolcanoesHash(vo)))+" volcanoCount="+vo\count+" lavaEdges="+vo\lavaEdges+" climate="+Hex(Int(WorldClimateHash(cl)))+" ponds="+cl\ponds+" lagoons="+cl\lagoons+" springs="+cl\springs+" riverPoints="+tr\riverPoints+" lakePoints="+tr\lakePoints+" raisedPoints="+tr\raisedPoints+" terrainMs="+(tr\genMicros/1000)+" ms="+(b\genMicros/1000)+" dir="+folder$
+	WriteLine out,"worldgen version="+WORLDGEN_VERSION+" seed="+wg\seed+" size="+cells+" preset="+preset+" height="+Hex(Int(WorldGenLayerHash(wg\height)))+" water="+Hex(Int(WorldGenLayerHash(wg\water)))+" graph="+Hex(Int(WorldGraphHash(g)))+" sites="+g\siteCount+" corners="+g\cornerCount+" edges="+g\edgeCount+" slivers="+g\slivers+" shape="+Hex(Int(WorldShapeHash(sh)))+" faults="+sh\faults+" drainage="+Hex(Int(WorldDrainageHash(dr)))+" lakes="+dr\lakeCorners+" rivers="+Hex(Int(WorldRiversHash(rv)))+" riverCount="+rv\rivers+" riverEdges="+rv\riverEdges+" dryEdges="+rv\dryEdges+" volcanoes="+Hex(Int(WorldVolcanoesHash(vo)))+" volcanoCount="+vo\count+" lavaEdges="+vo\lavaEdges+" climate="+Hex(Int(WorldClimateHash(cl)))+" ponds="+cl\ponds+" lagoons="+cl\lagoons+" springs="+cl\springs+" riverPoints="+tr\riverPoints+" lakePoints="+tr\lakePoints+" raisedPoints="+tr\raisedPoints+" terrainMs="+(tr\genMicros/1000)+" biome="+Hex(Int(WorldGenBankHash(wg\biome)))+" biomeMs="+(bi\genMicros/1000)+" ms="+(b\genMicros/1000)+" dir="+folder$
+	WriteLine out,"worldgen biomes"+biomes$
 	WorldBuildFree(b)
 	CloseFile(out)
 	End

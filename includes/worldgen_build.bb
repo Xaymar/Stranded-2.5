@@ -6,8 +6,8 @@
 ;Runs every stage of the world generator for one seed and keeps their results together, for the game, the server and
 ;the -worldgen tool. The same seed, size, preset and WORLDGEN_VERSION give the same world.
 ;
-;Order: island mask, polygon graph, shape (land, faults, heights), volcanoes, drainage, lava, rivers, climate, and
-;last the terrain cells (height and water layers of wg).
+;Order: island mask, polygon graph, shape (land, faults, heights), volcanoes, drainage, lava, rivers, climate, the
+;terrain cells (height and water layers of wg) and last the biomes (biome layer of wg).
 
 Type TWorldBuild
 	Field wg.TWorldGen
@@ -18,6 +18,7 @@ Type TWorldBuild
 	Field rv.TWorldRivers
 	Field cl.TWorldClimate
 	Field tr.TWorldTerrain
+	Field bi.TWorldBiomes
 	Field genMicros:ULong					;All stages together
 End Type
 
@@ -45,12 +46,14 @@ Function WorldBuildCreate.TWorldBuild(seed,cells,preset=WORLDGEN_PRESET_NORMAL)
 	b\rv=WorldRiversBuild(b\g,b\sh,b\dr)
 	b\cl=WorldClimateBuild(b\g,b\sh,b\vo,b\dr,b\rv)
 	b\tr=WorldTerrainBuild(b\wg,b\g,b\sh,b\vo,b\dr,b\rv,b\cl)
+	b\bi=WorldBiomesBuild(b\wg,b\g,b\sh,b\vo,b\cl)
 	b\genMicros=Microseconds()-start
 	Return b
 End Function
 
 Function WorldBuildFree(b.TWorldBuild)
 	If b=Null Then Return
+	WorldBiomesFree(b\bi)
 	WorldTerrainFree(b\tr)
 	WorldClimateFree(b\cl)
 	WorldRiversFree(b\rv)
