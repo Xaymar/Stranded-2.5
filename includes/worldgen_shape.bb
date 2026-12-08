@@ -315,7 +315,7 @@ Function WorldShapeHeights(sh.TWorldShape,g.TWorldGraph)
 			;Lowland: rises towards the middle, with some rolling noise that fades in away from the coast
 			t#=coast#/WorldGenMaxF(sh\maxCoast#,1.0)
 			h#=WORLDGEN_SEA#+WORLDGEN_SHAPE_COAST#+WORLDGEN_SHAPE_LOWLAND#*WorldSmoothstep(0.0,1.0,t#)
-			h#=h#+(WorldFbm(x#/96.0,z#/96.0,sh\seed+23,3)-0.5)*0.04*WorldSmoothstep(0.0,Float(g\spacing),coast#)
+			h#=h#+(WorldFbm(x#/96.0,z#/96.0,sh\seed+23,3)-0.5)*0.08*WorldSmoothstep(0.0,Float(g\spacing),coast#)
 			;Mountain range: steep near the fault, peaks and saddles along it
 			fault#=PeekFloat(sh\cornerFault,c*4)
 			If fault#>=0.0 And fault#<width# Then
