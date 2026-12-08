@@ -97,6 +97,8 @@ Function WorldBiomesBuild.TWorldBiomes(wg.TWorldGen,g.TWorldGraph,sh.TWorldShape
 			o=z*points+x
 			If w#>h# Then
 				biome=WORLDGEN_BIOME_WATER
+			ElseIf WorldGenGet(wg\lava,points,x,z)>h# Then
+				biome=WORLDGEN_BIOME_LAVA
 			ElseIf h#<WORLDGEN_SEA# Then
 				biome=WORLDGEN_BIOME_SEA
 			ElseIf PeekByte(lava,o)=WORLDGEN_LAVA_ACTIVE Then

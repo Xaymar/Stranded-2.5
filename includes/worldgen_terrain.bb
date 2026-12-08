@@ -39,8 +39,11 @@ Const WORLDGEN_TERRAIN_HILLS#=12.0/WORLDGEN_HEIGHT_METRES#	;Height of the rollin
 Const WORLDGEN_TERRAIN_RIDGES#=45.0/WORLDGEN_HEIGHT_METRES#	;Height of the ridges on high ground
 Const WORLDGEN_TERRAIN_BEACH#=3.84/WORLDGEN_HEIGHT_METRES#	;Above the sea by this, detail fades in (beaches stay flat below it)
 
-Const WORLDGEN_CRATER_RADIUS#=0.14			;Crater radius, in graph spacings (about 60 m on 64-cell polygons)
-Const WORLDGEN_CRATER_DEPTH#=60.0/WORLDGEN_HEIGHT_METRES#	;Crater depth below the rim
+Const WORLDGEN_CRATER_RADIUS#=0.3			;Crater radius, in graph spacings (about 120 m on 64-cell polygons)
+Const WORLDGEN_CRATER_DEPTH#=80.0/WORLDGEN_HEIGHT_METRES#	;Crater depth below the rim
+Const WORLDGEN_LAVA_POOL_DEPTH#=25.0		;Lava in an active crater stands this many metres above the crater floor
+Const WORLDGEN_LAVA_POOL_FREEBOARD#=8.0	;The crater rim stands at least this many metres above the lava all the way round
+Const WORLDGEN_LAVA_RIM_REACH#=3.0		;How far out the rim may be built up, in crater radii
 
 Const WORLDGEN_RIVER_MIN_HALF#=0.8			;Least half width of a carved channel, in cells
 Const WORLDGEN_RIVER_BANK#=2.5				;Width of the banks beside a channel, in cells
@@ -54,6 +57,7 @@ Type TWorldTerrain
 	Field riverPoints						;Points of the layer under river water
 	Field lakePoints						;Points of the layer under lake or pond water
 	Field raisedPoints						;Points raised to hold water in (lake lips) or out (dips below the sea)
+	Field lavaPoints						;Points of the layer under the lava pools of active craters
 	Field genMicros:ULong
 End Type
 
@@ -81,6 +85,7 @@ Function WorldTerrainBuild.TWorldTerrain(wg.TWorldGen,g.TWorldGraph,sh.TWorldSha
 	WorldTerrainRivers(t,wg,g,dr,rv)
 	WorldTerrainLakes(t,wg,g,dr,rv,cl)
 	WorldTerrainSea(t,wg)
+	WorldTerrainLavaPools(t,wg,g,vo)
 
 	t\genMicros=Microseconds()-start
 	Return t
@@ -581,6 +586,61 @@ Function WorldTerrainSea(t.TWorldTerrain,wg.TWorldGen)
 	FreeBank(seen)
 End Function
 
+;############################################ 9. Lava pools
+
+;A pool of glowing lava in the crater of every active volcano: flat at WORLDGEN_LAVA_POOL_DEPTH above the floor of the
+;bowl, inside a rim at least WORLDGEN_LAVA_POOL_FREEBOARD above the lava all the way round
+Function WorldTerrainLavaPools(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,vo.TWorldVolcanoes)
+	t\lavaPoints=0
+	If vo=Null Then Return
+	Local points=wg\points
+	Local radius#=WORLDGEN_CRATER_RADIUS#*Float(g\spacing)
+	Local reach#=radius#*WORLDGEN_LAVA_RIM_REACH#
+	Local fall#=radius#*WORLDGEN_CELL_METRES#*WORLDGEN_SHAPE_COAST_SLOPE#/WORLDGEN_HEIGHT_METRES#
+	Local i,v,x,z,x0,x1,z0,z1
+	Local cx#,cz#,d#,h#,bottom#,level#,lip#,need#
+	For i=0 To vo\count-1
+		If vo\active[i] Then
+			v=vo\corner[i]
+			cx#=PeekFloat(g\cornerX,v*4)
+			cz#=PeekFloat(g\cornerZ,v*4)
+			x0=WorldTerrainClampI(Int(Floor(cx#-reach#)),points-1)
+			x1=WorldTerrainClampI(Int(Ceil(cx#+reach#)),points-1)
+			z0=WorldTerrainClampI(Int(Floor(cz#-reach#)),points-1)
+			z1=WorldTerrainClampI(Int(Ceil(cz#+reach#)),points-1)
+			;Floor: the lowest point in the middle of the bowl
+			bottom#=1.0
+			For z=z0 To z1
+				For x=x0 To x1
+					d#=Sqr((Float(x)-cx#)*(Float(x)-cx#)+(Float(z)-cz#)*(Float(z)-cz#))/radius#
+					If d#<0.5 Then bottom#=WorldGenMinF(bottom#,WorldGenGet(wg\height,points,x,z))
+				Next
+			Next
+			level#=bottom#+WORLDGEN_LAVA_POOL_DEPTH#/WORLDGEN_HEIGHT_METRES#
+			lip#=level#+WORLDGEN_LAVA_POOL_FREEBOARD#/WORLDGEN_HEIGHT_METRES#
+			For z=z0 To z1
+				For x=x0 To x1
+					d#=Sqr((Float(x)-cx#)*(Float(x)-cx#)+(Float(z)-cz#)*(Float(z)-cz#))/radius#
+					h#=WorldGenGet(wg\height,points,x,z)
+					If d#<0.9 Then
+						;The pool, wherever the bowl is below its surface
+						If h#<level# Then
+							WorldGenSet(wg\lava,points,x,z,level#)
+							t\lavaPoints=t\lavaPoints+1
+						EndIf
+					ElseIf d#<WORLDGEN_LAVA_RIM_REACH# Then
+						;A closed rim at least lip# high, falling away outside like the flanks of the cone, so the pool can't
+						;spill where the crater sits on a slope
+						need#=lip#-WorldGenMaxF(d#-1.0,0.0)*fall#
+						If h#<need# Then WorldGenSet(wg\height,points,x,z,need#)
+					EndIf
+				Next
+			Next
+		EndIf
+	Next
+End Function
+
+
 ;############################################ Pictures
 
 ;Shaded relief of the height layer with the water layer on top, light from the north west, 1 pixel per point
@@ -594,7 +654,10 @@ Function WorldTerrainDump(wg.TWorldGen,path$)
 			h#=WorldGenGet(wg\height,points,x,z)
 			w#=WorldGenGet(wg\water,points,x,z)
 			above#=(h#-WORLDGEN_SEA#)*WORLDGEN_HEIGHT_METRES#
-			If w#>0.0 And w#>h# Then
+			If WorldGenGet(wg\lava,points,x,z)>h# Then
+				;Lava pool
+				r=255:gr=110:b=30
+			ElseIf w#>0.0 And w#>h# Then
 				;River or lake: darker where it is deeper
 				tt#=WorldGenMinF((w#-h#)*WORLDGEN_HEIGHT_METRES#/4.0,1.0)
 				r=60-Int(tt#*30.0):gr=140-Int(tt#*50.0):b=200-Int(tt#*40.0)

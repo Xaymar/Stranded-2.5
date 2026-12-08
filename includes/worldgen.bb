@@ -20,7 +20,7 @@
 ;No Globals and no Dim arrays inside these functions (BlitzLLVM #909): all state is in a TWorldGen that is passed in,
 ;and the layers are Banks.
 
-Const WORLDGEN_VERSION=3					;Bump when the same seed would give a different world
+Const WORLDGEN_VERSION=4					;Bump when the same seed would give a different world
 
 ;Stages, each with its own random generator
 Const WORLDGEN_STAGE_HEIGHT=1				;The island mask (named for the noise height it made up to version 1)
@@ -50,6 +50,7 @@ Type TWorldGen
 	;Layers: Banks of points*points Floats, row by row (index z*points+x)
 	Field height							;Terrain height 0..1 (worldgen_terrain.bb)
 	Field water								;Surface of rivers, lakes and ponds 0..1, 0 where there is none (worldgen_terrain.bb)
+	Field lava								;Surface of the lava pools in active craters 0..1, 0 where there is none (worldgen_terrain.bb)
 	Field island							;Island mask 0..1 (0 open sea, 1 land)
 	Field biome								;Bank of points*points Bytes: WORLDGEN_BIOME_* (worldgen_biomes.bb)
 
@@ -77,6 +78,7 @@ Function WorldGenCreate.TWorldGen(seed,cells,preset=WORLDGEN_PRESET_NORMAL)
 	Local bytes=wg\points*wg\points*4
 	wg\height=CreateBank(bytes)
 	wg\water=CreateBank(bytes)
+	wg\lava=CreateBank(bytes)
 	wg\island=CreateBank(bytes)
 	wg\biome=CreateBank(wg\points*wg\points)
 	Return wg
@@ -87,6 +89,7 @@ Function WorldGenFree(wg.TWorldGen)
 	If wg=Null Then Return
 	If wg\height<>0 Then FreeBank(wg\height)
 	If wg\water<>0 Then FreeBank(wg\water)
+	If wg\lava<>0 Then FreeBank(wg\lava)
 	If wg\island<>0 Then FreeBank(wg\island)
 	If wg\biome<>0 Then FreeBank(wg\biome)
 	Delete wg

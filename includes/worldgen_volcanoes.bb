@@ -161,7 +161,7 @@ Function WorldVolcanoesCones(vo.TWorldVolcanoes,g.TWorldGraph,sh.TWorldShape)
 			d#=Sqr(dx#*dx#+dz#*dz#)/radius#
 			If d#<1.0 And PeekByte(sh\cornerKind,c)=WORLDGEN_CORNER_LAND Then
 				;Concave flanks: steep near the top, spreading out at the foot
-				cone#=WORLDGEN_SEA#+(peak#-WORLDGEN_SEA#)*(1.0-d#)^1.3
+				cone#=WORLDGEN_SEA#+(peak#-WORLDGEN_SEA#)*(1.0-d#)^2.2
 				cone#=WorldGenMinF(cone#,WorldShapeCoastCap#(PeekFloat(sh\cornerCoast,c*4)))
 				h#=PeekFloat(sh\cornerHeight,c*4)
 				If cone#>h# Then PokeFloat(sh\cornerHeight,c*4,cone#)
