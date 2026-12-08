@@ -230,7 +230,7 @@ jobs:
           [ "$status" = 1 ] || { echo "::error::The server without BLITZLLVM_HEADLESS ended with exit code $status, not 1."; exit 1; }
           grep -q "has to run headless" "$RUNNER_TEMP/server-window.log" || { echo "::error::The server without BLITZLLVM_HEADLESS did not say why it ended."; exit 1; }
 
-      # The world generator (-worldgen, see includes/worldgen_main.bb) runs headless and prints a hash of the height layer.
+      # The world generator (-worldgen, see includes/worldgen_main.bb) runs headless and prints hashes of its layers and stages.
       # The same seed has to give the same world twice. The hashes go to the job summary, so that the platforms can be
       # compared: they should match, but float rounding may differ between CPUs, which is why the server sends the world.
       - name: World generation test

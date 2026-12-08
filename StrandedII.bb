@@ -48,6 +48,8 @@ Include "includes\worldgen_volcanoes.bb"	;World Volcanoes (vents on the fault li
 Include "includes\worldgen_drainage.bb"	;World Drainage (downhill links, lakes and water flow on the graph)
 Include "includes\worldgen_rivers.bb"		;World Rivers (rivers and lakes picked from the drainage)
 Include "includes\worldgen_climate.bb"		;World Climate (temperature and wetness on the graph)
+Include "includes\worldgen_terrain.bb"		;World Terrain (the graph turned into terrain heights and water)
+Include "includes\worldgen_build.bb"		;World Build (all stages in order)
 Include "includes\worldgen_main.bb"		;-worldgen: generates a world headless, writes its layers and ends here
 Include "includes\load_functions.bb"		;Load Functions
 Include "includes\foliage.bb"				;Masked (cut out) Leaves, Flowers and Grass of Models
