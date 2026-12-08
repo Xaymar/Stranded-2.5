@@ -25,8 +25,8 @@ Const WORLDGEN_VOLCANO_MAX=3
 Const WORLDGEN_VOLCANO_FAULT_EDGES=5		;Edges of fault line per volcano at most
 Const WORLDGEN_VOLCANO_SPACING#=2.5			;Least distance between two vents, in graph spacings
 Const WORLDGEN_VOLCANO_ACTIVE_CHANCE#=0.4
-Const WORLDGEN_VOLCANO_PEAK#=128.0/WORLDGEN_HEIGHT_METRES#	;Height of a vent above sea level
-Const WORLDGEN_VOLCANO_CONE#=1.6			;Radius of a cone, in graph spacings
+Const WORLDGEN_VOLCANO_PEAK#=900.0/WORLDGEN_HEIGHT_METRES#	;Height of a vent above sea level
+Const WORLDGEN_VOLCANO_CONE#=4.0			;Radius of a cone, in graph spacings
 Const WORLDGEN_VOLCANO_HEAT_ACTIVE#=1.0		;Heat at the vent of an active volcano
 Const WORLDGEN_VOLCANO_HEAT_DORMANT#=0.2	;Heat at the vent of a dormant one
 Const WORLDGEN_VOLCANO_REACH_ACTIVE#=2.5	;Radius of the heat of an active volcano, in graph spacings (about 1 km)
@@ -153,7 +153,7 @@ Function WorldVolcanoesCones(vo.TWorldVolcanoes,g.TWorldGraph,sh.TWorldShape)
 		v=vo\corner[i]
 		;Peaks differ a little: 85..115% of WORLDGEN_VOLCANO_PEAK, and always stand clear above the range they are on
 		peak#=WORLDGEN_SEA#+WORLDGEN_VOLCANO_PEAK#*(0.85+0.3*WorldHashFloat(v,5,vo\seed))
-		peak#=WorldGenMaxF(peak#,PeekFloat(sh\cornerHeight,v*4)+25.6/WORLDGEN_HEIGHT_METRES#)
+		peak#=WorldGenMaxF(peak#,PeekFloat(sh\cornerHeight,v*4)+80.0/WORLDGEN_HEIGHT_METRES#)
 		If peak#>1.0 Then peak#=1.0
 		For c=0 To vo\cornerCount-1
 			dx#=PeekFloat(g\cornerX,c*4)-PeekFloat(g\cornerX,v*4)
@@ -161,7 +161,8 @@ Function WorldVolcanoesCones(vo.TWorldVolcanoes,g.TWorldGraph,sh.TWorldShape)
 			d#=Sqr(dx#*dx#+dz#*dz#)/radius#
 			If d#<1.0 And PeekByte(sh\cornerKind,c)=WORLDGEN_CORNER_LAND Then
 				;Concave flanks: steep near the top, spreading out at the foot
-				cone#=WORLDGEN_SEA#+(peak#-WORLDGEN_SEA#)*(1.0-d#)*(1.0-d#)
+				cone#=WORLDGEN_SEA#+(peak#-WORLDGEN_SEA#)*(1.0-d#)^1.3
+				cone#=WorldGenMinF(cone#,WorldShapeCoastCap#(PeekFloat(sh\cornerCoast,c*4)))
 				h#=PeekFloat(sh\cornerHeight,c*4)
 				If cone#>h# Then PokeFloat(sh\cornerHeight,c*4,cone#)
 			EndIf

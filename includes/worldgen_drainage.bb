@@ -242,7 +242,7 @@ Function WorldDrainageFlow(d.TWorldDrainage,vo.TWorldVolcanoes)
 	For i=d\cornerCount-1 To 0 Step -1
 		c=PeekInt(d\order,i*4)
 		If PeekByte(d\cornerKind,c)<>WORLDGEN_DRAIN_SEA Then
-			rain#=1.0+2.0*WorldSmoothstep(WORLDGEN_SEA#,WORLDGEN_SEA#+64.0/WORLDGEN_HEIGHT_METRES#,PeekFloat(d\cornerHeight,c*4))
+			rain#=1.0+2.0*WorldSmoothstep(WORLDGEN_SEA#,WORLDGEN_SEA#+300.0/WORLDGEN_HEIGHT_METRES#,PeekFloat(d\cornerHeight,c*4))
 			heat#=0.0
 			If vo<>Null Then heat#=WorldGenMinF(PeekFloat(vo\cornerHeat,c*4)*4.0,1.0)
 			f#=PeekFloat(d\cornerFlow,c*4)+rain#

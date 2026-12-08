@@ -34,13 +34,13 @@
 Const WORLDGEN_STAGE_TERRAIN=6
 
 Const WORLDGEN_TERRAIN_WARP#=0.12			;Most the base lookup is bent, in graph spacings
-Const WORLDGEN_TERRAIN_BLUR#=0.06			;Radius of the smoothing, in graph spacings (box blur, two passes)
-Const WORLDGEN_TERRAIN_HILLS#=3.84/WORLDGEN_HEIGHT_METRES#	;Height of the rolling hills on land
-Const WORLDGEN_TERRAIN_RIDGES#=19.2/WORLDGEN_HEIGHT_METRES#	;Height of the ridges on high ground
+Const WORLDGEN_TERRAIN_BLUR#=0.2			;Radius of the smoothing, in graph spacings (box blur, two passes)
+Const WORLDGEN_TERRAIN_HILLS#=12.0/WORLDGEN_HEIGHT_METRES#	;Height of the rolling hills on land
+Const WORLDGEN_TERRAIN_RIDGES#=45.0/WORLDGEN_HEIGHT_METRES#	;Height of the ridges on high ground
 Const WORLDGEN_TERRAIN_BEACH#=3.84/WORLDGEN_HEIGHT_METRES#	;Above the sea by this, detail fades in (beaches stay flat below it)
 
 Const WORLDGEN_CRATER_RADIUS#=0.14			;Crater radius, in graph spacings (about 60 m on 64-cell polygons)
-Const WORLDGEN_CRATER_DEPTH#=16.0/WORLDGEN_HEIGHT_METRES#	;Crater depth below the rim
+Const WORLDGEN_CRATER_DEPTH#=60.0/WORLDGEN_HEIGHT_METRES#	;Crater depth below the rim
 
 Const WORLDGEN_RIVER_MIN_HALF#=0.8			;Least half width of a carved channel, in cells
 Const WORLDGEN_RIVER_BANK#=2.5				;Width of the banks beside a channel, in cells
@@ -150,7 +150,7 @@ Function WorldTerrainBase(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,sh.TWorldSh
 	Local points=wg\points
 	Local cells#=Float(wg\cells)
 	Local warp#=WORLDGEN_TERRAIN_WARP#*Float(g\spacing)*2.0
-	Local fWarp#=1.0/(Float(g\spacing)*0.6)
+	Local fWarp#=1.0/(Float(g\spacing)*1.5)
 	Local loc.TWorldLocate=New TWorldLocate
 	Local x,z
 	Local px#,pz#
@@ -221,7 +221,7 @@ End Function
 Function WorldTerrainDetail(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph)
 	Local points=wg\points
 	Local fHills#=1.0/40.0						;Wavelengths in cells, the same on every map size: 256 m hills
-	Local fRidges#=1.0/56.0
+	Local fRidges#=1.0/90.0
 	Local fSea#=1.0/90.0
 	Local x,z
 	Local h#,above#,land#,high#,hills#,ridges#
@@ -231,7 +231,7 @@ Function WorldTerrainDetail(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph)
 			above#=h#-WORLDGEN_SEA#
 			If above#>0.0 Then
 				land#=WorldSmoothstep(0.96/WORLDGEN_HEIGHT_METRES#,WORLDGEN_TERRAIN_BEACH#,above#)
-				high#=WorldSmoothstep(16.0/WORLDGEN_HEIGHT_METRES#,64.0/WORLDGEN_HEIGHT_METRES#,above#)
+				high#=WorldSmoothstep(60.0/WORLDGEN_HEIGHT_METRES#,300.0/WORLDGEN_HEIGHT_METRES#,above#)
 				hills#=(WorldFbm(Float(x)*fHills#,Float(z)*fHills#,t\seedHills,5)-0.5)*2.0*WORLDGEN_TERRAIN_HILLS#
 				;Hills only rise near the coast: a dip there would run below the sea
 				If hills#<0.0 Then hills#=hills#*WorldSmoothstep(WORLDGEN_TERRAIN_BEACH#,WORLDGEN_TERRAIN_BEACH#*3.0,above#)
