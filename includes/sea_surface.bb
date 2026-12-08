@@ -28,11 +28,11 @@
 ;the waves that are drawn.
 
 Const SEA_SURFACE_LEVELS = 6				;Levels: the last one reaches 2^(levels-1) * LEVEL_CELLS * FINEST / 2 from the camera
-Const SEA_SURFACE_LEVEL_CELLS = 48			;Cells per side of a level (4 blocks)
-Const SEA_SURFACE_BLOCK_CELLS = 12			;Cells per side of a block (even)
+Const SEA_SURFACE_LEVEL_CELLS = 96			;Cells per side of a level (4 blocks)
+Const SEA_SURFACE_BLOCK_CELLS = 24			;Cells per side of a block (even)
 Const SEA_SURFACE_FINEST# = 2.0				;Width of a cell of level 0 (units)
-Const SEA_SURFACE_DISTANCE_CELLS# = 11.		;A level lies at least this many of its cells from the camera (the level before covers
-										;12 of them around a point at most one cell away), so cells there are at most distance / 11
+Const SEA_SURFACE_DISTANCE_CELLS# = 23.		;A level lies at least this many of its cells from the camera (the level before covers
+										;24 of them around a point at most one cell away), so cells there are at most distance / 23
 Const SEA_SURFACE_LOD_FULL# = 0.25			;A band has its full height up to vertices this far apart, in parts of its length...
 Const SEA_SURFACE_LOD_NONE# = 0.5			;...and is gone from this far apart
 Const SEA_SURFACE_TILT_FULL# = 0.25		;The same for how much a band tilts the normals: with the shape, so the shading always
@@ -71,8 +71,8 @@ Type SeaSurface
 	Field look								;Look the blocks have now: 0 none yet, 1 water, 2 reflection
 
 	;Scratch for one block: the vertices relative to the block, and their normals
-	Field vx#[168], vy#[168], vz#[168], nx#[168], ny#[168], nz#[168]	;(BLOCK_CELLS + 1)^2
-	Field restX#[168], restZ#[168]			;Place in the world of each vertex before the waves move it
+	Field vx#[624], vy#[624], vz#[624], nx#[624], ny#[624], nz#[624]	;(BLOCK_CELLS + 1)^2
+	Field restX#[624], restZ#[624]			;Place in the world of each vertex before the waves move it
 End Type
 Global seaSurface.SeaSurface
 
