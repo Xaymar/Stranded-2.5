@@ -35,6 +35,9 @@ Const WORLDGEN_VOLCANO_REACH_DORMANT#=0.8
 Const WORLDGEN_LAVA_HEAT#=0.6				;Heat right at a glowing lava flow (cooled flows give none)
 Const WORLDGEN_LAVA_REACH#=0.4				;Radius of a flow's heat, in graph spacings (about 150 m)
 
+Const WORLDGEN_LAVA_SPLIT#=0.3				;Chance at each corner of a flow that it splits (lava is slow: what comes behind
+											;it finds a second way down)
+
 Const WORLDGEN_LAVA_NONE=0
 Const WORLDGEN_LAVA_COOLED=1
 Const WORLDGEN_LAVA_ACTIVE=2
@@ -210,7 +213,7 @@ End Function
 
 ;Lava flows from every vent. Each flow leaves the vent down a different edge (lower neighbours in an order hashed from
 ;the vent), then follows the drainage links: 4..8 edges for an active volcano, 3..6 for a dormant one, stopping at the
-;sea. Where flows meet they run on together.
+;sea. Where flows meet they run on together. Unlike water, a flow can split on the way (WorldVolcanoesLavaRun).
 Function WorldVolcanoesLava(vo.TWorldVolcanoes,g.TWorldGraph,d.TWorldDrainage)
 	Local i,v,c,e,n,k,o,kind,steps,flows,f,best
 	Local key#,bestKey#,lastKey#
@@ -246,13 +249,7 @@ Function WorldVolcanoesLava(vo.TWorldVolcanoes,g.TWorldGraph,d.TWorldDrainage)
 				steps=3+Int(WorldHashFloat(v,f*16+6,vo\seed)*3.99)
 			EndIf
 			WorldVolcanoesLavaEdge(vo,best,kind)
-			c=WorldGraphEdgeOther(g,best,v)
-			For n=2 To steps
-				e=PeekInt(d\cornerDownEdge,c*4)
-				If e<0 Then Exit
-				WorldVolcanoesLavaEdge(vo,e,kind)
-				c=PeekInt(d\cornerDown,c*4)
-			Next
+			WorldVolcanoesLavaRun(vo,g,d,WorldGraphEdgeOther(g,best,v),steps-1,kind)
 		Next
 	Next
 End Function
@@ -287,6 +284,38 @@ Function WorldVolcanoesLavaHeat(vo.TWorldVolcanoes,g.TWorldGraph)
 		EndIf
 	Next
 	WorldVolcanoesSiteHeats(vo,g)
+End Function
+
+;A lava flow from corner c for up to steps edges: down the drainage link, and at a WORLDGEN_LAVA_SPLIT chance also
+;down the lowest other lower neighbour, as a branch of its own with the steps left
+Function WorldVolcanoesLavaRun(vo.TWorldVolcanoes,g.TWorldGraph,d.TWorldDrainage,c,steps,kind)
+	Local e,down,k,o,branch,branchEdge
+	Local level#,bestLevel#
+	While steps>0
+		e=PeekInt(d\cornerDownEdge,c*4)
+		If e<0 Then Return
+		down=PeekInt(d\cornerDown,c*4)
+		If steps>1 And WorldHashFloat(c,steps*131+kind,vo\seed)<WORLDGEN_LAVA_SPLIT# Then
+			branch=-1
+			For k=0 To WorldGraphCornerEdgeCount(g,c)-1
+				branchEdge=WorldGraphCornerEdge(g,c,k)
+				o=WorldGraphEdgeOther(g,branchEdge,c)
+				level#=PeekFloat(d\cornerLevel,o*4)
+				If o<>down And level#<PeekFloat(d\cornerLevel,c*4) And (branch<0 Or level#<bestLevel#) Then
+					branch=k
+					bestLevel#=level#
+				EndIf
+			Next
+			If branch>=0 Then
+				branchEdge=WorldGraphCornerEdge(g,c,branch)
+				WorldVolcanoesLavaEdge(vo,branchEdge,kind)
+				WorldVolcanoesLavaRun(vo,g,d,WorldGraphEdgeOther(g,branchEdge,c),steps-2,kind)
+			EndIf
+		EndIf
+		WorldVolcanoesLavaEdge(vo,e,kind)
+		c=down
+		steps=steps-1
+	Wend
 End Function
 
 Function WorldVolcanoesLavaEdge(vo.TWorldVolcanoes,e,kind)
