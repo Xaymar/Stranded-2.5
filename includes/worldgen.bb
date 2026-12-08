@@ -155,6 +155,26 @@ Function WorldGenSet(bank,points,x,z,value#)
 End Function
 
 ;FNV-1a over the bits of a layer, to check that a seed gives the same world
+;A layer between its points (x, z in cells), bilinear; outside the map it takes the nearest edge point
+Function WorldGenSample#(bank,points,x#,z#)
+	Local cells#=Float(points-1)
+	If x#<0.0 Then x#=0.0
+	If z#<0.0 Then z#=0.0
+	If x#>cells# Then x#=cells#
+	If z#>cells# Then z#=cells#
+	Local xi=Int(Floor(x#))
+	Local zi=Int(Floor(z#))
+	If xi>points-2 Then xi=points-2
+	If zi>points-2 Then zi=points-2
+	Local fx#=x#-Float(xi)
+	Local fz#=z#-Float(zi)
+	Local a#=WorldGenGet(bank,points,xi,zi)
+	Local b#=WorldGenGet(bank,points,xi+1,zi)
+	Local c#=WorldGenGet(bank,points,xi,zi+1)
+	Local d#=WorldGenGet(bank,points,xi+1,zi+1)
+	Return (a#+(b#-a#)*fx#)+((c#+(d#-c#)*fx#)-(a#+(b#-a#)*fx#))*fz#
+End Function
+
 Function WorldGenLayerHash:UInt(bank)
 	Local h:UInt=2166136261u
 	Local size=BankSize(bank)

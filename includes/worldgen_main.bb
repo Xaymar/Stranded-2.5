@@ -11,7 +11,12 @@
 ;seed 0 (or none) picks one, size is in terrain cells (a power of 2 from 16 to 1024, default 256), preset is one of
 ;WORLDGEN_PRESET_* (default 0, normal).
 ;
-;Prints: worldgen version=<n> seed=<seed> size=<cells> preset=<preset> height=<8 hex digits> ms=<time> dir=<folder>
+;Prints: worldgen version=<n> seed=<seed> size=<cells> preset=<preset> height=<8 hex digits> graph=<8 hex digits>
+;        sites=<n> corners=<n> edges=<n> slivers=<n> shape=<8 hex digits> faults=<n> drainage=<8 hex digits>
+;        lakes=<n> rivers=<8 hex digits> riverCount=<n> riverEdges=<n> dryEdges=<n> volcanoes=<8 hex digits>
+;        volcanoCount=<n> lavaEdges=<n> climate=<8 hex digits> ponds=<n> lagoons=<n> springs=<n>
+;        ms=<time> dir=<folder>
+;and, before it, a line "worldgen error: ..." when the polygon graph came out broken.
 
 Function WorldGenMain(seed,cells,preset,cacheFolder$)
 	SetEnv("BLITZLLVM_HEADLESS","1")
@@ -31,6 +36,16 @@ Function WorldGenMain(seed,cells,preset,cacheFolder$)
 
 	Local wg.TWorldGen=WorldGenCreate(seed,cells,preset)
 	WorldGenHeight(wg)
+	Local g.TWorldGraph=WorldGraphBuild(cells,WORLDGEN_GRAPH_SPACING,wg\seed)
+	If g\errors>0 Then WriteLine out,"worldgen error: the polygon graph has "+g\errors+" errors"
+	Local sh.TWorldShape=WorldShapeBuild(g,wg)
+	Local vo.TWorldVolcanoes=WorldVolcanoesBuild(g,sh)
+	Local dr.TWorldDrainage=WorldDrainageBuild(g,sh,vo)
+	WorldVolcanoesLava(vo,g,dr)
+	WorldVolcanoesLavaHeat(vo,g)
+	WorldDrainageWet(dr,vo)
+	Local rv.TWorldRivers=WorldRiversBuild(g,sh,dr)
+	Local cl.TWorldClimate=WorldClimateBuild(g,sh,vo,dr,rv)
 
 	Local folder$=cacheFolder$+"worldgen\"
 	MakeFolders(folder$)
@@ -39,8 +54,19 @@ Function WorldGenMain(seed,cells,preset,cacheFolder$)
 	WorldGenDumpGray(wg,wg\height,name$+"height.bmp",0.4,0.8)
 	WorldGenDumpGray(wg,wg\island,name$+"island.bmp",0.0,1.0)
 	WorldGenDumpGray(wg,wg\mountains,name$+"mountains.bmp",0.0,1.0)
+	WorldGraphDump(g,wg,name$+"graph.bmp",2)
+	WorldDrainageDump(dr,sh,g,name$+"drainage.bmp",2)
+	WorldRiversDump(rv,sh,vo,g,name$+"rivers.bmp",2)
+	WorldClimateDump(cl,sh,rv,vo,g,name$+"temperature.bmp",2,0)
+	WorldClimateDump(cl,sh,rv,vo,g,name$+"wetness.bmp",2,1)
 
-	WriteLine out,"worldgen version="+WORLDGEN_VERSION+" seed="+wg\seed+" size="+cells+" preset="+preset+" height="+Hex(Int(WorldGenLayerHash(wg\height)))+" ms="+(wg\genMicros/1000)+" dir="+folder$
+	WriteLine out,"worldgen version="+WORLDGEN_VERSION+" seed="+wg\seed+" size="+cells+" preset="+preset+" height="+Hex(Int(WorldGenLayerHash(wg\height)))+" graph="+Hex(Int(WorldGraphHash(g)))+" sites="+g\siteCount+" corners="+g\cornerCount+" edges="+g\edgeCount+" slivers="+g\slivers+" shape="+Hex(Int(WorldShapeHash(sh)))+" faults="+sh\faults+" drainage="+Hex(Int(WorldDrainageHash(dr)))+" lakes="+dr\lakeCorners+" rivers="+Hex(Int(WorldRiversHash(rv)))+" riverCount="+rv\rivers+" riverEdges="+rv\riverEdges+" dryEdges="+rv\dryEdges+" volcanoes="+Hex(Int(WorldVolcanoesHash(vo)))+" volcanoCount="+vo\count+" lavaEdges="+vo\lavaEdges+" climate="+Hex(Int(WorldClimateHash(cl)))+" ponds="+cl\ponds+" lagoons="+cl\lagoons+" springs="+cl\springs+" ms="+((wg\genMicros+g\genMicros+sh\genMicros+vo\genMicros+dr\genMicros+rv\genMicros+cl\genMicros)/1000)+" dir="+folder$
+	WorldClimateFree(cl)
+	WorldRiversFree(rv)
+	WorldDrainageFree(dr)
+	WorldVolcanoesFree(vo)
+	WorldShapeFree(sh)
+	WorldGraphFree(g)
 	WorldGenFree(wg)
 	CloseFile(out)
 	End
