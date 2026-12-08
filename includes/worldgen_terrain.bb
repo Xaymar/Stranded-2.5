@@ -64,17 +64,19 @@ Const WORLDGEN_LAVA_POOL_FREEBOARD#=8.0	;The crater rim stands at least this man
 Const WORLDGEN_LAVA_RIM_REACH#=2.0		;How far out the rim may be built up, in crater radii
 Const WORLDGEN_LAVA_RIM_SLOPE#=1.0		;and how steeply it falls away outside, per metre (45 degrees)
 
-Const WORLDGEN_RIVER_MIN_HALF#=0.8			;Least half width of a carved channel, in cells
-Const WORLDGEN_RIVER_BANK#=2.5				;Width of the banks beside a channel, in cells
-Const WORLDGEN_RIVER_VALLEY#=0.6			;Where a river cuts through higher ground, the valley sides rise at most this much per metre
-Const WORLDGEN_RIVER_VALLEY_MAX#=48.0		;Widest a valley side may reach out from the channel, in cells
+Const WORLDGEN_RIVER_MIN_HALF#=0.6			;Least half width of a carved channel, in cells
+Const WORLDGEN_RIVER_BANK#=1.5				;Width of the banks beside a channel, in cells
+Const WORLDGEN_RIVER_VALLEY#=1.1			;Where a river cuts through higher ground, the valley sides rise at most this much per metre (on average)
+Const WORLDGEN_RIVER_VALLEY_MAX#=24.0		;Widest a valley side may reach out from the channel, in cells
+Const WORLDGEN_RIVER_WIDTH_VARY#=0.35		;Channel and bank width change along a river by up to this share either way
+Const WORLDGEN_RIVER_ROUGH#=2.5				;Roughness of valley sides, in metres either way
 Const WORLDGEN_LAKE_REACH#=1.2				;How far a lake fills from its corner, in graph spacings
 Const WORLDGEN_LAKE_BOWL#=0.35				;Radius of the bowl dug under a lake corner, in graph spacings (0.55..1.45 of it)
 Const WORLDGEN_LAKE_DEPTH#=4.0				;Depth of that bowl in metres
 
 Type TWorldTerrain
 	Field seed
-	Field seedWarpX,seedWarpZ,seedHills,seedRidges,seedSea,seedLava,seedGully
+	Field seedWarpX,seedWarpZ,seedHills,seedRidges,seedSea,seedLava,seedGully,seedRiver
 	Field riverPoints						;Points of the layer under river water
 	Field lakePoints						;Points of the layer under lake or pond water
 	Field raisedPoints						;Points raised to hold water in (lake lips) or out (dips below the sea)
@@ -98,6 +100,7 @@ Function WorldTerrainBuild.TWorldTerrain(wg.TWorldGen,g.TWorldGraph,sh.TWorldSha
 	t\seedSea=SampleRandom%(rng,1,2147483647)
 	t\seedLava=SampleRandom%(rng,1,2147483647)
 	t\seedGully=SampleRandom%(rng,1,2147483647)
+	t\seedRiver=SampleRandom%(rng,1,2147483647)
 	FreeRandom(rng)
 
 	WorldTerrainBase(t,wg,g,sh)
@@ -538,15 +541,32 @@ Function WorldTerrainRivers(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,dr.TWorld
 End Function
 
 ;Carves one segment of a river, a to b with water levels la to lb: a channel of half width half (cells), depth deep
-;below the water, and banks that fall off to the water over WORLDGEN_RIVER_BANK cells. Where the ground stands high
-;above the water the banks become valley sides of at most WORLDGEN_RIVER_VALLEY rise per metre, so a river cuts a V
-;shaped valley through a ridge instead of a slot with walls.
+;below the water, and banks that fall off to the water over about WORLDGEN_RIVER_BANK cells. Where the ground stands
+;high above the water the banks become valley sides of about WORLDGEN_RIVER_VALLEY rise per metre, so a river cuts a V
+;shaped valley through a ridge instead of a slot with walls. Channel width, bank width and valley steepness wander
+;along the river with noise, and the valley sides keep a rough surface, so no stretch looks like the next.
 Function WorldTerrainCarve(t.TWorldTerrain,wg.TWorldGen,ax#,az#,la#,bx#,bz#,lb#,half#,deep#,dry)
 	Local points=wg\points
 	Local side#=WORLDGEN_CELL_METRES#*WORLDGEN_RIVER_VALLEY#/WORLDGEN_HEIGHT_METRES#
-	Local cut#=WorldGenMaxF(WorldGenSample(wg\height,points,ax#,az#)-la#,WorldGenSample(wg\height,points,bx#,bz#)-lb#)
-	cut#=WorldGenMaxF(cut#,WorldGenSample(wg\height,points,(ax#+bx#)*0.5,(az#+bz#)*0.5)-(la#+lb#)*0.5)
-	Local reach#=half#+WorldGenMinF(WorldGenMaxF(WORLDGEN_RIVER_BANK#,cut#/side#+2.0),WORLDGEN_RIVER_VALLEY_MAX#)
+	Local vary#=1.0+WORLDGEN_RIVER_WIDTH_VARY#
+	Local inner#=(half#+WORLDGEN_RIVER_BANK#)*vary#
+	;Widest the noise can make it. How deep the valley gets can't be told from the line itself, which the segments
+	;upstream have carved already, so the ground is sampled out to the sides, where they haven't reached yet.
+	Local mx#=(ax#+bx#)*0.5, mz#=(az#+bz#)*0.5, ml#=(la#+lb#)*0.5
+	Local nl#=Sqr((bx#-ax#)*(bx#-ax#)+(bz#-az#)*(bz#-az#))
+	Local nx#=0.0, nz#=1.0, o#, cut#=0.0
+	If nl#>0.0 Then nx#=-(bz#-az#)/nl#:nz#=(bx#-ax#)/nl#
+	o#=inner#+2.0
+	While o#<inner#+WORLDGEN_RIVER_VALLEY_MAX#
+		cut#=WorldGenMaxF(cut#,(WorldGenSample(wg\height,points,mx#+nx#*o#,mz#+nz#*o#)-ml#)/o#)
+		cut#=WorldGenMaxF(cut#,(WorldGenSample(wg\height,points,mx#-nx#*o#,mz#-nz#*o#)-ml#)/o#)
+		o#=o#*1.5
+	Wend
+	;cut is the steepest rise per cell seen from the line. The shallowest, roughest wall (rise side*0.6 from inner
+	;on) meets ground rising like that at d=(inner*s+rough)/(s-cut); past that point nothing gets carved.
+	Local low#=side#*0.6
+	Local reach#=inner#+WORLDGEN_RIVER_VALLEY_MAX#
+	If cut#<low# Then reach#=WorldGenMinF(reach#,(inner#*low#+WORLDGEN_RIVER_ROUGH#/WORLDGEN_HEIGHT_METRES#)/(low#-cut#)+2.0)
 	Local x0=WorldTerrainClampI(Int(Floor(WorldGenMinF(ax#,bx#)-reach#)),points-1)
 	Local x1=WorldTerrainClampI(Int(Ceil(WorldGenMaxF(ax#,bx#)+reach#)),points-1)
 	Local z0=WorldTerrainClampI(Int(Floor(WorldGenMinF(az#,bz#)-reach#)),points-1)
@@ -554,8 +574,15 @@ Function WorldTerrainCarve(t.TWorldTerrain,wg.TWorldGen,ax#,az#,la#,bx#,bz#,lb#,
 	Local dx#=bx#-ax#
 	Local dz#=bz#-az#
 	Local len2#=dx#*dx#+dz#*dz#
+	Local rough#=WORLDGEN_RIVER_ROUGH#/WORLDGEN_HEIGHT_METRES#
+	;Width and steepness wander slowly along the river: taken once at the middle of the segment, which is about a cell
+	;long, so neighbouring segments hardly differ
+	Local w#=(WorldFbm(mx#/24.0,mz#/24.0,t\seedRiver,2)-0.5)*2.0
+	Local hw#=half#*(1.0+w#*WORLDGEN_RIVER_WIDTH_VARY#)
+	Local bw#=WORLDGEN_RIVER_BANK#*(1.0-w#*WORLDGEN_RIVER_WIDTH_VARY#)
+	Local sw#=side#*(0.6+0.8*WorldFbm(mx#/16.0,mz#/16.0,t\seedRiver+1,3))
 	Local x,z
-	Local u#,px#,pz#,d#,lv#,h#,target#,q#,bank#
+	Local u#,px#,pz#,d#,lv#,h#,target#,q#,bank#,wall#
 	For z=z0 To z1
 		For x=x0 To x1
 			u#=0.0
@@ -565,19 +592,25 @@ Function WorldTerrainCarve(t.TWorldTerrain,wg.TWorldGen,ax#,az#,la#,bx#,bz#,lb#,
 			px#=ax#+dx#*u#-Float(x)
 			pz#=az#+dz#*u#-Float(z)
 			d#=Sqr(px#*px#+pz#*pz#)
+			If d#<reach# And d#>inner# Then
+				;Out past the widest bank: skip it when even the shallowest, roughest wall would stay above the ground
+				If la#+(lb#-la#)*u#+(d#-inner#)*low#-rough#>=WorldGenGet(wg\height,points,x,z) Then d#=reach#
+			EndIf
 			If d#<reach# Then
 				lv#=la#+(lb#-la#)*u#
 				h#=WorldGenGet(wg\height,points,x,z)
-				If d#<half# Then
+				If d#<hw# Then
 					;Channel: round across, deepest in the middle
-					q#=d#/half#
+					q#=d#/hw#
 					target#=lv#-deep#*(1.0-q#*q#*0.7)
 					If dry=0 And WorldGenGet(wg\water,points,x,z)<lv# Then WorldGenSet(wg\water,points,x,z,lv#)
 				Else
-					;Bank: from just above the water up to the land around it
+					;Bank: from just above the water up to the land around it, then a rough valley side
 					bank#=lv#+0.3/WORLDGEN_HEIGHT_METRES#
-					target#=bank#+(h#-bank#)*WorldSmoothstep(half#,half#+WORLDGEN_RIVER_BANK#,d#)
-					target#=WorldGenMinF(target#,bank#+(d#-half#)*side#)
+					target#=bank#+(h#-bank#)*WorldSmoothstep(hw#,hw#+bw#,d#)
+					wall#=bank#+(d#-hw#)*sw#
+					wall#=wall#+(WorldFbm(Float(x)/3.0,Float(z)/3.0,t\seedRiver+2,2)-0.5)*2.0*rough#*WorldSmoothstep(hw#,hw#+bw#*2.0,d#)
+					target#=WorldGenMinF(target#,wall#)
 				EndIf
 				If target#<h# Then WorldGenSet(wg\height,points,x,z,target#)
 			EndIf
