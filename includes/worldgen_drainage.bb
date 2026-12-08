@@ -225,6 +225,16 @@ End Function
 ;Every land and lake corner sends its own rain and all it receives down its link. Rain is 1 at the coast and up to 3
 ;high up (air rising over mountains rains out), until the climate stage gives real rainfall. Highest first, which is
 ;the flood order backwards: a corner's link always leads to a lower level, which the flood took earlier.
+;Flow and wet flow again after the heat changed (lava flows heat the land along them once they are known)
+Function WorldDrainageWet(d.TWorldDrainage,vo.TWorldVolcanoes)
+	Local c
+	For c=0 To d\cornerCount-1
+		PokeFloat(d\cornerFlow,c*4,0.0)
+		PokeFloat(d\cornerWet,c*4,0.0)
+	Next
+	WorldDrainageFlow(d,vo)
+End Function
+
 Function WorldDrainageFlow(d.TWorldDrainage,vo.TWorldVolcanoes)
 	Local i,c,dn
 	Local f#,rain#,w#,heat#

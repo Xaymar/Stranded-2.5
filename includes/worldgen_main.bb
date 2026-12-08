@@ -40,7 +40,9 @@ Function WorldGenMain(seed,cells,preset,cacheFolder$)
 	Local sh.TWorldShape=WorldShapeBuild(g,wg)
 	Local vo.TWorldVolcanoes=WorldVolcanoesBuild(g,sh)
 	Local dr.TWorldDrainage=WorldDrainageBuild(g,sh,vo)
-	WorldVolcanoesLava(vo,dr)
+	WorldVolcanoesLava(vo,g,dr)
+	WorldVolcanoesLavaHeat(vo,g)
+	WorldDrainageWet(dr,vo)
 	Local rv.TWorldRivers=WorldRiversBuild(g,sh,dr)
 
 	Local folder$=cacheFolder$+"worldgen\"

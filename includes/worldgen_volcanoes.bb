@@ -13,7 +13,10 @@
 ; - Cone: the vent corner rises to a peak, the corners around it at least to a cone falling off from it.
 ; - Heat per corner 0..1 (and per site, the mean of its corners): the hottest volcano near it, falling off with
 ;   distance. The climate stage turns it into temperature.
-; - Lava: from the vent down the steepest way for a few edges, glowing (active) or cooled rock (dormant).
+; - Lava: several flows from the vent (active 2..4, dormant 1..3), each leaving down a different side of the cone and
+;   then down the drainage links for a few edges, glowing (active) or cooled rock (dormant). Glowing flows heat the
+;   land along them too, less than a vent and over a short distance (WorldVolcanoesLavaHeat); drainage then takes
+;   the new heat into account with WorldDrainageWet.
 ;
 ;Deterministic: candidates are ranked by a hash of their corner and the stage seed, ties by corner number.
 
@@ -26,8 +29,11 @@ Const WORLDGEN_VOLCANO_PEAK#=0.4			;Height of a vent above sea level (a fault ra
 Const WORLDGEN_VOLCANO_CONE#=1.6			;Radius of a cone, in graph spacings
 Const WORLDGEN_VOLCANO_HEAT_ACTIVE#=1.0		;Heat at the vent of an active volcano
 Const WORLDGEN_VOLCANO_HEAT_DORMANT#=0.2	;Heat at the vent of a dormant one
-Const WORLDGEN_VOLCANO_REACH_ACTIVE#=1.5	;Radius of the heat of an active volcano, in graph spacings (about 600 m)
+Const WORLDGEN_VOLCANO_REACH_ACTIVE#=2.5	;Radius of the heat of an active volcano, in graph spacings (about 1 km)
 Const WORLDGEN_VOLCANO_REACH_DORMANT#=0.8
+
+Const WORLDGEN_LAVA_HEAT#=0.6				;Heat right at a glowing lava flow (cooled flows give none)
+Const WORLDGEN_LAVA_REACH#=0.4				;Radius of a flow's heat, in graph spacings (about 150 m)
 
 Const WORLDGEN_LAVA_NONE=0
 Const WORLDGEN_LAVA_COOLED=1
@@ -185,6 +191,13 @@ Function WorldVolcanoesHeat(vo.TWorldVolcanoes,g.TWorldGraph)
 			EndIf
 		Next
 	Next
+	WorldVolcanoesSiteHeats(vo,g)
+End Function
+
+;Heat of every site as the mean of its corners
+Function WorldVolcanoesSiteHeats(vo.TWorldVolcanoes,g.TWorldGraph)
+	Local s,k,n
+	Local sum#
 	For s=0 To vo\siteCount-1
 		n=WorldGraphSiteSides(g,s)
 		sum#=0.0
@@ -195,29 +208,91 @@ Function WorldVolcanoesHeat(vo.TWorldVolcanoes,g.TWorldGraph)
 	Next
 End Function
 
-;Lava from every vent down the drainage links: 4..8 edges for an active volcano, 3..6 for a dormant one, stopping at
-;the sea
-Function WorldVolcanoesLava(vo.TWorldVolcanoes,d.TWorldDrainage)
-	Local i,c,e,n,kind,steps
+;Lava flows from every vent. Each flow leaves the vent down a different edge (lower neighbours in an order hashed from
+;the vent), then follows the drainage links: 4..8 edges for an active volcano, 3..6 for a dormant one, stopping at the
+;sea. Where flows meet they run on together.
+Function WorldVolcanoesLava(vo.TWorldVolcanoes,g.TWorldGraph,d.TWorldDrainage)
+	Local i,v,c,e,n,k,o,kind,steps,flows,f,best
+	Local key#,bestKey#,lastKey#
 	For i=0 To vo\count-1
-		c=vo\corner[i]
+		v=vo\corner[i]
 		If vo\active[i]=1 Then
-			steps=4+Int(WorldHashFloat(c,6,vo\seed)*4.99)
+			flows=2+Int(WorldHashFloat(v,7,vo\seed)*2.99)
 			kind=WORLDGEN_LAVA_ACTIVE
 		Else
-			steps=3+Int(WorldHashFloat(c,6,vo\seed)*3.99)
+			flows=1+Int(WorldHashFloat(v,7,vo\seed)*2.99)
 			kind=WORLDGEN_LAVA_COOLED
 		EndIf
-		For n=1 To steps
-			e=PeekInt(d\cornerDownEdge,c*4)
-			If e<0 Then Exit
-			If PeekByte(vo\edgeLava,e)<kind Then
-				If PeekByte(vo\edgeLava,e)=WORLDGEN_LAVA_NONE Then vo\lavaEdges=vo\lavaEdges+1
-				PokeByte(vo\edgeLava,e,kind)
+		lastKey#=-1.0
+		For f=0 To flows-1
+			;The next lower neighbour by hashed key
+			best=-1
+			For k=0 To WorldGraphCornerEdgeCount(g,v)-1
+				e=WorldGraphCornerEdge(g,v,k)
+				o=WorldGraphEdgeOther(g,e,v)
+				If PeekFloat(d\cornerLevel,o*4)<PeekFloat(d\cornerLevel,v*4) Then
+					key#=WorldHashFloat(v,o+8,vo\seed)
+					If key#>lastKey# And (best<0 Or key#<bestKey#) Then
+						best=e
+						bestKey#=key#
+					EndIf
+				EndIf
+			Next
+			If best<0 Then Exit
+			lastKey#=bestKey#
+			If vo\active[i]=1 Then
+				steps=4+Int(WorldHashFloat(v,f*16+6,vo\seed)*4.99)
+			Else
+				steps=3+Int(WorldHashFloat(v,f*16+6,vo\seed)*3.99)
 			EndIf
-			c=PeekInt(d\cornerDown,c*4)
+			WorldVolcanoesLavaEdge(vo,best,kind)
+			c=WorldGraphEdgeOther(g,best,v)
+			For n=2 To steps
+				e=PeekInt(d\cornerDownEdge,c*4)
+				If e<0 Then Exit
+				WorldVolcanoesLavaEdge(vo,e,kind)
+				c=PeekInt(d\cornerDown,c*4)
+			Next
 		Next
 	Next
+End Function
+
+;Heat along the glowing lava flows: from the distance of every corner to the nearest glowing edge (as a straight
+;line between its corners), then the site heat again
+Function WorldVolcanoesLavaHeat(vo.TWorldVolcanoes,g.TWorldGraph)
+	Local e,c,a,b
+	Local reach#=WORLDGEN_LAVA_REACH#*Float(g\spacing)
+	Local ax#,az#,bx#,bz#,px#,pz#,t#,len2#,dx#,dz#,d#,heat#
+	For e=0 To vo\edgeCount-1
+		If PeekByte(vo\edgeLava,e)=WORLDGEN_LAVA_ACTIVE Then
+			a=PeekInt(g\edgeCornerA,e*4)
+			b=PeekInt(g\edgeCornerB,e*4)
+			ax#=PeekFloat(g\cornerX,a*4):az#=PeekFloat(g\cornerZ,a*4)
+			bx#=PeekFloat(g\cornerX,b*4):bz#=PeekFloat(g\cornerZ,b*4)
+			len2#=(bx#-ax#)*(bx#-ax#)+(bz#-az#)*(bz#-az#)
+			For c=0 To vo\cornerCount-1
+				px#=PeekFloat(g\cornerX,c*4):pz#=PeekFloat(g\cornerZ,c*4)
+				t#=0.0
+				If len2#>0.0 Then t#=((px#-ax#)*(bx#-ax#)+(pz#-az#)*(bz#-az#))/len2#
+				If t#<0.0 Then t#=0.0
+				If t#>1.0 Then t#=1.0
+				dx#=px#-(ax#+(bx#-ax#)*t#)
+				dz#=pz#-(az#+(bz#-az#)*t#)
+				d#=Sqr(dx#*dx#+dz#*dz#)/reach#
+				If d#<1.0 Then
+					heat#=WORLDGEN_LAVA_HEAT#*(1.0-d#)*(1.0-d#)
+					If heat#>PeekFloat(vo\cornerHeat,c*4) Then PokeFloat(vo\cornerHeat,c*4,heat#)
+				EndIf
+			Next
+		EndIf
+	Next
+	WorldVolcanoesSiteHeats(vo,g)
+End Function
+
+Function WorldVolcanoesLavaEdge(vo.TWorldVolcanoes,e,kind)
+	If PeekByte(vo\edgeLava,e)>=kind Then Return
+	If PeekByte(vo\edgeLava,e)=WORLDGEN_LAVA_NONE Then vo\lavaEdges=vo\lavaEdges+1
+	PokeByte(vo\edgeLava,e,kind)
 End Function
 
 ;############################################ Checks and pictures
