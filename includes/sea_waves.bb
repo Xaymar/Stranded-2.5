@@ -50,7 +50,7 @@ Const SEA_WAVE_LONG_CALM# = 1.0
 Const SEA_WAVE_LONG_STORM# = 16.0
 
 Const SEA_WAVE_SHARP_CALM# = 0.35			;How sharp the crests are (sum of Q * k * A, 1 makes cusps) without wind...
-Const SEA_WAVE_SHARP_STORM# = 0.8			;...and in the strongest wind
+Const SEA_WAVE_SHARP_STORM# = 1.6			;...and in the strongest wind
 
 Const SEA_WAVE_SHORE_DEPTH# = 60.			;Depth of the water (units) from which the waves have their full height, at least...
 Const SEA_WAVE_SHORE_TOPS# = 1.5			;...this many times as deep as the waves can get, so their troughs never bare the sea floor
