@@ -25,7 +25,7 @@
 
 Const WORLDGEN_STAGE_CLIMATE=5
 Const WORLDGEN_CLIMATE_SEA_TEMP#=28.0		;Degrees at sea level (tropical island)
-Const WORLDGEN_CLIMATE_LAPSE#=90.0			;Degrees colder per unit of height above the sea (0.4 above it: 36 colder)
+Const WORLDGEN_CLIMATE_LAPSE#=130.0			;Degrees colder per unit of height above the sea (freezing from about 0.22 above it)
 Const WORLDGEN_CLIMATE_HEAT_TEMP#=900.0		;Degrees added at full volcanic heat
 Const WORLDGEN_CLIMATE_COAST_REACH#=1.5		;Reach of sea air inland, in graph spacings
 Const WORLDGEN_CLIMATE_RIVER_REACH#=0.5		;Reach of a 3 m river's water, in graph spacings (wider rivers reach further)
