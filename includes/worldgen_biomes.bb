@@ -86,7 +86,7 @@ Function WorldBiomesBuild.TWorldBiomes(wg.TWorldGen,g.TWorldGraph,sh.TWorldShape
 	WorldBiomesWaterReach(wg,bank,Int(WORLDGEN_BIOME_BANK_REACH#))
 
 	Local loc.TWorldLocate=New TWorldLocate
-	Local x,z,biome,o
+	Local x,z,biome,o,need
 	Local h#,w#,above#,slope#,dhx#,dhz#,temp#,wet#,heat#
 	Local cellM#=WORLDGEN_CELL_METRES#
 	For z=0 To points-1
@@ -123,7 +123,14 @@ Function WorldBiomesBuild.TWorldBiomes(wg.TWorldGen,g.TWorldGraph,sh.TWorldShape
 				wet#=WorldTerrainLocated(loc,cl\siteWet,cl\cornerWet)
 				wet#=wet#+(WorldFbm(Float(x)/40.0,Float(z)/40.0,bi\seedWet,3)-0.5)*0.25
 				If PeekByte(bank,o)>0 Then wet#=wet#+0.3*Float(PeekByte(bank,o))/WORLDGEN_BIOME_BANK_REACH#
-				biome=WorldBiomesPick(above#,slope#,temp#,wet#,heat#,PeekByte(bank,o))
+				;How close to the water the riverbank reaches wanders along the river: wide on flat ground, narrow where
+				;it is steep, and now and then gone so the land around runs down to the water
+				need=2
+				If PeekByte(bank,o)>0 Then
+					need=2+Int((WorldFbm(Float(x)/10.0,Float(z)/10.0,bi\seedWet+11,2)-0.5)*6.0+slope#*3.0)
+					If need<1 Then need=1
+				EndIf
+				biome=WorldBiomesPick(above#,slope#,temp#,wet#,heat#,PeekByte(bank,o),need)
 			EndIf
 			PokeByte(wg\biome,o,biome)
 			PokeInt(bi\counts,biome*4,PeekInt(bi\counts,biome*4)+1)
@@ -142,15 +149,16 @@ Function WorldBiomesFree(bi.TWorldBiomes)
 	Delete bi
 End Function
 
-;The biome of a dry land point. bankNear: 0 far from fresh water, up to WORLDGEN_BIOME_BANK_REACH right next to it
-Function WorldBiomesPick(above#,slope#,temp#,wet#,heat#,bankNear)
+;The biome of a dry land point. bankNear: 0 far from fresh water, up to WORLDGEN_BIOME_BANK_REACH right next to it;
+;bankNeed: how near it must be to be riverbank
+Function WorldBiomesPick(above#,slope#,temp#,wet#,heat#,bankNear,bankNeed=2)
 	If heat#>=WORLDGEN_BIOME_ASH_HEAT# Then Return WORLDGEN_BIOME_ASH
 	If above#<WORLDGEN_BIOME_BEACH_HEIGHT# And slope#<0.25 And bankNear=0 Then Return WORLDGEN_BIOME_BEACH
 	If slope#>=WORLDGEN_BIOME_CLIFF_SLOPE# Then Return WORLDGEN_BIOME_CLIFF
 	If temp#<0.0 Then Return WORLDGEN_BIOME_SNOW
 	If temp#<7.0 Then Return WORLDGEN_BIOME_MOUNTAIN
 	If slope#>=WORLDGEN_BIOME_ROCKY_SLOPE# Then Return WORLDGEN_BIOME_ROCKY
-	If bankNear>=2 Then Return WORLDGEN_BIOME_RIVERBANK
+	If bankNear>=bankNeed Then Return WORLDGEN_BIOME_RIVERBANK
 	If wet#>=0.8 And slope#<0.08 And above#<15.0 Then Return WORLDGEN_BIOME_SWAMP
 	If temp#<14.0 Then
 		;Cool highland: forest where it is wet, grass where it is not
