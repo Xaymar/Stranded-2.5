@@ -15,6 +15,8 @@
 ; - flow: the rain of all land corners that drain through it, itself included (1 per corner at the coast, up to 3 in
 ;   the mountains; 0 at the sea): a big flow is a big river, and the flow of a mouth is all the water that reaches the
 ;   sea there
+; - wet: the part of that flow that is not lost to the heat of a volcano (rain on hot ground evaporates): a river
+;   whose wet flow is far below its flow runs dry
 ; - kind: WORLDGEN_DRAIN_SEA, _LAND, _LAKE or _MOUTH (a corner on the coast line: water flows off into the sea)
 ;
 ;Deterministic like the graph: the flood takes corners lowest first, ties by corner number.
@@ -32,6 +34,7 @@ Type TWorldDrainage
 	Field cornerDown						;Bank of Ints
 	Field cornerDownEdge					;Bank of Ints
 	Field cornerFlow						;Bank of Floats
+	Field cornerWet							;Bank of Floats
 	Field cornerKind						;Bank of Bytes
 	Field order								;Bank of Ints: the corners in the order the flood took them (lowest first)
 	Field landCorners,lakeCorners,maxFlow#
@@ -40,7 +43,7 @@ End Type
 
 ;############################################ Setup
 
-Function WorldDrainageBuild.TWorldDrainage(g.TWorldGraph,sh.TWorldShape)
+Function WorldDrainageBuild.TWorldDrainage(g.TWorldGraph,sh.TWorldShape,vo.TWorldVolcanoes)
 	Local start:ULong=Microseconds()
 	Local d.TWorldDrainage=New TWorldDrainage
 	Local nc=g\cornerCount
@@ -50,6 +53,7 @@ Function WorldDrainageBuild.TWorldDrainage(g.TWorldGraph,sh.TWorldShape)
 	d\cornerDown=CreateBank(nc*4)
 	d\cornerDownEdge=CreateBank(nc*4)
 	d\cornerFlow=CreateBank(nc*4)
+	d\cornerWet=CreateBank(nc*4)
 	d\cornerKind=CreateBank(nc)
 	d\order=CreateBank(nc*4)
 	CopyBank(sh\cornerHeight,0,d\cornerHeight,0,nc*4)
@@ -61,7 +65,7 @@ Function WorldDrainageBuild.TWorldDrainage(g.TWorldGraph,sh.TWorldShape)
 	Next
 	WorldDrainageFlood(d,g,sh)
 	WorldDrainageSteepest(d,g)
-	WorldDrainageFlow(d)
+	WorldDrainageFlow(d,vo)
 	d\genMicros=Microseconds()-start
 	Return d
 End Function
@@ -69,7 +73,7 @@ End Function
 Function WorldDrainageFree(d.TWorldDrainage)
 	If d=Null Then Return
 	FreeBank(d\cornerHeight):FreeBank(d\cornerLevel):FreeBank(d\cornerDown):FreeBank(d\cornerDownEdge)
-	FreeBank(d\cornerFlow):FreeBank(d\cornerKind):FreeBank(d\order)
+	FreeBank(d\cornerFlow):FreeBank(d\cornerWet):FreeBank(d\cornerKind):FreeBank(d\order)
 	Delete d
 End Function
 
@@ -221,18 +225,27 @@ End Function
 ;Every land and lake corner sends its own rain and all it receives down its link. Rain is 1 at the coast and up to 3
 ;high up (air rising over mountains rains out), until the climate stage gives real rainfall. Highest first, which is
 ;the flood order backwards: a corner's link always leads to a lower level, which the flood took earlier.
-Function WorldDrainageFlow(d.TWorldDrainage)
+Function WorldDrainageFlow(d.TWorldDrainage,vo.TWorldVolcanoes)
 	Local i,c,dn
-	Local f#
+	Local f#,rain#,w#,heat#
 	d\maxFlow#=0.0
 	For i=d\cornerCount-1 To 0 Step -1
 		c=PeekInt(d\order,i*4)
 		If PeekByte(d\cornerKind,c)<>WORLDGEN_DRAIN_SEA Then
-			f#=PeekFloat(d\cornerFlow,c*4)+1.0+2.0*WorldSmoothstep(WORLDGEN_SEA#,WORLDGEN_SEA#+0.2,PeekFloat(d\cornerHeight,c*4))
+			rain#=1.0+2.0*WorldSmoothstep(WORLDGEN_SEA#,WORLDGEN_SEA#+0.2,PeekFloat(d\cornerHeight,c*4))
+			heat#=0.0
+			If vo<>Null Then heat#=WorldGenMinF(PeekFloat(vo\cornerHeat,c*4)*4.0,1.0)
+			f#=PeekFloat(d\cornerFlow,c*4)+rain#
+			;Hot ground evaporates the rain on it and what runs over it
+			w#=(PeekFloat(d\cornerWet,c*4)+rain#)*(1.0-heat#)
 			PokeFloat(d\cornerFlow,c*4,f#)
+			PokeFloat(d\cornerWet,c*4,w#)
 			If f#>d\maxFlow# Then d\maxFlow#=f#
 			dn=PeekInt(d\cornerDown,c*4)
-			If dn>=0 Then PokeFloat(d\cornerFlow,dn*4,PeekFloat(d\cornerFlow,dn*4)+f#)
+			If dn>=0 Then
+				PokeFloat(d\cornerFlow,dn*4,PeekFloat(d\cornerFlow,dn*4)+f#)
+				PokeFloat(d\cornerWet,dn*4,PeekFloat(d\cornerWet,dn*4)+w#)
+			EndIf
 		EndIf
 	Next
 End Function
@@ -247,6 +260,7 @@ Function WorldDrainageHash:UInt(d.TWorldDrainage)
 		h=(h Xor UInt(PeekInt(d\cornerLevel,i*4)))*16777619u
 		h=(h Xor UInt(PeekInt(d\cornerDown,i*4)))*16777619u
 		h=(h Xor UInt(PeekInt(d\cornerFlow,i*4)))*16777619u
+		h=(h Xor UInt(PeekInt(d\cornerWet,i*4)))*16777619u
 		h=(h Xor UInt(PeekByte(d\cornerKind,i)))*16777619u
 	Next
 	Return h

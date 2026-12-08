@@ -44,6 +44,7 @@ Include "includes\server_main.bb"			;-server: the server process (headless from 
 Include "includes\worldgen.bb"				;World Generation (seeded layers, no graphics)
 Include "includes\worldgen_graph.bb"		;World Graph (voronoi polygons whose edges the generator follows)
 Include "includes\worldgen_shape.bb"		;World Shape (land, fault lines and heights on the graph)
+Include "includes\worldgen_volcanoes.bb"	;World Volcanoes (vents on the fault lines, cones, heat and lava)
 Include "includes\worldgen_drainage.bb"	;World Drainage (downhill links, lakes and water flow on the graph)
 Include "includes\worldgen_rivers.bb"		;World Rivers (rivers and lakes picked from the drainage)
 Include "includes\worldgen_main.bb"		;-worldgen: generates a world headless, writes its layers and ends here

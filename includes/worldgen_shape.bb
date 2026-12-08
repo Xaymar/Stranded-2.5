@@ -327,6 +327,13 @@ Function WorldShapeHeights(sh.TWorldShape,g.TWorldGraph)
 		EndIf
 		PokeFloat(sh\cornerHeight,c*4,h#)
 	Next
+	WorldShapeSiteHeights(sh,g)
+End Function
+
+;Site heights as the mean of their corners (again after a later stage changed corner heights)
+Function WorldShapeSiteHeights(sh.TWorldShape,g.TWorldGraph)
+	Local s,k,n
+	Local sum#
 	For s=0 To sh\siteCount-1
 		n=WorldGraphSiteSides(g,s)
 		sum#=0.0

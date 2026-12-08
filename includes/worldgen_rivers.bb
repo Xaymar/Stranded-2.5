@@ -17,6 +17,8 @@
 ; 5. Branches: every river corner counts the sources above it (1 at a head, the sum of the rivers joining at a
 ;    confluence). Width mostly follows that count, so a river steps up where another joins, and only grows a little
 ;    along the way from the rain of the land around it.
+; 6. Dry riverbeds: where the wet flow (rain not lost to a volcano's heat) is under half the flow, the river runs dry.
+;    A river rising at a volcano is a dry bed until enough water from elsewhere joins it.
 ;
 ;Per edge: flow (0: no river). Per corner: river (1 when a river passes or starts there), lake (1 when the river
 ;crosses a filled lake there). Lakes are kept on a river only: a filled dip no river reaches stays dry land for now.
@@ -36,6 +38,8 @@ Type TWorldRivers
 	Field cornerLake						;Bank of Bytes: 1 where a river crosses a filled lake
 	Field edgeFlow							;Bank of Floats: water a river carries along the edge (0: none)
 	Field edgeBranches						;Bank of Ints: sources above the edge (0: no river)
+	Field edgeDry							;Bank of Bytes: 1 where the river is a dry bed
+	Field dryEdges
 	Field mouths							;Bank of Ints: the mouths of the kept rivers, biggest first
 	Field rivers							;Kept rivers (= mouths)
 	Field riverEdges,riverLakes
@@ -55,6 +59,7 @@ Function WorldRiversBuild.TWorldRivers(g.TWorldGraph,sh.TWorldShape,d.TWorldDrai
 	rv\cornerLake=CreateBank(nc)
 	rv\edgeFlow=CreateBank(g\edgeCount*4)
 	rv\edgeBranches=CreateBank(g\edgeCount*4)
+	rv\edgeDry=CreateBank(g\edgeCount)
 	rv\mouths=CreateBank(16*4)
 
 	;1. Basins, lowest corners first: a corner's downhill corner always comes before it in the flood order
@@ -168,6 +173,16 @@ Function WorldRiversBuild.TWorldRivers(g.TWorldGraph,sh.TWorldShape,d.TWorldDrai
 		EndIf
 	Next
 	FreeBank(branches)
+	;6. Dry beds
+	For c=0 To nc-1
+		e=PeekInt(d\cornerDownEdge,c*4)
+		If e>=0 Then
+			If PeekFloat(rv\edgeFlow,e*4)>0.0 And PeekFloat(d\cornerWet,c*4)<PeekFloat(d\cornerFlow,c*4)*0.5 Then
+				PokeByte(rv\edgeDry,e,1)
+				rv\dryEdges=rv\dryEdges+1
+			EndIf
+		EndIf
+	Next
 	;The corner a river ends at is on it too (the mouth, which has no edge of its own)
 	For k=0 To rv\rivers-1
 		PokeByte(rv\cornerRiver,PeekInt(rv\mouths,k*4),1)
@@ -197,7 +212,7 @@ End Function
 Function WorldRiversFree(rv.TWorldRivers)
 	If rv=Null Then Return
 	FreeBank(rv\cornerBasin):FreeBank(rv\cornerRiver):FreeBank(rv\cornerLake)
-	FreeBank(rv\edgeFlow):FreeBank(rv\edgeBranches):FreeBank(rv\mouths)
+	FreeBank(rv\edgeFlow):FreeBank(rv\edgeBranches):FreeBank(rv\edgeDry):FreeBank(rv\mouths)
 	Delete rv
 End Function
 
@@ -246,6 +261,11 @@ Function WorldRiversEdgeBranches(rv.TWorldRivers,e)
 	Return PeekInt(rv\edgeBranches,e*4)
 End Function
 
+;1 where the river along edge e is a dry bed
+Function WorldRiversEdgeDry(rv.TWorldRivers,e)
+	Return PeekByte(rv\edgeDry,e)
+End Function
+
 Function WorldRiversCornerRiver(rv.TWorldRivers,c)
 	Return PeekByte(rv\cornerRiver,c)
 End Function
@@ -263,6 +283,7 @@ Function WorldRiversHash:UInt(rv.TWorldRivers)
 	For i=0 To rv\edgeCount-1
 		h=(h Xor UInt(PeekInt(rv\edgeFlow,i*4)))*16777619u
 		h=(h Xor UInt(PeekInt(rv\edgeBranches,i*4)))*16777619u
+		h=(h Xor UInt(PeekByte(rv\edgeDry,i)))*16777619u
 	Next
 	For i=0 To rv\cornerCount-1
 		h=(h Xor UInt(PeekByte(rv\cornerLake,i)))*16777619u
@@ -270,11 +291,13 @@ Function WorldRiversHash:UInt(rv.TWorldRivers)
 	Return h
 End Function
 
-;Draws the polygons by height, the fault lines dark red, the rivers blue (1 pixel per 3.2 m of width, at least 1) and
-;their lakes as blue discs. scale pixels per cell.
-Function WorldRiversDump(rv.TWorldRivers,sh.TWorldShape,g.TWorldGraph,path$,scale)
+;Draws the polygons by height (tinted red by volcanic heat), the fault lines dark red, the rivers blue (1 pixel per
+;3.2 m of width, at least 1; dry beds brown), their lakes as blue discs, and the volcanoes with their lava. scale pixels
+;per cell.
+Function WorldRiversDump(rv.TWorldRivers,sh.TWorldShape,vo.TWorldVolcanoes,g.TWorldGraph,path$,scale)
 	Local size=g\cells*scale
 	Local pixels=WorldShapeDumpBase(sh,g,scale)
+	If vo<>Null Then WorldVolcanoesDumpHeat(vo,g,pixels,scale)
 	WorldShapeDumpFaults(sh,g,pixels,scale)
 	Local depth=WorldGraphDumpDepth(g,scale)
 	Local e,c,px,pz,dx,dz,o,w
@@ -283,7 +306,11 @@ Function WorldRiversDump(rv.TWorldRivers,sh.TWorldShape,g.TWorldGraph,path$,scal
 		If PeekFloat(rv\edgeFlow,e*4)>0.0 Then
 			w=Int(WorldRiversEdgeWidth(rv,e)/metresPerPixel#)
 			If w<1 Then w=1
-			WorldGraphDumpEdge(g,pixels,scale,e,depth,w-1,40,90,220)
+			If PeekByte(rv\edgeDry,e)=1 Then
+				WorldGraphDumpEdge(g,pixels,scale,e,depth,w-1,150,110,60)
+			Else
+				WorldGraphDumpEdge(g,pixels,scale,e,depth,w-1,40,90,220)
+			EndIf
 		EndIf
 	Next
 	For c=0 To rv\cornerCount-1
@@ -300,6 +327,7 @@ Function WorldRiversDump(rv.TWorldRivers,sh.TWorldShape,g.TWorldGraph,path$,scal
 			Next
 		EndIf
 	Next
+	If vo<>Null Then WorldVolcanoesDump(vo,g,pixels,scale)
 	Local ok=WorldGenWriteBMP(path$,size,size,pixels)
 	FreeBank(pixels)
 	Return ok
