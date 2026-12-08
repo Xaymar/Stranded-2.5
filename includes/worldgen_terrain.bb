@@ -43,7 +43,8 @@ Const WORLDGEN_CRATER_RADIUS#=0.3			;Crater radius, in graph spacings (about 120
 Const WORLDGEN_CRATER_DEPTH#=80.0/WORLDGEN_HEIGHT_METRES#	;Crater depth below the rim
 Const WORLDGEN_LAVA_POOL_DEPTH#=25.0		;Lava in an active crater stands this many metres above the crater floor
 Const WORLDGEN_LAVA_POOL_FREEBOARD#=8.0	;The crater rim stands at least this many metres above the lava all the way round
-Const WORLDGEN_LAVA_RIM_REACH#=3.0		;How far out the rim may be built up, in crater radii
+Const WORLDGEN_LAVA_RIM_REACH#=2.0		;How far out the rim may be built up, in crater radii
+Const WORLDGEN_LAVA_RIM_SLOPE#=1.0		;and how steeply it falls away outside, per metre (45 degrees)
 
 Const WORLDGEN_RIVER_MIN_HALF#=0.8			;Least half width of a carved channel, in cells
 Const WORLDGEN_RIVER_BANK#=2.5				;Width of the banks beside a channel, in cells
@@ -604,7 +605,7 @@ Function WorldTerrainLavaPools(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,vo.TWo
 	Local points=wg\points
 	Local radius#=WORLDGEN_CRATER_RADIUS#*Float(g\spacing)
 	Local reach#=radius#*WORLDGEN_LAVA_RIM_REACH#
-	Local fall#=radius#*WORLDGEN_CELL_METRES#*WORLDGEN_SHAPE_COAST_SLOPE#/WORLDGEN_HEIGHT_METRES#
+	Local fall#=radius#*WORLDGEN_CELL_METRES#*WORLDGEN_LAVA_RIM_SLOPE#/WORLDGEN_HEIGHT_METRES#
 	Local i,v,x,z,x0,x1,z0,z1
 	Local cx#,cz#,d#,h#,bottom#,level#,lip#,need#
 	For i=0 To vo\count-1
