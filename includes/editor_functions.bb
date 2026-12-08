@@ -223,12 +223,7 @@ Function EditorGenmap(ctexsize=128)
 	;### Generate the Island (worldgen.bb)
 	BmpfLoadscreen("Generating Terrain")
 	;Landscape type of the menus = preset of the generator; a new seed every time
-	Local b.TWorldBuild=WorldBuildCreate(0,size,inOpt(4))
-	WorldGenApplyTerrain(b\wg,terrain)
-	TerrainMeshUpdate(terrainMesh)
-	mapSeed=b\wg\seed
-	ConAdd("World seed "+b\wg\seed+" ("+size+" cells, preset "+inOpt(4)+", "+(b\genMicros/1000)+" ms)")
-	WorldBuildFree(b)
+	MapWorldGenerate(0,size,inOpt(4))
 End Function
 
 ;############################################ Generate Color Map

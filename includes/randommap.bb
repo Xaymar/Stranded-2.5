@@ -360,8 +360,8 @@ Function Randommapcreate()
 	ParseSelEvent("start")
 	ParseSelEvent("load")
 	
-	;The server of the session loads the same world: the random numbers of the game made it, so it goes to the server
-	;as a save in the cache folder (server_process.bb), until the server generates worlds itself
+	;The server of the session loads the same world as a save in the cache folder (server_process.bb): the terrain
+	;comes from the seed in it, but the things on the island were placed with the random numbers of the game
 	Local worldFile$=userFolders\cache$+"randommap.sav"
 	If SaveMap(worldFile$,"sav","") Then
 		sessionWorldFile$=worldFile$

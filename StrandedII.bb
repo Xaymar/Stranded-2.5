@@ -117,6 +117,7 @@ Include "includes\e_environment.bb"			;Engine Environment
 Include "includes\water_reflection.bb"		;Water Reflection
 Include "includes\e_save_map.bb"			;Map Save
 Include "includes\e_load_map.bb"			;Map Load
+Include "includes\map_world.bb"			;Map World (a generated map saved as its seed and changes)
 
 Include "includes\gui.bb"					;GUI
 Include "includes\gui_tb.bb"				;GUI Textbox

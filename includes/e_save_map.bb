@@ -17,6 +17,9 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	
 	;### Headers
 	
+	;A generated map keeps its seed instead of its heights, unless its terrain was changed too much (map_world.bb)
+	Local keepSeed=MapWorldSavesSeed()
+	
 	;Main Header
 	BmpfLoadscreen(s$(10),10)
 	WriteLine(stream,"### Stranded II Mapfile "+Char(169)+"by Unreal Software 2004-2007")
@@ -43,7 +46,11 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 		WriteLine(stream,"")
 	EndIf
 	
-	WriteLine(stream,"")
+	If keepSeed Then
+		WriteLine(stream,MapWorldHeader$())		;World generator, seed, size and preset
+	Else
+		WriteLine(stream,"")
+	EndIf
 	WriteLine(stream,"")
 	WriteLine(stream,"")
 	WriteLine(stream,"")
@@ -114,12 +121,16 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	
 	;Heightmap
 	BmpfLoadscreen(s$(12),30)
-	WriteInt(stream,terSize)							;Terrain Size
-	For x=0 To terSize
-		For y=0 To terSize
-			WriteFloat(stream,TerrainFieldGet(terrain,x,y))	;Height
+	If keepSeed Then
+		MapWorldWriteHeights(stream)						;Size and the changed points only
+	Else
+		WriteInt(stream,terSize)							;Terrain Size
+		For x=0 To terSize
+			For y=0 To terSize
+				WriteFloat(stream,TerrainFieldGet(terrain,x,y))	;Height
+			Next
 		Next
-	Next
+	EndIf
 	
 	;Grassmap
 	BmpfLoadscreen(s$(13),35)
