@@ -15,7 +15,8 @@
 ;        graph=<8 hex digits> sites=<n> corners=<n> edges=<n> slivers=<n> shape=<8 hex digits> faults=<n> drainage=<8 hex digits>
 ;        lakes=<n> rivers=<8 hex digits> riverCount=<n> riverEdges=<n> dryEdges=<n> volcanoes=<8 hex digits>
 ;        volcanoCount=<n> lavaEdges=<n> climate=<8 hex digits> ponds=<n> lagoons=<n> springs=<n>
-;        riverPoints=<n> lakePoints=<n> raisedPoints=<n> terrainMs=<time> ms=<time> dir=<folder>
+;        riverPoints=<n> lakePoints=<n> raisedPoints=<n> ms=<time> terrainMs=<time> dir=<folder>
+;Everything from ms= on is timing or paths, which differ between runs.
 ;and, before it, a line "worldgen error: ..." when the polygon graph came out broken.
 
 Function WorldGenMain(seed,cells,preset,cacheFolder$)
@@ -57,7 +58,7 @@ Function WorldGenMain(seed,cells,preset,cacheFolder$)
 	WorldClimateDump(cl,sh,rv,vo,g,name$+"temperature.bmp",2,0)
 	WorldClimateDump(cl,sh,rv,vo,g,name$+"wetness.bmp",2,1)
 
-	WriteLine out,"worldgen version="+WORLDGEN_VERSION+" seed="+wg\seed+" size="+cells+" preset="+preset+" height="+Hex(Int(WorldGenLayerHash(wg\height)))+" water="+Hex(Int(WorldGenLayerHash(wg\water)))+" graph="+Hex(Int(WorldGraphHash(g)))+" sites="+g\siteCount+" corners="+g\cornerCount+" edges="+g\edgeCount+" slivers="+g\slivers+" shape="+Hex(Int(WorldShapeHash(sh)))+" faults="+sh\faults+" drainage="+Hex(Int(WorldDrainageHash(dr)))+" lakes="+dr\lakeCorners+" rivers="+Hex(Int(WorldRiversHash(rv)))+" riverCount="+rv\rivers+" riverEdges="+rv\riverEdges+" dryEdges="+rv\dryEdges+" volcanoes="+Hex(Int(WorldVolcanoesHash(vo)))+" volcanoCount="+vo\count+" lavaEdges="+vo\lavaEdges+" climate="+Hex(Int(WorldClimateHash(cl)))+" ponds="+cl\ponds+" lagoons="+cl\lagoons+" springs="+cl\springs+" riverPoints="+tr\riverPoints+" lakePoints="+tr\lakePoints+" raisedPoints="+tr\raisedPoints+" terrainMs="+(tr\genMicros/1000)+" ms="+(b\genMicros/1000)+" dir="+folder$
+	WriteLine out,"worldgen version="+WORLDGEN_VERSION+" seed="+wg\seed+" size="+cells+" preset="+preset+" height="+Hex(Int(WorldGenLayerHash(wg\height)))+" water="+Hex(Int(WorldGenLayerHash(wg\water)))+" graph="+Hex(Int(WorldGraphHash(g)))+" sites="+g\siteCount+" corners="+g\cornerCount+" edges="+g\edgeCount+" slivers="+g\slivers+" shape="+Hex(Int(WorldShapeHash(sh)))+" faults="+sh\faults+" drainage="+Hex(Int(WorldDrainageHash(dr)))+" lakes="+dr\lakeCorners+" rivers="+Hex(Int(WorldRiversHash(rv)))+" riverCount="+rv\rivers+" riverEdges="+rv\riverEdges+" dryEdges="+rv\dryEdges+" volcanoes="+Hex(Int(WorldVolcanoesHash(vo)))+" volcanoCount="+vo\count+" lavaEdges="+vo\lavaEdges+" climate="+Hex(Int(WorldClimateHash(cl)))+" ponds="+cl\ponds+" lagoons="+cl\lagoons+" springs="+cl\springs+" riverPoints="+tr\riverPoints+" lakePoints="+tr\lakePoints+" raisedPoints="+tr\raisedPoints+" ms="+(b\genMicros/1000)+" terrainMs="+(tr\genMicros/1000)+" dir="+folder$
 	WorldBuildFree(b)
 	CloseFile(out)
 	End
