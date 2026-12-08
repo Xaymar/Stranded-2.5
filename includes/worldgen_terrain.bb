@@ -8,7 +8,7 @@
 ;hundred polygons; this is where the land gets its detail at metre scale.
 ;
 ; 1. Base: every point takes its height from the polygon it lies in, split into triangles from the site to each side
-;    (site height in the middle, corner heights at the corners). Neighbouring polygons share the corners, so the land
+;    (site height in the middle, corner heights at the corners; WorldTerrainLocate, which later stages use too). Neighbouring polygons share the corners, so the land
 ;    has no steps. The lookup position is bent a little by noise, so polygon sides don't show as straight lines.
 ; 2. Smoothing: a blur over a few cells rounds off the creases of the triangles.
 ; 3. Detail: rolling hills everywhere on land, ridged noise on high ground (ranges, cones), a little noise on the
@@ -96,18 +96,26 @@ End Function
 
 ;############################################ 1. Base
 
-;Height of the graph at a point (in cells): the triangle of the polygon that holds it, from the site to one side
-Function WorldTerrainGraphHeight#(g.TWorldGraph,sh.TWorldShape,x#,z#)
+;Where a point lies in the graph: the site of the polygon that holds it and the two corners of the triangle from the
+;site to one of its sides, with the weight of each (barycentric, none below 0, adding up to sum)
+Type TWorldLocate
+	Field site,cornerA,cornerB
+	Field ws#,wa#,wb#,sum#
+End Type
+
+;Finds the triangle of the polygon that holds a point (in cells) and writes it into loc
+Function WorldTerrainLocate(loc.TWorldLocate,g.TWorldGraph,x#,z#)
 	Local s=WorldGraphSiteAt(g,x#,z#)
 	Local n=WorldGraphSiteSides(g,s)
 	Local sx#=PeekFloat(g\siteX,s*4)
 	Local sz#=PeekFloat(g\siteZ,s*4)
-	Local sh0#=PeekFloat(sh\siteHeight,s*4)
-	If n<3 Then Return sh0#
+	loc\site=s
+	loc\cornerA=-1:loc\cornerB=-1
+	loc\ws#=1.0:loc\wa#=0.0:loc\wb#=0.0:loc\sum#=1.0
+	If n<3 Then Return
 	Local k,ca,cb
 	Local ax#,az#,bx#,bz#,area#,wa#,wb#,ws#,worst#
 	Local best#=-1000000.0
-	Local result#=sh0#
 	For k=0 To n-1
 		ca=WorldGraphSiteCorner(g,s,k)
 		cb=WorldGraphSiteCorner(g,s,(k+1) Mod n)
@@ -127,12 +135,18 @@ Function WorldTerrainGraphHeight#(g.TWorldGraph,sh.TWorldShape,x#,z#)
 				If wa#<0.0 Then wa#=0.0
 				If wb#<0.0 Then wb#=0.0
 				If ws#<0.0 Then ws#=0.0
-				result#=(sh0#*ws#+PeekFloat(sh\cornerHeight,ca*4)*wa#+PeekFloat(sh\cornerHeight,cb*4)*wb#)/(ws#+wa#+wb#)
-				If worst#>=0.0 Then Return result#
+				loc\cornerA=ca:loc\cornerB=cb
+				loc\ws#=ws#:loc\wa#=wa#:loc\wb#=wb#:loc\sum#=ws#+wa#+wb#
+				If worst#>=0.0 Then Return
 			EndIf
 		EndIf
 	Next
-	Return result#
+End Function
+
+;A value of the graph at a located point: siteBank and cornerBank hold a Float per site and per corner
+Function WorldTerrainLocated#(loc.TWorldLocate,siteBank,cornerBank)
+	If loc\cornerA<0 Then Return PeekFloat(siteBank,loc\site*4)
+	Return (PeekFloat(siteBank,loc\site*4)*loc\ws#+PeekFloat(cornerBank,loc\cornerA*4)*loc\wa#+PeekFloat(cornerBank,loc\cornerB*4)*loc\wb#)/loc\sum#
 End Function
 
 Function WorldTerrainBase(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,sh.TWorldShape)
@@ -140,6 +154,7 @@ Function WorldTerrainBase(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,sh.TWorldSh
 	Local cells#=Float(wg\cells)
 	Local warp#=WORLDGEN_TERRAIN_WARP#*Float(g\spacing)*2.0
 	Local fWarp#=1.0/(Float(g\spacing)*0.6)
+	Local loc.TWorldLocate=New TWorldLocate
 	Local x,z
 	Local px#,pz#
 	For z=0 To points-1
@@ -150,9 +165,11 @@ Function WorldTerrainBase(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,sh.TWorldSh
 			If pz#<0.0 Then pz#=0.0
 			If px#>cells# Then px#=cells#
 			If pz#>cells# Then pz#=cells#
-			WorldGenSet(wg\height,points,x,z,WorldTerrainGraphHeight(g,sh,px#,pz#))
+			WorldTerrainLocate(loc,g,px#,pz#)
+			WorldGenSet(wg\height,points,x,z,WorldTerrainLocated(loc,sh\siteHeight,sh\cornerHeight))
 		Next
 	Next
+	Delete loc
 End Function
 
 ;############################################ 2. Smoothing
