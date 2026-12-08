@@ -55,6 +55,8 @@ Type TWorldTerrain
 	Field seed
 	Field seedWarpX,seedWarpZ,seedHills,seedRidges,seedSea
 	Field riverPoints						;Points of the layer under river water
+Const WORLDGEN_RIVER_VALLEY#=0.6			;Where a river cuts through higher ground, the valley sides rise at most this much per metre
+Const WORLDGEN_RIVER_VALLEY_MAX#=48.0		;Widest a valley side may reach out from the channel, in cells
 	Field lakePoints						;Points of the layer under lake or pond water
 	Field raisedPoints						;Points raised to hold water in (lake lips) or out (dips below the sea)
 	Field lavaPoints						;Points of the layer under the lava pools of active craters
@@ -365,10 +367,15 @@ Function WorldTerrainRivers(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,dr.TWorld
 End Function
 
 ;Carves one segment of a river, a to b with water levels la to lb: a channel of half width half (cells), depth deep
-;below the water, and banks that fall off to the water over WORLDGEN_RIVER_BANK cells
+;below the water, and banks that fall off to the water over WORLDGEN_RIVER_BANK cells. Where the ground stands high
+;above the water the banks become valley sides of at most WORLDGEN_RIVER_VALLEY rise per metre, so a river cuts a V
+;shaped valley through a ridge instead of a slot with walls.
 Function WorldTerrainCarve(t.TWorldTerrain,wg.TWorldGen,ax#,az#,la#,bx#,bz#,lb#,half#,deep#,dry)
 	Local points=wg\points
-	Local reach#=half#+WORLDGEN_RIVER_BANK#
+	Local side#=WORLDGEN_CELL_METRES#*WORLDGEN_RIVER_VALLEY#/WORLDGEN_HEIGHT_METRES#
+	Local cut#=WorldGenMaxF(WorldGenSample(wg\height,points,ax#,az#)-la#,WorldGenSample(wg\height,points,bx#,bz#)-lb#)
+	cut#=WorldGenMaxF(cut#,WorldGenSample(wg\height,points,(ax#+bx#)*0.5,(az#+bz#)*0.5)-(la#+lb#)*0.5)
+	Local reach#=half#+WorldGenMinF(WorldGenMaxF(WORLDGEN_RIVER_BANK#,cut#/side#+2.0),WORLDGEN_RIVER_VALLEY_MAX#)
 	Local x0=WorldTerrainClampI(Int(Floor(WorldGenMinF(ax#,bx#)-reach#)),points-1)
 	Local x1=WorldTerrainClampI(Int(Ceil(WorldGenMaxF(ax#,bx#)+reach#)),points-1)
 	Local z0=WorldTerrainClampI(Int(Floor(WorldGenMinF(az#,bz#)-reach#)),points-1)
@@ -398,7 +405,8 @@ Function WorldTerrainCarve(t.TWorldTerrain,wg.TWorldGen,ax#,az#,la#,bx#,bz#,lb#,
 				Else
 					;Bank: from just above the water up to the land around it
 					bank#=lv#+0.3/WORLDGEN_HEIGHT_METRES#
-					target#=bank#+(h#-bank#)*WorldSmoothstep(half#,reach#,d#)
+					target#=bank#+(h#-bank#)*WorldSmoothstep(half#,half#+WORLDGEN_RIVER_BANK#,d#)
+					target#=WorldGenMinF(target#,bank#+(d#-half#)*side#)
 				EndIf
 				If target#<h# Then WorldGenSet(wg\height,points,x,z,target#)
 			EndIf
