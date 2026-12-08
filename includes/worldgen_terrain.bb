@@ -41,6 +41,13 @@ Const WORLDGEN_TERRAIN_BEACH#=3.84/WORLDGEN_HEIGHT_METRES#	;Above the sea by thi
 
 Const WORLDGEN_CRATER_RADIUS#=0.3			;Crater radius, in graph spacings (about 120 m on 64-cell polygons)
 Const WORLDGEN_CRATER_DEPTH#=80.0/WORLDGEN_HEIGHT_METRES#	;Crater depth below the rim
+Const WORLDGEN_LAVA_CHANNEL_HALF#=1.2		;Half width of a glowing lava channel, in cells (about 15 m wide)
+Const WORLDGEN_LAVA_CHANNEL_SINK#=1.5		;Its lava stands this many metres below the ground line it follows
+Const WORLDGEN_LAVA_LEVEE#=3.5				;The levees on both sides stand this many metres above the lava
+Const WORLDGEN_LAVA_LEVEE_WIDTH#=2.5			;and fall away over this many cells
+Const WORLDGEN_LAVA_TONGUE_HALF#=5.0			;Half width of a cooled flow, in cells (about 65 m wide)
+Const WORLDGEN_LAVA_TONGUE_THICK#=5.0		;A cooled flow stands this many metres above the ground it ran over
+Const WORLDGEN_LAVA_TONGUE_ROUGH#=1.5		;Most its blocky top goes up or down, in metres
 Const WORLDGEN_LAVA_POOL_DEPTH#=25.0		;Lava in an active crater stands this many metres above the crater floor
 Const WORLDGEN_LAVA_POOL_FREEBOARD#=8.0	;The crater rim stands at least this many metres above the lava all the way round
 Const WORLDGEN_LAVA_RIM_REACH#=2.0		;How far out the rim may be built up, in crater radii
@@ -48,19 +55,20 @@ Const WORLDGEN_LAVA_RIM_SLOPE#=1.0		;and how steeply it falls away outside, per 
 
 Const WORLDGEN_RIVER_MIN_HALF#=0.8			;Least half width of a carved channel, in cells
 Const WORLDGEN_RIVER_BANK#=2.5				;Width of the banks beside a channel, in cells
+Const WORLDGEN_RIVER_VALLEY#=0.6			;Where a river cuts through higher ground, the valley sides rise at most this much per metre
+Const WORLDGEN_RIVER_VALLEY_MAX#=48.0		;Widest a valley side may reach out from the channel, in cells
 Const WORLDGEN_LAKE_REACH#=1.2				;How far a lake fills from its corner, in graph spacings
 Const WORLDGEN_LAKE_BOWL#=0.35				;Radius of the bowl dug under a lake corner, in graph spacings (0.55..1.45 of it)
 Const WORLDGEN_LAKE_DEPTH#=4.0				;Depth of that bowl in metres
 
 Type TWorldTerrain
 	Field seed
-	Field seedWarpX,seedWarpZ,seedHills,seedRidges,seedSea
+	Field seedWarpX,seedWarpZ,seedHills,seedRidges,seedSea,seedLava
 	Field riverPoints						;Points of the layer under river water
-Const WORLDGEN_RIVER_VALLEY#=0.6			;Where a river cuts through higher ground, the valley sides rise at most this much per metre
-Const WORLDGEN_RIVER_VALLEY_MAX#=48.0		;Widest a valley side may reach out from the channel, in cells
 	Field lakePoints						;Points of the layer under lake or pond water
 	Field raisedPoints						;Points raised to hold water in (lake lips) or out (dips below the sea)
 	Field lavaPoints						;Points of the layer under the lava pools of active craters
+	Field flowPoints						;Points of the layer under glowing lava channels
 	Field genMicros:ULong
 End Type
 
@@ -77,6 +85,7 @@ Function WorldTerrainBuild.TWorldTerrain(wg.TWorldGen,g.TWorldGraph,sh.TWorldSha
 	t\seedHills=SampleRandom%(rng,1,2147483647)
 	t\seedRidges=SampleRandom%(rng,1,2147483647)
 	t\seedSea=SampleRandom%(rng,1,2147483647)
+	t\seedLava=SampleRandom%(rng,1,2147483647)
 	FreeRandom(rng)
 
 	WorldTerrainBase(t,wg,g,sh)
@@ -86,6 +95,7 @@ Function WorldTerrainBuild.TWorldTerrain(wg.TWorldGen,g.TWorldGraph,sh.TWorldSha
 	WorldTerrainCraters(t,wg,g,vo)
 	WorldGenThermalErosion(wg,4,4.48/WORLDGEN_HEIGHT_METRES#,0.25)
 	WorldTerrainRivers(t,wg,g,dr,rv)
+	WorldTerrainLavaFlows(t,wg,g,dr,vo)
 	WorldTerrainLakes(t,wg,g,dr,rv,cl)
 	WorldTerrainSea(t,wg)
 	WorldTerrainLavaPools(t,wg,g,vo)
@@ -414,6 +424,133 @@ Function WorldTerrainCarve(t.TWorldTerrain,wg.TWorldGen,ax#,az#,la#,bx#,bz#,lb#,
 		Next
 	Next
 End Function
+
+;############################################ 6b. Lava flows
+
+;Gives every lava edge of the volcano stage its shape in the ground, downhill from the end the drainage puts higher: a
+;glowing flow runs in a channel between raised levees with lava in it (lava layer), a cooled one is a raised tongue
+;of rough rock lying on the ground it once ran over.
+Function WorldTerrainLavaFlows(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,dr.TWorldDrainage,vo.TWorldVolcanoes)
+	If vo=Null Then Return
+	Local points=wg\points
+	Local e,kind,a,b,n,k,depth,forward,vent,i,start
+	Local ax#,az#,bx#,bz#,len#,line#,ground#,vx#,vz#,px#,pz#
+	Local crater#=WORLDGEN_CRATER_RADIUS#*Float(g\spacing)*1.2
+	For e=0 To g\edgeCount-1
+		kind=WorldVolcanoesEdgeLava(vo,e)
+		If kind<>WORLDGEN_LAVA_NONE Then
+			a=PeekInt(g\edgeCornerA,e*4)
+			b=PeekInt(g\edgeCornerB,e*4)
+			forward=(PeekFloat(dr\cornerLevel,a*4)>=PeekFloat(dr\cornerLevel,b*4))
+			ax#=PeekFloat(g\cornerX,a*4):az#=PeekFloat(g\cornerZ,a*4)
+			bx#=PeekFloat(g\cornerX,b*4):bz#=PeekFloat(g\cornerZ,b*4)
+			len#=Sqr((bx#-ax#)*(bx#-ax#)+(bz#-az#)*(bz#-az#))
+			depth=1
+			While depth<7 And Float(1 Shl depth)<len#
+				depth=depth+1
+			Wend
+			n=WorldGraphEdgePath(g,e,depth,0.7)
+			Local path=CreateBank(n*12)
+			For k=0 To n-1
+				If forward Then
+					PokeFloat(path,k*12,WorldGraphPathX(g,k))
+					PokeFloat(path,k*12+4,WorldGraphPathZ(g,k))
+				Else
+					PokeFloat(path,k*12,WorldGraphPathX(g,n-1-k))
+					PokeFloat(path,k*12+4,WorldGraphPathZ(g,n-1-k))
+				EndIf
+			Next
+			;A flow leaving a vent starts outside its crater: the crater floor is far below the flanks it runs down
+			start=0
+			vent=-1
+			If forward Then vent=a Else vent=b
+			For i=0 To vo\count-1
+				If vo\corner[i]=vent Then
+					vx#=PeekFloat(g\cornerX,vent*4):vz#=PeekFloat(g\cornerZ,vent*4)
+					For k=0 To n-1
+						px#=PeekFloat(path,k*12)-vx#:pz#=PeekFloat(path,k*12+4)-vz#
+						If px#*px#+pz#*pz#<crater#*crater# Then start=k+1
+					Next
+				EndIf
+			Next
+			;Ground line under the flow: lava runs down, so it never rises along the edge
+			line#=1.0
+			For k=start To n-1
+				ground#=WorldGenSample(wg\height,points,PeekFloat(path,k*12),PeekFloat(path,k*12+4))
+				line#=WorldGenMinF(line#,ground#)
+				PokeFloat(path,k*12+8,line#)
+			Next
+			For k=start To n-2
+				WorldTerrainLavaSegment(t,wg,PeekFloat(path,k*12),PeekFloat(path,k*12+4),PeekFloat(path,k*12+8),PeekFloat(path,k*12+12),PeekFloat(path,k*12+16),PeekFloat(path,k*12+20),kind)
+			Next
+			FreeBank(path)
+		EndIf
+	Next
+	t\flowPoints=0
+	Local x,z
+	For z=0 To points-1
+		For x=0 To points-1
+			If WorldGenGet(wg\lava,points,x,z)>WorldGenGet(wg\height,points,x,z) Then t\flowPoints=t\flowPoints+1
+		Next
+	Next
+End Function
+
+;One segment of a lava flow, a to b over the ground line la to lb
+Function WorldTerrainLavaSegment(t.TWorldTerrain,wg.TWorldGen,ax#,az#,la#,bx#,bz#,lb#,kind)
+	Local points=wg\points
+	Local m#=1.0/WORLDGEN_HEIGHT_METRES#
+	Local half#,reach#
+	If kind=WORLDGEN_LAVA_ACTIVE Then
+		half#=WORLDGEN_LAVA_CHANNEL_HALF#
+		reach#=half#+WORLDGEN_LAVA_LEVEE_WIDTH#
+	Else
+		half#=WORLDGEN_LAVA_TONGUE_HALF#
+		reach#=half#+1.5
+	EndIf
+	Local x0=WorldTerrainClampI(Int(Floor(WorldGenMinF(ax#,bx#)-reach#)),points-1)
+	Local x1=WorldTerrainClampI(Int(Ceil(WorldGenMaxF(ax#,bx#)+reach#)),points-1)
+	Local z0=WorldTerrainClampI(Int(Floor(WorldGenMinF(az#,bz#)-reach#)),points-1)
+	Local z1=WorldTerrainClampI(Int(Ceil(WorldGenMaxF(az#,bz#)+reach#)),points-1)
+	Local dx#=bx#-ax#
+	Local dz#=bz#-az#
+	Local len2#=dx#*dx#+dz#*dz#
+	Local x,z
+	Local u#,px#,pz#,d#,line#,lv#,h#,q#,shape#,rough#
+	For z=z0 To z1
+		For x=x0 To x1
+			u#=0.0
+			If len2#>0.0 Then u#=((Float(x)-ax#)*dx#+(Float(z)-az#)*dz#)/len2#
+			If u#<0.0 Then u#=0.0
+			If u#>1.0 Then u#=1.0
+			px#=ax#+dx#*u#-Float(x)
+			pz#=az#+dz#*u#-Float(z)
+			d#=Sqr(px#*px#+pz#*pz#)
+			If d#<reach# Then
+				line#=la#+(lb#-la#)*u#
+				h#=WorldGenGet(wg\height,points,x,z)
+				If kind=WORLDGEN_LAVA_ACTIVE Then
+					lv#=line#-WORLDGEN_LAVA_CHANNEL_SINK#*m#
+					If d#<half# Then
+						;Channel: lava on a round floor up to a metre below it
+						q#=d#/half#
+						WorldGenSet(wg\height,points,x,z,WorldGenMinF(h#,lv#-(1.0-q#*q#)*m#))
+						If WorldGenGet(wg\lava,points,x,z)<lv# Then WorldGenSet(wg\lava,points,x,z,lv#)
+					Else
+						;Levee: highest right at the channel, falling away outside
+						q#=(d#-half#)/WORLDGEN_LAVA_LEVEE_WIDTH#
+						WorldGenSet(wg\height,points,x,z,WorldGenMaxF(h#,lv#+WORLDGEN_LAVA_LEVEE#*m#*(1.0-q#)*(1.0-q#)))
+					EndIf
+				Else
+					;Tongue: flat-topped with blocky noise, steep edges
+					shape#=1.0-WorldSmoothstep(half#-1.0,reach#,d#)
+					rough#=(WorldFbm(Float(x)/5.0,Float(z)/5.0,t\seedLava,2)-0.5)*2.0*WORLDGEN_LAVA_TONGUE_ROUGH#
+					If shape#>0.0 Then WorldGenSet(wg\height,points,x,z,WorldGenMaxF(h#,line#+(WORLDGEN_LAVA_TONGUE_THICK#+rough#)*shape#*m#))
+				EndIf
+			EndIf
+		Next
+	Next
+End Function
+
 
 ;############################################ 7. Lakes and ponds
 
