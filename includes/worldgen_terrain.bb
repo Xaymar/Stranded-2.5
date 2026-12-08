@@ -33,17 +33,14 @@
 
 Const WORLDGEN_STAGE_TERRAIN=6
 
-Const WORLDGEN_CELL_METRES#=6.4				;Size of one terrain cell (64 units, 10 units a metre)
-Const WORLDGEN_HEIGHT_METRES#=320.0			;Terrain height 0..1 in metres (3200 units)
-
 Const WORLDGEN_TERRAIN_WARP#=0.12			;Most the base lookup is bent, in graph spacings
 Const WORLDGEN_TERRAIN_BLUR#=0.06			;Radius of the smoothing, in graph spacings (box blur, two passes)
-Const WORLDGEN_TERRAIN_HILLS#=0.012			;Height of the rolling hills on land (about 4 m)
-Const WORLDGEN_TERRAIN_RIDGES#=0.06			;Height of the ridges on high ground (about 19 m)
-Const WORLDGEN_TERRAIN_BEACH#=0.012			;Above the sea by this, detail fades in (beaches stay flat below it)
+Const WORLDGEN_TERRAIN_HILLS#=3.84/WORLDGEN_HEIGHT_METRES#	;Height of the rolling hills on land
+Const WORLDGEN_TERRAIN_RIDGES#=19.2/WORLDGEN_HEIGHT_METRES#	;Height of the ridges on high ground
+Const WORLDGEN_TERRAIN_BEACH#=3.84/WORLDGEN_HEIGHT_METRES#	;Above the sea by this, detail fades in (beaches stay flat below it)
 
 Const WORLDGEN_CRATER_RADIUS#=0.14			;Crater radius, in graph spacings (about 60 m on 64-cell polygons)
-Const WORLDGEN_CRATER_DEPTH#=0.05			;Crater depth below the rim (about 16 m)
+Const WORLDGEN_CRATER_DEPTH#=16.0/WORLDGEN_HEIGHT_METRES#	;Crater depth below the rim
 
 Const WORLDGEN_RIVER_MIN_HALF#=0.8			;Least half width of a carved channel, in cells
 Const WORLDGEN_RIVER_BANK#=2.5				;Width of the banks beside a channel, in cells
@@ -80,7 +77,7 @@ Function WorldTerrainBuild.TWorldTerrain(wg.TWorldGen,g.TWorldGraph,sh.TWorldSha
 	WorldTerrainBlur(wg,wg\height,Int(WORLDGEN_TERRAIN_BLUR#*Float(g\spacing)+0.5))
 	WorldTerrainDetail(t,wg,g)
 	WorldTerrainCraters(t,wg,g,vo)
-	WorldGenThermalErosion(wg,4,0.014,0.25)
+	WorldGenThermalErosion(wg,4,4.48/WORLDGEN_HEIGHT_METRES#,0.25)
 	WorldTerrainRivers(t,wg,g,dr,rv)
 	WorldTerrainLakes(t,wg,g,dr,rv,cl)
 	WorldTerrainSea(t,wg)
@@ -233,8 +230,8 @@ Function WorldTerrainDetail(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph)
 			h#=WorldGenGet(wg\height,points,x,z)
 			above#=h#-WORLDGEN_SEA#
 			If above#>0.0 Then
-				land#=WorldSmoothstep(0.003,WORLDGEN_TERRAIN_BEACH#,above#)
-				high#=WorldSmoothstep(0.05,0.2,above#)
+				land#=WorldSmoothstep(0.96/WORLDGEN_HEIGHT_METRES#,WORLDGEN_TERRAIN_BEACH#,above#)
+				high#=WorldSmoothstep(16.0/WORLDGEN_HEIGHT_METRES#,64.0/WORLDGEN_HEIGHT_METRES#,above#)
 				hills#=(WorldFbm(Float(x)*fHills#,Float(z)*fHills#,t\seedHills,5)-0.5)*2.0*WORLDGEN_TERRAIN_HILLS#
 				;Hills only rise near the coast: a dip there would run below the sea
 				If hills#<0.0 Then hills#=hills#*WorldSmoothstep(WORLDGEN_TERRAIN_BEACH#,WORLDGEN_TERRAIN_BEACH#*3.0,above#)
@@ -242,7 +239,7 @@ Function WorldTerrainDetail(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph)
 				h#=h#+hills#*land#+ridges#*high#
 			Else
 				;Sea floor: small swells, none right at the coast
-				h#=h#+(WorldFbm(Float(x)*fSea#,Float(z)*fSea#,t\seedSea,3)-0.5)*0.02*WorldSmoothstep(0.0,0.02,-above#)
+				h#=h#+(WorldFbm(Float(x)*fSea#,Float(z)*fSea#,t\seedSea,3)-0.5)*6.4/WORLDGEN_HEIGHT_METRES#*WorldSmoothstep(0.0,6.4/WORLDGEN_HEIGHT_METRES#,-above#)
 			EndIf
 			If h#<0.0 Then h#=0.0
 			If h#>1.0 Then h#=1.0

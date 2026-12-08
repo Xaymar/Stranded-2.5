@@ -35,6 +35,8 @@ Const WORLDGEN_PRESET_SNOW=4
 Const WORLDGEN_PRESET_SWAMP=5
 
 Const WORLDGEN_SEA#=0.5						;Sea level as terrain height
+Const WORLDGEN_CELL_METRES#=Float(WORLD_SIZE)/10.0		;Size of one terrain cell in metres (10 units a metre)
+Const WORLDGEN_HEIGHT_METRES#=Float(WORLD_HEIGHT)/10.0	;Terrain height 0..1 in metres: heights below are given in metres over this
 Const WORLDGEN_RNG_ENGINE=1					;BB_RANDOM_PCG32 of <random.bb>
 
 Type TWorldGen

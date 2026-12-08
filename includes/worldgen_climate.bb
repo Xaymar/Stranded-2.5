@@ -36,7 +36,7 @@ Const WORLDGEN_POND_NONE=0
 Const WORLDGEN_POND_POND=1					;Rain-fed water in a dip inland
 Const WORLDGEN_POND_LAGOON=2				;Rain-fed water in a dip near the coast
 Const WORLDGEN_CLIMATE_SEA_TEMP#=28.0		;Degrees at sea level (tropical island)
-Const WORLDGEN_CLIMATE_LAPSE#=130.0			;Degrees colder per unit of height above the sea (freezing from about 0.22 above it)
+Const WORLDGEN_CLIMATE_LAPSE#=0.40625*WORLDGEN_HEIGHT_METRES#	;Degrees colder per unit of height above the sea (0.40625 a metre)
 Const WORLDGEN_CLIMATE_HEAT_TEMP#=900.0		;Degrees added at full volcanic heat
 Const WORLDGEN_CLIMATE_COAST_REACH#=1.5		;Reach of sea air inland, in graph spacings
 Const WORLDGEN_CLIMATE_RIVER_REACH#=0.5		;Reach of a 3 m river's water, in graph spacings (wider rivers reach further)
@@ -44,7 +44,7 @@ Const WORLDGEN_CLIMATE_WIND_REACH#=4.0		;How far upwind the rain shadow looks, i
 Const WORLDGEN_CLIMATE_POND_WET#=0.35		;Mean wetness a dip needs to hold a pond
 Const WORLDGEN_CLIMATE_LAGOON#=1.0			;A pond closer to the coast than this (graph spacings) is a lagoon
 Const WORLDGEN_CLIMATE_SPRING_HEAT#=0.04	;Least heat at a hot spring (the edge of a volcano's hot area)
-Const WORLDGEN_CLIMATE_SHADOW#=4.0			;Wetness lost per unit of height the wind crossed above the corner
+Const WORLDGEN_CLIMATE_SHADOW#=0.0125*WORLDGEN_HEIGHT_METRES#	;Wetness lost per unit of height the wind crossed above the corner (0.0125 a metre)
 
 Type TWorldClimate
 	Field seed
@@ -232,7 +232,7 @@ Function WorldClimateWetness(cl.TWorldClimate,g.TWorldGraph,sh.TWorldShape,vo.TW
 			shadow#=(upwind#-h#)*WORLDGEN_CLIMATE_SHADOW#
 			;The side facing the wind: ground rising towards the wind gets rain as the air climbs
 			s=WorldGraphSiteAt(g,WorldGenMaxF(WorldGenMinF(x#+cl\windX#*sp#*0.5,Float(g\cells)),0.0),WorldGenMaxF(WorldGenMinF(z#+cl\windZ#*sp#*0.5,Float(g\cells)),0.0))
-			face#=WorldGenMaxF(PeekFloat(sh\siteHeight,s*4)-h#,0.0)*3.0
+			face#=WorldGenMaxF(PeekFloat(sh\siteHeight,s*4)-h#,0.0)*0.009375*WORLDGEN_HEIGHT_METRES#
 			w#=0.2+0.45*sea#+0.4*water#+face#-shadow#
 			w#=w#+(WorldFbm(x#/96.0,z#/96.0,cl\seed+7,2)-0.5)*0.1
 		EndIf

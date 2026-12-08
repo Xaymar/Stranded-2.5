@@ -25,7 +25,7 @@ Const WORLDGEN_VOLCANO_MAX=3
 Const WORLDGEN_VOLCANO_FAULT_EDGES=5		;Edges of fault line per volcano at most
 Const WORLDGEN_VOLCANO_SPACING#=2.5			;Least distance between two vents, in graph spacings
 Const WORLDGEN_VOLCANO_ACTIVE_CHANCE#=0.4
-Const WORLDGEN_VOLCANO_PEAK#=0.4			;Height of a vent above sea level (a fault range reaches about 0.3..0.4)
+Const WORLDGEN_VOLCANO_PEAK#=128.0/WORLDGEN_HEIGHT_METRES#	;Height of a vent above sea level
 Const WORLDGEN_VOLCANO_CONE#=1.6			;Radius of a cone, in graph spacings
 Const WORLDGEN_VOLCANO_HEAT_ACTIVE#=1.0		;Heat at the vent of an active volcano
 Const WORLDGEN_VOLCANO_HEAT_DORMANT#=0.2	;Heat at the vent of a dormant one
@@ -153,7 +153,7 @@ Function WorldVolcanoesCones(vo.TWorldVolcanoes,g.TWorldGraph,sh.TWorldShape)
 		v=vo\corner[i]
 		;Peaks differ a little: 85..115% of WORLDGEN_VOLCANO_PEAK, and always stand clear above the range they are on
 		peak#=WORLDGEN_SEA#+WORLDGEN_VOLCANO_PEAK#*(0.85+0.3*WorldHashFloat(v,5,vo\seed))
-		peak#=WorldGenMaxF(peak#,PeekFloat(sh\cornerHeight,v*4)+0.08)
+		peak#=WorldGenMaxF(peak#,PeekFloat(sh\cornerHeight,v*4)+25.6/WORLDGEN_HEIGHT_METRES#)
 		If peak#>1.0 Then peak#=1.0
 		For c=0 To vo\cornerCount-1
 			dx#=PeekFloat(g\cornerX,c*4)-PeekFloat(g\cornerX,v*4)
