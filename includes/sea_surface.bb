@@ -223,16 +223,19 @@ End Function
 ;### The shader, its two instances and the white texture (once; they stay for every map)
 Function SeaSurfaceShaderCreate:Void(s.SeaSurface)
 	If s\shader<>0 Then Return
-	s\shader=LoadShader(SEA_SURFACE_SHADER$,"SEA_FACING_POWER="+SEA_SURFACE_FACING_POWER#+";SEA_HEIGHT_SHARE="+SEA_SURFACE_HEIGHT_SHARE#)
+	Local defines$="SEA_FACING_POWER="+SEA_SURFACE_FACING_POWER#+";SEA_HEIGHT_SHARE="+SEA_SURFACE_HEIGHT_SHARE#
+	defines$=defines$+";SEA_DISTANCE_CELLS="+SEA_SURFACE_DISTANCE_CELLS#+";SEA_FINEST="+SEA_SURFACE_FINEST#
+	defines$=defines$+";SEA_RADIUS="+SEA_SURFACE_RADIUS#+";SEA_FLAT_FROM="+SEA_SURFACE_FLAT_FROM#
+	defines$=defines$+";SEA_SHARP_FULL="+SEA_SURFACE_SHARP_FULL#+";SEA_SHARP_NONE="+SEA_SURFACE_SHARP_NONE#
+	s\shader=LoadShader(SEA_SURFACE_SHADER$,defines$)
 	If s\shader=0 Then RuntimeError "Sea shader "+SEA_SURFACE_SHADER$+": "+ShaderError$()
-	SetShaderVector s\shader,"edge",SEA_SURFACE_RADIUS#*SEA_SURFACE_FLAT_FROM#,SEA_SURFACE_RADIUS#,SEA_SURFACE_SHARP_FULL#,SEA_SURFACE_SHARP_NONE#
 	SetShaderVector s\shader,"detail",SEA_SURFACE_LOD_FULL#,SEA_SURFACE_LOD_NONE#,SEA_SURFACE_TILT_FULL#,SEA_SURFACE_TILT_NONE#
 	SetShaderVector s\shader,"deep",Float(SEA_SURFACE_DEEP_R)/255.,Float(SEA_SURFACE_DEEP_G)/255.,Float(SEA_SURFACE_DEEP_B)/255.,SEA_SURFACE_NEAR_ALPHA#
 	SetShaderVector s\shader,"light",Float(SEA_SURFACE_LIGHT_R)/255.,Float(SEA_SURFACE_LIGHT_G)/255.,Float(SEA_SURFACE_LIGHT_B)/255.,SEA_SURFACE_FAR_ALPHA#
 	s\waterShader=CreateShaderInstance(s\shader)
-	SetShaderVector s\waterShader,"look",0.,SEA_SURFACE_DISTANCE_CELLS#,SEA_SURFACE_FINEST#,SEA_LEVEL#
+	SetShaderVector s\waterShader,"look",0.,0.,0.,0.
 	s\reflectionShader=CreateShaderInstance(s\shader)
-	SetShaderVector s\reflectionShader,"look",1.,SEA_SURFACE_DISTANCE_CELLS#,SEA_SURFACE_FINEST#,SEA_LEVEL#+SEA_SURFACE_REFLECTION_LIFT#
+	SetShaderVector s\reflectionShader,"look",1.,0.,0.,0.
 	Local slot:Int32
 	For slot=0 To SEA_SURFACE_SHADER_WAVES-1
 		s\waveNameA$[slot]="wave"+slot+"a"

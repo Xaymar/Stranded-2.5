@@ -18,18 +18,19 @@
 #ifndef SEA_FACING_POWER
 #define SEA_FACING_POWER 1.5
 #endif
+// SEA_DISTANCE_CELLS: cells a level lies at least from the camera; SEA_FINEST: the finest cell; SEA_RADIUS: where the sea
+// ends, SEA_FLAT_FROM: from what part of it the waves lie down; SEA_SHARP_FULL/NONE: the push to the crests fades by the
+// width of the cells in parts of the length of a wave (all from sea_surface.bb)
 #ifndef SEA_HEIGHT_SHARE
 #define SEA_HEIGHT_SHARE 0.3
 #endif
 
 BB_PARAMETERS(P)
 	P(float4, camera)		// Camera in the world (x, y, z), w: heights from -w to +w go from deep to light
-	P(float4, look)			// x: look, y: cells a level lies at least from the camera, z: finest cell, w: sea level of the look
+	P(float4, look)			// x: look
 	P(float4, detail)		// Fade of a layer by the width of the cells in parts of its length: shape full, none; normal full, none
 	P(float4, deep)			// Color of the deepest troughs, w: Fresnel facing the camera
 	P(float4, light)		// Color of the highest crests, w: Fresnel at a grazing angle
-	P(float4, edge)			// x: distance from the camera where the waves start to flatten, y: where the sea ends (flat there);
-							// z, w: fade of the push to the crests by the width of the cells in parts of the length: full, none
 	P(float4, wave0a)		// Per wave a: turns per unit along x and z, phase now (turns), height (amplitude)
 	P(float4, wave0b)		// Per wave b: push to the crest (Q * A), push of the crest forward (L * A), k (radians per unit), shortest length of its layer
 	P(float4, wave1a)
@@ -68,7 +69,7 @@ void sea_wave(float4 a, float4 b, float2 p, float apart, float height, inout flo
 	// The push to the crests needs many vertices per wave: on wide cells a triangle spans a stretch the push squeezes
 	// or pulls apart, so its place at rest no longer matches the pixel and the shading shows every quad. Far away the
 	// waves round off to plain sines (only up and down), which wide cells draw right.
-	float sharp = sea_fade(apart / b.w, bb_param(edge).z, bb_param(edge).w);
+	float sharp = sea_fade(apart / b.w, SEA_SHARP_FULL, SEA_SHARP_NONE);
 	b.x = b.x * sharp;
 	b.y = b.y * sharp;
 	float u = a.x * p.x + a.y * p.y + a.z;
@@ -87,10 +88,10 @@ void sea_wave(float4 a, float4 b, float2 p, float apart, float height, inout flo
 void sea_waves(float2 p, float height, inout float3 d, inout float3 n)
 {
 	float2 fromCamera = abs(p - bb_param(camera).xz);
-	float apart = max(max(fromCamera.x, fromCamera.y) / bb_param(look).y, bb_param(look).z);
+	float apart = max(max(fromCamera.x, fromCamera.y) / SEA_DISTANCE_CELLS, SEA_FINEST);
 	// Toward the end of the sea the waves lie down, so its rim lies on the sea level at the horizon instead of standing
 	// against the sky
-	height = height * sea_fade(length(fromCamera), bb_param(edge).x, bb_param(edge).y);
+	height = height * sea_fade(length(fromCamera), SEA_RADIUS * SEA_FLAT_FROM, SEA_RADIUS);
 	sea_wave(bb_param(wave0a), bb_param(wave0b), p, apart, height, d, n);
 	sea_wave(bb_param(wave1a), bb_param(wave1b), p, apart, height, d, n);
 	sea_wave(bb_param(wave2a), bb_param(wave2b), p, apart, height, d, n);
