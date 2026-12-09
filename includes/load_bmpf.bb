@@ -123,6 +123,32 @@ Function BmpfTxtR:Void(x:Int32,y:Int32,txt$,id:Int32=0)
 End Function
 
 
+;############################################ Draw Font (center, scaled)
+;Every character drawn scale times as big, centered on x
+Function BmpfTxtCScaled:Void(x:Int32,y:Int32,txt$,id:Int32,scale#)
+	Local strlen:Int32=StringLength(txt$)
+	Local i:Int32,sign:Int32
+	Local cellW:Int32=Int(Float(bmpfFramesx(id))*scale)
+	Local cellH:Int32=Int(Float(bmpfFramesy(id))*scale)
+	Local left#=Float(x)-Float(BmpfLenScaled(txt$,id,scale))/2.0
+	For i=1 To strlen
+		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
+		If sign<>32 Then
+			UIDrawImageScaled(bmpfImage(id),Int(left),y,cellW,cellH,bmpfFramesc(sign,id))
+			left=left+Float(bmpfFramesw(sign,id))*scale
+		Else
+			left=left+Float(bmpfFramesx(id)/2)*scale
+		EndIf
+	Next
+End Function
+
+
+;############################################ Font len (scaled)
+Function BmpfLenScaled:Int32(txt$,id:Int32,scale#)
+	Return Int(Float(BmpfLen(txt$,id))*scale)
+End Function
+
+
 ;############################################ Font len
 Function BmpfLen:Int32(txt$,id:Int32=0)
 	Local strlen:Int32=StringLength(txt$)
