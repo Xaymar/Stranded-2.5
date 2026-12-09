@@ -127,14 +127,14 @@ Function EditorMenus:Void()
 			
 			;Fog
 			BmpfTxt(236,255,se$(68)+":")
-			If GUIColorbox(mapFog(0),mapFog(1),mapFog(2),450,255,32,16,se$(76))
-				inSlider(0)=Float(mapFog(0))/2.55
-				inSlider(1)=Float(mapFog(1))/2.55
-				inSlider(2)=Float(mapFog(2))/2.55
+			If GUIColorbox(currentMap\fog[0],currentMap\fog[1],currentMap\fog[2],450,255,32,16,se$(76))
+				inSlider(0)=Float(currentMap\fog[0])/2.55
+				inSlider(1)=Float(currentMap\fog[1])/2.55
+				inSlider(2)=Float(currentMap\fog[2])/2.55
 				If GUIWinColor() Then
-					mapFog(0)=inWinColor(0)
-					mapFog(1)=inWinColor(1)
-					mapFog(2)=inWinColor(2)
+					currentMap\fog[0]=inWinColor(0)
+					currentMap\fog[1]=inWinColor(1)
+					currentMap\fog[2]=inWinColor(2)
 				EndIf
 			EndIf
 			
@@ -180,11 +180,11 @@ Function EditorMenus:Void()
 			
 			;Size (Terrain)
 			BmpfTxt(236,63,se$(77)+":")
-			BmpfTxt(450,63,terSize+"x"+terSize)
+			BmpfTxt(450,63,terrainInfo\size+"x"+terrainInfo\size)
 			;Size (Colormap)
 			BmpfTxt(236,83,se$(78)+":")
-			If terTexColor<>0 Then
-				BmpfTxt(450,83,TextureWidth(terTexColor)+"x"+TextureHeight(terTexColor)+" Pixel")
+			If terrainInfo\colorTexture<>0 Then
+				BmpfTxt(450,83,TextureWidth(terrainInfo\colorTexture)+"x"+TextureHeight(terrainInfo\colorTexture)+" Pixel")
 			Else
 				BmpfTxt(450,83,"N/A",BMPF_RED)
 			EndIf
@@ -761,8 +761,8 @@ Function EditorMenus:Void()
 				If GUIWinFile(se$(122),launch\rootDir$,"",0,0) Then
 					inInput$(3)=inWinPath$+inWinFile$
 					If ETerraincm(inInput$(3)) Then
-						EditorTextobuffer(terTexColor)
-						inInput$(4)=TextureHeight(terTexColor)
+						EditorTextobuffer(terrainInfo\colorTexture)
+						inInput$(4)=TextureHeight(terrainInfo\colorTexture)
 						GrassMap()
 					Else
 						GUIMsg(se$(119),BMPF_RED)
@@ -866,14 +866,14 @@ Function EditorMenus:Void()
 			;Update
 			If GUIIbutton(742-37-47,542,ICON_UPDATE,se$(128)) Then
 				EditorGencolormap(0)
-				EditorTextobuffer(terTexColor)
+				EditorTextobuffer(terrainInfo\colorTexture)
 				PKill2D()
 			EndIf
 			;Close
 			If GUIIbutton(742-37,542,ICON_X,sm$(3)) Then mMenu=0
 			;Ok
 			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
-				EditorBuffertotex(terTexColor)
+				EditorBuffertotex(terrainInfo\colorTexture)
 				mMenu=0
 			EndIf
 			
@@ -1751,7 +1751,7 @@ Function EditorMenus:Void()
 			If GUIIbutton(236,542,ICON_X,se$(141)) Then
 				If GUIMsgdecide(se$(176),BMPF_RED,sm$(2),sm$(1))
 					If Int(inInput(3))=0 Then
-						mapBriefing$=""
+						currentMap\briefing=""
 					ElseIf Int(inInput(3))=-1 Then
 						edSetscript$=""
 					Else
@@ -2288,11 +2288,11 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 			inEdtool=0
 		;Colormap
 		Case MENU_ED_COLORMAP
-			EditorTextobuffer(terTexColor)
+			EditorTextobuffer(terrainInfo\colorTexture)
 			inEditorBufferx=-5
 			inEditorBuffery=-5
 			inInput(3)=""
-			inInput(4)=TextureHeight(terTexColor)
+			inInput(4)=TextureHeight(terrainInfo\colorTexture)
 			inEdtool=0
 			inSlider(10)=100
 		;Grassmap
@@ -2303,7 +2303,7 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 			inEdtool=0
 		;Random
 		Case MENU_ED_RANDOM
-			inInput(3)=(terSize*terSize)/4
+			inInput(3)=(terrainInfo\size*terrainInfo\size)/4
 			inCheck(5)=1
 			inCheck(6)=0
 			inCheck(7)=0
@@ -2313,20 +2313,20 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 		;### PROPERTIES
 		Case MENU_ED_SETTINGS
 			;Time
-			inInput$(3)=mapDay+":"+mapHour+":"+mapMinute
-			inCheck(5)=mapFreezetime
+			inInput$(3)=worldTime\day+":"+worldTime\hour+":"+worldTime\minute
+			inCheck(5)=worldTime\frozen
 			;Skybox
-			inInput$(4)=mapSkybox$
+			inInput$(4)=currentMap\skybox
 			;Multiplayer
-			inCheck(6)=mapMultiplayer
+			inCheck(6)=currentMap\multiplayer
 			;Climate
-			inOpt(3)=mapClimate
+			inOpt(3)=currentMap\climate
 			;Background Music
-			inInput$(5)=mapMusic$
+			inInput$(5)=currentMap\music
 			;Fog
-			inCheck(7)=mapFog(3)
+			inCheck(7)=currentMap\fog[3]
 			;Briefing/Global Scripts
-			GUITbLoadstring(mapBriefing$,Char(166))
+			GUITbLoadstring(currentMap\briefing,Char(166))
 			
 		;Object Properties
 		Case MENU_ED_OBJECTS
@@ -2459,7 +2459,7 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 			;in_input(4)=Script Parent ID
 			GUITbLoadstring("","")
 			If inPrevmenu=MENU_ED_SETTINGS
-				GUITbLoadstring(mapBriefing$,Char(166))
+				GUITbLoadstring(currentMap\briefing,Char(166))
 			ElseIf Int(inInput(3))=-1 Then
 				GUITbLoadstring(edSetscript$,Char(166))
 			Else
@@ -2497,9 +2497,9 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 			
 		;Map
 		Case MENU_ED_MAP
-			If mapMapImage<>0 Then
-				UIFreeImage mapMapImage
-				mapMapImage=0
+			If currentMap\overviewImage<>0 Then
+				UIFreeImage currentMap\overviewImage
+				currentMap\overviewImage=0
 			EndIf
 			
 			
@@ -2513,9 +2513,9 @@ Function EditorSavescript:Int32(class:Int32,id:Int32=0)
 	;Global Scripts
 	If class=0 Then
 		If GUITbFilled() Then
-			mapBriefing$=GUITbSavestring$(Char(166))
+			currentMap\briefing=GUITbSavestring$(Char(166))
 		Else
-			mapBriefing$=""
+			currentMap\briefing=""
 		EndIf
 		Return 1
 	ElseIf class=-1 Then
@@ -2559,38 +2559,38 @@ End Function
 Function EditorSaveSettings:Void()
 	;Time
 	Local tstr$=inInput$(3)
-	mapDay=1
-	mapHour=9
-	mapMinute=0
+	worldTime\day=1
+	worldTime\hour=9
+	worldTime\minute=0
 	Local d1:Int32,d2:Int32
 	d1=Instr(tstr$,":")
 	d2=Instr(tstr$,":",d1+1)
 	If d2<>0 Then
-		mapDay=Int(Mid(tstr$,1,d1-1))
-		mapHour=Int(Mid(tstr$,d1+1,d2-d1-1))
-		mapMinute=Int(Mid(tstr$,d2+1,-1))
+		worldTime\day=Int(Mid(tstr$,1,d1-1))
+		worldTime\hour=Int(Mid(tstr$,d1+1,d2-d1-1))
+		worldTime\minute=Int(Mid(tstr$,d2+1,-1))
 	EndIf
-	If mapDay<1 Then mapDay=1
-	If mapHour<0 Then mapHour=0
-	If mapHour>23 Then mapHour=23
-	If mapMinute<0 Then mapMinute=0
-	If mapMinute>59 Then mapMinute=59
-	mapFreezetime=inCheck(5)
+	If worldTime\day<1 Then worldTime\day=1
+	If worldTime\hour<0 Then worldTime\hour=0
+	If worldTime\hour>23 Then worldTime\hour=23
+	If worldTime\minute<0 Then worldTime\minute=0
+	If worldTime\minute>59 Then worldTime\minute=59
+	worldTime\frozen=inCheck(5)
 	;Skybox
-	mapSkybox$=inInput$(4)
+	currentMap\skybox=inInput$(4)
 	;Multiplayer
-	mapMultiplayer=inCheck(6)
+	currentMap\multiplayer=inCheck(6)
 	;Climate
-	mapClimate=inOpt(3)			
+	currentMap\climate=inOpt(3)			
 	;Background Music
-	mapMusic$=inInput$(5)
+	currentMap\music=inInput$(5)
 	;Fog
-	mapFog(3)=inCheck(7)
+	currentMap\fog[3]=inCheck(7)
 	;Briefing / Global Scripts
 	If GUITbFilled() Then
-		mapBriefing$=GUITbSavestring$(Char(166))
+		currentMap\briefing=GUITbSavestring$(Char(166))
 	Else
-		mapBriefing$=""
+		currentMap\briefing=""
 	EndIf
 	;Update Light
 	EEnvironmentUpdateLight()

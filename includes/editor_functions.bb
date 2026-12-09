@@ -221,7 +221,7 @@ Function EditorGenmap:Void(ctexsize:Int32=128)
 	BmpfLoadscreen("Initialing")
 	;The colour map of a generated world comes from its biomes (map_world.bb), 2 cells a texel
 	ctexsize=MapWorldColormapSize(size)
-	terTexColor=CreateTexture(ctexsize,ctexsize,1+4096)
+	terrainInfo\colorTexture=CreateTexture(ctexsize,ctexsize,1+4096)
 	;Initiale Terrain and Environment
 	ETerrain(size,"generated")
 	EEnvironment()
@@ -236,14 +236,14 @@ End Function
 Function EditorGencolormap:Void(updatecolorset:Int32=1)
 	Local x:Int32, y:Int32
 	;A generated world colours its terrain by its biomes
-	If mapWorld<>Null Then
+	If currentMap\world<>Null Then
 		If mSection=SECTION_EDITOR Then BmpfLoadscreen("Generating Colormap")
 		MapWorldColormap()
 		Return
 	EndIf
 	If mSection=SECTION_EDITOR Then BmpfLoadscreen("Generating Colormap")
-	Local ctexsize:Int32=TextureHeight(terTexColor)
-	Local size:Int32=terSize
+	Local ctexsize:Int32=TextureHeight(terrainInfo\colorTexture)
+	Local size:Int32=terrainInfo\size
 	If updatecolorset=1 Then
 		;Set Colorset: Normal
 		;e_tercol(230,223,145,0)
@@ -279,7 +279,7 @@ Function EditorGencolormap:Void(updatecolorset:Int32=1)
 				ETercol(gameRules\terrainColor[33],gameRules\terrainColor[34],gameRules\terrainColor[35],2)
 		End Select
 	EndIf
-	UISetBuffer TextureBuffer(terTexColor)
+	UISetBuffer TextureBuffer(terrainInfo\colorTexture)
 	Local h#
 	Local a#,r:Int32,g:Int32,b:Int32
 	Local r2:Int32,g2:Int32,b2:Int32
@@ -440,27 +440,27 @@ End Function
 ;############################################ Set Default Map Settings
 Function EditorDefaultmapsettings:Void()
 	;Time
-	mapDay=1
-	mapHour=9
-	mapMinute=0
-	mapFreezetime=0
+	worldTime\day=1
+	worldTime\hour=9
+	worldTime\minute=0
+	worldTime\frozen=0
 	;Sky
-	mapSkybox$="sky"
+	currentMap\skybox="sky"
 	;MP
-	mapMultiplayer=0
+	currentMap\multiplayer=0
 	;Climate
-	mapClimate=0
+	currentMap\climate=0
 	;Music
-	mapMusic$="amb_jungle.mp3"
+	currentMap\music="amb_jungle.mp3"
 	;Fog
-	mapFog(0)=255-50
-	mapFog(1)=255-45
-	mapFog(2)=255-10
-	mapFog(3)=0
+	currentMap\fog[0]=255-50
+	currentMap\fog[1]=255-45
+	currentMap\fog[2]=255-10
+	currentMap\fog[3]=0
 	;Briefing
-	mapBriefing$=""
+	currentMap\briefing=""
 	;PW
-	mapPassword$=""
+	currentMap\password=""
 End Function
 
 
@@ -541,29 +541,29 @@ End Function
 Function EditorGrassmaptobuffer:Void()
 	Local x:Int32, y:Int32, rgb:Int32, r:Int32, g:Int32, b:Int32
 	;Update Grassmap Colors
-	UISetBuffer TextureBuffer(terTexColor)
-	LockBuffer TextureBuffer(terTexColor)
-	For x=0 To grassMapsize-1
-		For y=0 To grassMapsize-1
+	UISetBuffer TextureBuffer(terrainInfo\colorTexture)
+	LockBuffer TextureBuffer(terrainInfo\colorTexture)
+	For x=0 To grassLayer\mapSize-1
+		For y=0 To grassLayer\mapSize-1
 			rgb=ReadPixelFast(x,y)
-			grassRGB(x,y,0)=(rgb And $FF0000)/$10000
-			grassRGB(x,y,1)=(rgb And $FF00)/$100
-			grassRGB(x,y,2)=rgb And $FF
+			GrassSetCell(grassLayer,x,y,0,(rgb And $FF0000)/$10000)
+			GrassSetCell(grassLayer,x,y,1,(rgb And $FF00)/$100)
+			GrassSetCell(grassLayer,x,y,2,rgb And $FF)
 		Next
 	Next
-	UnlockBuffer TextureBuffer(terTexColor)
+	UnlockBuffer TextureBuffer(terrainInfo\colorTexture)
 	;Save to Buffer
-	Local size:Int32=grassMapsize
+	Local size:Int32=grassLayer\mapSize
 	If inEditorBuffer<>0 Then UIFreeImage inEditorBuffer
 	inEditorBuffer=CreateImage(size,size)
 	UISetBuffer ImageBuffer(inEditorBuffer)
 	LockBuffer ImageBuffer(inEditorBuffer)
 	For x=0 To size-1
 		For y=0 To size-1
-			If grassRGB(x,y,3)=1 Then
-				r=grassRGB(x,y,0)
-				g=grassRGB(x,y,1)
-				b=grassRGB(x,y,2)
+			If GrassCell(grassLayer,x,y,3)=1 Then
+				r=GrassCell(grassLayer,x,y,0)
+				g=GrassCell(grassLayer,x,y,1)
+				b=GrassCell(grassLayer,x,y,2)
 			Else
 				r=255:g=0:b=255
 			EndIf
@@ -821,16 +821,16 @@ Function EditorBufferpaintgrassmap:Void(x:Int32,y:Int32,size:Int32)
 							If dist#<(rad) Then
 								;Toolbased Change
 								If inEdtool=0 Then
-									grassRGB(x,y,3)=inEdgrassmode
+									GrassSetCell(grassLayer,x,y,3,inEdgrassmode)
 								Else
-									If Rand(5)=1 Then grassRGB(x,y,3)=inEdgrassmode
+									If Rand(5)=1 Then GrassSetCell(grassLayer,x,y,3,inEdgrassmode)
 								EndIf
 								
 								;Draw
-								If grassRGB(x,y,3)=1 Then
-									r=grassRGB(x,y,0)
-									g=grassRGB(x,y,1)
-									b=grassRGB(x,y,2)
+								If GrassCell(grassLayer,x,y,3)=1 Then
+									r=GrassCell(grassLayer,x,y,0)
+									g=GrassCell(grassLayer,x,y,1)
+									b=GrassCell(grassLayer,x,y,2)
 								Else
 									r=255:g=0:b=255
 								EndIf
@@ -913,8 +913,8 @@ End Function
 ;############################################ Editor Reset Cam
 Function EditorResetcam:Void()
 	;Position
-	Local x:Int32=-(terSize*WORLD_SIZE)/2
-	Local z:Int32=-(terSize*WORLD_SIZE)/2
+	Local x:Int32=-(terrainInfo\size*WORLD_SIZE)/2
+	Local z:Int32=-(terrainInfo\size*WORLD_SIZE)/2
 	Local y:Int32=ETery(x,z)
 	If y<0 Then
 		y=150
@@ -968,8 +968,8 @@ End Function
 Function EditorPaintcm:Void(x3D#,z3D#,size:Int32,r:Int32,g:Int32,b:Int32)
 	Local a:Float32
 	;Translate 3D to 2D Coords
-	Local sc3D#=WORLD_SIZE*terSize
-	Local sc2D#=TextureHeight(terTexColor)
+	Local sc3D#=WORLD_SIZE*terrainInfo\size
+	Local sc2D#=TextureHeight(terrainInfo\colorTexture)
 	Local tfac#=sc3D#/sc2D#
 	Local x:Int32=(x3D#+(sc3D#/2.))/tfac#
 	Local y:Int32=(z3D#+(sc3D#/2.))/tfac#
@@ -977,8 +977,8 @@ Function EditorPaintcm:Void(x3D#,z3D#,size:Int32,r:Int32,g:Int32,b:Int32)
 	
 	;Paint
 	Local bsize:Int32=Int(sc2D#)
-	UISetBuffer TextureBuffer(terTexColor)
-	LockBuffer TextureBuffer(terTexColor)
+	UISetBuffer TextureBuffer(terrainInfo\colorTexture)
+	LockBuffer TextureBuffer(terrainInfo\colorTexture)
 	Local rad:Int32=size/2
 	Local sx:Int32=x-rad
 	Local sy:Int32=y-rad
@@ -1015,7 +1015,7 @@ Function EditorPaintcm:Void(x3D#,z3D#,size:Int32,r:Int32,g:Int32,b:Int32)
 			EndIf
 		Next
 	Next
-	UnlockBuffer TextureBuffer(terTexColor)
+	UnlockBuffer TextureBuffer(terrainInfo\colorTexture)
 	UISetBuffer BackBuffer()	
 End Function
 
@@ -1070,18 +1070,18 @@ Function EditorTestmap:Int32(forcecheckmap:Int32=0)
 		If GUIMsgdecide(se$(206),0,sm$(2),sm$(1)) Then
 			;Save
 			If Instr(inEdmap$,":") Then
-				SaveMap(inEdmap$+".s2","map",mapPassword$)
+				SaveMap(inEdmap$+".s2","map",currentMap\password)
 			Else
-				SaveMap("maps\"+inEdmap$+".s2","map",mapPassword$)
+				SaveMap("maps\"+inEdmap$+".s2","map",currentMap\password)
 			EndIf
 			EditorQuit()
 			mSection=SECTION_GAME_SP
 			setDebugTestmap=1
 			setDebugTestmapfile$=inEdmap$
 			If Instr(inEdmap$,":") Then
-				LoadMap(inEdmap$+".s2",mapPassword$)
+				LoadMap(inEdmap$+".s2",currentMap\password)
 			Else
-				LoadMap("maps\"+inEdmap$+".s2",mapPassword$)
+				LoadMap("maps\"+inEdmap$+".s2",currentMap\password)
 			EndIf
 			Return 1
 		EndIf

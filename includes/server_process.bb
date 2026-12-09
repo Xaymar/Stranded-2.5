@@ -53,7 +53,7 @@ Type TServerProcess
 	Field net.TNetHost					;The game's end of the connection to the server, Null when there is none
 	Field connection.TNetPeer			;Its connection
 	Field connected:Int32						;The server accepted the game
-	Field worldSentSerial:Int32				;sessionWorldSerial of the world last sent to the server, -1 for none
+	Field worldSentSerial:Int32				;session\worldSerial of the world last sent to the server, -1 for none
 	Field rep.TRepClient				;The server's world as it came over the connection, Null while not connected
 	Field repReportUs:UInt64			;Microseconds() of the next comparison in the console (-debug)
 	Field commands.TPlayerNetOutput		;Commands of the local player to send, Null while not connected
@@ -292,7 +292,7 @@ Function ServerConnectionUpdate:Void(sp.TServerProcess)
 	EndIf
 End Function
 
-;The game is connected and its mirror holds the world of worldSerial (sessionWorldSerial), the one the game loaded,
+;The game is connected and its mirror holds the world of worldSerial (session\worldSerial), the one the game loaded,
 ;with every entity of it
 Function ServerMirrorReady:Int32(sp.TServerProcess,worldSerial:Int32)
 	If sp\connected=0 Then Return False
@@ -338,7 +338,7 @@ Function ServerProcessSendWorld:Void(sp.TServerProcess,worldFile$,worldSerial:In
 End Function
 
 ;Once per frame in the main loop: a session (wanted, a single-player game) has a server, everything else doesn't.
-;worldFile$ and worldSerial are the world of the session (sessionWorldFile$, sessionWorldSerial): the server loads it
+;worldFile$ and worldSerial are the world of the session (session\worldFile$, session\worldSerial): the server loads it
 ;again whenever worldSerial changes. rootDir$ is the game folder when it is the current folder (see ParseCommandline), "" otherwise. playerName$ is what the game
 ;connects to it with.
 Function ServerSessionUpdate:Void(sp.TServerProcess,wanted:Int32,worldFile$,worldSerial:Int32,modDir$,debug:Int32,rootDir$="",playerName$="")
@@ -405,8 +405,8 @@ Function ServerJoinUpdate:Void(sp.TServerProcess,wanted:Int32)
 		setDebugTestmap=0
 		LoadMap(sp\rep\file$,"")
 		;The mirror is of the server's world: its serial number, not the one LoadMap counted
-		sessionWorldFile$=sp\rep\file$
-		sessionWorldSerial=sp\rep\world
+		session\worldFile=sp\rep\file$
+		session\worldSerial=sp\rep\world
 	EndIf
 	ServerJoinBindPlayer(sp)
 End Function

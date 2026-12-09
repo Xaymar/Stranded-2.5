@@ -200,9 +200,9 @@ Function UpdateInfo:Void()
 						EndIf
 					;Every X Game Minutes
 					Case 1
-						If mapTimeupdate Then
-							c=(mapDay*24*60)+(mapHour*60)+mapMinute
-							l=(mapLday*24*60)+(mapLhour*60)+mapLminute
+						If worldTime\updatePending Then
+							c=(worldTime\day*24*60)+(worldTime\hour*60)+worldTime\minute
+							l=(worldTime\lastDay*24*60)+(worldTime\lastHour*60)+worldTime\lastMinute
 							tcInfo\timer=tcInfo\timer+(c-l)
 							If tcInfo\timer>=tcInfo\ints[1] Then
 								tcInfo\timer=0
@@ -211,7 +211,7 @@ Function UpdateInfo:Void()
 						EndIf
 					;At Special Gametime
 					Case 2
-						If mapTimeupdate Then
+						If worldTime\updatePending Then
 							If Intime(tcInfo\ints[1],tcInfo\ints[2],Int(tcInfo\floats[0])) Then
 								;Only triggered once - so deactivate!
 								tcInfo\floats[1]=0
@@ -222,7 +222,7 @@ Function UpdateInfo:Void()
 						EndIf
 					;Daily at defined Time
 					Case 3
-						If mapTimeupdate Then
+						If worldTime\updatePending Then
 							If Indailytime(tcInfo\ints[1],tcInfo\ints[2]) Then
 								SetParsecache(CLASS_INFO,tcInfo\id,"trigger","triggered (daily at defined time)")
 							EndIf

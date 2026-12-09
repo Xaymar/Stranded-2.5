@@ -255,7 +255,7 @@ Function Randommap:Int32(stuffcount:Int32,objects:Int32=1,UNITS:Int32=1,items:In
 		
 	;Create Stuff
 	Local x#,y#,z#,yaw#
-	Local size:Int32=(terSize*WORLD_SIZE)/2
+	Local size:Int32=(terrainInfo\size*WORLD_SIZE)/2
 	For i=1 To stuffcount
 		
 		;Select Thingy
@@ -338,7 +338,7 @@ Function Randommapcreate:Void()
 	EEnvironment()
 	
 	;Map Script
-	mapBriefing$=randomScript$
+	currentMap\briefing=randomScript$
 	Preparse()
 	
 	;Scripts preload
@@ -348,7 +348,7 @@ Function Randommapcreate:Void()
 	;Fill
 	BmpfLoadscreen("Filling Island")
 	tmpLoading=1
-	count=(terSize*terSize)/4
+	count=(terrainInfo\size*terrainInfo\size)/4
 	Randommap(count,1,1,1)
 	tmpLoading=0
 	
@@ -367,12 +367,12 @@ Function Randommapcreate:Void()
 	;comes from the seed in it, but the things on the island were placed with the random numbers of the game
 	Local worldFile$=userFolders\cache$+"randommap.sav"
 	If SaveMap(worldFile$,"sav","") Then
-		sessionWorldFile$=worldFile$
+		session\worldFile=worldFile$
 	Else
 		ConAdd("Unable to save the random map for the server to "+worldFile$,BMPF_RED)
-		sessionWorldFile$=""
+		session\worldFile=""
 	EndIf
-	sessionWorldSerial=sessionWorldSerial+1
+	session\worldSerial=session\worldSerial+1
 	
 	
 	;Flush
@@ -398,7 +398,7 @@ End Function
 ;Create Random Objects (Scriptcommand)
 Function Randomcreate:Int32(class:Int32,typ:Int32,minY#,maxY#,count:Int32=0)
 	Local retry:Int32
-	Local size:Int32=(terSize*WORLD_SIZE)/2
+	Local size:Int32=(terrainInfo\size*WORLD_SIZE)/2
 	Local x#,y#,z#,yaw#
 	Local id:Int32=0
 	For retry=0 To 9999

@@ -11,15 +11,12 @@ Function Editor:Void()
 	Local visx2:Float32, visz2:Float32, visy2:Float32, lx1:Int32, ly1:Int32, lx2:Int32, ly2:Int32, pbvf:Int32
 	Local tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo, y:Int32, j:Int32, tGroupl.TGroupl, shift:Int32
 	
-	;Unpaused?
-	gUnpaused=1
-	
 	;Input
 	Getinput()
 	inEdoverinfo$=""
 	
 	;Terrain Ground
-	HideEntity envGround
+	HideEntity env\ground
 	ETerrainground(0)
 	
 	;Render
@@ -275,8 +272,8 @@ Function Editor:Void()
 			;Transform
 			If TerrainMeshOwns(terrainMesh,inPe) Then
 				;Calc
-				x=(inPx#+(terSize/2*WORLD_SIZE))/WORLD_SIZE
-				z=(inPz#+(terSize/2*WORLD_SIZE))/WORLD_SIZE
+				x=(inPx#+(terrainInfo\size/2*WORLD_SIZE))/WORLD_SIZE
+				z=(inPz#+(terrainInfo\size/2*WORLD_SIZE))/WORLD_SIZE
 				;Brush 3D Visualization
 				;in_edbrushangle#=(in_edbrushangle#+5.*f) Mod 360
 				;visx#=in_px#+(Sin(in_edbrushangle#)*(Cworld_size*(in_edbrush+1)))
@@ -308,7 +305,7 @@ Function Editor:Void()
 				Next
 				
 				;2D Paint Brush Visualization
-				pbvf=(WORLD_SIZE*terSize)/TextureHeight(terTexColor)
+				pbvf=(WORLD_SIZE*terrainInfo\size)/TextureHeight(terrainInfo\colorTexture)
 				EditorRange(inPx#,inPy#,inPz#,(inEdbrush)*pbvf)
 				
 				

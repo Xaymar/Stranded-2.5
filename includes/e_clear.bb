@@ -42,21 +42,21 @@ Function EClear:Void()
 	TerrainFieldFree(terrain)
 	terrain=Null
 	;Terrain Tex Color
-	If terTexColor<>0 Then
-		FreeTexture terTexColor
-		terTexColor=0
+	If terrainInfo\colorTexture<>0 Then
+		FreeTexture terrainInfo\colorTexture
+		terrainInfo\colorTexture=0
 	EndIf
 	
 	;### ENVIRONMENT
 	
 	;Environment Sea
-	If envSea<>0 Then
-		FreeEntity envSea
-		envSea=0
+	If env\sea<>0 Then
+		FreeEntity env\sea
+		env\sea=0
 	EndIf
-	If envSea2<>0 Then
-		FreeEntity envSea2
-		envSea2=0
+	If env\seaPlane<>0 Then
+		FreeEntity env\seaPlane
+		env\seaPlane=0
 	EndIf
 	If gfxWaterimgCustom<>0 Then
 		UIFreeImage gfxWaterimgCustom
@@ -65,18 +65,18 @@ Function EClear:Void()
 		UISetBuffer BackBuffer()
 		gfxWaterimgCustom=0
 	EndIf
-	envWcol(0)=220
-	envWcol(1)=110
-	envWcol(2)=90
+	env\waterColorReduction[0]=220
+	env\waterColorReduction[1]=110
+	env\waterColorReduction[2]=90
 	;Environment Sky
 	SkyCloudsFree(skyClouds) : skyClouds=Null
 	SkyDomeFree(skyDome)
 	skyDome=Null
-	envSky=0
+	env\sky=0
 	;Ground
-	If envGround<>0 Then
-		FreeEntity envGround
-		envGround=0
+	If env\ground<>0 Then
+		FreeEntity env\ground
+		env\ground=0
 	EndIf
 	;Environment Light
 	;If env_light<>0 Then
@@ -85,22 +85,22 @@ Function EClear:Void()
 	;EndIf
 	;Environment Weather
 	WeatherSet(weather,WEATHER_SUN,0.)
-	envCweather=0
-	If envWeatherchan<>0 Then
-		If ChannelPlaying(envWeatherchan) Then
-			StopChannel envWeatherchan
-			envWeatherchan=0
+	env\weatherNumber=0
+	If env\weatherChannel<>0 Then
+		If ChannelPlaying(env\weatherChannel) Then
+			StopChannel env\weatherChannel
+			env\weatherChannel=0
 		EndIf
 	EndIf
 	;Itemlight
-	If envItemlight<>0 Then
-		FreeEntity envItemlight
-		envItemlight=0
+	If env\itemLight<>0 Then
+		FreeEntity env\itemLight
+		env\itemLight=0
 	EndIf
 	;Itemchan
-	If envItemchan<>0 Then
-		If ChannelPlaying(envItemchan) Then StopChannel envItemchan
-		envItemchan=0
+	If env\itemChannel<>0 Then
+		If ChannelPlaying(env\itemChannel) Then StopChannel env\itemChannel
+		env\itemChannel=0
 	EndIf
 	;Moon
 	SkyMoonFree(skyMoon)
@@ -123,8 +123,6 @@ Function EClear:Void()
 		If tObject\h<>0 Then FreeEntity tObject\h
 		Delete tObject
 	Next
-	gObjectlistc=0
-	Dim gObjectlist(0)
 	objectSerial=0
 
 	;UNIT
@@ -136,8 +134,6 @@ Function EClear:Void()
 		If tUnit\chan<>0 Then StopChannel tUnit\chan
 		Delete tUnit
 	Next
-	gUnitlistc=0
-	Dim gUnitlist(0)
 	unitSerial=99
 
 	;ITEM
@@ -212,9 +208,9 @@ Function EClear:Void()
 	Next
 	
 	;Stuff
-	mapTimeupdate=0
-	mapBriefing$=""
-	mapBriefingKey$=""
+	worldTime\updatePending=0
+	currentMap\briefing=""
+	currentMap\briefingKey=""
 	
 	;Player
 	localPlayer\unitID=0
@@ -223,7 +219,7 @@ Function EClear:Void()
 	localPlayer\dive=0
 	localPlayer\swim=0
 	localPlayer\drive=0
-	gSleep=0
+	worldTime\slept=0
 		
 	;GT
 	gt=0
@@ -318,28 +314,28 @@ Function EClear:Void()
 	Next
 	
 	;Stop/Free AMB Channel and Sound
-	If ambChan<>0 Then
-		StopChannel ambChan
-		ambChan=0
+	If ambience\channel<>0 Then
+		StopChannel ambience\channel
+		ambience\channel=0
 	EndIf
-	If ambFile<>0 Then
-		FreeSound(ambFile)
-		ambFile=0
+	If ambience\sound<>0 Then
+		FreeSound(ambience\sound)
+		ambience\sound=0
 	EndIf
-	ambChan=0
-	ambMode=0
+	ambience\channel=0
+	ambience\mode=0
 	
 	;MUSIC
-	If mfxChan<>0 Then
-		If ChannelPlaying(mfxChan) Then
-			StopChannel(mfxChan)
+	If music\channel<>0 Then
+		If ChannelPlaying(music\channel) Then
+			StopChannel(music\channel)
 		EndIf
-		mfxChan=0
+		music\channel=0
 	EndIf
-	If mfxFile<>0 Then FreeSound(mfxFile)
-	mfxFade=0
-	mfxFile=0
-	mfxFilename$=""
+	If music\sound<>0 Then FreeSound(music\sound)
+	music\fade=0
+	music\sound=0
+	music\fileName=""
 	
 	;Attachments
 	For tAt.TAt=Each TAt
@@ -347,14 +343,14 @@ Function EClear:Void()
 	Next
 	
 	;Map Image
-	If mapMapImage<>0 Then
-		UIFreeImage mapMapImage
-		mapMapImage=0
+	If currentMap\overviewImage<>0 Then
+		UIFreeImage currentMap\overviewImage
+		currentMap\overviewImage=0
 	EndIf
 	
 	;Map Ratios
-	mapRainRatio=gameRules\rainRatio
-	mapSnowRatio=gameRules\snowRatio
+	currentMap\rainRatio=gameRules\rainRatio
+	currentMap\snowRatio=gameRules\snowRatio
 	
 	;Timers
 	For tTimer.TTimer=Each TTimer

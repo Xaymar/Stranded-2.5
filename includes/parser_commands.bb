@@ -60,8 +60,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			zpos#=Param()									;Z
 			ParseComma(1)
 			mode=Int(Param())								;Mode
-			x#=(xpos#+(terSize/2*WORLD_SIZE))/WORLD_SIZE
-			z#=(zpos#+(terSize/2*WORLD_SIZE))/WORLD_SIZE
+			x#=(xpos#+(terrainInfo\size/2*WORLD_SIZE))/WORLD_SIZE
+			z#=(zpos#+(terrainInfo\size/2*WORLD_SIZE))/WORLD_SIZE
 			Select mode					
 				Case 0										;Get Height					
 					pReturn$=TerrainFieldGet(terrain,x,z)*100.
@@ -724,8 +724,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				;Global
 				If classint=0 Then
 					;map_briefing$=map_briefing$+Char(166)+txt$
-					mapBriefing$=txt$
-					mapBriefingKey$=PreparseString$(mapBriefing$)
+					currentMap\briefing=txt$
+					currentMap\briefingKey=PreparseString$(currentMap\briefing)
 				EndIf
 				;Local
 				scriptsaved=0
@@ -792,9 +792,9 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				scriptsaved=0
 				;Global
 				If classint=0 Then
-					mapBriefing$=mapBriefing$+Char(166)+txt$
+					currentMap\briefing=currentMap\briefing+Char(166)+txt$
 					;map_briefing$=txt$
-					mapBriefingKey$=PreparseString$(mapBriefing$)
+					currentMap\briefingKey=PreparseString$(currentMap\briefing)
 					scriptsaved=1
 				EndIf
 				;Local
@@ -1183,13 +1183,13 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;Rainratio
 		Case "rainratio"
-			mapRainRatio=Param()
-			WeatherClimateDefaults(weather,mapRainRatio,mapSnowRatio)
+			currentMap\rainRatio=Param()
+			WeatherClimateDefaults(weather,currentMap\rainRatio,currentMap\snowRatio)
 		
 		;Snowratio
 		Case "snowratio"
-			mapSnowRatio=Param()
-			WeatherClimateDefaults(weather,mapRainRatio,mapSnowRatio)
+			currentMap\snowRatio=Param()
+			WeatherClimateDefaults(weather,currentMap\rainRatio,currentMap\snowRatio)
 			
 		;Timer
 		Case "timer"
@@ -1337,7 +1337,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;wateralpha
 		Case "wateralpha"
-			EntityAlpha envSea2,Float(Param())		;Alpha
+			EntityAlpha env\seaPlane,Float(Param())		;Alpha
 			
 		;watertexture
 		Case "watertexture"
@@ -1354,9 +1354,9 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				UISetBuffer TextureBuffer(gfxWater)
 				UIDrawBlock gfxWaterimgCustom,0,0
 				GetColor 0,0
-				envWcol(0)=255-ColorRed()
-				envWcol(1)=255-ColorGreen()
-				envWcol(2)=255-ColorBlue()
+				env\waterColorReduction[0]=255-ColorRed()
+				env\waterColorReduction[1]=255-ColorGreen()
+				env\waterColorReduction[2]=255-ColorBlue()
 				UISetBuffer BackBuffer()
 			Else
 				ParseError("unable to load water texture '"+path$+"'")
@@ -1416,7 +1416,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 		;skytexture
 		Case "skytexture"
 			path$=Params()							;Path
-			mapSkybox$=path$
+			currentMap\skybox=path$
 			ESkyCreate()
 			
 		;grasscolor
@@ -2793,7 +2793,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			EndIf
 			If path$<>0 Then
 				Genmap(classint)
-				SaveImage mapMapImage,path$
+				SaveImage currentMap\overviewImage,path$
 				If classint<>256 Then Genmap(256)
 			EndIf
 			
@@ -3072,18 +3072,18 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;setday
 		Case "setday"
-			mapDay=Abs(Int(Param()))
+			worldTime\day=Abs(Int(Param()))
 			
 		;sethour
 		Case "sethour"
-			mapHour=Abs(Int(Param()))
-			If mapHour>23 Then mapHour=0
+			worldTime\hour=Abs(Int(Param()))
+			If worldTime\hour>23 Then worldTime\hour=0
 			EEnvironmentUpdateLight()
 			
 		;setminute
 		Case "setminute"
-			mapMinute=Abs(Int(Param()))
-			If mapMinute>59 Then mapMinute=0
+			worldTime\minute=Abs(Int(Param()))
+			If worldTime\minute>59 Then worldTime\minute=0
 			EEnvironmentUpdateLight()
 			
 		;################################################# MAP INDICATORS
@@ -3663,36 +3663,36 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			SFXMusic(file$,vol#)
 			If ParseComma(0) Then							;Fade
 				fade=Param()
-				mfxFade=1
-				mfxFadeStart=gt
-				mfxFadeend=Abs(fade)
+				music\fade=1
+				music\fadeStart=gt
+				music\fadeDuration=Abs(fade)
 			EndIf
 			
 		;Stopmusic
 		Case "stopmusic"
-			If mfxFile<>0 Then FreeSound(mfxFile)
-			mfxFile=0
-			mfxChan=0
+			If music\sound<>0 Then FreeSound(music\sound)
+			music\sound=0
+			music\channel=0
 			
 		;Fademusic
 		Case "fademusic"
 			fade=Param()
-			mfxFade=-1
-			mfxFadeStart=gt
-			mfxFadeend=Abs(fade)
+			music\fade=-1
+			music\fadeStart=gt
+			music\fadeDuration=Abs(fade)
 			
 		;Musicvolume
 		Case "musicvolume"
-			mfxFade=0
-			mfxPeakvol#=Param()
+			music\fade=0
+			music\peakVolume=Param()
 			
 		;Ambientsfx
 		Case "ambientsfx"
-			If ambChan<>0 Then StopChannel ambChan
-			If ambFile<>0 Then FreeSound ambFile
-			mapMusic$=Param()
-			If mapMusic$<>"" Then
-				ambFile=LoadSound("sfx\"+mapMusic$)
+			If ambience\channel<>0 Then StopChannel ambience\channel
+			If ambience\sound<>0 Then FreeSound ambience\sound
+			currentMap\music=Param()
+			If currentMap\music<>"" Then
+				ambience\sound=LoadSound("sfx\"+currentMap\music)
 			EndIf
 			
 			
@@ -4448,15 +4448,15 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;Day
 		Case "day"
-			pReturn$=mapDay
+			pReturn$=worldTime\day
 		
 		;Hour
 		Case "hour"
-			pReturn$=mapHour
+			pReturn$=worldTime\hour
 		
 		;Minute
 		Case "minute"
-			pReturn$=mapMinute
+			pReturn$=worldTime\minute
 			
 		;Random
 		Case "random"
@@ -4987,7 +4987,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;Weather
 		Case "getweather"
-			pReturn$=envCweather
+			pReturn$=env\weatherNumber
 		Case "getweathername"
 			pReturn$=weather\kind[weather\toKind]\name$
 		Case "getweatherpart"
@@ -5221,7 +5221,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;Mapsize
 		Case "mapsize"
-			pReturn$=(terSize*WORLD_SIZE)
+			pReturn$=(terrainInfo\size*WORLD_SIZE)
 		
 		;Count
 		Case "count"
@@ -5281,7 +5281,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;Impact Class
 		Case "sleeping"
-			pReturn$=gSleep
+			pReturn$=worldTime\slept
 		
 			
 		;################################################# VARS

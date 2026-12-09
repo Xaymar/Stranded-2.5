@@ -671,7 +671,7 @@ Function UseItem:Int32(id:Int32)
 					Select dItemBehaviour$(tItem\typ)
 						Case "watch"
 							action=1
-							If mapHour=13 And mapMinute=37 Then
+							If worldTime\hour=13 And worldTime\minute=37 Then
 								IfMsg("13:37 "+sm$(36)+" - Y4y! t3h 3l!te!")
 								ParseGlobalevent("leet")
 								Parse()
@@ -679,7 +679,7 @@ Function UseItem:Int32(id:Int32)
 								EntityColor tcP\h,0,255,0
 								
 							Else
-								IfMsg(mapHour+":"+mapMinute+" "+sm$(36))
+								IfMsg(worldTime\hour+":"+worldTime\minute+" "+sm$(36))
 							EndIf
 						Case "map"
 							action=1
@@ -803,25 +803,6 @@ Function FreeItem:Int32(id:Int32,count:Int32=-1)
 		EndIf
 	Next
 	Return 0
-End Function
-
-
-;### Update Items
-Function UpdateItems:Void()
-	Local i:Int32, h:Int32, tery:Float32
-	For i=1 To gItemlistc
-		h=gItemlist(i)\h
-		
-		;Fall
-		TranslateEntity h,0,-(WORLD_G#*f#*0.6),0
-		
-		;On Ground
-		tery#=ETery(EntityX(h),EntityZ(h))
-		If EntityY(h)<(tery#+5) Then
-			PositionEntity h,EntityX(h),tery#,EntityZ(h)
-		EndIf
-		
-	Next
 End Function
 
 

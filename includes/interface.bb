@@ -488,11 +488,11 @@ Function Interface:Void()
 					
 					;Day
 					BmpfTxt(236,535,se$(162)+ ":")
-					BmpfTxt(346,535,mapDay)
+					BmpfTxt(346,535,worldTime\day)
 					
 					;Time (Hour only)
 					BmpfTxt(236,555,sm$(163)+":")
-					BmpfTxt(346,555,mapHour+" "+sm$(36))
+					BmpfTxt(346,555,worldTime\hour+" "+sm$(36))
 					
 					;Sleep
 					If GUIIbutton(742,542,ICON_SLEEP,sm$(164)) Then
@@ -859,13 +859,13 @@ Function Interface:Void()
 						UIRect 236,63,96,72,1
 						BmpfTxt(336,63,sm$(156),BMPF_RED)
 					Else
-						UIDrawBlock mapImage,236,63
+						UIDrawBlock mapPreview\image,236,63
 						BmpfTxt(336,63,sm$(157)+":")
 						BmpfTxt(450,63,loadtemp$)
 						BmpfTxt(336,83,sm$(158)+":")
-						BmpfTxt(450,83,sgDate$)
+						BmpfTxt(450,83,mapPreview\date)
 						BmpfTxt(336,103,sm$(35)+":")
-						BmpfTxt(450,103,sgTime$+" "+sm$(36))
+						BmpfTxt(450,103,mapPreview\time+" "+sm$(36))
 					EndIf
 					
 					;Delete
@@ -965,13 +965,13 @@ Function Interface:Void()
 						BmpfTxt(336,103,sm$(35)+":")
 						BmpfTxt(450,103,CurrentTime()+" "+sm$(36))
 					Else
-						UIDrawBlock mapImage,236,63
+						UIDrawBlock mapPreview\image,236,63
 						BmpfTxt(336,63,sm$(157)+":")
 						BmpfTxt(450,63,loadtemp$)
 						BmpfTxt(336,83,sm$(158)+":")
-						BmpfTxt(450,83,sgDate$)
+						BmpfTxt(450,83,mapPreview\date)
 						BmpfTxt(336,103,sm$(35)+":")
-						BmpfTxt(450,103,sgTime$+" "+sm$(36))
+						BmpfTxt(450,103,mapPreview\time+" "+sm$(36))
 					EndIf
 					
 					;Delete
@@ -2628,7 +2628,7 @@ Function IfMap:Void()
 		BmpfTxt(236+37,10,sm$(169))
 		
 		;Map
-		If mapMapImage=0 Then
+		If currentMap\overviewImage=0 Then
 			Genmap(256)
 		EndIf
 		
@@ -2638,10 +2638,10 @@ Function IfMap:Void()
 			UIColor 0,0,0
 			UIRect cx-(128+64),cy-(128+64),256+128,256+128,1
 		EndIf
-		UIDrawBlock mapMapImage,cx-128,cy-128
+		UIDrawBlock currentMap\overviewImage,cx-128,cy-128
 		
 		;Factor
-		fac#=Float(Float(terSize*WORLD_SIZE)/Float(256))
+		fac#=Float(Float(terrainInfo\size*WORLD_SIZE)/Float(256))
 		
 		;Map Indications
 		For tInfo.TInfo=Each TInfo

@@ -156,10 +156,7 @@ Function LoadSettings:Void(cfg.TSettings)
 	End Select
 	
 	;Motion Blur
-	If mbSprite<>0 Then
-		EntityAlpha mbSprite,cfg\motionBlurAlpha#
-		If cfg\motionBlurAlpha#>PEAKBLUR# Then EntityAlpha mbSprite,PEAKBLUR#
-	EndIf
+	PostFXBlurAlpha(cfg\motionBlurAlpha#)
 	
 End Function
 
@@ -238,10 +235,7 @@ Function SaveSettings:Void(cfg.TSettings)
 	End Select
 	
 	;Motion Blur
-	If mbSprite<>0 Then
-		EntityAlpha mbSprite,cfg\motionBlurAlpha#
-		If cfg\motionBlurAlpha#>PEAKBLUR# Then EntityAlpha mbSprite,PEAKBLUR#
-	EndIf
+	PostFXBlurAlpha(cfg\motionBlurAlpha#)
 	
 	;Water
 	EEnvironmentSetupWater()
@@ -249,7 +243,7 @@ Function SaveSettings:Void(cfg.TSettings)
 	;Grass
 	GrassMap()
 	GrassHeightmap()
-	grassX=-2147483648
-	grassY=-2147483648
+	grassLayer\x=GRASS_UNPLACED
+	grassLayer\y=GRASS_UNPLACED
 	GrassSpread()
 End Function

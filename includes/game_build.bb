@@ -262,9 +262,9 @@ Function GameBuildsetupStart:Void(typ:Int32,changeh:Int32=0)
 			GamePicking(0)
 		EndIf
 		If inBuildsetupWatersurface=1 Then
-			EntityPickMode envSea2,2,1
+			EntityPickMode env\seaPlane,2,1
 		Else
-			EntityPickMode envSea2,0
+			EntityPickMode env\seaPlane,0
 		EndIf
 	EndIf
 End Function
@@ -402,7 +402,7 @@ Function GameBuildsetupEnd:Void()
 	mMenu=0
 	;Picking
 	GamePicking(1)
-	EntityPickMode envSea2,0
+	EntityPickMode env\seaPlane,0
 End Function
 
 
