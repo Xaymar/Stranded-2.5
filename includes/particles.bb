@@ -6,7 +6,8 @@
 
 
 ;### Particle Add (3D)
-Function PAdd(x#,y#,z#,typ,size#=1.,a#=1.)
+Function PAdd:Void(x#,y#,z#,typ:Int32,size#=1.,a#=1.)
+	Local tp.TP, r:Int32, m:Int32, surf:Int32, tx:Float32, tz:Float32, v1:Int32, v2:Int32, v3:Int32, v4:Int32
 	tp.TP=New TP
 	If typ<101 Then
 		tp\h=CreateSprite(sceneRoot)
@@ -29,7 +30,7 @@ Function PAdd(x#,y#,z#,typ,size#=1.,a#=1.)
 			EndIf
 			RotateSprite tp\h,tp\rot#
 			ScaleSprite tp\h,size#,size#
-			Local p=CreatePivot()
+			Local p:Int32=CreatePivot()
 			RotateEntity p,EntityPitch(cam),EntityYaw(cam),EntityRoll(cam)
 			PositionEntity p,EntityX(cam),EntityY(cam),EntityZ(cam)
 			MoveEntity p,0,0,10
@@ -131,7 +132,7 @@ Function PAdd(x#,y#,z#,typ,size#=1.,a#=1.)
 		Case P_SMOKE
 			EntityTexture tp\h,gfxPSmoke(Rand(0,1))
 			ScaleSprite tp\h,size#,size#
-			Local c=Rand(100,150)
+			Local c:Int32=Rand(100,150)
 			EntityColor tp\h,c,c,c
 			tp\rot#=Rand(360)
 			RotateSprite tp\h,tp\rot#
@@ -411,7 +412,8 @@ Function PAdd(x#,y#,z#,typ,size#=1.,a#=1.)
 End Function
 
 ;### Particle Add (2D)
-Function PAdd2D(x,y,typ,size#=0)
+Function PAdd2D:Int32(x:Int32,y:Int32,typ:Int32,size#=0)
+	Local tp.TP
 	;If set_2dfx=0 Then Return
 	tp.TP=New TP
 	tp\typ=typ
@@ -446,7 +448,8 @@ End Function
 
 
 ;### Particle Update
-Function PUpdate()
+Function PUpdate:Void()
+	Local c:Int32, ct:Int32, tp.TP, time:Int32, t1:Int32, t2:Int32, t3:Int32, p:Float32, angle:Int32
 	;Damping of 0.96 per 20 ms, for a frame of any length
 	Local damping#=0.96^f#
 	;Rings and waves on the water ride on the waves: over the surface, or under it when the camera is under water
@@ -1036,7 +1039,8 @@ End Function
 
 
 ;### Particle Update 2D
-Function PUpdate2D()
+Function PUpdate2D:Void()
+	Local tp.TP, angle:Int32
 	;Damping of 0.96 per 20 ms, for a frame of any length
 	Local damping#=0.96^f#
 	For tp.TP=Each TP
@@ -1137,7 +1141,8 @@ End Function
 
 
 ;### Rectscreen
-Function PRectscreen()
+Function PRectscreen:Void()
+	Local tp.TP, x:Int32, y:Int32
 	For tp.TP=Each TP
 		If tp\typ=P2_D_BLACKRECT Then Delete tp
 	Next
@@ -1150,7 +1155,8 @@ End Function
 
 
 ;### Kill P2D
-Function PKill2D()
+Function PKill2D:Void()
+	Local tp.TP
 	For tp.TP=Each TP
 		If tp\typ<0 Then
 			Delete tp
@@ -1160,7 +1166,7 @@ End Function
 
 
 ;### Kill the fades of a sequence (Cp_seqfade)
-Function PKillseqfade()
+Function PKillseqfade:Void()
 	Local fade.TP
 	For fade=Each TP
 		If fade\typ=P_SEQFADE Then
@@ -1172,11 +1178,11 @@ End Function
 
 
 ;### Pixelize Eat / Drink
-Function PPixelizeeat(rx,ry,img,er=0,eg=1,eb=0)
+Function PPixelizeeat:Int32(rx:Int32,ry:Int32,img:Int32,er:Int32=0,eg:Int32=1,eb:Int32=0)
 	Return 0
-	Local x,y
-	Local h,w
-	Local r,g,b,rgb,f
+	Local x:Int32,y:Int32
+	Local h:Int32,w:Int32
+	Local r:Int32,g:Int32,b:Int32,rgb:Int32,f:Int32
 	w=ImageWidth(img)-1
 	h=ImageHeight(img)-1
 	UISetBuffer ImageBuffer(img)
@@ -1216,7 +1222,8 @@ End Function
 
 
 ;### Explosion
-Function PExplosion(x#,y#,z#,size#)
+Function PExplosion:Void(x#,y#,z#,size#)
+	Local i:Int32
 	;3D Explosion
 	For i=1 To 3
 		PAdd(x#,y#,z#,P_EXPLODE,size#,Rnd(1,1.5))
@@ -1241,7 +1248,8 @@ End Function
 
 
 ;### Combine
-Function PCombine(source,target)
+Function PCombine:Int32(source:Int32,target:Int32)
+	Local sx:Int32, sy:Int32, tx:Int32, ty:Int32, i:Int32, tp.TP
 	Return 0
 	If PItemposition(source) Then
 		sx=tmpX
@@ -1267,7 +1275,8 @@ End Function
 
 
 ;### Get Item Position in Inventory
-Function PItemposition(typ)
+Function PItemposition:Int32(typ:Int32)
+	Local x:Int32, y:Int32, j:Int32, tItem.TItem
 	x=0:y=0:j=0
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=CLASS_UNIT Then
@@ -1300,11 +1309,12 @@ End Function
 
 
 ;### Lightning
-Function PLightning(rx#,ry#,rz#,steps=5,size#=5.)
-	Local p=CreatePivot()
+Function PLightning:Void(rx#,ry#,rz#,steps:Int32=5,size#=5.)
+	Local i:Int32, x1:Float32, y1:Float32, z1:Float32, x2:Float32, y2:Float32, z2:Float32
+	Local p:Int32=CreatePivot()
 	PositionEntity p,rx#,ry#,rz#
 	Local thickness#=0.3
-	Local h,nh
+	Local h:Int32,nh:Int32
 	For i=1 To steps
 		x1#=EntityX(p)
 		y1#=EntityY(p)
@@ -1340,8 +1350,8 @@ End Function
 
 
 ;### Projectile (Stuck)
-Function PProjectile(oldh,typ,parentClass,parentID)
-	Local h=CopyEntity(dItemModelh(typ),sceneRoot)
+Function PProjectile:Void(oldh:Int32,typ:Int32,parentClass:Int32,parentID:Int32)
+	Local h:Int32=CopyEntity(dItemModelh(typ),sceneRoot)
 	;Adjust
 	ScaleEntity h,dItemSize#(typ,0),dItemSize#(typ,1),dItemSize#(typ,2)
 	EntityColor h,dItemColor(typ,0),dItemColor(typ,1),dItemColor(typ,2)
@@ -1361,11 +1371,12 @@ End Function
 
 
 ;### Fragment
-Function PFragment(h)
-	Local surfs=CountSurfaces(h)
-	Local tris,j,v0,v1,v2
-	Local surf
-	Local verts
+Function PFragment:Void(h:Int32)
+	Local i:Int32, nh:Int32, ns:Int32, nv0:Int32, nv1:Int32, nv2:Int32
+	Local surfs:Int32=CountSurfaces(h)
+	Local tris:Int32,j:Int32,v0:Int32,v1:Int32,v2:Int32
+	Local surf:Int32
+	Local verts:Int32
 	For i=1 To surfs
 		surf=GetSurface(h,i)
 		tris=CountTriangles(surf)
@@ -1395,7 +1406,7 @@ End Function
 
 
 ;### Parent
-Function PParent(id,tp.TP)
+Function PParent:Void(id:Int32,tp.TP)
 	If ConUnit(id) Then
 		tp\parentID=id
 		tp\parentx#=EntityX(tp\h)-EntityX(tcUnit\h)
@@ -1404,7 +1415,7 @@ Function PParent(id,tp.TP)
 End Function
 
 ;### Settoparent
-Function PToparent(tp.TP)
+Function PToparent:Void(tp.TP)
 	If ConUnit(tp\parentID) Then
 		PositionEntity tp\h,EntityX(tcUnit\h)+tp\parentx#,EntityY(tp\h),EntityZ(tcUnit\h)+tp\parentz#
 	EndIf

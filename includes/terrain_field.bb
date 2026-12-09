@@ -19,27 +19,27 @@
 ;
 ;No Globals and no Dim arrays inside these functions (BlitzLLVM #909): all state is in the TTerrainField that is passed in.
 
-Const TERRAIN_CHUNK_CELLS=16				;Cells per chunk side: REGION_SIZE / Cworld_size
+Const TERRAIN_CHUNK_CELLS:Int32=16				;Cells per chunk side: REGION_SIZE / Cworld_size
 
 Type TTerrainField
-	Field cells								;Cells per side (a power of 2)
-	Field points							;Heights per side (cells+1)
+	Field cells:Int32								;Cells per side (a power of 2)
+	Field points:Int32							;Heights per side (cells+1)
 	Field originX#,originZ#					;World position of height 0,0 (the -X/-Z corner)
-	Field heights							;Bank of points*points Floats, 0..1
+	Field heights:Int32							;Bank of points*points Floats, 0..1
 
 	;Chunks, along the region grid
-	Field originCell						;Cell of the world grid that cell 0 of the field is (negative)
-	Field firstChunkCell					;World grid cell where chunk 0 starts (a multiple of TERRAIN_CHUNK_CELLS)
-	Field chunksPerSide
-	Field dirty								;Bank of one Byte per chunk (index z*chunksPerSide+x): 1 when it changed
-	Field dirtyCount						;Chunks marked in dirty
-	Field changes							;Counts every change of the heights, so users of them know to look again
+	Field originCell:Int32						;Cell of the world grid that cell 0 of the field is (negative)
+	Field firstChunkCell:Int32					;World grid cell where chunk 0 starts (a multiple of TERRAIN_CHUNK_CELLS)
+	Field chunksPerSide:Int32
+	Field dirty:Int32								;Bank of one Byte per chunk (index z*chunksPerSide+x): 1 when it changed
+	Field dirtyCount:Int32						;Chunks marked in dirty
+	Field changes:Int32							;Counts every change of the heights, so users of them know to look again
 End Type
 
 ;############################################ Setup
 
 ;A flat field of cells x cells, all heights h
-Function TerrainFieldCreate.TTerrainField(cells,h#=0.5)
+Function TerrainFieldCreate.TTerrainField(cells:Int32,h#=0.5)
 	Local f.TTerrainField=New TTerrainField
 	f\cells=cells
 	f\points=cells+1
@@ -55,7 +55,7 @@ Function TerrainFieldCreate.TTerrainField(cells,h#=0.5)
 End Function
 
 ;Frees a field
-Function TerrainFieldFree(f.TTerrainField)
+Function TerrainFieldFree:Void(f.TTerrainField)
 	If f=Null Then Return
 	If f\heights<>0 Then FreeBank(f\heights)
 	If f\dirty<>0 Then FreeBank(f\dirty)
@@ -63,10 +63,10 @@ Function TerrainFieldFree(f.TTerrainField)
 End Function
 
 ;Sets every height to h and marks every chunk
-Function TerrainFieldFill(f.TTerrainField,h#)
+Function TerrainFieldFill:Void(f.TTerrainField,h#)
 	If h#<0. Then h#=0.
 	If h#>1. Then h#=1.
-	Local i,count=f\points*f\points
+	Local i:Int32,count:Int32=f\points*f\points
 	For i=0 To count-1
 		PokeFloat(f\heights,i*4,h#)
 	Next
@@ -75,7 +75,7 @@ Function TerrainFieldFill(f.TTerrainField,h#)
 End Function
 
 ;a / b rounded down (b > 0)
-Function TerrainFieldFloorDiv(a,b)
+Function TerrainFieldFloorDiv:Int32(a:Int32,b:Int32)
 	If a>=0 Then Return a/b
 	Return -((-a+b-1)/b)
 End Function
@@ -83,7 +83,7 @@ End Function
 ;############################################ Heights
 
 ;Height 0..1 of a grid point; points outside the grid take the closest edge
-Function TerrainFieldGet#(f.TTerrainField,x,z)
+Function TerrainFieldGet#(f.TTerrainField,x:Int32,z:Int32)
 	If x<0 Then x=0
 	If x>f\cells Then x=f\cells
 	If z<0 Then z=0
@@ -92,7 +92,7 @@ Function TerrainFieldGet#(f.TTerrainField,x,z)
 End Function
 
 ;Sets the height 0..1 of a grid point (clamped to 0..1); points outside the grid are ignored
-Function TerrainFieldSet(f.TTerrainField,x,z,h#)
+Function TerrainFieldSet:Void(f.TTerrainField,x:Int32,z:Int32,h#)
 	If x<0 Or z<0 Or x>f\cells Or z>f\cells Then Return
 	If h#<0. Then h#=0.
 	If h#>1. Then h#=1.
@@ -112,11 +112,11 @@ Function TerrainFieldY#(f.TTerrainField,x#,z#)
 	If lx#>Float(f\cells) Then lx#=Float(f\cells)
 	If lz#<0. Then lz#=0.
 	If lz#>Float(f\cells) Then lz#=Float(f\cells)
-	Local cx=Floor(lx#), cz=Floor(lz#)
+	Local cx:Int32=Floor(lx#), cz:Int32=Floor(lz#)
 	If cx>=f\cells Then cx=f\cells-1
 	If cz>=f\cells Then cz=f\cells-1
 	Local fx#=lx#-Float(cx), fz#=lz#-Float(cz)
-	Local i=(cz*f\points+cx)*4
+	Local i:Int32=(cz*f\points+cx)*4
 	Local h00#=PeekFloat(f\heights,i)
 	Local h10#=PeekFloat(f\heights,i+4)
 	Local h01#=PeekFloat(f\heights,i+f\points*4)
@@ -141,53 +141,53 @@ Function TerrainFieldY#(f.TTerrainField,x#,z#)
 End Function
 
 ;World X/Z of a grid point
-Function TerrainFieldPointX#(f.TTerrainField,x)
+Function TerrainFieldPointX#(f.TTerrainField,x:Int32)
 	Return f\originX#+Float(x*WORLD_SIZE)
 End Function
 
-Function TerrainFieldPointZ#(f.TTerrainField,z)
+Function TerrainFieldPointZ#(f.TTerrainField,z:Int32)
 	Return f\originZ#+Float(z*WORLD_SIZE)
 End Function
 
 ;Grid point closest to a world X/Z (not clamped)
-Function TerrainFieldCellX(f.TTerrainField,x#)
+Function TerrainFieldCellX:Int32(f.TTerrainField,x#)
 	Return Floor((x#-f\originX#)/Float(WORLD_SIZE)+0.5)
 End Function
 
-Function TerrainFieldCellZ(f.TTerrainField,z#)
+Function TerrainFieldCellZ:Int32(f.TTerrainField,z#)
 	Return Floor((z#-f\originZ#)/Float(WORLD_SIZE)+0.5)
 End Function
 
 ;############################################ Chunks
 
 ;First cell of the field in chunk column/row i
-Function TerrainFieldChunkStart(f.TTerrainField,i)
-	Local c=f\firstChunkCell+i*TERRAIN_CHUNK_CELLS-f\originCell
+Function TerrainFieldChunkStart:Int32(f.TTerrainField,i:Int32)
+	Local c:Int32=f\firstChunkCell+i*TERRAIN_CHUNK_CELLS-f\originCell
 	If c<0 Then Return 0
 	If c>f\cells Then Return f\cells
 	Return c
 End Function
 
 ;Cell after the last of chunk column/row i
-Function TerrainFieldChunkEnd(f.TTerrainField,i)
+Function TerrainFieldChunkEnd:Int32(f.TTerrainField,i:Int32)
 	Return TerrainFieldChunkStart(f,i+1)
 End Function
 
 ;Chunk column/row of a cell of the field
-Function TerrainFieldChunkOf(f.TTerrainField,cell)
+Function TerrainFieldChunkOf:Int32(f.TTerrainField,cell:Int32)
 	Return TerrainFieldFloorDiv(cell+f\originCell-f\firstChunkCell,TERRAIN_CHUNK_CELLS)
 End Function
 
 ;Marks the chunks of the cells x0..x1, z0..z1 (clamped to the field)
-Function TerrainFieldMarkCells(f.TTerrainField,x0,z0,x1,z1)
+Function TerrainFieldMarkCells:Void(f.TTerrainField,x0:Int32,z0:Int32,x1:Int32,z1:Int32)
 	If x0<0 Then x0=0
 	If z0<0 Then z0=0
 	If x1>f\cells-1 Then x1=f\cells-1
 	If z1>f\cells-1 Then z1=f\cells-1
 	If x1<x0 Or z1<z0 Then Return
-	Local cx0=TerrainFieldChunkOf(f,x0), cx1=TerrainFieldChunkOf(f,x1)
-	Local cz0=TerrainFieldChunkOf(f,z0), cz1=TerrainFieldChunkOf(f,z1)
-	Local cx,cz,i
+	Local cx0:Int32=TerrainFieldChunkOf(f,x0), cx1:Int32=TerrainFieldChunkOf(f,x1)
+	Local cz0:Int32=TerrainFieldChunkOf(f,z0), cz1:Int32=TerrainFieldChunkOf(f,z1)
+	Local cx:Int32,cz:Int32,i:Int32
 	For cz=cz0 To cz1
 		For cx=cx0 To cx1
 			i=cz*f\chunksPerSide+cx
@@ -200,8 +200,8 @@ Function TerrainFieldMarkCells(f.TTerrainField,x0,z0,x1,z1)
 End Function
 
 ;Marks every chunk
-Function TerrainFieldMarkAll(f.TTerrainField)
-	Local i,count=f\chunksPerSide*f\chunksPerSide
+Function TerrainFieldMarkAll:Void(f.TTerrainField)
+	Local i:Int32,count:Int32=f\chunksPerSide*f\chunksPerSide
 	For i=0 To count-1
 		PokeByte(f\dirty,i,1)
 	Next
@@ -209,13 +209,13 @@ Function TerrainFieldMarkAll(f.TTerrainField)
 End Function
 
 ;Is chunk cx, cz marked?
-Function TerrainFieldChunkDirty(f.TTerrainField,cx,cz)
+Function TerrainFieldChunkDirty:Int32(f.TTerrainField,cx:Int32,cz:Int32)
 	Return PeekByte(f\dirty,cz*f\chunksPerSide+cx)
 End Function
 
 ;Clears the mark of chunk cx, cz
-Function TerrainFieldChunkClean(f.TTerrainField,cx,cz)
-	Local i=cz*f\chunksPerSide+cx
+Function TerrainFieldChunkClean:Void(f.TTerrainField,cx:Int32,cz:Int32)
+	Local i:Int32=cz*f\chunksPerSide+cx
 	If PeekByte(f\dirty,i)<>0 Then
 		PokeByte(f\dirty,i,0)
 		f\dirtyCount=f\dirtyCount-1

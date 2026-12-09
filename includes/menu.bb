@@ -5,7 +5,7 @@
 ;############################################ MENU
 
 ;### Menu Start
-Function MenuStart()
+Function MenuStart:Void()
 	;Section & Menu
 	mSection=SECTION_MENU
 	;Load Map
@@ -18,7 +18,8 @@ End Function
 
 
 ;### Menu Set
-Function MenuSet(menu,save=1)
+Function MenuSet:Void(menu:Int32,save:Int32=1)
+	Local tTbt.TTbt
 	;Save GUI Stuff @ Vars from current Menu
 	If save=1
 		Select mMenu
@@ -178,7 +179,7 @@ Function MenuSet(menu,save=1)
 			For tTbt.TTbt=Each TTbt
 				Delete tTbt
 			Next
-			Local stream=ReadFile("sys\credits.inf")
+			Local stream:Int32=ReadFile("sys\credits.inf")
 			If stream=0 Then RuntimeError("Unable to read sys\credits.inf")
 			While Not Eof(stream)
 				tTbt.TTbt=New TTbt
@@ -190,7 +191,9 @@ End Function
 
 
 ;### Menu
-Function Menu()
+Function Menu:Void()
+	Local y:Int32, pick:Int32, i:Int32, j:Int32, tSg.TSg, c:Int32, loadtemp:String, tServer.TServer, over:Int32
+	Local col:Int32, ping:Int32, tTbt.TTbt
 	
 	;Unpaused?
 	gUnpaused=1
@@ -1051,7 +1054,8 @@ End Function
 
 
 ;### Menu Keysetting
-Function MenuKeysetting(y,name$,id)
+Function MenuKeysetting:Void(y:Int32,name$,id:Int32)
+	Local over:Int32, i:Int32
 	If inGetkey<>id Then
 		;Input
 		over=0
@@ -1079,7 +1083,7 @@ Function MenuKeysetting(y,name$,id)
 		BmpfTxt(506,83+y,sm$(138),inCursor)
 		
 		;Getcode
-		Local gotkey=0
+		Local gotkey:Int32=0
 		If inMhit(1) Then gotkey=256:inMhit(1)=0:inMdown(1)=0
 		If inMhit(2) Then gotkey=257
 		If inMhit(3) Then gotkey=258
@@ -1120,7 +1124,8 @@ End Function
 
 
 ;### Menu Keysetting Script
-Function MenuKeysettingscript(y,name$,id)
+Function MenuKeysettingscript:Void(y:Int32,name$,id:Int32)
+	Local over:Int32, i:Int32
 	If inGetkey<>id Then
 		;Input
 		over=0
@@ -1148,7 +1153,7 @@ Function MenuKeysettingscript(y,name$,id)
 		BmpfTxt(506,83+y,sm$(138),inCursor)
 		
 		;Getcode
-		Local gotkey=0
+		Local gotkey:Int32=0
 		If inMhit(1) Then gotkey=256:inMhit(1)=0:inMdown(1)=0
 		If inMhit(2) Then gotkey=257
 		If inMhit(3) Then gotkey=258
@@ -1188,12 +1193,12 @@ Function MenuKeysettingscript(y,name$,id)
 End Function
 
 ;### Resolution of the graphics settings: the size in use, < and > to go through the list (display.bb)
-Function MenuDisplayModeChooser(y)
-	Local mode=WindowModeFromIndex(inSlider(1))
+Function MenuDisplayModeChooser:Void(y:Int32)
+	Local mode:Int32=WindowModeFromIndex(inSlider(1))
 	;Another window mode offers other resolutions: stay as close to the one picked as possible
 	If mode<>displayModeListMode Then
 		Local current.DisplayMode=DisplayModeAt(displayModeChoiceIndex)
-		Local width=setScrxC,height=setScryC
+		Local width:Int32=setScrxC,height:Int32=setScryC
 		If current<>Null Then
 			width=current\width
 			height=current\height

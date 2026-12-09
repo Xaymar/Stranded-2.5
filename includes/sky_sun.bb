@@ -10,7 +10,7 @@
 ;Glare: like many games of its time, the screen turns whiter the closer the view looks towards the sun while it can be seen
 ;(SkySunGlare). It is a big additive sprite in front of the camera in the color of the sun.
 
-Const SKY_SUN_TEXTURE = 64					;Size of the disc picture in pixels
+Const SKY_SUN_TEXTURE:Int32 = 64					;Size of the disc picture in pixels
 Const SKY_SUN_EDGE# = 1.5					;Width of the soft edge in pixels
 Const SKY_SUN_HORIZON# = 2.					;Degrees below and above the horizon over which the disc fades in
 Const SKY_SUN_GLARE# = 0.35					;Strength of the glare when looking straight at the sun
@@ -18,19 +18,19 @@ Const SKY_SUN_GLARE_POWER# = 12.			;How quickly the glare falls off away from th
 Const SKY_SUN_GLARE_FADE# = 0.05			;How fast the glare follows when the sun comes out or goes behind something, per frame
 
 Type SkySun
-	Field sprite
-	Field texture
-	Field glare								;Additive sprite in front of the camera
+	Field sprite:Int32
+	Field texture:Int32
+	Field glare:Int32								;Additive sprite in front of the camera
 	Field glareAlpha#						;Glare shown now (follows the target slowly)
 End Type
 
 
 ;### Make the sun disc
-Function SkySunCreate.SkySun(parent, camera)
+Function SkySunCreate.SkySun(parent:Int32, camera:Int32)
 	Local u.SkySun = New SkySun
 	u\texture = CreateTexture(SKY_SUN_TEXTURE, SKY_SUN_TEXTURE, 1 + 2 + 16 + 32)
-	Local buffer = TextureBuffer(u\texture)
-	Local x, y, dx#, dy#, alpha#, center# = SKY_SUN_TEXTURE * 0.5, radius# = center - 1.
+	Local buffer:Int32 = TextureBuffer(u\texture)
+	Local x:Int32, y:Int32, dx#, dy#, alpha#, center# = SKY_SUN_TEXTURE * 0.5, radius# = center - 1.
 	LockBuffer buffer
 	For y = 0 To SKY_SUN_TEXTURE - 1
 		For x = 0 To SKY_SUN_TEXTURE - 1
@@ -60,7 +60,7 @@ End Function
 
 
 ;### Remove the sun disc
-Function SkySunFree(u.SkySun)
+Function SkySunFree:Void(u.SkySun)
 	If u = Null Then Return
 	FreeEntity u\sprite
 	FreeEntity u\glare
@@ -71,7 +71,7 @@ End Function
 
 ;### Put the sun disc where the sun stands seen from the camera, in the color of its light; visible# (0 to 1) is how much
 ;the clouds let through
-Function SkySunUpdate(u.SkySun, s.SkyLight, camera, visible#)
+Function SkySunUpdate:Void(u.SkySun, s.SkyLight, camera:Int32, visible#)
 	Local elevation# = ASin(s\sunY)
 	Local alpha# = visible * SkySmooth((elevation + SKY_SUN_HORIZON) / (2. * SKY_SUN_HORIZON))
 	If alpha <= 0. Then
@@ -80,7 +80,7 @@ Function SkySunUpdate(u.SkySun, s.SkyLight, camera, visible#)
 	EndIf
 	SkyPositionBody(s, u\sprite, camera, 0)
 	;The color of the light at this elevation, brightest channel at full
-	Local degree = Int(Floor(elevation))
+	Local degree:Int32 = Int(Floor(elevation))
 	If degree < 0 Then degree = 0
 	If degree > 90 Then degree = 90
 	Local top# = s\sunR[degree]
@@ -94,7 +94,7 @@ End Function
 
 ;### Whiten the screen the closer the camera looks towards the sun; seen# (0 to 1) is how much of the sun can be seen from
 ;the camera (0 when something is in front of it), f# the frame factor
-Function SkySunGlare(u.SkySun, s.SkyLight, camera, seen#, f#)
+Function SkySunGlare:Void(u.SkySun, s.SkyLight, camera:Int32, seen#, f#)
 	TFormNormal 0, 0, 1, camera, 0
 	Local towards# = TFormedX() * s\sunX + TFormedY() * s\sunY + TFormedZ() * s\sunZ
 	Local target# = 0.

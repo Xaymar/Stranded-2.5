@@ -6,7 +6,8 @@
 
 
 ;### Change Day
-Function GameCd()
+Function GameCd:Void()
+	Local tInfo.TInfo
 	;Event
 	ParseGlobalevent("changeday")
 
@@ -35,7 +36,8 @@ End Function
 
 
 ;### Objects
-Function GameCdObject()
+Function GameCdObject:Void()
+	Local sItem:Int32, sRate:Int32, sXzr:Float32, sYr:Float32, sYo:Float32, sLimit:Int32, sCount:Int32
 	;Grow
 	If tcObject\daytimer<0 Then
 		;Grow
@@ -95,7 +97,7 @@ End Function
 
 
 ;### Units
-Function GameCdUnit()
+Function GameCdUnit:Void()
 	;Remove dead Units
 	If tcUnit\health#<=0. Then
 		If tcUnit\id>=100 Then
@@ -109,7 +111,7 @@ End Function
 
 
 ;### Items
-Function GameCdItem()
+Function GameCdItem:Void()
 	;Change Health
 	If tcItem\parentClass=0 Then
 		If dItemHealthchange(tcItem\typ)<>0 Then

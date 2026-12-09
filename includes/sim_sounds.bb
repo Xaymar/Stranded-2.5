@@ -18,36 +18,36 @@
 ;	SIM_SOUND_POINT		At a place in the world (3D, on the world bus, muffled under water)
 ;	SIM_SOUND_PLAYER	Made by the player: swings, shots, steps (from the camera, which is the player's head)
 
-Const SIM_SOUND_POINT=1
-Const SIM_SOUND_PLAYER=2
+Const SIM_SOUND_POINT:Int32=1
+Const SIM_SOUND_PLAYER:Int32=2
 
 Type TSimSound
-	Field kind
-	Field sound							;Sound handle
+	Field kind:Int32
+	Field sound:Int32							;Sound handle
 	Field x#,y#,z#						;SIM_SOUND_POINT: where, in world floats
 	Field volume#
-	Field slot							;SIM_SOUND_PLAYER: slot of the player who made it
-	Field unitID						;Unit whose AI made it, 0 for anything else
+	Field slot:Int32							;SIM_SOUND_PLAYER: slot of the player who made it
+	Field unitID:Int32						;Unit whose AI made it, 0 for anything else
 End Type
 
 ;The file of a 3D sound, to send it over the network
 Type TSoundName
-	Field sound
+	Field sound:Int32
 	Field path$
 End Type
 
-Global simSoundUnit						;Unit whose AI runs now (UpdateUnit in Cull), 0 outside of it
+Global simSoundUnit:Int32						;Unit whose AI runs now (UpdateUnit in Cull), 0 outside of it
 Global soundNameCache.TSoundName		;The last one found
 
 ;A sound from where an entity is now
-Function SimSoundAt(sound,entity,volume#=1.)
+Function SimSoundAt:Void(sound:Int32,entity:Int32,volume#=1.)
 	If sound=0 Or entity=0 Then Return
 	If setServer And simSoundUnit=0 Then Return
 	SimSoundPoint(EntityX(entity,True),EntityY(entity,True),EntityZ(entity,True),sound,volume#)
 End Function
 
 ;A sound from a place in the world
-Function SimSoundPoint(x#,y#,z#,sound,volume#=1.)
+Function SimSoundPoint:Void(x#,y#,z#,sound:Int32,volume#=1.)
 	If sound=0 Then Return
 	If setServer And simSoundUnit=0 Then Return
 	Local s.TSimSound=New TSimSound
@@ -59,7 +59,7 @@ Function SimSoundPoint(x#,y#,z#,sound,volume#=1.)
 End Function
 
 ;A sound the player makes
-Function SimSoundPlayer(sound,volume#=1.,slot=0)
+Function SimSoundPlayer:Void(sound:Int32,volume#=1.,slot:Int32=0)
 	If sound=0 Then Return
 	If setServer And simSoundUnit=0 Then Return
 	Local s.TSimSound=New TSimSound
@@ -71,7 +71,7 @@ Function SimSoundPlayer(sound,volume#=1.,slot=0)
 End Function
 
 ;A sound of a sound set (ressources.bb, SND_*) from where an entity is now
-Function SimSoundset(name$,which,entity)
+Function SimSoundset:Void(name$,which:Int32,entity:Int32)
 	Local tSoundset.TSoundset
 	For tSoundset=Each TSoundset
 		If tSoundset\name$=name$ Then
@@ -91,8 +91,8 @@ Function SimSoundset(name$,which,entity)
 End Function
 
 ;Plays the sounds noted since the last frame. Once per frame in the main loop of the game.
-Function SimSoundsPlay(listener)
-	Local s.TSimSound,emitter
+Function SimSoundsPlay:Void(listener:Int32)
+	Local s.TSimSound,emitter:Int32
 	For s=Each TSimSound
 		Select s\kind
 			Case SIM_SOUND_POINT
@@ -113,7 +113,7 @@ End Function
 ;### Names of sounds
 
 ;Notes the file a 3D sound was loaded from (SFXLoad3D)
-Function SoundNameAdd(sound,path$)
+Function SoundNameAdd:Void(sound:Int32,path$)
 	If sound=0 Then Return
 	Local n.TSoundName=New TSoundName
 	n\sound=sound
@@ -121,7 +121,7 @@ Function SoundNameAdd(sound,path$)
 End Function
 
 ;The file of a sound, "" when it has none
-Function SoundNameOf$(sound)
+Function SoundNameOf$(sound:Int32)
 	If soundNameCache<>Null Then
 		If soundNameCache\sound=sound Then Return soundNameCache\path$
 	EndIf
@@ -136,7 +136,7 @@ Function SoundNameOf$(sound)
 End Function
 
 ;The sound loaded from a file, 0 when there is none
-Function SoundByName(path$)
+Function SoundByName:Int32(path$)
 	If soundNameCache<>Null Then
 		If soundNameCache\path$=path$ Then Return soundNameCache\sound
 	EndIf

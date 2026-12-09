@@ -7,6 +7,7 @@
 
 ;### Get Var
 Function VarGet$(name$)
+	Local tx.TX
 	;Scan Local
 	For tx.TX=Each TX
 		If tx\mode=4 Then
@@ -33,7 +34,8 @@ End Function
 
 
 ;### Set Var
-Function VarSet(name$,value$)
+Function VarSet:Int32(name$,value$)
+	Local tx.TX
 	;Existing Local
 	For tx.TX=Each TX
 		If tx\mode=4 Then
@@ -67,7 +69,8 @@ End Function
 
 
 ;### Free Var
-Function VarFree(name$)
+Function VarFree:Int32(name$)
+	Local tx.TX
 	;Local
 	For tx.TX=Each TX
 		If tx\mode=4 Then
@@ -96,7 +99,8 @@ End Function
 
 
 ;### Var exists
-Function VarExists(name$)
+Function VarExists:Int32(name$)
+	Local tx.TX
 	;DebugLog "var exists: "+name$
 	;Scan Local
 	For tx.TX=Each TX
@@ -124,7 +128,7 @@ End Function
 
 
 ;### Var Bool
-Function VarBool(name$)
+Function VarBool:Int32(name$)
 	Local value$=VarGet(name$)
 	If Int(value$)=0 Then
 		Return 0
@@ -135,8 +139,8 @@ End Function
 
 
 ;### Check if Name is a valid Name for a Variable
-Function VarName(name$)
-	Local i,l,s
+Function VarName:Int32(name$)
+	Local i:Int32,l:Int32,s:Int32
 	l=Len(name$)
 	For i=1 To l
 		s=Asc(Mid(name$,i,1))
@@ -158,9 +162,9 @@ End Function
 ;Return Operator
 Function VarParse$()
 	pVarName$=""
-	Local start=pP+1
-	Local equal=0
-	Local s
+	Local start:Int32=pP+1
+	Local equal:Int32=0
+	Local s:Int32
 	Local op$=""
 	;Find =
 	For pP=start To pLen
@@ -208,11 +212,11 @@ End Function
 
 
 ;### Var Extract
-Function VarExtract()
+Function VarExtract:Int32()
 	pVarName$=""
-	Local start=pP
-	Local gotdollar=0
-	Local s
+	Local start:Int32=pP
+	Local gotdollar:Int32=0
+	Local s:Int32
 	;Find $
 	For pP=start To pLen
 		If Mid(pL$,pP,1)="$" Then
@@ -241,10 +245,11 @@ End Function
 
 ;### Replace Vars with their values
 Function VarRep$(txt$)
-	Local pos=Instr(txt$,"$")
-	Local l=Len(txt$)
-	Local i,s,var$
-	Local ignore
+	Local txtl:String, txtr:String
+	Local pos:Int32=Instr(txt$,"$")
+	Local l:Int32=Len(txt$)
+	Local i:Int32,s:Int32,var$
+	Local ignore:Int32
 	;While Vars are inside
 	While pos>0
 		;Find end of Var
@@ -297,8 +302,9 @@ End Function
 
 ;### Var Modify
 Function VarModify$(name$,value$)
-	Local t1
-	Local t2
+	Local tx.TX
+	Local t1:Int32
+	Local t2:Int32
 	;-- = +
 	If Left(value$,2)="--" Then
 		value$=Mid(value$,3,-1)
@@ -347,7 +353,8 @@ End Function
 
 
 ;### Var Temp
-Function VarTemp(var$)
+Function VarTemp:Int32(var$)
+	Local tx.TX
 	If Left(var$,1)="$" Then
 		var$=Mid(var$,2,-1)
 	EndIf
@@ -379,13 +386,14 @@ End Function
 
 
 ;### Var Local
-Function VarLocal(var$)
+Function VarLocal:Int32(var$)
+	Local tx.TX
 	If Left(var$,1)="$" Then
 		var$=Mid(var$,2,-1)
 	EndIf
 	;Scan Global
-	Local value=0
-	Local gotglobal=0
+	Local value:Int32=0
+	Local gotglobal:Int32=0
 	For tx.TX=Each TX
 		If tx\mode=1 Then
 			If tx\key$=var$ Then
@@ -423,8 +431,9 @@ End Function
 
 
 ;### Var Cache Save
-Function VarCacheSave(file$,varlist$="-")
-	Local stream=WriteFile(file$)
+Function VarCacheSave:Int32(file$,varlist$="-")
+	Local tx.TX
+	Local stream:Int32=WriteFile(file$)
 	If stream<>0 Then
 		;All
 		If varlist$="-" Then
@@ -460,8 +469,8 @@ End Function
 
 
 ;### Var Cache Load
-Function VarCacheLoad(file$)
-	Local stream=ReadFile(file$)
+Function VarCacheLoad:Int32(file$)
+	Local stream:Int32=ReadFile(file$)
 	Local var$,value$
 	If stream<>0 Then
 		While Not Eof(stream)
@@ -480,7 +489,8 @@ End Function
 
 
 ;### Get Local
-Function VarGetLocal$(class,id,name$)
+Function VarGetLocal$(class:Int32,id:Int32,name$)
+	Local tx.TX
 	;Scan Local
 	For tx.TX=Each TX
 		If tx\mode=4 Then
@@ -499,7 +509,8 @@ End Function
 
 
 ;### Set Local
-Function VarSetLocal(class,id,name$,newvalue$)
+Function VarSetLocal:Int32(class:Int32,id:Int32,name$,newvalue$)
+	Local tx.TX
 	;Existing Local
 	For tx.TX=Each TX
 		If tx\mode=4 Then
@@ -529,7 +540,8 @@ End Function
 
 
 ;### Create Def Var
-Function DefvarSet(class,typ)
+Function DefvarSet:Void(class:Int32,typ:Int32)
+	Local tDefvar.TDefvar
 	If splits$(0)="" Then RuntimeError("Invalid Def VAR definition (missing var name)")
 	If splits$(1)="" Then splits$(1)=splits$(0)
 	tDefvar.TDefvar=New TDefvar
@@ -543,7 +555,8 @@ End Function
 
 
 ;### Set all Def Vars on Start
-Function DefvarIni()
+Function DefvarIni:Void()
+	Local tDefvar.TDefvar, tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	For tDefvar.TDefvar=Each TDefvar
 		Select tDefvar\class
 			;Object
@@ -596,7 +609,8 @@ End Function
 
 
 ;### Set Def Var LOCAL if undefined
-Function DefvarIniLocal(class,id,key$,val$)
+Function DefvarIniLocal:Void(class:Int32,id:Int32,key$,val$)
+	Local tx.TX
 	For tx.TX=Each TX
 		If tx\mode=4 Then
 			If tx\parentClass=class Then
@@ -618,7 +632,8 @@ End Function
 
 
 ;### Set Def Var GLOBAL if undefined
-Function DefvarIniGlobal(key$,val$)
+Function DefvarIniGlobal:Void(key$,val$)
+	Local tx.TX
 	For tx.TX=Each TX
 		If tx\mode=1 Then
 			If tx\key$=key$ Then
@@ -634,7 +649,8 @@ End Function
 
 
 ;### Create Defvars for one Object
-Function DefvarOncreate(class,id,typ)
+Function DefvarOncreate:Void(class:Int32,id:Int32,typ:Int32)
+	Local tDefvar.TDefvar
 	For tDefvar.TDefvar=Each TDefvar
 		If tDefvar\class=class Then
 			If tDefvar\typ=typ Then
@@ -650,7 +666,8 @@ End Function
 
 
 ;### Const Set
-Function ConstSet(n$,v)
+Function ConstSet:Void(n$,v:Int32)
+	Local tConst.TConst
 	If Left(n$,1)="#" Then n$=Mid(n$,2,-1)
 	If n$<>"" Then
 		For tConst.TConst=Each TConst
@@ -666,7 +683,8 @@ Function ConstSet(n$,v)
 End Function
 
 ;### Const Get
-Function ConstGet(n$)
+Function ConstGet:Int32(n$)
+	Local tConst.TConst
 	For tConst.TConst=Each TConst
 		If tConst\name$=n$ Then
 			tmpConstv=tConst\value
@@ -678,14 +696,15 @@ End Function
 
 
 ;### Var Type
-Function VarType(txt$)
+Function VarType:Int32(txt$)
+	Local i:Int32
 	;0 = Integer
 	;1 = Float
 	;2 = String
 	If Int(txt$)=txt$ Then Return 0
-	Local l=Len(txt$)
-	Local c
-	Local isfloat=0
+	Local l:Int32=Len(txt$)
+	Local c:Int32
+	Local isfloat:Int32=0
 	For i=1 To l
 		c=Asc(Mid(txt$,i,1))
 		If c<48 Or c>57 Then

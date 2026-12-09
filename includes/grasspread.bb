@@ -7,11 +7,12 @@
 ;############################################ Initiale Grass Map
 ;this function creates grass meshes and saves their handles in the grass_h array
 ;furthermore it creates a color map (grass_rgb) array out of the terrain color texture
-Function GrassMap()
+Function GrassMap:Void()
+	Local x:Int32, y:Int32, rgb:Int32
 	;Delete old Grass
 	GrassFree()
 	;Setup Properties by Settings (set_grass)
-	Local fadeStart
+	Local fadeStart:Int32
 	Local alpha#
 	Select setGrass
 		Case 0 grassC=0															
@@ -38,19 +39,24 @@ Function GrassMap()
 	;Generate Colormap Array (grass_rgb) out of the Terrain Color Texture (ter_tex_color)
 	grassMapsize=TextureHeight(terTexColor)
 	Dim grassRGB(grassMapsize,grassMapsize,3)
-	UISetBuffer TextureBuffer(terTexColor)
-	LockBuffer TextureBuffer(terTexColor)
-	For x=0 To grassMapsize-1
-		For y=0 To grassMapsize-1
-			rgb=ReadPixelFast(x,y)
-			grassRGB(x,y,0)=(rgb And $FF0000)/$10000
-			grassRGB(x,y,1)=(rgb And $FF00)/$100
-			grassRGB(x,y,2)=rgb And $FF
-			grassRGB(x,y,3)=1
+	If mapWorld<>Null Then
+		;A generated world knows its colours and grass from its biomes (map_world.bb)
+		MapWorldGrass()
+	Else
+		UISetBuffer TextureBuffer(terTexColor)
+		LockBuffer TextureBuffer(terTexColor)
+		For x=0 To grassMapsize-1
+			For y=0 To grassMapsize-1
+				rgb=ReadPixelFast(x,y)
+				grassRGB(x,y,0)=(rgb And $FF0000)/$10000
+				grassRGB(x,y,1)=(rgb And $FF00)/$100
+				grassRGB(x,y,2)=rgb And $FF
+				grassRGB(x,y,3)=1
+			Next
 		Next
-	Next
-	UnlockBuffer TextureBuffer(terTexColor)
-	UISetBuffer BackBuffer()
+		UnlockBuffer TextureBuffer(terTexColor)
+		UISetBuffer BackBuffer()
+	EndIf
 	;Calculate Value needed to get the Colormap Position
 	grassF#=Float(Float(Float(terSize)/Float(grassMapsize))*Float(WORLD_SIZE))
 	;Perform spread
@@ -62,12 +68,18 @@ End Function
 
 
 ;############################################ Deactivate Grass by Heightmap
-Function GrassHeightmap()
-	Local size=terSize
-	Local ctexsize=TextureHeight(terTexColor)
-	Local texsize=ctexsize-1
-	Local rx=-((size/2)*WORLD_SIZE)
-	Local ry=-((size/2)*WORLD_SIZE)
+Function GrassHeightmap:Void()
+	Local x:Int32, y:Int32, h:Float32
+	;A generated world has grass where its biomes have it
+	If mapWorld<>Null Then
+		MapWorldGrass()
+		Return
+	EndIf
+	Local size:Int32=terSize
+	Local ctexsize:Int32=TextureHeight(terTexColor)
+	Local texsize:Int32=ctexsize-1
+	Local rx:Int32=-((size/2)*WORLD_SIZE)
+	Local ry:Int32=-((size/2)*WORLD_SIZE)
 	Local fac#=Float(Float(size*WORLD_SIZE)/Float(ctexsize))
 	For x=0 To texsize
 		For y=0 To texsize
@@ -95,20 +107,21 @@ End Function
 
 ;############################################ Spread Grass
 ;this function places and paints grass meshes arround the cam position
-Function GrassSpread()
+Function GrassSpread:Void()
+	Local x:Int32, y:Int32, gx:Float32, gz:Float32, gy:Float32, gcx:Int32, gcy:Int32
 	;Grass Wind Tex. Rotation
 	grassWind#=(grassWind#+2.*f#) Mod 360
 	RotateTexture gfxGrasspreadtex,0+Sin(grassWind#)*1.5
 	;Grass Activated?
 	If setGrass>0 Then
-		Local half=-(grassC/2)
-		Local camX=EntityX(cam)
-		Local camZ=EntityZ(cam)
-		Local terhalf=(terSize/2)*WORLD_SIZE
+		Local half:Int32=-(grassC/2)
+		Local camX:Int32=EntityX(cam)
+		Local camZ:Int32=EntityZ(cam)
+		Local terhalf:Int32=(terSize/2)*WORLD_SIZE
 		;Update necessary? (position changed)
 		;1 - Gras Position Update (caused by cam movement)
 		;2 - Gras Visibility Update (caused by cam rotation)
-		Local update=0
+		Local update:Int32=0
 		;X Change?
 		If grassX<>((Int(camX)/grassDist)+half)*grassDist Then
 			update=1
@@ -184,7 +197,8 @@ End Function
 
 ;### Grass Free
 ;Deletes the grass meshes
-Function GrassFree()
+Function GrassFree:Void()
+	Local x:Int32, y:Int32
 	For x=0 To grassC
 		For y=0 To grassC
 			If grassH(x,y)<>0 Then FreeEntity grassH(x,y):grassH(x,y)=0
@@ -196,7 +210,8 @@ End Function
 
 ;### Grass Colors
 ;Set Complete Grass to one Color
-Function GrassColors(r,g,b)
+Function GrassColors:Void(r:Int32,g:Int32,b:Int32)
+	Local x:Int32, y:Int32
 	For x=0 To grassMapsize-1
 		For y=0 To grassMapsize-1
 			grassRGB(x,y,0)=r

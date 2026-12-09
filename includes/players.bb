@@ -9,7 +9,7 @@
 
 
 ;### Player playing Unit unitID, Null if no player plays it
-Function PlayerByUnit.TPlayer(unitID)
+Function PlayerByUnit.TPlayer(unitID:Int32)
 	If unitID=0 Then Return Null
 	Local player.TPlayer
 	For player=Each TPlayer
@@ -20,7 +20,7 @@ End Function
 
 
 ;### Player driving the Vehicle Unit unitID, Null if no player drives it
-Function PlayerDriving.TPlayer(unitID)
+Function PlayerDriving.TPlayer(unitID:Int32)
 	If unitID=0 Then Return Null
 	Local player.TPlayer
 	For player=Each TPlayer
@@ -34,7 +34,7 @@ End Function
 ;else the nearest player with a unit, Null if no player has a unit
 Function AITarget.TPlayer(unit.TUnit)
 	Local player.TPlayer,best.TPlayer
-	Local bestAlive=-1,bestDist#,alive,dist#
+	Local bestAlive:Int32=-1,bestDist#,alive:Int32,dist#
 	For player=Each TPlayer
 		If Handle(player\unit)<>0 Then
 			alive=(player\unit\health#>0.)
@@ -51,7 +51,7 @@ End Function
 
 
 ;### Is any player's unit within range of entity h?
-Function PlayerNear(h,range#)
+Function PlayerNear:Int32(h:Int32,range#)
 	Local player.TPlayer
 	For player=Each TPlayer
 		If Handle(player\unit)<>0 Then
@@ -64,7 +64,7 @@ End Function
 
 ;### A sound player makes (steps, swimming, breath): its own player hears it as its own,
 ;everybody else hears it from its unit (sim_sounds.bb)
-Function PlayerSound(player.TPlayer,sound,volume#=1.)
+Function PlayerSound:Void(player.TPlayer,sound:Int32,volume#=1.)
 	If player=localPlayer Then
 		SimSoundPlayer(sound,volume#,player\slot)
 	ElseIf Handle(player\unit)<>0 Then
@@ -74,8 +74,8 @@ End Function
 
 
 ;### Step sound of player's unit on what it collided with: the material of an object, item or vehicle, else the ground
-Function PlayerStepSound(player.TPlayer)
-	Local other=CollisionEntity(player\unit\h,1)
+Function PlayerStepSound:Void(player.TPlayer)
+	Local other:Int32=CollisionEntity(player\unit\h,1)
 	If GetObject(other)<>-1 Then
 		If Handle(tcObject) Then MaterialStepsfx(dObjectMat(tcObject\typ),player)
 		Return
@@ -107,13 +107,13 @@ Const PLAYER_VIEW_SNAP#=64.0				;Moved farther in one tick (teleport, respawn, m
 Const PLAYER_VIEW_CORRECT_RATE#=0.14		;How fast a correction fades in, per f#: half of it in about 5 (100 ms)
 
 ;### After every tick: where player's unit is now
-Function PlayerViewRecord(player.TPlayer)
+Function PlayerViewRecord:Void(player.TPlayer)
 	If player=Null Then Return
 	If player\unitID=0 Or player\unit=Null Then
 		player\viewValid=0
 		Return
 	EndIf
-	Local h=player\unit\h
+	Local h:Int32=player\unit\h
 	Local x#=EntityX(h),y#=EntityY(h),z#=EntityZ(h)
 	Local dx#=x#-player\viewX#,dy#=y#-player\viewY#,dz#=z#-player\viewZ#
 	If player\viewValid=0 Or dx#*dx#+dy#*dy#+dz#*dz#>PLAYER_VIEW_SNAP#*PLAYER_VIEW_SNAP# Then
@@ -127,7 +127,7 @@ Function PlayerViewRecord(player.TPlayer)
 End Function
 
 ;### The server moved player's unit by dx,dy,dz (PlayerNetReconcile): the view keeps where it was and catches up
-Function PlayerViewCorrect(player.TPlayer,dx#,dy#,dz#)
+Function PlayerViewCorrect:Void(player.TPlayer,dx#,dy#,dz#)
 	If player=Null Then Return
 	If player\viewValid=0 Then Return
 	player\viewPrevX#=player\viewPrevX#+dx#:player\viewPrevY#=player\viewPrevY#+dy#:player\viewPrevZ#=player\viewPrevZ#+dz#
@@ -139,7 +139,7 @@ Function PlayerViewCorrect(player.TPlayer,dx#,dy#,dz#)
 End Function
 
 ;### Once per frame: where the view of player is drawn. False when it has no unit to follow (then use the unit).
-Function PlayerViewPosition(player.TPlayer,Out x#,Out y#,Out z#)
+Function PlayerViewPosition:Int32(player.TPlayer,Out x#,Out y#,Out z#)
 	x#=0.:y#=0.:z#=0.
 	If player=Null Then Return False
 	If player\viewValid=0 Then Return False

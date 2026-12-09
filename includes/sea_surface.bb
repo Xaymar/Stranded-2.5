@@ -31,9 +31,9 @@
 
 Include "<entity.bb>"
 
-Const SEA_SURFACE_LEVELS = 7				;Levels: the last one reaches 2^(levels-1) * LEVEL_CELLS * FINEST / 2 from the camera
-Const SEA_SURFACE_LEVEL_CELLS = 96			;Cells per side of a level (4 blocks)
-Const SEA_SURFACE_BLOCK_CELLS = 24			;Cells per side of a block (even)
+Const SEA_SURFACE_LEVELS:Int32 = 7				;Levels: the last one reaches 2^(levels-1) * LEVEL_CELLS * FINEST / 2 from the camera
+Const SEA_SURFACE_LEVEL_CELLS:Int32 = 96			;Cells per side of a level (4 blocks)
+Const SEA_SURFACE_BLOCK_CELLS:Int32 = 24			;Cells per side of a block (even)
 Const SEA_SURFACE_FINEST# = 1.0				;Width of a cell of level 0 (units)
 Const SEA_SURFACE_DISTANCE_CELLS# = 23.		;A level lies at least this many of its cells from the camera (the level before covers
 										;24 of them around a point at most one cell away), so cells there are at most distance / 23
@@ -44,46 +44,46 @@ Const SEA_SURFACE_TILT_NONE# = 0.5			;matches the waves that are there
 Const SEA_SURFACE_RADIUS# = 3000.			;The sea ends in a circle this far from the camera (the far plane of the main camera)
 Const SEA_SURFACE_REFLECTION_LIFT# = 0.5	;The reflection is this much over the water
 Const SEA_SURFACE_SHADER$ = "sys\shaders\sea.bbs"	;The custom shader that moves and colors the sea
-Const SEA_SURFACE_SHADER_WAVES = 5			;Waves the shader has room for (the highest of the active ones)
+Const SEA_SURFACE_SHADER_WAVES:Int32 = 5			;Waves the shader has room for (the highest of the active ones)
 Const SEA_SURFACE_BOUNDS_HEIGHT# = 80.		;Every block has two extra vertices this far above and below the sea level...
 Const SEA_SURFACE_BOUNDS_SIDE# = 40.		;...and this far beyond its sides, so its box holds the waves the GPU makes (culling)
 Const SEA_SURFACE_COLOR_RANGE# = 0.5		;Heights from -range to +range go from deep to light, range in parts of the highest...
 Const SEA_SURFACE_COLOR_RANGE_MIN# = 1.	;...waves the wind can make, but at least this many units
-Const SEA_SURFACE_DEEP_R = 14				;Color of the deepest troughs...
-Const SEA_SURFACE_DEEP_G = 62
-Const SEA_SURFACE_DEEP_B = 82
-Const SEA_SURFACE_LIGHT_R = 70				;...and of the highest crests
-Const SEA_SURFACE_LIGHT_G = 178
-Const SEA_SURFACE_LIGHT_B = 170
+Const SEA_SURFACE_DEEP_R:Int32 = 14				;Color of the deepest troughs...
+Const SEA_SURFACE_DEEP_G:Int32 = 62
+Const SEA_SURFACE_DEEP_B:Int32 = 82
+Const SEA_SURFACE_LIGHT_R:Int32 = 70				;...and of the highest crests
+Const SEA_SURFACE_LIGHT_G:Int32 = 178
+Const SEA_SURFACE_LIGHT_B:Int32 = 170
 
 ;One block of a level: its mesh
 Type SeaBlock
-	Field level, bx, bz						;Level, and place in it (0..3)
-	Field mesh								;Mesh (0 when there is none)
-	Field hasTriangles						;0 while the level before it covers all of it
+	Field level:Int32, bx:Int32, bz:Int32						;Level, and place in it (0..3)
+	Field mesh:Int32								;Mesh (0 when there is none)
+	Field hasTriangles:Int32						;0 while the level before it covers all of it
 End Type
 
 Type SeaSurface
-	Field levels
+	Field levels:Int32
 	Field spacing#[15]						;Width of a cell per level
-	Field startX[15], startZ[15]			;Cell (of its own width) of the world where a level starts at -X/-Z
-	Field placed[15]						;1 once a level was placed
-	Field built[15]							;1 once the triangles of a level were made for its hole
-	Field holeX[15], holeZ[15]				;Cell of a level where the level before it starts (-1 = none)
+	Field startX:Int32[15], startZ:Int32[15]			;Cell (of its own width) of the world where a level starts at -X/-Z
+	Field placed:Int32[15]						;1 once a level was placed
+	Field built:Int32[15]							;1 once the triangles of a level were made for its hole
+	Field holeX:Int32[15], holeZ:Int32[15]				;Cell of a level where the level before it starts (-1 = none)
 	Field block.SeaBlock[255]
-	Field blockCount
-	Field pivot								;Pivot of the blocks (envSea)
-	Field reflection						;1 while the blocks have a reflection (cube map) to draw
-	Field reflectionTexture					;The cube map of the reflection (0 for none)
-	Field waterFX, waterAlpha#				;EntityFX and alpha of the water (SeaSurfaceWaterFX/Alpha)
-	Field look								;Look the blocks have now: 0 none yet, 1 water, 2 reflection
-	Field shader							;The custom shader (once; it stays for every map)...
-	Field waterShader, reflectionShader		;...and its instances for the two looks
+	Field blockCount:Int32
+	Field pivot:Int32								;Pivot of the blocks (envSea)
+	Field reflection:Int32						;1 while the blocks have a reflection (cube map) to draw
+	Field reflectionTexture:Int32					;The cube map of the reflection (0 for none)
+	Field waterFX:Int32, waterAlpha#				;EntityFX and alpha of the water (SeaSurfaceWaterFX/Alpha)
+	Field look:Int32								;Look the blocks have now: 0 none yet, 1 water, 2 reflection
+	Field shader:Int32							;The custom shader (once; it stays for every map)...
+	Field waterShader:Int32, reflectionShader:Int32		;...and its instances for the two looks
 	Field waveNameA$[4], waveNameB$[4]		;Names of the parameters of each wave in the shader
-	Field handed[63]						;Scratch: active waves already handed to the shader this frame
-	Field white								;Texture of the water: white, the shader colors it
-	Field dirty[15]							;1 while the vertices of a level have to be written again (it moved)
-	Field leeGrid, leeBuilt					;Lee grid and lee build the vertices were written with
+	Field handed:Int32[63]						;Scratch: active waves already handed to the shader this frame
+	Field white:Int32								;Texture of the water: white, the shader colors it
+	Field dirty:Int32[15]							;1 while the vertices of a level have to be written again (it moved)
+	Field leeGrid:Int32, leeBuilt:Int32					;Lee grid and lee build the vertices were written with
 End Type
 Global seaSurface.SeaSurface
 
@@ -92,12 +92,12 @@ Global seaSurface.SeaSurface
 Function SeaSurfaceCreate.SeaSurface()
 	Local s.SeaSurface=New SeaSurface
 	s\levels=SEA_SURFACE_LEVELS
-	Local level, spacing#=SEA_SURFACE_FINEST#
+	Local level:Int32, spacing#=SEA_SURFACE_FINEST#
 	For level=0 To s\levels-1
 		s\spacing#[level]=spacing#
 		spacing#=spacing#*2.
 	Next
-	Local perSide=SEA_SURFACE_LEVEL_CELLS/SEA_SURFACE_BLOCK_CELLS, bx, bz
+	Local perSide:Int32=SEA_SURFACE_LEVEL_CELLS/SEA_SURFACE_BLOCK_CELLS, bx:Int32, bz:Int32
 	Local b.SeaBlock
 	s\blockCount=0
 	For level=0 To s\levels-1
@@ -119,10 +119,10 @@ End Function
 
 ;### The meshes of all blocks under one pivot (envSea). The vertices of a block are relative to its corner, flat until
 ;the waves move them.
-Function CreateSeaSurface(s.SeaSurface,parent)
+Function CreateSeaSurface:Int32(s.SeaSurface,parent:Int32)
 	SeaSurfaceShaderCreate(s)
-	Local pivot=CreatePivot(parent)
-	Local n=SEA_SURFACE_BLOCK_CELLS, i, j, k, mesh, surface, h#
+	Local pivot:Int32=CreatePivot(parent)
+	Local n:Int32=SEA_SURFACE_BLOCK_CELLS, i:Int32, j:Int32, k:Int32, mesh:Int32, surface:Int32, h#
 	For k=0 To s\blockCount-1
 		h#=s\spacing#[s\block[k]\level]
 		mesh=CreateMesh(pivot)
@@ -142,7 +142,7 @@ Function CreateSeaSurface(s.SeaSurface,parent)
 		s\block[k]\mesh=mesh
 	Next
 	;Triangles are made when the levels are placed (SeaSurfaceUpdate)
-	Local level
+	Local level:Int32
 	For level=0 To s\levels-1
 		s\built[level]=0
 		s\placed[level]=0
@@ -155,8 +155,8 @@ End Function
 
 
 ;### The pivot was freed (e_clear): forget the meshes
-Function SeaSurfaceForget(s.SeaSurface)
-	Local k
+Function SeaSurfaceForget:Void(s.SeaSurface)
+	Local k:Int32
 	For k=0 To s\blockCount-1
 		s\block[k]\mesh=0
 	Next
@@ -166,41 +166,41 @@ End Function
 
 
 ;### What the water looks like: EntityFX (2, or 2+16 seen from below) and alpha
-Function SeaSurfaceWaterFX(s.SeaSurface,fx)
+Function SeaSurfaceWaterFX:Void(s.SeaSurface,fx:Int32)
 	If fx=s\waterFX Then Return
 	s\waterFX=fx
 	If s\look=1 Then s\look=0 : SeaSurfaceLook(s,1)
 End Function
 
-Function SeaSurfaceWaterAlpha(s.SeaSurface,alpha#)
+Function SeaSurfaceWaterAlpha:Void(s.SeaSurface,alpha#)
 	s\waterAlpha#=alpha#
 	If s\look=1 Then s\look=0 : SeaSurfaceLook(s,1)
 End Function
 
 
 ;### The cube map of the reflection (water_reflection.bb), 0 for none
-Function SeaSurfaceReflectionTexture(s.SeaSurface,texture)
+Function SeaSurfaceReflectionTexture:Void(s.SeaSurface,texture:Int32)
 	s\reflectionTexture=texture
 	s\reflection=(texture<>0)
 End Function
 
 
 ;### Draw the blocks as the water (1) or as the reflection (2), which lies a little higher
-Function SeaSurfaceLook(s.SeaSurface,look)
+Function SeaSurfaceLook:Void(s.SeaSurface,look:Int32)
 	If s\pivot=0 Or look=s\look Then Return
 	s\look=look
 	;The water: white, colored by the shader and lit per pixel, two-sided (where a crest folds over, its triangles turn
 	;around). The reflection: the cube map, lit per vertex as before (per pixel the cube map drew dark lines along the
 	;crests, BlitzLLVM #1078), its alpha the Fresnel from the shader. It adds onto the water (source alpha, one, add)
 	;instead of blending over it: a dark night sky then adds almost nothing and the water stays visible below it.
-	Local shader=s\waterShader, texture=s\white, fx=(s\waterFX-(s\waterFX And 2)) Or 16, alpha#=s\waterAlpha#
-	Local y#=SEA_LEVEL#, lighting=1, blendSource=0, blendDestination=0, blendOp=0
+	Local shader:Int32=s\waterShader, texture:Int32=s\white, fx:Int32=(s\waterFX-(s\waterFX And 2)) Or 16, alpha#=s\waterAlpha#
+	Local y#=SEA_LEVEL#, lighting:Int32=1, blendSource:Int32=0, blendDestination:Int32=0, blendOp:Int32=0
 	If look=2 Then
 		shader=s\reflectionShader : texture=s\reflectionTexture : fx=32 : alpha#=1. : y#=SEA_LEVEL#+SEA_SURFACE_REFLECTION_LIFT# : lighting=0
 		blendSource=BB_BLEND_FACTOR_SRC_ALPHA : blendDestination=BB_BLEND_FACTOR_ONE : blendOp=BB_BLEND_OP_ADD
 	EndIf
 	PositionEntity s\pivot,0,y#,0,True
-	Local k, mesh
+	Local k:Int32, mesh:Int32
 	For k=0 To s\blockCount-1
 		mesh=s\block[k]\mesh
 		If mesh<>0 Then
@@ -216,7 +216,7 @@ End Function
 
 
 ;### The shader, its two instances and the white texture (once; they stay for every map)
-Function SeaSurfaceShaderCreate(s.SeaSurface)
+Function SeaSurfaceShaderCreate:Void(s.SeaSurface)
 	If s\shader<>0 Then Return
 	s\shader=LoadShader(SEA_SURFACE_SHADER$)
 	If s\shader=0 Then RuntimeError "Sea shader "+SEA_SURFACE_SHADER$+": "+ShaderError$()
@@ -227,7 +227,7 @@ Function SeaSurfaceShaderCreate(s.SeaSurface)
 	SetShaderVector s\waterShader,"look",0.,SEA_SURFACE_DISTANCE_CELLS#,SEA_SURFACE_FINEST#,SEA_LEVEL#
 	s\reflectionShader=CreateShaderInstance(s\shader)
 	SetShaderVector s\reflectionShader,"look",1.,SEA_SURFACE_DISTANCE_CELLS#,SEA_SURFACE_FINEST#,SEA_LEVEL#+SEA_SURFACE_REFLECTION_LIFT#
-	Local slot
+	Local slot:Int32
 	For slot=0 To SEA_SURFACE_SHADER_WAVES-1
 		s\waveNameA$[slot]="wave"+slot+"a"
 		s\waveNameB$[slot]="wave"+slot+"b"
@@ -241,9 +241,9 @@ End Function
 
 ;### Triangles of a block for where the level before it lies (hole, in cells of the level; -1 for none). Diagonals
 ;alternate like a checkerboard on the cells of the world (as BlitzLLVM terrains do), so the shading shows no stripes.
-Function SeaSurfaceBlockTriangles(s.SeaSurface,b.SeaBlock,holeX,holeZ)
-	Local n=SEA_SURFACE_BLOCK_CELLS, hole=SEA_SURFACE_LEVEL_CELLS/2
-	Local i, j, cx, cz, v, count=0, mesh=b\mesh, surface
+Function SeaSurfaceBlockTriangles:Void(s.SeaSurface,b.SeaBlock,holeX:Int32,holeZ:Int32)
+	Local n:Int32=SEA_SURFACE_BLOCK_CELLS, hole:Int32=SEA_SURFACE_LEVEL_CELLS/2
+	Local i:Int32, j:Int32, cx:Int32, cz:Int32, v:Int32, count:Int32=0, mesh:Int32=b\mesh, surface:Int32
 	If mesh<>0 Then
 			surface=GetSurface(mesh,1)
 			ClearSurface surface,False,True
@@ -273,13 +273,13 @@ End Function
 
 ;### Place the levels around the camera, write the vertices of the levels that moved, and hand the waves at the time
 ;the sea is drawn (SeaWavesRenderTime) to the shader. camY is the height of the camera.
-Function SeaSurfaceUpdate(s.SeaSurface,waves.SeaWaves,heights.TTerrainField,camX#,camY#,camZ#,camera)
+Function SeaSurfaceUpdate:Void(s.SeaSurface,waves.SeaWaves,heights.TTerrainField,camX#,camY#,camZ#,camera:Int32)
 	If s\pivot=0 Then Return
 	SeaWavesAt(waves,waves\renderGt,waves\renderFracMs#)
 
 	;Place the levels: in steps of two cells, the level before in the middle (one cell off at most)
-	Local level, h#, centerX, centerZ, startX, startZ, holeX, holeZ, k, moved
-	Local half=SEA_SURFACE_LEVEL_CELLS/2, quarter=SEA_SURFACE_LEVEL_CELLS/4, n=SEA_SURFACE_BLOCK_CELLS
+	Local level:Int32, h#, centerX:Int32, centerZ:Int32, startX:Int32, startZ:Int32, holeX:Int32, holeZ:Int32, k:Int32, moved:Int32
+	Local half:Int32=SEA_SURFACE_LEVEL_CELLS/2, quarter:Int32=SEA_SURFACE_LEVEL_CELLS/4, n:Int32=SEA_SURFACE_BLOCK_CELLS
 	Local b.SeaBlock
 	For level=0 To s\levels-1
 		h#=s\spacing#[level]
@@ -318,7 +318,7 @@ Function SeaSurfaceUpdate(s.SeaSurface,waves.SeaWaves,heights.TTerrainField,camX
 	Next
 
 	;The lee of the strongest wave (one grid for all of them), and the vertices again where it or the land changed
-	Local n2, best=-1, leeGrid=0
+	Local n2:Int32, best:Int32=-1, leeGrid:Int32=0
 	For n2=0 To waves\activeCount-1
 		If best<0 Then
 			best=waves\active[n2]
@@ -348,15 +348,15 @@ End Function
 ;### Write the vertices of one block at rest: place in the world (first texture coordinates), how much of the wave
 ;height the shore and the lee leave there (red), and on the edge of the level the step to the two neighbours that an
 ;odd vertex sits halfway between (second texture coordinates). The shader moves them by the waves.
-Function SeaSurfaceBlockWrite(s.SeaSurface,b.SeaBlock,waves.SeaWaves,heights.TTerrainField,camX#,camZ#)
+Function SeaSurfaceBlockWrite:Void(s.SeaSurface,b.SeaBlock,waves.SeaWaves,heights.TTerrainField,camX#,camZ#)
 	If b\mesh=0 Then Return
-	Local n=SEA_SURFACE_BLOCK_CELLS, side=SEA_SURFACE_LEVEL_CELLS
-	Local level=b\level, h#=s\spacing#[level]
-	Local cellX=s\startX[level]+(b\bx*n), cellZ=s\startZ[level]+(b\bz*n)
+	Local n:Int32=SEA_SURFACE_BLOCK_CELLS, side:Int32=SEA_SURFACE_LEVEL_CELLS
+	Local level:Int32=b\level, h#=s\spacing#[level]
+	Local cellX:Int32=s\startX[level]+(b\bx*n), cellZ:Int32=s\startZ[level]+(b\bz*n)
 	Local originX#=Float(cellX)*h#, originZ#=Float(cellZ)*h#
-	Local edgeLeft=(b\bx=0), edgeRight=(b\bx=(side/n)-1), edgeFront=(b\bz=0), edgeBack=(b\bz=(side/n)-1)
-	Local surface=GetSurface(b\mesh,1)
-	Local i, j, v, worldX#, worldZ#, distance#, height#, stepX#, stepZ#
+	Local edgeLeft:Int32=(b\bx=0), edgeRight:Int32=(b\bx=(side/n)-1), edgeFront:Int32=(b\bz=0), edgeBack:Int32=(b\bz=(side/n)-1)
+	Local surface:Int32=GetSurface(b\mesh,1)
+	Local i:Int32, j:Int32, v:Int32, worldX#, worldZ#, distance#, height#, stepX#, stepZ#
 	For j=0 To n
 		For i=0 To n
 			worldX#=originX#+(Float(i)*h#)
@@ -389,12 +389,12 @@ End Function
 
 ;### Hand the waves at the time of SeaWavesAt to the shader: the highest SEA_SURFACE_SHADER_WAVES of the active ones,
 ;and the camera (the detail of the waves fades by the distance from it)
-Function SeaSurfaceShaderWaves(s.SeaSurface,waves.SeaWaves,camX#,camY#,camZ#)
+Function SeaSurfaceShaderWaves:Void(s.SeaSurface,waves.SeaWaves,camX#,camY#,camZ#)
 	If s\shader=0 Then Return
 	Local range#=waves\top#*SEA_SURFACE_COLOR_RANGE#
 	If range#<SEA_SURFACE_COLOR_RANGE_MIN# Then range#=SEA_SURFACE_COLOR_RANGE_MIN#
 	SetShaderVector s\shader,"camera",camX#,camY#,camZ#,range#
-	Local slot, n, i, best, bestN
+	Local slot:Int32, n:Int32, i:Int32, best:Int32, bestN:Int32
 	For n=0 To waves\activeCount-1
 		s\handed[n]=0
 	Next

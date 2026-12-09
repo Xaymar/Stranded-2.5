@@ -5,14 +5,15 @@
 ;############################################ INPUT
 
 ;### Get Input
-Function Getinput(gametimer=1)
+Function Getinput:Void(gametimer:Int32=1)
+	Local i:Int32
 	
 	;Millisecs
 	lastms=ms
 	ms=MilliSecs()
 	
 	;Mouse
-	Local downcache
+	Local downcache:Int32
 	For i=1 To 5
 		inMhit(i)=MouseHit(i)
 		downcache=MouseDown(i)
@@ -195,7 +196,7 @@ Function Getinput(gametimer=1)
 End Function
 
 ;### End Input
-Function Endinput(tooltip=1,cursor=1,scripthelper=1)
+Function Endinput:Void(tooltip:Int32=1,cursor:Int32=1,scripthelper:Int32=1)
 	;Tool tips, drag and drop and the cursor are in screen coordinates (ui_layout.bb)
 	UIScreenBegin()
 	
@@ -277,7 +278,8 @@ Function Endinput(tooltip=1,cursor=1,scripthelper=1)
 End Function
 
 ;Key Hit?
-Function Inputhit(key)
+Function Inputhit:Int32(key:Int32)
+	Local i:Int32
 	;Hit?
 	If KeyHit(key) Then Return 1
 	;Settings Keys / Script Keys
@@ -302,7 +304,8 @@ End Function
 
 
 ;Flush
-Function Flushinput(keys=1,mouse=1)
+Function Flushinput:Void(keys:Int32=1,mouse:Int32=1)
+	Local i:Int32
 	;Key
 	If keys=1 Then
 		FlushKeys()

@@ -26,7 +26,7 @@ End Type
 Global userFolders.UserFolders=New UserFolders
 
 ;### Create a folder and the folders above it. 1 if it is there afterwards.
-Function MakeFolders(path$)
+Function MakeFolders:Int32(path$)
 	If Right(path$,1)="\" Or Right(path$,1)="/" Then path$=Left(path$,Len(path$)-1)
 	If FileType(path$)<>2 Then CreateDir(path$,True)
 	Return FileType(path$)=2
@@ -58,11 +58,11 @@ End Function
 
 ;### Move the saved games of older versions from the mod folder into the folder of the user.
 ;A saved game that is already there is kept and the old one is left in place.
-Function MoveOldSaves()
+Function MoveOldSaves:Void()
 	If userFolders\saves$="" Or userFolders\saves$="saves\" Then Return
-	Local dir=ReadDir("saves")
+	Local dir:Int32=ReadDir("saves")
 	If dir=0 Then Return
-	Local file$,moved=0
+	Local file$,moved:Int32=0
 	Repeat
 		file$=NextFile(dir)
 		If file$="" Then Exit
@@ -83,7 +83,7 @@ Function MoveOldSaves()
 End Function
 
 ;### Find and create the folders, after the command line has chosen the mod
-Function SetupUserFolders()
+Function SetupUserFolders:Void()
 	userFolders\config$=UserFolder$("configdir")
 	userFolders\data$=UserFolder$("datadir")
 	userFolders\cache$=UserFolder$("cachedir")

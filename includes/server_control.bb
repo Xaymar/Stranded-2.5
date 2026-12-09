@@ -43,14 +43,14 @@ Const SERVER_MSG_UNLOADED$="unloaded"
 
 ;The kind of a control line (the first word)
 Function ServerMsgKind$(line$)
-	Local space=Instr(line$," ")
+	Local space:Int32=Instr(line$," ")
 	If space=0 Then Return Lower(line$)
 	Return Lower(Left(line$,space-1))
 End Function
 
 ;The text of a control line (after the first space)
 Function ServerMsgText$(line$)
-	Local space=Instr(line$," ")
+	Local space:Int32=Instr(line$," ")
 	If space=0 Then Return ""
 	Return Mid(line$,space+1)
 End Function

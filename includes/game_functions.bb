@@ -6,7 +6,8 @@
 
 
 ;### Get Player Handle
-Function GamePlayerh()
+Function GamePlayerh:Int32()
+	Local tUnit.TUnit
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id=localPlayer\unitID Then Return tUnit\h
 	Next
@@ -15,7 +16,8 @@ End Function
 
 
 ;### Spawn Player
-Function GamePlayerspawn(id=-1,spawnid=-1)
+Function GamePlayerspawn:Int32(id:Int32=-1,spawnid:Int32=-1)
+	Local c:Int32, tInfo.TInfo, x:Float32, y:Float32, z:Float32
 	;Spawn Randomly
 	If spawnid=-1 Then
 		c=0
@@ -77,7 +79,7 @@ End Function
 
 
 ;### Set Player
-Function GameSetplayer(id)
+Function GameSetplayer:Void(id:Int32)
 	localPlayer\unitID=id
 	If Not ConUnit(id) Then RuntimeError("Unable to setup player #"+id+" (game_setplayer)")
 	localPlayer\unit=tcUnit
@@ -85,7 +87,8 @@ End Function
 
 
 ;### Set Cam Position
-Function GameSetcam()
+Function GameSetcam:Int32()
+	Local h:Int32, typ:Int32, y:Float32
 	Select mMenu
 		;Set to Player
 		Case 0
@@ -161,7 +164,8 @@ End Function
 
 
 ;### Move
-Function GameMove(speed#,diroff#,climbmax#=3.5)
+Function GameMove:Int32(speed#,diroff#,climbmax#=3.5)
+	Local h:Int32
 	;Cache / Calc
 	speed#=speed#*f#
 	h=tcUnit\h
@@ -201,7 +205,8 @@ End Function
 
 
 ;### Use
-Function GameUse(player.TPlayer)
+Function GameUse:Int32(player.TPlayer)
+	Local tUnit.TUnit, x:Int32, stored:Int32, itemtyp:Int32, oldcount:Int32, count:Int32, tItem.TItem, x2:Int32
 	
 	;Stop Driving
 	If player\drive>0 Then
@@ -374,7 +379,8 @@ End Function
 
 
 ;### Use as weapon
-Function GameUseasweapon(typ,player.TPlayer=Null)
+Function GameUseasweapon:Int32(typ:Int32,player.TPlayer=Null)
+	Local tItem.TItem
 	If player=Null Then player=localPlayer
 	If typ=-1 Then
 		ConUnit(player\unitID)
@@ -406,8 +412,8 @@ End Function
 
 
 ;### Scrollweapon
-Function GameScrollweapon(dir,player.TPlayer)
-	Local i,current,oldweapon
+Function GameScrollweapon:Int32(dir:Int32,player.TPlayer)
+	Local i:Int32,current:Int32,oldweapon:Int32
 	ConUnit(player\unitID)
 	;No weapon? Find one!
 	If tcUnit\playerWeapon=0 Then
@@ -466,7 +472,8 @@ End Function
 
 
 ;### Attack 1
-Function GameAttack1(player.TPlayer,hit)
+Function GameAttack1:Int32(player.TPlayer,hit:Int32)
+	Local wexists:Int32, tItem.TItem, speed:Int32, i:Int32
 	ConUnit(player\unitID)
 	
 	 ;pro_add(g_player,21,EntityPitch(cam),EntityYaw(cam))
@@ -602,7 +609,8 @@ End Function
 
 
 ;### Attack 2
-Function GameAttack2(player.TPlayer)
+Function GameAttack2:Int32(player.TPlayer)
+	Local wexists:Int32, tItem.TItem
 	ConUnit(player\unitID)
 	
 	;No Weapon (Hands)
@@ -685,7 +693,8 @@ End Function
 
 
 ;### Ammo
-Function GameAmmo(id)
+Function GameAmmo:Int32(id:Int32)
+	Local tCache.TCache, tItem.TItem, tmp:String
 	;Get
 	ConUnit(id)
 	Local wpn$="ammo:"+Str(tcUnit\playerWeapon)
@@ -694,7 +703,7 @@ Function GameAmmo(id)
 		Delete tCache
 	Next
 	;Save matching stored Ammo to Cache
-	Local c=0
+	Local c:Int32=0
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=CLASS_UNIT Then
 			If tItem\parentID=id Then
@@ -726,7 +735,7 @@ Function GameAmmo(id)
 	Else
 		;Only if current Ammo does not fit
 		If Instr(dItemBehaviour$(tcUnit\playerAmmo),wpn$)>0 Then
-			Local foundincache=0
+			Local foundincache:Int32=0
 			For tCache.TCache=Each TCache
 				If foundincache=1 Then
 					tcUnit\playerAmmo=tCache\id
@@ -749,7 +758,8 @@ End Function
 
 
 ;### Set Ammo by Type
-Function GameAmmoBytype(typ)
+Function GameAmmoBytype:Int32(typ:Int32)
+	Local tItem.TItem, tmp:String
 	If Handle(localPlayer\unit)<>0 Then
 		Local wpn$="ammo:"+Str(localPlayer\unit\playerWeapon)
 		For tItem.TItem=Each TItem
@@ -776,7 +786,8 @@ End Function
 
 
 ;### Set Weapon by Type
-Function GameWeaponBytype(typ)
+Function GameWeaponBytype:Int32(typ:Int32)
+	Local tItem.TItem
 	If Handle(localPlayer\unit)<>0 Then
 		For tItem.TItem=Each TItem
 			If tItem\typ=typ Then
@@ -794,7 +805,8 @@ End Function
 
 
 ;### Picking
-Function GamePicking(mode)
+Function GamePicking:Void(mode:Int32)
+	Local tObject.TObject, tUnit.TUnit, tItem.TItem
 	;Picking ON
 	If mode=1 Then
 		;Objects
@@ -834,7 +846,7 @@ End Function
 
 
 ;### Damage
-Function GameDamage(entity,damage#,causer,pickcords=0,bycollisionpivot=0)
+Function GameDamage:Int32(entity:Int32,damage#,causer:Int32,pickcords:Int32=0,bycollisionpivot:Int32=0)
 	tmpKill=0
 	;Item?
 	If GetItem(entity)>-1 Then
@@ -888,7 +900,8 @@ End Function
 
 
 ;### Fall Damage
-Function GameFalldamage()
+Function GameFalldamage:Void()
+	Local damage:Float32
 	;con_add("falldamage ...")
 	Local dif#=tcUnit\phyFally#-EntityY(tcUnit\h)
 	If dif#>gameFallminy# Then
@@ -904,7 +917,7 @@ End Function
 
 ;### Sleep: player goes to sleep. The night passes once every living player sleeps (co-op decision, 2026-12-05);
 ;alone, it passes at once. everyone=1 (the script command sleep) lets it pass at once for every player.
-Function GameSleep(player.TPlayer,everyone=0)
+Function GameSleep:Void(player.TPlayer,everyone:Int32=0)
 	;Script Event Sleep
 	ParseGlobalevent("sleep")
 	tmpSkipevent=0
@@ -923,7 +936,7 @@ End Function
 
 
 ;### Every living player sleeps (players who went to sleep, dead ones and ones without a unit don't count)
-Function PlayersAllAsleep()
+Function PlayersAllAsleep:Int32()
 	Local player.TPlayer
 	For player=Each TPlayer
 		If player\sleeping=0 Then
@@ -937,7 +950,7 @@ End Function
 
 
 ;### Before the actions of a tick: a sleeping player who moves or acts gets up again, a dead one stops sleeping
-Function PlayerSimSleep(player.TPlayer)
+Function PlayerSimSleep:Void(player.TPlayer)
 	If player\sleeping=0 Then Return
 	If Handle(player\unit)=0 Then
 		player\sleeping=0
@@ -950,7 +963,7 @@ End Function
 
 
 ;### After the actions of a tick: the night passes when the last awake player went to sleep, died or left
-Function PlayersSleepUpdate()
+Function PlayersSleepUpdate:Void()
 	Local player.TPlayer
 	For player=Each TPlayer
 		If player\sleeping Then
@@ -962,7 +975,7 @@ End Function
 
 
 ;### The night passes (or 6 hours before noon); every sleeping player wakes up
-Function GameSleepPass()
+Function GameSleepPass:Void()
 	gSleep=1 ;reset in cull.bb
 
 	;Change Time
@@ -1023,7 +1036,7 @@ End Function
 
 
 ;### Exhaust
-Function GameExhaust(hunger#,thirst#,exhaustion#)
+Function GameExhaust:Void(hunger#,thirst#,exhaustion#)
 	tcUnit\hunger#=tcUnit\hunger#+hunger#
 	tcUnit\thirst#=tcUnit\thirst#+thirst#
 	tcUnit\exhaustion#=tcUnit\exhaustion#+exhaustion#
@@ -1034,8 +1047,10 @@ End Function
 
 
 ;### Dig
-Function GameDig(player.TPlayer,range=100)
-	Local eye=PlayerEyeUpdate(player)
+Function GameDig:Int32(player.TPlayer,range:Int32=100)
+	Local skip:Int32, tInfo.TInfo, p:Int32, stored:Int32, itemtyp:Int32, count:Int32, tObject.TObject, tUnit.TUnit
+	Local tItem.TItem
+	Local eye:Int32=PlayerEyeUpdate(player)
 	skip=0
 	ConAdd("DIG")
 	;Infos
@@ -1139,8 +1154,10 @@ End Function
 
 
 ;### Fish
-Function GameFish(player.TPlayer,range=150)
-	Local eye=PlayerEyeUpdate(player)
+Function GameFish:Int32(player.TPlayer,range:Int32=150)
+	Local tInfo.TInfo, skip:Int32, p:Int32, stored:Int32, itemtyp:Int32, count:Int32, tObject.TObject, tUnit.TUnit
+	Local tItem.TItem, h:Int32, i:Int32, tery:Int32
+	Local eye:Int32=PlayerEyeUpdate(player)
 	;Infos
 	For tInfo.TInfo=Each TInfo
 		If EntityDistance(tInfo\h,eye)<range Then
@@ -1229,7 +1246,7 @@ Function GameFish(player.TPlayer,range=150)
 	Wend
 	RegionCursorEnd(rgnCursor)
 	;Nothing - Check if there is Water
-	Local success=0
+	Local success:Int32=0
 	EntityPickMode player\unit\h,0
 	EntityPickMode envSea2,2,1
 	h=CameraPick (eye,setScrx/2,setScry/2)
@@ -1242,7 +1259,7 @@ Function GameFish(player.TPlayer,range=150)
 		FreeEntity p
 	EndIf
 	If success=0 Then
-		Local c=CreateCamera()
+		Local c:Int32=CreateCamera()
 		PositionEntity c,EntityX(eye),EntityY(eye),EntityZ(eye)
 		For i=1 To 4
 			RotateEntity c,0,EntityYaw(eye),0
@@ -1274,7 +1291,8 @@ Function GameFish(player.TPlayer,range=150)
 End Function
 
 ;### Net
-Function GameCatch(player.TPlayer,range#=200)
+Function GameCatch:Int32(player.TPlayer,range#=200)
+	Local skip:Int32, tObject.TObject, tUnit.TUnit, tItem.TItem
 	;Timer Stuff
 	ConUnit(player\unitID)
 	If gt-tcUnit\playerLastattack<dItemRate(tcUnit\playerWeapon) Then Return 0
@@ -1334,8 +1352,9 @@ End Function
 
 
 ;### Explosion
-Function GameExplosion(x#,y#,z#,range#=50.,damage#=50.,style=1)
-	Local p=CreatePivot()
+Function GameExplosion:Void(x#,y#,z#,range#=50.,damage#=50.,style:Int32=1)
+	Local tObject.TObject, tUnit.TUnit, tItem.TItem, size:Float32, i:Int32
+	Local p:Int32=CreatePivot()
 	PositionEntity p,x#,y#,z#
 	;Damage
 	;Only the regions the range touches (regions.bb)
@@ -1408,7 +1427,7 @@ End Function
 
 
 ;Game Target
-Function GameTarget(range#=10000)
+Function GameTarget:Int32(range#=10000)
 	;Reset
 	tmpTarclass=0
 	tmpTarid=0
@@ -1419,7 +1438,7 @@ Function GameTarget(range#=10000)
 	If localPlayer\unit=Null Then Return 0
 	
 	;Start
-	Local h=CreatePivot()
+	Local h:Int32=CreatePivot()
 	RotateEntity h,EntityPitch(cam),EntityYaw(cam),0
 	PositionEntity h,EntityX(cam),EntityY(cam),EntityZ(cam)
 	;MoveEntity h,0,0,Dunit_colxr#(g_cplayer\typ)+5.
@@ -1464,7 +1483,8 @@ End Function
 
 
 ;Render Weapon
-Function GameRenderweapon()
+Function GameRenderweapon:Void()
+	Local free:Int32, h:Int32
 	;Set
 	free=1
 	If mMenu=0 Then

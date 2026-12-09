@@ -20,7 +20,7 @@
 ;The waves tilt the normals of its vertices, so the reflection moves with them. It is still made for a flat sea at the
 ;sea level: the waves are low against what is reflected, so the mirrored camera doesn't follow them.
 
-Const WATER_REFLECTION_FACES = 6			;-X, +Z, +X, -Z, +Y, and -Y with only the fog color: steep wave normals
+Const WATER_REFLECTION_FACES:Int32 = 6			;-X, +Z, +X, -Z, +Y, and -Y with only the fog color: steep wave normals
 										;reflect the view ray down, which showed a black face.
 Const WATER_REFLECTION_RANGE# = 3000.		;Far plane of the reflection without fog, as the main camera
 Const WATER_REFLECTION_SKY# = 0.5			;Sky size in parts of the far plane (corners stay inside it)
@@ -29,18 +29,18 @@ Const SEA_SURFACE_NEAR_ALPHA# = 0.4			;Reflection looking straight down
 Const SEA_SURFACE_FAR_ALPHA# = 0.95			;Reflection at the horizon (the water below never quite disappears)
 
 Type WaterReflection
-	Field camera							;Hidden camera that renders the cube map
-	Field texture							;Cube map render target
-	Field size								;Width and height of a cube face in pixels
-	Field interval							;Milliseconds between two updates (0 = every frame)
-	Field lastUpdate						;MilliSecs() of the last update
+	Field camera:Int32							;Hidden camera that renders the cube map
+	Field texture:Int32							;Cube map render target
+	Field size:Int32								;Width and height of a cube face in pixels
+	Field interval:Int32							;Milliseconds between two updates (0 = every frame)
+	Field lastUpdate:Int32						;MilliSecs() of the last update
 End Type
 Global waterReflection.WaterReflection
 
 
 ;### Setup: make, resize or free the reflection for the water quality setting (set_water)
-Function SetupWaterReflection()
-	Local size, interval
+Function SetupWaterReflection:Void()
+	Local size:Int32, interval:Int32
 	Select setWater
 		Case 4 size=256 : interval=33
 		Case 5 size=512 : interval=0
@@ -86,7 +86,7 @@ End Function
 
 ;### Give the sea the cube map, or none without a reflection. e_environment makes the sea again with every map, so
 ;this is called there.
-Function AttachWaterReflection()
+Function AttachWaterReflection:Void()
 	If seaSurface=Null Then Return
 	If waterReflection=Null Then
 		SeaSurfaceReflectionTexture(seaSurface,0)
@@ -101,7 +101,7 @@ End Function
 ;of the world over them with the sea as the reflection (added by the Fresnel the sea shader works out per pixel). The world comes
 ;after the water, so the see-through things in front of the sea (rain, particles, leaves) are drawn over the reflection
 ;and not under it, and the shore line of the reflection fades against the terrain (EntityDepthFade).
-Function RenderWorldWithSea()
+Function RenderWorldWithSea:Void()
 	If seaSurface=Null Or envSea=0 Or envSky=0 Then
 		RenderWorld()
 		Return
@@ -142,7 +142,7 @@ End Function
 
 
 ;### Free camera and cube map
-Function FreeWaterReflection()
+Function FreeWaterReflection:Void()
 	If waterReflection=Null Then Return
 	If waterReflection\camera<>0 Then FreeEntity waterReflection\camera
 	If waterReflection\texture<>0 Then FreeTexture waterReflection\texture
@@ -152,13 +152,13 @@ End Function
 
 
 ;### Update: render the cube map (only while the camera is above the water)
-Function UpdateWaterReflection(forced=0)
+Function UpdateWaterReflection:Void(forced:Int32=0)
 	If waterReflection=Null Or envSea=0 Then Return
-	Local now=MilliSecs()
+	Local now:Int32=MilliSecs()
 	If forced=0 And (now-waterReflection\lastUpdate)<waterReflection\interval Then Return
 	waterReflection\lastUpdate=now
 
-	Local camera=waterReflection\camera
+	Local camera:Int32=waterReflection\camera
 	Local level#=EntityY(envSea,True)
 	Local x#=EntityX(cam,True)
 	Local y#=(2.0*level#)-EntityY(cam,True)
@@ -180,7 +180,7 @@ Function UpdateWaterReflection(forced=0)
 	HideEntity envSea
 	HideEntity envSea2
 
-	Local face
+	Local face:Int32
 	For face=0 To WATER_REFLECTION_FACES-1
 		SetCubeFace waterReflection\texture,face
 		Select face
@@ -213,7 +213,7 @@ End Function
 
 ;### One face of the cube map: the sky without the clip plane, then the world with it over the sky. For the sky pass the
 ;sky leaves sceneRoot for a moment, so that hiding sceneRoot hides everything else.
-Function RenderWaterReflectionFace(camera)
+Function RenderWaterReflectionFace:Void(camera:Int32)
 	EntityParent envSky,0
 	HideEntity sceneRoot
 	SetCameraClipPlaneEnabled camera,0,0
@@ -240,9 +240,9 @@ End Function
 
 ;### Fog of the reflection, the same as above water on the main camera (see e_environment_update_water).
 ;Ray-distance fog also keeps the faces of the cube map seamless; plane-depth fog would differ at their edges.
-Function UpdateWaterReflectionFog()
-	Local camera=waterReflection\camera
-	Local r=envCol(0), g=envCol(1), b=envCol(2)
+Function UpdateWaterReflectionFog:Void()
+	Local camera:Int32=waterReflection\camera
+	Local r:Int32=envCol(0), g:Int32=envCol(1), b:Int32=envCol(2)
 	If setFog=1 Or mapFog(3)>0 Then
 		;The color of the fog of the main camera: black at night, grey under clouds (e_sky_colors), closer in bad weather
 		r=weather\fogR : g=weather\fogG : b=weather\fogB
@@ -262,7 +262,7 @@ End Function
 ;### Move all lights of the scene under another parent (0 or sceneRoot): the sun and its bounce (sky_light.bb), the light
 ;of a held torch, and the lights of fires, electro shocks and light states (handle_states.bb). Their places in the world
 ;stay as they are.
-Function SceneLightsParent(parent)
+Function SceneLightsParent:Void(parent:Int32)
 	If skyLight<>Null Then
 		EntityParent skyLight\light,parent
 		EntityParent skyLight\bounce,parent

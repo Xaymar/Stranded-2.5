@@ -230,7 +230,7 @@ jobs:
           [ "$status" = 1 ] || { echo "::error::The server without BLITZLLVM_HEADLESS ended with exit code $status, not 1."; exit 1; }
           grep -q "has to run headless" "$RUNNER_TEMP/server-window.log" || { echo "::error::The server without BLITZLLVM_HEADLESS did not say why it ended."; exit 1; }
 
-      # The world generator (-worldgen, see includes/worldgen_main.bb) runs headless and prints a hash of the height layer.
+      # The world generator (-worldgen, see includes/worldgen_main.bb) runs headless and prints hashes of its layers and stages.
       # The same seed has to give the same world twice. The hashes go to the job summary, so that the platforms can be
       # compared: they should match, but float rounding may differ between CPUs, which is why the server sends the world.
       - name: World generation test
@@ -240,11 +240,14 @@ jobs:
             echo "### World generation (${{ matrix.name }})"
             echo
           } >> "$GITHUB_STEP_SUMMARY"
-          for preset in 0 2 5; do
-            first=$("./${{ matrix.exe }}" -worldgen 12345 256 $preset | grep '^worldgen ')
-            second=$("./${{ matrix.exe }}" -worldgen 12345 256 $preset | grep '^worldgen ')
-            echo "$first"
-            [ -n "$first" ] || { echo "::error::-worldgen printed nothing for preset $preset."; exit 1; }
+          # 256 cells for the presets, 1024 cells for a full island with fault lines and rivers
+          for run in "256 0" "256 2" "256 5" "1024 0"; do
+            output=$("./${{ matrix.exe }}" -worldgen 12345 $run)
+            first=$(echo "$output" | grep '^worldgen version')
+            second=$("./${{ matrix.exe }}" -worldgen 12345 $run | grep '^worldgen version')
+            echo "$output"
+            [ -n "$first" ] || { echo "::error::-worldgen printed nothing for size and preset $run."; exit 1; }
+            if echo "$output" | grep -q '^worldgen error'; then echo "::error::$(echo "$output" | grep '^worldgen error')"; exit 1; fi
             [ "${first%% ms=*}" = "${second%% ms=*}" ] || { echo "::error::The same seed gave two different worlds: $first / $second"; exit 1; }
             echo "- \`${first%% ms=*}\`" >> "$GITHUB_STEP_SUMMARY"
           done

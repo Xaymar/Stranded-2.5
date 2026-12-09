@@ -6,7 +6,8 @@
 
 
 ;### Normal Debug Output
-Function Debug()
+Function Debug:Void()
+	Local debugtime:Int32, y:Int32, tUDPCon.TUDPCon, i:Int32, tSeq.TSeq
 	If setDebug Then
 		debugtime=MilliSecs()
 		
@@ -106,20 +107,21 @@ End Function
 
 
 ;### Debug Map
-Function DebugMap()
+Function DebugMap:Void()
+	Local sc:Float32, tUnit.TUnit
 	;Scale Factor
 	sc#=0.3
 	;Back
 	;Color 0,0,0
 	;Rect 236,63,537,509,1
 	;Set Bounds
-	Local bx=537/2
-	Local bz=509/2
+	Local bx:Int32=537/2
+	Local bz:Int32=509/2
 	;Set Center
-	Local cx=236+bx
-	Local cz=63+bz
+	Local cx:Int32=236+bx
+	Local cz:Int32=63+bz
 	;Calc Center Pos
-	Local x,z
+	Local x:Int32,z:Int32
 	Local camX#=EntityX(cam)
 	Local camZ#=EntityZ(cam)
 	;Units
@@ -144,8 +146,8 @@ End Function
 
 
 ;### Debug Log
-Function Dlog(txt$)
-	Local stream
+Function Dlog:Void(txt$)
+	Local stream:Int32
 	If FileType(userFolders\cache$+"debug.txt")<>1 Then
 		stream=WriteFile(userFolders\cache$+"debug.txt")
 	Else
@@ -159,7 +161,8 @@ End Function
 
 
 ;### Debug Command
-Function Dbugcmd(p1$,p2$="")
+Function Dbugcmd:Void(p1$,p2$="")
+	Local p1C:Int32, tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	ConAdd()
 	ConAdd("*** Debug: "+p1$+" "+p2$+" ***",BMPF_RED)
 	p1C=ParseGetclass(p1$)
@@ -238,7 +241,8 @@ End Function
 
 
 ;### Debug Childs
-Function Dbugcmdchilds(class,id)
+Function Dbugcmdchilds:Void(class:Int32,id:Int32)
+	Local tx.TX, tState.TState, tRoot.TUp, tUp.TUp, tItem.TItem, txt:String, x:Int32
 	;Vars
 	ConAdd("* locals: ",BMPF_RED)
 	For tx.TX=Each TX

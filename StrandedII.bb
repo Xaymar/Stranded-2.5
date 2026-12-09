@@ -42,6 +42,15 @@ Include "includes\net.bb"					;Network layer: connections, channels, LAN discove
 Include "includes\replication.bb"			;World Replication: the server sends its world, the game mirrors it
 Include "includes\server_main.bb"			;-server: the server process (headless from here on, branches off after loading the mod)
 Include "includes\worldgen.bb"				;World Generation (seeded layers, no graphics)
+Include "includes\worldgen_graph.bb"		;World Graph (voronoi polygons whose edges the generator follows)
+Include "includes\worldgen_shape.bb"		;World Shape (land, fault lines and heights on the graph)
+Include "includes\worldgen_volcanoes.bb"	;World Volcanoes (vents on the fault lines, cones, heat and lava)
+Include "includes\worldgen_drainage.bb"	;World Drainage (downhill links, lakes and water flow on the graph)
+Include "includes\worldgen_rivers.bb"		;World Rivers (rivers and lakes picked from the drainage)
+Include "includes\worldgen_climate.bb"		;World Climate (temperature and wetness on the graph)
+Include "includes\worldgen_terrain.bb"		;World Terrain (the graph turned into terrain heights and water)
+Include "includes\worldgen_biomes.bb"		;World Biomes (a biome per terrain point)
+Include "includes\worldgen_build.bb"		;World Build (all stages in order)
 Include "includes\worldgen_main.bb"		;-worldgen: generates a world headless, writes its layers and ends here
 Include "includes\load_functions.bb"		;Load Functions
 Include "includes\foliage.bb"				;Masked (cut out) Leaves, Flowers and Grass of Models
@@ -111,6 +120,7 @@ Include "includes\water_reflection.bb"		;Water Reflection
 Include "includes\sea_surface.bb"			;Sea Surface: discs around the Camera moved by the Waves
 Include "includes\e_save_map.bb"			;Map Save
 Include "includes\e_load_map.bb"			;Map Load
+Include "includes\map_world.bb"			;Map World (a generated map saved as its seed and changes)
 
 Include "includes\gui.bb"					;GUI
 Include "includes\gui_tb.bb"				;GUI Textbox

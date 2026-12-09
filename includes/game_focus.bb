@@ -5,7 +5,7 @@
 ;############################################ FOCUS
 
 ;Update Focus
-Function FocusUpdate()
+Function FocusUpdate:Void()
 	If mMenu=0 Then
 		;Rescan every 300 MS
 		If ms-inFoTimer>300 Then
@@ -56,9 +56,10 @@ End Function
 	
 
 ;Draw Focus Stuff (the processes of the local player: the tick finishes them, PlayerSimProcess)
-Function FocusDraw()
+Function FocusDraw:Void()
+	Local inPerc:Int32, x:Int32, y:Int32, perc:Int32
 	If localPlayer\procType=0 And inFocus>99 Then inFocus=0
-	Local started=localPlayer\procStart
+	Local started:Int32=localPlayer\procStart
 	If inFocus<>0 Then
 		Select inFocus	
 			;1 - Text

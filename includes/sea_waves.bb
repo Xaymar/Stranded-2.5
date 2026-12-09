@@ -31,15 +31,15 @@
 
 Const SEA_LEVEL# = 0.						;Height of the calm sea
 
-Const SEA_WAVE_MAX = 64						;Waves of all layers together; Type fields below hold [63]
-Const SEA_WAVE_LAYERS_MAX = 8				;Layers; Type fields below hold [7]
+Const SEA_WAVE_MAX:Int32 = 64						;Waves of all layers together; Type fields below hold [63]
+Const SEA_WAVE_LAYERS_MAX:Int32 = 8				;Layers; Type fields below hold [7]
 Const SEA_WAVE_GRAVITY# = 98.1				;Gravity in units per second^2 (1 unit is 10 cm)
 
 Const SEA_WAVE_SHARP_CALM# = 0.35			;How sharp the crests are (sum of Q * k * A along the steepest direction, 1 makes cusps) without wind...
 Const SEA_WAVE_SHARP_STORM# = 1.0			;...and in the strongest wind
 Const SEA_WAVE_LEAN_CALM# = 0.				;How far the crests lean forward (sum of L * k * A along the steepest direction) without wind...
 Const SEA_WAVE_LEAN_STORM# = 0.5			;...and in the strongest wind (with the sharpness just past folding: sqrt(1+0.25))
-Const SEA_WAVE_SLOPE_DIRECTIONS = 16		;Directions the steepest slope of the waves together is looked for in
+Const SEA_WAVE_SLOPE_DIRECTIONS:Int32 = 16		;Directions the steepest slope of the waves together is looked for in
 
 Const SEA_WAVE_SHORE_DEPTH# = 60.			;Depth of the water (units) from which the waves have their full height, at least...
 Const SEA_WAVE_SHORE_TOPS# = 1.5			;...this many times as deep as the waves can get, so their troughs never bare the sea floor
@@ -47,49 +47,49 @@ Const SEA_WAVE_SHORE_MIN# = 0.2				;Part of their height the waves keep where th
 
 Const SEA_WAVE_SHELTER_FETCH# = 1500.		;Open water (units) behind land that the waves need to grow back to their full height
 Const SEA_WAVE_SHELTER_MIN# = 0.15			;Part of their height the waves have right behind land (the lee of an island)
-Const SEA_WAVE_SHELTER_GRIDS = 8			;Directions the lee is known for: every 45 degrees, along the terrain grid
-Const SEA_WAVE_SHELTER_REBUILD_MS = 500		;While the terrain changes (editor), the lee is made again at most this often
+Const SEA_WAVE_SHELTER_GRIDS:Int32 = 8			;Directions the lee is known for: every 45 degrees, along the terrain grid
+Const SEA_WAVE_SHELTER_REBUILD_MS:Int32 = 500		;While the terrain changes (editor), the lee is made again at most this often
 
 Const SEA_WAVE_MIN_AMPLITUDE# = 0.02		;Waves lower than this are left out
 Const SEA_WAVE_MIN_SHARE# = 0.05			;Directions with less than this share of the strongest one of their layer are left out
 Const SEA_WAVE_TICK_MS# = 16.666667			;Game time of one tick (sim_clock.bb)
-Const SEA_WAVE_LAST_TICK_MS = 17			;Game time back to the tick before (16 or 17 ms; close enough for riding)
+Const SEA_WAVE_LAST_TICK_MS:Int32 = 17			;Game time back to the tick before (16 or 17 ms; close enough for riding)
 Const SEA_WAVE_RIDE# = 8.					;What swims less than this below the surface rides the waves
 
 Type SeaWaves
 	;The waves, made from the layers that are on (SeaWavesBuild)
-	Field waveCount
-	Field layerCount						;Layers that are on, and the shortest length of the waves of each
+	Field waveCount:Int32
+	Field layerCount:Int32						;Layers that are on, and the shortest length of the waves of each
 	Field layerLength#[7]
-	Field periodMs[63]						;Period in ms
+	Field periodMs:Int32[63]						;Period in ms
 	Field dirX#[63], dirZ#[63]				;Direction the wave runs to (unit vector)
 	Field turnX#[63], turnZ#[63]			;Turns of phase per unit along X and Z (direction / length)
 	Field kRad#[63]							;Radians of phase per unit (2 pi / length), for the slope
 	Field phase#[63]						;Phase at the origin at time 0 (turns)
-	Field layer[63]							;Index of the layer the wave belongs to (SeaWaveLayer\index)
-	Field shelterGrid[63]					;Lee grid of the direction closest to the wave's
+	Field layer:Int32[63]							;Index of the layer the wave belongs to (SeaWaveLayer\index)
+	Field shelterGrid:Int32[63]					;Lee grid of the direction closest to the wave's
 
 	;Set by the wind (SeaWavesSetWind)
 	Field amplitude#[63]					;Height of each wave (units)
 	Field sharp#[63]						;Push back and forth of each wave (units): Q * A
 	Field lean#[63]							;Push of the crest forward and the trough back (units): L * A
 	Field weight#[63]						;Share of its layer each wave gets for the wind
-	Field active[63]						;Waves that are high enough to count, activeCount of them
-	Field activeCount
+	Field active:Int32[63]						;Waves that are high enough to count, activeCount of them
+	Field activeCount:Int32
 	Field wind#, windX#, windZ#				;The wind they were set for
 	Field top#								;No wave reaches higher than this over the sea level (sum of the heights)
 
 	;Lee of the land (SeaWavesShelterBuild): per grid direction a Bank of Floats on the points of the terrain field, the part
 	;of their height the waves running that way have there. Grids the active waves use, and their values at the last point
 	;of SeaWavesShelterAt (1 without a terrain).
-	Field shelter[7]
-	Field shelterPoints, shelterOriginX#, shelterOriginZ#
-	Field shelterField.TTerrainField, shelterChanges, shelterBuiltMs
-	Field shelterUsed[7]
+	Field shelter:Int32[7]
+	Field shelterPoints:Int32, shelterOriginX#, shelterOriginZ#
+	Field shelterField.TTerrainField, shelterChanges:Int32, shelterBuiltMs:Int32
+	Field shelterUsed:Int32[7]
 	Field shelterAt#[7]
 
 	;Time the phases are for (SeaWavesAt), and the phase of each wave at the origin then (turns)
-	Field timeMs, timeFracMs#
+	Field timeMs:Int32, timeFracMs#
 	Field timePhase#[63]
 
 	;How much of each layer SeaWavesSample moves the water by (shape) and tilts the normal by (normal), 0 to 1: less detail
@@ -101,7 +101,7 @@ Type SeaWaves
 	Field normalX#, normalY#, normalZ#
 
 	;Time that the sea is drawn at: gt and a part of the tick on top, so that the waves move smoothly between the ticks
-	Field renderGt, renderFracMs#
+	Field renderGt:Int32, renderFracMs#
 End Type
 Global seaWaves.SeaWaves
 
@@ -110,19 +110,19 @@ Global seaWaves.SeaWaves
 ;layers; change their fields (console "seawave") and call SeaWavesBuild to use them.
 Type SeaWaveLayer
 	Field name$
-	Field on								;False leaves the layer out
-	Field periodMs							;Period in ms; the length follows from it as on deep water
+	Field on:Int32								;False leaves the layer out
+	Field periodMs:Int32							;Period in ms; the length follows from it as on deep water
 	Field calm#, storm#						;Height (amplitude, half of crest to trough) in units without wind and in the strongest wind
-	Field directions						;Waves around the compass, evenly; the directions never turn with the wind
+	Field directions:Int32						;Waves around the compass, evenly; the directions never turn with the wind
 	Field turn#								;Angle of the first direction (degrees), so the layers don't line up
 	Field spreadCalm#, spreadStorm#			;How the height spreads over the directions around the wind (power of the cosine; low is wide)
-	Field keep								;Only this many directions closest to the wind (0 all; 1 jumps when the wind turns)
-	Field index								;Order of the layer among those that are on (SeaWavesBuild)
+	Field keep:Int32								;Only this many directions closest to the wind (0 all; 1 jumps when the wind turns)
+	Field index:Int32								;Order of the layer among those that are on (SeaWavesBuild)
 End Type
 
 
 ;### The layers the sea starts with (once). Tuning one at a time (Xaymar): only the swell is on.
-Function SeaWaveLayersDefault()
+Function SeaWaveLayersDefault:Void()
 	If First SeaWaveLayer<>Null Then Return
 	;            name      period  calm   storm  directions turn  spread calm/storm  keep  on
 	SeaWaveLayerAdd("swell",  5000, 1.5,  24.0, 8, 0.,  2., 12., 1, True)		;about 39 m long
@@ -133,7 +133,7 @@ Function SeaWaveLayersDefault()
 End Function
 
 
-Function SeaWaveLayerAdd.SeaWaveLayer(name$,periodMs,calm#,storm#,directions,turn#,spreadCalm#,spreadStorm#,keep,on)
+Function SeaWaveLayerAdd.SeaWaveLayer(name$,periodMs:Int32,calm#,storm#,directions:Int32,turn#,spreadCalm#,spreadStorm#,keep:Int32,on:Int32)
 	Local l.SeaWaveLayer=New SeaWaveLayer
 	l\name$=name$
 	l\periodMs=periodMs
@@ -160,7 +160,7 @@ End Function
 ;### Make the waves
 Function SeaWavesCreate.SeaWaves()
 	Local s.SeaWaves=New SeaWaves
-	Local d
+	Local d:Int32
 	For d=0 To SEA_WAVE_SHELTER_GRIDS-1
 		s\shelterAt#[d]=1.
 	Next
@@ -172,8 +172,8 @@ End Function
 
 
 ;### The waves of the layers that are on (again after a layer changed): the wind and time are worked out anew
-Function SeaWavesBuild(s.SeaWaves)
-	Local l.SeaWaveLayer, d, i=0, angle#, period, length#, shortest#
+Function SeaWavesBuild:Void(s.SeaWaves)
+	Local l.SeaWaveLayer, d:Int32, i:Int32=0, angle#, period:Int32, length#, shortest#
 	s\layerCount=0
 	For l=Each SeaWaveLayer
 		l\index=-1
@@ -214,7 +214,7 @@ End Function
 
 
 ;### Heights of the waves for the wind: strength 0 to 1, direction the wind blows to as a unit vector
-Function SeaWavesSetWind(s.SeaWaves,wind#,windX#,windZ#)
+Function SeaWavesSetWind:Void(s.SeaWaves,wind#,windX#,windZ#)
 	If wind#=s\wind# And windX#=s\windX# And windZ#=s\windZ# Then Return
 	s\wind#=wind#
 	s\windX#=windX#
@@ -227,7 +227,7 @@ Function SeaWavesSetWind(s.SeaWaves,wind#,windX#,windZ#)
 	;wave per layer running with the wind and the small ones across it are gone. The waves of a layer together have
 	;the height of the layer where they meet in phase as squares (sqr of the sum of the squares), so a layer is as high
 	;whether the wind blows along one direction or between two.
-	Local l.SeaWaveLayer, i, k, c#, best, fromWave=0, toWave, spread#, sum#, height#
+	Local l.SeaWaveLayer, i:Int32, k:Int32, c#, best:Int32, fromWave:Int32=0, toWave:Int32, spread#, sum#, height#
 	For i=0 To SEA_WAVE_MAX-1
 		s\amplitude#[i]=0.
 	Next
@@ -281,7 +281,7 @@ Function SeaWavesSetWind(s.SeaWaves,wind#,windX#,windZ#)
 	;The pushes of waves running the same way add up; of waves crossing each other only the part along a direction does
 	;(cos^2). The sharpness counts along the direction where they add up most, so a storm with all waves running with the
 	;wind doesn't fold its crests through themselves, and calm water from many directions still gets its crests.
-	Local d, dirX#, dirZ#, slope#, slopeSum#=0.
+	Local d:Int32, dirX#, dirZ#, slope#, slopeSum#=0.
 	For d=0 To SEA_WAVE_SLOPE_DIRECTIONS-1
 		dirX#=Cos(d*180./SEA_WAVE_SLOPE_DIRECTIONS) : dirZ#=Sin(d*180./SEA_WAVE_SLOPE_DIRECTIONS)
 		slope#=0.
@@ -333,7 +333,7 @@ End Function
 ;### Lee of the land: behind an island (seen along the way a wave runs) the waves are lower, and they grow back over
 ;SEA_WAVE_SHELTER_FETCH of open water. Known per 45 degrees on the points of the terrain field; each wave uses the
 ;direction closest to its own. Made again when the terrain field changes. Deterministic: the server makes the same.
-Function SeaWavesShelterSync(s.SeaWaves,heights.TTerrainField)
+Function SeaWavesShelterSync:Void(s.SeaWaves,heights.TTerrainField)
 	If heights=Null Then
 		If s\shelterPoints>0 Then SeaWavesShelterFree(s)
 		Return
@@ -345,8 +345,8 @@ Function SeaWavesShelterSync(s.SeaWaves,heights.TTerrainField)
 	SeaWavesShelterBuild(s,heights)
 End Function
 
-Function SeaWavesShelterFree(s.SeaWaves)
-	Local d
+Function SeaWavesShelterFree:Void(s.SeaWaves)
+	Local d:Int32
 	For d=0 To SEA_WAVE_SHELTER_GRIDS-1
 		If s\shelter[d]<>0 Then FreeBank(s\shelter[d])
 		s\shelter[d]=0
@@ -356,9 +356,9 @@ Function SeaWavesShelterFree(s.SeaWaves)
 	s\shelterField=Null
 End Function
 
-Function SeaWavesShelterBuild(s.SeaWaves,heights.TTerrainField)
+Function SeaWavesShelterBuild:Void(s.SeaWaves,heights.TTerrainField)
 	SeaWavesShelterFree(s)
-	Local n=heights\points
+	Local n:Int32=heights\points
 	s\shelterField=heights
 	s\shelterChanges=heights\changes
 	s\shelterBuiltMs=MilliSecs()
@@ -367,16 +367,16 @@ Function SeaWavesShelterBuild(s.SeaWaves,heights.TTerrainField)
 	s\shelterOriginZ#=heights\originZ#
 
 	;Land: the points at or over the sea level
-	Local land=CreateBank(n*n)
-	Local x, z, j, k, idx
+	Local land:Int32=CreateBank(n*n)
+	Local x:Int32, z:Int32, j:Int32, k:Int32, idx:Int32
 	For z=0 To n-1
 		For x=0 To n-1
 			If ((TerrainFieldGet(heights,x,z)-0.5)*Float(WORLD_HEIGHT))>=SEA_LEVEL# Then PokeByte(land,(z*n)+x,1)
 		Next
 	Next
 
-	Local fetch=CreateBank(n*n*4), temp=CreateBank(n*n*4)
-	Local d, sx, sz, px, pz, stepLength#, open#, t#, grid
+	Local fetch:Int32=CreateBank(n*n*4), temp:Int32=CreateBank(n*n*4)
+	Local d:Int32, sx:Int32, sz:Int32, px:Int32, pz:Int32, stepLength#, open#, t#, grid:Int32
 	For d=0 To SEA_WAVE_SHELTER_GRIDS-1
 		sx=Floor(Cos(Float(d)*45.)+0.5)
 		sz=Floor(Sin(Float(d)*45.)+0.5)
@@ -418,8 +418,8 @@ Function SeaWavesShelterBuild(s.SeaWaves,heights.TTerrainField)
 End Function
 
 ;3x3 box blur of n*n Floats from source into target, the edges clamped
-Function SeaWavesShelterBlur(source,target,n)
-	Local x, z, ox, oz, px, pz, sum#
+Function SeaWavesShelterBlur:Void(source:Int32,target:Int32,n:Int32)
+	Local x:Int32, z:Int32, ox:Int32, oz:Int32, px:Int32, pz:Int32, sum#
 	For z=0 To n-1
 		For x=0 To n-1
 			sum#=0.
@@ -440,8 +440,8 @@ Function SeaWavesShelterBlur(source,target,n)
 End Function
 
 ;Lee at the world position x, z for the grids the active waves use, into shelterAt (bilinear between the points)
-Function SeaWavesShelterAt(s.SeaWaves,x#,z#)
-	Local n=s\shelterPoints
+Function SeaWavesShelterAt:Void(s.SeaWaves,x#,z#)
+	Local n:Int32=s\shelterPoints
 	If n<2 Then Return
 	Local lx#=(x#-s\shelterOriginX#)/Float(WORLD_SIZE)
 	Local lz#=(z#-s\shelterOriginZ#)/Float(WORLD_SIZE)
@@ -449,12 +449,12 @@ Function SeaWavesShelterAt(s.SeaWaves,x#,z#)
 	If lz#<0. Then lz#=0.
 	If lx#>Float(n-1) Then lx#=Float(n-1)
 	If lz#>Float(n-1) Then lz#=Float(n-1)
-	Local cx=Floor(lx#), cz=Floor(lz#)
+	Local cx:Int32=Floor(lx#), cz:Int32=Floor(lz#)
 	If cx>n-2 Then cx=n-2
 	If cz>n-2 Then cz=n-2
 	Local fx#=lx#-Float(cx), fz#=lz#-Float(cz)
-	Local i=((cz*n)+cx)*4, row=n*4
-	Local d, bank, a#, b#
+	Local i:Int32=((cz*n)+cx)*4, row:Int32=n*4
+	Local d:Int32, bank:Int32, a#, b#
 	For d=0 To SEA_WAVE_SHELTER_GRIDS-1
 		If s\shelterUsed[d]<>0 Then
 			bank=s\shelter[d]
@@ -467,11 +467,11 @@ End Function
 
 
 ;### Phases of the waves at the game time timeMs and fracMs ms after it. Cheap when the time didn't change.
-Function SeaWavesAt(s.SeaWaves,timeMs,fracMs#)
+Function SeaWavesAt:Void(s.SeaWaves,timeMs:Int32,fracMs#)
 	If timeMs=s\timeMs And fracMs#=s\timeFracMs# Then Return
 	s\timeMs=timeMs
 	s\timeFracMs#=fracMs#
-	Local i
+	Local i:Int32
 	For i=0 To s\waveCount-1
 		s\timePhase#[i]=s\phase#[i]-((Float(timeMs Mod s\periodMs[i])+fracMs#)/Float(s\periodMs[i]))
 	Next
@@ -479,8 +479,8 @@ End Function
 
 
 ;### All layers with all their height and tilt (the simulation)
-Function SeaWavesFullDetail(s.SeaWaves)
-	Local b
+Function SeaWavesFullDetail:Void(s.SeaWaves)
+	Local b:Int32
 	For b=0 To SEA_WAVE_LAYERS_MAX-1
 		s\detailShape#[b]=1.
 		s\detailNormal#[b]=1.
@@ -493,9 +493,9 @@ End Function
 ;detail fields each layer (SeaWavesFullDetail for all of it).
 ;Sine and cosine: the phase u in turns is brought to -0.5..0.5, a parabola through the sine (u * (8 - 16 |u|)) is then
 ;corrected by 0.225 * (p * |p| - p), which is within 0.001 of the sine. The cosine is the sine a quarter turn later.
-Function SeaWavesSample(s.SeaWaves,x#,z#,height#=1.)
+Function SeaWavesSample:Void(s.SeaWaves,x#,z#,height#=1.)
 	Local dx#=0., dy#=0., dz#=0., nx#=0., ny#=1., nz#=0.
-	Local n, i, b, lee#, scale#, tilt#, u#, p#, c#, sn#, a#, ka#, push#
+	Local n:Int32, i:Int32, b:Int32, lee#, scale#, tilt#, u#, p#, c#, sn#, a#, ka#, push#
 	For n=0 To s\activeCount-1
 		i=s\active[n]
 		b=s\layer[i]
@@ -535,13 +535,13 @@ End Function
 
 ;### Height of the sea surface above the point x, z at the game time. The waves move the water sideways too, so the water
 ;that is above x, z came from somewhere else: two steps back along the push find it closely enough.
-Function SeaWaveHeight#(s.SeaWaves,heights.TTerrainField,x#,z#,timeMs,fracMs#=0.)
+Function SeaWaveHeight#(s.SeaWaves,heights.TTerrainField,x#,z#,timeMs:Int32,fracMs#=0.)
 	If s=Null Then Return SEA_LEVEL#
 	SeaWavesAt(s,timeMs,fracMs#)
 	SeaWavesFullDetail(s)
 	Local height#=SeaWavesShore(s,heights,x#,z#)
 	SeaWavesShelterAt(s,x#,z#)
-	Local restX#=x#, restZ#=z#, pass
+	Local restX#=x#, restZ#=z#, pass:Int32
 	For pass=1 To 2
 		SeaWavesSample(s,restX#,restZ#,height#)
 		restX#=x#-s\outX#
@@ -554,7 +554,7 @@ End Function
 
 ;### Time the sea is drawn at in this frame: gt and the part of the tick that passed (SimClockAlpha). It only
 ;ever goes forward within a tick, so it holds still where gt does (editor).
-Function SeaWavesRenderTime(s.SeaWaves,timeMs,tickFraction#)
+Function SeaWavesRenderTime:Void(s.SeaWaves,timeMs:Int32,tickFraction#)
 	If timeMs<>s\renderGt Then
 		s\renderGt=timeMs
 		s\renderFracMs#=0.

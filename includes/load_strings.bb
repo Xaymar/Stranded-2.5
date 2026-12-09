@@ -8,11 +8,11 @@ Dim s$(50)
 Dim sm$(250)
 Dim se$(300)
 
-Function LoadStrings()
-	Local stream=ReadFile("sys\strings.inf")
+Function LoadStrings:Void()
+	Local stream:Int32=ReadFile("sys\strings.inf")
 	If stream=0 Then RuntimeError("Unable to read sys\strings.inf")
 	Local in$,var$,val$
-	Local i,equal
+	Local i:Int32,equal:Int32
 	While Not Eof(stream)
 		in$=ReadLine(stream)
 		equal=Instr(in$,"=")

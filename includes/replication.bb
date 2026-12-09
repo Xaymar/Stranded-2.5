@@ -38,45 +38,45 @@
 ;3 to 6 ticks behind the newest pose, so it is always between the two poses before it: with only the last two kept, it
 ;stood at the one before until the next snapshot came, and the entities moved in 20 Hz steps.
 
-Const REP_MSG_WORLD=1
-Const REP_MSG_CHANGES=2
-Const REP_MSG_SNAPSHOT=3
-Const REP_MSG_SOUNDS=4
-Const REP_MSG_STATES=5
+Const REP_MSG_WORLD:Int32=1
+Const REP_MSG_CHANGES:Int32=2
+Const REP_MSG_SNAPSHOT:Int32=3
+Const REP_MSG_SOUNDS:Int32=4
+Const REP_MSG_STATES:Int32=5
 
-Const REP_SNAPSHOT_TICKS=3				;Every 3rd tick: 20 snapshots per second at the 60 Hz tick
-Const REP_POSE_SIZE=35					;Bytes of a pose
-Const REP_SNAPSHOT_MAX=1000				;Bytes of a snapshot message, so that it fits in one fragment (NET_FRAGMENT_SIZE)
+Const REP_SNAPSHOT_TICKS:Int32=3				;Every 3rd tick: 20 snapshots per second at the 60 Hz tick
+Const REP_POSE_SIZE:Int32=35					;Bytes of a pose
+Const REP_SNAPSHOT_MAX:Int32=1000				;Bytes of a snapshot message, so that it fits in one fragment (NET_FRAGMENT_SIZE)
 Const REP_MOVE_EPSILON#=0.01			;Units an entity has to move to be sent again
 Const REP_TURN_EPSILON#=0.1				;Degrees it has to turn
-Const REP_CLASSES=4						;CLASS_OBJECT to CLASS_INFO
+Const REP_CLASSES:Int32=4						;CLASS_OBJECT to CLASS_INFO
 Const REP_INTERP_TICKS#=6				;The game shows the mirror 6 ticks (100 ms) behind the newest snapshot: two snapshots
 Const REP_CLOCK_SNAP#=30				;Its clock jumps when it is more than 30 ticks off, else it follows slowly
 Const REP_CLOCK_FOLLOW#=0.05			;Share of the difference it follows per frame
 
 ;What one side knows about an entity
 Type TRepEntity
-	Field class,id,typ
-	Field chunkX,chunkY,chunkZ
+	Field class:Int32,id:Int32,typ:Int32
+	Field chunkX:Int32,chunkY:Int32,chunkZ:Int32
 	Field relX#,relY#,relZ#
 	Field pitch#,yaw#,roll#
 	Field health#
-	Field parentClass,parentID,count	;Items
-	Field parentMode					;Items: PM_IN or PM_OUT when they have a parent
-	Field ani,aniMode,aniSpeed#			;Units: animation sequence, Animate mode and speed
+	Field parentClass:Int32,parentID:Int32,count:Int32	;Items
+	Field parentMode:Int32					;Items: PM_IN or PM_OUT when they have a parent
+	Field ani:Int32,aniMode:Int32,aniSpeed#			;Units: animation sequence, Animate mode and speed
 	Field hunger#,thirst#,exhaustion#	;Units
-	Field timer							;Objects: day timer (growth, spawning items)
-	Field statsChanged					;Game: health, hunger, thirst or exhaustion changed since the game took them
-	Field changed						;Game: came or changed since the game took it (server_mirror.bb)
-	Field fresh							;Game: came since the game took it
-	Field missSince						;Game: SimClockRunMs() since the game's entity differs from it, 0 when it agrees
-	Field seen							;Server: still there in the last scan. Game: the game has it (server_mirror.bb)
-	Field moved							;Server: pose changed since the last snapshot
-	Field tick							;Game: server tick of the pose
-	Field prevTick						;Game: server tick of the pose before (moves from there to the pose)
+	Field timer:Int32							;Objects: day timer (growth, spawning items)
+	Field statsChanged:Int32					;Game: health, hunger, thirst or exhaustion changed since the game took them
+	Field changed:Int32						;Game: came or changed since the game took it (server_mirror.bb)
+	Field fresh:Int32							;Game: came since the game took it
+	Field missSince:Int32						;Game: SimClockRunMs() since the game's entity differs from it, 0 when it agrees
+	Field seen:Int32							;Server: still there in the last scan. Game: the game has it (server_mirror.bb)
+	Field moved:Int32							;Server: pose changed since the last snapshot
+	Field tick:Int32							;Game: server tick of the pose
+	Field prevTick:Int32						;Game: server tick of the pose before (moves from there to the pose)
 	Field prevX#,prevY#,prevZ#			;Game: the pose before, in world floats
 	Field prevPitch#,prevYaw#,prevRoll#
-	Field olderTick						;Game: server tick of the pose before the one before
+	Field olderTick:Int32						;Game: server tick of the pose before the one before
 	Field olderX#,olderY#,olderZ#		;Game: the pose before the one before, in world floats
 	Field olderPitch#,olderYaw#,olderRoll#
 End Type
@@ -84,72 +84,72 @@ End Type
 ;A state (TState) as the server sent it. States have no id: parent and type tell them apart. Either side has one list
 ;of them, as the server and the game are separate processes.
 Type TRepState
-	Field typ,parentClass,parentID
-	Field value,valueF#
+	Field typ:Int32,parentClass:Int32,parentID:Int32
+	Field value:Int32,valueF#
 	Field x#,y#,z#
-	Field seen							;Server: still there in the last scan. Game: the game has it (server_mirror.bb)
-	Field fresh							;Game: came or changed since the game took it
-	Field missSince						;Game: SimClockRunMs() since the game lacks it, 0 when it has it
+	Field seen:Int32							;Server: still there in the last scan. Game: the game has it (server_mirror.bb)
+	Field fresh:Int32							;Game: came or changed since the game took it
+	Field missSince:Int32						;Game: SimClockRunMs() since the game lacks it, 0 when it has it
 End Type
 
 ;Entities of one side, found by class and id: a bank per class with the handle of the TRepEntity at 4*id
 Type TRepIndex
-	Field banks[REP_CLASSES]
-	Field count
+	Field banks:Int32[REP_CLASSES]
+	Field count:Int32
 End Type
 
 ;The server's side: what it sent to everyone
 Type TRepServer
 	Field index.TRepIndex
-	Field world							;Serial number of the world, counts the worlds loaded
+	Field world:Int32							;Serial number of the world, counts the worlds loaded
 	Field file$
-	Field active						;There is a world to send
-	Field announced						;REP_MSG_WORLD went out for this world
+	Field active:Int32						;There is a world to send
+	Field announced:Int32						;REP_MSG_WORLD went out for this world
 	Field buf.TNetBuffer				;Message being built
 	Field spawns.TNetBuffer				;Entities of the changes being built
 	Field despawns.TNetBuffer
-	Field spawnCount,despawnCount
+	Field spawnCount:Int32,despawnCount:Int32
 	Field states.TNetBuffer				;States of the message being built: came or changed, and gone
 	Field statesGone.TNetBuffer
-	Field stateCount,stateGoneCount
-	Field bytesSent						;Since the last call of RepServerStats
+	Field stateCount:Int32,stateGoneCount:Int32
+	Field bytesSent:Int32						;Since the last call of RepServerStats
 End Type
 
 ;A sound from the server the game didn't play yet (server_mirror.bb)
 Type TRepSound
-	Field kind							;SIM_SOUND_*
-	Field unitID						;Unit whose AI made it
-	Field sound							;The game's sound of that file
+	Field kind:Int32							;SIM_SOUND_*
+	Field unitID:Int32						;Unit whose AI made it
+	Field sound:Int32							;The game's sound of that file
 	Field volume#
 	Field x#,y#,z#
-	Field slot
+	Field slot:Int32
 End Type
 
 ;The game's side: the mirror of the server's world
 Type TRepClient
 	Field index.TRepIndex
-	Field world							;Serial number of the world of the mirror, -1 before the first
+	Field world:Int32							;Serial number of the world of the mirror, -1 before the first
 	Field file$
-	Field lastTick						;Tick of the newest snapshot taken
+	Field lastTick:Int32						;Tick of the newest snapshot taken
 	Field lastTickUs:UInt64				;Microseconds() when it came
 	Field clock#						;Server tick the game shows (RepClientClock), -1 before the first snapshot
 	Field clockUs:UInt64				;Microseconds() of the last RepClientClock
-	Field spawns,despawns,poses			;Received since the last call of RepClientStats
-	Field broken						;Messages that could not be read
-	Field filled						;The changes of the world came: the mirror has every entity
-	Field newUnits						;Bank of the ids (Int) of units that came since the game looked (server_mirror.bb)
-	Field newUnitCount
-	Field statesGone					;Bank of type, parent class and parent id (Int each) of states that went
-	Field stateGoneCount
-	Field gone							;Bank of class and id (Int each) of objects and items that went since the game looked
-	Field goneCount
+	Field spawns:Int32,despawns:Int32,poses:Int32			;Received since the last call of RepClientStats
+	Field broken:Int32						;Messages that could not be read
+	Field filled:Int32						;The changes of the world came: the mirror has every entity
+	Field newUnits:Int32						;Bank of the ids (Int) of units that came since the game looked (server_mirror.bb)
+	Field newUnitCount:Int32
+	Field statesGone:Int32					;Bank of type, parent class and parent id (Int each) of states that went
+	Field stateGoneCount:Int32
+	Field gone:Int32							;Bank of class and id (Int each) of objects and items that went since the game looked
+	Field goneCount:Int32
 End Type
 
 ;############################################ INDEX
 
 Function RepIndexCreate.TRepIndex()
 	Local ix.TRepIndex=New TRepIndex
-	Local c
+	Local c:Int32
 	For c=0 To REP_CLASSES-1
 		ix\banks[c]=CreateBank(4*256)
 	Next
@@ -157,8 +157,8 @@ Function RepIndexCreate.TRepIndex()
 End Function
 
 ;Forgets every entity
-Function RepIndexClear(ix.TRepIndex)
-	Local c,offset,e.TRepEntity
+Function RepIndexClear:Void(ix.TRepIndex)
+	Local c:Int32,offset:Int32,e.TRepEntity
 	For c=0 To REP_CLASSES-1
 		For offset=0 To BankSize(ix\banks[c])-4 Step 4
 			If PeekInt(ix\banks[c],offset)<>0 Then
@@ -171,38 +171,38 @@ Function RepIndexClear(ix.TRepIndex)
 	ix\count=0
 End Function
 
-Function RepIndexFree(ix.TRepIndex)
+Function RepIndexFree:Void(ix.TRepIndex)
 	If ix=Null Then Return
 	RepIndexClear(ix)
-	Local c
+	Local c:Int32
 	For c=0 To REP_CLASSES-1
 		FreeBank(ix\banks[c])
 	Next
 	Delete ix
 End Function
 
-Function RepIndexGet.TRepEntity(ix.TRepIndex,class,id)
+Function RepIndexGet.TRepEntity(ix.TRepIndex,class:Int32,id:Int32)
 	If class<1 Or class>REP_CLASSES Or id<0 Then Return Null
-	Local bank=ix\banks[class-1]
+	Local bank:Int32=ix\banks[class-1]
 	If 4*id+4>BankSize(bank) Then Return Null
-	Local h=PeekInt(bank,4*id)
+	Local h:Int32=PeekInt(bank,4*id)
 	If h=0 Then Return Null
 	Return Object.TRepEntity(h)
 End Function
 
 ;The entity of class and id, made when there is none (created is 1 then). Null for a class or id it can't hold.
-Function RepIndexAdd.TRepEntity(ix.TRepIndex,class,id,Out created)
+Function RepIndexAdd.TRepEntity(ix.TRepIndex,class:Int32,id:Int32,Out created:Int32)
 	created=0
 	If class<1 Or class>REP_CLASSES Or id<0 Or id>16777215 Then Return Null
-	Local bank=ix\banks[class-1]
+	Local bank:Int32=ix\banks[class-1]
 	If 4*id+4>BankSize(bank) Then
-		Local size=BankSize(bank)*2
+		Local size:Int32=BankSize(bank)*2
 		While size<4*id+4
 			size=size*2
 		Wend
 		ResizeBank bank,size
 	EndIf
-	Local h=PeekInt(bank,4*id)
+	Local h:Int32=PeekInt(bank,4*id)
 	If h<>0 Then Return Object.TRepEntity(h)
 	Local e.TRepEntity=New TRepEntity
 	e\class=class
@@ -213,9 +213,9 @@ Function RepIndexAdd.TRepEntity(ix.TRepIndex,class,id,Out created)
 	Return e
 End Function
 
-Function RepIndexRemove(ix.TRepIndex,e.TRepEntity)
+Function RepIndexRemove:Void(ix.TRepIndex,e.TRepEntity)
 	If e=Null Then Return
-	Local bank=ix\banks[e\class-1]
+	Local bank:Int32=ix\banks[e\class-1]
 	If 4*e\id+4<=BankSize(bank) Then PokeInt bank,4*e\id,0
 	ix\count=ix\count-1
 	Delete e
@@ -224,12 +224,12 @@ End Function
 ;############################################ POSES
 
 ;Takes the pose of an entity handle into e. Returns 1 when it differs from what e held.
-Function RepTakePose(e.TRepEntity,h)
+Function RepTakePose:Int32(e.TRepEntity,h:Int32)
 	Local x#=EntityX(h,True),y#=EntityY(h,True),z#=EntityZ(h,True)
-	Local cx=ChunkOf(x#),cy=ChunkOf(y#),cz=ChunkOf(z#)
+	Local cx:Int32=ChunkOf(x#),cy:Int32=ChunkOf(y#),cz:Int32=ChunkOf(z#)
 	Local rx#=ChunkRelative(x#,cx),ry#=ChunkRelative(y#,cy),rz#=ChunkRelative(z#,cz)
 	Local pitch#=EntityPitch(h,True),yaw#=EntityYaw(h,True),roll#=EntityRoll(h,True)
-	Local changed=0
+	Local changed:Int32=0
 	If cx<>e\chunkX Or cy<>e\chunkY Or cz<>e\chunkZ Then
 		changed=1
 	ElseIf Abs(rx#-e\relX#)>REP_MOVE_EPSILON# Or Abs(ry#-e\relY#)>REP_MOVE_EPSILON# Or Abs(rz#-e\relZ#)>REP_MOVE_EPSILON# Then
@@ -255,7 +255,7 @@ Function RepAngleDiff#(a#,b#)
 	Return d#
 End Function
 
-Function RepWritePose(buf.TNetBuffer,e.TRepEntity)
+Function RepWritePose:Void(buf.TNetBuffer,e.TRepEntity)
 	NetWriteByte(buf,e\class)
 	NetWriteInt(buf,e\id)
 	NetWriteShort(buf,e\chunkX)
@@ -270,8 +270,8 @@ Function RepWritePose(buf.TNetBuffer,e.TRepEntity)
 End Function
 
 ;Reads a pose into e (Null: reads it and drops it)
-Function RepReadPose(buf.TNetBuffer,e.TRepEntity)
-	Local cx=RepShortSigned(NetReadShort(buf)),cy=RepShortSigned(NetReadShort(buf)),cz=RepShortSigned(NetReadShort(buf))
+Function RepReadPose:Void(buf.TNetBuffer,e.TRepEntity)
+	Local cx:Int32=RepShortSigned(NetReadShort(buf)),cy:Int32=RepShortSigned(NetReadShort(buf)),cz:Int32=RepShortSigned(NetReadShort(buf))
 	Local rx#=NetReadFloat(buf),ry#=NetReadFloat(buf),rz#=NetReadFloat(buf)
 	Local pitch#=NetReadFloat(buf),yaw#=NetReadFloat(buf),roll#=NetReadFloat(buf)
 	If e=Null Then Return
@@ -281,13 +281,13 @@ Function RepReadPose(buf.TNetBuffer,e.TRepEntity)
 End Function
 
 ;A Short read back as a signed number (chunks are negative west and south of the origin)
-Function RepShortSigned(value)
+Function RepShortSigned:Int32(value:Int32)
 	value=value And $FFFF
 	If value>=32768 Then Return value-65536
 	Return value
 End Function
 
-Function RepWriteEntity(buf.TNetBuffer,e.TRepEntity)
+Function RepWriteEntity:Void(buf.TNetBuffer,e.TRepEntity)
 	NetWriteByte(buf,e\class)
 	NetWriteInt(buf,e\id)
 	NetWriteShort(buf,e\typ)
@@ -321,7 +321,7 @@ End Function
 
 ;A new world was loaded (file$ "": there is no world). Everyone gets it from the next scan on. serial is its serial
 ;number (the game's sessionWorldSerial), -1 to count on from the world before.
-Function RepServerSetWorld(rs.TRepServer,file$,serial=-1)
+Function RepServerSetWorld:Void(rs.TRepServer,file$,serial:Int32=-1)
 	RepIndexClear(rs\index)
 	RepStatesClear()
 	If serial>=0 Then
@@ -334,7 +334,7 @@ Function RepServerSetWorld(rs.TRepServer,file$,serial=-1)
 	rs\announced=0
 End Function
 
-Function RepServerWriteWorld(rs.TRepServer)
+Function RepServerWriteWorld:Void(rs.TRepServer)
 	NetBufferClear(rs\buf)
 	NetWriteByte(rs\buf,REP_MSG_WORLD)
 	NetWriteInt(rs\buf,rs\world)
@@ -342,7 +342,7 @@ Function RepServerWriteWorld(rs.TRepServer)
 End Function
 
 ;Sends a player that just joined the whole world as the server knows it
-Function RepServerJoin(rs.TRepServer,peer.TNetPeer,tick)
+Function RepServerJoin:Void(rs.TRepServer,peer.TNetPeer,tick:Int32)
 	If Not rs\active Then Return
 	RepServerWriteWorld(rs)
 	NetSend(peer,NET_CHANNEL_RELIABLE,rs\buf)
@@ -350,7 +350,7 @@ Function RepServerJoin(rs.TRepServer,peer.TNetPeer,tick)
 	If Not rs\announced Then Return		;The next scan sends everything to everyone
 	NetBufferClear(rs\spawns)
 	rs\spawnCount=0
-	Local c,offset,h,e.TRepEntity
+	Local c:Int32,offset:Int32,h:Int32,e.TRepEntity
 	For c=0 To REP_CLASSES-1
 		For offset=0 To BankSize(rs\index\banks[c])-4 Step 4
 			h=PeekInt(rs\index\banks[c],offset)
@@ -381,7 +381,7 @@ Function RepServerJoin(rs.TRepServer,peer.TNetPeer,tick)
 End Function
 
 ;The changes collected in spawns and despawns as one message in buf
-Function RepServerWriteChanges(rs.TRepServer,tick)
+Function RepServerWriteChanges:Void(rs.TRepServer,tick:Int32)
 	NetBufferClear(rs\buf)
 	NetWriteByte(rs\buf,REP_MSG_CHANGES)
 	NetWriteInt(rs\buf,rs\world)
@@ -393,12 +393,12 @@ Function RepServerWriteChanges(rs.TRepServer,tick)
 End Function
 
 ;Notes one entity of the world in the scan: a spawn when it is new or became something else, else a move
-Function RepServerScanEntity(rs.TRepServer,class,id,typ,h,health#,parentClass=0,parentID=0,parentMode=0,count=0,ani=0,aniMode=0,aniSpeed#=0,hunger#=0,thirst#=0,exhaustion#=0,timer=0)
-	Local created
+Function RepServerScanEntity:Void(rs.TRepServer,class:Int32,id:Int32,typ:Int32,h:Int32,health#,parentClass:Int32=0,parentID:Int32=0,parentMode:Int32=0,count:Int32=0,ani:Int32=0,aniMode:Int32=0,aniSpeed#=0,hunger#=0,thirst#=0,exhaustion#=0,timer:Int32=0)
+	Local created:Int32
 	Local e.TRepEntity=RepIndexAdd(rs\index,class,id,created)
 	If e=Null Then Return
 	e\seen=1
-	Local posed=0
+	Local posed:Int32=0
 	If h<>0 Then posed=RepTakePose(e,h)
 	If ani=0 Then aniMode=0:aniSpeed#=0
 	If created Or e\typ<>typ Or e\parentClass<>parentClass Or e\parentID<>parentID Or e\parentMode<>parentMode Or e\count<>count Or Abs(e\health#-health#)>=1 Or e\ani<>ani Or e\aniMode<>aniMode Or Abs(e\aniSpeed#-aniSpeed#)>0.001 Or Abs(e\hunger#-hunger#)>=1 Or Abs(e\thirst#-thirst#)>=1 Or Abs(e\exhaustion#-exhaustion#)>=1 Or e\timer<>timer Then
@@ -427,7 +427,7 @@ Function RepServerScanEntity(rs.TRepServer,class,id,typ,h,health#,parentClass=0,
 End Function
 
 ;Once per tick after the simulation: every REP_SNAPSHOT_TICKS ticks it finds what changed and sends it to everyone
-Function RepServerUpdate(rs.TRepServer,host.TNetHost,tick)
+Function RepServerUpdate:Void(rs.TRepServer,host.TNetHost,tick:Int32)
 	If Not rs\active Then Return
 	If (tick Mod REP_SNAPSHOT_TICKS)<>0 And rs\announced Then Return
 	If Not rs\announced Then
@@ -442,7 +442,7 @@ Function RepServerUpdate(rs.TRepServer,host.TNetHost,tick)
 	NetBufferClear(rs\despawns)
 	rs\spawnCount=0
 	rs\despawnCount=0
-	Local c,offset,h,e.TRepEntity
+	Local c:Int32,offset:Int32,h:Int32,e.TRepEntity
 	For c=0 To REP_CLASSES-1
 		For offset=0 To BankSize(rs\index\banks[c])-4 Step 4
 			h=PeekInt(rs\index\banks[c],offset)
@@ -494,7 +494,7 @@ Function RepServerUpdate(rs.TRepServer,host.TNetHost,tick)
 	EndIf
 
 	;Snapshot of what moved, in messages of one fragment each
-	Local count=0
+	Local count:Int32=0
 	For c=0 To REP_CLASSES-1
 		For offset=0 To BankSize(rs\index\banks[c])-4 Step 4
 			h=PeekInt(rs\index\banks[c],offset)
@@ -519,7 +519,7 @@ Function RepServerUpdate(rs.TRepServer,host.TNetHost,tick)
 End Function
 
 ;The poses in spawns as one snapshot message to everyone
-Function RepServerSendSnapshot(rs.TRepServer,host.TNetHost,tick,count)
+Function RepServerSendSnapshot:Void(rs.TRepServer,host.TNetHost,tick:Int32,count:Int32)
 	NetBufferClear(rs\buf)
 	NetWriteByte(rs\buf,REP_MSG_SNAPSHOT)
 	NetWriteInt(rs\buf,rs\world)
@@ -531,8 +531,8 @@ Function RepServerSendSnapshot(rs.TRepServer,host.TNetHost,tick,count)
 End Function
 
 ;After every tick: the sounds the AI of units made in it go to everyone, and the queue is emptied
-Function RepServerSendSounds(rs.TRepServer,host.TNetHost)
-	Local s.TSimSound,count=0,path$
+Function RepServerSendSounds:Void(rs.TRepServer,host.TNetHost)
+	Local s.TSimSound,count:Int32=0,path$
 	For s=Each TSimSound
 		path$=SoundNameOf(s\sound)
 		If rs\active And path$<>"" Then
@@ -561,7 +561,7 @@ Function RepServerSendSounds(rs.TRepServer,host.TNetHost)
 	If count>0 Then RepServerWriteSounds(rs,host,count)
 End Function
 
-Function RepServerWriteSounds(rs.TRepServer,host.TNetHost,count)
+Function RepServerWriteSounds:Void(rs.TRepServer,host.TNetHost,count:Int32)
 	NetBufferClear(rs\buf)
 	NetWriteByte(rs\buf,REP_MSG_SOUNDS)
 	NetWriteInt(rs\buf,rs\world)
@@ -591,7 +591,7 @@ Function RepClientCreate.TRepClient()
 	Return rc
 End Function
 
-Function RepClientFree(rc.TRepClient)
+Function RepClientFree:Void(rc.TRepClient)
 	If rc=Null Then Return
 	RepIndexFree(rc\index)
 	FreeBank rc\newUnits
@@ -601,11 +601,11 @@ Function RepClientFree(rc.TRepClient)
 End Function
 
 ;Takes a message from the server. Returns 0 for a message that isn't replication or can't be read.
-Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
+Function RepClientReceive:Int32(rc.TRepClient,buf.TNetBuffer)
 	buf\pos=0
-	Local kind=NetReadByte(buf)
-	Local world=NetReadInt(buf)
-	Local i,count,class,id,created,e.TRepEntity
+	Local kind:Int32=NetReadByte(buf)
+	Local world:Int32=NetReadInt(buf)
+	Local i:Int32,count:Int32,class:Int32,id:Int32,created:Int32,e.TRepEntity
 	Local health#,hunger#,thirst#,exhaustion#
 	Select kind
 		Case REP_MSG_WORLD
@@ -623,7 +623,7 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 			rc\stateGoneCount=0
 		Case REP_MSG_CHANGES
 			If world<>rc\world Then Return 1		;Of a world before this one
-			Local changesTick=NetReadInt(buf)
+			Local changesTick:Int32=NetReadInt(buf)
 			count=NetReadShort(buf)
 			For i=1 To count
 				class=NetReadByte(buf)
@@ -667,7 +667,7 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 			rc\filled=1
 		Case REP_MSG_SNAPSHOT
 			If world<>rc\world Then Return 1
-			Local tick=NetReadInt(buf)
+			Local tick:Int32=NetReadInt(buf)
 			;Unreliable: an older snapshot that comes late is dropped
 			If tick<rc\lastTick Then Return 1
 			If tick>rc\lastTick Then rc\lastTickUs=Microseconds()
@@ -688,7 +688,7 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 		Case REP_MSG_SOUNDS
 			If world<>rc\world Then Return 1
 			count=NetReadShort(buf)
-			Local rs.TRepSound,soundKind,unitID,path$,volume#
+			Local rs.TRepSound,soundKind:Int32,unitID:Int32,path$,volume#
 			For i=1 To count
 				soundKind=NetReadByte(buf)
 				unitID=NetReadInt(buf)
@@ -717,14 +717,14 @@ Function RepClientReceive(rc.TRepClient,buf.TNetBuffer)
 End Function
 
 ;Notes a unit that came, for the game to make it if it has none (server_mirror.bb)
-Function RepClientNoteNewUnit(rc.TRepClient,id)
+Function RepClientNoteNewUnit:Void(rc.TRepClient,id:Int32)
 	If 4*rc\newUnitCount+4>BankSize(rc\newUnits) Then ResizeBank rc\newUnits,BankSize(rc\newUnits)*2
 	PokeInt rc\newUnits,4*rc\newUnitCount,id
 	rc\newUnitCount=rc\newUnitCount+1
 End Function
 
 ;Notes an object or item that went, for the game to take it away right away (server_mirror.bb)
-Function RepClientNoteGone(rc.TRepClient,class,id)
+Function RepClientNoteGone:Void(rc.TRepClient,class:Int32,id:Int32)
 	If 8*rc\goneCount+8>BankSize(rc\gone) Then ResizeBank rc\gone,BankSize(rc\gone)*2
 	PokeInt rc\gone,8*rc\goneCount,class
 	PokeInt rc\gone,8*rc\goneCount+4,id
@@ -732,7 +732,7 @@ Function RepClientNoteGone(rc.TRepClient,class,id)
 End Function
 
 ;Forgets the sounds from the server the game didn't play
-Function RepClientDropSounds()
+Function RepClientDropSounds:Void()
 	Local rs.TRepSound
 	For rs=Each TRepSound
 		Delete rs
@@ -741,7 +741,7 @@ End Function
 
 ;Reads a pose of tick into e (Null: drops it). The pose e had becomes the one before, which it moves from (spawned: it
 ;has none before, it stands there).
-Function RepClientReadPose(buf.TNetBuffer,e.TRepEntity,tick,spawned)
+Function RepClientReadPose:Void(buf.TNetBuffer,e.TRepEntity,tick:Int32,spawned:Int32)
 	If e<>Null And spawned=0 Then
 		e\olderX#=e\prevX#:e\olderY#=e\prevY#:e\olderZ#=e\prevZ#
 		e\olderPitch#=e\prevPitch#:e\olderYaw#=e\prevYaw#:e\olderRoll#=e\prevRoll#
@@ -783,7 +783,7 @@ End Function
 
 ;Once per frame: moves the clock of the mirror on, REP_INTERP_TICKS behind the newest snapshot. It runs at the rate of
 ;the ticks and follows the snapshots slowly, so that their jitter doesn't show.
-Function RepClientClock(rc.TRepClient)
+Function RepClientClock:Void(rc.TRepClient)
 	If rc\lastTick<=0 Then Return
 	Local now:UInt64=Microseconds()
 	Local usPerTick#=1000000.0/SIM_TICK_RATE
@@ -799,7 +799,7 @@ End Function
 
 ;Where the game shows an entity of the mirror at its clock: between the two of its last three poses that the clock is
 ;between. False when the mirror doesn't have it.
-Function RepClientPose(rc.TRepClient,class,id,Out x#,Out y#,Out z#,Out pitch#,Out yaw#,Out roll#)
+Function RepClientPose:Int32(rc.TRepClient,class:Int32,id:Int32,Out x#,Out y#,Out z#,Out pitch#,Out yaw#,Out roll#)
 	Local e.TRepEntity=RepIndexGet(rc\index,class,id)
 	If e=Null Then
 		x#=0:y#=0:z#=0:pitch#=0:yaw#=0:roll#=0
@@ -849,7 +849,7 @@ Function RepAngleLerp#(a#,b#,t#)
 End Function
 
 ;Where the mirror has an entity, in world floats. False when it doesn't have it.
-Function RepClientPosition(rc.TRepClient,class,id,Out x#,Out y#,Out z#)
+Function RepClientPosition:Int32(rc.TRepClient,class:Int32,id:Int32,Out x#,Out y#,Out z#)
 	Local e.TRepEntity=RepIndexGet(rc\index,class,id)
 	If e=Null Then
 		x#=0:y#=0:z#=0
@@ -874,7 +874,7 @@ End Function
 ;Compares the mirror with the game's own world (-debug, while the game still simulates its copy): how many entities of
 ;the game the mirror has, and how far apart they are on average. Units move on their own in each copy, so they drift.
 Function RepClientCompare$(rc.TRepClient)
-	Local found[REP_CLASSES],total[REP_CLASSES],distance#[REP_CLASSES]
+	Local found:Int32[REP_CLASSES],total:Int32[REP_CLASSES],distance#[REP_CLASSES]
 	Local x#,y#,z#
 	Local tObject.TObject,tUnit.TUnit,tItem.TItem,tInfo.TInfo
 	For tObject=Each TObject
@@ -905,7 +905,7 @@ Function RepClientCompare$(rc.TRepClient)
 			distance#[3]=distance#[3]+RepDistance#(tInfo\h,x#,y#,z#)
 		EndIf
 	Next
-	Local text$="",c,name$
+	Local text$="",c:Int32,name$
 	For c=0 To REP_CLASSES-1
 		Select c
 			Case 0 name$="objects"
@@ -921,7 +921,7 @@ Function RepClientCompare$(rc.TRepClient)
 End Function
 
 ;Distance from an entity to a point
-Function RepDistance#(h,x#,y#,z#)
+Function RepDistance#(h:Int32,x#,y#,z#)
 	If h=0 Then Return 0
 	Local dx#=EntityX(h,True)-x#,dy#=EntityY(h,True)-y#,dz#=EntityZ(h,True)-z#
 	Return Sqr(dx#*dx#+dy#*dy#+dz#*dz#)
@@ -930,13 +930,13 @@ End Function
 ;############################################ STATES
 
 ;States of these types go to the game: not the short pushes of STATE_PHY, nor processes (the player's, 100 and up)
-Function RepStateReplicated(typ)
+Function RepStateReplicated:Int32(typ:Int32)
 	If typ=STATE_PHY Then Return False
 	Return typ<100
 End Function
 
 ;The state of a type on a parent, Null when there is none
-Function RepStateFind.TRepState(typ,parentClass,parentID)
+Function RepStateFind.TRepState(typ:Int32,parentClass:Int32,parentID:Int32)
 	Local st.TRepState
 	For st=Each TRepState
 		If st\typ=typ And st\parentID=parentID And st\parentClass=parentClass Then Return st
@@ -944,7 +944,7 @@ Function RepStateFind.TRepState(typ,parentClass,parentID)
 	Return Null
 End Function
 
-Function RepStatesClear()
+Function RepStatesClear:Void()
 	Local st.TRepState
 	For st=Each TRepState
 		Delete st
@@ -952,7 +952,7 @@ Function RepStatesClear()
 End Function
 
 ;Adds a state that came or changed to the message being built
-Function RepWriteState(rs.TRepServer,st.TRepState)
+Function RepWriteState:Void(rs.TRepServer,st.TRepState)
 	If rs\stateCount>=65535 Then Return
 	NetWriteShort(rs\states,st\typ)
 	NetWriteByte(rs\states,st\parentClass)
@@ -966,12 +966,12 @@ Function RepWriteState(rs.TRepServer,st.TRepState)
 End Function
 
 ;Finds the states that came, changed or went since the last scan
-Function RepServerScanStates(rs.TRepServer)
+Function RepServerScanStates:Void(rs.TRepServer)
 	NetBufferClear(rs\states)
 	NetBufferClear(rs\statesGone)
 	rs\stateCount=0
 	rs\stateGoneCount=0
-	Local st.TRepState,tState.TState,changed
+	Local st.TRepState,tState.TState,changed:Int32
 	For st=Each TRepState
 		st\seen=0
 	Next
@@ -1015,7 +1015,7 @@ Function RepServerScanStates(rs.TRepServer)
 End Function
 
 ;The states collected in states and statesGone as one message in buf
-Function RepServerWriteStates(rs.TRepServer)
+Function RepServerWriteStates:Void(rs.TRepServer)
 	NetBufferClear(rs\buf)
 	NetWriteByte(rs\buf,REP_MSG_STATES)
 	NetWriteInt(rs\buf,rs\world)
@@ -1026,8 +1026,8 @@ Function RepServerWriteStates(rs.TRepServer)
 End Function
 
 ;Reads the states of REP_MSG_STATES (after the world) into the mirror
-Function RepClientReceiveStates(rc.TRepClient,buf.TNetBuffer)
-	Local i,count,typ,parentClass,parentID,st.TRepState
+Function RepClientReceiveStates:Void(rc.TRepClient,buf.TNetBuffer)
+	Local i:Int32,count:Int32,typ:Int32,parentClass:Int32,parentID:Int32,st.TRepState
 	count=NetReadShort(buf)
 	For i=1 To count
 		typ=NetReadShort(buf)

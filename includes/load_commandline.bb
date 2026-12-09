@@ -7,17 +7,18 @@
 setCmd$=Trim(CommandLine())
 
 ;### Scan Commandline
-Function ParseCommandline()
+Function ParseCommandline:Void()
+	Local i:Int32, modstart:Int32, modend:Int32, modquote:Int32, mods:String, changed:Int32
 	;Default Mod
 	setModDir$="Stranded II"
 	;Locals
-	Local pP=1
-	Local pLen
-	Local space
+	Local pP:Int32=1
+	Local pLen:Int32
+	Local space:Int32
 	Local cmd$,param$
-	Local s$,partend
-	Local inbb
-	Local setupmods=0
+	Local s$,partend:Int32
+	Local inbb:Int32
+	Local setupmods:Int32=0
 	setInbb=0
 	pLen=Len(setCmd$)
 	If pLen>0 Then
