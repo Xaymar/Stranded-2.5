@@ -51,10 +51,11 @@ Const SEA_WAVE_RIPPLE_STORM# = 0.8
 Const SEA_WAVE_LONG_CALM# = 1.0
 Const SEA_WAVE_LONG_STORM# = 16.0
 
-Const SEA_WAVE_SHARP_CALM# = 0.35			;How sharp the crests are (sum of Q * k * A, 1 makes cusps) without wind...
-Const SEA_WAVE_SHARP_STORM# = 1.6			;...and in the strongest wind
-Const SEA_WAVE_LEAN_CALM# = 0.				;How far the crests lean forward (sum of L * k * A) without wind...
-Const SEA_WAVE_LEAN_STORM# = 0.6			;...and in the strongest wind
+Const SEA_WAVE_SHARP_CALM# = 0.35			;How sharp the crests are (sum of Q * k * A along the steepest direction, 1 makes cusps) without wind...
+Const SEA_WAVE_SHARP_STORM# = 1.0			;...and in the strongest wind
+Const SEA_WAVE_LEAN_CALM# = 0.				;How far the crests lean forward (sum of L * k * A along the steepest direction) without wind...
+Const SEA_WAVE_LEAN_STORM# = 0.5			;...and in the strongest wind (with the sharpness just past folding: sqrt(1+0.25))
+Const SEA_WAVE_SLOPE_DIRECTIONS = 16		;Directions the steepest slope of the waves together is looked for in
 Const SEA_WAVE_SPREAD_CALM# = 2.			;How much the directions of a band spread around the wind (power of the cosine; low is wide)
 Const SEA_WAVE_SPREAD_STORM# = 12.			;...in the strongest wind one direction per band carries almost all of it
 
@@ -212,10 +213,24 @@ Function SeaWavesSetWind(s.SeaWaves,wind#,windX#,windZ#)
 		Else
 			s\amplitude#[i]=0.
 		EndIf
-		slopeSum#=slopeSum#+(s\kRad#[i]*s\amplitude#[i])
 	Next
 
-	;Gerstner: each wave pushes the water by Q * A, with the sum of Q * k * A at the sharpness. Below 1 no crest folds over.
+	;The pushes of waves running the same way add up; of waves crossing each other only the part along a direction does
+	;(cos^2). The sharpness counts along the direction where they add up most, so a storm with all waves running with the
+	;wind doesn't fold its crests through themselves, and calm water from many directions still gets its crests.
+	Local d, dirX#, dirZ#, slope#
+	For d=0 To SEA_WAVE_SLOPE_DIRECTIONS-1
+		dirX#=Cos(d*180./SEA_WAVE_SLOPE_DIRECTIONS) : dirZ#=Sin(d*180./SEA_WAVE_SLOPE_DIRECTIONS)
+		slope#=0.
+		For i=0 To SEA_WAVE_COUNT-1
+			c#=(s\dirX#[i]*dirX#)+(s\dirZ#[i]*dirZ#)
+			slope#=slope#+(s\kRad#[i]*s\amplitude#[i]*c#*c#)
+		Next
+		If slope#>slopeSum# Then slopeSum#=slope#
+	Next
+
+	;Gerstner: each wave pushes the water by Q * A, with the steepest sum of Q * k * A at the sharpness. Below 1 no crest
+	;folds over.
 	;The lean shifts the crests forward along the direction of the wave by the same share of its height.
 	Local q#=0., lean#=0.
 	If slopeSum#>0. Then
