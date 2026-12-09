@@ -140,7 +140,7 @@ End Type
 Function SeaWaveLayersDefault:Void()
 	If First SeaWaveLayer<>Null Then Return
 	;            name      period  calm   storm  directions turn  spread calm/storm keep  on
-	SeaWaveLayerAdd("swell",  5000, 1.5,  24.0, 8, 0.,  0.25, 0.1, 1, True)		;about 39 m long
+	SeaWaveLayerAdd("swell",  15000, 8.233, 29.8328, 8, 0.,  1.0, 0.182, 1, True)	;about 351 m long (Xaymar's tuning)
 	SeaWaveLayerAdd("wind",   2800, 0.5,  12.0, 8, 15., 0.25, 0.1, 0, False)		;about 12 m
 	SeaWaveLayerAdd("chop",   1400, 0.25, 2.0,  8, 30., 0.25, 0.1, 0, False)		;about 3 m
 	SeaWaveLayerAdd("ripple", 800,  0.08, 0.8,  8, 45., 0.25, 0.1, 0, False)		;about 1 m
