@@ -13,7 +13,7 @@
 ;Each face is drawn twice: first the sky (with its clouds) alone without the clip plane, then the world with it. The mirrored
 ;camera is below the water, so the clip plane would also cut away the sky close to the horizon (everything the camera sees
 ;at less than atan(2 * height / sky size) above it), and the far sea would reflect the clear color instead of the sky.
-;The sea itself is made of blocks around the camera (sea_surface.bb), moved by the waves. The reflection camera fogs what
+;The sea itself is one round mesh around the camera (sea_surface.bb), moved by the waves. The reflection camera fogs what
 ;it reflects by the length of the reflected ray (the sky is never fogged there), and the main camera fogs the sea itself
 ;like everything else, so in thick fog the sea fades away with the water below it. How much
 ;of the reflection shows grows toward the horizon like real water does (Fresnel, Schlick's approximation), per pixel in the sea shader.

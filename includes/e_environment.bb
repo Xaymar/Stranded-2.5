@@ -16,12 +16,12 @@ Const FOG_MODE_RAY:Int32=2
 Function EEnvironment:Void(update:Int32=1)
 	Local tLensf.TLensf
 
-	;Waves (sea_waves.bb) and the blocks of the sea they move (sea_surface.bb)
+	;Waves (sea_waves.bb) and the round sea mesh they move (sea_surface.bb)
 	If seaWaves=Null Then seaWaves=SeaWavesCreate()
 	If seaSurface=Null Then seaSurface=SeaSurfaceCreate()
 	;Sea 1: the water and its reflection
 	If envSea<>0 Then FreeEntity envSea
-	envSea=CreateSeaSurface(seaSurface,sceneRoot)	;Blocks around the camera, moved by the waves (pivot)
+	envSea=CreateSeaSurface(seaSurface,sceneRoot)	;Round mesh around the camera, moved by the waves (pivot)
 	AttachWaterReflection()				;Cube map reflection (water_reflection.bb)
 	;Sea 2: the flat plane at the sea level, which picks hit; not drawn
 	If envSea2<>0 Then FreeEntity envSea2
@@ -362,7 +362,7 @@ End Function
 Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 	Local size:Int32, isin:Int32, x:Int32, y:Int32, tWave.TWave, dist:Int32, wr:Int32, wg:Int32, wb:Int32
 	;Waves: by the wind of the weather, at the time between the ticks that this frame shows (sea_waves.bb), moving the
-	;blocks of the sea around the camera (sea_surface.bb)
+	;the round sea mesh around the camera (sea_surface.bb)
 	SeaWavesSync()
 	SeaWavesRenderTime(seaWaves,gt,SimClockAlpha())
 	SeaSurfaceUpdate(seaSurface,seaWaves,terrain,EntityX(cam,True),EntityY(cam,True),EntityZ(cam,True),cam)
