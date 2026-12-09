@@ -10,23 +10,23 @@
 ;Call PostFxBegin() right before the RenderWorld of a frame and PostFxEnd() right after it. Outside of that pair the main camera
 ;always draws into the buffer of SetBuffer, so other RenderWorld calls (map preview, splash) work as before.
 
-Const POSTFX_ROWS=48						;Rows of the grid mesh; the wobble bends the picture at each
+Const POSTFX_ROWS:Int32=48						;Rows of the grid mesh; the wobble bends the picture at each
 Const POSTFX_HEIGHT#=-20000.				;Height of the post camera and its mesh, far away from the world and the icon studio
 Const POSTFX_WOBBLE_PIXELS#=6.				;Wobble amplitude in pixels at a screen height of 600
 Const POSTFX_WOBBLE_STEP#=1.5				;Degrees of the wobble wave per pixel of screen height
-Const POSTFX_TARGET_FLAGS=1+16+32+4096		;Color, clamped U/V, render target
+Const POSTFX_TARGET_FLAGS:Int32=1+16+32+4096		;Color, clamped U/V, render target
 Const POSTFX_BLUR_KEEP#=0.7					;Share of the blur strength that the last picture keeps (see PostFxBegin)
 
 Type PostFXState
-	Field camera							;Draws the picture onto the BackBuffer (hidden, only RenderCamera draws it)
-	Field mesh								;Screen sized grid mesh in front of the camera
-	Field surface
-	Field target[1]							;The two render targets of the main camera
-	Field current							;Target of this frame
-	Field historyValid						;The other target holds the picture of the last frame
-	Field active							;The main camera draws into a target this frame
-	Field blur								;Motion blur is used this frame
-	Field bent								;The mesh rows are bent by the wobble
+	Field camera:Int32							;Draws the picture onto the BackBuffer (hidden, only RenderCamera draws it)
+	Field mesh:Int32								;Screen sized grid mesh in front of the camera
+	Field surface:Int32
+	Field target:Int32[1]							;The two render targets of the main camera
+	Field current:Int32							;Target of this frame
+	Field historyValid:Int32						;The other target holds the picture of the last frame
+	Field active:Int32							;The main camera draws into a target this frame
+	Field blur:Int32								;Motion blur is used this frame
+	Field bent:Int32								;The mesh rows are bent by the wobble
 	Field eye.SkyEye						;Afterimages of looking at the sun (sky_eye.bb)
 End Type
 
@@ -34,11 +34,11 @@ Global postFX.PostFXState
 
 
 ;############################################ Setup (again after every change of the screen size)
-Function PostFXSetup()
+Function PostFXSetup:Void()
 	PostFXFree()
 	postFX=New PostFXState
 	;Render Targets
-	Local i
+	Local i:Int32
 	For i=0 To 1
 		postFX\target[i]=CreateTexture(setScrx,setScry,POSTFX_TARGET_FLAGS)
 		If postFX\target[i]=0 Then
@@ -66,7 +66,7 @@ Function PostFXSetup()
 	postFX\eye=SkyEyeCreate(setScrx,setScry)
 	;Grid Mesh: at zoom 1 the screen is 2 units wide and 2*height/width units high at a distance of 1
 	Local ratio#=Float(setScry)/Float(setScrx)
-	Local row,t#,y#
+	Local row:Int32,t#,y#
 	postFX\mesh=CreateMesh()
 	postFX\surface=CreateSurface(postFX\mesh)
 	For row=0 To POSTFX_ROWS
@@ -98,14 +98,14 @@ End Function
 
 
 ;############################################ Free
-Function PostFXFree()
+Function PostFXFree:Void()
 	If mbSprite<>0 Then FreeEntity mbSprite:mbSprite=0
 	If postFX=Null Then Return
 	If cam<>0 Then SetCameraBuffer cam,0
 	If postFX\mesh<>0 Then FreeEntity postFX\mesh
 	SkyEyeFree(postFX\eye)
 	If postFX\camera<>0 Then FreeEntity postFX\camera
-	Local i
+	Local i:Int32
 	For i=0 To 1
 		If postFX\target[i]<>0 Then FreeTexture postFX\target[i]
 	Next
@@ -115,7 +115,7 @@ End Function
 
 
 ;############################################ Forget the last picture (new map, loaded game)
-Function PostFXClearHistory()
+Function PostFXClearHistory:Void()
 	If postFX=Null Then Return
 	postFX\historyValid=False
 	SkyEyeClear(postFX\eye)
@@ -123,7 +123,7 @@ End Function
 
 
 ;############################################ Before RenderWorld
-Function PostFXBegin()
+Function PostFXBegin:Void()
 	;A new transparency setting (transparency.bb), only safe before the frame is recorded
 	ApplyTransparencyQuality()
 	If postFX=Null Then Return
@@ -156,7 +156,7 @@ End Function
 
 
 ;############################################ After RenderWorld: draw the Picture onto the BackBuffer
-Function PostFXEnd()
+Function PostFXEnd:Void()
 	If postFX=Null Then Return
 	If postFX\active=False Then Return
 	SetCameraBuffer cam,0
@@ -186,15 +186,15 @@ End Function
 
 
 ;############################################ Dive Wobble on? (camera under water, 2D effects on)
-Function PostFXWobbleOn()
+Function PostFXWobbleOn:Int32()
 	If set2Dfx=0 Then Return False
 	Return EntityY(cam)<0
 End Function
 
 
 ;############################################ Shift each Row of the Mesh sideways by a Sine Wave of amplitude Pixels
-Function PostFXBend(amplitude#)
-	Local row,y#,shift#
+Function PostFXBend:Void(amplitude#)
+	Local row:Int32,y#,shift#
 	Local pixelU#=1./Float(setScrx)
 	For row=0 To POSTFX_ROWS
 		y#=Float(row)*Float(setScry)/Float(POSTFX_ROWS)
@@ -208,9 +208,9 @@ End Function
 
 ;############################################ Render the Main Camera into an Image (map preview), without touching the BackBuffer
 ;Returns False if there is no render target to use; the caller then renders into the BackBuffer and grabs it.
-Function PostFXRenderToImage(image)
+Function PostFXRenderToImage:Int32(image:Int32)
 	If postFX=Null Then Return False
-	Local target=postFX\target[postFX\current]
+	Local target:Int32=postFX\target[postFX\current]
 	HideEntity mbSprite						;It may show this very target
 	SetCameraBuffer cam,TextureBuffer(target)
 	RenderCamera cam
@@ -221,7 +221,7 @@ End Function
 
 
 ;############################################ Motionblur Alpha Override
-Function MbOverride(a#)
+Function MbOverride:Void(a#)
 	If a#>setMbAlphaOverride# Then
 		setMbAlphaOverride#=a#
 	EndIf

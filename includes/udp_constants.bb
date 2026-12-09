@@ -5,37 +5,37 @@
 ;################################################# Constants
 
 ;Encryption
-Const UDP_ENCR=1							;Use Encryption?
-Const UDP_ENCRK=5							;Encryption Key
+Const UDP_ENCR:Int32=1							;Use Encryption?
+Const UDP_ENCRK:Int32=5							;Encryption Key
 
 ;Type Sizes
-Const UDP_SIZE_BYTE=1						;Byte Size
-Const UDP_SIZE_SHORT=2						;Short Size
-Const UDP_SIZE_INT=4						;Integer Size
-Const UDP_SIZE_FLOAT=4						;Float Size
-Const UDP_SIZE_TINY=1						;Tiny Text Size (+1 per Char)
-Const UDP_SIZE_TXT=2						;Text Size (+1 per Char)
+Const UDP_SIZE_BYTE:Int32=1						;Byte Size
+Const UDP_SIZE_SHORT:Int32=2						;Short Size
+Const UDP_SIZE_INT:Int32=4						;Integer Size
+Const UDP_SIZE_FLOAT:Int32=4						;Float Size
+Const UDP_SIZE_TINY:Int32=1						;Tiny Text Size (+1 per Char)
+Const UDP_SIZE_TXT:Int32=2						;Text Size (+1 per Char)
 
 ;System Message IDs
-Const UDP_SYS=250							;Start of System Messages
-Const UDP_SYS_PING=253						;Ping / Heartbeat
-Const UDP_SYS_REQ=254						;Packet Request
-Const UDP_SYS_ACK=255						;Packet Acknowledgement
+Const UDP_SYS:Int32=250							;Start of System Messages
+Const UDP_SYS_PING:Int32=253						;Ping / Heartbeat
+Const UDP_SYS_REQ:Int32=254						;Packet Request
+Const UDP_SYS_ACK:Int32=255						;Packet Acknowledgement
 
 ;Connection Establishing IDs
 ;Request
-Const UDP_CEST_REQ=10						;Connection Request
+Const UDP_CEST_REQ:Int32=10						;Connection Request
 ;Accepts
-Const UDP_CEST_ACK=20						;Connection Request -> Acknowledgment
-Const UDP_CEST_EXISTS=21					;Connection Request -> Connection already exists
+Const UDP_CEST_ACK:Int32=20						;Connection Request -> Acknowledgment
+Const UDP_CEST_EXISTS:Int32=21					;Connection Request -> Connection already exists
 ;Denials / Errors
-Const UDP_CEST_DEN=30						;Connection Request -> Denial
-Const UDP_CEST_NOHOST=31					;Connection Request -> No Host
-Const UDP_CEST_TIMEOUT=32					;Connection Request -> Timeout
+Const UDP_CEST_DEN:Int32=30						;Connection Request -> Denial
+Const UDP_CEST_NOHOST:Int32=31					;Connection Request -> No Host
+Const UDP_CEST_TIMEOUT:Int32=32					;Connection Request -> Timeout
 
 ;Delete ID Distance Thingy
-Const UDP_DELD=32767
-Const UDP_WIN_LIMIT=65534
-Const UDP_WIN_RANGE=32767
+Const UDP_DELD:Int32=32767
+Const UDP_WIN_LIMIT:Int32=65534
+Const UDP_WIN_RANGE:Int32=32767
 
-Const UDP_WIN_QTIMEOUT=3000
+Const UDP_WIN_QTIMEOUT:Int32=3000

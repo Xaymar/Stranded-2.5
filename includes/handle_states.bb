@@ -6,7 +6,8 @@
 
 
 ;### Set State
-Function SetState(typ,parentClass,parentID)
+Function SetState:Int32(typ:Int32,parentClass:Int32,parentID:Int32)
+	Local value:Float32, tState.TState, h:Int32, wet:Float32, ia:Int32, c.TState, fire:Float32, i:Int32, tUnit.TUnit
 	;Free same States
 	value#=0.
 	For tState.TState=Each TState
@@ -253,7 +254,7 @@ End Function
 
 
 ;## Alter State Look by its values
-Function LookState()
+Function LookState:Void()
 	Select tcState\typ
 					
 		;Flare
@@ -286,7 +287,7 @@ End Function
 
 
 ;### Attach State to Handle
-Function AttachState(h,typ,onlyonclass=-1,bycollisionpivot=1)
+Function AttachState:Int32(h:Int32,typ:Int32,onlyonclass:Int32=-1,bycollisionpivot:Int32=1)
 	If HaGetclass(h,bycollisionpivot) Then
 		If onlyonclass=-1 Or onlyonclass=tmpClass Then
 			If SetState(typ,tmpClass,tmpID) Then
@@ -299,7 +300,8 @@ End Function
 
 
 ;### Free State
-Function FreeState(typ,parentClass,parentID)
+Function FreeState:Int32(typ:Int32,parentClass:Int32,parentID:Int32)
+	Local tState.TState, set:Int32, t2.TState, tUnit.TUnit
 	For tState.TState=Each TState
 		If tState\parentClass=parentClass Then
 			If tState\parentID=parentID Then
@@ -363,7 +365,8 @@ End Function
 
 
 ;### Get State
-Function GetState(typ,parentClass,parentID)
+Function GetState:Int32(typ:Int32,parentClass:Int32,parentID:Int32)
+	Local tState.TState
 	For tState.TState=Each TState
 		If tState\parentClass=parentClass Then
 			If tState\parentID=parentID Then
@@ -379,7 +382,8 @@ End Function
 
 
 ;### Get Process State (typ > 99)
-Function GetStateProcess(parentClass,parentID)
+Function GetStateProcess:Int32(parentClass:Int32,parentID:Int32)
+	Local tState.TState
 	For tState.TState=Each TState
 		If tState\parentClass=parentClass Then
 			If tState\parentID=parentID Then
@@ -395,8 +399,9 @@ End Function
 
 
 ;### Get State Position
-Function StateInrange(rooth,typ,range=WORLD_USERANGE)
-	Local p1,p2
+Function StateInrange:Int32(rooth:Int32,typ:Int32,range:Int32=WORLD_USERANGE)
+	Local tState.TState
+	Local p1:Int32,p2:Int32
 	p1=CreatePivot()
 	p2=CreatePivot()
 	PositionEntity p1,EntityX(rooth),EntityY(rooth),EntityZ(rooth)
@@ -419,7 +424,8 @@ End Function
 
 
 ;### State Impact FX
-Function StateImpactfx(state,h)
+Function StateImpactfx:Void(state:Int32,h:Int32)
+	Local i:Int32
 	Local x#=EntityX(h)
 	Local y#=EntityY(h)
 	Local z#=EntityZ(h)
@@ -456,7 +462,8 @@ End Function
 
 
 ;### Update States
-Function UpdateState()
+Function UpdateState:Void()
+	Local c:Int32, ct:Int32, tState.TState, i:Int32, h:Int32, range:Int32, tObject.TObject
 	c=0
 	ct=MilliSecs()
 	setMbAlphaOverride#=0.
@@ -895,7 +902,7 @@ End Function
 
 
 ;Depleted?
-Function StateDepleted(state,water)
+Function StateDepleted:Int32(state:Int32,water:Int32)
 	If water=1 Then
 		Select state
 			Case STATE_FIRE Return 1

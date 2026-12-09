@@ -26,47 +26,47 @@ Include "../../includes/text.bb"
 Include "../../includes/net.bb"
 
 Const TEST_TOKEN$="0123456789ABCDEF0123456789ABCDEF"
-Const TEST_RELIABLE_COUNT=200
-Const TEST_BIG_RELIABLE=300000
-Const TEST_BIG_UNRELIABLE=100000
-Const TEST_UNRELIABLE_COUNT=120
+Const TEST_RELIABLE_COUNT:Int32=200
+Const TEST_BIG_RELIABLE:Int32=300000
+Const TEST_BIG_UNRELIABLE:Int32=100000
+Const TEST_UNRELIABLE_COUNT:Int32=120
 
 ;One player in a test
 Type TTestClient
 	Field host.TNetHost
 	Field peer.TNetPeer
-	Field number
-	Field connected
-	Field disconnected
-	Field reason
-	Field remoteIndex
-	Field reliableSent
-	Field unreliableSent
-	Field bigUnreliableOk				;The server's big unreliable message arrived intact
-	Field unreliableGot
+	Field number:Int32
+	Field connected:Int32
+	Field disconnected:Int32
+	Field reason:Int32
+	Field remoteIndex:Int32
+	Field reliableSent:Int32
+	Field unreliableSent:Int32
+	Field bigUnreliableOk:Int32				;The server's big unreliable message arrived intact
+	Field unreliableGot:Int32
 End Type
 
 ;What the server saw of one player
 Type TTestSeen
-	Field number
+	Field number:Int32
 	Field name$
-	Field nextReliable					;Next number expected
-	Field reliableOrderBroken
-	Field bigReliableOk
-	Field unreliableGot
-	Field unreliableLast
-	Field unreliableOrderBroken
-	Field disconnected
-	Field reason
+	Field nextReliable:Int32					;Next number expected
+	Field reliableOrderBroken:Int32
+	Field bigReliableOk:Int32
+	Field unreliableGot:Int32
+	Field unreliableLast:Int32
+	Field unreliableOrderBroken:Int32
+	Field disconnected:Int32
+	Field reason:Int32
 End Type
 
 ;The checks so far
 Type TTestResult
-	Field passed
-	Field failed
+	Field passed:Int32
+	Field failed:Int32
 End Type
 
-Function Check(result.TTestResult,ok,text$)
+Function Check:Void(result.TTestResult,ok:Int32,text$)
 	If ok Then
 		result\passed=result\passed+1
 		Print "PASS "+text$
@@ -77,11 +77,11 @@ Function Check(result.TTestResult,ok,text$)
 End Function
 
 ;A big message that can be checked: a header (kind, length) and bytes from a formula
-Function MakeBig.TNetBuffer(kind,size,salt)
+Function MakeBig.TNetBuffer(kind:Int32,size:Int32,salt:Int32)
 	Local buf.TNetBuffer=NetBufferCreate(size+8)
 	NetWriteByte(buf,kind)
 	NetWriteInt(buf,size)
-	Local i
+	Local i:Int32
 	NetBufferReserve(buf,size)
 	For i=0 To size-1
 		PokeByte(buf\bank,buf\length+i,(i*7+salt) And 255)
@@ -90,19 +90,19 @@ Function MakeBig.TNetBuffer(kind,size,salt)
 	Return buf
 End Function
 
-Function CheckBig(buf.TNetBuffer,salt)
-	Local size=NetReadInt(buf)
+Function CheckBig:Int32(buf.TNetBuffer,salt:Int32)
+	Local size:Int32=NetReadInt(buf)
 	If NetReadLeft(buf)<>size Then Return False
-	Local i
+	Local i:Int32
 	For i=0 To size-1
 		If PeekByte(buf\bank,buf\pos+i)<>((i*7+salt) And 255) Then Return False
 	Next
 	Return True
 End Function
 
-Const MSG_NUMBER=1						;Int number
-Const MSG_BIG=2							;Int size, bytes
-Const MSG_TICK=3						;Int number (unreliable)
+Const MSG_NUMBER:Int32=1						;Int number
+Const MSG_BIG:Int32=2							;Int size, bytes
+Const MSG_TICK:Int32=3						;Int number (unreliable)
 
 Function FindSeen.TTestSeen(peer.TNetPeer)
 	If peer=Null Then Return Null
@@ -114,8 +114,8 @@ Function FindSeen.TTestSeen(peer.TNetPeer)
 End Function
 
 ;Takes the events of the server
-Function ServerEvents(server.TNetHost)
-	Local ev.TNetEvent,seen.TTestSeen,kind,n
+Function ServerEvents:Void(server.TNetHost)
+	Local ev.TNetEvent,seen.TTestSeen,kind:Int32,n:Int32
 	Repeat
 		ev=NetHostNextEvent(server)
 		If ev=Null Then Exit
@@ -159,7 +159,7 @@ Function ServerEvents(server.TNetHost)
 End Function
 
 ;Takes the events of a player
-Function ClientEvents(client.TTestClient)
+Function ClientEvents:Void(client.TTestClient)
 	Local ev.TNetEvent
 	Repeat
 		ev=NetHostNextEvent(client\host)
@@ -178,7 +178,7 @@ Function ClientEvents(client.TTestClient)
 	Forever
 End Function
 
-Function NewClient.TTestClient(transport.TNetTransport,number,address$,port,token$)
+Function NewClient.TTestClient(transport.TNetTransport,number:Int32,address$,port:Int32,token$)
 	Local client.TTestClient=New TTestClient
 	client\number=number
 	client\host=NetHostCreate(transport,False)
@@ -187,7 +187,7 @@ Function NewClient.TTestClient(transport.TNetTransport,number,address$,port,toke
 	Return client
 End Function
 
-Function FreeClients()
+Function FreeClients:Void()
 	Local client.TTestClient
 	For client=Each TTestClient
 		NetHostDestroy(client\host)
@@ -197,9 +197,9 @@ Function FreeClients()
 End Function
 
 ;Runs server and players for a while: every player sends its messages, then waits until the server has all of it
-Function RunExchange(server.TNetHost,timer,maxSeconds,lossy)
+Function RunExchange:Int32(server.TNetHost,timer:Int32,maxSeconds:Int32,lossy:Int32)
 	Local client.TTestClient,seen.TTestSeen,buf.TNetBuffer=NetBufferCreate(64)
-	Local startUs:ULong=Microseconds(),done,frame
+	Local startUs:ULong=Microseconds(),done:Int32,frame:Int32
 	Repeat
 		WaitTimer(timer)
 		frame=frame+1
@@ -211,7 +211,7 @@ Function RunExchange(server.TNetHost,timer,maxSeconds,lossy)
 			If client\connected And client\disconnected=0 Then
 				;A few numbered reliable messages per frame, the big one in the middle
 				If client\reliableSent<TEST_RELIABLE_COUNT Then
-					Local i
+					Local i:Int32
 					For i=1 To 10
 						NetBufferClear(buf)
 						NetWriteByte(buf,MSG_NUMBER)
@@ -259,8 +259,8 @@ Function RunExchange(server.TNetHost,timer,maxSeconds,lossy)
 End Function
 
 ;Runs everyone for a number of frames
-Function RunFrames(server.TNetHost,timer,frames)
-	Local client.TTestClient,frame
+Function RunFrames:Void(server.TNetHost,timer:Int32,frames:Int32)
+	Local client.TTestClient,frame:Int32
 	For frame=1 To frames
 		WaitTimer(timer)
 		If server<>Null Then
@@ -275,24 +275,24 @@ Function RunFrames(server.TNetHost,timer,frames)
 End Function
 
 ;Test 1 and 2: 8 players (plus a 9th and a wrong token) over loopback
-Function TestLoopback(result.TTestResult,timer,lossy)
+Function TestLoopback:Void(result.TTestResult,timer:Int32,lossy:Int32)
 	Local name$="loopback"
 	If lossy Then name$="lossy loopback"
 	Local serverTransport.TNetTransport=NetTransportLoopback()
 	Local server.TNetHost=NetHostCreate(serverTransport,True)
 	server\token$=TEST_TOKEN$
 	server\timeoutUs=3000000
-	Local port=NetHostPort(server)
+	Local port:Int32=NetHostPort(server)
 	If lossy Then NetTransportSimulate(serverTransport,20,40,20,1)
 
-	Local i,client.TTestClient,t.TNetTransport
+	Local i:Int32,client.TTestClient,t.TNetTransport
 	For i=1 To NET_MAX_PEERS
 		t=NetTransportLoopback()
 		If lossy Then NetTransportSimulate(t,20,40,20,100+i)
 		client=NewClient(t,i,NET_LOOPBACK_ADDRESS$,port,TEST_TOKEN$)
 	Next
 	RunFrames(server,timer,60*3)
-	Local connected=0,indexes=0
+	Local connected:Int32=0,indexes:Int32=0
 	For client=Each TTestClient
 		If client\connected Then
 			connected=connected+1
@@ -315,11 +315,11 @@ Function TestLoopback(result.TTestResult,timer,lossy)
 	Delete wrong
 
 	Local startUs:ULong=Microseconds()
-	Local done=RunExchange(server,timer,60,lossy)
+	Local done:Int32=RunExchange(server,timer,60,lossy)
 	Local seconds#=Float(Microseconds()-startUs)/1000000.0
 	Check(result,done,name$+": exchange finished in "+seconds#+" s")
 
-	Local seen.TTestSeen,allReliable=1,allBig=1,unrelOrder=1,unrelMin=TEST_UNRELIABLE_COUNT,count=0
+	Local seen.TTestSeen,allReliable:Int32=1,allBig:Int32=1,unrelOrder:Int32=1,unrelMin:Int32=TEST_UNRELIABLE_COUNT,count:Int32=0
 	For seen=Each TTestSeen
 		count=count+1
 		If seen\nextReliable<>TEST_RELIABLE_COUNT Or seen\reliableOrderBroken Then allReliable=0
@@ -334,7 +334,7 @@ Function TestLoopback(result.TTestResult,timer,lossy)
 		Check(result,unrelMin>0 And unrelMin<TEST_UNRELIABLE_COUNT,name$+": some unreliable messages were lost, at least "+unrelMin+" of "+TEST_UNRELIABLE_COUNT+" arrived")
 	Else
 		Check(result,unrelMin=TEST_UNRELIABLE_COUNT,name$+": all unreliable messages arrived ("+unrelMin+")")
-		Local bigOk=1
+		Local bigOk:Int32=1
 		For client=Each TTestClient
 			If client\bigUnreliableOk=0 Then bigOk=0
 		Next
@@ -350,7 +350,7 @@ Function TestLoopback(result.TTestResult,timer,lossy)
 		NetPeerDisconnect(client\peer)
 	Next
 	RunFrames(server,timer,60)
-	Local left=0
+	Local left:Int32=0
 	For seen=Each TTestSeen
 		If seen\disconnected And seen\reason=NET_REASON_QUIT Then left=left+1
 	Next
@@ -367,7 +367,7 @@ Function TestLoopback(result.TTestResult,timer,lossy)
 End Function
 
 ;Test 3: a player goes silent
-Function TestTimeout(result.TTestResult,timer)
+Function TestTimeout:Void(result.TTestResult,timer:Int32)
 	Local server.TNetHost=NetHostCreate(NetTransportLoopback(),True)
 	server\token$=TEST_TOKEN$
 	server\timeoutUs=2000000
@@ -388,7 +388,7 @@ Function TestTimeout(result.TTestResult,timer)
 End Function
 
 ;Test 4: real UDP on this computer
-Function TestUDP(result.TTestResult,timer)
+Function TestUDP:Void(result.TTestResult,timer:Int32)
 	Local serverTransport.TNetTransport=NetTransportUDP(0)
 	Check(result,serverTransport<>Null,"udp: server listens on a port the system picked")
 	If serverTransport=Null Then Return
@@ -397,7 +397,7 @@ Function TestUDP(result.TTestResult,timer)
 	server\discoverable=1
 	server\name$="Test server"
 	server\map$="island"
-	Local port=NetHostPort(server)
+	Local port:Int32=NetHostPort(server)
 
 	Local a.TTestClient=NewClient(NetTransportUDP(0),1,"127.0.0.1",port,TEST_TOKEN$)
 	Local b.TTestClient=NewClient(NetTransportUDP(0),2,"localhost",port,TEST_TOKEN$)
@@ -412,8 +412,8 @@ Function TestUDP(result.TTestResult,timer)
 		Print "INFO udp: no connection to ::1 (no IPv6 here?)"
 	EndIf
 
-	Local done=RunExchange(server,timer,30,0)
-	Local seen.TTestSeen,allReliable=1,count=0
+	Local done:Int32=RunExchange(server,timer,30,0)
+	Local seen.TTestSeen,allReliable:Int32=1,count:Int32=0
 	For seen=Each TTestSeen
 		count=count+1
 		If seen\nextReliable<>TEST_RELIABLE_COUNT Or seen\reliableOrderBroken Or seen\bigReliableOk=0 Then allReliable=0
@@ -423,7 +423,7 @@ Function TestUDP(result.TTestResult,timer)
 	;LAN discovery, asking on the server's port
 	Local finder.TNetHost=NetHostCreate(NetTransportUDP(0),False)
 	NetDiscover(finder,port)
-	Local frame,info.TNetServerInfo,found.TNetServerInfo
+	Local frame:Int32,info.TNetServerInfo,found.TNetServerInfo
 	For frame=1 To 30
 		WaitTimer(timer)
 		NetHostUpdate(server)
@@ -444,10 +444,10 @@ Function TestUDP(result.TTestResult,timer)
 End Function
 
 ;-connect <port> <token>: connects to a server on this computer and leaves again
-Function ConnectOnly(port,token$)
+Function ConnectOnly:Void(port:Int32,token$)
 	Local host.TNetHost=NetHostCreate(NetTransportUDP(0),False)
 	NetHostConnect(host,"127.0.0.1",port,token$,"net_test")
-	Local timer=CreateTimer(60),frame,ev.TNetEvent,outcome$=""
+	Local timer:Int32=CreateTimer(60),frame:Int32,ev.TNetEvent,outcome$=""
 	For frame=1 To 60*12
 		WaitTimer(timer)
 		NetHostUpdate(host)
@@ -478,14 +478,14 @@ If Left(args$,9)="-connect " Then
 EndIf
 
 Local result.TTestResult=New TTestResult
-Local timer=CreateTimer(60)
+Local timer:Int32=CreateTimer(60)
 TestLoopback(result,timer,0)
 TestLoopback(result,timer,1)
 TestTimeout(result,timer)
 TestUDP(result,timer)
 FreeTimer(timer)
 
-Local leftover=0,d.TNetDatagram
+Local leftover:Int32=0,d.TNetDatagram
 For d=Each TNetDatagram
 	leftover=leftover+1
 Next

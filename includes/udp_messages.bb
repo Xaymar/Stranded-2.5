@@ -5,7 +5,8 @@
 ;################################################# Initiale Message for Sending
 
 ;Send Message
-Function UDPSend(ip,port,msgid,reliable=1)
+Function UDPSend:Void(ip:Int32,port:Int32,msgid:Int32,reliable:Int32=1)
+	Local tUDPMsg.TUDPMsg
 	;Create new Message
 	tUDPMsg.TUDPMsg=New TUDPMsg
 	tUDPMsg\ip=ip
@@ -26,7 +27,8 @@ End Function
 ;################################################# Write Commands
 
 ;Write Byte
-Function UDPWByte(value)
+Function UDPWByte:Void(value:Int32)
+	Local tUDPMsg.TUDPMsg, size:Int32
 	tUDPMsg.TUDPMsg=Last TUDPMsg
 	size=BankSize(tUDPMsg\db)
 	ResizeBank tUDPMsg\db,size+UDP_SIZE_BYTE
@@ -34,7 +36,8 @@ Function UDPWByte(value)
 End Function
 
 ;Write Short
-Function UDPWShort(value)
+Function UDPWShort:Void(value:Int32)
+	Local tUDPMsg.TUDPMsg, size:Int32
 	tUDPMsg.TUDPMsg=Last TUDPMsg
 	size=BankSize(tUDPMsg\db)
 	ResizeBank tUDPMsg\db,size+UDP_SIZE_SHORT
@@ -42,7 +45,8 @@ Function UDPWShort(value)
 End Function
 
 ;Write Int
-Function UDPWInt(value)
+Function UDPWInt:Void(value:Int32)
+	Local tUDPMsg.TUDPMsg, size:Int32
 	tUDPMsg.TUDPMsg=Last TUDPMsg
 	size=BankSize(tUDPMsg\db)
 	ResizeBank tUDPMsg\db,size+UDP_SIZE_INT
@@ -50,7 +54,8 @@ Function UDPWInt(value)
 End Function
 
 ;Write Float
-Function UDPWFloat(value#)
+Function UDPWFloat:Void(value#)
+	Local tUDPMsg.TUDPMsg, size:Int32
 	tUDPMsg.TUDPMsg=Last TUDPMsg
 	size=BankSize(tUDPMsg\db)
 	ResizeBank tUDPMsg\db,size+UDP_SIZE_FLOAT
@@ -58,7 +63,8 @@ Function UDPWFloat(value#)
 End Function
 
 ;Write Tiny Text
-Function UDPWTiny(value$)
+Function UDPWTiny:Void(value$)
+	Local tUDPMsg.TUDPMsg, size:Int32, l:Int32, i:Int32
 	tUDPMsg.TUDPMsg=Last TUDPMsg
 	size=BankSize(tUDPMsg\db)
 	l=Len(value$)
@@ -71,7 +77,8 @@ Function UDPWTiny(value$)
 End Function
 
 ;Write Text
-Function UDPWTxt(value$)
+Function UDPWTxt:Void(value$)
+	Local tUDPMsg.TUDPMsg, size:Int32, l:Int32, i:Int32
 	tUDPMsg.TUDPMsg=Last TUDPMsg
 	size=BankSize(tUDPMsg\db)
 	l=Len(value$)
@@ -87,7 +94,8 @@ End Function
 ;################################################# Read Commands
 
 ;Read Byte
-Function UDPRByte()
+Function UDPRByte:Int32()
+	Local value:Int32
 	If udpIndbp<=udpIndbs-UDP_SIZE_BYTE Then
 		value=PeekByte(udpIndb,udpIndbp)
 		udpIndbp=udpIndbp+UDP_SIZE_BYTE
@@ -98,7 +106,8 @@ Function UDPRByte()
 End Function
 
 ;Read Short
-Function UDPRShort()
+Function UDPRShort:Int32()
+	Local value:Int32
 	If udpIndbp<=udpIndbs-UDP_SIZE_SHORT Then
 		value=PeekShort(udpIndb,udpIndbp)
 		udpIndbp=udpIndbp+UDP_SIZE_SHORT
@@ -109,7 +118,8 @@ Function UDPRShort()
 End Function
 
 ;Read Int
-Function UDPRInt()
+Function UDPRInt:Int32()
+	Local value:Int32
 	If udpIndbp<=udpIndbs-UDP_SIZE_INT Then
 		value=PeekInt(udpIndb,udpIndbp)
 		udpIndbp=udpIndbp+UDP_SIZE_INT
@@ -121,6 +131,7 @@ End Function
 
 ;Read Float
 Function UDPRFloat#()
+	Local value:Float32
 	If udpIndbp<=udpIndbs-UDP_SIZE_FLOAT Then
 		value#=PeekFloat(udpIndb,udpIndbp)
 		udpIndbp=udpIndbp+UDP_SIZE_FLOAT
@@ -132,6 +143,7 @@ End Function
 
 ;Read Tiny
 Function UDPRTiny$()
+	Local l:Int32, value:String, i:Int32, byte:Int32
 	l=PeekByte(udpIndb,udpIndbp)
 	value$=""
 	For i=1 To l
@@ -144,6 +156,7 @@ End Function
 
 ;Read Text
 Function UDPRTxt$()
+	Local l:Int32, value:String, i:Int32, byte:Int32
 	l=PeekShort(udpIndb,udpIndbp)
 	value$=""
 	For i=1 To l

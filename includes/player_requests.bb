@@ -29,41 +29,41 @@
 ;
 ;The server only does a request with items in the inventory of the player's unit (exchange: or going there).
 
-Const PLAYER_MSG_REQUEST=17
+Const PLAYER_MSG_REQUEST:Int32=17
 
-Const PLAYER_REQ_USE=1
-Const PLAYER_REQ_EAT=2
-Const PLAYER_REQ_DROP=3
-Const PLAYER_REQ_COMBINE=4
-Const PLAYER_REQ_EXCHANGE=5
-Const PLAYER_REQ_TRADE=6
-Const PLAYER_REQ_BUILD=7
-Const PLAYER_REQ_DIALOG=8
-Const PLAYER_REQ_UI=9
-Const PLAYER_REQ_SEQSKIP=10
-Const PLAYER_REQ_EVENT=11
-Const PLAYER_REQ_QUICKSLOTS=12
-Const PLAYER_REQ_SCRIPT=13
-Const PLAYER_REQ_CHEAT=14
+Const PLAYER_REQ_USE:Int32=1
+Const PLAYER_REQ_EAT:Int32=2
+Const PLAYER_REQ_DROP:Int32=3
+Const PLAYER_REQ_COMBINE:Int32=4
+Const PLAYER_REQ_EXCHANGE:Int32=5
+Const PLAYER_REQ_TRADE:Int32=6
+Const PLAYER_REQ_BUILD:Int32=7
+Const PLAYER_REQ_DIALOG:Int32=8
+Const PLAYER_REQ_UI:Int32=9
+Const PLAYER_REQ_SEQSKIP:Int32=10
+Const PLAYER_REQ_EVENT:Int32=11
+Const PLAYER_REQ_QUICKSLOTS:Int32=12
+Const PLAYER_REQ_SCRIPT:Int32=13
+Const PLAYER_REQ_CHEAT:Int32=14
 
-Const PLAYER_REQ_MAX_ARGS=64			;Arguments of a request (items in a combination and more)
+Const PLAYER_REQ_MAX_ARGS:Int32=64			;Arguments of a request (items in a combination and more)
 
 Global playerRequestBuf.TNetBuffer=NetBufferCreate(64)
-Global playerRequestArgs=CreateBank(4*PLAYER_REQ_MAX_ARGS)
+Global playerRequestArgs:Int32=CreateBank(4*PLAYER_REQ_MAX_ARGS)
 Global playerRequestText$				;Text of the request (dialog answers, scripts)
 
 ;############################################ GAME
 
 ;Sends a request of the local player with up to two arguments (a request to a server the game isn't connected to goes
 ;nowhere: the game did it itself)
-Function PlayerRequest(request,a=0,b=0,count=1)
+Function PlayerRequest:Void(request:Int32,a:Int32=0,b:Int32=0,count:Int32=1)
 	PokeInt playerRequestArgs,0,a
 	PokeInt playerRequestArgs,4,b
 	PlayerRequestSend(serverProcess,request,count)
 End Function
 
 ;Sends PLAYER_REQ_EXCHANGE: count of item id to class/id
-Function PlayerRequestExchange(id,class,toID,count)
+Function PlayerRequestExchange:Void(id:Int32,class:Int32,toID:Int32,count:Int32)
 	PokeInt playerRequestArgs,0,id
 	PokeInt playerRequestArgs,4,class
 	PokeInt playerRequestArgs,8,toID
@@ -72,8 +72,8 @@ Function PlayerRequestExchange(id,class,toID,count)
 End Function
 
 ;Sends PLAYER_REQ_QUICKSLOTS: the quickslots of the local player
-Function PlayerRequestQuickslots()
-	Local i
+Function PlayerRequestQuickslots:Void()
+	Local i:Int32
 	For i=1 To 9
 		PokeInt playerRequestArgs,4*(i-1),localPlayer\quickslot[i]
 	Next
@@ -81,7 +81,7 @@ Function PlayerRequestQuickslots()
 End Function
 
 ;Sends PLAYER_REQ_BUILD: a building site of typ at x, z, turned by yaw
-Function PlayerRequestBuild(x#,z#,yaw#,typ)
+Function PlayerRequestBuild:Void(x#,z#,yaw#,typ:Int32)
 	PokeFloat playerRequestArgs,0,x#
 	PokeFloat playerRequestArgs,4,z#
 	PokeFloat playerRequestArgs,8,yaw#
@@ -91,8 +91,8 @@ End Function
 
 ;Puts trade tradeID of the dialog (TTrade) in the arguments as triples of mode, type and count. Returns how many
 ;arguments that is.
-Function PlayerTradeArgs(tradeID)
-	Local count=0,tRd.TTrade
+Function PlayerTradeArgs:Int32(tradeID:Int32)
+	Local count:Int32=0,tRd.TTrade
 	For tRd=Each TTrade
 		If tRd\id=tradeID And (tRd\mode=1 Or tRd\mode=2) Then
 			If count+3<=PLAYER_REQ_MAX_ARGS Then
@@ -107,9 +107,9 @@ Function PlayerTradeArgs(tradeID)
 End Function
 
 ;Sends PLAYER_REQ_COMBINE: the combination (-1 any) and the items of the local player's unit selected in the inventory
-Function PlayerRequestCombine(forceid)
+Function PlayerRequestCombine:Void(forceid:Int32)
 	PokeInt playerRequestArgs,0,forceid
-	Local count=1,tItem.TItem
+	Local count:Int32=1,tItem.TItem
 	For tItem=Each TItem
 		If tItem\ifSel=1 And tItem\parentClass=CLASS_UNIT And tItem\parentID=localPlayer\unitID Then
 			If count<PLAYER_REQ_MAX_ARGS Then
@@ -122,7 +122,7 @@ Function PlayerRequestCombine(forceid)
 End Function
 
 ;The request with the first count arguments of playerRequestArgs and a text
-Function PlayerRequestSend(sp.TServerProcess,request,count,text$="")
+Function PlayerRequestSend:Void(sp.TServerProcess,request:Int32,count:Int32,text$="")
 	If sp\connected=0 Then Return
 	If sp\rep=Null Then Return
 	Local buf.TNetBuffer=playerRequestBuf
@@ -131,7 +131,7 @@ Function PlayerRequestSend(sp.TServerProcess,request,count,text$="")
 	NetWriteInt(buf,sp\rep\world)
 	NetWriteByte(buf,request)
 	NetWriteByte(buf,count)
-	Local i
+	Local i:Int32
 	For i=0 To count-1
 		NetWriteInt(buf,PeekInt(playerRequestArgs,4*i))
 	Next
@@ -143,7 +143,7 @@ End Function
 
 ;Drops count of item id from the inventory of player's unit in front of it, after its drop event (which can skip it).
 ;Returns 1 when dropped.
-Function PlayerDropItem(player.TPlayer,id,count)
+Function PlayerDropItem:Int32(player.TPlayer,id:Int32,count:Int32)
 	Local tItem.TItem=PlayerInventoryItem(player,id)
 	If tItem=Null Then Return 0
 	If count>tItem\count Then count=tItem\count
@@ -165,10 +165,10 @@ End Function
 
 ;The trade in the first count arguments (triples of mode, type, count): when player's unit has every item of mode 1,
 ;they go and those of mode 2 come into its inventory. Returns 1 when traded.
-Function PlayerTradeItems(player.TPlayer,count)
+Function PlayerTradeItems:Int32(player.TPlayer,count:Int32)
 	If player=Null Then Return 0
 	If Handle(player\unit)=0 Then Return 0
-	Local i,mode,typ,itemCount
+	Local i:Int32,mode:Int32,typ:Int32,itemCount:Int32
 	For i=0 To count-3 Step 3
 		If PeekInt(playerRequestArgs,4*i)=1 Then
 			If CountstoredItems(CLASS_UNIT,player\unitID,PeekInt(playerRequestArgs,4*i+4))<PeekInt(playerRequestArgs,4*i+8) Then Return 0
@@ -190,7 +190,7 @@ Function PlayerTradeItems(player.TPlayer,count)
 End Function
 
 ;Item id in the inventory of player's unit, Null when it isn't there
-Function PlayerInventoryItem.TItem(player.TPlayer,id)
+Function PlayerInventoryItem.TItem(player.TPlayer,id:Int32)
 	If player=Null Then Return Null
 	Local tItem.TItem
 	For tItem=Each TItem
@@ -205,14 +205,14 @@ End Function
 ;############################################ SERVER
 
 ;A request message from the player of a connection slot. world is the server's. Returns 0 when it can't be read.
-Function PlayerRequestReceive(slot,buf.TNetBuffer,world)
+Function PlayerRequestReceive:Int32(slot:Int32,buf.TNetBuffer,world:Int32)
 	buf\pos=0
 	If NetReadByte(buf)<>PLAYER_MSG_REQUEST Then Return 0
-	Local msgWorld=NetReadInt(buf)
-	Local request=NetReadByte(buf)
-	Local count=NetReadByte(buf)
+	Local msgWorld:Int32=NetReadInt(buf)
+	Local request:Int32=NetReadByte(buf)
+	Local count:Int32=NetReadByte(buf)
 	If buf\overflow Or count>PLAYER_REQ_MAX_ARGS Or NetReadLeft(buf)<4*count Then Return 0
-	Local i
+	Local i:Int32
 	For i=0 To count-1
 		PokeInt playerRequestArgs,4*i,NetReadInt(buf)
 	Next
@@ -228,8 +228,8 @@ Function PlayerRequestReceive(slot,buf.TNetBuffer,world)
 End Function
 
 ;Does a request of player with the arguments in playerRequestArgs
-Function PlayerRunRequest(player.TPlayer,request,count)
-	Local a=PeekInt(playerRequestArgs,0),b=0,i,tItem.TItem
+Function PlayerRunRequest:Void(player.TPlayer,request:Int32,count:Int32)
+	Local a:Int32=PeekInt(playerRequestArgs,0),b:Int32=0,i:Int32,tItem.TItem
 	If count>1 Then b=PeekInt(playerRequestArgs,4)
 	Select request
 		Case PLAYER_REQ_USE
@@ -253,7 +253,7 @@ Function PlayerRunRequest(player.TPlayer,request,count)
 			Next
 		Case PLAYER_REQ_EXCHANGE
 			If count<4 Then Return
-			Local toClass=PeekInt(playerRequestArgs,4),toID=PeekInt(playerRequestArgs,8),exCount=PeekInt(playerRequestArgs,12)
+			Local toClass:Int32=PeekInt(playerRequestArgs,4),toID:Int32=PeekInt(playerRequestArgs,8),exCount:Int32=PeekInt(playerRequestArgs,12)
 			For tItem=Each TItem
 				If tItem\id=a Then
 					;Out of the player's inventory, or into it

@@ -31,26 +31,26 @@
 ;
 ;Deterministic: everything comes from earlier layers and hashed noise.
 
-Const WORLDGEN_STAGE_BIOMES=7
+Const WORLDGEN_STAGE_BIOMES:Int32=7
 
-Const WORLDGEN_BIOME_SEA=0
-Const WORLDGEN_BIOME_WATER=1				;River or lake bed under fresh water
-Const WORLDGEN_BIOME_LAVA=2					;Glowing lava flow
-Const WORLDGEN_BIOME_BASALT=3				;Cooled lava flow
-Const WORLDGEN_BIOME_ASH=4					;Ash and scorched ground around a hot vent
-Const WORLDGEN_BIOME_BEACH=5
-Const WORLDGEN_BIOME_CLIFF=6
-Const WORLDGEN_BIOME_SNOW=7
-Const WORLDGEN_BIOME_MOUNTAIN=8
-Const WORLDGEN_BIOME_ROCKY=9
-Const WORLDGEN_BIOME_RIVERBANK=10
-Const WORLDGEN_BIOME_SWAMP=11
-Const WORLDGEN_BIOME_RAINFOREST=12
-Const WORLDGEN_BIOME_FOREST=13
-Const WORLDGEN_BIOME_GRASSLAND=14
-Const WORLDGEN_BIOME_SAVANNA=15
-Const WORLDGEN_BIOME_SCRUB=16
-Const WORLDGEN_BIOME_COUNT=17
+Const WORLDGEN_BIOME_SEA:Int32=0
+Const WORLDGEN_BIOME_WATER:Int32=1				;River or lake bed under fresh water
+Const WORLDGEN_BIOME_LAVA:Int32=2					;Glowing lava flow
+Const WORLDGEN_BIOME_BASALT:Int32=3				;Cooled lava flow
+Const WORLDGEN_BIOME_ASH:Int32=4					;Ash and scorched ground around a hot vent
+Const WORLDGEN_BIOME_BEACH:Int32=5
+Const WORLDGEN_BIOME_CLIFF:Int32=6
+Const WORLDGEN_BIOME_SNOW:Int32=7
+Const WORLDGEN_BIOME_MOUNTAIN:Int32=8
+Const WORLDGEN_BIOME_ROCKY:Int32=9
+Const WORLDGEN_BIOME_RIVERBANK:Int32=10
+Const WORLDGEN_BIOME_SWAMP:Int32=11
+Const WORLDGEN_BIOME_RAINFOREST:Int32=12
+Const WORLDGEN_BIOME_FOREST:Int32=13
+Const WORLDGEN_BIOME_GRASSLAND:Int32=14
+Const WORLDGEN_BIOME_SAVANNA:Int32=15
+Const WORLDGEN_BIOME_SCRUB:Int32=16
+Const WORLDGEN_BIOME_COUNT:Int32=17
 
 Const WORLDGEN_BIOME_BEACH_HEIGHT#=2.5		;Beach up to this many metres above the sea
 Const WORLDGEN_BIOME_CLIFF_SLOPE#=0.9		;Cliff from this rise per metre (about 42 degrees)
@@ -60,9 +60,9 @@ Const WORLDGEN_BIOME_LAVA_REACH#=1.5		;Half width of a lava flow, in cells (abou
 Const WORLDGEN_BIOME_ASH_HEAT#=0.6			;Heat from which the ground around a vent is ash
 
 Type TWorldBiomes
-	Field seed
-	Field seedTemp,seedWet
-	Field counts							;Bank of Ints: points per biome
+	Field seed:Int32
+	Field seedTemp:Int32,seedWet:Int32
+	Field counts:Int32							;Bank of Ints: points per biome
 	Field genMicros:ULong
 End Type
 
@@ -72,21 +72,21 @@ Function WorldBiomesBuild.TWorldBiomes(wg.TWorldGen,g.TWorldGraph,sh.TWorldShape
 	Local start:ULong=Microseconds()
 	Local bi.TWorldBiomes=New TWorldBiomes
 	bi\seed=WorldGenStageSeed(wg\seed,WORLDGEN_STAGE_BIOMES)
-	Local rng=CreateRandom(WORLDGEN_RNG_ENGINE,bi\seed)
+	Local rng:Int32=CreateRandom(WORLDGEN_RNG_ENGINE,bi\seed)
 	bi\seedTemp=SampleRandom%(rng,1,2147483647)
 	bi\seedWet=SampleRandom%(rng,1,2147483647)
 	FreeRandom(rng)
 	bi\counts=CreateBank(WORLDGEN_BIOME_COUNT*4)
 
-	Local points=wg\points
+	Local points:Int32=wg\points
 	;Rasters of the lava flows and of the distance to fresh water, in Bytes per point
-	Local lava=CreateBank(points*points)
+	Local lava:Int32=CreateBank(points*points)
 	If vo<>Null Then WorldBiomesLava(wg,g,vo,lava)
-	Local bank=CreateBank(points*points)
+	Local bank:Int32=CreateBank(points*points)
 	WorldBiomesWaterReach(wg,bank,Int(WORLDGEN_BIOME_BANK_REACH#))
 
 	Local loc.TWorldLocate=New TWorldLocate
-	Local x,z,biome,o,need
+	Local x:Int32,z:Int32,biome:Int32,o:Int32,need:Int32
 	Local h#,w#,above#,slope#,dhx#,dhz#,temp#,wet#,heat#
 	Local cellM#=WORLDGEN_CELL_METRES#
 	For z=0 To points-1
@@ -143,7 +143,7 @@ Function WorldBiomesBuild.TWorldBiomes(wg.TWorldGen,g.TWorldGraph,sh.TWorldShape
 	Return bi
 End Function
 
-Function WorldBiomesFree(bi.TWorldBiomes)
+Function WorldBiomesFree:Void(bi.TWorldBiomes)
 	If bi=Null Then Return
 	FreeBank(bi\counts)
 	Delete bi
@@ -151,7 +151,7 @@ End Function
 
 ;The biome of a dry land point. bankNear: 0 far from fresh water, up to WORLDGEN_BIOME_BANK_REACH right next to it;
 ;bankNeed: how near it must be to be riverbank
-Function WorldBiomesPick(above#,slope#,temp#,wet#,heat#,bankNear,bankNeed=2)
+Function WorldBiomesPick:Int32(above#,slope#,temp#,wet#,heat#,bankNear:Int32,bankNeed:Int32=2)
 	If heat#>=WORLDGEN_BIOME_ASH_HEAT# Then Return WORLDGEN_BIOME_ASH
 	If above#<WORLDGEN_BIOME_BEACH_HEIGHT# And slope#<0.25 And bankNear=0 Then Return WORLDGEN_BIOME_BEACH
 	If slope#>=WORLDGEN_BIOME_CLIFF_SLOPE# Then Return WORLDGEN_BIOME_CLIFF
@@ -176,10 +176,10 @@ End Function
 ;############################################ Rasters
 
 ;Marks the points along every lava flow with its WORLDGEN_LAVA_* (glowing wins over cooled)
-Function WorldBiomesLava(wg.TWorldGen,g.TWorldGraph,vo.TWorldVolcanoes,lava)
-	Local points=wg\points
+Function WorldBiomesLava:Void(wg.TWorldGen,g.TWorldGraph,vo.TWorldVolcanoes,lava:Int32)
+	Local points:Int32=wg\points
 	Local reach#=WORLDGEN_BIOME_LAVA_REACH#
-	Local e,kind,n,k,x,z,x0,x1,z0,z1,depth
+	Local e:Int32,kind:Int32,n:Int32,k:Int32,x:Int32,z:Int32,x0:Int32,x1:Int32,z0:Int32,z1:Int32,depth:Int32
 	Local ax#,az#,bx#,bz#,dx#,dz#,len2#,u#,px#,pz#,len#
 	For e=0 To g\edgeCount-1
 		kind=WorldVolcanoesEdgeLava(vo,e)
@@ -221,9 +221,9 @@ End Function
 
 ;Writes per point how close fresh water is: reach at a point next to water, falling by 1 per cell, 0 beyond reach
 ;(the sea doesn't count). Two passes of a chamfer distance, so it costs the same however much water there is.
-Function WorldBiomesWaterReach(wg.TWorldGen,bank,reach)
-	Local points=wg\points
-	Local x,z,o,d,v
+Function WorldBiomesWaterReach:Void(wg.TWorldGen,bank:Int32,reach:Int32)
+	Local points:Int32=wg\points
+	Local x:Int32,z:Int32,o:Int32,d:Int32,v:Int32
 	;Distance in cells, capped at reach+1
 	For z=0 To points-1
 		For x=0 To points-1
@@ -262,7 +262,7 @@ Function WorldBiomesWaterReach(wg.TWorldGen,bank,reach)
 	Next
 End Function
 
-Function WorldBiomesMinI(a,b)
+Function WorldBiomesMinI:Int32(a:Int32,b:Int32)
 	If a<b Then Return a
 	Return b
 End Function
@@ -270,7 +270,7 @@ End Function
 ;############################################ Table
 
 ;Ground colour of a biome as $RRGGBB, for the colour map of the terrain and the pictures
-Function WorldBiomeColor(biome)
+Function WorldBiomeColor:Int32(biome:Int32)
 	Select biome
 		Case WORLDGEN_BIOME_SEA Return $C8B98C
 		Case WORLDGEN_BIOME_WATER Return $6E6450
@@ -293,7 +293,7 @@ Function WorldBiomeColor(biome)
 	Return $FF00FF
 End Function
 
-Function WorldBiomeName$(biome)
+Function WorldBiomeName$(biome:Int32)
 	Select biome
 		Case WORLDGEN_BIOME_SEA Return "sea"
 		Case WORLDGEN_BIOME_WATER Return "water"
@@ -317,17 +317,17 @@ Function WorldBiomeName$(biome)
 End Function
 
 ;Points of a biome
-Function WorldBiomesCount(bi.TWorldBiomes,biome)
+Function WorldBiomesCount:Int32(bi.TWorldBiomes,biome:Int32)
 	Return PeekInt(bi\counts,biome*4)
 End Function
 
 ;############################################ Pictures
 
 ;The biome of every point in its ground colour, shaded by the slope like WorldTerrainDump, water on top
-Function WorldBiomesDump(wg.TWorldGen,path$)
-	Local points=wg\points
-	Local pixels=CreateBank(points*points*3)
-	Local x,z,o,rgb,r,gr,b,biome
+Function WorldBiomesDump:Int32(wg.TWorldGen,path$)
+	Local points:Int32=wg\points
+	Local pixels:Int32=CreateBank(points*points*3)
+	Local x:Int32,z:Int32,o:Int32,rgb:Int32,r:Int32,gr:Int32,b:Int32,biome:Int32
 	Local shade#,dhx#,dhz#,h#
 	For z=0 To points-1
 		For x=0 To points-1
@@ -357,7 +357,7 @@ Function WorldBiomesDump(wg.TWorldGen,path$)
 			PokeByte(pixels,o+2,r)
 		Next
 	Next
-	Local ok=WorldGenWriteBMP(path$,points,points,pixels)
+	Local ok:Int32=WorldGenWriteBMP(path$,points,points,pixels)
 	FreeBank(pixels)
 	Return ok
 End Function

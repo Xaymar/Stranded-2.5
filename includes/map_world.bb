@@ -27,7 +27,7 @@
 Const MAP_WORLD_MAX_CHANGES#=0.25			;Share of changed points up to which a save keeps only the changes
 
 ;Generates a world from a seed (0: a new one) into the terrain of the map, and keeps it in mapWorld
-Function MapWorldGenerate(seed,cells,preset)
+Function MapWorldGenerate:Void(seed:Int32,cells:Int32,preset:Int32)
 	MapWorldFree()
 	mapWorld=WorldBuildCreate(seed,cells,preset)
 	WorldGenApplyTerrain(mapWorld\wg,terrain)
@@ -36,19 +36,19 @@ Function MapWorldGenerate(seed,cells,preset)
 	ConAdd("World seed "+mapSeed+" ("+cells+" cells, preset "+preset+", generator "+WORLDGEN_VERSION+", "+(mapWorld\genMicros/1000)+" ms)")
 End Function
 
-Function MapWorldFree()
+Function MapWorldFree:Void()
 	WorldBuildFree(mapWorld)
 	mapWorld=Null
 	mapSeed=0
 End Function
 
 ;Points of the terrain that differ from the generated heights
-Function MapWorldChanges()
+Function MapWorldChanges:Int32()
 	If mapWorld=Null Then Return 0
-	Local points=mapWorld\wg\points
+	Local points:Int32=mapWorld\wg\points
 	If terrain=Null Then Return 0
 	If terrain\points<>points Then Return points*points
-	Local x,z,n
+	Local x:Int32,z:Int32,n:Int32
 	For z=0 To points-1
 		For x=0 To points-1
 			If TerrainFieldGet(terrain,x,z)<>WorldGenGet(mapWorld\wg\height,points,x,z) Then n=n+1
@@ -58,9 +58,9 @@ Function MapWorldChanges()
 End Function
 
 ;1 when a save of the map can keep only the seed and the changes
-Function MapWorldSavesSeed()
+Function MapWorldSavesSeed:Int32()
 	If mapWorld=Null Then Return 0
-	Local points=mapWorld\wg\points
+	Local points:Int32=mapWorld\wg\points
 	Return Float(MapWorldChanges())<=Float(points*points)*MAP_WORLD_MAX_CHANGES#
 End Function
 
@@ -70,9 +70,9 @@ Function MapWorldHeader$()
 End Function
 
 ;Writes the heightmap section of a save that keeps the seed: the changed points only
-Function MapWorldWriteHeights(stream)
-	Local points=mapWorld\wg\points
-	Local x,z
+Function MapWorldWriteHeights:Void(stream:Int32)
+	Local points:Int32=mapWorld\wg\points
+	Local x:Int32,z:Int32
 	Local h#
 	WriteInt(stream,mapWorld\wg\cells)
 	WriteInt(stream,MapWorldChanges())
@@ -100,9 +100,9 @@ Function MapWorldParseHeader.TMapWorldHeader(line$)
 End Function
 
 ;Word n (from 0) of a line of words split by single spaces
-Function MapWorldWord$(line$,n)
-	Local start=1
-	Local p,i
+Function MapWorldWord$(line$,n:Int32)
+	Local start:Int32=1
+	Local p:Int32,i:Int32
 	For i=1 To n
 		p=Instr(line$," ",start)
 		If p=0 Then Return ""
@@ -122,32 +122,32 @@ End Function
 ;older saves) were made for WORLD_HEIGHT_CLASSIC. Heights are scaled around the sea level, so the ground stays at the same
 ;place in units.
 Function MapHeightScale#(line$)
-	Local units=WORLD_HEIGHT_CLASSIC
+	Local units:Int32=WORLD_HEIGHT_CLASSIC
 	If Left(line$,7)="height " Then units=Int(Mid(line$,8))
 	If units<=0 Then units=WORLD_HEIGHT_CLASSIC
 	Return Float(units)/Float(WORLD_HEIGHT)
 End Function
 
 Type TMapWorldHeader
-	Field version							;WORLDGEN_VERSION the save was made with, 0 for a plain map
-	Field seed,cells,preset
+	Field version:Int32							;WORLDGEN_VERSION the save was made with, 0 for a plain map
+	Field seed:Int32,cells:Int32,preset:Int32
 End Type
 
 ;Reads the heightmap section of a save that keeps the seed: generates the world, then puts the changes back.
 ;Returns 0 when the section doesn't fit the header.
-Function MapWorldReadHeights(stream,hd.TMapWorldHeader)
-	Local cells=ReadInt(stream)
+Function MapWorldReadHeights:Int32(stream:Int32,hd.TMapWorldHeader)
+	Local cells:Int32=ReadInt(stream)
 	If cells<>hd\cells Then Return 0
 	terSize=cells
 	;A save without a colour map gets one from the biomes
-	Local paint=(terTexColor=0)
+	Local paint:Int32=(terTexColor=0)
 	If paint Then terTexColor=CreateTexture(MapWorldColormapSize(cells),MapWorldColormapSize(cells),1+4096)
 	ETerrain(terSize,"generated")
 	MapWorldGenerate(hd\seed,hd\cells,hd\preset)
 	If paint Then MapWorldColormap()
-	Local points=cells+1
-	Local count=ReadInt(stream)
-	Local i,index
+	Local points:Int32=cells+1
+	Local count:Int32=ReadInt(stream)
+	Local i:Int32,index:Int32
 	For i=1 To count
 		index=ReadInt(stream)
 		If index<0 Or index>=points*points Then Return 0
@@ -160,8 +160,8 @@ End Function
 ;############################################ Colour map and grass from the biomes
 
 ;Texels per side of the colour map of a generated map: 2 cells a texel, 128 to 512
-Function MapWorldColormapSize(cells)
-	Local size=cells/2
+Function MapWorldColormapSize:Int32(cells:Int32)
+	Local size:Int32=cells/2
 	If size<128 Then size=128
 	If size>512 Then size=512
 	Return size
@@ -169,15 +169,15 @@ End Function
 
 ;Colour ($RRGGBB) of texel px, py of a colour map of size texels: the mean of the biome colours of the points it
 ;covers, with a little hashed noise. Texel x, y lies over cell x, z (see EditorGencolormap).
-Function MapWorldColormapRGB(px,py,size)
+Function MapWorldColormapRGB:Int32(px:Int32,py:Int32,size:Int32)
 	Local wg.TWorldGen=mapWorld\wg
-	Local points=wg\points
-	Local stp=wg\cells/size
+	Local points:Int32=wg\points
+	Local stp:Int32=wg\cells/size
 	If stp<1 Then stp=1
-	Local x0=px*wg\cells/size
-	Local z0=py*wg\cells/size
-	Local x,z,rgb,n
-	Local r,g,b
+	Local x0:Int32=px*wg\cells/size
+	Local z0:Int32=py*wg\cells/size
+	Local x:Int32,z:Int32,rgb:Int32,n:Int32
+	Local r:Int32,g:Int32,b:Int32
 	For z=z0 To WorldTerrainClampI(z0+stp-1,points-1)
 		For x=x0 To WorldTerrainClampI(x0+stp-1,points-1)
 			rgb=WorldBiomeColor(PeekByte(wg\biome,z*points+x))
@@ -187,7 +187,7 @@ Function MapWorldColormapRGB(px,py,size)
 			n=n+1
 		Next
 	Next
-	Local noise=Int(WorldHashFloat(px,py,wg\seed)*9.0)-4
+	Local noise:Int32=Int(WorldHashFloat(px,py,wg\seed)*9.0)-4
 	r=WorldTerrainClampI(r/n+noise,255)
 	g=WorldTerrainClampI(g/n+noise,255)
 	b=WorldTerrainClampI(b/n+noise,255)
@@ -195,10 +195,10 @@ Function MapWorldColormapRGB(px,py,size)
 End Function
 
 ;1 when grass grows on texel px, py: the biome at its first point has grass
-Function MapWorldGrassFlag(px,py,size)
+Function MapWorldGrassFlag:Int32(px:Int32,py:Int32,size:Int32)
 	Local wg.TWorldGen=mapWorld\wg
-	Local x=px*wg\cells/size
-	Local z=py*wg\cells/size
+	Local x:Int32=px*wg\cells/size
+	Local z:Int32=py*wg\cells/size
 	Select PeekByte(wg\biome,z*wg\points+x)
 		Case WORLDGEN_BIOME_GRASSLAND,WORLDGEN_BIOME_SAVANNA,WORLDGEN_BIOME_FOREST,WORLDGEN_BIOME_RAINFOREST,WORLDGEN_BIOME_RIVERBANK,WORLDGEN_BIOME_SWAMP
 			Return 1
@@ -210,9 +210,9 @@ Function MapWorldGrassFlag(px,py,size)
 End Function
 
 ;Draws the colour map of the generated world into terTexColor
-Function MapWorldColormap()
-	Local size=TextureHeight(terTexColor)
-	Local x,y
+Function MapWorldColormap:Void()
+	Local size:Int32=TextureHeight(terTexColor)
+	Local x:Int32,y:Int32
 	UISetBuffer TextureBuffer(terTexColor)
 	LockBuffer TextureBuffer(terTexColor)
 	For x=0 To size-1
@@ -225,8 +225,8 @@ Function MapWorldColormap()
 End Function
 
 ;Fills the grass colours and where grass grows (grassRGB of GrassMap) from the biomes, without reading the texture
-Function MapWorldGrass()
-	Local x,y,rgb
+Function MapWorldGrass:Void()
+	Local x:Int32,y:Int32,rgb:Int32
 	For x=0 To grassMapsize-1
 		For y=0 To grassMapsize-1
 			rgb=MapWorldColormapRGB(x,y,grassMapsize)
@@ -240,11 +240,11 @@ End Function
 
 ;1 when the colour map or the grass of the map differ from what the biomes give (painted in the editor): then a save
 ;keeps them. Reads the texture back, as saving a colour map always did.
-Function MapWorldPaintChanged()
+Function MapWorldPaintChanged:Int32()
 	If mapWorld=Null Or terTexColor=0 Then Return 1
-	Local size=TextureHeight(terTexColor)
+	Local size:Int32=TextureHeight(terTexColor)
 	If size<>MapWorldColormapSize(mapWorld\wg\cells) Then Return 1
-	Local x,y,changed
+	Local x:Int32,y:Int32,changed:Int32
 	UISetBuffer TextureBuffer(terTexColor)
 	LockBuffer TextureBuffer(terTexColor)
 	For x=0 To size-1

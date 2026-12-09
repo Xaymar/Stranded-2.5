@@ -9,12 +9,13 @@
 ;them out of collisions and picks, so what happened far away depended on where the camera was. The view range of the
 ;regions (autofade of the definitions, prepare.bb) and the camera range still limit how far the world is drawn.
 
-Function Cull()
+Function Cull:Void()
+	Local ccull:Int32, ct:Int32, c:Int32, cv:Int32, tInfo.TInfo
 	ccull=MilliSecs()
 	ConUnit(localPlayer\unitID)
 	
 	;Regions: what is simulated (around players) and what is in view (around the camera)
-	Local cursor.TRegionCursor,r.TRegion,unitMoves
+	Local cursor.TRegionCursor,r.TRegion,unitMoves:Int32
 	ct=MilliSecs()
 	If mSection<>SECTION_EDITOR Then
 		RegionsUpdate()
@@ -165,7 +166,7 @@ End Function
 
 
 ;### Show/hide one object (TCobject) by its region, sway it in the wind; 1 when shown
-Function CullObject(inView)
+Function CullObject:Int32(inView:Int32)
 	;Hide in regions out of view range (frustum culling is CameraCulling)
 	If inView=0 Then
 		HideEntity tcObject\h
@@ -183,7 +184,7 @@ Function CullObject(inView)
 		;Windsway
 		If dObjectSwayspeed#(tcObject\typ)<>0. Then
 			If setWindsway Then
-				Local h=tcObject\h
+				Local h:Int32=tcObject\h
 				Local angle#=tcObject\windsway#
 				;Faster and further in strong wind (weather.bb)
 				angle#=(angle#+(dObjectSwayspeed#(tcObject\typ)*(0.6+weather\wind)*f#)) Mod 360
@@ -196,7 +197,8 @@ Function CullObject(inView)
 End Function
 
 
-Function CullItems()
+Function CullItems:Void()
+	Local c:Int32, cv:Int32, ct:Int32, tItem.TItem
 	;Items
 	c=0
 	cv=0
@@ -256,7 +258,8 @@ End Function
 
 
 ;### Let an unstored item fall, swim or hover
-Function ItemPhysics(tItem.TItem)
+Function ItemPhysics:Void(tItem.TItem)
+	Local par:Int32, tot:Int32, perc:Float32, swim:Int32, tery:Float32
 	;Physics Unpaused
 	If tItem\phyPause<=0 Then
 	

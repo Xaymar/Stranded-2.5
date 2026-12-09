@@ -8,7 +8,7 @@
 ;The driving state of each player (speed, steering, the vehicle's data) is its TVehicleControl.
 
 ;### Steer and move what player drives for one tick
-Function PlayerSimDrive(player.TPlayer)
+Function PlayerSimDrive:Void(player.TPlayer)
 	Local c.TVehicleControl=player\vehicle
 	Local tUnit.TUnit
 	
@@ -53,7 +53,7 @@ End Function
 
 ;### Keep the unit of player on what it drives (at the end of every tick), stop driving when the player died or
 ;the vehicle is gone or "dead"
-Function PlayerSeat(player.TPlayer)
+Function PlayerSeat:Void(player.TPlayer)
 	If player\drive=0 Then Return
 	If Handle(player\unit)=0 Then Return
 	If player\unit\health#<=0. Then
@@ -68,7 +68,7 @@ Function PlayerSeat(player.TPlayer)
 		player\drive=0
 		Return
 	EndIf
-	Local h=player\unit\h
+	Local h:Int32=player\unit\h
 	HideEntity h
 	PositionEntity h,EntityX(tcUnit\h),EntityY(tcUnit\h)+dUnitDriveoffset#(tcUnit\typ),EntityZ(tcUnit\h)
 	ShowEntity h
@@ -85,7 +85,7 @@ End Function
 
 
 ;### Engine sound of a moving vehicle, louder with its speed (none on the server)
-Function DriveSound(tUnit.TUnit,c.TVehicleControl)
+Function DriveSound:Void(tUnit.TUnit,c.TVehicleControl)
 	If setServer Then Return
 	If tUnit\chan<>0 Then
 		If ChannelPlaying(tUnit\chan)=0 Then
@@ -99,7 +99,8 @@ End Function
 
 
 ;############################################ Animal
-Function DriveAnimal(player.TPlayer,tUnit.TUnit)
+Function DriveAnimal:Void(player.TPlayer,tUnit.TUnit)
+	Local anim:Int32, tspeed:Float32, perc:Float32, moved:Int32
 	Local c.TVehicleControl=player\vehicle
 	anim=0
 
@@ -178,7 +179,8 @@ Function DriveAnimal(player.TPlayer,tUnit.TUnit)
 End Function
 
 ;############################################  Vehicle
-Function DriveVehicle(player.TPlayer,tUnit.TUnit)
+Function DriveVehicle:Void(player.TPlayer,tUnit.TUnit)
+	Local anim:Int32, tspeed:Float32, perc:Float32, moved:Int32
 	Local c.TVehicleControl=player\vehicle
 	If tUnit\vh<>0 Then HideEntity tUnit\vh
 	anim=0
@@ -260,7 +262,8 @@ Function DriveVehicle(player.TPlayer,tUnit.TUnit)
 End Function
 
 ;############################################ Watercraft
-Function DriveWatercraft(player.TPlayer,tUnit.TUnit)
+Function DriveWatercraft:Void(player.TPlayer,tUnit.TUnit)
+	Local anim:Int32, tspeed:Float32, perc:Float32, moved:Int32
 	Local c.TVehicleControl=player\vehicle
 	If tUnit\vh<>0 Then HideEntity tUnit\vh
 	anim=0
@@ -352,7 +355,8 @@ Function DriveWatercraft(player.TPlayer,tUnit.TUnit)
 End Function
 
 ;############################################ Aircraft
-Function DriveAircraft(player.TPlayer,tUnit.TUnit)
+Function DriveAircraft:Void(player.TPlayer,tUnit.TUnit)
+	Local anim:Int32, tspeed:Float32, perc:Float32, moved:Int32, tery:Float32
 	Local c.TVehicleControl=player\vehicle
 	If tUnit\vh<>0 Then HideEntity tUnit\vh
 	anim=0
@@ -457,7 +461,7 @@ Function DriveAircraft(player.TPlayer,tUnit.TUnit)
 End Function
 
 ;############################################ Start driving a unit of type typ
-Function PlayerDriveStart(player.TPlayer,typ)
+Function PlayerDriveStart:Void(player.TPlayer,typ:Int32)
 	Local c.TVehicleControl=player\vehicle
 	;Start at 0 Speed!
 	c\speed#=0
@@ -474,7 +478,7 @@ Function PlayerDriveStart(player.TPlayer,typ)
 End Function
 
 ;### Run the driving part of the movement command of player for one tick: only alive, not frozen, driving
-Function PlayerSimDriveCommand(player.TPlayer)
+Function PlayerSimDriveCommand:Void(player.TPlayer)
 	If player\drive=0 Then Return
 	If Handle(player\unit)=0 Then Return
 	If player\unit\health#<=0. Then Return

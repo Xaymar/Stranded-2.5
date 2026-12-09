@@ -6,7 +6,8 @@
 
 
 ;############################################ Setup
-Function ModSetup()
+Function ModSetup:Void()
+	Local src:String, tgt:String, dir:Int32, file:String
 	;Set Source (src) and Target (tgt) Path
 	src$=setRootDir$+"mods\Stranded II\"
 	tgt$=setRootDir$+"mods\"+setModDir$+"\"
@@ -247,7 +248,7 @@ End Function
 
 
 ;############################################ Copy Function
-Function ModCopy(src$,tgt$,file$)
+Function ModCopy:Void(src$,tgt$,file$)
 	If FileType(tgt$+file$)=0 Then
 		CopyFile src$+file$,tgt$+file$
 		ConAdd("Copying '"+file$+"' ...")
@@ -255,7 +256,7 @@ Function ModCopy(src$,tgt$,file$)
 End Function
 
 ;############################################ Copy Template
-Function ModCopyTemplate(src$,tgt$,file$)
+Function ModCopyTemplate:Void(src$,tgt$,file$)
 	If FileType(tgt$+file$)=0 Then
 		CopyFile setRootDir$+"core\"+src$,tgt$+file$
 		ConAdd("Copying '"+file$+"' ...")
@@ -263,7 +264,8 @@ Function ModCopyTemplate(src$,tgt$,file$)
 End Function
 
 ;############################################ Dir Function
-Function ModDir(tgt$,dir$)
+Function ModDir:Void(tgt$,dir$)
+	Local file:String
 	If FileType(tgt$+dir$)<>2 Then
 		CreateDir(tgt$+dir$)
 		ConAdd("Creating '"+file$+"' ...")
@@ -275,7 +277,8 @@ End Function
 
 
 ;############################################ Check Mod
-Function ModCheck()
+Function ModCheck:Void()
+	Local stream:Int32, found:Int32, cmod:String, size:Int32
 	;Create new Mods file
 	If FileType(setRootDir$+"core\mods.inf")=0 Then
 		stream=WriteFile(setRootDir$+"core\mods.inf")

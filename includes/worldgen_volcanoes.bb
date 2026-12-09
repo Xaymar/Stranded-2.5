@@ -20,9 +20,9 @@
 ;
 ;Deterministic: candidates are ranked by a hash of their corner and the stage seed, ties by corner number.
 
-Const WORLDGEN_STAGE_VOLCANOES=4
-Const WORLDGEN_VOLCANO_MAX=3
-Const WORLDGEN_VOLCANO_FAULT_EDGES=5		;Edges of fault line per volcano at most
+Const WORLDGEN_STAGE_VOLCANOES:Int32=4
+Const WORLDGEN_VOLCANO_MAX:Int32=3
+Const WORLDGEN_VOLCANO_FAULT_EDGES:Int32=5		;Edges of fault line per volcano at most
 Const WORLDGEN_VOLCANO_SPACING#=2.5			;Least distance between two vents, in graph spacings
 Const WORLDGEN_VOLCANO_ACTIVE_CHANCE#=0.4
 Const WORLDGEN_VOLCANO_PEAK#=900.0/WORLDGEN_HEIGHT_METRES#	;Height of a vent above sea level
@@ -38,20 +38,20 @@ Const WORLDGEN_LAVA_REACH#=0.4				;Radius of a flow's heat, in graph spacings (a
 Const WORLDGEN_LAVA_SPLIT#=0.3				;Chance at each corner of a flow that it splits (lava is slow: what comes behind
 											;it finds a second way down)
 
-Const WORLDGEN_LAVA_NONE=0
-Const WORLDGEN_LAVA_COOLED=1
-Const WORLDGEN_LAVA_ACTIVE=2
+Const WORLDGEN_LAVA_NONE:Int32=0
+Const WORLDGEN_LAVA_COOLED:Int32=1
+Const WORLDGEN_LAVA_ACTIVE:Int32=2
 
 Type TWorldVolcanoes
-	Field seed
-	Field count
-	Field corner[WORLDGEN_VOLCANO_MAX]		;Vent corner
-	Field active[WORLDGEN_VOLCANO_MAX]		;1 active, 0 dormant
-	Field cornerCount,siteCount,edgeCount
-	Field cornerHeat						;Bank of Floats 0..1
-	Field siteHeat							;Bank of Floats 0..1
-	Field edgeLava							;Bank of Bytes: WORLDGEN_LAVA_*
-	Field lavaEdges
+	Field seed:Int32
+	Field count:Int32
+	Field corner:Int32[WORLDGEN_VOLCANO_MAX]		;Vent corner
+	Field active:Int32[WORLDGEN_VOLCANO_MAX]		;1 active, 0 dormant
+	Field cornerCount:Int32,siteCount:Int32,edgeCount:Int32
+	Field cornerHeat:Int32						;Bank of Floats 0..1
+	Field siteHeat:Int32							;Bank of Floats 0..1
+	Field edgeLava:Int32							;Bank of Bytes: WORLDGEN_LAVA_*
+	Field lavaEdges:Int32
 	Field genMicros:ULong
 End Type
 
@@ -70,16 +70,16 @@ Function WorldVolcanoesBuild.TWorldVolcanoes(g.TWorldGraph,sh.TWorldShape)
 
 	;How many
 	Local r#=WorldHashFloat(1,2,vo\seed)
-	Local want=0
+	Local want:Int32=0
 	If r#>=0.3 Then want=1
 	If r#>=0.7 Then want=2
 	If r#>=0.9 Then want=3
 	If want>sh\faultEdgeCount/WORLDGEN_VOLCANO_FAULT_EDGES Then want=sh\faultEdgeCount/WORLDGEN_VOLCANO_FAULT_EDGES
 
 	;Candidates: corners of the fault lines, inland by at least half a spacing
-	Local nc=g\cornerCount
-	Local candidate=CreateBank(nc)
-	Local k,e,c,i,best
+	Local nc:Int32=g\cornerCount
+	Local candidate:Int32=CreateBank(nc)
+	Local k:Int32,e:Int32,c:Int32,i:Int32,best:Int32
 	Local score#,bestScore#,dx#,dz#
 	Local minCoast#=Float(g\spacing)*0.5
 	For k=0 To sh\faultEdgeCount-1
@@ -122,7 +122,7 @@ Function WorldVolcanoesBuild.TWorldVolcanoes(g.TWorldGraph,sh.TWorldShape)
 	Return vo
 End Function
 
-Function WorldVolcanoesFree(vo.TWorldVolcanoes)
+Function WorldVolcanoesFree:Void(vo.TWorldVolcanoes)
 	If vo=Null Then Return
 	FreeBank(vo\cornerHeat):FreeBank(vo\siteHeat):FreeBank(vo\edgeLava)
 	Delete vo
@@ -130,23 +130,23 @@ End Function
 
 ;############################################ Access
 
-Function WorldVolcanoesCornerHeat#(vo.TWorldVolcanoes,c)
+Function WorldVolcanoesCornerHeat#(vo.TWorldVolcanoes,c:Int32)
 	Return PeekFloat(vo\cornerHeat,c*4)
 End Function
 
-Function WorldVolcanoesSiteHeat#(vo.TWorldVolcanoes,s)
+Function WorldVolcanoesSiteHeat#(vo.TWorldVolcanoes,s:Int32)
 	Return PeekFloat(vo\siteHeat,s*4)
 End Function
 
-Function WorldVolcanoesEdgeLava(vo.TWorldVolcanoes,e)
+Function WorldVolcanoesEdgeLava:Int32(vo.TWorldVolcanoes,e:Int32)
 	Return PeekByte(vo\edgeLava,e)
 End Function
 
 ;############################################ Steps
 
 ;Raises a cone around every vent: corners within the cone rise to at least the cone's height there
-Function WorldVolcanoesCones(vo.TWorldVolcanoes,g.TWorldGraph,sh.TWorldShape)
-	Local i,c,v
+Function WorldVolcanoesCones:Void(vo.TWorldVolcanoes,g.TWorldGraph,sh.TWorldShape)
+	Local i:Int32,c:Int32,v:Int32
 	Local radius#=WORLDGEN_VOLCANO_CONE#*Float(g\spacing)
 	Local peak#,d#,h#,cone#,dx#,dz#
 	For i=0 To vo\count-1
@@ -172,8 +172,8 @@ Function WorldVolcanoesCones(vo.TWorldVolcanoes,g.TWorldGraph,sh.TWorldShape)
 End Function
 
 ;Heat of every corner from the hottest volcano near it, and of every site from its corners
-Function WorldVolcanoesHeat(vo.TWorldVolcanoes,g.TWorldGraph)
-	Local i,c,v,s,k,n
+Function WorldVolcanoesHeat:Void(vo.TWorldVolcanoes,g.TWorldGraph)
+	Local i:Int32,c:Int32,v:Int32,s:Int32,k:Int32,n:Int32
 	Local reach#,top#,d#,t#,heat#,dx#,dz#,sum#
 	For i=0 To vo\count-1
 		v=vo\corner[i]
@@ -199,8 +199,8 @@ Function WorldVolcanoesHeat(vo.TWorldVolcanoes,g.TWorldGraph)
 End Function
 
 ;Heat of every site as the mean of its corners
-Function WorldVolcanoesSiteHeats(vo.TWorldVolcanoes,g.TWorldGraph)
-	Local s,k,n
+Function WorldVolcanoesSiteHeats:Void(vo.TWorldVolcanoes,g.TWorldGraph)
+	Local s:Int32,k:Int32,n:Int32
 	Local sum#
 	For s=0 To vo\siteCount-1
 		n=WorldGraphSiteSides(g,s)
@@ -215,8 +215,8 @@ End Function
 ;Lava flows from every vent. Each flow leaves the vent down a different edge (lower neighbours in an order hashed from
 ;the vent), then follows the drainage links: 4..8 edges for an active volcano, 3..6 for a dormant one, stopping at the
 ;sea. Where flows meet they run on together. Unlike water, a flow can split on the way (WorldVolcanoesLavaRun).
-Function WorldVolcanoesLava(vo.TWorldVolcanoes,g.TWorldGraph,d.TWorldDrainage)
-	Local i,v,c,e,n,k,o,kind,steps,flows,f,best
+Function WorldVolcanoesLava:Void(vo.TWorldVolcanoes,g.TWorldGraph,d.TWorldDrainage)
+	Local i:Int32,v:Int32,c:Int32,e:Int32,n:Int32,k:Int32,o:Int32,kind:Int32,steps:Int32,flows:Int32,f:Int32,best:Int32
 	Local key#,bestKey#,lastKey#
 	For i=0 To vo\count-1
 		v=vo\corner[i]
@@ -257,8 +257,8 @@ End Function
 
 ;Heat along the glowing lava flows: from the distance of every corner to the nearest glowing edge (as a straight
 ;line between its corners), then the site heat again
-Function WorldVolcanoesLavaHeat(vo.TWorldVolcanoes,g.TWorldGraph)
-	Local e,c,a,b
+Function WorldVolcanoesLavaHeat:Void(vo.TWorldVolcanoes,g.TWorldGraph)
+	Local e:Int32,c:Int32,a:Int32,b:Int32
 	Local reach#=WORLDGEN_LAVA_REACH#*Float(g\spacing)
 	Local ax#,az#,bx#,bz#,px#,pz#,t#,len2#,dx#,dz#,d#,heat#
 	For e=0 To vo\edgeCount-1
@@ -289,8 +289,8 @@ End Function
 
 ;A lava flow from corner c for up to steps edges: down the drainage link, and at a WORLDGEN_LAVA_SPLIT chance also
 ;down the lowest other lower neighbour, as a branch of its own with the steps left
-Function WorldVolcanoesLavaRun(vo.TWorldVolcanoes,g.TWorldGraph,d.TWorldDrainage,c,steps,kind)
-	Local e,down,k,o,branch,branchEdge
+Function WorldVolcanoesLavaRun:Void(vo.TWorldVolcanoes,g.TWorldGraph,d.TWorldDrainage,c:Int32,steps:Int32,kind:Int32)
+	Local e:Int32,down:Int32,k:Int32,o:Int32,branch:Int32,branchEdge:Int32
 	Local level#,bestLevel#
 	While steps>0
 		e=PeekInt(d\cornerDownEdge,c*4)
@@ -319,7 +319,7 @@ Function WorldVolcanoesLavaRun(vo.TWorldVolcanoes,g.TWorldGraph,d.TWorldDrainage
 	Wend
 End Function
 
-Function WorldVolcanoesLavaEdge(vo.TWorldVolcanoes,e,kind)
+Function WorldVolcanoesLavaEdge:Void(vo.TWorldVolcanoes,e:Int32,kind:Int32)
 	If PeekByte(vo\edgeLava,e)>=kind Then Return
 	If PeekByte(vo\edgeLava,e)=WORLDGEN_LAVA_NONE Then vo\lavaEdges=vo\lavaEdges+1
 	PokeByte(vo\edgeLava,e,kind)
@@ -330,7 +330,7 @@ End Function
 ;FNV-1a over the vents, the corner heat and the lava
 Function WorldVolcanoesHash:UInt(vo.TWorldVolcanoes)
 	Local h:UInt=2166136261u
-	Local i
+	Local i:Int32
 	For i=0 To vo\count-1
 		h=(h Xor UInt(vo\corner[i]))*16777619u
 		h=(h Xor UInt(vo\active[i]))*16777619u
@@ -345,9 +345,9 @@ Function WorldVolcanoesHash:UInt(vo.TWorldVolcanoes)
 End Function
 
 ;Tints the polygons of a picture (from WorldShapeDumpBase) red by their heat
-Function WorldVolcanoesDumpHeat(vo.TWorldVolcanoes,g.TWorldGraph,pixels,scale)
-	Local size=g\cells*scale
-	Local px,pz,s,o,r,gr,b
+Function WorldVolcanoesDumpHeat:Void(vo.TWorldVolcanoes,g.TWorldGraph,pixels:Int32,scale:Int32)
+	Local size:Int32=g\cells*scale
+	Local px:Int32,pz:Int32,s:Int32,o:Int32,r:Int32,gr:Int32,b:Int32
 	Local heat#
 	For pz=0 To size-1
 		For px=0 To size-1
@@ -368,11 +368,11 @@ Function WorldVolcanoesDumpHeat(vo.TWorldVolcanoes,g.TWorldGraph,pixels,scale)
 End Function
 
 ;Draws the lava flows (orange: active, dark grey: cooled) and the vents (a ring, filled when active)
-Function WorldVolcanoesDump(vo.TWorldVolcanoes,g.TWorldGraph,pixels,scale)
-	Local size=g\cells*scale
-	Local depth=WorldGraphDumpDepth(g,scale)
-	Local e,i,c,px,pz,dx,dz,o,dd
-	Local rad=scale*10
+Function WorldVolcanoesDump:Void(vo.TWorldVolcanoes,g.TWorldGraph,pixels:Int32,scale:Int32)
+	Local size:Int32=g\cells*scale
+	Local depth:Int32=WorldGraphDumpDepth(g,scale)
+	Local e:Int32,i:Int32,c:Int32,px:Int32,pz:Int32,dx:Int32,dz:Int32,o:Int32,dd:Int32
+	Local rad:Int32=scale*10
 	For e=0 To vo\edgeCount-1
 		Select PeekByte(vo\edgeLava,e)
 			Case WORLDGEN_LAVA_ACTIVE

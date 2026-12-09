@@ -5,7 +5,7 @@
 ;############################################ CONSOLE
 
 ;### Console
-Function Console()
+Function Console:Int32()
 	;Control Console
 	If KeyHit(41) Then ConToggle()
 	;Draw Console
@@ -16,7 +16,8 @@ Function Console()
 	UIScreenEnd()
 End Function
 
-Function ConsoleDraw()
+Function ConsoleDraw:Void()
+	Local tCon.TCon, i:Int32, y:Int32
 	UITileBlock gfxBg(1)
 	tCon.TCon=Last TCon
 	If inConscroll>0 Then
@@ -43,7 +44,7 @@ Function ConsoleDraw()
 	If inConscroll<0 Then inConscroll=0
 	;Input
 	inInputfocus=-1
-	Local key=inKey
+	Local key:Int32=inKey
 	If (key>31 And key<127) Then
 		inConin$=inConin$+Chr(key)
 	ElseIf key=4 Then
@@ -66,7 +67,8 @@ End Function
 
 
 ;### Console Add Message
-Function ConAdd(txt$="",special=-1)
+Function ConAdd:Void(txt$="",special:Int32=-1)
+	Local tCon.TCon
 	tCon.TCon=New TCon
 	If special=-1 Then
 		tCon\txt$=txt$
@@ -77,7 +79,8 @@ End Function
 
 
 ;### Console Clear
-Function ConClear()
+Function ConClear:Void()
+	Local tCon.TCon
 	For tCon.TCon=Each TCon
 		Delete tCon
 	Next
@@ -85,7 +88,7 @@ End Function
 
 
 ;### Console Welcome
-Function ConWelcome()
+Function ConWelcome:Void()
 	ConAdd()
 	ConAdd("****************************************************************************************",0)
 	ConAdd("Welcome to Stranded II",0)
@@ -98,11 +101,11 @@ End Function
 
 
 ;### Console Memory
-Function ConMemory()
+Function ConMemory:Void()
 	ConAdd()
-	Local total=TotalVidMem()
-	Local avail=AvailVidMem()
-	Local used=total-avail
+	Local total:Int32=TotalVidMem()
+	Local avail:Int32=AvailVidMem()
+	Local used:Int32=total-avail
 	ConAdd("*** Video Memory ***",0)
 	ConAdd("Total: "+(total/1024/1024)+" mb ("+(total/1024)+" kb)",BMPF_OVER)
 	ConAdd("Used: "+(used/1024/1024)+" mb ("+(used/1024)+" kb)",BMPF_RED)
@@ -112,7 +115,7 @@ End Function
 
 
 ;### Console 3D
-Function Con3D()
+Function Con3D:Void()
 	ConAdd()
 	ConAdd("*** 3D Stats ***",0)
 	ConAdd("Res: "+GraphicsWidth()+"*"+GraphicsHeight()+"*"+GraphicsDepth(),BMPF_OVER)
@@ -123,7 +126,7 @@ End Function
 
 
 ;### Console Debugmenu
-Function ConDebugMenu()
+Function ConDebugMenu:Void()
 	If mSection=SECTION_GAME_SP Then
 		mMenu=MENU_IF_DEBUG_MENU
 		ConClose()
@@ -134,7 +137,8 @@ End Function
 
 
 ;### Console Debug
-Function ConDebug()
+Function ConDebug:Void()
+	Local tUnit.TUnit
 	setDebug=1-setDebug
 	ConAdd()
 	ConAdd("*** Debug ***",0)
@@ -158,7 +162,7 @@ End Function
 
 
 ;### Console Debug
-Function ConDebugtimes()
+Function ConDebugtimes:Void()
 	setDebugRt=1-setDebugRt
 	ConAdd()
 	ConAdd("*** Debug Times ***",0)
@@ -172,7 +176,7 @@ End Function
 
 
 ;### Sequences Debug
-Function ConDebugsequences()
+Function ConDebugsequences:Void()
 	setDebugSeq=1-setDebugSeq
 	ConAdd()
 	ConAdd("*** Debug Sequences ***",0)
@@ -186,7 +190,7 @@ End Function
 
 
 ;### Console Debug
-Function ConDebugMap()
+Function ConDebugMap:Void()
 	If mSection=SECTION_GAME_SP Or mSection=SECTION_GAME_MP Then
 		setDebugMenu=1
 		mMenu=MENU_IF_DEBUG
@@ -198,7 +202,8 @@ End Function
 
 
 ;### Script Debug
-Function ConDebugscript()
+Function ConDebugscript:Void()
+	Local i:Int32
 	ConAdd()
 	ConAdd("*** Debug Script ***",0)
 	For i=0 To (pLines-1)
@@ -208,7 +213,7 @@ End Function
 
 
 ;### Console Debug Load
-Function ConDebugLoad()
+Function ConDebugLoad:Void()
 	setDebugLoad=1-setDebugLoad
 	ConAdd()
 	ConAdd("*** Debug Load ***",0)
@@ -221,8 +226,8 @@ Function ConDebugLoad()
 End Function
 
 ;### Console Online
-Function ConOnline()
-	Local stream,online,ip$,ping
+Function ConOnline:Void()
+	Local stream:Int32,online:Int32,ip$,ping:Int32
 	stream=OpenTCPStream("www.usgn.unrealsoftware.de",80)
 	If stream<>0 Then
 		ping=MilliSecs()
@@ -246,8 +251,9 @@ End Function
 
 
 ;### Console Save
-Function ConSave()
-	Local name$,stream
+Function ConSave:Void()
+	Local tCon.TCon
+	Local name$,stream:Int32
 	name$="CON_D_"+CurrentDate()+"_T_"+CurrentTime()+".txt"
 	name$=Replace(name$," ","_")
 	name$=Replace(name$,":","_")
@@ -266,7 +272,8 @@ End Function
 
 
 ;### Console Listplayers
-Function ConListplayers()
+Function ConListplayers:Void()
+	Local tUnit.TUnit
 	ConAdd()
 	ConAdd("*** Player List ***",0)
 	For tUnit.TUnit=Each TUnit
@@ -282,7 +289,8 @@ End Function
 
 
 ;### Console Listvars
-Function ConListvars()
+Function ConListvars:Void()
+	Local tScr.TX
 	ConAdd()
 	ConAdd("*** Variables List ***",0)
 	For tScr.TX=Each TX
@@ -298,7 +306,8 @@ Function ConListvars()
 End Function
 
 ;### Console Listconst
-Function ConListconst()
+Function ConListconst:Void()
+	Local tConst.TConst
 	ConAdd()
 	ConAdd("*** Constants List ***",0)
 	For tConst.TConst=Each TConst
@@ -308,7 +317,8 @@ End Function
 
 
 ;### Console Listitems
-Function ConListitems()
+Function ConListitems:Void()
+	Local tItem.TItem
 	ConAdd()
 	ConAdd("*** Item List ***",0)
 	For tItem.TItem=Each TItem
@@ -322,7 +332,8 @@ End Function
 
 
 ;### Console Listscripts
-Function ConListscripts()
+Function ConListscripts:Void()
+	Local txt:String, x:Int32, tScr.TX
 	ConAdd()
 	ConAdd("*** Scripts List ***",0)
 	If mapBriefing$<>"" Then
@@ -375,7 +386,8 @@ End Function
 
 
 ;### Console Listfraps
-Function ConListfraps()
+Function ConListfraps:Void()
+	Local tFrap.TFrap, c:Int32
 	ConAdd()
 	ConAdd("*** FRAP List ***",0)
 	For tFrap.TFrap=Each TFrap
@@ -386,7 +398,7 @@ End Function
 
 
 ;### Console Wireframe
-Function ConWireframe()
+Function ConWireframe:Void()
 	setDebugWireframe=1-setDebugWireframe
 	ConAdd()
 	ConAdd("*** Wireframe ***",0)
@@ -400,7 +412,8 @@ End Function
 
 
 ;### Mod Info
-Function ConModinfo()
+Function ConModinfo:Void()
+	Local tBui.TBui, tCom.TCom
 	ConAdd()
 	ConAdd("*** Mod Info ***",0)
 	ConAdd("Name/Dir: "+setModDir$,1)
@@ -410,7 +423,7 @@ Function ConModinfo()
 	ConAdd("Items: "+itemCount,1)
 	ConAdd("Infos: "+infoCount,1)
 	ConAdd("---------------",0)	
-	Local c=0
+	Local c:Int32=0
 	For tBui.TBui=Each TBui
 		If tBui\mode=2 Then c=c+1
 	Next
@@ -425,7 +438,8 @@ End Function
 
 
 ;### Console Enter
-Function ConEnter()
+Function ConEnter:Void()
+	Local tUnit.TUnit
 	;Commands with parameters
 	Local line$=Trim(inConin$)
 	Local command$=Lower(ConWord(line$,0))
@@ -510,7 +524,7 @@ End Function
 
 
 ;### Console Toggle
-Function ConToggle(set=-1)
+Function ConToggle:Void(set:Int32=-1)
 	inConsole=1-inConsole
 	If set<>-1 Then inConsole=set
 	FlushKeys()
@@ -520,19 +534,19 @@ End Function
 
 
 ;### Console Close
-Function ConClose()
+Function ConClose:Void()
 	ConToggle(0)
 End Function
 
 
 ;### Console Open
-Function ConOpen()
+Function ConOpen:Void()
 	ConToggle(1)
 End Function
 
 ;### Word number index (from 0) of a line, words split by spaces
-Function ConWord$(line$, index)
-	Local i, start=1, count
+Function ConWord$(line$, index:Int32)
+	Local i:Int32, start:Int32=1, count:Int32
 	line=Trim(line)
 	For i=1 To Len(line)+1
 		If i>Len(line) Or Mid(line,i,1)=" " Then
@@ -552,11 +566,11 @@ End Function
 ;weather <kind> [minutes]     a kind right away, or changing to it over that many game minutes
 ;weather hold                 keep the kind until the next weather command
 ;weather next                 let the weather pick the next kind now
-Function ConWeather(args$)
+Function ConWeather:Void(args$)
 	If weather=Null Then ConAdd("ERROR: No weather",BMPF_RED):Return
 	Local word1$=Lower(ConWord(args$,0))
 	Local word2$=ConWord(args$,1)
-	Local kind=WeatherFind(weather,word1$)
+	Local kind:Int32=WeatherFind(weather,word1$)
 	If word1$="" Then
 		;Only show it
 	ElseIf kind>=0 Then
@@ -585,11 +599,11 @@ End Function
 ;weatherpart                          show the weather now
 ;weatherpart <value> <0 to 1|auto>    set cover thickness rain hail snow fog light thunder or wind on its own, auto hands it back
 ;weatherpart auto                     hand all values back to the kinds
-Function ConWeatherPart(args$)
+Function ConWeatherPart:Void(args$)
 	If weather=Null Then ConAdd("ERROR: No weather",BMPF_RED):Return
 	Local word1$=Lower(ConWord(args$,0))
 	Local word2$=Lower(ConWord(args$,1))
-	Local i, part=WeatherPartFind(word1$)
+	Local i:Int32, part:Int32=WeatherPartFind(word1$)
 	If word1$="" Then
 		;Only show it
 	ElseIf word1$="auto" Then
@@ -611,8 +625,8 @@ End Function
 
 
 ;### Weather commands of the console
-Function ConWeatherHelp()
-	Local i, kinds$
+Function ConWeatherHelp:Void()
+	Local i:Int32, kinds$
 	For i=0 To WEATHER_COUNT-1
 		kinds$=kinds$+" "+weather\kind[i]\name$
 	Next
@@ -623,8 +637,8 @@ End Function
 
 
 ;### The weather now: the kinds and every value, * where it is set on its own
-Function ConWeatherShow()
-	Local i, valueS$
+Function ConWeatherShow:Void()
+	Local i:Int32, valueS$
 	Local now$=weather\kind[weather\toKind]\name$
 	If weather\mix<1. Then now$=weather\kind[weather\from]\name$+" -> "+now$+" ("+Int(weather\mix*100.)+"%)"
 	ConAdd("Weather: "+now$,BMPF_OVER)
@@ -635,20 +649,20 @@ Function ConWeatherShow()
 	Next
 	ConAdd(valueS$+"(* set on its own)")
 End Function
-Const WEATHER_CONSOLE_HOLD=1000000			;Game minutes 'weather hold' keeps a kind (about two years)
+Const WEATHER_CONSOLE_HOLD:Int32=1000000			;Game minutes 'weather hold' keeps a kind (about two years)
 
 
 ;### A value with two decimals
 Function ConFloat$(value#)
-	Local hundredths=Int(value*100.)	;Int rounds
+	Local hundredths:Int32=Int(value*100.)	;Int rounds
 	Return (hundredths/100)+"."+Right("0"+(hundredths Mod 100),2)
 End Function
 
 
 ;### Time of day: time shows it, time <hh>[:mm] sets it
-Function ConTime(args$)
+Function ConTime:Void(args$)
 	If args$<>"" Then
-		Local colon=Instr(args$,":")
+		Local colon:Int32=Instr(args$,":")
 		If colon>0 Then
 			mapHour=Int(Left(args$,colon-1))
 			mapMinute=Int(Mid(args$,colon+1))

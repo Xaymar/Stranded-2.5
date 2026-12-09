@@ -21,10 +21,10 @@
 ;line "worldgen error: ..." when the polygon graph came out broken. Everything from ms= on is timing or a path, which
 ;differ between runs.
 
-Function WorldGenMain(seed,cells,preset,cacheFolder$)
+Function WorldGenMain:Void(seed:Int32,cells:Int32,preset:Int32,cacheFolder$)
 	SetEnv("BLITZLLVM_HEADLESS","1")
-	Local out=WriteFile("std:out")
-	Local check=cells
+	Local out:Int32=WriteFile("std:out")
+	Local check:Int32=cells
 	While check>1 And (check Mod 2)=0
 		check=check/2
 	Wend
@@ -62,7 +62,7 @@ Function WorldGenMain(seed,cells,preset,cacheFolder$)
 	WorldBiomesDump(wg,name$+"biomes.bmp")
 	Local bi.TWorldBiomes=b\bi
 	Local biomes$=""
-	Local i
+	Local i:Int32
 	For i=0 To WORLDGEN_BIOME_COUNT-1
 		If WorldBiomesCount(bi,i)>0 Then biomes$=biomes$+" "+WorldBiomeName$(i)+"="+WorldBiomesCount(bi,i)
 	Next

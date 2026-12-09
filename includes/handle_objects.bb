@@ -6,7 +6,8 @@
 
 
 ;### Set Object
-Function SetObject(id=-1,typ,x#,z#,yaw#=0)
+Function SetObject:Int32(id:Int32=-1,typ:Int32,x#,z#,yaw#=0)
+	Local tObject.TObject
 	tcObject.TObject=Null
 
 	;Invalid typ? Cancel
@@ -27,7 +28,7 @@ Function SetObject(id=-1,typ,x#,z#,yaw#=0)
 	tObject.TObject=New TObject
 	tObject\id=id
 	tObject\typ=typ
-	Local h=CopyEntity(dObjectModelh(typ),sceneRoot)
+	Local h:Int32=CopyEntity(dObjectModelh(typ),sceneRoot)
 	tObject\h=h
 	
 	;Adjust
@@ -46,7 +47,7 @@ Function SetObject(id=-1,typ,x#,z#,yaw#=0)
 			If dObjectDetailtex$(typ)="1" Then
 				EntityTexture tObject\h,gfxStruc,0,2
 			Else
-				Local detailtex=LoadRes(dObjectDetailtex$(typ),RES_TEXTURE,256+512)
+				Local detailtex:Int32=LoadRes(dObjectDetailtex$(typ),RES_TEXTURE,256+512)
 				If detailtex<>0 Then
 					TextureBlend detailtex,5
 					EntityTexture tObject\h,detailtex,0,2
@@ -127,7 +128,8 @@ End Function
 
 
 ;### Get Object ID by Handle
-Function GetObject(searchhandle)
+Function GetObject:Int32(searchhandle:Int32)
+	Local tObject.TObject
 	If searchhandle=0 Then Return -1
 	For tObject.TObject=Each TObject
 		If tObject\h=searchhandle Then
@@ -143,7 +145,8 @@ End Function
 
 
 ;### Set Object Container
-Function ConObject(id)
+Function ConObject:Int32(id:Int32)
+	Local tObject.TObject
 	For tObject.TObject=Each TObject
 		If tObject\id=id Then tcObject.TObject=tObject:Return 1
 	Next
@@ -152,7 +155,8 @@ End Function
 
 
 ;### Alpha Object
-Function AlphaObject(id,alpha#)
+Function AlphaObject:Int32(id:Int32,alpha#)
+	Local tObject.TObject
 	For tObject.TObject=Each TObject
 		If tObject\id=id Then tObject\alpha#=alpha#:Return 1
 	Next
@@ -161,7 +165,8 @@ End Function
 
 
 ;### Draw Object
-Function DrawObject()
+Function DrawObject:Void()
+	Local tObject.TObject, found:Int32, tFrap.TFrap
 	tObject.TObject=tcObject
 	If EntityInView(tObject\h,cam) Then
 		;Name
@@ -200,7 +205,8 @@ End Function
 
 
 ;### Use Object
-Function UseObject(id)
+Function UseObject:Int32(id:Int32)
+	Local tObject.TObject
 	For tObject.TObject=Each TObject
 		If tObject\id=id Then
 		
@@ -229,7 +235,8 @@ End Function
 
 
 ;### Search Item at Object
-Function SearchObject(id,itemtyp)
+Function SearchObject:Int32(id:Int32,itemtyp:Int32)
+	Local tFind.TFind
 	If ConObject(id)=0 Then Return 0
 	;Find
 	For tFind.TFind=Each TFind
@@ -238,9 +245,9 @@ Function SearchObject(id,itemtyp)
 				;Damage
 				;damage_object(Dobject_searchdamage#(TCobject\typ))
 				;Find?
-				Local randomval=Rand(1,100)
+				Local randomval:Int32=Rand(1,100)
 				If randomval<=tFind\ratio Then
-					Local findcount=Rand(tFind\min,tFind\max)
+					Local findcount:Int32=Rand(tFind\min,tFind\max)
 					SetItem(-1,tFind\typ,0,0,0,findcount)
 					PAdd2D(inMx,inMy,-2,tcItem\typ)
 					IfMsg(dItemName$(tcItem\typ)+" gefunden!",BMPF_GREEN)
@@ -257,8 +264,9 @@ End Function
 
 
 ;### Find Item at Object
-Function FindObject(id)
-	Local wpn
+Function FindObject:Int32(id:Int32)
+	Local tFind.TFind, itemtyp:Int32, oldcount:Int32, count:Int32
+	Local wpn:Int32
 	If ConUnit(localPlayer\unitID)
 		wpn=tcUnit\playerWeapon
 	Else
@@ -266,7 +274,7 @@ Function FindObject(id)
 	EndIf
 	If ConObject(id)=0 Then Return 0
 	;Total
-	Local total=0
+	Local total:Int32=0
 	;Count
 	For tFind.TFind=Each TFind
 		If tFind\class=CLASS_OBJECT Then
@@ -282,8 +290,8 @@ Function FindObject(id)
 	;Ratio
 	If Rand(1,100)<=Int(dObjectSearchratio#(tcObject\typ)) Then
 		;Random
-		Local totalR=Rand(0,total)
-		Local totalT=0
+		Local totalR:Int32=Rand(0,total)
+		Local totalT:Int32=0
 		;Find
 		For tFind.TFind=Each TFind
 			If tFind\class=CLASS_OBJECT Then
@@ -291,7 +299,7 @@ Function FindObject(id)
 					If wpn=tFind\reqtyp Or tFind\reqtyp=0 Then
 						If totalR>=totalT Then
 							If totalR<=(totalT+tFind\ratio) Then
-								Local findcount=Rand(tFind\min,tFind\max)
+								Local findcount:Int32=Rand(tFind\min,tFind\max)
 								SetItem(-1,tFind\typ,EntityX(cam),EntityY(cam),EntityZ(cam),findcount)
 								PAdd2D(inMx,inMy,-2,tcItem\typ)
 								itemtyp=tcItem\typ
@@ -319,7 +327,8 @@ End Function
 
 
 ;### Free Object
-Function FreeObject(id,update=1,childs=1,entity=1)
+Function FreeObject:Int32(id:Int32,update:Int32=1,childs:Int32=1,entity:Int32=1)
+	Local tObject.TObject
 	For tObject.TObject=Each TObject	
 		If tObject\id=id Then
 			;Delete Entity (Model)
@@ -346,7 +355,8 @@ End Function
 
 
 ;### Update Object (windsway only)
-Function UpdateObject()
+Function UpdateObject:Void()
+	Local h:Int32, angle:Float32
 	;Windsway
 	If setWindsway Then
 		h=tcObject\h
@@ -358,7 +368,7 @@ Function UpdateObject()
 End Function
 
 ;### Update Object (based on behaviour)
-Function UpdateObjectBehaviour()
+Function UpdateObjectBehaviour:Void()
 	Select dObjectBehaviour$(tcObject\typ)
 		;Fountain
 		Case "fountain"
@@ -398,8 +408,9 @@ End Function
 
 
 ;### Determine Serial Peak
-Function SerialpeakObject()
-	Local peak=0
+Function SerialpeakObject:Void()
+	Local tObject.TObject
+	Local peak:Int32=0
 	For tObject.TObject=Each TObject
 		If tObject\id>peak Then peak=tObject\id
 	Next
@@ -407,7 +418,8 @@ Function SerialpeakObject()
 End Function
 
 ;### Damage Object
-Function DamageObject(damage#,kill=0,pickcords=0)
+Function DamageObject:Int32(damage#,kill:Int32=0,pickcords:Int32=0)
+	Local tKill.TObject
 	;Decrease Health
 	If GetState(STATE_INVULNERABILITY,CLASS_OBJECT,tcObject\id)=0 Then
 		tcObject\health#=tcObject\health#-damage#
@@ -438,7 +450,7 @@ Function DamageObject(damage#,kill=0,pickcords=0)
 		tmpKillid=tKill\id
 		tmpKillspawntimer=tKill\daytimer
 		FreeObject(tKill\id,1,1,0)
-		Local tmpKillpivot=CreatePivot()
+		Local tmpKillpivot:Int32=CreatePivot()
 		If tmpH<>0 Then
 			PositionEntity tmpKillpivot,EntityX(tmpH),EntityY(tmpH),EntityZ(tmpH)
 			RotateEntity tmpKillpivot,EntityPitch(tmpH),EntityYaw(tmpH),EntityRoll(tmpH)
@@ -461,7 +473,8 @@ End Function
 
 
 ;### Grow Style
-Function GrowObject(o.TObject)
+Function GrowObject:Void(o.TObject)
+	Local part:Int32, r:Int32
 	Local perc#=1.0
 	If o\daytimer<0 Then
 		If dObjectGrowtime(o\typ)>0 Then
@@ -493,25 +506,26 @@ End Function
 
 
 ;### Frap Routine
-Function FrapObject()
+Function FrapObject:Void()
+	Local tObject.TObject, mhp:Int32, tFrap.TFrap
 	tObject.TObject=tcObject
 	
 	;Setup
-	Local h=tObject\h
+	Local h:Int32=tObject\h
 	Local size#=20.
-	Local piv=CreatePivot()
+	Local piv:Int32=CreatePivot()
 	Local rx#=EntityX(h)
 	Local ry#=EntityY(h)
 	Local rz#=EntityZ(h)
 	CameraProject(cam,rx#,ry#,rz#)
-	Local rx2D=UIProjectedX()
-	Local ry2D=UIProjectedY()
-	Local px
-	Local py
+	Local rx2D:Int32=UIProjectedX()
+	Local ry2D:Int32=UIProjectedY()
+	Local px:Int32
+	Local py:Int32
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
 	
 	Local s#=0.25
-	Local shift=KeyDown(42)+KeyDown(54)
+	Local shift:Int32=KeyDown(42)+KeyDown(54)
 	
 	If EntityInView(tObject\h,cam) Then
 		
@@ -781,7 +795,8 @@ End Function
 
 
 ;Get Spawn Position of Object
-Function ObjectSpawnpos(id)
+Function ObjectSpawnpos:Int32(id:Int32)
+	Local tObject.TObject, sItem:Int32, sRate:Int32, sXzr:Float32, sYr:Float32, sYo:Float32, sLimit:Int32, sCount:Int32
 	;Find
 	For tObject.TObject=Each TObject
 		If tObject\id=id Then
@@ -796,7 +811,7 @@ Function ObjectSpawnpos(id)
 				sLimit=Int(splits$(5))
 				sCount=Int(splits$(6))
 				;Position
-				Local p=CreatePivot()
+				Local p:Int32=CreatePivot()
 				PositionEntity p,EntityX(tObject\h),EntityY(tObject\h)+Rnd(-sYr#,sYr#)+sYo#,EntityZ(tObject\h)
 				RotateEntity p,0,Rand(360),0
 				MoveEntity p,0,0,Rnd((sXzr#/2.5),sXzr#)

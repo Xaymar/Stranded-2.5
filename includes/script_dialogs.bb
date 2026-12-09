@@ -11,36 +11,36 @@
 ; if that script has it, else to every script that has it, and dialogresult() gives the answer there: 1/0 for decisionwin,
 ; the text for inputwin (empty on cancel), 1 for the others.
 
-Const SCRIPT_DIALOG_MESSAGE=1			;msgwin
-Const SCRIPT_DIALOG_IMAGE=2				;imagewin
-Const SCRIPT_DIALOG_DECISION=3			;decisionwin
-Const SCRIPT_DIALOG_INPUT=4				;inputwin
-Const SCRIPT_DIALOG_EXEC=5				;exec (asks before it runs a file)
+Const SCRIPT_DIALOG_MESSAGE:Int32=1			;msgwin
+Const SCRIPT_DIALOG_IMAGE:Int32=2				;imagewin
+Const SCRIPT_DIALOG_DECISION:Int32=3			;decisionwin
+Const SCRIPT_DIALOG_INPUT:Int32=4				;inputwin
+Const SCRIPT_DIALOG_EXEC:Int32=5				;exec (asks before it runs a file)
 
-Const SCRIPT_DIALOG_INPUT_SLOT=9		;in_input$ slot of the text field of inputwin
+Const SCRIPT_DIALOG_INPUT_SLOT:Int32=9		;in_input$ slot of the text field of inputwin
 
 Type ScriptDialog
-	Field kind							;SCRIPT_DIALOG_*
+	Field kind:Int32							;SCRIPT_DIALOG_*
 	Field text$							;Text (exec: the file to run)
-	Field font							;Bitmap font of the text
+	Field font:Int32							;Bitmap font of the text
 	Field cancel$						;Text of the cancel button
 	Field okay$							;Text of the okay button
 	Field imagePath$					;Image to show behind the text
-	Field image							;The image, loaded when the dialog is shown
-	Field shown							;The dialog has been on the screen (image loaded, input cleared)
+	Field image:Int32							;The image, loaded when the dialog is shown
+	Field shown:Int32							;The dialog has been on the screen (image loaded, input cleared)
 	Field event$						;Event for the script that opened the dialog ("" for none)
-	Field ownerClass					;Where the script that opened the dialog runs
-	Field ownerID
+	Field ownerClass:Int32					;Where the script that opened the dialog runs
+	Field ownerID:Int32
 	Field ownerScript$
-	Field serverHandle					;Game: the dialog came from the server, its handle there (script_show.bb)
-	Field slot							;Server: the player it went to, -1: every player
+	Field serverHandle:Int32					;Game: the dialog came from the server, its handle there (script_show.bb)
+	Field slot:Int32							;Server: the player it went to, -1: every player
 End Type
 
-Global scriptDialogMenuBefore			;m_menu of the game before the dialogs took over the screen
+Global scriptDialogMenuBefore:Int32			;m_menu of the game before the dialogs took over the screen
 
 
 ;### Queue a dialog for the script that runs right now
-Function ScriptDialogOpen.ScriptDialog(kind,text$,font=0,cancel$="",okay$="",imagePath$="",event$="")
+Function ScriptDialogOpen.ScriptDialog(kind:Int32,text$,font:Int32=0,cancel$="",okay$="",imagePath$="",event$="")
 	Local dialog.ScriptDialog=New ScriptDialog
 	dialog\kind=kind
 	dialog\text$=text$
@@ -66,13 +66,13 @@ End Function
 
 
 ;### Is a dialog waiting for an answer?
-Function ScriptDialogActive()
+Function ScriptDialogActive:Int32()
 	Return First ScriptDialog<>Null
 End Function
 
 
 ;### Game: let the dialog take over the screen (before the input of the frame is read)
-Function ScriptDialogUpdateMenu()
+Function ScriptDialogUpdateMenu:Void()
 	If First ScriptDialog=Null Then Return
 	If mMenu=MENU_IF_DIALOG Then Return
 	;Comes back when the last dialog is answered. Also when a script changed the menu while a dialog was shown.
@@ -82,7 +82,7 @@ End Function
 
 
 ;### Menu and editor: a frame with only the dialog
-Function ScriptDialogFrame()
+Function ScriptDialogFrame:Void()
 	Getinput(0)
 	ScriptDialogDraw()
 	Endinput(1,1,0)
@@ -90,7 +90,7 @@ End Function
 
 
 ;### Draw the first dialog and take its answer
-Function ScriptDialogDraw()
+Function ScriptDialogDraw:Void()
 	Local dialog.ScriptDialog=First ScriptDialog
 	If dialog=Null Then Return
 
@@ -112,8 +112,8 @@ Function ScriptDialogDraw()
 	UIScreenBegin()
 	ClsColor 0,0,0
 	UICls
-	Local centerX=uiWidth/2
-	Local centerY=uiHeight/2
+	Local centerX:Int32=uiWidth/2
+	Local centerY:Int32=uiHeight/2
 	If dialog\image<>0 Then
 		If dialog\kind=SCRIPT_DIALOG_IMAGE Then
 			UIDrawImage dialog\image,centerX,centerY
@@ -163,9 +163,9 @@ End Function
 
 
 ;### Any key or mouse button released this frame (msgwin)
-Function ScriptDialogAnyInput()
+Function ScriptDialogAnyInput:Int32()
 	If inKey<>0 Then Return 1
-	Local i
+	Local i:Int32
 	For i=1 To 3
 		If inMrelease(i) Then Return 1
 	Next
@@ -174,7 +174,7 @@ End Function
 
 
 ;### The player answered: send the event and show the next dialog
-Function ScriptDialogAnswer(dialog.ScriptDialog,result$)
+Function ScriptDialogAnswer:Void(dialog.ScriptDialog,result$)
 	If Not setServer Then Flushinput()
 
 	If dialog\serverHandle<>0 Then
@@ -197,7 +197,7 @@ End Function
 
 
 ;### Forget one dialog and show the next
-Function ScriptDialogFree(dialog.ScriptDialog)
+Function ScriptDialogFree:Void(dialog.ScriptDialog)
 	If dialog\image<>0 Then UIFreeImage dialog\image
 	Delete dialog
 	If setServer Then Return
@@ -213,7 +213,7 @@ End Function
 
 ;### The event goes to the script that opened the dialog if it has it, else to every script (like the event command with "global")
 ;A script without the event can be a few commands of a button or a clickscreen text; those would run again, not the event.
-Function ScriptDialogSendEvent(dialog.ScriptDialog,result$)
+Function ScriptDialogSendEvent:Void(dialog.ScriptDialog,result$)
 	Local keys$=PreparseString$(dialog\ownerScript$)+Char(166)
 	If Instr(keys$,Char(166)+dialog\event$+Char(166))>0 Then
 		ParseTask(dialog\ownerClass,dialog\ownerID,dialog\event$,"Script Dialog",dialog\ownerScript$,result$)
@@ -235,7 +235,7 @@ End Function
 
 
 ;### Forget all dialogs (map change, back to the menu)
-Function ScriptDialogClear()
+Function ScriptDialogClear:Void()
 	Local dialog.ScriptDialog
 	For dialog=Each ScriptDialog
 		If dialog\image<>0 Then UIFreeImage dialog\image

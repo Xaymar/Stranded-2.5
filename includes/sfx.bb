@@ -10,7 +10,7 @@ Include "<audio.bb>"
 ;over and how strong the doppler shift is.
 Const SFX_METERS_PER_UNIT#=0.1
 ;The falloff curve of BlitzLLVM for 3D sounds: 0 is its own curve, 1 / (1 + rolloff * meters * 0.05).
-Const SFX_FALLOFF_CURVE=0
+Const SFX_FALLOFF_CURVE:Int32=0
 ;How fast 3D sounds fade between their near and far distance.
 Const SFX_ROLLOFF#=2.0
 Const SFX_DOPPLER#=1.0
@@ -24,16 +24,16 @@ Const SFX_RANGE_FAR#=1000.0
 Const SFX_AIR_ABSORPTION#=10.0
 ;Under water the world is muffled by a low-pass at this cutoff, faded in and out over SFX_WATER_FADE_MS.
 Const SFX_WATER_CUTOFF#=600.0
-Const SFX_WATER_FADE_MS=250
+Const SFX_WATER_FADE_MS:Int32=250
 Const SFX_DRY_CUTOFF#=20000.0
 
 
 ;### Create the Listener
 ;The listener hears 3D sounds with a smooth falloff curve, the real size of the world and air absorption. The sounds of the world
 ;play on their own bus, whose low-pass muffles them under water (SfxUnderwater); music, ambience and the interface stay clear.
-Function SFXCreateListener(parent)
+Function SFXCreateListener:Int32(parent:Int32)
 	SetFalloff SFX_FALLOFF_CURVE
-	Local handle=CreateListener(parent,SFX_ROLLOFF#,SFX_DOPPLER#,SFX_METERS_PER_UNIT#)
+	Local handle:Int32=CreateListener(parent,SFX_ROLLOFF#,SFX_DOPPLER#,SFX_METERS_PER_UNIT#)
 	ListenerAirAbsorption SFX_AIR_ABSORPTION#
 	sfxWorldBus=CreateAudioBus()
 	sfxWaterFilter=AddAudioEffect(sfxWorldBus,BB_EFFECT_LOWPASS)
@@ -44,7 +44,7 @@ End Function
 
 ;### Under Water
 ;Muffles the sounds of the world (1) or clears them again (0), with a short fade.
-Function SFXUnderwater(underwater)
+Function SFXUnderwater:Void(underwater:Int32)
 	If sfxWaterFilter=0 Then Return
 	If underwater Then
 		AudioEffectParam sfxWaterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_WATER_CUTOFF#,SFX_WATER_FADE_MS
@@ -56,8 +56,8 @@ End Function
 
 ;### Load 3D Sound
 ;Loads a 3D sound with the range that every 3D sound of the game has. Returns the sound, 0 when it failed to load.
-Function SFXLoad3D(path$)
-	Local sound=Load3DSound(path$)
+Function SFXLoad3D:Int32(path$)
+	Local sound:Int32=Load3DSound(path$)
 	If sound<>0 Then SoundRange sound,SFX_RANGE_NEAR#,SFX_RANGE_FAR#
 	SoundNameAdd(sound,path$)
 	Return sound
@@ -67,15 +67,15 @@ End Function
 ;### In Range
 ;Whether a sound that the game only plays near the player (fire, fountains) should start for this entity: past the far distance
 ;it would be silent.
-Function SFXInRange(entity)
+Function SFXInRange:Int32(entity:Int32)
 	Return EntityDistance(cam,entity)<SFX_RANGE_FAR#
 End Function
 
 
 ;### Emit with a Range
 ;Plays a 3D sound from an entity with its own far distance (loudspeaker infos), silent from there on. Returns the channel.
-Function SFXEmitRanged(sound,entity,far#,volume#=1.)
-	Local chan=SFXEmit(sound,entity,volume#)
+Function SFXEmitRanged:Int32(sound:Int32,entity:Int32,far#,volume#=1.)
+	Local chan:Int32=SFXEmit(sound,entity,volume#)
 	If chan<>0 And far#>0. Then
 		Local near#=SFX_RANGE_NEAR#
 		If near#>=far# Then near#=0.
@@ -87,7 +87,8 @@ End Function
 
 
 ;### Update SFX Stuff
-Function SFXUpdate()
+Function SFXUpdate:Void()
+	Local tSFX.TSFX
 
 	;Music
 	If mfxChan<>0 Then
@@ -173,7 +174,8 @@ End Function
 
 
 ;### Play
-Function SFXPlay(file$,vol#=1.,pan#=1.,pitch=0)
+Function SFXPlay:Int32(file$,vol#=1.,pan#=1.,pitch:Int32=0)
+	Local tSFX.TSFX
 	;con_add("play "+file$+" vol:"+vol+" pan:"+pan+" pitch:"+pitch)
 	tSFX.TSFX=New TSFX
 	tSFX\file=LoadSound("sfx\"+file$)
@@ -191,7 +193,7 @@ End Function
 
 
 ;### Music
-Function SFXMusic(file$,vol#=1.)
+Function SFXMusic:Int32(file$,vol#=1.)
 	If mfxFile<>0 Then FreeSound(mfxFile)
 	mfxFile=LoadSound("sfx\"+file$)
 	If mfxFile=0 Then
@@ -206,7 +208,8 @@ End Function
 
 
 ;### Stopsounds
-Function Stopsounds()
+Function Stopsounds:Void()
+	Local tSFX.TSFX
 	For tSFX.TSFX=Each TSFX
 		FreeSound tSFX\file
 		Delete tSFX
@@ -216,8 +219,8 @@ End Function
 
 ;### SFX
 ;Alternative Function: play (functions.bb, no volume control)
-Function SFX(sound,volume#=1.)
-	Local chan=PlaySound(sound)
+Function SFX:Int32(sound:Int32,volume#=1.)
+	Local chan:Int32=PlaySound(sound)
 	If chan<>0 Then
 		ChannelVolume chan,setFxvolume#*volume#
 	EndIf
@@ -225,8 +228,8 @@ Function SFX(sound,volume#=1.)
 End Function
 
 ;### SFX Emit
-Function SFXEmit(sound,emitter,volume#=1.)
-	Local chan=EmitSound(sound,emitter)
+Function SFXEmit:Int32(sound:Int32,emitter:Int32,volume#=1.)
+	Local chan:Int32=EmitSound(sound,emitter)
 	If chan<>0 Then
 		ChannelVolume chan,setFxvolume#*volume#
 		ChannelBus chan,sfxWorldBus

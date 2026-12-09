@@ -5,12 +5,12 @@
 ;############################################ Load Materials
 
 ;### Material Swim Array (0=no (sink),1=yes, 2=hover in water)
-Dim dMatSwim(MAT_C)
+Dim dMatSwim:Int32(MAT_C)
 dMatSwim(MAT_WOOD)=1
 dMatSwim(MAT_LEAF)=1
 
 ;### Material Fire Resistance Array
-Dim dMatNofire(MAT_C)
+Dim dMatNofire:Int32(MAT_C)
 dMatNofire(MAT_STONE)=1
 dMatNofire(MAT_DIRT)=1
 dMatNofire(MAT_DUST)=1
@@ -22,7 +22,7 @@ dMatNofire(MAT_GLASS)=1
 ;0 = Not Hard
 ;1 = Hard (muffling)
 ;2 = Really Hard (clinking)
-Dim dMatHard(MAT_C)
+Dim dMatHard:Int32(MAT_C)
 dMatHard(MAT_NONE)=1
 dMatHard(MAT_WOOD)=1
 dMatHard(MAT_STONE)=2
@@ -35,7 +35,7 @@ dMatHard(MAT_GLASS)=2
 
 
 ;### Get Material by Name
-Function GetMaterial(name$)
+Function GetMaterial:Int32(name$)
 	name$=Lower(name$)
 	Select name$
 		Case "none":Return MAT_NONE
@@ -56,7 +56,8 @@ End Function
 
 
 ;### Spawn Material FX
-Function MaterialFX(x#,y#,z#,material,sfx=1)
+Function MaterialFX:Void(x#,y#,z#,material:Int32,sfx:Int32=1)
+	Local i:Int32
 	Select material
 		;None
 		Case MAT_NONE
@@ -142,7 +143,7 @@ End Function
 
 
 ;### Material Step SFX
-Function MaterialStepsfx(material,player.TPlayer)
+Function MaterialStepsfx:Void(material:Int32,player.TPlayer)
 	;No Material Step FX in Sequences
 	If mMenu<>MENU_IF_MOVIE Then
 		Select material

@@ -7,16 +7,16 @@
 ;PLAYER_CMD_* held down and where the player looks), and every tick runs the command of every player
 ;(PlayerSimMove), so that the server moves every player the same way.
 
-Const PLAYER_CMD_FORWARD=1
-Const PLAYER_CMD_BACKWARD=2
-Const PLAYER_CMD_LEFT=4
-Const PLAYER_CMD_RIGHT=8
-Const PLAYER_CMD_JUMP=16
+Const PLAYER_CMD_FORWARD:Int32=1
+Const PLAYER_CMD_BACKWARD:Int32=2
+Const PLAYER_CMD_LEFT:Int32=4
+Const PLAYER_CMD_RIGHT:Int32=8
+Const PLAYER_CMD_JUMP:Int32=16
 
 
 ;### Movement keys of the local input as PLAYER_CMD_* bits
-Function PlayerInputMoveKeys()
-	Local keys=0
+Function PlayerInputMoveKeys:Int32()
+	Local keys:Int32=0
 	If inKeydown(KEY_FORWARD) Then keys=keys Or PLAYER_CMD_FORWARD
 	If inKeydown(KEY_BACKWARD) Then keys=keys Or PLAYER_CMD_BACKWARD
 	If inKeydown(KEY_LEFT) Then keys=keys Or PLAYER_CMD_LEFT
@@ -28,7 +28,7 @@ End Function
 
 
 ;### Where the local player looks, from the camera
-Function PlayerInputLook(player.TPlayer)
+Function PlayerInputLook:Void(player.TPlayer)
 	player\cmdLook=1
 	player\cmdPitch#=EntityPitch(cam)
 	player\cmdYaw#=EntityYaw(cam)
@@ -37,11 +37,11 @@ End Function
 
 ;### Run the movement command of player for one tick: hunger, thirst and exhaustion damage, looking, walking,
 ;swimming, diving and jumping. Driving runs from the same command in PlayerSimDrive (player_drive.bb).
-Function PlayerSimMove(player.TPlayer)
+Function PlayerSimMove:Void(player.TPlayer)
 	tcUnit.TUnit=player\unit
 	If Handle(tcUnit)=0 Then Return
-	Local h=tcUnit\h
-	Local speed#,mLr,mFb,moved,divey#,i
+	Local h:Int32=tcUnit\h
+	Local speed#,mLr:Int32,mFb:Int32,moved:Int32,divey#,i:Int32
 	Local tState.TState
 	
 	;Hurt

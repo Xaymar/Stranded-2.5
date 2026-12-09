@@ -5,7 +5,7 @@
 ;############################################ AI
 
 ;### Get Behaviour (int) out of Behaviour-String
-Function AIGetbehaviour(behaviour$)
+Function AIGetbehaviour:Int32(behaviour$)
 	Select Lower(behaviour$)
 		Case "","player" Return 0
 		
@@ -54,7 +54,7 @@ End Function
 
 
 ;### AI Agressive
-Function AIAgressive(behaviour)
+Function AIAgressive:Int32(behaviour:Int32)
 	Select behaviour
 		Case 2 Return 1
 		Case 3 Return 1
@@ -68,7 +68,8 @@ End Function
 
 
 ;### Initialize AI Stuff (called in load_map function)
-Function AIIni(setupcenter=1)
+Function AIIni:Void(setupcenter:Int32=1)
+	Local x:Int32
 	;Setup AI Center
 	If setupcenter=1 Then
 		PositionEntity tcUnit\aiCh,tcUnit\aiCx#,0,tcUnit\aiCz#
@@ -122,7 +123,7 @@ End Function
 
 
 ;### AI Animate
-Function AIAni(typ)
+Function AIAni:Void(typ:Int32)
 	Select typ
 		;Idle 1
 		Case ANI_IDLE1
@@ -172,7 +173,8 @@ End Function
 
 
 ;### Set AI Mode
-Function AIMode(mode,duration=0,setani=1)
+Function AIMode:Void(mode:Int32,duration:Int32=0,setani:Int32=1)
+	Local x:Int32, idleanis:Int32
 	If duration=0 Then
 		duration=Rand(1500,3500)
 	EndIf
@@ -194,7 +196,7 @@ Function AIMode(mode,duration=0,setani=1)
 		Select mode
 			;Idle
 			Case AI_IDLE
-				Local playidle=0
+				Local playidle:Int32=0
 				x=Rand(1,3)
 				Select x
 					Case 1
@@ -259,7 +261,8 @@ End Function
 
 
 ;### Move
-Function AIMove(speed#,diroff#,landcheck=0)
+Function AIMove:Int32(speed#,diroff#,landcheck:Int32=0)
+	Local tState.TState, h:Int32
 	;Speed Mod.
 	If tcUnit\states=1 Then
 		For tState.TState=Each TState
@@ -310,7 +313,8 @@ End Function
 
 
 ;### AI Check Stuff
-Function AICheck(attitude=0,landcheck=1,centercheck=1)
+Function AICheck:Void(attitude:Int32=0,landcheck:Int32=1,centercheck:Int32=1)
+	Local tUnit.TUnit, tame:Int32, doit:Int32, tempunit.TUnit
 	;Don't change mode during attacking-animation!
 	If tcUnit\aiMode<>AI_ATTACK Then
 		;Player this Unit turns to (players.bb)
@@ -489,7 +493,7 @@ End Function
 
 
 ;### AI Return to Center
-Function AIReturn(water=0,turndelay#=30.)
+Function AIReturn:Void(water:Int32=0,turndelay#=30.)
 	;Turn to Center
 	RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)+(DeltaYaw(tcUnit\h,tcUnit\aiCh)/(turndelay#*f#)),0
 	;Move towards Center
@@ -506,7 +510,7 @@ End Function
 
 
 ;### AI Hunt Player
-Function AIHunt(water=0)
+Function AIHunt:Void(water:Int32=0)
 	;Player this Unit hunts (players.bb)
 	Local target.TPlayer=AITarget(tcUnit)
 	If target=Null Then
@@ -537,9 +541,9 @@ End Function
 
 
 ;### AI Move to Target
-Function AIMovetarget(water=0)
+Function AIMovetarget:Void(water:Int32=0)
 	;Get Target Handle
-	Local target=ParentH(tcUnit\aiTargetClass,tcUnit\aiTargetID)
+	Local target:Int32=ParentH(tcUnit\aiTargetClass,tcUnit\aiTargetID)
 	If target=0 Then
 		tcUnit\aiTimer=0
 	Else
@@ -568,9 +572,10 @@ End Function
 
 
 ;### AI Get Food
-Function AIGetfood(water=0)
+Function AIGetfood:Int32(water:Int32=0)
+	Local tItem.TItem
 	;Get Target Handle
-	Local target=ParentH(tcUnit\aiTargetClass,tcUnit\aiTargetID)
+	Local target:Int32=ParentH(tcUnit\aiTargetClass,tcUnit\aiTargetID)
 	If target=0 Then
 		;Cancel if target is not found
 		tcUnit\aiTimer=0
@@ -661,9 +666,9 @@ End Function
 
 
 ;### AI Flee
-Function AIFlee(water=0)
+Function AIFlee:Void(water:Int32=0)
 	;Get Target Handle
-	Local target=ParentH(tcUnit\aiTargetClass,tcUnit\aiTargetID)
+	Local target:Int32=ParentH(tcUnit\aiTargetClass,tcUnit\aiTargetID)
 	If target=0 Then
 		tcUnit\aiTimer=0
 	Else
@@ -676,7 +681,7 @@ Function AIFlee(water=0)
 		EndIf
 		
 		;Flee Pivot
-		Local fp=CreatePivot()
+		Local fp:Int32=CreatePivot()
 		PositionEntity fp,EntityX(target),EntityY(target),EntityZ(target)
 		RotateEntity fp,0,EntityYaw(tcUnit\h)+(DeltaYaw(tcUnit\h,target))+180,0
 		MoveEntity fp,0,0,300.
@@ -717,7 +722,7 @@ End Function
 
 
 ;### AI Attack
-Function AIAttack(turndelay#=30.)
+Function AIAttack:Void(turndelay#=30.)
 	;Turn to Target
 	Local target.TPlayer=AITarget(tcUnit)
 	If target<>Null Then
@@ -738,7 +743,8 @@ End Function
 
 
 ;### AI Water Test (only swim on if water is deeper in this direction)
-Function AIWatertest()
+Function AIWatertest:Int32()
+	Local ty:Float32
 	ty#=ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))
 	MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 	If ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))>ty# Then
@@ -751,12 +757,13 @@ End Function
 
 
 ;### AI Shoot
-Function AIShoot(victim.TPlayer)
+Function AIShoot:Int32(victim.TPlayer)
+	Local t:Int32, i:Int32, lineh:Int32, eTer:Int32
 	;Target
 	t=CreatePivot()
 	PositionEntity t,EntityX(victim\unit\h),EntityY(victim\unit\h),EntityZ(victim\unit\h)
 	;Start
-	Local h=CreatePivot()
+	Local h:Int32=CreatePivot()
 	PositionEntity h,EntityX(tcUnit\h),EntityY(tcUnit\h)+dUnitEyes#(tcUnit\typ),EntityZ(tcUnit\h)
 	PointEntity h,t
 	FreeEntity t
@@ -782,8 +789,8 @@ Function AIShoot(victim.TPlayer)
 	
 	;Water
 	If (EntityY(h)<0)Or(inPy#<0) Then
-		Local water=0
-		Local target=CreatePivot()
+		Local water:Int32=0
+		Local target:Int32=CreatePivot()
 		Local sx#,sy#,sz#
 		sx#=EntityX(h)
 		sy#=EntityY(h)
@@ -863,13 +870,13 @@ End Function
 
 
 ;### Obstacle Check
-Function AIObstacle()
+Function AIObstacle:Int32()
 	;if_msg(EntityCollided(TCunit\h,Cworld_col))
 	If EntityCollided(tcUnit\h,WORLD_COL) Then Return 1
-	Local c=CountCollisions(tcUnit\h)
+	Local c:Int32=CountCollisions(tcUnit\h)
 	If c>0 Then
 		Return 1
-		Local i
+		Local i:Int32
 		Local y#=EntityY(tcUnit\h)-(dUnitColyr#(tcUnit\h)/2.)
 		For i=1 To c
 			If CollisionY(tcUnit\h,i)>y# Then Return 1
@@ -880,7 +887,7 @@ End Function
 
 
 ;### Turn Away
-Function AITurn()
+Function AITurn:Void()
 	If Rand(1,2)=1 Then
 		AIMode(AI_MOVEL)
 	Else
@@ -890,7 +897,8 @@ End Function
 
 
 ;### Scan Environment for Free Direction
-Function AIScanenv()
+Function AIScanenv:Void()
+	Local p:Int32, angle:Int32
 	p=CreatePivot()
 	HideEntity tcUnit\h
 	TerrainMeshPickMode(terrainMesh,0)
@@ -915,7 +923,9 @@ End Function
 
 
 ;### Update Units
-Function UpdateUnit()
+Function UpdateUnit:Void()
+	Local behaviour:Int32, mode:Int32, x:Int32, hdist:Int32, dist:Int32, tItem.TItem, tObject.TObject, pitch:Int32
+	Local tUnit.TUnit, par:Int32, tot:Int32, perc:Float32, tery:Float32, col:Int32, freecon:Int32, rtery:Float32
 	Local aiPrey.TPlayer		;Player an AI include (ai\*.bb) turns to
 	Local stepPlayer.TPlayer	;Player whose unit landed
 	behaviour=dUnitBehaviour(tcUnit\typ)
@@ -1395,7 +1405,7 @@ End Function
 
 
 ;Play Movesound
-Function AIMovesound(mode=1)
+Function AIMovesound:Void(mode:Int32=1)
 	If tcUnit<>Null Then
 		If mode=1 Then
 			;Play
@@ -1421,7 +1431,7 @@ End Function
 
 
 ;Set AI Center tu crrent Position of Unit
-Function AICenter()
+Function AICenter:Void()
 	tcUnit\aiCx#=EntityX(tcUnit\h)
 	tcUnit\aiCz#=EntityZ(tcUnit\h)
 	PositionEntity tcUnit\aiCh,tcUnit\aiCx#,0,tcUnit\aiCz#
@@ -1429,7 +1439,7 @@ End Function
 
 
 ;Do Script Animation
-Function AIDosani()
+Function AIDosani:Void()
 	tcUnit\aiTimer=0
 	If Animating(tcUnit\mh) Then
 		tcUnit\aiTimer=gt+10000
@@ -1438,7 +1448,7 @@ End Function
 
 
 ;Return AI Mode
-Function AIModetxt$(mode)
+Function AIModetxt$(mode:Int32)
 	Select mode
 		Case AI_IDLE Return AI_IDLE+": idle"
 		Case AI_MOVE Return AI_MOVE+": move"

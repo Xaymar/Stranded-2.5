@@ -6,8 +6,9 @@
 ;Stuff that comes out of weapons/enemies ;)
 
 ;### Projectile add
-Function ProAdd(spawner,typ,pitch#,yaw#)
-	Local unitspawn=0
+Function ProAdd:Int32(spawner:Int32,typ:Int32,pitch#,yaw#)
+	Local tPro.TPro, b:String
+	Local unitspawn:Int32=0
 	;Con Spawner
 	If ConUnit(spawner) Then
 		unitspawn=1
@@ -24,7 +25,7 @@ Function ProAdd(spawner,typ,pitch#,yaw#)
 	tPro.TPro=New TPro
 	tPro\spawner=spawner
 	tPro\typ=typ
-	Local h=CopyEntity(dItemModelh(typ),sceneRoot)
+	Local h:Int32=CopyEntity(dItemModelh(typ),sceneRoot)
 	tPro\mh=h
 	tPro\age=gt
 	tPro\wc=0
@@ -43,7 +44,7 @@ Function ProAdd(spawner,typ,pitch#,yaw#)
 		RotateEntity h,pitch#,yaw#,Rnd(0,360)
 		If PlayerByUnit(tcUnit\id)<>Null Then
 			;Spawn Player Shots at its eyes (due to y pos bug while riding)
-			Local eye=PlayerEyeOf(tcUnit\id)
+			Local eye:Int32=PlayerEyeOf(tcUnit\id)
 			PositionEntity h,EntityX(eye),EntityY(eye),EntityZ(eye)
 		Else
 			;Spawn Shots at Unit
@@ -147,7 +148,7 @@ End Function
 
 
 
-Function ProIni()
+Function ProIni:Void()
 	If tcPro\weapon>0 Then tcPro\speed#=dItemSpeed#(tcPro\weapon)
 	tcPro\spitch#=EntityPitch(tcPro\h)
 	tcPro\sx#=Sin(tcPro\spitch#)*tcPro\speed#
@@ -156,7 +157,8 @@ End Function
 
 
 ;### Projectile Style
-Function ProAddStyle(tPro.TPro,offset)
+Function ProAddStyle:Void(tPro.TPro,offset:Int32)
+	Local txt:String
 	txt$=Mid(dItemBehaviour$(tPro\typ),offset+1,-1)
 	If txt$="" Then Return
 	If Left(txt$,1)=":" Then
@@ -193,7 +195,9 @@ End Function
 
 
 ;### Projectile Update
-Function ProUpdate()
+Function ProUpdate:Void()
+	Local tPro.TPro, cc:Int32, turn:Int32, opitch:Float32, i:Int32, ft:Int32, b:String, noimpactdamage:Int32, h:Int32
+	Local tmpdmg:Float32, tUnit.TUnit
 	For tPro.TPro=Each TPro
 		
 		;Count Collisions
@@ -628,7 +632,7 @@ End Function
 
 
 ;### Projectile add Position
-Function ProAddScript(typ,x#,y#,z#,pitch#,yaw#,offset,weapon=0,speed#=1,damage#=1,drag#=1)
+Function ProAddScript:Int32(typ:Int32,x#,y#,z#,pitch#,yaw#,offset:Int32,weapon:Int32=0,speed#=1,damage#=1,drag#=1)
 	If ProAdd(0,typ,0,0) Then
 		
 		;Disable Collisions

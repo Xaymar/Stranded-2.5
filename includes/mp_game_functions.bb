@@ -6,8 +6,9 @@
 
 
 ;### Check Name and Return Valid Name
-Function MPCheckname$(name$,checkexistence=1)
-	Local s,i
+Function MPCheckname$(name$,checkexistence:Int32=1)
+	Local tUnit.TUnit
+	Local s:Int32,i:Int32
 	name$=Trim(name$)
 	If Len(name$)>15 Then
 		name$=Left(name$,15)
@@ -34,7 +35,7 @@ Function MPCheckname$(name$,checkexistence=1)
 	If name$="" Then name$="Mr. Stranded"
 	;Exists?
 	If checkexistence=1 Then
-		Local free=1
+		Local free:Int32=1
 		For tUnit.TUnit=Each TUnit
 			If tUnit\id<100 Then
 				If tUnit\playerName$=name$ Then
@@ -46,7 +47,7 @@ Function MPCheckname$(name$,checkexistence=1)
 		;Change
 		If free=0 Then
 			i=2
-			Local set=0
+			Local set:Int32=0
 			While set=0
 				free=1
 				For tUnit.TUnit=Each TUnit
@@ -72,7 +73,8 @@ End Function
 
 
 ;### Get a unused Player ID (1-100)
-Function MPGetplayerid()
+Function MPGetplayerid:Int32()
+	Local i:Int32, free:Int32, tUnit.TUnit
 	For i=1 To 100
 		free=1
 		For tUnit.TUnit=Each TUnit
@@ -85,7 +87,8 @@ End Function
 
 
 ;### Get Player
-Function MPGetplayer(ip,port)
+Function MPGetplayer:Int32(ip:Int32,port:Int32)
+	Local tUnit.TUnit
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id<100 Then
 			If tUnit\playerIP=ip Then
@@ -101,7 +104,8 @@ End Function
 
 
 ;### Handle Joinrequest
-Function MPServerJoinrequest(ip,port,name$,pw$)
+Function MPServerJoinrequest:Void(ip:Int32,port:Int32,name$,pw$)
+	Local players:Int32, tUnit.TUnit, found:Int32, freeid:Int32, free:Int32
 	;Name
 	name$=MPCheckname$(name$,1)
 	;Check Password
@@ -162,7 +166,8 @@ End Function
 
 
 ;### Client Check Map
-Function MPClientCheckmap(map$,serverMapID$)
+Function MPClientCheckmap:Void(map$,serverMapID$)
+	Local ownid:String
 	ownid$=LoadMapID("maps\"+map$+".s2")
 	If ownid$="0" Then
 		;Request!
@@ -184,7 +189,8 @@ End Function
 
 
 ;### Send Player Data
-Function MPServerSendplayerdata(ip,port)
+Function MPServerSendplayerdata:Void(ip:Int32,port:Int32)
+	Local id:Int32, tUnit.TUnit
 	;Get Player
 	id=MPGetplayer(ip,port)
 	If id<>0 Then
@@ -233,17 +239,17 @@ End Function
 
 
 ;### Get Player Data
-Function MPGetplayerdata(mode)
+Function MPGetplayerdata:Void(mode:Int32)
 	Local name$=UDPRTiny()
-	Local id=UDPRByte()
+	Local id:Int32=UDPRByte()
 	Local x#=UDPRFloat()
 	Local y#=UDPRFloat()
 	Local z#=UDPRFloat()
 	Local yaw#=UDPRFloat()
-	Local score=UDPRShort()
-	Local deads=UDPRShort()
-	Local dead=UDPRByte()
-	Local ping=UDPRShort()
+	Local score:Int32=UDPRShort()
+	Local deads:Int32=UDPRShort()
+	Local dead:Int32=UDPRByte()
+	Local ping:Int32=UDPRShort()
 	ConAdd("get player data "+name$+" #"+id)
 	;Create
 	If ConUnit(id)=0 Then
@@ -263,7 +269,8 @@ End Function
 
 
 ;### Scoreboard
-Function MPScoreboard()
+Function MPScoreboard:Void()
+	Local y:Int32, tUnit.TUnit, col:Int32
 	UIWindowBegin()		;In window coordinates (ui_layout.bb)
 	;Window
 	UIDrawImage gfxWin,215,0

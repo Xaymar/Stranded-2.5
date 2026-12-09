@@ -17,26 +17,26 @@
 ;(WeatherCoverUnitsPickable, e_environment.bb).
 
 Const WEATHER_COVER_CELL# = 1.5				;Width of a cell
-Const WEATHER_COVER_SIZE = 64				;Cells each way (a power of two: cells are found with And); covers 96 units
-Const WEATHER_COVER_MASK = 63				;WEATHER_COVER_SIZE - 1
-Const WEATHER_COVER_BYTES = 24				;Per cell: world cell x, z (Int), height, normal x, y, z (Float)
-Const WEATHER_COVER_UNKNOWN = $7FFFFFFF		;World cell x of a cell that holds nothing yet
-Const WEATHER_COVER_PICKS = 48				;Cells picked per frame at most for drops that ask
-Const WEATHER_COVER_REFRESH = 8				;Known cells picked again per frame
+Const WEATHER_COVER_SIZE:Int32 = 64				;Cells each way (a power of two: cells are found with And); covers 96 units
+Const WEATHER_COVER_MASK:Int32 = 63				;WEATHER_COVER_SIZE - 1
+Const WEATHER_COVER_BYTES:Int32 = 24				;Per cell: world cell x, z (Int), height, normal x, y, z (Float)
+Const WEATHER_COVER_UNKNOWN:Int32 = $7FFFFFFF		;World cell x of a cell that holds nothing yet
+Const WEATHER_COVER_PICKS:Int32 = 48				;Cells picked per frame at most for drops that ask
+Const WEATHER_COVER_REFRESH:Int32 = 8				;Known cells picked again per frame
 Const WEATHER_COVER_PICK_HEIGHT# = 1000.	;Picks start this far over the camera (over cliffs, arches and high roofs)
 Const WEATHER_COVER_PICK_DEPTH# = 1400.	;and reach this far down (400 under the camera)
 Const WEATHER_COVER_SEA# = 1.				;Height of the sea surface: a pick that finds nothing above it lands on the water
 
 Type WeatherCover
-	Field cells								;Bank, WEATHER_COVER_SIZE * WEATHER_COVER_SIZE cells of WEATHER_COVER_BYTES
-	Field picks								;Picks left this frame for drops that ask
+	Field cells:Int32								;Bank, WEATHER_COVER_SIZE * WEATHER_COVER_SIZE cells of WEATHER_COVER_BYTES
+	Field picks:Int32								;Picks left this frame for drops that ask
 	Field pickY#							;Height picks start at this frame
-	Field refreshSlot						;Next cell to pick again
-	Field unitsHidden						;1 while units can't be picked (from the first pick of a frame to its end)
+	Field refreshSlot:Int32						;Next cell to pick again
+	Field unitsHidden:Int32						;1 while units can't be picked (from the first pick of a frame to its end)
 	;What the last WeatherCoverFind found
 	Field y#, nx#, ny#, nz#
-	Field known								;1 if the cell is known
-	Field water								;1 if it is the sea
+	Field known:Int32								;1 if the cell is known
+	Field water:Int32								;1 if it is the sea
 End Type
 
 
@@ -50,9 +50,9 @@ End Function
 
 
 ;### Forget all cells (a new map)
-Function WeatherCoverReset(c.WeatherCover)
+Function WeatherCoverReset:Void(c.WeatherCover)
 	If c = Null Then Return
-	Local slot
+	Local slot:Int32
 	For slot = 0 To WEATHER_COVER_SIZE * WEATHER_COVER_SIZE - 1
 		PokeInt c\cells, slot * WEATHER_COVER_BYTES, WEATHER_COVER_UNKNOWN
 	Next
@@ -60,15 +60,15 @@ End Function
 
 
 ;### Start a frame: picks start WEATHER_COVER_PICK_HEIGHT over the camera (camY)
-Function WeatherCoverBegin(c.WeatherCover, camY#)
+Function WeatherCoverBegin:Void(c.WeatherCover, camY#)
 	c\picks = WEATHER_COVER_PICKS
 	c\pickY = camY + WEATHER_COVER_PICK_HEIGHT
 End Function
 
 
 ;### End a frame: pick a few known cells again, so changes of the world show
-Function WeatherCoverEnd(c.WeatherCover)
-	Local n, offset, cellX, cellZ
+Function WeatherCoverEnd:Void(c.WeatherCover)
+	Local n:Int32, offset:Int32, cellX:Int32, cellZ:Int32
 	For n = 1 To WEATHER_COVER_REFRESH
 		offset = c\refreshSlot * WEATHER_COVER_BYTES
 		cellX = PeekInt(c\cells, offset)
@@ -87,9 +87,9 @@ End Function
 
 ;### Where a drop lands at x, z: sets c\y, c\nx/ny/nz, c\known and c\water. A cell that isn't known yet is picked now if
 ;picks are left this frame; otherwise c\known is 0 and c\y the sea.
-Function WeatherCoverFind(c.WeatherCover, x#, z#)
-	Local cellX = Int(Floor(x / WEATHER_COVER_CELL)), cellZ = Int(Floor(z / WEATHER_COVER_CELL))
-	Local offset = ((cellX And WEATHER_COVER_MASK) + (cellZ And WEATHER_COVER_MASK) * WEATHER_COVER_SIZE) * WEATHER_COVER_BYTES
+Function WeatherCoverFind:Void(c.WeatherCover, x#, z#)
+	Local cellX:Int32 = Int(Floor(x / WEATHER_COVER_CELL)), cellZ:Int32 = Int(Floor(z / WEATHER_COVER_CELL))
+	Local offset:Int32 = ((cellX And WEATHER_COVER_MASK) + (cellZ And WEATHER_COVER_MASK) * WEATHER_COVER_SIZE) * WEATHER_COVER_BYTES
 	If PeekInt(c\cells, offset) <> cellX Or PeekInt(c\cells, offset + 4) <> cellZ Then
 		If c\picks <= 0 Then
 			c\known = 0
@@ -111,7 +111,7 @@ End Function
 
 
 ;### Pick one cell straight down through its middle
-Function WeatherCoverPick(c.WeatherCover, offset, cellX, cellZ)
+Function WeatherCoverPick:Void(c.WeatherCover, offset:Int32, cellX:Int32, cellZ:Int32)
 	Local x# = (cellX + 0.5) * WEATHER_COVER_CELL, z# = (cellZ + 0.5) * WEATHER_COVER_CELL
 	Local y# = WEATHER_COVER_SEA, nx# = 0., ny# = 1., nz# = 0.
 	If c\unitsHidden = 0 Then

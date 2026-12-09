@@ -12,7 +12,7 @@
 ;extension is taken instead. A path whose file is there, or that has no other file, is returned as it is.
 Function ImagePath$(path$)
 	If FileType(path$)=1 Then Return path$
-	Local dot=0,i,c$
+	Local dot:Int32=0,i:Int32,c$
 	For i=Len(path$) To 1 Step -1
 		c$=Mid(path$,i,1)
 		If c$="." Then dot=i:Exit
@@ -21,7 +21,7 @@ Function ImagePath$(path$)
 	If dot=0 Then Return path$
 	Local stem$=Left(path$,dot)
 	Local exts$="webp png jxl jpg jpeg bmp tga "
-	Local p=1,q
+	Local p:Int32=1,q:Int32
 	Repeat
 		q=Instr(exts$," ",p)
 		If q=0 Then Exit
@@ -32,54 +32,55 @@ Function ImagePath$(path$)
 End Function
 
 ;### Load Image
-Function LoadImageChecked(path$,masked=1)
+Function LoadImageChecked:Int32(path$,masked:Int32=1)
 	path$=ImagePath$(path$)
 	If setDebug Then ConAdd("Loading Image: "+path$)
-	Local image=LoadImage(path$)
+	Local image:Int32=LoadImage(path$)
 	If image=0 Then RuntimeError("Unable to load Image "+path$)
 	If masked Then UIMaskImage image,255,0,255
 	Return image
 End Function
 
 ;### Load Anim Image
-Function LoadAnimImageChecked(path$,w,h,f,masked=1)
+Function LoadAnimImageChecked:Int32(path$,w:Int32,h:Int32,f:Int32,masked:Int32=1)
 	path$=ImagePath$(path$)
 	If setDebug Then ConAdd("Loading animated Image: "+path$)
-	Local image=LoadAnimImage(path$,w,h,0,f)
+	Local image:Int32=LoadAnimImage(path$,w,h,0,f)
 	If image=0 Then RuntimeError("Unable to load Image "+path$)
 	If masked Then UIMaskImage image,255,0,255
 	Return image
 End Function
 
 ;### Load Texture
-Function LoadTextureChecked(path$,mode=1)
+Function LoadTextureChecked:Int32(path$,mode:Int32=1)
 	path$=ImagePath$(path$)
 	If setDebug Then ConAdd("Loading Texture: "+path$)
-	Local image=LoadTexture(path$,mode)
+	Local image:Int32=LoadTexture(path$,mode)
 	If image=0 Then RuntimeError("Unable to load Texture "+path$)
 	Return image
 End Function
 
 ;### Load Mesh
-Function LoadMeshChecked(path$)
+Function LoadMeshChecked:Int32(path$)
 	If setDebug Then ConAdd("Loading Mesh: "+path$)
-	Local mesh
+	Local mesh:Int32
 	mesh=LoadFoliageMesh(path$,False)	;Leaves and grass masked and solid (foliage.bb)
 	If mesh=0 Then RuntimeError("Unable to load Model "+path$)
 	Return mesh
 End Function
 
 ;### Load Animmesh
-Function LoadAnimMeshChecked(path$)
+Function LoadAnimMeshChecked:Int32(path$)
 	If setDebug Then ConAdd("Loading animated Mesh: "+path$)
-	Local mesh
+	Local mesh:Int32
 	mesh=LoadFoliageMesh(path$,True)	;Leaves and grass masked and solid (foliage.bb)
 	If mesh=0 Then RuntimeError("Unable to load (animated) Model "+path$)
 	Return mesh
 End Function
 
 ;### Load Mesh Primitives
-Function MeshPrimitives(path$)
+Function MeshPrimitives:Int32(path$)
+	Local p:Int32, typ:String
 	p=Instr(path$,":")
 	DebugLog Right(Left(path$,p-1),9)
 	If Right(Left(path$,p-1),9)="primitive" Then
@@ -99,17 +100,17 @@ End Function
 
 ;############################################ PROGRESS
 
-Global loadObjectsC
-Global loadUnitsC
-Global loadItemsC
+Global loadObjectsC:Int32
+Global loadUnitsC:Int32
+Global loadItemsC:Int32
 
-Function LoadProgressGet()
+Function LoadProgressGet:Void()
 	loadObjectsC=255
 	loadUnitsC=255
 	loadItemsC=255
 	Local file$=UserFile$(userFolders\cache$+"load.cache","sys\load.cache")
 	If FileType(file$)=1 Then
-		Local stream=ReadFile(file$)
+		Local stream:Int32=ReadFile(file$)
 		If stream<>0 Then
 			loadObjectsC=ReadShort(stream)
 			loadUnitsC=ReadShort(stream)
@@ -119,8 +120,8 @@ Function LoadProgressGet()
 	EndIf
 End Function
 
-Function LoadProgressSet()
-	Local stream=WriteFile(userFolders\cache$+"load.cache")
+Function LoadProgressSet:Void()
+	Local stream:Int32=WriteFile(userFolders\cache$+"load.cache")
 	If stream<>0 Then
 		WriteShort stream,objectCount
 		WriteShort stream,unitCount
