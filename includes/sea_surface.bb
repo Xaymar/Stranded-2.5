@@ -27,10 +27,10 @@
 ;between two levels. The normals fade with the shape, so the shading always matches
 ;the waves that are drawn.
 
-Const SEA_SURFACE_LEVELS = 6				;Levels: the last one reaches 2^(levels-1) * LEVEL_CELLS * FINEST / 2 from the camera
+Const SEA_SURFACE_LEVELS = 7				;Levels: the last one reaches 2^(levels-1) * LEVEL_CELLS * FINEST / 2 from the camera
 Const SEA_SURFACE_LEVEL_CELLS = 96			;Cells per side of a level (4 blocks)
 Const SEA_SURFACE_BLOCK_CELLS = 24			;Cells per side of a block (even)
-Const SEA_SURFACE_FINEST# = 2.0				;Width of a cell of level 0 (units)
+Const SEA_SURFACE_FINEST# = 1.0				;Width of a cell of level 0 (units)
 Const SEA_SURFACE_DISTANCE_CELLS# = 23.		;A level lies at least this many of its cells from the camera (the level before covers
 										;24 of them around a point at most one cell away), so cells there are at most distance / 23
 Const SEA_SURFACE_LOD_FULL# = 0.25			;A band has its full height up to vertices this far apart, in parts of its length...
