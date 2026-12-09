@@ -33,6 +33,10 @@ Type TTerrainField
 	Field chunksPerSide:Int32
 	Field dirty:Int32								;Bank of one Byte per chunk (index z*chunksPerSide+x): 1 when it changed
 	Field dirtyCount:Int32						;Chunks marked in dirty
+
+	;Points changed since TerrainFieldTakeChanges last asked (for the copy of the heights on the GPU, grass.bb):
+	;changedX1 < changedX0 when none
+	Field changedX0:Int32,changedZ0:Int32,changedX1:Int32,changedZ1:Int32
 End Type
 
 ;############################################ Setup
@@ -70,6 +74,7 @@ Function TerrainFieldFill:Void(f.TTerrainField,h#)
 		PokeFloat(f\heights,i*4,h#)
 	Next
 	TerrainFieldMarkAll(f)
+	TerrainFieldChanged(f,0,0,f\cells,f\cells)
 End Function
 
 ;a / b rounded down (b > 0)
@@ -95,6 +100,7 @@ Function TerrainFieldSet:Void(f.TTerrainField,x:Int32,z:Int32,h#)
 	If h#<0. Then h#=0.
 	If h#>1. Then h#=1.
 	PokeFloat(f\heights,(z*f\points+x)*4,h#)
+	TerrainFieldChanged(f,x,z,x,z)
 	;The point is a corner of the cells x-1..x; the normals of the points x-1 and x+1 lean on it too, and they are
 	;corners of the cells x-2..x+1
 	TerrainFieldMarkCells(f,x-2,z-2,x+1,z+1)
@@ -153,6 +159,28 @@ End Function
 
 Function TerrainFieldCellZ:Int32(f.TTerrainField,z#)
 	Return Floor((z#-f\originZ#)/Float(WORLD_SIZE)+0.5)
+End Function
+
+;############################################ Changed points
+
+;Adds the points x0..x1, z0..z1 to the points changed since TerrainFieldTakeChanges
+Function TerrainFieldChanged:Void(f.TTerrainField,x0:Int32,z0:Int32,x1:Int32,z1:Int32)
+	If f\changedX1<f\changedX0 Then
+		f\changedX0=x0 : f\changedZ0=z0 : f\changedX1=x1 : f\changedZ1=z1
+		Return
+	EndIf
+	If x0<f\changedX0 Then f\changedX0=x0
+	If z0<f\changedZ0 Then f\changedZ0=z0
+	If x1>f\changedX1 Then f\changedX1=x1
+	If z1>f\changedZ1 Then f\changedZ1=z1
+End Function
+
+;1 when points changed since the last call, with their box in the Out parameters; forgets them
+Function TerrainFieldTakeChanges:Int32(f.TTerrainField,Out x0:Int32,Out z0:Int32,Out x1:Int32,Out z1:Int32)
+	x0=f\changedX0 : z0=f\changedZ0 : x1=f\changedX1 : z1=f\changedZ1
+	If x1<x0 Then Return 0
+	f\changedX0=1 : f\changedX1=0
+	Return 1
 End Function
 
 ;############################################ Chunks
