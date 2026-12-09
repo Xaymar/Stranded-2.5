@@ -51,7 +51,7 @@ Type TUnitDef
 	Field script$								;Script Stuff?
 	Field scriptKey$							;Script Key
 	Field scriptOverride$						;Script Override
-	Field align:Int32							;Unit Alignment (Set by behaviour)
+	Field align:Int32							;Unit Alignment (Set by behaviour): 0 normal, 1 water surface
 	Field vehicle$								;Vehicle Stuff
 	Field autofadeCache:Int32					;Autofade Cache
 	Field descr$								;Description
