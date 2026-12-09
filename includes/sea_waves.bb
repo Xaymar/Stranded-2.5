@@ -55,6 +55,8 @@ Const SEA_WAVE_SHARP_CALM# = 0.35			;How sharp the crests are (sum of Q * k * A,
 Const SEA_WAVE_SHARP_STORM# = 1.6			;...and in the strongest wind
 Const SEA_WAVE_LEAN_CALM# = 0.				;How far the crests lean forward (sum of L * k * A) without wind...
 Const SEA_WAVE_LEAN_STORM# = 0.6			;...and in the strongest wind
+Const SEA_WAVE_SPREAD_CALM# = 2.			;How much the directions of a band spread around the wind (power of the cosine; low is wide)
+Const SEA_WAVE_SPREAD_STORM# = 12.			;...in the strongest wind one direction per band carries almost all of it
 
 Const SEA_WAVE_SHORE_DEPTH# = 60.			;Depth of the water (units) from which the waves have their full height, at least...
 Const SEA_WAVE_SHORE_TOPS# = 1.5			;...this many times as deep as the waves can get, so their troughs never bare the sea floor
@@ -66,6 +68,7 @@ Const SEA_WAVE_SHELTER_GRIDS = 8			;Directions the lee is known for: every 45 de
 Const SEA_WAVE_SHELTER_REBUILD_MS = 500		;While the terrain changes (editor), the lee is made again at most this often
 
 Const SEA_WAVE_MIN_AMPLITUDE# = 0.02		;Waves lower than this are left out
+Const SEA_WAVE_MIN_SHARE# = 0.05			;Directions with less than this share of the strongest one of their band are left out
 Const SEA_WAVE_TICK_MS# = 16.666667			;Game time of one tick (sim_clock.bb)
 Const SEA_WAVE_LAST_TICK_MS = 17			;Game time back to the tick before (16 or 17 ms; close enough for riding)
 Const SEA_WAVE_RIDE# = 8.					;What swims less than this below the surface rides the waves
@@ -167,16 +170,26 @@ Function SeaWavesSetWind(s.SeaWaves,wind#,windX#,windZ#)
 	If wind#<0. Then wind#=0.
 	If wind#>1. Then wind#=1.
 
-	;How much each direction gets: cos^2 of the angle to the wind, nothing against it. The waves of a band together have
+	;How much each direction gets: a power of the cosine of the angle to the wind, nothing against it. Calm water has
+	;many small waves from many directions (cos^2); the stronger the wind, the higher the power, until a storm is one big
+	;wave per band running with the wind and the small ones across it are gone. The waves of a band together have
 	;the height of the band where they meet in phase as squares (sqr of the sum of the squares), so a band is as high
 	;whether the wind blows along one direction or between two.
-	Local weightSum#[4]
+	Local weightSum#[4], weightMax#[4]
 	Local weight#[39]
 	Local i, b, c#
+	Local spread#=SEA_WAVE_SPREAD_CALM#+((SEA_WAVE_SPREAD_STORM#-SEA_WAVE_SPREAD_CALM#)*wind#)
 	For i=0 To SEA_WAVE_COUNT-1
 		c#=(s\dirX#[i]*windX#)+(s\dirZ#[i]*windZ#)
-		If c#<0. Then c#=0.
-		weight#[i]=c#*c#
+		If c#>0. Then
+			weight#[i]=c#^spread#
+		Else
+			weight#[i]=0.
+		EndIf
+		If weight#[i]>weightMax#[s\band[i]] Then weightMax#[s\band[i]]=weight#[i]
+	Next
+	For i=0 To SEA_WAVE_COUNT-1
+		If weight#[i]<(weightMax#[s\band[i]]*SEA_WAVE_MIN_SHARE#) Then weight#[i]=0.
 		weightSum#[s\band[i]]=weightSum#[s\band[i]]+(weight#[i]*weight#[i])
 	Next
 	For b=0 To SEA_WAVE_BANDS-1
