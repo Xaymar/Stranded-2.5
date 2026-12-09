@@ -588,8 +588,6 @@ Global envWeatherchan:Int32						;Weatherchan (for Weather SFX)
 Dim envCol:Int32(2)								;Environment Colors
 Dim envWcol:Int32(2)								;Water Color Reduction
 
-Global envWatersin#						;Water Sinus
-
 Dim envWavematrix:Int32(0,0)						;Wave Matrix! Yeah!
 Dim envWavematrixy#(0,0)					;Wave Matrix Heights
 

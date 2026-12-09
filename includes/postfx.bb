@@ -27,6 +27,7 @@ Type PostFXState
 	Field active:Int32							;The main camera draws into a target this frame
 	Field blur:Int32								;Motion blur is used this frame
 	Field bent:Int32								;The mesh rows are bent by the wobble
+	Field wobblePhase#								;Phase of the dive wobble in degrees, grows with time
 	Field eye.SkyEye						;Afterimages of looking at the sun (sky_eye.bb)
 End Type
 
@@ -162,7 +163,7 @@ Function PostFXEnd:Void()
 	SetCameraBuffer cam,0
 	;Dive Wobble
 	If PostFXWobbleOn() Then
-		envWatersin#=envWatersin#+(6.*f#)
+		postFX\wobblePhase#=postFX\wobblePhase#+(6.*f#)
 		PostFXBend(POSTFX_WOBBLE_PIXELS#*Float(setScry)/600.)
 	ElseIf postFX\bent Then
 		PostFXBend(0.)
@@ -198,7 +199,7 @@ Function PostFXBend:Void(amplitude#)
 	Local pixelU#=1./Float(setScrx)
 	For row=0 To POSTFX_ROWS
 		y#=Float(row)*Float(setScry)/Float(POSTFX_ROWS)
-		shift#=Sin(envWatersin#+y#*POSTFX_WOBBLE_STEP#)*amplitude#*pixelU#
+		shift#=Sin(postFX\wobblePhase#+y#*POSTFX_WOBBLE_STEP#)*amplitude#*pixelU#
 		VertexTexCoords postFX\surface,row*2,-shift#,VertexV(postFX\surface,row*2)
 		VertexTexCoords postFX\surface,row*2+1,1.-shift#,VertexV(postFX\surface,row*2+1)
 	Next
