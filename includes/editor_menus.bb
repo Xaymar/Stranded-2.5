@@ -549,7 +549,7 @@ Function EditorMenus()
 						EditorResetcam()
 					Else
 						GUIMsg(se$(106),BMPF_RED)
-						EditorIni(menu=MENU_ED_NEW)
+						EditorIni(MENU_ED_NEW)
 					EndIf
 				Else
 					If LoadMap("maps\"+inInput(3)+".s2",inInput$(4)) Then
@@ -559,7 +559,7 @@ Function EditorMenus()
 						EditorResetcam()
 					Else
 						GUIMsg(se$(106),BMPF_RED)
-						EditorIni(menu=MENU_ED_NEW)
+						EditorIni(MENU_ED_NEW)
 					EndIf
 				EndIf
 			EndIf
