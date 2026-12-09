@@ -35,10 +35,10 @@ Const SEA_WAVE_MAX:Int32 = 64						;Waves of all layers together; Type fields be
 Const SEA_WAVE_LAYERS_MAX:Int32 = 8				;Layers; Type fields below hold [7]
 Const SEA_WAVE_GRAVITY# = 98.1				;Gravity in units per second^2 (1 unit is 10 cm)
 
-Const SEA_WAVE_SHARP_CALM# = 0.35			;How sharp the crests are (sum of Q * k * A along the steepest direction, 1 makes cusps) without wind...
-Const SEA_WAVE_SHARP_STORM# = 1.0			;...and in the strongest wind
+Const SEA_WAVE_SHARP_CALM# = 0.2			;How sharp the crests are (sum of Q * k * A along the steepest direction, 1 makes cusps) without wind...
+Const SEA_WAVE_SHARP_STORM# = 0.55			;...and in the strongest wind
 Const SEA_WAVE_LEAN_CALM# = 0.				;How far the crests lean forward (sum of L * k * A along the steepest direction) without wind...
-Const SEA_WAVE_LEAN_STORM# = 0.5			;...and in the strongest wind (with the sharpness just past folding: sqrt(1+0.25))
+Const SEA_WAVE_LEAN_STORM# = 0.25			;...and in the strongest wind (the FFT small waves and later foam carry the rest)
 Const SEA_WAVE_SLOPE_DIRECTIONS:Int32 = 16		;Directions the steepest slope of the waves together is looked for in
 
 Const SEA_WAVE_SHORE_DEPTH# = 60.			;Depth of the water (units) from which the waves have their full height, at least...
