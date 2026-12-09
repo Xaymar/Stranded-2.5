@@ -226,25 +226,12 @@ Function Menu:Void()
 		;Main
 		Case MENU_MAIN
 			
-			Select MenuColumnUpdate(menuState\column)
-				Case MENU_ACTION_NEW
-					MenuSet(MENU_RANDOM)
-				Case MENU_ACTION_LOAD
-					MenuSet(MENU_SP_LOAD)
-					LoadSavegames()
-					inScrScr=0
-				Case MENU_ACTION_OPTIONS
-					MenuSet(MENU_SET_IN)
-				Case MENU_ACTION_QUIT
-					inEscape=1
-			End Select
+			Local action:Int32=MenuColumnUpdate(menuState\column)
 			MenuColumnDraw(menuState\column)
-			
-			;Quit
-			If inEscape Then
-				If GUIMsgdecide( Ss$(sm$(48),launch\modDir$) ,BMPF_RED,sm$(2),sm$(1)) Then
-					mPerformquit=1
-				EndIf
+			If action=MENU_ACTION_QUIT Or inEscape Then
+				MenuAskQuit()
+			Else
+				MenuRunAction(action)
 			EndIf
 			
 			;Credits and version
@@ -261,23 +248,18 @@ Function Menu:Void()
 		Case MENU_SET_IN,MENU_SET_GFX,MENU_SET_SFX,MENU_SET_INSCRIPT
 			;Buttons
 			If gameRules\hasScriptKeys>0 Then
-				If GUIButton(5,5,sm$(49)+" (1)") Then MenuSet(MENU_SET_IN)
-				If GUIButton(5,55,sm$(49)+" (2)") Then MenuSet(MENU_SET_INSCRIPT)
-				If GUIButton(5,105,sm$(50)) Then MenuSet(MENU_SET_GFX)
-				If GUIButton(5,155,sm$(51)) Then MenuSet(MENU_SET_SFX)
+				If MenuPageButton(0,0,sm$(49)+" (1)") Then MenuSet(MENU_SET_IN)
+				If MenuPageButton(1,0,sm$(49)+" (2)") Then MenuSet(MENU_SET_INSCRIPT)
+				If MenuPageButton(2,0,sm$(50)) Then MenuSet(MENU_SET_GFX)
+				If MenuPageButton(3,0,sm$(51)) Then MenuSet(MENU_SET_SFX)
 			Else
-				If GUIButton(5,5,sm$(49)) Then MenuSet(MENU_SET_IN)
-				If GUIButton(5,55,sm$(50)) Then MenuSet(MENU_SET_GFX)
-				If GUIButton(5,105,sm$(51)) Then MenuSet(MENU_SET_SFX)
+				If MenuPageButton(0,0,sm$(49)) Then MenuSet(MENU_SET_IN)
+				If MenuPageButton(1,0,sm$(50)) Then MenuSet(MENU_SET_GFX)
+				If MenuPageButton(2,0,sm$(51)) Then MenuSet(MENU_SET_SFX)
 			EndIf
 			
-			If GUIButton(5,(uiHeight)-100,sm$(3),1,ICON_X) Then
-				MenuSet(MENU_MAIN,0)
-				LoadSettings(settings)
-				PrepareCacheViewRanges()
-				setReboot=0
-			EndIf
-			If GUIButton(5,(uiHeight)-50,sm$(4),1,ICON_OK) Then
+			If MenuPageButton(1,1,sm$(3),1,ICON_X) Then MenuLeavePage()
+			If MenuPageButton(0,1,sm$(4),1,ICON_OK) Then
 				MenuSet(MENU_MAIN)
 				;New resolution or window mode: applied now (display.bb). Fullscreen never changes the mode of the display, so
 				;there is nothing a monitor could fail to show and no need to ask whether to keep it.
@@ -575,14 +557,14 @@ Function Menu:Void()
 			UIWindowEnd()
 			
 			;Buttons
-			If GUIButton(5,5,sm$(5),loadtemp$<>"") Then
+			If MenuPageButton(0,0,sm$(5),loadtemp$<>"") Then
 				mSection=SECTION_GAME_SP
 				mMenu=0
 				setDebugTestmap=0
 				LoadMap("maps\"+loadtemp$+".s2","")
 			EndIf
 			
-			If GUIButton(5,(uiHeight)-50,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
+			If MenuPageButton(0,1,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
 
 		;Singleplayer Load
 		Case MENU_SP_LOAD
@@ -670,14 +652,14 @@ Function Menu:Void()
 			UIWindowEnd()
 			
 			;Buttons
-			If GUIButton(5,5,sm$(5),loadtemp$<>"") Then
+			If MenuPageButton(0,0,sm$(5),loadtemp$<>"") Then
 				mSection=SECTION_GAME_SP
 				mMenu=0
 				setDebugTestmap=0
 				LoadMap(userFolders\saves$+loadtemp$+".sav","")
 			EndIf
 			
-			If GUIButton(5,(uiHeight)-50,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
+			If MenuPageButton(0,1,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
 		
 		;Random Map Settings
 		Case MENU_RANDOM
@@ -749,12 +731,12 @@ Function Menu:Void()
 			UIWindowEnd()
 			
 			;Buttons
-			If GUIButton(5,5,sm$(5)) Then
+			If MenuPageButton(0,0,sm$(5)) Then
 				LoadRandommap(inOpt(5))
 				Randommapcreate()
 			EndIf
 			
-			If GUIButton(5,(uiHeight)-50,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
+			If MenuPageButton(0,1,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
 		
 		;Credits
 		Case MENU_CREDITS	
@@ -777,12 +759,13 @@ Function Menu:Void()
 			If y<0 Then inInput(0)=uiHeight
 			
 			;Quit Button
-			If GUIButton(5,(uiHeight)-50,sm$(131),1,ICON_X) Then
-				MenuSet(MENU_MAIN)
-			EndIf
+			If MenuPageButton(0,1,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
 		
 	
 	End Select
+	
+	;Pages: the main menu column beside them, Escape goes back
+	If mMenu<>MENU_MAIN Then MenuPageColumn()
 	
 	;Particles
 	PUpdate()
@@ -858,6 +841,7 @@ Function MenuKeysetting:Void(y:Int32,name$,id:Int32)
 			If inEscape=1 Then
 				inGetkey=-1
 				gotkey=0
+				inEscape=0						;Only stops waiting for a key, doesn't leave the page
 				Play(sfxFail)
 			EndIf
 		EndIf
@@ -928,6 +912,7 @@ Function MenuKeysettingscript:Void(y:Int32,name$,id:Int32)
 			If inEscape=1 Then
 				inGetkey=-1
 				gotkey=0
+				inEscape=0						;Only stops waiting for a key, doesn't leave the page
 				Play(sfxFail)
 			EndIf
 		EndIf
@@ -970,4 +955,88 @@ Function MenuDisplayModeChooser:Void(y:Int32)
 		displayModeChoiceIndex=displayModeChoiceIndex+1
 	EndIf
 	If picked<>Null Then BmpfTxt(436+37+37+5,y,DisplayModeLabel$(picked\width,picked\height))
+End Function
+
+
+;### What a button of the main menu column does
+Function MenuRunAction:Void(action:Int32)
+	Select action
+		Case MENU_ACTION_NEW
+			MenuSet(MENU_RANDOM)
+		Case MENU_ACTION_LOAD
+			MenuSet(MENU_SP_LOAD)
+			LoadSavegames()
+			inScrScr=0
+		Case MENU_ACTION_OPTIONS
+			MenuSet(MENU_SET_IN)
+		Case MENU_ACTION_QUIT
+			MenuAskQuit()
+	End Select
+End Function
+
+
+;### Quit the game?
+Function MenuAskQuit:Void()
+	If GUIMsgdecide( Ss$(sm$(48),launch\modDir$) ,BMPF_RED,sm$(2),sm$(1)) Then
+		mPerformquit=1
+	EndIf
+End Function
+
+
+;### Button of the column that belongs to a page
+Function MenuActionOfPage:Int32(menu:Int32)
+	Select menu
+		Case MENU_RANDOM
+			Return MENU_ACTION_NEW
+		Case MENU_SP_LOAD
+			Return MENU_ACTION_LOAD
+		Case MENU_SET_IN,MENU_SET_GFX,MENU_SET_SFX,MENU_SET_INSCRIPT
+			Return MENU_ACTION_OPTIONS
+	End Select
+	Return MENU_ACTION_NONE
+End Function
+
+
+;### Back to the main page; changed options are thrown away
+Function MenuLeavePage:Void()
+	Select mMenu
+		Case MENU_SET_IN,MENU_SET_GFX,MENU_SET_SFX,MENU_SET_INSCRIPT
+			MenuSet(MENU_MAIN,0)
+			LoadSettings(settings)
+			PrepareCacheViewRanges()
+			setReboot=0
+		Default
+			MenuSet(MENU_MAIN)
+	End Select
+End Function
+
+
+;### The column next to a page, after the page: another of its buttons leaves the page for its own, Escape goes back
+Function MenuPageColumn:Void()
+	Local page:Int32=MenuActionOfPage(mMenu)
+	Local action:Int32=MENU_ACTION_NONE
+	If UIMenuPagesBeside() Then
+		action=MenuColumnUpdate(menuState\column)
+		MenuColumnDraw(menuState\column,page)
+	EndIf
+	If action<>MENU_ACTION_NONE And action<>page Then
+		MenuLeavePage()
+		MenuRunAction(action)
+	ElseIf inEscape Then
+		MenuLeavePage()
+	EndIf
+End Function
+
+
+;### A button of a page: index from the top (fromBottom=0) or the bottom (1). Right of the window while pages are beside the
+;### column, at the left edge of the screen otherwise.
+Function MenuPageButton:Int32(index:Int32,fromBottom:Int32,txt$,active:Int32=1,icon:Int32=-1)
+	Local x:Int32=5,y:Int32
+	If UIMenuPagesBeside() Then
+		x=UI_MENU_WINDOW_ORIGIN_X+UI_WINDOW_RIGHT+UI_MENU_PAGE_BUTTON_GAP
+		If fromBottom Then y=uiOriginY+UI_WINDOW_BOTTOM-45-index*50 Else y=uiOriginY+index*50
+	Else
+		If fromBottom Then y=uiHeight-50-index*50 Else y=5+index*50
+	EndIf
+	Return GUIButton(x,y,txt$,active,icon)
 End Function
