@@ -47,6 +47,7 @@ Const MENU_SET_INSCRIPT:Int32=54					;Settings Input for Scriptkeys
 Const MENU_SP:Int32=60							;Singleplayer
 Const MENU_SP_LOAD:Int32=61						;Singleplayer Load
 Const MENU_RANDOM:Int32=70						;Random
+Const MENU_JOIN:Int32=80							;Join Game (games on this network, address and join code)
 Const MENU_CREDITS:Int32=90						;Credits
 Const MENU_QUIT:Int32=100						;Quit?
 
@@ -59,6 +60,9 @@ Const MENU_ACTION_OPTIONS:Int32=4					;Options
 Const MENU_ACTION_QUIT:Int32=5					;Quit
 Const MENU_ACTION_CREDITS:Int32=6					;Credits
 Const MENU_CHECK_HOST_OPEN:Int32=9					;inCheck of "Let others join" (New Game, Load Game)
+Const MENU_OPT_JOIN_GAME:Int32=6					;inOpt group of the games on this network (Join Game)
+Const MENU_INPUT_JOIN_ADDRESS:Int32=1				;inInput of the address:port (Join Game)
+Const MENU_INPUT_JOIN_CODE:Int32=2					;inInput of the join code (Join Game)
 
 
 ;Editor

@@ -372,6 +372,11 @@ Function Interface:Void()
 				EndIf
 			EndIf
 			
+			;How others join this game while it lets them (server_process.bb)
+			If serverProcess\open And serverProcess\remote=0 And serverProcess\state=SERVER_STATE_RUNNING Then
+				BmpfTxt(5,uiHeight-125,Ss$(sm$(225),serverProcess\token$,serverProcess\port))
+			EndIf
+			
 			;Return to Main Menu
 			If GUIButton(5,(uiHeight)-100,sm$(47),1,ICON_X) Then
 				If GUIMsgdecide(sm$(191),BMPF_RED,sm$(2),sm$(1)) Then

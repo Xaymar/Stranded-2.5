@@ -8,8 +8,22 @@
 Type TMenuState
 	Field column.TMenuColumn					;Logo and plank buttons at the left (menu_column.bb)
 	Field credits.TMenuCreditsBox				;Credits and version at the bottom right
+	Field join.TMenuJoin						;Join Game page
 End Type
 Global menuState.TMenuState
+
+;### Join Game page: games found on this network, the address and code typed last
+Type TMenuJoin
+	Field discovery.TNetHost					;Asks the network for games while the page is open, Null otherwise
+	Field nextDiscoverUs:UInt64				;Microseconds() of the next question
+	Field address$								;address:port typed last
+	Field code$									;Join code typed last
+	Field joining:Int32							;A join of the page is under way
+End Type
+
+Const MENU_JOIN_DISCOVER_US:Int32=2000000		;Ask the network for games every 2 seconds
+Const MENU_JOIN_FORGET_US:Int32=6000000		;A game that didn't answer for 6 seconds is gone
+Const MENU_JOIN_ROWS:Int32=11					;Games shown in the list
 
 
 ;### Menu Start
@@ -20,12 +34,12 @@ Function MenuStart:Void()
 		menuState\column=MenuColumnCreate(gfxTitle)
 		MenuColumnAdd(menuState\column,sm$(215),MENU_ACTION_NEW)
 		MenuColumnAdd(menuState\column,sm$(216),MENU_ACTION_LOAD)
-		Local join.TMenuButton=MenuColumnAdd(menuState\column,sm$(217),MENU_ACTION_JOIN)
-		join\enabled=0							;No Join Game page yet
+		MenuColumnAdd(menuState\column,sm$(217),MENU_ACTION_JOIN)
 		MenuColumnAdd(menuState\column,sm$(44),MENU_ACTION_OPTIONS)
 		MenuColumnAdd(menuState\column,sm$(47),MENU_ACTION_QUIT,1)
 	EndIf
 	If menuState\credits=Null Then menuState\credits=MenuCreditsBoxCreate()
+	If menuState\join=Null Then menuState\join=New TMenuJoin
 	;Section & Menu
 	mSection=SECTION_MENU
 	;Load Map
@@ -101,6 +115,9 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 		End Select
 	EndIf
 	
+	;Leaving Join Game: no more questions to the network, a join that didn't get in yet is called off
+	If mMenu=MENU_JOIN And menu<>MENU_JOIN Then MenuJoinLeave(menuState\join)
+	
 	;Set Menu
 	mMenu=menu
 	
@@ -155,6 +172,16 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 		Case MENU_SP_LOAD
 			inScrScr=0
 			inCheck(MENU_CHECK_HOST_OPEN)=settings\hostOpen
+		
+		;Join Game
+		Case MENU_JOIN
+			inOpt(MENU_OPT_JOIN_GAME)=0
+			inInput$(MENU_INPUT_JOIN_ADDRESS)=menuState\join\address$
+			inInput$(MENU_INPUT_JOIN_CODE)=menuState\join\code$
+			inInputfocus=MENU_INPUT_JOIN_ADDRESS
+			If menuState\join\address$<>"" Then inInputfocus=MENU_INPUT_JOIN_CODE
+			serverProcess\joinError$=""
+			menuState\join\joining=0
 		
 		;Random Map Settings
 		Case MENU_RANDOM
@@ -743,6 +770,51 @@ Function Menu:Void()
 			
 			If MenuPageButton(0,1,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
 		
+		;Join Game
+		Case MENU_JOIN
+			MenuJoinUpdate(menuState\join)
+			
+			;Window
+			UIWindowBegin()
+			UIDrawImage gfxWin,215,0
+			UIDrawImage gfxIcons,236,5,ICON_FIGURE
+			BmpfTxt(236+37,10,sm$(217))
+			UIDrawImage gfxWinbar,215,42
+			
+			;Games on this network: a click copies the address
+			BmpfTxt(236,63,sm$(219)+":")
+			UIColor 0,0,0
+			UIRect 231,83,506,238,1
+			MenuJoinList(menuState\join,236,88)
+			
+			;Address and join code (the code is always upper case)
+			BmpfTxt(236,343,sm$(220)+":")
+			GUIInput(436,340,300,MENU_INPUT_JOIN_ADDRESS)
+			BmpfTxt(236,373,sm$(221)+":")
+			inInput$(MENU_INPUT_JOIN_CODE)=StringLeft(Upper(inInput$(MENU_INPUT_JOIN_CODE)),SERVER_TOKEN_LENGTH)
+			GUIInput(436,370,120,MENU_INPUT_JOIN_CODE)
+			
+			;What the last join did
+			If serverProcess\remote Then
+				BmpfTxt(236,413,Ss$(sm$(223),serverProcess\remoteAddress$+":"+serverProcess\port))
+			ElseIf serverProcess\joinError$<>"" Then
+				BmpfTxt(236,413,Ss$(sm$(224),serverProcess\joinError$),BMPF_RED)
+			EndIf
+			
+			;Join (also Enter in a field of the page)
+			Local joinNow:Int32=GUIIbutton(742,542,ICON_OK,sm$(217),MenuJoinReady())
+			If inInputfocus=MENU_INPUT_JOIN_ADDRESS Or inInputfocus=MENU_INPUT_JOIN_CODE Then
+				If KeyHit(MENU_KEY_RETURN)>0 Or KeyHit(MENU_KEY_NUMPAD_ENTER)>0 Then joinNow=MenuJoinReady()
+			EndIf
+			
+			UIWindowEnd()
+			
+			;Buttons
+			If MenuPageButton(0,0,sm$(217),MenuJoinReady()) Then joinNow=1
+			If joinNow Then MenuJoinStart(menuState\join)
+			
+			If MenuPageButton(0,1,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
+		
 		;Credits
 		Case MENU_CREDITS	
 			
@@ -972,6 +1044,8 @@ Function MenuRunAction:Void(action:Int32)
 			MenuSet(MENU_SP_LOAD)
 			LoadSavegames()
 			inScrScr=0
+		Case MENU_ACTION_JOIN
+			MenuSet(MENU_JOIN)
 		Case MENU_ACTION_OPTIONS
 			MenuSet(MENU_SET_IN)
 		Case MENU_ACTION_QUIT
@@ -995,6 +1069,8 @@ Function MenuActionOfPage:Int32(menu:Int32)
 			Return MENU_ACTION_NEW
 		Case MENU_SP_LOAD
 			Return MENU_ACTION_LOAD
+		Case MENU_JOIN
+			Return MENU_ACTION_JOIN
 		Case MENU_SET_IN,MENU_SET_GFX,MENU_SET_SFX,MENU_SET_INSCRIPT
 			Return MENU_ACTION_OPTIONS
 	End Select
@@ -1054,4 +1130,110 @@ Function MenuHostOpenCheck:Void(x:Int32,y:Int32)
 		settings\hostOpen=inCheck(MENU_CHECK_HOST_OPEN)
 		SaveSettings(settings)
 	EndIf
+End Function
+
+
+;############################################ Join Game
+
+;### Once per frame on the page: asks the network for games every few seconds, forgets the ones that stopped answering.
+;### Nothing is asked while a join is under way.
+Function MenuJoinUpdate:Void(mj.TMenuJoin)
+	If serverProcess\remote Then
+		MenuJoinStopDiscovery(mj)
+		Return
+	EndIf
+	;The join didn't get in: back to the code, the likeliest thing to fix
+	If mj\joining Then
+		mj\joining=0
+		inInputfocus=MENU_INPUT_JOIN_CODE
+	EndIf
+	If mj\discovery=Null Then
+		Local transport.TNetTransport=NetTransportUDP(0)
+		If transport=Null Then Return
+		mj\discovery=NetHostCreate(transport,False)
+		mj\nextDiscoverUs=Microseconds()
+	EndIf
+	NetHostUpdate(mj\discovery)
+	Local nowUs:UInt64=Microseconds()
+	If nowUs>=mj\nextDiscoverUs Then
+		NetDiscover(mj\discovery,NET_DEFAULT_PORT)
+		mj\nextDiscoverUs=nowUs+MENU_JOIN_DISCOVER_US
+	EndIf
+	Local info.TNetServerInfo
+	For info=Each TNetServerInfo
+		If info\host=mj\discovery Then
+			If nowUs-info\seenUs>MENU_JOIN_FORGET_US Then Delete info
+		EndIf
+	Next
+End Function
+
+
+;### The games found, at x,y of the page window; a click puts the game's address:port into the address field
+Function MenuJoinList:Void(mj.TMenuJoin,x:Int32,y:Int32)
+	Local info.TNetServerInfo,row:Int32=0,txt$
+	If mj\discovery<>Null Then
+		For info=Each TNetServerInfo
+			If info\host=mj\discovery Then
+				row=row+1
+				txt$=StringLeft(info\name$,24)+" - "+StringLeft(info\map$,24)+" ("+info\players+"/"+info\maxPlayers+")"
+				If GUIOpt(x,y+(row-1)*20,txt$,row,MENU_OPT_JOIN_GAME) Then
+					inInput$(MENU_INPUT_JOIN_ADDRESS)=info\address$+":"+info\port
+					inInputfocus=MENU_INPUT_JOIN_CODE
+				EndIf
+				If row>=MENU_JOIN_ROWS Then Exit
+			EndIf
+		Next
+	EndIf
+	If row=0 And serverProcess\remote=0 Then BmpfTxt(x,y,sm$(222),2)
+End Function
+
+
+;### The address field holds an address and the code field a whole code, and no join is under way
+Function MenuJoinReady:Int32()
+	If serverProcess\remote Then Return 0
+	If Trim(inInput$(MENU_INPUT_JOIN_ADDRESS))="" Then Return 0
+	Return StringLength(Trim(inInput$(MENU_INPUT_JOIN_CODE)))=SERVER_TOKEN_LENGTH
+End Function
+
+
+;### Joins the game of the fields: address[:port] (NET_DEFAULT_PORT without one) and the join code. The game loads the
+;### server's world once it got in (ServerJoinUpdate), or the page shows why it didn't.
+Function MenuJoinStart:Void(mj.TMenuJoin)
+	If MenuJoinReady()=0 Then Return
+	mj\address$=Trim(inInput$(MENU_INPUT_JOIN_ADDRESS))
+	mj\code$=Upper(Trim(inInput$(MENU_INPUT_JOIN_CODE)))
+	Local address$=mj\address$,port:Int32=NET_DEFAULT_PORT
+	Local colon:Int32=Instr(address$,":")
+	If colon>0 Then
+		port=Int(Mid(address$,colon+1))
+		address$=Left(address$,colon-1)
+	EndIf
+	If address$="" Or port<1 Or port>65535 Then
+		serverProcess\joinError$=sm$(220)+"?"
+		Return
+	EndIf
+	MenuJoinStopDiscovery(mj)
+	inInputfocus=-1
+	mj\joining=1
+	ServerJoin(serverProcess,address$,port,mj\code$,settings\playerName$)
+End Function
+
+
+;### Leaving the page: the fields are kept for next time, a join that didn't get in yet is called off
+Function MenuJoinLeave:Void(mj.TMenuJoin)
+	mj\address$=Trim(inInput$(MENU_INPUT_JOIN_ADDRESS))
+	mj\code$=Upper(Trim(inInput$(MENU_INPUT_JOIN_CODE)))
+	MenuJoinStopDiscovery(mj)
+	mj\joining=0
+	If serverProcess\remote And serverProcess\joinedWorld<0 Then ServerLeave(serverProcess)
+	inInputfocus=-1
+End Function
+
+
+;### No more questions to the network; the games found are forgotten
+Function MenuJoinStopDiscovery:Void(mj.TMenuJoin)
+	If mj\discovery=Null Then Return
+	NetDiscoverClear(mj\discovery)
+	NetHostDestroy(mj\discovery)
+	mj\discovery=Null
 End Function

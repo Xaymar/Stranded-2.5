@@ -64,6 +64,8 @@ Type TServerProcess
 	Field remote:Int32						;The game joined the server of another game: no process of its own
 	Field remoteAddress$				;Where that server is
 	Field joinedWorld:Int32					;Remote: serial number of the server's world the game loaded, -1 for none
+	Field dropReason:Int32					;NET_REASON_* of the connection ending this frame, -1 while it didn't
+	Field joinError$					;Why the last join failed before the game got in ("" when it didn't fail)
 End Type
 
 Const SERVER_REP_REPORT_US:Int32=10000000		;Compare the mirror with the game's world every 10 seconds (-debug)
@@ -256,6 +258,7 @@ End Function
 ;Once per frame: what came from the server over the network: the connection and the world (replication.bb)
 Function ServerConnectionUpdate:Void(sp.TServerProcess)
 	If sp\net=Null Then Return
+	sp\dropReason=-1
 	;Sounds of the frame before that the game didn't play (server_mirror.bb)
 	RepClientDropSounds()
 	;The commands of the ticks of this frame (player_net.bb), sent with this update
@@ -270,6 +273,7 @@ Function ServerConnectionUpdate:Void(sp.TServerProcess)
 				sp\connected=1
 				If sp\debug Then ConAdd("SERVER: Connected as player "+ev\peer\remoteIndex+", round trip "+Int(NetPeerRttMs(ev\peer))+" ms",BMPF_GREEN)
 			Case NET_EVENT_DISCONNECTED
+				sp\dropReason=ev\reason
 				;The process ending is reported by ServerProcessEnded; this is the connection alone
 				If sp\state=SERVER_STATE_RUNNING Then ConAdd("SERVER: Connection lost ("+NetReasonText(ev\reason)+")",BMPF_RED)
 				sp\connected=0
@@ -376,6 +380,7 @@ Function ServerJoin:Void(sp.TServerProcess,address$,port:Int32,token$,playerName
 	sp\port=port
 	sp\token$=token$
 	sp\joinedWorld=-1
+	sp\joinError$=""
 	ConAdd("SERVER: Joining "+address$+":"+port,BMPF_GREEN)
 	ServerConnect(sp,address$)
 End Function
@@ -398,6 +403,13 @@ Function ServerJoinUpdate:Void(sp.TServerProcess,wanted:Int32)
 	Local wasConnected:Int32=sp\connected
 	ServerConnectionUpdate(sp)
 	If sp\net=Null Then Return
+	;Refused (wrong code, full) or no answer: the game never got in
+	If wasConnected=0 And sp\dropReason>=0 Then
+		sp\joinError$=NetReasonText(sp\dropReason)
+		ConAdd("SERVER: Could not join "+sp\remoteAddress$+":"+sp\port+" ("+sp\joinError$+")",BMPF_RED)
+		ServerLeave(sp)
+		Return
+	EndIf
 	If wasConnected And sp\connected=0 Then
 		ConAdd("SERVER: Lost the connection to "+sp\remoteAddress$+":"+sp\port,BMPF_RED)
 		ServerLeave(sp)
