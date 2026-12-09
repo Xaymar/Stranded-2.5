@@ -67,7 +67,7 @@
 **Interfaces:**
 - Consumes: Task 2.
 - Produces:
-  - `Type TMenuButton` fields `label$`, `action:Int32`, `x/y/w/h:Int32`, `group:Int32` (0 entries, 1 Quit), `TMenuColumn` field `buttons:TList`-style list via `First/After` of a column id, `focus.TMenuButton`, `over.TMenuButton`, `art.TPlankArt`, `logo:Int32`, `logoW/logoH:Int32`.
+  - `Type TMenuButton` fields `label$`, `action:Int32`, `x/y/w/h:Int32`, `group:Int32` (0 entries, 1 Quit), `TMenuColumn` fields `buttons.TMenuButton[8]` and `count:Int32`, `focus.TMenuButton`, `over.TMenuButton`, `art.TPlankArt`, `logo:Int32`, `logoW/logoH:Int32`.
   - `MenuColumnCreate.TMenuColumn()`, `MenuColumnAdd.TMenuButton(col.TMenuColumn,label$,action:Int32,group:Int32=0)`, `MenuColumnLayout:Void(col.TMenuColumn)` (uses uiWidth/uiHeight; call on create and when uiWidth/uiHeight changed since last layout), `MenuColumnUpdate:Int32(col.TMenuColumn)` (returns the activated action or 0), `MenuColumnDraw:Void(col.TMenuColumn,active:Int32)`.
   - Action Consts in `load_const.bb`: `MENU_ACTION_NEW`, `MENU_ACTION_LOAD`, `MENU_ACTION_JOIN`, `MENU_ACTION_OPTIONS`, `MENU_ACTION_QUIT`, `MENU_ACTION_CREDITS` (1..6).
 - [ ] Step 1: Layout from the bottom up: Quit at uiHeight-30-90, extra gap 28, entries above with gap 12. If the top entry would be above logo bottom+20, shrink plank height (min 60) and gaps proportionally.
