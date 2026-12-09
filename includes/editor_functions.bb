@@ -31,7 +31,7 @@ Function EditorIni:Void(menu:Int32=MENU_ED_NEW)
 	Next
 	;First Info
 	For i=0 To INFO_COUNT_MAX
-		If dInfoName$(i)<>"" Then inInfoSel=i:Exit
+		If infoDefs\def[i]\name<>"" Then inInfoSel=i:Exit
 	Next
 	
 	;Group Counts
@@ -64,7 +64,7 @@ Function EditorIni:Void(menu:Int32=MENU_ED_NEW)
 				Next
 			Case CLASS_INFO
 				For i=0 To INFO_COUNT_MAX
-					If dInfoGroup(i)=g\group Then
+					If infoDefs\def[i]\group=g\group Then
 						c=c+1
 					EndIf
 				Next
@@ -1158,8 +1158,8 @@ Function EditorList:Void(class:Int32,group$)
 				Next
 			Case CLASS_INFO
 				For i=0 To INFO_COUNT_MAX
-					If dInfoName$(i)<>"" Then
-						tmp$=dInfoGroup(i)+","
+					If infoDefs\def[i]\name<>"" Then
+						tmp$=infoDefs\def[i]\group+","
 						tmp$=Replace(tmp$," ","")
 						If Instr(tmp$,group$)>0 Or group$="," Then
 							tGroupl=New TGroupl

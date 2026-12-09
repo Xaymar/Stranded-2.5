@@ -25,7 +25,7 @@ Function GamePlayerspawn:Int32(id:Int32=-1,spawnid:Int32=-1)
 			If tInfo\typ=1 Then c=c+1
 		Next
 		If c=0 Then 
-			ConAdd("ERROR: Missing info '"+dInfoName$(1)+"' - spawning player at center",BMPF_RED)
+			ConAdd("ERROR: Missing info '"+infoDefs\def[1]\name+"' - spawning player at center",BMPF_RED)
 			FreeUnit(id)
 			SetUnit(id,1,0,0)
 			Return 0
@@ -66,7 +66,7 @@ Function GamePlayerspawn:Int32(id:Int32=-1,spawnid:Int32=-1)
 				EndIf
 			EndIf
 		Next
-		ConAdd("ERROR: Missing info '"+dInfoName$(1)+"' with ID #"+spawnid+" - spawning player at center",BMPF_RED)
+		ConAdd("ERROR: Missing info '"+infoDefs\def[1]\name+"' with ID #"+spawnid+" - spawning player at center",BMPF_RED)
 		FreeUnit(id)
 		SetUnit(id,1,0,0)
 		Return 0

@@ -421,7 +421,7 @@ Function ConModinfo:Void()
 	ConAdd("Objects: "+objectCount,1)
 	ConAdd("Units: "+unitCount,1)
 	ConAdd("Items: "+itemCount,1)
-	ConAdd("Infos: "+infoCount,1)
+	ConAdd("Infos: "+infoDefs\count,1)
 	ConAdd("---------------",0)	
 	Local c:Int32=0
 	For tBui.TBui=Each TBui

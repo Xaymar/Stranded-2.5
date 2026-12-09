@@ -381,8 +381,8 @@ Function EClear:Void()
 		dItemScriptk$(i)=PreparseString$(dItemScript$(i))
 	Next
 	For i=1 To INFO_COUNT_MAX
-		dInfoScript$(i)=dInfoScripto$(i)
-		dInfoScriptk$(i)=PreparseString$(dInfoScript$(i))
+		infoDefs\def[i]\script=infoDefs\def[i]\scriptOverride
+		infoDefs\def[i]\scriptKey=PreparseString$(infoDefs\def[i]\script)
 	Next
 		
 	;Reset Player Stuff

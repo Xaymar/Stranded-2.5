@@ -192,7 +192,7 @@ Function ParseGlobalevent:Void(event$,info$="")
 	Next
 	;Info Definitions
 	For i=1 To INFO_COUNT_MAX
-		If Instr(dInfoScriptk$(i),Char(166)+event$) Then
+		If Instr(infoDefs\def[i]\scriptKey,Char(166)+event$) Then
 			For tInfo.TInfo=Each TInfo
 				If tInfo\typ=i Then
 					;Add Parse Task
@@ -201,7 +201,7 @@ Function ParseGlobalevent:Void(event$,info$="")
 					tPt\id=tInfo\id
 					tPt\event$=event$
 					tPt\info$=info$
-					tPt\script$=dInfoScript$(i)
+					tPt\script$=infoDefs\def[i]\script
 				EndIf
 			Next
 		EndIf
@@ -337,8 +337,8 @@ Function ParseEmuevent:Void(class:Int32,id:Int32,event$,info$="")
 			EndIf
 		Case CLASS_INFO
 			If ConInfo(id) Then
-				If Instr(dInfoScriptk$(tcInfo\typ),Char(166)+event$) Then
-					ParseTask(class,id,event$,info$,dInfoScript(tcInfo\typ))
+				If Instr(infoDefs\def[tcInfo\typ]\scriptKey,Char(166)+event$) Then
+					ParseTask(class,id,event$,info$,infoDefs\def[tcInfo\typ]\script)
 				EndIf
 			EndIf
 	End Select
@@ -1269,7 +1269,7 @@ Function ParseError:Int32(id$,param$="")
 		Case "object"
 			pErd$(0)="Object/Unit/Item/Info with ID '"+param$+"' does not exist"
 		Case "infotype"
-			pErd$(0)="Info of type '"+dInfoName$(Int(param$))+"' expected"
+			pErd$(0)="Info of type '"+infoDefs\def[Int(param$)]\name+"' expected"
 		Case "txtsource"
 			pErd$(0)="'"+param$+"' is no valid text source"
 			pErd$(1)="Use either an info id or a text file"
@@ -1324,7 +1324,7 @@ Function ParseError:Int32(id$,param$="")
 			EndIf
 		Case CLASS_INFO
 			If ConInfo(pEnvID) Then
-				pErd$(5)=pErd$(5)+"Info "+pEnvID+" ("+dInfoName$(tcInfo\typ)+" type "+tcInfo\typ+")"
+				pErd$(5)=pErd$(5)+"Info "+pEnvID+" ("+infoDefs\def[tcInfo\typ]\name+" type "+tcInfo\typ+")"
 			Else
 				pErd$(5)=pErd$(5)+"Info "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf

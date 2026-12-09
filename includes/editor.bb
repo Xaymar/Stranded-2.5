@@ -717,13 +717,13 @@ Function Editor:Void()
 					If j>inInfoScr Then
 						If inEditorSidebar=1 Then
 							UIDrawBlock gfxIfItemback,5+x,223+y
-							If GUIIconbox(5+x,223+y,0,dInfoName$(i)+" ("+i+")",i=inInfoSel) Then
+							If GUIIconbox(5+x,223+y,0,infoDefs\def[i]\name+" ("+i+")",i=inInfoSel) Then
 								inInfoSel=i
 								EditorSetdummy(CLASS_INFO,i)
 								inFrapdown=0
 								inFraph=0
 							EndIf
-							UIDrawImage gfxIcons,5+x+4,223+y+4,(dInfoFrame(i))
+							UIDrawImage gfxIcons,5+x+4,223+y+4,(infoDefs\def[i]\frame)
 						EndIf
 						x=x+45
 						If x>=180 Then
@@ -790,7 +790,7 @@ Function Editor:Void()
 				;Info
 				If TerrainMeshOwns(terrainMesh,inPe)=0 And inTurnh=0 Then
 					If GetInfo(inPe)>-1 Then
-						inEdoverinfo$=Ss$(se$(197),dInfoName$(tcInfo\typ))
+						inEdoverinfo$=Ss$(se$(197),infoDefs\def[tcInfo\typ]\name)
 						If KeyHit(57) Then inFraph=tcInfo\h
 						If KeyHit(211) Then FreeInfo(tcInfo\id)
 					EndIf

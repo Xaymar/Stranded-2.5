@@ -281,7 +281,7 @@ Function EditorMenus:Void()
 					Case CLASS_OBJECT name$=dObjectName$(inObjectSel)
 					Case CLASS_UNIT name$=dUnitName$(inUnitSel)
 					Case CLASS_ITEM name$=dItemName$(inItemSel)
-					Case CLASS_INFO name$=dInfoName$(inInfoSel)
+					Case CLASS_INFO name$=infoDefs\def[inInfoSel]\name
 				End Select
 				If GUIMsgdecide(Ss$(se$(90),name$))
 					Local delcount:Int32
@@ -1332,8 +1332,8 @@ Function EditorMenus:Void()
 					BmpfTxt(236,93,se$(138)+":")
 					typ=tInfo\typ
 					UIDrawBlock gfxIfItemback,450,93
-					UIDrawImage gfxIcons,450+4,93+4,dInfoFrame(typ)
-					BmpfTxt(495,93,dInfoName$(typ)+" ("+typ+")")
+					UIDrawImage gfxIcons,450+4,93+4,infoDefs\def[typ]\frame
+					BmpfTxt(495,93,infoDefs\def[typ]\name+" ("+typ+")")
 					h=tInfo\h
 					
 					;Infostuff
@@ -1617,13 +1617,13 @@ Function EditorMenus:Void()
 							
 						;Default
 						Default
-							If dInfoDescr(typ)="" Then
+							If infoDefs\def[typ]\descr="" Then
 								;Nothing Special
 								BmpfTxt(236,140,se$(144)+":")
 								BmpfTxt(450,140,se$(169))
 							Else
 								;Description
-								scrolldown=BmpfTxtRect(236,140,500,230,dInfoDescr(typ),2,inScrDescr)
+								scrolldown=BmpfTxtRect(236,140,500,230,infoDefs\def[typ]\descr,2,inScrDescr)
 								If GUIIbutton(742,140,ICON_UP,sm$(29),inScrDescr>0) Then
 									inScrDescr=inScrDescr-1
 								EndIf
@@ -1682,8 +1682,8 @@ Function EditorMenus:Void()
 			EndIf
 			
 			;Info
-			If GUIIbutton(742-(37*4),542,ICON_INFO,se$(144),Len(dInfoDescr(typ))>0) Then
-				GUIWinText(dInfoDescr(typ))
+			If GUIIbutton(742-(37*4),542,ICON_INFO,se$(144),Len(infoDefs\def[typ]\descr)>0) Then
+				GUIWinText(infoDefs\def[typ]\descr)
 			EndIf
 			
 		;Script Editor
@@ -2058,8 +2058,8 @@ Function EditorMenus:Void()
 							;Output
 							typ=tInfo\typ
 							UIDrawBlock gfxIfItemback,236,y
-							UIDrawImage gfxIcons,236+4,y+4,dInfoFrame(typ)
-							BmpfTxt(236+45,y,"#"+tInfo\id+" "+dInfoName$(typ)+" ("+typ+")",over)
+							UIDrawImage gfxIcons,236+4,y+4,infoDefs\def[typ]\frame
+							BmpfTxt(236+45,y,"#"+tInfo\id+" "+infoDefs\def[typ]\name+" ("+typ+")",over)
 							;Action
 							If over Then
 								If inMrelease(1) Then
@@ -2175,7 +2175,7 @@ Function EditorMenus:Void()
 									Case CLASS_INFO
 										BmpfTxt(236+45,y+18,"@ "+se$(167)+" #"+tx\parentID,BMPF_DARK)
 										If ConInfo(tx\parentID) Then
-											UIDrawImage gfxIcons,236+4,y+4,dInfoFrame(tcInfo\typ)
+											UIDrawImage gfxIcons,236+4,y+4,infoDefs\def[tcInfo\typ]\frame
 										EndIf
 									Default
 										BmpfTxt(236+45,y+18,"Global",BMPF_DARK)

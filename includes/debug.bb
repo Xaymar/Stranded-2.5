@@ -221,7 +221,7 @@ Function Dbugcmd:Void(p1$,p2$="")
 			ConAdd("info #"+Int(p2$))
 			For tInfo.TInfo=Each TInfo
 				If tInfo\id=Int(p2$) Then
-					ConAdd("type: "+tInfo\typ+" ("+dInfoName$(tInfo\typ)+")")
+					ConAdd("type: "+tInfo\typ+" ("+infoDefs\def[tInfo\typ]\name+")")
 					ConAdd("position: "+Int(EntityX(tInfo\h))+","+Int(EntityY(tInfo\h))+","+Int(EntityZ(tInfo\h)))
 					ConAdd("rotation: "+Int(EntityPitch(tInfo\h))+","+Int(EntityYaw(tInfo\h))+","+Int(EntityRoll(tInfo\h)))
 					Dbugcmdchilds(p1C,Int(p2$))

@@ -239,8 +239,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 						dItemScriptk$(typ)=PreparseString$(dItemScript$(typ))
 					Case CLASS_INFO
 						If typ<1 Or typ>INFO_COUNT_MAX Then ParseError("typerange",typ)
-						dInfoScript$(typ)=dInfoScript$(typ)+Char(166)+txt$
-						dInfoScriptk$(typ)=PreparseString$(dInfoScript$(typ))
+						infoDefs\def[typ]\script=infoDefs\def[typ]\script+Char(166)+txt$
+						infoDefs\def[typ]\scriptKey=PreparseString$(infoDefs\def[typ]\script)
 					Default
 						ParseError("wrongclass",ParseGetclasstxt$(classint))
 				End Select
@@ -285,8 +285,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 						dItemScriptk$(typ)=PreparseString$(dItemScript$(typ))
 					Case CLASS_INFO
 						If typ<1 Or typ>INFO_COUNT_MAX Then ParseError("typerange",typ)
-						dInfoScript$(typ)=txt$
-						dInfoScriptk$(typ)=PreparseString$(dInfoScript$(typ))
+						infoDefs\def[typ]\script=txt$
+						infoDefs\def[typ]\scriptKey=PreparseString$(infoDefs\def[typ]\script)
 					Default
 						ParseError("wrongclass",ParseGetclasstxt$(classint))
 				End Select
@@ -313,8 +313,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					dItemScriptk$(typ)=""
 				Case CLASS_INFO
 					If typ<1 Or typ>INFO_COUNT_MAX Then ParseError("typerange",typ)
-					dInfoScript$(typ)=""
-					dInfoScriptk$(typ)=""
+					infoDefs\def[typ]\script=""
+					infoDefs\def[typ]\scriptKey=""
 				Default
 					ParseError("wrongclass",ParseGetclasstxt$(classint))
 			End Select
@@ -497,8 +497,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					tInfo.TInfo=rgnCursor\info
 					If EntityDistance(tInfo\h,tempp)<range Then
 						skip=SetParsecache(CLASS_INFO,tInfo\id,event$)
-						If Instr(dInfoScriptk$(tInfo\typ),Char(166)+event$) Then
-							ParseTask(CLASS_INFO,tInfo\id,event$,"",dInfoScript(tInfo\typ))
+						If Instr(infoDefs\def[tInfo\typ]\scriptKey,Char(166)+event$) Then
+							ParseTask(CLASS_INFO,tInfo\id,event$,"",infoDefs\def[tInfo\typ]\script)
 							skip=1
 						EndIf
 						If skip Then

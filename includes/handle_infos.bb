@@ -9,7 +9,7 @@
 Function SetInfo:Int32(id:Int32=-1,typ:Int32,x#,y#,z#)
 	Local tInfo.TInfo
 	;Invalid typ? Cancel
-	If Len(dInfoName$(typ))=0 Then Return -1
+	If Len(infoDefs\def[typ]\name)=0 Then Return -1
 	
 	;Add at End
 	If id=-1 Then
@@ -120,12 +120,12 @@ Function DrawInfo:Void()
 			If dist<1500 Then
 				;Icon
 				CameraProject(cam,EntityX(tInfo\h),EntityY(tInfo\h),EntityZ(tInfo\h))
-				UIDrawImage gfxIcons,UIProjectedX()-16,UIProjectedY()-16,dInfoFrame(tInfo\typ)
+				UIDrawImage gfxIcons,UIProjectedX()-16,UIProjectedY()-16,infoDefs\def[tInfo\typ]\frame
 				If inOpt(0)=4 Then
 					;Details
 					If dist<1000 Then
 						;Text
-						BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tInfo\id+" "+dInfoName$(tInfo\typ),BMPF_TINY)
+						BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tInfo\id+" "+infoDefs\def[tInfo\typ]\name,BMPF_TINY)
 						;Special
 						Select tInfo\typ
 							;Trigger Range
@@ -834,11 +834,11 @@ Function FrapInfo:Void()
 				;Name
 				If inFrapdown=0 Then
 					CameraProject(cam,EntityX(tInfo\h),EntityY(tInfo\h),EntityZ(tInfo\h))
-					BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tInfo\id+" "+dInfoName$(tInfo\typ),BMPF_TINY)
+					BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tInfo\id+" "+infoDefs\def[tInfo\typ]\name,BMPF_TINY)
 				EndIf
 				
 				;Info
-				inEdoverinfo$=Ss$(se$(197),dInfoName$(tInfo\typ))
+				inEdoverinfo$=Ss$(se$(197),infoDefs\def[tInfo\typ]\name)
 				
 			EndIf
 		EndIf			
