@@ -327,7 +327,8 @@ End Function
 
 
 ;### Free Object
-Function FreeObject:Int32(id:Int32,update:Int32=1,childs:Int32=1,entity:Int32=1)
+Function FreeObject:Int32(id:Int32,update:Int32=1,childs:Int32=1,entity:Int32=1,Out keptH:Int32=0)
+	keptH=0
 	Local tObject.TObject
 	For tObject.TObject=Each TObject	
 		If tObject\id=id Then
@@ -336,8 +337,8 @@ Function FreeObject:Int32(id:Int32,update:Int32=1,childs:Int32=1,entity:Int32=1)
 			If entity=1 Then
 				If tObject\h<>0 Then FreeEntity tObject\h
 			Else
-				tmpH=tObject\h
-				EntityType tmpH,0
+				keptH=tObject\h
+				EntityType keptH,0
 			EndIf
 			;Delete
 			RegionDetachObject(tObject)
@@ -418,7 +419,9 @@ Function SerialpeakObject:Void()
 End Function
 
 ;### Damage Object
-Function DamageObject:Int32(damage#,kill:Int32=0,pickcords:Int32=0)
+Function DamageObject:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:Int32=0)
+	Local fallH:Int32
+	killed=0
 	Local tKill.TObject
 	;Decrease Health
 	If GetState(STATE_INVULNERABILITY,CLASS_OBJECT,tcObject\id)=0 Then
@@ -445,26 +448,24 @@ Function DamageObject:Int32(damage#,kill:Int32=0,pickcords:Int32=0)
 			Case "tree" SimSoundAt(sfxTreefall,tKill\h)
 		End Select
 		;Free
-		tmpH=0
+		fallH=0
 		tmpKillclass=CLASS_OBJECT
 		tmpKillid=tKill\id
 		tmpKillspawntimer=tKill\daytimer
-		FreeObject(tKill\id,1,1,0)
-		Local tmpKillpivot:Int32=CreatePivot()
-		If tmpH<>0 Then
-			PositionEntity tmpKillpivot,EntityX(tmpH),EntityY(tmpH),EntityZ(tmpH)
-			RotateEntity tmpKillpivot,EntityPitch(tmpH),EntityYaw(tmpH),EntityRoll(tmpH)
+		FreeObject(tKill\id,1,1,0,fallH)
+		Local killPivot:Int32=CreatePivot()
+		If fallH<>0 Then
+			PositionEntity killPivot,EntityX(fallH),EntityY(fallH),EntityZ(fallH)
+			RotateEntity killPivot,EntityPitch(fallH),EntityYaw(fallH),EntityRoll(fallH)
 		EndIf
-		tmpKillmodel=tmpKillpivot
-		ParseKillAdd(tmpKillclass,tmpKillid,tmpKillmodel,tmpKillspawntimer)
+		ParseKillAdd(tmpKillclass,tmpKillid,killPivot,tmpKillspawntimer)
 		;Death Animation "Particle"
-		If tmpH<>0 Then
-			tmpPh=tmpH
-			PAdd(0,0,0,P_FALL)
-			EntityType tmpH,0		
-			EntityPickMode tmpH,0,0
+		If fallH<>0 Then
+			PAdd(0,0,0,P_FALL,1.,1.,fallH)
+			EntityType fallH,0		
+			EntityPickMode fallH,0,0
 		EndIf
-		tmpKill=1
+		killed=1
 		ItemPhyreset()
 		Return 2
 	EndIf
@@ -795,7 +796,8 @@ End Function
 
 
 ;Get Spawn Position of Object
-Function ObjectSpawnpos:Int32(id:Int32)
+Function ObjectSpawnpos:Int32(id:Int32,Out x#,Out y#,Out z#)
+	x#=0:y#=0:z#=0
 	Local tObject.TObject, sItem:Int32, sRate:Int32, sXzr:Float32, sYr:Float32, sYo:Float32, sLimit:Int32, sCount:Int32
 	;Find
 	For tObject.TObject=Each TObject
@@ -815,9 +817,9 @@ Function ObjectSpawnpos:Int32(id:Int32)
 				PositionEntity p,EntityX(tObject\h),EntityY(tObject\h)+Rnd(-sYr#,sYr#)+sYo#,EntityZ(tObject\h)
 				RotateEntity p,0,Rand(360),0
 				MoveEntity p,0,0,Rnd((sXzr#/2.5),sXzr#)
-				tmpX#=EntityX(p)
-				tmpY#=EntityY(p)
-				tmpZ#=EntityZ(p)
+				x#=EntityX(p)
+				y#=EntityY(p)
+				z#=EntityZ(p)
 				FreeEntity p
 				Return 1
 			EndIf

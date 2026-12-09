@@ -837,7 +837,8 @@ End Function
 
 
 ;### Damage Item
-Function DamageItem:Int32(damage#,kill:Int32=0,pickcords:Int32=0)
+Function DamageItem:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:Int32=0)
+	killed=0
 	Local tKill.TItem
 	;FX
 	If pickcords=1 Then
@@ -885,16 +886,14 @@ Function DamageItem:Int32(damage#,kill:Int32=0,pickcords:Int32=0)
 			ParseTask(CLASS_ITEM,tcItem\id,"kill","",dItemScript(tcItem\typ))
 			;parse_sel(Cclass_item,TCitem\id,"kill")
 		EndIf
-		Local tmpKillpivot:Int32=CreatePivot()
-		PositionEntity tmpKillpivot,EntityX(tKill\h),EntityY(tKill\h),EntityZ(tKill\h)
-		RotateEntity tmpKillpivot,EntityPitch(tKill\h),EntityYaw(tKill\h),EntityRoll(tKill\h)
-		tmpH=0
+		Local killPivot:Int32=CreatePivot()
+		PositionEntity killPivot,EntityX(tKill\h),EntityY(tKill\h),EntityZ(tKill\h)
+		RotateEntity killPivot,EntityPitch(tKill\h),EntityYaw(tKill\h),EntityRoll(tKill\h)
 		tmpKillclass=CLASS_ITEM
 		tmpKillid=tKill\id
-		tmpKillmodel=tmpKillpivot
 		FreeItem(tKill\id)
-		ParseKillAdd(tmpKillclass,tmpKillid,tmpKillmodel)
-		tmpKill=1
+		ParseKillAdd(tmpKillclass,tmpKillid,killPivot)
+		killed=1
 		Return 2
 	EndIf
 	Return 1

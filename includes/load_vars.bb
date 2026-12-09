@@ -17,32 +17,17 @@ Type TCache									;Cache Type
 End Type
 
 ;Temporary Variables
-Global tmpX#,tmpY#,tmpZ#					;Temp Position
-Global tmpRx#,tmpRy#,tmpRz#				;Temp Root Position
-Global tmpH:Int32								;Temp Handle
-Global tmpClass:Int32,tmpID:Int32						;Temp Class / ID
-Global tmpTy#								;Temp Terrain Y
 Global tmpIselx:Int32,tmpIsely:Int32,tmpIseltyp:Int32		;Temp Inventory Select
-Global tmpKill:Int32								;Temp Kill
 Global tmpKillclass:Int32						;Temp Killclass
 Global tmpKillid:Int32							;Temp Killid
-Global tmpKillmodel:Int32						;Temp Killmodel
 Global tmpKillspawntimer:Int32					;Temp Spawntimer
-Global tmpPh:Int32								;Temp Particle Handle
-Global tmpLines:Int32							;Temp Textrect Lines
-Global tmpLinesvisible:Int32						;Temp Textrect Lines Visible
-Global tmpSpawnid:Int32							;Temp Spawn Info ID
 Global tmpDumpvars:Int32							;Temp Dumpvars
 Global tmpSkipevent:Int32						;Temp Skipevent
 Global tmpLoading:Int32							;Temp Loading Map?
-Global tmpSetcam:Int32							;Temp Set Cam (Sequence Stuff, Loadfunction)
 Global tmpLoadmapcmdmap$					;Temp loadmap command map
 Global tmpTarclass:Int32							;Temp Target Class
 Global tmpTarid:Int32							;Temp Target ID
 Global tmpTarx#,tmpTary#,tmpTarz#		;Temp Target Position
-Global tmpGclass:Int32,tmpGid:Int32					;Temp Get Class/ID
-Global tmpDvclass:Int32,tmpDvtyp:Int32				;Temp Def Var Class/ID
-Global tmpConstv:Int32							;Temp Constant Value
 Global tmpSlideend:Int32							;Temp Slideend?
 
 ;Blackframe draws black frames to avoid

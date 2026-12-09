@@ -373,6 +373,7 @@ End Function
 
 ;### Sequence Camera Movement
 Function SeqCammovement:Void()
+	Local posX#,posY#,posZ#
 	;Movement?
 	If seqCstart<>0 Then
 		If seqCend<>0 Then
@@ -415,11 +416,11 @@ Function SeqCammovement:Void()
 	
 	;Follow
 	If seqFlwClass<>0 Then
-		If ParentPos(seqFlwClass,seqFlwID) Then
-			tmpX#=tmpX#+seqFlwX#
-			tmpY#=tmpY#+seqFlwY#
-			tmpZ#=tmpZ#+seqFlwZ#
-			PositionEntity cam,tmpX#,tmpY#,tmpZ#
+		If ParentPos(seqFlwClass,seqFlwID,posX#,posY#,posZ#) Then
+			posX#=posX#+seqFlwX#
+			posY#=posY#+seqFlwY#
+			posZ#=posZ#+seqFlwZ#
+			PositionEntity cam,posX#,posY#,posZ#
 		EndIf
 	EndIf
 	

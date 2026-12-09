@@ -103,23 +103,23 @@ End Function
 
 
 ;### Get Class / ID by Handle
-Function HaGetclass:Int32(h:Int32,bycollisionpivot:Int32=1)
-	tmpClass=0
-	tmpID=0
+Function HaGetclass:Int32(h:Int32,Out cls:Int32,Out id:Int32,bycollisionpivot:Int32=1)
+	cls=0
+	id=0
 	;Object?
 	If GetObject(h)>-1 Then
-		tmpClass=CLASS_OBJECT
-		tmpID=tcObject\id
+		cls=CLASS_OBJECT
+		id=tcObject\id
 		Return 1
 	;Unit?
 	ElseIf GetUnit(h,bycollisionpivot)>-1 Then
-		tmpClass=CLASS_UNIT
-		tmpID=tcUnit\id
+		cls=CLASS_UNIT
+		id=tcUnit\id
 		Return 1
 	;Item?
 	ElseIf GetItem(h)>-1 Then
-		tmpClass=CLASS_ITEM
-		tmpID=tcItem\id
+		cls=CLASS_ITEM
+		id=tcItem\id
 		Return 1
 	;FAILED!
 	Else

@@ -339,15 +339,15 @@ End Function
 ;The object went on the server: it falls like a killed one (DamageObject), but its kill events ran on the server. Its
 ;items drop as they did there.
 Function ObjectGoneOnServer:Void(o.TObject)
+	Local fallH:Int32
 	DropChilds(CLASS_OBJECT,o\id,1,o\h)
 	If dObjectBehaviour$(o\typ)="tree" Then SimSoundAt(sfxTreefall,o\h)
-	tmpH=0
-	FreeObject(o\id,1,1,0)
-	If tmpH<>0 Then
-		tmpPh=tmpH
-		PAdd(0,0,0,P_FALL)
-		EntityType tmpH,0
-		EntityPickMode tmpH,0,0
+	fallH=0
+	FreeObject(o\id,1,1,0,fallH)
+	If fallH<>0 Then
+		PAdd(0,0,0,P_FALL,1.,1.,fallH)
+		EntityType fallH,0
+		EntityPickMode fallH,0,0
 	EndIf
 End Function
 
