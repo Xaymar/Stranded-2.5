@@ -63,6 +63,7 @@ Function Game:Void()
 	;Environment Stuff (Pre Render)
 	TerrainMeshUpdate(terrainMesh)							;Terrain chunks changed since the last frame
 	TerrainMeshViewFrom(terrainMesh,cam)						;Terrain level of detail around the camera
+	GrassSpread()											;Grass around the camera (grass.bb)
 	EEnvironmentUpdateWater()							;Water
 	EEnvironmentUpdate()									;Environemnt
 	
@@ -81,7 +82,6 @@ Function Game:Void()
 	ct=MilliSecs()
 	
 	;Environment Stuff (Post Render)
-	GrassSpread()											;Grass
 	FocusUpdate()											;Focus (Process etc)
 	SFXUpdate()											;SFX
 	

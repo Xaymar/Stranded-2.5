@@ -127,7 +127,9 @@ Include "includes\debug.bb"					;Debug Outputs
 Include "includes\functions.bb"				;Functions
 Include "includes\ressources.bb"			;Ressources
 Include "includes\parentchild.bb"			;Parent/Child Stuff
-Include "includes\grasspread.bb"			;Grass Spread
+Include "includes\grass_patch.bb"			;Grass Patch (Poisson disc placed blades, the mesh all grass is copied from)
+Include "includes\grass.bb"				;Grass around the camera, stood on the ground and bent in the wind by a shader
+Include "includes\grasspread.bb"			;Grass Map (where grass grows and its colour)
 Include "includes\postfx.bb"				;Post Processing (Motion Blur, Dive Wobble)
 
 Include "includes\menu.bb"					;Menu

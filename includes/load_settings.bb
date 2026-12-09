@@ -249,7 +249,5 @@ Function SaveSettings:Void(cfg.TSettings)
 	;Grass
 	GrassMap()
 	GrassHeightmap()
-	grassX=-2147483648
-	grassY=-2147483648
 	GrassSpread()
 End Function

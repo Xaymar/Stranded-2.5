@@ -600,15 +600,9 @@ Global skySun.SkySun						;Sun Disc (sky_sun.bb)
 
 ;############################################ GRAS (grass_)
 
-Global grassC:Int32=19							;Grass Count
-Global grassDist:Int32=15						;Grass Distance
+Global grass.TGrass							;Shader grass around the camera (grass.bb)
 Global grassMapsize:Int32						;Grass Map Size
-Global grassF#								;Grass Factor Stuff
-Global grassX:Int32,grassY:Int32						;Grass Position (Update req?)
-Global grassYaw:Int32							;Grass Yaw
-Global grassWind#							;Grass Wind
 Dim grassRGB:Int32(0,0,0)						;Grass Colors
-Dim grassH:Int32(grassC,grassC)				;Grass Handles
 
 
 ;############################################ MOTIONBLUR (mb_)

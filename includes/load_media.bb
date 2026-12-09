@@ -206,8 +206,6 @@ TextureBlend gfxTergrounddirt,5
 
 
 ;### Terrain Grassspread Stuff
-Global gfxGrasspreadtex:Int32=LoadTextureChecked("gfx\grasspread_a.png")
-Global gfxGrasspread:Int32=LoadMeshChecked("gfx\grasspread.b3d"):HideEntity gfxGrasspread
 
 ;### Water
 Global gfxWater:Int32=LoadTextureChecked("gfx\water.jxl",256+512+4096)

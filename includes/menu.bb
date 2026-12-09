@@ -185,6 +185,7 @@ Function Menu:Void()
 	
 	TerrainMeshUpdate(terrainMesh)							;Terrain chunks changed since the last frame
 	TerrainMeshViewFrom(terrainMesh,cam)						;Terrain level of detail around the camera
+	GrassSpread()											;Grass around the camera (grass.bb)
 	EEnvironmentUpdateWater()
 	setDebugRtRender=MilliSecs()
 	PostFXBegin()
@@ -196,7 +197,6 @@ Function Menu:Void()
 	Cull()
 	GameRunSaveRequests()
 	
-	GrassSpread()
 	EEnvironmentTick()
 	EEnvironmentUpdate()
 	UpdateState()

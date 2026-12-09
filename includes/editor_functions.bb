@@ -552,6 +552,7 @@ Function EditorGrassmaptobuffer:Void()
 		Next
 	Next
 	UnlockBuffer TextureBuffer(terTexColor)
+	GrassMapChanged(grass)
 	;Save to Buffer
 	Local size:Int32=grassMapsize
 	If inEditorBuffer<>0 Then UIFreeImage inEditorBuffer
@@ -846,6 +847,7 @@ Function EditorBufferpaintgrassmap:Void(x:Int32,y:Int32,size:Int32)
 	UnlockBuffer ImageBuffer(inEditorBuffer)
 	UIImageRegionChanged(inEditorBuffer,sx,sy,ex-sx+1,ey-sy+1)
 	UISetBuffer BackBuffer()
+	GrassMapChanged(grass)
 End Function
 
 

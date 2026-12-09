@@ -5,37 +5,10 @@
 ;######################################################################################################
 
 ;############################################ Initiale Grass Map
-;this function creates grass meshes and saves their handles in the grass_h array
-;furthermore it creates a color map (grass_rgb) array out of the terrain color texture
+;this function makes the grass map (grassRGB: color and grass or not per texel) out of the terrain color texture; the
+;grass itself is drawn by grass.bb from it
 Function GrassMap:Void()
 	Local x:Int32, y:Int32, rgb:Int32
-	;Delete old Grass
-	GrassFree()
-	;Setup Properties by Settings (set_grass)
-	Local fadeStart:Int32
-	Local alpha#
-	Select settings\grass
-		Case 0 grassC=0															
-		Case 1 grassC=10:grassDist=23:fadeStart=grassDist*1:alpha=0.45
-		Case 2 grassC=20:grassDist=22:fadeStart=grassDist*2:alpha=0.43
-		Case 3 grassC=40:grassDist=21:fadeStart=grassDist*3:alpha=0.41
-		Case 4 grassC=80:grassDist=20:fadeStart=grassDist*5:alpha=0.39
-	End Select
-	;Fill Array with Meshes
-	Dim grassH(grassC,grassC)
-	For x=0 To grassC
-		For y=0 To grassC
-			grassH(x,y)=CopyEntity(gfxGrasspread,sceneRoot)
-			ShowEntity grassH(x,y)
-			EntityFX grassH(x,y),16
-			EntityColor grassH(x,y),0,200,0
-			EntityAutoFade grassH(x,y),fadeStart,grassDist*(grassC/2)
-			EntityAlpha grassH(x,y),alpha
-			EntityDepthFade grassH(x,y),DEPTH_FADE_MODEL	;Soft where the grass meets the ground (transparency.bb)
-			EntityTexture grassH(x,y),gfxGrasspreadtex
-			HideEntity grassH(x,y)
-		Next
-	Next
 	;Generate Colormap Array (grass_rgb) out of the Terrain Color Texture (ter_tex_color)
 	grassMapsize=TextureHeight(terTexColor)
 	Dim grassRGB(grassMapsize,grassMapsize,3)
@@ -57,13 +30,7 @@ Function GrassMap:Void()
 		UnlockBuffer TextureBuffer(terTexColor)
 		UISetBuffer BackBuffer()
 	EndIf
-	;Calculate Value needed to get the Colormap Position
-	grassF#=Float(Float(Float(terSize)/Float(grassMapsize))*Float(WORLD_SIZE))
-	;Perform spread
-	grassX=-2147483648
-	grassY=-2147483648
-	grassYaw=-2147483648
-	GrassSpread()
+	GrassMapChanged(grass)
 End Function
 
 
@@ -73,6 +40,7 @@ Function GrassHeightmap:Void()
 	;A generated world has grass where its biomes have it
 	If mapWorld<>Null Then
 		MapWorldGrass()
+		GrassMapChanged(grass)
 		Return
 	EndIf
 	Local size:Int32=terSize
@@ -102,110 +70,22 @@ Function GrassHeightmap:Void()
 			EndIf
 		Next
 	Next
+	GrassMapChanged(grass)
 End Function
 
 
 ;############################################ Spread Grass
-;this function places and paints grass meshes arround the cam position
+;places the grass around the camera (grass.bb)
 Function GrassSpread:Void()
-	Local x:Int32, y:Int32, gx:Float32, gz:Float32, gy:Float32, gcx:Int32, gcy:Int32
-	;Grass Wind Tex. Rotation
-	grassWind#=(grassWind#+2.*f#) Mod 360
-	RotateTexture gfxGrasspreadtex,0+Sin(grassWind#)*1.5
-	;Grass Activated?
-	If settings\grass>0 Then
-		Local half:Int32=-(grassC/2)
-		Local camX:Int32=EntityX(cam)
-		Local camZ:Int32=EntityZ(cam)
-		Local terhalf:Int32=(terSize/2)*WORLD_SIZE
-		;Update necessary? (position changed)
-		;1 - Gras Position Update (caused by cam movement)
-		;2 - Gras Visibility Update (caused by cam rotation)
-		Local update:Int32=0
-		;X Change?
-		If grassX<>((Int(camX)/grassDist)+half)*grassDist Then
-			update=1
-		;Y Change?
-		ElseIf grassY<>((Int(camZ)/grassDist)+half)*grassDist Then
-			update=1
-		;Yaw Change?
-		ElseIf Abs(EntityYaw(cam)-grassYaw)>0 Then
-			update=2
-		EndIf
-		;Instant Update
-		If update=1 Then
-			grassX=((Int(camX)/grassDist)+half)*grassDist
-			grassY=((Int(camZ)/grassDist)+half)*grassDist
-			For x=0 To grassC
-				For y=0 To grassC
-					;Position
-					gx#=((Int(camX)/grassDist)+half+x)*grassDist
-					gz#=((Int(camZ)/grassDist)+half+y)*grassDist
-					If Int(gx#) Mod 2=0 Then gx#=gx#+grassDist/2
-					If Int(gz#) Mod 2=0 Then gz#=gz#+grassDist/2
-					gy#=TerrainFieldY(terrain,gx#,gz#)
-					PositionEntity grassH(x,y),gx#,gy#,gz#
-					gcx=((gx+terhalf)/grassF#)
-					gcy=((gz+terhalf)/grassF#)
-					;In Map?
-					If gcx>=0 And gcx<=grassMapsize And gcy>=0 And gcy<=grassMapsize Then
-						;Show?
-						If grassRGB(gcx,gcy,3)=1 Then
-							;Assign Color
-							EntityColor grassH(x,y),grassRGB(gcx,gcy,0),grassRGB(gcx,gcy,1),grassRGB(gcx,gcy,2)
-							ShowEntity(grassH(x,y))
-						Else
-							HideEntity(grassH(x,y))
-						EndIf
-					Else
-						HideEntity(grassH(x,y))
-					EndIf
-				Next
-			Next
-		;Timed Update
-		ElseIf update=2 Then
-			If inT100Go Then
-				grassX=((Int(camX)/grassDist)+half)*grassDist
-				grassY=((Int(camZ)/grassDist)+half)*grassDist
-				For x=0 To grassC
-					For y=0 To grassC
-						;Position
-						gx#=((Int(camX)/grassDist)+half+x)*grassDist
-						gz#=((Int(camZ)/grassDist)+half+y)*grassDist
-						If Int(gx#) Mod 2=0 Then gx#=gx#+grassDist/2
-						If Int(gz#) Mod 2=0 Then gz#=gz#+grassDist/2
-						gcx=((gx+terhalf)/grassF#)
-						gcy=((gz+terhalf)/grassF#)
-						;In Map?
-						If gcx>=0 And gcx<=grassMapsize And gcy>=0 And gcy<=grassMapsize Then
-							;Show?
-							If grassRGB(gcx,gcy,3)=1 Then
-								ShowEntity(grassH(x,y))
-							Else
-								HideEntity(grassH(x,y))
-							EndIf
-						Else
-							HideEntity(grassH(x,y))
-						EndIf
-					Next
-				Next
-			EndIf
-		EndIf
-	EndIf
+	If grass=Null Then grass=GrassCreate(GRASS_STYLE_BLADES)
+	GrassUpdate(grass,settings\grass,cam,terrain,weather)
 End Function
 
 
 ;### Grass Free
-;Deletes the grass meshes
+;Deletes the copies of the grass patch
 Function GrassFree:Void()
-	Local x:Int32, y:Int32
-	For x=0 To grassC
-		For y=0 To grassC
-			If grassH(x,y)<>0 Then FreeEntity grassH(x,y):grassH(x,y)=0
-		Next
-	Next
-	grassX=-2147483648
-	grassY=-2147483648
+	If grass<>Null Then GrassFreeCopies(grass)
 End Function
 
 ;### Grass Colors
@@ -219,4 +99,5 @@ Function GrassColors:Void(r:Int32,g:Int32,b:Int32)
 			grassRGB(x,y,2)=b
 		Next
 	Next
+	GrassMapChanged(grass)
 End Function

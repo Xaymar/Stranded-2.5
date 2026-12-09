@@ -38,6 +38,7 @@ Function Editor:Void()
 		
 		TerrainMeshUpdate(terrainMesh)							;Terrain chunks changed since the last frame
 		TerrainMeshViewFrom(terrainMesh,cam)						;Terrain level of detail around the camera
+		GrassSpread()											;Grass around the camera (grass.bb)
 		EEnvironmentUpdateWater()
 		setDebugRtRender=MilliSecs()
 		PostFXBegin()
@@ -45,7 +46,6 @@ Function Editor:Void()
 		PostFXEnd()
 		setDebugRtRender=MilliSecs()-setDebugRtRender
 		
-		GrassSpread()
 		EEnvironmentUpdate()
 		UpdateState()
 		DrawInfo()
