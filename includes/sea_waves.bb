@@ -79,6 +79,7 @@ Type SeaWaves
 	Field followWind#						;Strength of the wind the sharpness follows, the same way
 	Field followMs:Int32, followed:Int32			;Game time the heights followed the wind last; False to jump there at once
 	Field settled:Int32							;The heights are where the wind wants them
+	Field topStorm#							;Sum of the heights of the layers that are on in the strongest wind
 	Field sharp#[63]						;Push back and forth of each wave (units): Q * A
 	Field lean#[63]							;Push of the crest forward and the trough back (units): L * A
 	Field weight#[63]						;Share of its layer each wave gets for the wind
@@ -211,6 +212,10 @@ Function SeaWavesBuild:Void(s.SeaWaves)
 		EndIf
 	Next
 	s\waveCount=i
+	s\topStorm#=0.
+	For l=Each SeaWaveLayer
+		If l\index>=0 Then s\topStorm#=s\topStorm#+l\storm#
+	Next
 	Local wind#=s\wind#
 	If wind#<0. Then wind#=0.
 	s\wind#=-1.

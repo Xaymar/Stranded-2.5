@@ -48,8 +48,9 @@ Const SEA_SURFACE_SHADER$ = "sys\shaders\sea.bbs"	;The custom shader that moves 
 Const SEA_SURFACE_SHADER_WAVES:Int32 = 5			;Waves the shader has room for (the highest of the active ones)
 Const SEA_SURFACE_BOUNDS_HEIGHT# = 80.		;Every block has two extra vertices this far above and below the sea level...
 Const SEA_SURFACE_BOUNDS_SIDE# = 40.		;...and this far beyond its sides, so its box holds the waves the GPU makes (culling)
-Const SEA_SURFACE_COLOR_RANGE# = 0.5		;Heights from -range to +range go from deep to light, range in parts of the highest...
-Const SEA_SURFACE_COLOR_RANGE_MIN# = 1.	;...waves the wind can make, but at least this many units
+Const SEA_SURFACE_COLOR_RANGE# = 0.5		;Heights from -range to +range go from deep to light, range in parts of the highest
+										;waves the strongest wind can make (so low waves in calm weather stay almost one color)...
+Const SEA_SURFACE_COLOR_RANGE_MIN# = 1.	;...but at least this many units
 Const SEA_SURFACE_DEEP_R:Int32 = 14				;Color of the deepest troughs...
 Const SEA_SURFACE_DEEP_G:Int32 = 62
 Const SEA_SURFACE_DEEP_B:Int32 = 82
@@ -449,7 +450,7 @@ End Function
 ;and the camera (the detail of the waves fades by the distance from it)
 Function SeaSurfaceShaderWaves:Void(s.SeaSurface,waves.SeaWaves,camX#,camY#,camZ#)
 	If s\shader=0 Then Return
-	Local range#=waves\top#*SEA_SURFACE_COLOR_RANGE#
+	Local range#=waves\topStorm#*SEA_SURFACE_COLOR_RANGE#
 	If range#<SEA_SURFACE_COLOR_RANGE_MIN# Then range#=SEA_SURFACE_COLOR_RANGE_MIN#
 	SetShaderVector s\shader,"camera",camX#,camY#,camZ#,range#
 	Local slot:Int32, n:Int32, i:Int32, best:Int32, bestN:Int32
