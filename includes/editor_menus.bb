@@ -252,14 +252,14 @@ Function EditorMenus:Void()
 						EndIf
 					Next
 					For tUnit.TUnit=Each TUnit
-						If tUnit\healthMax#>dUnitHealth#(tUnit\typ) Then
-							tUnit\healthMax#=dUnitHealth#(tUnit\typ)
+						If tUnit\healthMax#>unitDefs\def[tUnit\typ]\health Then
+							tUnit\healthMax#=unitDefs\def[tUnit\typ]\health
 							If tUnit\health#>tUnit\healthMax# Then
 								tUnit\health#=tUnit\healthMax#
 							EndIf
 							unitfit=unitfit+1
-						ElseIf tUnit\healthMax#<dUnitHealth#(tUnit\typ) Then 
-							tUnit\healthMax#=dUnitHealth#(tUnit\typ)
+						ElseIf tUnit\healthMax#<unitDefs\def[tUnit\typ]\health Then 
+							tUnit\healthMax#=unitDefs\def[tUnit\typ]\health
 							tUnit\health#=tUnit\healthMax#
 							unitfit=unitfit+1
 						EndIf
@@ -279,7 +279,7 @@ Function EditorMenus:Void()
 				Local name$
 				Select inOpt(0)
 					Case CLASS_OBJECT name$=objectDefs\def[inObjectSel]\name
-					Case CLASS_UNIT name$=dUnitName$(inUnitSel)
+					Case CLASS_UNIT name$=unitDefs\def[inUnitSel]\name
 					Case CLASS_ITEM name$=dItemName$(inItemSel)
 					Case CLASS_INFO name$=infoDefs\def[inInfoSel]\name
 				End Select
@@ -1072,8 +1072,8 @@ Function EditorMenus:Void()
 					BmpfTxt(236,93,se$(138)+":")
 					typ=tUnit\typ
 					UIDrawBlock gfxIfItemback,450,93
-					UIDrawImage dUnitIconh(typ),450,93
-					BmpfTxt(495,93,dUnitName$(typ)+" ("+typ+")")
+					UIDrawImage unitDefs\def[typ]\iconImage,450,93
+					BmpfTxt(495,93,unitDefs\def[typ]\name+" ("+typ+")")
 					h=tUnit\h
 					
 					BmpfTxt(236,140,se$(139)+":")
@@ -1088,7 +1088,7 @@ Function EditorMenus:Void()
 					If Float(inInput(5))>Float(inInput(6)) Then inInput(5)=Float(inInput(6))
 					
 					;Description
-					scrolldown=BmpfTxtRect(236,210,500,160,dUnitDescr(typ),2,inScrDescr)
+					scrolldown=BmpfTxtRect(236,210,500,160,unitDefs\def[typ]\descr,2,inScrDescr)
 					If GUIIbutton(742,210,ICON_UP,sm$(29),inScrDescr>0) Then
 						inScrDescr=inScrDescr-1
 					EndIf
@@ -1149,8 +1149,8 @@ Function EditorMenus:Void()
 			EndIf
 			
 			;Info
-			If GUIIbutton(742-(37*4),542,ICON_INFO,se$(144),Len(dUnitDescr(typ))>0) Then
-				GUIWinText(dUnitDescr(typ))
+			If GUIIbutton(742-(37*4),542,ICON_INFO,se$(144),Len(unitDefs\def[typ]\descr)>0) Then
+				GUIWinText(unitDefs\def[typ]\descr)
 			EndIf
 			
 			
@@ -1533,7 +1533,7 @@ Function EditorMenus:Void()
 							img=0
 							Select inOpt(3)
 								Case CLASS_OBJECT img=objectDefs\def[Int(inInput$(5))]\iconImage
-								Case CLASS_UNIT img=dUnitIconh(Int(inInput$(5)))
+								Case CLASS_UNIT img=unitDefs\def[Int(inInput$(5))]\iconImage
 								Case CLASS_ITEM img=dItemIconh(Int(inInput$(5)))
 							End Select
 							If GUIIconbox(450,240,img,"",0)<>0 Then
@@ -1967,8 +1967,8 @@ Function EditorMenus:Void()
 							;Output
 							typ=tUnit\typ
 							UIDrawBlock gfxIfItemback,236,y
-							UIDrawImage dUnitIconh(typ),236,y
-							BmpfTxt(236+45,y,"#"+tUnit\id+" "+dUnitName$(typ)+" ("+typ+")",over)
+							UIDrawImage unitDefs\def[typ]\iconImage,236,y
+							BmpfTxt(236+45,y,"#"+tUnit\id+" "+unitDefs\def[typ]\name+" ("+typ+")",over)
 							;Action
 							If over Then
 								If inMrelease(1) Then
@@ -2165,7 +2165,7 @@ Function EditorMenus:Void()
 									Case CLASS_UNIT
 										BmpfTxt(236+45,y+18,"@ "+se$(166)+" #"+tx\parentID,BMPF_DARK)
 										If ConUnit(tx\parentID) Then
-											UIDrawImage dUnitIconh(tcUnit\typ),236,y
+											UIDrawImage unitDefs\def[tcUnit\typ]\iconImage,236,y
 										EndIf
 									Case CLASS_ITEM
 										BmpfTxt(236+45,y+18,"@ "+se$(168)+" #"+tx\parentID,BMPF_DARK)

@@ -102,7 +102,7 @@ Function Interface:Void()
 		
 			;Hunger
 			If gameRules\healthSystem>=2 Then
-				perc=(tcUnit\hunger#/dUnitStore#(typ))*100.
+				perc=(tcUnit\hunger#/unitDefs\def[typ]\store)*100.
 				If perc>=70 Then
 					UIDrawBlockRect gfxBarHunger,5,12,0,0,perc,5,inCursor
 				Else
@@ -111,7 +111,7 @@ Function Interface:Void()
 		
 				;Thirst
 				If gameRules\healthSystem>=3 Then
-					perc=(tcUnit\thirst#/dUnitStore#(typ))*100.
+					perc=(tcUnit\thirst#/unitDefs\def[typ]\store)*100.
 					If perc>=70 Then
 						UIDrawBlockRect gfxBarThirst,5,20,0,0,perc,5,inCursor
 					Else
@@ -120,7 +120,7 @@ Function Interface:Void()
 			
 					;Exhaustion
 					If gameRules\healthSystem>=4 Then
-						perc=(tcUnit\exhaustion#/dUnitStore#(typ))*100.
+						perc=(tcUnit\exhaustion#/unitDefs\def[typ]\store)*100.
 						If perc>=70 Then
 							UIDrawBlockRect gfxBarExhaustion,5,28,0,0,perc,5,inCursor
 						Else
@@ -415,21 +415,21 @@ Function Interface:Void()
 					
 					If gameRules\healthSystem>=2 Then
 						BmpfTxt(236,83,sm$(147)+":")
-						perc=(tcUnit\hunger#/dUnitStore#(typ))*100.
+						perc=(tcUnit\hunger#/unitDefs\def[typ]\store)*100.
 						UIDrawBlock gfxIfBarback,435,89
 						UIDrawBlockRect gfxBarHunger,436,90,0,0,perc,5
 						BmpfTxt(546,83,Int(perc)+"%")
 					
 						If gameRules\healthSystem>=3 Then
 							BmpfTxt(236,103,sm$(148)+":")
-							perc=(tcUnit\thirst#/dUnitStore#(typ))*100.
+							perc=(tcUnit\thirst#/unitDefs\def[typ]\store)*100.
 							UIDrawBlock gfxIfBarback,435,109
 							UIDrawBlockRect gfxBarThirst,436,110,0,0,perc,5
 							BmpfTxt(546,103,Int(perc)+"%")
 							
 							If gameRules\healthSystem>=4 Then
 								BmpfTxt(236,123,sm$(149)+":")
-								perc=(tcUnit\exhaustion#/dUnitStore#(typ))*100.
+								perc=(tcUnit\exhaustion#/unitDefs\def[typ]\store)*100.
 								UIDrawBlock gfxIfBarback,435,129
 								UIDrawBlockRect gfxBarExhaustion,436,130,0,0,perc,5
 								BmpfTxt(546,123,Int(perc)+"%")
@@ -605,7 +605,7 @@ Function Interface:Void()
 							EndIf
 						EndIf
 					Next
-					total=dUnitMaxweight(1)
+					total=unitDefs\def[1]\maxWeight
 					BmpfTxt(236,285,Ss$(sm$(150),Numsep$(x),Numsep$(total),Numsep$(total-x)),BMPF_TINY)
 					
 					perc=(Float(x)/Float(total))*100.
@@ -1347,7 +1347,7 @@ Function Interface:Void()
 																If typ>0 Then
 																	GUITt(inMx,inMy,Ss$(sm$(161),objectDefs\def[typ]\name))
 																Else
-																	GUITt(inMx,inMy,Ss$(sm$(161),dUnitName$(Abs(typ))))
+																	GUITt(inMx,inMy,Ss$(sm$(161),unitDefs\def[Abs(typ)]\name))
 																EndIf
 																If inMrelease(1) Then
 																	inBuildg$=""
@@ -1368,9 +1368,9 @@ Function Interface:Void()
 													BmpfTxtRect(236+45,63+starty,150,50,objectDefs\def[typ]\name,over)
 												;Unit (Negative Type)
 												Else
-													GUIIconbox(236,63+starty,dUnitIconh(Abs(typ)),Ss$(sm$(161),dUnitName$(Abs(typ))),0)
+													GUIIconbox(236,63+starty,unitDefs\def[Abs(typ)]\iconImage,Ss$(sm$(161),unitDefs\def[Abs(typ)]\name),0)
 													;bmpf_txt(236+45,63+5+starty,Dunit_name$(Abs(typ)),over)
-													BmpfTxtRect(236+45,63+starty,150,50,dUnitName$(Abs(typ)),over)
+													BmpfTxtRect(236+45,63+starty,150,50,unitDefs\def[Abs(typ)]\name,over)
 												EndIf
 												;Position Stuff
 												y=y+50
@@ -1469,7 +1469,7 @@ Function Interface:Void()
 														If typ>0 Then
 															GUITt(inMx,inMy,Ss$(sm$(161),objectDefs\def[typ]\name))
 														Else
-															GUITt(inMx,inMy,Ss$(sm$(161),dUnitName$(Abs(typ))))
+															GUITt(inMx,inMy,Ss$(sm$(161),unitDefs\def[Abs(typ)]\name))
 														EndIf
 														If inMrelease(1) Then
 															GameBuildsetupStart(typ)
@@ -1489,9 +1489,9 @@ Function Interface:Void()
 											BmpfTxtRect(236+45,63+starty,150,50,objectDefs\def[typ]\name,over)
 										;Unit (Negative Type)
 										Else
-											GUIIconbox(236,63+starty,dUnitIconh(Abs(typ)),Ss$(sm$(161),dUnitName$(Abs(typ))),0)
+											GUIIconbox(236,63+starty,unitDefs\def[Abs(typ)]\iconImage,Ss$(sm$(161),unitDefs\def[Abs(typ)]\name),0)
 											;bmpf_txt(236+45,63+5+starty,Dunit_name$(Abs(typ)),over)
-											BmpfTxtRect(236+45,63+starty,150,50,dUnitName$(Abs(typ)),over)
+											BmpfTxtRect(236+45,63+starty,150,50,unitDefs\def[Abs(typ)]\name,over)
 										EndIf
 										;Position Stuff
 										y=y+50
@@ -1762,7 +1762,7 @@ Function Interface:Void()
 							EndIf
 						Case CLASS_UNIT
 							If ConUnit(inExID) Then
-								BmpfTxt(236+37,10,Ss(sm$(202),dUnitName$(tcUnit\typ)) )
+								BmpfTxt(236+37,10,Ss(sm$(202),unitDefs\def[tcUnit\typ]\name) )
 							EndIf
 						Default
 							BmpfTxt(236+37,10,sm$(201))
@@ -1843,7 +1843,7 @@ Function Interface:Void()
 							EndIf
 						EndIf
 					Next
-					total=dUnitMaxweight(1)
+					total=unitDefs\def[1]\maxWeight
 					BmpfTxt(236,285,Ss$(sm$(150),Numsep$(x),Numsep$(total),Numsep$(total-x)),BMPF_TINY)
 					
 					perc=(Float(x)/Float(total))*100.
@@ -1946,7 +1946,7 @@ Function Interface:Void()
 							BmpfTxt(236,524,Ss$(sm$(150),Numsep$(x),Numsep$(total),Numsep$(total-x)),BMPF_TINY)
 						Case CLASS_UNIT
 							ConUnit(inExID)
-							total=dUnitMaxweight(tcUnit\typ)
+							total=unitDefs\def[tcUnit\typ]\maxWeight
 							BmpfTxt(236,524,Ss$(sm$(150),Numsep$(x),Numsep$(total),Numsep$(total-x)),BMPF_TINY)
 					End Select
 					
@@ -2377,7 +2377,7 @@ Function Interface:Void()
 						BmpfTxt(236+37,10, Ss$(sm$(161),objectDefs\def[inBuildsetupTyp]\name))
 					;Unit (Negative Type)
 					Else
-						BmpfTxt(236+37,10, Ss$(sm$(161),dUnitName$(Abs(inBuildsetupTyp))))
+						BmpfTxt(236+37,10, Ss$(sm$(161),unitDefs\def[Abs(inBuildsetupTyp)]\name))
 					EndIf
 					UIWindowEnd()
 					If buildsetupClose Then GameBuildsetupEnd()

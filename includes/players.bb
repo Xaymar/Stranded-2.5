@@ -87,7 +87,7 @@ Function PlayerStepSound:Void(player.TPlayer)
 	Local vehicle.TUnit
 	For vehicle=Each TUnit
 		If vehicle\vh=other Then
-			MaterialStepsfx(dUnitMat(vehicle\typ),player)
+			MaterialStepsfx(unitDefs\def[vehicle\typ]\material,player)
 			Return
 		EndIf
 	Next

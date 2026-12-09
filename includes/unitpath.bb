@@ -110,7 +110,7 @@ Function UpUpdate:Void()
 						If tcUnit\states=1 Then
 							speed#=UnitSpeed#()*f
 						Else
-							speed#=dUnitSpeed#(tcUnit\typ)*f#
+							speed#=unitDefs\def[tcUnit\typ]\speed*f#
 						EndIf
 						
 						If predist#>100. Then
@@ -121,7 +121,7 @@ Function UpUpdate:Void()
 
 						
 						;Move to Info
-						Select dUnitBehaviour(tcUnit\typ)
+						Select unitDefs\def[tcUnit\typ]\behaviour
 							
 							;Watercraft
 							Case 501
@@ -146,14 +146,14 @@ Function UpUpdate:Void()
 						;Info Node reached?
 						postdist#=EntityDistance(tcUnit\h,tcInfo\h)
 						If predist#<postdist# Then
-							If Dist#(EntityX(tcUnit\h),EntityZ(tcUnit\h),EntityX(tcInfo\h),EntityZ(tcInfo\h))<(dUnitSpeed#(tcUnit\typ)*50.0) Then
+							If Dist#(EntityX(tcUnit\h),EntityZ(tcUnit\h),EntityX(tcInfo\h),EntityZ(tcInfo\h))<(unitDefs\def[tcUnit\typ]\speed*50.0) Then
 								;Event @ Unit
 								If setDebug=1 Then ConAdd("unitpath "+tRoot\unit+": reached node "+tRoot\info+" @ info "+tcInfo\id,BMPF_GREEN)
 								;con_add("reach node "+TCinfo\id+" predist: "+Int(predist#)+" postdist: "+Int(EntityDistance(TCunit\h,TCinfo\h)))
 								eventname$=Zerofill(tcInfo\id,4)
 								SetParsecache(CLASS_UNIT,tcUnit\id,"node"+eventname$)
-								If Instr(dUnitScriptk$(tcUnit\typ),Char(166)+"node"+eventname$) Then
-									ParseTask(CLASS_UNIT,tcUnit\id,"node"+eventname$,"reached by unit "+tcUnit\id,dUnitScript(tcUnit\typ))
+								If Instr(unitDefs\def[tcUnit\typ]\scriptKey,Char(166)+"node"+eventname$) Then
+									ParseTask(CLASS_UNIT,tcUnit\id,"node"+eventname$,"reached by unit "+tcUnit\id,unitDefs\def[tcUnit\typ]\script)
 									ParseSel(CLASS_UNIT,tcUnit\id,"node"+eventname$)
 								EndIf
 								;Event @ Info Node

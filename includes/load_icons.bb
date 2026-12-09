@@ -71,8 +71,8 @@ Function IconNeeded:Int32(kind:Int32,id:Int32)
 			If objectDefs\def[id]\name="" Or objectDefs\def[id]\model="" Then Return 0
 			handle=objectDefs\def[id]\iconImage
 		Case ICON_KIND_UNIT
-			If dUnitName$(id)="" Or dUnitModel$(id)="" Then Return 0
-			handle=dUnitIconh(id)
+			If unitDefs\def[id]\name="" Or unitDefs\def[id]\model="" Then Return 0
+			handle=unitDefs\def[id]\iconImage
 		Case ICON_KIND_ITEM
 			If dItemName$(id)="" Or dItemModel$(id)="" Then Return 0
 			handle=dItemIconh(id)
@@ -87,7 +87,7 @@ End Function
 Function IconSet:Void(kind:Int32,id:Int32,image:Int32)
 	Select kind
 		Case ICON_KIND_OBJECT objectDefs\def[id]\iconImage=image
-		Case ICON_KIND_UNIT dUnitIconh(id)=image
+		Case ICON_KIND_UNIT unitDefs\def[id]\iconImage=image
 		Case ICON_KIND_ITEM dItemIconh(id)=image
 	End Select
 End Function
@@ -112,10 +112,10 @@ Function IconSignature$(kind:Int32,id:Int32)
 			look$=look$+","+objectDefs\def[id]\color[0]+","+objectDefs\def[id]\color[1]+","+objectDefs\def[id]\color[2]
 			look$=look$+","+objectDefs\def[id]\fx+","+objectDefs\def[id]\alpha+","+objectDefs\def[id]\shininess+",0"
 		Case ICON_KIND_UNIT
-			model$=dUnitModel$(id)
-			look$=dUnitSize#(id,0)+","+dUnitSize#(id,1)+","+dUnitSize#(id,2)
-			look$=look$+","+dUnitColor(id,0)+","+dUnitColor(id,1)+","+dUnitColor(id,2)
-			look$=look$+","+dUnitFX(id)+","+dUnitAlpha#(id)+","+dUnitShininess#(id)+",0"
+			model$=unitDefs\def[id]\model
+			look$=unitDefs\def[id]\size[0]+","+unitDefs\def[id]\size[1]+","+unitDefs\def[id]\size[2]
+			look$=look$+","+unitDefs\def[id]\color[0]+","+unitDefs\def[id]\color[1]+","+unitDefs\def[id]\color[2]
+			look$=look$+","+unitDefs\def[id]\fx+","+unitDefs\def[id]\alpha+","+unitDefs\def[id]\shininess+",0"
 		Case ICON_KIND_ITEM
 			model$=dItemModel$(id)
 			look$=dItemSize#(id,0)+","+dItemSize#(id,1)+","+dItemSize#(id,2)
@@ -176,9 +176,9 @@ Function IconRenderDefinition:Int32(kind:Int32,id:Int32)
 			If model=0 Then Return 0
 			Return IconRender(model,objectDefs\def[id]\size[0],objectDefs\def[id]\size[1],objectDefs\def[id]\size[2],objectDefs\def[id]\color[0],objectDefs\def[id]\color[1],objectDefs\def[id]\color[2],objectDefs\def[id]\fx,objectDefs\def[id]\alpha,objectDefs\def[id]\shininess,0)
 		Case ICON_KIND_UNIT
-			model=dUnitModelh(id)
+			model=unitDefs\def[id]\modelEntity
 			If model=0 Then Return 0
-			Return IconRender(model,dUnitSize#(id,0),dUnitSize#(id,1),dUnitSize#(id,2),dUnitColor(id,0),dUnitColor(id,1),dUnitColor(id,2),dUnitFX(id),dUnitAlpha#(id),dUnitShininess#(id),0)
+			Return IconRender(model,unitDefs\def[id]\size[0],unitDefs\def[id]\size[1],unitDefs\def[id]\size[2],unitDefs\def[id]\color[0],unitDefs\def[id]\color[1],unitDefs\def[id]\color[2],unitDefs\def[id]\fx,unitDefs\def[id]\alpha,unitDefs\def[id]\shininess,0)
 		Case ICON_KIND_ITEM
 			model=IconLoadModel(dItemModel$(id),RES_MESH)
 			If model=0 Then Return 0

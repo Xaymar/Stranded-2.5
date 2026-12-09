@@ -124,7 +124,7 @@ Function LoadProgressSet:Void()
 	Local stream:Int32=WriteFile(userFolders\cache$+"load.cache")
 	If stream<>0 Then
 		WriteShort stream,objectDefs\count
-		WriteShort stream,unitCount
+		WriteShort stream,unitDefs\count
 		WriteShort stream,itemCount
 		CloseFile(stream)
 	EndIf

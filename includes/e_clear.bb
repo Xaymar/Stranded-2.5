@@ -373,8 +373,8 @@ Function EClear:Void()
 		objectDefs\def[i]\scriptKey=PreparseString$(objectDefs\def[i]\script)
 	Next
 	For i=1 To cUnitCount
-		dUnitScript$(i)=dUnitScripto$(i)
-		dUnitScriptk$(i)=PreparseString$(dUnitScript$(i))
+		unitDefs\def[i]\script=unitDefs\def[i]\scriptOverride
+		unitDefs\def[i]\scriptKey=PreparseString$(unitDefs\def[i]\script)
 	Next
 	For i=1 To cItemCount
 		dItemScript$(i)=dItemScripto$(i)
@@ -386,11 +386,11 @@ Function EClear:Void()
 	Next
 		
 	;Reset Player Stuff
-	dUnitSpeed#(1)=dUnitSpeed#(0)
-	dUnitDamage#(1)=dUnitDamage#(0)
-	dUnitAttackrange(1)=dUnitAttackrange(0)
-	dUnitMaxweight(1)=dUnitMaxweight(0)
-	dUnitMat(1)=dUnitMat(0)
+	unitDefs\def[1]\speed=unitDefs\def[0]\speed
+	unitDefs\def[1]\damage=unitDefs\def[0]\damage
+	unitDefs\def[1]\attackRange=unitDefs\def[0]\attackRange
+	unitDefs\def[1]\maxWeight=unitDefs\def[0]\maxWeight
+	unitDefs\def[1]\material=unitDefs\def[0]\material
 	
 	;Reset Game Inf Stuff
 	gameRules\jumpTime=gameRules\baseJumpTime

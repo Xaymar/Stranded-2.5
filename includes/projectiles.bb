@@ -48,9 +48,9 @@ Function ProAdd:Int32(spawner:Int32,typ:Int32,pitch#,yaw#)
 			PositionEntity h,EntityX(eye),EntityY(eye),EntityZ(eye)
 		Else
 			;Spawn Shots at Unit
-			PositionEntity h,EntityX(tcUnit\h),EntityY(tcUnit\h)+dUnitEyes#(tcUnit\typ),EntityZ(tcUnit\h)
+			PositionEntity h,EntityX(tcUnit\h),EntityY(tcUnit\h)+unitDefs\def[tcUnit\typ]\eyes,EntityZ(tcUnit\h)
 		EndIf
-		MoveEntity h,0,0,dUnitColxr#(tcUnit\typ)+5.
+		MoveEntity h,0,0,unitDefs\def[tcUnit\typ]\collisionRadiusX+5.
 	EndIf
 	
 	;Pivot for Movement

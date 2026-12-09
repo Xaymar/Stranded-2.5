@@ -490,7 +490,7 @@ Function Editor:Void()
 		;### Unit Menu
 		Case 2
 			
-			If unitCountE=0 Then RuntimeError("No editor units defined!")
+			If unitDefs\editorCount=0 Then RuntimeError("No editor units defined!")
 					
 			;Group Selection
 			If GUIGroupsel(5,190,CLASS_UNIT)=1 Then
@@ -505,7 +505,7 @@ Function Editor:Void()
 					If j>inUnitScr Then
 						If inEditorSidebar=1 Then
 							UIDrawBlock gfxIfItemback,5+x,223+y
-							If GUIIconbox(5+x,223+y,dUnitIconh(i),dUnitName$(i)+" ("+i+")",i=inUnitSel) Then
+							If GUIIconbox(5+x,223+y,unitDefs\def[i]\iconImage,unitDefs\def[i]\name+" ("+i+")",i=inUnitSel) Then
 								;p_pixelizeeat(5+x,223+y,Dunit_iconh(i))
 								inUnitSel=i
 								EditorSetdummy(CLASS_UNIT,i)
@@ -903,7 +903,7 @@ Function Editor:Void()
 							If inFraph<>0 Then HideEntity inEditorDummy
 						;Units
 						ElseIf inOpt(0)=2 Then
-							Select dUnitAlign(inUnitSel)
+							Select unitDefs\def[inUnitSel]\align
 								Case 0 ;-
 								Case 1 If EntityY(inEditorDummy)<1 PositionEntity inEditorDummy,inPx#,1,inPz#
 							End Select

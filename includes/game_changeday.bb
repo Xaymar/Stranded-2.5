@@ -105,7 +105,7 @@ Function GameCdUnit:Void()
 		EndIf
 	;Change Health
 	Else
-		HealthUnit(dUnitHealthchange#(tcUnit\typ))
+		HealthUnit(unitDefs\def[tcUnit\typ]\healthChange)
 	EndIf
 End Function
 

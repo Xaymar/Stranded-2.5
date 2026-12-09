@@ -13,8 +13,8 @@ Function PrepareCacheViewRanges:Void()
 		If Len(objectDefs\def[i]\name)>0 And objectDefs\def[i]\autofadeCache>maxObjects# Then maxObjects#=objectDefs\def[i]\autofadeCache
 	Next
 	For i=0 To cUnitCount
-		dUnitAfc(i)=(dUnitAutofade(i)*setViewfac#)+300
-		If Len(dUnitName$(i))>0 And dUnitAfc(i)>maxUnits# Then maxUnits#=dUnitAfc(i)
+		unitDefs\def[i]\autofadeCache=(unitDefs\def[i]\autofade*setViewfac#)+300
+		If Len(unitDefs\def[i]\name)>0 And unitDefs\def[i]\autofadeCache>maxUnits# Then maxUnits#=unitDefs\def[i]\autofadeCache
 	Next
 	For i=0 To cItemCount
 		dItemAfc(i)=(dItemAutofade(i)*setViewfac#)+300

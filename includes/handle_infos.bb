@@ -431,14 +431,14 @@ Function InfoSpawncontrol:Void(tInfo.TInfo,force:Int32=0)
 									AIIni()
 									;Event
 									SetParsecache(CLASS_UNIT,tcUnit\id,"spawn")
-									If Instr(dUnitScriptk$(tcUnit\typ),Char(166)+"spawn") Then
-										ParseTask(CLASS_UNIT,tcUnit\id,"spawn","",dUnitScript(tcUnit\typ))
+									If Instr(unitDefs\def[tcUnit\typ]\scriptKey,Char(166)+"spawn") Then
+										ParseTask(CLASS_UNIT,tcUnit\id,"spawn","",unitDefs\def[tcUnit\typ]\script)
 									EndIf
 									;FX
 									If EntityInView(tcUnit\h,cam) Then
 										If EntityDistance(tcUnit\h,cam)<3000 Then
 											For fx=1 To 5+(settings\effects*10)
-												PAdd(EntityX(tcUnit\h)+Rnd(-20.,20.),EntityY(tcUnit\h)-dUnitColyr#(tcUnit\typ)+Rnd(-5.,5.),EntityZ(tcUnit\h)+Rnd(-20.,20.),P_SPAWN,Rnd(3,6),Rnd(0.5,2))
+												PAdd(EntityX(tcUnit\h)+Rnd(-20.,20.),EntityY(tcUnit\h)-unitDefs\def[tcUnit\typ]\collisionRadiusY+Rnd(-5.,5.),EntityZ(tcUnit\h)+Rnd(-20.,20.),P_SPAWN,Rnd(3,6),Rnd(0.5,2))
 											Next
 										EndIf
 									EndIf

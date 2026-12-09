@@ -621,7 +621,7 @@ Function GUIClassselbox:Int32(x:Int32,y:Int32,class:Int32,in:Int32)
 		Case CLASS_UNIT
 			inOpt(0)=2
 			If inInput$(in)=0 Then inInput$(in)=inUnitSel
-			img=dUnitIconh(Int(inInput$(in)))
+			img=unitDefs\def[Int(inInput$(in))]\iconImage
 		Case CLASS_ITEM
 			inOpt(0)=3
 			If inInput$(in)=0 Then inInput$(in)=inItemSel

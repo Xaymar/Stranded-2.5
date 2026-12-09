@@ -231,8 +231,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 						objectDefs\def[typ]\scriptKey=PreparseString$(objectDefs\def[typ]\script)
 					Case CLASS_UNIT
 						If typ<1 Or typ>cUnitCount Then ParseError("typerange",typ)
-						dUnitScript$(typ)=dUnitScript$(typ)+Char(166)+txt$
-						dUnitScriptk$(typ)=PreparseString$(dUnitScript$(typ))
+						unitDefs\def[typ]\script=unitDefs\def[typ]\script+Char(166)+txt$
+						unitDefs\def[typ]\scriptKey=PreparseString$(unitDefs\def[typ]\script)
 					Case CLASS_ITEM
 						If typ<1 Or typ>cItemCount Then ParseError("typerange",typ)
 						dItemScript$(typ)=dItemScript$(typ)+Char(166)+txt$
@@ -277,8 +277,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 						objectDefs\def[typ]\scriptKey=PreparseString$(objectDefs\def[typ]\script)
 					Case CLASS_UNIT
 						If typ<1 Or typ>cUnitCount Then ParseError("typerange",typ)
-						dUnitScript$(typ)=txt$
-						dUnitScriptk$(typ)=PreparseString$(dUnitScript$(typ))
+						unitDefs\def[typ]\script=txt$
+						unitDefs\def[typ]\scriptKey=PreparseString$(unitDefs\def[typ]\script)
 					Case CLASS_ITEM
 						If typ<1 Or typ>cItemCount Then ParseError("typerange",typ)
 						dItemScript$(typ)=txt$
@@ -305,8 +305,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					objectDefs\def[typ]\scriptKey=""
 				Case CLASS_UNIT
 					If typ<1 Or typ>cUnitCount Then ParseError("typerange",typ)
-					dUnitScript$(typ)=""
-					dUnitScriptk$(typ)=""
+					unitDefs\def[typ]\script=""
+					unitDefs\def[typ]\scriptKey=""
 				Case CLASS_ITEM
 					If typ<1 Or typ>cItemCount Then ParseError("typerange",typ)
 					dItemScript$(typ)=""
@@ -455,8 +455,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					tUnit.TUnit=rgnCursor\unit
 					If EntityDistance(tUnit\h,tempp)<range Then
 						skip=SetParsecache(CLASS_UNIT,tUnit\id,event$)
-						If Instr(dUnitScriptk$(tUnit\typ),Char(166)+event$) Then
-							ParseTask(CLASS_UNIT,tUnit\id,event$,"",dUnitScript(tUnit\typ))
+						If Instr(unitDefs\def[tUnit\typ]\scriptKey,Char(166)+event$) Then
+							ParseTask(CLASS_UNIT,tUnit\id,event$,"",unitDefs\def[tUnit\typ]\script)
 							skip=1
 						EndIf
 						If skip Then
@@ -1482,15 +1482,15 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				If tcUnit\id=unitID Then
 					;Health
 					If tcUnit\healthMax#>0. Then
-						tcUnit\health#=dUnitHealth#(tcUnit\typ)
+						tcUnit\health#=unitDefs\def[tcUnit\typ]\health
 					Else
-						tcUnit\healthMax#=dUnitHealth#(tcUnit\typ)
-						tcUnit\health#=dUnitHealth#(tcUnit\typ)
+						tcUnit\healthMax#=unitDefs\def[tcUnit\typ]\health
+						tcUnit\health#=unitDefs\def[tcUnit\typ]\health
 					EndIf
 					;Picking/Collisions
-					If dUnitCol(tcUnit\typ)>0 Then
-						EntityType tcUnit\h,dUnitCol(tcUnit\typ)
-						EntityRadius tcUnit\h,dUnitColxr#(tcUnit\typ),dUnitColyr#(tcUnit\typ)	
+					If unitDefs\def[tcUnit\typ]\collision>0 Then
+						EntityType tcUnit\h,unitDefs\def[tcUnit\typ]\collision
+						EntityRadius tcUnit\h,unitDefs\def[tcUnit\typ]\collisionRadiusX,unitDefs\def[tcUnit\typ]\collisionRadiusY	
 					EndIf
 					EntityPickMode tcUnit\mh,2,1
 					;AI Initiale (without setting center)
@@ -1618,8 +1618,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					Next
 					Select mode
 						Case 0 pReturn$=Capacity(classint,id,typ)
-						Case 1 pReturn$=(Capacity(classint,id,typ)-dUnitMaxweight(typ))
-						Case 2 pReturn$=dUnitMaxweight(typ)
+						Case 1 pReturn$=(Capacity(classint,id,typ)-unitDefs\def[typ]\maxWeight)
+						Case 2 pReturn$=unitDefs\def[typ]\maxWeight
 					End Select
 				Case CLASS_ITEM
 					For tItem.TItem=Each TItem
@@ -1685,7 +1685,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 						If classint=CLASS_UNIT Then
 							For tUnit.TUnit=Each TUnit
 								If tUnit\id=id Then
-									PositionEntity p2,posX#,posY#-(dUnitColyr#(tUnit\typ)/2.0),posZ#
+									PositionEntity p2,posX#,posY#-(unitDefs\def[tUnit\typ]\collisionRadiusY/2.0),posZ#
 									PointEntity p,p2
 									Exit
 								EndIf
@@ -1775,7 +1775,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 							If tUnit\health>0 Then
 								If EntityDistance(tUnit\h,p)<lowdist Then
 									lowdist=EntityDistance(tUnit\h,p)
-									PositionEntity p2,EntityX(tUnit\h),EntityY(tUnit\h)-(dUnitColyr#(tUnit\typ)/2.0),EntityZ(tUnit\h)
+									PositionEntity p2,EntityX(tUnit\h),EntityY(tUnit\h)-(unitDefs\def[tUnit\typ]\collisionRadiusY/2.0),EntityZ(tUnit\h)
 									found=1
 								EndIf
 							EndIf
@@ -1813,7 +1813,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 						If tUnit\id>=100 Then
 							If tUnit\health>0 Then
 								If EntityDistance(tUnit\h,p)<lowdist Then
-									If AIAgressive(dUnitBehaviour(tUnit\typ))=1 Then
+									If AIAgressive(unitDefs\def[tUnit\typ]\behaviour)=1 Then
 										tame=0
 										If tUnit\states=1 Then
 											If GetState(STATE_TAME,CLASS_UNIT,tUnit\id)=1 Then
@@ -1822,7 +1822,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 										EndIf
 										If tame=0 Then
 											lowdist=EntityDistance(tUnit\h,p)
-											PositionEntity p2,EntityX(tUnit\h),EntityY(tUnit\h)-(dUnitColyr#(tUnit\typ)/2.0),EntityZ(tUnit\h)
+											PositionEntity p2,EntityX(tUnit\h),EntityY(tUnit\h)-(unitDefs\def[tUnit\typ]\collisionRadiusY/2.0),EntityZ(tUnit\h)
 											found=1
 										EndIf
 									EndIf
@@ -1977,7 +1977,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					EndIf
 				Case CLASS_UNIT
 					If id>=0 And id<=cUnitCount Then
-						pReturn$=dUnitBehaviour(id)
+						pReturn$=unitDefs\def[id]\behaviour
 					Else
 						ParseError("typerange",id)
 					EndIf
@@ -2006,7 +2006,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					EndIf
 				Case CLASS_UNIT
 					If id>=0 And id<=cUnitCount Then
-						pReturn$=dUnitName(id)
+						pReturn$=unitDefs\def[id]\name
 					Else
 						ParseError("typerange",id)
 					EndIf
@@ -2079,26 +2079,26 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 		;Player Speed
 		Case "player_speed"
 			fval#=Param()
-			dUnitSpeed#(1)=fval#
+			unitDefs\def[1]\speed=fval#
 			
 		;Player Damage
 		Case "player_damage"
 			fval#=Param()
-			dUnitDamage#(1)=fval#				
+			unitDefs\def[1]\damage=fval#				
 			
 		;Player Attackrange
 		Case "player_attackrange"
 			fval#=Param()
-			dUnitAttackrange(1)=fval#			
+			unitDefs\def[1]\attackRange=fval#			
 		
 		;Maxweight
 		Case "player_maxweight"
 			fval#=Param()
-			dUnitMaxweight(1)=fval#
+			unitDefs\def[1]\maxWeight=fval#
 			
 		;Mat
 		Case "player_mat"
-			dUnitMat(1)=GetMaterial(Param())
+			unitDefs\def[1]\material=GetMaterial(Param())
 			
 		;Player Weapon
 		Case "player_weapon"
@@ -2127,7 +2127,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(cam,True),EntityZ(cam,True),300)
 			While RegionCursorNext(rgnCursor)
 				tUnit.TUnit=rgnCursor\unit
-				If AIAgressive(dUnitBehaviour(tUnit\typ))=1 Then
+				If AIAgressive(unitDefs\def[tUnit\typ]\behaviour)=1 Then
 					If tUnit\aiMode=AI_MOVETARGET Or tUnit\aiMode=AI_ATTACK Then
 						If tUnit\health>0. Then
 							If EntityDistance(tUnit\h,cam)<300 Then
@@ -3593,7 +3593,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			EndIf
 			If ConUnit(unitID) Then
 				For i=1 To 15
-					PAdd(EntityX(tcUnit\h)+Rnd(-5,5),EntityY(tcUnit\h)+Rnd(-5,5)+dUnitEyes#(tcUnit\typ),EntityZ(tcUnit\h)+Rnd(-5,5),P_SUBSPLATTER,Rnd(4,5),Rnd(0.9,3.))
+					PAdd(EntityX(tcUnit\h)+Rnd(-5,5),EntityY(tcUnit\h)+Rnd(-5,5)+unitDefs\def[tcUnit\typ]\eyes,EntityZ(tcUnit\h)+Rnd(-5,5),P_SUBSPLATTER,Rnd(4,5),Rnd(0.9,3.))
 					tcP\frame=2
 					tcP\r#=Rnd(50,150)
 					tcP\g#=tcP\r#+Rnd(0,55)
@@ -3797,17 +3797,17 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					Case CLASS_UNIT
 						For tUnit.TUnit=Each TUnit
 							If tUnit\id=id Then
-								If dUnitCol(tUnit\typ)>0 Then
-									EntityRadius tUnit\h,dUnitColxr#(tUnit\typ)*sx#,dUnitColyr#(tUnit\typ)*sy#
+								If unitDefs\def[tUnit\typ]\collision>0 Then
+									EntityRadius tUnit\h,unitDefs\def[tUnit\typ]\collisionRadiusX*sx#,unitDefs\def[tUnit\typ]\collisionRadiusY*sy#
 									If setDebug Then
 										EntityParent tUnit\mh,sceneRoot
-										ScaleEntity tUnit\h,dUnitColxr#(tUnit\typ)*sx#,dUnitColyr#(tUnit\typ)*sy#,dUnitColxr#(tUnit\typ)*sx#
+										ScaleEntity tUnit\h,unitDefs\def[tUnit\typ]\collisionRadiusX*sx#,unitDefs\def[tUnit\typ]\collisionRadiusY*sy#,unitDefs\def[tUnit\typ]\collisionRadiusX*sx#
 										EntityParent tUnit\mh,tUnit\h
 									EndIf
 								EndIf
-								sx#=sx#*dUnitSize#(tUnit\typ,0)
-								sy#=sy#*dUnitSize#(tUnit\typ,1)
-								sz#=sz#*dUnitSize#(tUnit\typ,2)
+								sx#=sx#*unitDefs\def[tUnit\typ]\size[0]
+								sy#=sy#*unitDefs\def[tUnit\typ]\size[1]
+								sz#=sz#*unitDefs\def[tUnit\typ]\size[2]
 								Exit
 							EndIf
 						Next
@@ -4568,7 +4568,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(countinrangehandle,True),EntityZ(countinrangehandle,True),range)
 					While RegionCursorNext(rgnCursor)
 						tUnit.TUnit=rgnCursor\unit
-						If dUnitBehaviour(tUnit\typ)=behaviourint Then
+						If unitDefs\def[tUnit\typ]\behaviour=behaviourint Then
 							If EntityDistance(countinrangehandle,tUnit\h)<=range Then
 								pReturn$=Int(pReturn$)+1
 							EndIf
@@ -5049,7 +5049,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					EndIf
 				Case CLASS_UNIT
 					If ConUnit(id) Then
-						If dUnitMat(tcUnit\typ)=mat Then pReturn$=1
+						If unitDefs\def[tcUnit\typ]\material=mat Then pReturn$=1
 					EndIf
 				Case CLASS_ITEM
 					If ConItem(id) Then
@@ -5078,7 +5078,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					EndIf
 				Case CLASS_UNIT
 					If ConUnit(id) Then
-						If dUnitBehaviour(tcUnit\typ)=AIGetbehaviour(behaviour$) Then pReturn$=1
+						If unitDefs\def[tcUnit\typ]\behaviour=AIGetbehaviour(behaviour$) Then pReturn$=1
 					EndIf
 				Case CLASS_ITEM
 					If ConItem(id) Then

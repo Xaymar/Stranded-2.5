@@ -173,8 +173,8 @@ Function GameBuildFinish:Void(player.TPlayer,site.TObject,typ:Int32,id:Int32)
 			ParseSelEvent("build_finish")
 		EndIf
 	Else
-		If Instr(dUnitScriptk$(Abs(typ)),Char(166)+"build_finish") Then
-			ParseTask(CLASS_UNIT,buildid,"build_finish","",dUnitScript$(typ))
+		If Instr(unitDefs\def[Abs(typ)]\scriptKey,Char(166)+"build_finish") Then
+			ParseTask(CLASS_UNIT,buildid,"build_finish","",unitDefs\def[typ]\script)
 			ParseSelEvent("build_finish")
 		EndIf
 	EndIf
@@ -199,8 +199,8 @@ Function GameBuildsetupStart:Void(typ:Int32,changeh:Int32=0)
 			ParseSelEvent("build_setup")
 		EndIf
 	Else
-		If Instr(dUnitScriptk$(Abs(typ)),Char(166)+"build_setup") Then
-			ParseTask(0,0,"build_setup","",dUnitScript$(Abs(typ)))
+		If Instr(unitDefs\def[Abs(typ)]\scriptKey,Char(166)+"build_setup") Then
+			ParseTask(0,0,"build_setup","",unitDefs\def[Abs(typ)]\script)
 			ParseSelEvent("build_setup")
 		EndIf
 	EndIf
@@ -212,8 +212,8 @@ Function GameBuildsetupStart:Void(typ:Int32,changeh:Int32=0)
 			inBuildsetupDummy=CopyEntity(objectDefs\def[typ]\modelEntity,sceneRoot)
 			ScaleEntity inBuildsetupDummy,objectDefs\def[typ]\size[0],objectDefs\def[typ]\size[1],objectDefs\def[typ]\size[2]
 		Else
-			inBuildsetupDummy=CopyEntity(dUnitModelh(Abs(typ)),sceneRoot)
-			ScaleEntity inBuildsetupDummy,dUnitSize#(Abs(typ),0),dUnitSize#(Abs(typ),1),dUnitSize#(Abs(typ),2)
+			inBuildsetupDummy=CopyEntity(unitDefs\def[Abs(typ)]\modelEntity,sceneRoot)
+			ScaleEntity inBuildsetupDummy,unitDefs\def[Abs(typ)]\size[0],unitDefs\def[Abs(typ)]\size[1],unitDefs\def[Abs(typ)]\size[2]
 		EndIf
 		EntityBlend inBuildsetupDummy,3
 		EntityColor inBuildsetupDummy,0,255,0
@@ -228,7 +228,7 @@ Function GameBuildsetupStart:Void(typ:Int32,changeh:Int32=0)
 				inBuildsetupWatersurface=1
 			EndIf
 		Else
-			If dUnitAlign(Abs(typ))=1 Then inBuildsetupWatersurface=1
+			If unitDefs\def[Abs(typ)]\align=1 Then inBuildsetupWatersurface=1
 		EndIf
 		;Pos
 		PositionEntity inBuildsetupDummy,x#,ETery(x#,z#),z#
@@ -342,7 +342,7 @@ Function GameBuildsetupUpdate:Void()
 					End Select
 				Else
 					;Units
-					Select dUnitAlign(Abs(inBuildsetupTyp))
+					Select unitDefs\def[Abs(inBuildsetupTyp)]\align
 						Case 0 ;-
 						Case 1 PositionEntity inBuildsetupDummy,x2#,1,z2#
 					End Select
@@ -417,8 +417,8 @@ Function GameBuildplace:Int32(x#,z#,yaw#,typ:Int32)
 			ParseSelEvent("build_start")
 		EndIf
 	Else
-		If Instr(dUnitScriptk$(Abs(typ)),Char(166)+"build_start") Then
-			ParseTask(0,0,"build_start","",dUnitScript$(Abs(typ)))
+		If Instr(unitDefs\def[Abs(typ)]\scriptKey,Char(166)+"build_start") Then
+			ParseTask(0,0,"build_start","",unitDefs\def[Abs(typ)]\script)
 			ParseSelEvent("build_start")
 		EndIf
 	EndIf
@@ -578,7 +578,7 @@ Function GameBuildfocus:Void(buildplaceid:Int32)
 		If typ>0 Then
 			BmpfTxtC(inFoX,inFoY, Ss$(sm$(177),objectDefs\def[typ]\name))
 		Else
-			BmpfTxtC(inFoX,inFoY, Ss$(sm$(177),dUnitName$(Abs(typ))))
+			BmpfTxtC(inFoX,inFoY, Ss$(sm$(177),unitDefs\def[Abs(typ)]\name))
 		EndIf
 		;Get Building Type ID
 		Local id:Int32

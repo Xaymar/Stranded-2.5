@@ -462,7 +462,7 @@ Function HaTypeexists:Int32(class:Int32,typ:Int32)
 		;Unit
 		Case CLASS_UNIT
 			If typ>cUnitCount Then Return 0
-			If dUnitName$(typ)<>"" Then Return 1
+			If unitDefs\def[typ]\name<>"" Then Return 1
 		;Item
 		Case CLASS_ITEM
 			If typ>cItemCount Then Return 0

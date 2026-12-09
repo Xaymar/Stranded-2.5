@@ -110,7 +110,7 @@ Function ServerMirrorStats:Void(sp.TServerProcess)
 					If lost#>=1 And u\health#>0 Then
 						tcUnit=u
 						u\health#=e\health#
-						MaterialFX(EntityX(u\h),EntityY(u\h)+dUnitEyes#(u\typ),EntityZ(u\h),dUnitMat(u\typ))
+						MaterialFX(EntityX(u\h),EntityY(u\h)+unitDefs\def[u\typ]\eyes,EntityZ(u\h),unitDefs\def[u\typ]\material)
 						PAdd(0,0,0,P_FLASH,0.06,0.75)
 						EntityColor tcP\h,255,0,0
 						If u\health#<=0 Then KillUnit()
@@ -132,7 +132,7 @@ Function UnitDiedOnServer:Void(u.TUnit)
 	u\health#=0
 	u\healthMax#=0
 	u\freeze=0
-	SimSoundset(dUnitSFX(u\typ),SND_DIE,u\h)
+	SimSoundset(unitDefs\def[u\typ]\sfx,SND_DIE,u\h)
 	EntityType u\h,0
 	EntityPickMode u\mh,2,1
 	Local st.TState

@@ -23,7 +23,7 @@ Function EditorIni:Void(menu:Int32=MENU_ED_NEW)
 	Next
 	;First Unit
 	For i=0 To cUnitCount
-		If dUnitName$(i)<>"" Then inUnitSel=i:Exit
+		If unitDefs\def[i]\name<>"" Then inUnitSel=i:Exit
 	Next
 	;First Item
 	For i=0 To cItemCount
@@ -48,8 +48,8 @@ Function EditorIni:Void(menu:Int32=MENU_ED_NEW)
 				Next
 			Case CLASS_UNIT
 				For i=0 To cUnitCount
-					If dUnitIned(i)=1 Then
-						If dUnitGroup(i)=g\group Then
+					If unitDefs\def[i]\inEditor=1 Then
+						If unitDefs\def[i]\group=g\group Then
 							c=c+1
 						EndIf
 					EndIf
@@ -390,8 +390,8 @@ Function EditorSetdummy:Void(class:Int32,typ:Int32)
 			inEditorDummy=CopyEntity(objectDefs\def[typ]\modelEntity,sceneRoot)
 			ScaleEntity inEditorDummy,objectDefs\def[typ]\size[0],objectDefs\def[typ]\size[1],objectDefs\def[typ]\size[2]
 		Case CLASS_UNIT
-			inEditorDummy=CopyEntity(dUnitModelh(typ),sceneRoot)
-			ScaleEntity inEditorDummy,dUnitSize#(typ,0),dUnitSize#(typ,1),dUnitSize#(typ,2)		
+			inEditorDummy=CopyEntity(unitDefs\def[typ]\modelEntity,sceneRoot)
+			ScaleEntity inEditorDummy,unitDefs\def[typ]\size[0],unitDefs\def[typ]\size[1],unitDefs\def[typ]\size[2]		
 		Case CLASS_ITEM
 			LoadItemModel(typ)
 			If dItemModelh(typ)<>0 Then
@@ -1130,9 +1130,9 @@ Function EditorList:Void(class:Int32,group$)
 				Next
 			Case CLASS_UNIT
 				For i=0 To cUnitCount
-					If dUnitName$(i)<>"" Then
-						If dUnitIned(i)<>0 Then
-							tmp$=dUnitGroup(i)+","
+					If unitDefs\def[i]\name<>"" Then
+						If unitDefs\def[i]\inEditor<>0 Then
+							tmp$=unitDefs\def[i]\group+","
 							tmp$=Replace(tmp$," ","")
 							If Instr(tmp$,group$)>0 Or group$="," Then
 								tGroupl=New TGroupl

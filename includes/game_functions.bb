@@ -97,9 +97,9 @@ Function GameSetcam:Int32()
 					;Between the last two ticks, so that it doesn't jump once per tick (players.bb)
 					Local viewX#,viewY#,viewZ#
 					If PlayerViewPosition(localPlayer,viewX#,viewY#,viewZ#) Then
-						PositionEntity cam,viewX#,viewY#+dUnitEyes#(typ),viewZ#
+						PositionEntity cam,viewX#,viewY#+unitDefs\def[typ]\eyes,viewZ#
 					Else
-						PositionEntity cam,EntityX(h),EntityY(h)+dUnitEyes#(typ),EntityZ(h)
+						PositionEntity cam,EntityX(h),EntityY(h)+unitDefs\def[typ]\eyes,EntityZ(h)
 					EndIf
 					PositionEntity camxz,EntityX(cam),0,EntityZ(cam)
 					Return 1
@@ -212,8 +212,8 @@ Function GameUse:Int32(player.TPlayer)
 		For tUnit.TUnit=Each TUnit
 			If tUnit\id=player\drive Then
 				SetParsecache(CLASS_UNIT,tUnit\id,"getoff")
-				If Instr(dUnitScriptk$(tUnit\typ),Char(166)+"getoff") Then
-					ParseTask(CLASS_UNIT,tUnit\id,"getoff","",dUnitScript(tUnit\typ))
+				If Instr(unitDefs\def[tUnit\typ]\scriptKey,Char(166)+"getoff") Then
+					ParseTask(CLASS_UNIT,tUnit\id,"getoff","",unitDefs\def[tUnit\typ]\script)
 				EndIf
 				ParseSel(CLASS_UNIT,tUnit\id,"getoff")
 				Exit	
@@ -479,8 +479,8 @@ Function GameAttack1:Int32(player.TPlayer,hit:Int32)
 	If tcUnit\playerWeapon=0 Then
 		pSkipevent=0
 		SetParsecache(CLASS_UNIT,tcUnit\id,"attack1")
-		If Instr(dUnitScriptk$(tcUnit\typ),Char(166)+"attack1") Then
-			ParseTask(CLASS_UNIT,tcUnit\id,"attack1","",dUnitScript(tcUnit\typ))
+		If Instr(unitDefs\def[tcUnit\typ]\scriptKey,Char(166)+"attack1") Then
+			ParseTask(CLASS_UNIT,tcUnit\id,"attack1","",unitDefs\def[tcUnit\typ]\script)
 		EndIf
 		ParseSel(CLASS_UNIT,tcUnit\id,"attack1")
 		If pSkipevent=0 Then
@@ -865,8 +865,8 @@ Function GameDamage:Int32(entity:Int32,damage#,causer:Int32,pickcords:Int32=0,by
 		If causer=localPlayer\unitID Then
 			;Event: on:hit
 			SetParsecache(CLASS_UNIT,tcUnit\id,"hit")
-			If Instr(dUnitScriptk$(tcUnit\typ),Char(166)+"hit") Then
-				ParseTask(CLASS_UNIT,tcUnit\id,"hit","",dUnitScript(tcUnit\typ))
+			If Instr(unitDefs\def[tcUnit\typ]\scriptKey,Char(166)+"hit") Then
+				ParseTask(CLASS_UNIT,tcUnit\id,"hit","",unitDefs\def[tcUnit\typ]\script)
 			EndIf
 		EndIf
 		If Handle(tcUnit)<>0 Then
@@ -1037,9 +1037,9 @@ Function GameExhaust:Void(hunger#,thirst#,exhaustion#)
 	tcUnit\hunger#=tcUnit\hunger#+hunger#
 	tcUnit\thirst#=tcUnit\thirst#+thirst#
 	tcUnit\exhaustion#=tcUnit\exhaustion#+exhaustion#
-	If tcUnit\hunger#>dUnitStore#(tcUnit\typ) Then tcUnit\hunger#=dUnitStore#(tcUnit\typ)
-	If tcUnit\thirst#>dUnitStore#(tcUnit\typ) Then tcUnit\thirst#=dUnitStore#(tcUnit\typ)
-	If tcUnit\exhaustion#>dUnitStore#(tcUnit\typ) Then tcUnit\exhaustion#=dUnitStore#(tcUnit\typ)
+	If tcUnit\hunger#>unitDefs\def[tcUnit\typ]\store Then tcUnit\hunger#=unitDefs\def[tcUnit\typ]\store
+	If tcUnit\thirst#>unitDefs\def[tcUnit\typ]\store Then tcUnit\thirst#=unitDefs\def[tcUnit\typ]\store
+	If tcUnit\exhaustion#>unitDefs\def[tcUnit\typ]\store Then tcUnit\exhaustion#=unitDefs\def[tcUnit\typ]\store
 End Function
 
 
@@ -1118,8 +1118,8 @@ Function GameDig:Int32(player.TPlayer,range:Int32=100)
 		tUnit.TUnit=rgnCursor\unit
 		If EntityDistance(tUnit\h,eye)<range Then
 			skip=SetParsecache(CLASS_UNIT,tUnit\id,"dig")
-			If Instr(dUnitScriptk$(tUnit\typ),Char(166)+"dig") Then
-				ParseTask(CLASS_UNIT,tUnit\id,"dig","",dUnitScript(tUnit\typ))
+			If Instr(unitDefs\def[tUnit\typ]\scriptKey,Char(166)+"dig") Then
+				ParseTask(CLASS_UNIT,tUnit\id,"dig","",unitDefs\def[tUnit\typ]\script)
 				skip=1
 			EndIf
 			If skip Then RegionCursorEnd(rgnCursor):Return 1
@@ -1218,8 +1218,8 @@ Function GameFish:Int32(player.TPlayer,range:Int32=150)
 		tUnit.TUnit=rgnCursor\unit
 		If EntityDistance(tUnit\h,eye)<range Then
 			skip=SetParsecache(CLASS_UNIT,tUnit\id,"fish")
-			If Instr(dUnitScriptk$(tUnit\typ),Char(166)+"fish") Then
-				ParseTask(CLASS_UNIT,tUnit\id,"fish","",dUnitScript(tUnit\typ))
+			If Instr(unitDefs\def[tUnit\typ]\scriptKey,Char(166)+"fish") Then
+				ParseTask(CLASS_UNIT,tUnit\id,"fish","",unitDefs\def[tUnit\typ]\script)
 				skip=1
 			EndIf
 			If skip Then RegionCursorEnd(rgnCursor):Return 1
@@ -1326,8 +1326,8 @@ Function GameCatch:Int32(player.TPlayer,range#=200)
 				Case CLASS_UNIT
 					tUnit.TUnit=tcUnit
 					skip=SetParsecache(CLASS_UNIT,tUnit\id,"catch")
-					If Instr(dUnitScriptk$(tUnit\typ),Char(166)+"catch") Then
-						ParseTask(CLASS_UNIT,tUnit\id,"catch","",dUnitScript(tUnit\typ))
+					If Instr(unitDefs\def[tUnit\typ]\scriptKey,Char(166)+"catch") Then
+						ParseTask(CLASS_UNIT,tUnit\id,"catch","",unitDefs\def[tUnit\typ]\script)
 						skip=1
 					EndIf
 					If skip Then Return 1

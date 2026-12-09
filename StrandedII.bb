@@ -216,7 +216,7 @@ For i=0 To cObjectCount
 Next
 For i=0 To cUnitCount
 	br=1
-	If dUnitIcon$(i)<>"" Then Brightness(dUnitIcon$(i),0,0,0,br)
+	If unitDefs\def[i]\icon<>"" Then Brightness(unitDefs\def[i]\icon,0,0,0,br)
 Next
 EndIf
 

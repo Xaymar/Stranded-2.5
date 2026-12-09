@@ -160,7 +160,7 @@ Function ParseGlobalevent:Void(event$,info$="")
 	Next
 	;Unit Definitions
 	For i=1 To cUnitCount
-		If Instr(dUnitScriptk$(i),Char(166)+event$) Then
+		If Instr(unitDefs\def[i]\scriptKey,Char(166)+event$) Then
 			For tUnit.TUnit=Each TUnit
 				If tUnit\typ=i Then
 					;Add Parse Task
@@ -169,7 +169,7 @@ Function ParseGlobalevent:Void(event$,info$="")
 					tPt\id=tUnit\id
 					tPt\event$=event$
 					tPt\info$=info$
-					tPt\script$=dUnitScript$(i)
+					tPt\script$=unitDefs\def[i]\script
 				EndIf
 			Next
 		EndIf
@@ -325,8 +325,8 @@ Function ParseEmuevent:Void(class:Int32,id:Int32,event$,info$="")
 			EndIf
 		Case CLASS_UNIT
 			If ConUnit(id) Then
-				If Instr(dUnitScriptk$(tcUnit\typ),Char(166)+event$) Then
-					ParseTask(class,id,event$,info$,dUnitScript(tcUnit\typ))
+				If Instr(unitDefs\def[tcUnit\typ]\scriptKey,Char(166)+event$) Then
+					ParseTask(class,id,event$,info$,unitDefs\def[tcUnit\typ]\script)
 				EndIf
 			EndIf
 		Case CLASS_ITEM
@@ -1312,7 +1312,7 @@ Function ParseError:Int32(id$,param$="")
 			EndIf
 		Case CLASS_UNIT
 			If ConUnit(pEnvID) Then
-				pErd$(5)=pErd$(5)+"Unit "+pEnvID+" ("+dUnitName$(tcUnit\typ)+" type "+tcUnit\typ+")"
+				pErd$(5)=pErd$(5)+"Unit "+pEnvID+" ("+unitDefs\def[tcUnit\typ]\name+" type "+tcUnit\typ+")"
 			Else
 				pErd$(5)=pErd$(5)+"Unit "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf

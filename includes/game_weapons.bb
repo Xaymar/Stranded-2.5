@@ -19,7 +19,7 @@ Function GameWpnNone:Int32(player:Int32)
 			GameExhaust(gameRules\exhaustAttack#[0],gameRules\exhaustAttack#[1],gameRules\exhaustAttack#[2])
 			
 			;Pick
-			GameWpnfuncPick(dUnitAttackrange(1),dUnitDamage#(1),player)
+			GameWpnfuncPick(unitDefs\def[1]\attackRange,unitDefs\def[1]\damage,player)
 			If inPe<>0 Then
 				If GetObject(inPe)<>-1 Then FindObject(tcObject\id)
 			EndIf
@@ -134,7 +134,7 @@ Function GameWpnDistancef:Int32(player:Int32)
 			Local h:Int32=CreatePivot()
 			RotateEntity h,EntityPitch(eye),EntityYaw(eye),0
 			PositionEntity h,EntityX(eye),EntityY(eye),EntityZ(eye)
-			MoveEntity h,0,0,dUnitColxr#(tcUnit\typ)+5.
+			MoveEntity h,0,0,unitDefs\def[tcUnit\typ]\collisionRadiusX+5.
 			;Pick
 			inPe=0
 			EntityPickMode env\seaPlane,0

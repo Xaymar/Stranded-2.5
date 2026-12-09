@@ -60,15 +60,15 @@ Select tcUnit\aiMode
 		If Animating(tcUnit\mh) Then tcUnit\aiTimer=gt+10000
 	Case AI_MOVE
 		AIMovesound()
-		AIMove(dUnitSpeed#(tcUnit\typ),90)
+		AIMove(unitDefs\def[tcUnit\typ]\speed,90)
 	Case AI_MOVEL
 		AIMovesound()
-		AIMove(dUnitSpeed#(tcUnit\typ),90)
-		TurnEntity tcUnit\h,0,dUnitTspeed#(tcUnit\typ)*f#,0
+		AIMove(unitDefs\def[tcUnit\typ]\speed,90)
+		TurnEntity tcUnit\h,0,unitDefs\def[tcUnit\typ]\turnSpeed*f#,0
 	Case AI_MOVER
 		AIMovesound()
-		AIMove(dUnitSpeed#(tcUnit\typ),90)
-		TurnEntity tcUnit\h,0,-dUnitTspeed#(tcUnit\typ)*f#,0
+		AIMove(unitDefs\def[tcUnit\typ]\speed,90)
+		TurnEntity tcUnit\h,0,-unitDefs\def[tcUnit\typ]\turnSpeed*f#,0
 	Case AI_MOVETARGET
 		AIMovesound()
 		AIMovetarget()

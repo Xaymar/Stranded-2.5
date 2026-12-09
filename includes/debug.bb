@@ -191,7 +191,7 @@ Function Dbugcmd:Void(p1$,p2$="")
 			ConAdd("unit #"+Int(p2$))
 			For tUnit.TUnit=Each TUnit
 				If tUnit\id=Int(p2$) Then
-					ConAdd("type: "+tUnit\typ+" ("+dUnitName$(tUnit\typ)+")")
+					ConAdd("type: "+tUnit\typ+" ("+unitDefs\def[tUnit\typ]\name+")")
 					ConAdd("health: "+tUnit\health#+"/"+tUnit\healthMax#)
 					ConAdd("position: "+Int(EntityX(tUnit\h))+","+Int(EntityY(tUnit\h))+","+Int(EntityZ(tUnit\h)))
 					ConAdd("rotation: "+Int(EntityPitch(tUnit\h))+","+Int(EntityYaw(tUnit\h))+","+Int(EntityRoll(tUnit\h)))

@@ -150,11 +150,11 @@ Function ParentStatepos:Int32(parentClass:Int32,parentID:Int32,Out x#,Out y#,Out
 		Case CLASS_UNIT
 			For tUnit.TUnit=Each TUnit
 				If tUnit\id=parentID Then
-					ry#=EntityY(tUnit\h)+dUnitState#(tUnit\typ,2)
-					If dUnitState#(tUnit\typ,0)=1 Then
-						x#=EntityX(tUnit\h)+dUnitState#(tUnit\typ,1)
-						y#=EntityY(tUnit\h)+dUnitState#(tUnit\typ,2)
-						z#=EntityZ(tUnit\h)+dUnitState#(tUnit\typ,3)
+					ry#=EntityY(tUnit\h)+unitDefs\def[tUnit\typ]\state[2]
+					If unitDefs\def[tUnit\typ]\state[0]=1 Then
+						x#=EntityX(tUnit\h)+unitDefs\def[tUnit\typ]\state[1]
+						y#=EntityY(tUnit\h)+unitDefs\def[tUnit\typ]\state[2]
+						z#=EntityZ(tUnit\h)+unitDefs\def[tUnit\typ]\state[3]
 						Return 1
 					Else
 						surf=GetSurface(tUnit\mh,1)
@@ -231,7 +231,7 @@ Function ParentStateposstatic:Int32(parentClass:Int32,parentID:Int32)
 		Case CLASS_UNIT
 			For tUnit.TUnit=Each TUnit
 				If tUnit\id=parentID Then
-					If dUnitState#(tUnit\typ,0)=1 Then
+					If unitDefs\def[tUnit\typ]\state[0]=1 Then
 						Return 1
 					Else
 						Return 0
@@ -283,7 +283,7 @@ Function ParentStateposvertex:Int32(parentClass:Int32,parentID:Int32,Out x#,Out 
 		Case CLASS_UNIT
 			For tUnit.TUnit=Each TUnit
 				If tUnit\id=parentID Then
-					ry#=EntityY(tUnit\h)+dUnitState#(tUnit\typ,2)
+					ry#=EntityY(tUnit\h)+unitDefs\def[tUnit\typ]\state[2]
 					surf=GetSurface(tUnit\mh,1)
 					vertices=CountVertices(surf)-1
 					vertex=Rand(0,vertices)
@@ -341,7 +341,7 @@ Function ParentMaterial:Int32(parentClass:Int32,parentID:Int32)
 			Next
 		Case CLASS_UNIT
 			For tUnit.TUnit=Each TUnit
-				If tUnit\id=parentID Then Return dUnitMat(tUnit\typ)
+				If tUnit\id=parentID Then Return unitDefs\def[tUnit\typ]\material
 			Next
 		Case CLASS_ITEM
 			For tItem.TItem=Each TItem
