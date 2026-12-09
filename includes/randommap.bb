@@ -367,12 +367,12 @@ Function Randommapcreate:Void()
 	;comes from the seed in it, but the things on the island were placed with the random numbers of the game
 	Local worldFile$=userFolders\cache$+"randommap.sav"
 	If SaveMap(worldFile$,"sav","") Then
-		sessionWorldFile$=worldFile$
+		session\worldFile=worldFile$
 	Else
 		ConAdd("Unable to save the random map for the server to "+worldFile$,BMPF_RED)
-		sessionWorldFile$=""
+		session\worldFile=""
 	EndIf
-	sessionWorldSerial=sessionWorldSerial+1
+	session\worldSerial=session\worldSerial+1
 	
 	
 	;Flush

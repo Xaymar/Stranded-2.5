@@ -24,7 +24,7 @@ Function Game:Void()
 	EndIf
 	
 	;Units follow the server once its world is the game's (server_mirror.bb)
-	unitsFollowServer=ServerMirrorReady(serverProcess,sessionWorldSerial)
+	unitsFollowServer=ServerMirrorReady(serverProcess,session\worldSerial)
 	
 	;Simulation: the fixed 60 Hz ticks that are due (sim_clock.bb), f# is one tick in each of them
 	SimClockBeginTicks()

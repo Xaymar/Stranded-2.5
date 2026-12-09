@@ -678,8 +678,13 @@ End Type
 Global worldTime.TWorldTime=New TWorldTime
 
 
-Global sessionWorldFile$					;File the server of the session loads its world from (map, save, or the saved random map)
-Global sessionWorldSerial:Int32					;Counts the worlds the game loaded: the server loads sessionWorldFile$ again when it changes
+;The game's session with its server (server_process.bb): which world the server should run.
+Type TSession
+	Field worldFile$						;File the server loads its world from (map, save, or the saved random map)
+	Field worldSerial:Int32					;Counts the worlds the game loaded: the server loads worldFile$ again when it changes
+End Type
+Global session.TSession=New TSession
+
 
 ;The loaded map: what its file says about the world (LoadMap in e_load_map.bb, written by SaveMap in e_save_map.bb).
 Type TMap
