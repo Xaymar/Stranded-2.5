@@ -6,10 +6,12 @@
 ;Clouds under the sky dome (sky_dome.bb). They are a few wide, flat bowls over the camera, stacked closely, drawn with
 ;the sky: behind everything and without the depth buffer, so they can never cut into the world. The top bowl is the
 ;cloud layer itself, the ones below it show less and less of each cloud, more see-through and darker, so the clouds look
-;thick with a soft, thinning underside. Their picture is noise that repeats seamlessly, worked out per pixel by a
-;custom shader (sys\shaders\sky_clouds.bbs, one instance per bowl): how much of the sky is covered (0 clear to 1
-;overcast) cuts the noise into the alpha of each bowl (SkyCloudsSetCover, a shader parameter), so weather can drive it
-;and every change shows in the same frame, without textures. The clouds drift with the wind and stay in place in the
+;thick with a soft, thinning underside. Their picture is noise that repeats seamlessly, made on the CPU once at the
+;start (SkyCloudsCreate) into one texture: the cloud density in red, the detail (below) in green. A custom shader
+;(sys\shaders\sky_clouds.bbs, one instance per bowl) reads it per pixel: how much of the sky is covered (0 clear to 1
+;overcast) cuts the density into the alpha of each bowl (SkyCloudsSetCover, a shader parameter), so weather can drive it
+;and every change shows in the same frame. The cut happens after the texture is filtered, so its edge is smooth at any
+;size on the screen. The clouds drift with the wind and stay in place in the
 ;world when the camera moves (another shader parameter), are lit by the sun or the moon and the sky with vertex colors,
 ;are brightest towards the sun and fade out towards the horizon, where the fog is.
 ;The bowls below the top one are worn by a second, finer noise (the detail): where it is low, the cut sees less
@@ -22,7 +24,7 @@
 ;solid and darker, so a fully covered sky can be a bright, thin veil or a dark storm.
 
 Const SKY_CLOUD_SHADER$ = "sys\shaders\sky_clouds.bbs"	;The custom shader of the bowls
-Const SKY_CLOUD_MIN_GRID = 128				;Points across the grid the thinnest density is looked for on
+Const SKY_CLOUD_SIZE = 1024					;Width and height of the noise texture in texels
 Const SKY_CLOUD_OCTAVES = 5					;Layers of noise, from SKY_CLOUD_CELLS cells across the texture, doubling
 Const SKY_CLOUD_CELLS = 16					;Cells of the coarsest noise across the texture: the size of the big cloud shapes
 Const SKY_CLOUD_SEED = 7919					;Which pattern the noise makes
@@ -62,7 +64,8 @@ Const SKY_CLOUD_SEAL# = 0.9					;Cover from which the gaps close, until at 1 the
 Type SkyClouds
 	Field mesh[SKY_CLOUD_LAYERS - 1]		;Per bowl, from the top (0) down
 	Field surface[SKY_CLOUD_LAYERS - 1]
-	Field shader							;The custom shader: its parameters are those of all bowls
+	Field noise								;Texture: density (red) and detail (green) noise, 0 to 1
+	Field shader							;The custom shader: its parameters and texture are those of all bowls
 	Field instance[SKY_CLOUD_LAYERS - 1]	;Per bowl, the shader with the number of the bowl
 	Field densityMin#						;Thinnest density of the noise, 0 to 1: full cover cuts below it
 	Field cover#							;0 to 1: part of the sky covered now
@@ -84,7 +87,8 @@ Function SkyCloudsCreate.SkyClouds(parent, cover#)
 	Local c.SkyClouds = New SkyClouds
 	c\shader = LoadShader(SKY_CLOUD_SHADER, SkyCloudsDefines$())
 	If c\shader = 0 Then RuntimeError "Unable to compile " + SKY_CLOUD_SHADER + ": " + ShaderError$()
-	SkyCloudsThinnest(c)
+	SkyCloudsNoise(c)
+	SetShaderTexture c\shader, 0, c\noise
 	Local layer
 	For layer = 0 To SKY_CLOUD_LAYERS - 1
 		c\instance[layer] = CreateShaderInstance(c\shader)
@@ -141,6 +145,7 @@ Function SkyCloudsFree(c.SkyClouds)
 		If c\instance[layer] <> 0 Then FreeShaderInstance c\instance[layer]
 	Next
 	If c\shader <> 0 Then FreeShader c\shader
+	If c\noise <> 0 Then FreeTexture c\noise
 	Delete c
 End Function
 
@@ -182,25 +187,28 @@ End Function
 
 ;### The constants of the clouds as defines of the shader, so they are only written here
 Function SkyCloudsDefines$()
-	Local d$ = "CELLS=" + SKY_CLOUD_CELLS + ".0;OCTAVES=" + SKY_CLOUD_OCTAVES + ";SEED=" + SKY_CLOUD_SEED + ".0"
-	d = d + ";DETAIL_CELLS=" + SKY_CLOUD_DETAIL_CELLS + ".0;DETAIL_OCTAVES=" + SKY_CLOUD_DETAIL_OCTAVES + ";DETAIL_SEED=" + SKY_CLOUD_DETAIL_SEED + ".0"
-	d = d + ";LAYERS=" + SKY_CLOUD_LAYERS + ";SOFT=" + SKY_CLOUD_SOFT + ";SHADE=" + SKY_CLOUD_SHADE
+	Local d$ = "LAYERS=" + SKY_CLOUD_LAYERS + ";SOFT=" + SKY_CLOUD_SOFT + ";SHADE=" + SKY_CLOUD_SHADE
 	d = d + ";LAYER_THIN=" + SKY_CLOUD_LAYER_THIN + ";DETAIL_WEAR=" + SKY_CLOUD_DETAIL_WEAR
 	Return d
 End Function
 
 
-;### Find the thinnest density of the noise, which full cover has to cut below, on a coarse grid (the shader makes the
-;noise, and reading it back from the GPU would be slow), a little low to be safe
-Function SkyCloudsThinnest(c.SkyClouds)
-	Local gx, gy, size = SKY_CLOUD_MIN_GRID * 4, density#, thinnest# = 1.
-	For gy = 0 To SKY_CLOUD_MIN_GRID - 1
-		For gx = 0 To SKY_CLOUD_MIN_GRID - 1
-			density = SkyCloudsValueNoise(gx * 4, gy * 4, size, SKY_CLOUD_CELLS, SKY_CLOUD_OCTAVES, 0)
+;### Make the noise texture: the cloud density in red, the finer detail that frays the lower bowls in green (both
+;repeat seamlessly), with mip maps so the far clouds don't flicker. The thinnest density is kept: full cover cuts below it.
+Function SkyCloudsNoise(c.SkyClouds)
+	c\noise = CreateTexture(SKY_CLOUD_SIZE, SKY_CLOUD_SIZE, 1+8)
+	Local buffer = TextureBuffer(c\noise), px, py, density, detail, thinnest = 255
+	LockBuffer buffer
+	For py = 0 To SKY_CLOUD_SIZE - 1
+		For px = 0 To SKY_CLOUD_SIZE - 1
+			density = Int(255. * SkyCloudsValueNoise(px, py, SKY_CLOUD_SIZE, SKY_CLOUD_CELLS, SKY_CLOUD_OCTAVES, 0))
+			detail = Int(255. * SkyCloudsValueNoise(px, py, SKY_CLOUD_SIZE, SKY_CLOUD_DETAIL_CELLS, SKY_CLOUD_DETAIL_OCTAVES, SKY_CLOUD_DETAIL_SEED))
 			If density < thinnest Then thinnest = density
+			WritePixelFast px, py, $FF000000 Or (density Shl 16) Or (detail Shl 8), buffer
 		Next
 	Next
-	c\densityMin = thinnest - 0.02
+	UnlockBuffer buffer
+	c\densityMin = thinnest / 255.
 End Function
 
 
