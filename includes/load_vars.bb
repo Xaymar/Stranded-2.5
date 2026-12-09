@@ -17,8 +17,6 @@ Type TCache									;Cache Type
 End Type
 
 ;Temporary Variables
-Global tmpX#,tmpY#,tmpZ#					;Temp Position
-Global tmpRy#								;Temp Root Position Y
 Global tmpH:Int32								;Temp Handle
 Global tmpClass:Int32,tmpID:Int32						;Temp Class / ID
 Global tmpIselx:Int32,tmpIsely:Int32,tmpIseltyp:Int32		;Temp Inventory Select

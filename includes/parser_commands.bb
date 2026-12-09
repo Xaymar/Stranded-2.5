@@ -5,6 +5,7 @@
 ;############################################ Parse Commands
 
 Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
+	Local posX#,posY#,posZ#,posRy#
 	Local xpos:Float32, zpos:Float32, mode:Int32, x:Float32, z:Float32, height:Float32, cunit:Int32, chealth:Float32
 	Local chunger:Float32, cthirst:Float32, cexhaustion:Float32, class:String, classint:Int32, id:Int32, value:Float32
 	Local tUnit.TUnit, tObject.TObject, tItem.TItem, cvalue:Float32, exec:String, typ:Int32, source:String, txt:String
@@ -961,9 +962,9 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				PositionEntity p,EntityX(setph),EntityY(setph),EntityZ(setph)
 				RotateEntity p,Float(pitch$),Float(yaw$),Float(roll$)
 				MoveEntity p,Float(setpx$),Float(setpy$),Float(setpz$)
-				tmpX#=EntityX(p)
-				tmpY#=EntityY(p)
-				tmpZ#=EntityZ(p)
+				posX#=EntityX(p)
+				posY#=EntityY(p)
+				posZ#=EntityZ(p)
 				FreeEntity p
 				;Setpos
 				If classint=CLASS_ITEM Then
@@ -971,14 +972,14 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					For tItem.TItem=Each TItem
 						If tItem\id=id Then
 							If tItem\parentClass=0 Or tItem\parentMode=PM_OUT Then
-								HaSetpos(setph,classint,id,tmpX#,tmpY#,tmpZ#)
+								HaSetpos(setph,classint,id,posX#,posY#,posZ#)
 							EndIf
 							Exit
 						EndIf
 					Next
 				Else
 					;Everything als can be set to any position anytime
-					HaSetpos(setph,classint,id,tmpX#,tmpY#,tmpZ#)
+					HaSetpos(setph,classint,id,posX#,posY#,posZ#)
 				EndIf
 			Else
 				ParseError("object",id)
@@ -1010,17 +1011,17 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			If mode=0 Then
 				pReturn$=StoreItem(idstring$,classint,id)
 			Else
-				tmpX#=0
-				tmpY#=0
-				tmpZ#=0
+				posX#=0
+				posY#=0
+				posZ#=0
 				If ConItem(id) Then
-					tmpX#=EntityX(tcItem\h)
-					tmpY#=EntityY(tcItem\h)
-					tmpZ#=EntityZ(tcItem\h)
+					posX#=EntityX(tcItem\h)
+					posY#=EntityY(tcItem\h)
+					posZ#=EntityZ(tcItem\h)
 				EndIf
 				If mode=2 Then
 					If classint=CLASS_OBJECT Then
-						ObjectSpawnpos(id)
+						ObjectSpawnpos(id,posX#,posY#,posZ#)
 					EndIf
 				EndIf
 				pReturn$=StoreItem(idstring$,classint,id,PM_OUT,x#,y#,z#)
@@ -1665,9 +1666,9 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					If ParseComma(0) Then
 						offset=Param()						;Offset
 					EndIf
-					If ParentPos(classint,id) Then
+					If ParentPos(classint,id,posX#,posY#,posZ#) Then
 						PositionEntity p,x,y,z
-						PositionEntity p2,tmpX#,tmpY#,tmpZ#
+						PositionEntity p2,posX#,posY#,posZ#
 						PointEntity p,p2
 						If ParseComma(0) Then
 							prWpn=Int(Param())
@@ -1684,7 +1685,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 						If classint=CLASS_UNIT Then
 							For tUnit.TUnit=Each TUnit
 								If tUnit\id=id Then
-									PositionEntity p2,tmpX#,tmpY#-(dUnitColyr#(tUnit\typ)/2.0),tmpZ#
+									PositionEntity p2,posX#,posY#-(dUnitColyr#(tUnit\typ)/2.0),posZ#
 									PointEntity p,p2
 									Exit
 								EndIf
@@ -3430,11 +3431,11 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 		Case "buildsetup"
 			lockid$=Param()				;Building ID
 			If ParseComma(0) Then
-				tmpY#=Param()
+				posY#=Param()
 			Else
-				tmpY#=0
+				posY#=0
 			EndIf
-			GameBuildsetupStart(Int(lockid$),tmpY#)
+			GameBuildsetupStart(Int(lockid$),posY#)
 			
 		;################################################# SEQUENCE
 		
@@ -3889,9 +3890,9 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					newmodel=LoadRes(model$,RES_MESH)
 					If newmodel<>0 Then
 						HideEntity newmodel
-						tmpX#=EntityX(h)
-						tmpY#=EntityY(h)
-						tmpZ#=EntityZ(h)
+						posX#=EntityX(h)
+						posY#=EntityY(h)
+						posZ#=EntityZ(h)
 						tmpYaw#=EntityYaw(h)
 						FreeEntity h
 						;Object
@@ -3902,7 +3903,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 								tcObject\ch=0
 							EndIf
 							tcObject\h=CopyEntity(newmodel,sceneRoot)
-							PositionEntity tcObject\h,tmpX#,tmpY#,tmpZ#
+							PositionEntity tcObject\h,posX#,posY#,posZ#
 							RotateEntity tcObject\h,0,tmpYaw#,0
 							If dObjectCol(tcObject\typ)>0 Then EntityPickMode tcObject\h,2,1
 							If dObjectCol(tcObject\typ)=1 Then EntityType tcObject\h,WORLD_COL
@@ -3911,7 +3912,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 							If dObjectCol(tcObject\typ)=1 Or dObjectCol(tcObject\typ)=4 Then
 								If dObjectSwayspeed#(tcObject\typ)<>0. Then
 									tcObject\ch=CopyEntity(newmodel,sceneRoot)
-									PositionEntity tcObject\ch,tmpX#,tmpY#,tmpZ#
+									PositionEntity tcObject\ch,posX#,posY#,posZ#
 									RotateEntity tcObject\ch,0,tmpYaw#,0
 									EntityAlpha tcObject\ch,0.0
 									EntityType tcObject\ch,WORLD_COL
@@ -3921,7 +3922,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 							;3
 							ElseIf dObjectCol(tcObject\typ)=3 Then
 								tcObject\ch=CopyEntity(newmodel,sceneRoot)
-								PositionEntity tcObject\ch,tmpX#,tmpY#,tmpZ#
+								PositionEntity tcObject\ch,posX#,posY#,posZ#
 								RotateEntity tcObject\ch,0,tmpYaw#,0
 								EntityAlpha tcObject\ch,0.0
 								EntityType tcObject\ch,WORLD_COL
@@ -3930,7 +3931,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 						ElseIf modelclass=CLASS_ITEM Then
 							ConItem(modelid)
 							tcItem\h=CopyEntity(newmodel,sceneRoot)
-							PositionEntity tcItem\h,tmpX#,tmpY#,tmpZ#
+							PositionEntity tcItem\h,posX#,posY#,posZ#
 							RotateEntity tcObject\h,0,tmpYaw#,0
 							If dItemRadius#(tcItem\typ)=0. Then
 								EntityPickMode tcItem\h,2,1

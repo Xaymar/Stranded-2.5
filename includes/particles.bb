@@ -1244,14 +1244,15 @@ End Function
 
 ;### Combine
 Function PCombine:Int32(source:Int32,target:Int32)
+	Local posX:Int32,posY:Int32
 	Local sx:Int32, sy:Int32, tx:Int32, ty:Int32, i:Int32, tp.TP
 	Return 0
-	If PItemposition(source) Then
-		sx=tmpX
-		sy=tmpY
-		If PItemposition(target) Then
-			tx=tmpX
-			ty=tmpY
+	If PItemposition(source,posX,posY) Then
+		sx=posX
+		sy=posY
+		If PItemposition(target,posX,posY) Then
+			tx=posX
+			ty=posY
 			;Add
 			For i=0 To 15
 				tp.TP=New TP
@@ -1270,7 +1271,8 @@ End Function
 
 
 ;### Get Item Position in Inventory
-Function PItemposition:Int32(typ:Int32)
+Function PItemposition:Int32(typ:Int32,Out outX:Int32,Out outY:Int32)
+	outX=0:outY=0
 	Local x:Int32, y:Int32, j:Int32, tItem.TItem
 	x=0:y=0:j=0
 	For tItem.TItem=Each TItem
@@ -1279,8 +1281,8 @@ Function PItemposition:Int32(typ:Int32)
 				j=j+1
 				If j>inScrScr Then
 					If tItem\typ=typ Then
-						tmpX=236+x
-						tmpY=63+y
+						outX=236+x
+						outY=63+y
 						Return 1
 					EndIf
 					x=x+45
@@ -1294,8 +1296,8 @@ Function PItemposition:Int32(typ:Int32)
 		EndIf
 	Next
 	If y<225 Then
-		tmpX=236+x
-		tmpY=63+y
+		outX=236+x
+		outY=63+y
 		Return 1
 	Else
 		Return 0

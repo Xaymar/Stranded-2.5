@@ -795,7 +795,8 @@ End Function
 
 
 ;Get Spawn Position of Object
-Function ObjectSpawnpos:Int32(id:Int32)
+Function ObjectSpawnpos:Int32(id:Int32,Out x#,Out y#,Out z#)
+	x#=0:y#=0:z#=0
 	Local tObject.TObject, sItem:Int32, sRate:Int32, sXzr:Float32, sYr:Float32, sYo:Float32, sLimit:Int32, sCount:Int32
 	;Find
 	For tObject.TObject=Each TObject
@@ -815,9 +816,9 @@ Function ObjectSpawnpos:Int32(id:Int32)
 				PositionEntity p,EntityX(tObject\h),EntityY(tObject\h)+Rnd(-sYr#,sYr#)+sYo#,EntityZ(tObject\h)
 				RotateEntity p,0,Rand(360),0
 				MoveEntity p,0,0,Rnd((sXzr#/2.5),sXzr#)
-				tmpX#=EntityX(p)
-				tmpY#=EntityY(p)
-				tmpZ#=EntityZ(p)
+				x#=EntityX(p)
+				y#=EntityY(p)
+				z#=EntityZ(p)
 				FreeEntity p
 				Return 1
 			EndIf

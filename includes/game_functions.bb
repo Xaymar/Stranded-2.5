@@ -1480,6 +1480,7 @@ End Function
 
 ;Render Weapon
 Function GameRenderweapon:Void()
+	Local posX#,posY#,posZ#
 	Local free:Int32, h:Int32
 	;Set
 	free=1
@@ -1487,15 +1488,15 @@ Function GameRenderweapon:Void()
 		If localPlayer\unitID<>0 Then
 			h=localPlayer\unit\h
 			If localPlayer\unit\playerWeapon<>0 Then
-				tmpX#=EntityX(h)
-				tmpY#=EntityY(h)
-				tmpZ#=EntityZ(h)
+				posX#=EntityX(h)
+				posY#=EntityY(h)
+				posZ#=EntityZ(h)
 				If CountstoredItems(CLASS_UNIT,localPlayer\unitID,localPlayer\unit\playerWeapon)>0 Then
 					Select dItemBehaviour$(localPlayer\unit\playerWeapon)
 						;Torch
 						Case "torch"
 							;only over the water
-							If tmpY#>0 Then
+							If posY#>0 Then
 								;not when it rains or snows
 								If envCweather<1 Or envCweather>2 Then
 									free=0
@@ -1503,14 +1504,14 @@ Function GameRenderweapon:Void()
 									If envItemlight=0 Then envItemlight=CreateLight(2,sceneRoot)
 									LightColor envItemlight,70,Rnd(45,70),0
 									LightRange envItemlight,Rnd(300,305)
-									PositionEntity envItemlight,tmpX#,tmpY#,tmpZ#
+									PositionEntity envItemlight,posX#,posY#,posZ#
 									If inGt100Go Then
 										If Rand(5)=1 Then
-											PAdd(tmpX#,tmpY#,tmpZ#,P_FIRESPARK,Rand(2,6),1)
+											PAdd(posX#,posY#,posZ#,P_FIRESPARK,Rand(2,6),1)
 										EndIf
 										If inGt1000Go Then
 											If Rand(1)=1 Then
-												PAdd(tmpX#,tmpY#,tmpZ#,P_SPARK,Rand(1,2),3)
+												PAdd(posX#,posY#,posZ#,P_SPARK,Rand(1,2),3)
 											EndIf
 										EndIf
 									EndIf

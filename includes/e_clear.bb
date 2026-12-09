@@ -16,10 +16,6 @@ Function EClear:Void()
 	MapWorldFree()
 	
 	;### Temp
-	tmpX#=0
-	tmpY#=0
-	tmpZ#=0
-	tmpRy#=0
 	tmpH=0
 	tmpClass=0
 	tmpID=0
