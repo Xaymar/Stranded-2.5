@@ -327,12 +327,12 @@ End Function
 
 
 ;### Hand the waves at the time of SeaWavesAt to the shader: the highest SEA_SURFACE_SHADER_WAVES of the active ones,
-;and where the mesh is (around the camera)
+;where the mesh is (around the camera), and the blend of the small waves of the two winds around the wind now
 Function SeaSurfaceShaderWaves:Void(s.SeaSurface,waves.SeaWaves,meshX#,meshZ#)
 	If s\shader=0 Then Return
 	Local range#=waves\topStorm#*SEA_SURFACE_COLOR_RANGE#
 	If range#<SEA_SURFACE_COLOR_RANGE_MIN# Then range#=SEA_SURFACE_COLOR_RANGE_MIN#
-	SetShaderVector s\shader,"camera",meshX#,0.,meshZ#,range#
+	SetShaderVector s\shader,"camera",meshX#,SeaDetailWindBlend(waves\followWind#),meshZ#,range#
 	;The shore map: texel centers on the points, uv = (world - (origin - half a cell)) / (points * cell); w the depth from
 	;which the waves have their full height (SeaWavesShore)
 	Local full#=waves\top#*SEA_WAVE_SHORE_TOPS#
@@ -368,14 +368,19 @@ Function SeaSurfaceShaderWaves:Void(s.SeaSurface,waves.SeaWaves,meshX#,meshZ#)
 	Next
 	SeaSurfaceShaderDetail(s,waves)
 End Function
+;### The small waves (sea_detail.bb): the two frames around the time of the tiles of the winds below and above the wind now,
+;how far between the frames, how steep for the wind and the direction of the sea, per look
 ;### The small waves (sea_detail.bb): the two frames of the tile around the time, how far between them, how steep for the
 ;wind and the direction of the sea, per look
 Function SeaSurfaceShaderDetail:Void(s.SeaSurface,waves.SeaWaves)
 	If s\detail=Null Then Return
-	SeaDetailUpdate(s\detail,waves\followWind#)
 	Local frame:Int32=SeaDetailFrame(waves\timeMs,waves\timeFracMs#)
-	SetShaderTexture s\shader,1,s\detail\texture,frame
-	SetShaderTexture s\shader,2,s\detail\texture,(frame+1) Mod SEA_DETAIL_FRAMES
+	Local below:Int32=SeaDetailTexture(s\detail,waves\followWind#)
+	Local above:Int32=SeaDetailTextureAbove(s\detail,waves\followWind#)
+	SetShaderTexture s\shader,1,below,frame
+	SetShaderTexture s\shader,2,below,(frame+1) Mod SEA_DETAIL_FRAMES
+	SetShaderTexture s\shader,5,above,frame
+	SetShaderTexture s\shader,6,above,(frame+1) Mod SEA_DETAIL_FRAMES
 	Local blend#=SeaDetailBlend(waves\timeMs,waves\timeFracMs#)
 	Local slope#=SEA_SURFACE_DETAIL_CALM#+((SEA_SURFACE_DETAIL_STORM#-SEA_SURFACE_DETAIL_CALM#)*waves\followWind#)
 	Local angle#=waves\angle#*Pi/180.

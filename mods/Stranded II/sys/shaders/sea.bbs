@@ -33,16 +33,19 @@
 #define SEA_HEIGHT_SHARE 0.3
 #endif
 
-// The small waves (includes/sea_detail.bb): two frames of a tile of slopes (red X, green Z, 0.5 flat), waves along +X
+// The small waves (includes/sea_detail.bb): two frames of the tile of slopes (red X, green Z, 0.5 flat, waves along +X)
+// of the wind below the wind now, and the same two of the wind above it
 BB_TEXTURE2D_USER(detailA, 1)
 BB_TEXTURE2D_USER(detailB, 2)
+BB_TEXTURE2D_USER(detailAboveA, 5)
+BB_TEXTURE2D_USER(detailAboveB, 6)
 // The reflection: the cube map the mirrored camera of water_reflection.bb renders
 BB_TEXTURECUBE_USER(reflection, 3)
 // The shore map of sea_surface.bb: depth of the water (red, 0 to SEA_DEPTH_RANGE units) and the lee of the land (green)
 BB_TEXTURE2D_USER(shoreMap, 4)
 
 BB_PARAMETERS(P)
-	P(float4, camera)		// Where the mesh is in the world (x, z: the camera, snapped), w: heights from -w to +w go from deep to light
+	P(float4, camera)		// Where the mesh is in the world (x, z: the camera, snapped), y: blend of the small waves from the wind below to the one above, w: heights from -w to +w go from deep to light
 	P(float4, look)			// x: 1 with the reflection, y: steepest slope of the small waves, z: blend of the two frames of their tile, w: direction of the sea (radians)
 	P(float4, shore)		// Shore map: world place of uv 0 (x, z), uv per unit (z), depth from which the waves have their full height (w)
 	P(float4, deep)			// Color of the deepest troughs, w: Fresnel facing the camera
@@ -169,7 +172,9 @@ float4 bb_user_fragment(BB_FragmentData f)
 	float ct = cos(turn);
 	float st = sin(turn);
 	float2 q = float2(ct * f.uv0.x + st * f.uv0.y, -st * f.uv0.x + ct * f.uv0.y) / SEA_DETAIL_LENGTH;
-	float2 slope = lerp(bb_sample(detailA, q).xy, bb_sample(detailB, q).xy, bb_param(look).z) * 2.0 - 1.0;
+	float2 below = lerp(bb_sample(detailA, q).xy, bb_sample(detailB, q).xy, bb_param(look).z);
+	float2 above = lerp(bb_sample(detailAboveA, q).xy, bb_sample(detailAboveB, q).xy, bb_param(look).z);
+	float2 slope = lerp(below, above, bb_param(camera).y) * 2.0 - 1.0;
 	slope = float2(ct * slope.x - st * slope.y, st * slope.x + ct * slope.y);
 	slope = slope * bb_param(look).y * sea_fade(length(f.world), SEA_DETAIL_NEAR, SEA_DETAIL_FAR);
 	n = n + float3(-slope.x, 0.0, -slope.y) * n.y;
