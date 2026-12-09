@@ -43,8 +43,8 @@ Const SEA_SURFACE_REFLECTION_LIFT# = 0.5	;The reflection is this much over the w
 Const SEA_SURFACE_WATER_COLOR = 225			;Color of the water texture on calm water (vertex color, 255 = as it is)
 Const SEA_SURFACE_CREST_LIGHT# = 0.12		;Crests this much lighter and troughs this much darker
 Const SEA_SURFACE_FACING_DARK# = 1.2		;Slopes that face the camera darker by this much of their slope
-Const SEA_SURFACE_SHADE_FULL# = 100.		;The crest and slope shading is full up to this far from the camera...
-Const SEA_SURFACE_SHADE_NONE# = 300.		;...and gone from here on (it showed the vertices of the coarse levels)
+Const SEA_SURFACE_SHADE_FULL# = 32.		;The crest and slope shading is full up to this far from the camera...
+Const SEA_SURFACE_SHADE_NONE# = 48.		;...and gone where level 1 starts: on cells wider than 1 unit it shows the triangles
 Const SEA_SURFACE_SHADE_MIN# = 0.8			;The shading never makes the water darker than this (steep storm slopes went near black)
 
 ;One block of a level: its mesh
