@@ -29,3 +29,26 @@ python3 tools/stylefix/stylefix.py --check  # only list the files that would cha
 * Running it again changes nothing. A branch that was made before a rename can run it, commit, and then merge without conflicts over names.
 * It only removes an underscore or splits a word when the new name can't hit another one: a keyword, command or constant of BlitzLLVM (`tools/stylefix/keywords.txt`, from `blitzcc -k` and the Consts of its built-in includes), another Function, Const or Global, or a Local of the same Function. Names it picked by hand are in `OVERRIDES`, abbreviations in `ACRONYMS`.
 * Words that are written together in one name are split where another name already writes them apart: `set_worldgen` becomes `setWorldGen` because of `TWorldGen`.
+
+== Types
+
+Stranded builds in the modern mode of BlitzLLVM, which wants a type on every declaration and a declaration for every variable:
+
+* Every `Local`, `Global`, `Const`, `Dim`, `Field` and parameter has a type: `count:Int32`, `speed#` or `speed:Float32`, `name$` or `name:String`, `tUnit.TUnit`.
+* Every Function has a type, also for what it gives back: `Function UnitSpeed:Float32()`, and `Function AIMode:Void(...)` when it gives nothing.
+* Every variable is declared before it is used, also the counter of a `For` loop: `Local i:Int32` before `For i=0 To 9`.
+* A `For` loop counts with an integer, and its start, end and step have the type of the counter: `For i=Int(start#) To 360`.
+
+Handles (entities, images, sounds, streams, ...) are `Int32` for now. BlitzLLVM 2.2 gives them types of their own (`:Entity`, `:Image`, ...).
+
+=== Typing old code with typefix
+
+`tools/typefix/typefix.py` compiles the game with `blitzcc` and fixes the errors about declarations without a type and variables that were never declared, without changing what the program does: what was an Int becomes `Int32`, a Function that gives no value `Void`, and a variable that was never declared a `Local` below its Function line.
+
+[source,sh]
+----
+python3 tools/typefix/typefix.py --blitzcc /path/to/blitzcc                          # the game
+python3 tools/typefix/typefix.py --blitzcc /path/to/blitzcc tools/net-test/net_test.bb  # another program
+----
+
+A branch that was made before the migration runs it, commits, and then merges. It lists what it can't fix (`For` loops that count with a real number or mix types), which is fixed by hand.
