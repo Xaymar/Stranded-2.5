@@ -1,0 +1,177 @@
+// Copyright (C) 2026 Narta Xaymar Dirks <info@xaymar.com>
+// Copyright (C) 2026 Claude <noreply@anthropic.com>
+//
+// Grass (includes/grass.bb): one patch mesh of blades (or sheets) placed by Poisson disc sampling, copied around the
+// camera. The patch is flat; this shader stands every blade on the ground of the terrain, thins the grass out where the
+// grass map has none and with distance, colors it from the grass map and bends it in the wind.
+//
+// Vertices of the patch (grass_patch.bb), all of one blade or sheet share their root:
+//   position  in the patch (x, z from 0 to the patch size), y the height above the root
+//   uv0       x: across the blade or sheet (0 to 1), y: 1 at the root and 0 at the tip (the picture of a sheet)
+//   uv1       the root in the patch (x, z)
+//   color     r: phase of the wind, g: size and shade, b: rank (blades with a low rank stay when grass gets thin)
+//   normal    the face of the blade
+//
+// Defines from LoadShader: GRASS_SHEETS when the patch is of sheets with the picture of a tuft (slot 0, masked)
+
+BB_PARAMETERS(P)
+	P(float4, origin)		// Instance: -X/-Z corner of the patch in the world (x, z), y of the entity, w: variant 0..7 (turn and mirror)
+	P(float4, camera)		// Camera in the world (x, y, z), w: distance from which there is no grass at all
+	P(float4, wind)			// x, y: direction the wind blows to (unit, world x and z), z: strength 0..1, w: phase of the gusts (turns)
+	P(float4, field)		// Terrain: world x, z of height 0, 0; size in units; points per side
+	P(float4, ground)		// x: units of the heights 0..1, y: lowest root (sea level), z: share of the blades at most, w: distance where thinning starts
+	P(float4, shape)		// x: height scale, y: width scale, z: bend at full wind (part of the height), w: flutter
+	P(float4, patch)		// x: patch size, y: time (seconds) for the flutter
+	P(float4, lod)			// x: share of the sparse roots (rank below it), y: distance where the dense ones start to go, z: where they are gone
+BB_END_PARAMETERS
+
+#ifdef GRASS_SHEETS
+BB_TEXTURE2D_USER(tuft, 0)
+#endif
+BB_TEXTURE2D_USER(heightMap, 1)
+BB_TEXTURE2D_USER(grassMap, 2)
+
+// Height 0..1 of grid point i (clamped to the grid), from 24 bits in red, green and blue
+float grass_point(float2 i)
+{
+	float points = bb_param(field).w;
+	i = clamp(i, float2(0.0, 0.0), float2(points - 1.0, points - 1.0));
+	float3 c = bb_sample_lod(heightMap, (i + 0.5) / points, 0.0).xyz;
+	c = floor(c * 255.0 + 0.5);
+	return (c.x * 65536.0 + c.y * 256.0 + c.z) / 16777215.0;
+}
+
+// World y of the ground at world x, z: the same triangles as TerrainFieldY (terrain_field.bb)
+float grass_ground(float2 p)
+{
+	float cells = bb_param(field).w - 1.0;
+	float2 l = clamp((p - bb_param(field).xy) / (bb_param(field).z / cells), float2(0.0, 0.0), float2(cells, cells));
+	float2 c = min(floor(l), float2(cells - 1.0, cells - 1.0));
+	float2 f = l - c;
+	float h00 = grass_point(c);
+	float h10 = grass_point(c + float2(1.0, 0.0));
+	float h01 = grass_point(c + float2(0.0, 1.0));
+	float h11 = grass_point(c + float2(1.0, 1.0));
+	float h;
+	float odd = c.x + c.y - 2.0 * floor((c.x + c.y) * 0.5);
+	if (odd < 0.5) {
+		if (f.x >= f.y)
+			h = h00 + (h10 - h00) * f.x + (h11 - h10) * f.y;
+		else
+			h = h00 + (h11 - h01) * f.x + (h01 - h00) * f.y;
+	} else {
+		if (f.x + f.y <= 1.0)
+			h = h00 + (h10 - h00) * f.x + (h01 - h00) * f.y;
+		else
+			h = h11 + (h01 - h11) * (1.0 - f.x) + (h10 - h11) * (1.0 - f.y);
+	}
+	return (h - 0.5) * bb_param(ground).x;
+}
+
+// A place in the patch turned and mirrored by the variant of the copy, around the middle of the patch
+float2 grass_variant(float2 p, float variant)
+{
+	float half_size = bb_param(patch).x * 0.5;
+	float2 d = p - half_size;
+	if (variant >= 4.0) {
+		d.x = -d.x;
+		variant = variant - 4.0;
+	}
+	if (variant >= 2.0) {
+		d = -d;
+		variant = variant - 2.0;
+	}
+	if (variant >= 1.0)
+		d = float2(-d.y, d.x);
+	return d + half_size;
+}
+
+float2 grass_variant_dir(float2 d, float variant)
+{
+	if (variant >= 4.0) {
+		d.x = -d.x;
+		variant = variant - 4.0;
+	}
+	if (variant >= 2.0) {
+		d = -d;
+		variant = variant - 2.0;
+	}
+	if (variant >= 1.0)
+		d = float2(-d.y, d.x);
+	return d;
+}
+
+#ifdef BB_VERTEX
+void bb_user_vertex(inout BB_VertexData v)
+{
+	float variant = bb_param(origin).w;
+	float2 root = grass_variant(v.uv1, variant);
+	float2 offset = grass_variant_dir(v.position.xz - v.uv1, variant);
+	float2 world = bb_param(origin).xz + root;
+	float  t = 1.0 - v.uv0.y;
+	float  phase = v.color.x;
+	float  size = v.color.y;
+	float  rank = v.color.z;
+
+	// How much grass grows here (the grass map, filtered) and how much is left of it at this distance
+	float4 map = bb_sample_lod(grassMap, (world - bb_param(field).xy) / bb_param(field).z, 0.0);
+	float  ground = grass_ground(world);
+	float  distance = length(world - bb_param(camera).xz);
+	float  far = saturate((bb_param(camera).w - distance) / max(bb_param(camera).w - bb_param(ground).w, 1.0));
+	float  keep = map.w * far * bb_param(ground).z;
+	// Away from the camera only the sparse roots stay (the mesh of the far patches has only them), and they grow wider
+	float  dense = saturate((bb_param(lod).z - distance) / max(bb_param(lod).z - bb_param(lod).y, 1.0));
+	keep = min(keep, lerp(bb_param(lod).x, 1.0, dense));
+	keep = keep * saturate((ground - bb_param(ground).y) * 0.5);
+	// Blades thin out by rank, and shrink just before they go, so none pops
+	float  grow = saturate((keep - rank) * 8.0);
+	if (grow <= 0.0) {
+		// Gone: all vertices on one point, nothing is drawn
+		v.position = float3(root.x, ground - bb_param(origin).y, root.y);
+		v.color = float4(0.0, 0.0, 0.0, 1.0);
+		return;
+	}
+
+	float height = v.position.y * bb_param(shape).x * (0.75 + 0.5 * size) * grow;
+	offset = offset * bb_param(shape).y * (0.6 + 0.4 * grow) * (2.0 - dense);
+
+	// Wind: gusts roll over the grass along the wind, the blades flutter on their own
+	float2 dir = bb_param(wind).xy;
+	float  strength = bb_param(wind).z;
+	float  along = dot(world, dir) * 0.004 - bb_param(wind).w;
+	float  gust = 0.5 + 0.5 * sin(6.2831853 * along) * sin(6.2831853 * (along * 0.37 + 0.21));
+	float  time = bb_param(patch).y;
+	float  flutter = sin(time * (2.3 + 1.7 * size) + phase * 6.2831853) * bb_param(shape).w * (0.25 + strength);
+	float  bend = strength * (0.35 + 0.65 * gust) * bb_param(shape).z + 0.06;
+	float2 side = float2(-dir.y, dir.x);
+	float  curve = t * t;
+	float2 sway = (dir * (bend + flutter * 0.5) + side * flutter) * curve;
+	// Bending keeps the blade about as long: the tip comes down as it goes over
+	float  lean = length(sway);
+	float3 p;
+	p.xz = root + offset + sway * height;
+	p.y = ground - bb_param(origin).y + height * sqrt(saturate(1.0 - lean * lean * 0.8));
+	v.position = p;
+
+	// The light of the ground, a bit of the blade's face; darker at the root, where the grass shades itself
+	float2 face = grass_variant_dir(v.normal.xz, variant);
+	v.normal = normalize(float3(face.x * 0.3 + sway.x, 1.0, face.y * 0.3 + sway.y));
+	// Darker at the root, where the grass shades itself; the tips lighter and a little yellow, some blades drier
+	float shade = (0.5 + 0.5 * t) * (0.85 + 0.3 * size);
+	float3 tip = map.xyz * 1.15 + float3(0.06, 0.05, -0.02);
+	float3 dry = float3(dot(map.xyz, float3(0.5, 0.4, 0.1)) * 1.2, dot(map.xyz, float3(0.4, 0.5, 0.1)) * 1.1, map.z * 0.6);
+	float3 c = lerp(map.xyz, tip, t * t);
+	c = lerp(c, dry, saturate(phase * 3.0 - 2.2) * 0.6);
+	v.color = float4(saturate(c * shade), 1.0);
+}
+#endif
+
+float4 bb_user_fragment(BB_FragmentData f)
+{
+#ifdef GRASS_SHEETS
+	float4 t = bb_sample(tuft, f.uv0);
+	return float4(f.color.xyz * t.xyz, t.w);
+#else
+	return float4(f.color.xyz, 1.0);
+#endif
+}
