@@ -205,11 +205,11 @@ Function MenuColumnUpdate:Int32(col.TMenuColumn)
 	If under>=0 And (inMx<>inMxo Or inMy<>inMyo) Then col\focus=under
 	If KeyHit(MENU_KEY_UP) Then MenuColumnMoveFocus(col,-1)
 	If KeyHit(MENU_KEY_DOWN) Then MenuColumnMoveFocus(col,1)
-	If inMhit(1) And under>=0 Then
+	If inMhit(1)>0 And under>=0 Then
 		col\focus=under
 		Return col\buttons[under]\action
 	EndIf
-	If (KeyHit(MENU_KEY_RETURN) Or KeyHit(MENU_KEY_NUMPAD_ENTER)) And col\focus>=0 Then Return col\buttons[col\focus]\action
+	If (KeyHit(MENU_KEY_RETURN)>0 Or KeyHit(MENU_KEY_NUMPAD_ENTER)>0) And col\focus>=0 Then Return col\buttons[col\focus]\action
 	Return MENU_ACTION_NONE
 End Function
 
@@ -268,5 +268,5 @@ Function MenuCreditsBoxDraw:Int32(box.TMenuCreditsBox)
 	Local textX:Int32=x+12+MENU_CREDITS_LOGO_W+(MENU_CREDITS_W-12-MENU_CREDITS_LOGO_W)/2
 	BmpfTxtCScaled(textX,y+30,sm$(46),font,1.5)
 	BmpfTxtC(textX,y+80,GAME_VERSION$,BMPF_TINY)
-	Return over And inMhit(1)
+	Return over And inMhit(1)>0
 End Function
