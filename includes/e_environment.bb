@@ -523,6 +523,51 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 End Function
 
 
+;### Wave Grid
+;Shore scan of EEnvironmentSetupWater: cells of 16 units with the terrain height and a mark for wave spawns.
+Type TWaveGrid
+	Field size:Int32						;Highest cell index on each side
+	Field marks:Int32						;Bank, a byte per cell: 1 spawns a wave
+	Field heights:Int32						;Bank, a Float per cell: terrain height
+End Type
+
+Function WaveGridCreate.TWaveGrid(size:Int32)
+	Local grid.TWaveGrid=New TWaveGrid
+	grid\size=size
+	Local cells:Int32=(size+1)*(size+1)
+	grid\marks=CreateBank(cells)
+	grid\heights=CreateBank(cells*4)
+	Local i:Int32
+	For i=0 To cells-1
+		PokeByte grid\marks,i,0
+		PokeFloat grid\heights,i*4,0.
+	Next
+	Return grid
+End Function
+
+Function WaveGridFree:Void(grid.TWaveGrid)
+	FreeBank grid\marks
+	FreeBank grid\heights
+	Delete grid
+End Function
+
+Function WaveGridMark:Int32(grid.TWaveGrid,x:Int32,z:Int32)
+	Return PeekByte(grid\marks,x*(grid\size+1)+z)
+End Function
+
+Function WaveGridSetMark:Void(grid.TWaveGrid,x:Int32,z:Int32,mark:Int32)
+	PokeByte grid\marks,x*(grid\size+1)+z,mark
+End Function
+
+Function WaveGridHeight#(grid.TWaveGrid,x:Int32,z:Int32)
+	Return PeekFloat(grid\heights,(x*(grid\size+1)+z)*4)
+End Function
+
+Function WaveGridSetHeight:Void(grid.TWaveGrid,x:Int32,z:Int32,h#)
+	PokeFloat grid\heights,(x*(grid\size+1)+z)*4,h#
+End Function
+
+
 ;### Setup Waterstuff
 Function EEnvironmentSetupWater:Void()
 	Local tWave.TWave, sizef:Int32, size:Int32, c:Int32, free:Int32, i:Int32
@@ -536,8 +581,7 @@ Function EEnvironmentSetupWater:Void()
 	Next
 	sizef=16
 	size=(terSize*WORLD_SIZE)/sizef
-	Dim envWavematrix(size,size)
-	Dim envWavematrixy#(size,size)
+	Local grid.TWaveGrid=WaveGridCreate(size)
 	Local os:Int32=(terSize/2)*WORLD_SIZE
 	Local h#
 	Local hxp#,hxm#
@@ -549,10 +593,10 @@ Function EEnvironmentSetupWater:Void()
 		For z=-(terSize/2)*WORLD_SIZE To (terSize/2)*WORLD_SIZE Step 8
 			;Scan Height
 			h#=TerrainFieldY(terrain,x,z)
-			envWavematrixy((x+os)/sizef,(z+os)/sizef)=h#
+			WaveGridSetHeight(grid,(x+os)/sizef,(z+os)/sizef,h#)
 			;Shore?
 			If Abs(h#)<5 Then
-				envWavematrix((x+os)/sizef,(z+os)/sizef)=1
+				WaveGridSetMark(grid,(x+os)/sizef,(z+os)/sizef,1)
 				cnt=cnt+1
 			EndIf
 		Next
@@ -562,47 +606,47 @@ Function EEnvironmentSetupWater:Void()
 	Local rabs# ;Root Abs
 	For x=1 To size-1
 		For z=1 To size-1
-			If envWavematrix(x,z)=1 Then
-				rabs#=envWavematrixy#(x,z)
+			If WaveGridMark(grid,x,z)=1 Then
+				rabs#=WaveGridHeight(grid,x,z)
 				
 				;X-1,Z
-				If Abs(envWavematrixy(x-1,z))>rabs# Then
-					envWavematrix(x-1,z)=0
+				If Abs(WaveGridHeight(grid,x-1,z))>rabs# Then
+					WaveGridSetMark(grid,x-1,z,0)
 				EndIf
 				
 				;X+1,Z
-				If Abs(envWavematrixy(x+1,z))>rabs# Then
-					envWavematrix(x+1,z)=0
+				If Abs(WaveGridHeight(grid,x+1,z))>rabs# Then
+					WaveGridSetMark(grid,x+1,z,0)
 				EndIf
 				
 				;X,Z-1
-				If Abs(envWavematrixy(x,z-1))>rabs# Then
-					envWavematrix(x,z-1)=0
+				If Abs(WaveGridHeight(grid,x,z-1))>rabs# Then
+					WaveGridSetMark(grid,x,z-1,0)
 				EndIf
 				
 				;X,Z+1
-				If Abs(envWavematrixy(x,z+1))>rabs# Then
-					envWavematrix(x,z+1)=0
+				If Abs(WaveGridHeight(grid,x,z+1))>rabs# Then
+					WaveGridSetMark(grid,x,z+1,0)
 				EndIf
 				
 				;X-1,Z-1
-				If Abs(envWavematrixy(x-1,z-1))>rabs# Then
-					envWavematrix(x-1,z-1)=0
+				If Abs(WaveGridHeight(grid,x-1,z-1))>rabs# Then
+					WaveGridSetMark(grid,x-1,z-1,0)
 				EndIf
 				
 				;X+1,Z+1
-				If Abs(envWavematrixy(x+1,z+1))>rabs# Then
-					envWavematrix(x+1,z+1)=0
+				If Abs(WaveGridHeight(grid,x+1,z+1))>rabs# Then
+					WaveGridSetMark(grid,x+1,z+1,0)
 				EndIf
 				
 				;X+1,Z-1
-				If Abs(envWavematrixy(x+1,z-1))>rabs# Then
-					envWavematrix(x+1,z-1)=0
+				If Abs(WaveGridHeight(grid,x+1,z-1))>rabs# Then
+					WaveGridSetMark(grid,x+1,z-1,0)
 				EndIf
 				
 				;X-1,Z+1
-				If Abs(envWavematrixy(x-1,z+1))>rabs# Then
-					envWavematrix(x-1,z+1)=0
+				If Abs(WaveGridHeight(grid,x-1,z+1))>rabs# Then
+					WaveGridSetMark(grid,x-1,z+1,0)
 				EndIf
 			
 			EndIf
@@ -617,7 +661,7 @@ Function EEnvironmentSetupWater:Void()
 	cnt=0
 	For x=0 To size
 		For z=0 To size
-			If envWavematrix(x,z)=1 Then
+			If WaveGridMark(grid,x,z)=1 Then
 				
 				;Create
 				tWave.TWave=New TWave
@@ -682,9 +726,7 @@ Function EEnvironmentSetupWater:Void()
 			PositionEntity tWave\h,x,0,z
 		EndIf
 	Next
-	;Free Arrays
-	Dim envWavematrix(0,0)
-	Dim envWavematrixy#(0,0)
+	WaveGridFree(grid)
 	If setDebug=1 Then ConAdd("Wave Spawns: "+cnt)
 End Function
 
