@@ -43,6 +43,8 @@ Const SEA_SURFACE_TILT_FULL# = 0.25		;The same for how much a layer tilts the no
 Const SEA_SURFACE_TILT_NONE# = 0.5			;matches the waves that are there
 Const SEA_SURFACE_RADIUS# = 3000.			;The sea ends in a circle this far from the camera (the far plane of the main camera)
 Const SEA_SURFACE_FLAT_FROM# = 0.6			;The waves lie down from this part of the radius to its end, so the rim of the sea is flat
+Const SEA_SURFACE_SHARP_FULL# = 0.02		;The push to the crests (sharpness, lean) is full up to cells this wide in parts of the length
+Const SEA_SURFACE_SHARP_NONE# = 0.06		;of a wave, and gone from this wide (round sines far away, where wide cells can't draw sharp crests)
 Const SEA_SURFACE_REFLECTION_LIFT# = 0.5	;The reflection is this much over the water
 Const SEA_SURFACE_SHADER$ = "sys\shaders\sea.bbs"	;The custom shader that moves and colors the sea
 Const SEA_SURFACE_SHADER_WAVES:Int32 = 5			;Waves the shader has room for (the highest of the active ones)
@@ -220,7 +222,7 @@ Function SeaSurfaceShaderCreate:Void(s.SeaSurface)
 	If s\shader<>0 Then Return
 	s\shader=LoadShader(SEA_SURFACE_SHADER$)
 	If s\shader=0 Then RuntimeError "Sea shader "+SEA_SURFACE_SHADER$+": "+ShaderError$()
-	SetShaderVector s\shader,"edge",SEA_SURFACE_RADIUS#*SEA_SURFACE_FLAT_FROM#,SEA_SURFACE_RADIUS#,0.,0.
+	SetShaderVector s\shader,"edge",SEA_SURFACE_RADIUS#*SEA_SURFACE_FLAT_FROM#,SEA_SURFACE_RADIUS#,SEA_SURFACE_SHARP_FULL#,SEA_SURFACE_SHARP_NONE#
 	SetShaderVector s\shader,"detail",SEA_SURFACE_LOD_FULL#,SEA_SURFACE_LOD_NONE#,SEA_SURFACE_TILT_FULL#,SEA_SURFACE_TILT_NONE#
 	SetShaderVector s\shader,"deep",Float(SEA_SURFACE_DEEP_R)/255.,Float(SEA_SURFACE_DEEP_G)/255.,Float(SEA_SURFACE_DEEP_B)/255.,SEA_SURFACE_NEAR_ALPHA#
 	SetShaderVector s\shader,"light",Float(SEA_SURFACE_LIGHT_R)/255.,Float(SEA_SURFACE_LIGHT_G)/255.,Float(SEA_SURFACE_LIGHT_B)/255.,SEA_SURFACE_FAR_ALPHA#
