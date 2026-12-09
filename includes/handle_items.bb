@@ -806,25 +806,6 @@ Function FreeItem:Int32(id:Int32,count:Int32=-1)
 End Function
 
 
-;### Update Items
-Function UpdateItems:Void()
-	Local i:Int32, h:Int32, tery:Float32
-	For i=1 To gItemlistc
-		h=gItemlist(i)\h
-		
-		;Fall
-		TranslateEntity h,0,-(WORLD_G#*f#*0.6),0
-		
-		;On Ground
-		tery#=ETery(EntityX(h),EntityZ(h))
-		If EntityY(h)<(tery#+5) Then
-			PositionEntity h,EntityX(h),tery#,EntityZ(h)
-		EndIf
-		
-	Next
-End Function
-
-
 ;### Determine Serial Peak
 Function SerialpeakItem:Void()
 	Local tItem.TItem

@@ -123,8 +123,6 @@ Function EClear:Void()
 		If tObject\h<>0 Then FreeEntity tObject\h
 		Delete tObject
 	Next
-	gObjectlistc=0
-	Dim gObjectlist(0)
 	objectSerial=0
 
 	;UNIT
@@ -136,8 +134,6 @@ Function EClear:Void()
 		If tUnit\chan<>0 Then StopChannel tUnit\chan
 		Delete tUnit
 	Next
-	gUnitlistc=0
-	Dim gUnitlist(0)
 	unitSerial=99
 
 	;ITEM

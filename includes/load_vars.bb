@@ -659,18 +659,6 @@ End Type
 Global localPlayer.TPlayer=New TPlayer
 localPlayer\vehicle=New TVehicleControl
 
-Dim gObjectlist.TObject(0)					;Active Object List
-Global gObjectlistc:Int32						;Active Object List Count
-Global gObjecttimer:Int32						;Object Update Timer
-
-Dim gUnitlist.TUnit(0)						;Active Unit List
-Global gUnitlistc:Int32							;Active Unit List Count
-Global gUnittimer:Int32							;Unit Update Timer
-
-Dim gItemlist.TItem(0)						;Active Item List
-Global gItemlistc:Int32							;Active Item List Count
-Global gItemtimer:Int32							;Item Update Timer
-
 Global gUnpaused:Int32							;Game Unpaused?
 
 Global gSleep:Int32								;Sleep?
@@ -686,12 +674,12 @@ Global mapDay:Int32								;Map Time Day
 Global mapHour:Int32								;Map Time Hour
 Global mapMinute:Int32							;Map Time Minute
 Global mapFreezetime:Int32						;Map Time frozen?
-Global mapSkybox$,mapSkyboxh:Int32				;Map Skybox
+Global mapSkybox$				;Map Skybox
 Global mapMultiplayer:Int32						;Map Multiplayer
 Global mapClimate:Int32							;Map Climate
 Global mapSeed:Int32								;Seed the map was generated from (worldgen.bb), 0 if it was not
 Global mapWorld.TWorldBuild				;The generated world of the map (map_world.bb), Null if it was not generated
-Global mapMusic$,mapMusich$				;Map Music
+Global mapMusic$				;Map Music
 Global mapBriefing$						;Map Briefing (Map Script)
 Global mapBriefingKey$					;Map Briefing Keys (Script Preparsing)
 Global mapPassword$						;Map Editing Password
