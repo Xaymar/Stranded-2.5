@@ -1337,7 +1337,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;wateralpha
 		Case "wateralpha"
-			EntityAlpha envSea2,Float(Param())		;Alpha
+			EntityAlpha env\seaPlane,Float(Param())		;Alpha
 			
 		;watertexture
 		Case "watertexture"
@@ -1354,9 +1354,9 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				UISetBuffer TextureBuffer(gfxWater)
 				UIDrawBlock gfxWaterimgCustom,0,0
 				GetColor 0,0
-				envWcol(0)=255-ColorRed()
-				envWcol(1)=255-ColorGreen()
-				envWcol(2)=255-ColorBlue()
+				env\waterColorReduction[0]=255-ColorRed()
+				env\waterColorReduction[1]=255-ColorGreen()
+				env\waterColorReduction[2]=255-ColorBlue()
 				UISetBuffer BackBuffer()
 			Else
 				ParseError("unable to load water texture '"+path$+"'")
@@ -4987,7 +4987,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;Weather
 		Case "getweather"
-			pReturn$=envCweather
+			pReturn$=env\weatherNumber
 		Case "getweathername"
 			pReturn$=weather\kind[weather\toKind]\name$
 		Case "getweatherpart"

@@ -50,13 +50,13 @@ Function EClear:Void()
 	;### ENVIRONMENT
 	
 	;Environment Sea
-	If envSea<>0 Then
-		FreeEntity envSea
-		envSea=0
+	If env\sea<>0 Then
+		FreeEntity env\sea
+		env\sea=0
 	EndIf
-	If envSea2<>0 Then
-		FreeEntity envSea2
-		envSea2=0
+	If env\seaPlane<>0 Then
+		FreeEntity env\seaPlane
+		env\seaPlane=0
 	EndIf
 	If gfxWaterimgCustom<>0 Then
 		UIFreeImage gfxWaterimgCustom
@@ -65,18 +65,18 @@ Function EClear:Void()
 		UISetBuffer BackBuffer()
 		gfxWaterimgCustom=0
 	EndIf
-	envWcol(0)=220
-	envWcol(1)=110
-	envWcol(2)=90
+	env\waterColorReduction[0]=220
+	env\waterColorReduction[1]=110
+	env\waterColorReduction[2]=90
 	;Environment Sky
 	SkyCloudsFree(skyClouds) : skyClouds=Null
 	SkyDomeFree(skyDome)
 	skyDome=Null
-	envSky=0
+	env\sky=0
 	;Ground
-	If envGround<>0 Then
-		FreeEntity envGround
-		envGround=0
+	If env\ground<>0 Then
+		FreeEntity env\ground
+		env\ground=0
 	EndIf
 	;Environment Light
 	;If env_light<>0 Then
@@ -85,22 +85,22 @@ Function EClear:Void()
 	;EndIf
 	;Environment Weather
 	WeatherSet(weather,WEATHER_SUN,0.)
-	envCweather=0
-	If envWeatherchan<>0 Then
-		If ChannelPlaying(envWeatherchan) Then
-			StopChannel envWeatherchan
-			envWeatherchan=0
+	env\weatherNumber=0
+	If env\weatherChannel<>0 Then
+		If ChannelPlaying(env\weatherChannel) Then
+			StopChannel env\weatherChannel
+			env\weatherChannel=0
 		EndIf
 	EndIf
 	;Itemlight
-	If envItemlight<>0 Then
-		FreeEntity envItemlight
-		envItemlight=0
+	If env\itemLight<>0 Then
+		FreeEntity env\itemLight
+		env\itemLight=0
 	EndIf
 	;Itemchan
-	If envItemchan<>0 Then
-		If ChannelPlaying(envItemchan) Then StopChannel envItemchan
-		envItemchan=0
+	If env\itemChannel<>0 Then
+		If ChannelPlaying(env\itemChannel) Then StopChannel env\itemChannel
+		env\itemChannel=0
 	EndIf
 	;Moon
 	SkyMoonFree(skyMoon)

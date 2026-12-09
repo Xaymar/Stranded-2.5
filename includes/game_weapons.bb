@@ -137,7 +137,7 @@ Function GameWpnDistancef:Int32(player:Int32)
 			MoveEntity h,0,0,dUnitColxr#(tcUnit\typ)+5.
 			;Pick
 			inPe=0
-			EntityPickMode envSea2,0
+			EntityPickMode env\seaPlane,0
 			EntityPickMode shooter\h,0
 			inPe=EntityPick(h,dItemSpeed#(tcUnit\playerWeapon))
 			EntityPickMode shooter\h,2,1

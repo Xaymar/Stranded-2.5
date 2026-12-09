@@ -566,39 +566,35 @@ Global terTexColor:Int32						;Terrain Colortexture
 Global terGroundy#							;Terrain Ground Y
 
 
-;############################################ ENVIRONMENT VARS (env_)
+;############################################ ENVIRONMENT
 
-Global envSea:Int32,envSea2:Int32,envSeascr#			;Sea Handle and Stuff
-Global envSeasinus#						;Sea Sinus
-Global envSky:Int32								;Sky Handle (mesh of skyDome)
+;What the game shows of the world around the camera (e_environment.bb): sea, sky, ground, lens flare and the colors
+;of the time of day. Client side; the systems in Types of their own (sky, clouds, weather) stay separate Globals.
+Type TEnvironment
+	Field sea:Int32							;Sea surface with the reflection: disc around the camera (water_reflection.bb)
+	Field seaPlane:Int32					;Water plane under it: water color texture, picked for water
+	Field seaScroll#						;Texture scroll of the water plane
+	Field seaSine#							;Phase of the sea's up and down movement in degrees
+	Field sky:Int32							;Sky mesh (of skyDome)
+	Field ground:Int32						;Ground plane under the terrain
+	Field weatherNumber:Int32				;Weather as old maps and scripts know it: 0 sun, 1 rain, 2 snow, 3 thunder (WeatherOldNumber)
+	Field weatherChannel:Int32				;Channel of the weather sound
+	Field color:Int32[2]					;Light color of the time of day (R, G, B)
+	Field waterColorReduction:Int32[2]		;Subtracted from color under water (R, G, B; script command watercolor)
+	Field itemLight:Int32					;Light of a burning item the player holds, 0 if none
+	Field itemChannel:Int32					;Fire sound of that item
+	Field lensPivot:Int32					;Lens flare pivot on the camera
+	Field lensSun:Int32						;Virtual sun the lens flare checks for sight
+End Type
+Global env.TEnvironment=New TEnvironment
+
 Global skyDome.SkyDome						;Generated sky (sky_dome.bb)
 Global skyClouds.SkyClouds					;Clouds under the sky (sky_clouds.bb)
 Global weather.Weather						;Weather of the world (weather.bb)
 Global weatherFall.WeatherFall				;Rain, hail and snow around the camera (weather_fall.bb)
-Global envGround:Int32							;Ground Handle
-Global envLight:Int32							;Light Handle (Sun/Moon Light)
 Global skyLight.SkyLight					;Sun and Moon (sky_light.bb)
-Global envCweather:Int32							;Current Weather
-											;0 - Normal
-											;1 - Rain
-											;2 - Snow
-											;3 - Thunder
-Global envWeatherchan:Int32						;Weatherchan (for Weather SFX)
-
-Dim envCol:Int32(2)								;Environment Colors
-Dim envWcol:Int32(2)								;Water Color Reduction
-
-
-Global envItemlight:Int32						;Itemlight (Light Handle)
-Global envItemchan:Int32							;Itemchannel (Item SFX)
-
-Global envLenspivot:Int32						;Lenspivot (Cam Child Pivot for Lensflares)
-Global envLenssun:Int32							;Lenssun (Virtual Sun for Lensflares)
-
 Global skyMoon.SkyMoon						;Moon (sky_moon.bb)
 Global skySun.SkySun						;Sun Disc (sky_sun.bb)
-
-
 
 
 ;############################################ GRAS (grass_)

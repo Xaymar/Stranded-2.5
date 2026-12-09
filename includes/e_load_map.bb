@@ -808,7 +808,7 @@ Function LoadMapExtensions:Void()
 				;Weather
 				Case "weather"
 					WeatherLoad(weather,tx\value$)
-					envCweather=WeatherOldNumber(weather)
+					env\weatherNumber=WeatherOldNumber(weather)
 					SkyCloudsSetCover(skyClouds,weather\cover)
 				Case "env_cweather"
 					;Saves from before weather.bb

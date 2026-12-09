@@ -770,7 +770,7 @@ Function AIShoot:Int32(victim.TPlayer)
 	MoveEntity h,0,0,dUnitColxr#(tcUnit\typ)+5.
 	;Pick
 	inPe=0
-	EntityPickMode envSea2,0
+	EntityPickMode env\seaPlane,0
 	EntityPickMode tcUnit\h,0
 	ShowEntity victim\unit\mh
 	inPe=EntityPick(h,dUnitAttackrange(tcUnit\typ))

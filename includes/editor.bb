@@ -16,7 +16,7 @@ Function Editor:Void()
 	inEdoverinfo$=""
 	
 	;Terrain Ground
-	HideEntity envGround
+	HideEntity env\ground
 	ETerrainground(0)
 	
 	;Render

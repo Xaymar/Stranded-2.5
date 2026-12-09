@@ -39,7 +39,7 @@ Function SetState:Int32(typ:Int32,parentClass:Int32,parentID:Int32)
 		;Fire
 		Case STATE_FIRE
 			;Do not allow Fire during Rain/Snow
-			If envCweather=1 Or envCweather=2 Then
+			If env\weatherNumber=1 Or env\weatherNumber=2 Then
 				Delete tState
 				Return 0
 			EndIf

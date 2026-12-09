@@ -17,19 +17,19 @@ Function EEnvironment:Void(update:Int32=1)
 	Local tLensf.TLensf
 
 	;Sea 1
-	If envSea<>0 Then FreeEntity envSea
-	envSea=CreateSeaSurface(sceneRoot)	;Disc around the camera, alpha and no fog (water_reflection.bb)
-	EntityColor envSea,255,255,255	;The reflection is not tinted: the water color comes from env_sea2
-	EntityDepthFade envSea,DEPTH_FADE_SEA	;Soft shore line (transparency.bb)
-	PositionEntity envSea,0,1,0
+	If env\sea<>0 Then FreeEntity env\sea
+	env\sea=CreateSeaSurface(sceneRoot)	;Disc around the camera, alpha and no fog (water_reflection.bb)
+	EntityColor env\sea,255,255,255	;The reflection is not tinted: the water color comes from env\seaPlane
+	EntityDepthFade env\sea,DEPTH_FADE_SEA	;Soft shore line (transparency.bb)
+	PositionEntity env\sea,0,1,0
 	AttachWaterReflection()				;Cube map reflection (water_reflection.bb)
 	;Sea 2
-	If envSea2<>0 Then FreeEntity envSea2
-	envSea2=CreatePlane(1,sceneRoot)
-	EntityTexture envSea2,gfxWater
+	If env\seaPlane<>0 Then FreeEntity env\seaPlane
+	env\seaPlane=CreatePlane(1,sceneRoot)
+	EntityTexture env\seaPlane,gfxWater
 	;ScaleTexture gfx_water,0.001,0.001
 	ScaleTexture gfxWater,200,200
-	RotateEntity envSea2,0,0,0
+	RotateEntity env\seaPlane,0,0,0
 	
 	;Sky
 	ESkyCreate()
@@ -39,15 +39,15 @@ Function EEnvironment:Void(update:Int32=1)
 		FreeEntity tLensf\h
 		Delete tLensf
 	Next
-	If envLenspivot<>0 Then FreeEntity envLenspivot
-	envLenspivot=CreatePivot(cam)
+	If env\lensPivot<>0 Then FreeEntity env\lensPivot
+	env\lensPivot=CreatePivot(cam)
 	LayoutLensflares()
-	If envLenssun<>0 Then FreeEntity envLenssun
-	envLenssun=CreateCube(sceneRoot)
-	ScaleEntity envLenssun,30,30,30
-	EntityAlpha envLenssun,0
-	EntityRadius envLenssun,30
-	EntityPickMode envLenssun,1,1
+	If env\lensSun<>0 Then FreeEntity env\lensSun
+	env\lensSun=CreateCube(sceneRoot)
+	ScaleEntity env\lensSun,30,30,30
+	EntityAlpha env\lensSun,0
+	EntityRadius env\lensSun,30
+	EntityPickMode env\lensSun,1,1
 	;HideEntity env_lenssun
 	;Add Flares
 	;e_addflare(sprite,scale#,alpha#,order,offset#)
@@ -67,20 +67,20 @@ Function EEnvironment:Void(update:Int32=1)
 	skySun=SkySunCreate(sceneRoot,cam)
 	
 	;Ground
-	If envGround<>0 Then FreeEntity envGround
-	envGround=CreatePlane(1,sceneRoot)
-	EntityColor envGround,255,0,0
-	EntityFX envGround,16
+	If env\ground<>0 Then FreeEntity env\ground
+	env\ground=CreatePlane(1,sceneRoot)
+	EntityColor env\ground,255,0,0
+	EntityFX env\ground,16
 	;EntityTexture env_ground,gfx_terstruc,0,2
 	;EntityTexture env_ground,gfx_terraindirt,0,1
-	EntityTexture envGround,gfxTergrounddirt
+	EntityTexture env\ground,gfxTergrounddirt
 	Select settings\terrainDetail
 		Case 0
-			EntityColor envGround, 120,120,120
+			EntityColor env\ground, 120,120,120
 		Case 1
-			EntityColor envGround, 240,240,240
+			EntityColor env\ground, 240,240,240
 		Case 2
-			EntityColor envGround, 120,120,120
+			EntityColor env\ground, 120,120,120
 	End Select
 	ETerrainground()
 		
@@ -97,7 +97,7 @@ Function EEnvironment:Void(update:Int32=1)
 	;Weather: a kind of the climate of the map right away (weather.bb)
 	WeatherStart(weather,currentMap\climate,currentMap\rainRatio,currentMap\snowRatio)
 	WeatherFallReset(weatherFall)
-	envCweather=WeatherOldNumber(weather)
+	env\weatherNumber=WeatherOldNumber(weather)
 	SkyCloudsSetCover(skyClouds,weather\cover,True)
 	
 	
@@ -190,7 +190,7 @@ Function EEnvironmentUpdate:Void()
 	EEnvironmentUpdateLight()
 	
 	;Sky
-	PositionEntity envSky,EntityX(cam),EntityY(cam),EntityZ(cam)
+	PositionEntity env\sky,EntityX(cam),EntityY(cam),EntityZ(cam)
 	SkyCloudsMove(skyClouds,f#,EntityX(cam,True),EntityZ(cam,True),weather\windX,weather\windZ,weather\wind)
 	
 	;Weather (weather.bb): rain, hail and snow around the camera, the sound of the rain and thunder
@@ -203,10 +203,10 @@ Function EEnvironmentUpdate:Void()
 		lensaf#=0.3
 		WeatherFallShow(weatherFall,0)
 	
-		If envWeatherchan<>0 Then
-			If ChannelPlaying(envWeatherchan) Then
-				StopChannel envWeatherchan
-				envWeatherchan=0
+		If env\weatherChannel<>0 Then
+			If ChannelPlaying(env\weatherChannel) Then
+				StopChannel env\weatherChannel
+				env\weatherChannel=0
 			EndIf
 		EndIf
 	EndIf
@@ -218,7 +218,7 @@ Function EEnvironmentUpdate:Void()
 	SkySunUpdate(skySun,skyLight,cam,1.-0.9*EWeatherCloudBlock())
 	
 	;Lensflares
-	ShowEntity envLenssun
+	ShowEntity env\lensSun
 	If settings\lightEffects=1 And setFlarefx=1 Then
 	
 		;Lensflares fade with the sun near the horizon and are off at night (sky_light.bb)
@@ -228,17 +228,17 @@ Function EEnvironmentUpdate:Void()
 		showf=0
 		
 		;Setup Virtual Sun
-		SkyPositionBody(skyLight,envLenssun,cam,0)
+		SkyPositionBody(skyLight,env\lensSun,cam,0)
 		
 		;Check
-		If EntityInView(envLenssun,cam) Then
-			If EntityVisible(cam,envLenssun) = True
+		If EntityInView(env\lensSun,cam) Then
+			If EntityVisible(cam,env\lensSun) = True
 				
 				;Show!	
 				showf=1
 				
 				;determine sun visible x/y coords using camera 3d to 2d conversion
-				CameraProject cam, EntityX(envLenssun,1),EntityY(envLenssun,1),EntityZ(envLenssun,1)
+				CameraProject cam, EntityX(env\lensSun,1),EntityY(env\lensSun,1),EntityZ(env\lensSun,1)
 			    lx=ProjectedX()
 			    ly=ProjectedY()
 				;determine center of screen
@@ -296,7 +296,7 @@ Function EEnvironmentUpdate:Void()
 			HideEntity fl\h
 		Next
 	EndIf
-	HideEntity envLenssun	
+	HideEntity env\lensSun	
 	
 	;Glare and eye adaptation: looking towards the sun while it can be seen, with the lens flares (sky_sun.bb, sky_eye.bb)
 	If settings\lightEffects=1 And setFlarefx=1 Then
@@ -345,10 +345,10 @@ Function EEnvironmentUpdateLight:Void()
 			bf=Float(inSkyoverride(3))*p2#+Float(bf)*p1#		
 		EndIf
 	EndIf
-	;Cache Colors in global env_col Array
-	envCol(0)=rf
-	envCol(1)=gf
-	envCol(2)=bf
+	;Cache the colors in env\color
+	env\color[0]=rf
+	env\color[1]=gf
+	env\color[2]=bf
 	;Sun or moon light and ambient light (sky_light.bb)
 	;Clouds hold back the light by the weather (weather.bb)
 	skyLight\overcast=1.-weather\light
@@ -364,15 +364,15 @@ End Function
 Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 	Local size:Int32, isin:Int32, x:Int32, y:Int32, tWave.TWave, dist:Int32, wr:Int32, wg:Int32, wb:Int32
 	;Scroll Water Textures
-	envSeascr#=(envSeascr#+0.0003*f#) Mod 128
-	PositionTexture gfxWater,envSeascr#,envSeascr#
+	env\seaScroll=(env\seaScroll+0.0003*f#) Mod 128
+	PositionTexture gfxWater,env\seaScroll,env\seaScroll
 	
 	;Water Sinus
-	envSeasinus#=(envSeasinus#+2.*f#) Mod 360
+	env\seaSine=(env\seaSine+2.*f#) Mod 360
 	
 	;Water Textur
 	size=TextureHeight(gfxWater)
-	isin=envSeasinus#
+	isin=env\seaSine
 	UISetBuffer TextureBuffer(gfxWater)
 	If gfxWaterimgCustom<>0 Then
 		UIDrawBlock gfxWaterimgCustom,0,0
@@ -408,8 +408,8 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 	If EntityY(cam)>0 Then
 		
 		;Surface + Sky
-		RotateEntity envSea2,0,0,0
-		EntityFX envSky,SKY_DOME_FX
+		RotateEntity env\seaPlane,0,0,0
+		EntityFX env\sky,SKY_DOME_FX
 		SkyCloudsFog(skyClouds,0)
 		
 		;Fog: the color of the horizon (e_sky_colors: black at night, grey under clouds), closer in bad weather
@@ -476,16 +476,16 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 	Else
 		
 		;Surface + Sky
-		RotateEntity envSea2,0,0,-180
-		EntityFX envSky,SKY_DOME_FX-8	;Fogged under water
+		RotateEntity env\seaPlane,0,0,-180
+		EntityFX env\sky,SKY_DOME_FX-8	;Fogged under water
 		SkyCloudsFog(skyClouds,1)
 		
 		;Fog
 		CameraFogMode cam,FOG_MODE_RAY
 		CameraFogRange cam,1,500
-		wr=envCol(0)-envWcol(0):If wr<0 Then wr=0
-		wg=envCol(1)-envWcol(1):If wg<0 Then wg=0
-		wb=envCol(2)-envWcol(2):If wb<0 Then wb=0
+		wr=env\color[0]-env\waterColorReduction[0]:If wr<0 Then wr=0
+		wg=env\color[1]-env\waterColorReduction[1]:If wg<0 Then wg=0
+		wb=env\color[2]-env\waterColorReduction[2]:If wb<0 Then wb=0
 		CameraFogColor cam,wr*skyLight\daylight,wg*skyLight\daylight,wb*skyLight\daylight
 		
 		;Bubbles + Stuff
@@ -782,9 +782,9 @@ End Function
 ;### The weather number of old scripts follows the weather; when it starts to rain or snow, fires go out
 Function EWeatherChanged:Void()
 	Local tState.TState
-	Local old:Int32=envCweather
-	envCweather=WeatherOldNumber(weather)
-	If envCweather<>old And (envCweather=1 Or envCweather=2) Then
+	Local old:Int32=env\weatherNumber
+	env\weatherNumber=WeatherOldNumber(weather)
+	If env\weatherNumber<>old And (env\weatherNumber=1 Or env\weatherNumber=2) Then
 		For tState.TState=Each TState
 			If tState\typ=STATE_FIRE Then
 				FreeState(tState\typ,tState\parentClass,tState\parentID)
@@ -819,16 +819,16 @@ Function EWeatherFall:Void()
 	;Rain and hail sound as loud as they fall
 	Local wet#=weather\rain+weather\hail
 	If wet>0.05 Then
-		If envWeatherchan=0 Then
-			envWeatherchan=SFXEmit(sfxRain,cam)
-		ElseIf ChannelPlaying(envWeatherchan)=0 Then
-			envWeatherchan=SFX(sfxRain)
+		If env\weatherChannel=0 Then
+			env\weatherChannel=SFXEmit(sfxRain,cam)
+		ElseIf ChannelPlaying(env\weatherChannel)=0 Then
+			env\weatherChannel=SFX(sfxRain)
 		EndIf
 		If wet>1. Then wet=1.
-		If envWeatherchan<>0 Then ChannelVolume envWeatherchan,settings\fxVolume#*(0.3+0.7*wet)
-	ElseIf envWeatherchan<>0 Then
-		If ChannelPlaying(envWeatherchan) Then StopChannel envWeatherchan
-		envWeatherchan=0
+		If env\weatherChannel<>0 Then ChannelVolume env\weatherChannel,settings\fxVolume#*(0.3+0.7*wet)
+	ElseIf env\weatherChannel<>0 Then
+		If ChannelPlaying(env\weatherChannel) Then StopChannel env\weatherChannel
+		env\weatherChannel=0
 	EndIf
 	;Rain, hail and snow: one sprite per drop around the camera (weather_fall.bb), as many as the effects setting allows.
 	;The world goes on while a menu like the inventory is open (the server runs on its own), so the weather does too.
@@ -1209,7 +1209,7 @@ End Function
 Function ETerrainground:Void(fx:Int32=1)
 	;Position
 	terGroundy=TerrainFieldY(terrain,-((terSize/2)*WORLD_SIZE),-((terSize/2)*WORLD_SIZE))
-	PositionEntity envGround,0,terGroundy,0
+	PositionEntity env\ground,0,terGroundy,0
 	;Color & Stuff
 	If fx=1 Then
 		LockBuffer TextureBuffer(terTexColor)
@@ -1218,13 +1218,13 @@ Function ETerrainground:Void(fx:Int32=1)
 		Local r:Int32=(rgb And $FF0000)/$10000
 		Local g:Int32=(rgb And $FF00)/$100
 		Local b:Int32=rgb And $FF
-		EntityColor envGround,Float(r)*0.85,Float(g)*0.85,Float(b)*0.85
-		EntityType envGround,WORLD_COL
-		EntityPickMode envGround,2,1
+		EntityColor env\ground,Float(r)*0.85,Float(g)*0.85,Float(b)*0.85
+		EntityType env\ground,WORLD_COL
+		EntityPickMode env\ground,2,1
 		If terGroundy<=0 Then
-			EntityOrder envGround,1
+			EntityOrder env\ground,1
 		Else
-			EntityOrder envGround,0
+			EntityOrder env\ground,0
 		EndIf
 	EndIf
 End Function
@@ -1244,19 +1244,19 @@ Function ESkyCreate:Void()
 	SkyCloudsFree(skyClouds)					;Before the dome, whose child it is
 	SkyDomeFree(skyDome)
 	skyDome=SkyDomeCreate(sceneRoot)
-	envSky=skyDome\mesh
-	EntityOrder envSky,10					;Behind the clouds (sky_clouds.bb, 9 to 2)
-	PositionEntity envSky,0,500,0
-	skyClouds=SkyCloudsCreate(envSky,weather\cover)
+	env\sky=skyDome\mesh
+	EntityOrder env\sky,10					;Behind the clouds (sky_clouds.bb, 9 to 2)
+	PositionEntity env\sky,0,500,0
+	skyClouds=SkyCloudsCreate(env\sky,weather\cover)
 	ESkyColors()
 End Function
 
-;### Sky colors from the light cycle color (env_col) and the sun: the horizon has the color of the fog above water
+;### Sky colors from the light cycle color (env\color) and the sun: the horizon has the color of the fog above water
 ;(e_environment_update_water), the glow around the sun that of the light
 Function ESkyColors:Void()
-	Local hr#=envCol(0)-(255-currentMap\fog[0]):If hr<0 Then hr=0
-	Local hg#=envCol(1)-(255-currentMap\fog[1]):If hg<0 Then hg=0
-	Local hb#=envCol(2)-(255-currentMap\fog[2]):If hb<0 Then hb=0
+	Local hr#=env\color[0]-(255-currentMap\fog[0]):If hr<0 Then hr=0
+	Local hg#=env\color[1]-(255-currentMap\fog[1]):If hg<0 Then hg=0
+	Local hb#=env\color[2]-(255-currentMap\fog[2]):If hb<0 Then hb=0
 	hr=hr*skyLight\daylight : hg=hg*skyLight\daylight : hb=hb*skyLight\daylight
 	;Under thick clouds the horizon and the fog are grey and darker (weather.bb)
 	Local grey#=(hr+hg+hb)/3., overcast#=skyLight\overcast
@@ -1265,7 +1265,7 @@ Function ESkyColors:Void()
 	hb=(hb+(grey-hb)*overcast*WEATHER_FOG_GREY)*(1.-WEATHER_FOG_DARK*overcast)
 	weather\fogR=hr : Weather\fogG=hg : Weather\fogB=hb
 	Local whiteout#=EWeatherWhiteout()
-	SkyDomeUpdate(skyDome,skyLight,hr,hg,hb,envCol(0),envCol(1),envCol(2),whiteout)
+	SkyDomeUpdate(skyDome,skyLight,hr,hg,hb,env\color[0],env\color[1],env\color[2],whiteout)
 	SkyCloudsUpdate(skyClouds,skyLight,hr,hg,hb,whiteout)
 End Function
 
@@ -1402,7 +1402,7 @@ Const LENSFLARE_SCALE#=0.33					;All flares at a third of their listed size: at 
 Function EAddflare:Void(sprite:Int32,scale#,alpha#,order:Int32,offset#)
 	Local fl.TLensf
 	fl.TLensf=New TLensf
-	fl\h=CreateSprite(envLenspivot)
+	fl\h=CreateSprite(env\lensPivot)
 	EntityTexture fl\h,gfxPFlare(sprite)
 	ScaleSprite fl\h,scale#*LENSFLARE_SCALE,scale#*LENSFLARE_SCALE
 	EntityAlpha fl\h,0.0
@@ -1417,9 +1417,9 @@ End Function
 
 ;### Lens flares: the pivot maps screen pixels to the camera, so it follows the resolution
 Function LayoutLensflares:Void()
-	If envLenspivot=0 Then Return
+	If env\lensPivot=0 Then Return
 	Local quot#=Float(setScry)/Float(setScrx)
-	PositionEntity envLenspivot,-1,quot,1
+	PositionEntity env\lensPivot,-1,quot,1
 	Local scale#=2.0/Float(setScrx)
-	ScaleEntity envLenspivot,scale,-scale,scale
+	ScaleEntity env\lensPivot,scale,-scale,scale
 End Function

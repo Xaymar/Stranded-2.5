@@ -260,7 +260,7 @@ Function GameUse:Int32(player.TPlayer)
 	EndIf
 	
 	;Water
-	If inPe=envSea2 Then
+	If inPe=env\seaPlane Then
 		ParseGlobalevent("usesea")
 		;Return
 		Return 1
@@ -1245,9 +1245,9 @@ Function GameFish:Int32(player.TPlayer,range:Int32=150)
 	;Nothing - Check if there is Water
 	Local success:Int32=0
 	EntityPickMode player\unit\h,0
-	EntityPickMode envSea2,2,1
+	EntityPickMode env\seaPlane,2,1
 	h=CameraPick (eye,setScrx/2,setScry/2)
-	If h=envSea2 Then
+	If h=env\seaPlane Then
 		p=CreatePivot()
 		PositionEntity p,PickedX(),PickedY(),PickedZ()
 		If EntityDistance(p,eye)<=100 Then
@@ -1268,14 +1268,14 @@ Function GameFish:Int32(player.TPlayer,range:Int32=150)
 			EndIf
 			RotateEntity c,90,0,0
 			h=CameraPick (c,setScrx/2,setScry/2)
-			If h=envSea2 Then
+			If h=env\seaPlane Then
 				success=1
 				Exit
 			EndIf
 		Next
 		FreeEntity c
 	EndIf
-	EntityPickMode envSea2,0
+	EntityPickMode env\seaPlane,0
 	EntityPickMode player\unit\h,2,1
 	If success=1 Then
 		;Water -> Success
@@ -1443,11 +1443,11 @@ Function GameTarget:Int32(range#=10000)
 	
 	;Pick
 	inPe=0
-	EntityPickMode envSea2,2,1
+	EntityPickMode env\seaPlane,2,1
 	EntityPickMode localPlayer\unit\h,0
 	inPe=EntityPick(h,range#)
 	EntityPickMode localPlayer\unit\h,2,1
-	EntityPickMode envSea2,0
+	EntityPickMode env\seaPlane,0
 	inPx#=PickedX()
 	inPy#=PickedY()
 	inPz#=PickedZ()
@@ -1458,9 +1458,9 @@ Function GameTarget:Int32(range#=10000)
 		tmpTary#=inPy#
 		tmpTarz#=inPz#
 		
-		If inPe=envGround Or TerrainMeshOwns(terrainMesh,inPe) Then
+		If inPe=env\ground Or TerrainMeshOwns(terrainMesh,inPe) Then
 			tmpTarclass=-1
-		ElseIf inPe=envSea2 Then
+		ElseIf inPe=env\seaPlane Then
 			tmpTarclass=-2
 		ElseIf GetItem(inPe)>-1 Then
 			tmpTarclass=CLASS_ITEM
@@ -1500,13 +1500,13 @@ Function GameRenderweapon:Void()
 							;only over the water
 							If posY#>0 Then
 								;not when it rains or snows
-								If envCweather<1 Or envCweather>2 Then
+								If env\weatherNumber<1 Or env\weatherNumber>2 Then
 									free=0
 									;GFX
-									If envItemlight=0 Then envItemlight=CreateLight(2,sceneRoot)
-									LightColor envItemlight,70,Rnd(45,70),0
-									LightRange envItemlight,Rnd(300,305)
-									PositionEntity envItemlight,posX#,posY#,posZ#
+									If env\itemLight=0 Then env\itemLight=CreateLight(2,sceneRoot)
+									LightColor env\itemLight,70,Rnd(45,70),0
+									LightRange env\itemLight,Rnd(300,305)
+									PositionEntity env\itemLight,posX#,posY#,posZ#
 									If inGt100Go Then
 										If Rand(5)=1 Then
 											PAdd(posX#,posY#,posZ#,P_FIRESPARK,Rand(2,6),1)
@@ -1518,8 +1518,8 @@ Function GameRenderweapon:Void()
 										EndIf
 									EndIf
 									;SFX
-									If Not ChannelPlaying(envItemchan) Then
-										envItemchan=SFXEmit(sfxFire,h,0.5)
+									If Not ChannelPlaying(env\itemChannel) Then
+										env\itemChannel=SFXEmit(sfxFire,h,0.5)
 									EndIf
 								EndIf
 							EndIf
@@ -1530,12 +1530,12 @@ Function GameRenderweapon:Void()
 	EndIf
 	;Free?
 	If free=1 Then
-		If envItemlight<>0 Then
-			FreeEntity envItemlight
-			envItemlight=0
+		If env\itemLight<>0 Then
+			FreeEntity env\itemLight
+			env\itemLight=0
 		EndIf
-		If ChannelPlaying(envItemchan) Then
-			StopChannel envItemchan
+		If ChannelPlaying(env\itemChannel) Then
+			StopChannel env\itemChannel
 		EndIf
 	EndIf
 End Function
