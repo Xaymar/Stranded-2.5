@@ -54,8 +54,8 @@ Function GrassHeightmap:Void()
 			;Reset
 			grassRGB(x,y,3)=1
 		
-			;Get Height
-			h#=Float(TerrainFieldY(terrain,rx+(x*fac#),ry+(y*fac#))/Float(WORLD_HEIGHT))+0.5
+			;Get Height, as a share of the classic height range (the limits below were made for it; maps keep classic units)
+			h#=Float(TerrainFieldY(terrain,rx+(x*fac#),ry+(y*fac#))/Float(WORLD_HEIGHT_CLASSIC))+0.5
 			
 			;Deep Disable
 			If h#<0.54 Then
