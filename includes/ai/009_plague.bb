@@ -23,7 +23,7 @@ If inT3000Go=1 Then
 			If tItem\parentClass=0 Then
 				dist=EntityDistance(tItem\h,tcUnit\h)
 				If dist<hdist Then
-					If dItemBehaviour$(tItem\typ)="plague_target" Then
+					If itemDefs\def[tItem\typ]\behaviour="plague_target" Then
 						hdist=dist
 						tcUnit\aiTargetClass=CLASS_ITEM
 						tcUnit\aiTargetID=tItem\id

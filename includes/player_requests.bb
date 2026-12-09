@@ -152,9 +152,9 @@ Function PlayerDropItem:Int32(player.TPlayer,id:Int32,count:Int32)
 	;Event: on:drop
 	pSkipevent=0
 	If SetParsecache(CLASS_ITEM,tcItem\id,"drop") Then Parse()
-	If Instr(dItemScriptk$(tcItem\typ),Char(166)+"drop") Then
+	If Instr(itemDefs\def[tcItem\typ]\scriptKey,Char(166)+"drop") Then
 		ParseEnv(CLASS_ITEM,tcItem\id,"drop")
-		LoadstringParsecache(dItemScript(tcItem\typ))
+		LoadstringParsecache(itemDefs\def[tcItem\typ]\script)
 		Parse()
 	EndIf
 	If pSkipevent<>0 Then Return 0

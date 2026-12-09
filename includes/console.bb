@@ -323,9 +323,9 @@ Function ConListitems:Void()
 	ConAdd("*** Item List ***",0)
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=0 Then
-			ConAdd("#"+tItem\id+" "+dItemName$(tItem\typ)+" "+tItem\count+"x",BMPF_YELLOW)
+			ConAdd("#"+tItem\id+" "+itemDefs\def[tItem\typ]\name+" "+tItem\count+"x",BMPF_YELLOW)
 		Else
-			ConAdd("#"+tItem\id+" "+dItemName$(tItem\typ)+" "+tItem\count+"x (stored "+tItem\parentClass+","+tItem\parentID+","+tItem\parentMode+")",BMPF_DARK)
+			ConAdd("#"+tItem\id+" "+itemDefs\def[tItem\typ]\name+" "+tItem\count+"x (stored "+tItem\parentClass+","+tItem\parentID+","+tItem\parentMode+")",BMPF_DARK)
 		EndIf
 	Next
 End Function
@@ -420,7 +420,7 @@ Function ConModinfo:Void()
 	ConAdd("---------------",0)	
 	ConAdd("Objects: "+objectDefs\count,1)
 	ConAdd("Units: "+unitDefs\count,1)
-	ConAdd("Items: "+itemCount,1)
+	ConAdd("Items: "+itemDefs\count,1)
 	ConAdd("Infos: "+infoDefs\count,1)
 	ConAdd("---------------",0)	
 	Local c:Int32=0

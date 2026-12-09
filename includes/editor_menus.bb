@@ -280,7 +280,7 @@ Function EditorMenus:Void()
 				Select inOpt(0)
 					Case CLASS_OBJECT name$=objectDefs\def[inObjectSel]\name
 					Case CLASS_UNIT name$=unitDefs\def[inUnitSel]\name
-					Case CLASS_ITEM name$=dItemName$(inItemSel)
+					Case CLASS_ITEM name$=itemDefs\def[inItemSel]\name
 					Case CLASS_INFO name$=infoDefs\def[inInfoSel]\name
 				End Select
 				If GUIMsgdecide(Ss$(se$(90),name$))
@@ -1179,8 +1179,8 @@ Function EditorMenus:Void()
 					BmpfTxt(236,93,se$(138)+":")
 					typ=tItem\typ
 					UIDrawBlock gfxIfItemback,450,93
-					UIDrawImage dItemIconh(typ),450,93
-					BmpfTxt(495,93,dItemName$(typ)+" ("+typ+")")
+					UIDrawImage itemDefs\def[typ]\iconImage,450,93
+					BmpfTxt(495,93,itemDefs\def[typ]\name+" ("+typ+")")
 					h=tItem\h
 					If tItem\parentClass<>0 Then
 						If tItem\parentMode=PM_IN Then
@@ -1195,8 +1195,8 @@ Function EditorMenus:Void()
 					;Health
 					BmpfTxt(236,165,se$(140)+":")
 					GUIInput(450,165,128,5)
-					BmpfTxt(590,165,"/ "+dItemHealth#(typ))
-					x=GUIHealthbar#(450,190,Float(inInput(5)),dItemHealth#(typ))
+					BmpfTxt(590,165,"/ "+itemDefs\def[typ]\health)
+					x=GUIHealthbar#(450,190,Float(inInput(5)),itemDefs\def[typ]\health)
 					If x<>-1 Then inInput(5)=x
 					
 					;Count
@@ -1216,7 +1216,7 @@ Function EditorMenus:Void()
 					GUIInput(450,235,128,7,x)
 					
 					;Description
-					scrolldown=BmpfTxtRect(236,260,500,120,dItemDescr(typ),2,inScrDescr)
+					scrolldown=BmpfTxtRect(236,260,500,120,itemDefs\def[typ]\descr,2,inScrDescr)
 					If GUIIbutton(742,260,ICON_UP,sm$(29),inScrDescr>0) Then
 						inScrDescr=inScrDescr-1
 					EndIf
@@ -1304,8 +1304,8 @@ Function EditorMenus:Void()
 			EndIf
 			
 			;Info
-			If GUIIbutton(742-(37*4),542,ICON_INFO,se$(144),Len(dItemDescr(typ))>0) Then
-				GUIWinText(dItemDescr(typ))
+			If GUIIbutton(742-(37*4),542,ICON_INFO,se$(144),Len(itemDefs\def[typ]\descr)>0) Then
+				GUIWinText(itemDefs\def[typ]\descr)
 			EndIf
 			
 		;Info Properties
@@ -1534,7 +1534,7 @@ Function EditorMenus:Void()
 							Select inOpt(3)
 								Case CLASS_OBJECT img=objectDefs\def[Int(inInput$(5))]\iconImage
 								Case CLASS_UNIT img=unitDefs\def[Int(inInput$(5))]\iconImage
-								Case CLASS_ITEM img=dItemIconh(Int(inInput$(5)))
+								Case CLASS_ITEM img=itemDefs\def[Int(inInput$(5))]\iconImage
 							End Select
 							If GUIIconbox(450,240,img,"",0)<>0 Then
 								Select inOpt(3)
@@ -2010,8 +2010,8 @@ Function EditorMenus:Void()
 							;Output
 							typ=tItem\typ
 							UIDrawBlock gfxIfItemback,236,y
-							UIDrawImage dItemIconh(typ),236,y
-							BmpfTxt(236+45,y,"#"+tItem\id+" "+dItemName$(typ)+" ("+typ+")",over)
+							UIDrawImage itemDefs\def[typ]\iconImage,236,y
+							BmpfTxt(236+45,y,"#"+tItem\id+" "+itemDefs\def[typ]\name+" ("+typ+")",over)
 							If tItem\parentClass=0 Then
 								BmpfTxt(236+45,y+18,tItem\count+"x",BMPF_DARK)
 							Else
@@ -2170,7 +2170,7 @@ Function EditorMenus:Void()
 									Case CLASS_ITEM
 										BmpfTxt(236+45,y+18,"@ "+se$(168)+" #"+tx\parentID,BMPF_DARK)
 										If ConItem(tx\parentID) Then
-											UIDrawImage dItemIconh(tcItem\typ),236,y
+											UIDrawImage itemDefs\def[tcItem\typ]\iconImage,236,y
 										EndIf
 									Case CLASS_INFO
 										BmpfTxt(236+45,y+18,"@ "+se$(167)+" #"+tx\parentID,BMPF_DARK)
@@ -2664,7 +2664,7 @@ Function EditorChilds:Void(pclass:Int32,pid:Int32,states:Int32=1,items:Int32=1,s
 					j=j+1
 					If j>inScrScr2 Then
 						UIDrawBlock gfxIfItemback,x,440
-						ret=GUIIconbox(x,440,dItemIconh(tItem\typ),se$(181),0)
+						ret=GUIIconbox(x,440,itemDefs\def[tItem\typ]\iconImage,se$(181),0)
 						If ret=1 Then
 							FreeItem(tItem\id)
 							If inScrScr2>0 Then inScrScr2=inScrScr2-1

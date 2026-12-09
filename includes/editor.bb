@@ -598,7 +598,7 @@ Function Editor:Void()
 		;### Item Menu
 		Case 3
 			
-			If itemCountE=0 Then RuntimeError("No editor items defined!")
+			If itemDefs\editorCount=0 Then RuntimeError("No editor items defined!")
 						
 			;Group Selection
 			If GUIGroupsel(5,190,CLASS_ITEM)=1 Then
@@ -613,7 +613,7 @@ Function Editor:Void()
 					If j>inItemScr Then
 						If inEditorSidebar=1 Then
 							UIDrawBlock gfxIfItemback,5+x,223+y
-							If GUIIconbox(5+x,223+y,dItemIconh(i),dItemName$(i)+" ("+i+")",i=inItemSel) Then
+							If GUIIconbox(5+x,223+y,itemDefs\def[i]\iconImage,itemDefs\def[i]\name+" ("+i+")",i=inItemSel) Then
 								;p_pixelizeeat(5+x,223+y,Ditem_iconh(i))
 								inItemSel=i
 								EditorSetdummy(CLASS_ITEM,i)

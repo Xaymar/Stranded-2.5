@@ -114,20 +114,20 @@ End Function
 Function GameCdItem:Void()
 	;Change Health
 	If tcItem\parentClass=0 Then
-		If dItemHealthchange(tcItem\typ)<>0 Then
-			If dItemHealthchange(tcItem\typ)<0 Then
+		If itemDefs\def[tcItem\typ]\healthChange<>0 Then
+			If itemDefs\def[tcItem\typ]\healthChange<0 Then
 				;Decrease Health
 				If GetState(STATE_INVULNERABILITY,CLASS_ITEM,tcItem\id)=0 Then
-					tcItem\health#=tcItem\health#+dItemHealthchange#(tcItem\typ)
+					tcItem\health#=tcItem\health#+itemDefs\def[tcItem\typ]\healthChange
 					If tcItem\health#<=0. Then
 						FreeItem(tcItem\id)
 					EndIf
 				EndIf
 			Else
 				;Increase Health
-				tcItem\health#=tcItem\health#+dItemHealthchange#(tcItem\typ)
-				If tcItem\health#>dItemHealth#(tcItem\typ) Then
-					tcItem\health#=dItemHealth#(tcItem\typ)
+				tcItem\health#=tcItem\health#+itemDefs\def[tcItem\typ]\healthChange
+				If tcItem\health#>itemDefs\def[tcItem\typ]\health Then
+					tcItem\health#=itemDefs\def[tcItem\typ]\health
 				EndIf
 			EndIf
 		EndIf

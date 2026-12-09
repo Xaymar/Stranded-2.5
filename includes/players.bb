@@ -81,7 +81,7 @@ Function PlayerStepSound:Void(player.TPlayer)
 		Return
 	EndIf
 	If GetItem(other)<>-1 Then
-		If Handle(tcItem) Then MaterialStepsfx(dItemMat(tcItem\typ),player)
+		If Handle(tcItem) Then MaterialStepsfx(itemDefs\def[tcItem\typ]\material,player)
 		Return
 	EndIf
 	Local vehicle.TUnit

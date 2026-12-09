@@ -250,7 +250,7 @@ Function SearchObject:Int32(id:Int32,itemtyp:Int32)
 					Local findcount:Int32=Rand(tFind\min,tFind\max)
 					SetItem(-1,tFind\typ,0,0,0,findcount)
 					PAdd2D(inMx,inMy,-2,tcItem\typ)
-					IfMsg(dItemName$(tcItem\typ)+" gefunden!",BMPF_GREEN)
+					IfMsg(itemDefs\def[tcItem\typ]\name+" gefunden!",BMPF_GREEN)
 					StoreItem(tcItem\id,CLASS_UNIT,localPlayer\unitID,PM_IN)
 				EndIf
 				;Close Screen when object is killed?
@@ -306,7 +306,7 @@ Function FindObject:Int32(id:Int32)
 								oldcount=CountstoredItems(CLASS_UNIT,localPlayer\unitID,itemtyp,0)
 								If StoreItem(tcItem\id,CLASS_UNIT,localPlayer\unitID,PM_IN)<>0 Then
 									count=CountstoredItems(CLASS_UNIT,localPlayer\unitID,itemtyp,0)
-									IfMsg(Ss$(sm$(180),dItemName$(itemtyp),(count-oldcount)),BMPF_GREEN)
+									IfMsg(Ss$(sm$(180),itemDefs\def[itemtyp]\name,(count-oldcount)),BMPF_GREEN)
 									sfx sfxCollect
 								Else
 									IfMsg(sm$(181),BMPF_RED)

@@ -27,7 +27,7 @@ Function EditorIni:Void(menu:Int32=MENU_ED_NEW)
 	Next
 	;First Item
 	For i=0 To cItemCount
-		If dItemName$(i)<>"" Then inItemSel=i:Exit
+		If itemDefs\def[i]\name<>"" Then inItemSel=i:Exit
 	Next
 	;First Info
 	For i=0 To INFO_COUNT_MAX
@@ -56,8 +56,8 @@ Function EditorIni:Void(menu:Int32=MENU_ED_NEW)
 				Next
 			Case CLASS_ITEM
 				For i=0 To cObjectItem
-					If dItemIned(i)=1 Then
-						If dItemGroup(i)=g\group Then
+					If itemDefs\def[i]\inEditor=1 Then
+						If itemDefs\def[i]\group=g\group Then
 							c=c+1
 						EndIf
 					EndIf
@@ -186,7 +186,7 @@ Function EditorPicking:Void(mode:Int32)
 	Next
 	;Items
 	For tItem.TItem=Each TItem
-		If dItemRadius#(tItem\typ)=0. Then
+		If itemDefs\def[tItem\typ]\radius=0. Then
 			EntityPickMode tItem\h,items*2,1
 		Else
 			EntityPickMode tItem\h,items*1,1
@@ -394,12 +394,12 @@ Function EditorSetdummy:Void(class:Int32,typ:Int32)
 			ScaleEntity inEditorDummy,unitDefs\def[typ]\size[0],unitDefs\def[typ]\size[1],unitDefs\def[typ]\size[2]		
 		Case CLASS_ITEM
 			LoadItemModel(typ)
-			If dItemModelh(typ)<>0 Then
-				inEditorDummy=CopyEntity(dItemModelh(typ),sceneRoot)
+			If itemDefs\def[typ]\modelEntity<>0 Then
+				inEditorDummy=CopyEntity(itemDefs\def[typ]\modelEntity,sceneRoot)
 			Else
 				inEditorDummy=CopyEntity(gameRules\defaultItemModel,sceneRoot)
 			EndIf
-			ScaleEntity inEditorDummy,dItemSize#(typ,0),dItemSize#(typ,1),dItemSize#(typ,2)
+			ScaleEntity inEditorDummy,itemDefs\def[typ]\size[0],itemDefs\def[typ]\size[1],itemDefs\def[typ]\size[2]
 		Case CLASS_INFO
 			inEditorDummy=CreateCube(sceneRoot)
 			ScaleEntity inEditorDummy,5,5,5
@@ -426,7 +426,7 @@ Function EditorSetmode:Void(mode:Int32,picking:Int32=1)
 			EditorSetdummy(CLASS_UNIT,inUnitSel)
 		;3 - Items
 		Case CLASS_ITEM
-			If itemCount=0 Then RuntimeError("No items defined!")
+			If itemDefs\count=0 Then RuntimeError("No items defined!")
 			If picking Then EditorPicking(CLASS_ITEM)
 			EditorSetdummy(CLASS_ITEM,inItemSel)
 		;4 - Infos
@@ -1144,9 +1144,9 @@ Function EditorList:Void(class:Int32,group$)
 				Next
 			Case CLASS_ITEM
 				For i=0 To cItemCount
-					If dItemName$(i)<>"" Then
-						If dItemIned(i)<>0 Then
-							tmp$=dItemGroup(i)+","
+					If itemDefs\def[i]\name<>"" Then
+						If itemDefs\def[i]\inEditor<>0 Then
+							tmp$=itemDefs\def[i]\group+","
 							tmp$=Replace(tmp$," ","")
 							If Instr(tmp$,group$)>0 Or group$="," Then
 								tGroupl=New TGroupl

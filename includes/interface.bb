@@ -155,7 +155,7 @@ Function Interface:Void()
 				If tcUnit\playerWeapon<>0 Then
 					
 					;Timer
-					total=dItemRate(tcUnit\playerWeapon)
+					total=itemDefs\def[tcUnit\playerWeapon]\fireRate
 					current=(gt-tcUnit\playerLastattack)
 					If current>total Then current=total
 					tperc#=Float(Float(total-current)/Float(total))
@@ -177,7 +177,7 @@ Function Interface:Void()
 					EndIf
 					
 					;Weapon Icon
-					UIDrawImage dItemIconh(tcUnit\playerWeapon),uiWidth-5-45-40,uiHeight-5-40
+					UIDrawImage itemDefs\def[tcUnit\playerWeapon]\iconImage,uiWidth-5-45-40,uiHeight-5-40
 					
 					;Count
 					Local weaponc:Int32=0
@@ -207,7 +207,7 @@ Function Interface:Void()
 							EndIf
 						EndIf
 					Next
-					UIDrawImage dItemIconh(tcUnit\playerAmmo),uiWidth-5-40,uiHeight-5-40
+					UIDrawImage itemDefs\def[tcUnit\playerAmmo]\iconImage,uiWidth-5-40,uiHeight-5-40
 					GUIIconboxc(uiWidth-5-40,uiHeight-5-40,ammo,1)
 					If ammo=0 Then
 						UIColor Abs(255.*Sin(inCa#)),0,0
@@ -525,7 +525,7 @@ Function Interface:Void()
 									;Iconbox
 									typ=tItem\typ
 									id=tItem\id
-									If GUIIconbox(236+x,63+y,dItemIconh(typ),dItemName$(typ),tItem\ifSel=1) Then
+									If GUIIconbox(236+x,63+y,itemDefs\def[typ]\iconImage,itemDefs\def[typ]\name,tItem\ifSel=1) Then
 										FlushKeys()
 										tItem\ifSel=1-tItem\ifSel
 									EndIf
@@ -601,7 +601,7 @@ Function Interface:Void()
 					For tItem.TItem=Each TItem
 						If tItem\parentClass=CLASS_UNIT Then
 							If tItem\parentID=localPlayer\unitID Then
-								x=x+(dItemWeight(tItem\typ)*tItem\count)
+								x=x+(itemDefs\def[tItem\typ]\weight*tItem\count)
 							EndIf
 						EndIf
 					Next
@@ -616,16 +616,16 @@ Function Interface:Void()
 					;Weight Infos				
 					If selcount=1 Then
 						If tcItem\count=1 Then
-							BmpfTxt(236,305,dItemName$(tcItem\typ)+" ("+tcItem\count+" x "+Numsep$(dItemWeight(tcItem\typ))+"g)")
+							BmpfTxt(236,305,itemDefs\def[tcItem\typ]\name+" ("+tcItem\count+" x "+Numsep$(itemDefs\def[tcItem\typ]\weight)+"g)")
 						Else
-							BmpfTxt(236,305,dItemName$(tcItem\typ)+" ("+tcItem\count+" x "+Numsep$(dItemWeight(tcItem\typ))+"g = "+Numsep$(dItemWeight(tcItem\typ)*tcItem\count)+"g)")
+							BmpfTxt(236,305,itemDefs\def[tcItem\typ]\name+" ("+tcItem\count+" x "+Numsep$(itemDefs\def[tcItem\typ]\weight)+"g = "+Numsep$(itemDefs\def[tcItem\typ]\weight*tcItem\count)+"g)")
 						EndIf
 					EndIf
 					
 					;Info Text
 					If selcount=1 Then
-						If dItemInfo$(tcItem\typ)<>"" Then
-							BmpfTxtRect(236,325,480+64,150,dItemInfo$(tcItem\typ),BMPF_DARK)
+						If itemDefs\def[tcItem\typ]\info<>"" Then
+							BmpfTxtRect(236,325,480+64,150,itemDefs\def[tcItem\typ]\info,BMPF_DARK)
 						EndIf
 					EndIf
 					
@@ -1075,7 +1075,7 @@ Function Interface:Void()
 										If tRd2\id=tRd\id Then
 											If tRd2\mode=1 Then
 												UIDrawBlock gfxIfItemback,x,y
-												UIDrawImage dItemIconh(tRd2\typ),x,y
+												UIDrawImage itemDefs\def[tRd2\typ]\iconImage,x,y
 												
 												exc=CountstoredItems(CLASS_UNIT,localPlayer\unitID,tRd2\typ)
 												If exc>=tRd2\count Then
@@ -1087,7 +1087,7 @@ Function Interface:Void()
 												;Tooltip
 												If inMx>=x And inMx<=x+40 Then
 													If inMy>=y And inMy<=y+40 Then
-														GUITt(inMx,inMy,Ss$(sm$(203),tRd2\count,dItemName(tRd2\typ),exc))
+														GUITt(inMx,inMy,Ss$(sm$(203),tRd2\count,itemDefs\def[tRd2\typ]\name,exc))
 													EndIf
 												EndIf
 												
@@ -1105,14 +1105,14 @@ Function Interface:Void()
 										If tRd2\id=tRd\id Then
 											If tRd2\mode=2 Then
 												UIDrawBlock gfxIfItemback,x,y
-												UIDrawImage dItemIconh(tRd2\typ),x,y
+												UIDrawImage itemDefs\def[tRd2\typ]\iconImage,x,y
 												GUIIconboxc(x,y,tRd2\count,1)
 												
 												;Tooltip
 												If inMx>=x And inMx<=x+40 Then
 													If inMy>=y And inMy<=y+40 Then
 														exc=CountstoredItems(CLASS_UNIT,localPlayer\unitID,tRd2\typ)
-														GUITt(inMx,inMy,Ss$(sm$(204),tRd2\count,dItemName(tRd2\typ),exc))
+														GUITt(inMx,inMy,Ss$(sm$(204),tRd2\count,itemDefs\def[tRd2\typ]\name,exc))
 													EndIf
 												EndIf
 												
@@ -1326,7 +1326,7 @@ Function Interface:Void()
 													If tBuireq\id=tBui\id Then
 														If tBuireq\mode=0 Then
 															UIDrawBlock gfxIfItemback,436+x,63+y
-															UIDrawImage dItemIconh(tBuireq\typ),436+x,63+y
+															UIDrawImage itemDefs\def[tBuireq\typ]\iconImage,436+x,63+y
 															GUIIconboxc(436+x,63+y,tBuireq\count)
 															x=x+45
 															If x>=270 Then
@@ -1448,7 +1448,7 @@ Function Interface:Void()
 											If tBuireq\id=tBui\id Then
 												If tBuireq\mode=0 Then
 													UIDrawBlock gfxIfItemback,436+x,63+y
-													UIDrawImage dItemIconh(tBuireq\typ),436+x,63+y
+													UIDrawImage itemDefs\def[tBuireq\typ]\iconImage,436+x,63+y
 													GUIIconboxc(436+x,63+y,tBuireq\count)
 													x=x+45
 													If x>=270 Then
@@ -1555,7 +1555,7 @@ Function Interface:Void()
 											If tGen\mode=1 Then
 												;Draw
 												UIDrawBlock gfxIfItemback,236+x,83+y
-												UIDrawImage dItemIconh(tGen\typ),236+x,83+y
+												UIDrawImage itemDefs\def[tGen\typ]\iconImage,236+x,83+y
 												GUIIconboxc(236+x,63+y,tGen\count)
 												x=x+45
 												c=c+1
@@ -1568,9 +1568,9 @@ Function Interface:Void()
 										If tGen\id=tCom\id Then
 											If tGen\mode=1 Then
 												If txt$="" Then
-													txt$=dItemName$(tGen\typ)
+													txt$=itemDefs\def[tGen\typ]\name
 												Else
-													txt$=txt$+", "+dItemName$(tGen\typ)
+													txt$=txt$+", "+itemDefs\def[tGen\typ]\name
 												EndIf
 											EndIf
 										EndIf
@@ -1622,7 +1622,7 @@ Function Interface:Void()
 											
 											;Draw
 											UIDrawBlock gfxIfItemback,436+x,83+y
-											UIDrawImage dItemIconh(tReq\typ),436+x,83+y
+											UIDrawImage itemDefs\def[tReq\typ]\iconImage,436+x,83+y
 											
 											If exc>=tReq\count Then
 												GUIIconboxc(436+x,83+y,tReq\count,1)
@@ -1725,11 +1725,11 @@ Function Interface:Void()
 							
 							;Icon
 							UIDrawBlock gfxIfItemback,236,63+y
-							If GUIIconbox(236,63+y,dItemIconh(tFind\typ),"Nach "+dItemName$(tFind\typ)+" suchen",0) Then
+							If GUIIconbox(236,63+y,itemDefs\def[tFind\typ]\iconImage,"Nach "+itemDefs\def[tFind\typ]\name+" suchen",0) Then
 								SearchObject(Int(inInput$(1)),tFind\typ)
 							EndIf
 							;Name
-							BmpfTxt(236+45,63+5+y,dItemName$(tFind\typ),BMPF_NORM)
+							BmpfTxt(236+45,63+5+y,itemDefs\def[tFind\typ]\name,BMPF_NORM)
 							
 							;Frequency
 							If tFind\ratio>90 Then
@@ -1785,7 +1785,7 @@ Function Interface:Void()
 									;Iconbox
 									typ=tItem\typ
 									id=tItem\id
-									If GUIIconbox(236+x,63+y,dItemIconh(typ),dItemName$(typ),id=inExSel) Then
+									If GUIIconbox(236+x,63+y,itemDefs\def[typ]\iconImage,itemDefs\def[typ]\name,id=inExSel) Then
 										inExSel=id
 									EndIf
 									;Drag and Drop
@@ -1803,8 +1803,8 @@ Function Interface:Void()
 									If restrictedex=1 Then
 										If Instr(inExOnly,"|"+typ+"|")=0 Then
 											UIDrawBlock gfxIfItemback,236+x,63+y
-											If dItemIcondh(typ)=0 Then dItemIcondh(typ)=Makedark(dItemIconh(typ))
-											UIDrawImage dItemIcondh(typ),236+x,63+y
+											If itemDefs\def[typ]\iconDarkImage=0 Then itemDefs\def[typ]\iconDarkImage=Makedark(itemDefs\def[typ]\iconImage)
+											UIDrawImage itemDefs\def[typ]\iconDarkImage,236+x,63+y
 											If id=inExSel Then UIColor Abs(255.*Sin(inCa#)),0,0:UIRect 236+x,63+y,40,40,0
 										EndIf
 									EndIf
@@ -1839,7 +1839,7 @@ Function Interface:Void()
 					For tItem.TItem=Each TItem
 						If tItem\parentClass=CLASS_UNIT Then
 							If tItem\parentID=localPlayer\unitID Then
-								x=x+(dItemWeight(tItem\typ)*tItem\count)
+								x=x+(itemDefs\def[tItem\typ]\weight*tItem\count)
 							EndIf
 						EndIf
 					Next
@@ -1866,7 +1866,7 @@ Function Interface:Void()
 									;Iconbox
 									typ=tItem\typ
 									id=tItem\id
-									If GUIIconbox(236+x,347+y,dItemIconh(typ),dItemName$(typ),id=inExSel) Then
+									If GUIIconbox(236+x,347+y,itemDefs\def[typ]\iconImage,itemDefs\def[typ]\name,id=inExSel) Then
 										inExSel=id
 									EndIf
 									;Drag and Drop
@@ -1884,8 +1884,8 @@ Function Interface:Void()
 									If restrictedex=1 Then
 										If Instr(inExOnly,"|"+typ+"|")=0 Then
 											UIDrawBlock gfxIfItemback,236+x,347+y
-											If dItemIcondh(typ)=0 Then dItemIcondh(typ)=Makedark(dItemIconh(typ))
-											UIDrawImage dItemIcondh(typ),236+x,347+y
+											If itemDefs\def[typ]\iconDarkImage=0 Then itemDefs\def[typ]\iconDarkImage=Makedark(itemDefs\def[typ]\iconImage)
+											UIDrawImage itemDefs\def[typ]\iconDarkImage,236+x,347+y
 											If id=inExSel Then UIColor Abs(255.*Sin(inCa#)),0,0:UIRect 236+x,347+y,40,40,0
 										EndIf
 									EndIf
@@ -1935,7 +1935,7 @@ Function Interface:Void()
 					For tItem.TItem=Each TItem
 						If tItem\parentClass=inExClass Then
 							If tItem\parentID=inExID Then
-								x=x+(dItemWeight(tItem\typ)*tItem\count)
+								x=x+(itemDefs\def[tItem\typ]\weight*tItem\count)
 							EndIf
 						EndIf
 					Next
@@ -2211,11 +2211,11 @@ Function Interface:Void()
 					x=236-5
 					y=63
 					For i=0 To cItemCount
-						If dItemName$(i)<>"" Then
+						If itemDefs\def[i]\name<>"" Then
 							j=j+1
 							If j>inItemScr Then
 								UIDrawBlock gfxIfItemback,5+x,y
-								click=GUIIconbox(5+x,y,dItemIconh(i),dItemName$(i)+" ("+i+") -> left click +1 / right click +10",i=inItemSel)
+								click=GUIIconbox(5+x,y,itemDefs\def[i]\iconImage,itemDefs\def[i]\name+" ("+i+") -> left click +1 / right click +10",i=inItemSel)
 								If click>0 Then
 									;left click -> +1
 									If click=1 Then
@@ -2508,12 +2508,12 @@ Function IfQuickslot:Int32(forceslot:Int32=0,msg:Int32=0)
 				If localPlayer\quickslot[forceslot]=tItem\typ Then
 					localPlayer\quickslot[forceslot]=0
 					If msg=1 Then
-						IfMsg(Ss$(sm$(198),dItemName$(tItem\typ)))
+						IfMsg(Ss$(sm$(198),itemDefs\def[tItem\typ]\name))
 					EndIf
 				Else
 					localPlayer\quickslot[forceslot]=tItem\typ
 					If msg=1 Then
-						IfMsg(Ss$(sm$(197),dItemName$(tItem\typ),forceslot))
+						IfMsg(Ss$(sm$(197),itemDefs\def[tItem\typ]\name,forceslot))
 					EndIf
 				EndIf
 				For i=1 To 9
@@ -2529,7 +2529,7 @@ Function IfQuickslot:Int32(forceslot:Int32=0,msg:Int32=0)
 						localPlayer\quickslot[i]=0
 						found=1
 						If msg=1 Then
-							IfMsg(Ss$(sm$(198),dItemName$(tItem\typ)))
+							IfMsg(Ss$(sm$(198),itemDefs\def[tItem\typ]\name))
 						EndIf
 					EndIf
 				Next
@@ -2539,7 +2539,7 @@ Function IfQuickslot:Int32(forceslot:Int32=0,msg:Int32=0)
 							localPlayer\quickslot[i]=tItem\typ
 							found=1
 							If msg=1 Then
-								IfMsg(Ss$(sm$(197),dItemName$(tItem\typ),i))
+								IfMsg(Ss$(sm$(197),itemDefs\def[tItem\typ]\name,i))
 							EndIf
 							Exit
 						EndIf

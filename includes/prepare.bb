@@ -17,8 +17,8 @@ Function PrepareCacheViewRanges:Void()
 		If Len(unitDefs\def[i]\name)>0 And unitDefs\def[i]\autofadeCache>maxUnits# Then maxUnits#=unitDefs\def[i]\autofadeCache
 	Next
 	For i=0 To cItemCount
-		dItemAfc(i)=(dItemAutofade(i)*setViewfac#)+300
-		If Len(dItemName$(i))>0 And dItemAfc(i)>maxItems# Then maxItems#=dItemAfc(i)
+		itemDefs\def[i]\autofadeCache=(itemDefs\def[i]\autofade*setViewfac#)+300
+		If Len(itemDefs\def[i]\name)>0 And itemDefs\def[i]\autofadeCache>maxItems# Then maxItems#=itemDefs\def[i]\autofadeCache
 	Next
 	;Regions that cull() has to look at around the camera
 	RegionsSetViewRanges(maxObjects#,maxUnits#,maxItems#)

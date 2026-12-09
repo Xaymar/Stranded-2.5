@@ -11,7 +11,7 @@ Function SetItem:Int32(id:Int32=-1,typ:Int32,x#=0,y#=0,z#=0,count:Int32=1,silent
 	tcItem.TItem=Null
 
 	;Invalid typ? Cancel
-	If Len(dItemName$(typ))=0 Then Return -1
+	If Len(itemDefs\def[typ]\name)=0 Then Return -1
 
 	;Add at End
 	If id=-1 Then
@@ -20,7 +20,7 @@ Function SetItem:Int32(id:Int32=-1,typ:Int32,x#=0,y#=0,z#=0,count:Int32=1,silent
 	EndIf
 	
 	;Check Model
-	If dItemModelh(typ)=0 Then
+	If itemDefs\def[typ]\modelEntity=0 Then
 		LoadItemModel(typ)
 	EndIf
 	
@@ -32,8 +32,8 @@ Function SetItem:Int32(id:Int32=-1,typ:Int32,x#=0,y#=0,z#=0,count:Int32=1,silent
 	tItem\id=id
 	tItem\typ=typ
 	Local h:Int32
-	If dItemModelh(typ)<>0 Then
-		h=CopyEntity(dItemModelh(typ),sceneRoot)
+	If itemDefs\def[typ]\modelEntity<>0 Then
+		h=CopyEntity(itemDefs\def[typ]\modelEntity,sceneRoot)
 	Else
 		h=CopyEntity(gameRules\defaultItemModel,sceneRoot)
 		EntityFX h,16
@@ -42,29 +42,29 @@ Function SetItem:Int32(id:Int32=-1,typ:Int32,x#=0,y#=0,z#=0,count:Int32=1,silent
 	tItem\count=count
 	
 	;Adjust
-	ScaleEntity h,dItemSize#(typ,0),dItemSize#(typ,1),dItemSize#(typ,2)
-	EntityColor h,dItemColor(typ,0),dItemColor(typ,1),dItemColor(typ,2)
-	If dItemFX(typ)<>0 Then EntityFX h,dItemFX(typ)
-	EntityAlpha h,dItemAlpha#(typ)
+	ScaleEntity h,itemDefs\def[typ]\size[0],itemDefs\def[typ]\size[1],itemDefs\def[typ]\size[2]
+	EntityColor h,itemDefs\def[typ]\color[0],itemDefs\def[typ]\color[1],itemDefs\def[typ]\color[2]
+	If itemDefs\def[typ]\fx<>0 Then EntityFX h,itemDefs\def[typ]\fx
+	EntityAlpha h,itemDefs\def[typ]\alpha
 	EntityDepthFade h,DEPTH_FADE_MODEL	;Soft edges for see-through items (transparency.bb)
-	If dItemShininess#(typ)>0.0 EntityShininess h,dItemShininess#(typ)
-	If dItemBlend(typ)<>0 Then EntityBlend h,dItemBlend(typ)
+	If itemDefs\def[typ]\shininess>0.0 EntityShininess h,itemDefs\def[typ]\shininess
+	If itemDefs\def[typ]\blend<>0 Then EntityBlend h,itemDefs\def[typ]\blend
 	
 	;Values
-	tItem\health#=dItemHealth#(typ)
+	tItem\health#=itemDefs\def[typ]\health
 	tItem\phyFall=gt
 	
 	;Position
 	PositionEntity h,x#,y#,z#
 	
 	;Pick
-	If dItemRadius#(typ)=0. Then
+	If itemDefs\def[typ]\radius=0. Then
 		EntityPickMode h,2,1
 		EntityRadius h,0.1
 		;EntityType h,Cworld_col
 		EntityType h,WORLD_ITEM_COL
 	Else
-		EntityRadius h,dItemRadius#(typ)
+		EntityRadius h,itemDefs\def[typ]\radius
 		EntityPickMode h,1,1
 		;EntityType h,Cworld_col
 		EntityType h,WORLD_ITEM_COL
@@ -77,8 +77,8 @@ Function SetItem:Int32(id:Int32=-1,typ:Int32,x#=0,y#=0,z#=0,count:Int32=1,silent
 	If silent=0 Then
 		If tmpLoading=0 Then
 			SetParsecache(CLASS_ITEM,tItem\id,"create")
-			If Instr(dItemScriptk$(tItem\typ),Char(166)+"create") Then
-				ParseTask(CLASS_ITEM,tItem\id,"create","",dItemScript(tItem\typ))
+			If Instr(itemDefs\def[tItem\typ]\scriptKey,Char(166)+"create") Then
+				ParseTask(CLASS_ITEM,tItem\id,"create","",itemDefs\def[tItem\typ]\script)
 			EndIf
 		EndIf
 	EndIf
@@ -124,7 +124,7 @@ Function StoreItem:Int32(id:Int32,parentClass:Int32,parentID:Int32,parentMode:In
 				EndIf
 				If free<>-1 Then
 					;Determine needed capacity
-					needed=dItemWeight(tItem\typ)*tItem\count
+					needed=itemDefs\def[tItem\typ]\weight*tItem\count
 					
 					;DebugLog "<<<<<< STORE >>>>>>"
 					;DebugLog "Needed: "+needed+" Free: "+free
@@ -133,11 +133,11 @@ Function StoreItem:Int32(id:Int32,parentClass:Int32,parentID:Int32,parentMode:In
 					If needed<=free Then
 						;Full Storage!
 						storemode=1
-					ElseIf dItemWeight(tItem\typ)<=free Then
+					ElseIf itemDefs\def[tItem\typ]\weight<=free Then
 						;Partial Storage!
 						storemode=2
 						For i=1 To tItem\count
-							If (dItemWeight(tItem\typ)*i)>free Then Exit
+							If (itemDefs\def[tItem\typ]\weight*i)>free Then Exit
 						Next
 						storecount=i-1
 					Else
@@ -522,7 +522,7 @@ Function ExchangeItem:Int32(class:Int32,id:Int32,count:Int32)
 	EndIf
 	
 	;Check Capacity of current Destination
-	Local creq:Int32=dItemWeight(tcItem\typ)*count
+	Local creq:Int32=itemDefs\def[tcItem\typ]\weight*count
 	Local cfree:Int32=0
 	Local cok:Int32=1
 	If creq<0 Then
@@ -561,7 +561,7 @@ Function ExchangeItem:Int32(class:Int32,id:Int32,count:Int32)
 	If cok=0 Then
 		While ((creq>cfree) And (count>0))
 			count=count-1
-			creq=dItemWeight(tcItem\typ)*count
+			creq=itemDefs\def[tcItem\typ]\weight*count
 		Wend
 		;Not enough Capacity! Cancel!
 		If count<=0 Then Return 0
@@ -573,9 +573,9 @@ Function ExchangeItem:Int32(class:Int32,id:Int32,count:Int32)
 		If tcItem\parentID=localPlayer\unitID Then
 			;Drop Event!
 			If SetParsecache(CLASS_ITEM,tcItem\id,"drop") Then Parse()
-			If Instr(dItemScriptk$(tcItem\typ),Char(166)+"drop") Then
+			If Instr(itemDefs\def[tcItem\typ]\scriptKey,Char(166)+"drop") Then
 				ParseEnv(CLASS_ITEM,tcItem\id,"drop")
-				LoadstringParsecache(dItemScript(tcItem\typ))
+				LoadstringParsecache(itemDefs\def[tcItem\typ]\script)
 				Parse()
 			EndIf
 		EndIf
@@ -631,7 +631,7 @@ Function Capacity:Int32(class:Int32,id:Int32,typ:Int32)
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=class
 			If tItem\parentID=id Then
-				used=used+(dItemWeight(tItem\typ)*tItem\count)
+				used=used+(itemDefs\def[tItem\typ]\weight*tItem\count)
 			EndIf
 		EndIf
 	Next
@@ -649,7 +649,7 @@ Function UseItem:Int32(id:Int32)
 			action=0
 			
 			;Use as weapon / tool
-			If ItemIstool(dItemBehaviour$(tItem\typ)) Then
+			If ItemIstool(itemDefs\def[tItem\typ]\behaviour) Then
 				If mMenu=MENU_IF_ITEMS Then
 					IfQuickslot(0,1)	
 					action=1
@@ -659,8 +659,8 @@ Function UseItem:Int32(id:Int32)
 			;Event: on:use
 			pSkipevent=0
 			SetParsecache(CLASS_ITEM,tItem\id,"use")
-			If Instr(dItemScriptk$(tItem\typ),Char(166)+"use") Then
-				ParseTask(CLASS_ITEM,tItem\id,"use","",dItemScript(tItem\typ))
+			If Instr(itemDefs\def[tItem\typ]\scriptKey,Char(166)+"use") Then
+				ParseTask(CLASS_ITEM,tItem\id,"use","",itemDefs\def[tItem\typ]\script)
 				tasks=ParseSel(CLASS_ITEM,tItem\id,"use")
 				If tasks>0 Then action=1
 			EndIf
@@ -668,7 +668,7 @@ Function UseItem:Int32(id:Int32)
 			;Behaviour based Actions
 			If pSkipevent=0 Then
 				If Handle(tItem)<>0 Then
-					Select dItemBehaviour$(tItem\typ)
+					Select itemDefs\def[tItem\typ]\behaviour
 						Case "watch"
 							action=1
 							If worldTime\hour=13 And worldTime\minute=37 Then
@@ -707,8 +707,8 @@ Function EatItem:Int32(id:Int32)
 			
 			;Event: on:eat
 			SetParsecache(CLASS_ITEM,tItem\id,"eat")
-			If Instr(dItemScriptk$(tItem\typ),Char(166)+"eat") Then
-				ParseTask(CLASS_ITEM,tItem\id,"eat","",dItemScript(tItem\typ))
+			If Instr(itemDefs\def[tItem\typ]\scriptKey,Char(166)+"eat") Then
+				ParseTask(CLASS_ITEM,tItem\id,"eat","",itemDefs\def[tItem\typ]\script)
 				action=ParseSel(CLASS_ITEM,tItem\id,"eat")
 			EndIf
 			
@@ -770,13 +770,13 @@ Function DrawItem:Void()
 	If EntityInView(tItem\h,cam) Then
 		;Name
 		CameraProject(cam,EntityX(tItem\h),EntityY(tItem\h),EntityZ(tItem\h))
-		BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tItem\id+" "+dItemName$(tItem\typ)+" "+tItem\count+"x",BMPF_TINY)
+		BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tItem\id+" "+itemDefs\def[tItem\typ]\name+" "+tItem\count+"x",BMPF_TINY)
 		;Free Rotation and Position
 		If KeyHit(57) Then
 			inFraph=tItem\h
 		EndIf
 		;Info
-		inEdoverinfo$=Ss$(se$(198),dItemName$(tItem\typ))
+		inEdoverinfo$=Ss$(se$(198),itemDefs\def[tItem\typ]\name)
 		If KeyHit(211) Then FreeItem(tItem\id)
 	EndIf
 End Function
@@ -823,9 +823,9 @@ Function DamageItem:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:Int3
 	Local tKill.TItem
 	;FX
 	If pickcords=1 Then
-		MaterialFX(inPx#,inPy#,inPz#,dItemMat(tcItem\typ))
+		MaterialFX(inPx#,inPy#,inPz#,itemDefs\def[tcItem\typ]\material)
 	ElseIf pickcords=0
-		MaterialFX(EntityX(tcItem\h),EntityY(tcItem\h),EntityZ(tcItem\h),dItemMat(tcItem\typ))
+		MaterialFX(EntityX(tcItem\h),EntityY(tcItem\h),EntityZ(tcItem\h),itemDefs\def[tcItem\typ]\material)
 	EndIf
 	;Just Seperate?
 	If kill=0 Then
@@ -835,8 +835,8 @@ Function DamageItem:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:Int3
 				;Event: on:use
 				pSkipevent=0
 				SetParsecache(CLASS_ITEM,tcItem\id,"separate")
-				If Instr(dItemScriptk$(tcItem\typ),Char(166)+"separate") Then
-					ParseTask(CLASS_ITEM,tcItem\id,"separate","",dItemScript(tcItem\typ))
+				If Instr(itemDefs\def[tcItem\typ]\scriptKey,Char(166)+"separate") Then
+					ParseTask(CLASS_ITEM,tcItem\id,"separate","",itemDefs\def[tcItem\typ]\script)
 					ParseSel(CLASS_ITEM,tcItem\id,"separate")
 				EndIf
 				If pSkipevent=0 Then
@@ -854,7 +854,7 @@ Function DamageItem:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:Int3
 		If tcItem\health#<=0. Then
 			If tcItem\count>1 Then
 				tcItem\count=tcItem\count-1
-				tcItem\health#=dItemHealth#(tcItem\typ)
+				tcItem\health#=itemDefs\def[tcItem\typ]\health
 			EndIf
 		EndIf
 	EndIf
@@ -863,8 +863,8 @@ Function DamageItem:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:Int3
 		;Event: on:kill
 		tKill.TItem=tcItem
 		SetParsecache(CLASS_ITEM,tcItem\id,"kill")
-		If Instr(dItemScriptk$(tcItem\typ),Char(166)+"kill") Then
-			ParseTask(CLASS_ITEM,tcItem\id,"kill","",dItemScript(tcItem\typ))
+		If Instr(itemDefs\def[tcItem\typ]\scriptKey,Char(166)+"kill") Then
+			ParseTask(CLASS_ITEM,tcItem\id,"kill","",itemDefs\def[tcItem\typ]\script)
 			;parse_sel(Cclass_item,TCitem\id,"kill")
 		EndIf
 		Local killPivot:Int32=CreatePivot()
@@ -1165,11 +1165,11 @@ Function FrapItem:Void()
 				;Name
 				If inFrapdown=0 Then
 					CameraProject(cam,EntityX(tItem\h),EntityY(tItem\h),EntityZ(tItem\h))
-					BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tItem\id+" "+dItemName$(tItem\typ),BMPF_TINY)
+					BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tItem\id+" "+itemDefs\def[tItem\typ]\name,BMPF_TINY)
 				EndIf
 				
 				;Info
-				inEdoverinfo$=Ss$(se$(197),dItemName$(tItem\typ))
+				inEdoverinfo$=Ss$(se$(197),itemDefs\def[tItem\typ]\name)
 				
 			EndIf
 		EndIf			

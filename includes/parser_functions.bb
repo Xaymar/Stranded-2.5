@@ -176,7 +176,7 @@ Function ParseGlobalevent:Void(event$,info$="")
 	Next
 	;Item Definitions
 	For i=1 To cItemCount
-		If Instr(dItemScriptk$(i),Char(166)+event$) Then
+		If Instr(itemDefs\def[i]\scriptKey,Char(166)+event$) Then
 			For tItem.TItem=Each TItem
 				If tItem\typ=i Then
 					;Add Parse Task
@@ -185,7 +185,7 @@ Function ParseGlobalevent:Void(event$,info$="")
 					tPt\id=tItem\id
 					tPt\event$=event$
 					tPt\info$=info$
-					tPt\script$=dItemScript$(i)
+					tPt\script$=itemDefs\def[i]\script
 				EndIf
 			Next
 		EndIf
@@ -331,8 +331,8 @@ Function ParseEmuevent:Void(class:Int32,id:Int32,event$,info$="")
 			EndIf
 		Case CLASS_ITEM
 			If ConItem(id) Then
-				If Instr(dItemScriptk$(tcItem\typ),Char(166)+event$) Then
-					ParseTask(class,id,event$,info$,dItemScript(tcItem\typ))
+				If Instr(itemDefs\def[tcItem\typ]\scriptKey,Char(166)+event$) Then
+					ParseTask(class,id,event$,info$,itemDefs\def[tcItem\typ]\script)
 				EndIf
 			EndIf
 		Case CLASS_INFO
@@ -1318,7 +1318,7 @@ Function ParseError:Int32(id$,param$="")
 			EndIf
 		Case CLASS_ITEM
 			If ConItem(pEnvID) Then
-				pErd$(5)=pErd$(5)+"Item "+pEnvID+" ("+dItemName$(tcItem\typ)+" type "+tcItem\typ+")"
+				pErd$(5)=pErd$(5)+"Item "+pEnvID+" ("+itemDefs\def[tcItem\typ]\name+" type "+tcItem\typ+")"
 			Else
 				pErd$(5)=pErd$(5)+"Item "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf

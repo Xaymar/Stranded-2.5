@@ -263,8 +263,8 @@ Function HaHeal:Int32(class:Int32,id:Int32,damage#)
 		Case CLASS_ITEM
 			If ConItem(id) Then
 				tcItem\health=tcItem\health+damage#
-				If tcItem\health>dItemHealth(tcItem\typ) Then
-					tcItem\health=dItemHealth(tcItem\typ)
+				If tcItem\health>itemDefs\def[tcItem\typ]\health Then
+					tcItem\health=itemDefs\def[tcItem\typ]\health
 				EndIf
 			EndIf
 	End Select
@@ -466,7 +466,7 @@ Function HaTypeexists:Int32(class:Int32,typ:Int32)
 		;Item
 		Case CLASS_ITEM
 			If typ>cItemCount Then Return 0
-			If dItemName$(typ)<>"" Then Return 1
+			If itemDefs\def[typ]\name<>"" Then Return 1
 	End Select
 	Return 0
 End Function

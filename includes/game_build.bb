@@ -10,7 +10,7 @@ Function GameBuild:Int32(player.TPlayer)
 	Local tObject.TObject, tBui.TBui
 	;Timer Stuff
 	If ConUnit(player\unitID)=0 Then Return 0
-	If gt-tcUnit\playerLastattack<dItemRate(tcUnit\playerWeapon) Then Return 0
+	If gt-tcUnit\playerLastattack<itemDefs\def[tcUnit\playerWeapon]\fireRate Then Return 0
 	tcUnit\playerLastattack=gt
 	;Scan for nearby buildplace, from the eyes of the player (the server has no camera of the player)
 	Local eye:Int32=PlayerEyeUpdate(player)
@@ -60,7 +60,7 @@ Function GameBuild:Int32(player.TPlayer)
 									SetItem(-1,tBui\typ)
 									If player=localPlayer Then PAdd2D(uiWidth/2,uiHeight/2,-2,tBui\typ)
 									StoreItem(tcItem\id,CLASS_OBJECT,tObject\id)
-									PlayerMessage(player,Ss$(sm$(172),dItemName$(tBui\typ)),BMPF_GREEN)
+									PlayerMessage(player,Ss$(sm$(172),itemDefs\def[tBui\typ]\name),BMPF_GREEN)
 									PlayerSound(player,sfxBuild)
 									;Build Process
 									GameBuildProcess(player,tObject\id)
@@ -649,7 +649,7 @@ Function GameBuildfocus:Void(buildplaceid:Int32)
 					;Draw
 					If ok=0 Then
 						UIDrawBlock gfxIfItemback,x,y
-						UIDrawImage dItemIconh(tBui\typ),x,y		
+						UIDrawImage itemDefs\def[tBui\typ]\iconImage,x,y		
 						GUIIconboxc(x,y,tBui\count-haveCount)
 						uncomplete=uncomplete-1
 						x=x+45

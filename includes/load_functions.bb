@@ -125,7 +125,7 @@ Function LoadProgressSet:Void()
 	If stream<>0 Then
 		WriteShort stream,objectDefs\count
 		WriteShort stream,unitDefs\count
-		WriteShort stream,itemCount
+		WriteShort stream,itemDefs\count
 		CloseFile(stream)
 	EndIf
 End Function

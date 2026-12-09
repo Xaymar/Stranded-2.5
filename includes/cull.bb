@@ -264,7 +264,7 @@ Function ItemPhysics:Void(tItem.TItem)
 		If par>WORLD_FACCT Then par=WORLD_FACCT
 		tot=WORLD_FACCT
 		perc#=Float(Float(par)/Float(tot))
-		swim=dMatSwim(dItemMat(tItem\typ))
+		swim=dMatSwim(itemDefs\def[tItem\typ]\material)
 		If swim<>0 Then
 			;Swim
 			If swim=1 Then

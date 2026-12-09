@@ -17,7 +17,7 @@ Function ProAdd:Int32(spawner:Int32,typ:Int32,pitch#,yaw#)
 	EndIf
 
 	;Check Model
-	If dItemModelh(typ)=0 Then
+	If itemDefs\def[typ]\modelEntity=0 Then
 		LoadItemModel(typ)
 	EndIf
 
@@ -25,19 +25,19 @@ Function ProAdd:Int32(spawner:Int32,typ:Int32,pitch#,yaw#)
 	tPro.TPro=New TPro
 	tPro\spawner=spawner
 	tPro\typ=typ
-	Local h:Int32=CopyEntity(dItemModelh(typ),sceneRoot)
+	Local h:Int32=CopyEntity(itemDefs\def[typ]\modelEntity,sceneRoot)
 	tPro\mh=h
 	tPro\age=gt
 	tPro\wc=0
 	If unitspawn=1 Then tPro\weapon=tcUnit\playerWeapon
 	
 	;Adjust
-	ScaleEntity h,dItemSize#(typ,0),dItemSize#(typ,1),dItemSize#(typ,2)
-	EntityColor h,dItemColor(typ,0),dItemColor(typ,1),dItemColor(typ,2)
-	If dItemFX(typ)<>0 Then EntityFX h,dItemFX(typ)
-	EntityAlpha h,dItemAlpha#(typ)
-	If dItemShininess#(typ)>0.0 EntityShininess h,dItemShininess#(typ)
-	If dItemBlend(typ)<>0 Then EntityBlend h,dItemBlend(typ)
+	ScaleEntity h,itemDefs\def[typ]\size[0],itemDefs\def[typ]\size[1],itemDefs\def[typ]\size[2]
+	EntityColor h,itemDefs\def[typ]\color[0],itemDefs\def[typ]\color[1],itemDefs\def[typ]\color[2]
+	If itemDefs\def[typ]\fx<>0 Then EntityFX h,itemDefs\def[typ]\fx
+	EntityAlpha h,itemDefs\def[typ]\alpha
+	If itemDefs\def[typ]\shininess>0.0 EntityShininess h,itemDefs\def[typ]\shininess
+	If itemDefs\def[typ]\blend<>0 Then EntityBlend h,itemDefs\def[typ]\blend
 	
 	;Position & Rotation
 	If unitspawn=1 Then
@@ -71,7 +71,7 @@ Function ProAdd:Int32(spawner:Int32,typ:Int32,pitch#,yaw#)
 	
 	;Tail
 	;by State Weapon
-	Select dItemWstate(tPro\weapon)
+	Select itemDefs\def[tPro\weapon]\weaponState
 		Case STATE_BLEEDING
 			tPro\tail=PRO_BLOOD
 		Case STATE_INTOXICATION
@@ -89,7 +89,7 @@ Function ProAdd:Int32(spawner:Int32,typ:Int32,pitch#,yaw#)
 	End Select
 	;by State Ammo
 	If tPro\typ<>tPro\weapon Then
-		Select dItemWstate(tPro\typ)
+		Select itemDefs\def[tPro\typ]\weaponState
 			Case STATE_BLEEDING
 				tPro\tail=PRO_BLOOD
 			Case STATE_INTOXICATION
@@ -107,7 +107,7 @@ Function ProAdd:Int32(spawner:Int32,typ:Int32,pitch#,yaw#)
 		End Select
 	EndIf
 	;by Behaviour
-	b$=dItemBehaviour$(tPro\typ)
+	b$=itemDefs\def[tPro\typ]\behaviour
 	If Left(b$,6)="notail" Then
 		tPro\tail=0
 	ElseIf Left(b$,6)="rocket" Then
@@ -149,7 +149,7 @@ End Function
 
 
 Function ProIni:Void()
-	If tcPro\weapon>0 Then tcPro\speed#=dItemSpeed#(tcPro\weapon)
+	If tcPro\weapon>0 Then tcPro\speed#=itemDefs\def[tcPro\weapon]\speed
 	tcPro\spitch#=EntityPitch(tcPro\h)
 	tcPro\sx#=Sin(tcPro\spitch#)*tcPro\speed#
 	tcPro\sy#=-Cos(tcPro\spitch#)*tcPro\speed#
@@ -159,7 +159,7 @@ End Function
 ;### Projectile Style
 Function ProAddStyle:Void(tPro.TPro,offset:Int32)
 	Local txt:String
-	txt$=Mid(dItemBehaviour$(tPro\typ),offset+1,-1)
+	txt$=Mid(itemDefs\def[tPro\typ]\behaviour,offset+1,-1)
 	If txt$="" Then Return
 	If Left(txt$,1)=":" Then
 		txt$=Mid(txt$,2,-1)
@@ -207,7 +207,7 @@ Function ProUpdate:Void()
 		If cc=0 Then
 			;Move
 			If tPro\weapon>0 Then
-				MoveEntity tPro\h,0,0,dItemSpeed#(tPro\weapon)*f#
+				MoveEntity tPro\h,0,0,itemDefs\def[tPro\weapon]\speed*f#
 			Else
 				MoveEntity tPro\h,0,0,tPro\speed#*f#
 			EndIf
@@ -217,16 +217,16 @@ Function ProUpdate:Void()
 			turn=0
 			If tPro\weapon=0 Then
 				opitch#=EntityPitch(tPro\h)
-				TurnEntity tPro\h,(tPro\drag#+dItemDrag#(tPro\typ))*f#,0,0
+				TurnEntity tPro\h,(tPro\drag#+itemDefs\def[tPro\typ]\drag)*f#,0,0
 				turn=1
 			Else
 				If tPro\weapon<>tPro\typ Then
 					opitch#=EntityPitch(tPro\h)
-					TurnEntity tPro\h,(dItemDrag#(tPro\weapon)+dItemDrag#(tPro\typ))*f#,0,0
+					TurnEntity tPro\h,(itemDefs\def[tPro\weapon]\drag+itemDefs\def[tPro\typ]\drag)*f#,0,0
 					turn=1
 				Else
 					opitch#=EntityPitch(tPro\h)
-					TurnEntity tPro\h,dItemDrag#(tPro\typ)*f#,0,0
+					TurnEntity tPro\h,itemDefs\def[tPro\typ]\drag*f#,0,0
 					turn=1
 				EndIf
 			EndIf
@@ -356,11 +356,11 @@ Function ProUpdate:Void()
 									;Fadespeed based on Effect Settings
 									PAdd(0,tPro\tset#[0],tPro\tset#[1],P_RESFADE,1.,1.,ft)
 									EntityColor tcP\h,tPro\tcol[0],tPro\tcol[1],tPro\tcol[2]
-									EntityAlpha tcP\h,dItemAlpha#(tPro\typ)
-									tcP\a#=dItemAlpha#(tPro\typ)
-									tcP\fx#=dItemSize#(tPro\typ,0)
-									tcP\fy#=dItemSize#(tPro\typ,1)
-									tcP\fz#=dItemSize#(tPro\typ,2)
+									EntityAlpha tcP\h,itemDefs\def[tPro\typ]\alpha
+									tcP\a#=itemDefs\def[tPro\typ]\alpha
+									tcP\fx#=itemDefs\def[tPro\typ]\size[0]
+									tcP\fy#=itemDefs\def[tPro\typ]\size[1]
+									tcP\fz#=itemDefs\def[tPro\typ]\size[2]
 									ScaleEntity tcP\h,tcP\fx#,tcP\fy#,tcP\fz#
 								EndIf
 						End Select
@@ -394,15 +394,15 @@ Function ProUpdate:Void()
 		EndIf
 		If cc<>0 Then
 			;Behaviour Var
-			b$=dItemBehaviour$(tPro\typ)
+			b$=itemDefs\def[tPro\typ]\behaviour
 			;(Script) Vars
 			If tPro\weapon=tPro\typ Then
-				pvAttackDamage#=dItemDamage(tPro\weapon)
+				pvAttackDamage#=itemDefs\def[tPro\weapon]\damage
 			Else
-				pvAttackDamage#=Float(dItemDamage(tPro\weapon))*Float(dItemDamage(tPro\typ))
+				pvAttackDamage#=Float(itemDefs\def[tPro\weapon]\damage)*Float(itemDefs\def[tPro\typ]\damage)
 			EndIf
 			If tPro\weapon=0 Then
-				pvAttackDamage#=tPro\damage#*Float(dItemDamage(tPro\typ))
+				pvAttackDamage#=tPro\damage#*Float(itemDefs\def[tPro\typ]\damage)
 			EndIf
 			;if_msg(pv_attack_damage#)
 			pvAttackWeapon=tPro\weapon
@@ -434,16 +434,16 @@ Function ProUpdate:Void()
 					;EndIf
 					
 					;State (by weapon)
-					If dItemWstate(pvAttackWeapon)<>0 Then
-						If Not StateDepleted(dItemWstate(pvAttackWeapon),tPro\wc) Then
-							AttachState(h,dItemWstate(pvAttackWeapon))
+					If itemDefs\def[pvAttackWeapon]\weaponState<>0 Then
+						If Not StateDepleted(itemDefs\def[pvAttackWeapon]\weaponState,tPro\wc) Then
+							AttachState(h,itemDefs\def[pvAttackWeapon]\weaponState)
 						EndIf
 					EndIf
 					;State (by ammo)
 					If pvAttackAmmo<>pvAttackWeapon Then
-						If dItemWstate(pvAttackAmmo)<>0 Then
-							If Not StateDepleted(dItemWstate(pvAttackAmmo),tPro\wc) Then
-								AttachState(h,dItemWstate(pvAttackAmmo))
+						If itemDefs\def[pvAttackAmmo]\weaponState<>0 Then
+							If Not StateDepleted(itemDefs\def[pvAttackAmmo]\weaponState,tPro\wc) Then
+								AttachState(h,itemDefs\def[pvAttackAmmo]\weaponState)
 							EndIf
 						EndIf	
 					EndIf
@@ -474,26 +474,26 @@ Function ProUpdate:Void()
 						;Impact Event at Weapon which fired projectile
 						If GetStoredItem(pvAttackWeapon,CLASS_UNIT,localPlayer\unitID) Then
 							SetParsecache(CLASS_ITEM,tcItem\id,"impact")
-							If Instr(dItemScriptk$(tcItem\typ),Char(166)+"impact") Then
-								ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
+							If Instr(itemDefs\def[tcItem\typ]\scriptKey,Char(166)+"impact") Then
+								ParseTask(CLASS_ITEM,tcItem\id,"impact","",itemDefs\def[tcItem\typ]\script)
 							EndIf
 						Else
 							SetParsecache(-2,0,"impact")
-							If Instr(dItemScriptk$(pvAttackWeapon),Char(166)+"impact") Then
-								ParseTask(-2,0,"impact","",dItemScript(pvAttackWeapon))
+							If Instr(itemDefs\def[pvAttackWeapon]\scriptKey,Char(166)+"impact") Then
+								ParseTask(-2,0,"impact","",itemDefs\def[pvAttackWeapon]\script)
 							EndIf
 						EndIf
 						;Impact Event at Projectile Itself
 						If pvAttackAmmo<>pvAttackWeapon Then
 							If GetStoredItem(pvAttackAmmo,CLASS_UNIT,localPlayer\unitID) Then
 								SetParsecache(CLASS_ITEM,tcItem\id,"impact")
-								If Instr(dItemScriptk$(tcItem\typ),Char(166)+"impact") Then
-									ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
+								If Instr(itemDefs\def[tcItem\typ]\scriptKey,Char(166)+"impact") Then
+									ParseTask(CLASS_ITEM,tcItem\id,"impact","",itemDefs\def[tcItem\typ]\script)
 								EndIf
 							Else
 								SetParsecache(-2,0,"impact")
-								If Instr(dItemScriptk$(pvAttackAmmo),Char(166)+"impact") Then
-									ParseTask(-2,0,"impact","",dItemScript(pvAttackAmmo))
+								If Instr(itemDefs\def[pvAttackAmmo]\scriptKey,Char(166)+"impact") Then
+									ParseTask(-2,0,"impact","",itemDefs\def[pvAttackAmmo]\script)
 								EndIf
 							EndIf
 						EndIf
@@ -515,32 +515,32 @@ Function ProUpdate:Void()
 				pvImpactGround=1
 				If GetStoredItem(pvAttackWeapon,CLASS_UNIT,localPlayer\unitID) Then
 					SetParsecache(CLASS_ITEM,tcItem\id,"impact")
-					If Instr(dItemScriptk$(tcItem\typ),Char(166)+"impact") Then
-						ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
+					If Instr(itemDefs\def[tcItem\typ]\scriptKey,Char(166)+"impact") Then
+						ParseTask(CLASS_ITEM,tcItem\id,"impact","",itemDefs\def[tcItem\typ]\script)
 					EndIf
 				Else
 					SetParsecache(-2,0,"impact")
-					If Instr(dItemScriptk$(pvAttackWeapon),Char(166)+"impact") Then
-						ParseTask(-2,0,"impact","",dItemScript(pvAttackWeapon))
+					If Instr(itemDefs\def[pvAttackWeapon]\scriptKey,Char(166)+"impact") Then
+						ParseTask(-2,0,"impact","",itemDefs\def[pvAttackWeapon]\script)
 					EndIf
 				EndIf
 				If pvAttackAmmo<>pvAttackWeapon Then
 					If GetStoredItem(pvAttackAmmo,CLASS_UNIT,localPlayer\unitID) Then
 						SetParsecache(CLASS_ITEM,tcItem\id,"impact")
-						If Instr(dItemScriptk$(tcItem\typ),Char(166)+"impact") Then
-							ParseTask(CLASS_ITEM,tcItem\id,"impact","",dItemScript(tcItem\typ))
+						If Instr(itemDefs\def[tcItem\typ]\scriptKey,Char(166)+"impact") Then
+							ParseTask(CLASS_ITEM,tcItem\id,"impact","",itemDefs\def[tcItem\typ]\script)
 						EndIf
 					Else
 						SetParsecache(-2,0,"impact")
-						If Instr(dItemScriptk$(pvAttackAmmo),Char(166)+"impact") Then
-						ParseTask(-2,0,"impact","",dItemScript(pvAttackAmmo))
+						If Instr(itemDefs\def[pvAttackAmmo]\scriptKey,Char(166)+"impact") Then
+						ParseTask(-2,0,"impact","",itemDefs\def[pvAttackAmmo]\script)
 						EndIf
 					EndIf
 				EndIf
 			EndIf
 			
 			;Item FX for Projectile
-			MaterialFX(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),dItemMat(tPro\typ))
+			MaterialFX(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),itemDefs\def[tPro\typ]\material)
 			
 			;Behaviour Stuff
 			;Rocket			
@@ -583,9 +583,9 @@ Function ProUpdate:Void()
 					pSkipevent=0
 					If tcItem<>Null Then
 						If SetParsecache(CLASS_ITEM,tcItem\id,"drop") Then Parse()
-						If Instr(dItemScriptk$(tcItem\typ),Char(166)+"drop") Then
+						If Instr(itemDefs\def[tcItem\typ]\scriptKey,Char(166)+"drop") Then
 							ParseEnv(CLASS_ITEM,tcItem\id,"drop")
-							LoadstringParsecache(dItemScript(tcItem\typ))
+							LoadstringParsecache(itemDefs\def[tcItem\typ]\script)
 							Parse()
 						EndIf
 					EndIf
@@ -597,16 +597,16 @@ Function ProUpdate:Void()
 			
 			;State Stuff
 			;by weapon
-			If dItemWstate(pvAttackWeapon)<>0 Then
-				If Not StateDepleted(dItemWstate(pvAttackWeapon),tPro\wc) Then
-					StateImpactfx(dItemWstate(pvAttackWeapon),tPro\h)
+			If itemDefs\def[pvAttackWeapon]\weaponState<>0 Then
+				If Not StateDepleted(itemDefs\def[pvAttackWeapon]\weaponState,tPro\wc) Then
+					StateImpactfx(itemDefs\def[pvAttackWeapon]\weaponState,tPro\h)
 				EndIf
 			EndIf
 			;by ammo
 			If pvAttackAmmo<>pvAttackWeapon
-				If dItemWstate(pvAttackAmmo)<>0 Then
-					If Not StateDepleted(dItemWstate(pvAttackAmmo),tPro\wc) Then
-						StateImpactfx(dItemWstate(pvAttackAmmo),tPro\h)
+				If itemDefs\def[pvAttackAmmo]\weaponState<>0 Then
+					If Not StateDepleted(itemDefs\def[pvAttackAmmo]\weaponState,tPro\wc) Then
+						StateImpactfx(itemDefs\def[pvAttackAmmo]\weaponState,tPro\h)
 					EndIf
 				EndIf
 			EndIf

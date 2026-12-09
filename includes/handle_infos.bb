@@ -469,8 +469,8 @@ Function InfoSpawncontrol:Void(tInfo.TInfo,force:Int32=0)
 									RotateEntity tcItem\h,0,Rnd(360),0
 									;Event
 									SetParsecache(CLASS_ITEM,tcItem\id,"spawn")
-									If Instr(dItemScriptk$(tcItem\typ),Char(166)+"spawn") Then
-										ParseTask(CLASS_ITEM,tcItem\id,"spawn","",dItemScript(tcItem\typ))
+									If Instr(itemDefs\def[tcItem\typ]\scriptKey,Char(166)+"spawn") Then
+										ParseTask(CLASS_ITEM,tcItem\id,"spawn","",itemDefs\def[tcItem\typ]\script)
 									EndIf
 									;FX
 									If EntityInView(tcItem\h,cam) Then

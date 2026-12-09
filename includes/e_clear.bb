@@ -377,8 +377,8 @@ Function EClear:Void()
 		unitDefs\def[i]\scriptKey=PreparseString$(unitDefs\def[i]\script)
 	Next
 	For i=1 To cItemCount
-		dItemScript$(i)=dItemScripto$(i)
-		dItemScriptk$(i)=PreparseString$(dItemScript$(i))
+		itemDefs\def[i]\script=itemDefs\def[i]\scriptOverride
+		itemDefs\def[i]\scriptKey=PreparseString$(itemDefs\def[i]\script)
 	Next
 	For i=1 To INFO_COUNT_MAX
 		infoDefs\def[i]\script=infoDefs\def[i]\scriptOverride

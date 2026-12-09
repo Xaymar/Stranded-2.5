@@ -950,8 +950,8 @@ Function PUpdate:Void()
 				
 			;-2 Itemcollect
 			Case P2_D_ITEM
-				If dItemIconh(Int(tp\a#))<>0 Then
-					UIDrawImage dItemIconh(Int(tp\a#)),tp\x#,tp\y#
+				If itemDefs\def[Int(tp\a#)]\iconImage<>0 Then
+					UIDrawImage itemDefs\def[Int(tp\a#)]\iconImage,tp\x#,tp\y#
 				EndIf
 				tp\fy#=tp\fy#+(1.*f#)
 				tp\fx#=tp\fx#*damping#
@@ -1245,19 +1245,19 @@ End Function
 
 ;### Projectile (Stuck)
 Function PProjectile:Void(oldh:Int32,typ:Int32,parentClass:Int32,parentID:Int32)
-	Local h:Int32=CopyEntity(dItemModelh(typ),sceneRoot)
+	Local h:Int32=CopyEntity(itemDefs\def[typ]\modelEntity,sceneRoot)
 	;Adjust
-	ScaleEntity h,dItemSize#(typ,0),dItemSize#(typ,1),dItemSize#(typ,2)
-	EntityColor h,dItemColor(typ,0),dItemColor(typ,1),dItemColor(typ,2)
-	If dItemFX(typ)<>0 Then EntityFX h,dItemFX(typ)
-	EntityAlpha h,dItemAlpha#(typ)
-	If dItemShininess#(typ)>0.0 EntityShininess h,dItemShininess#(typ)
-	If dItemBlend(typ)<>0 Then EntityBlend h,dItemBlend(typ)
+	ScaleEntity h,itemDefs\def[typ]\size[0],itemDefs\def[typ]\size[1],itemDefs\def[typ]\size[2]
+	EntityColor h,itemDefs\def[typ]\color[0],itemDefs\def[typ]\color[1],itemDefs\def[typ]\color[2]
+	If itemDefs\def[typ]\fx<>0 Then EntityFX h,itemDefs\def[typ]\fx
+	EntityAlpha h,itemDefs\def[typ]\alpha
+	If itemDefs\def[typ]\shininess>0.0 EntityShininess h,itemDefs\def[typ]\shininess
+	If itemDefs\def[typ]\blend<>0 Then EntityBlend h,itemDefs\def[typ]\blend
 	;Position \ Rotation
 	PositionEntity h,EntityX(oldh,1),EntityY(oldh,1),EntityZ(oldh,1)
 	RotateEntity h,EntityPitch(oldh,1),EntityYaw(oldh,1),EntityRoll(oldh,1)
 	;Setup Particle
-	PAdd(0,0,0,P_STUCK,1.,dItemAlpha#(typ),h)
+	PAdd(0,0,0,P_STUCK,1.,itemDefs\def[typ]\alpha,h)
 	tcP\age=parentClass
 	tcP\timer=parentID
 End Function
