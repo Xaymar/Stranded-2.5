@@ -49,13 +49,13 @@ Function PlayerSimMove:Void(player.TPlayer)
 		If tcUnit\health>0. Then
 			Local damage#=0
 			If tcUnit\hunger#>=dUnitStore#(tcUnit\typ) Then
-				damage#=damage#+gameExhDamage#(0)
+				damage#=damage#+gameRules\exhaustedDamage#[0]
 			EndIf	
 			If tcUnit\thirst#>=dUnitStore#(tcUnit\typ) Then
-				damage#=damage#+gameExhDamage#(1)
+				damage#=damage#+gameRules\exhaustedDamage#[1]
 			EndIf
 			If tcUnit\exhaustion#>=dUnitStore#(tcUnit\typ) Then
-				damage#=damage#+gameExhDamage#(2)
+				damage#=damage#+gameRules\exhaustedDamage#[2]
 			EndIf
 			If damage#>0. Then
 				HurtUnit(damage#)
@@ -137,16 +137,16 @@ Function PlayerSimMove:Void(player.TPlayer)
 		;Jumpmove
 		If (gt-tcUnit\phyJump#)<0. Then
 			If (player\cmdKeys And PLAYER_CMD_FORWARD)<>0 Then
-				GameMove(speed#*gameJumpfac#,90)
+				GameMove(speed#*gameRules\jumpFactor#,90)
 			EndIf
 			If (player\cmdKeys And PLAYER_CMD_BACKWARD)<>0 Then
-				GameMove(speed#*gameJumpfac#,270)
+				GameMove(speed#*gameRules\jumpFactor#,270)
 			EndIf
 			If (player\cmdKeys And PLAYER_CMD_LEFT)<>0 Then
-				GameMove(speed#*gameJumpfac#,180)
+				GameMove(speed#*gameRules\jumpFactor#,180)
 			EndIf
 			If (player\cmdKeys And PLAYER_CMD_RIGHT)<>0 Then
-				GameMove(speed#*gameJumpfac#,0)
+				GameMove(speed#*gameRules\jumpFactor#,0)
 			EndIf					
 		;Move
 		Else
@@ -168,7 +168,7 @@ Function PlayerSimMove:Void(player.TPlayer)
 			EndIf
 			If moved=1 Then
 				;Exhaust
-				If inGt100Go Then GameExhaust(gameExhMove#(0),gameExhMove#(1),gameExhMove#(2))
+				If inGt100Go Then GameExhaust(gameRules\exhaustMove#[0],gameRules\exhaustMove#[1],gameRules\exhaustMove#[2])
 				;Move Sound
 				If ms-player\stepMs>500 Then
 					If gt-tcUnit\phyFall<20 Then
@@ -241,7 +241,7 @@ Function PlayerSimMove:Void(player.TPlayer)
 		EndIf
 		;Sound + Exhaust
 		If moved=1 Then
-			If inGt100Go Then GameExhaust(gameExhSwim#(0),gameExhSwim#(1),gameExhSwim#(2))
+			If inGt100Go Then GameExhaust(gameRules\exhaustSwim#[0],gameRules\exhaustSwim#[1],gameRules\exhaustSwim#[2])
 			If ms-player\stepMs>1000 Then
 				PlayerSound(player,sfxSwim)
 				player\stepMs=ms
@@ -249,8 +249,8 @@ Function PlayerSimMove:Void(player.TPlayer)
 		EndIf
 		
 		;Damage (Air Lack)
-		If gameDivetime>-1 Then
-			If (gt-player\airTimer)>=gameDivetime Then
+		If gameRules\diveTime>-1 Then
+			If (gt-player\airTimer)>=gameRules\diveTime Then
 				If inGt1000Go Then
 					;SFX
 					PlayerSound(player,sfxDrown)
@@ -259,7 +259,7 @@ Function PlayerSimMove:Void(player.TPlayer)
 						PAdd(EntityX(tcUnit\h)+Rnd(-5,5),EntityY(tcUnit\h)+dUnitEyes#(tcUnit\typ)-10,EntityZ(tcUnit\h)+Rnd(-5,5),10,Rnd(1,3))
 					Next
 					;Damage
-					HurtUnit(gameDivedamage#,0,-1)
+					HurtUnit(gameRules\diveDamage#,0,-1)
 				EndIf
 			EndIf
 		EndIf
@@ -270,11 +270,11 @@ Function PlayerSimMove:Void(player.TPlayer)
 		If (gt-tcUnit\phyFt)<10 Then
 			If player\dive=0 Then
 				If ColJump() Then
-					tcUnit\phyJump#=gt+gameJumptime
+					tcUnit\phyJump#=gt+gameRules\jumpTime
 					;Exhaust
 					If (gt-player\lastJump)>100 Then
 						If EntityY(tcUnit\h)>0 Then
-							GameExhaust(gameExhJump#(0),gameExhJump#(1),gameExhJump#(2))
+							GameExhaust(gameRules\exhaustJump#[0],gameRules\exhaustJump#[1],gameRules\exhaustJump#[2])
 						EndIf
 						player\lastJump=gt
 					EndIf

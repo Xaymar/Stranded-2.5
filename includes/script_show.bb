@@ -314,7 +314,7 @@ End Function
 ;Runs an event of ScriptPlayerEvent (server: for the player of the request). Only these kinds of events.
 Function ScriptPlayerEventRun:Void(event$)
 	If Left(event$,6)="keyhit" Or Left(event$,7)="keydown" Or Left(event$,10)="keyrelease" Then
-		If Instr(gameScriptk$,Char(166)+event$) Then ParseTask(0,0,event$,"",gameScript$)
+		If Instr(gameRules\scriptEvents$,Char(166)+event$) Then ParseTask(0,0,event$,"",gameRules\script$)
 	ElseIf Left(event$,6)="skill_" Then
 		ParseGlobalevent(event$,"menu click at skill")
 	EndIf

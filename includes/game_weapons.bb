@@ -16,7 +16,7 @@ Function GameWpnNone:Int32(player:Int32)
 			tcUnit\playerLastattack=gt
 			
 			;Exhaust
-			GameExhaust(gameExhAttack#(0),gameExhAttack#(1),gameExhAttack#(2))
+			GameExhaust(gameRules\exhaustAttack#[0],gameRules\exhaustAttack#[1],gameRules\exhaustAttack#[2])
 			
 			;Pick
 			GameWpnfuncPick(dUnitAttackrange(1),dUnitDamage#(1),player)
@@ -42,7 +42,7 @@ Function GameWpnBlade:Int32(player:Int32,range#=50)
 		tcUnit\playerLastattack=gt
 		
 		;Exhaust
-		GameExhaust(gameExhAttack#(0),gameExhAttack#(1),gameExhAttack#(2))
+		GameExhaust(gameRules\exhaustAttack#[0],gameRules\exhaustAttack#[1],gameRules\exhaustAttack#[2])
 		
 		;Pick
 		GameWpnfuncPick(range#,damage#,player)
@@ -311,7 +311,7 @@ Function GameWpnSelfthrow:Int32(player:Int32)
 						tcUnit\playerLastattack=gt
 						
 						;Exhaust
-						GameExhaust(gameExhAttack#(0),gameExhAttack#(1),gameExhAttack#(2))
+						GameExhaust(gameRules\exhaustAttack#[0],gameRules\exhaustAttack#[1],gameRules\exhaustAttack#[2])
 						
 						;Dcrease
 						FreeItem(tItem\id,1)

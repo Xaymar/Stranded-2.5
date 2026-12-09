@@ -425,7 +425,7 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 		
 		;Waves
 		If mSection<>SECTION_EDITOR Then
-			If gt-inWaverate>gameWaverate Then
+			If gt-inWaverate>gameRules\waveRate Then
 				inWaverate=gt
 				If gUnpaused Then
 					;Nearest wave within 300 units, which the wave sound comes from
@@ -669,7 +669,7 @@ Function EEnvironmentSetupWater:Void()
 		free=0
 		;Scan
 		RotateEntity tWave\h,0,tWave\dir,0
-		For i=0 To gameMinwavespace Step 10
+		For i=0 To gameRules\minWaveSpace Step 10
 			MoveEntity tWave\h,0,0,-10
 			If ETery(EntityX(tWave\h),EntityZ(tWave\h))>0.0 Then
 				free=1

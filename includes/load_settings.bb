@@ -137,7 +137,7 @@ Function SaveSettings:Void()
 	WriteByte(stream,setMsmooth)
 	CloseFile(stream)
 	;Scriptcontrols
-	If gameScriptkeys>0 Then
+	If gameRules\hasScriptKeys>0 Then
 		stream=WriteFile(SettingsPath$("scriptcontrols.cfg"))
 		If stream=0 Then RuntimeError("Unable to write "+SettingsPath$("scriptcontrols.cfg"))
 		WriteLine(stream,"### "+setModDir$+" Script Control Settings (Warning: Editing this File may cause Errors)")

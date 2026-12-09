@@ -93,7 +93,7 @@ Function Getinput:Void(gametimer:Int32=1)
 				End Select
 			EndIf
 			;Script Keys
-			If gameScriptkeys>0 Then
+			If gameRules\hasScriptKeys>0 Then
 				If gameScriptkey(i)<255 Then
 					inKeyhit(i+21)=KeyHit(gameScriptkey(i))
 					downcache=KeyDown(gameScriptkey(i))
@@ -287,7 +287,7 @@ Function Inputhit:Int32(key:Int32)
 		If inKeys(i)=key Then
 			If inKeyhit(i)=1 Then Return 1
 		EndIf
-		If gameScriptkeys>0 Then
+		If gameRules\hasScriptKeys>0 Then
 			If gameScriptkey(i)=key Then
 				If inKeyhit(i+21) Then Return 1
 			EndIf

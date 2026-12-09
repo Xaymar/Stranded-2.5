@@ -51,6 +51,11 @@ Global blackframe:Int32							;Blackframe (countdown)
 
 
 
+;############################################ GAME RULES
+
+Global gameRules.TGameRules=GameRulesDefaults()	;Rules of the mod (load_game.bb): defaults until LoadGame reads sys\game*.inf
+
+
 ;############################################ SETTING VARS (set_)
 
 Global setDebug:Int32							;Debug Mode

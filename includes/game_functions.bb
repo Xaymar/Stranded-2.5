@@ -904,10 +904,10 @@ Function GameFalldamage:Void()
 	Local damage:Float32
 	;con_add("falldamage ...")
 	Local dif#=tcUnit\phyFally#-EntityY(tcUnit\h)
-	If dif#>gameFallminy# Then
-		Local perc#=dif#-gameFallminy#
-		Local max#=gameFallmaxy#-gameFallminy#
-		damage#=(perc#/max#)*gameFalldamage#
+	If dif#>gameRules\fallMinY# Then
+		Local perc#=dif#-gameRules\fallMinY#
+		Local max#=gameRules\fallMaxY#-gameRules\fallMinY#
+		damage#=(perc#/max#)*gameRules\fallDamage#
 		;con_add("falldamage!!! -> "+damage#+" (falldistance="+dif+")",Cbmpf_red)
 		HurtUnit(damage#)
 	EndIf

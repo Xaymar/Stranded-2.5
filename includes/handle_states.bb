@@ -572,8 +572,8 @@ Function UpdateState:Void()
 				;Light
 				If inGt50Go Then
 					If tState\light<>0 Then
-						LightColor tState\light,gameFirelightbrightness,Rnd(gameFirelightbrightness-50,gameFirelightbrightness),0
-						range=gameFirelightsize+Rnd(-5,5)
+						LightColor tState\light,gameRules\fireLightBrightness,Rnd(gameRules\fireLightBrightness-50,gameRules\fireLightBrightness),0
+						range=gameRules\fireLightSize+Rnd(-5,5)
 						If range<0 Then range=0
 						LightRange tState\light,range
 						ParentStatepos(tState\parentClass,tState\parentID)
@@ -593,7 +593,7 @@ Function UpdateState:Void()
 							If HaDamage(tState\parentClass,tState\parentID,tState\valueF#)=2 Then
 								;End of Fire - Expand?!
 								For tObject.TObject=Each TObject
-									If Dist#(tmpX#,tmpZ#,EntityX(tObject\h),EntityZ(tObject\h))<=gameFirerange Then
+									If Dist#(tmpX#,tmpZ#,EntityX(tObject\h),EntityZ(tObject\h))<=gameRules\fireRange Then
 										SetState(STATE_FIRE,CLASS_OBJECT,tObject\id)
 									EndIf
 								Next
@@ -644,8 +644,8 @@ Function UpdateState:Void()
 				;Light
 				If inGt50Go Then
 					If tState\light<>0 Then
-						LightColor tState\light,gameFirelightbrightness,Rnd(gameFirelightbrightness-50,gameFirelightbrightness),0
-						range=gameFirelightsize+Rnd(-5,5)
+						LightColor tState\light,gameRules\fireLightBrightness,Rnd(gameRules\fireLightBrightness-50,gameRules\fireLightBrightness),0
+						range=gameRules\fireLightSize+Rnd(-5,5)
 						If range<0 Then range=0
 						LightRange tState\light,range
 						ParentStatepos(tState\parentClass,tState\parentID)

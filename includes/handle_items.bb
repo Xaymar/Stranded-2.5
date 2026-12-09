@@ -35,7 +35,7 @@ Function SetItem:Int32(id:Int32=-1,typ:Int32,x#=0,y#=0,z#=0,count:Int32=1,silent
 	If dItemModelh(typ)<>0 Then
 		h=CopyEntity(dItemModelh(typ),sceneRoot)
 	Else
-		h=CopyEntity(gameDefaultitemmodel,sceneRoot)
+		h=CopyEntity(gameRules\defaultItemModel,sceneRoot)
 		EntityFX h,16
 	EndIf
 	tItem\h=h
@@ -408,7 +408,7 @@ Function CombineItem:Int32(parentClass:Int32,parentID:Int32,forceid:Int32=-1)
 			;Not to many selected?
 			If sel=con Then
 				;All Conditions Okay? / Count too low?
-				If (con=conok) Or (gameCombiscreen>0 And con=conokc) Then
+				If (con=conok) Or (gameRules\combiScreen>0 And con=conokc) Then
 				
 					;Find Similar Combinations (only when unforced)
 					If forceid=-1 Then
@@ -416,7 +416,7 @@ Function CombineItem:Int32(parentClass:Int32,parentID:Int32,forceid:Int32=-1)
 							;Similar Combinations!
 							If tRcom\gid>0 Then
 								;Open Combiscreen and cancel combi?
-								If gameCombiscreen>0 Then
+								If gameRules\combiScreen>0 Then
 									inCombiGid=tRcom\gid
 									inScrScr=0
 									mMenu=MENU_IF_COMBINE
@@ -425,7 +425,7 @@ Function CombineItem:Int32(parentClass:Int32,parentID:Int32,forceid:Int32=-1)
 							;No Similar Combinations!
 							ElseIf tRcom\gid<0 Then
 								;Open Combiscreen and cancel combi?
-								If gameCombiscreen>1 Then
+								If gameRules\combiScreen>1 Then
 									inCombiGid=tRcom\gid
 									inScrScr=0
 									mMenu=MENU_IF_COMBINE

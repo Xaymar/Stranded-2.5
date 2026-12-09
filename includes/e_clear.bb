@@ -370,8 +370,8 @@ Function EClear:Void()
 	EndIf
 	
 	;Map Ratios
-	mapRainRatio=gameRainRatio
-	mapSnowRatio=gameSnowRatio
+	mapRainRatio=gameRules\rainRatio
+	mapSnowRatio=gameRules\snowRatio
 	
 	;Timers
 	For tTimer.TTimer=Each TTimer
@@ -414,8 +414,8 @@ Function EClear:Void()
 	dUnitMat(1)=dUnitMat(0)
 	
 	;Reset Game Inf Stuff
-	gameJumptime=gameJumptime2
-	gameJumpfac#=gameJumpfac2#
+	gameRules\jumpTime=gameRules\baseJumpTime
+	gameRules\jumpFactor#=gameRules\baseJumpFactor#
 	
 	;Reset Parse Stuff
 	pParseinprogress=0

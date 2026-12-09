@@ -2112,12 +2112,12 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 		;Jumptime
 		Case "jumptime"
 			fval#=Param()
-			gameJumptime=Int(fval#)
+			gameRules\jumpTime=Int(fval#)
 			
 		;Jumpfactpr
 		Case "jumpfactor"
 			fval#=Param()
-			gameJumpfac#=fval#
+			gameRules\jumpFactor#=fval#
 			
 		;Player Spotted
 		Case "playerspotted"

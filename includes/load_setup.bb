@@ -42,7 +42,7 @@ camxz=CreatePivot(sceneRoot)
 
 ;Light: sun by day, moon by night (sky_light.bb)
 skyLight=SkyLightCreate(sceneRoot)
-weather=WeatherCreate(gameRainRatio,gameSnowRatio)
+weather=WeatherCreate(gameRules\rainRatio,gameRules\snowRatio)
 weatherFall=WeatherFallCreate(sceneRoot)
 envLight=skyLight\light
 

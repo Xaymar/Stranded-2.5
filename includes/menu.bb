@@ -216,7 +216,7 @@ Function Menu:Void()
 			
 			
 			;Adventure
-			If gameMAdventure=1 Then
+			If gameRules\menuAdventure=1 Then
 				If GUIButton(5,5,sm$(40)) Then
 					mSection=SECTION_GAME_SP
 					setDebugTestmap=0
@@ -226,7 +226,7 @@ Function Menu:Void()
 			EndIf
 			
 			;Random
-			If gameMRandom=1 Then
+			If gameRules\menuRandom=1 Then
 				If GUIButton(5,5+y,sm$(41)) Then
 					;randommapcreate()
 					MenuSet(MENU_RANDOM)
@@ -235,13 +235,13 @@ Function Menu:Void()
 			EndIf
 			
 			;Singleplayer
-			If gameMSingleplayer=1 Then
+			If gameRules\menuSingleplayer=1 Then
 				If GUIButton(5,5+y,sm$(42)) Then MenuSet(MENU_SP)
 				y=y+50
 			EndIf
 				
 			;Load Savegame
-			If gameMLoadsave=1 Then
+			If gameRules\menuLoadSave=1 Then
 				If GUIButton(5,5+y,sm$(144)) Then
 					MenuSet(MENU_SP_LOAD)
 					LoadSavegames()
@@ -254,12 +254,12 @@ Function Menu:Void()
 			If GUIButton(5,(uiHeight/2)-25,sm$(44)) Then MenuSet(MENU_SET_IN)
 			
 			;Editor
-			If gameMEditor=1 Then
+			If gameRules\menuEditor=1 Then
 				If GUIButton(5,(uiHeight/2)+25,sm$(45)) Then EditorIni():mSection=SECTION_EDITOR
 			EndIf
 			
 			;Credits
-			If gameMCredits=1 Then
+			If gameRules\menuCredits=1 Then
 				If GUIButton(5,(uiHeight/2)+75,sm$(46)) Then MenuSet(MENU_CREDITS)
 			EndIf
 			
@@ -283,7 +283,7 @@ Function Menu:Void()
 		;Options Input
 		Case MENU_SET_IN,MENU_SET_GFX,MENU_SET_SFX,MENU_SET_INSCRIPT
 			;Buttons
-			If gameScriptkeys>0 Then
+			If gameRules\hasScriptKeys>0 Then
 				If GUIButton(5,5,sm$(49)+" (1)") Then MenuSet(MENU_SET_IN)
 				If GUIButton(5,55,sm$(49)+" (2)") Then MenuSet(MENU_SET_INSCRIPT)
 				If GUIButton(5,105,sm$(50)) Then MenuSet(MENU_SET_GFX)
@@ -319,7 +319,7 @@ Function Menu:Void()
 				Case MENU_SET_IN
 					UIDrawImage gfxWin,215,0
 					UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-					If gameScriptkeys>0 Then
+					If gameRules\hasScriptKeys>0 Then
 						BmpfTxt(236+37,10,sm$(49)+" (1)")
 					Else
 						BmpfTxt(236+37,10,sm$(49))
@@ -349,7 +349,7 @@ Function Menu:Void()
 					MenuKeysetting(320,sm$(69),KEY_DIARY)
 					MenuKeysetting(340,sm$(59),KEY_SLEEP)
 					
-					If gameMLoadsave=1 Then
+					If gameRules\menuLoadSave=1 Then
 						MenuKeysetting(360,sm$(70),KEY_QUICKLOAD)
 						MenuKeysetting(380,sm$(71),KEY_QUICKSAVE)
 					EndIf
@@ -484,7 +484,7 @@ Function Menu:Void()
 					EndIf
 					
 					;Multiplayer
-					If gameMMultiplayer=1 Then
+					If gameRules\menuMultiplayer=1 Then
 					
 						UIDrawImage gfxWinbar,215,200
 						UIDrawImage gfxIcons,236,221,ICON_OPTIONS
@@ -501,7 +501,7 @@ Function Menu:Void()
 				Case MENU_SET_INSCRIPT
 					UIDrawImage gfxWin,215,0
 					UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-					If gameScriptkeys>0 Then
+					If gameRules\hasScriptKeys>0 Then
 						BmpfTxt(236+37,10,sm$(49)+" (2)")
 					Else
 						BmpfTxt(236+37,10,sm$(49))
@@ -512,8 +512,8 @@ Function Menu:Void()
 					BmpfTxt(506,63,sm$(53)+":",2)
 					
 					For i=0 To 20
-						If gameScriptkeyn$(i)<>"" Then
-							MenuKeysettingscript(i*20,gameScriptkeyn$(i),i)
+						If gameRules\scriptKeyName$[i]<>"" Then
+							MenuKeysettingscript(i*20,gameRules\scriptKeyName$[i],i)
 						EndIf
 					Next
 				

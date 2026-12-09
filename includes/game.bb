@@ -150,21 +150,21 @@ Function GameRunSaveRequests:Void()
 				;Quicksave
 				Case 1
 					Delete tInQuicksave
-					If gameMLoadsave=1 Then
+					If gameRules\menuLoadSave=1 Then
 						SaveMap(userFolders\saves$+"QUICKSAVE.sav","sav","")
 					EndIf
 				;Quickload
 				Case 2
 					Delete tInQuicksave
 					If FileType(userFolders\saves$+"QUICKSAVE.sav")=1 Then
-						If gameMLoadsave=1 Then
+						If gameRules\menuLoadSave=1 Then
 							LoadMap(userFolders\saves$+"QUICKSAVE.sav","")
 						EndIf
 					EndIf
 				;Autosave
 				Case 3
 					Delete tInQuicksave
-					If gameMLoadsave=1 Then
+					If gameRules\menuLoadSave=1 Then
 						SaveMap(userFolders\saves$+"AUTOSAVE.sav","sav","")
 						For tp.TP=Each TP
 							If tp\typ=-1 Then Delete tp
@@ -174,7 +174,7 @@ Function GameRunSaveRequests:Void()
 				Case 4
 					Delete tInQuicksave
 					If FileType(userFolders\saves$+"AUTOSAVE.sav")=1 Then
-						If gameMLoadsave=1 Then
+						If gameRules\menuLoadSave=1 Then
 							LoadMap(userFolders\saves$+"AUTOSAVE.sav","")
 						EndIf
 					EndIf

@@ -1106,7 +1106,7 @@ Function UpdateUnit:Void()
 						;Jump
 						If (gt-tcUnit\phyJump#)<0. Then
 							par=tcUnit\phyJump-gt
-							tot=gameJumptime
+							tot=gameRules\jumpTime
 							perc#=Float(Float(par)/Float(tot))
 							;perc#=1.-perc#
 							;perc#=Sin(perc#*360.)

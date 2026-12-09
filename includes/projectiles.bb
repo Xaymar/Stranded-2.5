@@ -618,7 +618,7 @@ Function ProUpdate:Void()
 			Delete tPro
 			
 		;Age Timeout
-		ElseIf gt-tPro\age>(gameProjectiletimeout) Then
+		ElseIf gt-tPro\age>(gameRules\projectileTimeout) Then
 		
 			;Free
 			FreeEntity tPro\mh
