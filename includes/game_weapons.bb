@@ -5,7 +5,7 @@
 ;############################################ GAME Weapons
 
 ;None
-Function GameWpnNone(player)
+Function GameWpnNone:Int32(player:Int32)
 	If ConUnit(player) Then
 		pSkipevent=0
 		ParseGlobalevent("usehand")
@@ -33,7 +33,7 @@ End Function
 
 
 ;Blade
-Function GameWpnBlade(player,range#=50)
+Function GameWpnBlade:Int32(player:Int32,range#=50)
 	Local speed:Int32, damage:Float32
 	If ConUnit(player) Then
 		speed=dItemRate(tcUnit\playerWeapon)
@@ -57,17 +57,17 @@ End Function
 
 
 ;Distance
-Function GameWpnDistance(player)
+Function GameWpnDistance:Int32(player:Int32)
 	Local speed:Int32, tItem.TItem
 	If ConUnit(player) Then
 		Local shooter.TUnit=tcUnit
-		Local eye=PlayerEyeOf(player)
+		Local eye:Int32=PlayerEyeOf(player)
 		speed=dItemRate(tcUnit\playerWeapon)
 		If gt-tcUnit\playerLastattack<speed Then Return 0
 		tcUnit\playerLastattack=gt
 		
 		;Ammo
-		Local gotammo=0
+		Local gotammo:Int32=0
 		For tItem.TItem=Each TItem
 			If tItem\parentClass=CLASS_UNIT Then
 				If tItem\parentID=tcUnit\id Then
@@ -99,17 +99,17 @@ End Function
 
 
 ;Distance (Fire)
-Function GameWpnDistancef(player)
+Function GameWpnDistancef:Int32(player:Int32)
 	Local speed:Int32, tItem.TItem, i:Int32, lineh:Int32, eTer:Int32
 	If ConUnit(player) Then
 		Local shooter.TUnit=tcUnit
-		Local eye=PlayerEyeOf(player)
+		Local eye:Int32=PlayerEyeOf(player)
 		speed=dItemRate(tcUnit\playerWeapon)
 		If gt-tcUnit\playerLastattack<speed Then Return 0
 		tcUnit\playerLastattack=gt
 		
 		;Ammo
-		Local gotammo=0
+		Local gotammo:Int32=0
 		For tItem.TItem=Each TItem
 			If tItem\parentClass=CLASS_UNIT Then
 				If tItem\parentID=tcUnit\id Then
@@ -130,7 +130,7 @@ Function GameWpnDistancef(player)
 			pvAttackAmmo=shooter\playerAmmo
 		
 			;Start
-			Local h=CreatePivot()
+			Local h:Int32=CreatePivot()
 			RotateEntity h,EntityPitch(eye),EntityYaw(eye),0
 			PositionEntity h,EntityX(eye),EntityY(eye),EntityZ(eye)
 			MoveEntity h,0,0,dUnitColxr#(tcUnit\typ)+5.
@@ -153,8 +153,8 @@ Function GameWpnDistancef(player)
 			
 			;Water
 			If (EntityY(h)<0)Or(inPy#<0) Then
-				Local water=0
-				Local target=CreatePivot()
+				Local water:Int32=0
+				Local target:Int32=CreatePivot()
 				Local sx#,sy#,sz#
 				sx#=EntityX(h)
 				sy#=EntityY(h)
@@ -294,10 +294,10 @@ End Function
 
 
 ;Selfthrow
-Function GameWpnSelfthrow(player)
+Function GameWpnSelfthrow:Int32(player:Int32)
 	Local tItem.TItem, speed:Int32, damage:Float32
 	If ConUnit(player) Then
-		Local eye=PlayerEyeOf(player)
+		Local eye:Int32=PlayerEyeOf(player)
 		;Find
 		For tItem.TItem=Each TItem
 			If tItem\parentClass=CLASS_UNIT Then
@@ -332,7 +332,7 @@ End Function
 
 
 ;Weapon Function: Pick
-Function GameWpnfuncPick(range#,damage#,player)
+Function GameWpnfuncPick:Void(range#,damage#,player:Int32)
 	Local who.TPlayer=PlayerByUnit(player)
 	If who=Null Then Return
 	Local shooter.TUnit=who\unit

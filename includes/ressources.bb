@@ -7,17 +7,17 @@
 ;############################################ FUNCTIONS
 
 ;### Load Ressource
-Function LoadRes(path$,typ,mode=1)
+Function LoadRes:Int32(path$,typ:Int32,mode:Int32=1)
 	Local tRes.TRes, debug:Int32
 	;Pictures that are named by their old extension
 	If typ=RES_IMAGE Or typ=RES_TEXTURE Then path$=ImagePath$(path$)
 	;Link
 	If FileType(path$)=0 Then
-		Local dot=Instr(path$,".")
+		Local dot:Int32=Instr(path$,".")
 		If dot=0 Then Return 0
 		path$=Left(path$,dot-1)+".inf"
 		If FileType(path$)=1 Then
-			Local stream=ReadFile(path$)
+			Local stream:Int32=ReadFile(path$)
 			Local in$
 			If stream<>0 Then
 				in$=ReadLine(stream)
@@ -68,7 +68,7 @@ End Function
 
 
 ;### Load Soundset
-Function LoadSoundset(name$)
+Function LoadSoundset:Int32(name$)
 	Local tSoundset.TSoundset
 	;Exists?
 	For tSoundset.TSoundset=Each TSoundset
@@ -93,7 +93,7 @@ End Function
 
 
 ;### Play Soundset Sound
-Function PlaySoundset(name$,sound,entity)
+Function PlaySoundset:Int32(name$,sound:Int32,entity:Int32)
 	Local tSoundset.TSoundset
 	;Find
 	For tSoundset.TSoundset=Each TSoundset

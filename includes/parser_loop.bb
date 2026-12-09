@@ -6,7 +6,7 @@
 
 
 ;### Parse Loop
-Function ParseLoop()
+Function ParseLoop:Int32()
 	;Already in a Loop?
 	If pLoopmode=1 Then
 		ParseError("alreadylooping")
@@ -63,7 +63,7 @@ End Function
 
 
 ;### Loop End
-Function ParseLoopCheck()
+Function ParseLoopCheck:Void()
 	Select pLooptype$
 		Case "count"
 			;Increase
@@ -103,10 +103,10 @@ Function ParseLoopCheck()
 End Function
 
 
-Function ParseLoopObjects()
+Function ParseLoopObjects:Void()
 	Local x.TObject
-	Local args=Int(pLoopargs$)
-	Local f=0
+	Local args:Int32=Int(pLoopargs$)
+	Local f:Int32=0
 	;All
 	If args=0 Then
 		;Setup
@@ -146,10 +146,10 @@ Function ParseLoopObjects()
 	EndIf
 End Function
 
-Function ParseLoopUnits()
+Function ParseLoopUnits:Void()
 	Local x.TUnit
-	Local args=Int(pLoopargs$)
-	Local f=0
+	Local args:Int32=Int(pLoopargs$)
+	Local f:Int32=0
 	;All
 	If args=0 Then
 		;Setup
@@ -189,10 +189,10 @@ Function ParseLoopUnits()
 	EndIf
 End Function
 
-Function ParseLoopItems()
+Function ParseLoopItems:Void()
 	Local x.TItem
-	Local args=Int(pLoopargs$)
-	Local f=0
+	Local args:Int32=Int(pLoopargs$)
+	Local f:Int32=0
 	;All
 	If args=0 Then
 		;Setup
@@ -232,10 +232,10 @@ Function ParseLoopItems()
 	EndIf
 End Function
 
-Function ParseLoopInfos()
+Function ParseLoopInfos:Void()
 	Local x.TInfo
-	Local args=Int(pLoopargs$)
-	Local f=0
+	Local args:Int32=Int(pLoopargs$)
+	Local f:Int32=0
 	;All
 	If args=0 Then
 		;Setup

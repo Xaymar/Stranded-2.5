@@ -28,41 +28,41 @@
 
 Include "<process.bb>"
 
-Const SERVER_START_TIMEOUT_MS=10000		;From start to "ready"
-Const SERVER_STOP_TIMEOUT_MS=3000		;From quit to KillProcess, and from there to KillProcess with force
+Const SERVER_START_TIMEOUT_MS:Int32=10000		;From start to "ready"
+Const SERVER_STOP_TIMEOUT_MS:Int32=3000		;From quit to KillProcess, and from there to KillProcess with force
 
-Const SERVER_STATE_STOPPED=0
-Const SERVER_STATE_STARTING=1			;Started, waiting for "ready"
-Const SERVER_STATE_RUNNING=2			;Ready for players
-Const SERVER_STATE_STOPPING=3			;Asked to quit, waiting for the end
+Const SERVER_STATE_STOPPED:Int32=0
+Const SERVER_STATE_STARTING:Int32=1			;Started, waiting for "ready"
+Const SERVER_STATE_RUNNING:Int32=2			;Ready for players
+Const SERVER_STATE_STOPPING:Int32=3			;Asked to quit, waiting for the end
 
 Type TServerProcess
-	Field process						;CreateProcess stream, 0 when there is none; only for the process commands
-	Field controlIn						;The server's std:in (WriteProcessStream): control messages to it
-	Field controlOut					;The server's std:out (ReadProcessStream): control messages from it
-	Field errorOut						;The server's std:err (ReadProcessStream): its log lines, and errors of the runtime or system
-	Field state
-	Field port							;UDP port the server listens on, once running
+	Field process:Int32						;CreateProcess stream, 0 when there is none; only for the process commands
+	Field controlIn:Int32						;The server's std:in (WriteProcessStream): control messages to it
+	Field controlOut:Int32					;The server's std:out (ReadProcessStream): control messages from it
+	Field errorOut:Int32						;The server's std:err (ReadProcessStream): its log lines, and errors of the runtime or system
+	Field state:Int32
+	Field port:Int32							;UDP port the server listens on, once running
 	Field token$						;Session token
 	Field deadlineUs:UInt64				;Microseconds() when starting or stopping takes too long
-	Field kills							;KillProcess calls while stopping (0, 1, then 2 with force)
-	Field failed						;The server of this session failed, don't start another one until the session ends
-	Field random						;CreateRandom generator for the tokens
-	Field debug							;Show the server's log in the console (-debug)
+	Field kills:Int32							;KillProcess calls while stopping (0, 1, then 2 with force)
+	Field failed:Int32						;The server of this session failed, don't start another one until the session ends
+	Field random:Int32						;CreateRandom generator for the tokens
+	Field debug:Int32							;Show the server's log in the console (-debug)
 	Field playerName$					;Name the game connects with
 	Field net.TNetHost					;The game's end of the connection to the server, Null when there is none
 	Field connection.TNetPeer			;Its connection
-	Field connected						;The server accepted the game
-	Field worldSentSerial				;sessionWorldSerial of the world last sent to the server, -1 for none
+	Field connected:Int32						;The server accepted the game
+	Field worldSentSerial:Int32				;sessionWorldSerial of the world last sent to the server, -1 for none
 	Field rep.TRepClient				;The server's world as it came over the connection, Null while not connected
 	Field repReportUs:UInt64			;Microseconds() of the next comparison in the console (-debug)
 	Field commands.TPlayerNetOutput		;Commands of the local player to send, Null while not connected
-	Field remote						;The game joined the server of another game: no process of its own
+	Field remote:Int32						;The game joined the server of another game: no process of its own
 	Field remoteAddress$				;Where that server is
-	Field joinedWorld					;Remote: serial number of the server's world the game loaded, -1 for none
+	Field joinedWorld:Int32					;Remote: serial number of the server's world the game loaded, -1 for none
 End Type
 
-Const SERVER_REP_REPORT_US=10000000		;Compare the mirror with the game's world every 10 seconds (-debug)
+Const SERVER_REP_REPORT_US:Int32=10000000		;Compare the mirror with the game's world every 10 seconds (-debug)
 
 Global serverProcess.TServerProcess=New TServerProcess
 
@@ -79,7 +79,7 @@ End Function
 ;A new random session token: 128 bits as 32 hexadecimal digits
 Function ServerNewToken$(sp.TServerProcess)
 	If sp\random=0 Then sp\random=CreateRandom()
-	Local token$="",i
+	Local token$="",i:Int32
 	For i=1 To 4
 		token$=token$+Hex(SampleRandom(sp\random,-2147483648i32,2147483647))
 	Next
@@ -87,7 +87,7 @@ Function ServerNewToken$(sp.TServerProcess)
 End Function
 
 ;Starts the server for a new session. Returns False when it could not be started.
-Function ServerProcessStart(sp.TServerProcess,modDir$,debug,rootDir$="")
+Function ServerProcessStart:Int32(sp.TServerProcess,modDir$,debug:Int32,rootDir$="")
 	If sp\state<>SERVER_STATE_STOPPED Then ServerProcessStop(sp,True)
 	Local exe$=ServerExecutable()
 	If FileType(exe$)<>1 Then
@@ -132,7 +132,7 @@ End Function
 
 ;Asks the server to end. With wait the game waits until it ended (killing it after SERVER_STOP_TIMEOUT_MS), otherwise
 ;ServerProcessUpdate() finishes the job over the next frames.
-Function ServerProcessStop(sp.TServerProcess,wait=False)
+Function ServerProcessStop:Void(sp.TServerProcess,wait:Int32=False)
 	If sp\state=SERVER_STATE_STOPPED Then Return
 	If sp\state<>SERVER_STATE_STOPPING Then
 		ServerDisconnect(sp)
@@ -142,7 +142,7 @@ Function ServerProcessStop(sp.TServerProcess,wait=False)
 		sp\deadlineUs=Microseconds()+SERVER_STOP_TIMEOUT_MS*1000
 	EndIf
 	If wait Then
-		Local leftMs=0
+		Local leftMs:Int32=0
 		Local now:UInt64=Microseconds()
 		If sp\deadlineUs>now Then leftMs=Int((sp\deadlineUs-now)/1000)
 		If WaitProcess(sp\process,leftMs)=0 Then
@@ -158,7 +158,7 @@ Function ServerProcessStop(sp.TServerProcess,wait=False)
 End Function
 
 ;Takes the control and log lines that the server wrote, without waiting
-Function ServerProcessReadAll(sp.TServerProcess)
+Function ServerProcessReadAll:Void(sp.TServerProcess)
 	Local line$,kind$
 	While ReadAvail(sp\controlOut)>0
 		line$=ReadLine(sp\controlOut)
@@ -195,8 +195,8 @@ Function ServerProcessReadAll(sp.TServerProcess)
 End Function
 
 ;Forgets the process once it ended, and reports an end that nobody asked for
-Function ServerProcessEnded(sp.TServerProcess)
-	Local code=ProcessExitCode(sp\process)
+Function ServerProcessEnded:Void(sp.TServerProcess)
+	Local code:Int32=ProcessExitCode(sp\process)
 	If sp\state<>SERVER_STATE_STOPPING Then
 		ConAdd("SERVER: Stopped unexpectedly (exit code "+code+")",BMPF_RED)
 		sp\failed=1
@@ -218,7 +218,7 @@ Function ServerProcessEnded(sp.TServerProcess)
 End Function
 
 ;Connects the game to its server as a player (address: of a server the game joined)
-Function ServerConnect(sp.TServerProcess,address$="127.0.0.1")
+Function ServerConnect:Void(sp.TServerProcess,address$="127.0.0.1")
 	ServerDisconnect(sp)
 	Local transport.TNetTransport=NetTransportUDP(0)
 	If transport=Null Then
@@ -234,7 +234,7 @@ Function ServerConnect(sp.TServerProcess,address$="127.0.0.1")
 End Function
 
 ;Leaves the server (it is told) and closes the connection
-Function ServerDisconnect(sp.TServerProcess)
+Function ServerDisconnect:Void(sp.TServerProcess)
 	If sp\net=Null Then Return
 	NetHostDestroy(sp\net)
 	sp\net=Null
@@ -247,7 +247,7 @@ Function ServerDisconnect(sp.TServerProcess)
 End Function
 
 ;Once per frame: what came from the server over the network: the connection and the world (replication.bb)
-Function ServerConnectionUpdate(sp.TServerProcess)
+Function ServerConnectionUpdate:Void(sp.TServerProcess)
 	If sp\net=Null Then Return
 	;Sounds of the frame before that the game didn't play (server_mirror.bb)
 	RepClientDropSounds()
@@ -267,9 +267,9 @@ Function ServerConnectionUpdate(sp.TServerProcess)
 				If sp\state=SERVER_STATE_RUNNING Then ConAdd("SERVER: Connection lost ("+NetReasonText(ev\reason)+")",BMPF_RED)
 				sp\connected=0
 			Case NET_EVENT_MESSAGE
-				Local messageRead
+				Local messageRead:Int32
 				ev\payload\pos=0
-				Local kind=-1
+				Local kind:Int32=-1
 				If ev\payload\length>0 Then kind=NetReadByte(ev\payload)
 				If kind=PLAYER_MSG_SCRIPT Then
 					messageRead=ScriptShowReceive(ev\payload,sp\rep\world)
@@ -294,7 +294,7 @@ End Function
 
 ;The game is connected and its mirror holds the world of worldSerial (sessionWorldSerial), the one the game loaded,
 ;with every entity of it
-Function ServerMirrorReady(sp.TServerProcess,worldSerial)
+Function ServerMirrorReady:Int32(sp.TServerProcess,worldSerial:Int32)
 	If sp\connected=0 Then Return False
 	If sp\rep=Null Then Return False
 	If sp\rep\filled=0 Then Return False
@@ -302,7 +302,7 @@ Function ServerMirrorReady(sp.TServerProcess,worldSerial)
 End Function
 
 ;Once per frame: reads the server's lines, notices its end and the timeouts
-Function ServerProcessUpdate(sp.TServerProcess)
+Function ServerProcessUpdate:Void(sp.TServerProcess)
 	If sp\state=SERVER_STATE_STOPPED Then Return
 	ServerProcessReadAll(sp)
 	ServerConnectionUpdate(sp)
@@ -327,7 +327,7 @@ Function ServerProcessUpdate(sp.TServerProcess)
 End Function
 
 ;Sends the server the world to load, when the game loaded another one since the last time
-Function ServerProcessSendWorld(sp.TServerProcess,worldFile$,worldSerial)
+Function ServerProcessSendWorld:Void(sp.TServerProcess,worldFile$,worldSerial:Int32)
 	If sp\state<>SERVER_STATE_RUNNING Then Return
 	If sp\worldSentSerial=worldSerial Then Return
 	sp\worldSentSerial=worldSerial
@@ -341,7 +341,7 @@ End Function
 ;worldFile$ and worldSerial are the world of the session (sessionWorldFile$, sessionWorldSerial): the server loads it
 ;again whenever worldSerial changes. rootDir$ is the game folder with -inbb, "" otherwise. playerName$ is what the game
 ;connects to it with.
-Function ServerSessionUpdate(sp.TServerProcess,wanted,worldFile$,worldSerial,modDir$,debug,rootDir$="",playerName$="")
+Function ServerSessionUpdate:Void(sp.TServerProcess,wanted:Int32,worldFile$,worldSerial:Int32,modDir$,debug:Int32,rootDir$="",playerName$="")
 	sp\playerName$=playerName$
 	If sp\remote Then
 		ServerJoinUpdate(sp,wanted)
@@ -360,7 +360,7 @@ End Function
 ;############################################ JOINING THE SERVER OF ANOTHER GAME
 
 ;Joins the server at address:port with its token, instead of starting one
-Function ServerJoin(sp.TServerProcess,address$,port,token$,playerName$)
+Function ServerJoin:Void(sp.TServerProcess,address$,port:Int32,token$,playerName$)
 	If sp\state<>SERVER_STATE_STOPPED Then ServerProcessStop(sp,True)
 	sp\playerName$=playerName$
 	sp\remote=1
@@ -373,7 +373,7 @@ Function ServerJoin(sp.TServerProcess,address$,port,token$,playerName$)
 End Function
 
 ;Leaves the server the game joined
-Function ServerLeave(sp.TServerProcess)
+Function ServerLeave:Void(sp.TServerProcess)
 	ServerDisconnect(sp)
 	sp\remote=0
 	sp\joinedWorld=-1
@@ -382,12 +382,12 @@ End Function
 
 ;Once per frame while joined: the connection, the world of the server, the unit of the local player. wanted is 0 once
 ;the player left the game.
-Function ServerJoinUpdate(sp.TServerProcess,wanted)
+Function ServerJoinUpdate:Void(sp.TServerProcess,wanted:Int32)
 	If sp\joinedWorld>=0 And wanted=0 Then
 		ServerLeave(sp)
 		Return
 	EndIf
-	Local wasConnected=sp\connected
+	Local wasConnected:Int32=sp\connected
 	ServerConnectionUpdate(sp)
 	If sp\net=Null Then Return
 	If wasConnected And sp\connected=0 Then
@@ -412,9 +412,9 @@ Function ServerJoinUpdate(sp.TServerProcess,wanted)
 End Function
 
 ;Joined: the local player plays the unit of the slot the server gave the game, once the unit came from the server
-Function ServerJoinBindPlayer(sp.TServerProcess)
+Function ServerJoinBindPlayer:Void(sp.TServerProcess)
 	If sp\connection=Null Or sp\joinedWorld<0 Then Return
-	Local id=sp\connection\remoteIndex+1
+	Local id:Int32=sp\connection\remoteIndex+1
 	If localPlayer\unitID=id Then Return
 	Local u.TUnit=UnitByID(id)
 	If u=Null Then Return

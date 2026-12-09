@@ -17,31 +17,31 @@
 ;reflects by the length of the reflected ray, and the sky is never fogged, so the sea reflects it up to the horizon. How much
 ;of the reflection shows grows toward the horizon like real water does (Fresnel, Schlick's approximation), per ring of vertices.
 
-Const WATER_REFLECTION_FACES = 5			;-X, +Z, +X, -Z, +Y. -Y is never read while the camera is above the water.
+Const WATER_REFLECTION_FACES:Int32 = 5			;-X, +Z, +X, -Z, +Y. -Y is never read while the camera is above the water.
 Const WATER_REFLECTION_RANGE# = 3000.		;Far plane of the reflection without fog, as the main camera
 Const WATER_REFLECTION_SKY# = 0.5			;Sky size in parts of the far plane (corners stay inside it)
 
-Const SEA_SURFACE_RINGS = 48				;Rings of vertices around the camera, each SEA_SURFACE_GROWTH times as far as the one before
-Const SEA_SURFACE_SEGMENTS = 64				;Vertices per ring
+Const SEA_SURFACE_RINGS:Int32 = 48				;Rings of vertices around the camera, each SEA_SURFACE_GROWTH times as far as the one before
+Const SEA_SURFACE_SEGMENTS:Int32 = 64				;Vertices per ring
 Const SEA_SURFACE_FIRST# = 1.0				;Radius of the first ring
 Const SEA_SURFACE_RADIUS# = 3000.			;Radius of the last ring: the far plane of the main camera
 Const SEA_SURFACE_NEAR_ALPHA# = 0.4			;Reflection looking straight down
 Const SEA_SURFACE_FAR_ALPHA# = 0.95			;Reflection at the horizon (the water below never quite disappears)
 
 Type WaterReflection
-	Field camera							;Hidden camera that renders the cube map
-	Field texture							;Cube map render target
-	Field size								;Width and height of a cube face in pixels
-	Field interval							;Milliseconds between two updates (0 = every frame)
-	Field lastUpdate						;MilliSecs() of the last update
+	Field camera:Int32							;Hidden camera that renders the cube map
+	Field texture:Int32							;Cube map render target
+	Field size:Int32								;Width and height of a cube face in pixels
+	Field interval:Int32							;Milliseconds between two updates (0 = every frame)
+	Field lastUpdate:Int32						;MilliSecs() of the last update
 	Field seaHeight#						;Camera height above the sea that the alpha of the sea surface was made for (-1 = none)
 End Type
 Global waterReflection.WaterReflection
 
 
 ;### Setup: make, resize or free the reflection for the water quality setting (set_water)
-Function SetupWaterReflection()
-	Local size, interval
+Function SetupWaterReflection:Void()
+	Local size:Int32, interval:Int32
 	Select setWater
 		Case 4 size=256 : interval=33
 		Case 5 size=512 : interval=0
@@ -87,7 +87,7 @@ End Function
 
 ;### Give env_sea the cube map, or hide it without a reflection. e_environment makes env_sea again with every map, and
 ;the new entity can get the handle of the old one, so this is called there and not decided by comparing handles.
-Function AttachWaterReflection()
+Function AttachWaterReflection:Void()
 	If envSea=0 Then Return
 	If waterReflection=Null Then
 		HideEntity envSea
@@ -102,12 +102,12 @@ End Function
 ;### The sea surface that shows the reflection: a disc of rings around its center, which follows the camera. The rings get
 ;wider with the distance, so close to the camera there are enough vertices for the reflection, which is worked out per
 ;vertex, and far away the triangles stay few. The center vertex is first, then ring after ring, starting at the angle 0.
-Function CreateSeaSurface(parent)
-	Local mesh=CreateMesh(parent)
-	Local surface=CreateSurface(mesh)
+Function CreateSeaSurface:Int32(parent:Int32)
+	Local mesh:Int32=CreateMesh(parent)
+	Local surface:Int32=CreateSurface(mesh)
 	Local growth#=(SEA_SURFACE_RADIUS#/SEA_SURFACE_FIRST#)^(1.0/Float(SEA_SURFACE_RINGS-1))
 	Local radius#=SEA_SURFACE_FIRST#
-	Local ring, segment, angle#
+	Local ring:Int32, segment:Int32, angle#
 
 	AddVertex surface,0,0,0
 	For ring=0 To SEA_SURFACE_RINGS-1
@@ -119,7 +119,7 @@ Function CreateSeaSurface(parent)
 	Next
 
 	;Triangles face up (clockwise seen from above)
-	Local inner, outer, nextSegment
+	Local inner:Int32, outer:Int32, nextSegment:Int32
 	For segment=0 To SEA_SURFACE_SEGMENTS-1
 		nextSegment=(segment+1) Mod SEA_SURFACE_SEGMENTS
 		AddTriangle surface,0,1+nextSegment,1+segment
@@ -143,7 +143,7 @@ End Function
 
 ;### Keep the sea surface under the camera, and make the alpha of its rings for the height of the camera: the flatter the
 ;view ray meets the water, the more of the reflection shows (Schlick: F = F0 + (1 - F0) * (1 - cos)^5).
-Function UpdateSeaSurface()
+Function UpdateSeaSurface:Void()
 	Local level#=EntityY(envSea,True)
 	PositionEntity envSea,EntityX(cam,True),level#,EntityZ(cam,True),True
 
@@ -152,10 +152,10 @@ Function UpdateSeaSurface()
 	If Abs(height#-waterReflection\seaHeight#)<0.05*height# Then Return
 	waterReflection\seaHeight#=height#
 
-	Local surface=GetSurface(envSea,1)
+	Local surface:Int32=GetSurface(envSea,1)
 	Local growth#=(SEA_SURFACE_RADIUS#/SEA_SURFACE_FIRST#)^(1.0/Float(SEA_SURFACE_RINGS-1))
 	Local radius#=0
-	Local ring, segment, vertex, grazing#, alpha#
+	Local ring:Int32, segment:Int32, vertex:Int32, grazing#, alpha#
 	For ring=-1 To SEA_SURFACE_RINGS-1
 		grazing#=1.0-(height#/Sqr((height#*height#)+(radius#*radius#)))
 		alpha#=SEA_SURFACE_NEAR_ALPHA#+((SEA_SURFACE_FAR_ALPHA#-SEA_SURFACE_NEAR_ALPHA#)*(grazing#^5))
@@ -174,7 +174,7 @@ End Function
 
 
 ;### Free camera and cube map
-Function FreeWaterReflection()
+Function FreeWaterReflection:Void()
 	If waterReflection=Null Then Return
 	If waterReflection\camera<>0 Then FreeEntity waterReflection\camera
 	If waterReflection\texture<>0 Then FreeTexture waterReflection\texture
@@ -184,14 +184,14 @@ End Function
 
 
 ;### Update: render the cube map (only while the camera is above the water)
-Function UpdateWaterReflection(forced=0)
+Function UpdateWaterReflection:Void(forced:Int32=0)
 	If waterReflection=Null Or envSea=0 Then Return
 	UpdateSeaSurface()
-	Local now=MilliSecs()
+	Local now:Int32=MilliSecs()
 	If forced=0 And (now-waterReflection\lastUpdate)<waterReflection\interval Then Return
 	waterReflection\lastUpdate=now
 
-	Local camera=waterReflection\camera
+	Local camera:Int32=waterReflection\camera
 	Local level#=EntityY(envSea,True)
 	Local x#=EntityX(cam,True)
 	Local y#=(2.0*level#)-EntityY(cam,True)
@@ -213,7 +213,7 @@ Function UpdateWaterReflection(forced=0)
 	HideEntity envSea
 	HideEntity envSea2
 
-	Local face
+	Local face:Int32
 	For face=0 To WATER_REFLECTION_FACES-1
 		SetCubeFace waterReflection\texture,face
 		Select face
@@ -236,7 +236,7 @@ End Function
 
 ;### One face of the cube map: the sky without the clip plane, then the world with it over the sky. For the sky pass the
 ;sky leaves sceneRoot for a moment, so that hiding sceneRoot hides everything else.
-Function RenderWaterReflectionFace(camera)
+Function RenderWaterReflectionFace:Void(camera:Int32)
 	EntityParent envSky,0
 	HideEntity sceneRoot
 	SetCameraClipPlaneEnabled camera,0,0
@@ -263,9 +263,9 @@ End Function
 
 ;### Fog of the reflection, the same as above water on the main camera (see e_environment_update_water).
 ;Ray-distance fog also keeps the faces of the cube map seamless; plane-depth fog would differ at their edges.
-Function UpdateWaterReflectionFog()
-	Local camera=waterReflection\camera
-	Local r=envCol(0), g=envCol(1), b=envCol(2)
+Function UpdateWaterReflectionFog:Void()
+	Local camera:Int32=waterReflection\camera
+	Local r:Int32=envCol(0), g:Int32=envCol(1), b:Int32=envCol(2)
 	If setFog=1 Or mapFog(3)>0 Then
 		;The color of the fog of the main camera: black at night, grey under clouds (e_sky_colors), closer in bad weather
 		r=weather\fogR : g=weather\fogG : b=weather\fogB

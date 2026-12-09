@@ -5,7 +5,7 @@
 ;############################################ Skills
 
 ;Set Skill
-Function SetSkill(skill$,value,caption$="")
+Function SetSkill:Int32(skill$,value:Int32,caption$="")
 	Local tx.TX
 	;Modify Existing
 	For tx.TX=Each TX
@@ -28,7 +28,7 @@ End Function
 
 
 ;Inc Skill
-Function IncSkill(skill$,modify,caption$="")
+Function IncSkill:Int32(skill$,modify:Int32,caption$="")
 	Local tx.TX
 	;Modify Existing
 	For tx.TX=Each TX
@@ -51,7 +51,7 @@ End Function
 
 
 ;Free Skill
-Function FreeSkill(skill$)
+Function FreeSkill:Int32(skill$)
 	Local tx.TX
 	For tx.TX=Each TX
 		If tx\mode=5 Then
@@ -67,7 +67,7 @@ End Function
 
 
 ;Got Skill
-Function GotSkill(skill$)
+Function GotSkill:Int32(skill$)
 	Local tx.TX
 	For tx.TX=Each TX
 		If tx\mode=5 Then
@@ -82,7 +82,7 @@ End Function
 
 
 ;Skill Value
-Function SkillValue(skill$)
+Function SkillValue:Int32(skill$)
 	Local tx.TX
 	For tx.TX=Each TX
 		If tx\mode=5 Then
@@ -96,7 +96,7 @@ Function SkillValue(skill$)
 End Function
 
 ;Skill Name
-Function SkillName(skill$,name$)
+Function SkillName:Int32(skill$,name$)
 	Local tx.TX
 	For tx.TX=Each TX
 		If tx\mode=5 Then

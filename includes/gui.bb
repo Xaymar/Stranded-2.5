@@ -7,7 +7,7 @@
 ;############################################ FUNCTIONS
 
 ;### Tooltip
-Function GUITt(x,y,txt$)
+Function GUITt:Void(x:Int32,y:Int32,txt$)
 	;Kept in screen coordinates, endinput draws it (ui_layout.bb)
 	x=x+uiActiveX
 	y=y+uiActiveY
@@ -26,10 +26,10 @@ End Function
 
 
 ;### Button
-Function GUIButton(x,y,txt$,active=1,icon=-1)
+Function GUIButton:Int32(x:Int32,y:Int32,txt$,active:Int32=1,icon:Int32=-1)
 	If active Then
 		;Active
-		Local over
+		Local over:Int32
 		If inMx>=x Then
 			If inMy>=y Then 
 				If inMx<=x+190 Then
@@ -79,8 +79,8 @@ End Function
 
 
 ;### Icon Button
-Function GUIIbutton(x,y,icon,txt$,active=1,forceover=0,hotkey=0)
-	Local over=0
+Function GUIIbutton:Int32(x:Int32,y:Int32,icon:Int32,txt$,active:Int32=1,forceover:Int32=0,hotkey:Int32=0)
+	Local over:Int32=0
 	If active Then
 		;Active
 		If inMx>=x Then
@@ -133,8 +133,8 @@ End Function
 
 
 ;### Icon Button with alternative Icon Image
-Function GUIIbuttona(x,y,icon,txt$,active=1,forceover=0,hotkey=0)
-	Local over=0
+Function GUIIbuttona:Int32(x:Int32,y:Int32,icon:Int32,txt$,active:Int32=1,forceover:Int32=0,hotkey:Int32=0)
+	Local over:Int32=0
 	If active Then
 		;Active
 		If inMx>=x Then
@@ -187,10 +187,10 @@ End Function
 
 
 ;### Checkbox
-Function GUICheck(x,y,txt$,id,active=1)
+Function GUICheck:Int32(x:Int32,y:Int32,txt$,id:Int32,active:Int32=1)
 	If active Then
 		;Active
-		Local over
+		Local over:Int32
 		If inMx>=x Then
 			If inMy>=y Then 
 				If inMx<=x+16+3+BmpfLen(txt$) Then
@@ -228,10 +228,10 @@ End Function
 
 
 ;### Options
-Function GUIOpt(x,y,txt$,id,groupid,active=1)
+Function GUIOpt:Int32(x:Int32,y:Int32,txt$,id:Int32,groupid:Int32,active:Int32=1)
 	If active Then
 		;Active
-		Local over
+		Local over:Int32
 		If inMx>=x Then
 			If inMy>=y Then 
 				If inMx<=x+16+3+BmpfLen(txt$) Then
@@ -269,10 +269,10 @@ End Function
 
 
 ;### Text Button
-Function GUITxtb(x,y,txt$,active=1,col=-1,tooltip$="")
+Function GUITxtb:Int32(x:Int32,y:Int32,txt$,active:Int32=1,col:Int32=-1,tooltip$="")
 	If active Then
 		;Active
-		Local over
+		Local over:Int32
 		If inMx>=x Then
 			If inMy>=y Then 
 				If inMx<=x+BmpfLen(txt$) Then
@@ -307,7 +307,7 @@ End Function
 
 
 ;### Slider
-Function GUISlider(x,y,steps,id,active=1)
+Function GUISlider:Void(x:Int32,y:Int32,steps:Int32,id:Int32,active:Int32=1)
 	Local i:Int32
 	If steps<31 Then
 		For i=0 To steps
@@ -316,7 +316,7 @@ Function GUISlider(x,y,steps,id,active=1)
 	EndIf
 	If active Then
 		;Active
-		Local over
+		Local over:Int32
 		If inMx>=x-10 Then
 			If inMy>=y Then 
 				If inMx<=x+100+10 Then
@@ -350,10 +350,10 @@ End Function
 
 
 ;### Input
-Function GUIInput(x,y,w,id,active=1,tt$="")
+Function GUIInput:Void(x:Int32,y:Int32,w:Int32,id:Int32,active:Int32=1,tt$="")
 	If active Then
 		;Active
-		Local over
+		Local over:Int32
 		If inMx>=x Then
 			If inMy>=y Then 
 				If inMx<=x+w Then
@@ -374,7 +374,7 @@ Function GUIInput(x,y,w,id,active=1,tt$="")
 		EndIf
 		;Input
 		If inInputfocus=id Then
-			Local key=inKey
+			Local key:Int32=inKey
 			Local pre$
 			;Add
 			If (key>31 And key<127) Or (Instr(Char(196)+Char(228)+Char(214)+Char(246)+Char(220)+Char(252)+Char(223),KeyChar$(key))>0) Then
@@ -402,8 +402,8 @@ Function GUIInput(x,y,w,id,active=1,tt$="")
 		EndIf
 	EndIf
 	;Draw
-	Local ds=0	;Drawstep
-	Local dw=0	;Drawwidth
+	Local ds:Int32=0	;Drawstep
+	Local dw:Int32=0	;Drawwidth
 	For dw=x To x+w Step 8
 		Select ds
 			;0 - Left
@@ -436,10 +436,10 @@ End Function
 
 
 ;### Colorbox
-Function GUIColorbox(r,g,b,x,y,w,h,txt$="")
-	Local r2,g2,b2
-	Local dif1=80
-	Local dif2=180
+Function GUIColorbox:Int32(r:Int32,g:Int32,b:Int32,x:Int32,y:Int32,w:Int32,h:Int32,txt$="")
+	Local r2:Int32,g2:Int32,b2:Int32
+	Local dif1:Int32=80
+	Local dif2:Int32=180
 	;Mainrect
 	UIColor r,g,b
 	UIRect x+1,y+1,w-2,h-2,1
@@ -482,9 +482,9 @@ End Function
 
 
 ;### Iconbox
-Function GUIIconbox(x,y,img,txt$,sel)
+Function GUIIconbox:Int32(x:Int32,y:Int32,img:Int32,txt$,sel:Int32)
 	;Over
-	Local over
+	Local over:Int32
 	If inMx>=x Then
 		If inMy>=y Then 
 			If inMx<=x+40 Then
@@ -527,7 +527,7 @@ End Function
 
 
 ;### Iconbox Count
-Function GUIIconboxc(x,y,c,showeveryc=0,forcered=0)
+Function GUIIconboxc:Void(x:Int32,y:Int32,c:Int32,showeveryc:Int32=0,forcered:Int32=0)
 	If forcered=0 Then
 		;Show only >1
 		If showeveryc=0 Then
@@ -550,7 +550,7 @@ End Function
 
 
 ;### Iconbox Quickslot
-Function GUIIconboxqs(x,y,s)
+Function GUIIconboxqs:Void(x:Int32,y:Int32,s:Int32)
 	If s>0 Then
 		BmpfTxt(x+2,y,s,0) ;Cbmpf_tiny)
 	EndIf
@@ -558,7 +558,7 @@ End Function
 
 
 ;### Healthbar
-Function GUIHealthbar#(x,y,current#,max#,blink=1,image=0)
+Function GUIHealthbar#(x:Int32,y:Int32,current#,max#,blink:Int32=1,image:Int32=0)
 	Local perc:Int32
 	;Image
 	If image=0 Then image=gfxBars
@@ -597,9 +597,9 @@ End Function
 
 
 ;### Classselbox
-Function GUIClassselbox(x,y,class,in)
+Function GUIClassselbox:Int32(x:Int32,y:Int32,class:Int32,in:Int32)
 	;Over
-	Local over
+	Local over:Int32
 	If inMx>=x Then
 		If inMy>=y Then 
 			If inMx<=x+40 Then
@@ -612,7 +612,7 @@ Function GUIClassselbox(x,y,class,in)
 		EndIf
 	EndIf
 	;Class
-	Local img=0
+	Local img:Int32=0
 	Select class
 		Case CLASS_OBJECT
 			inOpt(0)=1
@@ -678,7 +678,7 @@ End Function
 
 
 ;### Operator
-Function GUIOperator(x,y,id,active=1)
+Function GUIOperator:Int32(x:Int32,y:Int32,id:Int32,active:Int32=1)
 	Local txt$
 	Select Int(inInput$(id))
 		Case 0 txt$=sm$(8)
@@ -689,7 +689,7 @@ Function GUIOperator(x,y,id,active=1)
 		Case 5 txt$=sm$(13)
 	End Select
 	;Over
-	Local over
+	Local over:Int32
 	If inMx>=x Then
 		If inMy>=y Then 
 			If inMx<=x+BmpfLen(txt$) Then
@@ -728,8 +728,8 @@ End Function
 
 
 ;### Input String (Modify a String by User Input and Return it)
-Function GUIInputstr$(txt$,ml=-1)
-	Local key=inKey
+Function GUIInputstr$(txt$,ml:Int32=-1)
+	Local key:Int32=inKey
 	Local pre$
 	;Add
 	If (key>31 And key<127) Then
@@ -762,11 +762,11 @@ End Function
 
 
 ;### Tiny Text Button
-Function GUITtb(x,y,txt$,forceover=0,tt$="")
+Function GUITtb:Int32(x:Int32,y:Int32,txt$,forceover:Int32=0,tt$="")
 	Local l:Int32
 	l=BmpfLen(txt$,BMPF_TINY)+2
 	;Over
-	Local over
+	Local over:Int32
 	If inMx>=x Then
 		If inMy>=y Then 
 			If inMx<=x+l Then
@@ -803,17 +803,17 @@ End Function
 
 
 ;### GUI Message
-Function GUIMsg(txt$,col=0,image$="")
+Function GUIMsg:Int32(txt$,col:Int32=0,image$="")
 	;Runs its own loop over the whole screen, also when called from inside a window (ui_layout.bb)
 	UIScreenBegin()
-	Local result=GUIMsgLoop(txt,col,image)
+	Local result:Int32=GUIMsgLoop(txt,col,image)
 	UIScreenEnd()
 	Return result
 End Function
 
-Function GUIMsgLoop(txt$,col=0,image$="")
+Function GUIMsgLoop:Int32(txt$,col:Int32=0,image$="")
 	Local key:Int32, mouse:Int32
-	Local img
+	Local img:Int32
 	If image$<>"" Then img=LoadImageChecked(image$,0)
 	If img<>0 Then MidHandle img
 	ClsColor 0,0,0
@@ -838,7 +838,7 @@ Function GUIMsgLoop(txt$,col=0,image$="")
 End Function
 
 ;### GUI Input
-Function GUIMsginput$(txt$,col=0,cancel$="",okay$="",image$="",id=9)
+Function GUIMsginput$(txt$,col:Int32=0,cancel$="",okay$="",image$="",id:Int32=9)
 	;Runs its own loop over the whole screen, also when called from inside a window (ui_layout.bb)
 	UIScreenBegin()
 	Local result$=GUIMsginputLoop$(txt,col,cancel,okay,image,id)
@@ -846,9 +846,9 @@ Function GUIMsginput$(txt$,col=0,cancel$="",okay$="",image$="",id=9)
 	Return result
 End Function
 
-Function GUIMsginputLoop$(txt$,col=0,cancel$="",okay$="",image$="",id=9)
+Function GUIMsginputLoop$(txt$,col:Int32=0,cancel$="",okay$="",image$="",id:Int32=9)
 	inInput(id)=""
-	Local img
+	Local img:Int32
 	If image$<>"" Then img=LoadImageChecked(image$,0)
 	If img<>0 Then MidHandle img
 	If cancel$="" Then cancel$=sm$(3)
@@ -883,16 +883,16 @@ Function GUIMsginputLoop$(txt$,col=0,cancel$="",okay$="",image$="",id=9)
 End Function
 
 ;### GUI Decision
-Function GUIMsgdecide(txt$,col=0,cancel$="",okay$="",image$="")
+Function GUIMsgdecide:Int32(txt$,col:Int32=0,cancel$="",okay$="",image$="")
 	;Runs its own loop over the whole screen, also when called from inside a window (ui_layout.bb)
 	UIScreenBegin()
-	Local result=GUIMsgdecideLoop(txt,col,cancel,okay,image)
+	Local result:Int32=GUIMsgdecideLoop(txt,col,cancel,okay,image)
 	UIScreenEnd()
 	Return result
 End Function
 
-Function GUIMsgdecideLoop(txt$,col=0,cancel$="",okay$="",image$="")
-	Local img
+Function GUIMsgdecideLoop:Int32(txt$,col:Int32=0,cancel$="",okay$="",image$="")
+	Local img:Int32
 	If image$<>"" Then img=LoadImageChecked(image$,0)
 	If img<>0 Then MidHandle img
 	If cancel$="" Then cancel$=sm$(3)
@@ -928,21 +928,21 @@ End Function
 
 
 ;### Color Window
-Function GUIWinColor()
+Function GUIWinColor:Int32()
 	;Runs its own loop, drawn in the window (ui_layout.bb)
 	UIWindowBegin()
-	Local result=GUIWinColorLoop()
+	Local result:Int32=GUIWinColorLoop()
 	UIWindowEnd()
 	Return result
 End Function
 
-Function GUIWinColorLoop()
+Function GUIWinColorLoop:Int32()
 	Local i:Int32, y:Int32, st:Int32, r:Float32, g:Float32, b:Float32, x:Int32, rt:Int32, bt:Int32, rgb:Int32
-	Local gt
-	Local temp=CreateImage(setScrx,setScry)
+	Local gt:Int32
+	Local temp:Int32=CreateImage(setScrx,setScry)
 	UISetBuffer FrontBuffer():GrabImage temp,0,0
 	;Generate Colorboard
-	Local colorboard=CreateImage(300,256)
+	Local colorboard:Int32=CreateImage(300,256)
 	UISetBuffer ImageBuffer(colorboard):LockBuffer ImageBuffer(colorboard)
 	i=0
 	For y=0 To 255
@@ -969,7 +969,7 @@ Function GUIWinColorLoop()
 	UnlockBuffer ImageBuffer(colorboard):UISetBuffer BackBuffer()
 	Origin uiActiveX,uiActiveY		;SetBuffer resets the origin of the window (ui_layout.bb)
 	;Loop
-	Local quit=0,ret=0
+	Local quit:Int32=0,ret:Int32=0
 	While quit=0
 		Getinput(0)
 		If KeyHit(1) Then quit=1
@@ -1003,7 +1003,7 @@ Function GUIWinColorLoop()
 		
 		;Big Color Matrix
 		x=0:y=0
-		Local br,bg,bb
+		Local br:Int32,bg:Int32,bb:Int32
 		For br=0 To 255 Step 51
 			For bg=0 To 255 Step 51
 				For bb=0 To 255 Step 51
@@ -1122,17 +1122,17 @@ End Function
 
 
 ;### File Window
-Function GUIWinFile(info$="",startdir$="",startfile$="",lockeddir=0,save=0)
+Function GUIWinFile:Int32(info$="",startdir$="",startfile$="",lockeddir:Int32=0,save:Int32=0)
 	;Runs its own loop, drawn in the window (ui_layout.bb)
 	UIWindowBegin()
-	Local result=GUIWinFileLoop(info,startdir,startfile,lockeddir,save)
+	Local result:Int32=GUIWinFileLoop(info,startdir,startfile,lockeddir,save)
 	UIWindowEnd()
 	Return result
 End Function
 
-Function GUIWinFileLoop(info$="",startdir$="",startfile$="",lockeddir=0,save=0)
+Function GUIWinFileLoop:Int32(info$="",startdir$="",startfile$="",lockeddir:Int32=0,save:Int32=0)
 	Local tFile.TFile, over:Int32
-	Local temp=CreateImage(setScrx,setScry)
+	Local temp:Int32=CreateImage(setScrx,setScry)
 	UISetBuffer FrontBuffer():GrabImage temp,0,0:UISetBuffer BackBuffer()
 	Origin uiActiveX,uiActiveY		;SetBuffer resets the origin of the window (ui_layout.bb)
 	GUIWinFileListdir(startdir$)
@@ -1142,7 +1142,7 @@ Function GUIWinFileLoop(info$="",startdir$="",startfile$="",lockeddir=0,save=0)
 		inWinFile$=""
 	EndIf
 	;Loop
-	Local quit=0,ret=0
+	Local quit:Int32=0,ret:Int32=0
 	While quit=0
 		Getinput(0)
 		If KeyHit(1) Then quit=1
@@ -1172,7 +1172,7 @@ Function GUIWinFileLoop(info$="",startdir$="",startfile$="",lockeddir=0,save=0)
 		UIRect 236,100,537,435,1
 		
 		;List Files
-		Local x=0,y=0,j=0
+		Local x:Int32=0,y:Int32=0,j:Int32=0
 		For tFile.TFile=Each TFile
 			j=j+1
 			If j>inScrScr Then
@@ -1279,7 +1279,7 @@ End Function
 
 
 ;### List dir
-Function GUIWinFileListdir(path$)
+Function GUIWinFileListdir:Int32(path$)
 	Local tFile.TFile, stream:Int32, file:String, extp:Int32, ext:String, driveasc:Int32
 	;Check Path
 	If path$<>"" Then
@@ -1356,13 +1356,13 @@ End Function
 
 
 ;### Goto Parent Dir
-Function GUIWinFileParentdir()
+Function GUIWinFileParentdir:Void()
 	Local i:Int32
 	If Len(inWinPath$)<=3 Then
 		GUIWinFileListdir("")
 	Else
-		Local l=Len(inWinPath$)-1
-		Local lastslash=0
+		Local l:Int32=Len(inWinPath$)-1
+		Local lastslash:Int32=0
 		For i=1 To l
 			If Mid(inWinPath$,i,1)="\" Then
 				lastslash=i
@@ -1379,17 +1379,17 @@ End Function
 
 
 ;### Map Window
-Function GUIWinMap(mp=0,jumpto$="")
+Function GUIWinMap:Int32(mp:Int32=0,jumpto$="")
 	;Runs its own loop, drawn in the window (ui_layout.bb)
 	UIWindowBegin()
-	Local result=GUIWinMapLoop(mp,jumpto)
+	Local result:Int32=GUIWinMapLoop(mp,jumpto)
 	UIWindowEnd()
 	Return result
 End Function
 
-Function GUIWinMapLoop(mp=0,jumpto$="")
+Function GUIWinMapLoop:Int32(mp:Int32=0,jumpto$="")
 	Local j:Int32, tSg.TSg, i:Int32, y:Int32, cache:Int32, loadtemp:String
-	Local temp=CreateImage(setScrx,setScry)
+	Local temp:Int32=CreateImage(setScrx,setScry)
 	UISetBuffer FrontBuffer():GrabImage temp,0,0:UISetBuffer BackBuffer()
 	Origin uiActiveX,uiActiveY		;SetBuffer resets the origin of the window (ui_layout.bb)
 	;Load Maps
@@ -1407,7 +1407,7 @@ Function GUIWinMapLoop(mp=0,jumpto$="")
 		Next
 	EndIf
 	;Loop
-	Local quit=0,ret=0
+	Local quit:Int32=0,ret:Int32=0
 	While quit=0
 		Getinput(0)
 		If KeyHit(1) Then quit=1
@@ -1421,7 +1421,7 @@ Function GUIWinMapLoop(mp=0,jumpto$="")
 		UIDrawImage gfxWinbar,215,42
 		
 		;List Maps
-		Local forceok=0
+		Local forceok:Int32=0
 		UIColor 0,0,0
 		UIRect 236,195,500,379,1
 		i=0:j=0
@@ -1496,15 +1496,15 @@ Function GUIWinMapLoop(mp=0,jumpto$="")
 End Function
 
 ;### COMMAND WINDOW
-Function GUIWinCommand()
+Function GUIWinCommand:Int32()
 	;Runs its own loop over the whole screen, also when called from inside a window (ui_layout.bb)
 	UIScreenBegin()
-	Local result=GUIWinCommandLoop()
+	Local result:Int32=GUIWinCommandLoop()
 	UIScreenEnd()
 	Return result
 End Function
 
-Function GUIWinCommandLoop()
+Function GUIWinCommandLoop:Int32()
 	Local i:Int32, yo:Int32, tSgr.TSgr, tSc.TSc, in:String
 	FlushKeys()
 	FlushMouse()
@@ -1512,7 +1512,7 @@ Function GUIWinCommandLoop()
 	If inShCmd$<>"" Then
 		letter$=Lower(Left(inShCmd$,1))
 	EndIf
-	Local updated=0
+	Local updated:Int32=0
 	Local group$=""
 	Repeat
 		Getinput(0)
@@ -1523,8 +1523,8 @@ Function GUIWinCommandLoop()
 		UIDrawImage gfxBorder(3),0,25
 		
 		;Letters
-		Local x=5
-		Local ble
+		Local x:Int32=5
+		Local ble:Int32
 		For i=97 To 122
 			ble=BmpfLen(" "+Upper(Chr(i))+" ",BMPF_TINY)+3
 			If GUITtb(x,45," "+Upper(Chr(i))+" ",Asc(letter$)=i) Then
@@ -1558,11 +1558,11 @@ Function GUIWinCommandLoop()
 		
 		
 		;Commands
-		Local comc=0
+		Local comc:Int32=0
 		x=5
-		Local y=1
-		Local sel
-		Local selmode=0
+		Local y:Int32=1
+		Local sel:Int32
+		Local selmode:Int32=0
 		If letter$="1" Then
 			selmode=1
 		Else
@@ -1583,7 +1583,7 @@ Function GUIWinCommandLoop()
 					y=y+1
 				EndIf
 				If GUITtb(x,yo+50+(y*19)," "+tSc\cmd$+" ",0,tSc\cmd$+tSc\params$) Then
-					Local l=Len(inShCmd$)
+					Local l:Int32=Len(inShCmd$)
 					If l=0 Then
 						GUITbInsert(tSc\cmd$)
 					Else
@@ -1619,10 +1619,10 @@ Function GUIWinCommandLoop()
 				ConAdd("")
 				ConAdd("Updating...")
 				Console()
-				Local tcP=OpenTCPStream("http://www.stranded.unrealsoftware.de",80)
+				Local tcP:Int32=OpenTCPStream("http://www.stranded.unrealsoftware.de",80)
 				CopyFile("..\..\core\scriptcommands.inf","..\..\core\scriptcommands.bkp")
-				Local stream=WriteFile("..\..\core\scriptcommands.inf")
-				Local loadedlines=0
+				Local stream:Int32=WriteFile("..\..\core\scriptcommands.inf")
+				Local loadedlines:Int32=0
 				If stream<>0 Then
 					If tcP Then
 						If 0=0 Then
@@ -1705,19 +1705,19 @@ End Function
 
 
 ;### GUI Window Defvars
-Function GUIWinDefvars(class,typ,id)
+Function GUIWinDefvars:Int32(class:Int32,typ:Int32,id:Int32)
 	;Runs its own loop over the whole screen, also when called from inside a window (ui_layout.bb)
 	UIScreenBegin()
-	Local result=GUIWinDefvarsLoop(class,typ,id)
+	Local result:Int32=GUIWinDefvarsLoop(class,typ,id)
 	UIScreenEnd()
 	Return result
 End Function
 
-Function GUIWinDefvarsLoop(class,typ,id)
+Function GUIWinDefvarsLoop:Int32(class:Int32,typ:Int32,id:Int32)
 	Local tDefvar.TDefvar, tx.TX, y:Int32
 	FlushKeys()
 	FlushMouse()
-	Local i=0
+	Local i:Int32=0
 	;Fill with values
 	For i=10 To 30
 		inInput$(i)=""
@@ -1858,16 +1858,16 @@ End Function
 
 
 ;### GUI Window Image
-Function GUIWinImage(path$,inimage=0)
+Function GUIWinImage:Int32(path$,inimage:Int32=0)
 	;Runs its own loop over the whole screen, also when called from inside a window (ui_layout.bb)
 	UIScreenBegin()
-	Local result=GUIWinImageLoop(path,inimage)
+	Local result:Int32=GUIWinImageLoop(path,inimage)
 	UIScreenEnd()
 	Return result
 End Function
 
-Function GUIWinImageLoop(path$,inimage=0)
-	Local image
+Function GUIWinImageLoop:Int32(path$,inimage:Int32=0)
+	Local image:Int32
 	If inimage<>0 Then
 		image=inimage
 	Else
@@ -1902,19 +1902,19 @@ End Function
 
 
 ;### GUI Window Text
-Function GUIWinText(txt$)
+Function GUIWinText:Int32(txt$)
 	;Runs its own loop over the whole screen, also when called from inside a window (ui_layout.bb)
 	UIScreenBegin()
-	Local result=GUIWinTextLoop(txt)
+	Local result:Int32=GUIWinTextLoop(txt)
 	UIScreenEnd()
 	Return result
 End Function
 
-Function GUIWinTextLoop(txt$)
+Function GUIWinTextLoop:Int32(txt$)
 	Local scrolldown:Int32
 	FlushKeys()
 	FlushMouse()
-	Local scr=0
+	Local scr:Int32=0
 	Repeat
 		Getinput(0)
 		ClsColor 0,0,0
@@ -1943,7 +1943,7 @@ End Function
 
 
 ;### GUI Scrollbar
-Function GUIScrollBar(x,y,h,total,offset,visible)
+Function GUIScrollBar:Int32(x:Int32,y:Int32,h:Int32,total:Int32,offset:Int32,visible:Int32)
 	Local newo:Int32, overbar:Int32, over:Int32, range:Int32, slideh:Int32, nh:Int32, slidey:Int32, yo:Int32
 	tmpSlideend=0
 	;No Scrollbar required
@@ -2041,9 +2041,9 @@ Function GUIScrollBar(x,y,h,total,offset,visible)
 End Function
 
 ;Drag and Drop Watch (returns 1 when clicked)
-Function GUIDndwatch(x,y)
+Function GUIDndwatch:Int32(x:Int32,y:Int32)
 	;Over
-	Local over
+	Local over:Int32
 	If inMx>=x Then
 		If inMy>=y Then 
 			If inMx<=x+40 Then
@@ -2062,7 +2062,7 @@ Function GUIDndwatch(x,y)
 End Function
 
 ;GUI Groupsel
-Function GUIGroupsel(x,y,class)
+Function GUIGroupsel:Int32(x:Int32,y:Int32,class:Int32)
 	Local txt:String, g.TGroup
 	txt$=edGroupn$(class)
 	If txt$="" Then txt$=se$(225)

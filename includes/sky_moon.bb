@@ -8,19 +8,19 @@
 ;where the sun really stands: a thin crescent next to the sun, full opposite it. It is drawn additive, so its dark part
 ;shows the sky behind it, as the real one does (the air in front of it is as bright as the sky around it).
 
-Const SKY_MOON_SEGMENTS = 24				;Segments of the sphere (the edge between lit and dark follows its vertices)
+Const SKY_MOON_SEGMENTS:Int32 = 24				;Segments of the sphere (the edge between lit and dark follows its vertices)
 Const SKY_MOON_TERMINATOR# = 0.12			;Width of the soft edge between lit and dark, in cosine of the sun angle
 Const SKY_MOON_UPDATE# = 0.00001			;How far the sun may move on the moon (1 - cosine) before the colors are made again
 
 Type SkyMoon
-	Field mesh								;Sphere, its front (+Z) turned to the camera
-	Field surface
+	Field mesh:Int32								;Sphere, its front (+Z) turned to the camera
+	Field surface:Int32
 	Field sunX#, sunY#, sunZ#				;Direction of the sun in the moon's own space at the last color update (0 before)
 End Type
 
 
 ;### Make the moon with its picture
-Function SkyMoonCreate.SkyMoon(parent, texture)
+Function SkyMoonCreate.SkyMoon(parent:Int32, texture:Int32)
 	Local m.SkyMoon = New SkyMoon
 	m\mesh = CreateSphere(SKY_MOON_SEGMENTS, parent)
 	m\surface = GetSurface(m\mesh, 1)
@@ -29,7 +29,7 @@ Function SkyMoonCreate.SkyMoon(parent, texture)
 	EntityFX m\mesh, 1 + 2 + 8
 	EntityBlend m\mesh, 3
 	;The picture lies straight on the front; seen from the front, +X is on the left
-	Local i
+	Local i:Int32
 	For i = 0 To CountVertices(m\surface) - 1
 		VertexTexCoords m\surface, i, 0.5 - VertexX(m\surface, i) * 0.5, 0.5 - VertexY(m\surface, i) * 0.5
 	Next
@@ -39,7 +39,7 @@ End Function
 
 
 ;### Remove the moon
-Function SkyMoonFree(m.SkyMoon)
+Function SkyMoonFree:Void(m.SkyMoon)
 	If m = Null Then Return
 	FreeEntity m\mesh
 	Delete m
@@ -47,7 +47,7 @@ End Function
 
 
 ;### Put the moon where it stands seen from the camera, light it by the sun, alpha 0 hides it
-Function SkyMoonUpdate(m.SkyMoon, s.SkyLight, camera, alpha#)
+Function SkyMoonUpdate:Void(m.SkyMoon, s.SkyLight, camera:Int32, alpha#)
 	If alpha <= 0. Then
 		HideEntity m\mesh
 		Return
@@ -62,7 +62,7 @@ Function SkyMoonUpdate(m.SkyMoon, s.SkyLight, camera, alpha#)
 	Local x# = TFormedX(), y# = TFormedY(), z# = TFormedZ()
 	If x * m\sunX + y * m\sunY + z * m\sunZ > 1. - SKY_MOON_UPDATE Then Return
 	m\sunX = x : m\sunY = y : m\sunZ = z
-	Local i, lit#
+	Local i:Int32, lit#
 	For i = 0 To CountVertices(m\surface) - 1
 		lit = 255. * SkySmooth((VertexNX(m\surface, i) * x + VertexNY(m\surface, i) * y + VertexNZ(m\surface, i) * z) / SKY_MOON_TERMINATOR + 0.5)
 		VertexColor m\surface, i, lit, lit, lit

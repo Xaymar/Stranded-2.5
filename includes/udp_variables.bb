@@ -5,24 +5,24 @@
 ;################################################# Variables
 
 ;Stream
-Global udp							;UDP Stream
-Global udpPort						;UDP Stream Port
-Global udpIP						;UDP Stream IP (own IP)
-Global udpHost						;UDP System is Host?
-Global udpHostip					;UDP Host IP
-Global udpHostPort					;UDP Host Port
-Global udpIndb						;UDP In Data Bank
-Global udpIndbp					;UDP In Data Bank Position
-Global udpIndbs					;UDP In Data Bank Size
+Global udp:Int32							;UDP Stream
+Global udpPort:Int32						;UDP Stream Port
+Global udpIP:Int32						;UDP Stream IP (own IP)
+Global udpHost:Int32						;UDP System is Host?
+Global udpHostip:Int32					;UDP Host IP
+Global udpHostPort:Int32					;UDP Host Port
+Global udpIndb:Int32						;UDP In Data Bank
+Global udpIndbp:Int32					;UDP In Data Bank Position
+Global udpIndbs:Int32					;UDP In Data Bank Size
 
 ;Timers
-Global udpMs						;UDP Millisecs
-Global udpSendtimer				;UDP Send Timer
-Global udpSendrate=100				;UDP Packet Send Rate (ms)
-Global udpRequest=100				;UDP Packet Request Rate (ms)
-Global udpRerequest=500			;UDP Packet Re-Request Rate (ms)
-Global udpAck=2000					;UDP Packet Acknowledgement Rate (ms)
-Global udpTimeout=20000			;UDP Connection Timeout
+Global udpMs:Int32						;UDP Millisecs
+Global udpSendtimer:Int32				;UDP Send Timer
+Global udpSendrate:Int32=100				;UDP Packet Send Rate (ms)
+Global udpRequest:Int32=100				;UDP Packet Request Rate (ms)
+Global udpRerequest:Int32=500			;UDP Packet Re-Request Rate (ms)
+Global udpAck:Int32=2000					;UDP Packet Acknowledgement Rate (ms)
+Global udpTimeout:Int32=20000			;UDP Connection Timeout
 
 
 ;################################################# Types
@@ -30,60 +30,60 @@ Global udpTimeout=20000			;UDP Connection Timeout
 ;Connection Data
 Type TUDPCon
 	;Address
-	Field ip						;IP of Connection
-	Field port						;Port of Connection
+	Field ip:Int32						;IP of Connection
+	Field port:Int32						;Port of Connection
 	;IDs
-	Field iid						;Incoming Packet ID Counter
-	Field sid						;Sending Packet ID Counter
+	Field iid:Int32						;Incoming Packet ID Counter
+	Field sid:Int32						;Sending Packet ID Counter
 	;Timers
-	Field ack						;Acknowledgement Timer
-	Field lastaction				;Last Action
-	Field resend					;Resend Timer
+	Field ack:Int32						;Acknowledgement Timer
+	Field lastaction:Int32				;Last Action
+	Field resend:Int32					;Resend Timer
 End Type
 
 ;Incoming Packet Queue
 Type TUDPIpq
-	Field ip						;IP of Sender
-	Field port						;Port of Sender
-	Field id						;ID
-	Field db						;Data Bank
-	Field reliable					;Is Reliable?
-	Field system					;Is System Message?
-	Field checked
-	Field time
+	Field ip:Int32						;IP of Sender
+	Field port:Int32						;Port of Sender
+	Field id:Int32						;ID
+	Field db:Int32						;Data Bank
+	Field reliable:Int32					;Is Reliable?
+	Field system:Int32					;Is System Message?
+	Field checked:Int32
+	Field time:Int32
 End Type
 
 ;Sended Packet Queue
 Type TUDPSpq
-	Field ip						;IP of Receiver
-	Field port						;Port of Receiver
-	Field id						;ID
-	Field db						;Data Bank
-	Field sended					;Sended?
-	Field reliable					;Is Reliable?
-	Field time
+	Field ip:Int32						;IP of Receiver
+	Field port:Int32						;Port of Receiver
+	Field id:Int32						;ID
+	Field db:Int32						;Data Bank
+	Field sended:Int32					;Sended?
+	Field reliable:Int32					;Is Reliable?
+	Field time:Int32
 End Type
 
 ;Sended Message
 Type TUDPMsg
-	Field ip						;IP of Receiver
-	Field port						;Port of Receiver
-	Field db						;Data Bank
-	Field reliable					;Is Reliable?
-	Field system					;Is System Message?
+	Field ip:Int32						;IP of Receiver
+	Field port:Int32						;Port of Receiver
+	Field db:Int32						;Data Bank
+	Field reliable:Int32					;Is Reliable?
+	Field system:Int32					;Is System Message?
 End Type
 
 ;Connection Establishing Answers (cached to avoid stream overwrite caused by direct send)
 Type TUDPCest
-	Field ip						;IP of Receiver
-	Field port						;Port of Receiver
-	Field msg						;Message Byte
+	Field ip:Int32						;IP of Receiver
+	Field port:Int32						;Port of Receiver
+	Field msg:Int32						;Message Byte
 End Type
 
 ;Resends (cached to avoid stream overwrite caused by direct send)
 Type TUDPResend
-	Field ip						;IP
-	Field port						;Port
-	Field id						;ID
-	Field db						;Data
+	Field ip:Int32						;IP
+	Field port:Int32						;Port
+	Field id:Int32						;ID
+	Field db:Int32						;Data
 End Type

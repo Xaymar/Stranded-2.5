@@ -12,14 +12,14 @@ End Function
 
 
 ;### Draw Axes
-Function Drawaxes(h,size#=20)
-	Local piv=CreatePivot()
+Function Drawaxes:Void(h:Int32,size#=20)
+	Local piv:Int32=CreatePivot()
 	Local rx#=EntityX(h)
 	Local ry#=EntityY(h)
 	Local rz#=EntityZ(h)
 	CameraProject(cam,rx#,ry#,rz#)
-	Local rx2D=UIProjectedX()
-	Local ry2D=UIProjectedY()
+	Local rx2D:Int32=UIProjectedX()
+	Local ry2D:Int32=UIProjectedY()
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
 	;Red Pitch
 	UIColor 255,0,0
@@ -43,9 +43,9 @@ End Function
 
 
 ;### Count Instr
-Function Cinstr(txt$,sign$)
-	Local c=0
-	Local p=Instr(txt$,sign$)
+Function Cinstr:Int32(txt$,sign$)
+	Local c:Int32=0
+	Local p:Int32=Instr(txt$,sign$)
 	While p>0
 		c=c+1
 		p=Instr(txt$,sign$,p+Len(sign$))
@@ -54,8 +54,8 @@ Function Cinstr(txt$,sign$)
 End Function
 
 ;### Split String
-Function Split$(txt$, sign$=",",limit=10)
-	Local num, start=1, p
+Function Split$(txt$, sign$=",",limit:Int32=10)
+	Local num:Int32, start:Int32=1, p:Int32
 	If limit<=0 Then limit=Len(txt$)
 	Dim splits$(limit)
 	For num=0 To limit
@@ -72,15 +72,15 @@ End Function
 
 
 ;### Play
-Function Play(sound)
-	Local chan=PlaySound(sound)
+Function Play:Void(sound:Int32)
+	Local chan:Int32=PlaySound(sound)
 	ChannelVolume chan,setFxvolume#
 End Function
 
 
 ;### Dark Backbuffer
-Function Darkbuffer()
-	Local x,y,rgb,r,g,b
+Function Darkbuffer:Void()
+	Local x:Int32,y:Int32,rgb:Int32,r:Int32,g:Int32,b:Int32
 	UISetBuffer FrontBuffer()
 	LockBuffer FrontBuffer()
 	For x=0 To setScrx-1
@@ -110,7 +110,7 @@ Function Ntrim$(txt$)
 End Function
 
 ;### Copy
-Function Copy(txt$)
+Function Copy:Void(txt$)
 	If txt$="" Then Return 
 	SetClipboardData txt$
 End Function
@@ -170,16 +170,16 @@ Function Path$(txt$)
 End Function
 
 ;### Meshline
-Function Meshline(x1#,y1#,z1#,x2#,y2#,z2#,thick#=0.3)
+Function Meshline:Int32(x1#,y1#,z1#,x2#,y2#,z2#,thick#=0.3)
 	Local h:Int32
 	;Start Pivot
-	Local s=CreatePivot()
+	Local s:Int32=CreatePivot()
 	PositionEntity s,x1#,y1#,z1#
 	;End Pivot
-	Local e=CreatePivot()
+	Local e:Int32=CreatePivot()
 	PositionEntity e,x2#,y2#,z2#
 	;Center Pivot
-	Local c=CreatePivot()
+	Local c:Int32=CreatePivot()
 	PositionEntity c,x1#,y1#,z1#
 	
 	;Find Center
@@ -257,7 +257,7 @@ Function Dist#(x1#,z1#,x2#,z2#)
 End Function
 
 ;### Incamrange
-Function Incam(x1#,z1#)
+Function Incam:Int32(x1#,z1#)
 	If Sqr((x1#-EntityX(cam))^2+(z1#-EntityZ(cam))^2) < (500.*setViewfac#) Then
 		Return 1
 	Else
@@ -277,7 +277,7 @@ Function Trimtext$(txt$)
 End Function
 
 ;### Zerofill
-Function Zerofill$(txt$,fill)
+Function Zerofill$(txt$,fill:Int32)
 	While Len(txt$)<fill
 		txt$="0"+txt$
 	Wend
@@ -285,11 +285,11 @@ Function Zerofill$(txt$,fill)
 End Function
 
 ;### Map
-Function Genmap(size=256)
+Function Genmap:Void(size:Int32=256)
 	Local x:Int32, y:Int32, h:Float32, r:Int32, g:Int32, b:Int32, rgb:Int32
 	;Tempvars
-	Local rx=-((terSize/2)*WORLD_SIZE)
-	Local ry=-((terSize/2)*WORLD_SIZE)
+	Local rx:Int32=-((terSize/2)*WORLD_SIZE)
+	Local ry:Int32=-((terSize/2)*WORLD_SIZE)
 	Local fac#=Float(Float(terSize*WORLD_SIZE)/Float(size-1))
 
 	;Free
@@ -341,8 +341,8 @@ End Function
 ;### Get File Name out of a Path (with 1 slash max.!)
 Function Getfilename$(path$)
 	path$=Replace(path$,"/","\")
-	Local slash=Instr(path$,"\")
-	Local dot
+	Local slash:Int32=Instr(path$,"\")
+	Local dot:Int32
 	If slash>0 Then
 		dot=Instr(path$,".",slash)
 	Else
@@ -370,9 +370,9 @@ End Function
 ;trim everything in a text besides passages which are quoted
 Function Trimexquote$(txt$)
 	Local i:Int32
-	Local l=Len(txt$)
+	Local l:Int32=Len(txt$)
 	Local s$
-	Local quo=0
+	Local quo:Int32=0
 	Local out$=""
 	;Cache To Array
 	For i=1 To l
@@ -408,7 +408,7 @@ End Function
 
 
 ;### In Time between Curren Map Time and Last Map Time Update?
-Function Intime(day,hour=0,minute=0)
+Function Intime:Int32(day:Int32,hour:Int32=0,minute:Int32=0)
 	Local check:Int32, current:Int32, lastUpdate:Int32
 	check=(day*100*100)+(hour*100)+minute
 	current=(mapDay*100*100)+(mapHour*100)+mapMinute
@@ -426,7 +426,7 @@ End Function
 
 
 ;### In Time between Curren Map Time and Last Map Time Update (without days)?
-Function Indailytime(hour,minute=0)
+Function Indailytime:Int32(hour:Int32,minute:Int32=0)
 	Local check:Int32, current:Int32, lastUpdate:Int32
 	check=(mapDay*100*100)+(hour*100)+minute
 	current=(mapDay*100*100)+(mapHour*100)+mapMinute
@@ -449,7 +449,7 @@ End Function
 
 
 ;### Y Rect
-Function Drawy(img,x,y,h)
+Function Drawy:Void(img:Int32,x:Int32,y:Int32,h:Int32)
 	Local xsize:Int32, ysize:Int32, pos:Int32, rest:Int32
 	xsize=ImageWidth(img)
 	ysize=ImageHeight(img)
@@ -465,7 +465,7 @@ Function Drawy(img,x,y,h)
 End Function
 
 ;### Align Pitch to Ground
-Function Groundpitch#(h,dist#=100)
+Function Groundpitch#(h:Int32,dist#=100)
 	Local pitch:Float32
 	;Cache
 	Local rx#=EntityX(h)
@@ -473,8 +473,8 @@ Function Groundpitch#(h,dist#=100)
 	Local rz#=EntityZ(h)
 	Local ryaw#=EntityYaw(h)
 	;Setup
-	Local p1=CreatePivot()
-	Local p2=CreatePivot()
+	Local p1:Int32=CreatePivot()
+	Local p2:Int32=CreatePivot()
 	;Position Pivot 1
 	PositionEntity p1,rx#,ry#,rz#
 	RotateEntity p1,0,ryaw#,0
@@ -499,12 +499,12 @@ Function Groundpitch#(h,dist#=100)
 End Function
 
 
-Function Brightness(file$,mr,mg,mb,c#)
+Function Brightness:Void(file$,mr:Int32,mg:Int32,mb:Int32,c#)
 	Local img:Int32
 	img=LoadImage(ImagePath$(file$))
-	Local w,h
-	Local r,g,b
-	Local x,y
+	Local w:Int32,h:Int32
+	Local r:Int32,g:Int32,b:Int32
+	Local x:Int32,y:Int32
 	w=ImageWidth(img)
 	h=ImageHeight(img)
 	UISetBuffer ImageBuffer(img)
@@ -553,21 +553,21 @@ Function Brightness(file$,mr,mg,mb,c#)
 End Function
 
 
-Function Viewline(x1#,y1#,z1#,x2#,y2#,z2#)
-	Local p1=CreateCube()
+Function Viewline:Int32(x1#,y1#,z1#,x2#,y2#,z2#)
+	Local p1:Int32=CreateCube()
 	PositionEntity p1,x1#,y1#,z1#
 	EntityPickMode p1,2,1
-	Local p2=CreateCube()
+	Local p2:Int32=CreateCube()
 	PositionEntity p2,x2#,y2#,z2#
 	EntityPickMode p2,2,1
-	Local v=EntityVisible(p1,p2)
+	Local v:Int32=EntityVisible(p1,p2)
 	FreeEntity p1
 	FreeEntity p2
 	Return v
 End Function
 
 
-Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otLocks=0)
+Function Cachedata:Void(free:Int32=1,otSkills:Int32=0,otItems:Int32=0,otVars:Int32=0,otDiary:Int32=0,otStates:Int32=0,otLocks:Int32=0)
 	Local tXc.TXc, tx.TX, tItem.TItem, i:Int32, tState.TState
 	;Free Old Caches
 	If free=1 Then
@@ -690,7 +690,7 @@ Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otL
 End Function
 
 
-Function Reppart$(txt$,otxt$,start,ntxt$)
+Function Reppart$(txt$,otxt$,start:Int32,ntxt$)
 	Local lt$,rt$
 	;Left Part
 	If start<=1 Then
@@ -709,9 +709,9 @@ Function Reppart$(txt$,otxt$,start,ntxt$)
 End Function
 
 
-Function Screenshot(out=1)
+Function Screenshot:Void(out:Int32=1)
 	Local name:String
-	Local id=1
+	Local id:Int32=1
 	Repeat
 		name$=userFolders\screenshots$+"screen_"+Zerofill$(id,5)+".png"
 		If FileType(name$)=0 Then

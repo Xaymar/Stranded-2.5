@@ -5,21 +5,21 @@
 ;############################################ GUI TEXTBOX FUNCTIONS (gui_tb_)
 
 ;### Textbox (Main Function, Draws Textbox, in_inputfocus=1337)
-Function GUITb(rx,ry,w,rowsh,info=0,scripthelper=0)
+Function GUITb:Void(rx:Int32,ry:Int32,w:Int32,rowsh:Int32,info:Int32=0,scripthelper:Int32=0)
 	Local tTbt.TTbt, markbacklen:Int32, x:Int32, gl.TTbt, cache:String, j:Int32, jmod:Int32, tModify.TTbt
-	Local h=rowsh*15
+	Local h:Int32=rowsh*15
 	;BG
 	UIColor 0,0,0
 	UIRect rx,ry,w,h	
 	;Text
-	Local y=ry
-	Local i
+	Local y:Int32=ry
+	Local i:Int32
 	Local cursorline$
-	Local cursorx,cursory
-	Local cursordraw=0
-	Local rows=Floor(h/15)
+	Local cursorx:Int32,cursory:Int32
+	Local cursordraw:Int32=0
+	Local rows:Int32=Floor(h/15)
 	;Scripthelper Update?
-	Local shu=0
+	Local shu:Int32=0
 	If inShUpdate=1 Then
 		shu=1
 		inShUpdate=0
@@ -28,8 +28,8 @@ Function GUITb(rx,ry,w,rowsh,info=0,scripthelper=0)
 	;Mark
 	;Bring Mark Start/End Row and Col in correct Order!
 	If inMark>0 Then
-		Local msRow,msCol
-		Local meRow,meCol
+		Local msRow:Int32,msCol:Int32
+		Local meRow:Int32,meCol:Int32
 		If inMsRow<inMeRow Then
 			msRow=inMsRow:msCol=inMsCol
 			meRow=inMeRow:meCol=inMeCol
@@ -214,19 +214,19 @@ Function GUITb(rx,ry,w,rowsh,info=0,scripthelper=0)
 	If inInputfocus=1337 And inConsole=0 Then
 		
 		;Get Ctrl
-		Local ctrlkey=0
+		Local ctrlkey:Int32=0
 		ctrlkey=(KeyDown(29) Or KeyDown(157))
 		
 		;Cut / Copy / Paste
-		Local cutkey=KeyHit(45)
-		Local copykey=KeyHit(46)
-		Local pastekey=KeyHit(47)
+		Local cutkey:Int32=KeyHit(45)
+		Local copykey:Int32=KeyHit(46)
+		Local pastekey:Int32=KeyHit(47)
 		
 		;##################################### UNMARKED
 		If inMark=0 Then
 			
-			Local key=inKey
-			Local changed=0
+			Local key:Int32=inKey
+			Local changed:Int32=0
 			;INS
 			If (key>31 And key<127) Or (Instr(Char(196)+Char(228)+Char(214)+Char(246)+Char(220)+Char(252)+Char(223),KeyChar$(key))>0) Then
 				cursorline$=GUITbActIns$(cursorline$,inTbCol,KeyChar$(key))
@@ -413,7 +413,7 @@ Function GUITb(rx,ry,w,rowsh,info=0,scripthelper=0)
 End Function
 
 ;### Textbox Clear
-Function GUITbClear(oneline=0)
+Function GUITbClear:Void(oneline:Int32=0)
 	Local tTbt.TTbt
 	inTbRow=0
 	inTbCol=0
@@ -426,15 +426,15 @@ Function GUITbClear(oneline=0)
 End Function
 
 ;### Textbox Add Line
-Function GUITbAddline(txt$)
+Function GUITbAddline:Void(txt$)
 	Local tTbt.TTbt
 	tTbt.TTbt=New TTbt
 	tTbt\txt$=txt$
 End Function
 
 ;### Textbox Action: Insert
-Function GUITbActIns$(txt$,pos,ins$)
-	Local strlen=StringLength(txt$)
+Function GUITbActIns$(txt$,pos:Int32,ins$)
+	Local strlen:Int32=StringLength(txt$)
 	Local p1$,p2$
 	inTbCol=inTbCol+StringLength(ins$)
 	If pos=0 Then Return ins$+txt$
@@ -445,8 +445,8 @@ Function GUITbActIns$(txt$,pos,ins$)
 End Function
 
 ;### Textbox Action: Del
-Function GUITbActDel$(txt$,pos)
-	Local strlen=StringLength(txt$)
+Function GUITbActDel$(txt$,pos:Int32)
+	Local strlen:Int32=StringLength(txt$)
 	Local p1$,p2$
 	If pos=0 Then Return StringMid(txt$,2,-1)
 	If pos>=strlen Then Return txt$
@@ -457,8 +457,8 @@ Function GUITbActDel$(txt$,pos)
 End Function
 
 ;### Textbox Action: BS
-Function GUITbActBs$(txt$,pos)
-	Local strlen=StringLength(txt$)
+Function GUITbActBs$(txt$,pos:Int32)
+	Local strlen:Int32=StringLength(txt$)
 	Local p1$,p2$
 	If pos=0 Then Return txt$
 	If pos>=strlen Then inTbCol=inTbCol-1:Return StringLeft(txt$,strlen-1)
@@ -470,11 +470,11 @@ Function GUITbActBs$(txt$,pos)
 End Function
 
 ;### Textbox Action: break
-Function GUITbActBreak()
+Function GUITbActBreak:Void()
 	Local tTbt.TTbt, tTbtNEW.TTbt
-	Local j=0
+	Local j:Int32=0
 	Local p1$,p2$
-	Local pos=inTbCol
+	Local pos:Int32=inTbCol
 	For tTbt.TTbt=Each TTbt
 		If j=inTbRow Then
 			;New empty Line after current
@@ -506,9 +506,9 @@ Function GUITbActBreak()
 End Function
 
 ;### Replace Marked
-Function GUITbReplacemarked(txt$)
+Function GUITbReplacemarked:Int32(txt$)
 	Local tTbt.TTbt
-	Local i
+	Local i:Int32
 	Local s$,e$
 	For tTbt.TTbt=Each TTbt
 		;Start or End Row
@@ -551,9 +551,9 @@ End Function
 ;### To String Marked
 Function GUITbTostrmarked$()
 	Local tTbt.TTbt, txt:String
-	Local i
+	Local i:Int32
 	Local s$,e$,full$
-	Local endingbreak=0
+	Local endingbreak:Int32=0
 	For tTbt.TTbt=Each TTbt
 		;Start or End Row
 		If i=inMsRow Or i=inMeRow Then
@@ -591,7 +591,7 @@ End Function
 
 
 ;### Resplit (after Paste!)
-Function GUITbResplit()
+Function GUITbResplit:Void()
 	Local tmp:String
 	tmp$=GUITbSavestring(Char(166))
 	GUITbLoadstring(tmp$,Char(166),0)
@@ -599,7 +599,7 @@ End Function
 
 
 ;### Textbox Loadstring
-Function GUITbLoadstring(txt$,sep$="",clearmode=1)
+Function GUITbLoadstring:Void(txt$,sep$="",clearmode:Int32=1)
 	Local tTbt.TTbt
 	If clearmode=1 Then
 		GUITbClear()
@@ -612,7 +612,7 @@ Function GUITbLoadstring(txt$,sep$="",clearmode=1)
 		tTbt.TTbt=New TTbt:TTbt\txt$=txt$
 	Else
 		Local substr$=txt$
-		Local pos
+		Local pos:Int32
 		While Instr(substr$,sep$)
 			pos=Instr(substr$,sep$)
 			tTbt.TTbt=New TTbt
@@ -639,7 +639,7 @@ End Function
 
 
 ;### Textbox Loadfile
-Function GUITbLoadfile(file$)
+Function GUITbLoadfile:Int32(file$)
 	Local stream:Int32, tTbt.TTbt
 	stream=ReadFile(file$)
 	If stream=0 Then Return 0
@@ -657,7 +657,7 @@ End Function
 
 
 ;### Textbox Savefile
-Function GUITbSavefile(file$)
+Function GUITbSavefile:Int32(file$)
 	Local stream:Int32, tTbt.TTbt, txt:String
 	stream=WriteFile(file$)
 	If stream=0 Then Return 0
@@ -671,7 +671,7 @@ End Function
 
 
 ;### Textbox filled?
-Function GUITbFilled()
+Function GUITbFilled:Int32()
 	Local tTbt.TTbt
 	For tTbt.TTbt=Each TTbt
 		If Len(Trim(tTbt\txt$))>0 Then Return 1
@@ -681,14 +681,14 @@ End Function
 
 
 ;### Textbox insert
-Function GUITbInsert(txt$)
+Function GUITbInsert:Int32(txt$)
 	Local tTbt.TTbt
 	;Replace
 	txt$=Replace(txt$,Chr(9),"   ")			;Tabs
 	txt$=Replace(txt$,Chr(13)+Chr(10),Char(166))	;Linebreaks
 	
 	;DebugLog "insert: "+txt$
-	Local row=0
+	Local row:Int32=0
 	Local p1$,p2$
 	For tTbt.TTbt=Each TTbt
 		;DebugLog row+" -> "+in_tb_row
@@ -707,7 +707,7 @@ End Function
 
 
 ;### Textbox Scripthelper
-Function GUITbScripthelper(txt$,col,x,y)
+Function GUITbScripthelper:Int32(txt$,col:Int32,x:Int32,y:Int32)
 	Local i:Int32, tSc.TSc
 	;Reset
 	inSh=0
@@ -718,7 +718,7 @@ Function GUITbScripthelper(txt$,col,x,y)
 	;Extract possible Command
 	txt$=StringLeft(txt$,col)
 	Local cmd$
-	Local s
+	Local s:Int32
 	For i=col To 1 Step -1
 		s=CodePoint(StringMid(txt$,i,1))
 		If s<97 Then
@@ -749,13 +749,13 @@ End Function
 
 
 ;### Textbox Scripthelper List
-Function GUITbScripthelperList()
+Function GUITbScripthelperList:Int32()
 	Local tSc.TSc
-	Local l=Len(inShCmd$)
+	Local l:Int32=Len(inShCmd$)
 	If l<2 Then Return 0
-	Local ble
-	Local x=236+37+37+37+5+37+37
-	Local y=0
+	Local ble:Int32
+	Local x:Int32=236+37+37+37+5+37+37
+	Local y:Int32=0
 	;Find Similiar Commands
 	For tSc.TSc=Each TSc
 		If Left(tSc\cmd$,l)=inShCmd$ Then

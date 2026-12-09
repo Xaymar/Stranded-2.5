@@ -20,43 +20,43 @@
 ;No Globals and no Dim arrays inside these functions (BlitzLLVM #909): all state is in a TWorldGen that is passed in,
 ;and the layers are Banks.
 
-Const WORLDGEN_VERSION=5					;Bump when the same seed would give a different world
+Const WORLDGEN_VERSION:Int32=5					;Bump when the same seed would give a different world
 
 ;Stages, each with its own random generator
-Const WORLDGEN_STAGE_HEIGHT=1				;The island mask (named for the noise height it made up to version 1)
+Const WORLDGEN_STAGE_HEIGHT:Int32=1				;The island mask (named for the noise height it made up to version 1)
 
 ;Presets, the same numbers as the landscape option of the menus (in_opt(4)). Interim: they only move the coast now,
 ;and go away with the archipelago layout stage.
-Const WORLDGEN_PRESET_NORMAL=0
-Const WORLDGEN_PRESET_HILLY=1
-Const WORLDGEN_PRESET_MOUNTAINS=2
-Const WORLDGEN_PRESET_DESERT=3
-Const WORLDGEN_PRESET_SNOW=4
-Const WORLDGEN_PRESET_SWAMP=5
+Const WORLDGEN_PRESET_NORMAL:Int32=0
+Const WORLDGEN_PRESET_HILLY:Int32=1
+Const WORLDGEN_PRESET_MOUNTAINS:Int32=2
+Const WORLDGEN_PRESET_DESERT:Int32=3
+Const WORLDGEN_PRESET_SNOW:Int32=4
+Const WORLDGEN_PRESET_SWAMP:Int32=5
 
 Const WORLDGEN_SEA#=0.5						;Sea level as terrain height
 Const WORLDGEN_CELL_METRES#=Float(WORLD_SIZE)/10.0		;Size of one terrain cell in metres (10 units a metre)
 Const WORLDGEN_HEIGHT_METRES#=Float(WORLD_HEIGHT)/10.0	;Terrain height 0..1 in metres: heights below are given in metres over this
-Const WORLDGEN_RNG_ENGINE=1					;BB_RANDOM_PCG32 of <random.bb>
+Const WORLDGEN_RNG_ENGINE:Int32=1					;BB_RANDOM_PCG32 of <random.bb>
 
 Type TWorldGen
 	;Parameters
-	Field seed								;World seed, never 0
-	Field cells								;Terrain cells per side (a power of 2, 16 to 1024)
-	Field points							;Grid points per side (cells+1)
-	Field preset							;WORLDGEN_PRESET_*
+	Field seed:Int32								;World seed, never 0
+	Field cells:Int32								;Terrain cells per side (a power of 2, 16 to 1024)
+	Field points:Int32							;Grid points per side (cells+1)
+	Field preset:Int32							;WORLDGEN_PRESET_*
 	Field seaRatio#							;Island radius as a share of half the map
 
 	;Layers: Banks of points*points Floats, row by row (index z*points+x)
-	Field height							;Terrain height 0..1 (worldgen_terrain.bb)
-	Field water								;Surface of rivers, lakes and ponds 0..1, 0 where there is none (worldgen_terrain.bb)
-	Field lava								;Surface of the lava pools in active craters 0..1, 0 where there is none (worldgen_terrain.bb)
-	Field island							;Island mask 0..1 (0 open sea, 1 land)
-	Field biome								;Bank of points*points Bytes: WORLDGEN_BIOME_* (worldgen_biomes.bb)
+	Field height:Int32							;Terrain height 0..1 (worldgen_terrain.bb)
+	Field water:Int32								;Surface of rivers, lakes and ponds 0..1, 0 where there is none (worldgen_terrain.bb)
+	Field lava:Int32								;Surface of the lava pools in active craters 0..1, 0 where there is none (worldgen_terrain.bb)
+	Field island:Int32							;Island mask 0..1 (0 open sea, 1 land)
+	Field biome:Int32								;Bank of points*points Bytes: WORLDGEN_BIOME_* (worldgen_biomes.bb)
 
 	;Seeds of the noise fields of the island stage, drawn from its generator
-	Field seedWarpX
-	Field seedWarpZ
+	Field seedWarpX:Int32
+	Field seedWarpZ:Int32
 	Field centerX#							;Island centre, as a share of half the map (-..+)
 	Field centerZ#
 
@@ -66,7 +66,7 @@ End Type
 ;############################################ Setup
 
 ;Makes a generator for a world. seed 0 picks one from the clock.
-Function WorldGenCreate.TWorldGen(seed,cells,preset=WORLDGEN_PRESET_NORMAL)
+Function WorldGenCreate.TWorldGen(seed:Int32,cells:Int32,preset:Int32=WORLDGEN_PRESET_NORMAL)
 	Local wg.TWorldGen=New TWorldGen
 	If seed=0 Then seed=WorldGenNewSeed()
 	wg\seed=seed
@@ -75,7 +75,7 @@ Function WorldGenCreate.TWorldGen(seed,cells,preset=WORLDGEN_PRESET_NORMAL)
 	wg\preset=preset
 	wg\seaRatio#=0.74
 	If preset=WORLDGEN_PRESET_MOUNTAINS Or preset=WORLDGEN_PRESET_SWAMP Then wg\seaRatio#=0.78
-	Local bytes=wg\points*wg\points*4
+	Local bytes:Int32=wg\points*wg\points*4
 	wg\height=CreateBank(bytes)
 	wg\water=CreateBank(bytes)
 	wg\lava=CreateBank(bytes)
@@ -85,7 +85,7 @@ Function WorldGenCreate.TWorldGen(seed,cells,preset=WORLDGEN_PRESET_NORMAL)
 End Function
 
 ;Frees a generator and its layers
-Function WorldGenFree(wg.TWorldGen)
+Function WorldGenFree:Void(wg.TWorldGen)
 	If wg=Null Then Return
 	If wg\height<>0 Then FreeBank(wg\height)
 	If wg\water<>0 Then FreeBank(wg\water)
@@ -96,39 +96,39 @@ Function WorldGenFree(wg.TWorldGen)
 End Function
 
 ;A new world seed from the clock, never 0
-Function WorldGenNewSeed()
-	Local rng=CreateRandom(WORLDGEN_RNG_ENGINE,0)
-	Local seed=SampleRandom%(rng,1,2147483647)
+Function WorldGenNewSeed:Int32()
+	Local rng:Int32=CreateRandom(WORLDGEN_RNG_ENGINE,0)
+	Local seed:Int32=SampleRandom%(rng,1,2147483647)
 	FreeRandom(rng)
 	Return seed
 End Function
 
 ;Seed of the generator of one stage, never 0
-Function WorldGenStageSeed(seed,stage)
-	Local s=Int(WorldHash(stage,-stage,seed))
+Function WorldGenStageSeed:Int32(seed:Int32,stage:Int32)
+	Local s:Int32=Int(WorldHash(stage,-stage,seed))
 	If s=0 Then s=1
 	Return s
 End Function
 
 ;############################################ Layers
 
-Function WorldGenGet#(bank,points,x,z)
+Function WorldGenGet#(bank:Int32,points:Int32,x:Int32,z:Int32)
 	Return PeekFloat(bank,(z*points+x)*4)
 End Function
 
-Function WorldGenSet(bank,points,x,z,value#)
+Function WorldGenSet:Void(bank:Int32,points:Int32,x:Int32,z:Int32,value#)
 	PokeFloat(bank,(z*points+x)*4,value#)
 End Function
 
 ;A layer between its points (x, z in cells), bilinear; outside the map it takes the nearest edge point
-Function WorldGenSample#(bank,points,x#,z#)
+Function WorldGenSample#(bank:Int32,points:Int32,x#,z#)
 	Local cells#=Float(points-1)
 	If x#<0.0 Then x#=0.0
 	If z#<0.0 Then z#=0.0
 	If x#>cells# Then x#=cells#
 	If z#>cells# Then z#=cells#
-	Local xi=Int(Floor(x#))
-	Local zi=Int(Floor(z#))
+	Local xi:Int32=Int(Floor(x#))
+	Local zi:Int32=Int(Floor(z#))
 	If xi>points-2 Then xi=points-2
 	If zi>points-2 Then zi=points-2
 	Local fx#=x#-Float(xi)
@@ -141,10 +141,10 @@ Function WorldGenSample#(bank,points,x#,z#)
 End Function
 
 ;FNV-1a over every byte of a bank (a layer of Bytes)
-Function WorldGenBankHash:UInt(bank)
+Function WorldGenBankHash:UInt(bank:Int32)
 	Local h:UInt=2166136261u
-	Local size=BankSize(bank)
-	Local i
+	Local size:Int32=BankSize(bank)
+	Local i:Int32
 	For i=0 To size-1
 		h=(h Xor UInt(PeekByte(bank,i)))*16777619u
 	Next
@@ -152,10 +152,10 @@ Function WorldGenBankHash:UInt(bank)
 End Function
 
 ;FNV-1a over the bits of a layer, to check that a seed gives the same world
-Function WorldGenLayerHash:UInt(bank)
+Function WorldGenLayerHash:UInt(bank:Int32)
 	Local h:UInt=2166136261u
-	Local size=BankSize(bank)
-	Local i
+	Local size:Int32=BankSize(bank)
+	Local i:Int32
 	For i=0 To size-4 Step 4
 		h=(h Xor UInt(PeekInt(bank,i)))*16777619u
 	Next
@@ -165,19 +165,19 @@ End Function
 ;############################################ Noise
 
 ;Hash of a lattice point: integer only, the same on every system
-Function WorldHash:UInt(x,z,seed)
+Function WorldHash:UInt(x:Int32,z:Int32,seed:Int32)
 	Local h:UInt=UInt(seed)+UInt(x)*374761393u+UInt(z)*668265263u
 	h=(h Xor (h Shr 13))*1274126177u
 	Return h Xor (h Shr 16)
 End Function
 
 ;Value 0..1 of a lattice point
-Function WorldHashFloat#(x,z,seed)
+Function WorldHashFloat#(x:Int32,z:Int32,seed:Int32)
 	Return Float(WorldHash(x,z,seed) Shr 8)/16777216.0
 End Function
 
 ;Dot product of the gradient of a lattice point with the offset to it: one of 8 directions
-Function WorldGrad#(xi,zi,seed,dx#,dz#)
+Function WorldGrad#(xi:Int32,zi:Int32,seed:Int32,dx#,dz#)
 	Select WorldHash(xi,zi,seed) And 7
 		Case 0 Return dx#
 		Case 1 Return -dx#
@@ -191,11 +191,11 @@ Function WorldGrad#(xi,zi,seed,dx#,dz#)
 End Function
 
 ;Gradient noise, 0..1 around 0.5, one unit between lattice points
-Function WorldNoise#(x#,z#,seed)
+Function WorldNoise#(x#,z#,seed:Int32)
 	Local fx#=Floor(x#)
 	Local fz#=Floor(z#)
-	Local xi=Int(fx#)
-	Local zi=Int(fz#)
+	Local xi:Int32=Int(fx#)
+	Local zi:Int32=Int(fz#)
 	Local dx#=x#-fx#
 	Local dz#=z#-fz#
 	;Quintic fade
@@ -216,11 +216,11 @@ Function WorldNoise#(x#,z#,seed)
 End Function
 
 ;Fractal noise: octaves of WorldNoise, each twice the frequency and gain times the strength of the one before. 0..1
-Function WorldFbm#(x#,z#,seed,octaves,gain#=0.5)
+Function WorldFbm#(x#,z#,seed:Int32,octaves:Int32,gain#=0.5)
 	Local sum#=0.0
 	Local amp#=1.0
 	Local norm#=0.0
-	Local o
+	Local o:Int32
 	For o=0 To octaves-1
 		sum#=sum#+WorldNoise(x#,z#,seed+o*1013)*amp#
 		norm#=norm#+amp#
@@ -233,13 +233,13 @@ Function WorldFbm#(x#,z#,seed,octaves,gain#=0.5)
 End Function
 
 ;Ridged noise: sharp crests where the noise crosses its middle, each octave weighted by the one before. 0..1
-Function WorldRidged#(x#,z#,seed,octaves,gain#=0.5)
+Function WorldRidged#(x#,z#,seed:Int32,octaves:Int32,gain#=0.5)
 	Local sum#=0.0
 	Local amp#=1.0
 	Local norm#=0.0
 	Local weight#=1.0
 	Local r#
-	Local o
+	Local o:Int32
 	For o=0 To octaves-1
 		r#=1.0-Abs(WorldNoise(x#,z#,seed+o*2029)*2.0-1.0)
 		r#=r#*r#*weight#
@@ -265,14 +265,14 @@ End Function
 
 ;Fills the island layer: where the land is. The polygon graph takes land and sea from it (worldgen_shape.bb); the
 ;heights come from the graph (worldgen_terrain.bb).
-Function WorldGenIsland(wg.TWorldGen)
+Function WorldGenIsland:Void(wg.TWorldGen)
 	Local start:ULong=Microseconds()
-	Local rng=CreateRandom(WORLDGEN_RNG_ENGINE,WorldGenStageSeed(wg\seed,WORLDGEN_STAGE_HEIGHT))
+	Local rng:Int32=CreateRandom(WORLDGEN_RNG_ENGINE,WorldGenStageSeed(wg\seed,WORLDGEN_STAGE_HEIGHT))
 	;Always drawn in this order: the five seeds the noise height of version 1 drew are skipped, so that a seed keeps
 	;the island it had
 	wg\seedWarpX=SampleRandom%(rng,1,2147483647)
 	wg\seedWarpZ=SampleRandom%(rng,1,2147483647)
-	Local skip
+	Local skip:Int32
 	For skip=1 To 5
 		SampleRandom%(rng,1,2147483647)
 	Next
@@ -280,11 +280,11 @@ Function WorldGenIsland(wg.TWorldGen)
 	wg\centerZ#=SampleRandom#(rng,-0.08,0.08)
 	FreeRandom(rng)
 
-	Local points=wg\points
+	Local points:Int32=wg\points
 	Local cells#=Float(wg\cells)
 	Local half#=cells#*0.5
 	Local fWarp#=1.0/(cells#*0.3)
-	Local x,z
+	Local x:Int32,z:Int32
 	Local u#,v#,wu#,wv#,r#,edge#,island#
 	For z=0 To points-1
 		For x=0 To points-1
@@ -307,10 +307,10 @@ End Function
 
 ;Thermal erosion: where ground is steeper than the talus height difference to a neighbour, a share of the difference
 ;slides down. The moves of a pass are summed first and applied after it, so the result does not depend on the order.
-Function WorldGenThermalErosion(wg.TWorldGen,passes,talus#,rate#)
-	Local points=wg\points
-	Local delta=CreateBank(points*points*4)
-	Local pass,x,z
+Function WorldGenThermalErosion:Void(wg.TWorldGen,passes:Int32,talus#,rate#)
+	Local points:Int32=wg\points
+	Local delta:Int32=CreateBank(points*points*4)
+	Local pass:Int32,x:Int32,z:Int32
 	Local h#,d#,move#
 	For pass=1 To passes
 		For z=0 To points-1
@@ -345,8 +345,8 @@ Function WorldGenThermalErosion(wg.TWorldGen,passes,talus#,rate#)
 	FreeBank(delta)
 End Function
 
-Function WorldGenAdd(bank,points,x,z,value#)
-	Local offset=(z*points+x)*4
+Function WorldGenAdd:Void(bank:Int32,points:Int32,x:Int32,z:Int32,value#)
+	Local offset:Int32=(z*points+x)*4
 	PokeFloat(bank,offset,PeekFloat(bank,offset)+value#)
 End Function
 
@@ -363,9 +363,9 @@ End Function
 ;############################################ Output
 
 ;Writes the height layer into a terrain field (terrain_field.bb) of the same size
-Function WorldGenApplyTerrain(wg.TWorldGen,f.TTerrainField)
-	Local points=wg\points
-	Local x,z
+Function WorldGenApplyTerrain:Void(wg.TWorldGen,f.TTerrainField)
+	Local points:Int32=wg\points
+	Local x:Int32,z:Int32
 	For z=0 To points-1
 		For x=0 To points-1
 			TerrainFieldSet(f,x,z,WorldGenGet(wg\height,points,x,z))
@@ -374,10 +374,10 @@ Function WorldGenApplyTerrain(wg.TWorldGen,f.TTerrainField)
 End Function
 
 ;Writes a layer as a greyscale BMP, lo..hi mapped to black..white. North (+z) is up.
-Function WorldGenDumpGray(wg.TWorldGen,bank,path$,lo#,hi#)
-	Local points=wg\points
-	Local pixels=CreateBank(points*points*3)
-	Local x,z,g,o
+Function WorldGenDumpGray:Int32(wg.TWorldGen,bank:Int32,path$,lo#,hi#)
+	Local points:Int32=wg\points
+	Local pixels:Int32=CreateBank(points*points*3)
+	Local x:Int32,z:Int32,g:Int32,o:Int32
 	Local value#
 	For z=0 To points-1
 		For x=0 To points-1
@@ -391,16 +391,16 @@ Function WorldGenDumpGray(wg.TWorldGen,bank,path$,lo#,hi#)
 			PokeByte(pixels,o+2,g)
 		Next
 	Next
-	Local ok=WorldGenWriteBMP(path$,points,points,pixels)
+	Local ok:Int32=WorldGenWriteBMP(path$,points,points,pixels)
 	FreeBank(pixels)
 	Return ok
 End Function
 
 ;Writes width*height BGR pixels (bottom row first) as a 24 bit BMP. Plain file output, so that it works in a
 ;headless process without any graphics.
-Function WorldGenWriteBMP(path$,width,height,pixels)
-	Local rowBytes=(width*3+3) And (~3)
-	Local file=WriteFile(path$)
+Function WorldGenWriteBMP:Int32(path$,width:Int32,height:Int32,pixels:Int32)
+	Local rowBytes:Int32=(width*3+3) And (~3)
+	Local file:Int32=WriteFile(path$)
 	If file=0 Then Return 0
 	;File header
 	WriteByte(file,66):WriteByte(file,77)
@@ -420,7 +420,7 @@ Function WorldGenWriteBMP(path$,width,height,pixels)
 	WriteInt(file,0)
 	WriteInt(file,0)
 	;Rows
-	Local y,pad
+	Local y:Int32,pad:Int32
 	For y=0 To height-1
 		WriteBytes(pixels,file,y*width*3,width*3)
 		For pad=1 To rowBytes-width*3

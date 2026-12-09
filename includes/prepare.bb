@@ -5,7 +5,7 @@
 ;############################################ Prepare
 
 ;Cache Viewrange
-Function PrepareCacheViewRanges()
+Function PrepareCacheViewRanges:Void()
 	Local i:Int32
 	Local maxObjects#=0,maxUnits#=0,maxItems#=0
 	For i=0 To cObjectCount

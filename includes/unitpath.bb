@@ -5,7 +5,7 @@
 ;############################################ UNIT PATH
 
 ;Setup new Unit Path Controller
-Function UpSetup(unit)
+Function UpSetup:Void(unit:Int32)
 	Local tUp.TUp
 	;Delete old nodes/controller
 	For tUp.TUp=Each TUp
@@ -22,7 +22,7 @@ End Function
 
 
 ;Add Node
-Function UpAddnode(unit,info)
+Function UpAddnode:Void(unit:Int32,info:Int32)
 	Local c:Int32, tUp.TUp
 	;Count existing nodes
 	c=0
@@ -48,7 +48,7 @@ End Function
 
 
 ;Free Unitpath
-Function UpFree(unit)
+Function UpFree:Void(unit:Int32)
 	Local tUp.TUp
 	For tUp.TUp=Each TUp
 		If tUp\unit=unit Then
@@ -59,7 +59,7 @@ End Function
 
 
 ;Unit has a Unitpath?
-Function UpControlled(unit)
+Function UpControlled:Int32(unit:Int32)
 	Local tUp.TUp
 	For tUp.TUp=Each TUp
 		If tUp\unit=unit Then
@@ -73,7 +73,7 @@ End Function
 
 
 ;Unit Path Update
-Function UpUpdate()
+Function UpUpdate:Void()
 	Local tRoot.TUp, found:Int32, tn.TUp, predist:Float32, speed:Float32, angle:Float32, postdist:Float32
 	Local eventname:String, c:Int32, tEnd.TUp, delid:Int32, tDel.TUp
 	If gUnpaused=1 Then

@@ -16,8 +16,8 @@
 ;
 ;Deterministic like the graph: noise is hashed from positions and the stage seed, searches use TWorldHeap.
 
-Const WORLDGEN_STAGE_SHAPE=3				;Stage seed of the shape
-Const WORLDGEN_SHAPE_MAX_FAULTS=2
+Const WORLDGEN_STAGE_SHAPE:Int32=3				;Stage seed of the shape
+Const WORLDGEN_SHAPE_MAX_FAULTS:Int32=2
 Const WORLDGEN_SHAPE_COAST#=1.28/WORLDGEN_HEIGHT_METRES#	;Height of the coast line above the sea (a beach)
 Const WORLDGEN_SHAPE_LOWLAND#=110.0/WORLDGEN_HEIGHT_METRES#	;Rise from the coast to the middle of the island
 Const WORLDGEN_SHAPE_RANGE#=700.0/WORLDGEN_HEIGHT_METRES#	;Height of a mountain range above the land around it (at full strength)
@@ -25,28 +25,28 @@ Const WORLDGEN_SHAPE_RANGE_WIDTH#=3.2		;Half the width of a range, in graph spac
 Const WORLDGEN_SHAPE_COAST_SLOPE#=0.7		;Most the land rises per metre away from the coast, on average (about 35 degrees)
 Const WORLDGEN_SHAPE_SEA_DEPTH#=38.4/WORLDGEN_HEIGHT_METRES#	;Depth of the open sea below sea level
 
-Const WORLDGEN_CORNER_SEA=0					;All polygons around the corner are sea (or the map edge)
-Const WORLDGEN_CORNER_COAST=1				;Land and sea polygons meet here
-Const WORLDGEN_CORNER_LAND=2
+Const WORLDGEN_CORNER_SEA:Int32=0					;All polygons around the corner are sea (or the map edge)
+Const WORLDGEN_CORNER_COAST:Int32=1				;Land and sea polygons meet here
+Const WORLDGEN_CORNER_LAND:Int32=2
 
 Type TWorldShape
-	Field seed
-	Field siteCount,cornerCount
+	Field seed:Int32
+	Field siteCount:Int32,cornerCount:Int32
 
-	Field siteLand							;Bank of Bytes: 1 land, 0 sea
-	Field siteHeight						;Bank of Floats: mean of its corners
-	Field cornerKind						;Bank of Bytes: WORLDGEN_CORNER_*
-	Field cornerCoast						;Bank of Floats: distance to the coast in cells, below 0 at sea
-	Field cornerFault						;Bank of Floats: distance to the nearest fault line in cells (-1: no faults)
-	Field cornerHeight						;Bank of Floats: terrain height 0..1, sea level WORLDGEN_SEA
+	Field siteLand:Int32							;Bank of Bytes: 1 land, 0 sea
+	Field siteHeight:Int32						;Bank of Floats: mean of its corners
+	Field cornerKind:Int32						;Bank of Bytes: WORLDGEN_CORNER_*
+	Field cornerCoast:Int32						;Bank of Floats: distance to the coast in cells, below 0 at sea
+	Field cornerFault:Int32						;Bank of Floats: distance to the nearest fault line in cells (-1: no faults)
+	Field cornerHeight:Int32						;Bank of Floats: terrain height 0..1, sea level WORLDGEN_SEA
 
-	Field faults							;Fault lines
-	Field faultEdges						;Bank of Ints: the edges of all fault lines, one after the other
-	Field faultEdgeCount
-	Field faultStart[WORLDGEN_SHAPE_MAX_FAULTS]	;First of each line's edges in faultEdges
-	Field faultLength[WORLDGEN_SHAPE_MAX_FAULTS]	;Edges in each line
+	Field faults:Int32							;Fault lines
+	Field faultEdges:Int32						;Bank of Ints: the edges of all fault lines, one after the other
+	Field faultEdgeCount:Int32
+	Field faultStart:Int32[WORLDGEN_SHAPE_MAX_FAULTS]	;First of each line's edges in faultEdges
+	Field faultLength:Int32[WORLDGEN_SHAPE_MAX_FAULTS]	;Edges in each line
 
-	Field landSites,maxCoast#
+	Field landSites:Int32,maxCoast#
 	Field centreX#,centreZ#,radius#			;Middle of the land and the radius of a disc of its area, in cells
 	Field genMicros:ULong
 End Type
@@ -56,8 +56,8 @@ End Type
 Function WorldShapeBuild.TWorldShape(g.TWorldGraph,wg.TWorldGen)
 	Local start:ULong=Microseconds()
 	Local sh.TWorldShape=New TWorldShape
-	Local ns=g\siteCount
-	Local nc=g\cornerCount
+	Local ns:Int32=g\siteCount
+	Local nc:Int32=g\cornerCount
 	sh\seed=WorldGenStageSeed(wg\seed,WORLDGEN_STAGE_SHAPE)
 	sh\siteCount=ns
 	sh\cornerCount=nc
@@ -78,7 +78,7 @@ Function WorldShapeBuild.TWorldShape(g.TWorldGraph,wg.TWorldGen)
 	Return sh
 End Function
 
-Function WorldShapeFree(sh.TWorldShape)
+Function WorldShapeFree:Void(sh.TWorldShape)
 	If sh=Null Then Return
 	FreeBank(sh\siteLand):FreeBank(sh\siteHeight)
 	FreeBank(sh\cornerKind):FreeBank(sh\cornerCoast):FreeBank(sh\cornerFault):FreeBank(sh\cornerHeight)
@@ -88,31 +88,31 @@ End Function
 
 ;############################################ Access
 
-Function WorldShapeSiteLand(sh.TWorldShape,s)
+Function WorldShapeSiteLand:Int32(sh.TWorldShape,s:Int32)
 	Return PeekByte(sh\siteLand,s)
 End Function
 
-Function WorldShapeSiteHeight#(sh.TWorldShape,s)
+Function WorldShapeSiteHeight#(sh.TWorldShape,s:Int32)
 	Return PeekFloat(sh\siteHeight,s*4)
 End Function
 
-Function WorldShapeCornerKind(sh.TWorldShape,c)
+Function WorldShapeCornerKind:Int32(sh.TWorldShape,c:Int32)
 	Return PeekByte(sh\cornerKind,c)
 End Function
 
-Function WorldShapeCornerCoast#(sh.TWorldShape,c)
+Function WorldShapeCornerCoast#(sh.TWorldShape,c:Int32)
 	Return PeekFloat(sh\cornerCoast,c*4)
 End Function
 
-Function WorldShapeCornerHeight#(sh.TWorldShape,c)
+Function WorldShapeCornerHeight#(sh.TWorldShape,c:Int32)
 	Return PeekFloat(sh\cornerHeight,c*4)
 End Function
 
 ;############################################ Steps
 
 ;Land where the island mask at the site is over a half; polygons at the map edge are always sea
-Function WorldShapeLand(sh.TWorldShape,g.TWorldGraph,wg.TWorldGen)
-	Local s,c,k,lab,land,sea
+Function WorldShapeLand:Void(sh.TWorldShape,g.TWorldGraph,wg.TWorldGen)
+	Local s:Int32,c:Int32,k:Int32,lab:Int32,land:Int32,sea:Int32
 	sh\landSites=0
 	For s=0 To sh\siteCount-1
 		If PeekByte(g\siteBorder,s)=0 Then
@@ -145,8 +145,8 @@ Function WorldShapeLand(sh.TWorldShape,g.TWorldGraph,wg.TWorldGen)
 End Function
 
 ;Distance to the coast along edges, from the coast corners: above 0 on land, below 0 at sea
-Function WorldShapeCoast(sh.TWorldShape,g.TWorldGraph)
-	Local c
+Function WorldShapeCoast:Void(sh.TWorldShape,g.TWorldGraph)
+	Local c:Int32
 	Local d#
 	For c=0 To sh\cornerCount-1
 		If PeekByte(sh\cornerKind,c)=WORLDGEN_CORNER_COAST Then
@@ -171,16 +171,16 @@ Function WorldShapeCoast(sh.TWorldShape,g.TWorldGraph)
 End Function
 
 ;Picks the fault lines and records their edges, then the distance of every corner to the nearest one
-Function WorldShapeFaults(sh.TWorldShape,g.TWorldGraph)
-	Local nc=sh\cornerCount
-	Local want=0
+Function WorldShapeFaults:Void(sh.TWorldShape,g.TWorldGraph)
+	Local nc:Int32=sh\cornerCount
+	Local want:Int32=0
 	If sh\landSites>=8 Then want=1
 	If sh\landSites>=40 Then want=1+Int(WorldHash(sh\landSites,7,sh\seed) And 1)
 	If sh\landSites>=100 Then want=2
 
 	;Corners a fault may use: on land, at least a third of a spacing from the coast
-	Local allowed=CreateBank(nc)
-	Local c,k,n,e,f
+	Local allowed:Int32=CreateBank(nc)
+	Local c:Int32,k:Int32,n:Int32,e:Int32,f:Int32
 	Local minCoast#=Float(g\spacing)/3.0
 	For c=0 To nc-1
 		If PeekFloat(sh\cornerCoast,c*4)>=minCoast# Then
@@ -207,7 +207,7 @@ Function WorldShapeFaults(sh.TWorldShape,g.TWorldGraph)
 
 	;Edge costs: length times 0.6..1.4 from noise, so the shortest path bends, and up to 3 times that near the
 	;middle of the island, so that the path goes around it
-	Local cost=CreateBank(g\edgeCount*4)
+	Local cost:Int32=CreateBank(g\edgeCount*4)
 	Local mx#,mz#,centre#
 	For e=0 To g\edgeCount-1
 		mx#=(PeekFloat(g\cornerX,PeekInt(g\edgeCornerA,e*4)*4)+PeekFloat(g\cornerX,PeekInt(g\edgeCornerB,e*4)*4))*0.5
@@ -217,10 +217,10 @@ Function WorldShapeFaults(sh.TWorldShape,g.TWorldGraph)
 		PokeFloat(cost,e*4,(0.6+0.8*WorldFbm(mx#/Float(g\spacing*2),mz#/Float(g\spacing*2),sh\seed+11,2))*(1.0+2.0*centre#))
 	Next
 
-	Local dist=CreateBank(nc*4)
-	Local via=CreateBank(nc*4)
+	Local dist:Int32=CreateBank(nc*4)
+	Local via:Int32=CreateBank(nc*4)
 	Local angle#,firstAngle#,dirX#,dirZ#
-	Local a,b
+	Local a:Int32,b:Int32
 	For f=0 To want-1
 		If f=0 Then
 			angle#=WorldHashFloat(f,1,sh\seed)*180.0
@@ -274,8 +274,8 @@ End Function
 
 ;One end of a fault: the allowed corner furthest along dir from a line beside the middle of the island, shifted to
 ;one side by 30..55% of the island's radius (both ends of a line use the same shift)
-Function WorldShapeFaultEnd(sh.TWorldShape,g.TWorldGraph,allowed,dirX#,dirZ#,salt)
-	Local c,best=-1
+Function WorldShapeFaultEnd:Int32(sh.TWorldShape,g.TWorldGraph,allowed:Int32,dirX#,dirZ#,salt:Int32)
+	Local c:Int32,best:Int32=-1
 	Local offset#=(0.3+0.25*WorldHashFloat(salt/2,2,sh\seed))*sh\radius#
 	If (WorldHash(salt/2,3,sh\seed) And 1)=1 Then offset#=-offset#
 	;dir is flipped for the other end, so the side follows it to stay the same
@@ -298,8 +298,8 @@ Function WorldShapeFaultEnd(sh.TWorldShape,g.TWorldGraph,allowed,dirX#,dirZ#,sal
 End Function
 
 ;Corner heights from the distances to the coast and to the fault lines
-Function WorldShapeHeights(sh.TWorldShape,g.TWorldGraph)
-	Local c,s,k,n
+Function WorldShapeHeights:Void(sh.TWorldShape,g.TWorldGraph)
+	Local c:Int32,s:Int32,k:Int32,n:Int32
 	Local coast#,fault#,h#,t#,width#,peak#,x#,z#,sum#
 	width#=WORLDGEN_SHAPE_RANGE_WIDTH#*Float(g\spacing)
 	For c=0 To sh\cornerCount-1
@@ -338,8 +338,8 @@ Function WorldShapeCoastCap#(coast#)
 End Function
 
 ;Site heights as the mean of their corners (again after a later stage changed corner heights)
-Function WorldShapeSiteHeights(sh.TWorldShape,g.TWorldGraph)
-	Local s,k,n
+Function WorldShapeSiteHeights:Void(sh.TWorldShape,g.TWorldGraph)
+	Local s:Int32,k:Int32,n:Int32
 	Local sum#
 	For s=0 To sh\siteCount-1
 		n=WorldGraphSiteSides(g,s)
@@ -356,7 +356,7 @@ End Function
 ;FNV-1a over the land, the corner heights and the fault edges
 Function WorldShapeHash:UInt(sh.TWorldShape)
 	Local h:UInt=2166136261u
-	Local i
+	Local i:Int32
 	For i=0 To sh\siteCount-1
 		h=(h Xor UInt(PeekByte(sh\siteLand,i)))*16777619u
 	Next
@@ -373,10 +373,10 @@ End Function
 
 ;A picture of the whole map at scale pixels per cell (BGR, for WorldGenWriteBMP), each polygon coloured by its height:
 ;sea blue by depth, land green to brown to white
-Function WorldShapeDumpBase(sh.TWorldShape,g.TWorldGraph,scale)
-	Local size=g\cells*scale
-	Local pixels=CreateBank(size*size*3)
-	Local px,pz,s,o,r,gr,b
+Function WorldShapeDumpBase:Int32(sh.TWorldShape,g.TWorldGraph,scale:Int32)
+	Local size:Int32=g\cells*scale
+	Local pixels:Int32=CreateBank(size*size*3)
+	Local px:Int32,pz:Int32,s:Int32,o:Int32,r:Int32,gr:Int32,b:Int32
 	Local h#,t#
 	For pz=0 To size-1
 		For px=0 To size-1
@@ -404,9 +404,9 @@ Function WorldShapeDumpBase(sh.TWorldShape,g.TWorldGraph,scale)
 End Function
 
 ;Draws the fault lines dark red
-Function WorldShapeDumpFaults(sh.TWorldShape,g.TWorldGraph,pixels,scale)
-	Local depth=WorldGraphDumpDepth(g,scale)
-	Local k
+Function WorldShapeDumpFaults:Void(sh.TWorldShape,g.TWorldGraph,pixels:Int32,scale:Int32)
+	Local depth:Int32=WorldGraphDumpDepth(g,scale)
+	Local k:Int32
 	For k=0 To sh\faultEdgeCount-1
 		WorldGraphDumpEdge(g,pixels,scale,PeekInt(sh\faultEdges,k*4),depth,2,140,30,30)
 	Next

@@ -6,7 +6,7 @@
 
 
 ;### Set unit
-Function SetUnit(id=-1,typ,x#,z#)
+Function SetUnit:Int32(id:Int32=-1,typ:Int32,x#,z#)
 	Local tUnit.TUnit, vh:Int32
 	tcUnit.TUnit=Null
 
@@ -28,7 +28,7 @@ Function SetUnit(id=-1,typ,x#,z#)
 	tUnit\typ=typ
 	
 	;Create Collision Pivot (Type:h, Local:ch)
-	Local ch
+	Local ch:Int32
 	If setDebug Then
 		ch=CreateSphere(8,sceneRoot)
 		tUnit\hPivot=0
@@ -47,7 +47,7 @@ Function SetUnit(id=-1,typ,x#,z#)
 	tUnit\h=ch
 	
 	;Create Model (Type:mh, Local:h)
-	Local h=CopyEntity(dUnitModelh(typ),sceneRoot)
+	Local h:Int32=CopyEntity(dUnitModelh(typ),sceneRoot)
 	PositionEntity h,x#,y#,z#
 	tUnit\mh=h
 	
@@ -124,7 +124,7 @@ End Function
 
 
 ;### Get Unit ID by Handle
-Function GetUnit(searchhandle,bycollisionpivot=0)
+Function GetUnit:Int32(searchhandle:Int32,bycollisionpivot:Int32=0)
 	Local tUnit.TUnit
 	;by Model Handle
 	If bycollisionpivot=0 Then
@@ -151,7 +151,7 @@ End Function
 
 
 ;### Get Unit Collision Pivot Handle
-Function GetUnitcp(searchhandle)
+Function GetUnitcp:Int32(searchhandle:Int32)
 	Local tUnit.TUnit
 	For tUnit.TUnit=Each TUnit
 		If tUnit\h=searchhandle Then
@@ -164,7 +164,7 @@ End Function
 
 
 ;### Set Unit Container
-Function ConUnit(id)
+Function ConUnit:Int32(id:Int32)
 	Local tUnit.TUnit
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id=id Then tcUnit.TUnit=tUnit:Return 1
@@ -174,7 +174,7 @@ End Function
 
 
 ;### Draw Unit
-Function DrawUnit()
+Function DrawUnit:Void()
 	Local tUnit.TUnit, found:Int32, tFrap.TFrap
 	tUnit.TUnit=tcUnit
 	If EntityInView(tUnit\h,cam) Then
@@ -214,7 +214,7 @@ Function DrawUnit()
 End Function
 
 ;### Draw Units Debug
-Function DrawUnitsDebug()
+Function DrawUnitsDebug:Void()
 	Local tUnit.TUnit, x:Int32, y:Int32
 	For tUnit.TUnit=Each TUnit
 		If EntityInView(tUnit\h,cam) Then
@@ -233,7 +233,7 @@ Function DrawUnitsDebug()
 End Function
 
 ;### Use Unit
-Function UseUnit(id)
+Function UseUnit:Int32(id:Int32)
 	Local tUnit.TUnit
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id=id Then
@@ -264,7 +264,7 @@ End Function
 
 
 ;### Free unit
-Function FreeUnit(id,update=1,childs=1)
+Function FreeUnit:Int32(id:Int32,update:Int32=1,childs:Int32=1)
 	Local tUnit.TUnit
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id=id Then
@@ -294,9 +294,9 @@ End Function
 
 
 ;### Determine Serial Peak
-Function SerialpeakUnit()
+Function SerialpeakUnit:Void()
 	Local tUnit.TUnit
-	Local peak=99
+	Local peak:Int32=99
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id>peak Then peak=tUnit\id
 	Next
@@ -305,7 +305,7 @@ End Function
 
 
 ;### Hurt Unit
-Function HurtUnit(damage#,kill=0,pickcords=0)
+Function HurtUnit:Int32(damage#,kill:Int32=0,pickcords:Int32=0)
 	;Decrase Health
 	If GetState(STATE_INVULNERABILITY,CLASS_UNIT,tcUnit\id)=0 Then
 		tcUnit\health#=tcUnit\health#-damage#
@@ -340,7 +340,7 @@ Function HurtUnit(damage#,kill=0,pickcords=0)
 		If tcUnit\healthMax#>0 Then
 			If tcUnit\health#>0 Then
 				;Action
-				Local action=0
+				Local action:Int32=0
 				;0 - none
 				;1 - attack
 				;2 - flee
@@ -383,7 +383,7 @@ End Function
 
 
 ;### Change Health
-Function HealthUnit(change#)
+Function HealthUnit:Void(change#)
 	tcUnit\health#=tcUnit\health#+change#
 	If tcUnit\health#>tcUnit\healthMax# Then tcUnit\health#=tcUnit\healthMax#
 	;Kill?
@@ -394,7 +394,7 @@ End Function
 
 
 ;### Kill Unit
-Function KillUnit()
+Function KillUnit:Void()
 	Local tKill.TUnit, tState.TState
 	;Health 0
 	tKill.TUnit=tcUnit
@@ -414,7 +414,7 @@ Function KillUnit()
 		;Temp Stuff (Tpkill for Parser)
 		tmpKillclass=CLASS_UNIT
 		tmpKillid=tKill\id
-		Local tmpKillpivot=CreatePivot()
+		Local tmpKillpivot:Int32=CreatePivot()
 		If tKill\h<>0 Then
 			PositionEntity tmpKillpivot,EntityX(tKill\h),EntityY(tKill\h),EntityZ(tKill\h)
 			RotateEntity tmpKillpivot,EntityPitch(tKill\h),EntityYaw(tKill\h),EntityRoll(tKill\h)
@@ -462,7 +462,7 @@ End Function
 	
 
 ;### Check Values
-Function UnitValues()
+Function UnitValues:Void()
 	;Max Health
 	If tcUnit\healthMax#<0 Then tcUnit\healthMax#=0.
 	;Health
@@ -481,7 +481,7 @@ End Function
 
 
 ;### Spawn Items at Unit
-Function SpawnUnitItems(unitID,unittyp)
+Function SpawnUnitItems:Void(unitID:Int32,unittyp:Int32)
 	Local tFind.TFind, id:Int32
 	;Spawn
 	For tFind.TFind=Each TFind
@@ -498,7 +498,7 @@ End Function
 
 
 ;### Animate
-Function AniUnit(mode,speed#,seq,transition#=1.,override=0)
+Function AniUnit:Void(mode:Int32,speed#,seq:Int32,transition#=1.,override:Int32=0)
 	If tcUnit\ani<>seq Or override=1 Then
 		tcUnit\ani=seq
 		tcUnit\aniMode=mode
@@ -509,7 +509,7 @@ End Function
 
 
 ;### Position Unit
-Function PosUnit(unit.TUnit,x#,y#,z#)
+Function PosUnit:Void(unit.TUnit,x#,y#,z#)
 	HideEntity unit\h
 	PositionEntity unit\h,x#,y#,z#								
 	ShowEntity unit\h
@@ -522,26 +522,26 @@ End Function
 
 
 ;### Frap Routine
-Function FrapUnit()
+Function FrapUnit:Void()
 	Local tUnit.TUnit, mhp:Int32, tFrap.TFrap
 	tUnit.TUnit=tcUnit
 	
 	;Setup
-	Local h=tUnit\h
+	Local h:Int32=tUnit\h
 	Local size#=20.
-	Local piv=CreatePivot()
+	Local piv:Int32=CreatePivot()
 	Local rx#=EntityX(h)
 	Local ry#=EntityY(h)
 	Local rz#=EntityZ(h)
 	CameraProject(cam,rx#,ry#,rz#)
-	Local rx2D=UIProjectedX()
-	Local ry2D=UIProjectedY()
-	Local px
-	Local py
+	Local rx2D:Int32=UIProjectedX()
+	Local ry2D:Int32=UIProjectedY()
+	Local px:Int32
+	Local py:Int32
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
 	
 	Local s#=0.25
-	Local shift=KeyDown(42)+KeyDown(54)
+	Local shift:Int32=KeyDown(42)+KeyDown(54)
 	
 	If EntityInView(tUnit\h,cam) Then
 		
@@ -776,7 +776,7 @@ End Function
 
 
 ;(Un)Freeze
-Function FreezeUnit(unit.TUnit,mode=1)
+Function FreezeUnit:Void(unit.TUnit,mode:Int32=1)
 	If mode=1 Then
 		unit\freeze=1
 		unit\ani=0
@@ -816,7 +816,7 @@ End Function
 
 
 ;Loadani
-Function UnitLoadani(typ,f1,f2)
+Function UnitLoadani:Int32(typ:Int32,f1:Int32,f2:Int32)
 	Local tSani.TSani
 	;Exists?
 	For tSani.TSani=Each TSani
@@ -848,7 +848,7 @@ Function UnitLoadani(typ,f1,f2)
 End Function
 
 ;Scriptani
-Function UnitScriptani(id,f1,f2,speed#,mode=3)
+Function UnitScriptani:Int32(id:Int32,f1:Int32,f2:Int32,speed#,mode:Int32=3)
 	Local tUnit.TUnit, tSani.TSani
 	ConAdd("animate unit "+id+" "+f1+" - "+f2+" speed "+speed#+" mode "+mode)
 	For tUnit.TUnit=Each TUnit
@@ -896,13 +896,13 @@ End Function
 
 
 ;Check Attack Line
-Function Checkattackline(target.TPlayer)
+Function Checkattackline:Int32(target.TPlayer)
 	Local v:Int32
 	If dUnitEyes(tcUnit\typ)=0 Then
 		Return 1
 	Else
 		If Handle(target\unit)<>0 Then
-			Local p1=CreateCube()
+			Local p1:Int32=CreateCube()
 			PositionEntity p1,EntityX(tcUnit\h),EntityY(tcUnit\h)-dUnitEyes(tcUnit\typ),EntityZ(tcUnit\h)
 			EntityPickMode p1,2,1
 			EntityPickMode tcUnit\mh,0

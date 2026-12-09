@@ -6,7 +6,7 @@
 
 
 ;### Set item
-Function SetItem(id=-1,typ,x#=0,y#=0,z#=0,count=1,silent=0)
+Function SetItem:Int32(id:Int32=-1,typ:Int32,x#=0,y#=0,z#=0,count:Int32=1,silent:Int32=0)
 	Local tItem.TItem
 	tcItem.TItem=Null
 
@@ -31,7 +31,7 @@ Function SetItem(id=-1,typ,x#=0,y#=0,z#=0,count=1,silent=0)
 	tItem.TItem=New TItem
 	tItem\id=id
 	tItem\typ=typ
-	Local h
+	Local h:Int32
 	If dItemModelh(typ)<>0 Then
 		h=CopyEntity(dItemModelh(typ),sceneRoot)
 	Else
@@ -96,7 +96,7 @@ End Function
 
 ;### Store Item
 ;stores (sets the parent of) an item
-Function StoreItem(id,parentClass,parentID,parentMode=PM_IN,x#=0,y#=0,z#=0)
+Function StoreItem:Int32(id:Int32,parentClass:Int32,parentID:Int32,parentMode:Int32=PM_IN,x#=0,y#=0,z#=0)
 	Local tItem.TItem, storemode:Int32, storecount:Int32, free:Int32, needed:Int32, i:Int32, createnew:Int32
 	Local tExists.TItem
 	For tItem.TItem=Each TItem
@@ -165,7 +165,7 @@ Function StoreItem(id,parentClass,parentID,parentMode=PM_IN,x#=0,y#=0,z#=0)
 									;Full Storage - Delete
 									If storemode=1 Then
 										;Delete old Item
-										Local oldcount=tItem\count
+										Local oldcount:Int32=tItem\count
 										FreeItem(id)
 										;Add Amount of old Item to the existing Item
 										tExists\count=tExists\count+oldcount
@@ -247,14 +247,14 @@ End Function
 ;unstores an specified amount of an stored (item with parent) item
 ;and splits the item to 2 items if the amount is lower than the
 ;total amount of the item
-Function UnstoreItem(id,count=1,atparent=0,x#=0,y#=0,z#=0)
+Function UnstoreItem:Int32(id:Int32,count:Int32=1,atparent:Int32=0,x#=0,y#=0,z#=0)
 	Local tItem.TItem
 	For tItem.TItem=Each TItem
 		If tItem\id=id Then
 		
 			;Get Parent Position
 			If atparent Then
-				Local parenth=ParentH(tItem\parentClass,tItem\parentID)
+				Local parenth:Int32=ParentH(tItem\parentClass,tItem\parentID)
 				x#=EntityX(parenth)
 				y#=EntityY(parenth)
 				z#=EntityZ(parenth)
@@ -287,9 +287,9 @@ End Function
 
 
 ;### Count stored Items
-Function CountstoredItems(parentClass,parentID,typ=0,dif=0)
+Function CountstoredItems:Int32(parentClass:Int32,parentID:Int32,typ:Int32=0,dif:Int32=0)
 	Local tItem.TItem
-	Local c=0,difc=0
+	Local c:Int32=0,difc:Int32=0
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=parentClass Then
 			If tItem\parentID=parentID Then
@@ -313,9 +313,9 @@ End Function
 ;in order to reduce the global model and item amount.
 ;all surrounding items will be added to the item
 ;specified by the id parameter.
-Function MergeItem(id,mergerange#=30.)
+Function MergeItem:Int32(id:Int32,mergerange#=30.)
 	Local tItem.TItem, tMerge.TItem
-	Local mergecount=0
+	Local mergecount:Int32=0
 	For tItem.TItem=Each TItem
 		If tItem\id=id Then
 			
@@ -346,14 +346,14 @@ End Function
 
 ;### Combine Items
 ;Combines all selected Items
-Function CombineItem(parentClass,parentID,forceid=-1)
+Function CombineItem:Int32(parentClass:Int32,parentID:Int32,forceid:Int32=-1)
 	Local tRcom.TCom, tCcom.TCom, tItem.TItem, locked:Int32, tx.TX, tPcom.TCom, id:Int32
-	Local con				;Conditions Total
-	Local conok				;Conditions Okay (types and counts)
-	Local conokc			;Conditions Okay (types but not counts)
-	Local sel
-	Local genid=0
-	Local selthis
+	Local con:Int32				;Conditions Total
+	Local conok:Int32				;Conditions Okay (types and counts)
+	Local conokc:Int32			;Conditions Okay (types but not counts)
+	Local sel:Int32
+	Local genid:Int32=0
+	Local selthis:Int32
 	
 	;Check all Combinations (Trcom root)
 	For tRcom.TCom=Each TCom
@@ -512,7 +512,7 @@ End Function
 
 
 ;### Exchange Item (TCitem)
-Function ExchangeItem(class,id,count)
+Function ExchangeItem:Int32(class:Int32,id:Int32,count:Int32)
 	Local tItem.TItem
 	;con_add("EXCHANGE: "+Ditem_name(TCitem\typ)+"x"+count+" -> "+class+"#"+id)
 
@@ -522,9 +522,9 @@ Function ExchangeItem(class,id,count)
 	EndIf
 	
 	;Check Capacity of current Destination
-	Local creq=dItemWeight(tcItem\typ)*count
-	Local cfree=0
-	Local cok=1
+	Local creq:Int32=dItemWeight(tcItem\typ)*count
+	Local cfree:Int32=0
+	Local cok:Int32=1
 	If creq<0 Then
 		;con_add("item low weight! - "+creq)
 		cok=0
@@ -618,15 +618,15 @@ End Function
 
 
 ;### Capacity of Object
-Function Capacity(class,id,typ)
+Function Capacity:Int32(class:Int32,id:Int32,typ:Int32)
 	Local tItem.TItem
 	;Determine Total
-	Local total=0
+	Local total:Int32=0
 	Select class
 		Case CLASS_OBJECT total=dObjectMaxweight(typ)
 		Case CLASS_UNIT total=dUnitMaxweight(typ)
 	End Select
-	Local used=0
+	Local used:Int32=0
 	;Determine Used
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=class
@@ -641,7 +641,7 @@ End Function
 
 
 ;### Use Item
-Function UseItem(id)
+Function UseItem:Int32(id:Int32)
 	Local tItem.TItem, action:Int32, tasks:Int32
 	For tItem.TItem=Each TItem
 		If tItem\id=id Then
@@ -700,7 +700,7 @@ End Function
 
 
 ;### Eat Item
-Function EatItem(id)
+Function EatItem:Int32(id:Int32)
 	Local tItem.TItem, action:Int32
 	For tItem.TItem=Each TItem
 		If tItem\id=id Then
@@ -724,7 +724,7 @@ End Function
 
 
 ;### Get Item ID by Handle
-Function GetItem(searchhandle)
+Function GetItem:Int32(searchhandle:Int32)
 	Local tItem.TItem
 	For tItem.TItem=Each TItem
 		If tItem\h=searchhandle Then
@@ -737,7 +737,7 @@ End Function
 
 
 ;### Get stored Item
-Function GetStoredItem(typ,parentClass,parentID)
+Function GetStoredItem:Int32(typ:Int32,parentClass:Int32,parentID:Int32)
 	Local tItem.TItem
 	For tItem.TItem=Each TItem
 		If tItem\typ=typ Then
@@ -754,7 +754,7 @@ End Function
 
 
 ;### Set Item Container
-Function ConItem(id)
+Function ConItem:Int32(id:Int32)
 	Local tItem.TItem
 	For tItem.TItem=Each TItem
 		If tItem\id=id Then tcItem.TItem=tItem:Return 1
@@ -764,7 +764,7 @@ End Function
 
 
 ;### Draw Item
-Function DrawItem()
+Function DrawItem:Void()
 	Local tItem.TItem
 	tItem.TItem=tcItem
 	If EntityInView(tItem\h,cam) Then
@@ -783,7 +783,7 @@ End Function
 
 
 ;### Free Item
-Function FreeItem(id,count=-1)
+Function FreeItem:Int32(id:Int32,count:Int32=-1)
 	Local tItem.TItem
 	For tItem.TItem=Each TItem
 		If tItem\id=id Then
@@ -807,7 +807,7 @@ End Function
 
 
 ;### Update Items
-Function UpdateItems()
+Function UpdateItems:Void()
 	Local i:Int32, h:Int32, tery:Float32
 	For i=1 To gItemlistc
 		h=gItemlist(i)\h
@@ -826,9 +826,9 @@ End Function
 
 
 ;### Determine Serial Peak
-Function SerialpeakItem()
+Function SerialpeakItem:Void()
 	Local tItem.TItem
-	Local peak=0
+	Local peak:Int32=0
 	For tItem.TItem=Each TItem
 		If tItem\id>peak Then peak=tItem\id
 	Next
@@ -837,7 +837,7 @@ End Function
 
 
 ;### Damage Item
-Function DamageItem(damage#,kill=0,pickcords=0)
+Function DamageItem:Int32(damage#,kill:Int32=0,pickcords:Int32=0)
 	Local tKill.TItem
 	;FX
 	If pickcords=1 Then
@@ -885,7 +885,7 @@ Function DamageItem(damage#,kill=0,pickcords=0)
 			ParseTask(CLASS_ITEM,tcItem\id,"kill","",dItemScript(tcItem\typ))
 			;parse_sel(Cclass_item,TCitem\id,"kill")
 		EndIf
-		Local tmpKillpivot=CreatePivot()
+		Local tmpKillpivot:Int32=CreatePivot()
 		PositionEntity tmpKillpivot,EntityX(tKill\h),EntityY(tKill\h),EntityZ(tKill\h)
 		RotateEntity tmpKillpivot,EntityPitch(tKill\h),EntityYaw(tKill\h),EntityRoll(tKill\h)
 		tmpH=0
@@ -902,7 +902,7 @@ End Function
 
 
 ;### Is Tool?
-Function ItemIstool(behaviour$)
+Function ItemIstool:Int32(behaviour$)
 	Select behaviour$
 		Case "tool" Return 1
 		Case "weapon" Return 1
@@ -930,9 +930,9 @@ End Function
 
 
 ;### Get Random Stored Item
-Function ItemGetrandom(parentClass,parentID)
+Function ItemGetrandom:Int32(parentClass:Int32,parentID:Int32)
 	Local tItem.TItem
-	Local c=0
+	Local c:Int32=0
 	;Find and Count
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=parentClass Then
@@ -944,7 +944,7 @@ Function ItemGetrandom(parentClass,parentID)
 	;No Item?
 	If c=0 Then Return 0
 	;Get Random
-	Local rnum=Rand(1,c)
+	Local rnum:Int32=Rand(1,c)
 	;Select and Cache
 	c=0
 	For tItem.TItem=Each TItem
@@ -963,26 +963,26 @@ End Function
 
 
 ;### Frap Routine
-Function FrapItem()
+Function FrapItem:Void()
 	Local tItem.TItem, mhp:Int32
 	tItem.TItem=tcItem
 	
 	;Setup
-	Local h=tItem\h
+	Local h:Int32=tItem\h
 	Local size#=20.
-	Local piv=CreatePivot()
+	Local piv:Int32=CreatePivot()
 	Local rx#=EntityX(h)
 	Local ry#=EntityY(h)
 	Local rz#=EntityZ(h)
 	CameraProject(cam,rx#,ry#,rz#)
-	Local rx2D=UIProjectedX()
-	Local ry2D=UIProjectedY()
-	Local px
-	Local py
+	Local rx2D:Int32=UIProjectedX()
+	Local ry2D:Int32=UIProjectedY()
+	Local px:Int32
+	Local py:Int32
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
 	
 	Local s#=0.25
-	Local shift=KeyDown(42)+KeyDown(54)
+	Local shift:Int32=KeyDown(42)+KeyDown(54)
 	
 	If EntityInView(tItem\h,cam) Then
 		
@@ -1205,7 +1205,7 @@ End Function
 
 
 ;Reset Item Physics
-Function ItemPhyreset()
+Function ItemPhyreset:Void()
 	Local tItem.TItem
 	For tItem.TItem=Each TItem
 		tItem\phyPause=0

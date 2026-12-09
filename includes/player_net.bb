@@ -29,49 +29,49 @@
 ;the game; after PLAYER_NET_LATE_MAX such ticks the player stands. When some always wait for PLAYER_NET_QUEUE_WINDOW ticks, the oldest are run together so that the delay
 ;doesn't grow.
 
-Const PLAYER_MSG_COMMANDS=16			;Kinds 1 to 15 are replication (replication.bb)
-Const PLAYER_MSG_ACK=19					;17 requests (player_requests.bb), 18 script commands (script_show.bb)
+Const PLAYER_MSG_COMMANDS:Int32=16			;Kinds 1 to 15 are replication (replication.bb)
+Const PLAYER_MSG_ACK:Int32=19					;17 requests (player_requests.bb), 18 script commands (script_show.bb)
 
-Const PLAYER_NET_REDUNDANCY=4			;Commands in every message at least
-Const PLAYER_NET_SEND_MAX=16			;Commands in a message at most (the game keeps that many)
-Const PLAYER_NET_COMMAND_SIZE=17		;Bytes of a command on the wire
-Const PLAYER_NET_QUEUE=32				;Commands the server holds per player
-Const PLAYER_NET_QUEUE_KEEP=2			;Commands that may wait all the time
-Const PLAYER_NET_QUEUE_WINDOW=30		;Ticks over which the fewest waiting are counted
-Const PLAYER_NET_LATE_MAX=8				;Ticks the player keeps walking without a command, made up for by later commands
-Const PLAYER_NET_ENTRY=20				;Bytes of a command in a queue: keys, look, hits, -, Int weapon, Float pitch, yaw, Int seq
-Const PLAYER_NET_HISTORY=128			;Positions of the local player's unit the game keeps (2 seconds)
-Const PLAYER_NET_HISTORY_ENTRY=16		;Int seq, Float x, y, z
-Const PLAYER_NET_ACK_TICKS=3			;The server says which command it ran every this many ticks
+Const PLAYER_NET_REDUNDANCY:Int32=4			;Commands in every message at least
+Const PLAYER_NET_SEND_MAX:Int32=16			;Commands in a message at most (the game keeps that many)
+Const PLAYER_NET_COMMAND_SIZE:Int32=17		;Bytes of a command on the wire
+Const PLAYER_NET_QUEUE:Int32=32				;Commands the server holds per player
+Const PLAYER_NET_QUEUE_KEEP:Int32=2			;Commands that may wait all the time
+Const PLAYER_NET_QUEUE_WINDOW:Int32=30		;Ticks over which the fewest waiting are counted
+Const PLAYER_NET_LATE_MAX:Int32=8				;Ticks the player keeps walking without a command, made up for by later commands
+Const PLAYER_NET_ENTRY:Int32=20				;Bytes of a command in a queue: keys, look, hits, -, Int weapon, Float pitch, yaw, Int seq
+Const PLAYER_NET_HISTORY:Int32=128			;Positions of the local player's unit the game keeps (2 seconds)
+Const PLAYER_NET_HISTORY_ENTRY:Int32=16		;Int seq, Float x, y, z
+Const PLAYER_NET_ACK_TICKS:Int32=3			;The server says which command it ran every this many ticks
 Const PLAYER_NET_CORRECT_MIN#=1.0		;Smaller differences to the server stay (across)
 Const PLAYER_NET_CORRECT_Y#=16.0		;Smaller differences in height stay: ground, water and falling settle them
 
 ;The game's side: the last commands sent
 Type TPlayerNetOutput
-	Field ring							;Bank of PLAYER_NET_SEND_MAX entries
-	Field seq							;Sequence number of the newest command, 0 before the first
-	Field fresh							;Commands taken since the last send
+	Field ring:Int32							;Bank of PLAYER_NET_SEND_MAX entries
+	Field seq:Int32							;Sequence number of the newest command, 0 before the first
+	Field fresh:Int32							;Commands taken since the last send
 	Field buf.TNetBuffer
-	Field history						;Bank of PLAYER_NET_HISTORY positions of the unit after the tick of a command
-	Field ackSeq						;Newest command the server said it ran
-	Field corrections					;Times the unit was moved to where the server has it
+	Field history:Int32						;Bank of PLAYER_NET_HISTORY positions of the unit after the tick of a command
+	Field ackSeq:Int32						;Newest command the server said it ran
+	Field corrections:Int32					;Times the unit was moved to where the server has it
 End Type
 
 ;The server's side: the commands of one player that came and wait for a tick
 Type TPlayerNetInput
-	Field ring							;Bank of PLAYER_NET_QUEUE entries
-	Field head,count					;Oldest waiting entry, how many wait
-	Field lastSeq						;Newest sequence number taken
-	Field lastKeys						;Keys of the last command run, held while none waits
-	Field ranSeq						;Sequence number of the last command run
-	Field late							;Ticks run without a command that the next commands make up for
-	Field fewest,windowTicks			;Fewest commands waiting in this window, its ticks so far
-	Field received,run,starved,merged	;Since the last call of PlayerNetInputStats
+	Field ring:Int32							;Bank of PLAYER_NET_QUEUE entries
+	Field head:Int32,count:Int32					;Oldest waiting entry, how many wait
+	Field lastSeq:Int32						;Newest sequence number taken
+	Field lastKeys:Int32						;Keys of the last command run, held while none waits
+	Field ranSeq:Int32						;Sequence number of the last command run
+	Field late:Int32							;Ticks run without a command that the next commands make up for
+	Field fewest:Int32,windowTicks:Int32			;Fewest commands waiting in this window, its ticks so far
+	Field received:Int32,run:Int32,starved:Int32,merged:Int32	;Since the last call of PlayerNetInputStats
 End Type
 
 ;############################################ QUEUE ENTRIES
 
-Function PlayerNetPokeEntry(bank,offset,keys,look,hits,weapon,pitch#,yaw#,seq=0)
+Function PlayerNetPokeEntry:Void(bank:Int32,offset:Int32,keys:Int32,look:Int32,hits:Int32,weapon:Int32,pitch#,yaw#,seq:Int32=0)
 	PokeByte bank,offset,keys
 	PokeByte bank,offset+1,look
 	PokeByte bank,offset+2,hits
@@ -91,7 +91,7 @@ Function PlayerNetOutputCreate.TPlayerNetOutput()
 	Return out
 End Function
 
-Function PlayerNetOutputFree(out.TPlayerNetOutput)
+Function PlayerNetOutputFree:Void(out.TPlayerNetOutput)
 	If out=Null Then Return
 	FreeBank out\ring
 	FreeBank out\history
@@ -100,19 +100,19 @@ Function PlayerNetOutputFree(out.TPlayerNetOutput)
 End Function
 
 ;Takes the command of player that the next tick runs. Call it right before every tick.
-Function PlayerNetCapture(out.TPlayerNetOutput,player.TPlayer)
+Function PlayerNetCapture:Void(out.TPlayerNetOutput,player.TPlayer)
 	If out=Null Or player=Null Then Return
 	out\seq=out\seq+1
-	Local offset=(out\seq Mod PLAYER_NET_SEND_MAX)*PLAYER_NET_ENTRY
+	Local offset:Int32=(out\seq Mod PLAYER_NET_SEND_MAX)*PLAYER_NET_ENTRY
 	PlayerNetPokeEntry(out\ring,offset,player\cmdKeys,player\cmdLook,player\cmdHits,player\cmdWeapon,player\cmdPitch#,player\cmdYaw#)
 	out\fresh=out\fresh+1
 End Function
 
 ;After the tick of the command PlayerNetCapture took: where player's unit is now
-Function PlayerNetRecord(out.TPlayerNetOutput,player.TPlayer)
+Function PlayerNetRecord:Void(out.TPlayerNetOutput,player.TPlayer)
 	If out=Null Or player=Null Then Return
 	If Handle(player\unit)=0 Then Return
-	Local offset=(out\seq Mod PLAYER_NET_HISTORY)*PLAYER_NET_HISTORY_ENTRY
+	Local offset:Int32=(out\seq Mod PLAYER_NET_HISTORY)*PLAYER_NET_HISTORY_ENTRY
 	PokeInt out\history,offset,out\seq
 	PokeFloat out\history,offset+4,EntityX(player\unit\h)
 	PokeFloat out\history,offset+8,EntityY(player\unit\h)
@@ -121,9 +121,9 @@ End Function
 
 ;PLAYER_MSG_ACK (kind read) for the game's world: moves player's unit by how far it is from where the server had it
 ;after the same command. Returns 0 when it can't be read.
-Function PlayerNetReconcile(out.TPlayerNetOutput,player.TPlayer,buf.TNetBuffer,world)
-	Local msgWorld=NetReadInt(buf)
-	Local seq=NetReadInt(buf)
+Function PlayerNetReconcile:Int32(out.TPlayerNetOutput,player.TPlayer,buf.TNetBuffer,world:Int32)
+	Local msgWorld:Int32=NetReadInt(buf)
+	Local seq:Int32=NetReadInt(buf)
 	Local x#=NetReadFloat(buf),y#=NetReadFloat(buf),z#=NetReadFloat(buf)
 	If buf\overflow Then Return 0
 	If out=Null Or player=Null Or msgWorld<>world Then Return 1
@@ -131,7 +131,7 @@ Function PlayerNetReconcile(out.TPlayerNetOutput,player.TPlayer,buf.TNetBuffer,w
 	If seq<=out\ackSeq Or seq>out\seq Then Return 1
 	out\ackSeq=seq
 	If Handle(player\unit)=0 Or player\drive<>0 Or player\unit\health#<=0. Then Return 1
-	Local offset=(seq Mod PLAYER_NET_HISTORY)*PLAYER_NET_HISTORY_ENTRY
+	Local offset:Int32=(seq Mod PLAYER_NET_HISTORY)*PLAYER_NET_HISTORY_ENTRY
 	If PeekInt(out\history,offset)<>seq Then Return 1
 	Local dx#=x#-PeekFloat(out\history,offset+4)
 	Local dy#=y#-PeekFloat(out\history,offset+8)
@@ -139,11 +139,11 @@ Function PlayerNetReconcile(out.TPlayerNetOutput,player.TPlayer,buf.TNetBuffer,w
 	If Abs(dy#)<PLAYER_NET_CORRECT_Y# Then dy#=0.
 	If dy#=0. And dx#*dx#+dz#*dz#<PLAYER_NET_CORRECT_MIN#*PLAYER_NET_CORRECT_MIN# Then Return 1
 	;The unit and the positions after that command move by the difference
-	Local h=player\unit\h
+	Local h:Int32=player\unit\h
 	PositionEntity h,EntityX(h)+dx#,EntityY(h)+dy#,EntityZ(h)+dz#
 	ResetEntity h
 	PlayerViewCorrect(player,dx#,dy#,dz#)	;The camera catches up over a few frames instead of jumping (players.bb)
-	Local s
+	Local s:Int32
 	For s=seq+1 To out\seq
 		offset=(s Mod PLAYER_NET_HISTORY)*PLAYER_NET_HISTORY_ENTRY
 		If PeekInt(out\history,offset)=s Then
@@ -157,9 +157,9 @@ Function PlayerNetReconcile(out.TPlayerNetOutput,player.TPlayer,buf.TNetBuffer,w
 End Function
 
 ;Sends the commands taken since the last send, with the ones before for redundancy. world is the mirror's world.
-Function PlayerNetSend(out.TPlayerNetOutput,peer.TNetPeer,world)
+Function PlayerNetSend:Void(out.TPlayerNetOutput,peer.TNetPeer,world:Int32)
 	If out=Null Or out\fresh=0 Then Return
-	Local count=out\fresh
+	Local count:Int32=out\fresh
 	out\fresh=0
 	If peer=Null Or world<0 Then Return
 	If count<PLAYER_NET_REDUNDANCY Then count=PLAYER_NET_REDUNDANCY
@@ -170,7 +170,7 @@ Function PlayerNetSend(out.TPlayerNetOutput,peer.TNetPeer,world)
 	NetWriteByte(buf,PLAYER_MSG_COMMANDS)
 	NetWriteInt(buf,world)
 	NetWriteByte(buf,count)
-	Local seq,offset
+	Local seq:Int32,offset:Int32
 	For seq=out\seq-count+1 To out\seq
 		offset=(seq Mod PLAYER_NET_SEND_MAX)*PLAYER_NET_ENTRY
 		NetWriteInt(buf,seq)
@@ -192,14 +192,14 @@ Function PlayerNetInputCreate.TPlayerNetInput()
 	Return in
 End Function
 
-Function PlayerNetInputFree(in.TPlayerNetInput)
+Function PlayerNetInputFree:Void(in.TPlayerNetInput)
 	If in=Null Then Return
 	FreeBank in\ring
 	Delete in
 End Function
 
 ;The player of a connection slot, Null when the world has none for it yet
-Function PlayerBySlot.TPlayer(slot)
+Function PlayerBySlot.TPlayer(slot:Int32)
 	Local player.TPlayer
 	For player=Each TPlayer
 		If player\slot=slot Then Return player
@@ -208,7 +208,7 @@ Function PlayerBySlot.TPlayer(slot)
 End Function
 
 ;A connection in slot came: its player listens to it from now on. Returns the player, Null if there is none.
-Function PlayerNetJoin.TPlayer(slot)
+Function PlayerNetJoin.TPlayer(slot:Int32)
 	Local player.TPlayer=PlayerBySlot(slot)
 	If player=Null Then Return Null
 	PlayerNetInputFree(player\netInput)
@@ -218,9 +218,9 @@ End Function
 
 ;Server: a player for a connection the world has none for (slot 0 is the game that started the server, it plays
 ;unit 1 of the map): a new player unit (id slot+1) at a spawn point of the map. Returns it, Null when there is none.
-Function PlayerNetSpawn.TPlayer(slot)
+Function PlayerNetSpawn.TPlayer(slot:Int32)
 	If slot<1 Or slot>=NET_MAX_PEERS Then Return Null
-	Local id=slot+1
+	Local id:Int32=slot+1
 	Local player.TPlayer=PlayerBySlot(slot)
 	If player=Null Then
 		player=New TPlayer
@@ -238,7 +238,7 @@ Function PlayerNetSpawn.TPlayer(slot)
 End Function
 
 ;Server: the players of the slots that joined (not slot 0) leave the world: their units go
-Function PlayerNetRemove(slot)
+Function PlayerNetRemove:Void(slot:Int32)
 	Local player.TPlayer=PlayerBySlot(slot)
 	If player=Null Or slot=0 Then Return
 	PlayerNetInputFree(player\netInput)
@@ -248,8 +248,8 @@ Function PlayerNetRemove(slot)
 End Function
 
 ;Server: after a world was loaded, every connection that joined gets a player in it
-Function PlayerNetSpawnAll(host.TNetHost)
-	Local slot,peer.TNetPeer
+Function PlayerNetSpawnAll:Void(host.TNetHost)
+	Local slot:Int32,peer.TNetPeer
 	For slot=1 To NET_MAX_PEERS-1
 		peer=host\peers[slot]
 		If peer<>Null Then
@@ -262,7 +262,7 @@ Function PlayerNetSpawnAll(host.TNetHost)
 End Function
 
 ;The connection in slot is gone: its player stands still, a player that joined leaves the world
-Function PlayerNetLeave(slot)
+Function PlayerNetLeave:Void(slot:Int32)
 	Local player.TPlayer=PlayerBySlot(slot)
 	If player=Null Then Return
 	If slot>0 Then
@@ -277,7 +277,7 @@ Function PlayerNetLeave(slot)
 End Function
 
 ;A world was loaded: commands of the world before are dropped
-Function PlayerNetClear()
+Function PlayerNetClear:Void()
 	Local player.TPlayer
 	For player=Each TPlayer
 		If player\netInput<>Null Then
@@ -289,19 +289,19 @@ End Function
 
 ;A message from the connection in slot. world is the server's. Returns 0 for a message that isn't commands or can't be
 ;read.
-Function PlayerNetReceive(slot,buf.TNetBuffer,world)
+Function PlayerNetReceive:Int32(slot:Int32,buf.TNetBuffer,world:Int32)
 	buf\pos=0
-	Local kind=NetReadByte(buf)
+	Local kind:Int32=NetReadByte(buf)
 	If kind=PLAYER_MSG_REQUEST Then Return PlayerRequestReceive(slot,buf,world)
 	If kind<>PLAYER_MSG_COMMANDS Then Return 0
-	Local msgWorld=NetReadInt(buf)
-	Local count=NetReadByte(buf)
+	Local msgWorld:Int32=NetReadInt(buf)
+	Local count:Int32=NetReadByte(buf)
 	If buf\overflow Or NetReadLeft(buf)<count*PLAYER_NET_COMMAND_SIZE Then Return 0
 	Local player.TPlayer=PlayerBySlot(slot)
 	If player=Null Then Return 1
 	Local in.TPlayerNetInput=player\netInput
 	If in=Null Or msgWorld<>world Then Return 1
-	Local i,seq,keys,look,hits,weapon,pitch#,yaw#,offset
+	Local i:Int32,seq:Int32,keys:Int32,look:Int32,hits:Int32,weapon:Int32,pitch#,yaw#,offset:Int32
 	For i=1 To count
 		seq=NetReadInt(buf)
 		keys=NetReadByte(buf)
@@ -326,11 +326,11 @@ Function PlayerNetReceive(slot,buf.TNetBuffer,world)
 End Function
 
 ;Drops the oldest waiting command, adding its hits to the next one (needs two waiting)
-Function PlayerNetMergeOldest(in.TPlayerNetInput)
-	Local oldest=in\head*PLAYER_NET_ENTRY
+Function PlayerNetMergeOldest:Void(in.TPlayerNetInput)
+	Local oldest:Int32=in\head*PLAYER_NET_ENTRY
 	in\head=(in\head+1) Mod PLAYER_NET_QUEUE
 	in\count=in\count-1
-	Local nextOffset=in\head*PLAYER_NET_ENTRY
+	Local nextOffset:Int32=in\head*PLAYER_NET_ENTRY
 	PokeByte in\ring,nextOffset+2,PeekByte(in\ring,nextOffset+2) Or PeekByte(in\ring,oldest+2)
 	;A weapon chosen in the dropped command is kept unless the next chooses one too
 	If (PeekByte(in\ring,oldest+2) And PLAYER_ACT_WEAPON)<>0 And (PeekByte(in\ring,nextOffset+2) And PLAYER_ACT_WEAPON)=0 Then
@@ -340,8 +340,8 @@ Function PlayerNetMergeOldest(in.TPlayerNetInput)
 End Function
 
 ;Before every tick on the server: every player connected gets the command this tick runs
-Function PlayerNetApply()
-	Local player.TPlayer,in.TPlayerNetInput,offset
+Function PlayerNetApply:Void()
+	Local player.TPlayer,in.TPlayerNetInput,offset:Int32
 	For player=Each TPlayer
 		in=player\netInput
 		If in<>Null Then
@@ -391,7 +391,7 @@ End Function
 
 ;Server, after a tick: every PLAYER_NET_ACK_TICKS ticks each connected player hears which of their commands its unit has run
 ;and where their unit is
-Function PlayerNetSendAcks(host.TNetHost,world,tick,buf.TNetBuffer)
+Function PlayerNetSendAcks:Void(host.TNetHost,world:Int32,tick:Int32,buf.TNetBuffer)
 	If tick Mod PLAYER_NET_ACK_TICKS<>0 Then Return
 	Local player.TPlayer,peer.TNetPeer
 	For player=Each TPlayer

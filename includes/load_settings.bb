@@ -16,11 +16,11 @@ End Function
 
 
 ;### Load Settings
-Function LoadSettings()
+Function LoadSettings:Void()
 	Local i:Int32
 	;Controls
 	Dim inKeys(20)
-	Local stream=ReadFile(SettingsReadPath$("controls.cfg"))
+	Local stream:Int32=ReadFile(SettingsReadPath$("controls.cfg"))
 	If stream=0 Then
 		;Failed? Set Defaults!
 		setMsens#=0.2
@@ -123,10 +123,10 @@ LoadSettings()
 
 
 ;### Save Settings
-Function SaveSettings()
+Function SaveSettings:Void()
 	Local i:Int32
 	;Controls
-	Local stream=WriteFile(SettingsPath$("controls.cfg"))
+	Local stream:Int32=WriteFile(SettingsPath$("controls.cfg"))
 	If stream=0 Then RuntimeError("Unable to write "+SettingsPath$("controls.cfg"))
 	WriteLine(stream,"### "+setModDir$+" Control Settings (Warning: Editing this File may cause Errors)")
 	For i=0 To 20

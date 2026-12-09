@@ -5,7 +5,7 @@
 ;############################################ GAME INPUT
 
 ;### Normal Game Input
-Function GameInputNormal()
+Function GameInputNormal:Void()
 	Local i:Int32
 	tcUnit.TUnit=localPlayer\unit
 	If Handle(tcUnit)=0 Then RuntimeError("Missing Player Data (game_input_normal)")
@@ -141,7 +141,7 @@ End Function
 
 
 ;### Change Menu Input
-Function GameInputMenu()
+Function GameInputMenu:Void()
 	If inConsole=0 Then
 		;Set
 		If mMenu<MENU_IF_QUIT Then

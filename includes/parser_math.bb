@@ -17,10 +17,10 @@ Function ParseMath$(txt$)
 		txt$=Trimexquote$(txt$)
 	EndIf
 	;Scan (scans brackets and presence of math operators)
-	Local bro							;Brackets Open
-	Local brc							;Brackets Closed
-	Local req=0							;Math Stuff required?
-	Local s,i,l
+	Local bro:Int32							;Brackets Open
+	Local brc:Int32							;Brackets Closed
+	Local req:Int32=0							;Math Stuff required?
+	Local s:Int32,i:Int32,l:Int32
 	l=Len(txt$)
 	For i=1 To l
 		s=Asc(Mid(txt$,i,1))
@@ -100,7 +100,7 @@ Function ParseMath$(txt$)
 				EndIf
 			EndIf
 		Next
-		Local depth,maxDepth
+		Local depth:Int32,maxDepth:Int32
 		;Dissolve all brackets
 		While Instr(txt$,"(")>0 
 			;DebugLog ""
@@ -123,8 +123,8 @@ Function ParseMath$(txt$)
 			;DebugLog "Bracket depth: "+maxdepth
 			;Extract deepest bracket
 			depth=0
-			Local brs	;Bracket start
-			Local bre	;Bracket end
+			Local brs:Int32	;Bracket start
+			Local bre:Int32	;Bracket end
 			For i=1 To l
 				s=Asc(Mid(txt$,i,1))
 				If s=40 Or s=41 Then
@@ -165,8 +165,8 @@ Function ParseMathSt$(txt$)
 	Local tPm.TPm, mot:String, ovaluetype:Int32
 	;DebugLog ""
 	;DebugLog "Calc -> Term: "+txt$
-	Local l=Len(txt$)
-	Local i
+	Local l:Int32=Len(txt$)
+	Local i:Int32
 	
 	;Get Base (Number before Operator)
 	For i=1 To l
@@ -207,9 +207,9 @@ Function ParseMathSt$(txt$)
 		Delete tPm
 	Next
 	;Vars
-	Local pos
-	Local op			;Operators
-	Local ns,ne			;Number Start/Number End
+	Local pos:Int32
+	Local op:Int32			;Operators
+	Local ns:Int32,ne:Int32			;Number Start/Number End
 	Local number$		;Number
 	Local pmt$			;Math Operator Temp.
 	;Check whole Term
@@ -262,9 +262,9 @@ Function ParseMathSt$(txt$)
 	
 	;Calc
 	pMValue=pMBase
-	Local valuetype
+	Local valuetype:Int32
 	Local prev$
-	Local prevtype
+	Local prevtype:Int32
 	
 	;Calc for * and / Operators
 	For tPm.TPm=Each TPm
@@ -504,7 +504,7 @@ End Function
 
 
 ;### Is String an Operator?
-Function ParseMathOp(txt$,dir=1)
+Function ParseMathOp:Int32(txt$,dir:Int32=1)
 	;Returns:
 	;0 - No Operator
 	;1,2,3,4 - Mathematical Operator
@@ -560,10 +560,10 @@ Function ParseMathOp(txt$,dir=1)
 End Function
 
 ;### Prev. Tpm (Get previous part of a term for * or / and delete it)
-Function ParseMathPrev$(pos)
+Function ParseMathPrev$(pos:Int32)
 	Local tPm.TPm
 	Local temp$
-	Local tpos=pos-1
+	Local tpos:Int32=pos-1
 	;Use Sub Value 
 	For tPm.TPm=Each TPm
 		If tPm\typ=0 Then
@@ -581,12 +581,12 @@ Function ParseMathPrev$(pos)
 End Function
 
 ;### Get Command
-Function ParseMathGetcom(txt$)
+Function ParseMathGetcom:Int32(txt$)
 	Local i:Int32
 	;DebugLog "GET COMMAND OUT OF "+txt$
 	If txt$="(" Then pCom$="":Return 0
-	Local l=Len(txt$)
-	Local s
+	Local l:Int32=Len(txt$)
+	Local s:Int32
 	pCom$=""
 	For i=l To 1 Step -1
 		s=Asc(Mid(txt$,i,1))

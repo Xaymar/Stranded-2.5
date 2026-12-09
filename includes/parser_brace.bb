@@ -5,9 +5,9 @@
 ;############################################ Parser Brace
 
 ;### Jump to next opening Brace
-Function ParseOpenbrace()
+Function ParseOpenbrace:Int32()
 	Local row:Int32, l:Int32, col:Int32, txt:String
-	Local ps=pP
+	Local ps:Int32=pP
 	;Rows
 	For row=pPl To pLines-1
 		;Cols
@@ -41,14 +41,14 @@ End Function
 
 
 ;### Jump to next closing Brace
-Function ParseClosebrace(equalcount=1)
+Function ParseClosebrace:Int32(equalcount:Int32=1)
 	Local row:Int32, l:Int32, col:Int32, txt:String
 	;DebugLog "BRACE: find closing"
 	;Stop
-	Local instring=0
-	Local comment=0
-	Local brace=1
-	Local ps=pP
+	Local instring:Int32=0
+	Local comment:Int32=0
+	Local brace:Int32=1
+	Local ps:Int32=pP
 	
 	;DebugLog "CURRENT LINE: "+p_l$+" @ "+p_p
 	

@@ -6,7 +6,7 @@
 
 
 ;### Interface (Ingame)
-Function Interface()
+Function Interface:Void()
 	Local t3D.T3D, y:Int32, tMsg.TMsg, i:Int32, x:Int32, tState.TState, total:Int32, current:Int32, tperc:Float32
 	Local tItem.TItem, cox:Int32, coy:Int32, a:Float32, loadtemp:String, tSg.TSg, cMenuIfDebugMenuItem:Int32, tx.TX
 	Local j:Int32, selcount:Int32, selx:Int32, sely:Int32, id:Int32, msgy:Int32, actv:Int32, ix:Int32, half:Int32
@@ -16,7 +16,7 @@ Function Interface()
 	Local exreturn:Int32, keyin:String, click:Int32, cheatscript:String, tCscr.TCscr, tUDPCon.TUDPCon
 	
 	;Player Alive?
-	Local alive=0,dropTyp,tradeArgs
+	Local alive:Int32=0,dropTyp:Int32,tradeArgs:Int32
 	If localPlayer\unitID<>0 Then
 		If localPlayer\unit\health>0. Then alive=1
 	EndIf
@@ -31,7 +31,7 @@ Function Interface()
 	;3D Texts
 	If alive=1 Then
 		If mMenu=0 Then
-			Local t3Dh
+			Local t3Dh:Int32
 			For t3D.T3D=Each T3D
 				t3Dh=ParentH(t3D\class,t3D\id)
 				If t3Dh<>0 Then
@@ -86,9 +86,9 @@ Function Interface()
 			;######################### HEALTH STATE
 			
 			;### Values
-			Local perc
+			Local perc:Int32
 			ConUnit(localPlayer\unitID)
-			Local typ=tcUnit\typ
+			Local typ:Int32=tcUnit\typ
 			UIDrawImage gfxIfValues,0,0
 			
 			;Health
@@ -179,7 +179,7 @@ Function Interface()
 					UIDrawImage dItemIconh(tcUnit\playerWeapon),uiWidth-5-45-40,uiHeight-5-40
 					
 					;Count
-					Local weaponc=0
+					Local weaponc:Int32=0
 					For tItem.TItem=Each TItem
 						If tItem\parentClass=CLASS_UNIT Then
 							If tItem\parentID=tcUnit\id Then
@@ -194,7 +194,7 @@ Function Interface()
 				EndIf
 				
 				;Ammo
-				Local ammo=0
+				Local ammo:Int32=0
 				UIDrawBlock gfxIfItemback,uiWidth-5-40,uiHeight-5-40
 				If tcUnit\playerAmmo<>0 Then
 					For tItem.TItem=Each TItem
@@ -895,7 +895,7 @@ Function Interface()
 					
 					;Scan by Input
 					i=0
-					Local matched=0
+					Local matched:Int32=0
 					For tSg.TSg=Each TSg
 						i=i+1
 						If tSg\name$=inInput$(0) Then
@@ -2369,7 +2369,7 @@ Function Interface()
 				Case MENU_IF_BUILDSETUP
 					UIWindowBegin(0)
 					UIDrawImage gfxWin,215,-537
-					Local buildsetupClose=GUIIbutton(742,5,ICON_X,sm$(3))
+					Local buildsetupClose:Int32=GUIIbutton(742,5,ICON_X,sm$(3))
 					UIDrawImage gfxIcons,236,5,ICON_BUILD
 					;Object (Positive Type)
 					If inBuildsetupTyp>0 Then
@@ -2390,7 +2390,7 @@ Function Interface()
 					UIDrawImage gfxWin,215,-537
 					UIDrawImage gfxIcons,236,5,ICON_SELECT
 					BmpfTxt(236+37,10,pcSpTxt$)
-					Local selplaceClose=GUIIbutton(742,5,ICON_X,sm$(3))
+					Local selplaceClose:Int32=GUIIbutton(742,5,ICON_X,sm$(3))
 					UIWindowEnd()
 					If selplaceClose Then
 						mMenu=0
@@ -2478,7 +2478,7 @@ End Function
 
 
 ;### Interface Message
-Function IfMsg(msg$,col=0,showtime=3000)
+Function IfMsg:Void(msg$,col:Int32=0,showtime:Int32=3000)
 	Local tMsg.TMsg
 	tMsg.TMsg=New TMsg
 	tMsg\msg$=msg$
@@ -2490,7 +2490,7 @@ End Function
 
 
 ;### Interface Unselect All Items
-Function IfUnselectitems()
+Function IfUnselectitems:Void()
 	Local tItem.TItem
 	For tItem.TItem=Each TItem
 		tItem\ifSel=0
@@ -2499,7 +2499,7 @@ End Function
 
 
 ;### Interface Select Item
-Function IfSelectitem(id,typ=-1)
+Function IfSelectitem:Int32(id:Int32,typ:Int32=-1)
 	Local tItem.TItem
 	For tItem.TItem=Each TItem
 		If tItem\id=id Or tItem\typ=typ Then
@@ -2512,10 +2512,10 @@ End Function
 
 
 ;### Interface Quickslot
-Function IfQuickslot(forceslot=0,msg=0)
+Function IfQuickslot:Int32(forceslot:Int32=0,msg:Int32=0)
 	Local tItem.TItem
 	FlushKeys()
-	Local i,found
+	Local i:Int32,found:Int32
 	For tItem.TItem=Each TItem
 		If tItem\ifSel=1 Then
 			;Forced
@@ -2575,7 +2575,7 @@ End Function
 
 
 ;### Exchange
-Function IfExchange(class,id,allowstore=0,only$="")
+Function IfExchange:Int32(class:Int32,id:Int32,allowstore:Int32=0,only$="")
 	Local inExMode:Int32, tItem.TItem
 	;Set Exchange
 	inExClass=class
@@ -2609,7 +2609,7 @@ Function IfExchange(class,id,allowstore=0,only$="")
 End Function
 
 ;Exchange Allowed?
-Function IfExchangeAllowed(typ)
+Function IfExchangeAllowed:Int32(typ:Int32)
 	If inExOnly="" Then
 		Return 1
 	Else
@@ -2620,7 +2620,7 @@ End Function
 
 
 ;### Set Mouse to Close Position
-Function IfCenterpos()
+Function IfCenterpos:Void()
 	Local x:Int32, y:Int32
 	;No Click!
 	FlushMouse()
@@ -2637,7 +2637,7 @@ End Function
 
 
 ;### Map Menu
-Function IfMap()
+Function IfMap:Void()
 	Local fac:Float32, tInfo.TInfo, px:Int32, py:Int32, sx:Int32, sy:Int32, frame:Int32
 	UIDrawImage gfxIcons,236,5,ICON_MAP
 		BmpfTxt(236+37,10,sm$(169))
@@ -2647,8 +2647,8 @@ Function IfMap()
 			Genmap(256)
 		EndIf
 		
-		Local cx=236+15+256
-		Local cy=50+256
+		Local cx:Int32=236+15+256
+		Local cy:Int32=50+256
 		If mSection=SECTION_EDITOR Then
 			UIColor 0,0,0
 			UIRect cx-(128+64),cy-(128+64),256+128,256+128,1
@@ -2774,7 +2774,7 @@ End Function
 
 
 ;Tutorial
-Function IfTutorial()
+Function IfTutorial:Void()
 	Local hide:Int32
 	;Position
 	If mMenu=0 Or mMenu>=MENU_IF_BUILDSETUP Then
@@ -2797,9 +2797,9 @@ End Function
 
 
 ;Select Last Diary Entry
-Function IfLastentry()
+Function IfLastentry:Void()
 	Local tx.TX
-	Local i
+	Local i:Int32
 	For tx.TX=Each TX
 		If tx\mode=2 Then
 			i=i+1
@@ -2811,18 +2811,18 @@ End Function
 
 
 ;Interface Drop
-Function IfDrop()
+Function IfDrop:Void()
 	Local exreturn:Int32, tItem.TItem
 	;in_mx/in_my are still those of the last frame, in the coordinates of its origin: these are of the window (ui_layout.bb)
-	Local winX=inMx+uiActiveX-uiOriginX
-	Local winY=inMy+uiActiveY-uiOriginY
+	Local winX:Int32=inMx+uiActiveX-uiOriginX
+	Local winY:Int32=inMy+uiActiveY-uiOriginY
 	;Drop
 	If Not UIInWindow(inMx+uiActiveX,inMy+uiActiveY) Then
 		If inDndSrc=0 Then
 			If GetStoredItem(inDndTyp,CLASS_UNIT,localPlayer\unitID) Then
 			
 				;Drop all of it (player_requests.bb)
-				Local dropTyp=tcItem\typ,dropCount=tcItem\count
+				Local dropTyp:Int32=tcItem\typ,dropCount:Int32=tcItem\count
 				PlayerRequest(PLAYER_REQ_DROP,tcItem\id,dropCount,2)
 				If PlayerDropItem(localPlayer,tcItem\id,dropCount) Then
 					If PAdd2D(inMx-inDndPivotx,inMy-inDndPivoty,-2,dropTyp) Then

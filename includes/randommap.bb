@@ -6,24 +6,24 @@
 
 ;### Load Randommap Stuff
 
-Function LoadRandommap(loadid=0)
+Function LoadRandommap:Void(loadid:Int32=0)
 	Local tRan.TRan, file:String, c:Int32
 	;Delete
 	For tRan.TRan=Each TRan
 		Delete tRan
 	Next
 	;Load
-	Local stream
+	Local stream:Int32
 	Local in$,var$,val$
-	Local i,equal
+	Local i:Int32,equal:Int32
 	Local r1#=-1000000
 	Local r2#=1000000
-	Local a=100
+	Local a:Int32=100
 	Local cp$=""
-	Local profilec=0
-	Local readok=0
-	Local id=0
-	Local dir=ReadDir("sys")
+	Local profilec:Int32=0
+	Local readok:Int32=0
+	Local id:Int32=0
+	Local dir:Int32=ReadDir("sys")
 	randomScript$=""
 	If dir=0 Then RuntimeError("Unable to read sys dir")
 	Repeat
@@ -196,11 +196,11 @@ LoadRandommap()
 
 
 ;Fill Map
-Function Randommap(stuffcount,objects=1,UNITS=1,items=0)
+Function Randommap:Int32(stuffcount:Int32,objects:Int32=1,UNITS:Int32=1,items:Int32=0)
 	Local tRan.TRan, j:Int32, rid:Int32, retry:Int32, typ:Int32
 	
 	;Count
-	Local t=0
+	Local t:Int32=0
 	For tRan.TRan=Each TRan
 		Select tRan\class
 			;Objects
@@ -223,7 +223,7 @@ Function Randommap(stuffcount,objects=1,UNITS=1,items=0)
 	;Create and Fill Pool
 	Dim dRpool(t)
 		
-	Local i=0
+	Local i:Int32=0
 	For tRan.TRan=Each TRan
 		Select tRan\class
 			;Objects
@@ -255,7 +255,7 @@ Function Randommap(stuffcount,objects=1,UNITS=1,items=0)
 		
 	;Create Stuff
 	Local x#,y#,z#,yaw#
-	Local size=(terSize*WORLD_SIZE)/2
+	Local size:Int32=(terSize*WORLD_SIZE)/2
 	For i=1 To stuffcount
 		
 		;Select Thingy
@@ -319,7 +319,7 @@ End Function
 
 
 ;Create Randommap
-Function Randommapcreate()
+Function Randommapcreate:Void()
 	Local count:Int32, m:Int32
 	BmpfLoadscreen("Setup")
 	;Clear
@@ -396,11 +396,11 @@ End Function
 
 
 ;Create Random Objects (Scriptcommand)
-Function Randomcreate(class,typ,minY#,maxY#,count=0)
+Function Randomcreate:Int32(class:Int32,typ:Int32,minY#,maxY#,count:Int32=0)
 	Local retry:Int32
-	Local size=(terSize*WORLD_SIZE)/2
+	Local size:Int32=(terSize*WORLD_SIZE)/2
 	Local x#,y#,z#,yaw#
-	Local id=0
+	Local id:Int32=0
 	For retry=0 To 9999
 				
 		;Position

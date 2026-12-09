@@ -6,7 +6,7 @@
 
 
 ;### Parse
-Function Parse(noskip=0)
+Function Parse:Int32(noskip:Int32=0)
 	Local m:String, tPj.TPj, tPlj.TPlj, tPc.TPc, twof:String, pRootif:Int32, sign:Int32
 	;Skip Parser in Editor
 	If mSection=SECTION_EDITOR
@@ -34,8 +34,8 @@ Function Parse(noskip=0)
 	EndIf
 	pParseinprogress=1
 	
-	Local i
-	Local comment				;Comment Mode (Ignore Code)
+	Local i:Int32
+	Local comment:Int32				;Comment Mode (Ignore Code)
 		
 	;Error
 	pError=0
@@ -145,7 +145,7 @@ Function Parse(noskip=0)
 							If pBracemode=0 Then
 							
 								;Basic Stuff
-								Local ps,pe				;Param Start/End
+								Local ps:Int32,pe:Int32				;Param Start/End
 								Select pCom$
 									
 									

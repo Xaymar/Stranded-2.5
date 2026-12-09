@@ -5,9 +5,9 @@
 ;############################################ Physics
 
 ;Set Physics
-Function PhySet(class,id,x#,y#,z#,mx#=1.,my#=1.,mz#=1.)
+Function PhySet:Void(class:Int32,id:Int32,x#,y#,z#,mx#=1.,my#=1.,mz#=1.)
 	Local tState.TState
-	Local found=0
+	Local found:Int32=0
 	For tState.TState=Each TState
 		If tState\typ=STATE_PHY Then
 			If tState\parentClass=class Then

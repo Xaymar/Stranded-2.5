@@ -6,7 +6,7 @@
 
 ;Set Collisions
 ColSet()
-Function ColSet()
+Function ColSet:Void()
 	Collisions WORLD_UNIT_COL,WORLD_COL,2,3		;UNITS -> WORLD (Radius->Polygon, slide)
 	;Collisions Cworld_unitcol,Cworld_unitcol,1,3	;UNITS -> UNITS (Radius->Radius, slide)
 	Collisions WORLD_PROCOL,WORLD_COL,2,3			;PROJECTILES -> WORLD (Radius->Polygon, slide)
@@ -17,9 +17,9 @@ End Function
 
 
 ;### Collision Center = Bottom?
-Function ColBottom(h,radius#)
+Function ColBottom:Void(h:Int32,radius#)
 	Local i:Int32
-	Local c=CountCollisions(h)
+	Local c:Int32=CountCollisions(h)
 	Local x#,y#,z#
 	x#=EntityX(h)
 	y#=EntityY(h)
@@ -32,9 +32,9 @@ End Function
 
 
 ;### Jump Col Check
-Function ColJump()
+Function ColJump:Int32()
 	Local out:Int32, i:Int32, h:Int32
-	Local c=CountCollisions(tcUnit\h)
+	Local c:Int32=CountCollisions(tcUnit\h)
 	If c>0 Then
 		out=1
 		For i=1 To c
@@ -56,9 +56,9 @@ End Function
 
 
 ;### Player Collision
-Function ColPlayer()
+Function ColPlayer:Void()
 	Local i:Int32, h:Int32
-	Local c=CountCollisions(tcUnit\h)
+	Local c:Int32=CountCollisions(tcUnit\h)
 	If c>0 Then
 		For i=1 To c
 			h=CollisionEntity(tcUnit\h,i)

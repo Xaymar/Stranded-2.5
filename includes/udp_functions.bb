@@ -5,7 +5,7 @@
 ;################################################# Functions
 
 ;Get IP out of String (Advanced with Deriving)
-Function UDPIP(ip$)
+Function UDPIP:Int32(ip$)
 	Local sep:Int32, prot:String, port:Int32, a1:Int32, a2:Int32, a3:Int32, a4:Int32
 	;Local
 	If Lower(ip$)="local" Then
@@ -30,7 +30,7 @@ Function UDPIP(ip$)
 			port=80
 		EndIf
 		;Try to Connect and to get the IP
-		Local tcps=OpenTCPStream(ip$,port)
+		Local tcps:Int32=OpenTCPStream(ip$,port)
 		If tcps<>0 Then
 			ip$=TCPStreamIP(tcps)
 			ip$=DottedIP(ip$)
@@ -56,7 +56,7 @@ End Function
 
 
 ;IP String to Int
-Function UDPInt(ip$)
+Function UDPInt:Int32(ip$)
 	Local a1:Int32, a2:Int32, a3:Int32, a4:Int32
 	a1=Int(Left(ip$,Instr(ip$,".")-1)):ip$=Right(ip$,Len(ip$)-Instr(ip$,"."))
 	a2=Int(Left(ip$,Instr(ip$,".")-1)):ip$=Right(ip$,Len(ip$)-Instr(ip$,"."))
@@ -67,7 +67,7 @@ End Function
 
 
 ;Get own IP from the U.S.G.N. (Unreal Software Gaming Network)
-Function UDPGetip()
+Function UDPGetip:Int32()
 	Local tcps:Int32, in:String
 	tcps=OpenTCPStream("usgn.unrealsoftware.de",80)
 	If tcps<>0 Then
@@ -82,7 +82,7 @@ End Function
 
 
 ;Clear
-Function UDPClear()
+Function UDPClear:Void()
 	Local tUDPCon.TUDPCon, tUDPIpq.TUDPIpq, tUDPSpq.TUDPSpq, tUDPMsg.TUDPMsg, tUDPCest.TUDPCest, tUDPResend.TUDPResend
 	;Connection
 	If udp<>0 Then
@@ -122,7 +122,7 @@ End Function
 
 
 ;Setup
-Function UDPSetup(port=0)
+Function UDPSetup:Int32(port:Int32=0)
 	;Clear
 	UDPClear()
 	;Connection
@@ -134,7 +134,7 @@ End Function
 
 
 ;Join
-Function UDPJoin(ip,port,timeout=10000,rate=500)
+Function UDPJoin:Int32(ip:Int32,port:Int32,timeout:Int32=10000,rate:Int32=500)
 	Local lastSend:Int32, start:Int32, avail:Int32, fip:Int32, fport:Int32, id:Int32, tUDPCon.TUDPCon
 	lastSend=0
 	start=MilliSecs()
@@ -188,7 +188,7 @@ End Function
 
 
 ;Connection Setup
-Function UDPConSetup(con.TUDPCon,ip,port)
+Function UDPConSetup:Void(con.TUDPCon,ip:Int32,port:Int32)
 	;Address
 	con\ip=ip
 	con\port=port
@@ -203,14 +203,14 @@ End Function
 
 
 ;Connection Delete
-Function UDPConDelete(con.TUDPCon)
+Function UDPConDelete:Void(con.TUDPCon)
 	;Delete
 	Delete con
 End Function
 
 
 ;Update
-Function UDPUpdate()
+Function UDPUpdate:Void()
 	Local tUDPMsg.TUDPMsg, packetexists:Int32, tUDPSpq.TUDPSpq, size:Int32, oldsize:Int32, foundcon:Int32
 	Local tUDPCon.TUDPCon, reliableid:Int32, i:Int32, byte:Int32, tUDPCest.TUDPCest, tUDPResend.TUDPResend
 	;Timer
@@ -353,7 +353,7 @@ End Function
 
 
 ;Get
-Function UDPGet()
+Function UDPGet:Void()
 	Local avail:Int32, fip:Int32, fport:Int32, id:Int32, foundcon:Int32, tUDPCon.TUDPCon, tUDPCest.TUDPCest
 	Local foundpacket:Int32, tUDPIpq.TUDPIpq, inbyte:Int32, i:Int32
 	;Read Everything!
@@ -525,7 +525,7 @@ End Function
 
 
 ;Process System Messages in Packet (and remove them!)
-Function UDPSystem(in.TUDPIpq)
+Function UDPSystem:Void(in.TUDPIpq)
 	Local size:Int32, i:Int32, msgid:Int32, id:Int32, lowest:Int32, highest:Int32, tUDPSpq.TUDPSpq
 	Local tUDPResend.TUDPResend, lastsys:String
 	size=BankSize(in\db)
@@ -632,7 +632,7 @@ End Function
 
 
 ;Process queued Packets
-Function UDPProcessQueued()
+Function UDPProcessQueued:Void()
 	Local tUDPCon.TUDPCon, ip:Int32, port:Int32, c:Int32, tUDPIpq.TUDPIpq, i:Int32, lowest:Int32, old.TUDPIpq
 	Local lo.TUDPIpq
 	;Check all Connections
@@ -761,7 +761,7 @@ End Function
 
 
 ;Windowing - delete old Messages
-Function UDPWindowing(id1,id2)
+Function UDPWindowing:Int32(id1:Int32,id2:Int32)
 	If id2=-1 Then Return 1
 	;Check at End
 	If id1>=UDP_WIN_LIMIT-UDP_WIN_RANGE Then

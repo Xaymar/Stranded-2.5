@@ -6,14 +6,14 @@
 
 
 ;### Build
-Function GameBuild(player.TPlayer)
+Function GameBuild:Int32(player.TPlayer)
 	Local tObject.TObject, tBui.TBui
 	;Timer Stuff
 	If ConUnit(player\unitID)=0 Then Return 0
 	If gt-tcUnit\playerLastattack<dItemRate(tcUnit\playerWeapon) Then Return 0
 	tcUnit\playerLastattack=gt
 	;Scan for nearby buildplace, from the eyes of the player (the server has no camera of the player)
-	Local eye=PlayerEyeUpdate(player)
+	Local eye:Int32=PlayerEyeUpdate(player)
 	;Only the regions the range touches (regions.bb)
 	Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(eye,True),EntityZ(eye,True),75)
 	While RegionCursorNext(rgnCursor)
@@ -22,8 +22,8 @@ Function GameBuild(player.TPlayer)
 			If GetState(STATE_BUILDPLACE,CLASS_OBJECT,tObject\id) Then
 				;Get State
 				If GetState(STATE_BUILDPLACE,CLASS_OBJECT,tObject\id)=0 Then RegionCursorEnd(rgnCursor):Return 0
-				Local typ=tcState\value
-				Local id=0
+				Local typ:Int32=tcState\value
+				Local id:Int32=0
 				;Get Building Type ID
 				For tBui.TBui=Each TBui
 					If tBui\mode=2 Then
@@ -35,9 +35,9 @@ Function GameBuild(player.TPlayer)
 				Next
 				If id=0 Then RegionCursorEnd(rgnCursor):Return 0
 				;Scan Req. Stuff
-				Local total=0
-				Local complete=0
-				Local ok
+				Local total:Int32=0
+				Local complete:Int32=0
+				Local ok:Int32
 				For tBui.TBui=Each TBui
 					If tBui\id=id Then
 						If tBui\mode=0 Then
@@ -104,7 +104,7 @@ End Function
 
 
 ;### player looks at the building site siteID for a while (PlayerSimProcess)
-Function GameBuildProcess(player.TPlayer,siteID)
+Function GameBuildProcess:Void(player.TPlayer,siteID:Int32)
 	player\procType=STATE_PC_BUILD
 	player\procStart=gt
 	player\procChild=siteID
@@ -113,8 +113,8 @@ End Function
 
 
 ;### The building site of building id (type typ: object > 0, unit < 0) has everything: the building replaces it
-Function GameBuildFinish(player.TPlayer,site.TObject,typ,id)
-	Local buildclass=0,buildid=0,i,tBui.TBui,tState.TState
+Function GameBuildFinish:Void(player.TPlayer,site.TObject,typ:Int32,id:Int32)
+	Local buildclass:Int32=0,buildid:Int32=0,i:Int32,tBui.TBui,tState.TState
 	;Object (Positive Type)
 	If typ>0 Then
 		SetObject(-1,typ,EntityX(site\h),EntityZ(site\h),EntityYaw(site\h))
@@ -137,7 +137,7 @@ Function GameBuildFinish(player.TPlayer,site.TObject,typ,id)
 		buildid=tcUnit\id
 	EndIf
 	;Smoke FX
-	Local y=ETery(EntityX(site\h),EntityZ(site\h))
+	Local y:Int32=ETery(EntityX(site\h),EntityZ(site\h))
 	For i=1 To 15
 		PAdd(EntityX(site\h)+Rnd(-10,10),y+Rand(2,5),EntityZ(site\h)+Rnd(-10,10),20,Rnd(5,10),Rnd(0.3,1.5))
 	Next
@@ -184,7 +184,7 @@ End Function
 
 
 ;### Start Buildsetup
-Function GameBuildsetupStart(typ,changeh=0)
+Function GameBuildsetupStart:Void(typ:Int32,changeh:Int32=0)
 	Local buiid:Int32, tBui.TBui, tBuis.TBui
 	If changeh=0 Then
 		inBuildcamh=100
@@ -271,12 +271,12 @@ End Function
 
 
 ;### Buildsetup Update
-Function GameBuildsetupUpdate()
+Function GameBuildsetupUpdate:Void()
 	Local tObject.TObject, h:Int32, tBui.TBui, yaw:Float32
 	If inMy>50 Then
 		
 		;Place is free?
-		Local ok=1
+		Local ok:Int32=1
 		Select inBuildsetupSpace
 			Case 0,1,2,3,4,5
 				EntityColor inBuildsetupDummy,0,255,0
@@ -394,7 +394,7 @@ End Function
 
 
 ;### End Buildsetup
-Function GameBuildsetupEnd()
+Function GameBuildsetupEnd:Void()
 	;Dummy Model
 	FreeEntity inBuildsetupDummy
 	;Vars
@@ -407,7 +407,7 @@ End Function
 
 
 ;### Create Buildplace
-Function GameBuildplace(x#,z#,yaw#,typ)
+Function GameBuildplace:Int32(x#,z#,yaw#,typ:Int32)
 	Local space:Int32, buiid:Int32, tBui.TBui, tBuis.TBui, ok:Int32, tObject.TObject, cbs.TBui, i:Int32
 	;Event: on:build_start
 	pSkipevent=0
@@ -445,7 +445,7 @@ Function GameBuildplace(x#,z#,yaw#,typ)
 			EndIf
 		Next
 		;Check Buildspace
-		Local spaceObjectid=0
+		Local spaceObjectid:Int32=0
 		Select space
 			;0 - Land
 			Case 0
@@ -523,7 +523,7 @@ Function GameBuildplace(x#,z#,yaw#,typ)
 				EndIf
 		End Select
 		;Set Buildplace Object
-		Local custom=0
+		Local custom:Int32=0
 		For cbs.TBui=Each TBui
 			If cbs\id=buiid Then
 				If cbs\mode=4 Then
@@ -544,7 +544,7 @@ Function GameBuildplace(x#,z#,yaw#,typ)
 		EndIf
 		RotateEntity tcObject\h,0,yaw#,0
 		pvLastbuilding=tcObject\id
-		Local tmpbuildplaceid=tcObject\id
+		Local tmpbuildplaceid:Int32=tcObject\id
 		;Add Buildplace State in order to Cache Type of Building
 		SetState(STATE_BUILDPLACE,CLASS_OBJECT,tmpbuildplaceid)
 		tcState\value=typ
@@ -557,7 +557,7 @@ Function GameBuildplace(x#,z#,yaw#,typ)
 		;Look at Building
 		PointEntity cam,tcObject\h
 		;Smoke
-		Local y=ETery(x#,z#)
+		Local y:Int32=ETery(x#,z#)
 		For i=1 To 10
 			PAdd(x#+Rnd(-10,10),y+Rand(2,5),z#+Rnd(-10,10),20,Rnd(5,10),Rnd(0.3,1.5))
 		Next
@@ -568,7 +568,7 @@ End Function
 
 
 ;### Buildplace Focus Stuff
-Function GameBuildfocus(buildplaceid)
+Function GameBuildfocus:Void(buildplaceid:Int32)
 	Local typ:Int32, tBui.TBui
 	ConObject(buildplaceid)
 	If GetState(STATE_BUILDPLACE,CLASS_OBJECT,buildplaceid)
@@ -581,7 +581,7 @@ Function GameBuildfocus(buildplaceid)
 			BmpfTxtC(inFoX,inFoY, Ss$(sm$(177),dUnitName$(Abs(typ))))
 		EndIf
 		;Get Building Type ID
-		Local id
+		Local id:Int32
 		For tBui.TBui=Each TBui
 			If tBui\mode=2 Then
 				If tBui\typ=typ Then
@@ -591,11 +591,11 @@ Function GameBuildfocus(buildplaceid)
 			EndIf
 		Next
 		;Scan Req. Stuff
-		Local total=0
-		Local complete=0
-		Local totalc=0
-		Local completec=0
-		Local ok
+		Local total:Int32=0
+		Local complete:Int32=0
+		Local totalc:Int32=0
+		Local completec:Int32=0
+		Local ok:Int32
 		For tBui.TBui=Each TBui
 			If tBui\id=id Then
 				If tBui\mode=0 Then
@@ -617,12 +617,12 @@ Function GameBuildfocus(buildplaceid)
 			EndIf
 		Next
 		;Draw Req. Stuff
-		Local uncomplete=total-complete
-		Local x,y,inline
+		Local uncomplete:Int32=total-complete
+		Local x:Int32,y:Int32,inline:Int32
 		x=uiWidth/2-51
 		y=55
 		GUIHealthbar#(x,y,completec,totalc)
-		Local haveCount
+		Local haveCount:Int32
 		y=75
 		If uncomplete>=8 Then
 			inline=8

@@ -6,14 +6,14 @@
 
 
 ;### Load Servers from U.S.G.N.
-Function UsgnSetup()
+Function UsgnSetup:Void()
 	Local tServer.TServer, in:String, sep:Int32
 	BmpfLoadscreen("Loading U.S.G.N. Serverlist")
 	;UDP
 	UDPSetup()
 	If udp=0 Then RuntimeError("Failed to initialize UDP Sockets")
 	;TCP
-	Local tcP=OpenTCPStream("usgn.unrealsoftware.de",80)
+	Local tcP:Int32=OpenTCPStream("usgn.unrealsoftware.de",80)
 	If tcP<>0 Then
 		For tServer.TServer=Each TServer
 			Delete tServer
@@ -41,7 +41,7 @@ End Function
 
 
 ;### Host Server
-Function UsgnHostserver(port)
+Function UsgnHostserver:Void(port:Int32)
 	Local in:String
 	BmpfLoadscreen("Adding Server to U.S.G.N. Serverlist")
 	;UDP
@@ -50,7 +50,7 @@ Function UsgnHostserver(port)
 	udpHost=1
 	setSvPort=port
 	;TCP
-	Local tcP=OpenTCPStream("usgn.unrealsoftware.de",80)
+	Local tcP:Int32=OpenTCPStream("usgn.unrealsoftware.de",80)
 	If tcP<>0 Then
 		WriteLine(tcP,"GET http://usgn.unrealsoftware.de/game_stranded2/save.php?port="+port)
 		If Not Eof(tcP)
@@ -74,7 +74,7 @@ End Function
 
 
 ;### Join Server
-Function UsgnJoinserver(ip,port,password$="")
+Function UsgnJoinserver:Int32(ip:Int32,port:Int32,password$="")
 	Local out:Int32, joined:Int32, timeout:Int32
 	;UDP
 	UDPSetup()
@@ -137,7 +137,7 @@ End Function
 
 
 ;### Ping Servers
-Function UsgnUpdate()
+Function UsgnUpdate:Void()
 	Local fip:Int32, fport:Int32, tServer.TServer, id:Int32
 	;Get
 	While RecvUDPMsg(udp)

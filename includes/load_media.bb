@@ -9,35 +9,35 @@ Local tempimg:Int32, i:Int32, y:Int32, j:Int32, x:Int32, rgb:Int32, rr:Int32, rg
 ;############################################ SYSTEM GFX
 
 ;### Buttons
-Dim gfxBigbutton(1)
+Dim gfxBigbutton:Int32(1)
 gfxBigbutton(0)=LoadImageChecked("sys\gfx\bigbutton.webp")
 gfxBigbutton(1)=LoadImageChecked("sys\gfx\bigbutton_over.webp")
 
-Dim gfxIconbutton(1)
+Dim gfxIconbutton:Int32(1)
 gfxIconbutton(0)=LoadImageChecked("sys\gfx\iconbutton.webp")
 gfxIconbutton(1)=LoadImageChecked("sys\gfx\iconbutton_over.webp")
 
 ;### Checkbox
-Dim gfxCheck(2)
+Dim gfxCheck:Int32(2)
 gfxCheck(0)=LoadImageChecked("sys\gfx\check.webp")
 gfxCheck(1)=LoadImageChecked("sys\gfx\check_over.webp")
 gfxCheck(2)=LoadImageChecked("sys\gfx\check_sel.webp")
 
 ;### Option
-Dim gfxOpt(2)
+Dim gfxOpt:Int32(2)
 gfxOpt(0)=LoadImageChecked("sys\gfx\opt.webp")
 gfxOpt(1)=LoadImageChecked("sys\gfx\opt_over.webp")
 gfxOpt(2)=LoadImageChecked("sys\gfx\opt_sel.webp")
 
 ;### Slider
-Dim gfxSlider(3)
+Dim gfxSlider:Int32(3)
 gfxSlider(0)=LoadImageChecked("sys\gfx\slider.webp")
 gfxSlider(1)=LoadImageChecked("sys\gfx\slider_over.webp")
 gfxSlider(2)=LoadImageChecked("sys\gfx\slider_sel.webp"):MidHandle gfxSlider(2)
 gfxSlider(3)=LoadImageChecked("sys\gfx\slider_sec.webp"):MidHandle gfxSlider(3)
 
 ;### Input
-Dim gfxInput(5)
+Dim gfxInput:Int32(5)
 gfxInput(0)=LoadImageChecked("sys\gfx\input_left.webp")
 gfxInput(1)=LoadImageChecked("sys\gfx\input_left_over.webp")
 gfxInput(2)=LoadImageChecked("sys\gfx\input_middle.webp")
@@ -46,20 +46,20 @@ gfxInput(4)=LoadImageChecked("sys\gfx\input_right.webp")
 gfxInput(5)=LoadImageChecked("sys\gfx\input_right_over.webp")
 
 ;Scroll
-Dim gfxScroll(1)
+Dim gfxScroll:Int32(1)
 gfxScroll(0)=LoadImageChecked("sys\gfx\scroll.webp")
 gfxScroll(1)=LoadImageChecked("sys\gfx\scroll_over.webp")
-Dim gfxScrollBar(2)
+Dim gfxScrollBar:Int32(2)
 gfxScrollBar(0)=LoadImageChecked("sys\gfx\scroll_bar_top.webp")
 gfxScrollBar(1)=LoadImageChecked("sys\gfx\scroll_bar_middle.webp")
 gfxScrollBar(2)=LoadImageChecked("sys\gfx\scroll_bar_bottom.webp")
-Global gfxScrollspace=LoadImageChecked("sys\gfx\edscrollspace.webp")
+Global gfxScrollspace:Int32=LoadImageChecked("sys\gfx\edscrollspace.webp")
 
 BmpfLoadscreen(s$(1),8)
 
 ;### Icons
-Global gfxIcons=LoadAnimImageChecked("sys\gfx\icons.webp",32,32,100)
-Global gfxIconsPassive
+Global gfxIcons:Int32=LoadAnimImageChecked("sys\gfx\icons.webp",32,32,100)
+Global gfxIconsPassive:Int32
 ;Mods without their own grayed out icons get them made once and kept in the cache
 Local iconsPassiveFile$=UserFile$(ImagePath$("sys\gfx\icons_passive.webp"),userFolders\cache$+"icons_passive.webp")
 If FileType(iconsPassiveFile$)<>1 Then
@@ -103,16 +103,16 @@ Else
 	gfxIconsPassive=LoadAnimImageChecked(iconsPassiveFile$,32,32,100)
 EndIf
 UIMaskImage gfxIconsPassive,255,0,255
-Global gfxDefaulticon=LoadImageChecked("sys\gfx\defaulticon.webp",0)
+Global gfxDefaulticon:Int32=LoadImageChecked("sys\gfx\defaulticon.webp",0)
 
 ;### Borders
-Dim gfxBorder(4)
+Dim gfxBorder:Int32(4)
 gfxBorder(0)=LoadImageChecked("sys\gfx\border_corn.webp")
 gfxBorder(1)=LoadImageChecked("sys\gfx\border_hori.webp")
 gfxBorder(2)=LoadImageChecked("sys\gfx\border_vert.webp")
 
 ;### Cursor
-Dim gfxCursor(6)
+Dim gfxCursor:Int32(6)
 gfxCursor(0)=LoadImageChecked("sys\gfx\cursor.webp")
 gfxCursor(1)=LoadImageChecked("sys\gfx\cursor_height.webp")
 gfxCursor(2)=LoadImageChecked("sys\gfx\cursor_move.webp")
@@ -122,16 +122,16 @@ gfxCursor(5)=LoadImageChecked("sys\gfx\cursor_text.webp"):HandleImage gfxCursor(
 gfxCursor(6)=LoadImageChecked("sys\gfx\cursor_crosshair.webp"):MidHandle gfxCursor(6)
 
 ;### Background
-Dim gfxBg(5)
+Dim gfxBg:Int32(5)
 gfxBg(0)=LoadImageChecked("sys\gfx\woodback.webp",0)
 gfxBg(1)=LoadImageChecked("sys\gfx\woodback_dark.webp",0)
-Global gfxPaperback=LoadImageChecked("sys\gfx\paperback.webp")
+Global gfxPaperback:Int32=LoadImageChecked("sys\gfx\paperback.webp")
 
 ;### Windows
-Global gfxSidebar
+Global gfxSidebar:Int32
 CreateScreenImages()		;gfx_border(3), gfx_border(4) and gfx_sidebar, made again on a change of the resolution (display.bb)
 
-Global gfxWin=CreateImage(580,595)
+Global gfxWin:Int32=CreateImage(580,595)
 UISetBuffer ImageBuffer(gfxWin)
 TileBlock gfxBg(1)
 UIColor 255,0,255:UIRect 0,0,8,595,1
@@ -143,7 +143,7 @@ UIDrawImage gfxBorder(0),0,579
 UIDrawImage gfxBorder(0),564,579
 UIMaskImage gfxWin,255,0,255
 
-Global gfxWinbar=CreateImage(580,16)
+Global gfxWinbar:Int32=CreateImage(580,16)
 UISetBuffer ImageBuffer(gfxWinbar)
 UIDrawBlock gfxBorder(3),0,0
 UIDrawImage gfxBorder(0),0,0
@@ -153,126 +153,126 @@ UIMaskImage gfxWinbar,255,0,255
 BmpfLoadscreen(s$(1),10)
 
 ;### Bars
-Global gfxBars=LoadAnimImageChecked("sys\gfx\progress_small.webp",100,5,2)
-Global gfxBarHunger=LoadAnimImageChecked("sys\gfx\progress_hunger.webp",100,5,2)
-Global gfxBarThirst=LoadAnimImageChecked("sys\gfx\progress_thirst.webp",100,5,2)
-Global gfxBarExhaustion=LoadAnimImageChecked("sys\gfx\progress_exhaustion.webp",100,5,2)
+Global gfxBars:Int32=LoadAnimImageChecked("sys\gfx\progress_small.webp",100,5,2)
+Global gfxBarHunger:Int32=LoadAnimImageChecked("sys\gfx\progress_hunger.webp",100,5,2)
+Global gfxBarThirst:Int32=LoadAnimImageChecked("sys\gfx\progress_thirst.webp",100,5,2)
+Global gfxBarExhaustion:Int32=LoadAnimImageChecked("sys\gfx\progress_exhaustion.webp",100,5,2)
 
 ;### Interface
-Global gfxIfBarback=LoadImageChecked("sys\gfx\if_barback.webp")
-Global gfxIfItemback=LoadImageChecked("sys\gfx\if_itemback.webp")
-Global gfxIfItemshade=LoadImageChecked("sys\gfx\if_itemshade.webp")
-Global gfxIfValues=LoadImageChecked("sys\gfx\if_values.webp")
-Global gfxIfWeapon=LoadImageChecked("sys\gfx\if_weapon.webp")
-Global gfxIfCompass=LoadImageChecked("sys\gfx\if_compass.webp")
+Global gfxIfBarback:Int32=LoadImageChecked("sys\gfx\if_barback.webp")
+Global gfxIfItemback:Int32=LoadImageChecked("sys\gfx\if_itemback.webp")
+Global gfxIfItemshade:Int32=LoadImageChecked("sys\gfx\if_itemshade.webp")
+Global gfxIfValues:Int32=LoadImageChecked("sys\gfx\if_values.webp")
+Global gfxIfWeapon:Int32=LoadImageChecked("sys\gfx\if_weapon.webp")
+Global gfxIfCompass:Int32=LoadImageChecked("sys\gfx\if_compass.webp")
 
 ;### States
-Global gfxState=LoadAnimImageChecked("sys\gfx\state.webp",21,21,9)
-Global gfxStates=LoadAnimImageChecked("sys\gfx\states.webp",21,21,30)
+Global gfxState:Int32=LoadAnimImageChecked("sys\gfx\state.webp",21,21,9)
+Global gfxStates:Int32=LoadAnimImageChecked("sys\gfx\states.webp",21,21,30)
 
 ;### Arrows
-Global gfxArrows=LoadAnimImageChecked("sys\gfx\arrows.webp",16,16,12):MidHandle gfxArrows
+Global gfxArrows:Int32=LoadAnimImageChecked("sys\gfx\arrows.webp",16,16,12):MidHandle gfxArrows
 
 ;### Title
-Global gfxTitle=LoadImageChecked("sys\gfx\title.webp"):MidHandle gfxTitle
+Global gfxTitle:Int32=LoadImageChecked("sys\gfx\title.webp"):MidHandle gfxTitle
 
 ;### Editor
-Global gfxEx=LoadImageChecked("sys\gfx\editor_x.webp"):MidHandle gfxEx
-Global gfxEy=LoadImageChecked("sys\gfx\editor_y.webp"):MidHandle gfxEy
-Global gfxEz=LoadImageChecked("sys\gfx\editor_z.webp"):MidHandle gfxEz
-Global gfxEsel=LoadImageChecked("sys\gfx\editor_sel.webp"):MidHandle gfxEsel
+Global gfxEx:Int32=LoadImageChecked("sys\gfx\editor_x.webp"):MidHandle gfxEx
+Global gfxEy:Int32=LoadImageChecked("sys\gfx\editor_y.webp"):MidHandle gfxEy
+Global gfxEz:Int32=LoadImageChecked("sys\gfx\editor_z.webp"):MidHandle gfxEz
+Global gfxEsel:Int32=LoadImageChecked("sys\gfx\editor_sel.webp"):MidHandle gfxEsel
 
 ;### Tutor
-Global gfxTutor=LoadImageChecked("sys\gfx\tutor.webp")
+Global gfxTutor:Int32=LoadImageChecked("sys\gfx\tutor.webp")
 HandleImage gfxTutor,1,ImageHeight(gfxTutor)
 
 ;### Structure Tex.
-Global gfxTerstruc=LoadTextureChecked("sys\gfx\terrainstructure.webp",256+512)
+Global gfxTerstruc:Int32=LoadTextureChecked("sys\gfx\terrainstructure.webp",256+512)
 ScaleTexture gfxTerstruc,2,2
 TextureBlend gfxTerstruc,5
-Global gfxStruc=LoadTextureChecked("sys\gfx\structure.webp",256+512)
+Global gfxStruc:Int32=LoadTextureChecked("sys\gfx\structure.webp",256+512)
 ScaleTexture gfxStruc,2,2
 TextureBlend gfxStruc,5
 
 ;### Terrain Dirt Tex.
-Global gfxTerraindirt=LoadTextureChecked("sys\gfx\terraindirt.webp")
+Global gfxTerraindirt:Int32=LoadTextureChecked("sys\gfx\terraindirt.webp")
 ScaleTexture gfxTerraindirt,0.5,0.5
 TextureBlend gfxTerraindirt,5
 
 ;### Terrain Ground
-Global gfxTergrounddirt=LoadTextureChecked("sys\gfx\terraindirt.webp")
+Global gfxTergrounddirt:Int32=LoadTextureChecked("sys\gfx\terraindirt.webp")
 ScaleTexture gfxTergrounddirt,30,30
 TextureBlend gfxTergrounddirt,5
 
 
 ;### Terrain Grassspread Stuff
-Global gfxGrasspreadtex=LoadTextureChecked("gfx\grasspread_a.png")
-Global gfxGrasspread=LoadMeshChecked("gfx\grasspread.b3d"):HideEntity gfxGrasspread
+Global gfxGrasspreadtex:Int32=LoadTextureChecked("gfx\grasspread_a.png")
+Global gfxGrasspread:Int32=LoadMeshChecked("gfx\grasspread.b3d"):HideEntity gfxGrasspread
 
 ;### Water
-Global gfxWater=LoadTextureChecked("gfx\water.jxl",256+512+4096)
-Global gfxWaterimg=LoadImageChecked("gfx\water.jxl")
-Global gfxWaterimgCustom=0
+Global gfxWater:Int32=LoadTextureChecked("gfx\water.jxl",256+512+4096)
+Global gfxWaterimg:Int32=LoadImageChecked("gfx\water.jxl")
+Global gfxWaterimgCustom:Int32=0
 
 
 BmpfLoadscreen(s$(1),12)
 
 
 ;### Particles / Sprites
-Dim gfxPFlare(2)
+Dim gfxPFlare:Int32(2)
 For i=0 To 2
 	gfxPFlare(i)=LoadTextureChecked("sprites\flare"+i+"_a.webp")
 Next
-Dim gfxPBubbles(1)
+Dim gfxPBubbles:Int32(1)
 For i=0 To 1
 	gfxPBubbles(i)=LoadTextureChecked("sprites\bubbles"+i+"_a.webp")
 Next
-Dim gfxPRoundwave(0)
+Dim gfxPRoundwave:Int32(0)
 For i=0 To 0
 	gfxPRoundwave(i)=LoadTextureChecked("sprites\roundwave"+i+"_a.webp")
 Next
-Dim gfxPWave(0)
+Dim gfxPWave:Int32(0)
 For i=0 To 0
 	gfxPWave(i)=LoadTextureChecked("sprites\wave"+i+"_a.webp")
 Next
-Dim gfxPSmoke(1)
+Dim gfxPSmoke:Int32(1)
 For i=0 To 1
 	gfxPSmoke(i)=LoadTextureChecked("sprites\smoke"+i+"_a.webp")
 Next
-Dim gfxPSpark(0)
+Dim gfxPSpark:Int32(0)
 For i=0 To 0
 	gfxPSpark(i)=LoadTextureChecked("sprites\spark"+i+"_a.webp")
 Next
-Dim gfxPSplatter(2)
+Dim gfxPSplatter:Int32(2)
 For i=0 To 2
 	gfxPSplatter(i)=LoadTextureChecked("sprites\splatter"+i+"_a.webp")
 Next
-Dim gfxPWoodfrag(4)
+Dim gfxPWoodfrag:Int32(4)
 For i=0 To 4
 	gfxPWoodfrag(i)=LoadTextureChecked("sprites\woodfrag"+i+"_a.webp")
 Next
-Dim gfxPFlames(0)
+Dim gfxPFlames:Int32(0)
 For i=0 To 0
 	;gfx_p_flames(0)=LoadAnimTexture("sprites\flames"+i+"_a.png",2,64,64,0,4)
 	gfxPFlames(0)=LoadTextureChecked("sprites\flames"+i+"_a.png")
 Next
-Global gfxPStarflare=LoadTextureChecked("sprites\starflare_a.webp")
-Dim gfxPPuddle(0)
+Global gfxPStarflare:Int32=LoadTextureChecked("sprites\starflare_a.webp")
+Dim gfxPPuddle:Int32(0)
 For i=0 To 0
 	gfxPPuddle(i)=LoadTextureChecked("sprites\puddle"+i+"_a.webp")
 Next
-Global gfxPShockwave=LoadTextureChecked("sprites\shockwave_a.webp")
-Dim gfxPSplash(0)
+Global gfxPShockwave:Int32=LoadTextureChecked("sprites\shockwave_a.webp")
+Dim gfxPSplash:Int32(0)
 For i=0 To 0
 	gfxPSplash(i)=LoadTextureChecked("sprites\splash"+i+"_a.webp")
 Next
 
-Dim gfxPAttack(1)
+Dim gfxPAttack:Int32(1)
 gfxPAttack(0)=LoadTextureChecked("sprites\attack1_a.webp")
 gfxPAttack(1)=LoadTextureChecked("sprites\attack2_a.webp")
 
 ;### Moon
-Global gfxMoon=LoadTextureChecked("sprites\moon_a.png")
+Global gfxMoon:Int32=LoadTextureChecked("sprites\moon_a.png")
 
 
 
@@ -283,112 +283,112 @@ BmpfLoadscreen(s$(1),16)
 ;############################################ SYSTEM SFX
 
 ;Basic
-Global sfxClick=LoadRes("sfx\click.wav",RES_SOUND)
-Global sfxSwitch=LoadRes("sfx\switch.wav",RES_SOUND)
-Global sfxMenu=LoadRes("sfx\menu.wav",RES_SOUND)
-Global sfxFail=LoadRes("sfx\fail.wav",RES_SOUND)
+Global sfxClick:Int32=LoadRes("sfx\click.wav",RES_SOUND)
+Global sfxSwitch:Int32=LoadRes("sfx\switch.wav",RES_SOUND)
+Global sfxMenu:Int32=LoadRes("sfx\menu.wav",RES_SOUND)
+Global sfxFail:Int32=LoadRes("sfx\fail.wav",RES_SOUND)
 
-Global sfxBuild=LoadRes("sfx\build.wav",RES_SOUND)
-Global sfxBuildFinish=LoadRes("sfx\build_finish.wav",RES_SOUND)
-Global sfxEat=LoadRes("sfx\eat.wav",RES_SOUND)
-Global sfxDrink=LoadRes("sfx\drink.wav",RES_SOUND)
-Global sfxSwingFast=LoadRes("sfx\swing_fast.wav",RES_SOUND)
-Global sfxSwingSlow=LoadRes("sfx\swing_slow.wav",RES_SOUND)
-Global sfxDive=LoadRes("sfx\dive.wav",RES_SOUND):If sfxDive<>0 Then LoopSound sfxDive
-Global sfxCollect=LoadRes("sfx\collect.wav",RES_SOUND)
-Global sfxPistol=LoadRes("sfx\pistol.wav",RES_SOUND)
-Global sfxSplash=LoadRes("sfx\splash.wav",RES_SOUND)
-Global sfxSplash2=LoadRes("sfx\splash2.wav",RES_SOUND)
-Global sfxBlubb=LoadRes("sfx\blubb.wav",RES_SOUND)
-Global sfxSleep=LoadRes("sfx\sleep.wav",RES_SOUND)
-Global sfxFire=LoadRes("sfx\fire.wav",RES_SOUND)
-Global sfxGasp=LoadRes("sfx\gasp.wav",RES_SOUND)
-Global sfxStartdive=LoadRes("sfx\startdive.wav",RES_SOUND)
-Global sfxDrown=LoadRes("sfx\drown.wav",RES_SOUND)
-Global sfxTreefall=LoadRes("sfx\treefall.wav",RES_SOUND)
-Global sfxFizzle=LoadRes("sfx\fizzle.wav",RES_SOUND)
-Global sfxLaunch=LoadRes("sfx\launch.wav",RES_SOUND)
-Global sfxFish=LoadRes("sfx\fish.wav",RES_SOUND)
-Global sfxDig=LoadRes("sfx\dig.wav",RES_SOUND)
-Global sfxRain=LoadRes("sfx\rain.wav",RES_SOUND):If sfxRain<>0 Then LoopSound sfxRain
-Global sfxDiary=LoadRes("sfx\diary.wav",RES_MUSIC)
-Dim sfxStep(3)
+Global sfxBuild:Int32=LoadRes("sfx\build.wav",RES_SOUND)
+Global sfxBuildFinish:Int32=LoadRes("sfx\build_finish.wav",RES_SOUND)
+Global sfxEat:Int32=LoadRes("sfx\eat.wav",RES_SOUND)
+Global sfxDrink:Int32=LoadRes("sfx\drink.wav",RES_SOUND)
+Global sfxSwingFast:Int32=LoadRes("sfx\swing_fast.wav",RES_SOUND)
+Global sfxSwingSlow:Int32=LoadRes("sfx\swing_slow.wav",RES_SOUND)
+Global sfxDive:Int32=LoadRes("sfx\dive.wav",RES_SOUND):If sfxDive<>0 Then LoopSound sfxDive
+Global sfxCollect:Int32=LoadRes("sfx\collect.wav",RES_SOUND)
+Global sfxPistol:Int32=LoadRes("sfx\pistol.wav",RES_SOUND)
+Global sfxSplash:Int32=LoadRes("sfx\splash.wav",RES_SOUND)
+Global sfxSplash2:Int32=LoadRes("sfx\splash2.wav",RES_SOUND)
+Global sfxBlubb:Int32=LoadRes("sfx\blubb.wav",RES_SOUND)
+Global sfxSleep:Int32=LoadRes("sfx\sleep.wav",RES_SOUND)
+Global sfxFire:Int32=LoadRes("sfx\fire.wav",RES_SOUND)
+Global sfxGasp:Int32=LoadRes("sfx\gasp.wav",RES_SOUND)
+Global sfxStartdive:Int32=LoadRes("sfx\startdive.wav",RES_SOUND)
+Global sfxDrown:Int32=LoadRes("sfx\drown.wav",RES_SOUND)
+Global sfxTreefall:Int32=LoadRes("sfx\treefall.wav",RES_SOUND)
+Global sfxFizzle:Int32=LoadRes("sfx\fizzle.wav",RES_SOUND)
+Global sfxLaunch:Int32=LoadRes("sfx\launch.wav",RES_SOUND)
+Global sfxFish:Int32=LoadRes("sfx\fish.wav",RES_SOUND)
+Global sfxDig:Int32=LoadRes("sfx\dig.wav",RES_SOUND)
+Global sfxRain:Int32=LoadRes("sfx\rain.wav",RES_SOUND):If sfxRain<>0 Then LoopSound sfxRain
+Global sfxDiary:Int32=LoadRes("sfx\diary.wav",RES_MUSIC)
+Dim sfxStep:Int32(3)
 For i=0 To 3
 	sfxStep(i)=LoadRes("sfx\step"+(i+1)+".wav",RES_SOUND)
 Next
-Global sfxWaterstep=LoadRes("sfx\waterstep.wav",RES_SOUND)
-Dim sfxWoodstep(1)
+Global sfxWaterstep:Int32=LoadRes("sfx\waterstep.wav",RES_SOUND)
+Dim sfxWoodstep:Int32(1)
 sfxWoodstep(0)=LoadRes("sfx\woodstep1.wav",RES_SOUND)
 sfxWoodstep(1)=LoadRes("sfx\woodstep2.wav",RES_SOUND)
-Dim sfxStonestep(1)
+Dim sfxStonestep:Int32(1)
 sfxStonestep(0)=LoadRes("sfx\stonestep1.wav",RES_SOUND)
 sfxStonestep(1)=LoadRes("sfx\stonestep2.wav",RES_SOUND)
-Global sfxSwim=LoadRes("sfx\swim.wav",RES_SOUND)
-Global sfxFountain=LoadRes("sfx\fountain.wav",RES_SOUND)
-Dim sfxThunder(2)
+Global sfxSwim:Int32=LoadRes("sfx\swim.wav",RES_SOUND)
+Global sfxFountain:Int32=LoadRes("sfx\fountain.wav",RES_SOUND)
+Dim sfxThunder:Int32(2)
 sfxThunder(0)=LoadRes("sfx\thunder1.wav",RES_SOUND)
 sfxThunder(1)=LoadRes("sfx\thunder2.wav",RES_SOUND)
 sfxThunder(2)=LoadRes("sfx\thunder3.wav",RES_SOUND)
-Global sfxPang=LoadRes("sfx\pang.wav",RES_SOUND)
-Dim sfxWave(2)
+Global sfxPang:Int32=LoadRes("sfx\pang.wav",RES_SOUND)
+Dim sfxWave:Int32(2)
 sfxWave(0)=LoadRes("sfx\wave1.wav",RES_SOUND)
 sfxWave(1)=LoadRes("sfx\wave2.wav",RES_SOUND)
 sfxWave(2)=LoadRes("sfx\wave3.wav",RES_SOUND)
 
-Dim sfxCrack(3)
+Dim sfxCrack:Int32(3)
 For i=0 To 3
 	sfxCrack(i)=LoadRes("sfx\crack"+(i+1)+".wav",RES_SOUND)	
 Next
 
-Dim sfxSpark(3)
+Dim sfxSpark:Int32(3)
 For i=0 To 3
 	sfxSpark(i)=LoadRes("sfx\spark"+(i+1)+".wav",RES_SOUND)
 Next
 
-Dim sfxExplode(4)
+Dim sfxExplode:Int32(4)
 For i=0 To 4
 	sfxExplode(i)=LoadRes("sfx\explode"+(i+1)+".wav",RES_SOUND)
 Next
 
-Dim sfxHumanhit(4)
+Dim sfxHumanhit:Int32(4)
 For i=0 To 4
 	sfxHumanhit(i)=LoadRes("sfx\human_hit"+(i+1)+".wav",RES_SOUND)
 Next
 
-Dim sfxHumandie(2)
+Dim sfxHumandie:Int32(2)
 For i=0 To 2
 	sfxHumandie(i)=LoadRes("sfx\human_die"+(i+1)+".wav",RES_SOUND)
 Next
 
-Dim sfxMatWood(1)
+Dim sfxMatWood:Int32(1)
 sfxMatWood(0)=LoadRes("sfx\mat_wood1.wav",RES_SOUND)
 sfxMatWood(1)=LoadRes("sfx\mat_wood2.wav",RES_SOUND)
 
-Dim sfxMatStone(0)
+Dim sfxMatStone:Int32(0)
 sfxMatStone(0)=LoadRes("sfx\mat_stone1.wav",RES_SOUND)
 
-Dim sfxMatDust(0)
+Dim sfxMatDust:Int32(0)
 sfxMatDust(0)=LoadRes("sfx\mat_dust1.wav",RES_SOUND)
 
-Dim sfxMatMetal(0)
+Dim sfxMatMetal:Int32(0)
 sfxMatMetal(0)=LoadRes("sfx\mat_metal1.wav",RES_SOUND)
 
-Dim sfxMatFlesh(4)
+Dim sfxMatFlesh:Int32(4)
 sfxMatFlesh(0)=LoadRes("sfx\mat_flesh1.wav",RES_SOUND)
 sfxMatFlesh(1)=LoadRes("sfx\mat_flesh2.wav",RES_SOUND)
 sfxMatFlesh(2)=LoadRes("sfx\mat_flesh3.wav",RES_SOUND)
 sfxMatFlesh(3)=LoadRes("sfx\mat_flesh4.wav",RES_SOUND)
 sfxMatFlesh(4)=LoadRes("sfx\mat_flesh5.wav",RES_SOUND)
 
-Dim sfxMatFruit(1)
+Dim sfxMatFruit:Int32(1)
 sfxMatFruit(0)=LoadRes("sfx\mat_fruit1.wav",RES_SOUND)
 sfxMatFruit(1)=LoadRes("sfx\mat_fruit2.wav",RES_SOUND)
 
-Dim sfxMatGlass(1)
+Dim sfxMatGlass:Int32(1)
 sfxMatGlass(0)=LoadRes("sfx\mat_glass1.wav",RES_SOUND)
 sfxMatGlass(1)=LoadRes("sfx\mat_glass2.wav",RES_SOUND)
 
-Dim sfxMatLeaf(3)
+Dim sfxMatLeaf:Int32(3)
 sfxMatLeaf(0)=LoadRes("sfx\mat_leaf1.wav",RES_SOUND)
 sfxMatLeaf(1)=LoadRes("sfx\mat_leaf2.wav",RES_SOUND)
 sfxMatLeaf(2)=LoadRes("sfx\mat_leaf3.wav",RES_SOUND)
@@ -402,11 +402,11 @@ sfxMatLeaf(3)=LoadRes("sfx\mat_leaf4.wav",RES_SOUND)
 
 ;######################################################################################################
 
-Function Makedark(image,darkf#=4.5)
+Function Makedark:Int32(image:Int32,darkf#=4.5)
 	Local img:Int32, x:Int32, y:Int32, rgb:Int32, rr:Int32, rg:Int32, rb:Int32
 	If image=0 Then Return 0
-	Local w=ImageHeight(image)
-	Local h=ImageWidth(image)
+	Local w:Int32=ImageHeight(image)
+	Local h:Int32=ImageWidth(image)
 	img=CreateImage(w,h)
 	;If img=0 Then Return image
 	w=w-1

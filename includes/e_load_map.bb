@@ -6,13 +6,13 @@
 
 
 ;### LOAD MAP
-Function LoadMap(path$,pw$)
+Function LoadMap:Int32(path$,pw$)
 	Local in:String, x:Int32, y:Int32, r:Int32, g:Int32, b:Int32, rgb:Int32, i:Int32, h:Int32, c:Int32, id:Int32
 	Local typ:Int32, xp:Float32, zp:Float32, yaw:Float32, yp:Float32, pitch:Float32, parentClass:Int32, parentID:Int32
 	Local tx.TX, tXc.TXc, cx.TX, tAt.TAt, atfile:String, atsize:Int32, atstream:Int32, byte:Int32, citem:Int32, m:Int32
 	mapID$="0"
 	If FileType(path$)=1 Then mapID$=FileSize(path$)
-	Local stream=ReadFile(path$)
+	Local stream:Int32=ReadFile(path$)
 	If stream=0 Then ConAdd("Unable to load Map "+path$,BMPF_RED):Return 0
 	EClear()
 	tmpLoading=1
@@ -30,9 +30,9 @@ Function LoadMap(path$,pw$)
 	mapMode$=ReadLine(stream)					;Mode
 	
 	;Type Format
-	Local tfobject=0
-	Local tfunit=0
-	Local tfitem=0
+	Local tfobject:Int32=0
+	Local tfunit:Int32=0
+	Local tfitem:Int32=0
 	Local tfstring$=ReadLine(stream)
 	If tfstring$<>"" Then
 		tfobject=Int(Mid(tfstring$,1,1))
@@ -75,7 +75,7 @@ Function LoadMap(path$,pw$)
 	EndIf
 
 	;Password Header
-	Local pwkey=ReadByte(stream)				;Code Key
+	Local pwkey:Int32=ReadByte(stream)				;Code Key
 	Local readpw$=ReadRawLine$(stream)				;Password
 	;Check Password (Editor only)
 	If mSection=SECTION_EDITOR Then			
@@ -607,7 +607,7 @@ Function LoadMapID$(path$)
 	id$="0"
 	If FileType(path$)=1 Then
 		id$=FileSize(path$)
-		Local stream=ReadFile(path$)
+		Local stream:Int32=ReadFile(path$)
 		If stream<>0 Then
 			ReadLine(stream)						;Header
 			ReadLine(stream)						;Version
@@ -621,9 +621,9 @@ End Function
 
 
 ;### LOAD MAP HEADER
-Function LoadMapHeader(path$,image=1)
+Function LoadMapHeader:Int32(path$,image:Int32=1)
 	Local in:String, x:Int32, y:Int32, r:Int32, g:Int32, b:Int32, rgb:Int32
-	Local stream=ReadFile(path$)
+	Local stream:Int32=ReadFile(path$)
 	If stream=0 Then ConAdd("Unable to load Map Info from "+path$,BMPF_RED):Return 0
 	
 	;### Headers
@@ -693,14 +693,14 @@ End Function
 
 
 ;### LOAD SAVEGAMES
-Function LoadSavegames(loadfirst=1)
+Function LoadSavegames:Void(loadfirst:Int32=1)
 	Local tSg.TSg
 	;Delete old
 	For tSg.TSg=Each TSg
 		Delete tSg
 	Next
 	;Find
-	Local dir=ReadDir(userFolders\saves$)
+	Local dir:Int32=ReadDir(userFolders\saves$)
 	Local file$
 	If dir<>0 Then
 		Repeat
@@ -731,14 +731,14 @@ End Function
 
 
 ;### LOAD MAPS
-Function LoadMaps(loadfirst=1,mponly=0)
+Function LoadMaps:Void(loadfirst:Int32=1,mponly:Int32=0)
 	Local tSg.TSg
 	;Delete old
 	For tSg.TSg=Each TSg
 		Delete tSg
 	Next
 	;Find
-	Local dir=ReadDir("maps")
+	Local dir:Int32=ReadDir("maps")
 	Local file$
 	If dir<>0 Then
 		Repeat
@@ -786,7 +786,7 @@ End Function
 
 
 ;### LOAD MAP EXTENSIONS (PREPARE EXTENSIONS!)
-Function LoadMapExtensions()
+Function LoadMapExtensions:Void()
 	Local tx.TX, tTimer.TTimer, tFrap.TFrap, tUp.TUp, tUnit.TUnit, t3D.T3D
 	For tx.TX=Each TX
 		If tx\mode=6 Then
@@ -905,15 +905,15 @@ End Function
 
 
 ;Recent Stuff
-Function LoadRecent(add$="")
+Function LoadRecent:Void(add$="")
 	Local tRecent.TRecent, in:String
 	;Delete old
 	For tRecent.TRecent=Each TRecent
 		Delete tRecent
 	Next
-	Local update=0
-	Local limit=0
-	Local file=ReadFile(UserFile$(userFolders\config$+"recent.cache","sys\recent.cache"))
+	Local update:Int32=0
+	Local limit:Int32=0
+	Local file:Int32=ReadFile(UserFile$(userFolders\config$+"recent.cache","sys\recent.cache"))
 	If file<>0 Then
 		;Add
 		If add$<>"" Then
