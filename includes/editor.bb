@@ -285,7 +285,7 @@ Function Editor:Void()
 				;EntityOrder TCp\h,-1
 				;Brush 2D Visualization
 				UIColor 0,Abs(255.*Cos(inCa#)),0
-				For i=(10.*(inCa#/360.)) To 360 Step 10
+				For i=Int(10.*(inCa#/360.)) To 360 Step 10
 					visx1#=inPx#+(Sin(i)*(WORLD_SIZE*(inEdbrush+1)))
 					visz1#=inPz#+(Cos(i)*(WORLD_SIZE*(inEdbrush+1)))
 					visy1#=ETery(visx1#,visz1#)

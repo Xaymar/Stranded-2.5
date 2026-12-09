@@ -937,7 +937,7 @@ Function EditorRange:Void(rx#,ry#,rz#,range:Int32)
 	UIColor 0,Abs(255.*Cos(inCa#)),0
 	Local lx1:Int32,ly1:Int32,lx2:Int32,ly2:Int32
 	Local p:Int32=CreatePivot()
-	For i=(20.*(inCa#/360.)) To 360 Step 20
+	For i=Int(20.*(inCa#/360.)) To 360 Step 20
 		PositionEntity p,rx#,ry#,rz#
 		RotateEntity p,0,i,0
 		MoveEntity p,0,0,range
