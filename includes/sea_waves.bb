@@ -163,8 +163,8 @@ Function SeaWaveLayersDefault:Void()
 	l\jitter#=0.852 : l\patch#=0.281
 	l=SeaWaveLayerAdd("chop",   3928,  0.235, 0.982,   8, 82.182,  1.0, 0.333,        0, True)	;about 24 m
 	l\jitter#=0.421 : l\patch#=0.358
-	l=SeaWaveLayerAdd("ripple", 2831,  0.182, 0.654,   8, -58.234, 1.0, 1.0,          0, True)	;about 12.5 m
-	l\jitter#=0.283 : l\patch#=0.82
+	l=SeaWaveLayerAdd("ripple", 2831,  0.182, 0.382,   8, -58.234, 0.384, 0.828,      0, True)	;about 12.5 m
+	l\jitter#=1.0 : l\patch#=1.0
 	SeaWaveLayerAdd("long",   9000, 1.0,  16.0, 8, 60., 0.25, 0.1, 0, False)		;about 126 m, still shows on the horizon
 End Function
 
