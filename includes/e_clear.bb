@@ -17,12 +17,9 @@ Function EClear:Void()
 	
 	;### Temp
 	tmpH=0
-	tmpClass=0
-	tmpID=0
 	tmpIselx=0
 	tmpIsely=0
 	tmpIseltyp=0
-	tmpKill=0
 	tmpKillclass=0
 	tmpKillid=0
 	tmpKillmodel=0

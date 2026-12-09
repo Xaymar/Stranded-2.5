@@ -842,8 +842,9 @@ End Function
 
 
 ;### Damage
-Function GameDamage:Int32(entity:Int32,damage#,causer:Int32,pickcords:Int32=0,bycollisionpivot:Int32=0)
-	tmpKill=0
+Function GameDamage:Int32(entity:Int32,damage#,causer:Int32,pickcords:Int32=0,bycollisionpivot:Int32=0,Out hitClass:Int32=0,Out hitID:Int32=0,Out killed:Int32=0)
+	hitClass=0:hitID=0
+	killed=0
 	;Item?
 	If GetItem(entity)>-1 Then
 		If causer=localPlayer\unitID Then
@@ -854,9 +855,9 @@ Function GameDamage:Int32(entity:Int32,damage#,causer:Int32,pickcords:Int32=0,by
 			EndIf
 		EndIf
 		If Handle(tcItem)<>0 Then
-			tmpClass=CLASS_ITEM
-			tmpID=tcItem\id
-			DamageItem(damage#,0,pickcords)
+			hitClass=CLASS_ITEM
+			hitID=tcItem\id
+			DamageItem(damage#,0,pickcords,killed)
 		EndIf
 		Return 1
 	;Unit?
@@ -869,9 +870,9 @@ Function GameDamage:Int32(entity:Int32,damage#,causer:Int32,pickcords:Int32=0,by
 			EndIf
 		EndIf
 		If Handle(tcUnit)<>0 Then
-			tmpClass=CLASS_UNIT
-			tmpID=tcUnit\id
-			HurtUnit(damage#,0,pickcords)
+			hitClass=CLASS_UNIT
+			hitID=tcUnit\id
+			HurtUnit(damage#,0,pickcords,killed)
 		EndIf
 		Return 1
 	;Object?
@@ -884,9 +885,9 @@ Function GameDamage:Int32(entity:Int32,damage#,causer:Int32,pickcords:Int32=0,by
 			EndIf
 		EndIf
 		If Handle(tcObject)<>0 Then
-			tmpClass=CLASS_OBJECT
-			tmpID=tcObject\id
-			DamageObject(damage#,0,pickcords)
+			hitClass=CLASS_OBJECT
+			hitID=tcObject\id
+			DamageObject(damage#,0,pickcords,killed)
 		EndIf
 		Return 1
 	EndIf
@@ -1288,6 +1289,7 @@ End Function
 
 ;### Net
 Function GameCatch:Int32(player.TPlayer,range#=200)
+	Local hitClass:Int32,hitID:Int32
 	Local skip:Int32, tObject.TObject, tUnit.TUnit, tItem.TItem
 	;Timer Stuff
 	ConUnit(player\unitID)
@@ -1308,9 +1310,9 @@ Function GameCatch:Int32(player.TPlayer,range#=200)
 	skip=0
 	
 	If inPe<>0 Then	
-		If HaGetclass(inPe,0) Then
+		If HaGetclass(inPe,hitClass,hitID,0) Then
 			
-			Select tmpClass
+			Select hitClass
 				;Object
 				Case CLASS_OBJECT
 					tObject.TObject=tcObject

@@ -289,9 +289,10 @@ End Function
 
 ;### Attach State to Handle
 Function AttachState:Int32(h:Int32,typ:Int32,onlyonclass:Int32=-1,bycollisionpivot:Int32=1)
-	If HaGetclass(h,bycollisionpivot) Then
-		If onlyonclass=-1 Or onlyonclass=tmpClass Then
-			If SetState(typ,tmpClass,tmpID) Then
+	Local hitClass:Int32,hitID:Int32
+	If HaGetclass(h,hitClass,hitID,bycollisionpivot) Then
+		If onlyonclass=-1 Or onlyonclass=hitClass Then
+			If SetState(typ,hitClass,hitID) Then
 				Return 1
 			EndIf
 		EndIf

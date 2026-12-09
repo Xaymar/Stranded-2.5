@@ -196,6 +196,7 @@ End Function
 
 ;### Projectile Update
 Function ProUpdate:Void()
+	Local hitClass:Int32,hitID:Int32,hitKilled:Int32
 	Local tPro.TPro, cc:Int32, turn:Int32, opitch:Float32, i:Int32, ft:Int32, b:String, noimpactdamage:Int32, h:Int32
 	Local tmpdmg:Float32, tUnit.TUnit
 	For tPro.TPro=Each TPro
@@ -462,14 +463,14 @@ Function ProUpdate:Void()
 						tmpdmg#=pvAttackDamage#
 						pvAttackDamage#=0
 					EndIf
-					If GameDamage(h,pvAttackDamage#,tPro\spawner,1,1) Then
-						pvImpactClass=tmpClass
-						pvImpactID=tmpID
-						pvImpactKill=tmpKill
+					If GameDamage(h,pvAttackDamage#,tPro\spawner,1,1,hitClass,hitID,hitKilled) Then
+						pvImpactClass=hitClass
+						pvImpactID=hitID
+						pvImpactKill=hitKilled
 						;Projectile Stuck Particle
 						If setDebug=1 Then
 							If i=1 Then
-								PProjectile(tPro\mh,tPro\typ,tmpClass,tmpID)
+								PProjectile(tPro\mh,tPro\typ,hitClass,hitID)
 							EndIf
 						EndIf
 						;Impact Event at Weapon which fired projectile

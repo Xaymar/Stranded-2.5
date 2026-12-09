@@ -18,9 +18,7 @@ End Type
 
 ;Temporary Variables
 Global tmpH:Int32								;Temp Handle
-Global tmpClass:Int32,tmpID:Int32						;Temp Class / ID
 Global tmpIselx:Int32,tmpIsely:Int32,tmpIseltyp:Int32		;Temp Inventory Select
-Global tmpKill:Int32								;Temp Kill
 Global tmpKillclass:Int32						;Temp Killclass
 Global tmpKillid:Int32							;Temp Killid
 Global tmpKillmodel:Int32						;Temp Killmodel

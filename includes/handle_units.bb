@@ -305,7 +305,8 @@ End Function
 
 
 ;### Hurt Unit
-Function HurtUnit:Int32(damage#,kill:Int32=0,pickcords:Int32=0)
+Function HurtUnit:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:Int32=0)
+	killed=0
 	;Decrase Health
 	If GetState(STATE_INVULNERABILITY,CLASS_UNIT,tcUnit\id)=0 Then
 		tcUnit\health#=tcUnit\health#-damage#
@@ -333,7 +334,7 @@ Function HurtUnit:Int32(damage#,kill:Int32=0,pickcords:Int32=0)
 	EndIf
 	;Kill?
 	If tcUnit\health#<=0 Or kill=1 Then
-		KillUnit()
+		killed=KillUnit()
 		Return 2
 	;AI Reaction on Hit!
 	Else
@@ -394,7 +395,8 @@ End Function
 
 
 ;### Kill Unit
-Function KillUnit:Void()
+Function KillUnit:Int32()
+	Local killed:Int32=0
 	Local tKill.TUnit, tState.TState
 	;Health 0
 	tKill.TUnit=tcUnit
@@ -435,7 +437,7 @@ Function KillUnit:Void()
 			;Health Max
 			tKill\healthMax#=0
 		EndIf
-		tmpKill=1
+		killed=1
 	EndIf
 	If Handle(tKill)<>0 Then
 		;Modify Collision
@@ -458,6 +460,7 @@ Function KillUnit:Void()
 		
 		;p_fragment(Tkill\mh)
 	EndIf
+	Return killed
 End Function
 	
 

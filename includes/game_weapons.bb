@@ -100,6 +100,7 @@ End Function
 
 ;Distance (Fire)
 Function GameWpnDistancef:Int32(player:Int32)
+	Local hitClass:Int32,hitID:Int32,hitKilled:Int32
 	Local speed:Int32, tItem.TItem, i:Int32, lineh:Int32, eTer:Int32
 	If ConUnit(player) Then
 		Local shooter.TUnit=tcUnit
@@ -259,10 +260,10 @@ Function GameWpnDistancef:Int32(player:Int32)
 					pvImpactY#=inPy#
 					pvImpactZ#=inPz#
 					pvImpactGround=0
-					If GameDamage(inPe,pvAttackDamage#,player,1) Then
-						pvImpactClass=tmpClass
-						pvImpactID=tmpID
-						pvImpactKill=tmpKill
+					If GameDamage(inPe,pvAttackDamage#,player,1,0,hitClass,hitID,hitKilled) Then
+						pvImpactClass=hitClass
+						pvImpactID=hitID
+						pvImpactKill=hitKilled
 						If GetStoredItem(shooter\playerWeapon,CLASS_UNIT,player) Then
 							SetParsecache(CLASS_ITEM,tcItem\id,"impact")
 							If Instr(dItemScriptk$(tcItem\typ),Char(166)+"impact") Then
@@ -333,6 +334,7 @@ End Function
 
 ;Weapon Function: Pick
 Function GameWpnfuncPick:Void(range#,damage#,player:Int32)
+	Local hitClass:Int32,hitID:Int32,hitKilled:Int32
 	Local who.TPlayer=PlayerByUnit(player)
 	If who=Null Then Return
 	Local shooter.TUnit=who\unit
@@ -368,14 +370,14 @@ Function GameWpnfuncPick:Void(range#,damage#,player:Int32)
 		Else
 			pvImpactGround=0
 		EndIf
-		If GameDamage(inPe,damage#,player,1) Then
+		If GameDamage(inPe,damage#,player,1,0,hitClass,hitID,hitKilled) Then
 			;Impact FX
 			PAdd(inPx,inPy,inPz,P_IMPACT,Rnd(4.,12.),Rnd(0.4,0.6))
 			EntityOrder tcP\h,-1
 			;Event
-			pvImpactClass=tmpClass
-			pvImpactID=tmpID
-			pvImpactKill=tmpKill
+			pvImpactClass=hitClass
+			pvImpactID=hitID
+			pvImpactKill=hitKilled
 			If GetStoredItem(shooter\playerWeapon,CLASS_UNIT,player) Then
 				SetParsecache(CLASS_ITEM,tcItem\id,"impact")
 				If Instr(dItemScriptk$(tcItem\typ),Char(166)+"impact") Then

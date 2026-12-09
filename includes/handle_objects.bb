@@ -418,7 +418,8 @@ Function SerialpeakObject:Void()
 End Function
 
 ;### Damage Object
-Function DamageObject:Int32(damage#,kill:Int32=0,pickcords:Int32=0)
+Function DamageObject:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:Int32=0)
+	killed=0
 	Local tKill.TObject
 	;Decrease Health
 	If GetState(STATE_INVULNERABILITY,CLASS_OBJECT,tcObject\id)=0 Then
@@ -464,7 +465,7 @@ Function DamageObject:Int32(damage#,kill:Int32=0,pickcords:Int32=0)
 			EntityType tmpH,0		
 			EntityPickMode tmpH,0,0
 		EndIf
-		tmpKill=1
+		killed=1
 		ItemPhyreset()
 		Return 2
 	EndIf

@@ -5,6 +5,7 @@
 ;############################################ EDITOR
 
 Function Editor:Void()
+	Local hitClass:Int32,hitID:Int32
 	Local posX#,posY#,posZ#
 	Local ct:Int32, x:Int32, size:Int32, over:Int32, z:Int32, i:Int32, visx1:Float32, visz1:Float32, visy1:Float32
 	Local visx2:Float32, visz2:Float32, visy2:Float32, lx1:Int32, ly1:Int32, lx2:Int32, ly2:Int32, pbvf:Int32
@@ -443,8 +444,8 @@ Function Editor:Void()
 					If TerrainMeshOwns(terrainMesh,inPe) Or shift>0 Then
 						SerialpeakObject()
 						If shift Then
-							If HaGetclass(inPe,0) Then
-								If ParentPos(tmpClass,tmpID,posX#,posY#,posZ#) Then
+							If HaGetclass(inPe,hitClass,hitID,0) Then
+								If ParentPos(hitClass,hitID,posX#,posY#,posZ#) Then
 									SetObject(-1,inObjectSel,posX#,posZ#,inEdrot)	
 									If EntityY(tcObject\h)<>posY# Then
 										HaSetpos(tcObject\h,CLASS_OBJECT,tcObject\id,posX#,posY#,posZ#)

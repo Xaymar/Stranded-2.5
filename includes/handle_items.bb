@@ -837,7 +837,8 @@ End Function
 
 
 ;### Damage Item
-Function DamageItem:Int32(damage#,kill:Int32=0,pickcords:Int32=0)
+Function DamageItem:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:Int32=0)
+	killed=0
 	Local tKill.TItem
 	;FX
 	If pickcords=1 Then
@@ -894,7 +895,7 @@ Function DamageItem:Int32(damage#,kill:Int32=0,pickcords:Int32=0)
 		tmpKillmodel=tmpKillpivot
 		FreeItem(tKill\id)
 		ParseKillAdd(tmpKillclass,tmpKillid,tmpKillmodel)
-		tmpKill=1
+		killed=1
 		Return 2
 	EndIf
 	Return 1
