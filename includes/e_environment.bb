@@ -20,7 +20,7 @@ Function EEnvironment(update=1)
 	If seaSurface=Null Then seaSurface=SeaSurfaceCreate()
 	;Sea 1: the water and its reflection
 	If envSea<>0 Then FreeEntity envSea
-	envSea=CreateSeaSurface(seaSurface,sceneRoot,gfxWater)	;Blocks around the camera, moved by the waves (pivot)
+	envSea=CreateSeaSurface(seaSurface,sceneRoot)	;Blocks around the camera, moved by the waves (pivot)
 	AttachWaterReflection()				;Cube map reflection (water_reflection.bb)
 	;Sea 2: the flat plane at the sea level, which picks hit; not drawn
 	If envSea2<>0 Then FreeEntity envSea2
@@ -365,7 +365,6 @@ Function EEnvironmentUpdateWater(forced=0)
 
 	;Scroll Water Textures
 	envSeascr#=(envSeascr#+0.0003*f#) Mod 128
-	SeaSurfaceTexture(gfxWater,envSeascr#)
 	
 	;Water Sinus
 	envSeasinus#=(envSeasinus#+2.*f#) Mod 360

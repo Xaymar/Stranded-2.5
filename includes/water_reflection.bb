@@ -96,7 +96,8 @@ Function AttachWaterReflection()
 End Function
 
 
-;### RenderWorld, with the sea drawn twice when it has a reflection: first the sky, the ground plane and the water
+;### RenderWorld, with the color of the sea drawn from above first (SeaSurfaceColorRender), and the sea drawn twice
+;when it has a reflection: first the sky, the ground plane and the water
 ;alone (the sky and the ground draw without a depth test, EntityOrder, so they must come before the water), then the rest
 ;of the world over them with the sea as the reflection (blended by the Fresnel in the vertex alpha). The world comes
 ;after the water, so the see-through things in front of the sea (rain, particles, leaves) are drawn over the reflection
@@ -106,6 +107,8 @@ Function RenderWorldWithSea()
 		RenderWorld()
 		Return
 	EndIf
+	;The color of the water from above (sea_surface.bb)
+	SeaSurfaceColorRender(seaSurface,sceneRoot,EntityX(cam,True),EntityZ(cam,True))
 	SeaSurfaceLook(seaSurface,1)
 	;Without a reflection, or under water (the reflection faces up and is not seen from below), only the water
 	If seaSurface\reflection=0 Or CameraOverWater()=False Then
