@@ -65,12 +65,12 @@ Function Getinput:Void(gametimer:Int32=1)
 	If inMhit(1) Then inMark=0
 	
 	;Keys
-	If mSection=SECTION_GAME_SP Or mSection=SECTION_GAME_MP
+	If mSection=SECTION_GAME_SP
 		For i=0 To 20
 			;Normal Key
-			If inKeys(i)<255 Then
-				inKeyhit(i)=KeyHit(inKeys(i))
-				downcache=KeyDown(inKeys(i))
+			If settings\keys[i]<255 Then
+				inKeyhit(i)=KeyHit(settings\keys[i])
+				downcache=KeyDown(settings\keys[i])
 				If inKeydown(i)=1 And downcache=0 Then
 					inKeyrelease(i)=1
 				Else
@@ -78,7 +78,7 @@ Function Getinput:Void(gametimer:Int32=1)
 				EndIf
 				inKeydown(i)=downcache
 			Else
-				Select inKeys(i)
+				Select settings\keys[i]
 					Case 256 inKeyhit(i)=inMhit(1):inKeydown(i)=inMdown(1):inKeyrelease(i)=inMrelease(1)
 					Case 257 inKeyhit(i)=inMhit(2):inKeydown(i)=inMdown(2):inKeyrelease(i)=inMrelease(2)
 					Case 258 inKeyhit(i)=inMhit(3):inKeydown(i)=inMdown(3):inKeyrelease(i)=inMrelease(3)
@@ -93,10 +93,10 @@ Function Getinput:Void(gametimer:Int32=1)
 				End Select
 			EndIf
 			;Script Keys
-			If gameScriptkeys>0 Then
-				If gameScriptkey(i)<255 Then
-					inKeyhit(i+21)=KeyHit(gameScriptkey(i))
-					downcache=KeyDown(gameScriptkey(i))
+			If gameRules\hasScriptKeys>0 Then
+				If settings\scriptKeys[i]<255 Then
+					inKeyhit(i+21)=KeyHit(settings\scriptKeys[i])
+					downcache=KeyDown(settings\scriptKeys[i])
 					If inKeydown(i+21)=1 And downcache=0 Then
 						inKeyrelease(i+21)=1
 					Else
@@ -104,7 +104,7 @@ Function Getinput:Void(gametimer:Int32=1)
 					EndIf
 					inKeydown(i+21)=downcache
 				Else
-					Select gameScriptkey(i)
+					Select settings\scriptKeys[i]
 						Case 256 inKeyhit(i+21)=inMhit(1):inKeydown(i+21)=inMdown(1):inKeyrelease(i+21)=inMrelease(1)
 						Case 257 inKeyhit(i+21)=inMhit(2):inKeydown(i+21)=inMdown(2):inKeyrelease(i+21)=inMrelease(2)
 						Case 258 inKeyhit(i+21)=inMhit(3):inKeydown(i+21)=inMdown(3):inKeyrelease(i+21)=inMrelease(3)
@@ -284,11 +284,11 @@ Function Inputhit:Int32(key:Int32)
 	If KeyHit(key) Then Return 1
 	;Settings Keys / Script Keys
 	For i=0 To 20
-		If inKeys(i)=key Then
+		If settings\keys[i]=key Then
 			If inKeyhit(i)=1 Then Return 1
 		EndIf
-		If gameScriptkeys>0 Then
-			If gameScriptkey(i)=key Then
+		If gameRules\hasScriptKeys>0 Then
+			If settings\scriptKeys[i]=key Then
 				If inKeyhit(i+21) Then Return 1
 			EndIf
 		EndIf

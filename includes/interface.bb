@@ -13,7 +13,7 @@ Function Interface:Void()
 	Local c:Int32, btc:Int32, tradec:Int32, tRd.TTrade, tRd2.TTrade, exc:Int32, over:Int32, buildings:Int32
 	Local buildingsvisible:Int32, groups:Int32, totalbuildings:Int32, grp.TGroup, tBui.TBui, locked:Int32, starty:Int32
 	Local tBuireq.TBui, gentyp:Int32, tCom.TCom, tGen.TCom, txt:String, tReq.TCom, tFind.TFind, restrictedex:Int32
-	Local exreturn:Int32, keyin:String, click:Int32, cheatscript:String, tCscr.TCscr, tUDPCon.TUDPCon
+	Local exreturn:Int32, keyin:String, click:Int32, cheatscript:String, tCscr.TCscr
 	
 	;Player Alive?
 	Local alive:Int32=0,dropTyp:Int32,tradeArgs:Int32
@@ -100,7 +100,7 @@ Function Interface:Void()
 			EndIf
 		
 			;Hunger
-			If gameHealthsystem>=2 Then
+			If gameRules\healthSystem>=2 Then
 				perc=(tcUnit\hunger#/dUnitStore#(typ))*100.
 				If perc>=70 Then
 					UIDrawBlockRect gfxBarHunger,5,12,0,0,perc,5,inCursor
@@ -109,7 +109,7 @@ Function Interface:Void()
 				EndIf
 		
 				;Thirst
-				If gameHealthsystem>=3 Then
+				If gameRules\healthSystem>=3 Then
 					perc=(tcUnit\thirst#/dUnitStore#(typ))*100.
 					If perc>=70 Then
 						UIDrawBlockRect gfxBarThirst,5,20,0,0,perc,5,inCursor
@@ -118,7 +118,7 @@ Function Interface:Void()
 					EndIf
 			
 					;Exhaustion
-					If gameHealthsystem>=4 Then
+					If gameRules\healthSystem>=4 Then
 						perc=(tcUnit\exhaustion#/dUnitStore#(typ))*100.
 						If perc>=70 Then
 							UIDrawBlockRect gfxBarExhaustion,5,28,0,0,perc,5,inCursor
@@ -248,9 +248,9 @@ Function Interface:Void()
 				FocusDraw()
 			;Air
 			ElseIf localPlayer\dive<>0 Then
-				If gameDivetime<>-1 Then
+				If gameRules\diveTime<>-1 Then
 					;No more Air
-					If (gt-localPlayer\airTimer)>=gameDivetime Then
+					If (gt-localPlayer\airTimer)>=gameRules\diveTime Then
 						BmpfTxtC(uiWidth/2,35,sm$(168),BMPF_RED)
 						If inCursor Then
 							GUIHealthbar#(uiWidth/2-51,55,0,1,1,gfxBarThirst)
@@ -258,7 +258,7 @@ Function Interface:Void()
 					;Air
 					Else
 						BmpfTxtC(uiWidth/2,35,sm$(168))
-						GUIHealthbar#(uiWidth/2-51,55,gameDivetime-(gt-localPlayer\airTimer),gameDivetime,1,gfxBarThirst)
+						GUIHealthbar#(uiWidth/2-51,55,gameRules\diveTime-(gt-localPlayer\airTimer),gameRules\diveTime,1,gfxBarThirst)
 					EndIf
 				EndIf
 			EndIf
@@ -330,7 +330,7 @@ Function Interface:Void()
 				IfLastentry()
 			EndIf
 			
-			If gameMLoadsave=1 Then
+			If gameRules\menuLoadSave=1 Then
 				;Load
 				If GUIButton(5,(uiHeight/2),sm$(144),1,ICON_LOAD) Then
 					If mMenu=MENU_IF_LOAD_GAME Then
@@ -412,21 +412,21 @@ Function Interface:Void()
 					UIDrawBlockRect gfxBars,436,70,0,0,perc,5
 					BmpfTxt(546,63,Int(perc)+"% ("+Int(tcUnit\health#)+"/"+Int(tcUnit\healthMax#)+")")
 					
-					If gameHealthsystem>=2 Then
+					If gameRules\healthSystem>=2 Then
 						BmpfTxt(236,83,sm$(147)+":")
 						perc=(tcUnit\hunger#/dUnitStore#(typ))*100.
 						UIDrawBlock gfxIfBarback,435,89
 						UIDrawBlockRect gfxBarHunger,436,90,0,0,perc,5
 						BmpfTxt(546,83,Int(perc)+"%")
 					
-						If gameHealthsystem>=3 Then
+						If gameRules\healthSystem>=3 Then
 							BmpfTxt(236,103,sm$(148)+":")
 							perc=(tcUnit\thirst#/dUnitStore#(typ))*100.
 							UIDrawBlock gfxIfBarback,435,109
 							UIDrawBlockRect gfxBarThirst,436,110,0,0,perc,5
 							BmpfTxt(546,103,Int(perc)+"%")
 							
-							If gameHealthsystem>=4 Then
+							If gameRules\healthSystem>=4 Then
 								BmpfTxt(236,123,sm$(149)+":")
 								perc=(tcUnit\exhaustion#/dUnitStore#(typ))*100.
 								UIDrawBlock gfxIfBarback,435,129
@@ -1247,7 +1247,7 @@ Function Interface:Void()
 										EndIf
 									Next
 									;Display
-									If gameShowemptybuildinggroups=1 Then
+									If gameRules\showEmptyBuildingGroups=1 Then
 										If GUIIbutton(236,y,ICON_RIGHT,grp\name$,buildings>0) Then
 											inBuildg$=grp\group$
 										EndIf
@@ -2282,13 +2282,13 @@ Function Interface:Void()
 					
 					;Load
 					If GUIIbutton(236+37+37,542,ICON_LOAD,se$(177)) Then
-						If GUIWinFile(se$(177),setRootDir$,"",0,0) Then
+						If GUIWinFile(se$(177),launch\rootDir$,"",0,0) Then
 							GUITbLoadfile(inWinPath$+inWinFile$)
 						EndIf
 					EndIf
 					;Export
 					If GUIIbutton(236+37+37+37,542,ICON_SAVE,se$(178)) Then
-						If GUIWinFile(se$(178),setRootDir$,"",0,1) Then
+						If GUIWinFile(se$(178),launch\rootDir$,"",0,1) Then
 							GUITbSavefile(inWinPath$+inWinFile$)
 						EndIf
 					EndIf
@@ -2433,22 +2433,6 @@ Function Interface:Void()
 					If inKeyhit(KEY_CHAT) Then
 						inChat$=Ntrim$(inChat$)
 						inLastchat$=inChat$
-						If udp<>0 Then
-							If Len(inChat$)>0 Then
-								;Send
-								If mSection=SECTION_GAME_MP Then
-									For tUDPCon.TUDPCon=Each TUDPCon
-										UDPSend(tUDPCon\ip,tUDPCon\port,100,1)
-										UDPWByte(1)
-										UDPWByte(localPlayer\unitID)
-										UDPWTxt(inChat$)
-									Next
-								EndIf
-								;Local Say
-								ConUnit(localPlayer\unitID)
-								IfMsg(tcUnit\playerName$+": "+inChat$,0,CHATSHOW)
-							EndIf
-						EndIf		
 						FlushKeys()
 						mMenu=0
 						inKeyhit(KEY_CHAT)=0

@@ -95,7 +95,7 @@ Function GameBuild:Int32(player.TPlayer)
 	Wend
 	RegionCursorEnd(rgnCursor)
 	;Open Build Menu
-	If player=localPlayer And setServer=0 Then
+	If player=localPlayer And launch\server=0 Then
 		inBuildg$=""
 		mMenu=MENU_IF_BUILD
 		inScrScr=0

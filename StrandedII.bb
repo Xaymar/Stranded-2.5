@@ -184,12 +184,6 @@ Include "includes\unitpath.bb"				;Unit Paths
 
 Include "includes\tcpcommands.bb"			;TCP Commands
 
-Include "includes\udp.bb"					;UDP Library
-
-Include "includes\mp_usgn.bb"				;Multiplayer USGN Stuff
-Include "includes\mp_game.bb"				;Multiplayer Game Loop
-Include "includes\mp_game_functions.bb"		;Multiplayer Game Functions
-
 Include "includes\server_process.bb"		;Starts and ends the server process of a session
 Include "includes\server_mirror.bb"			;The Game follows the World of its Server
 Include "includes\player_requests.bb"		;Player Requests from the Menus: the Game does them and sends them to the Server
@@ -230,7 +224,7 @@ EndIf
 ;############################################ SERVER
 
 ;-server: the mod is loaded, the server runs its world from here on and never comes back (server_main.bb)
-If setServer Then ServerMain(setModDir$,setServerListenPort,userFolders\cache$)
+If launch\server Then ServerMain(launch\modDir$,launch\serverListenPort,userFolders\cache$)
 
 
 ;############################################ START
@@ -249,12 +243,12 @@ Unrealsoftware()
 
 MenuStart()
 
-;Game folder the server process starts in with -inbb (server_process.bb)
+;Game folder the server process starts in when it is the current folder (server_process.bb)
 Global serverRootDir$=""
-If setInbb Then serverRootDir$=setRootDir$
+If launch\rootIsCurrentDir Then serverRootDir$=launch\rootDir$
 
 ;-join: the server of another game, instead of a game of our own
-If setJoinAddress$<>"" Then ServerJoin(serverProcess,setJoinAddress$,setJoinPort,setJoinToken$,setName$)
+If launch\joinAddress$<>"" Then ServerJoin(serverProcess,launch\joinAddress$,launch\joinPort,launch\joinToken$,settings\playerName$)
 
 While Not mPerformquit
 	
@@ -275,10 +269,6 @@ While Not mPerformquit
 			
 			Game()
 	
-		Case SECTION_GAME_MP
-		
-			GameMP()
-		
 		Case SECTION_EDITOR
 			
 			If ScriptDialogActive() Then
@@ -292,7 +282,7 @@ While Not mPerformquit
 
 	;Everywhere
 	SimSoundsPlay(cam)
-	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,sessionWorldFile$,sessionWorldSerial,setModDir$,setDebug,serverRootDir$,setName$)
+	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,sessionWorldFile$,sessionWorldSerial,launch\modDir$,setDebug,serverRootDir$,settings\playerName$)
 	gframe=gframe+1
 	Console()
 	UIFlip

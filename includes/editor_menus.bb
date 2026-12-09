@@ -97,7 +97,7 @@ Function EditorMenus:Void()
 			GUIInput(450,88,256,4,1,se$(55))
 			;Browse
 			If GUIIbutton(742,83,ICON_DIR,se$(75)) Then
-				If GUIWinFile(se$(56),setRootDir$+"mods\"+setModDir$+"\skies","",1) Then
+				If GUIWinFile(se$(56),launch\rootDir$+"mods\"+launch\modDir$+"\skies","",1) Then
 					inInput$(4)=EditorGetskybox$(inWinFile$)
 				EndIf
 			EndIf
@@ -120,7 +120,7 @@ Function EditorMenus:Void()
 			GUIInput(450,225,256,5,1,se$(66))
 			;Browse
 			If GUIIbutton(742,220,ICON_DIR,se$(75)) Then
-				If GUIWinFile(se$(67),setRootDir$+"mods\"+setModDir$+"\sfx","",1) Then
+				If GUIWinFile(se$(67),launch\rootDir$+"mods\"+launch\modDir$+"\sfx","",1) Then
 					inInput$(5)=inWinFile$
 				EndIf
 			EndIf
@@ -403,11 +403,11 @@ Function EditorMenus:Void()
 			
 			;Add
 			If GUIIbutton(236,542,ICON_INC,se$(187)+"...",y<>-1) Then
-				If GUIWinFile(se$(187)+"...",setRootDir$+"mods\"+setModDir$,"") Then
+				If GUIWinFile(se$(187)+"...",launch\rootDir$+"mods\"+launch\modDir$,"") Then
 				;gui_win_file(se$(67),set_rootdir$+"mods\"+set_moddir$+"\sfx","",1)
 					tAt.TAt=New TAt
-					If Instr(inWinPath$,setRootDir$+"mods\"+setModDir$+"\")=1 Then
-						inWinPath$=Replace(inWinPath$,setRootDir$+"mods\"+setModDir$+"\","")
+					If Instr(inWinPath$,launch\rootDir$+"mods\"+launch\modDir$+"\")=1 Then
+						inWinPath$=Replace(inWinPath$,launch\rootDir$+"mods\"+launch\modDir$+"\","")
 						tAt\path$=inWinPath$+inWinFile$
 					Else
 						GUIMsg(se$(189),BMPF_RED)
@@ -520,8 +520,8 @@ Function EditorMenus:Void()
 			
 			;Browse
 			If GUIIbutton(742,63,ICON_DIR,se$(75)) Then
-				If GUIWinFile(se$(2)+"...",setRootDir$+"mods\"+setModDir$+"\maps","",0) Then
-					path$=Replace(inWinPath$,setRootDir$+"mods\"+setModDir$+"\maps","")
+				If GUIWinFile(se$(2)+"...",launch\rootDir$+"mods\"+launch\modDir$+"\maps","",0) Then
+					path$=Replace(inWinPath$,launch\rootDir$+"mods\"+launch\modDir$+"\maps","")
 					If Left(path$,1)="\" Then path$=Mid(path$,2,-1)
 					inInput$(3)=path$+Stripext(inWinFile$)
 				EndIf
@@ -587,8 +587,8 @@ Function EditorMenus:Void()
 			
 			;Browse
 			If GUIIbutton(742,63,ICON_DIR,se$(75)) Then
-				If GUIWinFile(se$(3)+"...",setRootDir$+"mods\"+setModDir$+"\maps","",0,1) Then
-					path$=Replace(inWinPath$,setRootDir$+"mods\"+setModDir$+"\maps","")
+				If GUIWinFile(se$(3)+"...",launch\rootDir$+"mods\"+launch\modDir$+"\maps","",0,1) Then
+					path$=Replace(inWinPath$,launch\rootDir$+"mods\"+launch\modDir$+"\maps","")
 					If Left(path$,1)="\" Then path$=Mid(path$,2,-1)
 					inInput$(3)=path$+Stripext(inWinFile$)
 				EndIf
@@ -671,7 +671,7 @@ Function EditorMenus:Void()
 							
 			;Import
 			If GUIIbutton(742-37,103,ICON_LOAD,se$(110)) Then
-				If GUIWinFile(se$(110),setRootDir$,"",0,0) Then
+				If GUIWinFile(se$(110),launch\rootDir$,"",0,0) Then
 					inInput$(3)=inWinPath$+inWinFile$
 					If ETerrainhm(inInput$(3),Float(inInput$(4))) Then
 						EditorHeightmaptobuffer()
@@ -682,7 +682,7 @@ Function EditorMenus:Void()
 			EndIf
 			;Export
 			If GUIIbutton(742,103,ICON_SAVE,se$(111)) Then
-				If GUIWinFile(se$(111),setRootDir$,"",0,1) Then
+				If GUIWinFile(se$(111),launch\rootDir$,"",0,1) Then
 					inInput$(3)=inWinPath$+inWinFile$
 					If SaveImage(inEditorBuffer,inInput$(3)) Then
 					Else
@@ -758,7 +758,7 @@ Function EditorMenus:Void()
 					
 			;Import
 			If GUIIbutton(742-37,103,ICON_LOAD,se$(122)) Then
-				If GUIWinFile(se$(122),setRootDir$,"",0,0) Then
+				If GUIWinFile(se$(122),launch\rootDir$,"",0,0) Then
 					inInput$(3)=inWinPath$+inWinFile$
 					If ETerraincm(inInput$(3)) Then
 						EditorTextobuffer(terTexColor)
@@ -771,7 +771,7 @@ Function EditorMenus:Void()
 			EndIf
 			;Export
 			If GUIIbutton(742,103,ICON_SAVE,se$(123)) Then
-				If GUIWinFile(se$(123),setRootDir$,"",0,1) Then
+				If GUIWinFile(se$(123),launch\rootDir$,"",0,1) Then
 					inInput$(3)=inWinPath$+inWinFile$
 					If SaveImage(inEditorBuffer,inInput$(3)) Then
 					Else
@@ -1351,8 +1351,8 @@ Function EditorMenus:Void()
 
 							;Browse
 							If GUIIbutton(742,140,ICON_DIR,se$(75)) Then
-								If GUIWinFile(se$(2)+"...",setRootDir$+"mods\"+setModDir$,"",0) Then
-									path$=Replace(inWinPath$,setRootDir$+"mods\"+setModDir$,"")
+								If GUIWinFile(se$(2)+"...",launch\rootDir$+"mods\"+launch\modDir$,"",0) Then
+									path$=Replace(inWinPath$,launch\rootDir$+"mods\"+launch\modDir$,"")
 									If Left(path$,1)="\" Then path$=Mid(path$,2,-1)
 									inInput$(4)=path$+inWinFile$
 								EndIf
@@ -1587,8 +1587,8 @@ Function EditorMenus:Void()
 
 							;Browse
 							If GUIIbutton(742,140,ICON_DIR,se$(75)) Then
-								If GUIWinFile(se$(2)+"...",setRootDir$+"mods\"+setModDir$,"",0) Then
-									path$=Replace(inWinPath$,setRootDir$+"mods\"+setModDir$,"")
+								If GUIWinFile(se$(2)+"...",launch\rootDir$+"mods\"+launch\modDir$,"",0) Then
+									path$=Replace(inWinPath$,launch\rootDir$+"mods\"+launch\modDir$,"")
 									If Left(path$,1)="\" Then path$=Mid(path$,2,-1)
 									inInput$(4)=path$+inWinFile$
 								EndIf
@@ -1607,8 +1607,8 @@ Function EditorMenus:Void()
 
 							;Browse
 							If GUIIbutton(742,140,ICON_DIR,se$(75)) Then
-								If GUIWinFile(se$(2)+"...",setRootDir$+"mods\"+setModDir$,"",0) Then
-									path$=Replace(inWinPath$,setRootDir$+"mods\"+setModDir$,"")
+								If GUIWinFile(se$(2)+"...",launch\rootDir$+"mods\"+launch\modDir$,"",0) Then
+									path$=Replace(inWinPath$,launch\rootDir$+"mods\"+launch\modDir$,"")
 									If Left(path$,1)="\" Then path$=Mid(path$,2,-1)
 									inInput$(4)=path$+inWinFile$
 								EndIf
@@ -1768,13 +1768,13 @@ Function EditorMenus:Void()
 			
 			;Load
 			If GUIIbutton(236+37+37,542,ICON_LOAD,se$(177)) Then
-				If GUIWinFile(se$(177),setRootDir$,"",0,0) Then
+				If GUIWinFile(se$(177),launch\rootDir$,"",0,0) Then
 					GUITbLoadfile(inWinPath$+inWinFile$)
 				EndIf
 			EndIf
 			;Export
 			If GUIIbutton(236+37+37+37,542,ICON_SAVE,se$(178)) Then
-				If GUIWinFile(se$(178),setRootDir$,"",0,1) Then
+				If GUIWinFile(se$(178),launch\rootDir$,"",0,1) Then
 					GUITbSavefile(inWinPath$+inWinFile$)
 				EndIf
 			EndIf

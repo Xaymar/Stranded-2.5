@@ -304,7 +304,7 @@ End Function
 
 LoadObjects()
 ;The server draws nothing: no icons (it would also write blank ones to the cache, as headless drops pixel writes)
-If Not setServer Then IconsRenderMissing(ICON_KIND_OBJECT)
+If Not launch\server Then IconsRenderMissing(ICON_KIND_OBJECT)
 
 ;Load Object Model
 Function LoadObjectModel:Void(i:Int32)

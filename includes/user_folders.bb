@@ -41,7 +41,7 @@ Function UserFolder$(property$,sub$="")
 		If sub$<>"" Then MakeFolders(sub$)
 		Return sub$
 	EndIf
-	Local path$=base$+USER_FOLDER_PUBLISHER$+"\"+USER_FOLDER_GAME$+"\"+setModDir$+"\"+sub$
+	Local path$=base$+USER_FOLDER_PUBLISHER$+"\"+USER_FOLDER_GAME$+"\"+launch\modDir$+"\"+sub$
 	If MakeFolders(path$)=0 Then
 		ConAdd("WARNING: Unable to create '"+path$+"', writing to the mod folder",BMPF_RED)
 		If sub$<>"" Then MakeFolders(sub$)

@@ -100,7 +100,7 @@ Function EditorIniSc:Void()
 		Delete tSc
 	Next
 	Local in$,matchpos:Int32,match$
-	Local stream:Int32=ReadFile(setRootDir$+"core\scriptcommands.inf")
+	Local stream:Int32=ReadFile(launch\rootDir$+"core\scriptcommands.inf")
 	If stream<>0 Then
 		While Not Eof(stream)
 			in$=ReadLine(stream)
@@ -249,34 +249,34 @@ Function EditorGencolormap:Void(updatecolorset:Int32=1)
 		;e_tercol(230,223,145,0)
 		;e_tercol(69,138,13,1)
 		;e_tercol(160,172,125,2)
-		ETercol(gameTercol(0,0),gameTercol(1,0),gameTercol(2,0),0)
-		ETercol(gameTercol(3,0),gameTercol(4,0),gameTercol(5,0),1)
-		ETercol(gameTercol(6,0),gameTercol(7,0),gameTercol(8,0),2)
+		ETercol(gameRules\terrainColor[0],gameRules\terrainColor[1],gameRules\terrainColor[2],0)
+		ETercol(gameRules\terrainColor[3],gameRules\terrainColor[4],gameRules\terrainColor[5],1)
+		ETercol(gameRules\terrainColor[6],gameRules\terrainColor[7],gameRules\terrainColor[8],2)
 		Select inOpt(4)
 			;Set Colorset: Desert
 			Case 3
 				;e_tercol(230,223,145,0)
 				;e_tercol(254,243,118,1)
 				;e_tercol(245,204,61,2)
-				ETercol(gameTercol(0,1),gameTercol(1,1),gameTercol(2,1),0)
-				ETercol(gameTercol(3,1),gameTercol(4,1),gameTercol(5,1),1)
-				ETercol(gameTercol(6,1),gameTercol(7,1),gameTercol(8,1),2)
+				ETercol(gameRules\terrainColor[9],gameRules\terrainColor[10],gameRules\terrainColor[11],0)
+				ETercol(gameRules\terrainColor[12],gameRules\terrainColor[13],gameRules\terrainColor[14],1)
+				ETercol(gameRules\terrainColor[15],gameRules\terrainColor[16],gameRules\terrainColor[17],2)
 			;Set Colorset: Snow
 			Case 4
 				;e_tercol(200,224,230,0)
 				;e_tercol(255,255,255,1)
 				;e_tercol(100,100,100,2)
-				ETercol(gameTercol(0,2),gameTercol(1,2),gameTercol(2,2),0)
-				ETercol(gameTercol(3,2),gameTercol(4,2),gameTercol(5,2),1)
-				ETercol(gameTercol(6,2),gameTercol(7,2),gameTercol(8,2),2)
+				ETercol(gameRules\terrainColor[18],gameRules\terrainColor[19],gameRules\terrainColor[20],0)
+				ETercol(gameRules\terrainColor[21],gameRules\terrainColor[22],gameRules\terrainColor[23],1)
+				ETercol(gameRules\terrainColor[24],gameRules\terrainColor[25],gameRules\terrainColor[26],2)
 			;Set Colorset: Swamp
 			Case 5
 				;e_tercol(159,206,0,0)
 				;e_tercol(135,174,0,1)
 				;e_tercol(70,104,72,2)
-				ETercol(gameTercol(0,3),gameTercol(1,3),gameTercol(2,3),0)
-				ETercol(gameTercol(3,3),gameTercol(4,3),gameTercol(5,3),1)
-				ETercol(gameTercol(6,3),gameTercol(7,3),gameTercol(8,3),2)
+				ETercol(gameRules\terrainColor[27],gameRules\terrainColor[28],gameRules\terrainColor[29],0)
+				ETercol(gameRules\terrainColor[30],gameRules\terrainColor[31],gameRules\terrainColor[32],1)
+				ETercol(gameRules\terrainColor[33],gameRules\terrainColor[34],gameRules\terrainColor[35],2)
 		End Select
 	EndIf
 	UISetBuffer TextureBuffer(terTexColor)
@@ -397,7 +397,7 @@ Function EditorSetdummy:Void(class:Int32,typ:Int32)
 			If dItemModelh(typ)<>0 Then
 				inEditorDummy=CopyEntity(dItemModelh(typ),sceneRoot)
 			Else
-				inEditorDummy=CopyEntity(gameDefaultitemmodel,sceneRoot)
+				inEditorDummy=CopyEntity(gameRules\defaultItemModel,sceneRoot)
 			EndIf
 			ScaleEntity inEditorDummy,dItemSize#(typ,0),dItemSize#(typ,1),dItemSize#(typ,2)
 		Case CLASS_INFO

@@ -183,7 +183,7 @@ Function CullObject:Int32(inView:Int32)
 		EndIf
 		;Windsway
 		If dObjectSwayspeed#(tcObject\typ)<>0. Then
-			If setWindsway Then
+			If settings\windSway Then
 				Local h:Int32=tcObject\h
 				Local angle#=tcObject\windsway#
 				;Faster and further in strong wind (weather.bb)

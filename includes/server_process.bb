@@ -98,7 +98,7 @@ Function ServerProcessStart:Int32(sp.TServerProcess,modDir$,debug:Int32,rootDir$
 	Local command$=QuoteArgument(exe$)+" -server -mod "+QuoteArgument(modDir$)
 	If debug Then command$=command$+" -debug"
 	sp\debug=debug
-	;With -inbb the game folder is the current folder, which the game left for the mod folder: start the server there
+	;The game folder is the current folder, which the game left for the mod folder: start the server there
 	Local currentDir$=""
 	If rootDir$<>"" Then
 		command$=command$+" -inbb"
@@ -339,7 +339,7 @@ End Function
 
 ;Once per frame in the main loop: a session (wanted, a single-player game) has a server, everything else doesn't.
 ;worldFile$ and worldSerial are the world of the session (sessionWorldFile$, sessionWorldSerial): the server loads it
-;again whenever worldSerial changes. rootDir$ is the game folder with -inbb, "" otherwise. playerName$ is what the game
+;again whenever worldSerial changes. rootDir$ is the game folder when it is the current folder (see ParseCommandline), "" otherwise. playerName$ is what the game
 ;connects to it with.
 Function ServerSessionUpdate:Void(sp.TServerProcess,wanted:Int32,worldFile$,worldSerial:Int32,modDir$,debug:Int32,rootDir$="",playerName$="")
 	sp\playerName$=playerName$

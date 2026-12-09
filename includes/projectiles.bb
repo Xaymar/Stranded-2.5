@@ -256,7 +256,7 @@ Function ProUpdate:Void()
 			;Under Water
 			Else
 				tPro\wc=1
-				If setEffects>0 Then
+				If settings\effects>0 Then
 					If inGt20Go Then
 						If Rand(2)=1 Then 
 							PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_BUBBLES,Rnd(1,3),Rnd(0.3,0.5))
@@ -271,7 +271,7 @@ Function ProUpdate:Void()
 			EndIf
 			
 			;Tail
-			If setEffects>0 Then
+			If settings\effects>0 Then
 				If inGt20Go Then
 					If tPro\tail<>0 Then
 						Select tPro\tail
@@ -281,7 +281,7 @@ Function ProUpdate:Void()
 								tcP\r#=0.025
 							;Fire Tail
 							Case PRO_FIRE
-								If setEffects=2 Then
+								If settings\effects=2 Then
 									If Rand(3)=1 Then
 										PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_FIRESPARK,Rand(2,6),1)
 									EndIf
@@ -376,7 +376,7 @@ Function ProUpdate:Void()
 							EntityAlpha ft,0.3
 							;Fadespeed based on Effect Settings
 							tmpPh=ft
-							If setEffects=1 Then
+							If settings\effects=1 Then
 								PAdd(0,0.3,0.025,P_FADEOUT)
 							Else
 								PAdd(0,0.3,0.018,P_FADEOUT)
@@ -618,7 +618,7 @@ Function ProUpdate:Void()
 			Delete tPro
 			
 		;Age Timeout
-		ElseIf gt-tPro\age>(gameProjectiletimeout) Then
+		ElseIf gt-tPro\age>(gameRules\projectileTimeout) Then
 		
 			;Free
 			FreeEntity tPro\mh

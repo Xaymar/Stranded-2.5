@@ -9,8 +9,8 @@
 Function ModSetup:Void()
 	Local src:String, tgt:String, dir:Int32, file:String
 	;Set Source (src) and Target (tgt) Path
-	src$=setRootDir$+"mods\Stranded II\"
-	tgt$=setRootDir$+"mods\"+setModDir$+"\"
+	src$=launch\rootDir$+"mods\Stranded II\"
+	tgt$=launch\rootDir$+"mods\"+launch\modDir$+"\"
 	;Check Validity
 	If FileType(src$)<>2 Then Return
 	If FileType(tgt$)<>2 Then Return
@@ -37,7 +37,7 @@ Function ModSetup:Void()
 	ModCopy(src$,tgt$,"sys\settings.cfg")
 	
 	;Copy Model
-	ModCopyTemplate("model.template",setRootDir$+"mods\"+setModDir$+"\","gfx\model.b3d")
+	ModCopyTemplate("model.template",launch\rootDir$+"mods\"+launch\modDir$+"\","gfx\model.b3d")
 	
 	;Copy Menu Map
 	ModCopyTemplate("menumap.template",tgt$,"maps\menu\menu.s2")
@@ -258,7 +258,7 @@ End Function
 ;############################################ Copy Template
 Function ModCopyTemplate:Void(src$,tgt$,file$)
 	If FileType(tgt$+file$)=0 Then
-		CopyFile setRootDir$+"core\"+src$,tgt$+file$
+		CopyFile launch\rootDir$+"core\"+src$,tgt$+file$
 		ConAdd("Copying '"+file$+"' ...")
 	EndIf
 End Function
@@ -280,21 +280,21 @@ End Function
 Function ModCheck:Void()
 	Local stream:Int32, found:Int32, cmod:String, size:Int32
 	;Create new Mods file
-	If FileType(setRootDir$+"core\mods.inf")=0 Then
-		stream=WriteFile(setRootDir$+"core\mods.inf")
+	If FileType(launch\rootDir$+"core\mods.inf")=0 Then
+		stream=WriteFile(launch\rootDir$+"core\mods.inf")
 		If stream<>0 Then
 			WriteLine stream,"### List of 'installed' mods (besides Stranded II):"
 			CloseFile stream
 		EndIf
 	EndIf
 	;Check Mods file
-	If setModDir$="Stranded II" Then Return
-	stream=ReadFile(setRootDir$+"core\mods.inf")
+	If launch\modDir$="Stranded II" Then Return
+	stream=ReadFile(launch\rootDir$+"core\mods.inf")
 	If stream<>0 Then
 		found=0
 		While Not Eof(stream)
 			cmod$=ReadLine(stream)
-			If cmod$=setModDir$ Then
+			If cmod$=launch\modDir$ Then
 				found=1
 				Exit
 			EndIf
@@ -302,11 +302,11 @@ Function ModCheck:Void()
 		CloseFile stream
 		;Setup Mod
 		If found=0 Then
-			stream=OpenFile(setRootDir$+"core\mods.inf")
-			size=FileSize(setRootDir$+"core\mods.inf")
+			stream=OpenFile(launch\rootDir$+"core\mods.inf")
+			size=FileSize(launch\rootDir$+"core\mods.inf")
 			If stream<>0 Then
 				SeekFile stream,size
-				WriteLine stream,setModDir$
+				WriteLine stream,launch\modDir$
 				CloseFile stream
 			EndIf
 			ModSetup()

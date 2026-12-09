@@ -2112,12 +2112,12 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 		;Jumptime
 		Case "jumptime"
 			fval#=Param()
-			gameJumptime=Int(fval#)
+			gameRules\jumpTime=Int(fval#)
 			
 		;Jumpfactpr
 		Case "jumpfactor"
 			fval#=Param()
-			gameJumpfac#=fval#
+			gameRules\jumpFactor#=fval#
 			
 		;Player Spotted
 		Case "playerspotted"
@@ -2442,7 +2442,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					inSbScr$(id)=pvBuffer$:pvBuffer$=""					;Use Buffer as Source
 				EndIf
 				;Setup Button (the server keeps the script and sends the button to the player)
-				If setServer Then
+				If launch\server Then
 					ScriptShowButton(id,frame$,title$,inSbScr$(id))
 					inSbScr$(id)=""
 				Else
@@ -2503,7 +2503,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			pcSpClass=pEnvClass
 			pcSpID=pEnvID
 			scriptShowPlace=0
-			If setServer Then
+			If launch\server Then
 				ScriptShowPlace(pcSpTxt$,pcSpHeight#)
 			ElseIf mSection<>SECTION_MENU Then
 				mMenu=MENU_IF_SELPLACE
@@ -2539,10 +2539,10 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			;Start Custom Process
 			ParsePlayer()\procType=STATE_PC_CUSTOM
 			ParsePlayer()\procStart=gt
-			If setServer Then ScriptShowProcess(inPcCustom$,ParsePlayer()\procTime)
+			If launch\server Then ScriptShowProcess(inPcCustom$,ParsePlayer()\procTime)
 			inFocus=ParsePlayer()\procType
 			inPcMenu=0
-			If mSection<>SECTION_MENU And setServer=0 Then
+			If mSection<>SECTION_MENU And launch\server=0 Then
 				If mMenu<>0 Then
 					inPcMenu=mMenu
 					inPcMenuX=inMx
@@ -2563,7 +2563,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			pcClID=pEnvID
 			pcClPos=1
 			scriptShowLock=0
-			If setServer Then
+			If launch\server Then
 				ScriptShowLock(plClTitle$,pcClMode,pcClCode$)
 			ElseIf mSection<>SECTION_MENU Then
 				mMenu=MENU_IF_CRACKLOCK
@@ -2646,7 +2646,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			EndIf
 			If txt$=0 Or txt$="" Then
 				ParseError("txtsource",source$)
-			ElseIf setServer Then
+			ElseIf launch\server Then
 				;The server keeps it and sends it to the player
 				ScriptShowDialogue(inDlgPage$,txt$)
 			Else
@@ -3531,14 +3531,14 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 						id=Int(idstring$)
 					EndIf
 				EndIf
-				For i=1 To 10+(setEffects*10)
+				For i=1 To 10+(settings\effects*10)
 					PAdd(x#+Rnd(-size#,size#),y#+Rnd(-5.,5.),z#+Rnd(-size#,size#),P_SPAWN,Rnd(3,6),Rnd(0.5,2))
 					EntityColor tcP\h,r,g,b
 					tcP\fx#=speed#
 					If id>0 Then PParent(id,tcP)
 				Next
 			Else
-				For i=1 To 10+(setEffects*10)
+				For i=1 To 10+(settings\effects*10)
 					PAdd(x#+Rnd(-size#,size#),y#+Rnd(-5.,5.),z#+Rnd(-size#,size#),P_SPAWN,Rnd(3,6),Rnd(0.5,2))
 					tcP\fx#=speed#
 					If id>0 Then PParent(id,tcP)
@@ -5402,9 +5402,9 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				Case "yres" pReturn$=uiHeight
 				Case "depth" pReturn$=setScrbit
 				Case "debug" pReturn$=setDebug
-				Case "viewrange" pReturn$=setViewrange
-				Case "gore" pReturn$=setGore
-				Case "commandline" pReturn$=setCmd$
+				Case "viewrange" pReturn$=settings\viewRange
+				Case "gore" pReturn$=settings\gore
+				Case "commandline" pReturn$=launch\commandLine$
 				Case "chat" pReturn$=inChat$
 				Case "lastchat" pReturn$=inLastchat$
 				Case "time" pReturn$=CurrentTime()

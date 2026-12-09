@@ -103,10 +103,10 @@ Function SFXUpdate:Void()
 				;In
 				perc#=Float(gt-mfxFadeStart)/Float(mfxFadeend)
 				If (gt-mfxFadeStart)>=mfxFadeend Then
-					mfxVol#=mfxPeakvol#*setMusicvolume#
+					mfxVol#=mfxPeakvol#*settings\musicVolume#
 					mfxFade=0
 				Else
-					mfxVol#=Float(mfxPeakvol#*perc#)*setMusicvolume#
+					mfxVol#=Float(mfxPeakvol#*perc#)*settings\musicVolume#
 				EndIf
 			Else
 				;Out
@@ -118,15 +118,15 @@ Function SFXUpdate:Void()
 					mfxFilename$=""
 					mfxChan=0
 				Else
-					mfxVol#=Float(mfxPeakvol#*perc#)*setMusicvolume#
+					mfxVol#=Float(mfxPeakvol#*perc#)*settings\musicVolume#
 				EndIf
 			EndIf
 		Else
 			;Use Peak-Volume @ no Fading
-			mfxVol#=mfxPeakvol#*setMusicvolume#
+			mfxVol#=mfxPeakvol#*settings\musicVolume#
 		EndIf
 		;Set Volume
-		ChannelVolume mfxChan,mfxVol#*setMusicvolume#
+		ChannelVolume mfxChan,mfxVol#*settings\musicVolume#
 	EndIf
 	
 	;SFXs (free played sfx)
@@ -184,7 +184,7 @@ Function SFXPlay:Int32(file$,vol#=1.,pan#=1.,pitch:Int32=0)
 		Return 0
 	EndIf
 	tSFX\chan=PlaySound(tSFX\file)
-	ChannelVolume tSFX\chan,vol#*setFxvolume#
+	ChannelVolume tSFX\chan,vol#*settings\fxVolume#
 	ChannelPan tSFX\chan,pan#
 	If pitch<>0 Then
 		ChannelPitch tSFX\chan,pitch
@@ -203,7 +203,7 @@ Function SFXMusic:Int32(file$,vol#=1.)
 	mfxChan=PlaySound(mfxFile)
 	mfxFade=0
 	mfxPeakvol#=vol#
-	ChannelVolume mfxChan,mfxPeakvol#*setMusicvolume#
+	ChannelVolume mfxChan,mfxPeakvol#*settings\musicVolume#
 End Function
 
 
@@ -222,7 +222,7 @@ End Function
 Function SFX:Int32(sound:Int32,volume#=1.)
 	Local chan:Int32=PlaySound(sound)
 	If chan<>0 Then
-		ChannelVolume chan,setFxvolume#*volume#
+		ChannelVolume chan,settings\fxVolume#*volume#
 	EndIf
 	Return chan
 End Function
@@ -231,7 +231,7 @@ End Function
 Function SFXEmit:Int32(sound:Int32,emitter:Int32,volume#=1.)
 	Local chan:Int32=EmitSound(sound,emitter)
 	If chan<>0 Then
-		ChannelVolume chan,setFxvolume#*volume#
+		ChannelVolume chan,settings\fxVolume#*volume#
 		ChannelBus chan,sfxWorldBus
 	EndIf
 	Return chan

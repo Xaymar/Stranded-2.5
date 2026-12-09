@@ -25,38 +25,38 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 		Select mMenu
 			;Settings Controls
 			Case MENU_SET_IN
-				setMsens#=0.02*Float(inSlider(0))
-				setMinvert=1
-				If inCheck(0)=1 Then setMinvert=-1
-				setMsmooth=inCheck(1)
+				settings\mouseSpeed#=0.02*Float(inSlider(0))
+				settings\mouseInvert=1
+				If inCheck(0)=1 Then settings\mouseInvert=-1
+				settings\mouseSmooth=inCheck(1)
 				
 			;Settings GFX
 			Case MENU_SET_GFX
 				;Display (display.bb)
-				windowModeChoice=WindowModeFromIndex(inSlider(1))
+				settings\windowMode=WindowModeFromIndex(inSlider(1))
 				Local chosenMode.DisplayMode=DisplayModeAt(displayModeChoiceIndex)
 				If chosenMode<>Null Then
-					setScrxC=chosenMode\width
-					setScryC=chosenMode\height
+					settings\screenWidth=chosenMode\width
+					settings\screenHeight=chosenMode\height
 				EndIf
-				setScrbitC=32
-				setViewrange=inSlider(2)
-				setTerrain=inSlider(3)
-				setWater=inSlider(4)
-				setSky=inSlider(5)
-				setEffects=inSlider(6)
-				setGrass=inSlider(7)
-				set2Dfx=inCheck(0)
-				setLightfx=inCheck(1)
-				setWindsway=inCheck(2)
-				setFog=inCheck(3)
-				setHwmultitex=inCheck(4)
-				setMb=inCheck(5)
-				setMbAlpha#=Float(inSlider(8))/100.
-				transparencyQuality=ValidTransparencyQuality(inSlider(9))
-				frameRateLimit=FrameRateLimitFromIndex(inSlider(10))
+				settings\screenBits=32
+				settings\viewRange=inSlider(2)
+				settings\terrainDetail=inSlider(3)
+				settings\waterDetail=inSlider(4)
+				settings\skyDetail=inSlider(5)
+				settings\effects=inSlider(6)
+				settings\grass=inSlider(7)
+				settings\effects2D=inCheck(0)
+				settings\lightEffects=inCheck(1)
+				settings\windSway=inCheck(2)
+				settings\fog=inCheck(3)
+				settings\multitexture=inCheck(4)
+				settings\motionBlur=inCheck(5)
+				settings\motionBlurAlpha#=Float(inSlider(8))/100.
+				settings\transparencyQuality=ValidTransparencyQuality(inSlider(9))
+				settings\frameRateLimit=FrameRateLimitFromIndex(inSlider(10))
 				;Display changed? It is applied with OK
-				If setScrx<>setScrxC Or setScry<>setScryC Or windowMode<>windowModeChoice Then
+				If setScrx<>settings\screenWidth Or setScry<>settings\screenHeight Or windowMode<>settings\windowMode Then
 					setReboot=1
 				Else
 					setReboot=0
@@ -64,28 +64,14 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 				
 			;Settings SFX
 			Case MENU_SET_SFX
-				setMusicvolume#=Float(inSlider(0))/100.
-				setFxvolume#=Float(inSlider(1))/100.
-				setName$=inInput(0)
-				setServerPort=inInput(1)
+				settings\musicVolume#=Float(inSlider(0))/100.
+				settings\fxVolume#=Float(inSlider(1))/100.
+				settings\playerName$=inInput(0)
 				
 				If ambChan<>0 Then
-					ChannelVolume ambChan,setFxvolume#
+					ChannelVolume ambChan,settings\fxVolume#
 				EndIf
 			
-			;Multiplayer
-			Case MENU_MP
-				;Shutdown Multiplayer Stuff
-				UDPClear()
-			
-			;Multiplayer Create Game
-			Case MENU_MP_CREATE
-				setSvName$=inInput(0)
-				setSvPort=inInput(1)
-				setSvPw$=inInput(2)
-				setSvPlayerlimit=inInput(3)
-				setSvMap$=inWinMap$
-				
 			;Credits
 			Case MENU_CREDITS
 				For tTbt.TTbt=Each TTbt
@@ -102,40 +88,39 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 	Select mMenu
 		;Settings Controls
 		Case MENU_SET_IN
-			inSlider(0)=setMsens#/0.02
+			inSlider(0)=settings\mouseSpeed#/0.02
 			inCheck(0)=0
-			If setMinvert=-1 Then inCheck(0)=1
-			inCheck(1)=setMsmooth
+			If settings\mouseInvert=-1 Then inCheck(0)=1
+			inCheck(1)=settings\mouseSmooth
 			
 		;Settings GFX
 		Case MENU_SET_GFX
 			;Display (display.bb)
 			inSlider(0)=0
-			inSlider(1)=WindowModeIndex(windowModeChoice)
-			RefreshDisplayModes(windowModeChoice)
-			displayModeListMode=windowModeChoice
-			displayModeChoiceIndex=DisplayModeIndex(setScrxC,setScryC)
-			inSlider(2)=setViewrange
-			inSlider(3)=setTerrain
-			inSlider(4)=setWater
-			inSlider(5)=setSky
-			inSlider(6)=setEffects
-			inSlider(7)=setGrass
-			inCheck(0)=set2Dfx
-			inCheck(1)=setLightfx
-			inCheck(2)=setWindsway
-			inCheck(3)=setFog
-			inCheck(4)=setHwmultitex
-			inCheck(5)=setMb
-			inSlider(8)=setMbAlpha#*100.
-			inSlider(9)=transparencyQuality
-			inSlider(10)=FrameRateLimitIndex(frameRateLimit)
+			inSlider(1)=WindowModeIndex(settings\windowMode)
+			RefreshDisplayModes(settings\windowMode)
+			displayModeListMode=settings\windowMode
+			displayModeChoiceIndex=DisplayModeIndex(settings\screenWidth,settings\screenHeight)
+			inSlider(2)=settings\viewRange
+			inSlider(3)=settings\terrainDetail
+			inSlider(4)=settings\waterDetail
+			inSlider(5)=settings\skyDetail
+			inSlider(6)=settings\effects
+			inSlider(7)=settings\grass
+			inCheck(0)=settings\effects2D
+			inCheck(1)=settings\lightEffects
+			inCheck(2)=settings\windSway
+			inCheck(3)=settings\fog
+			inCheck(4)=settings\multitexture
+			inCheck(5)=settings\motionBlur
+			inSlider(8)=settings\motionBlurAlpha#*100.
+			inSlider(9)=settings\transparencyQuality
+			inSlider(10)=FrameRateLimitIndex(settings\frameRateLimit)
 		;Settings SFX
 		Case MENU_SET_SFX
-			inSlider(0)=setMusicvolume#*100.
-			inSlider(1)=setFxvolume#*100.
-			inInput(0)=setName$
-			inInput(1)=setServerPort
+			inSlider(0)=settings\musicVolume#*100.
+			inSlider(1)=settings\fxVolume#*100.
+			inInput(0)=settings\playerName$
 		
 		;Singleplayer
 		Case MENU_SP
@@ -157,22 +142,6 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 			inOpt(5)=1
 			inScrScr=0
 		
-		;Multiplayer
-		Case MENU_MP
-			UsgnSetup()
-			
-		;Multiplayer Create Game
-		Case MENU_MP_CREATE
-			If setSvName$="" Then setSvName$=Ss$(sm$(39),setName$)
-			inInput(0)=setSvName$
-			If setSvPort=0 Then setSvPort=setServerPort
-			inInput(1)=setServerPort
-			inInput(2)=setSvPw$
-			If setSvPlayerlimit=0 Then setSvPlayerlimit=4
-			inInput(3)=setSvPlayerlimit
-			LoadMaps(1,1)
-			If setSvMap$<>"" Then inWinMap$=setSvMap$
-			
 		;Credits
 		Case MENU_CREDITS
 			inInput(0)=uiHeight
@@ -192,7 +161,7 @@ End Function
 
 ;### Menu
 Function Menu:Void()
-	Local y:Int32, pick:Int32, i:Int32, j:Int32, tSg.TSg, c:Int32, loadtemp:String, tServer.TServer, over:Int32
+	Local y:Int32, pick:Int32, i:Int32, j:Int32, tSg.TSg, c:Int32, loadtemp:String, over:Int32
 	Local col:Int32, ping:Int32, tTbt.TTbt
 	
 	;Unpaused?
@@ -247,7 +216,7 @@ Function Menu:Void()
 			
 			
 			;Adventure
-			If gameMAdventure=1 Then
+			If gameRules\menuAdventure=1 Then
 				If GUIButton(5,5,sm$(40)) Then
 					mSection=SECTION_GAME_SP
 					setDebugTestmap=0
@@ -257,7 +226,7 @@ Function Menu:Void()
 			EndIf
 			
 			;Random
-			If gameMRandom=1 Then
+			If gameRules\menuRandom=1 Then
 				If GUIButton(5,5+y,sm$(41)) Then
 					;randommapcreate()
 					MenuSet(MENU_RANDOM)
@@ -266,13 +235,13 @@ Function Menu:Void()
 			EndIf
 			
 			;Singleplayer
-			If gameMSingleplayer=1 Then
+			If gameRules\menuSingleplayer=1 Then
 				If GUIButton(5,5+y,sm$(42)) Then MenuSet(MENU_SP)
 				y=y+50
 			EndIf
 				
 			;Load Savegame
-			If gameMLoadsave=1 Then
+			If gameRules\menuLoadSave=1 Then
 				If GUIButton(5,5+y,sm$(144)) Then
 					MenuSet(MENU_SP_LOAD)
 					LoadSavegames()
@@ -281,28 +250,22 @@ Function Menu:Void()
 				y=y+50
 			EndIf
 			
-			;Multiplayer
-			If gameMMultiplayer=1 Then
-				If GUIButton(5,5+y,sm$(43)) Then MenuSet(MENU_MP)
-				y=y+50
-			EndIf
-			
 			;Settings
 			If GUIButton(5,(uiHeight/2)-25,sm$(44)) Then MenuSet(MENU_SET_IN)
 			
 			;Editor
-			If gameMEditor=1 Then
+			If gameRules\menuEditor=1 Then
 				If GUIButton(5,(uiHeight/2)+25,sm$(45)) Then EditorIni():mSection=SECTION_EDITOR
 			EndIf
 			
 			;Credits
-			If gameMCredits=1 Then
+			If gameRules\menuCredits=1 Then
 				If GUIButton(5,(uiHeight/2)+75,sm$(46)) Then MenuSet(MENU_CREDITS)
 			EndIf
 			
 			;Quit
 			If GUIButton(5,(uiHeight)-50,sm$(47),1,ICON_X) Or inEscape Then
-				If GUIMsgdecide( Ss$(sm$(48),setModDir$) ,BMPF_RED,sm$(2),sm$(1)) Then
+				If GUIMsgdecide( Ss$(sm$(48),launch\modDir$) ,BMPF_RED,sm$(2),sm$(1)) Then
 					mPerformquit=1
 				EndIf
 			EndIf
@@ -320,7 +283,7 @@ Function Menu:Void()
 		;Options Input
 		Case MENU_SET_IN,MENU_SET_GFX,MENU_SET_SFX,MENU_SET_INSCRIPT
 			;Buttons
-			If gameScriptkeys>0 Then
+			If gameRules\hasScriptKeys>0 Then
 				If GUIButton(5,5,sm$(49)+" (1)") Then MenuSet(MENU_SET_IN)
 				If GUIButton(5,55,sm$(49)+" (2)") Then MenuSet(MENU_SET_INSCRIPT)
 				If GUIButton(5,105,sm$(50)) Then MenuSet(MENU_SET_GFX)
@@ -333,7 +296,7 @@ Function Menu:Void()
 			
 			If GUIButton(5,(uiHeight)-100,sm$(3),1,ICON_X) Then
 				MenuSet(MENU_MAIN,0)
-				LoadSettings()
+				LoadSettings(settings)
 				PrepareCacheViewRanges()
 				setReboot=0
 			EndIf
@@ -342,10 +305,10 @@ Function Menu:Void()
 				;New resolution or window mode: applied now (display.bb). Fullscreen never changes the mode of the display, so
 				;there is nothing a monitor could fail to show and no need to ask whether to keep it.
 				If setReboot=1 Then
-					ApplyDisplayMode(setScrxC,setScryC,windowModeChoice)
+					ApplyDisplayMode(settings\screenWidth,settings\screenHeight,settings\windowMode)
 					setReboot=0
 				EndIf
-				SaveSettings()
+				SaveSettings(settings)
 				PrepareCacheViewRanges()
 			EndIf
 			
@@ -356,7 +319,7 @@ Function Menu:Void()
 				Case MENU_SET_IN
 					UIDrawImage gfxWin,215,0
 					UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-					If gameScriptkeys>0 Then
+					If gameRules\hasScriptKeys>0 Then
 						BmpfTxt(236+37,10,sm$(49)+" (1)")
 					Else
 						BmpfTxt(236+37,10,sm$(49))
@@ -386,7 +349,7 @@ Function Menu:Void()
 					MenuKeysetting(320,sm$(69),KEY_DIARY)
 					MenuKeysetting(340,sm$(59),KEY_SLEEP)
 					
-					If gameMLoadsave=1 Then
+					If gameRules\menuLoadSave=1 Then
 						MenuKeysetting(360,sm$(70),KEY_QUICKLOAD)
 						MenuKeysetting(380,sm$(71),KEY_QUICKSAVE)
 					EndIf
@@ -521,7 +484,7 @@ Function Menu:Void()
 					EndIf
 					
 					;Multiplayer
-					If gameMMultiplayer=1 Then
+					If gameRules\menuMultiplayer=1 Then
 					
 						UIDrawImage gfxWinbar,215,200
 						UIDrawImage gfxIcons,236,221,ICON_OPTIONS
@@ -531,9 +494,6 @@ Function Menu:Void()
 						BmpfTxt(236,279,sm$(114)+":")
 						GUIInput(436,279,256,0)
 						
-						BmpfTxt(236,309,sm$(115)+":")
-						GUIInput(436,309,128,1)
-						
 						
 					EndIf
 				
@@ -541,7 +501,7 @@ Function Menu:Void()
 				Case MENU_SET_INSCRIPT
 					UIDrawImage gfxWin,215,0
 					UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-					If gameScriptkeys>0 Then
+					If gameRules\hasScriptKeys>0 Then
 						BmpfTxt(236+37,10,sm$(49)+" (2)")
 					Else
 						BmpfTxt(236+37,10,sm$(49))
@@ -552,8 +512,8 @@ Function Menu:Void()
 					BmpfTxt(506,63,sm$(53)+":",2)
 					
 					For i=0 To 20
-						If gameScriptkeyn$(i)<>"" Then
-							MenuKeysettingscript(i*20,gameScriptkeyn$(i),i)
+						If gameRules\scriptKeyName$[i]<>"" Then
+							MenuKeysettingscript(i*20,gameRules\scriptKeyName$[i],i)
 						EndIf
 					Next
 				
@@ -819,190 +779,6 @@ Function Menu:Void()
 			
 			If GUIButton(5,(uiHeight)-50,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
 		
-		;Multiplayer
-		Case MENU_MP
-			
-			;Buttons
-			If GUIButton(5,5,sm$(125)) Then MenuSet(MENU_MP)
-			If GUIButton(5,5+50,sm$(126),0) Then MenuSet(MENU_MP_LAN)
-			If GUIButton(5,5+100,sm$(127)) Then MenuSet(MENU_MP_CREATE)
-			
-			If GUIButton(5,(uiHeight)-50,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
-			
-			;Window
-			UIWindowBegin()
-			UIDrawImage gfxWin,215,0
-			UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-			BmpfTxt(236+37,10,sm$(125))
-			UIDrawImage gfxWinbar,215,42
-			
-			;Scrolltext
-			BmpfTxtScroll(236,60,inUsgnMsg$,0,740,inUsgnMsgscr#)
-			inUsgnMsgscr#=inUsgnMsgscr#-1.*f#
-			If inT500Go Then
-				If inUsgnMsgscr#<-BmpfLen(inUsgnMsg$) Then
-					inUsgnMsgscr#=500
-				EndIf
-			EndIf
-			
-			;Descriptions
-			BmpfTxt(260,80,sm$(128),BMPF_DARK)
-			BmpfTxt(450,80,sm$(33),BMPF_DARK)
-			BmpfTxt(620,80,sm$(129),BMPF_DARK)
-			BmpfTxt(690,80,sm$(130),BMPF_DARK)
-			
-			;Black Rect
-			UIColor 0,0,0
-			UIRect 236,100,500,473,1
-			
-			;List Servers
-			i=0:j=0
-			For tServer.TServer=Each TServer
-				If tServer\name<>"" Then
-					j=j+1
-					If j>inScrScr Then
-						
-						;Over / Click
-						over=0
-						If inMx>=236 Then
-							If inMy>=105+(i*20) Then
-								If inMx<=736 Then
-									If inMy<105+(i*20)+20 Then
-										over=1
-										GUITt(inMx,inMy,tServer\name$+" ("+DottedIP(tServer\ip)+":"+tServer\port+") "+sm$(132))
-										;Click
-										If inMhit(1) Then
-											UsgnJoinserver(tServer\ip,tServer\port)
-										EndIf
-									EndIf
-								EndIf
-							EndIf
-						EndIf
-						
-						;Password
-						If tServer\password=1 Then
-							If over Then
-								UIDrawImage gfxIcons,233,99+(i*20),ICON_PW
-							Else
-								UIDrawImage gfxIconsPassive,233,99+(i*20),ICON_PW
-							EndIf
-						EndIf
-						
-						;Name
-						BmpfTxtMl(260,105+(i*20),tServer\name$,over,450-5)
-						
-						;Map
-						BmpfTxtMl(450,105+(i*20),tServer\map$,over,620-5)
-						
-						;Players
-						col=BMPF_YELLOW
-						If tServer\players=tServer\maxPlayers Then col=BMPF_RED
-						BmpfTxt(620,105+(i*20),tServer\players+"/"+tServer\maxPlayers,col)
-						
-						
-						;Ping
-						If tServer\ping<>0 Then
-							ping=tServer\ping
-							col=BMPF_GREEN
-							If ping>100 Then col=BMPF_YELLOW
-							If ping>200 Then col=BMPF_RED
-							BmpfTxt(690,105+(i*20),ping,col)
-						EndIf
-							
-						
-						i=i+1
-						If i>22 Then Exit
-					EndIf
-				EndIf
-			Next
-			
-			;Scroll
-			If GUIIbutton(742,100,ICON_UP,sm$(29),inScrScr>0) Then
-				inScrScr=inScrScr-1
-			EndIf
-			If GUIIbutton(742,542,ICON_DOWN,sm$(30),i>22) Then
-				inScrScr=inScrScr+1
-			EndIf
-			
-			UIWindowEnd()
-			
-			;Update Net Stuff
-			If udp<>0 Then
-				UsgnUpdate()
-			EndIf
-			
-		;Multiplayer Create Game
-		Case MENU_MP_CREATE
-		
-			;Buttons
-			If GUIButton(5,5,sm$(125)) Then MenuSet(MENU_MP)
-			If GUIButton(5,5+50,sm$(126),0) Then MenuSet(MENU_MP_LAN)
-			If GUIButton(5,5+100,sm$(127)) Then MenuSet(MENU_MP_CREATE)
-			
-			If GUIButton(5,(uiHeight)-50,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
-			
-			;Window
-			UIWindowBegin()
-			UIDrawImage gfxWin,215,0
-			UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-			BmpfTxt(236+37,10,sm$(127))
-			UIDrawImage gfxWinbar,215,42
-			
-			;Server Name
-			BmpfTxt(236,63,sm$(133)+":")
-			GUIInput(436,63,256,0)
-			
-			;Server Port		
-			BmpfTxt(236,93,sm$(115)+":")
-			GUIInput(436,93,64,1)
-			
-			;Server Map
-			BmpfTxt(236,133,sm$(33)+":")
-			
-			If inWinMap$="" Then
-				BmpfTxt(436,133,sm$(134),BMPF_RED)
-				UIColor 0,0,0
-				UIRect 436,163,96,72,1
-			Else
-				BmpfTxt(436,133,inWinMap$)
-				If mapImage<>0 Then UIDrawBlock mapImage,436,163
-			EndIf
-			
-			;Browse
-			If GUIIbutton(742,133,ICON_DIR,sm$(135)) Then
-				If Not GUIWinMap(1,inWinMap$) Then
-					If inWinMap$<>"" Then LoadMapHeader("maps\"+inWinMap$+".s2")
-				EndIf
-			EndIf
-			
-			;Server Password
-			BmpfTxt(236,243,sm$(136)+":")
-			GUIInput(436,243,128,2)
-			
-			;Player Limit
-			BmpfTxt(236,273,sm$(137)+":")
-			GUIInput(436,273,64,3)
-			
-			;Start
-			If GUIIbutton(742,542,ICON_OK,sm$(127)) Then
-				;Cache Values
-				setSvName$=Trim(inInput$(0))
-				If Len(setSvName$)>20 Then setSvName$=Trim(Left(setSvName$,20))
-				If setSvName$="" Then setSvName$="Server"
-				setSvPort=Abs(Int(inInput$(1)))
-				setSvIP=0
-				setSvMap$=inWinMap$
-				setSvPw$=inInput$(2)
-				setSvPlayerlimit=Int(inInput$(3))
-				If setSvPlayerlimit<1 Then setSvPlayerlimit=1
-				If setSvPlayerlimit>4 Then setSvPlayerlimit=4
-				;Setup
-				MenuSet(MENU_MAIN)
-				UsgnHostserver(setSvPort)
-			EndIf
-			UIWindowEnd()
-		
-						
 		;Credits
 		Case MENU_CREDITS	
 			
@@ -1076,7 +852,7 @@ Function MenuKeysetting:Void(y:Int32,name$,id:Int32)
 		EndIf
 		;Draw
 		BmpfTxt(236,83+y,name$,over)
-		BmpfTxt(506,83+y,inKeyname$(inKeys(id)),over)
+		BmpfTxt(506,83+y,inKeyname$(settings\keys[id]),over)
 	Else
 		;Draw
 		BmpfTxt(236,83+y,name$,1)
@@ -1112,10 +888,10 @@ Function MenuKeysetting:Void(y:Int32,name$,id:Int32)
 		;Set
 		If gotkey<>0 Then
 			For i=0 To 20
-				If inKeys(i)=gotkey Then inKeys(i)=0
-				If gameScriptkey(i)=gotkey Then gameScriptkey(i)=0
+				If settings\keys[i]=gotkey Then settings\keys[i]=0
+				If settings\scriptKeys[i]=gotkey Then settings\scriptKeys[i]=0
 			Next
-			inKeys(id)=gotkey
+			settings\keys[id]=gotkey
 			inGetkey=-1
 			Play(sfxClick)
 		EndIf
@@ -1146,7 +922,7 @@ Function MenuKeysettingscript:Void(y:Int32,name$,id:Int32)
 		EndIf
 		;Draw
 		BmpfTxt(236,83+y,name$,over)
-		BmpfTxt(506,83+y,inKeyname$(gameScriptkey(id)),over)
+		BmpfTxt(506,83+y,inKeyname$(settings\scriptKeys[id]),over)
 	Else
 		;Draw
 		BmpfTxt(236,83+y,name$,1)
@@ -1182,10 +958,10 @@ Function MenuKeysettingscript:Void(y:Int32,name$,id:Int32)
 		;Set
 		If gotkey<>0 Then
 			For i=0 To 20
-				If inKeys(i)=gotkey Then inKeys(i)=0
-				If gameScriptkey(i)=gotkey Then gameScriptkey(i)=0
+				If settings\keys[i]=gotkey Then settings\keys[i]=0
+				If settings\scriptKeys[i]=gotkey Then settings\scriptKeys[i]=0
 			Next
-			gameScriptkey(id)=gotkey
+			settings\scriptKeys[id]=gotkey
 			inGetkey=-1
 			Play(sfxClick)
 		EndIf
@@ -1198,7 +974,7 @@ Function MenuDisplayModeChooser:Void(y:Int32)
 	;Another window mode offers other resolutions: stay as close to the one picked as possible
 	If mode<>displayModeListMode Then
 		Local current.DisplayMode=DisplayModeAt(displayModeChoiceIndex)
-		Local width:Int32=setScrxC,height:Int32=setScryC
+		Local width:Int32=settings\screenWidth,height:Int32=settings\screenHeight
 		If current<>Null Then
 			width=current\width
 			height=current\height

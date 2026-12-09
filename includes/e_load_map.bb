@@ -473,12 +473,12 @@ Function LoadMap:Int32(path$,pw$)
 				atsize=ReadInt(stream)
 				tAt.TAt=New TAt
 				tAt\path$=atfile$
-				If FileType(setRootDir$+"mods\"+setModDir$+"\"+atfile$)=1 Then
+				If FileType(launch\rootDir$+"mods\"+launch\modDir$+"\"+atfile$)=1 Then
 					For i=1 To atsize
 						ReadByte(stream)
 					Next
 				Else
-					atstream=WriteFile(setRootDir$+"mods\"+setModDir$+"\"+atfile$)
+					atstream=WriteFile(launch\rootDir$+"mods\"+launch\modDir$+"\"+atfile$)
 					If atstream<>0 Then
 						For i=1 To atsize
 							byte=ReadByte(stream)

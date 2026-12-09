@@ -51,19 +51,25 @@ Global blackframe:Int32							;Blackframe (countdown)
 
 
 
+;############################################ GAME RULES
+
+Global gameRules.TGameRules=GameRulesDefaults()	;Rules of the mod (load_game.bb): defaults until LoadGame reads sys\game*.inf
+
+
+;############################################ LAUNCH OPTIONS
+
+Global launch.TLaunchOptions=LaunchOptionsDefaults()	;Command line of this run (load_commandline.bb)
+
+
+;############################################ SETTINGS
+
+Global settings.TSettings=SettingsDefaults()	;What the player picked (load_settings.bb, settings.cfg/controls.cfg)
+
+
 ;############################################ SETTING VARS (set_)
 
 Global setDebug:Int32							;Debug Mode
-Global setServer:Int32=0						;-server: run as the server of a session (server_main.bb)
 Global unitsFollowServer:Int32=0				;This frame units follow the server (server_mirror.bb): their AI doesn't run in the game
-Global setServerListenPort:Int32=0					;-port: UDP port of the server, 0 lets the system pick one
-Global setJoinAddress$=""						;-join address:port token: join the server of another game (server_process.bb)
-Global setJoinPort:Int32
-Global setJoinToken$
-Global setWorldGen:Int32=0						;-worldgen: generate a world headless and end (worldgen_main.bb)
-Global setWorldGenSeed:Int32=0					;Its seed, 0 picks one
-Global setWorldGenSize:Int32=256				;Its size in terrain cells
-Global setWorldGenPreset:Int32=0				;Its preset (WORLDGEN_PRESET_*)
 Global setDebugMenu:Int32
 Global setDebugWireframe:Int32=0				;Wireframe Mode
 Global setDebugTestmap:Int32=0					;Test Map Mode?
@@ -85,59 +91,26 @@ Global setDebugSeq:Int32						;Debug Sequences
 Global setDebugLoad:Int32=0						;Debug Load
 Global setDrawinterface:Int32=1					;Debug Drawinterface
 
-Global setScrx:Int32,setScrxC:Int32					;Screen X resolution
-Global setScry:Int32,setScryC:Int32					;Screen Y resolution
-Global setScrbit:Int32,setScrbitC:Int32				;Screen Color Depth Bit
-Global setScrwin:Int32							;Screen Windowed
+Global setScrx:Int32								;Screen X resolution in use (the chosen one is in settings)
+Global setScry:Int32								;Screen Y resolution in use
+Global setScrbit:Int32								;Screen Color Depth Bit in use
 Global setReboot:Int32							;Reboot?
 
-Global setMsens#							;Mouse Sensibility
-Global setMinvert:Int32							;Mouse Invert
-Global setMsmooth:Int32							;Mouse Smooth
 
-Global setViewrange:Int32,setViewfac#			;Viewrange/Viewrange Factor
-Global setTerrain:Int32							;Terrain Details
-Global setWater:Int32							;Water Details
-Global setSky:Int32								;Sky Details
-Global setEffects:Int32							;Effects
-Global setGrass:Int32							;Grass
+Global setViewfac#							;Viewrange Factor of settings\viewRange
 
-Global set2Dfx:Int32								;2D Effects?
-Global setLightfx:Int32							;Light Effects?
-Global setWindsway:Int32							;Windsway?
-Global setFog:Int32								;Fog?
-Global setHwmultitex:Int32						;Hardware Multitexturing?
 
-Global setMb:Int32								;Motionblur?
-Global setMbAlpha#						;Motionblur Alpha
 Global setMbAlphaOverride#				;Motionblur Override
 
-Global setMusicvolume#						;Music Volume
-Global setFxvolume#						;Sound FX Volume
-Global setName$							;Playername
-Global setServerPort:Int32						;Serverport
 
-Global setCmd$								;Commandline
-Global setRootDir$							;Stranded II Dir
-Global setModDir$							;Mod Dir
-Global setInbb:Int32								;In Blitzbasic / Devmode
 
 Global setBuildplaceid:Int32						;ID of Building Site Object
 Global setBuildplacewaterid:Int32				;ID of Building Site Object (Water)
 
 Global setXinvert:Int32							;X Mouse Invert (Dizzy)
 
-Global setGore:Int32								;Gore (Blood FX) on/off
 
 Global setFlarefx:Int32							;Sun Lenslfares? (Script Controlled!)
-
-;Server Settings
-Global setSvName$
-Global setSvPort:Int32
-Global setSvIP:Int32
-Global setSvMap$
-Global setSvPw$
-Global setSvPlayerlimit:Int32
 
 
 ;############################################ SCENE
@@ -247,13 +220,11 @@ Global inDndShow:Int32							;Drag and Drop Show
 Global inAccelerate#						;Acceleration (Editor)
 
 Global inGetkey:Int32=-1							;Get Keycode for Action
-Dim inKeys:Int32(20)								;Keycodes for Actions
 Dim inKeyname$(262)						;Keynames
 Dim inKeyhit:Int32(41)							;Key Hit
 Dim inKeydown:Int32(41)							;Key Down
 Dim inKeyrelease:Int32(41)						;Key Release
 
-Dim gameScriptkey:Int32(20)						;Keycodes for Scriptkeys (load_game.bb)
 
 Dim inCol:Int32(2)								;Color
 Dim inTercol:Int32(2,2)							;Terrain Colors (Mapgen)
@@ -763,22 +734,6 @@ Global ambChan:Int32								;Ambient Chan
 Global ambMode:Int32								;Ambient Mode (1 Land, -1 Water)
 
 
-;############################################ MULTIPLAYER (mp_)
-
-Global mpJoinserver:Int32						;MP Joinserver Mode
-
-Global mpSendpostimer:Int32						;MP Send Position Timer
-Global mpSendposrate:Int32=50					;MP Send Position Rate (ms)
-Global mpSendpingtimer:Int32						;MP Send Ping Timer
-Global mpLastping:Int32							;MP Last Ping (by Server)
-
-;Player Data Cache (Used in Join Process)
-Global mpName$								;MP Player Name
-Global mpID:Int32								;MP Player ID
-Global mpIP:Int32								;MP Player IP
-
-
-
 ;############################################ OBJECT (1)
 
 Global objectSerial:Int32						;Object serial number
@@ -1242,35 +1197,6 @@ Type TSgr
 	Field group$
 End Type
 
-
-;############################################ SERVER
-
-;Server
-Type TServer
-	Field ip:Int32								;Server IP
-	Field port:Int32								;Server Port
-	
-	Field name$								;Server Name
-	Field map$								;Server Map
-	Field players:Int32							;Server Players
-	Field maxPlayers:Int32						;Server Maxplayers
-	Field password:Int32							;Server Password
-	
-	Field ping:Int32								;Server Ping
-	Field pingstamp:Int32							;Server Pingstamp
-	
-	Field timer:Int32								;Server Timer
-End Type
-
-;############################################ MUTLIPLAYER POSITION
-
-;Position
-Type TPos
-	Field id:Int32								;Player ID
-	Field time:Int32								;Time of arrival
-	Field x#,y#,z#							;Position
-	Field yaw#								;Yaw
-End Type
 
 ;############################################ ATTACHMENT
 

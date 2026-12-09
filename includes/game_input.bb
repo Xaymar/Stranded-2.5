@@ -14,22 +14,22 @@ Function GameInputNormal:Void()
 	If inConsole=0 Then
 		
 		;Scriptkeys
-		If gameScriptkeys>0 Then
+		If gameRules\hasScriptKeys>0 Then
 			For i=0 To 20
-				If gameScriptkey(i)<>0 Then
-					If gameScriptkeyn$(i)<>0 Then
+				If settings\scriptKeys[i]<>0 Then
+					If gameRules\scriptKeyName$[i]<>0 Then
 						If inKeyhit(i+21) Then
-							If Instr(gameScriptk$,Char(166)+"keyhit"+Zerofill$(i,2)) Then
+							If Instr(gameRules\scriptEvents$,Char(166)+"keyhit"+Zerofill$(i,2)) Then
 								ScriptPlayerEvent("keyhit"+Zerofill$(i,2))
 							EndIf
 						EndIf
 						If inKeydown(i+21) Then
-							If Instr(gameScriptk$,Char(166)+"keydown"+Zerofill$(i,2)) Then
+							If Instr(gameRules\scriptEvents$,Char(166)+"keydown"+Zerofill$(i,2)) Then
 								ScriptPlayerEvent("keydown"+Zerofill$(i,2))
 							EndIf
 						EndIf
 						If inKeyrelease(i+21) Then
-							If Instr(gameScriptk$,Char(166)+"keyrelease"+Zerofill$(i,2)) Then
+							If Instr(gameRules\scriptEvents$,Char(166)+"keyrelease"+Zerofill$(i,2)) Then
 								ScriptPlayerEvent("keyrelease"+Zerofill$(i,2))
 							EndIf
 						EndIf
@@ -58,7 +58,7 @@ Function GameInputNormal:Void()
 						localPlayer\cmdHits=localPlayer\cmdHits Or PLAYER_ACT_SLEEP
 					EndIf
 					
-					If gameMLoadsave=1 Then
+					If gameRules\menuLoadSave=1 Then
 						;Quicksave
 						If inKeyhit(KEY_QUICKSAVE) Then
 							inQuicksave=1
@@ -80,11 +80,11 @@ Function GameInputNormal:Void()
 				inMxs#=-inMxs#
 			EndIf
 			;X-Axis
-			If inMxs<>0 Then RotateEntity cam,EntityPitch(cam),EntityYaw(cam)+(inMxs#*setMsens#),EntityRoll(cam)
+			If inMxs<>0 Then RotateEntity cam,EntityPitch(cam),EntityYaw(cam)+(inMxs#*settings\mouseSpeed#),EntityRoll(cam)
 			;Y-Axis
 			If inMys<>0 Then
 				;Invert?
-				inMys#=(inMys#*setMsens#)*setMinvert
+				inMys#=(inMys#*settings\mouseSpeed#)*settings\mouseInvert
 				;Rotate
 				If inMys>0 Then
 					If EntityPitch(cam)+inMys>88
@@ -114,11 +114,11 @@ Function GameInputNormal:Void()
 		
 			;Mouselook
 			;X-Axis
-			If inMxs<>0 Then RotateEntity cam,EntityPitch(cam),EntityYaw(cam)+(inMxs#*setMsens#),EntityRoll(cam)
+			If inMxs<>0 Then RotateEntity cam,EntityPitch(cam),EntityYaw(cam)+(inMxs#*settings\mouseSpeed#),EntityRoll(cam)
 			;Y-Axis
 			If inMys<>0 Then
 				;Invert?
-				inMys#=(inMys#*setMsens#)*setMinvert
+				inMys#=(inMys#*settings\mouseSpeed#)*settings\mouseInvert
 				;Rotate
 				If inMys>0 Then
 					If EntityPitch(cam)+inMys>70

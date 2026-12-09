@@ -109,14 +109,14 @@ End Function
 Function ParseGlobalevent:Void(event$,info$="")
 	Local tPt.TPt, tx.TX, i:Int32, tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	;Game Script
-	If Instr(gameScriptk$,Char(166)+event$) Then
+	If Instr(gameRules\scriptEvents$,Char(166)+event$) Then
 		;Add Parse Task
 		tPt.TPt=New TPt
 		tPt\class=-1
 		tPt\id=0
 		tPt\event$=event$
 		tPt\info$=info$
-		tPt\script$=gameScript$
+		tPt\script$=gameRules\script$
 	EndIf
 	;Global Script
 	If Instr(mapBriefingKey$,Char(166)+event$) Then

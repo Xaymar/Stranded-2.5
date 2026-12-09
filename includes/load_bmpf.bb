@@ -186,27 +186,27 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 	
 	;String Keyvars Replacen
 	If Instr(txt$,"$key_") Then
-		txt$=Replace(txt$,"$key_forward",inKeyname$(inKeys(KEY_FORWARD)))
-		txt$=Replace(txt$,"$key_backward",inKeyname$(inKeys(KEY_BACKWARD)))
-		txt$=Replace(txt$,"$key_left",inKeyname$(inKeys(KEY_LEFT)))
-		txt$=Replace(txt$,"$key_right",inKeyname$(inKeys(KEY_RIGHT)))
+		txt$=Replace(txt$,"$key_forward",inKeyname$(settings\keys[KEY_FORWARD]))
+		txt$=Replace(txt$,"$key_backward",inKeyname$(settings\keys[KEY_BACKWARD]))
+		txt$=Replace(txt$,"$key_left",inKeyname$(settings\keys[KEY_LEFT]))
+		txt$=Replace(txt$,"$key_right",inKeyname$(settings\keys[KEY_RIGHT]))
 		
-		txt$=Replace(txt$,"$key_jump",inKeyname$(inKeys(KEY_JUMP)))
-		txt$=Replace(txt$,"$key_sleep",inKeyname$(inKeys(KEY_SLEEP)))
+		txt$=Replace(txt$,"$key_jump",inKeyname$(settings\keys[KEY_JUMP]))
+		txt$=Replace(txt$,"$key_sleep",inKeyname$(settings\keys[KEY_SLEEP]))
 		
-		txt$=Replace(txt$,"$key_attack1",inKeyname$(inKeys(KEY_ATTACK1)))
-		txt$=Replace(txt$,"$key_attack2",inKeyname$(inKeys(KEY_ATTACK2)))
-		txt$=Replace(txt$,"$key_next",inKeyname$(inKeys(KEY_NEXT)))
-		txt$=Replace(txt$,"$key_prev",inKeyname$(inKeys(KEY_PREV)))
-		txt$=Replace(txt$,"$key_drop",inKeyname$(inKeys(KEY_DROP)))
+		txt$=Replace(txt$,"$key_attack1",inKeyname$(settings\keys[KEY_ATTACK1]))
+		txt$=Replace(txt$,"$key_attack2",inKeyname$(settings\keys[KEY_ATTACK2]))
+		txt$=Replace(txt$,"$key_next",inKeyname$(settings\keys[KEY_NEXT]))
+		txt$=Replace(txt$,"$key_prev",inKeyname$(settings\keys[KEY_PREV]))
+		txt$=Replace(txt$,"$key_drop",inKeyname$(settings\keys[KEY_DROP]))
 		
-		txt$=Replace(txt$,"$key_use",inKeyname$(inKeys(KEY_USE)))
-		txt$=Replace(txt$,"$key_chat",inKeyname$(inKeys(KEY_CHAT)))
-		txt$=Replace(txt$,"$key_char",inKeyname$(inKeys(KEY_CHAR)))
-		txt$=Replace(txt$,"$key_items",inKeyname$(inKeys(KEY_ITEMS)))
-		txt$=Replace(txt$,"$key_diary",inKeyname$(inKeys(KEY_DIARY)))
-		txt$=Replace(txt$,"$key_quicksave",inKeyname$(inKeys(KEY_QUICKSAVE)))
-		txt$=Replace(txt$,"$key_quickload",inKeyname$(inKeys(KEY_QUICKLOAD)))
+		txt$=Replace(txt$,"$key_use",inKeyname$(settings\keys[KEY_USE]))
+		txt$=Replace(txt$,"$key_chat",inKeyname$(settings\keys[KEY_CHAT]))
+		txt$=Replace(txt$,"$key_char",inKeyname$(settings\keys[KEY_CHAR]))
+		txt$=Replace(txt$,"$key_items",inKeyname$(settings\keys[KEY_ITEMS]))
+		txt$=Replace(txt$,"$key_diary",inKeyname$(settings\keys[KEY_DIARY]))
+		txt$=Replace(txt$,"$key_quicksave",inKeyname$(settings\keys[KEY_QUICKSAVE]))
+		txt$=Replace(txt$,"$key_quickload",inKeyname$(settings\keys[KEY_QUICKLOAD]))
 	EndIf
 	
 	;String nach anderen Vars durchgehen

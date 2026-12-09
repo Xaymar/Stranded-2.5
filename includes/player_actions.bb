@@ -139,13 +139,13 @@ Function PlayerSimProcess:Void(player.TPlayer)
 		;Dig
 		Case STATE_PC_DIG
 			If inT500Go Then PlayerSound(player,sfxDig)
-			If elapsed>=gameDigtime Then
+			If elapsed>=gameRules\digTime Then
 				player\procType=0
 				GameDig(player)
 			EndIf
 		;Fish
 		Case STATE_PC_FISH
-			If elapsed>=gameFishtime Then
+			If elapsed>=gameRules\fishTime Then
 				player\procType=0
 				GameFish(player)
 			EndIf

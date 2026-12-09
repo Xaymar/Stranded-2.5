@@ -97,7 +97,7 @@ Function SeqStart:Void()
 	;Fades of the last sequence are timed by its start, so they would be wrong (black) for the new one
 	PKillseqfade()
 	;Start
-	If mSection=SECTION_GAME_SP And setServer=0 Then mMenu=MENU_IF_MOVIE
+	If mSection=SECTION_GAME_SP And launch\server=0 Then mMenu=MENU_IF_MOVIE
 	seqStart=SimClockRunMs()
 	;Server: the player the events and scripts of the sequence mean
 	seqPlayer=Null
@@ -498,11 +498,11 @@ Function SeqCamrotation:Void()
 				inMxs#=-inMxs#
 			EndIf
 			;X-Axis
-			If inMxs<>0 Then RotateEntity cam,EntityPitch(cam),EntityYaw(cam)+(inMxs#*setMsens#),EntityRoll(cam)
+			If inMxs<>0 Then RotateEntity cam,EntityPitch(cam),EntityYaw(cam)+(inMxs#*settings\mouseSpeed#),EntityRoll(cam)
 			;Y-Axis
 			If inMys<>0 Then
 				;Invert?
-				inMys#=(inMys#*setMsens#)*setMinvert
+				inMys#=(inMys#*settings\mouseSpeed#)*settings\mouseInvert
 				;Rotate
 				If inMys>0 Then
 					If EntityPitch(cam)+inMys>85

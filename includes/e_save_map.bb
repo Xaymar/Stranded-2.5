@@ -397,11 +397,11 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 	;Attachments
 	If mode$="map" Then
 		For tAt.TAt=Each TAt
-			If FileType(setRootDir$+"mods\"+setModDir$+"\"+tAt\path$)=1 Then
-				atstream=ReadFile(setRootDir$+"mods\"+setModDir$+"\"+tAt\path$)
+			If FileType(launch\rootDir$+"mods\"+launch\modDir$+"\"+tAt\path$)=1 Then
+				atstream=ReadFile(launch\rootDir$+"mods\"+launch\modDir$+"\"+tAt\path$)
 				If atstream<>0 Then
 					WriteLine(stream,Strinv$(tAt\path$))
-					WriteInt(stream,FileSize(setRootDir$+"mods\"+setModDir$+"\"+tAt\path$))
+					WriteInt(stream,FileSize(launch\rootDir$+"mods\"+launch\modDir$+"\"+tAt\path$))
 					While Not Eof(atstream)
 						byte=ReadByte(atstream)
 						byte=255-byte

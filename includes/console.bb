@@ -191,7 +191,7 @@ End Function
 
 ;### Console Debug
 Function ConDebugMap:Void()
-	If mSection=SECTION_GAME_SP Or mSection=SECTION_GAME_MP Then
+	If mSection=SECTION_GAME_SP Then
 		setDebugMenu=1
 		mMenu=MENU_IF_DEBUG
 		ConClose()
@@ -416,7 +416,7 @@ Function ConModinfo:Void()
 	Local tBui.TBui, tCom.TCom
 	ConAdd()
 	ConAdd("*** Mod Info ***",0)
-	ConAdd("Name/Dir: "+setModDir$,1)
+	ConAdd("Name/Dir: "+launch\modDir$,1)
 	ConAdd("---------------",0)	
 	ConAdd("Objects: "+objectCount,1)
 	ConAdd("Units: "+unitCount,1)
@@ -505,9 +505,9 @@ Function ConEnter:Void()
 				ConAdd(EntityX(tUnit\aiCh)+"|"+EntityZ(tUnit\aiCh))
 			Next
 		Case "gore"
-			setGore=1
+			settings\gore=1
 		Case "nogore"
-			setGore=0
+			settings\gore=0
 		Case "interface","if"
 			setDrawinterface=1-setDrawinterface
 		Case "const"

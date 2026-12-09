@@ -30,11 +30,9 @@ Const FRAME_RATE_CHOICES:Int32=11				;...and Unlimited after them: (MAX-MIN)/STE
 Const FRAME_RATE_DEFAULT:Int32=60				;One frame per tick of the simulation
 
 Global windowMode:Int32=WINDOW_MODE_FULLSCREEN	;The window mode in use
-Global windowModeChoice:Int32=WINDOW_MODE_FULLSCREEN	;The window mode picked in the settings, applied with them
 Global displayModeCount:Int32					;How many entries the DisplayMode list has
 Global displayModeListMode:Int32				;The window mode the list was made for
 Global displayModeChoiceIndex:Int32			;The resolution picked in the settings, a position in the list
-Global frameRateLimit:Int32=FRAME_RATE_DEFAULT	;Most frames per second, or FRAME_RATE_UNLIMITED (settings.cfg)
 
 ;A resolution the settings offer, sorted from small to large
 Type DisplayMode
@@ -175,7 +173,7 @@ Function RefreshDisplayModes:Void(mode:Int32)
 	If DisplayModeFits(nativeWidth,nativeHeight,mode) Then AddDisplayMode(nativeWidth,nativeHeight)
 	;The size in use and the saved one, also when the display doesn't list them (a window can be any size)
 	If DisplayModeFits(setScrx,setScry,mode) Then AddDisplayMode(setScrx,setScry)
-	If DisplayModeFits(setScrxC,setScryC,mode) Then AddDisplayMode(setScrxC,setScryC)
+	If DisplayModeFits(settings\screenWidth,settings\screenHeight,mode) Then AddDisplayMode(settings\screenWidth,settings\screenHeight)
 	;A display smaller than the interface still needs one entry
 	If displayModeCount=0 Then AddDisplayMode(DISPLAY_MIN_WIDTH,DISPLAY_MIN_HEIGHT)
 End Function
@@ -210,12 +208,12 @@ End Function
 
 ;### Pick what the game starts with: the saved resolution and window mode, native fullscreen when there are none
 Function ResolveStartDisplay:Void()
-	setScrx=setScrxC
-	setScry=setScryC
-	windowMode=windowModeChoice
+	setScrx=settings\screenWidth
+	setScry=settings\screenHeight
+	windowMode=settings\windowMode
 	If Not IsWindowMode(windowMode) Then windowMode=WINDOW_MODE_FULLSCREEN
 	;-win on the command line
-	If setScrwin>1 Then windowMode=WINDOW_MODE_WINDOW
+	If launch\windowed Then windowMode=WINDOW_MODE_WINDOW
 	If windowMode<>WINDOW_MODE_FULLSCREEN And Windowed3D()=0 Then
 		ConAdd("ERROR: Unable to run Stranded II in windowed mode",BMPF_RED)
 		windowMode=WINDOW_MODE_FULLSCREEN
@@ -227,8 +225,8 @@ Function ResolveStartDisplay:Void()
 	EndIf
 	;A window has to fit on the display: else the largest size that does
 	If Not DisplayModeFits(setScrx,setScry,windowMode) Then
-		setScrxC=0
-		setScryC=0
+		settings\screenWidth=0
+		settings\screenHeight=0
 		RefreshDisplayModes(windowMode)
 		Local largest.DisplayMode=Last DisplayMode
 		setScrx=largest\width
@@ -237,10 +235,10 @@ Function ResolveStartDisplay:Void()
 	If setScrx<DISPLAY_MIN_WIDTH Then setScrx=DISPLAY_MIN_WIDTH
 	If setScry<DISPLAY_MIN_HEIGHT Then setScry=DISPLAY_MIN_HEIGHT
 	setScrbit=DISPLAY_DEPTH
-	setScrxC=setScrx
-	setScryC=setScry
-	setScrbitC=32
-	windowModeChoice=windowMode
+	settings\screenWidth=setScrx
+	settings\screenHeight=setScry
+	settings\screenBits=32
+	settings\windowMode=windowMode
 End Function
 
 
@@ -276,10 +274,10 @@ End Function
 ;(-server) has no limit: it never shows a frame, but its loading screens still Flip, and with a limit each of those
 ;waited a frame (loading the mod took seconds longer, and its clock lagged behind).
 Function ApplyFrameRateLimit:Void()
-	If setServer Then
+	If launch\server Then
 		SetGraphicsRefreshRate 0.0
 	Else
-		SetGraphicsRefreshRate Float(ValidFrameRateLimit(frameRateLimit))
+		SetGraphicsRefreshRate Float(ValidFrameRateLimit(settings\frameRateLimit))
 	EndIf
 End Function
 

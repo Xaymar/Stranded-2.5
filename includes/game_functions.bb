@@ -555,7 +555,7 @@ Function GameAttack1:Int32(player.TPlayer,hit:Int32)
 				Case "launcher"
 					If GameWpnDistance(player\unitID) Then
 						PlayerSound(player,sfxLaunch)
-						If setEffects>0 Then
+						If settings\effects>0 Then
 							For i=1 To 5
 								PAdd(EntityX(player\eye)+Rnd(-3,3),EntityY(player\eye)+Rnd(-3,3),EntityZ(player\eye)+Rnd(-3,3),P_SMOKE,Rnd(5,7),Rnd(0.4,0.7))
 							Next
@@ -904,10 +904,10 @@ Function GameFalldamage:Void()
 	Local damage:Float32
 	;con_add("falldamage ...")
 	Local dif#=tcUnit\phyFally#-EntityY(tcUnit\h)
-	If dif#>gameFallminy# Then
-		Local perc#=dif#-gameFallminy#
-		Local max#=gameFallmaxy#-gameFallminy#
-		damage#=(perc#/max#)*gameFalldamage#
+	If dif#>gameRules\fallMinY# Then
+		Local perc#=dif#-gameRules\fallMinY#
+		Local max#=gameRules\fallMaxY#-gameRules\fallMinY#
+		damage#=(perc#/max#)*gameRules\fallDamage#
 		;con_add("falldamage!!! -> "+damage#+" (falldistance="+dif+")",Cbmpf_red)
 		HurtUnit(damage#)
 	EndIf
