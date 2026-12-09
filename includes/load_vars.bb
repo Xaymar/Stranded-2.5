@@ -597,17 +597,23 @@ Global skyMoon.SkyMoon						;Moon (sky_moon.bb)
 Global skySun.SkySun						;Sun Disc (sky_sun.bb)
 
 
-;############################################ GRAS (grass_)
+;############################################ GRASS
 
-Global grassC:Int32=19							;Grass Count
-Global grassDist:Int32=15						;Grass Distance
-Global grassMapsize:Int32						;Grass Map Size
-Global grassF#								;Grass Factor Stuff
-Global grassX:Int32,grassY:Int32						;Grass Position (Update req?)
-Global grassYaw:Int32							;Grass Yaw
-Global grassWind#							;Grass Wind
-Dim grassRGB:Int32(0,0,0)						;Grass Colors
-Dim grassH:Int32(grassC,grassC)				;Grass Handles
+;The grass around the camera (grasspread.bb): a square of (count+1)^2 grass meshes that follows the camera, colored from
+;a map of cells over the terrain. Client side.
+Type TGrass
+	Field count:Int32						;Meshes per side minus 1 (settings\grass)
+	Field distance:Int32					;Distance between two meshes
+	Field mapSize:Int32						;Cells per side of the map minus 1 (height of the terrain color texture)
+	Field cellSize#							;World units per cell
+	Field x:Int32							;Corner of the square the meshes were placed at, MIN_INT32 to place them again
+	Field y:Int32
+	Field yaw:Int32							;Camera yaw the meshes were shown for
+	Field windPhase#						;Phase of the wind sway of the grass texture in degrees
+	Field meshes:Int32						;Bank, an Int32 per mesh: entity (GrassMesh)
+	Field cells:Int32						;Bank, 4 bytes per cell: red, green, blue, 1 if grass grows (GrassCell)
+End Type
+Global grassLayer.TGrass=GrassCreate()
 
 
 ;############################################ MOTIONBLUR (mb_)

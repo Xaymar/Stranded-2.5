@@ -142,7 +142,7 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 	If keepPaint=0 Then
 		For x=0 To h
 			For y=0 To h
-				WriteByte(stream,grassRGB(x,y,3))			;Gras? 1/0
+				WriteByte(stream,GrassCell(grassLayer,x,y,3))			;Gras? 1/0
 			Next
 		Next
 	EndIf

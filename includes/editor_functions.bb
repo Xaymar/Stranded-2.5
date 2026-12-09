@@ -543,27 +543,27 @@ Function EditorGrassmaptobuffer:Void()
 	;Update Grassmap Colors
 	UISetBuffer TextureBuffer(terTexColor)
 	LockBuffer TextureBuffer(terTexColor)
-	For x=0 To grassMapsize-1
-		For y=0 To grassMapsize-1
+	For x=0 To grassLayer\mapSize-1
+		For y=0 To grassLayer\mapSize-1
 			rgb=ReadPixelFast(x,y)
-			grassRGB(x,y,0)=(rgb And $FF0000)/$10000
-			grassRGB(x,y,1)=(rgb And $FF00)/$100
-			grassRGB(x,y,2)=rgb And $FF
+			GrassSetCell(grassLayer,x,y,0,(rgb And $FF0000)/$10000)
+			GrassSetCell(grassLayer,x,y,1,(rgb And $FF00)/$100)
+			GrassSetCell(grassLayer,x,y,2,rgb And $FF)
 		Next
 	Next
 	UnlockBuffer TextureBuffer(terTexColor)
 	;Save to Buffer
-	Local size:Int32=grassMapsize
+	Local size:Int32=grassLayer\mapSize
 	If inEditorBuffer<>0 Then UIFreeImage inEditorBuffer
 	inEditorBuffer=CreateImage(size,size)
 	UISetBuffer ImageBuffer(inEditorBuffer)
 	LockBuffer ImageBuffer(inEditorBuffer)
 	For x=0 To size-1
 		For y=0 To size-1
-			If grassRGB(x,y,3)=1 Then
-				r=grassRGB(x,y,0)
-				g=grassRGB(x,y,1)
-				b=grassRGB(x,y,2)
+			If GrassCell(grassLayer,x,y,3)=1 Then
+				r=GrassCell(grassLayer,x,y,0)
+				g=GrassCell(grassLayer,x,y,1)
+				b=GrassCell(grassLayer,x,y,2)
 			Else
 				r=255:g=0:b=255
 			EndIf
@@ -821,16 +821,16 @@ Function EditorBufferpaintgrassmap:Void(x:Int32,y:Int32,size:Int32)
 							If dist#<(rad) Then
 								;Toolbased Change
 								If inEdtool=0 Then
-									grassRGB(x,y,3)=inEdgrassmode
+									GrassSetCell(grassLayer,x,y,3,inEdgrassmode)
 								Else
-									If Rand(5)=1 Then grassRGB(x,y,3)=inEdgrassmode
+									If Rand(5)=1 Then GrassSetCell(grassLayer,x,y,3,inEdgrassmode)
 								EndIf
 								
 								;Draw
-								If grassRGB(x,y,3)=1 Then
-									r=grassRGB(x,y,0)
-									g=grassRGB(x,y,1)
-									b=grassRGB(x,y,2)
+								If GrassCell(grassLayer,x,y,3)=1 Then
+									r=GrassCell(grassLayer,x,y,0)
+									g=GrassCell(grassLayer,x,y,1)
+									b=GrassCell(grassLayer,x,y,2)
 								Else
 									r=255:g=0:b=255
 								EndIf

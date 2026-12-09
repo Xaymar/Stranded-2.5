@@ -224,16 +224,16 @@ Function MapWorldColormap:Void()
 	UISetBuffer BackBuffer()
 End Function
 
-;Fills the grass colours and where grass grows (grassRGB of GrassMap) from the biomes, without reading the texture
+;Fills the grass colours and where grass grows (the cells of grassLayer, GrassMap) from the biomes, without reading the texture
 Function MapWorldGrass:Void()
 	Local x:Int32,y:Int32,rgb:Int32
-	For x=0 To grassMapsize-1
-		For y=0 To grassMapsize-1
-			rgb=MapWorldColormapRGB(x,y,grassMapsize)
-			grassRGB(x,y,0)=(rgb Shr 16) And 255
-			grassRGB(x,y,1)=(rgb Shr 8) And 255
-			grassRGB(x,y,2)=rgb And 255
-			grassRGB(x,y,3)=MapWorldGrassFlag(x,y,grassMapsize)
+	For x=0 To grassLayer\mapSize-1
+		For y=0 To grassLayer\mapSize-1
+			rgb=MapWorldColormapRGB(x,y,grassLayer\mapSize)
+			GrassSetCell(grassLayer,x,y,0,(rgb Shr 16) And 255)
+			GrassSetCell(grassLayer,x,y,1,(rgb Shr 8) And 255)
+			GrassSetCell(grassLayer,x,y,2,rgb And 255)
+			GrassSetCell(grassLayer,x,y,3,MapWorldGrassFlag(x,y,grassLayer\mapSize))
 		Next
 	Next
 End Function
@@ -256,10 +256,10 @@ Function MapWorldPaintChanged:Int32()
 	UnlockBuffer TextureBuffer(terTexColor)
 	UISetBuffer BackBuffer()
 	If changed Then Return 1
-	If grassMapsize<>size Then Return 1
+	If grassLayer\mapSize<>size Then Return 1
 	For x=0 To size-1
 		For y=0 To size-1
-			If grassRGB(x,y,3)<>MapWorldGrassFlag(x,y,size) Then Return 1
+			If GrassCell(grassLayer,x,y,3)<>MapWorldGrassFlag(x,y,size) Then Return 1
 		Next
 	Next
 	Return 0

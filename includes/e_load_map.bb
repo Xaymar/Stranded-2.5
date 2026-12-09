@@ -197,7 +197,7 @@ Function LoadMap:Int32(path$,pw$)
 	If h>0 Then
 		For x=0 To h
 			For y=0 To h
-				grassRGB(x,y,3)=ReadByte(stream)			;Gras? 1/0
+				GrassSetCell(grassLayer,x,y,3,ReadByte(stream))			;Gras? 1/0
 			Next
 		Next
 	EndIf
