@@ -41,6 +41,19 @@
 #ifndef SEA_REFLECT_LOWEST
 #define SEA_REFLECT_LOWEST 0.02
 #endif
+#ifndef SEA_CREST_SOFT
+#define SEA_CREST_SOFT 0.08
+#endif
+#ifndef SEA_DEEP_R
+#define SEA_DEEP_R 0.055
+#define SEA_DEEP_G 0.243
+#define SEA_DEEP_B 0.322
+#endif
+#ifndef SEA_LIGHT_R
+#define SEA_LIGHT_R 0.275
+#define SEA_LIGHT_G 0.698
+#define SEA_LIGHT_B 0.667
+#endif
 #ifndef SEA_HEIGHT_SHARE
 #define SEA_HEIGHT_SHARE 0.3
 #endif
@@ -60,12 +73,12 @@ BB_PARAMETERS(P)
 	P(float4, camera)		// Where the mesh is in the world (x, z: the camera, snapped), y: blend of the small waves from the wind below to the one above, w: heights from -w to +w go from deep to light
 	P(float4, look)			// x: 1 with the reflection, y: steepest slope of the small waves, z: blend of the two frames of their tile, w: direction of the sea (radians)
 	P(float4, shore)		// Shore map: world place of uv 0 (x, z), uv per unit (z), depth from which the waves have their full height (w)
-	P(float4, deep)			// Color of the deepest troughs, w: push of the crests forward per unit of height (L, the same for all waves)
-	P(float4, light)		// Color of the highest crests, w: part of SEA_LOOP_MS the time is at (0 to 1)
+	P(float4, crest)		// Crest patches (SeaWavesCrestSet): sharpness between them, inside them, lean inside them, noise threshold
+	P(float4, time)			// x: part of SEA_LOOP_MS the time is at (0 to 1), y: noise cells the patches run in it, z: new noises in it, w: cell size
 	P(float4, sun)			// Unit vector toward the sun or moon (xyz) times how strongly it shines through the waves (w)
 	// Per wave layer (sea_waves.bb SeaWavesSteps, sea_surface.bb SeaSurfaceShaderWaves), its waves are made again in sea_layer:
 	// a: period (ms), directions + 16 * first wave + 1024 * index of the layer + 8192 * patch (0-255), turn of the first direction (degrees),
-	//    push to the crests per unit of height (Q, the same for all waves)
+	//    push to the crests per unit of height at sharpness 1 (1 / steepest slope sum, the same for all waves)
 	// b: height of its highest wave, then the 1/255 steps of each wave's height, 3 bytes to a float
 	P(float4, layer0a)
 	P(float4, layer0b)
@@ -152,10 +165,48 @@ float sea_noise(float2 q, int seed)
 	return lerp(a, c, f.y);
 }
 
+// Value noise of the crest patches (SeaWaveCrestNoise): repeats every cells along x, so it loops with the waves
+float sea_crest_noise(float2 q, int cells, int seed)
+{
+	float2 i = floor(q);
+	float2 f = q - i;
+	f = f * f * (3.0 - 2.0 * f);
+	float wrap = float(cells);
+	int x0 = int(i.x - wrap * floor(i.x / wrap));
+	int x1 = x0 + 1 == cells ? 0 : x0 + 1;
+	int iz = int(i.y);
+	float a = lerp(sea_hash(x0, iz, seed), sea_hash(x1, iz, seed), f.x);
+	float c = lerp(sea_hash(x0, iz + 1, seed), sea_hash(x1, iz + 1, seed), f.x);
+	return lerp(a, c, f.y);
+}
+
+// Sharpness (x) and lean (y) at the place p at rest (SeaWavesCrestAt): crests break in patches that run with the sea
+// and fade from one noise to the next
+float2 sea_crest(float2 p)
+{
+	float angle = bb_param(look).w;
+	float4 t = bb_param(time);
+	float along = (p.x * cos(angle) + p.y * sin(angle)) / t.w - t.y * t.x;
+	float across = (p.y * cos(angle) - p.x * sin(angle)) / t.w;
+	int cells = int(t.y + 0.5);
+	int stages = int(t.z + 0.5);
+	float stage = t.z * t.x;
+	float first = floor(stage);
+	float f = stage - first;
+	f = f * f * (3.0 - 2.0 * f);
+	int a = int(first) % stages;
+	int b = (a + 1) % stages;
+	float n = lerp(sea_crest_noise(float2(along, across), cells, a + 17), sea_crest_noise(float2(along, across), cells, b + 17), f);
+	float4 c = bb_param(crest);
+	float m = saturate((n - (c.w - SEA_CREST_SOFT)) / (2.0 * SEA_CREST_SOFT));
+	m = m * m * (3.0 - 2.0 * m);
+	return float2(lerp(c.x, c.y, m), c.z * m);
+}
+
 // The waves of a layer, made the same way as SeaWavesBuild / SeaWavesAt / SeaWavesSteps do on the CPU: per direction a
 // period a bit off the layer's, rounded to whole turns in SEA_LOOP_MS, its own start phase, and its height in steps of
 // the layer's highest wave
-void sea_layer(float4 a, float4 b, float2 p, float apart, float height, inout float3 d, inout float3 n)
+void sea_layer(float4 a, float4 b, float2 p, float apart, float height, float2 crest, inout float3 d, inout float3 n)
 {
 	if (b.x <= 0.0)
 		return;
@@ -189,10 +240,10 @@ void sea_layer(float4 a, float4 b, float2 p, float apart, float height, inout fl
 		float2 dir = float2(cos(angle), sin(angle));
 		int wave = first + k;
 		float start = float((wave * 137 + index * 59) % 360) / 360.0;
-		float cycles = float(turns) * bb_param(light).w;
+		float cycles = float(turns) * bb_param(time).x;
 		float phase = start - (cycles - floor(cycles));
 		float4 wa = float4(dir / len, phase, amplitude);
-		float4 wb = float4(a.w * amplitude, bb_param(deep).w * amplitude, 6.2831853 / len, len);
+		float4 wb = float4(a.w * amplitude * crest.x, a.w * amplitude * crest.y, 6.2831853 / len, len);
 		sea_wave(wa, wb, p, apart, height, d, n);
 	}
 }
@@ -205,11 +256,12 @@ void sea_waves(float2 p, float height, inout float3 d, inout float3 n)
 	// Toward the end of the sea the waves lie down, so its rim lies on the sea level at the horizon instead of standing
 	// against the sky
 	height = height * sea_fade(length(fromCamera), SEA_RADIUS * SEA_FLAT_FROM, SEA_RADIUS);
-	sea_layer(bb_param(layer0a), bb_param(layer0b), p, apart, height, d, n);
-	sea_layer(bb_param(layer1a), bb_param(layer1b), p, apart, height, d, n);
-	sea_layer(bb_param(layer2a), bb_param(layer2b), p, apart, height, d, n);
-	sea_layer(bb_param(layer3a), bb_param(layer3b), p, apart, height, d, n);
-	sea_layer(bb_param(layer4a), bb_param(layer4b), p, apart, height, d, n);
+	float2 crest = sea_crest(p);
+	sea_layer(bb_param(layer0a), bb_param(layer0b), p, apart, height, crest, d, n);
+	sea_layer(bb_param(layer1a), bb_param(layer1b), p, apart, height, crest, d, n);
+	sea_layer(bb_param(layer2a), bb_param(layer2b), p, apart, height, crest, d, n);
+	sea_layer(bb_param(layer3a), bb_param(layer3b), p, apart, height, crest, d, n);
+	sea_layer(bb_param(layer4a), bb_param(layer4b), p, apart, height, crest, d, n);
 }
 
 // How much of their height the waves have at the place p at rest: lower where the water is shallow (SeaWavesShore) and in
@@ -287,7 +339,7 @@ float4 bb_user_fragment(BB_FragmentData f)
 		// Sub-surface (Sea of Thieves): the peaks glow, the more so when the camera looks toward the sun through them
 		float toward = saturate(dot(normalize(f.world), bb_param(sun).xyz));
 		t = saturate(t + peak * (SEA_PEAK_SHARE + pow(toward, SEA_SUN_POWER) * bb_param(sun).w));
-		float3 color = lerp(bb_param(deep).xyz, bb_param(light).xyz, t);
+		float3 color = lerp(float3(SEA_DEEP_R, SEA_DEEP_G, SEA_DEEP_B), float3(SEA_LIGHT_R, SEA_LIGHT_G, SEA_LIGHT_B), t);
 		color = color * base.xyz;
 		if (bb_param(look).x < 0.5)
 			return float4(color, base.w);

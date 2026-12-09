@@ -229,10 +229,13 @@ Function SeaSurfaceShaderCreate:Void(s.SeaSurface)
 	defines$=defines$+";SEA_DETAIL_LENGTH="+SEA_DETAIL_LENGTH#+";SEA_DETAIL_NEAR="+SEA_SURFACE_DETAIL_NEAR#+";SEA_DETAIL_FAR="+SEA_SURFACE_DETAIL_FAR#
 	defines$=defines$+";SEA_FRESNEL_NEAR="+SEA_SURFACE_NEAR_ALPHA#+";SEA_FRESNEL_FAR="+SEA_SURFACE_FAR_ALPHA#
 	defines$=defines$+";SEA_GRAVITY="+SEA_WAVE_GRAVITY#+";SEA_LOOP_MS="+SEA_WAVE_LOOP_MS+";SEA_PATCH_WAVES="+SEA_WAVE_PATCH_WAVES#
+	defines$=defines$+";SEA_CREST_SOFT="+SEA_WAVE_CREST_SOFT#
+	defines$=defines$+";SEA_DEEP_R="+(Float(SEA_SURFACE_DEEP_R)/255.)+";SEA_DEEP_G="+(Float(SEA_SURFACE_DEEP_G)/255.)+";SEA_DEEP_B="+(Float(SEA_SURFACE_DEEP_B)/255.)
+	defines$=defines$+";SEA_LIGHT_R="+(Float(SEA_SURFACE_LIGHT_R)/255.)+";SEA_LIGHT_G="+(Float(SEA_SURFACE_LIGHT_G)/255.)+";SEA_LIGHT_B="+(Float(SEA_SURFACE_LIGHT_B)/255.)
 	s\shader=LoadShader(SEA_SURFACE_SHADER$,defines$)
 	If s\shader=0 Then RuntimeError "Sea shader "+SEA_SURFACE_SHADER$+": "+ShaderError$()
-	SetShaderVector s\shader,"deep",Float(SEA_SURFACE_DEEP_R)/255.,Float(SEA_SURFACE_DEEP_G)/255.,Float(SEA_SURFACE_DEEP_B)/255.,0.
-	SetShaderVector s\shader,"light",Float(SEA_SURFACE_LIGHT_R)/255.,Float(SEA_SURFACE_LIGHT_G)/255.,Float(SEA_SURFACE_LIGHT_B)/255.,0.
+	SetShaderVector s\shader,"crest",0.,0.,0.,1.
+	SetShaderVector s\shader,"time",0.,1.,1.,1.
 	s\detail=SeaDetailCreate()
 	s\detailCalm#=SEA_SURFACE_DETAIL_CALM#
 	s\detailStorm#=SEA_SURFACE_DETAIL_STORM#
@@ -347,13 +350,13 @@ Function SeaSurfaceShaderWaves:Void(s.SeaSurface,waves.SeaWaves,meshX#,meshZ#)
 	SetShaderVector s\shader,"shore",s\shoreOriginX#-(0.5*Float(WORLD_SIZE)),s\shoreOriginZ#-(0.5*Float(WORLD_SIZE)),1./(points#*Float(WORLD_SIZE)),full#
 	;The layers: the shader makes their waves again (sea.bbs sea_layer) from the period, directions, first wave, index and
 	;turn, the sharpness per height (the same for all) and the height of the highest wave with the steps of all of them
-	SetShaderVector s\shader,"deep",Float(SEA_SURFACE_DEEP_R)/255.,Float(SEA_SURFACE_DEEP_G)/255.,Float(SEA_SURFACE_DEEP_B)/255.,waves\leanPerHeight#
-	SetShaderVector s\shader,"light",Float(SEA_SURFACE_LIGHT_R)/255.,Float(SEA_SURFACE_LIGHT_G)/255.,Float(SEA_SURFACE_LIGHT_B)/255.,waves\loopPart#
+	SetShaderVector s\shader,"crest",waves\crestBase#,waves\crestPeak#,waves\crestLean#,waves\crestThreshold#
+	SetShaderVector s\shader,"time",waves\loopPart#,Float(waves\crestCells),Float(waves\crestStages),waves\crest\size#
 	Local slot:Int32, ids:Int32
 	For slot=0 To SEA_SURFACE_SHADER_LAYERS-1
 		If slot<waves\layerCount Then
 			ids=waves\layerDirections[slot]+(16*waves\layerFirst[slot])+(1024*slot)+(8192*Int(Floor((waves\layerPatch#[slot]*255.)+0.5)))
-			SetShaderVector s\shader,s\layerNameA$[slot],Float(waves\layerPeriodMs[slot]),Float(ids),waves\layerTurn#[slot],waves\sharpPerHeight#
+			SetShaderVector s\shader,s\layerNameA$[slot],Float(waves\layerPeriodMs[slot]),Float(ids),waves\layerTurn#[slot],waves\perSlope#
 			SetShaderVector s\shader,s\layerNameB$[slot],waves\layerTop#[slot],waves\layerSteps#[slot*3],waves\layerSteps#[(slot*3)+1],waves\layerSteps#[(slot*3)+2]
 		Else
 			SetShaderVector s\shader,s\layerNameA$[slot],1000.,0.,0.,0.

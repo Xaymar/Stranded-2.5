@@ -28,6 +28,10 @@
 ;to SEA_WAVE_SHORE_MIN of their height where the water ends, and from there to nothing over SEA_WAVE_SHORE_LAND of
 ;land, so they lap at the beach and don't flood it.
 ;
+;Crests break in patches (SeaCrest): between them the waves are only a bit sharp, inside them sharp up to cusps and
+;leaning forward. Calm water has few such patches, a storm many. The patches are value noise that runs with the wind and
+;changes over SEA_CREST lifetimes, the same on the CPU (SeaWavesCrestAt) and in sea.bbs (sea_crest).
+;
 ;No Globals inside these functions (BlitzLLVM #909): all state is in the SeaWaves that is passed in.
 
 Const SEA_LEVEL# = 0.						;Height of the calm sea
@@ -41,10 +45,7 @@ Const SEA_WAVE_LOOP_MS:Int32 = 600000			;Every wave makes a whole number of turn
 Const SEA_WAVE_UNITS_PER_METRE# = 10.		;World units in one metre (the world moves to metres later: then 1)
 Const SEA_WAVE_GRAVITY# = 9.81*SEA_WAVE_UNITS_PER_METRE#	;Gravity in units per second^2
 
-Const SEA_WAVE_SHARP_CALM# = 0.2			;How sharp the crests are (sum of Q * k * A along the steepest direction, 1 makes cusps) without wind...
-Const SEA_WAVE_SHARP_STORM# = 0.55			;...and in the strongest wind
-Const SEA_WAVE_LEAN_CALM# = 0.				;How far the crests lean forward (sum of L * k * A along the steepest direction) without wind...
-Const SEA_WAVE_LEAN_STORM# = 0.25			;...and in the strongest wind (the FFT small waves and later foam carry the rest)
+Const SEA_WAVE_CREST_SOFT# = 0.08			;The edge of a crest patch: the noise goes from none to full over twice this
 Const SEA_WAVE_SLOPE_DIRECTIONS:Int32 = 16		;Directions the steepest slope of the waves together is looked for in
 
 Const SEA_WAVE_SHORE_DEPTH# = 60.			;Depth of the water (units) from which the waves have their full height, at least...
@@ -98,9 +99,13 @@ Type SeaWaves
 	Field settled:Int32							;The heights are where the wind wants them
 	Field angle#							;Direction of the sea: the waves turn with it, slowly after the wind (degrees, 0 = +X)
 	Field topStorm#							;Sum of the heights of the layers that are on in the strongest wind
-	Field sharp#[63]						;Push back and forth of each wave (units): Q * A
-	Field sharpPerHeight#, leanPerHeight#	;Q and L of all waves (sharp and lean per unit of height)
-	Field lean#[63]							;Push of the crest forward and the trough back (units): L * A
+	Field sharp#[63]						;Push back and forth of each wave at sharpness 1 (units): A / steepest slope sum
+	Field perSlope#							;1 / the steepest sum of k * A: Q and L per unit of height at sharpness 1
+	Field crest.SeaCrest					;How the crests break in patches (console seacrest)
+	Field crestBase#, crestPeak#, crestLean#	;For the wind now: sharpness between the patches, inside them, lean inside them
+	Field crestThreshold#					;Noise above this is a patch (1 - cover)
+	Field crestCells:Int32, crestStages:Int32		;Noise cells the patches run in SEA_WAVE_LOOP_MS, and new noises in it
+	Field crestSharpAt#, crestLeanAt#		;Result of SeaWavesCrestAt: sharpness and lean at the point
 	Field weight#[63]						;Share of its layer each wave gets for the wind
 	Field active:Int32[63]						;Waves that are high enough to count, activeCount of them
 	Field activeCount:Int32
@@ -149,6 +154,19 @@ Type SeaWaveLayer
 	Field jitter#								;0 to 1: each direction's height is off by up to this share, at random (breaks up even spreads)
 	Field patch#								;0 to 1: the layer rises and falls by up to this share in patches over the sea (SEA_WAVE_PATCH_WAVES)
 	Field index:Int32								;Order of the layer among those that are on (SeaWavesBuild)
+End Type
+
+
+;### Where and how hard the crests break (one per SeaWaves). Sharpness is the sum of Q * k * A along the steepest
+;direction: 1 makes cusps, above 1 the crests loop through themselves. Lean pushes the crests forward the same way.
+Type SeaCrest
+	Field sharpCalm#, sharpStorm#			;Sharpness between the patches, without wind and in the strongest wind
+	Field peakCalm#, peakStorm#				;Sharpness inside the patches (where the crests break)
+	Field leanCalm#, leanStorm#				;Lean inside the patches (none between them)
+	Field coverCalm#, coverStorm#			;0 to 1: how much of the sea the patches cover (roughly; value noise)
+	Field size#								;Size of a noise cell (units): patches are about this big
+	Field drift#							;Speed the patches run with the wind (units per second)
+	Field lifeMs:Int32						;A patch fades out and others come up over this game time
 End Type
 
 ;### The layers the sea starts with (once), as Xaymar tuned them.
@@ -200,6 +218,12 @@ Function SeaWavesCreate.SeaWaves()
 	For d=0 To SEA_WAVE_SHELTER_GRIDS-1
 		s\shelterAt#[d]=1.
 	Next
+	s\crest=New SeaCrest
+	s\crest\sharpCalm#=0.12 : s\crest\sharpStorm#=0.3
+	s\crest\peakCalm#=0.5 : s\crest\peakStorm#=0.95
+	s\crest\leanCalm#=0.05 : s\crest\leanStorm#=0.35
+	s\crest\coverCalm#=0.08 : s\crest\coverStorm#=0.6
+	s\crest\size#=150. : s\crest\drift#=60. : s\crest\lifeMs=8000
 	SeaWaveLayersDefault()
 	SeaWavesBuild(s)
 	SeaWavesFullDetail(s)
@@ -498,15 +522,12 @@ Function SeaWavesFollow:Void(s.SeaWaves,timeMs:Int32)
 	Next
 
 	;Gerstner: each wave pushes the water by Q * A, with the steepest sum of Q * k * A at the sharpness. Below 1 no crest
-	;folds over.
+	;folds over. The sharpness and lean at a point come from the crest patches there (SeaWavesCrestAt).
 	;The lean shifts the crests forward along the direction of the wave by the same share of its height.
-	Local q#=0., lean#=0.
-	If slopeSum#>0. Then
-		q#=(SEA_WAVE_SHARP_CALM#+((SEA_WAVE_SHARP_STORM#-SEA_WAVE_SHARP_CALM#)*wind#))/slopeSum#
-		lean#=(SEA_WAVE_LEAN_CALM#+((SEA_WAVE_LEAN_STORM#-SEA_WAVE_LEAN_CALM#)*wind#))/slopeSum#
-	EndIf
-	s\sharpPerHeight#=q#
-	s\leanPerHeight#=lean#
+	Local q#=0.
+	If slopeSum#>0. Then q#=1./slopeSum#
+	s\perSlope#=q#
+	SeaWavesCrestSet(s,wind#)
 	s\activeCount=0
 	s\top#=0.
 	For i=0 To SEA_WAVE_SHELTER_GRIDS-1
@@ -515,13 +536,69 @@ Function SeaWavesFollow:Void(s.SeaWaves,timeMs:Int32)
 	For i=0 To s\waveCount-1
 		s\top#=s\top#+s\height#[i]
 		s\sharp#[i]=q#*s\height#[i]
-		s\lean#[i]=lean#*s\height#[i]
 		If s\height#[i]>=SEA_WAVE_MIN_AMPLITUDE# Then
 			s\active[s\activeCount]=i
 			s\activeCount=s\activeCount+1
 			s\shelterUsed[s\shelterGrid[i]]=1
 		EndIf
 	Next
+End Function
+
+
+;### The crest patches for the wind (0 to 1): sharpness between and inside them, lean inside, the noise threshold, and
+;whole numbers of noise cells and of new noises in SEA_WAVE_LOOP_MS, so the patches loop with the waves
+Function SeaWavesCrestSet:Void(s.SeaWaves,wind#)
+	Local c.SeaCrest=s\crest
+	s\crestBase#=c\sharpCalm#+((c\sharpStorm#-c\sharpCalm#)*wind#)
+	s\crestPeak#=c\peakCalm#+((c\peakStorm#-c\peakCalm#)*wind#)
+	s\crestLean#=c\leanCalm#+((c\leanStorm#-c\leanCalm#)*wind#)
+	s\crestThreshold#=1.-(c\coverCalm#+((c\coverStorm#-c\coverCalm#)*wind#))
+	If c\size#<1. Then c\size#=1.
+	s\crestCells=Int(Floor((c\drift#*Float(SEA_WAVE_LOOP_MS)/1000./c\size#)+0.5))
+	If s\crestCells<1 Then s\crestCells=1
+	If c\lifeMs<100 Then c\lifeMs=100
+	s\crestStages=(SEA_WAVE_LOOP_MS+(c\lifeMs/2))/c\lifeMs
+	If s\crestStages<1 Then s\crestStages=1
+End Function
+
+
+;### Value noise of the crest patches (SeaWaveNoise), repeating every cells along x so it loops in SEA_WAVE_LOOP_MS
+Function SeaWaveCrestNoise#(x#,z#,cells:Int32,seed:Int32)
+	Local ix:Int32=Int(Floor(x#)), iz:Int32=Int(Floor(z#))
+	Local fx#=x#-Float(ix), fz#=z#-Float(iz)
+	fx#=fx#*fx#*(3.-(2.*fx#))
+	fz#=fz#*fz#*(3.-(2.*fz#))
+	Local x0:Int32=ix Mod cells
+	If x0<0 Then x0=x0+cells
+	Local x1:Int32=(x0+1) Mod cells
+	Local a#=SeaWaveHash01(x0,iz,seed), b#=SeaWaveHash01(x1,iz,seed)
+	Local c#=SeaWaveHash01(x0,iz+1,seed), d#=SeaWaveHash01(x1,iz+1,seed)
+	a#=a#+((b#-a#)*fx#)
+	c#=c#+((d#-c#)*fx#)
+	Return a#+((c#-a#)*fz#)
+End Function
+
+
+;### Sharpness and lean at x, z at the time of SeaWavesAt (crestSharpAt, crestLeanAt): the noise runs with the sea and
+;fades from one seed to the next every lifeMs
+Function SeaWavesCrestAt:Void(s.SeaWaves,x#,z#)
+	Local angle#=s\angle#
+	Local size#=s\crest\size#
+	Local along#=((x#*Cos(angle#))+(z#*Sin(angle#)))/size#
+	Local across#=((z#*Cos(angle#))-(x#*Sin(angle#)))/size#
+	along#=along#-(Float(s\crestCells)*s\loopPart#)
+	Local stage#=Float(s\crestStages)*s\loopPart#
+	Local stageA:Int32=Int(Floor(stage#))
+	Local f#=stage#-Float(stageA)
+	f#=f#*f#*(3.-(2.*f#))
+	stageA=stageA Mod s\crestStages
+	Local stageB:Int32=(stageA+1) Mod s\crestStages
+	Local n#=SeaWaveCrestNoise(along#,across#,s\crestCells,stageA+17)
+	n#=n#+((SeaWaveCrestNoise(along#,across#,s\crestCells,stageB+17)-n#)*f#)
+	Local m#=SeaWaveClamp01((n#-(s\crestThreshold#-SEA_WAVE_CREST_SOFT#))/(2.*SEA_WAVE_CREST_SOFT#))
+	m#=m#*m#*(3.-(2.*m#))
+	s\crestSharpAt#=s\crestBase#+((s\crestPeak#-s\crestBase#)*m#)
+	s\crestLeanAt#=s\crestLean#*m#
 End Function
 
 
@@ -706,6 +783,8 @@ End Function
 Function SeaWavesSample:Void(s.SeaWaves,x#,z#,height#=1.)
 	Local dx#=0., dy#=0., dz#=0., nx#=0., ny#=1., nz#=0.
 	Local n:Int32, i:Int32, b:Int32, lee#, scale#, tilt#, u#, p#, c#, sn#, a#, ka#, push#
+	SeaWavesCrestAt(s,x#,z#)
+	Local sharpAt#=s\crestSharpAt#, leanAt#=s\crestLeanAt#
 	For b=0 To s\layerCount-1
 		s\patchAt#[b]=1.
 		If s\layerPatch#[b]>0. Then s\patchAt#[b]=1.+(s\layerPatch#[b]*((2.*SeaWaveNoise(x#/s\layerPatchSize#[b],z#/s\layerPatchSize#[b],b))-1.))
@@ -727,14 +806,14 @@ Function SeaWavesSample:Void(s.SeaWaves,x#,z#,height#=1.)
 			c#=p#+(0.225*((p#*Abs(p#))-p#))
 			a#=s\height#[i]*scale#
 			;Along the direction: the push towards the crest (sharp) and the crest forward (lean)
-			push#=((s\sharp#[i]*c#)+(s\lean#[i]*sn#))*scale#
+			push#=s\sharp#[i]*((sharpAt#*c#)+(leanAt#*sn#))*scale#
 			dy#=dy#+(a#*sn#)
 			dx#=dx#+(push#*s\dirX#[i])
 			dz#=dz#+(push#*s\dirZ#[i])
 			ka#=s\kRad#[i]*s\height#[i]*tilt#
 			nx#=nx#-(s\dirX#[i]*ka#*c#)
 			nz#=nz#-(s\dirZ#[i]*ka#*c#)
-			ny#=ny#-(((s\sharp#[i]*sn#)-(s\lean#[i]*c#))*tilt#*s\kRad#[i])
+			ny#=ny#-(s\sharp#[i]*((sharpAt#*sn#)-(leanAt#*c#))*tilt#*s\kRad#[i])
 		EndIf
 	Next
 	s\outX#=dx#
