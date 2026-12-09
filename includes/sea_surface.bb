@@ -192,13 +192,13 @@ Function SeaSurfaceLook:Void(s.SeaSurface,look:Int32)
 	If s\pivot=0 Or look=s\look Then Return
 	s\look=look
 	;The water: white, colored by the shader and lit per pixel, two-sided (where a crest folds over, its triangles turn
-	;around). The reflection: the cube map, lit per vertex as before (per pixel the cube map drew dark lines along the
-	;crests, BlitzLLVM #1078), its alpha the Fresnel from the shader. It adds onto the water (source alpha, one, add)
+	;around). The reflection: the cube map, full bright (it already holds the lit world and sky; lighting it per vertex
+	;showed the triangles far away), its alpha the Fresnel from the shader. It adds onto the water (source alpha, one, add)
 	;instead of blending over it: a dark night sky then adds almost nothing and the water stays visible below it.
 	Local shader:Int32=s\waterShader, texture:Int32=s\white, fx:Int32=(s\waterFX-(s\waterFX And 2)) Or 16, alpha#=s\waterAlpha#
 	Local y#=SEA_LEVEL#, lighting:Int32=1, blendSource:Int32=0, blendDestination:Int32=0, blendOp:Int32=0
 	If look=2 Then
-		shader=s\reflectionShader : texture=s\reflectionTexture : fx=32 : alpha#=1. : y#=SEA_LEVEL#+SEA_SURFACE_REFLECTION_LIFT# : lighting=0
+		shader=s\reflectionShader : texture=s\reflectionTexture : fx=1 Or 32 : alpha#=1. : y#=SEA_LEVEL#+SEA_SURFACE_REFLECTION_LIFT# : lighting=0
 		blendSource=BB_BLEND_FACTOR_SRC_ALPHA : blendDestination=BB_BLEND_FACTOR_ONE : blendOp=BB_BLEND_OP_ADD
 	EndIf
 	PositionEntity s\pivot,0,y#,0,True
