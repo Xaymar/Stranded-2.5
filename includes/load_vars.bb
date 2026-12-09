@@ -621,11 +621,6 @@ End Type
 Global grassLayer.TGrass=GrassCreate()
 
 
-;############################################ MOTIONBLUR (mb_)
-
-Global mbSprite:Int32							;Motionblur Sprite
-
-
 ;############################################ GAME (g_)
 
 ;A player of the session (co-op plan, item 0.3): the unit it plays and what belongs to it alone. Single-player has one.

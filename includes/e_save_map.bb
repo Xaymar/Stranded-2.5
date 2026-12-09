@@ -454,7 +454,7 @@ Function SaveMapImage:Void(mode$)
 	EndIf
 	;Render Image
 	If mSection=SECTION_EDITOR Then
-		If mbSprite<>0 Then HideEntity mbSprite
+		If postFX<>Null Then HideEntity postFX\blurSprite
 		For tInfo.TInfo=Each TInfo
 			HideEntity tInfo\h
 		Next
