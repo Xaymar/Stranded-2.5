@@ -38,7 +38,7 @@ Const SEA_SURFACE_FLAT_FROM# = 0.6			;The waves lie down from this part of the r
 Const SEA_SURFACE_SHARP_FULL# = 0.02		;The push to the crests (sharpness, lean) is full up to cells this wide in parts of the length
 Const SEA_SURFACE_SHARP_NONE# = 0.06		;of a wave, and gone from this wide (round sines far away, where wide cells can't draw sharp crests)
 Const SEA_SURFACE_SHADER$ = "sys\shaders\sea.bbs"	;The custom shader that moves and colors the sea
-Const SEA_SURFACE_SHADER_WAVES:Int32 = 5			;Waves the shader has room for (the highest of the active ones)
+Const SEA_SURFACE_SHADER_LAYERS:Int32 = 5		;Wave layers the shader has room for (the first ones that are on), each up to 8 directions
 Const SEA_SURFACE_BOUNDS_HEIGHT# = 80.		;The mesh has two extra vertices this far above and below the sea level, so its box
 										;holds the waves the GPU makes (culling)
 Const SEA_SURFACE_DEPTH_RANGE# = 223.		;The shore map holds depths of the water from 0 to this (units)...
@@ -73,8 +73,7 @@ Type SeaSurface
 	Field shader:Int32							;The custom shader (once; it stays for every map)...
 	Field waterShader:Int32						;...and its instance for the water
 	Field reflectionShown:Int32					;1 while the water shows the reflection (over the water, a cube map set)
-	Field waveNameA$[4], waveNameB$[4]		;Names of the parameters of each wave in the shader
-	Field handed:Int32[63]						;Scratch: active waves already handed to the shader this frame
+	Field layerNameA$[4], layerNameB$[4]	;Names of the parameters of each wave layer in the shader
 	Field detail.SeaDetail						;The small waves on top (sea_detail.bb), bending the normals per pixel
 	Field detailCalm#, detailStorm#			;Their steepest slope without wind and in the strongest wind (console "seadetail"; 0 0 is off)
 	Field white:Int32								;Texture of the water: white, the shader colors it
@@ -228,10 +227,12 @@ Function SeaSurfaceShaderCreate:Void(s.SeaSurface)
 	defines$=defines$+";SEA_RADIUS="+SEA_SURFACE_RADIUS#+";SEA_FLAT_FROM="+SEA_SURFACE_FLAT_FROM#
 	defines$=defines$+";SEA_SHARP_FULL="+SEA_SURFACE_SHARP_FULL#+";SEA_SHARP_NONE="+SEA_SURFACE_SHARP_NONE#
 	defines$=defines$+";SEA_DETAIL_LENGTH="+SEA_DETAIL_LENGTH#+";SEA_DETAIL_NEAR="+SEA_SURFACE_DETAIL_NEAR#+";SEA_DETAIL_FAR="+SEA_SURFACE_DETAIL_FAR#
+	defines$=defines$+";SEA_FRESNEL_NEAR="+SEA_SURFACE_NEAR_ALPHA#+";SEA_FRESNEL_FAR="+SEA_SURFACE_FAR_ALPHA#
+	defines$=defines$+";SEA_GRAVITY="+SEA_WAVE_GRAVITY#+";SEA_LOOP_MS="+SEA_WAVE_LOOP_MS
 	s\shader=LoadShader(SEA_SURFACE_SHADER$,defines$)
 	If s\shader=0 Then RuntimeError "Sea shader "+SEA_SURFACE_SHADER$+": "+ShaderError$()
-	SetShaderVector s\shader,"deep",Float(SEA_SURFACE_DEEP_R)/255.,Float(SEA_SURFACE_DEEP_G)/255.,Float(SEA_SURFACE_DEEP_B)/255.,SEA_SURFACE_NEAR_ALPHA#
-	SetShaderVector s\shader,"light",Float(SEA_SURFACE_LIGHT_R)/255.,Float(SEA_SURFACE_LIGHT_G)/255.,Float(SEA_SURFACE_LIGHT_B)/255.,SEA_SURFACE_FAR_ALPHA#
+	SetShaderVector s\shader,"deep",Float(SEA_SURFACE_DEEP_R)/255.,Float(SEA_SURFACE_DEEP_G)/255.,Float(SEA_SURFACE_DEEP_B)/255.,0.
+	SetShaderVector s\shader,"light",Float(SEA_SURFACE_LIGHT_R)/255.,Float(SEA_SURFACE_LIGHT_G)/255.,Float(SEA_SURFACE_LIGHT_B)/255.,0.
 	s\detail=SeaDetailCreate()
 	s\detailCalm#=SEA_SURFACE_DETAIL_CALM#
 	s\detailStorm#=SEA_SURFACE_DETAIL_STORM#
@@ -239,9 +240,9 @@ Function SeaSurfaceShaderCreate:Void(s.SeaSurface)
 	SetShaderVector s\waterShader,"look",0.,0.,0.,0.
 	If s\reflectionTexture<>0 Then SetShaderTexture s\waterShader,3,s\reflectionTexture
 	Local slot:Int32
-	For slot=0 To SEA_SURFACE_SHADER_WAVES-1
-		s\waveNameA$[slot]="wave"+slot+"a"
-		s\waveNameB$[slot]="wave"+slot+"b"
+	For slot=0 To SEA_SURFACE_SHADER_LAYERS-1
+		s\layerNameA$[slot]="layer"+slot+"a"
+		s\layerNameB$[slot]="layer"+slot+"b"
 	Next
 	s\white=CreateTexture(1,1,1)
 	SetBuffer TextureBuffer(s\white)
@@ -263,7 +264,7 @@ Function SeaSurfaceUpdate:Void(s.SeaSurface,waves.SeaWaves,heights.TTerrainField
 	For n=0 To waves\activeCount-1
 		If best<0 Then
 			best=waves\active[n]
-		ElseIf waves\amplitude#[waves\active[n]]>waves\amplitude#[best] Then
+		ElseIf waves\height#[waves\active[n]]>waves\height#[best] Then
 			best=waves\active[n]
 		EndIf
 	Next
@@ -330,7 +331,7 @@ Function SeaSurfaceSun:Void(s.SeaSurface,x#,y#,z#,strength#)
 End Function
 
 
-;### Hand the waves at the time of SeaWavesAt to the shader: the highest SEA_SURFACE_SHADER_WAVES of the active ones,
+;### Hand the waves at the time of SeaWavesAt to the shader: the first SEA_SURFACE_SHADER_LAYERS layers that are on,
 ;where the mesh is (around the camera), and the blend of the small waves of the two winds around the wind now
 Function SeaSurfaceShaderWaves:Void(s.SeaSurface,waves.SeaWaves,meshX#,meshZ#)
 	If s\shader=0 Then Return
@@ -344,30 +345,19 @@ Function SeaSurfaceShaderWaves:Void(s.SeaSurface,waves.SeaWaves,meshX#,meshZ#)
 	Local points#=Float(s\shorePoints)
 	If points#<1. Then points#=1.
 	SetShaderVector s\shader,"shore",s\shoreOriginX#-(0.5*Float(WORLD_SIZE)),s\shoreOriginZ#-(0.5*Float(WORLD_SIZE)),1./(points#*Float(WORLD_SIZE)),full#
-	Local slot:Int32, n:Int32, i:Int32, best:Int32, bestN:Int32
-	For n=0 To waves\activeCount-1
-		s\handed[n]=0
-	Next
-	For slot=0 To SEA_SURFACE_SHADER_WAVES-1
-		;The highest wave not handed over yet (only a few are active)
-		best=-1
-		For n=0 To waves\activeCount-1
-			i=waves\active[n]
-			If s\handed[n]=0 Then
-				If best<0 Then
-					best=i : bestN=n
-				ElseIf waves\amplitude#[i]>waves\amplitude#[best] Then
-					best=i : bestN=n
-				EndIf
-			EndIf
-		Next
-		If best>=0 Then
-			s\handed[bestN]=1
-			SetShaderVector s\shader,s\waveNameA$[slot],waves\turnX#[best],waves\turnZ#[best],waves\timePhase#[best],waves\amplitude#[best]
-			SetShaderVector s\shader,s\waveNameB$[slot],waves\sharp#[best],waves\lean#[best],waves\kRad#[best],waves\layerLength#[waves\layer[best]]
+	;The layers: the shader makes their waves again (sea.bbs sea_layer) from the period, directions, first wave, index and
+	;turn, the sharpness per height (the same for all) and the height of the highest wave with the steps of all of them
+	SetShaderVector s\shader,"deep",Float(SEA_SURFACE_DEEP_R)/255.,Float(SEA_SURFACE_DEEP_G)/255.,Float(SEA_SURFACE_DEEP_B)/255.,waves\leanPerHeight#
+	SetShaderVector s\shader,"light",Float(SEA_SURFACE_LIGHT_R)/255.,Float(SEA_SURFACE_LIGHT_G)/255.,Float(SEA_SURFACE_LIGHT_B)/255.,waves\loopPart#
+	Local slot:Int32, ids:Int32
+	For slot=0 To SEA_SURFACE_SHADER_LAYERS-1
+		If slot<waves\layerCount Then
+			ids=waves\layerDirections[slot]+(16*waves\layerFirst[slot])+(1024*slot)
+			SetShaderVector s\shader,s\layerNameA$[slot],Float(waves\layerPeriodMs[slot]),Float(ids),waves\layerTurn#[slot],waves\sharpPerHeight#
+			SetShaderVector s\shader,s\layerNameB$[slot],waves\layerTop#[slot],waves\layerSteps#[slot*3],waves\layerSteps#[(slot*3)+1],waves\layerSteps#[(slot*3)+2]
 		Else
-			SetShaderVector s\shader,s\waveNameA$[slot],0.,0.,0.,0.
-			SetShaderVector s\shader,s\waveNameB$[slot],0.,0.,0.,1.
+			SetShaderVector s\shader,s\layerNameA$[slot],1000.,0.,0.,0.
+			SetShaderVector s\shader,s\layerNameB$[slot],0.,0.,0.,0.
 		EndIf
 	Next
 	SeaSurfaceShaderDetail(s,waves)

@@ -34,6 +34,9 @@ Const SEA_LEVEL# = 0.						;Height of the calm sea
 
 Const SEA_WAVE_MAX:Int32 = 64						;Waves of all layers together; Type fields below hold [63]
 Const SEA_WAVE_LAYERS_MAX:Int32 = 8				;Layers; Type fields below hold [7]
+Const SEA_WAVE_LAYER_DIRECTIONS_MAX:Int32 = 8	;Directions of one layer at most (the sea shader takes a layer's heights as 8 bytes)
+Const SEA_WAVE_LOOP_MS:Int32 = 600000			;Every wave makes a whole number of turns in this game time, so the shader can work
+												;its phase out from the time in the loop alone (sea.bbs)
 Const SEA_WAVE_GRAVITY# = 98.1				;Gravity in units per second^2 (1 unit is 10 cm)
 
 Const SEA_WAVE_SHARP_CALM# = 0.2			;How sharp the crests are (sum of Q * k * A along the steepest direction, 1 makes cusps) without wind...
@@ -68,7 +71,7 @@ Type SeaWaves
 	Field waveCount:Int32
 	Field layerCount:Int32						;Layers that are on, and the shortest length of the waves of each
 	Field layerLength#[7]
-	Field periodMs:Int32[63]						;Period in ms
+	Field turns:Int32[63]						;Turns in SEA_WAVE_LOOP_MS (its period is SEA_WAVE_LOOP_MS / turns)
 	Field baseAngle#[63]					;Direction of the wave against the direction of the sea (degrees)
 	Field length#[63]						;Length of the wave (units)
 	Field dirX#[63], dirZ#[63]				;Direction the wave runs to (unit vector), turned with the sea
@@ -76,10 +79,15 @@ Type SeaWaves
 	Field kRad#[63]							;Radians of phase per unit (2 pi / length), for the slope
 	Field phase#[63]						;Phase at the origin at time 0 (turns)
 	Field layer:Int32[63]							;Index of the layer the wave belongs to (SeaWaveLayer\index)
+	Field layerFirst:Int32[7], layerDirections:Int32[7]	;Per layer that is on: its first wave and how many it has
+	Field layerPeriodMs:Int32[7], layerTurn#[7]	;Per layer: its period and the angle of its first direction (sea.bbs makes the waves again from these)
 	Field shelterGrid:Int32[63]					;Lee grid of the direction closest to the wave's
 
 	;Set by the wind (SeaWavesSetWind)
 	Field amplitude#[63]					;Height of each wave now (units), following target
+	Field height#[63]						;The height the waves have: amplitude, in 1/255 steps of the highest of its layer
+	Field layerTop#[7]						;Per layer the height of its highest wave, and the steps of all of its waves, 3 per
+	Field layerSteps#[23]					;Float (step 0 + 256 * step 1 + 65536 * step 2): what the shader gets
 	Field target#[63]						;Height the wind gives each wave (units)
 	Field followWind#						;Strength of the wind the sharpness follows, the same way
 	Field followMs:Int32, followed:Int32			;Game time the heights followed the wind last; False to jump there at once
@@ -87,6 +95,7 @@ Type SeaWaves
 	Field angle#							;Direction of the sea: the waves turn with it, slowly after the wind (degrees, 0 = +X)
 	Field topStorm#							;Sum of the heights of the layers that are on in the strongest wind
 	Field sharp#[63]						;Push back and forth of each wave (units): Q * A
+	Field sharpPerHeight#, leanPerHeight#	;Q and L of all waves (sharp and lean per unit of height)
 	Field lean#[63]							;Push of the crest forward and the trough back (units): L * A
 	Field weight#[63]						;Share of its layer each wave gets for the wind
 	Field active:Int32[63]						;Waves that are high enough to count, activeCount of them
@@ -106,6 +115,7 @@ Type SeaWaves
 	;Time the phases are for (SeaWavesAt), and the phase of each wave at the origin then (turns)
 	Field timeMs:Int32, timeFracMs#
 	Field timePhase#[63]
+	Field loopPart#							;Part of SEA_WAVE_LOOP_MS the time is at (0 to 1)
 
 	;How much of each layer SeaWavesSample moves the water by (shape) and tilts the normal by (normal), 0 to 1: less detail
 	;far away (sea_surface.bb). The normal can keep a layer farther than the shape, so the reflection stays rough.
@@ -188,21 +198,30 @@ End Function
 
 ;### The waves of the layers that are on (again after a layer changed): the wind and time are worked out anew
 Function SeaWavesBuild:Void(s.SeaWaves)
-	Local l.SeaWaveLayer, d:Int32, i:Int32=0, angle#, period:Int32, length#, shortest#
+	Local l.SeaWaveLayer, d:Int32, i:Int32=0, angle#, period:Int32, length#, shortest#, directions:Int32, turns:Int32, seconds#
 	s\layerCount=0
 	For l=Each SeaWaveLayer
 		l\index=-1
-		If l\on And l\directions>0 And s\layerCount<SEA_WAVE_LAYERS_MAX And i+l\directions<=SEA_WAVE_MAX Then
+		directions=l\directions
+		If directions>SEA_WAVE_LAYER_DIRECTIONS_MAX Then directions=SEA_WAVE_LAYER_DIRECTIONS_MAX
+		If l\on And directions>0 And s\layerCount<SEA_WAVE_LAYERS_MAX And i+directions<=SEA_WAVE_MAX Then
 			l\index=s\layerCount
+			s\layerFirst[l\index]=i
+			s\layerDirections[l\index]=directions
+			s\layerPeriodMs[l\index]=l\periodMs
+			s\layerTurn#[l\index]=l\turn#
 			shortest#=-1.
-			For d=0 To l\directions-1
-				angle#=(360.*Float(d)/Float(l\directions))+l\turn#
+			For d=0 To directions-1
+				angle#=(360.*Float(d)/Float(directions))+l\turn#
 				angle#=angle#-(360.*Floor(angle#/360.))
 				;Each direction a bit longer or shorter (+-9%), so the waves of a layer don't add up to a regular pattern
 				period=l\periodMs+((l\periodMs*(((d*5) Mod 7)-3))/33)
-				length#=SEA_WAVE_GRAVITY#*(Float(period)/1000.)*(Float(period)/1000.)/(2.*Pi)
+				;A whole number of turns in the loop (rounded), and the length for the period that makes
+				turns=((2*SEA_WAVE_LOOP_MS)+period)/(2*period)
+				seconds#=Float(SEA_WAVE_LOOP_MS)/Float(turns)/1000.
+				length#=SEA_WAVE_GRAVITY#*seconds#*seconds#/(2.*Pi)
 				If shortest#<0. Or length#<shortest# Then shortest#=length#
-				s\periodMs[i]=period
+				s\turns[i]=turns
 				s\baseAngle#[i]=angle#
 				s\length#[i]=length#
 				s\kRad#[i]=(2.*Pi)/length#
@@ -263,7 +282,7 @@ Function SeaWavesSetWind:Void(s.SeaWaves,wind#,windX#,windZ#,timeMs:Int32)
 	Next
 	For l=Each SeaWaveLayer
 		If l\index>=0 Then
-			toWave=fromWave+l\directions-1
+			toWave=fromWave+s\layerDirections[l\index]-1
 			power#=SeaWaveSpreadPower(l\spreadCalm#+((l\spreadStorm#-l\spreadCalm#)*wind#))
 			For i=fromWave To toWave
 				;Against the direction of the sea, which turns after the wind (SeaWavesFollow)
@@ -316,6 +335,34 @@ Function SeaWavesSetWind:Void(s.SeaWaves,wind#,windX#,windZ#,timeMs:Int32)
 	Next
 	s\settled=False
 	SeaWavesFollow(s,timeMs)
+End Function
+
+
+;### The heights the waves have: per layer in 1/255 steps of its highest wave, packed 3 steps to a Float for the shader
+;(sea.bbs), which has no room for every wave. The gameplay uses the same steps, so it matches what is drawn.
+Function SeaWavesSteps:Void(s.SeaWaves)
+	Local b:Int32, d:Int32, i:Int32, top#, steps:Int32, packed:Int32
+	For b=0 To s\layerCount-1
+		top#=0.
+		For d=0 To s\layerDirections[b]-1
+			i=s\layerFirst[b]+d
+			If s\amplitude#[i]>top# Then top#=s\amplitude#[i]
+		Next
+		s\layerTop#[b]=top#
+		For d=0 To 2
+			s\layerSteps#[(b*3)+d]=0.
+		Next
+		For d=0 To s\layerDirections[b]-1
+			i=s\layerFirst[b]+d
+			steps=0
+			If top#>0. Then steps=Int(Floor((255.*s\amplitude#[i]/top#)+0.5))
+			If steps>255 Then steps=255
+			If steps<0 Then steps=0
+			s\height#[i]=top#*Float(steps)/255.
+			packed=Int(s\layerSteps#[(b*3)+(d/3)])+(steps Shl (8*(d Mod 3)))
+			s\layerSteps#[(b*3)+(d/3)]=Float(packed)
+		Next
+	Next
 End Function
 
 
@@ -379,6 +426,7 @@ Function SeaWavesFollow:Void(s.SeaWaves,timeMs:Int32)
 	Next
 	If s\settled Then s\followWind#=wind#
 	wind#=s\followWind#
+	SeaWavesSteps(s)
 
 	;The pushes of waves running the same way add up; of waves crossing each other only the part along a direction does
 	;(cos^2). The sharpness counts along the direction where they add up most, so a storm with all waves running with the
@@ -389,7 +437,7 @@ Function SeaWavesFollow:Void(s.SeaWaves,timeMs:Int32)
 		slope#=0.
 		For i=0 To s\waveCount-1
 			c#=(s\dirX#[i]*dirX#)+(s\dirZ#[i]*dirZ#)
-			slope#=slope#+(s\kRad#[i]*s\amplitude#[i]*c#*c#)
+			slope#=slope#+(s\kRad#[i]*s\height#[i]*c#*c#)
 		Next
 		If slope#>slopeSum# Then slopeSum#=slope#
 	Next
@@ -402,16 +450,18 @@ Function SeaWavesFollow:Void(s.SeaWaves,timeMs:Int32)
 		q#=(SEA_WAVE_SHARP_CALM#+((SEA_WAVE_SHARP_STORM#-SEA_WAVE_SHARP_CALM#)*wind#))/slopeSum#
 		lean#=(SEA_WAVE_LEAN_CALM#+((SEA_WAVE_LEAN_STORM#-SEA_WAVE_LEAN_CALM#)*wind#))/slopeSum#
 	EndIf
+	s\sharpPerHeight#=q#
+	s\leanPerHeight#=lean#
 	s\activeCount=0
 	s\top#=0.
 	For i=0 To SEA_WAVE_SHELTER_GRIDS-1
 		s\shelterUsed[i]=0
 	Next
 	For i=0 To s\waveCount-1
-		s\top#=s\top#+s\amplitude#[i]
-		s\sharp#[i]=q#*s\amplitude#[i]
-		s\lean#[i]=lean#*s\amplitude#[i]
-		If s\amplitude#[i]>=SEA_WAVE_MIN_AMPLITUDE# Then
+		s\top#=s\top#+s\height#[i]
+		s\sharp#[i]=q#*s\height#[i]
+		s\lean#[i]=lean#*s\height#[i]
+		If s\height#[i]>=SEA_WAVE_MIN_AMPLITUDE# Then
 			s\active[s\activeCount]=i
 			s\activeCount=s\activeCount+1
 			s\shelterUsed[s\shelterGrid[i]]=1
@@ -574,9 +624,11 @@ Function SeaWavesAt:Void(s.SeaWaves,timeMs:Int32,fracMs#)
 	If timeMs=s\timeMs And fracMs#=s\timeFracMs# Then Return
 	s\timeMs=timeMs
 	s\timeFracMs#=fracMs#
-	Local i:Int32
+	Local i:Int32, inLoop:Int32=timeMs Mod SEA_WAVE_LOOP_MS
+	If inLoop<0 Then inLoop=inLoop+SEA_WAVE_LOOP_MS
+	s\loopPart#=(Float(inLoop)+fracMs#)/Float(SEA_WAVE_LOOP_MS)
 	For i=0 To s\waveCount-1
-		s\timePhase#[i]=s\phase#[i]-((Float(timeMs Mod s\periodMs[i])+fracMs#)/Float(s\periodMs[i]))
+		s\timePhase#[i]=s\phase#[i]-((Float((s\turns[i]*inLoop) Mod SEA_WAVE_LOOP_MS)+(Float(s\turns[i])*fracMs#))/Float(SEA_WAVE_LOOP_MS))
 	Next
 End Function
 
@@ -614,13 +666,13 @@ Function SeaWavesSample:Void(s.SeaWaves,x#,z#,height#=1.)
 			If u#>=0.5 Then u#=u#-1.
 			p#=u#*(8.-(16.*Abs(u#)))
 			c#=p#+(0.225*((p#*Abs(p#))-p#))
-			a#=s\amplitude#[i]*scale#
+			a#=s\height#[i]*scale#
 			;Along the direction: the push towards the crest (sharp) and the crest forward (lean)
 			push#=((s\sharp#[i]*c#)+(s\lean#[i]*sn#))*scale#
 			dy#=dy#+(a#*sn#)
 			dx#=dx#+(push#*s\dirX#[i])
 			dz#=dz#+(push#*s\dirZ#[i])
-			ka#=s\kRad#[i]*s\amplitude#[i]*tilt#
+			ka#=s\kRad#[i]*s\height#[i]*tilt#
 			nx#=nx#-(s\dirX#[i]*ka#*c#)
 			nz#=nz#-(s\dirZ#[i]*ka#*c#)
 			ny#=ny#-(((s\sharp#[i]*sn#)-(s\lean#[i]*c#))*tilt#*s\kRad#[i])
