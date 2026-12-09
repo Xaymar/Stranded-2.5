@@ -496,7 +496,7 @@ Function LoadMap:Int32(path$,pw$)
 
 	;Music
 	If currentMap\music<>"" Then
-		ambFile=LoadSound("sfx\"+currentMap\music)
+		ambience\sound=LoadSound("sfx\"+currentMap\music)
 		;If amb_file<>0 Then LoopSound amb_file
 	EndIf
 	

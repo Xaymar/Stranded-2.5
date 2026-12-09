@@ -314,16 +314,16 @@ Function EClear:Void()
 	Next
 	
 	;Stop/Free AMB Channel and Sound
-	If ambChan<>0 Then
-		StopChannel ambChan
-		ambChan=0
+	If ambience\channel<>0 Then
+		StopChannel ambience\channel
+		ambience\channel=0
 	EndIf
-	If ambFile<>0 Then
-		FreeSound(ambFile)
-		ambFile=0
+	If ambience\sound<>0 Then
+		FreeSound(ambience\sound)
+		ambience\sound=0
 	EndIf
-	ambChan=0
-	ambMode=0
+	ambience\channel=0
+	ambience\mode=0
 	
 	;MUSIC
 	If music\channel<>0 Then

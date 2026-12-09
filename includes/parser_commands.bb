@@ -3688,11 +3688,11 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;Ambientsfx
 		Case "ambientsfx"
-			If ambChan<>0 Then StopChannel ambChan
-			If ambFile<>0 Then FreeSound ambFile
+			If ambience\channel<>0 Then StopChannel ambience\channel
+			If ambience\sound<>0 Then FreeSound ambience\sound
 			currentMap\music=Param()
 			If currentMap\music<>"" Then
-				ambFile=LoadSound("sfx\"+currentMap\music)
+				ambience\sound=LoadSound("sfx\"+currentMap\music)
 			EndIf
 			
 			

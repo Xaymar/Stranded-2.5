@@ -68,8 +68,8 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 				settings\fxVolume#=Float(inSlider(1))/100.
 				settings\playerName$=inInput(0)
 				
-				If ambChan<>0 Then
-					ChannelVolume ambChan,settings\fxVolume#
+				If ambience\channel<>0 Then
+					ChannelVolume ambience\channel,settings\fxVolume#
 				EndIf
 			
 			;Credits

@@ -140,33 +140,33 @@ Function SFXUpdate:Void()
 	;Ambient
 	If EntityY(cam)>0 Then
 		;Over Water
-		If ambMode<>1 Then
+		If ambience\mode<>1 Then
 			SFXUnderwater(0)
-			If ambChan<>0 Then StopChannel ambChan
-			If ambFile<>0 Then
-				ambChan=SFX(ambFile)
+			If ambience\channel<>0 Then StopChannel ambience\channel
+			If ambience\sound<>0 Then
+				ambience\channel=SFX(ambience\sound)
 			EndIf
-			ambMode=1
+			ambience\mode=1
 		Else
-			If ambChan<>0 Then
-				If ChannelPlaying(ambChan)=0 Then
-					If ambFile<>0 Then
-						ambChan=SFX(ambFile)
+			If ambience\channel<>0 Then
+				If ChannelPlaying(ambience\channel)=0 Then
+					If ambience\sound<>0 Then
+						ambience\channel=SFX(ambience\sound)
 					EndIf
 				EndIf
 			Else
-				If ambFile<>0 Then
-					ambChan=SFX(ambFile)
+				If ambience\sound<>0 Then
+					ambience\channel=SFX(ambience\sound)
 				EndIf
 			EndIf
 		EndIf
 	Else
 		;Under Water
-		If ambMode<>-1 Then
+		If ambience\mode<>-1 Then
 			SFXUnderwater(1)
-			If ambChan<>0 Then StopChannel ambChan
-			ambChan=SFX(sfxDive)
-			ambMode=-1
+			If ambience\channel<>0 Then StopChannel ambience\channel
+			ambience\channel=SFX(sfxDive)
+			ambience\mode=-1
 		EndIf
 	EndIf
 

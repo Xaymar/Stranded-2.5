@@ -664,7 +664,7 @@ Global localPlayer.TPlayer=New TPlayer
 localPlayer\vehicle=New TVehicleControl
 
 
-;############################################ MAP (map_) / SAVEGAME (sg_) / AMBIENT (amb_)
+;############################################ MAP / SESSION / AMBIENCE
 
 ;The time of day of the world. The simulation advances it (e_environment.bb, sleeping in game_functions.bb); timed
 ;infos (handle_infos.bb) catch up on the minutes between last* and now while updatePending is set.
@@ -723,9 +723,13 @@ Type TMapPreview
 End Type
 Global mapPreview.TMapPreview=New TMapPreview
 
-Global ambFile:Int32								;Ambient Music
-Global ambChan:Int32								;Ambient Chan
-Global ambMode:Int32								;Ambient Mode (1 Land, -1 Water)
+;The ambient loop of the map (its music, sfx.bb), or the diving sound under water. Client side.
+Type TAmbience
+	Field sound:Int32						;Loaded ambient loop of the map, 0 if none
+	Field channel:Int32						;Channel playing it or the diving sound, 0 if none
+	Field mode:Int32						;Playing: 1 the land loop, -1 the diving sound, 0 nothing yet
+End Type
+Global ambience.TAmbience=New TAmbience
 
 
 ;############################################ OBJECT (1)
