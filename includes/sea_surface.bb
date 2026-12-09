@@ -22,7 +22,7 @@
 ;(Fresnel, Schlick): slopes that turn away from the camera mirror the sky, the ones that face it show the water. envSea2, the old flat plane, stays as
 ;what picks and line picks hit at the sea level, but isn't drawn (alpha 0).
 ;
-;A wave needs a few vertices along its length, or it flickers between them. So each band of waves fades out with the
+;A wave needs a few vertices along its length, or it flickers between them. So each layer of waves fades out with the
 ;distance from the camera where the cells can get too wide for it: the ripples close to the camera, the swell much
 ;farther. The fade goes by the distance alone (not by the level), so it is smooth and the same on both sides of the edge
 ;between two levels. The normals fade with the shape, so the shading always matches
@@ -36,9 +36,9 @@ Const SEA_SURFACE_BLOCK_CELLS = 24			;Cells per side of a block (even)
 Const SEA_SURFACE_FINEST# = 1.0				;Width of a cell of level 0 (units)
 Const SEA_SURFACE_DISTANCE_CELLS# = 23.		;A level lies at least this many of its cells from the camera (the level before covers
 										;24 of them around a point at most one cell away), so cells there are at most distance / 23
-Const SEA_SURFACE_LOD_FULL# = 0.25			;A band has its full height up to vertices this far apart, in parts of its length...
+Const SEA_SURFACE_LOD_FULL# = 0.25			;A layer has its full height up to vertices this far apart, in parts of its length...
 Const SEA_SURFACE_LOD_NONE# = 0.5			;...and is gone from this far apart
-Const SEA_SURFACE_TILT_FULL# = 0.25		;The same for how much a band tilts the normals: with the shape, so the shading always
+Const SEA_SURFACE_TILT_FULL# = 0.25		;The same for how much a layer tilts the normals: with the shape, so the shading always
 Const SEA_SURFACE_TILT_NONE# = 0.5			;matches the waves that are there
 Const SEA_SURFACE_RADIUS# = 3000.			;The sea ends in a circle this far from the camera (the far plane of the main camera)
 Const SEA_SURFACE_REFLECTION_LIFT# = 0.5	;The reflection is this much over the water
@@ -67,7 +67,6 @@ Type SeaSurface
 	Field placed[15]						;1 once a level was placed
 	Field built[15]							;1 once the triangles of a level were made for its hole
 	Field holeX[15], holeZ[15]				;Cell of a level where the level before it starts (-1 = none)
-	Field bandLength#[7]					;Shortest length of the waves of each band
 	Field block.SeaBlock[255]
 	Field blockCount
 	Field pivot								;Pivot of the blocks (envSea)
@@ -86,17 +85,14 @@ End Type
 Global seaSurface.SeaSurface
 
 
-;### Layout of the levels (the same for water and reflection): cell widths, where each band fades out, the blocks
+;### Layout of the levels (the same for water and reflection): cell widths, where each layer fades out, the blocks
 Function SeaSurfaceCreate.SeaSurface()
 	Local s.SeaSurface=New SeaSurface
 	s\levels=SEA_SURFACE_LEVELS
-	Local level, band, spacing#=SEA_SURFACE_FINEST#
+	Local level, spacing#=SEA_SURFACE_FINEST#
 	For level=0 To s\levels-1
 		s\spacing#[level]=spacing#
 		spacing#=spacing#*2.
-	Next
-	For band=0 To SEA_WAVE_BANDS-1
-		s\bandLength#[band]=SeaSurfaceBandLength(band)
 	Next
 	Local perSide=SEA_SURFACE_LEVEL_CELLS/SEA_SURFACE_BLOCK_CELLS, bx, bz
 	Local b.SeaBlock
@@ -124,21 +120,6 @@ Function SeaSurfaceFade#(value#,full#,none#)
 	If value#>=none# Then Return 0.
 	Local t#=(none#-value#)/(none#-full#)
 	Return t#*t#*(3.-(2.*t#))
-End Function
-
-
-;### Shortest length of the waves of a band (sea_waves.bb: periods vary by up to 9%)
-Function SeaSurfaceBandLength#(band)
-	Local period#
-	Select band
-		Case 0 period#=Float(SEA_WAVE_SWELL_PERIOD)/1000.
-		Case 1 period#=Float(SEA_WAVE_WIND_PERIOD)/1000.
-		Case 2 period#=Float(SEA_WAVE_CHOP_PERIOD)/1000.
-		Case 3 period#=Float(SEA_WAVE_RIPPLE_PERIOD)/1000.
-		Default period#=Float(SEA_WAVE_LONG_PERIOD)/1000.
-	End Select
-	period#=period#*0.91
-	Return SEA_WAVE_GRAVITY#*period#*period#/(2.*Pi)
 End Function
 
 
@@ -470,7 +451,7 @@ Function SeaSurfaceBlockUpdate(s.SeaSurface,b.SeaBlock,waves.SeaWaves,heights.TT
 	Local level=b\level, h#=s\spacing#[level]
 	Local cellX=s\startX[level]+(b\bx*n), cellZ=s\startZ[level]+(b\bz*n)
 	Local originX#=Float(cellX)*h#, originZ#=Float(cellZ)*h#
-	Local i, j, v, band, worldX#, worldZ#, distance#, apart#, height#
+	Local i, j, v, layer, worldX#, worldZ#, distance#, apart#, height#
 	For j=0 To n
 		worldZ#=originZ#+(Float(j)*h#)
 		For i=0 To n
@@ -481,14 +462,14 @@ Function SeaSurfaceBlockUpdate(s.SeaSurface,b.SeaBlock,waves.SeaWaves,heights.TT
 				worldX#=camX#+((worldX#-camX#)*SEA_SURFACE_RADIUS#/distance#)
 				worldZ#=camZ#+((worldZ#-camZ#)*SEA_SURFACE_RADIUS#/distance#)
 			EndIf
-			;Widest the cells can be at this distance (Chebyshev, like the levels), and the detail of each band for it
+			;Widest the cells can be at this distance (Chebyshev, like the levels), and the detail of each layer for it
 			distance#=Abs(worldX#-camX#)
 			If Abs(worldZ#-camZ#)>distance# Then distance#=Abs(worldZ#-camZ#)
 			apart#=distance#/SEA_SURFACE_DISTANCE_CELLS#
 			If apart#<SEA_SURFACE_FINEST# Then apart#=SEA_SURFACE_FINEST#
-			For band=0 To SEA_WAVE_BANDS-1
-				waves\detailShape#[band]=SeaSurfaceFade(apart#/s\bandLength#[band],SEA_SURFACE_LOD_FULL#,SEA_SURFACE_LOD_NONE#)
-				waves\detailNormal#[band]=SeaSurfaceFade(apart#/s\bandLength#[band],SEA_SURFACE_TILT_FULL#,SEA_SURFACE_TILT_NONE#)
+			For layer=0 To waves\layerCount-1
+				waves\detailShape#[layer]=SeaSurfaceFade(apart#/waves\layerLength#[layer],SEA_SURFACE_LOD_FULL#,SEA_SURFACE_LOD_NONE#)
+				waves\detailNormal#[layer]=SeaSurfaceFade(apart#/waves\layerLength#[layer],SEA_SURFACE_TILT_FULL#,SEA_SURFACE_TILT_NONE#)
 			Next
 			height#=SeaWavesShore(waves,heights,worldX#,worldZ#)
 			SeaWavesShelterAt(waves,worldX#,worldZ#)

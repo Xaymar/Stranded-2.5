@@ -10,9 +10,11 @@
 ;the game time (gt) and the wind of the weather, so the server and every player work out the same water at the same
 ;tick, and gameplay (swimming, floating items, boats) can ask for the height of the sea anywhere without any state.
 ;
-;The waves come in SEA_WAVE_BANDS bands (swell, waves of the wind, short chop, ripples, long ocean swell), and each band has one wave in each of
-;SEA_WAVE_DIRECTIONS directions around the compass. The wind decides how high each one is: the waves that run with the
-;wind are high, the ones across it low, the ones against it gone. The directions themselves never turn: when the wind
+;The waves come in layers (SeaWaveLayer, a Type list: swell, waves of the wind, short chop, ripples, long ocean swell),
+;each with its own period, heights and spread, and one wave in each of its directions around the compass. Layers can be
+;switched on and changed one by one while the game runs (console "seawave"), then SeaWavesBuild makes the waves again.
+;The wind decides how high each wave is: the waves that run with the wind are high, the ones across it low, the ones
+;against it gone. The directions themselves never turn: when the wind
 ;turns, the heights fade from one direction over to the next. A wave that turned would shift the water far away from the
 ;origin by a lot for a small turn (the phase is distance times turn), so the sea would run sideways.
 ;
@@ -29,35 +31,15 @@
 
 Const SEA_LEVEL# = 0.						;Height of the calm sea
 
-Const SEA_WAVE_BANDS = 5					;Swell, wind waves, chop, ripples, long swell
-Const SEA_WAVE_DIRECTIONS = 8				;Directions of each band, evenly around the compass
-Const SEA_WAVE_COUNT = 40					;SEA_WAVE_BANDS * SEA_WAVE_DIRECTIONS; Type fields below hold [39]
+Const SEA_WAVE_MAX = 64						;Waves of all layers together; Type fields below hold [63]
+Const SEA_WAVE_LAYERS_MAX = 8				;Layers; Type fields below hold [7]
 Const SEA_WAVE_GRAVITY# = 98.1				;Gravity in units per second^2 (1 unit is 10 cm)
-
-Const SEA_WAVE_SWELL_PERIOD = 5000			;Period of a band in ms: the swell is about 39 m long,
-Const SEA_WAVE_WIND_PERIOD = 2800			;the waves of the wind about 12 m,
-Const SEA_WAVE_CHOP_PERIOD = 1400			;the chop about 3 m,
-Const SEA_WAVE_RIPPLE_PERIOD = 800			;the ripples about 1 m,
-Const SEA_WAVE_LONG_PERIOD = 9000			;and the long swell about 126 m (it still shows on the horizon)
-
-Const SEA_WAVE_SWELL_CALM# = 1.5			;Height (amplitude, half of crest to trough) of a band in units without wind...
-Const SEA_WAVE_SWELL_STORM# = 24.0			;...and in the strongest wind
-Const SEA_WAVE_WIND_CALM# = 0.5
-Const SEA_WAVE_WIND_STORM# = 12.0
-Const SEA_WAVE_CHOP_CALM# = 0.25
-Const SEA_WAVE_CHOP_STORM# = 2.0
-Const SEA_WAVE_RIPPLE_CALM# = 0.08
-Const SEA_WAVE_RIPPLE_STORM# = 0.8
-Const SEA_WAVE_LONG_CALM# = 1.0
-Const SEA_WAVE_LONG_STORM# = 16.0
 
 Const SEA_WAVE_SHARP_CALM# = 0.35			;How sharp the crests are (sum of Q * k * A along the steepest direction, 1 makes cusps) without wind...
 Const SEA_WAVE_SHARP_STORM# = 1.0			;...and in the strongest wind
 Const SEA_WAVE_LEAN_CALM# = 0.				;How far the crests lean forward (sum of L * k * A along the steepest direction) without wind...
 Const SEA_WAVE_LEAN_STORM# = 0.5			;...and in the strongest wind (with the sharpness just past folding: sqrt(1+0.25))
 Const SEA_WAVE_SLOPE_DIRECTIONS = 16		;Directions the steepest slope of the waves together is looked for in
-Const SEA_WAVE_SPREAD_CALM# = 2.			;How much the directions of a band spread around the wind (power of the cosine; low is wide)
-Const SEA_WAVE_SPREAD_STORM# = 12.			;...in the strongest wind one direction per band carries almost all of it
 
 Const SEA_WAVE_SHORE_DEPTH# = 60.			;Depth of the water (units) from which the waves have their full height, at least...
 Const SEA_WAVE_SHORE_TOPS# = 1.5			;...this many times as deep as the waves can get, so their troughs never bare the sea floor
@@ -69,28 +51,30 @@ Const SEA_WAVE_SHELTER_GRIDS = 8			;Directions the lee is known for: every 45 de
 Const SEA_WAVE_SHELTER_REBUILD_MS = 500		;While the terrain changes (editor), the lee is made again at most this often
 
 Const SEA_WAVE_MIN_AMPLITUDE# = 0.02		;Waves lower than this are left out
-Const SEA_WAVE_BAND_MASK = 1				;Bands that are on (1 swell, 2 wind waves, 4 chop, 8 ripples, 16 long swell); tuning one by one
-Const SEA_WAVE_ONE_DIRECTION = True			;Each band only runs in its direction closest to the wind (jumps when the wind turns)
-Const SEA_WAVE_MIN_SHARE# = 0.05			;Directions with less than this share of the strongest one of their band are left out
+Const SEA_WAVE_MIN_SHARE# = 0.05			;Directions with less than this share of the strongest one of their layer are left out
 Const SEA_WAVE_TICK_MS# = 16.666667			;Game time of one tick (sim_clock.bb)
 Const SEA_WAVE_LAST_TICK_MS = 17			;Game time back to the tick before (16 or 17 ms; close enough for riding)
 Const SEA_WAVE_RIDE# = 8.					;What swims less than this below the surface rides the waves
 
 Type SeaWaves
-	;The waves, fixed when the waves are made
-	Field periodMs[39]						;Period in ms
-	Field dirX#[39], dirZ#[39]				;Direction the wave runs to (unit vector)
-	Field turnX#[39], turnZ#[39]			;Turns of phase per unit along X and Z (direction / length)
-	Field kRad#[39]							;Radians of phase per unit (2 pi / length), for the slope
-	Field phase#[39]						;Phase at the origin at time 0 (turns)
-	Field band[39]							;0 swell, 1 wind, 2 chop, 3 ripples, 4 long swell
-	Field shelterGrid[39]					;Lee grid of the direction closest to the wave's
+	;The waves, made from the layers that are on (SeaWavesBuild)
+	Field waveCount
+	Field layerCount						;Layers that are on, and the shortest length of the waves of each
+	Field layerLength#[7]
+	Field periodMs[63]						;Period in ms
+	Field dirX#[63], dirZ#[63]				;Direction the wave runs to (unit vector)
+	Field turnX#[63], turnZ#[63]			;Turns of phase per unit along X and Z (direction / length)
+	Field kRad#[63]							;Radians of phase per unit (2 pi / length), for the slope
+	Field phase#[63]						;Phase at the origin at time 0 (turns)
+	Field layer[63]							;Index of the layer the wave belongs to (SeaWaveLayer\index)
+	Field shelterGrid[63]					;Lee grid of the direction closest to the wave's
 
 	;Set by the wind (SeaWavesSetWind)
-	Field amplitude#[39]					;Height of each wave (units)
-	Field sharp#[39]						;Push back and forth of each wave (units): Q * A
-	Field lean#[39]							;Push of the crest forward and the trough back (units): L * A
-	Field active[39]						;Waves that are high enough to count, activeCount of them
+	Field amplitude#[63]					;Height of each wave (units)
+	Field sharp#[63]						;Push back and forth of each wave (units): Q * A
+	Field lean#[63]							;Push of the crest forward and the trough back (units): L * A
+	Field weight#[63]						;Share of its layer each wave gets for the wind
+	Field active[63]						;Waves that are high enough to count, activeCount of them
 	Field activeCount
 	Field wind#, windX#, windZ#				;The wind they were set for
 	Field top#								;No wave reaches higher than this over the sea level (sum of the heights)
@@ -106,11 +90,11 @@ Type SeaWaves
 
 	;Time the phases are for (SeaWavesAt), and the phase of each wave at the origin then (turns)
 	Field timeMs, timeFracMs#
-	Field timePhase#[39]
+	Field timePhase#[63]
 
-	;How much of each band SeaWavesSample moves the water by (shape) and tilts the normal by (normal), 0 to 1: less detail
-	;far away (sea_surface.bb). The normal can keep a band farther than the shape, so the reflection stays rough.
-	Field detailShape#[4], detailNormal#[4]
+	;How much of each layer SeaWavesSample moves the water by (shape) and tilts the normal by (normal), 0 to 1: less detail
+	;far away (sea_surface.bb). The normal can keep a layer farther than the shape, so the reflection stays rough.
+	Field detailShape#[7], detailNormal#[7]
 
 	;Result of SeaWavesSample: how far the water at a point moves, and the normal of the surface there
 	Field outX#, outY#, outZ#
@@ -122,45 +106,110 @@ End Type
 Global seaWaves.SeaWaves
 
 
+;### A layer of waves: one wave in each of its directions, all with the same period. SeaWaveLayersDefault makes the
+;layers; change their fields (console "seawave") and call SeaWavesBuild to use them.
+Type SeaWaveLayer
+	Field name$
+	Field on								;False leaves the layer out
+	Field periodMs							;Period in ms; the length follows from it as on deep water
+	Field calm#, storm#						;Height (amplitude, half of crest to trough) in units without wind and in the strongest wind
+	Field directions						;Waves around the compass, evenly; the directions never turn with the wind
+	Field turn#								;Angle of the first direction (degrees), so the layers don't line up
+	Field spreadCalm#, spreadStorm#			;How the height spreads over the directions around the wind (power of the cosine; low is wide)
+	Field keep								;Only this many directions closest to the wind (0 all; 1 jumps when the wind turns)
+	Field index								;Order of the layer among those that are on (SeaWavesBuild)
+End Type
+
+
+;### The layers the sea starts with (once). Tuning one at a time (Xaymar): only the swell is on.
+Function SeaWaveLayersDefault()
+	If First SeaWaveLayer<>Null Then Return
+	;            name      period  calm   storm  directions turn  spread calm/storm  keep  on
+	SeaWaveLayerAdd("swell",  5000, 1.5,  24.0, 8, 0.,  2., 12., 1, True)		;about 39 m long
+	SeaWaveLayerAdd("wind",   2800, 0.5,  12.0, 8, 15., 2., 12., 0, False)		;about 12 m
+	SeaWaveLayerAdd("chop",   1400, 0.25, 2.0,  8, 30., 2., 12., 0, False)		;about 3 m
+	SeaWaveLayerAdd("ripple", 800,  0.08, 0.8,  8, 45., 2., 12., 0, False)		;about 1 m
+	SeaWaveLayerAdd("long",   9000, 1.0,  16.0, 8, 60., 2., 12., 0, False)		;about 126 m, still shows on the horizon
+End Function
+
+
+Function SeaWaveLayerAdd.SeaWaveLayer(name$,periodMs,calm#,storm#,directions,turn#,spreadCalm#,spreadStorm#,keep,on)
+	Local l.SeaWaveLayer=New SeaWaveLayer
+	l\name$=name$
+	l\periodMs=periodMs
+	l\calm#=calm# : l\storm#=storm#
+	l\directions=directions
+	l\turn#=turn#
+	l\spreadCalm#=spreadCalm# : l\spreadStorm#=spreadStorm#
+	l\keep=keep
+	l\on=on
+	Return l
+End Function
+
+
+Function SeaWaveLayerFind.SeaWaveLayer(name$)
+	Local l.SeaWaveLayer
+	For l=Each SeaWaveLayer
+		If Lower(l\name$)=Lower(name$) Then Return l
+	Next
+	Return Null
+End Function
+
+
+
 ;### Make the waves
 Function SeaWavesCreate.SeaWaves()
 	Local s.SeaWaves=New SeaWaves
-	Local b, d, i, angle#, period, length#
-	For b=0 To SEA_WAVE_BANDS-1
-		For d=0 To SEA_WAVE_DIRECTIONS-1
-			i=(b*SEA_WAVE_DIRECTIONS)+d
-			;The bands are turned against each other so their directions don't line up
-			angle#=(360.*Float(d)/Float(SEA_WAVE_DIRECTIONS))+(Float(b)*15.)
-			Select b
-				Case 0 period=SEA_WAVE_SWELL_PERIOD
-				Case 1 period=SEA_WAVE_WIND_PERIOD
-				Case 2 period=SEA_WAVE_CHOP_PERIOD
-				Case 3 period=SEA_WAVE_RIPPLE_PERIOD
-				Default period=SEA_WAVE_LONG_PERIOD
-			End Select
-			;Each direction a bit longer or shorter (+-9%), so the waves of a band don't add up to a regular pattern
-			period=period+((period*(((d*5) Mod 7)-3))/33)
-			length#=SEA_WAVE_GRAVITY#*(Float(period)/1000.)*(Float(period)/1000.)/(2.*Pi)
-			s\periodMs[i]=period
-			s\dirX#[i]=Cos(angle#)
-			s\dirZ#[i]=Sin(angle#)
-			s\turnX#[i]=s\dirX#[i]/length#
-			s\turnZ#[i]=s\dirZ#[i]/length#
-			s\kRad#[i]=(2.*Pi)/length#
-			s\phase#[i]=Float(((i*137)+(b*59)) Mod 360)/360.
-			s\band[i]=b
-			s\shelterGrid[i]=(d+Floor((Float(b)*15./45.)+0.5)) Mod SEA_WAVE_SHELTER_GRIDS
-		Next
-	Next
+	Local d
 	For d=0 To SEA_WAVE_SHELTER_GRIDS-1
 		s\shelterAt#[d]=1.
 	Next
-	s\wind#=-1.
-	SeaWavesSetWind(s,0.,1.,0.)
-	s\timeMs=-1
-	SeaWavesAt(s,0,0.)
+	SeaWaveLayersDefault()
+	SeaWavesBuild(s)
 	SeaWavesFullDetail(s)
 	Return s
+End Function
+
+
+;### The waves of the layers that are on (again after a layer changed): the wind and time are worked out anew
+Function SeaWavesBuild(s.SeaWaves)
+	Local l.SeaWaveLayer, d, i=0, angle#, period, length#, shortest#
+	s\layerCount=0
+	For l=Each SeaWaveLayer
+		l\index=-1
+		If l\on And l\directions>0 And s\layerCount<SEA_WAVE_LAYERS_MAX And i+l\directions<=SEA_WAVE_MAX Then
+			l\index=s\layerCount
+			shortest#=-1.
+			For d=0 To l\directions-1
+				angle#=(360.*Float(d)/Float(l\directions))+l\turn#
+				angle#=angle#-(360.*Floor(angle#/360.))
+				;Each direction a bit longer or shorter (+-9%), so the waves of a layer don't add up to a regular pattern
+				period=l\periodMs+((l\periodMs*(((d*5) Mod 7)-3))/33)
+				length#=SEA_WAVE_GRAVITY#*(Float(period)/1000.)*(Float(period)/1000.)/(2.*Pi)
+				If shortest#<0. Or length#<shortest# Then shortest#=length#
+				s\periodMs[i]=period
+				s\dirX#[i]=Cos(angle#)
+				s\dirZ#[i]=Sin(angle#)
+				s\turnX#[i]=s\dirX#[i]/length#
+				s\turnZ#[i]=s\dirZ#[i]/length#
+				s\kRad#[i]=(2.*Pi)/length#
+				s\phase#[i]=Float(((i*137)+(l\index*59)) Mod 360)/360.
+				s\layer[i]=l\index
+				s\shelterGrid[i]=Int(Floor((angle#/45.)+0.5)) Mod SEA_WAVE_SHELTER_GRIDS
+				i=i+1
+			Next
+			s\layerLength#[l\index]=shortest#
+			s\layerCount=s\layerCount+1
+		EndIf
+	Next
+	s\waveCount=i
+	Local wind#=s\wind#
+	If wind#<0. Then wind#=0.
+	s\wind#=-1.
+	If s\windX#=0. And s\windZ#=0. Then s\windZ#=1.
+	SeaWavesSetWind(s,wind#,s\windX#,s\windZ#)
+	s\timeMs=-1
+	SeaWavesAt(s,0,0.)
 End Function
 
 
@@ -175,57 +224,68 @@ Function SeaWavesSetWind(s.SeaWaves,wind#,windX#,windZ#)
 
 	;How much each direction gets: a power of the cosine of the angle to the wind, nothing against it. Calm water has
 	;many small waves from many directions (cos^2); the stronger the wind, the higher the power, until a storm is one big
-	;wave per band running with the wind and the small ones across it are gone. The waves of a band together have
-	;the height of the band where they meet in phase as squares (sqr of the sum of the squares), so a band is as high
+	;wave per layer running with the wind and the small ones across it are gone. The waves of a layer together have
+	;the height of the layer where they meet in phase as squares (sqr of the sum of the squares), so a layer is as high
 	;whether the wind blows along one direction or between two.
-	Local weightSum#[4], weightMax#[4], best[4]
-	Local weight#[39]
-	Local i, b, c#
-	Local spread#=SEA_WAVE_SPREAD_CALM#+((SEA_WAVE_SPREAD_STORM#-SEA_WAVE_SPREAD_CALM#)*wind#)
-	For i=0 To SEA_WAVE_COUNT-1
-		c#=(s\dirX#[i]*windX#)+(s\dirZ#[i]*windZ#)
-		If c#>0. And (SEA_WAVE_BAND_MASK And (1 Shl s\band[i]))<>0 Then
-			weight#[i]=c#^spread#
-		Else
-			weight#[i]=0.
-		EndIf
-		If weight#[i]>weightMax#[s\band[i]] Then weightMax#[s\band[i]]=weight#[i] : best[s\band[i]]=i
+	Local l.SeaWaveLayer, i, k, c#, best, fromWave=0, toWave, spread#, sum#, height#
+	For i=0 To SEA_WAVE_MAX-1
+		s\amplitude#[i]=0.
 	Next
-	For i=0 To SEA_WAVE_COUNT-1
-		If weight#[i]<(weightMax#[s\band[i]]*SEA_WAVE_MIN_SHARE#) Then weight#[i]=0.
-		If SEA_WAVE_ONE_DIRECTION And i<>best[s\band[i]] Then weight#[i]=0.
-		weightSum#[s\band[i]]=weightSum#[s\band[i]]+(weight#[i]*weight#[i])
-	Next
-	For b=0 To SEA_WAVE_BANDS-1
-		weightSum#[b]=Sqr(weightSum#[b])
-	Next
-
-	;Height of each wave, and the sum of k * A for the sharpness
-	Local bandHeight#, slopeSum#=0.
-	For i=0 To SEA_WAVE_COUNT-1
-		b=s\band[i]
-		Select b
-			Case 0 bandHeight#=SEA_WAVE_SWELL_CALM#+((SEA_WAVE_SWELL_STORM#-SEA_WAVE_SWELL_CALM#)*wind#)
-			Case 1 bandHeight#=SEA_WAVE_WIND_CALM#+((SEA_WAVE_WIND_STORM#-SEA_WAVE_WIND_CALM#)*wind#)
-			Case 2 bandHeight#=SEA_WAVE_CHOP_CALM#+((SEA_WAVE_CHOP_STORM#-SEA_WAVE_CHOP_CALM#)*wind#)
-			Case 3 bandHeight#=SEA_WAVE_RIPPLE_CALM#+((SEA_WAVE_RIPPLE_STORM#-SEA_WAVE_RIPPLE_CALM#)*wind#)
-			Default bandHeight#=SEA_WAVE_LONG_CALM#+((SEA_WAVE_LONG_STORM#-SEA_WAVE_LONG_CALM#)*wind#)
-		End Select
-		If weightSum#[b]>0. Then
-			s\amplitude#[i]=bandHeight#*weight#[i]/weightSum#[b]
-		Else
-			s\amplitude#[i]=0.
+	For l=Each SeaWaveLayer
+		If l\index>=0 Then
+			toWave=fromWave+l\directions-1
+			spread#=l\spreadCalm#+((l\spreadStorm#-l\spreadCalm#)*wind#)
+			For i=fromWave To toWave
+				c#=(s\dirX#[i]*windX#)+(s\dirZ#[i]*windZ#)
+				If c#>0. Then s\weight#[i]=c#^spread# Else s\weight#[i]=0.
+			Next
+			;The keep directions closest to the wind (negative while picked), then the rest dropped
+			If l\keep>0 Then
+				For k=1 To l\keep
+					best=-1
+					For i=fromWave To toWave
+						If s\weight#[i]>0. Then
+							If best<0 Then
+								best=i
+							ElseIf s\weight#[i]>s\weight#[best] Then
+								best=i
+							EndIf
+						EndIf
+					Next
+					If best>=0 Then s\weight#[best]=-s\weight#[best]
+				Next
+				For i=fromWave To toWave
+					If s\weight#[i]<0. Then s\weight#[i]=-s\weight#[i] Else s\weight#[i]=0.
+				Next
+			EndIf
+			c#=0.
+			For i=fromWave To toWave
+				If s\weight#[i]>c# Then c#=s\weight#[i]
+			Next
+			sum#=0.
+			For i=fromWave To toWave
+				If s\weight#[i]<(c#*SEA_WAVE_MIN_SHARE#) Then s\weight#[i]=0.
+				sum#=sum#+(s\weight#[i]*s\weight#[i])
+			Next
+			sum#=Sqr(sum#)
+			height#=l\calm#+((l\storm#-l\calm#)*wind#)
+			If sum#>0. Then
+				For i=fromWave To toWave
+					s\amplitude#[i]=height#*s\weight#[i]/sum#
+				Next
+			EndIf
+			fromWave=toWave+1
 		EndIf
 	Next
 
 	;The pushes of waves running the same way add up; of waves crossing each other only the part along a direction does
 	;(cos^2). The sharpness counts along the direction where they add up most, so a storm with all waves running with the
 	;wind doesn't fold its crests through themselves, and calm water from many directions still gets its crests.
-	Local d, dirX#, dirZ#, slope#
+	Local d, dirX#, dirZ#, slope#, slopeSum#=0.
 	For d=0 To SEA_WAVE_SLOPE_DIRECTIONS-1
 		dirX#=Cos(d*180./SEA_WAVE_SLOPE_DIRECTIONS) : dirZ#=Sin(d*180./SEA_WAVE_SLOPE_DIRECTIONS)
 		slope#=0.
-		For i=0 To SEA_WAVE_COUNT-1
+		For i=0 To s\waveCount-1
 			c#=(s\dirX#[i]*dirX#)+(s\dirZ#[i]*dirZ#)
 			slope#=slope#+(s\kRad#[i]*s\amplitude#[i]*c#*c#)
 		Next
@@ -245,7 +305,7 @@ Function SeaWavesSetWind(s.SeaWaves,wind#,windX#,windZ#)
 	For i=0 To SEA_WAVE_SHELTER_GRIDS-1
 		s\shelterUsed[i]=0
 	Next
-	For i=0 To SEA_WAVE_COUNT-1
+	For i=0 To s\waveCount-1
 		s\top#=s\top#+s\amplitude#[i]
 		s\sharp#[i]=q#*s\amplitude#[i]
 		s\lean#[i]=lean#*s\amplitude#[i]
@@ -412,16 +472,16 @@ Function SeaWavesAt(s.SeaWaves,timeMs,fracMs#)
 	s\timeMs=timeMs
 	s\timeFracMs#=fracMs#
 	Local i
-	For i=0 To SEA_WAVE_COUNT-1
+	For i=0 To s\waveCount-1
 		s\timePhase#[i]=s\phase#[i]-((Float(timeMs Mod s\periodMs[i])+fracMs#)/Float(s\periodMs[i]))
 	Next
 End Function
 
 
-;### All bands with all their height and tilt (the simulation)
+;### All layers with all their height and tilt (the simulation)
 Function SeaWavesFullDetail(s.SeaWaves)
 	Local b
-	For b=0 To SEA_WAVE_BANDS-1
+	For b=0 To SEA_WAVE_LAYERS_MAX-1
 		s\detailShape#[b]=1.
 		s\detailNormal#[b]=1.
 	Next
@@ -430,7 +490,7 @@ End Function
 
 ;### The water that is at rest at x, z: where it is moved to at the time (outX/outY/outZ, relative to x, SEA_LEVEL, z)
 ;and the normal of the surface there (normalX/Y/Z), at the time of SeaWavesAt. height scales all waves (shore), the
-;detail fields each band (SeaWavesFullDetail for all of it).
+;detail fields each layer (SeaWavesFullDetail for all of it).
 ;Sine and cosine: the phase u in turns is brought to -0.5..0.5, a parabola through the sine (u * (8 - 16 |u|)) is then
 ;corrected by 0.225 * (p * |p| - p), which is within 0.001 of the sine. The cosine is the sine a quarter turn later.
 Function SeaWavesSample(s.SeaWaves,x#,z#,height#=1.)
@@ -438,7 +498,7 @@ Function SeaWavesSample(s.SeaWaves,x#,z#,height#=1.)
 	Local n, i, b, lee#, scale#, tilt#, u#, p#, c#, sn#, a#, ka#, push#
 	For n=0 To s\activeCount-1
 		i=s\active[n]
-		b=s\band[i]
+		b=s\layer[i]
 		lee#=height#*s\shelterAt#[s\shelterGrid[i]]
 		scale#=lee#*s\detailShape#[b]
 		tilt#=lee#*s\detailNormal#[b]
