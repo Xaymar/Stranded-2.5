@@ -24,8 +24,6 @@ Global tmpKillid:Int32							;Temp Killid
 Global tmpKillmodel:Int32						;Temp Killmodel
 Global tmpKillspawntimer:Int32					;Temp Spawntimer
 Global tmpPh:Int32								;Temp Particle Handle
-Global tmpLines:Int32							;Temp Textrect Lines
-Global tmpLinesvisible:Int32						;Temp Textrect Lines Visible
 Global tmpDumpvars:Int32							;Temp Dumpvars
 Global tmpSkipevent:Int32						;Temp Skipevent
 Global tmpLoading:Int32							;Temp Loading Map?
@@ -33,7 +31,6 @@ Global tmpLoadmapcmdmap$					;Temp loadmap command map
 Global tmpTarclass:Int32							;Temp Target Class
 Global tmpTarid:Int32							;Temp Target ID
 Global tmpTarx#,tmpTary#,tmpTarz#		;Temp Target Position
-Global tmpGclass:Int32,tmpGid:Int32					;Temp Get Class/ID
 Global tmpSlideend:Int32							;Temp Slideend?
 
 ;Blackframe draws black frames to avoid

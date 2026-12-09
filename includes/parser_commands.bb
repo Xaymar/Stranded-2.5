@@ -4510,9 +4510,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			If ParseComma(0) Then
 				range=Param()									;Range
 				If ParseComma(0) Then
-					ParseClassid()
-					class2=tmpGclass							;Class 2
-					id2=tmpGid									;ID 2
+					ParseClassid(class2,id2)				;Class 2, ID 2
 					countinrangehandle=ParentH(class2,id2)
 					If countinrangehandle<>0 Then
 						pReturn$=HaInrange(countinrangehandle,range,classint,typ)

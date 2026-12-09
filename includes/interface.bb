@@ -7,6 +7,7 @@
 
 ;### Interface (Ingame)
 Function Interface:Void()
+	Local txtLines:Int32,txtLinesVisible:Int32
 	Local t3D.T3D, y:Int32, tMsg.TMsg, i:Int32, x:Int32, tState.TState, total:Int32, current:Int32, tperc:Float32
 	Local tItem.TItem, cox:Int32, coy:Int32, a:Float32, loadtemp:String, tSg.TSg, cMenuIfDebugMenuItem:Int32, tx.TX
 	Local j:Int32, selcount:Int32, selx:Int32, sely:Int32, id:Int32, msgy:Int32, actv:Int32, ix:Int32, half:Int32
@@ -782,7 +783,7 @@ Function Interface:Void()
 						If tx\mode=2 Then
 							j=j+1
 							If inOpt(0)=j Then
-								i=BmpfTxtRect(236,163+16+5,480,390,tx\value$,BMPF_HANDWRITING,inScrScr2)
+								i=BmpfTxtRect(236,163+16+5,480,390,tx\value$,BMPF_HANDWRITING,inScrScr2,txtLines,txtLinesVisible)
 								y=1
 								Exit
 							EndIf
@@ -800,7 +801,7 @@ Function Interface:Void()
 					If inMzs#>0. And inScrScr2>0 Then inScrScr2=inScrScr2-1
 					If inMzs#<0. And i=0 Then inScrScr2=inScrScr2+1
 					
-					inScrScr2=GUIScrollBar(742,221,537-221-37,tmpLines,inScrScr2,19)
+					inScrScr2=GUIScrollBar(742,221,537-221-37,txtLines,inScrScr2,19)
 					
 					;Close
 					If GUIIbutton(742,542,ICON_X,sm$(15)) Then mMenu=0
@@ -1001,7 +1002,7 @@ Function Interface:Void()
 					Next
 					
 					;Text
-					i=BmpfTxtRect(236,63,480,500-(btc*37),inMsgText$,BMPF_NORM,inScrScr)
+					i=BmpfTxtRect(236,63,480,500-(btc*37),inMsgText$,BMPF_NORM,inScrScr,txtLines,txtLinesVisible)
 					If btc>0 Then btc=btc-1
 					
 					;Scroll
@@ -1014,7 +1015,7 @@ Function Interface:Void()
 					
 					If inMzs#>0. And inScrScr>0 Then inScrScr=inScrScr-1
 					If inMzs#<0. And i=0 Then inScrScr=inScrScr+1
-					inScrScr=GUIScrollBar(742,63+37,542-(btc*37)-63-42,tmpLines,inScrScr,tmpLinesvisible)
+					inScrScr=GUIScrollBar(742,63+37,542-(btc*37)-63-42,txtLines,inScrScr,txtLinesVisible)
 		
 					;Buttons
 					y=542-(btc*37)

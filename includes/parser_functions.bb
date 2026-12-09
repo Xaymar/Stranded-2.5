@@ -1370,23 +1370,23 @@ Function ParseIsevent:Int32(txt$)
 End Function
 
 
-Function ParseClassid:Void()
-	tmpGclass=0
-	tmpGid=0
+Function ParseClassid:Void(Out cls:Int32,Out id:Int32)
+	cls=0
+	id=0
 	;Class
 	Local class$=Param()
 	Select class$
-		Case "object",CLASS_OBJECT tmpGclass=CLASS_OBJECT
-		Case "unit",CLASS_UNIT tmpGclass=CLASS_UNIT
-		Case "item",CLASS_ITEM tmpGclass=CLASS_ITEM
-		Case "info",CLASS_INFO tmpGclass=CLASS_INFO
-		Case "state",CLASS_STATE tmpGclass=CLASS_STATE
-		Case "self" tmpGclass=pEnvClass : tmpGid=pEnvID : Return
-		Case "player" tmpGclass=CLASS_UNIT : tmpGid=ParsePlayer()\unitID : Return
+		Case "object",CLASS_OBJECT cls=CLASS_OBJECT
+		Case "unit",CLASS_UNIT cls=CLASS_UNIT
+		Case "item",CLASS_ITEM cls=CLASS_ITEM
+		Case "info",CLASS_INFO cls=CLASS_INFO
+		Case "state",CLASS_STATE cls=CLASS_STATE
+		Case "self" cls=pEnvClass : id=pEnvID : Return
+		Case "player" cls=CLASS_UNIT : id=ParsePlayer()\unitID : Return
 	End Select
 	;ID
 	ParseComma(1)
-	tmpGid=Param()
+	id=Param()
 	Return
 End Function
 

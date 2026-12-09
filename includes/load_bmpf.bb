@@ -170,7 +170,8 @@ End Function
 
 
 ;############################################ Draw Font in Rect
-Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scroll:Int32=0)
+Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scroll:Int32=0,Out lines:Int32=0,Out linesVisible:Int32=0)
+	lines=0:linesVisible=0
 	Local tBmpfS.TBmpfS, nomorecheck:Int32, pend:Int32, path:String, found:Int32, tBmpfImg.TBmpfImg, imgh:Int32
 	Local addstr:String, tid:Int32, rh:Int32
 	Local strlen:Int32=StringLength(txt$)
@@ -277,8 +278,8 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 	
 	;Lines in Types anlegen
 	x=0
-	tmpLines=0
-	tmpLinesvisible=0
+	lines=0
+	linesVisible=0
 	strlen=StringLength(txt$)
 	For i=1 To strlen
 		;Zeichenlänge
@@ -299,7 +300,7 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 			i=lastspace
 			lastbreak=lastspace+add
 			lastspace=0
-			tmpLines=tmpLines+1
+			lines=lines+1
 		Else
 			;Lastspace
 			add=0
@@ -317,7 +318,7 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 	;Lastline
 	tBmpfS.TBmpfS=New TBmpfS
 	tBmpfS\s$=Trimspace(StringMid(txt$,lastbreak,-1))
-	tmpLines=tmpLines+1
+	lines=lines+1
 		
 	;Ausgeben unter Berücksichtigung des Scrolls
 	x=rx
@@ -325,7 +326,7 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 	i=0
 	For tBmpfS.TBmpfS=Each TBmpfS
 		If i>=scroll Then
-			tmpLinesvisible=tmpLinesvisible+1
+			linesVisible=linesVisible+1
 			;Image
 			If Left(tBmpfS\s$,5)="$img=" Then
 				path$=Trim(Mid(tBmpfS\s$,6,-1))
@@ -355,7 +356,7 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 	Next
 	;Lines Left
 	Repeat
-		tmpLinesvisible=tmpLinesvisible+1
+		linesVisible=linesVisible+1
 		y=y+20
 		If y>rh+h Then Return 1
 	Forever
