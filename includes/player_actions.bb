@@ -58,7 +58,7 @@ Function PlayerEyeUpdate:Int32(player.TPlayer)
 	If player\eye=0 Then player\eye=CreatePivot()
 	Local u.TUnit=player\unit
 	If u<>Null Then
-		PositionEntity player\eye,EntityX(u\h),EntityY(u\h)+dUnitEyes#(u\typ),EntityZ(u\h)
+		PositionEntity player\eye,EntityX(u\h),EntityY(u\h)+unitDefs\def[u\typ]\eyes,EntityZ(u\h)
 	EndIf
 	RotateEntity player\eye,player\cmdPitch#,player\cmdYaw#,0
 	Return player\eye

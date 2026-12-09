@@ -617,15 +617,15 @@ Function GUIClassselbox:Int32(x:Int32,y:Int32,class:Int32,in:Int32)
 		Case CLASS_OBJECT
 			inOpt(0)=1
 			If inInput$(in)=0 Then inInput$(in)=inObjectSel
-			img=dObjectIconh(Int(inInput$(in)))
+			img=objectDefs\def[Int(inInput$(in))]\iconImage
 		Case CLASS_UNIT
 			inOpt(0)=2
 			If inInput$(in)=0 Then inInput$(in)=inUnitSel
-			img=dUnitIconh(Int(inInput$(in)))
+			img=unitDefs\def[Int(inInput$(in))]\iconImage
 		Case CLASS_ITEM
 			inOpt(0)=3
 			If inInput$(in)=0 Then inInput$(in)=inItemSel
-			img=dItemIconh(Int(inInput$(in)))
+			img=itemDefs\def[Int(inInput$(in))]\iconImage
 		Case CLASS_STATE
 			inOpt(0)=5
 			If inInput$(in)=0 Then inInput$(in)=inStateSel
@@ -636,12 +636,12 @@ Function GUIClassselbox:Int32(x:Int32,y:Int32,class:Int32,in:Int32)
 	If img=0 Then
 		If over Then
 			If inMdown(1) Then
-				UIDrawImage gfxStates,x+11,y+11,dStateFrame(Int(inInput$(in)))
+				UIDrawImage gfxStates,x+11,y+11,stateDefs\def[Int(inInput$(in))]\frame
 			Else
-				UIDrawImage gfxStates,x+10,y+10,dStateFrame(Int(inInput$(in)))
+				UIDrawImage gfxStates,x+10,y+10,stateDefs\def[Int(inInput$(in))]\frame
 			EndIf
 		Else
-			UIDrawImage gfxStates,x+10,y+10,dStateFrame(Int(inInput$(in)))
+			UIDrawImage gfxStates,x+10,y+10,stateDefs\def[Int(inInput$(in))]\frame
 		EndIf
 	Else
 		If over Then

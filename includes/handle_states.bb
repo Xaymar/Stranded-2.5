@@ -234,7 +234,7 @@ Function SetState:Int32(typ:Int32,parentClass:Int32,parentID:Int32)
 	
 	;Unit States Stuff
 	If parentClass=CLASS_UNIT
-		If dStateA(typ)=1 Then
+		If stateDefs\def[typ]\active=1 Then
 			For tUnit.TUnit=Each TUnit
 				If tUnit\id=parentID Then
 					tUnit\states=1
@@ -336,7 +336,7 @@ Function FreeState:Int32(typ:Int32,parentClass:Int32,parentID:Int32)
 						For t2.TState=Each TState
 							If t2\parentClass=CLASS_UNIT Then
 								If t2\parentID=parentID Then
-									If dStateA(t2\typ)=1 Then
+									If stateDefs\def[t2\typ]\active=1 Then
 										set=1
 										Exit
 									EndIf
@@ -879,7 +879,7 @@ Function UpdateState:Void()
 									If tObject\h<>0 Then
 										If EntityDistance(tObject\h,cam)>75 Then
 											;Reset Collision
-											If dObjectCol(tObject\typ)>0 Then
+											If objectDefs\def[tObject\typ]\collision>0 Then
 												If tObject\ch<>0 Then
 													EntityType tObject\ch,WORLD_COL
 												Else

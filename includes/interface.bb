@@ -102,7 +102,7 @@ Function Interface:Void()
 		
 			;Hunger
 			If gameRules\healthSystem>=2 Then
-				perc=(tcUnit\hunger#/dUnitStore#(typ))*100.
+				perc=(tcUnit\hunger#/unitDefs\def[typ]\store)*100.
 				If perc>=70 Then
 					UIDrawBlockRect gfxBarHunger,5,12,0,0,perc,5,inCursor
 				Else
@@ -111,7 +111,7 @@ Function Interface:Void()
 		
 				;Thirst
 				If gameRules\healthSystem>=3 Then
-					perc=(tcUnit\thirst#/dUnitStore#(typ))*100.
+					perc=(tcUnit\thirst#/unitDefs\def[typ]\store)*100.
 					If perc>=70 Then
 						UIDrawBlockRect gfxBarThirst,5,20,0,0,perc,5,inCursor
 					Else
@@ -120,7 +120,7 @@ Function Interface:Void()
 			
 					;Exhaustion
 					If gameRules\healthSystem>=4 Then
-						perc=(tcUnit\exhaustion#/dUnitStore#(typ))*100.
+						perc=(tcUnit\exhaustion#/unitDefs\def[typ]\store)*100.
 						If perc>=70 Then
 							UIDrawBlockRect gfxBarExhaustion,5,28,0,0,perc,5,inCursor
 						Else
@@ -139,7 +139,7 @@ Function Interface:Void()
 						If tState\parentID=localPlayer\unitID Then
 							If tState\typ<50 Then
 								UIDrawImage gfxState,x,2,inStatefxf
-								UIDrawImage gfxStates,x,2,dStateFrame(tState\typ)
+								UIDrawImage gfxStates,x,2,stateDefs\def[tState\typ]\frame
 								x=x+26
 							EndIf
 						EndIf
@@ -155,7 +155,7 @@ Function Interface:Void()
 				If tcUnit\playerWeapon<>0 Then
 					
 					;Timer
-					total=dItemRate(tcUnit\playerWeapon)
+					total=itemDefs\def[tcUnit\playerWeapon]\fireRate
 					current=(gt-tcUnit\playerLastattack)
 					If current>total Then current=total
 					tperc#=Float(Float(total-current)/Float(total))
@@ -177,7 +177,7 @@ Function Interface:Void()
 					EndIf
 					
 					;Weapon Icon
-					UIDrawImage dItemIconh(tcUnit\playerWeapon),uiWidth-5-45-40,uiHeight-5-40
+					UIDrawImage itemDefs\def[tcUnit\playerWeapon]\iconImage,uiWidth-5-45-40,uiHeight-5-40
 					
 					;Count
 					Local weaponc:Int32=0
@@ -207,7 +207,7 @@ Function Interface:Void()
 							EndIf
 						EndIf
 					Next
-					UIDrawImage dItemIconh(tcUnit\playerAmmo),uiWidth-5-40,uiHeight-5-40
+					UIDrawImage itemDefs\def[tcUnit\playerAmmo]\iconImage,uiWidth-5-40,uiHeight-5-40
 					GUIIconboxc(uiWidth-5-40,uiHeight-5-40,ammo,1)
 					If ammo=0 Then
 						UIColor Abs(255.*Sin(inCa#)),0,0
@@ -415,21 +415,21 @@ Function Interface:Void()
 					
 					If gameRules\healthSystem>=2 Then
 						BmpfTxt(236,83,sm$(147)+":")
-						perc=(tcUnit\hunger#/dUnitStore#(typ))*100.
+						perc=(tcUnit\hunger#/unitDefs\def[typ]\store)*100.
 						UIDrawBlock gfxIfBarback,435,89
 						UIDrawBlockRect gfxBarHunger,436,90,0,0,perc,5
 						BmpfTxt(546,83,Int(perc)+"%")
 					
 						If gameRules\healthSystem>=3 Then
 							BmpfTxt(236,103,sm$(148)+":")
-							perc=(tcUnit\thirst#/dUnitStore#(typ))*100.
+							perc=(tcUnit\thirst#/unitDefs\def[typ]\store)*100.
 							UIDrawBlock gfxIfBarback,435,109
 							UIDrawBlockRect gfxBarThirst,436,110,0,0,perc,5
 							BmpfTxt(546,103,Int(perc)+"%")
 							
 							If gameRules\healthSystem>=4 Then
 								BmpfTxt(236,123,sm$(149)+":")
-								perc=(tcUnit\exhaustion#/dUnitStore#(typ))*100.
+								perc=(tcUnit\exhaustion#/unitDefs\def[typ]\store)*100.
 								UIDrawBlock gfxIfBarback,435,129
 								UIDrawBlockRect gfxBarExhaustion,436,130,0,0,perc,5
 								BmpfTxt(546,123,Int(perc)+"%")
@@ -447,14 +447,14 @@ Function Interface:Void()
 								If tState\typ<50 Then
 									;Draw
 									UIDrawImage gfxState,236+x,150,inStatefxf
-									UIDrawImage gfxStates,236+x,150,dStateFrame(tState\typ)
+									UIDrawImage gfxStates,236+x,150,stateDefs\def[tState\typ]\frame
 									;Check Mouse Over
 									If inMx>=236+x Then
 										If inMy>=150 Then 
 											If inMx<=236+x+26 Then
 												If inMy<=150+26 Then
 													;Tool Tip
-													GUITt(inMx,inMy,dStateName$(tState\typ))
+													GUITt(inMx,inMy,stateDefs\def[tState\typ]\name)
 												EndIf
 											EndIf
 										EndIf
@@ -525,7 +525,7 @@ Function Interface:Void()
 									;Iconbox
 									typ=tItem\typ
 									id=tItem\id
-									If GUIIconbox(236+x,63+y,dItemIconh(typ),dItemName$(typ),tItem\ifSel=1) Then
+									If GUIIconbox(236+x,63+y,itemDefs\def[typ]\iconImage,itemDefs\def[typ]\name,tItem\ifSel=1) Then
 										FlushKeys()
 										tItem\ifSel=1-tItem\ifSel
 									EndIf
@@ -601,11 +601,11 @@ Function Interface:Void()
 					For tItem.TItem=Each TItem
 						If tItem\parentClass=CLASS_UNIT Then
 							If tItem\parentID=localPlayer\unitID Then
-								x=x+(dItemWeight(tItem\typ)*tItem\count)
+								x=x+(itemDefs\def[tItem\typ]\weight*tItem\count)
 							EndIf
 						EndIf
 					Next
-					total=dUnitMaxweight(1)
+					total=unitDefs\def[1]\maxWeight
 					BmpfTxt(236,285,Ss$(sm$(150),Numsep$(x),Numsep$(total),Numsep$(total-x)),BMPF_TINY)
 					
 					perc=(Float(x)/Float(total))*100.
@@ -616,16 +616,16 @@ Function Interface:Void()
 					;Weight Infos				
 					If selcount=1 Then
 						If tcItem\count=1 Then
-							BmpfTxt(236,305,dItemName$(tcItem\typ)+" ("+tcItem\count+" x "+Numsep$(dItemWeight(tcItem\typ))+"g)")
+							BmpfTxt(236,305,itemDefs\def[tcItem\typ]\name+" ("+tcItem\count+" x "+Numsep$(itemDefs\def[tcItem\typ]\weight)+"g)")
 						Else
-							BmpfTxt(236,305,dItemName$(tcItem\typ)+" ("+tcItem\count+" x "+Numsep$(dItemWeight(tcItem\typ))+"g = "+Numsep$(dItemWeight(tcItem\typ)*tcItem\count)+"g)")
+							BmpfTxt(236,305,itemDefs\def[tcItem\typ]\name+" ("+tcItem\count+" x "+Numsep$(itemDefs\def[tcItem\typ]\weight)+"g = "+Numsep$(itemDefs\def[tcItem\typ]\weight*tcItem\count)+"g)")
 						EndIf
 					EndIf
 					
 					;Info Text
 					If selcount=1 Then
-						If dItemInfo$(tcItem\typ)<>"" Then
-							BmpfTxtRect(236,325,480+64,150,dItemInfo$(tcItem\typ),BMPF_DARK)
+						If itemDefs\def[tcItem\typ]\info<>"" Then
+							BmpfTxtRect(236,325,480+64,150,itemDefs\def[tcItem\typ]\info,BMPF_DARK)
 						EndIf
 					EndIf
 					
@@ -1075,7 +1075,7 @@ Function Interface:Void()
 										If tRd2\id=tRd\id Then
 											If tRd2\mode=1 Then
 												UIDrawBlock gfxIfItemback,x,y
-												UIDrawImage dItemIconh(tRd2\typ),x,y
+												UIDrawImage itemDefs\def[tRd2\typ]\iconImage,x,y
 												
 												exc=CountstoredItems(CLASS_UNIT,localPlayer\unitID,tRd2\typ)
 												If exc>=tRd2\count Then
@@ -1087,7 +1087,7 @@ Function Interface:Void()
 												;Tooltip
 												If inMx>=x And inMx<=x+40 Then
 													If inMy>=y And inMy<=y+40 Then
-														GUITt(inMx,inMy,Ss$(sm$(203),tRd2\count,dItemName(tRd2\typ),exc))
+														GUITt(inMx,inMy,Ss$(sm$(203),tRd2\count,itemDefs\def[tRd2\typ]\name,exc))
 													EndIf
 												EndIf
 												
@@ -1105,14 +1105,14 @@ Function Interface:Void()
 										If tRd2\id=tRd\id Then
 											If tRd2\mode=2 Then
 												UIDrawBlock gfxIfItemback,x,y
-												UIDrawImage dItemIconh(tRd2\typ),x,y
+												UIDrawImage itemDefs\def[tRd2\typ]\iconImage,x,y
 												GUIIconboxc(x,y,tRd2\count,1)
 												
 												;Tooltip
 												If inMx>=x And inMx<=x+40 Then
 													If inMy>=y And inMy<=y+40 Then
 														exc=CountstoredItems(CLASS_UNIT,localPlayer\unitID,tRd2\typ)
-														GUITt(inMx,inMy,Ss$(sm$(204),tRd2\count,dItemName(tRd2\typ),exc))
+														GUITt(inMx,inMy,Ss$(sm$(204),tRd2\count,itemDefs\def[tRd2\typ]\name,exc))
 													EndIf
 												EndIf
 												
@@ -1326,7 +1326,7 @@ Function Interface:Void()
 													If tBuireq\id=tBui\id Then
 														If tBuireq\mode=0 Then
 															UIDrawBlock gfxIfItemback,436+x,63+y
-															UIDrawImage dItemIconh(tBuireq\typ),436+x,63+y
+															UIDrawImage itemDefs\def[tBuireq\typ]\iconImage,436+x,63+y
 															GUIIconboxc(436+x,63+y,tBuireq\count)
 															x=x+45
 															If x>=270 Then
@@ -1345,9 +1345,9 @@ Function Interface:Void()
 															If inMy<=y+45+63 Then
 																over=1
 																If typ>0 Then
-																	GUITt(inMx,inMy,Ss$(sm$(161),dObjectName$(typ)))
+																	GUITt(inMx,inMy,Ss$(sm$(161),objectDefs\def[typ]\name))
 																Else
-																	GUITt(inMx,inMy,Ss$(sm$(161),dUnitName$(Abs(typ))))
+																	GUITt(inMx,inMy,Ss$(sm$(161),unitDefs\def[Abs(typ)]\name))
 																EndIf
 																If inMrelease(1) Then
 																	inBuildg$=""
@@ -1363,14 +1363,14 @@ Function Interface:Void()
 												EndIf
 												;Object (Positive Type)
 												If typ>0 Then
-													GUIIconbox(236,63+starty,dObjectIconh(typ),Ss$(sm$(161),dObjectName$(typ)),0)
+													GUIIconbox(236,63+starty,objectDefs\def[typ]\iconImage,Ss$(sm$(161),objectDefs\def[typ]\name),0)
 													;bmpf_txt(236+45,63+5+starty,Dobject_name$(typ),over)
-													BmpfTxtRect(236+45,63+starty,150,50,dObjectName$(typ),over)
+													BmpfTxtRect(236+45,63+starty,150,50,objectDefs\def[typ]\name,over)
 												;Unit (Negative Type)
 												Else
-													GUIIconbox(236,63+starty,dUnitIconh(Abs(typ)),Ss$(sm$(161),dUnitName$(Abs(typ))),0)
+													GUIIconbox(236,63+starty,unitDefs\def[Abs(typ)]\iconImage,Ss$(sm$(161),unitDefs\def[Abs(typ)]\name),0)
 													;bmpf_txt(236+45,63+5+starty,Dunit_name$(Abs(typ)),over)
-													BmpfTxtRect(236+45,63+starty,150,50,dUnitName$(Abs(typ)),over)
+													BmpfTxtRect(236+45,63+starty,150,50,unitDefs\def[Abs(typ)]\name,over)
 												EndIf
 												;Position Stuff
 												y=y+50
@@ -1448,7 +1448,7 @@ Function Interface:Void()
 											If tBuireq\id=tBui\id Then
 												If tBuireq\mode=0 Then
 													UIDrawBlock gfxIfItemback,436+x,63+y
-													UIDrawImage dItemIconh(tBuireq\typ),436+x,63+y
+													UIDrawImage itemDefs\def[tBuireq\typ]\iconImage,436+x,63+y
 													GUIIconboxc(436+x,63+y,tBuireq\count)
 													x=x+45
 													If x>=270 Then
@@ -1467,9 +1467,9 @@ Function Interface:Void()
 													If inMy<=y+45+63 Then
 														over=1
 														If typ>0 Then
-															GUITt(inMx,inMy,Ss$(sm$(161),dObjectName$(typ)))
+															GUITt(inMx,inMy,Ss$(sm$(161),objectDefs\def[typ]\name))
 														Else
-															GUITt(inMx,inMy,Ss$(sm$(161),dUnitName$(Abs(typ))))
+															GUITt(inMx,inMy,Ss$(sm$(161),unitDefs\def[Abs(typ)]\name))
 														EndIf
 														If inMrelease(1) Then
 															GameBuildsetupStart(typ)
@@ -1484,14 +1484,14 @@ Function Interface:Void()
 										EndIf
 										;Object (Positive Type)
 										If typ>0 Then
-											GUIIconbox(236,63+starty,dObjectIconh(typ),Ss$(sm$(161),dObjectName$(typ)),0)
+											GUIIconbox(236,63+starty,objectDefs\def[typ]\iconImage,Ss$(sm$(161),objectDefs\def[typ]\name),0)
 											;bmpf_txt(236+45,63+5+starty,Dobject_name$(typ),over)
-											BmpfTxtRect(236+45,63+starty,150,50,dObjectName$(typ),over)
+											BmpfTxtRect(236+45,63+starty,150,50,objectDefs\def[typ]\name,over)
 										;Unit (Negative Type)
 										Else
-											GUIIconbox(236,63+starty,dUnitIconh(Abs(typ)),Ss$(sm$(161),dUnitName$(Abs(typ))),0)
+											GUIIconbox(236,63+starty,unitDefs\def[Abs(typ)]\iconImage,Ss$(sm$(161),unitDefs\def[Abs(typ)]\name),0)
 											;bmpf_txt(236+45,63+5+starty,Dunit_name$(Abs(typ)),over)
-											BmpfTxtRect(236+45,63+starty,150,50,dUnitName$(Abs(typ)),over)
+											BmpfTxtRect(236+45,63+starty,150,50,unitDefs\def[Abs(typ)]\name,over)
 										EndIf
 										;Position Stuff
 										y=y+50
@@ -1555,7 +1555,7 @@ Function Interface:Void()
 											If tGen\mode=1 Then
 												;Draw
 												UIDrawBlock gfxIfItemback,236+x,83+y
-												UIDrawImage dItemIconh(tGen\typ),236+x,83+y
+												UIDrawImage itemDefs\def[tGen\typ]\iconImage,236+x,83+y
 												GUIIconboxc(236+x,63+y,tGen\count)
 												x=x+45
 												c=c+1
@@ -1568,9 +1568,9 @@ Function Interface:Void()
 										If tGen\id=tCom\id Then
 											If tGen\mode=1 Then
 												If txt$="" Then
-													txt$=dItemName$(tGen\typ)
+													txt$=itemDefs\def[tGen\typ]\name
 												Else
-													txt$=txt$+", "+dItemName$(tGen\typ)
+													txt$=txt$+", "+itemDefs\def[tGen\typ]\name
 												EndIf
 											EndIf
 										EndIf
@@ -1622,7 +1622,7 @@ Function Interface:Void()
 											
 											;Draw
 											UIDrawBlock gfxIfItemback,436+x,83+y
-											UIDrawImage dItemIconh(tReq\typ),436+x,83+y
+											UIDrawImage itemDefs\def[tReq\typ]\iconImage,436+x,83+y
 											
 											If exc>=tReq\count Then
 												GUIIconboxc(436+x,83+y,tReq\count,1)
@@ -1708,9 +1708,9 @@ Function Interface:Void()
 					
 					;Icon
 					UIDrawBlock gfxIfItemback,236,63
-					UIDrawImage dObjectIconh(typ),236,63
+					UIDrawImage objectDefs\def[typ]\iconImage,236,63
 					;Name
-					BmpfTxt(236+45,63,dObjectName$(typ),BMPF_NORM)
+					BmpfTxt(236+45,63,objectDefs\def[typ]\name,BMPF_NORM)
 					;Health
 					If ConObject(Int(inInput$(1))) Then
 						GUIHealthbar#(236+45,63+20,tcObject\health#,tcObject\healthMax#)
@@ -1725,11 +1725,11 @@ Function Interface:Void()
 							
 							;Icon
 							UIDrawBlock gfxIfItemback,236,63+y
-							If GUIIconbox(236,63+y,dItemIconh(tFind\typ),"Nach "+dItemName$(tFind\typ)+" suchen",0) Then
+							If GUIIconbox(236,63+y,itemDefs\def[tFind\typ]\iconImage,"Nach "+itemDefs\def[tFind\typ]\name+" suchen",0) Then
 								SearchObject(Int(inInput$(1)),tFind\typ)
 							EndIf
 							;Name
-							BmpfTxt(236+45,63+5+y,dItemName$(tFind\typ),BMPF_NORM)
+							BmpfTxt(236+45,63+5+y,itemDefs\def[tFind\typ]\name,BMPF_NORM)
 							
 							;Frequency
 							If tFind\ratio>90 Then
@@ -1758,11 +1758,11 @@ Function Interface:Void()
 					Select inExClass
 						Case CLASS_OBJECT
 							If ConObject(inExID) Then
-								BmpfTxt(236+37,10,Ss(sm$(202),dObjectName$(tcObject\typ)) )
+								BmpfTxt(236+37,10,Ss(sm$(202),objectDefs\def[tcObject\typ]\name) )
 							EndIf
 						Case CLASS_UNIT
 							If ConUnit(inExID) Then
-								BmpfTxt(236+37,10,Ss(sm$(202),dUnitName$(tcUnit\typ)) )
+								BmpfTxt(236+37,10,Ss(sm$(202),unitDefs\def[tcUnit\typ]\name) )
 							EndIf
 						Default
 							BmpfTxt(236+37,10,sm$(201))
@@ -1785,7 +1785,7 @@ Function Interface:Void()
 									;Iconbox
 									typ=tItem\typ
 									id=tItem\id
-									If GUIIconbox(236+x,63+y,dItemIconh(typ),dItemName$(typ),id=inExSel) Then
+									If GUIIconbox(236+x,63+y,itemDefs\def[typ]\iconImage,itemDefs\def[typ]\name,id=inExSel) Then
 										inExSel=id
 									EndIf
 									;Drag and Drop
@@ -1803,8 +1803,8 @@ Function Interface:Void()
 									If restrictedex=1 Then
 										If Instr(inExOnly,"|"+typ+"|")=0 Then
 											UIDrawBlock gfxIfItemback,236+x,63+y
-											If dItemIcondh(typ)=0 Then dItemIcondh(typ)=Makedark(dItemIconh(typ))
-											UIDrawImage dItemIcondh(typ),236+x,63+y
+											If itemDefs\def[typ]\iconDarkImage=0 Then itemDefs\def[typ]\iconDarkImage=Makedark(itemDefs\def[typ]\iconImage)
+											UIDrawImage itemDefs\def[typ]\iconDarkImage,236+x,63+y
 											If id=inExSel Then UIColor Abs(255.*Sin(inCa#)),0,0:UIRect 236+x,63+y,40,40,0
 										EndIf
 									EndIf
@@ -1839,11 +1839,11 @@ Function Interface:Void()
 					For tItem.TItem=Each TItem
 						If tItem\parentClass=CLASS_UNIT Then
 							If tItem\parentID=localPlayer\unitID Then
-								x=x+(dItemWeight(tItem\typ)*tItem\count)
+								x=x+(itemDefs\def[tItem\typ]\weight*tItem\count)
 							EndIf
 						EndIf
 					Next
-					total=dUnitMaxweight(1)
+					total=unitDefs\def[1]\maxWeight
 					BmpfTxt(236,285,Ss$(sm$(150),Numsep$(x),Numsep$(total),Numsep$(total-x)),BMPF_TINY)
 					
 					perc=(Float(x)/Float(total))*100.
@@ -1866,7 +1866,7 @@ Function Interface:Void()
 									;Iconbox
 									typ=tItem\typ
 									id=tItem\id
-									If GUIIconbox(236+x,347+y,dItemIconh(typ),dItemName$(typ),id=inExSel) Then
+									If GUIIconbox(236+x,347+y,itemDefs\def[typ]\iconImage,itemDefs\def[typ]\name,id=inExSel) Then
 										inExSel=id
 									EndIf
 									;Drag and Drop
@@ -1884,8 +1884,8 @@ Function Interface:Void()
 									If restrictedex=1 Then
 										If Instr(inExOnly,"|"+typ+"|")=0 Then
 											UIDrawBlock gfxIfItemback,236+x,347+y
-											If dItemIcondh(typ)=0 Then dItemIcondh(typ)=Makedark(dItemIconh(typ))
-											UIDrawImage dItemIcondh(typ),236+x,347+y
+											If itemDefs\def[typ]\iconDarkImage=0 Then itemDefs\def[typ]\iconDarkImage=Makedark(itemDefs\def[typ]\iconImage)
+											UIDrawImage itemDefs\def[typ]\iconDarkImage,236+x,347+y
 											If id=inExSel Then UIColor Abs(255.*Sin(inCa#)),0,0:UIRect 236+x,347+y,40,40,0
 										EndIf
 									EndIf
@@ -1935,18 +1935,18 @@ Function Interface:Void()
 					For tItem.TItem=Each TItem
 						If tItem\parentClass=inExClass Then
 							If tItem\parentID=inExID Then
-								x=x+(dItemWeight(tItem\typ)*tItem\count)
+								x=x+(itemDefs\def[tItem\typ]\weight*tItem\count)
 							EndIf
 						EndIf
 					Next
 					Select inExClass
 						Case CLASS_OBJECT
 							ConObject(inExID)
-							total=dObjectMaxweight(tcObject\typ)
+							total=objectDefs\def[tcObject\typ]\maxWeight
 							BmpfTxt(236,524,Ss$(sm$(150),Numsep$(x),Numsep$(total),Numsep$(total-x)),BMPF_TINY)
 						Case CLASS_UNIT
 							ConUnit(inExID)
-							total=dUnitMaxweight(tcUnit\typ)
+							total=unitDefs\def[tcUnit\typ]\maxWeight
 							BmpfTxt(236,524,Ss$(sm$(150),Numsep$(x),Numsep$(total),Numsep$(total-x)),BMPF_TINY)
 					End Select
 					
@@ -2211,11 +2211,11 @@ Function Interface:Void()
 					x=236-5
 					y=63
 					For i=0 To cItemCount
-						If dItemName$(i)<>"" Then
+						If itemDefs\def[i]\name<>"" Then
 							j=j+1
 							If j>inItemScr Then
 								UIDrawBlock gfxIfItemback,5+x,y
-								click=GUIIconbox(5+x,y,dItemIconh(i),dItemName$(i)+" ("+i+") -> left click +1 / right click +10",i=inItemSel)
+								click=GUIIconbox(5+x,y,itemDefs\def[i]\iconImage,itemDefs\def[i]\name+" ("+i+") -> left click +1 / right click +10",i=inItemSel)
 								If click>0 Then
 									;left click -> +1
 									If click=1 Then
@@ -2374,10 +2374,10 @@ Function Interface:Void()
 					UIDrawImage gfxIcons,236,5,ICON_BUILD
 					;Object (Positive Type)
 					If inBuildsetupTyp>0 Then
-						BmpfTxt(236+37,10, Ss$(sm$(161),dObjectName$(inBuildsetupTyp)))
+						BmpfTxt(236+37,10, Ss$(sm$(161),objectDefs\def[inBuildsetupTyp]\name))
 					;Unit (Negative Type)
 					Else
-						BmpfTxt(236+37,10, Ss$(sm$(161),dUnitName$(Abs(inBuildsetupTyp))))
+						BmpfTxt(236+37,10, Ss$(sm$(161),unitDefs\def[Abs(inBuildsetupTyp)]\name))
 					EndIf
 					UIWindowEnd()
 					If buildsetupClose Then GameBuildsetupEnd()
@@ -2508,12 +2508,12 @@ Function IfQuickslot:Int32(forceslot:Int32=0,msg:Int32=0)
 				If localPlayer\quickslot[forceslot]=tItem\typ Then
 					localPlayer\quickslot[forceslot]=0
 					If msg=1 Then
-						IfMsg(Ss$(sm$(198),dItemName$(tItem\typ)))
+						IfMsg(Ss$(sm$(198),itemDefs\def[tItem\typ]\name))
 					EndIf
 				Else
 					localPlayer\quickslot[forceslot]=tItem\typ
 					If msg=1 Then
-						IfMsg(Ss$(sm$(197),dItemName$(tItem\typ),forceslot))
+						IfMsg(Ss$(sm$(197),itemDefs\def[tItem\typ]\name,forceslot))
 					EndIf
 				EndIf
 				For i=1 To 9
@@ -2529,7 +2529,7 @@ Function IfQuickslot:Int32(forceslot:Int32=0,msg:Int32=0)
 						localPlayer\quickslot[i]=0
 						found=1
 						If msg=1 Then
-							IfMsg(Ss$(sm$(198),dItemName$(tItem\typ)))
+							IfMsg(Ss$(sm$(198),itemDefs\def[tItem\typ]\name))
 						EndIf
 					EndIf
 				Next
@@ -2539,7 +2539,7 @@ Function IfQuickslot:Int32(forceslot:Int32=0,msg:Int32=0)
 							localPlayer\quickslot[i]=tItem\typ
 							found=1
 							If msg=1 Then
-								IfMsg(Ss$(sm$(197),dItemName$(tItem\typ),i))
+								IfMsg(Ss$(sm$(197),itemDefs\def[tItem\typ]\name,i))
 							EndIf
 							Exit
 						EndIf

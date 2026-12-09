@@ -196,7 +196,7 @@ Function ParseDialogue:Int32(page$)
 													tRd\typ=Abs(Int(val$))
 													tRd\count=1
 												EndIf
-												If dItemName$(tRd\typ)="" Or dItemIconh(tRd\typ)=0 Then RuntimeError "DIALOGUE TRADE item with id '"+tRd\typ+"' is not defined" 
+												If itemDefs\def[tRd\typ]\name="" Or itemDefs\def[tRd\typ]\iconImage=0 Then RuntimeError "DIALOGUE TRADE item with id '"+tRd\typ+"' is not defined" 
 											Default RuntimeError "Invalid DIALOGUE TRADE Property '"+var$+"'"
 										End Select
 									EndIf

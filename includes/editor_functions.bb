@@ -19,19 +19,19 @@ Function EditorIni:Void(menu:Int32=MENU_ED_NEW)
 	;Determine first Stuff for Lists
 	;First Object
 	For i=0 To cObjectCount
-		If dObjectName$(i)<>"" Then inObjectSel=i:Exit
+		If objectDefs\def[i]\name<>"" Then inObjectSel=i:Exit
 	Next
 	;First Unit
 	For i=0 To cUnitCount
-		If dUnitName$(i)<>"" Then inUnitSel=i:Exit
+		If unitDefs\def[i]\name<>"" Then inUnitSel=i:Exit
 	Next
 	;First Item
 	For i=0 To cItemCount
-		If dItemName$(i)<>"" Then inItemSel=i:Exit
+		If itemDefs\def[i]\name<>"" Then inItemSel=i:Exit
 	Next
 	;First Info
 	For i=0 To INFO_COUNT_MAX
-		If dInfoName$(i)<>"" Then inInfoSel=i:Exit
+		If infoDefs\def[i]\name<>"" Then inInfoSel=i:Exit
 	Next
 	
 	;Group Counts
@@ -40,31 +40,31 @@ Function EditorIni:Void(menu:Int32=MENU_ED_NEW)
 		Select g\class
 			Case CLASS_OBJECT
 				For i=0 To cObjectCount
-					If dObjectIned(i)=1 Then
-						If dObjectGroup(i)=g\group Then
+					If objectDefs\def[i]\inEditor=1 Then
+						If objectDefs\def[i]\group=g\group Then
 							c=c+1
 						EndIf
 					EndIf
 				Next
 			Case CLASS_UNIT
 				For i=0 To cUnitCount
-					If dUnitIned(i)=1 Then
-						If dUnitGroup(i)=g\group Then
+					If unitDefs\def[i]\inEditor=1 Then
+						If unitDefs\def[i]\group=g\group Then
 							c=c+1
 						EndIf
 					EndIf
 				Next
 			Case CLASS_ITEM
 				For i=0 To cObjectItem
-					If dItemIned(i)=1 Then
-						If dItemGroup(i)=g\group Then
+					If itemDefs\def[i]\inEditor=1 Then
+						If itemDefs\def[i]\group=g\group Then
 							c=c+1
 						EndIf
 					EndIf
 				Next
 			Case CLASS_INFO
 				For i=0 To INFO_COUNT_MAX
-					If dInfoGroup(i)=g\group Then
+					If infoDefs\def[i]\group=g\group Then
 						c=c+1
 					EndIf
 				Next
@@ -186,7 +186,7 @@ Function EditorPicking:Void(mode:Int32)
 	Next
 	;Items
 	For tItem.TItem=Each TItem
-		If dItemRadius#(tItem\typ)=0. Then
+		If itemDefs\def[tItem\typ]\radius=0. Then
 			EntityPickMode tItem\h,items*2,1
 		Else
 			EntityPickMode tItem\h,items*1,1
@@ -387,19 +387,19 @@ Function EditorSetdummy:Void(class:Int32,typ:Int32)
 	Select class
 		Case CLASS_OBJECT
 			LoadObjectModel(typ)
-			inEditorDummy=CopyEntity(dObjectModelh(typ),sceneRoot)
-			ScaleEntity inEditorDummy,dObjectSize#(typ,0),dObjectSize#(typ,1),dObjectSize#(typ,2)
+			inEditorDummy=CopyEntity(objectDefs\def[typ]\modelEntity,sceneRoot)
+			ScaleEntity inEditorDummy,objectDefs\def[typ]\size[0],objectDefs\def[typ]\size[1],objectDefs\def[typ]\size[2]
 		Case CLASS_UNIT
-			inEditorDummy=CopyEntity(dUnitModelh(typ),sceneRoot)
-			ScaleEntity inEditorDummy,dUnitSize#(typ,0),dUnitSize#(typ,1),dUnitSize#(typ,2)		
+			inEditorDummy=CopyEntity(unitDefs\def[typ]\modelEntity,sceneRoot)
+			ScaleEntity inEditorDummy,unitDefs\def[typ]\size[0],unitDefs\def[typ]\size[1],unitDefs\def[typ]\size[2]		
 		Case CLASS_ITEM
 			LoadItemModel(typ)
-			If dItemModelh(typ)<>0 Then
-				inEditorDummy=CopyEntity(dItemModelh(typ),sceneRoot)
+			If itemDefs\def[typ]\modelEntity<>0 Then
+				inEditorDummy=CopyEntity(itemDefs\def[typ]\modelEntity,sceneRoot)
 			Else
 				inEditorDummy=CopyEntity(gameRules\defaultItemModel,sceneRoot)
 			EndIf
-			ScaleEntity inEditorDummy,dItemSize#(typ,0),dItemSize#(typ,1),dItemSize#(typ,2)
+			ScaleEntity inEditorDummy,itemDefs\def[typ]\size[0],itemDefs\def[typ]\size[1],itemDefs\def[typ]\size[2]
 		Case CLASS_INFO
 			inEditorDummy=CreateCube(sceneRoot)
 			ScaleEntity inEditorDummy,5,5,5
@@ -417,7 +417,7 @@ Function EditorSetmode:Void(mode:Int32,picking:Int32=1)
 			If picking Then EditorPicking(0)
 		;1 - Objects
 		Case CLASS_OBJECT
-			If objectCount=0 Then RuntimeError("No objects defined!")
+			If objectDefs\count=0 Then RuntimeError("No objects defined!")
 			If picking Then EditorPicking(CLASS_OBJECT)
 			EditorSetdummy(CLASS_OBJECT,inObjectSel)
 		;2 - Units
@@ -426,7 +426,7 @@ Function EditorSetmode:Void(mode:Int32,picking:Int32=1)
 			EditorSetdummy(CLASS_UNIT,inUnitSel)
 		;3 - Items
 		Case CLASS_ITEM
-			If itemCount=0 Then RuntimeError("No items defined!")
+			If itemDefs\count=0 Then RuntimeError("No items defined!")
 			If picking Then EditorPicking(CLASS_ITEM)
 			EditorSetdummy(CLASS_ITEM,inItemSel)
 		;4 - Infos
@@ -1116,9 +1116,9 @@ Function EditorList:Void(class:Int32,group$)
 		Select class
 			Case CLASS_OBJECT
 				For i=0 To cObjectCount
-					If dObjectName$(i)<>"" Then
-						If dObjectIned(i)<>0 Then
-							tmp$=dObjectGroup(i)+","
+					If objectDefs\def[i]\name<>"" Then
+						If objectDefs\def[i]\inEditor<>0 Then
+							tmp$=objectDefs\def[i]\group+","
 							tmp$=Replace(tmp$," ","")
 							If Instr(tmp$,group$)>0 Or group$="," Then
 								tGroupl=New TGroupl
@@ -1130,9 +1130,9 @@ Function EditorList:Void(class:Int32,group$)
 				Next
 			Case CLASS_UNIT
 				For i=0 To cUnitCount
-					If dUnitName$(i)<>"" Then
-						If dUnitIned(i)<>0 Then
-							tmp$=dUnitGroup(i)+","
+					If unitDefs\def[i]\name<>"" Then
+						If unitDefs\def[i]\inEditor<>0 Then
+							tmp$=unitDefs\def[i]\group+","
 							tmp$=Replace(tmp$," ","")
 							If Instr(tmp$,group$)>0 Or group$="," Then
 								tGroupl=New TGroupl
@@ -1144,9 +1144,9 @@ Function EditorList:Void(class:Int32,group$)
 				Next
 			Case CLASS_ITEM
 				For i=0 To cItemCount
-					If dItemName$(i)<>"" Then
-						If dItemIned(i)<>0 Then
-							tmp$=dItemGroup(i)+","
+					If itemDefs\def[i]\name<>"" Then
+						If itemDefs\def[i]\inEditor<>0 Then
+							tmp$=itemDefs\def[i]\group+","
 							tmp$=Replace(tmp$," ","")
 							If Instr(tmp$,group$)>0 Or group$="," Then
 								tGroupl=New TGroupl
@@ -1158,8 +1158,8 @@ Function EditorList:Void(class:Int32,group$)
 				Next
 			Case CLASS_INFO
 				For i=0 To INFO_COUNT_MAX
-					If dInfoName$(i)<>"" Then
-						tmp$=dInfoGroup(i)+","
+					If infoDefs\def[i]\name<>"" Then
+						tmp$=infoDefs\def[i]\group+","
 						tmp$=Replace(tmp$," ","")
 						If Instr(tmp$,group$)>0 Or group$="," Then
 							tGroupl=New TGroupl

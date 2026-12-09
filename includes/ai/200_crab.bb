@@ -18,19 +18,19 @@ Select tcUnit\aiMode
 		If Animating(tcUnit\mh) Then tcUnit\aiTimer=gt+10000
 	Case AI_MOVE
 		AIMovesound()
-		MoveEntity tcUnit\h,dUnitSpeed#(tcUnit\typ)*f#,0,0
+		MoveEntity tcUnit\h,unitDefs\def[tcUnit\typ]\speed*f#,0,0
 	Case AI_MOVEL
 		AIMovesound()
-		MoveEntity tcUnit\h,dUnitSpeed#(tcUnit\typ)*f#,0,0
-		TurnEntity tcUnit\h,0,dUnitTspeed#(tcUnit\typ)*f#,0
+		MoveEntity tcUnit\h,unitDefs\def[tcUnit\typ]\speed*f#,0,0
+		TurnEntity tcUnit\h,0,unitDefs\def[tcUnit\typ]\turnSpeed*f#,0
 	Case AI_MOVER
 		AIMovesound()
-		MoveEntity tcUnit\h,dUnitSpeed#(tcUnit\typ)*f#,0,0
-		TurnEntity tcUnit\h,0,-dUnitTspeed#(tcUnit\typ)*f#,0
+		MoveEntity tcUnit\h,unitDefs\def[tcUnit\typ]\speed*f#,0,0
+		TurnEntity tcUnit\h,0,-unitDefs\def[tcUnit\typ]\turnSpeed*f#,0
 	Case AI_TURNL
-		TurnEntity tcUnit\h,0,dUnitTspeed#(tcUnit\typ)*f#,0
+		TurnEntity tcUnit\h,0,unitDefs\def[tcUnit\typ]\turnSpeed*f#,0
 	Case AI_TURNR
-		TurnEntity tcUnit\h,0,-dUnitTspeed#(tcUnit\typ)*f#,0
+		TurnEntity tcUnit\h,0,-unitDefs\def[tcUnit\typ]\turnSpeed*f#,0
 	Case AI_MOVETARGET
 		AIMovesound()
 		AIMovetarget()
