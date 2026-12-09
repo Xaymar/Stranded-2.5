@@ -19,6 +19,7 @@ BB_PARAMETERS(P)
 	P(float4, detail)		// Fade of a layer by the width of the cells in parts of its length: shape full, none; normal full, none
 	P(float4, deep)			// Color of the deepest troughs, w: Fresnel facing the camera
 	P(float4, light)		// Color of the highest crests, w: Fresnel at a grazing angle
+	P(float4, edge)			// x: distance from the camera where the waves start to flatten, y: where the sea ends (flat there)
 	P(float4, wave0a)		// Per wave a: turns per unit along x and z, phase now (turns), height (amplitude)
 	P(float4, wave0b)		// Per wave b: push to the crest (Q * A), push of the crest forward (L * A), k (radians per unit), shortest length of its layer
 	P(float4, wave1a)
@@ -73,6 +74,7 @@ void sea_waves(float2 p, float height, inout float3 d, inout float3 n)
 	float apart = max(max(fromCamera.x, fromCamera.y) / bb_param(look).y, bb_param(look).z);
 	// Toward the end of the sea the waves lie down, so its rim lies on the sea level at the horizon instead of standing
 	// against the sky
+	height = height * sea_fade(length(fromCamera), bb_param(edge).x, bb_param(edge).y);
 	sea_wave(bb_param(wave0a), bb_param(wave0b), p, apart, height, d, n);
 	sea_wave(bb_param(wave1a), bb_param(wave1b), p, apart, height, d, n);
 	sea_wave(bb_param(wave2a), bb_param(wave2b), p, apart, height, d, n);
