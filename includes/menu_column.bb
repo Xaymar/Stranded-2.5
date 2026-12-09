@@ -232,3 +232,40 @@ Function MenuColumnDraw:Void(col.TMenuColumn,active:Int32=MENU_ACTION_NONE)
 		BmpfTxtCScaled(button\x+button\w/2,button\y+(button\h-Int(Float(bmpfFramesy(font))*scale))/2,button\label$,font,scale)
 	Next
 End Function
+
+
+;############################################ Credits box
+
+Const MENU_CREDITS_W:Int32=360				;Box at the bottom right with the logo of the makers, the credits and the version
+Const MENU_CREDITS_H:Int32=120
+Const MENU_CREDITS_LOGO_W:Int32=170
+Const MENU_CREDITS_LOGO_H:Int32=73
+
+Type TMenuCreditsBox
+	Field back:Int32							;Wood behind it (gfxBg(1))
+	Field logo:Int32							;sys\gfx\logo.webp
+End Type
+
+
+Function MenuCreditsBoxCreate.TMenuCreditsBox()
+	Local box.TMenuCreditsBox=New TMenuCreditsBox
+	box\back=gfxBg(1)
+	box\logo=LoadImageChecked("sys\gfx\logo.webp",0)
+	Return box
+End Function
+
+
+;### Draws the box; 1 when it was clicked
+Function MenuCreditsBoxDraw:Int32(box.TMenuCreditsBox)
+	Local x:Int32=uiWidth-MENU_MARGIN-MENU_CREDITS_W
+	Local y:Int32=uiHeight-MENU_MARGIN-MENU_CREDITS_H
+	Local over:Int32=(inMx>=x And inMx<x+MENU_CREDITS_W And inMy>=y And inMy<y+MENU_CREDITS_H)
+	UIDrawImageScaled(box\back,x,y,MENU_CREDITS_W,MENU_CREDITS_H)
+	UIDrawImageScaled(box\logo,x+12,y+(MENU_CREDITS_H-MENU_CREDITS_LOGO_H)/2,MENU_CREDITS_LOGO_W,MENU_CREDITS_LOGO_H)
+	Local font:Int32=0
+	If over Then font=1
+	Local textX:Int32=x+12+MENU_CREDITS_LOGO_W+(MENU_CREDITS_W-12-MENU_CREDITS_LOGO_W)/2
+	BmpfTxtCScaled(textX,y+30,sm$(46),font,1.5)
+	BmpfTxtC(textX,y+80,GAME_VERSION$,BMPF_TINY)
+	Return over And inMhit(1)
+End Function

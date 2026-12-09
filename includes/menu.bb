@@ -7,6 +7,7 @@
 ;### State of the main menu
 Type TMenuState
 	Field column.TMenuColumn					;Logo and plank buttons at the left (menu_column.bb)
+	Field credits.TMenuCreditsBox				;Credits and version at the bottom right
 End Type
 Global menuState.TMenuState
 
@@ -24,6 +25,7 @@ Function MenuStart:Void()
 		MenuColumnAdd(menuState\column,sm$(44),MENU_ACTION_OPTIONS)
 		MenuColumnAdd(menuState\column,sm$(47),MENU_ACTION_QUIT,1)
 	EndIf
+	If menuState\credits=Null Then menuState\credits=MenuCreditsBoxCreate()
 	;Section & Menu
 	mSection=SECTION_MENU
 	;Load Map
@@ -245,8 +247,8 @@ Function Menu:Void()
 				EndIf
 			EndIf
 			
-			;Version
-			BmpfTxtR(uiWidth-3,uiHeight-17,GAME_VERSION$,BMPF_TINY)
+			;Credits and version
+			If MenuCreditsBoxDraw(menuState\credits) Then MenuSet(MENU_CREDITS)
 			
 			
 			;Rightclick Explode Fun Stuff ;D
