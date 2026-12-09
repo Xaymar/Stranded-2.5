@@ -47,7 +47,7 @@ End Function
 Const MENU_COLUMN_MAX:Int32=8					;Buttons a column can have
 Const MENU_COLUMN_X:Int32=30					;Left edge of the logo and the planks
 Const MENU_LOGO_Y:Int32=60
-Const MENU_LOGO_W:Int32=460					;Width of the logo when there is room for it
+Const MENU_LOGO_W:Int32=400					;Width of the logo when there is room for it (no wider than the planks, pages open right of them)
 Const MENU_LOGO_MIN_H:Int32=60					;Smaller than this, the logo is left out
 Const MENU_PLANK_W:Int32=400
 Const MENU_PLANK_H:Int32=90					;Height of a plank when there is room for it
