@@ -158,7 +158,7 @@ End Function
 Function ScriptShowTake:Int32(internal:Int32)
 	If internal Then Return 0
 	If scriptShowFromServer Then Return 0
-	If setServer Then
+	If launch\server Then
 		;Dialogs, buttons and dialogues run on the server (and send what the game shows)
 		If ScriptShowServerCommand(pCom$) Then Return 0
 		;Map loads go to the game that started the server, whoever ran the script

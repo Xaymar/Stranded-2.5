@@ -1610,7 +1610,7 @@ Function GUIWinCommandLoop:Int32()
 		EndIf
 		
 		;Update
-		If setInbb=1 Then
+		If launch\inbb=1 Then
 			updated=1
 			If GUIIbutton(5,uiHeight-37,ICON_UPDATE,sm$(171),updated=1) Then
 				ConOpen()

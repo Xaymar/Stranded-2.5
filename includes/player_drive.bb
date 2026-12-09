@@ -86,7 +86,7 @@ End Function
 
 ;### Engine sound of a moving vehicle, louder with its speed (none on the server)
 Function DriveSound:Void(tUnit.TUnit,c.TVehicleControl)
-	If setServer Then Return
+	If launch\server Then Return
 	If tUnit\chan<>0 Then
 		If ChannelPlaying(tUnit\chan)=0 Then
 			tUnit\chan=PlaySoundset(dUnitSFX(tUnit\typ),SND_MOVE,tUnit\h)

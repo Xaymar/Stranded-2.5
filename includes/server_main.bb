@@ -281,7 +281,7 @@ End Function
 ;The server is headless (no window, no GPU, no sound). The runtime reads BLITZLLVM_HEADLESS when the program starts,
 ;so a SetEnv here would come too late: whoever starts the server sets it (the game does, server_process.bb). Without it
 ;the server would open a window or fail where there is no display, so it ends with a clear error instead.
-If setServer And GetEnv("BLITZLLVM_HEADLESS")<>"1" Then
+If launch\server And GetEnv("BLITZLLVM_HEADLESS")<>"1" Then
 	Local serverErrorOut:Int32=WriteFile("std:err")
 	WriteLine serverErrorOut,"The server has to run headless: start it with the environment variable BLITZLLVM_HEADLESS=1"
 	End 1

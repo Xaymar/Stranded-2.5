@@ -399,9 +399,9 @@ If unitCount=0 Then
 	If FileType("sys\units.inf")=1 Then
 		RuntimeError("Unit with ID 1 must be defined (used as player unit)!")
 	Else
-		ModCopyTemplate("units.template",setRootDir$+"mods\"+setModDir$+"\","sys\units.inf")
+		ModCopyTemplate("units.template",launch\rootDir$+"mods\"+launch\modDir$+"\","sys\units.inf")
 		LoadUnits()
 	EndIf
 EndIf
 ;The server draws nothing: no icons (it would also write blank ones to the cache, as headless drops pixel writes)
-If Not setServer Then IconsRenderMissing(ICON_KIND_UNIT)
+If Not launch\server Then IconsRenderMissing(ICON_KIND_UNIT)

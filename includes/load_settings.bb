@@ -128,7 +128,7 @@ Function SaveSettings:Void()
 	;Controls
 	Local stream:Int32=WriteFile(SettingsPath$("controls.cfg"))
 	If stream=0 Then RuntimeError("Unable to write "+SettingsPath$("controls.cfg"))
-	WriteLine(stream,"### "+setModDir$+" Control Settings (Warning: Editing this File may cause Errors)")
+	WriteLine(stream,"### "+launch\modDir$+" Control Settings (Warning: Editing this File may cause Errors)")
 	For i=0 To 20
 		WriteShort(stream,inKeys(i))
 	Next
@@ -140,7 +140,7 @@ Function SaveSettings:Void()
 	If gameRules\hasScriptKeys>0 Then
 		stream=WriteFile(SettingsPath$("scriptcontrols.cfg"))
 		If stream=0 Then RuntimeError("Unable to write "+SettingsPath$("scriptcontrols.cfg"))
-		WriteLine(stream,"### "+setModDir$+" Script Control Settings (Warning: Editing this File may cause Errors)")
+		WriteLine(stream,"### "+launch\modDir$+" Script Control Settings (Warning: Editing this File may cause Errors)")
 		For i=0 To 20
 			WriteShort(stream,gameScriptkey(i))
 		Next
@@ -149,7 +149,7 @@ Function SaveSettings:Void()
 	;Settings
 	stream=WriteFile(SettingsPath$("settings.cfg"))
 	If stream=0 Then RuntimeError("Unable to write "+SettingsPath$("settings.cfg"))
-	WriteLine(stream,"### "+setModDir$+" Settings (Warning: Editing this File may cause Errors)")
+	WriteLine(stream,"### "+launch\modDir$+" Settings (Warning: Editing this File may cause Errors)")
 	WriteLine(stream,setScrxC)
 	WriteLine(stream,setScryC)
 	WriteLine(stream,setScrbitC)

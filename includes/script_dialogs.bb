@@ -55,7 +55,7 @@ Function ScriptDialogOpen.ScriptDialog(kind:Int32,text$,font:Int32=0,cancel$="",
 	dialog\ownerID=pEnvID
 	dialog\ownerScript$=pEnvScript$
 	;Server: no screen, the dialog goes to the player (the answer comes back as a request)
-	If setServer Then
+	If launch\server Then
 		If ScriptShowDialog(dialog)=0 Then
 			Delete dialog
 			Return Null
@@ -175,7 +175,7 @@ End Function
 
 ;### The player answered: send the event and show the next dialog
 Function ScriptDialogAnswer:Void(dialog.ScriptDialog,result$)
-	If Not setServer Then Flushinput()
+	If Not launch\server Then Flushinput()
 
 	If dialog\serverHandle<>0 Then
 		;The event runs on the server
@@ -190,7 +190,7 @@ Function ScriptDialogAnswer:Void(dialog.ScriptDialog,result$)
 	ElseIf dialog\event$<>"" Then
 		ScriptDialogSendEvent(dialog,result$)
 	EndIf
-	If setServer Then ScriptShowDialogClose(dialog)
+	If launch\server Then ScriptShowDialogClose(dialog)
 
 	ScriptDialogFree(dialog)
 End Function
@@ -200,7 +200,7 @@ End Function
 Function ScriptDialogFree:Void(dialog.ScriptDialog)
 	If dialog\image<>0 Then UIFreeImage dialog\image
 	Delete dialog
-	If setServer Then Return
+	If launch\server Then Return
 
 	;Last one: back to the menu the game was in
 	If First ScriptDialog=Null Then

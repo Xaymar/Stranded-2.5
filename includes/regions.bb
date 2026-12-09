@@ -545,7 +545,7 @@ Function RegionsUpdate:Void()
 		For player=Each TPlayer
 			If Handle(player\unit)<>0 Then
 				;The server has no view: what it simulates around a player is shown, so that it collides
-				RegionsMark(EntityX(player\unit\h,True),EntityZ(player\unit\h,True),REGION_SIM_RANGE,1,setServer,setServer,setServer)
+				RegionsMark(EntityX(player\unit\h,True),EntityZ(player\unit\h,True),REGION_SIM_RANGE,1,launch\server,launch\server,launch\server)
 				centers=centers+1
 			EndIf
 		Next
@@ -554,7 +554,7 @@ Function RegionsUpdate:Void()
 	If centers=0 Then RegionsMark(camX#,camZ#,REGION_SIM_RANGE,1,0,0,0)
 
 	;Camera
-	If setServer=0 Then
+	If launch\server=0 Then
 		RegionsMark(camX#,camZ#,regionWorld\viewObjects#,0,1,0,0)
 		RegionsMark(camX#,camZ#,regionWorld\viewUnits#,0,0,1,0)
 		RegionsMark(camX#,camZ#,regionWorld\viewItems#,0,0,0,1)

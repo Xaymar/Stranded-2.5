@@ -74,4 +74,4 @@ Function WorldGenMain:Void(seed:Int32,cells:Int32,preset:Int32,cacheFolder$)
 	End
 End Function
 
-If setWorldGen Then WorldGenMain(setWorldGenSeed,setWorldGenSize,setWorldGenPreset,userFolders\cache$)
+If launch\worldGen Then WorldGenMain(launch\worldGenSeed,launch\worldGenSize,launch\worldGenPreset,userFolders\cache$)

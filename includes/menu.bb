@@ -265,7 +265,7 @@ Function Menu:Void()
 			
 			;Quit
 			If GUIButton(5,(uiHeight)-50,sm$(47),1,ICON_X) Or inEscape Then
-				If GUIMsgdecide( Ss$(sm$(48),setModDir$) ,BMPF_RED,sm$(2),sm$(1)) Then
+				If GUIMsgdecide( Ss$(sm$(48),launch\modDir$) ,BMPF_RED,sm$(2),sm$(1)) Then
 					mPerformquit=1
 				EndIf
 			EndIf

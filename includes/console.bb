@@ -416,7 +416,7 @@ Function ConModinfo:Void()
 	Local tBui.TBui, tCom.TCom
 	ConAdd()
 	ConAdd("*** Mod Info ***",0)
-	ConAdd("Name/Dir: "+setModDir$,1)
+	ConAdd("Name/Dir: "+launch\modDir$,1)
 	ConAdd("---------------",0)	
 	ConAdd("Objects: "+objectCount,1)
 	ConAdd("Units: "+unitCount,1)

@@ -56,19 +56,15 @@ Global blackframe:Int32							;Blackframe (countdown)
 Global gameRules.TGameRules=GameRulesDefaults()	;Rules of the mod (load_game.bb): defaults until LoadGame reads sys\game*.inf
 
 
+;############################################ LAUNCH OPTIONS
+
+Global launch.TLaunchOptions=LaunchOptionsDefaults()	;Command line of this run (load_commandline.bb)
+
+
 ;############################################ SETTING VARS (set_)
 
 Global setDebug:Int32							;Debug Mode
-Global setServer:Int32=0						;-server: run as the server of a session (server_main.bb)
 Global unitsFollowServer:Int32=0				;This frame units follow the server (server_mirror.bb): their AI doesn't run in the game
-Global setServerListenPort:Int32=0					;-port: UDP port of the server, 0 lets the system pick one
-Global setJoinAddress$=""						;-join address:port token: join the server of another game (server_process.bb)
-Global setJoinPort:Int32
-Global setJoinToken$
-Global setWorldGen:Int32=0						;-worldgen: generate a world headless and end (worldgen_main.bb)
-Global setWorldGenSeed:Int32=0					;Its seed, 0 picks one
-Global setWorldGenSize:Int32=256				;Its size in terrain cells
-Global setWorldGenPreset:Int32=0				;Its preset (WORLDGEN_PRESET_*)
 Global setDebugMenu:Int32
 Global setDebugWireframe:Int32=0				;Wireframe Mode
 Global setDebugTestmap:Int32=0					;Test Map Mode?
@@ -93,7 +89,6 @@ Global setDrawinterface:Int32=1					;Debug Drawinterface
 Global setScrx:Int32,setScrxC:Int32					;Screen X resolution
 Global setScry:Int32,setScryC:Int32					;Screen Y resolution
 Global setScrbit:Int32,setScrbitC:Int32				;Screen Color Depth Bit
-Global setScrwin:Int32							;Screen Windowed
 Global setReboot:Int32							;Reboot?
 
 Global setMsens#							;Mouse Sensibility
@@ -121,10 +116,6 @@ Global setMusicvolume#						;Music Volume
 Global setFxvolume#						;Sound FX Volume
 Global setName$							;Playername
 
-Global setCmd$								;Commandline
-Global setRootDir$							;Stranded II Dir
-Global setModDir$							;Mod Dir
-Global setInbb:Int32								;In Blitzbasic / Devmode
 
 Global setBuildplaceid:Int32						;ID of Building Site Object
 Global setBuildplacewaterid:Int32				;ID of Building Site Object (Water)

@@ -215,7 +215,7 @@ Function ResolveStartDisplay:Void()
 	windowMode=windowModeChoice
 	If Not IsWindowMode(windowMode) Then windowMode=WINDOW_MODE_FULLSCREEN
 	;-win on the command line
-	If setScrwin>1 Then windowMode=WINDOW_MODE_WINDOW
+	If launch\windowed Then windowMode=WINDOW_MODE_WINDOW
 	If windowMode<>WINDOW_MODE_FULLSCREEN And Windowed3D()=0 Then
 		ConAdd("ERROR: Unable to run Stranded II in windowed mode",BMPF_RED)
 		windowMode=WINDOW_MODE_FULLSCREEN
@@ -276,7 +276,7 @@ End Function
 ;(-server) has no limit: it never shows a frame, but its loading screens still Flip, and with a limit each of those
 ;waited a frame (loading the mod took seconds longer, and its clock lagged behind).
 Function ApplyFrameRateLimit:Void()
-	If setServer Then
+	If launch\server Then
 		SetGraphicsRefreshRate 0.0
 	Else
 		SetGraphicsRefreshRate Float(ValidFrameRateLimit(frameRateLimit))

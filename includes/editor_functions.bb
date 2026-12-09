@@ -100,7 +100,7 @@ Function EditorIniSc:Void()
 		Delete tSc
 	Next
 	Local in$,matchpos:Int32,match$
-	Local stream:Int32=ReadFile(setRootDir$+"core\scriptcommands.inf")
+	Local stream:Int32=ReadFile(launch\rootDir$+"core\scriptcommands.inf")
 	If stream<>0 Then
 		While Not Eof(stream)
 			in$=ReadLine(stream)

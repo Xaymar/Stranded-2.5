@@ -2282,13 +2282,13 @@ Function Interface:Void()
 					
 					;Load
 					If GUIIbutton(236+37+37,542,ICON_LOAD,se$(177)) Then
-						If GUIWinFile(se$(177),setRootDir$,"",0,0) Then
+						If GUIWinFile(se$(177),launch\rootDir$,"",0,0) Then
 							GUITbLoadfile(inWinPath$+inWinFile$)
 						EndIf
 					EndIf
 					;Export
 					If GUIIbutton(236+37+37+37,542,ICON_SAVE,se$(178)) Then
-						If GUIWinFile(se$(178),setRootDir$,"",0,1) Then
+						If GUIWinFile(se$(178),launch\rootDir$,"",0,1) Then
 							GUITbSavefile(inWinPath$+inWinFile$)
 						EndIf
 					EndIf

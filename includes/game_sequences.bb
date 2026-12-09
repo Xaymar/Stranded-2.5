@@ -97,7 +97,7 @@ Function SeqStart:Void()
 	;Fades of the last sequence are timed by its start, so they would be wrong (black) for the new one
 	PKillseqfade()
 	;Start
-	If mSection=SECTION_GAME_SP And setServer=0 Then mMenu=MENU_IF_MOVIE
+	If mSection=SECTION_GAME_SP And launch\server=0 Then mMenu=MENU_IF_MOVIE
 	seqStart=SimClockRunMs()
 	;Server: the player the events and scripts of the sequence mean
 	seqPlayer=Null

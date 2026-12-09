@@ -224,7 +224,7 @@ EndIf
 ;############################################ SERVER
 
 ;-server: the mod is loaded, the server runs its world from here on and never comes back (server_main.bb)
-If setServer Then ServerMain(setModDir$,setServerListenPort,userFolders\cache$)
+If launch\server Then ServerMain(launch\modDir$,launch\serverListenPort,userFolders\cache$)
 
 
 ;############################################ START
@@ -245,10 +245,10 @@ MenuStart()
 
 ;Game folder the server process starts in with -inbb (server_process.bb)
 Global serverRootDir$=""
-If setInbb Then serverRootDir$=setRootDir$
+If launch\inbb Then serverRootDir$=launch\rootDir$
 
 ;-join: the server of another game, instead of a game of our own
-If setJoinAddress$<>"" Then ServerJoin(serverProcess,setJoinAddress$,setJoinPort,setJoinToken$,setName$)
+If launch\joinAddress$<>"" Then ServerJoin(serverProcess,launch\joinAddress$,launch\joinPort,launch\joinToken$,setName$)
 
 While Not mPerformquit
 	
@@ -282,7 +282,7 @@ While Not mPerformquit
 
 	;Everywhere
 	SimSoundsPlay(cam)
-	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,sessionWorldFile$,sessionWorldSerial,setModDir$,setDebug,serverRootDir$,setName$)
+	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,sessionWorldFile$,sessionWorldSerial,launch\modDir$,setDebug,serverRootDir$,setName$)
 	gframe=gframe+1
 	Console()
 	UIFlip
