@@ -31,6 +31,9 @@ Include "<process.bb>"
 Const SERVER_START_TIMEOUT_MS:Int32=10000		;From start to "ready"
 Const SERVER_STOP_TIMEOUT_MS:Int32=3000		;From quit to KillProcess, and from there to KillProcess with force
 
+Const SERVER_TOKEN_LENGTH:Int32=6				;Join code: short enough to read out, 32^6 (about a billion) codes
+Const SERVER_TOKEN_CHARS$="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"	;No look-alikes (0/O, 1/I/L)
+
 Const SERVER_STATE_STOPPED:Int32=0
 Const SERVER_STATE_STARTING:Int32=1			;Started, waiting for "ready"
 Const SERVER_STATE_RUNNING:Int32=2			;Ready for players
@@ -57,6 +60,7 @@ Type TServerProcess
 	Field rep.TRepClient				;The server's world as it came over the connection, Null while not connected
 	Field repReportUs:UInt64			;Microseconds() of the next comparison in the console (-debug)
 	Field commands.TPlayerNetOutput		;Commands of the local player to send, Null while not connected
+	Field open:Int32							;Others may join the server of this game (settings\hostOpen when it started)
 	Field remote:Int32						;The game joined the server of another game: no process of its own
 	Field remoteAddress$				;Where that server is
 	Field joinedWorld:Int32					;Remote: serial number of the server's world the game loaded, -1 for none
@@ -76,12 +80,12 @@ Function ServerExecutable$()
 	Return exe$
 End Function
 
-;A new random session token: 128 bits as 32 hexadecimal digits
+;A new random session token, the join code that others type: SERVER_TOKEN_LENGTH characters of SERVER_TOKEN_CHARS
 Function ServerNewToken$(sp.TServerProcess)
 	If sp\random=0 Then sp\random=CreateRandom()
 	Local token$="",i:Int32
-	For i=1 To 4
-		token$=token$+Hex(SampleRandom(sp\random,-2147483648i32,2147483647))
+	For i=1 To SERVER_TOKEN_LENGTH
+		token$=token$+Mid(SERVER_TOKEN_CHARS$,SampleRandom(sp\random,1,Len(SERVER_TOKEN_CHARS$)),1)
 	Next
 	Return token$
 End Function
@@ -96,6 +100,8 @@ Function ServerProcessStart:Int32(sp.TServerProcess,modDir$,debug:Int32,rootDir$
 		Return False
 	EndIf
 	Local command$=QuoteArgument(exe$)+" -server -mod "+QuoteArgument(modDir$)
+	;Open: on the port LAN discovery asks
+	If sp\open Then command$=command$+" -port "+NET_DEFAULT_PORT
 	If debug Then command$=command$+" -debug"
 	sp\debug=debug
 	;The game folder is the current folder, which the game left for the mod folder: start the server there
@@ -122,6 +128,7 @@ Function ServerProcessStart:Int32(sp.TServerProcess,modDir$,debug:Int32,rootDir$
 	sp\errorOut=ReadProcessStream(sp\process,"std:err")
 	sp\token$=ServerNewToken(sp)
 	WriteLine sp\controlIn,SERVER_MSG_TOKEN$+" "+sp\token$
+	If sp\open Then WriteLine sp\controlIn,SERVER_MSG_OPEN$+" 1 "+sp\playerName$
 	sp\state=SERVER_STATE_STARTING
 	sp\port=0
 	sp\worldSentSerial=-1
@@ -169,7 +176,7 @@ Function ServerProcessReadAll:Void(sp.TServerProcess)
 					sp\port=Int(ServerMsgText(line$))
 					sp\state=SERVER_STATE_RUNNING
 					If sp\debug Then ConAdd("SERVER: Ready on UDP port "+sp\port,BMPF_GREEN)
-					ConAdd("SERVER: Others join this game with -join <your address>:"+sp\port+" "+sp\token$,BMPF_GREEN)
+					If sp\open Then ConAdd("SERVER: Others join this game at <your address>:"+sp\port+" with the code "+sp\token$,BMPF_GREEN)
 					ServerConnect(sp)
 				EndIf
 			Case SERVER_MSG_PONG$
@@ -341,8 +348,9 @@ End Function
 ;worldFile$ and worldSerial are the world of the session (session\worldFile$, session\worldSerial): the server loads it
 ;again whenever worldSerial changes. rootDir$ is the game folder when it is the current folder (see ParseCommandline), "" otherwise. playerName$ is what the game
 ;connects to it with.
-Function ServerSessionUpdate:Void(sp.TServerProcess,wanted:Int32,worldFile$,worldSerial:Int32,modDir$,debug:Int32,rootDir$="",playerName$="")
+Function ServerSessionUpdate:Void(sp.TServerProcess,wanted:Int32,worldFile$,worldSerial:Int32,modDir$,debug:Int32,rootDir$="",playerName$="",open:Int32=False)
 	sp\playerName$=playerName$
+	If sp\state=SERVER_STATE_STOPPED Then sp\open=open		;Takes effect for the next session
 	If sp\remote Then
 		ServerJoinUpdate(sp,wanted)
 		Return
