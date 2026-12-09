@@ -73,7 +73,8 @@ Type SeaSurface
 	Field reflectionTexture					;The cube map of the reflection (0 for none)
 	Field waterFX, waterAlpha#				;EntityFX and alpha of the water (SeaSurfaceWaterFX/Alpha)
 	Field look								;Look the blocks have now: 0 none yet, 1 water, 2 reflection, 3 color
-	Field colorTarget, colorCamera			;Color of the water from above (render target) and the camera that draws it
+	Field colorRaw, colorCamera				;Color of the water from above (render target) and the camera that draws it
+	Field colorTarget, blurCamera, blurMesh	;The same blurred 3 x 3 (what the water shows), its camera and the 9 quads that blur
 	Field colorRamp, colorSampler			;Color by height (deep to light), and the sampler with a border of the middle color
 
 	;Scratch for one block: the vertices relative to the block, and their normals
@@ -209,11 +210,12 @@ Function SeaSurfaceLook(s.SeaSurface,look)
 	;The water: the color target, lit per pixel, so the sun follows the wave normals between the vertices (no vertex
 	;colors). The reflection: vertex alpha (Fresnel), always blended, lit per vertex as before (per pixel the cube map
 	;draws dark lines along the crests, BlitzLLVM #1078). The color: the ramp by height, full bright.
-	Local texture=s\colorTarget, fx=s\waterFX-(s\waterFX And 2), alpha#=s\waterAlpha#, y#=SEA_LEVEL#, lighting=1
+	;The water and the color are two-sided: where a crest folds over, its triangles turn around.
+	Local texture=s\colorTarget, fx=(s\waterFX-(s\waterFX And 2)) Or 16, alpha#=s\waterAlpha#, y#=SEA_LEVEL#, lighting=1
 	If look=2 Then
 		texture=s\reflectionTexture : fx=2+32 : alpha#=1. : y#=SEA_LEVEL#+SEA_SURFACE_REFLECTION_LIFT# : lighting=0
 	ElseIf look=3 Then
-		texture=s\colorRamp : fx=1 : alpha#=1. : lighting=0
+		texture=s\colorRamp : fx=1+16 : alpha#=1. : lighting=0
 	EndIf
 	PositionEntity s\pivot,0,y#,0,True
 	Local k, mesh
@@ -233,6 +235,7 @@ End Function
 Function SeaSurfaceColorCreate(s.SeaSurface)
 	If s\colorCamera<>0 Then Return
 	Local size=SEA_SURFACE_COLOR_SIZE, i, t#, r, g, b
+	s\colorRaw=CreateTexture(size,size,1+16+32+256+4096)
 	s\colorTarget=CreateTexture(size,size,1+256+4096)
 	;Outside of the target the water gets the middle color
 	s\colorSampler=CreateSampler()
@@ -254,8 +257,46 @@ Function SeaSurfaceColorCreate(s.SeaSurface)
 	CameraFogMode s\colorCamera,0
 	CameraDither s\colorCamera,0
 	CameraAntiAlias s\colorCamera,0
-	SetCameraBuffer s\colorCamera,TextureBuffer(s\colorTarget)
+	SetCameraBuffer s\colorCamera,TextureBuffer(s\colorRaw)
 	CameraViewport s\colorCamera,0,0,size,size
+
+	;Blur: 9 quads over the whole view of an orthographic camera far below the world, each with the raw target moved
+	;by one pixel and weighted 1 2 1 / 2 4 2 / 1 2 1 (sixteenths), added up
+	s\blurCamera=CreateCamera()
+	HideEntity s\blurCamera
+	PositionEntity s\blurCamera,0,-30000.,0
+	CameraProjMode s\blurCamera,2
+	CameraRange s\blurCamera,0.5,2.
+	CameraZoom s\blurCamera,0.5					;Half the view is near / zoom = 1 unit wide
+	CameraClsColor s\blurCamera,0,0,0
+	CameraFogMode s\blurCamera,0
+	CameraDither s\blurCamera,0
+	CameraAntiAlias s\blurCamera,0
+	SetCameraBuffer s\blurCamera,TextureBuffer(s\colorTarget)
+	CameraViewport s\blurCamera,0,0,size,size
+	s\blurMesh=CreateMesh()
+	Local surface=CreateSurface(s\blurMesh), dx, dz, v, weight, pixel#=1./Float(size)
+	For dz=-1 To 1
+		For dx=-1 To 1
+			weight=16*(2-Abs(dx))*(2-Abs(dz))
+			v=CountVertices(surface)
+			AddVertex surface,-1,1,0,Float(dx)*pixel#,Float(dz)*pixel#
+			AddVertex surface,1,1,0,1.+(Float(dx)*pixel#),Float(dz)*pixel#
+			AddVertex surface,1,-1,0,1.+(Float(dx)*pixel#),1.+(Float(dz)*pixel#)
+			AddVertex surface,-1,-1,0,Float(dx)*pixel#,1.+(Float(dz)*pixel#)
+			For i=0 To 3
+				VertexColor surface,v+i,weight,weight,weight
+			Next
+			AddTriangle surface,v,v+1,v+2
+			AddTriangle surface,v,v+2,v+3
+		Next
+	Next
+	EntityTexture s\blurMesh,s\colorRaw
+	EntityFX s\blurMesh,1+2+16
+	EntityBlend s\blurMesh,3
+	EntityOrder s\blurMesh,1
+	PositionEntity s\blurMesh,0,-30000.,1.
+	HideEntity s\blurMesh
 
 	;Ramp from deep to light along U (read with the second texture coordinates)
 	s\colorRamp=CreateTexture(256,1,1+16+32)
@@ -284,6 +325,9 @@ Function SeaSurfaceColorRender(s.SeaSurface,root,camX#,camZ#)
 	EntityParent s\pivot,0
 	HideEntity root
 	RenderCamera s\colorCamera
+	ShowEntity s\blurMesh
+	RenderCamera s\blurCamera
+	HideEntity s\blurMesh
 	ShowEntity root
 	EntityParent s\pivot,root
 	;The water's first texture coordinates are x and -z: the target spans x - area / 2 (U 0) to + area / 2, and z +
