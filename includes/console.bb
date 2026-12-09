@@ -438,6 +438,10 @@ Function ConEnter()
 			ConWeatherPart(Trim(Mid(line$,Len(command$)+1)))
 			inConin$=""
 			Return
+		Case "seawave"
+			ConSeaWave(Trim(Mid(line$,Len(command$)+1)))
+			inConin$=""
+			Return
 		Case "time"
 			ConTime(Trim(Mid(line$,Len(command$)+1)))
 			inConin$=""
@@ -607,6 +611,45 @@ Function ConWeatherPart(args$)
 		Return
 	EndIf
 	ConWeatherShow()
+End Function
+
+
+;### Tune a layer of the sea waves (sea_waves.bb) while the game runs. Only this game's own sea changes (not the server's
+;or other players'), until the next start.
+;seawave                              list the layers
+;seawave <layer> <field> <value>      on (0/1), period (ms), calm, storm (height), directions, turn (degrees),
+;                                     spreadcalm, spreadstorm (power of the cosine), keep (directions closest to the wind)
+Function ConSeaWave(args$)
+	If seaWaves=Null Then ConAdd("ERROR: No sea",BMPF_RED):Return
+	Local name$=ConWord(args$,0), what$=Lower(ConWord(args$,1)), value$=ConWord(args$,2)
+	Local l.SeaWaveLayer
+	If name$<>"" Then
+		l=SeaWaveLayerFind(name$)
+		If l=Null Or value$="" Then
+			ConAdd("ERROR: seawave <layer> <field> <value>, e.g. seawave chop on 1",BMPF_RED)
+			ConAdd("fields: on period calm storm directions turn spreadcalm spreadstorm keep")
+			name$=""
+		Else
+			Select what$
+				Case "on" l\on=Int(value$)<>0
+				Case "period" l\periodMs=Int(value$) : If l\periodMs<100 Then l\periodMs=100
+				Case "calm" l\calm#=Float(value$)
+				Case "storm" l\storm#=Float(value$)
+				Case "directions" l\directions=Int(value$) : If l\directions<1 Then l\directions=1
+				Case "turn" l\turn#=Float(value$)
+				Case "spreadcalm" l\spreadCalm#=Float(value$)
+				Case "spreadstorm" l\spreadStorm#=Float(value$)
+				Case "keep" l\keep=Int(value$)
+				Default
+					ConAdd("ERROR: unknown field "+what$,BMPF_RED)
+			End Select
+			SeaWavesBuild(seaWaves)
+		EndIf
+	EndIf
+	For l=Each SeaWaveLayer
+		ConAdd(l\name$+": on "+l\on+", period "+l\periodMs+", calm "+l\calm#+", storm "+l\storm#+", directions "+l\directions+", turn "+l\turn#+", spread "+l\spreadCalm#+"/"+l\spreadStorm#+", keep "+l\keep)
+	Next
+	ConAdd(seaWaves\activeCount+" active waves")
 End Function
 
 
