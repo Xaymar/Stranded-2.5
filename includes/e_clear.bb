@@ -209,8 +209,8 @@ Function EClear:Void()
 	
 	;Stuff
 	worldTime\updatePending=0
-	mapBriefing$=""
-	mapBriefingKey$=""
+	currentMap\briefing=""
+	currentMap\briefingKey=""
 	
 	;Player
 	localPlayer\unitID=0
@@ -343,14 +343,14 @@ Function EClear:Void()
 	Next
 	
 	;Map Image
-	If mapMapImage<>0 Then
-		UIFreeImage mapMapImage
-		mapMapImage=0
+	If currentMap\overviewImage<>0 Then
+		UIFreeImage currentMap\overviewImage
+		currentMap\overviewImage=0
 	EndIf
 	
 	;Map Ratios
-	mapRainRatio=gameRules\rainRatio
-	mapSnowRatio=gameRules\snowRatio
+	currentMap\rainRatio=gameRules\rainRatio
+	currentMap\snowRatio=gameRules\snowRatio
 	
 	;Timers
 	For tTimer.TTimer=Each TTimer

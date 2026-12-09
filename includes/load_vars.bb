@@ -678,29 +678,31 @@ End Type
 Global worldTime.TWorldTime=New TWorldTime
 
 
-Global mapName$							;Map Name (Name of loaded Map)
-Global mapPath$							;Map Path (Full Name + Path of loaded Map)
 Global sessionWorldFile$					;File the server of the session loads its world from (map, save, or the saved random map)
 Global sessionWorldSerial:Int32					;Counts the worlds the game loaded: the server loads sessionWorldFile$ again when it changes
-Global mapSkybox$				;Map Skybox
-Global mapMultiplayer:Int32						;Map Multiplayer
-Global mapClimate:Int32							;Map Climate
-Global mapSeed:Int32								;Seed the map was generated from (worldgen.bb), 0 if it was not
-Global mapWorld.TWorldBuild				;The generated world of the map (map_world.bb), Null if it was not generated
-Global mapMusic$				;Map Music
-Global mapBriefing$						;Map Briefing (Map Script)
-Global mapBriefingKey$					;Map Briefing Keys (Script Preparsing)
-Global mapPassword$						;Map Editing Password
-Global mapMode$							;Map Mode
 Global mapImage:Int32							;Map Image
-Dim mapFog:Int32(3)								;Map Fog (R,G,B,Mode)
 
-Global mapID$								;Map Identification String
-
-Global mapRainRatio:Int32						;Map Rainratio
-Global mapSnowRatio:Int32						;Map Snowratio
-
-Global mapMapImage:Int32							;Map Map Image
+;The loaded map: what its file says about the world (LoadMap in e_load_map.bb, written by SaveMap in e_save_map.bb).
+Type TMap
+	Field name$								;File name of the map
+	Field path$								;Full path of the map file
+	Field id$								;Identifies the map file (size, date and time): saves know which map they belong to
+	Field mode$								;"map" or "sav"
+	Field password$							;Editing password
+	Field skybox$							;Skybox
+	Field multiplayer:Int32					;Multiplayer map
+	Field climate:Int32						;Climate (weather.bb picks the weather of it)
+	Field seed:Int32						;Seed the map was generated from (worldgen.bb), 0 if it was not
+	Field world.TWorldBuild					;The generated world of the map (map_world.bb), Null if it was not generated
+	Field music$							;Ambient music file
+	Field briefing$							;Briefing (map script)
+	Field briefingKey$						;Briefing keys (script preparsing)
+	Field fog:Int32[3]						;Fog R, G, B and mode
+	Field rainRatio:Int32					;Rain ratio
+	Field snowRatio:Int32					;Snow ratio
+	Field overviewImage:Int32				;Image of the map overview (map item), 0 until it is drawn
+End Type
+Global currentMap.TMap=New TMap
 
 Global sgDate$								;Savegame Date
 Global sgTime$								;Savegame Time

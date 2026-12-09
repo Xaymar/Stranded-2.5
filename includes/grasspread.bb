@@ -39,7 +39,7 @@ Function GrassMap:Void()
 	;Generate Colormap Array (grass_rgb) out of the Terrain Color Texture (ter_tex_color)
 	grassMapsize=TextureHeight(terTexColor)
 	Dim grassRGB(grassMapsize,grassMapsize,3)
-	If mapWorld<>Null Then
+	If currentMap\world<>Null Then
 		;A generated world knows its colours and grass from its biomes (map_world.bb)
 		MapWorldGrass()
 	Else
@@ -71,7 +71,7 @@ End Function
 Function GrassHeightmap:Void()
 	Local x:Int32, y:Int32, h:Float32
 	;A generated world has grass where its biomes have it
-	If mapWorld<>Null Then
+	If currentMap\world<>Null Then
 		MapWorldGrass()
 		Return
 	EndIf

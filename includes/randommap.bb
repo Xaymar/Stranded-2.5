@@ -338,7 +338,7 @@ Function Randommapcreate:Void()
 	EEnvironment()
 	
 	;Map Script
-	mapBriefing$=randomScript$
+	currentMap\briefing=randomScript$
 	Preparse()
 	
 	;Scripts preload

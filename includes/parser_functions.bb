@@ -90,14 +90,14 @@ Function SetParsecache:Int32(class:Int32,id:Int32,event$="",info$="")
 	;Global Script
 	If class=0 Then
 		If id=0 Then
-			If Instr(mapBriefingKey$,Char(166)+event$) Then
+			If Instr(currentMap\briefingKey,Char(166)+event$) Then
 				;Add Parse Task
 				tPt.TPt=New TPt
 				tPt\class=0
 				tPt\id=0
 				tPt\event$=event$
 				tPt\info$=info$
-				tPt\script$=mapBriefing$
+				tPt\script$=currentMap\briefing
 			EndIf
 		EndIf
 	EndIf
@@ -119,14 +119,14 @@ Function ParseGlobalevent:Void(event$,info$="")
 		tPt\script$=gameRules\script$
 	EndIf
 	;Global Script
-	If Instr(mapBriefingKey$,Char(166)+event$) Then
+	If Instr(currentMap\briefingKey,Char(166)+event$) Then
 		;Add Parse Task
 		tPt.TPt=New TPt
 		tPt\class=0
 		tPt\id=0
 		tPt\event$=event$
 		tPt\info$=info$
-		tPt\script$=mapBriefing$
+		tPt\script$=currentMap\briefing
 	EndIf
 	;Scripts
 	For tx.TX=Each TX

@@ -336,9 +336,9 @@ Function ConListscripts:Void()
 	Local txt:String, x:Int32, tScr.TX
 	ConAdd()
 	ConAdd("*** Scripts List ***",0)
-	If mapBriefing$<>"" Then
+	If currentMap\briefing<>"" Then
 		ConAdd("Script @ 0,0 (Map Script)")
-		txt$=mapBriefing$
+		txt$=currentMap\briefing
 		Repeat
 			x=Instr(txt$,Char(166))
 			If x<>0 Then

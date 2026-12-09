@@ -10,8 +10,8 @@ Function LoadMap:Int32(path$,pw$)
 	Local in:String, x:Int32, y:Int32, r:Int32, g:Int32, b:Int32, rgb:Int32, i:Int32, h:Int32, c:Int32, id:Int32
 	Local typ:Int32, xp:Float32, zp:Float32, yaw:Float32, yp:Float32, pitch:Float32, parentClass:Int32, parentID:Int32
 	Local tx.TX, tXc.TXc, cx.TX, tAt.TAt, atfile:String, atsize:Int32, atstream:Int32, byte:Int32, citem:Int32, m:Int32
-	mapID$="0"
-	If FileType(path$)=1 Then mapID$=FileSize(path$)
+	currentMap\id="0"
+	If FileType(path$)=1 Then currentMap\id=FileSize(path$)
 	Local stream:Int32=ReadFile(path$)
 	If stream=0 Then ConAdd("Unable to load Map "+path$,BMPF_RED):Return 0
 	EClear()
@@ -24,10 +24,10 @@ Function LoadMap:Int32(path$,pw$)
 	in$=ReadLine(stream)
 	If Left(in$,15)<>"### Stranded II" Then RuntimeError("Invalid Map! (Invalid Header)")
 	ReadLine(stream)							;Version
-	mapID$=mapID$+ReadLine(stream)			;Date
-	mapID$=mapID$+ReadLine(stream)			;Time
+	currentMap\id=currentMap\id+ReadLine(stream)			;Date
+	currentMap\id=currentMap\id+ReadLine(stream)			;Time
 	Local f$=ReadLine(stream)					;Format
-	mapMode$=ReadLine(stream)					;Mode
+	currentMap\mode=ReadLine(stream)					;Mode
 	
 	;Type Format
 	Local tfobject:Int32=0
@@ -85,7 +85,7 @@ Function LoadMap:Int32(path$,pw$)
 			tmpLoading=0
 			Return 0
 		EndIf
-		mapPassword$=pw$
+		currentMap\password=pw$
 	EndIf
 	
 	;Debug
@@ -94,21 +94,21 @@ Function LoadMap:Int32(path$,pw$)
 	EndIf
 	
 	;Map Vars
-	mapName$=Getfilename$(path$)						;Map Name
-	mapPath$=path$										;Map Path
+	currentMap\name=Getfilename$(path$)						;Map Name
+	currentMap\path=path$										;Map Path
 	worldTime\day=ReadInt(stream)								;Map Time Day
 	worldTime\hour=ReadByte(stream)							;Map Time Hour
 	worldTime\minute=ReadByte(stream)							;Map Time Minute
 	worldTime\frozen=ReadByte(stream)						;Map Time frozen?
-	mapSkybox$=ReadString(stream)						;Map Skybox
-	mapMultiplayer=ReadByte(stream)					;Map Multiplayer
-	mapClimate=ReadByte(stream)						;Map Climate
-	mapMusic$=ReadString(stream)						;Map Music
-	mapBriefing$=ReadString(stream)					;Map Briefing (Global Map Script)
-	mapFog(0)=ReadByte(stream)							;Map Fog R
-	mapFog(1)=ReadByte(stream)							;Map Fog G
-	mapFog(2)=ReadByte(stream)							;Map Fog B
-	mapFog(3)=ReadByte(stream)							;Map Fog Mode
+	currentMap\skybox=ReadString(stream)						;Map Skybox
+	currentMap\multiplayer=ReadByte(stream)					;Map Multiplayer
+	currentMap\climate=ReadByte(stream)						;Map Climate
+	currentMap\music=ReadString(stream)						;Map Music
+	currentMap\briefing=ReadString(stream)					;Map Briefing (Global Map Script)
+	currentMap\fog[0]=ReadByte(stream)							;Map Fog R
+	currentMap\fog[1]=ReadByte(stream)							;Map Fog G
+	currentMap\fog[2]=ReadByte(stream)							;Map Fog B
+	currentMap\fog[3]=ReadByte(stream)							;Map Fog Mode
 	worldTime\lastDay=worldTime\day									;Map Time Update last Day
 	worldTime\lastHour=worldTime\hour									;Map Time Update last Hour
 	worldTime\lastMinute=worldTime\minute								;Map Time Update last Minute
@@ -122,8 +122,8 @@ Function LoadMap:Int32(path$,pw$)
 	
 	;Debug
 	If setDebugLoad=1 Then
-		GUIMsg("Map Skybox: "+mapSkybox$)
-		GUIMsg("Map Briefing: "+mapBriefing$)
+		GUIMsg("Map Skybox: "+currentMap\skybox)
+		GUIMsg("Map Briefing: "+currentMap\briefing)
 		GUIMsg("Map Vars Loaded (day "+worldTime\day+", time "+worldTime\hour+":"+worldTime\minute+")")
 	EndIf
 	
@@ -211,7 +211,7 @@ Function LoadMap:Int32(path$,pw$)
 
 	
 	;on:preload
-	mapBriefingKey$=PreparseString$(mapBriefing$)
+	currentMap\briefingKey=PreparseString$(currentMap\briefing)
 	ParseGlobalevent("preload")
 	ParseSelEvent("preload")
 	
@@ -392,7 +392,7 @@ Function LoadMap:Int32(path$,pw$)
 	
 	;Set Definition Vars with default Values on Start (not in editor!)
 	If mSection<>SECTION_EDITOR Then
-		If mapMode$="map" Then
+		If currentMap\mode="map" Then
 			DefvarIni()
 		EndIf
 	EndIf
@@ -440,7 +440,7 @@ Function LoadMap:Int32(path$,pw$)
 	Next
 	
 	;Load Cam Angels (sav)
-	If mapMode$="sav" Then
+	If currentMap\mode="sav" Then
 		Local campitch#=ReadFloat(stream)
 		Local camyaw#=ReadFloat(stream)
 		RotateEntity cam,campitch#,camyaw#,0
@@ -464,7 +464,7 @@ Function LoadMap:Int32(path$,pw$)
 	Else
 	
 		;Attachments
-		If mapMode$="map" Then
+		If currentMap\mode="map" Then
 			For tAt.TAt=Each TAt
 				Delete tAt
 			Next
@@ -495,8 +495,8 @@ Function LoadMap:Int32(path$,pw$)
 	EndIf
 
 	;Music
-	If mapMusic$<>"" Then
-		ambFile=LoadSound("sfx\"+mapMusic$)
+	If currentMap\music<>"" Then
+		ambFile=LoadSound("sfx\"+currentMap\music)
 		;If amb_file<>0 Then LoopSound amb_file
 	EndIf
 	
@@ -508,7 +508,7 @@ Function LoadMap:Int32(path$,pw$)
 	BmpfLoadscreen(s$(32),100)
 	ConAdd("")
 	If mSection=SECTION_GAME_SP Then
-		If mapMode$="map" Then
+		If currentMap\mode="map" Then
 			localPlayer\unitID=1
 			GamePlayerspawn(1)
 			GameSetplayer(1)
@@ -568,7 +568,7 @@ Function LoadMap:Int32(path$,pw$)
 
 	;Parse Scripts
 	tmpLoading=0
-	If mapMode$="map" Then
+	If currentMap\mode="map" Then
 		;on:start
 		ParseGlobalevent("start")
 		ParseSelEvent("start")
@@ -635,7 +635,7 @@ Function LoadMapHeader:Int32(path$,image:Int32=1)
 	sgDate$=ReadLine(stream)					;Date
 	sgTime$=ReadLine(stream)					;Time
 	Local f$=ReadLine(stream)					;Format
-	mapMode$=ReadLine(stream)					;Mode
+	currentMap\mode=ReadLine(stream)					;Mode
 	ReadLine(stream)							;Type Format
 	ReadLine(stream)
 	ReadLine(stream)

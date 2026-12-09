@@ -78,22 +78,22 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 	WriteByte(stream,pwkey)						;Code Key
 	encodedpw$=Code(pw$,pwkey,0)
 	WriteLine(stream,encodedpw$)				;Password
-	mapPassword$=pw$
+	currentMap\password=pw$
 	
 	;Map Vars
 	WriteInt(stream,worldTime\day)							;Map Time Day
 	WriteByte(stream,worldTime\hour)							;Map Time Hour
 	WriteByte(stream,worldTime\minute)						;Map Time Minute
 	WriteByte(stream,worldTime\frozen)					;Map Time frozen?
-	WriteString(stream,mapSkybox$)						;Map Skybox
-	WriteByte(stream,mapMultiplayer)					;Map Multiplayer
-	WriteByte(stream,mapClimate)						;Map Climate
-	WriteString(stream,mapMusic$)						;Map Music
-	WriteString(stream,mapBriefing$)					;Map Briefing
-	WriteByte(stream,mapFog(0))						;Map Fog R
-	WriteByte(stream,mapFog(1))						;Map Fog G
-	WriteByte(stream,mapFog(2))						;Map Fog B
-	WriteByte(stream,mapFog(3))						;Map Fog Mode
+	WriteString(stream,currentMap\skybox)						;Map Skybox
+	WriteByte(stream,currentMap\multiplayer)					;Map Multiplayer
+	WriteByte(stream,currentMap\climate)						;Map Climate
+	WriteString(stream,currentMap\music)						;Map Music
+	WriteString(stream,currentMap\briefing)					;Map Briefing
+	WriteByte(stream,currentMap\fog[0])						;Map Fog R
+	WriteByte(stream,currentMap\fog[1])						;Map Fog G
+	WriteByte(stream,currentMap\fog[2])						;Map Fog B
+	WriteByte(stream,currentMap\fog[3])						;Map Fog Mode
 	WriteByte(stream,0)									;Extended Stuff
 	
 	;Interface

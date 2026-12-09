@@ -236,7 +236,7 @@ End Function
 Function EditorGencolormap:Void(updatecolorset:Int32=1)
 	Local x:Int32, y:Int32
 	;A generated world colours its terrain by its biomes
-	If mapWorld<>Null Then
+	If currentMap\world<>Null Then
 		If mSection=SECTION_EDITOR Then BmpfLoadscreen("Generating Colormap")
 		MapWorldColormap()
 		Return
@@ -445,22 +445,22 @@ Function EditorDefaultmapsettings:Void()
 	worldTime\minute=0
 	worldTime\frozen=0
 	;Sky
-	mapSkybox$="sky"
+	currentMap\skybox="sky"
 	;MP
-	mapMultiplayer=0
+	currentMap\multiplayer=0
 	;Climate
-	mapClimate=0
+	currentMap\climate=0
 	;Music
-	mapMusic$="amb_jungle.mp3"
+	currentMap\music="amb_jungle.mp3"
 	;Fog
-	mapFog(0)=255-50
-	mapFog(1)=255-45
-	mapFog(2)=255-10
-	mapFog(3)=0
+	currentMap\fog[0]=255-50
+	currentMap\fog[1]=255-45
+	currentMap\fog[2]=255-10
+	currentMap\fog[3]=0
 	;Briefing
-	mapBriefing$=""
+	currentMap\briefing=""
 	;PW
-	mapPassword$=""
+	currentMap\password=""
 End Function
 
 
@@ -1070,18 +1070,18 @@ Function EditorTestmap:Int32(forcecheckmap:Int32=0)
 		If GUIMsgdecide(se$(206),0,sm$(2),sm$(1)) Then
 			;Save
 			If Instr(inEdmap$,":") Then
-				SaveMap(inEdmap$+".s2","map",mapPassword$)
+				SaveMap(inEdmap$+".s2","map",currentMap\password)
 			Else
-				SaveMap("maps\"+inEdmap$+".s2","map",mapPassword$)
+				SaveMap("maps\"+inEdmap$+".s2","map",currentMap\password)
 			EndIf
 			EditorQuit()
 			mSection=SECTION_GAME_SP
 			setDebugTestmap=1
 			setDebugTestmapfile$=inEdmap$
 			If Instr(inEdmap$,":") Then
-				LoadMap(inEdmap$+".s2",mapPassword$)
+				LoadMap(inEdmap$+".s2",currentMap\password)
 			Else
-				LoadMap("maps\"+inEdmap$+".s2",mapPassword$)
+				LoadMap("maps\"+inEdmap$+".s2",currentMap\password)
 			EndIf
 			Return 1
 		EndIf

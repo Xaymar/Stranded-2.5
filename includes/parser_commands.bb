@@ -724,8 +724,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				;Global
 				If classint=0 Then
 					;map_briefing$=map_briefing$+Char(166)+txt$
-					mapBriefing$=txt$
-					mapBriefingKey$=PreparseString$(mapBriefing$)
+					currentMap\briefing=txt$
+					currentMap\briefingKey=PreparseString$(currentMap\briefing)
 				EndIf
 				;Local
 				scriptsaved=0
@@ -792,9 +792,9 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				scriptsaved=0
 				;Global
 				If classint=0 Then
-					mapBriefing$=mapBriefing$+Char(166)+txt$
+					currentMap\briefing=currentMap\briefing+Char(166)+txt$
 					;map_briefing$=txt$
-					mapBriefingKey$=PreparseString$(mapBriefing$)
+					currentMap\briefingKey=PreparseString$(currentMap\briefing)
 					scriptsaved=1
 				EndIf
 				;Local
@@ -1183,13 +1183,13 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;Rainratio
 		Case "rainratio"
-			mapRainRatio=Param()
-			WeatherClimateDefaults(weather,mapRainRatio,mapSnowRatio)
+			currentMap\rainRatio=Param()
+			WeatherClimateDefaults(weather,currentMap\rainRatio,currentMap\snowRatio)
 		
 		;Snowratio
 		Case "snowratio"
-			mapSnowRatio=Param()
-			WeatherClimateDefaults(weather,mapRainRatio,mapSnowRatio)
+			currentMap\snowRatio=Param()
+			WeatherClimateDefaults(weather,currentMap\rainRatio,currentMap\snowRatio)
 			
 		;Timer
 		Case "timer"
@@ -1416,7 +1416,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 		;skytexture
 		Case "skytexture"
 			path$=Params()							;Path
-			mapSkybox$=path$
+			currentMap\skybox=path$
 			ESkyCreate()
 			
 		;grasscolor
@@ -2793,7 +2793,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			EndIf
 			If path$<>0 Then
 				Genmap(classint)
-				SaveImage mapMapImage,path$
+				SaveImage currentMap\overviewImage,path$
 				If classint<>256 Then Genmap(256)
 			EndIf
 			
@@ -3690,9 +3690,9 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 		Case "ambientsfx"
 			If ambChan<>0 Then StopChannel ambChan
 			If ambFile<>0 Then FreeSound ambFile
-			mapMusic$=Param()
-			If mapMusic$<>"" Then
-				ambFile=LoadSound("sfx\"+mapMusic$)
+			currentMap\music=Param()
+			If currentMap\music<>"" Then
+				ambFile=LoadSound("sfx\"+currentMap\music)
 			EndIf
 			
 			

@@ -293,15 +293,15 @@ Function Genmap:Void(size:Int32=256)
 	Local fac#=Float(Float(terSize*WORLD_SIZE)/Float(size-1))
 
 	;Free
-	If mapMapImage<>0 Then
-		UIFreeImage mapMapImage
-		mapMapImage=0
+	If currentMap\overviewImage<>0 Then
+		UIFreeImage currentMap\overviewImage
+		currentMap\overviewImage=0
 	EndIf
 	
 	;Create
-	mapMapImage=CreateImage(size,size)
-	UISetBuffer ImageBuffer(mapMapImage)
-	LockBuffer ImageBuffer(mapMapImage)
+	currentMap\overviewImage=CreateImage(size,size)
+	UISetBuffer ImageBuffer(currentMap\overviewImage)
+	LockBuffer ImageBuffer(currentMap\overviewImage)
 	
 	For x=0 To size-1
 		For y=0 To size-1
@@ -333,7 +333,7 @@ Function Genmap:Void(size:Int32=256)
 		Next
 	Next
 	
-	UnlockBuffer ImageBuffer(mapMapImage)
+	UnlockBuffer ImageBuffer(currentMap\overviewImage)
 	UISetBuffer BackBuffer()
 End Function
 

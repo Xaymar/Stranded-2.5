@@ -11,7 +11,7 @@ Function Preparse:Void()
 	Local l:Int32,i:Int32,tot$,sub$,onend:Int32
 	
 	;Scan Global Script
-	mapBriefingKey$=PreparseString$(mapBriefing$)
+	currentMap\briefingKey=PreparseString$(currentMap\briefing)
 	
 	;Scan Scripts
 	For tx.TX=Each TX

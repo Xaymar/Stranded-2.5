@@ -127,14 +127,14 @@ Function EditorMenus:Void()
 			
 			;Fog
 			BmpfTxt(236,255,se$(68)+":")
-			If GUIColorbox(mapFog(0),mapFog(1),mapFog(2),450,255,32,16,se$(76))
-				inSlider(0)=Float(mapFog(0))/2.55
-				inSlider(1)=Float(mapFog(1))/2.55
-				inSlider(2)=Float(mapFog(2))/2.55
+			If GUIColorbox(currentMap\fog[0],currentMap\fog[1],currentMap\fog[2],450,255,32,16,se$(76))
+				inSlider(0)=Float(currentMap\fog[0])/2.55
+				inSlider(1)=Float(currentMap\fog[1])/2.55
+				inSlider(2)=Float(currentMap\fog[2])/2.55
 				If GUIWinColor() Then
-					mapFog(0)=inWinColor(0)
-					mapFog(1)=inWinColor(1)
-					mapFog(2)=inWinColor(2)
+					currentMap\fog[0]=inWinColor(0)
+					currentMap\fog[1]=inWinColor(1)
+					currentMap\fog[2]=inWinColor(2)
 				EndIf
 			EndIf
 			
@@ -1751,7 +1751,7 @@ Function EditorMenus:Void()
 			If GUIIbutton(236,542,ICON_X,se$(141)) Then
 				If GUIMsgdecide(se$(176),BMPF_RED,sm$(2),sm$(1))
 					If Int(inInput(3))=0 Then
-						mapBriefing$=""
+						currentMap\briefing=""
 					ElseIf Int(inInput(3))=-1 Then
 						edSetscript$=""
 					Else
@@ -2316,17 +2316,17 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 			inInput$(3)=worldTime\day+":"+worldTime\hour+":"+worldTime\minute
 			inCheck(5)=worldTime\frozen
 			;Skybox
-			inInput$(4)=mapSkybox$
+			inInput$(4)=currentMap\skybox
 			;Multiplayer
-			inCheck(6)=mapMultiplayer
+			inCheck(6)=currentMap\multiplayer
 			;Climate
-			inOpt(3)=mapClimate
+			inOpt(3)=currentMap\climate
 			;Background Music
-			inInput$(5)=mapMusic$
+			inInput$(5)=currentMap\music
 			;Fog
-			inCheck(7)=mapFog(3)
+			inCheck(7)=currentMap\fog[3]
 			;Briefing/Global Scripts
-			GUITbLoadstring(mapBriefing$,Char(166))
+			GUITbLoadstring(currentMap\briefing,Char(166))
 			
 		;Object Properties
 		Case MENU_ED_OBJECTS
@@ -2459,7 +2459,7 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 			;in_input(4)=Script Parent ID
 			GUITbLoadstring("","")
 			If inPrevmenu=MENU_ED_SETTINGS
-				GUITbLoadstring(mapBriefing$,Char(166))
+				GUITbLoadstring(currentMap\briefing,Char(166))
 			ElseIf Int(inInput(3))=-1 Then
 				GUITbLoadstring(edSetscript$,Char(166))
 			Else
@@ -2497,9 +2497,9 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 			
 		;Map
 		Case MENU_ED_MAP
-			If mapMapImage<>0 Then
-				UIFreeImage mapMapImage
-				mapMapImage=0
+			If currentMap\overviewImage<>0 Then
+				UIFreeImage currentMap\overviewImage
+				currentMap\overviewImage=0
 			EndIf
 			
 			
@@ -2513,9 +2513,9 @@ Function EditorSavescript:Int32(class:Int32,id:Int32=0)
 	;Global Scripts
 	If class=0 Then
 		If GUITbFilled() Then
-			mapBriefing$=GUITbSavestring$(Char(166))
+			currentMap\briefing=GUITbSavestring$(Char(166))
 		Else
-			mapBriefing$=""
+			currentMap\briefing=""
 		EndIf
 		Return 1
 	ElseIf class=-1 Then
@@ -2577,20 +2577,20 @@ Function EditorSaveSettings:Void()
 	If worldTime\minute>59 Then worldTime\minute=59
 	worldTime\frozen=inCheck(5)
 	;Skybox
-	mapSkybox$=inInput$(4)
+	currentMap\skybox=inInput$(4)
 	;Multiplayer
-	mapMultiplayer=inCheck(6)
+	currentMap\multiplayer=inCheck(6)
 	;Climate
-	mapClimate=inOpt(3)			
+	currentMap\climate=inOpt(3)			
 	;Background Music
-	mapMusic$=inInput$(5)
+	currentMap\music=inInput$(5)
 	;Fog
-	mapFog(3)=inCheck(7)
+	currentMap\fog[3]=inCheck(7)
 	;Briefing / Global Scripts
 	If GUITbFilled() Then
-		mapBriefing$=GUITbSavestring$(Char(166))
+		currentMap\briefing=GUITbSavestring$(Char(166))
 	Else
-		mapBriefing$=""
+		currentMap\briefing=""
 	EndIf
 	;Update Light
 	EEnvironmentUpdateLight()

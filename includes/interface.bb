@@ -2628,7 +2628,7 @@ Function IfMap:Void()
 		BmpfTxt(236+37,10,sm$(169))
 		
 		;Map
-		If mapMapImage=0 Then
+		If currentMap\overviewImage=0 Then
 			Genmap(256)
 		EndIf
 		
@@ -2638,7 +2638,7 @@ Function IfMap:Void()
 			UIColor 0,0,0
 			UIRect cx-(128+64),cy-(128+64),256+128,256+128,1
 		EndIf
-		UIDrawBlock mapMapImage,cx-128,cy-128
+		UIDrawBlock currentMap\overviewImage,cx-128,cy-128
 		
 		;Factor
 		fac#=Float(Float(terSize*WORLD_SIZE)/Float(256))

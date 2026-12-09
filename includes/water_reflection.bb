@@ -256,7 +256,7 @@ End Function
 
 ;### Far plane of the reflection: the end of the fog, or the range of the main camera without fog
 Function WaterReflectionFar#()
-	If settings\fog=1 Or mapFog(3)>0 Then Return (500.*setViewfac#)+600-250
+	If settings\fog=1 Or currentMap\fog[3]>0 Then Return (500.*setViewfac#)+600-250
 	Return WATER_REFLECTION_RANGE#
 End Function
 
@@ -266,7 +266,7 @@ End Function
 Function UpdateWaterReflectionFog:Void()
 	Local camera:Int32=waterReflection\camera
 	Local r:Int32=envCol(0), g:Int32=envCol(1), b:Int32=envCol(2)
-	If settings\fog=1 Or mapFog(3)>0 Then
+	If settings\fog=1 Or currentMap\fog[3]>0 Then
 		;The color of the fog of the main camera: black at night, grey under clouds (e_sky_colors), closer in bad weather
 		r=weather\fogR : g=weather\fogG : b=weather\fogB
 		Local scale#=EWeatherFogScale()

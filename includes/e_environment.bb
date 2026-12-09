@@ -95,7 +95,7 @@ Function EEnvironment:Void(update:Int32=1)
 	inTgametime=gt
 	
 	;Weather: a kind of the climate of the map right away (weather.bb)
-	WeatherStart(weather,mapClimate,mapRainRatio,mapSnowRatio)
+	WeatherStart(weather,currentMap\climate,currentMap\rainRatio,currentMap\snowRatio)
 	WeatherFallReset(weatherFall)
 	envCweather=WeatherOldNumber(weather)
 	SkyCloudsSetCover(skyClouds,weather\cover,True)
@@ -413,7 +413,7 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 		SkyCloudsFog(skyClouds,0)
 		
 		;Fog: the color of the horizon (e_sky_colors: black at night, grey under clouds), closer in bad weather
-		If settings\fog=1 Or mapFog(3)>0 Then
+		If settings\fog=1 Or currentMap\fog[3]>0 Then
 			Local fogFar#=((500.*setViewfac#)+350)*EWeatherFogScale()
 			CameraFogMode cam,FOG_MODE_RAY
 			CameraFogRange cam,fogFar*WEATHER_FOG_NEAR*EWeatherFogNearScale(),fogFar
@@ -725,14 +725,14 @@ Function EWeatherTick:Void()
 	Local elapsed:Int32=gt-weather\gameTime
 	weather\gameTime=gt
 	If elapsed<=0 Or mSection=SECTION_EDITOR Or worldTime\frozen Then Return
-	WeatherTick(weather,mapClimate,Float(elapsed)/Float(WORLD_MINUTE_MS))
+	WeatherTick(weather,currentMap\climate,Float(elapsed)/Float(WORLD_MINUTE_MS))
 	EWeatherChanged()
 End Function
 
 
 ;### Let the weather pick the next kind now (console)
 Function EWeatherNext:Void()
-	WeatherNext(weather,mapClimate)
+	WeatherNext(weather,currentMap\climate)
 	EWeatherChanged()
 End Function
 
@@ -754,8 +754,8 @@ End Function
 
 ;### A new climate (script): new weights, and a weather of the climate at once if the current one doesn't happen there
 Function EWeatherClimate:Void(climate:Int32)
-	mapClimate=climate
-	WeatherClimateDefaults(weather,mapRainRatio,mapSnowRatio)
+	currentMap\climate=climate
+	WeatherClimateDefaults(weather,currentMap\rainRatio,currentMap\snowRatio)
 	If Not WeatherInClimate(weather,climate,weather\toKind) Then EWeatherSet(WeatherPick(weather,climate))
 End Function
 
@@ -1212,9 +1212,9 @@ End Function
 ;### Sky colors from the light cycle color (env_col) and the sun: the horizon has the color of the fog above water
 ;(e_environment_update_water), the glow around the sun that of the light
 Function ESkyColors:Void()
-	Local hr#=envCol(0)-(255-mapFog(0)):If hr<0 Then hr=0
-	Local hg#=envCol(1)-(255-mapFog(1)):If hg<0 Then hg=0
-	Local hb#=envCol(2)-(255-mapFog(2)):If hb<0 Then hb=0
+	Local hr#=envCol(0)-(255-currentMap\fog[0]):If hr<0 Then hr=0
+	Local hg#=envCol(1)-(255-currentMap\fog[1]):If hg<0 Then hg=0
+	Local hb#=envCol(2)-(255-currentMap\fog[2]):If hb<0 Then hb=0
 	hr=hr*skyLight\daylight : hg=hg*skyLight\daylight : hb=hb*skyLight\daylight
 	;Under thick clouds the horizon and the fog are grey and darker (weather.bb)
 	Local grey#=(hr+hg+hb)/3., overcast#=skyLight\overcast
