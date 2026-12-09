@@ -38,7 +38,8 @@ Const SEA_WAVE_LAYER_DIRECTIONS_MAX:Int32 = 8	;Directions of one layer at most (
 Const SEA_WAVE_PATCH_WAVES# = 6.				;Patches of a layer (SeaWaveLayer\patch) are about this many of its waves across
 Const SEA_WAVE_LOOP_MS:Int32 = 600000			;Every wave makes a whole number of turns in this game time, so the shader can work
 												;its phase out from the time in the loop alone (sea.bbs)
-Const SEA_WAVE_GRAVITY# = 98.1				;Gravity in units per second^2 (1 unit is 10 cm)
+Const SEA_WAVE_UNITS_PER_METRE# = 10.		;World units in one metre (the world moves to metres later: then 1)
+Const SEA_WAVE_GRAVITY# = 9.81*SEA_WAVE_UNITS_PER_METRE#	;Gravity in units per second^2
 
 Const SEA_WAVE_SHARP_CALM# = 0.2			;How sharp the crests are (sum of Q * k * A along the steepest direction, 1 makes cusps) without wind...
 Const SEA_WAVE_SHARP_STORM# = 0.55			;...and in the strongest wind
