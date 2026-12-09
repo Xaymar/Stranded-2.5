@@ -64,7 +64,7 @@ BB_PARAMETERS(P)
 	P(float4, light)		// Color of the highest crests, w: part of SEA_LOOP_MS the time is at (0 to 1)
 	P(float4, sun)			// Unit vector toward the sun or moon (xyz) times how strongly it shines through the waves (w)
 	// Per wave layer (sea_waves.bb SeaWavesSteps, sea_surface.bb SeaSurfaceShaderWaves), its waves are made again in sea_layer:
-	// a: period (ms), directions + 16 * first wave + 1024 * index of the layer, turn of the first direction (degrees),
+	// a: period (ms), directions + 16 * first wave + 1024 * index of the layer + 8192 * patch (0-255), turn of the first direction (degrees),
 	//    push to the crests per unit of height (Q, the same for all waves)
 	// b: height of its highest wave, then the 1/255 steps of each wave's height, 3 bytes to a float
 	P(float4, layer0a)
@@ -129,6 +129,29 @@ void sea_wave(float4 a, float4 b, float2 p, float apart, float height, inout flo
 	n.y = n.y - (b.x * sn - b.y * c) * tilt * b.z;
 }
 
+// A random number 0 to 1 for whole x, z and a seed: the same integer steps as SeaWaveHash01 (sea_waves.bb)
+float sea_hash(int x, int z, int seed)
+{
+	uint h = (uint(x) * 73856093u) ^ (uint(z) * 19349663u) ^ (uint(seed) * 83492791u);
+	h = h ^ (h >> 13);
+	h = h * 1274126177u;
+	h = h ^ (h >> 16);
+	return float(h & 65535u) / 65535.0;
+}
+
+// Smooth value noise 0 to 1 (SeaWaveNoise)
+float sea_noise(float2 q, int seed)
+{
+	float2 i = floor(q);
+	float2 f = q - i;
+	f = f * f * (3.0 - 2.0 * f);
+	int ix = int(i.x);
+	int iz = int(i.y);
+	float a = lerp(sea_hash(ix, iz, seed), sea_hash(ix + 1, iz, seed), f.x);
+	float c = lerp(sea_hash(ix, iz + 1, seed), sea_hash(ix + 1, iz + 1, seed), f.x);
+	return lerp(a, c, f.y);
+}
+
 // The waves of a layer, made the same way as SeaWavesBuild / SeaWavesAt / SeaWavesSteps do on the CPU: per direction a
 // period a bit off the layer's, rounded to whole turns in SEA_LOOP_MS, its own start phase, and its height in steps of
 // the layer's highest wave
@@ -139,9 +162,16 @@ void sea_layer(float4 a, float4 b, float2 p, float apart, float height, inout fl
 	int ids = int(a.y);
 	int directions = ids % 16;
 	int first = (ids / 16) % 64;
-	int index = ids / 1024;
+	int index = (ids / 1024) % 8;
+	float patches = float(ids / 8192) / 255.0;
 	int period = int(a.x);
 	float sea = bb_param(look).w;
+	// Patches where the layer rises and falls (SeaWavesSample)
+	if (patches > 0.0) {
+		float seconds = float(period) / 1000.0;
+		float size = SEA_PATCH_WAVES * SEA_GRAVITY * seconds * seconds / 6.2831853;
+		height = height * (1.0 + patches * (2.0 * sea_noise(p / size, index) - 1.0));
+	}
 	for (int k = 0; k < 8; k++) {
 		if (k >= directions)
 			break;

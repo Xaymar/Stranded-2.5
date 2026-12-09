@@ -228,7 +228,7 @@ Function SeaSurfaceShaderCreate:Void(s.SeaSurface)
 	defines$=defines$+";SEA_SHARP_FULL="+SEA_SURFACE_SHARP_FULL#+";SEA_SHARP_NONE="+SEA_SURFACE_SHARP_NONE#
 	defines$=defines$+";SEA_DETAIL_LENGTH="+SEA_DETAIL_LENGTH#+";SEA_DETAIL_NEAR="+SEA_SURFACE_DETAIL_NEAR#+";SEA_DETAIL_FAR="+SEA_SURFACE_DETAIL_FAR#
 	defines$=defines$+";SEA_FRESNEL_NEAR="+SEA_SURFACE_NEAR_ALPHA#+";SEA_FRESNEL_FAR="+SEA_SURFACE_FAR_ALPHA#
-	defines$=defines$+";SEA_GRAVITY="+SEA_WAVE_GRAVITY#+";SEA_LOOP_MS="+SEA_WAVE_LOOP_MS
+	defines$=defines$+";SEA_GRAVITY="+SEA_WAVE_GRAVITY#+";SEA_LOOP_MS="+SEA_WAVE_LOOP_MS+";SEA_PATCH_WAVES="+SEA_WAVE_PATCH_WAVES#
 	s\shader=LoadShader(SEA_SURFACE_SHADER$,defines$)
 	If s\shader=0 Then RuntimeError "Sea shader "+SEA_SURFACE_SHADER$+": "+ShaderError$()
 	SetShaderVector s\shader,"deep",Float(SEA_SURFACE_DEEP_R)/255.,Float(SEA_SURFACE_DEEP_G)/255.,Float(SEA_SURFACE_DEEP_B)/255.,0.
@@ -352,7 +352,7 @@ Function SeaSurfaceShaderWaves:Void(s.SeaSurface,waves.SeaWaves,meshX#,meshZ#)
 	Local slot:Int32, ids:Int32
 	For slot=0 To SEA_SURFACE_SHADER_LAYERS-1
 		If slot<waves\layerCount Then
-			ids=waves\layerDirections[slot]+(16*waves\layerFirst[slot])+(1024*slot)
+			ids=waves\layerDirections[slot]+(16*waves\layerFirst[slot])+(1024*slot)+(8192*Int(Floor((waves\layerPatch#[slot]*255.)+0.5)))
 			SetShaderVector s\shader,s\layerNameA$[slot],Float(waves\layerPeriodMs[slot]),Float(ids),waves\layerTurn#[slot],waves\sharpPerHeight#
 			SetShaderVector s\shader,s\layerNameB$[slot],waves\layerTop#[slot],waves\layerSteps#[slot*3],waves\layerSteps#[(slot*3)+1],waves\layerSteps#[(slot*3)+2]
 		Else

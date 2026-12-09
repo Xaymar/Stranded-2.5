@@ -679,7 +679,8 @@ End Function
 ;or other players'), until the next start.
 ;seawave                              list the layers
 ;seawave <layer> <field> <value>      on (0/1), period (ms), calm, storm (height), directions, turn (degrees),
-;                                     spreadcalm, spreadstorm (0 all with the wind, 1 all directions), keep (directions closest to the wind)
+;                                     spreadcalm, spreadstorm (0 all with the wind, 1 all directions), keep (directions closest to the wind),
+;                                     jitter (0-1 random height per direction), patch (0-1 rise and fall in patches)
 Function ConSeaWave:Void(args$)
 	If seaWaves=Null Then ConAdd("ERROR: No sea",BMPF_RED):Return
 	Local name$=ConWord(args$,0), what$=Lower(ConWord(args$,1)), value$=ConWord(args$,2)
@@ -688,7 +689,7 @@ Function ConSeaWave:Void(args$)
 		l=SeaWaveLayerFind(name$)
 		If l=Null Or value$="" Then
 			ConAdd("ERROR: seawave <layer> <field> <value>, e.g. seawave chop on 1",BMPF_RED)
-			ConAdd("fields: on period calm storm directions turn spreadcalm spreadstorm keep")
+			ConAdd("fields: on period calm storm directions turn spreadcalm spreadstorm keep jitter patch")
 			name$=""
 		Else
 			Select what$
@@ -701,6 +702,8 @@ Function ConSeaWave:Void(args$)
 				Case "spreadcalm" l\spreadCalm#=Float(value$)
 				Case "spreadstorm" l\spreadStorm#=Float(value$)
 				Case "keep" l\keep=Int(value$)
+				Case "jitter" l\jitter#=Float(value$)
+				Case "patch" l\patch#=Float(value$)
 				Default
 					ConAdd("ERROR: unknown field "+what$,BMPF_RED)
 			End Select
@@ -708,7 +711,7 @@ Function ConSeaWave:Void(args$)
 		EndIf
 	EndIf
 	For l=Each SeaWaveLayer
-		ConAdd(l\name$+": on "+l\on+", period "+l\periodMs+", calm "+l\calm#+", storm "+l\storm#+", directions "+l\directions+", turn "+l\turn#+", spread "+l\spreadCalm#+"/"+l\spreadStorm#+", keep "+l\keep)
+		ConAdd(l\name$+": on "+l\on+", period "+l\periodMs+", calm "+l\calm#+", storm "+l\storm#+", directions "+l\directions+", turn "+l\turn#+", spread "+l\spreadCalm#+"/"+l\spreadStorm#+", keep "+l\keep+", jitter "+l\jitter#+", patch "+l\patch#)
 	Next
 	ConAdd(seaWaves\activeCount+" active waves")
 End Function

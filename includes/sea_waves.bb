@@ -35,6 +35,7 @@ Const SEA_LEVEL# = 0.						;Height of the calm sea
 Const SEA_WAVE_MAX:Int32 = 64						;Waves of all layers together; Type fields below hold [63]
 Const SEA_WAVE_LAYERS_MAX:Int32 = 8				;Layers; Type fields below hold [7]
 Const SEA_WAVE_LAYER_DIRECTIONS_MAX:Int32 = 8	;Directions of one layer at most (the sea shader takes a layer's heights as 8 bytes)
+Const SEA_WAVE_PATCH_WAVES# = 6.				;Patches of a layer (SeaWaveLayer\patch) are about this many of its waves across
 Const SEA_WAVE_LOOP_MS:Int32 = 600000			;Every wave makes a whole number of turns in this game time, so the shader can work
 												;its phase out from the time in the loop alone (sea.bbs)
 Const SEA_WAVE_GRAVITY# = 98.1				;Gravity in units per second^2 (1 unit is 10 cm)
@@ -80,7 +81,9 @@ Type SeaWaves
 	Field phase#[63]						;Phase at the origin at time 0 (turns)
 	Field layer:Int32[63]							;Index of the layer the wave belongs to (SeaWaveLayer\index)
 	Field layerFirst:Int32[7], layerDirections:Int32[7]	;Per layer that is on: its first wave and how many it has
-	Field layerPeriodMs:Int32[7], layerTurn#[7]	;Per layer: its period and the angle of its first direction (sea.bbs makes the waves again from these)
+	Field layerPeriodMs:Int32[7], layerTurn#[7]
+	Field layerPatch#[7], layerPatchSize#[7]	;Per layer: how much it rises and falls in patches, and how big they are (units)
+	Field patchAt#[7]						;Scratch of SeaWavesSample: the patch factor of each layer at the point	;Per layer: its period and the angle of its first direction (sea.bbs makes the waves again from these)
 	Field shelterGrid:Int32[63]					;Lee grid of the direction closest to the wave's
 
 	;Set by the wind (SeaWavesSetWind)
@@ -142,6 +145,8 @@ Type SeaWaveLayer
 	Field turn#								;Angle of the first direction (degrees), so the layers don't line up
 	Field spreadCalm#, spreadStorm#			;How the height spreads over the directions around the wind: 0 all with the wind, 1 all directions alike
 	Field keep:Int32								;Only this many directions closest to the wind (0 all; 1 jumps when the wind turns)
+	Field jitter#								;0 to 1: each direction's height is off by up to this share, at random (breaks up even spreads)
+	Field patch#								;0 to 1: the layer rises and falls by up to this share in patches over the sea (SEA_WAVE_PATCH_WAVES)
 	Field index:Int32								;Order of the layer among those that are on (SeaWavesBuild)
 End Type
 
@@ -152,7 +157,8 @@ Function SeaWaveLayersDefault:Void()
 	;            name      period  calm   storm  directions turn  spread calm/storm keep  on
 	SeaWaveLayerAdd("swell",  15000, 8.233, 29.8328, 8, 0.,  1.0, 0.182, 1, True)	;about 351 m long (Xaymar's tuning)
 	SeaWaveLayerAdd("wind",   5723, 2.3,  6.72832, 8, 30., 0.6666, 0.3333, 0, True)	;about 51 m (Xaymar's tuning)
-	SeaWaveLayerAdd("chop",   2813, 0.235, 1.2,  8, 82.182, 1.0, 0.333, 0, True)	;about 12 m (Xaymar's tuning)
+	Local chop.SeaWaveLayer=SeaWaveLayerAdd("chop",   2813, 0.235, 1.2,  8, 82.182, 1.0, 0.333, 0, True)	;about 12 m (Xaymar's tuning)
+	chop\jitter#=0.5 : chop\patch#=0.7		;Broken up (a first guess, tune with "seawave chop jitter/patch")
 	SeaWaveLayerAdd("ripple", 800,  0.08, 0.8,  8, 45., 0.25, 0.1, 0, False)		;about 1 m
 	SeaWaveLayerAdd("long",   9000, 1.0,  16.0, 8, 60., 0.25, 0.1, 0, False)		;about 126 m, still shows on the horizon
 End Function
@@ -210,6 +216,9 @@ Function SeaWavesBuild:Void(s.SeaWaves)
 			s\layerDirections[l\index]=directions
 			s\layerPeriodMs[l\index]=l\periodMs
 			s\layerTurn#[l\index]=l\turn#
+			s\layerPatch#[l\index]=Int(Floor((SeaWaveClamp01(l\patch#)*255.)+0.5))/255.
+			seconds#=Float(l\periodMs)/1000.
+			s\layerPatchSize#[l\index]=SEA_WAVE_PATCH_WAVES#*SEA_WAVE_GRAVITY#*seconds#*seconds#/(2.*Pi)
 			shortest#=-1.
 			For d=0 To directions-1
 				angle#=(360.*Float(d)/Float(directions))+l\turn#
@@ -295,6 +304,12 @@ Function SeaWavesSetWind:Void(s.SeaWaves,wind#,windX#,windZ#,timeMs:Int32)
 					s\weight#[i]=0.
 				EndIf
 			Next
+			;Each direction a bit off at random, the same every time (jitter)
+			If l\jitter#>0. Then
+				For i=fromWave To toWave
+					s\weight#[i]=s\weight#[i]*(1.+(SeaWaveClamp01(l\jitter#)*((2.*SeaWaveHash01(i,0,l\index+16))-1.)))
+				Next
+			EndIf
 			;The keep directions closest to the wind (negative while picked), then the rest dropped
 			If l\keep>0 Then
 				For k=1 To l\keep
@@ -335,6 +350,37 @@ Function SeaWavesSetWind:Void(s.SeaWaves,wind#,windX#,windZ#,timeMs:Int32)
 	Next
 	s\settled=False
 	SeaWavesFollow(s,timeMs)
+End Function
+
+
+;### 0 to 1
+Function SeaWaveClamp01#(v#)
+	If v#<0. Then Return 0.
+	If v#>1. Then Return 1.
+	Return v#
+End Function
+
+;### A random number 0 to 1 for the whole numbers x, z and a seed, the same on every machine and in the sea shader
+;(sea.bbs sea_hash: the same integer steps, wrapping at 32 bits)
+Function SeaWaveHash01#(x:Int32,z:Int32,seed:Int32)
+	Local h:Int32=(x*73856093) Xor (z*19349663) Xor (seed*83492791)
+	h=h Xor (h Shr 13)
+	h=h*1274126177
+	h=h Xor (h Shr 16)
+	Return Float(h And $FFFF)/65535.
+End Function
+
+;### Smooth value noise 0 to 1 with one random value per whole x, z (sea.bbs sea_noise)
+Function SeaWaveNoise#(x#,z#,seed:Int32)
+	Local ix:Int32=Int(Floor(x#)), iz:Int32=Int(Floor(z#))
+	Local fx#=x#-Float(ix), fz#=z#-Float(iz)
+	fx#=fx#*fx#*(3.-(2.*fx#))
+	fz#=fz#*fz#*(3.-(2.*fz#))
+	Local a#=SeaWaveHash01(ix,iz,seed), b#=SeaWaveHash01(ix+1,iz,seed)
+	Local c#=SeaWaveHash01(ix,iz+1,seed), d#=SeaWaveHash01(ix+1,iz+1,seed)
+	a#=a#+((b#-a#)*fx#)
+	c#=c#+((d#-c#)*fx#)
+	Return a#+((c#-a#)*fz#)
 End Function
 
 
@@ -651,10 +697,14 @@ End Function
 Function SeaWavesSample:Void(s.SeaWaves,x#,z#,height#=1.)
 	Local dx#=0., dy#=0., dz#=0., nx#=0., ny#=1., nz#=0.
 	Local n:Int32, i:Int32, b:Int32, lee#, scale#, tilt#, u#, p#, c#, sn#, a#, ka#, push#
+	For b=0 To s\layerCount-1
+		s\patchAt#[b]=1.
+		If s\layerPatch#[b]>0. Then s\patchAt#[b]=1.+(s\layerPatch#[b]*((2.*SeaWaveNoise(x#/s\layerPatchSize#[b],z#/s\layerPatchSize#[b],b))-1.))
+	Next
 	For n=0 To s\activeCount-1
 		i=s\active[n]
 		b=s\layer[i]
-		lee#=height#*s\shelterAt#[s\shelterGrid[i]]
+		lee#=height#*s\shelterAt#[s\shelterGrid[i]]*s\patchAt#[b]
 		scale#=lee#*s\detailShape#[b]
 		tilt#=lee#*s\detailNormal#[b]
 		If tilt#>0. Then
