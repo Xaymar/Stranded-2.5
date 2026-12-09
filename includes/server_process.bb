@@ -31,6 +31,9 @@ Include "<process.bb>"
 Const SERVER_START_TIMEOUT_MS:Int32=10000		;From start to "ready"
 Const SERVER_STOP_TIMEOUT_MS:Int32=3000		;From quit to KillProcess, and from there to KillProcess with force
 
+Const SERVER_TOKEN_LENGTH:Int32=6				;Join code: short enough to read out, 32^6 (about a billion) codes
+Const SERVER_TOKEN_CHARS$="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"	;No look-alikes (0/O, 1/I/L)
+
 Const SERVER_STATE_STOPPED:Int32=0
 Const SERVER_STATE_STARTING:Int32=1			;Started, waiting for "ready"
 Const SERVER_STATE_RUNNING:Int32=2			;Ready for players
@@ -76,12 +79,12 @@ Function ServerExecutable$()
 	Return exe$
 End Function
 
-;A new random session token: 128 bits as 32 hexadecimal digits
+;A new random session token, the join code that others type: SERVER_TOKEN_LENGTH characters of SERVER_TOKEN_CHARS
 Function ServerNewToken$(sp.TServerProcess)
 	If sp\random=0 Then sp\random=CreateRandom()
 	Local token$="",i:Int32
-	For i=1 To 4
-		token$=token$+Hex(SampleRandom(sp\random,-2147483648i32,2147483647))
+	For i=1 To SERVER_TOKEN_LENGTH
+		token$=token$+Mid(SERVER_TOKEN_CHARS$,SampleRandom(sp\random,1,Len(SERVER_TOKEN_CHARS$)),1)
 	Next
 	Return token$
 End Function
