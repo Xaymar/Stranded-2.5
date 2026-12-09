@@ -58,6 +58,7 @@ Const MENU_ACTION_JOIN:Int32=3					;Join Game
 Const MENU_ACTION_OPTIONS:Int32=4					;Options
 Const MENU_ACTION_QUIT:Int32=5					;Quit
 Const MENU_ACTION_CREDITS:Int32=6					;Credits
+Const MENU_CHECK_HOST_OPEN:Int32=9					;inCheck of "Let others join" (New Game, Load Game)
 
 
 ;Editor

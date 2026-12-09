@@ -154,6 +154,7 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 		;Singleplayer Load
 		Case MENU_SP_LOAD
 			inScrScr=0
+			inCheck(MENU_CHECK_HOST_OPEN)=settings\hostOpen
 		
 		;Random Map Settings
 		Case MENU_RANDOM
@@ -161,6 +162,7 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 			inOpt(4)=0
 			inOpt(5)=1
 			inScrScr=0
+			inCheck(MENU_CHECK_HOST_OPEN)=settings\hostOpen
 		
 		;Credits
 		Case MENU_CREDITS
@@ -722,6 +724,9 @@ Function Menu:Void()
 			inScrScr=GUIScrollBar(742,320,180,c,inScrScr,14)
 			
 
+			;Let others join
+			MenuHostOpenCheck(236,555)
+			
 			;Load
 			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
 				LoadRandommap(inOpt(5))
@@ -1039,4 +1044,14 @@ Function MenuPageButton:Int32(index:Int32,fromBottom:Int32,txt$,active:Int32=1,i
 		If fromBottom Then y=uiHeight-50-index*50 Else y=5+index*50
 	EndIf
 	Return GUIButton(x,y,txt$,active,icon)
+End Function
+
+
+;### "Let others join" at x,y of a page window: the setting for the games this game starts, saved when it changes
+Function MenuHostOpenCheck:Void(x:Int32,y:Int32)
+	GUICheck(x,y,sm$(218),MENU_CHECK_HOST_OPEN)
+	If inCheck(MENU_CHECK_HOST_OPEN)<>settings\hostOpen Then
+		settings\hostOpen=inCheck(MENU_CHECK_HOST_OPEN)
+		SaveSettings(settings)
+	EndIf
 End Function
