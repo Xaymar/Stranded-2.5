@@ -939,6 +939,7 @@ End Function
 Function GUIWinColorLoop:Int32()
 	Local i:Int32, y:Int32, st:Int32, r:Float32, g:Float32, b:Float32, x:Int32, rt:Int32, bt:Int32, rgb:Int32
 	Local gt:Int32
+	Local red:Int32, green:Int32, blue:Int32
 	Local temp:Int32=CreateImage(setScrx,setScry)
 	UISetBuffer FrontBuffer():GrabImage temp,0,0
 	;Generate Colorboard
@@ -1065,16 +1066,13 @@ Function GUIWinColorLoop:Int32()
 		
 		;Small Color Matrix
 		x=0:y=0
-		For r=0 To 255 Step 255
-			For g=0 To 255 Step 255
-				For b=0 To 255 Step 255
-					If r>255 Then r=255
-					If g>255 Then g=255
-					If b>255 Then b=255
-					If GUIColorbox(r,g,b,543+(x*29),370+(y*37),24,32,Int(r)+","+Int(g)+","+Int(b)) Then
-						inSlider(0)=Float(r)/2.55
-						inSlider(1)=Float(g)/2.55
-						inSlider(2)=Float(b)/2.55
+		For red=0 To 255 Step 255
+			For green=0 To 255 Step 255
+				For blue=0 To 255 Step 255
+					If GUIColorbox(red,green,blue,543+(x*29),370+(y*37),24,32,red+","+green+","+blue) Then
+						inSlider(0)=Float(red)/2.55
+						inSlider(1)=Float(green)/2.55
+						inSlider(2)=Float(blue)/2.55
 					EndIf
 					x=x+1
 					If x>=8 Then
@@ -1085,13 +1083,13 @@ Function GUIWinColorLoop:Int32()
 			Next
 		Next
 		x=0:y=0
-		For r=0 To 128 Step 128 
-			For g=0 To 128 Step 128 
-				For b=0 To 128 Step 128 
-					If GUIColorbox(r,g,b,543+(x*29),370+37+(y*37),24,32,Int(r)+","+Int(g)+","+Int(b)) Then
-						inSlider(0)=Float(r)/2.55
-						inSlider(1)=Float(g)/2.55
-						inSlider(2)=Float(b)/2.55
+		For red=0 To 128 Step 128 
+			For green=0 To 128 Step 128 
+				For blue=0 To 128 Step 128 
+					If GUIColorbox(red,green,blue,543+(x*29),370+37+(y*37),24,32,red+","+green+","+blue) Then
+						inSlider(0)=Float(red)/2.55
+						inSlider(1)=Float(green)/2.55
+						inSlider(2)=Float(blue)/2.55
 					EndIf
 					x=x+1
 					If x>=8 Then
