@@ -89,7 +89,7 @@ def include_sites(source, main):
 	while pending:
 		path = pending.pop()
 		for number, line in enumerate(source.lines(path), 1):
-			m = INCLUDE.match(code_part(line))
+			m = INCLUDE.match(line)
 			if m:
 				target = os.path.normpath(m.group(1).replace("\\", "/"))
 				if os.path.exists(os.path.join(ROOT, target)) and target not in sites:
@@ -127,7 +127,7 @@ def returns_value(source, sites, path, line):
 	lines = source.lines(path)
 	for number in range(line + 1, end):
 		code = code_part(lines[number - 1])
-		inc = INCLUDE.match(code)
+		inc = INCLUDE.match(lines[number - 1])
 		if inc:
 			target = os.path.normpath(inc.group(1).replace("\\", "/"))
 			if os.path.exists(os.path.join(ROOT, target)):
@@ -159,6 +159,20 @@ def insert_after_name(source, path, line, col, name, text):
 	lines[line - 1] = s[:at] + text + s[at:]
 	source.changed.add(path)
 	return True
+
+
+def local_lines(indent, decls, eol, width=120):
+	"""'Local' lines that declare decls, each line at most width characters long (tabs count as 4)."""
+	out = []
+	current = []
+	for decl in decls:
+		if current and len(indent) * 4 + len("Local " + ", ".join(current + [decl])) > width:
+			out.append(indent + "Local " + ", ".join(current) + eol)
+			current = []
+		current.append(decl)
+	if current:
+		out.append(indent + "Local " + ", ".join(current) + eol)
+	return out
 
 
 def compile_errors(blitzcc, main):
@@ -226,14 +240,14 @@ def fix_round(source, sites, errors, void_used):
 		lines = source.lines(path)
 		eol = "\r\n" if lines and lines[0].endswith("\r\n") else "\n"
 		if line:
-			text = "\tLocal " + ", ".join(decls) + eol
-			lines.insert(line, text)
+			lines[line:line] = local_lines("\t", decls, eol)
 		else:
-			# The main program: below the copyright header (and comments) at the start of the file.
+			# The main program: below the copyright header at the start of the file.
 			at = 0
-			while at < len(lines) and (not lines[at].strip() or lines[at].lstrip().startswith(";")):
-				at += 1
-			lines.insert(at, "Local " + ", ".join(decls) + eol)
+			for number, text in enumerate(lines[:10]):
+				if "COPYRIGHT HEADER END" in text:
+					at = number + 1
+			lines[at:at] = [";Variables of the main program in this file" + eol] + local_lines("", decls, eol)
 		source.changed.add(path)
 		fixed += len(decls)
 	return fixed, left
