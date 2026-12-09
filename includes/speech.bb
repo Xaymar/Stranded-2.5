@@ -5,6 +5,7 @@
 ;############################################ SPEECH
 
 Function Speech(file$,override=0,forceid=0)
+	Local i:Int32, Speech:Int32
 	;Playing?
 	If ChannelPlaying(speechChan) Then
 		If override=0 Then

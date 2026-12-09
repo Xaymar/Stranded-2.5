@@ -6,6 +6,7 @@
 
 ;Get IP out of String (Advanced with Deriving)
 Function UDPIP(ip$)
+	Local sep:Int32, prot:String, port:Int32, a1:Int32, a2:Int32, a3:Int32, a4:Int32
 	;Local
 	If Lower(ip$)="local" Then
 		ip$="127.0.0.1"
@@ -56,6 +57,7 @@ End Function
 
 ;IP String to Int
 Function UDPInt(ip$)
+	Local a1:Int32, a2:Int32, a3:Int32, a4:Int32
 	a1=Int(Left(ip$,Instr(ip$,".")-1)):ip$=Right(ip$,Len(ip$)-Instr(ip$,"."))
 	a2=Int(Left(ip$,Instr(ip$,".")-1)):ip$=Right(ip$,Len(ip$)-Instr(ip$,"."))
 	a3=Int(Left(ip$,Instr(ip$,".")-1)):ip$=Right(ip$,Len(ip$)-Instr(ip$,"."))
@@ -66,6 +68,7 @@ End Function
 
 ;Get own IP from the U.S.G.N. (Unreal Software Gaming Network)
 Function UDPGetip()
+	Local tcps:Int32, in:String
 	tcps=OpenTCPStream("usgn.unrealsoftware.de",80)
 	If tcps<>0 Then
 		WriteLine tcps,"GET http://usgn.unrealsoftware.de/getip.php"
@@ -80,6 +83,7 @@ End Function
 
 ;Clear
 Function UDPClear()
+	Local tUDPCon.TUDPCon, tUDPIpq.TUDPIpq, tUDPSpq.TUDPSpq, tUDPMsg.TUDPMsg, tUDPCest.TUDPCest, tUDPResend.TUDPResend
 	;Connection
 	If udp<>0 Then
 		CloseUDPStream(udp)
@@ -131,6 +135,7 @@ End Function
 
 ;Join
 Function UDPJoin(ip,port,timeout=10000,rate=500)
+	Local lastSend:Int32, start:Int32, avail:Int32, fip:Int32, fport:Int32, id:Int32, tUDPCon.TUDPCon
 	lastSend=0
 	start=MilliSecs()
 	While MilliSecs()-start<timeout
@@ -206,6 +211,8 @@ End Function
 
 ;Update
 Function UDPUpdate()
+	Local tUDPMsg.TUDPMsg, packetexists:Int32, tUDPSpq.TUDPSpq, size:Int32, oldsize:Int32, foundcon:Int32
+	Local tUDPCon.TUDPCon, reliableid:Int32, i:Int32, byte:Int32, tUDPCest.TUDPCest, tUDPResend.TUDPResend
 	;Timer
 	udpMs=MilliSecs()
 	
@@ -347,6 +354,8 @@ End Function
 
 ;Get
 Function UDPGet()
+	Local avail:Int32, fip:Int32, fport:Int32, id:Int32, foundcon:Int32, tUDPCon.TUDPCon, tUDPCest.TUDPCest
+	Local foundpacket:Int32, tUDPIpq.TUDPIpq, inbyte:Int32, i:Int32
 	;Read Everything!
 	While RecvUDPMsg(udp)
 		avail=ReadAvail(udp)
@@ -517,6 +526,8 @@ End Function
 
 ;Process System Messages in Packet (and remove them!)
 Function UDPSystem(in.TUDPIpq)
+	Local size:Int32, i:Int32, msgid:Int32, id:Int32, lowest:Int32, highest:Int32, tUDPSpq.TUDPSpq
+	Local tUDPResend.TUDPResend, lastsys:String
 	size=BankSize(in\db)
 	For i=0 To size-1
 		msgid=PeekByte(in\db,i)
@@ -622,6 +633,7 @@ End Function
 
 ;Process queued Packets
 Function UDPProcessQueued()
+	Local tUDPCon.TUDPCon, ip:Int32, port:Int32, c:Int32, tUDPIpq.TUDPIpq, i:Int32, lowest:Int32, old.TUDPIpq
 	Local lo.TUDPIpq
 	;Check all Connections
 	For tUDPCon.TUDPCon=Each TUDPCon

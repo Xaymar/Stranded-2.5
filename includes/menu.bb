@@ -19,6 +19,7 @@ End Function
 
 ;### Menu Set
 Function MenuSet(menu,save=1)
+	Local tTbt.TTbt
 	;Save GUI Stuff @ Vars from current Menu
 	If save=1
 		Select mMenu
@@ -191,6 +192,8 @@ End Function
 
 ;### Menu
 Function Menu()
+	Local y:Int32, pick:Int32, i:Int32, j:Int32, tSg.TSg, c:Int32, loadtemp:String, tServer.TServer, over:Int32
+	Local col:Int32, ping:Int32, tTbt.TTbt
 	
 	;Unpaused?
 	gUnpaused=1
@@ -1052,6 +1055,7 @@ End Function
 
 ;### Menu Keysetting
 Function MenuKeysetting(y,name$,id)
+	Local over:Int32, i:Int32
 	If inGetkey<>id Then
 		;Input
 		over=0
@@ -1121,6 +1125,7 @@ End Function
 
 ;### Menu Keysetting Script
 Function MenuKeysettingscript(y,name$,id)
+	Local over:Int32, i:Int32
 	If inGetkey<>id Then
 		;Input
 		over=0

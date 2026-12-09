@@ -7,6 +7,7 @@
 
 ;### Get Var
 Function VarGet$(name$)
+	Local tx.TX
 	;Scan Local
 	For tx.TX=Each TX
 		If tx\mode=4 Then
@@ -34,6 +35,7 @@ End Function
 
 ;### Set Var
 Function VarSet(name$,value$)
+	Local tx.TX
 	;Existing Local
 	For tx.TX=Each TX
 		If tx\mode=4 Then
@@ -68,6 +70,7 @@ End Function
 
 ;### Free Var
 Function VarFree(name$)
+	Local tx.TX
 	;Local
 	For tx.TX=Each TX
 		If tx\mode=4 Then
@@ -97,6 +100,7 @@ End Function
 
 ;### Var exists
 Function VarExists(name$)
+	Local tx.TX
 	;DebugLog "var exists: "+name$
 	;Scan Local
 	For tx.TX=Each TX
@@ -241,6 +245,7 @@ End Function
 
 ;### Replace Vars with their values
 Function VarRep$(txt$)
+	Local txtl:String, txtr:String
 	Local pos=Instr(txt$,"$")
 	Local l=Len(txt$)
 	Local i,s,var$
@@ -297,6 +302,7 @@ End Function
 
 ;### Var Modify
 Function VarModify$(name$,value$)
+	Local tx.TX
 	Local t1
 	Local t2
 	;-- = +
@@ -348,6 +354,7 @@ End Function
 
 ;### Var Temp
 Function VarTemp(var$)
+	Local tx.TX
 	If Left(var$,1)="$" Then
 		var$=Mid(var$,2,-1)
 	EndIf
@@ -380,6 +387,7 @@ End Function
 
 ;### Var Local
 Function VarLocal(var$)
+	Local tx.TX
 	If Left(var$,1)="$" Then
 		var$=Mid(var$,2,-1)
 	EndIf
@@ -424,6 +432,7 @@ End Function
 
 ;### Var Cache Save
 Function VarCacheSave(file$,varlist$="-")
+	Local tx.TX
 	Local stream=WriteFile(file$)
 	If stream<>0 Then
 		;All
@@ -481,6 +490,7 @@ End Function
 
 ;### Get Local
 Function VarGetLocal$(class,id,name$)
+	Local tx.TX
 	;Scan Local
 	For tx.TX=Each TX
 		If tx\mode=4 Then
@@ -500,6 +510,7 @@ End Function
 
 ;### Set Local
 Function VarSetLocal(class,id,name$,newvalue$)
+	Local tx.TX
 	;Existing Local
 	For tx.TX=Each TX
 		If tx\mode=4 Then
@@ -530,6 +541,7 @@ End Function
 
 ;### Create Def Var
 Function DefvarSet(class,typ)
+	Local tDefvar.TDefvar
 	If splits$(0)="" Then RuntimeError("Invalid Def VAR definition (missing var name)")
 	If splits$(1)="" Then splits$(1)=splits$(0)
 	tDefvar.TDefvar=New TDefvar
@@ -544,6 +556,7 @@ End Function
 
 ;### Set all Def Vars on Start
 Function DefvarIni()
+	Local tDefvar.TDefvar, tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	For tDefvar.TDefvar=Each TDefvar
 		Select tDefvar\class
 			;Object
@@ -597,6 +610,7 @@ End Function
 
 ;### Set Def Var LOCAL if undefined
 Function DefvarIniLocal(class,id,key$,val$)
+	Local tx.TX
 	For tx.TX=Each TX
 		If tx\mode=4 Then
 			If tx\parentClass=class Then
@@ -619,6 +633,7 @@ End Function
 
 ;### Set Def Var GLOBAL if undefined
 Function DefvarIniGlobal(key$,val$)
+	Local tx.TX
 	For tx.TX=Each TX
 		If tx\mode=1 Then
 			If tx\key$=key$ Then
@@ -635,6 +650,7 @@ End Function
 
 ;### Create Defvars for one Object
 Function DefvarOncreate(class,id,typ)
+	Local tDefvar.TDefvar
 	For tDefvar.TDefvar=Each TDefvar
 		If tDefvar\class=class Then
 			If tDefvar\typ=typ Then
@@ -651,6 +667,7 @@ End Function
 
 ;### Const Set
 Function ConstSet(n$,v)
+	Local tConst.TConst
 	If Left(n$,1)="#" Then n$=Mid(n$,2,-1)
 	If n$<>"" Then
 		For tConst.TConst=Each TConst
@@ -667,6 +684,7 @@ End Function
 
 ;### Const Get
 Function ConstGet(n$)
+	Local tConst.TConst
 	For tConst.TConst=Each TConst
 		If tConst\name$=n$ Then
 			tmpConstv=tConst\value
@@ -679,6 +697,7 @@ End Function
 
 ;### Var Type
 Function VarType(txt$)
+	Local i:Int32
 	;0 = Integer
 	;1 = Float
 	;2 = String

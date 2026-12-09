@@ -6,6 +6,8 @@
 
 ;### SAVE MAP
 Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,sLocks=1)
+	Local x:Int32, y:Int32, rgb:Int32, encodedpw:String, i:Int32, h:Int32, c:Int32, tObject.TObject, tUnit.TUnit
+	Local tItem.TItem, tInfo.TInfo, tState.TState, tx.TX, ds:Int32, tAt.TAt, atstream:Int32, byte:Int32
 	Local stream=WriteFile(path$)
 	If stream=0 Then Return 0
 	
@@ -423,6 +425,7 @@ End Function
 
 ;### SAVE MAP IMAGE
 Function SaveMapImage(mode$)
+	Local tInfo.TInfo
 	Local pvimg=0
 	Local ox#,oy#,oz#,o1#,o2#
 	ox#=EntityX(cam)
@@ -479,6 +482,7 @@ End Function
 
 ;### SAVE MAP EXTENSIONS (PREPARE EXTENSIONS!)
 Function SaveMapExtensions(mode$="",sItems=1)
+	Local tx.TX, tTimer.TTimer, start:Int32, tFrap.TFrap, c.TFrap, tUp.TUp, tUnit.TUnit, t3D.T3D
 	For tx.TX=Each TX
 		If tx\mode=6 Then Delete tx
 	Next

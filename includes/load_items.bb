@@ -65,6 +65,7 @@ dItemDamage(0)=1
 ;### Load items
 
 Function LoadItems()
+	Local perc:Float32, tDefparam.TDefparam
 	itemCount=0
 	Dim dItemIconh(cItemCount)
 	Dim dItemModelh(cItemCount)

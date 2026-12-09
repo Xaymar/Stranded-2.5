@@ -6,6 +6,7 @@
 
 ;############################################ Editor Initialization
 Function EditorIni(menu=MENU_ED_NEW)
+	Local i:Int32, g.TGroup, c:Int32, cObjectItem:Int32
 	;Clear
 	EClear()
 
@@ -93,6 +94,7 @@ End Function
 
 ;############################################ Editor Initialization Script Commands
 Function EditorIniSc()
+	Local tSc.TSc, tSgr.TSgr, i:Int32, gexists:Int32, group:String
 	;Script Commands
 	For tSc.TSc=Each TSc
 		Delete tSc
@@ -143,6 +145,7 @@ End Function
 
 ;############################################ Editor Quit
 Function EditorQuit()
+	Local tSc.TSc, tSgr.TSgr
 	;Script Commands
 	For tSc.TSc=Each TSc
 		Delete tSc
@@ -161,6 +164,7 @@ End Function
 
 ;############################################ Set Picking
 Function EditorPicking(mode)
+	Local tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	;Options
 	Local objects=0
 	Local UNITS=0
@@ -230,6 +234,7 @@ End Function
 
 ;############################################ Generate Color Map
 Function EditorGencolormap(updatecolorset=1)
+	Local x:Int32, y:Int32
 	;A generated world colours its terrain by its biomes
 	If mapWorld<>Null Then
 		If mSection=SECTION_EDITOR Then BmpfLoadscreen("Generating Colormap")
@@ -461,6 +466,7 @@ End Function
 
 ;############################################ Fill Buffer with Texture
 Function EditorTextobuffer(tex)
+	Local x:Int32, y:Int32
 	Local size=TextureHeight(tex)
 	If inEditorBuffer<>0 Then UIFreeImage inEditorBuffer
 	inEditorBuffer=CreateImage(size,size)
@@ -479,6 +485,7 @@ End Function
 
 ;############################################ Fill Texture with Buffer
 Function EditorBuffertotex(tex)
+	Local x:Int32, y:Int32
 	Local size=TextureHeight(tex)
 	LockBuffer TextureBuffer(tex)
 	LockBuffer ImageBuffer(inEditorBuffer)
@@ -494,6 +501,7 @@ End Function
 
 ;############################################ Buffer to Heightmap
 Function EditorBuffertoheightmap()
+	Local x:Int32, y:Int32, rgb:Int32, r:Int32, h:Float32
 	Local size=ImageHeight(inEditorBuffer)
 	UISetBuffer ImageBuffer(inEditorBuffer)
 	LockBuffer ImageBuffer(inEditorBuffer)
@@ -512,6 +520,7 @@ End Function
 
 ;############################################ Heightmap to Buffer
 Function EditorHeightmaptobuffer()
+	Local x:Int32, y:Int32, h:Float32, r:Int32, rgb:Int32
 	Local size=terrain\cells
 	If inEditorBuffer<>0 Then UIFreeImage inEditorBuffer
 	inEditorBuffer=CreateImage(size,size)
@@ -530,6 +539,7 @@ End Function
 
 ;############################################ Grassmap to Buffer
 Function EditorGrassmaptobuffer()
+	Local x:Int32, y:Int32, rgb:Int32, r:Int32, g:Int32, b:Int32
 	;Update Grassmap Colors
 	UISetBuffer TextureBuffer(terTexColor)
 	LockBuffer TextureBuffer(terTexColor)
@@ -568,6 +578,7 @@ End Function
 
 ;############################################ Buffer Win
 Function EditorBufferwin(x,y,w,h)
+	Local grey:Int32
 	Local mx,my
 	UIColor 0,0,0
 	UIRect x-1,y-1,w+2,h+2,1
@@ -706,6 +717,7 @@ End Function
 
 ;############################################ Buffer Getcolor
 Function EditorBuffergetcolor(x,y)
+	Local r:Int32, g:Int32, b:Int32
 	SetBuffer ImageBuffer(inEditorBuffer)		;Only read, the texture stays
 	GetColor x,y
 	r=ColorRed()
@@ -725,6 +737,7 @@ End Function
 
 ;############################################ Buffer Gamma
 Function EditorBuffergamma(x,y,size,mode,power#=10.)
+	Local spray:Int32
 	Local bsize=ImageHeight(inEditorBuffer)
 	SetBuffer ImageBuffer(inEditorBuffer)		;Not UiSetBuffer: only the part painted is copied to the texture again
 	LockBuffer ImageBuffer(inEditorBuffer)
@@ -868,6 +881,7 @@ End Function
 
 ;############################################ Set to Terrain
 Function EditorSettoterrain()
+	Local tObject.TObject, tUnit.TUnit, tItem.TItem
 	Local x#,z#
 	
 	;Objects
@@ -918,6 +932,7 @@ End Function
 
 ;############################################ Editor Range
 Function EditorRange(rx#,ry#,rz#,range)
+	Local i:Int32
 	If range=0 Then Return
 	UIColor 0,Abs(255.*Cos(inCa#)),0
 	Local lx1,ly1,lx2,ly2
@@ -951,6 +966,7 @@ End Function
 
 ;############################################ Editor Paint Colormap
 Function EditorPaintcm(x3D#,z3D#,size,r,g,b)
+	Local a:Float32
 	;Translate 3D to 2D Coords
 	Local sc3D#=WORLD_SIZE*terSize
 	Local sc2D#=TextureHeight(terTexColor)
@@ -1006,6 +1022,7 @@ End Function
 
 ;############################################ Editor Jump to Object
 Function EditorJumpto(class,id,dist#=50)
+	Local h:Int32, i:Int32
 	h=ParentH(class,id)
 	If h<>0 Then
 		PositionEntity cam,EntityX(h),EntityY(h),EntityZ(h)
@@ -1022,6 +1039,7 @@ End Function
 
 ;############################################ Set FX
 Function EditorSetfx(h)
+	Local i:Int32
 	For i=-10 To 10 Step 5
 		PAdd(EntityX(h),EntityY(h)+i,EntityZ(h),P_SHOCKWAVE,30-(Abs(i)*2),0.5)
 		EntityColor tcP\h,0,255,0
@@ -1031,6 +1049,7 @@ End Function
 
 ;############################################ Test Map
 Function EditorTestmap(forcecheckmap=0)
+	Local cMenuEdCheck:Int32
 	;Change Menu to Save Stuff of current Menu
 	If forcecheckmap=0 Then EditorSetmenu(cMenuEdCheck)
 	
@@ -1084,6 +1103,7 @@ End Function
 
 ;############################################ Get Skybox out of Filename
 Function EditorList(class,group$)
+	Local tGroupl.TGroupl, i:Int32
 	If class<>edCurrentClass Or group$<>edCurrentGroup$ Then
 		edCurrentClass=class
 		edCurrentGroup=group

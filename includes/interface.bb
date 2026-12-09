@@ -7,6 +7,13 @@
 
 ;### Interface (Ingame)
 Function Interface()
+	Local t3D.T3D, y:Int32, tMsg.TMsg, i:Int32, x:Int32, tState.TState, total:Int32, current:Int32, tperc:Float32
+	Local tItem.TItem, cox:Int32, coy:Int32, a:Float32, loadtemp:String, tSg.TSg, cMenuIfDebugMenuItem:Int32, tx.TX
+	Local j:Int32, selcount:Int32, selx:Int32, sely:Int32, id:Int32, msgy:Int32, actv:Int32, ix:Int32, half:Int32
+	Local c:Int32, btc:Int32, tradec:Int32, tRd.TTrade, tRd2.TTrade, exc:Int32, over:Int32, buildings:Int32
+	Local buildingsvisible:Int32, groups:Int32, totalbuildings:Int32, grp.TGroup, tBui.TBui, locked:Int32, starty:Int32
+	Local tBuireq.TBui, gentyp:Int32, tCom.TCom, tGen.TCom, txt:String, tReq.TCom, tFind.TFind, restrictedex:Int32
+	Local exreturn:Int32, keyin:String, click:Int32, cheatscript:String, tCscr.TCscr, tUDPCon.TUDPCon
 	
 	;Player Alive?
 	Local alive=0,dropTyp,tradeArgs
@@ -2472,6 +2479,7 @@ End Function
 
 ;### Interface Message
 Function IfMsg(msg$,col=0,showtime=3000)
+	Local tMsg.TMsg
 	tMsg.TMsg=New TMsg
 	tMsg\msg$=msg$
 	tMsg\col=col
@@ -2483,6 +2491,7 @@ End Function
 
 ;### Interface Unselect All Items
 Function IfUnselectitems()
+	Local tItem.TItem
 	For tItem.TItem=Each TItem
 		tItem\ifSel=0
 	Next
@@ -2491,6 +2500,7 @@ End Function
 
 ;### Interface Select Item
 Function IfSelectitem(id,typ=-1)
+	Local tItem.TItem
 	For tItem.TItem=Each TItem
 		If tItem\id=id Or tItem\typ=typ Then
 			tItem\ifSel=1
@@ -2503,6 +2513,7 @@ End Function
 
 ;### Interface Quickslot
 Function IfQuickslot(forceslot=0,msg=0)
+	Local tItem.TItem
 	FlushKeys()
 	Local i,found
 	For tItem.TItem=Each TItem
@@ -2565,6 +2576,7 @@ End Function
 
 ;### Exchange
 Function IfExchange(class,id,allowstore=0,only$="")
+	Local inExMode:Int32, tItem.TItem
 	;Set Exchange
 	inExClass=class
 	inExID=id
@@ -2609,6 +2621,7 @@ End Function
 
 ;### Set Mouse to Close Position
 Function IfCenterpos()
+	Local x:Int32, y:Int32
 	;No Click!
 	FlushMouse()
 	inMhit(1)=0
@@ -2625,6 +2638,7 @@ End Function
 
 ;### Map Menu
 Function IfMap()
+	Local fac:Float32, tInfo.TInfo, px:Int32, py:Int32, sx:Int32, sy:Int32, frame:Int32
 	UIDrawImage gfxIcons,236,5,ICON_MAP
 		BmpfTxt(236+37,10,sm$(169))
 		
@@ -2761,6 +2775,7 @@ End Function
 
 ;Tutorial
 Function IfTutorial()
+	Local hide:Int32
 	;Position
 	If mMenu=0 Or mMenu>=MENU_IF_BUILDSETUP Then
 		hide=0
@@ -2783,6 +2798,7 @@ End Function
 
 ;Select Last Diary Entry
 Function IfLastentry()
+	Local tx.TX
 	Local i
 	For tx.TX=Each TX
 		If tx\mode=2 Then
@@ -2796,6 +2812,7 @@ End Function
 
 ;Interface Drop
 Function IfDrop()
+	Local exreturn:Int32, tItem.TItem
 	;in_mx/in_my are still those of the last frame, in the coordinates of its origin: these are of the window (ui_layout.bb)
 	Local winX=inMx+uiActiveX-uiOriginX
 	Local winY=inMy+uiActiveY-uiOriginY

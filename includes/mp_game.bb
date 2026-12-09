@@ -5,6 +5,7 @@
 ;############################################ GAME
 
 Function GameMP()
+	Local x:Int32, tUDPCon.TUDPCon
 	
 	;Script Dialogs take over the screen (script_dialogs.bb)
 	ScriptDialogUpdateMenu()

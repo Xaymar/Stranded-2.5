@@ -5,6 +5,9 @@
 ;############################################ Engine Clear
 
 Function EClear()
+	Local frame:Int32, tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo, tState.TState, tx.TX, tp.TP, tPro.TPro
+	Local tMsg.TMsg, tSeq.TSeq, tPt.TPt, tInQuicksave.TInQuicksave, tCscr.TCscr, tAt.TAt, tTimer.TTimer, tFrap.TFrap
+	Local tUp.TUp, i:Int32, tBmpfImg.TBmpfImg, t3D.T3D, tCopy.TCopy
 	
 	;Frame
 	frame=0

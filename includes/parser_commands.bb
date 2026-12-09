@@ -5,6 +5,31 @@
 ;############################################ Parse Commands
 
 Function ParseCommands(jumptosemi=1,internal=0)
+	Local xpos:Float32, zpos:Float32, mode:Int32, x:Float32, z:Float32, height:Float32, cunit:Int32, chealth:Float32
+	Local chunger:Float32, cthirst:Float32, cexhaustion:Float32, class:String, classint:Int32, id:Int32, value:Float32
+	Local tUnit.TUnit, tObject.TObject, tItem.TItem, cvalue:Float32, exec:String, typ:Int32, source:String, txt:String
+	Local tx.TX, count:Int32, event:String, y:Float32, range:Int32, eventlimit:Int32, skip:Int32, c:Int32, tInfo.TInfo
+	Local tInQuicksave.TInQuicksave, path:String, otSkills:Int32, otItems:Int32, otVars:Int32, otDiary:Int32
+	Local otStates:Int32, otLocks:Int32, newtype:Int32, newcount:Int32, newnewtype:Int32, itemid:Int32
+	Local scriptsaved:Int32, setpx:String, setpy:String, setpz:String, class2:Int32, id2:Int32, setath:Int32
+	Local setph:Int32, pitch:String, yaw:String, roll:String, update:Int32, tFrap.TFrap, idstring:String, damage:Float32
+	Local newclimate:String, newweather:Int32, newweatherpart:Float32, server:String, loc:String, daytimervalue:Int32
+	Local unitidstr:String, unitID:Int32, grass:Int32, r:Int32, g:Int32, b:Int32, idstr:String, xp:Float32, zp:Float32
+	Local yawrot:Float32, override:Int32, dbg1:String, dbg2:String, h1:Int32, h2:Int32, offset:Int32, prWpn:Int32
+	Local prSpd:Float32, prDmg:Float32, prDrag:Float32, p2:Int32, x2:Int32, y2:Int32, z2:Int32, found:Int32
+	Local lowdist:Int32, tame:Int32, f1:Int32, f2:Int32, fval:Float32, col:Int32, t3D.T3D, cvars:Int32, citems:Int32
+	Local cstates:Int32, cscript:Int32, addtocache:Int32, filename:String, msg:String, time:Int32, i:Int32, title:String
+	Local image:String, cancel:String, okay:String, frame:String, tCscr.TCscr, combistring:String, tCom.TCom
+	Local entry:String, entryl:Int32, newline:String, sfx:Int32, infotxt:String, file:String, alpha:Float32, fix:Int32
+	Local part:Int32, max:Int32, days:Int32, lockbuildingid:Int32, tBui.TBui, tState.TState, lockid:String
+	Local flashspeed:Float32, flasha:Float32, size:Float32, speed:Float32, exstyle:Int32, vol:Float32, pan:Float32
+	Local fade:Int32, h:Int32, sx:Float32, sy:Float32, sz:Float32, shininess:Float32, model:String, modelclass:Int32
+	Local modelid:Int32, newmodel:Int32, tmpYaw:Float32, texture:String, newtexture:Int32, state:String, stateint:Int32
+	Local statevalue:Float32, valuetype:Int32, skill:String, skillval:Int32, caption:String, freelocals:Int32
+	Local var:String, tp.TP, typstr:String, tointvalue:Int32, itemtyp:Int32, haveCount:Int32, peak:Int32, bottom:Int32
+	Local countinrangehandle:Int32, behaviour:String, behaviourint:Int32, classint2:Int32, checkObjects:Int32
+	Local checkUnits:Int32, checkItems:Int32, checkInfos:Int32, mat:Int32, tDefparam.TDefparam, varlist:String
+	Local name:String, strvalue:String, rangeadd:Int32, unittype:Int32, search:String, repl:String
 	pReturn$=""
 	pInternal=internal
 	

@@ -7,6 +7,7 @@
 
 ;### Parse
 Function Parse(noskip=0)
+	Local m:String, tPj.TPj, tPlj.TPlj, tPc.TPc, twof:String, pRootif:Int32, sign:Int32
 	;Skip Parser in Editor
 	If mSection=SECTION_EDITOR
 		If noskip=0 Then

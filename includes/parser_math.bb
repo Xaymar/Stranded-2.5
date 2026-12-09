@@ -7,6 +7,7 @@
 
 ;### Parse Math String
 Function ParseMath$(txt$)
+	Local combracket:Int32, comstart:Int32, txtleft:String, txtright:String
 	;con_add("math: "+txt$,Cbmpf_red)
 	;Kill Whitespaces
 	Local otxt$=txt$
@@ -161,6 +162,7 @@ End Function
 
 ;### Final "Simple Term" Calculation (Used for Terms without brackets)
 Function ParseMathSt$(txt$)
+	Local tPm.TPm, mot:String, ovaluetype:Int32
 	;DebugLog ""
 	;DebugLog "Calc -> Term: "+txt$
 	Local l=Len(txt$)
@@ -559,6 +561,7 @@ End Function
 
 ;### Prev. Tpm (Get previous part of a term for * or / and delete it)
 Function ParseMathPrev$(pos)
+	Local tPm.TPm
 	Local temp$
 	Local tpos=pos-1
 	;Use Sub Value 
@@ -579,6 +582,7 @@ End Function
 
 ;### Get Command
 Function ParseMathGetcom(txt$)
+	Local i:Int32
 	;DebugLog "GET COMMAND OUT OF "+txt$
 	If txt$="(" Then pCom$="":Return 0
 	Local l=Len(txt$)

@@ -6,6 +6,7 @@
 
 ;### Timer add
 Function TimerAdd()
+	Local class:String, classint:Int32, id:Int32, tTimer.TTimer, source:String, txt:String, tx.TX
 	class$=Param()									;Class
 	If class$="self" Or class$="-1" Or class="0" Then
 		classint=-1
@@ -78,6 +79,7 @@ End Function
 
 ;### Free Timer
 Function TimerFree(parentClass,parentID,mode$="")
+	Local tTimer.TTimer
 	For tTimer.TTimer=Each TTimer
 		If tTimer\parentClass=parentClass Then
 			If tTimer\parentID=parentID Then
@@ -93,6 +95,7 @@ End Function
 
 ;### Count Timers
 Function TimerCount(parentClass,parentID)
+	Local tTimer.TTimer
 	Local c
 	For tTimer.TTimer=Each TTimer
 		If tTimer\parentClass=parentClass Then
@@ -107,6 +110,7 @@ End Function
 
 ;### Timer Update
 Function TimerUpdate()
+	Local tTimer.TTimer
 	For tTimer.TTimer=Each TTimer
 		If gt-(tTimer\start+tTimer\duration)>0 Then
 			;Execute Timer

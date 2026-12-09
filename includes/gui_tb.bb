@@ -6,6 +6,7 @@
 
 ;### Textbox (Main Function, Draws Textbox, in_inputfocus=1337)
 Function GUITb(rx,ry,w,rowsh,info=0,scripthelper=0)
+	Local tTbt.TTbt, markbacklen:Int32, x:Int32, gl.TTbt, cache:String, j:Int32, jmod:Int32, tModify.TTbt
 	Local h=rowsh*15
 	;BG
 	UIColor 0,0,0
@@ -413,6 +414,7 @@ End Function
 
 ;### Textbox Clear
 Function GUITbClear(oneline=0)
+	Local tTbt.TTbt
 	inTbRow=0
 	inTbCol=0
 	inTbScrx=0
@@ -425,6 +427,7 @@ End Function
 
 ;### Textbox Add Line
 Function GUITbAddline(txt$)
+	Local tTbt.TTbt
 	tTbt.TTbt=New TTbt
 	tTbt\txt$=txt$
 End Function
@@ -468,6 +471,7 @@ End Function
 
 ;### Textbox Action: break
 Function GUITbActBreak()
+	Local tTbt.TTbt, tTbtNEW.TTbt
 	Local j=0
 	Local p1$,p2$
 	Local pos=inTbCol
@@ -503,6 +507,7 @@ End Function
 
 ;### Replace Marked
 Function GUITbReplacemarked(txt$)
+	Local tTbt.TTbt
 	Local i
 	Local s$,e$
 	For tTbt.TTbt=Each TTbt
@@ -545,6 +550,7 @@ End Function
 
 ;### To String Marked
 Function GUITbTostrmarked$()
+	Local tTbt.TTbt, txt:String
 	Local i
 	Local s$,e$,full$
 	Local endingbreak=0
@@ -586,6 +592,7 @@ End Function
 
 ;### Resplit (after Paste!)
 Function GUITbResplit()
+	Local tmp:String
 	tmp$=GUITbSavestring(Char(166))
 	GUITbLoadstring(tmp$,Char(166),0)
 End Function
@@ -593,6 +600,7 @@ End Function
 
 ;### Textbox Loadstring
 Function GUITbLoadstring(txt$,sep$="",clearmode=1)
+	Local tTbt.TTbt
 	If clearmode=1 Then
 		GUITbClear()
 	Else
@@ -621,6 +629,7 @@ End Function
 
 ;### Textbox Savestring
 Function GUITbSavestring$(sep$="")
+	Local tTbt.TTbt
 	Local txt$
 	For tTbt.TTbt=Each TTbt
 		txt$=txt$+tTbt\txt$+sep$
@@ -631,6 +640,7 @@ End Function
 
 ;### Textbox Loadfile
 Function GUITbLoadfile(file$)
+	Local stream:Int32, tTbt.TTbt
 	stream=ReadFile(file$)
 	If stream=0 Then Return 0
 	For tTbt.TTbt=Each TTbt
@@ -648,6 +658,7 @@ End Function
 
 ;### Textbox Savefile
 Function GUITbSavefile(file$)
+	Local stream:Int32, tTbt.TTbt, txt:String
 	stream=WriteFile(file$)
 	If stream=0 Then Return 0
 	For tTbt.TTbt=Each TTbt
@@ -661,6 +672,7 @@ End Function
 
 ;### Textbox filled?
 Function GUITbFilled()
+	Local tTbt.TTbt
 	For tTbt.TTbt=Each TTbt
 		If Len(Trim(tTbt\txt$))>0 Then Return 1
 	Next
@@ -670,6 +682,7 @@ End Function
 
 ;### Textbox insert
 Function GUITbInsert(txt$)
+	Local tTbt.TTbt
 	;Replace
 	txt$=Replace(txt$,Chr(9),"   ")			;Tabs
 	txt$=Replace(txt$,Chr(13)+Chr(10),Char(166))	;Linebreaks
@@ -695,6 +708,7 @@ End Function
 
 ;### Textbox Scripthelper
 Function GUITbScripthelper(txt$,col,x,y)
+	Local i:Int32, tSc.TSc
 	;Reset
 	inSh=0
 	inShTxt$=""
@@ -736,6 +750,7 @@ End Function
 
 ;### Textbox Scripthelper List
 Function GUITbScripthelperList()
+	Local tSc.TSc
 	Local l=Len(inShCmd$)
 	If l<2 Then Return 0
 	Local ble

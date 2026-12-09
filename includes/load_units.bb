@@ -81,6 +81,8 @@ Dim dUnitGroup$(cUnitCount)		;Group
 ;### Load units
 
 Function LoadUnits()
+	Local acceleration:Float32, friction:Float32, steering:Int32, maxd:Int32, flySpeed:Float32, perc:Float32, f1:Int32
+	Local f2:Int32, tFind.TFind, tDefparam.TDefparam
 	unitCount=0
 	Dim dUnitIconh(cUnitCount)
 	Dim dUnitModelh(cUnitCount)

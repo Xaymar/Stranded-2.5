@@ -7,6 +7,7 @@
 
 ;### Set unit
 Function SetUnit(id=-1,typ,x#,z#)
+	Local tUnit.TUnit, vh:Int32
 	tcUnit.TUnit=Null
 
 	;Invalid typ? Cancel
@@ -124,6 +125,7 @@ End Function
 
 ;### Get Unit ID by Handle
 Function GetUnit(searchhandle,bycollisionpivot=0)
+	Local tUnit.TUnit
 	;by Model Handle
 	If bycollisionpivot=0 Then
 		For tUnit.TUnit=Each TUnit
@@ -150,6 +152,7 @@ End Function
 
 ;### Get Unit Collision Pivot Handle
 Function GetUnitcp(searchhandle)
+	Local tUnit.TUnit
 	For tUnit.TUnit=Each TUnit
 		If tUnit\h=searchhandle Then
 			tcUnit.TUnit=tUnit
@@ -162,6 +165,7 @@ End Function
 
 ;### Set Unit Container
 Function ConUnit(id)
+	Local tUnit.TUnit
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id=id Then tcUnit.TUnit=tUnit:Return 1
 	Next
@@ -171,6 +175,7 @@ End Function
 
 ;### Draw Unit
 Function DrawUnit()
+	Local tUnit.TUnit, found:Int32, tFrap.TFrap
 	tUnit.TUnit=tcUnit
 	If EntityInView(tUnit\h,cam) Then
 		;Name
@@ -210,6 +215,7 @@ End Function
 
 ;### Draw Units Debug
 Function DrawUnitsDebug()
+	Local tUnit.TUnit, x:Int32, y:Int32
 	For tUnit.TUnit=Each TUnit
 		If EntityInView(tUnit\h,cam) Then
 			If EntityDistance(tUnit\h,cam)<500 Then
@@ -228,6 +234,7 @@ End Function
 
 ;### Use Unit
 Function UseUnit(id)
+	Local tUnit.TUnit
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id=id Then
 		
@@ -258,6 +265,7 @@ End Function
 
 ;### Free unit
 Function FreeUnit(id,update=1,childs=1)
+	Local tUnit.TUnit
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id=id Then
 			;Childs
@@ -287,6 +295,7 @@ End Function
 
 ;### Determine Serial Peak
 Function SerialpeakUnit()
+	Local tUnit.TUnit
 	Local peak=99
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id>peak Then peak=tUnit\id
@@ -386,6 +395,7 @@ End Function
 
 ;### Kill Unit
 Function KillUnit()
+	Local tKill.TUnit, tState.TState
 	;Health 0
 	tKill.TUnit=tcUnit
 	tcUnit\health#=0
@@ -472,6 +482,7 @@ End Function
 
 ;### Spawn Items at Unit
 Function SpawnUnitItems(unitID,unittyp)
+	Local tFind.TFind, id:Int32
 	;Spawn
 	For tFind.TFind=Each TFind
 		If tFind\class=CLASS_UNIT Then
@@ -512,6 +523,7 @@ End Function
 
 ;### Frap Routine
 Function FrapUnit()
+	Local tUnit.TUnit, mhp:Int32, tFrap.TFrap
 	tUnit.TUnit=tcUnit
 	
 	;Setup
@@ -778,6 +790,7 @@ End Function
 
 ;Calc Speed
 Function UnitSpeed#()
+	Local tState.TState
 	Local speed#=dUnitSpeed#(tcUnit\typ)
 	If tcUnit\states=1 Then
 		For tState.TState=Each TState
@@ -804,6 +817,7 @@ End Function
 
 ;Loadani
 Function UnitLoadani(typ,f1,f2)
+	Local tSani.TSani
 	;Exists?
 	For tSani.TSani=Each TSani
 		If tSani\typ=typ
@@ -835,6 +849,7 @@ End Function
 
 ;Scriptani
 Function UnitScriptani(id,f1,f2,speed#,mode=3)
+	Local tUnit.TUnit, tSani.TSani
 	ConAdd("animate unit "+id+" "+f1+" - "+f2+" speed "+speed#+" mode "+mode)
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id=id Then
@@ -882,6 +897,7 @@ End Function
 
 ;Check Attack Line
 Function Checkattackline(target.TPlayer)
+	Local v:Int32
 	If dUnitEyes(tcUnit\typ)=0 Then
 		Return 1
 	Else

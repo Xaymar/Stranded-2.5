@@ -5,6 +5,9 @@
 ;############################################ EDITOR
 
 Function Editor()
+	Local ct:Int32, x:Int32, size:Int32, over:Int32, z:Int32, i:Int32, visx1:Float32, visz1:Float32, visy1:Float32
+	Local visx2:Float32, visz2:Float32, visy2:Float32, lx1:Int32, ly1:Int32, lx2:Int32, ly2:Int32, pbvf:Int32
+	Local tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo, y:Int32, j:Int32, tGroupl.TGroupl, shift:Int32
 	
 	;Unpaused?
 	gUnpaused=1

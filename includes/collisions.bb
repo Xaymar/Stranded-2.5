@@ -18,6 +18,7 @@ End Function
 
 ;### Collision Center = Bottom?
 Function ColBottom(h,radius#)
+	Local i:Int32
 	Local c=CountCollisions(h)
 	Local x#,y#,z#
 	x#=EntityX(h)
@@ -32,6 +33,7 @@ End Function
 
 ;### Jump Col Check
 Function ColJump()
+	Local out:Int32, i:Int32, h:Int32
 	Local c=CountCollisions(tcUnit\h)
 	If c>0 Then
 		out=1
@@ -55,6 +57,7 @@ End Function
 
 ;### Player Collision
 Function ColPlayer()
+	Local i:Int32, h:Int32
 	Local c=CountCollisions(tcUnit\h)
 	If c>0 Then
 		For i=1 To c

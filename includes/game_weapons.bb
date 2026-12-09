@@ -34,6 +34,7 @@ End Function
 
 ;Blade
 Function GameWpnBlade(player,range#=50)
+	Local speed:Int32, damage:Float32
 	If ConUnit(player) Then
 		speed=dItemRate(tcUnit\playerWeapon)
 		damage#=dItemDamage(tcUnit\playerWeapon)
@@ -57,6 +58,7 @@ End Function
 
 ;Distance
 Function GameWpnDistance(player)
+	Local speed:Int32, tItem.TItem
 	If ConUnit(player) Then
 		Local shooter.TUnit=tcUnit
 		Local eye=PlayerEyeOf(player)
@@ -98,6 +100,7 @@ End Function
 
 ;Distance (Fire)
 Function GameWpnDistancef(player)
+	Local speed:Int32, tItem.TItem, i:Int32, lineh:Int32, eTer:Int32
 	If ConUnit(player) Then
 		Local shooter.TUnit=tcUnit
 		Local eye=PlayerEyeOf(player)
@@ -292,6 +295,7 @@ End Function
 
 ;Selfthrow
 Function GameWpnSelfthrow(player)
+	Local tItem.TItem, speed:Int32, damage:Float32
 	If ConUnit(player) Then
 		Local eye=PlayerEyeOf(player)
 		;Find

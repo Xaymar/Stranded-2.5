@@ -7,6 +7,7 @@
 
 ;### Normal Debug Output
 Function Debug()
+	Local debugtime:Int32, y:Int32, tUDPCon.TUDPCon, i:Int32, tSeq.TSeq
 	If setDebug Then
 		debugtime=MilliSecs()
 		
@@ -107,6 +108,7 @@ End Function
 
 ;### Debug Map
 Function DebugMap()
+	Local sc:Float32, tUnit.TUnit
 	;Scale Factor
 	sc#=0.3
 	;Back
@@ -160,6 +162,7 @@ End Function
 
 ;### Debug Command
 Function Dbugcmd(p1$,p2$="")
+	Local p1C:Int32, tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	ConAdd()
 	ConAdd("*** Debug: "+p1$+" "+p2$+" ***",BMPF_RED)
 	p1C=ParseGetclass(p1$)
@@ -239,6 +242,7 @@ End Function
 
 ;### Debug Childs
 Function Dbugcmdchilds(class,id)
+	Local tx.TX, tState.TState, tRoot.TUp, tUp.TUp, tItem.TItem, txt:String, x:Int32
 	;Vars
 	ConAdd("* locals: ",BMPF_RED)
 	For tx.TX=Each TX

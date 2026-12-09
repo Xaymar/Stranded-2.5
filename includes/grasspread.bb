@@ -8,6 +8,7 @@
 ;this function creates grass meshes and saves their handles in the grass_h array
 ;furthermore it creates a color map (grass_rgb) array out of the terrain color texture
 Function GrassMap()
+	Local x:Int32, y:Int32, rgb:Int32
 	;Delete old Grass
 	GrassFree()
 	;Setup Properties by Settings (set_grass)
@@ -68,6 +69,7 @@ End Function
 
 ;############################################ Deactivate Grass by Heightmap
 Function GrassHeightmap()
+	Local x:Int32, y:Int32, h:Float32
 	;A generated world has grass where its biomes have it
 	If mapWorld<>Null Then
 		MapWorldGrass()
@@ -106,6 +108,7 @@ End Function
 ;############################################ Spread Grass
 ;this function places and paints grass meshes arround the cam position
 Function GrassSpread()
+	Local x:Int32, y:Int32, gx:Float32, gz:Float32, gy:Float32, gcx:Int32, gcy:Int32
 	;Grass Wind Tex. Rotation
 	grassWind#=(grassWind#+2.*f#) Mod 360
 	RotateTexture gfxGrasspreadtex,0+Sin(grassWind#)*1.5
@@ -195,6 +198,7 @@ End Function
 ;### Grass Free
 ;Deletes the grass meshes
 Function GrassFree()
+	Local x:Int32, y:Int32
 	For x=0 To grassC
 		For y=0 To grassC
 			If grassH(x,y)<>0 Then FreeEntity grassH(x,y):grassH(x,y)=0
@@ -207,6 +211,7 @@ End Function
 ;### Grass Colors
 ;Set Complete Grass to one Color
 Function GrassColors(r,g,b)
+	Local x:Int32, y:Int32
 	For x=0 To grassMapsize-1
 		For y=0 To grassMapsize-1
 			grassRGB(x,y,0)=r

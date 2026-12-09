@@ -17,6 +17,7 @@ Function Console()
 End Function
 
 Function ConsoleDraw()
+	Local tCon.TCon, i:Int32, y:Int32
 	UITileBlock gfxBg(1)
 	tCon.TCon=Last TCon
 	If inConscroll>0 Then
@@ -67,6 +68,7 @@ End Function
 
 ;### Console Add Message
 Function ConAdd(txt$="",special=-1)
+	Local tCon.TCon
 	tCon.TCon=New TCon
 	If special=-1 Then
 		tCon\txt$=txt$
@@ -78,6 +80,7 @@ End Function
 
 ;### Console Clear
 Function ConClear()
+	Local tCon.TCon
 	For tCon.TCon=Each TCon
 		Delete tCon
 	Next
@@ -135,6 +138,7 @@ End Function
 
 ;### Console Debug
 Function ConDebug()
+	Local tUnit.TUnit
 	setDebug=1-setDebug
 	ConAdd()
 	ConAdd("*** Debug ***",0)
@@ -199,6 +203,7 @@ End Function
 
 ;### Script Debug
 Function ConDebugscript()
+	Local i:Int32
 	ConAdd()
 	ConAdd("*** Debug Script ***",0)
 	For i=0 To (pLines-1)
@@ -247,6 +252,7 @@ End Function
 
 ;### Console Save
 Function ConSave()
+	Local tCon.TCon
 	Local name$,stream
 	name$="CON_D_"+CurrentDate()+"_T_"+CurrentTime()+".txt"
 	name$=Replace(name$," ","_")
@@ -267,6 +273,7 @@ End Function
 
 ;### Console Listplayers
 Function ConListplayers()
+	Local tUnit.TUnit
 	ConAdd()
 	ConAdd("*** Player List ***",0)
 	For tUnit.TUnit=Each TUnit
@@ -283,6 +290,7 @@ End Function
 
 ;### Console Listvars
 Function ConListvars()
+	Local tScr.TX
 	ConAdd()
 	ConAdd("*** Variables List ***",0)
 	For tScr.TX=Each TX
@@ -299,6 +307,7 @@ End Function
 
 ;### Console Listconst
 Function ConListconst()
+	Local tConst.TConst
 	ConAdd()
 	ConAdd("*** Constants List ***",0)
 	For tConst.TConst=Each TConst
@@ -309,6 +318,7 @@ End Function
 
 ;### Console Listitems
 Function ConListitems()
+	Local tItem.TItem
 	ConAdd()
 	ConAdd("*** Item List ***",0)
 	For tItem.TItem=Each TItem
@@ -323,6 +333,7 @@ End Function
 
 ;### Console Listscripts
 Function ConListscripts()
+	Local txt:String, x:Int32, tScr.TX
 	ConAdd()
 	ConAdd("*** Scripts List ***",0)
 	If mapBriefing$<>"" Then
@@ -376,6 +387,7 @@ End Function
 
 ;### Console Listfraps
 Function ConListfraps()
+	Local tFrap.TFrap, c:Int32
 	ConAdd()
 	ConAdd("*** FRAP List ***",0)
 	For tFrap.TFrap=Each TFrap
@@ -401,6 +413,7 @@ End Function
 
 ;### Mod Info
 Function ConModinfo()
+	Local tBui.TBui, tCom.TCom
 	ConAdd()
 	ConAdd("*** Mod Info ***",0)
 	ConAdd("Name/Dir: "+setModDir$,1)
@@ -426,6 +439,7 @@ End Function
 
 ;### Console Enter
 Function ConEnter()
+	Local tUnit.TUnit
 	;Commands with parameters
 	Local line$=Trim(inConin$)
 	Local command$=Lower(ConWord(line$,0))

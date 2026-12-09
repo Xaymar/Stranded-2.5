@@ -80,6 +80,7 @@ End Function
 
 ;### Load Mesh Primitives
 Function MeshPrimitives(path$)
+	Local p:Int32, typ:String
 	p=Instr(path$,":")
 	DebugLog Right(Left(path$,p-1),9)
 	If Right(Left(path$,p-1),9)="primitive" Then

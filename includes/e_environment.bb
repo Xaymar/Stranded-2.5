@@ -14,6 +14,7 @@ Const FOG_MODE_RAY=2
 ;- Sun/Moon
 ;- Light
 Function EEnvironment(update=1)
+	Local tLensf.TLensf
 
 	;Sea 1
 	If envSea<>0 Then FreeEntity envSea
@@ -181,6 +182,8 @@ Function EClockPart#()
 End Function
 
 Function EEnvironmentUpdate()
+	Local lensaf:Float32, showf:Int32, lx:Int32, ly:Int32, cx:Int32, cy:Int32, vx:Int32, vy:Int32, distance:Float32
+	Local nx:Float32, ny:Float32, fl.TLensf, fx:Int32, fy:Int32
 	
 	;Light of the day at this moment of the game minute, so it doesn't step once per game minute, and the sky for the
 	;weather of the last tick
@@ -309,6 +312,7 @@ End Function
 
 ;### Update Light
 Function EEnvironmentUpdateLight()
+	Local p1:Float32, p2:Float32
 	Local h1,h2			;Hour 1/Hour 2
 	Local rf,gf,bf		;RGB Final
 	Local ra,ga,ba		;RGB Ambient
@@ -358,6 +362,7 @@ End Function
 
 ;### Update Water
 Function EEnvironmentUpdateWater(forced=0)
+	Local size:Int32, isin:Int32, x:Int32, y:Int32, tWave.TWave, dist:Int32, wr:Int32, wg:Int32, wb:Int32
 	;Scroll Water Textures
 	envSeascr#=(envSeascr#+0.0003*f#) Mod 128
 	PositionTexture gfxWater,envSeascr#,envSeascr#
@@ -524,6 +529,7 @@ End Function
 
 ;### Setup Waterstuff
 Function EEnvironmentSetupWater()
+	Local tWave.TWave, sizef:Int32, size:Int32, c:Int32, free:Int32, i:Int32
 	;Reflection
 	SetupWaterReflection()
 	
@@ -737,6 +743,7 @@ End Function
 
 ;### The weather number of old scripts follows the weather; when it starts to rain or snow, fires go out
 Function EWeatherChanged()
+	Local tState.TState
 	Local old=envCweather
 	envCweather=WeatherOldNumber(weather)
 	If envCweather<>old And (envCweather=1 Or envCweather=2) Then
@@ -808,6 +815,7 @@ Const WEATHER_THUNDER_CHANCE#=0.25			;Thunder per second at full thunder
 ;############################################ Engine Terrain
 ;Build Terrain
 Function ETerrain(size,texColor$)
+	Local x:Int32, z:Int32
 
 	;Size Check
 	Local texsize
@@ -871,6 +879,7 @@ End Function
 
 ;### Smooth Terrain
 Function ETerrainsmooth()
+	Local x:Int32, z:Int32
 	Local h#
 	For x=1 To terSize-1
 		For z=1 To terSize-1
@@ -892,6 +901,7 @@ End Function
 
 ;### Distort Terrain
 Function ETerraindistort(power#)
+	Local x:Int32, z:Int32
 	Local h#
 	For x=1 To terSize-1
 		For z=1 To terSize-1
@@ -918,6 +928,7 @@ End Function
 
 ;### Load Heightmap
 Function ETerrainhm(file$,scale#)
+	Local x:Int32, y:Int32, rgb:Int32, r:Int32
 	If scale#<-1. Then scale#=-1.
 	If scale>1. Then scale#=1.
 	BmpfLoadscreen("Loading Heightmap Image")
@@ -944,6 +955,7 @@ End Function
 
 ;### Load Colormap
 Function ETerraincm(file$,loadscreen=1)
+	Local texsize:Int32, scalefac:Float32
 	If loadscreen=1 Then BmpfLoadscreen("Loading Colormap")
 	file$=ImagePath$(file$)
 	If (FileType(file$)=1) Then
@@ -964,6 +976,7 @@ End Function
 
 ;### Scale Colormap
 Function ETerraincmscale(newscale)
+	Local newsize:Int32, texsize:Int32, scalefac:Float32
 	BmpfLoadscreen("Scaling Colormap")
 	;Change new scale to a power of 2 value
 	Local p2Num,p2C
@@ -1005,6 +1018,7 @@ End Function
 
 ;### Terrain Complete Height Change
 Function ETerraincompleteh(change#)
+	Local x:Int32, z:Int32, h:Float32
 	For x=1 To terSize-1
 		For z=1 To terSize-1
 			h#=TerrainFieldGet(terrain,x,z)
@@ -1019,6 +1033,7 @@ End Function
 
 ;### Terrain Border
 Function ETerrainborder(absh#,change#=0)
+	Local x:Int32, h:Float32
 	;Set Absolute
 	If absh#<>-1. Then
 		For x=0 To terSize		
@@ -1045,6 +1060,7 @@ End Function
 
 ;### Terrain Transform (with round brush)
 Function ETerraintrans(rx,rz,change#,r=1)
+	Local x:Int32, z:Int32
 	Local h#,perc#,dist#
 	For x=(rx-r) To (rx+r)
 		For z=(rz-r) To (rz+r)
@@ -1069,6 +1085,7 @@ End Function
 
 ;### Terrain Flatten (with round brush)
 Function ETerrainflatten(rx,rz,r=1)
+	Local x:Int32, z:Int32
 	Local h#,perc#,dist#
 	Local c#=TerrainFieldGet(terrain,rx,rz)
 	For x=(rx-r) To (rx+r)
@@ -1098,6 +1115,7 @@ End Function
 
 ;### Terrain Smooth (with round brush)
 Function ETerrainsmoothp(rx,rz,r=1)
+	Local x:Int32, z:Int32
 	Local h#,perc#,dist#
 	For x=(rx-r) To (rx+r)
 		For z=(rz-r) To (rz+r)
@@ -1126,6 +1144,7 @@ End Function
 
 ;### Terrain Distort (with round brush)
 Function ETerraindistortp(rx,rz,change#,r=1)
+	Local x:Int32, z:Int32
 	Local h#,perc#,dist#
 	For x=(rx-r) To (rx+r)
 		For z=(rz-r) To (rz+r)
@@ -1276,6 +1295,7 @@ End Function
 
 ;### Ground Collision
 Function EGc(h,add#)
+	Local hy:Float32
 	;DEBUG
 	Return
 	;DEBUG
@@ -1290,6 +1310,7 @@ End Function
 
 ;### Terrain Pitch
 Function ETerpitch#(x#,z#,s#=1.)
+	Local p1:Int32, p2:Int32, angle:Float32
 	p1=CreatePivot()
 	p2=CreatePivot()
 	PositionEntity p1,x,ETery(x,z-s),z-s
@@ -1304,6 +1325,7 @@ End Function
 
 ;### Terrain Roll
 Function ETerroll#(x#,z#,s#=1.)
+	Local p1:Int32, p2:Int32, angle:Float32
 	p1=CreatePivot()
 	p2=CreatePivot()
 	PositionEntity p1,x+s,ETery(x+s,z),z
@@ -1318,6 +1340,7 @@ End Function
 
 ;### Terrain Align
 Function ETeralign(h,s#=1.)
+	Local pitch:Float32, roll:Float32
 	Local x#=EntityX(h)
 	Local z#=EntityZ(h)
 	Local p1=CreatePivot()
@@ -1339,6 +1362,7 @@ End Function
 ;### Addflare
 Const LENSFLARE_SCALE#=0.33					;All flares at a third of their listed size: at full size they stack into a blob about 4 times the sun disc
 Function EAddflare(sprite,scale#,alpha#,order,offset#)
+	Local fl.TLensf
 	fl.TLensf=New TLensf
 	fl\h=CreateSprite(envLenspivot)
 	EntityTexture fl\h,gfxPFlare(sprite)

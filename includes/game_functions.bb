@@ -7,6 +7,7 @@
 
 ;### Get Player Handle
 Function GamePlayerh()
+	Local tUnit.TUnit
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id=localPlayer\unitID Then Return tUnit\h
 	Next
@@ -16,6 +17,7 @@ End Function
 
 ;### Spawn Player
 Function GamePlayerspawn(id=-1,spawnid=-1)
+	Local c:Int32, tInfo.TInfo, x:Float32, y:Float32, z:Float32
 	;Spawn Randomly
 	If spawnid=-1 Then
 		c=0
@@ -86,6 +88,7 @@ End Function
 
 ;### Set Cam Position
 Function GameSetcam()
+	Local h:Int32, typ:Int32, y:Float32
 	Select mMenu
 		;Set to Player
 		Case 0
@@ -162,6 +165,7 @@ End Function
 
 ;### Move
 Function GameMove(speed#,diroff#,climbmax#=3.5)
+	Local h:Int32
 	;Cache / Calc
 	speed#=speed#*f#
 	h=tcUnit\h
@@ -202,6 +206,7 @@ End Function
 
 ;### Use
 Function GameUse(player.TPlayer)
+	Local tUnit.TUnit, x:Int32, stored:Int32, itemtyp:Int32, oldcount:Int32, count:Int32, tItem.TItem, x2:Int32
 	
 	;Stop Driving
 	If player\drive>0 Then
@@ -375,6 +380,7 @@ End Function
 
 ;### Use as weapon
 Function GameUseasweapon(typ,player.TPlayer=Null)
+	Local tItem.TItem
 	If player=Null Then player=localPlayer
 	If typ=-1 Then
 		ConUnit(player\unitID)
@@ -467,6 +473,7 @@ End Function
 
 ;### Attack 1
 Function GameAttack1(player.TPlayer,hit)
+	Local wexists:Int32, tItem.TItem, speed:Int32, i:Int32
 	ConUnit(player\unitID)
 	
 	 ;pro_add(g_player,21,EntityPitch(cam),EntityYaw(cam))
@@ -603,6 +610,7 @@ End Function
 
 ;### Attack 2
 Function GameAttack2(player.TPlayer)
+	Local wexists:Int32, tItem.TItem
 	ConUnit(player\unitID)
 	
 	;No Weapon (Hands)
@@ -686,6 +694,7 @@ End Function
 
 ;### Ammo
 Function GameAmmo(id)
+	Local tCache.TCache, tItem.TItem, tmp:String
 	;Get
 	ConUnit(id)
 	Local wpn$="ammo:"+Str(tcUnit\playerWeapon)
@@ -750,6 +759,7 @@ End Function
 
 ;### Set Ammo by Type
 Function GameAmmoBytype(typ)
+	Local tItem.TItem, tmp:String
 	If Handle(localPlayer\unit)<>0 Then
 		Local wpn$="ammo:"+Str(localPlayer\unit\playerWeapon)
 		For tItem.TItem=Each TItem
@@ -777,6 +787,7 @@ End Function
 
 ;### Set Weapon by Type
 Function GameWeaponBytype(typ)
+	Local tItem.TItem
 	If Handle(localPlayer\unit)<>0 Then
 		For tItem.TItem=Each TItem
 			If tItem\typ=typ Then
@@ -795,6 +806,7 @@ End Function
 
 ;### Picking
 Function GamePicking(mode)
+	Local tObject.TObject, tUnit.TUnit, tItem.TItem
 	;Picking ON
 	If mode=1 Then
 		;Objects
@@ -889,6 +901,7 @@ End Function
 
 ;### Fall Damage
 Function GameFalldamage()
+	Local damage:Float32
 	;con_add("falldamage ...")
 	Local dif#=tcUnit\phyFally#-EntityY(tcUnit\h)
 	If dif#>gameFallminy# Then
@@ -1035,6 +1048,8 @@ End Function
 
 ;### Dig
 Function GameDig(player.TPlayer,range=100)
+	Local skip:Int32, tInfo.TInfo, p:Int32, stored:Int32, itemtyp:Int32, count:Int32, tObject.TObject, tUnit.TUnit
+	Local tItem.TItem
 	Local eye=PlayerEyeUpdate(player)
 	skip=0
 	ConAdd("DIG")
@@ -1140,6 +1155,8 @@ End Function
 
 ;### Fish
 Function GameFish(player.TPlayer,range=150)
+	Local tInfo.TInfo, skip:Int32, p:Int32, stored:Int32, itemtyp:Int32, count:Int32, tObject.TObject, tUnit.TUnit
+	Local tItem.TItem, h:Int32, i:Int32, tery:Int32
 	Local eye=PlayerEyeUpdate(player)
 	;Infos
 	For tInfo.TInfo=Each TInfo
@@ -1275,6 +1292,7 @@ End Function
 
 ;### Net
 Function GameCatch(player.TPlayer,range#=200)
+	Local skip:Int32, tObject.TObject, tUnit.TUnit, tItem.TItem
 	;Timer Stuff
 	ConUnit(player\unitID)
 	If gt-tcUnit\playerLastattack<dItemRate(tcUnit\playerWeapon) Then Return 0
@@ -1335,6 +1353,7 @@ End Function
 
 ;### Explosion
 Function GameExplosion(x#,y#,z#,range#=50.,damage#=50.,style=1)
+	Local tObject.TObject, tUnit.TUnit, tItem.TItem, size:Float32, i:Int32
 	Local p=CreatePivot()
 	PositionEntity p,x#,y#,z#
 	;Damage
@@ -1465,6 +1484,7 @@ End Function
 
 ;Render Weapon
 Function GameRenderweapon()
+	Local free:Int32, h:Int32
 	;Set
 	free=1
 	If mMenu=0 Then

@@ -17,6 +17,7 @@ End Function
 
 ;### Load Settings
 Function LoadSettings()
+	Local i:Int32
 	;Controls
 	Dim inKeys(20)
 	Local stream=ReadFile(SettingsReadPath$("controls.cfg"))
@@ -123,6 +124,7 @@ LoadSettings()
 
 ;### Save Settings
 Function SaveSettings()
+	Local i:Int32
 	;Controls
 	Local stream=WriteFile(SettingsPath$("controls.cfg"))
 	If stream=0 Then RuntimeError("Unable to write "+SettingsPath$("controls.cfg"))

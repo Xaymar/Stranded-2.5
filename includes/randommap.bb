@@ -7,6 +7,7 @@
 ;### Load Randommap Stuff
 
 Function LoadRandommap(loadid=0)
+	Local tRan.TRan, file:String, c:Int32
 	;Delete
 	For tRan.TRan=Each TRan
 		Delete tRan
@@ -196,6 +197,7 @@ LoadRandommap()
 
 ;Fill Map
 Function Randommap(stuffcount,objects=1,UNITS=1,items=0)
+	Local tRan.TRan, j:Int32, rid:Int32, retry:Int32, typ:Int32
 	
 	;Count
 	Local t=0
@@ -318,6 +320,7 @@ End Function
 
 ;Create Randommap
 Function Randommapcreate()
+	Local count:Int32, m:Int32
 	BmpfLoadscreen("Setup")
 	;Clear
 	EClear()
@@ -394,6 +397,7 @@ End Function
 
 ;Create Random Objects (Scriptcommand)
 Function Randomcreate(class,typ,minY#,maxY#,count=0)
+	Local retry:Int32
 	Local size=(terSize*WORLD_SIZE)/2
 	Local x#,y#,z#,yaw#
 	Local id=0

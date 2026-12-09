@@ -7,6 +7,7 @@
 
 ;### Projectile add
 Function ProAdd(spawner,typ,pitch#,yaw#)
+	Local tPro.TPro, b:String
 	Local unitspawn=0
 	;Con Spawner
 	If ConUnit(spawner) Then
@@ -157,6 +158,7 @@ End Function
 
 ;### Projectile Style
 Function ProAddStyle(tPro.TPro,offset)
+	Local txt:String
 	txt$=Mid(dItemBehaviour$(tPro\typ),offset+1,-1)
 	If txt$="" Then Return
 	If Left(txt$,1)=":" Then
@@ -194,6 +196,8 @@ End Function
 
 ;### Projectile Update
 Function ProUpdate()
+	Local tPro.TPro, cc:Int32, turn:Int32, opitch:Float32, i:Int32, ft:Int32, b:String, noimpactdamage:Int32, h:Int32
+	Local tmpdmg:Float32, tUnit.TUnit
 	For tPro.TPro=Each TPro
 		
 		;Count Collisions

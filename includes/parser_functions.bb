@@ -7,6 +7,7 @@
 
 ;### Clear Parse Cache
 Function ClearParsecache()
+	Local tPc.TPc
 	For tPc.TPc=Each TPc
 		Delete tPc
 	Next
@@ -15,6 +16,7 @@ End Function
 
 ;### Add Parse Cache Line
 Function AddParsecache(txt$)
+	Local tPc.TPc
 	txt$=Trim(txt$)
 	If txt$="" Then Return 0
 	If Left(txt$="//",2) Then Return 0
@@ -26,6 +28,7 @@ End Function
 
 ;### String to Parse Cache
 Function LoadstringParsecache(txt$,sep$="",clear=1)
+	Local tPc.TPc
 	If clear Then
 		ClearParsecache()
 		pEnvScript$=txt$				;For the event of a script dialog (script_dialogs.bb)
@@ -61,6 +64,7 @@ End Function
 
 ;### Set Parse Cache and Environment by Script Source
 Function SetParsecache(class,id,event$="",info$="")
+	Local tx.TX, tPt.TPt
 	;Scripts
 	For tx.TX=Each TX
 		If tx\mode=0 Then
@@ -103,6 +107,7 @@ End Function
 
 ;### Parse an Global Event
 Function ParseGlobalevent(event$,info$="")
+	Local tPt.TPt, tx.TX, i:Int32, tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	;Game Script
 	If Instr(gameScriptk$,Char(166)+event$) Then
 		;Add Parse Task
@@ -206,6 +211,7 @@ End Function
 
 ;### Add a Parse Task
 Function ParseTask(class,id,event$,info$,script$,result$="")
+	Local tPt.TPt
 	;Add Parse Task
 	tPt.TPt=New TPt
 	tPt\class=class
@@ -228,6 +234,7 @@ End Function
 
 ;### Parse All
 Function ParseAll()
+	Local tPt.TPt, tx.TX, tPkill.TPkill
 	;Parse All Parse Tasks
 	For tPt.TPt=Each TPt
 		If setDebug=1 Then ConAdd("PARSE: "+pEnvEvent$+ " @ "+pEnvClass+","+pEnvID+" "+pEnvInfo$,BMPF_YELLOW)
@@ -263,6 +270,7 @@ End Function
 
 ;### Parse Selective
 Function ParseSel(class,id,event$)
+	Local tasks:Int32, tPt.TPt
 	tasks=0
 	For tPt.TPt=Each TPt
 		If tPt\class=class Then
@@ -288,6 +296,7 @@ End Function
 
 ;### Parse Selective Event
 Function ParseSelEvent(event$,noskip=0)
+	Local tPt.TPt
 	For tPt.TPt=Each TPt
 		If tPt\event$=event$ Then
 			pEnvClass=tPt\class
@@ -343,6 +352,7 @@ End Function
 
 ;### Extract Parameter
 Function Param$(rawvar=0)
+	Local txt:String
 	Local i,s
 	Local start
 	Local brace
@@ -585,6 +595,7 @@ End Function
 
 ;### Extract String Parameter
 Function Params$()
+	Local txt:String
 	Local i,s
 	Local start
 	Local brace
@@ -731,6 +742,7 @@ End Function
 
 ;### Find and Jump to Brace (Mode Search for: 0 - opening&closing, 1 - opening, 2 - closing)
 Function ParseBrace(mode=0,direct=1,matching=1)
+	Local ppt:Int32
 	Local s
 	Local tl,tp
 	Local tempPP=pP
@@ -906,6 +918,7 @@ End Function
 
 ;### Find and Jump to Comma
 Function ParseComma(error=1)
+	Local l:Int32
 	Local s,i
 	
 	If pInternal=0 Then
@@ -972,6 +985,7 @@ End Function
 
 ;### Parser Set Jump Point
 Function ParseSetjp(l,pos,level,typ$,name$)
+	Local tPj.TPj
 	tPj.TPj=New TPj
 	tPj\l=l
 	tPj\pos=pos
@@ -982,6 +996,7 @@ End Function
 
 ;### Parser Free Last Jump Point
 Function ParseFreelastjp()
+	Local lastpj.TPj
 	lastpj.TPj=Last TPj
 	Delete lastpj
 End Function
@@ -996,6 +1011,7 @@ End Function
 
 ;### Get Bool of last Condition JP
 Function ParseGetjpbool(level)
+	Local tPj.TPj
 	Local bool=-1
 	For tPj.TPj=Each TPj
 		;DebugLog "* Level: "+Tpj\level+" Typ: "+Tpj\typ$+" - Scanlevel: "+level
@@ -1119,6 +1135,7 @@ End Function
 
 ;### Is Int?
 Function ParseIsint(txt$)
+	Local i:Int32
 	Local l=Len(txt$)
 	Local s
 	For i=1 To l
@@ -1134,6 +1151,7 @@ End Function
 
 ;### Parse Kill Add
 Function ParseKillAdd(class,id,model,spawntimer=0)
+	Local tPkill.TPkill
 	tPkill.TPkill=New TPkill
 	tPkill\class=class
 	tPkill\id=id
@@ -1144,6 +1162,7 @@ End Function
 
 ;### Parse Kill Get
 Function ParseKillGet(class,id,value=0)
+	Local tPkill.TPkill
 	For tPkill.TPkill=Each TPkill
 		If tPkill\class=class Then
 			If tPkill\id=id Then
@@ -1164,6 +1183,7 @@ End Function
 
 ;### Load Script
 Function ParseLoadscript$(file$,getstartl=1,startl$="")
+	Local stream:Int32
 	If Instr(file$,".")=0 Then Return file$
 	;con_add("loadscript "+file$)
 	stream=ReadFile(file$)
@@ -1211,6 +1231,7 @@ End Function
 
 ;### Parse Error
 Function ParseError(id$,param$="")
+	Local i:Int32
 	;Error!
 	pError=1
 	

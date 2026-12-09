@@ -7,6 +7,7 @@
 
 ;### Check Name and Return Valid Name
 Function MPCheckname$(name$,checkexistence=1)
+	Local tUnit.TUnit
 	Local s,i
 	name$=Trim(name$)
 	If Len(name$)>15 Then
@@ -73,6 +74,7 @@ End Function
 
 ;### Get a unused Player ID (1-100)
 Function MPGetplayerid()
+	Local i:Int32, free:Int32, tUnit.TUnit
 	For i=1 To 100
 		free=1
 		For tUnit.TUnit=Each TUnit
@@ -86,6 +88,7 @@ End Function
 
 ;### Get Player
 Function MPGetplayer(ip,port)
+	Local tUnit.TUnit
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id<100 Then
 			If tUnit\playerIP=ip Then
@@ -102,6 +105,7 @@ End Function
 
 ;### Handle Joinrequest
 Function MPServerJoinrequest(ip,port,name$,pw$)
+	Local players:Int32, tUnit.TUnit, found:Int32, freeid:Int32, free:Int32
 	;Name
 	name$=MPCheckname$(name$,1)
 	;Check Password
@@ -163,6 +167,7 @@ End Function
 
 ;### Client Check Map
 Function MPClientCheckmap(map$,serverMapID$)
+	Local ownid:String
 	ownid$=LoadMapID("maps\"+map$+".s2")
 	If ownid$="0" Then
 		;Request!
@@ -185,6 +190,7 @@ End Function
 
 ;### Send Player Data
 Function MPServerSendplayerdata(ip,port)
+	Local id:Int32, tUnit.TUnit
 	;Get Player
 	id=MPGetplayer(ip,port)
 	If id<>0 Then
@@ -264,6 +270,7 @@ End Function
 
 ;### Scoreboard
 Function MPScoreboard()
+	Local y:Int32, tUnit.TUnit, col:Int32
 	UIWindowBegin()		;In window coordinates (ui_layout.bb)
 	;Window
 	UIDrawImage gfxWin,215,0

@@ -7,6 +7,7 @@
 
 ;### Set Object
 Function SetObject(id=-1,typ,x#,z#,yaw#=0)
+	Local tObject.TObject
 	tcObject.TObject=Null
 
 	;Invalid typ? Cancel
@@ -128,6 +129,7 @@ End Function
 
 ;### Get Object ID by Handle
 Function GetObject(searchhandle)
+	Local tObject.TObject
 	If searchhandle=0 Then Return -1
 	For tObject.TObject=Each TObject
 		If tObject\h=searchhandle Then
@@ -144,6 +146,7 @@ End Function
 
 ;### Set Object Container
 Function ConObject(id)
+	Local tObject.TObject
 	For tObject.TObject=Each TObject
 		If tObject\id=id Then tcObject.TObject=tObject:Return 1
 	Next
@@ -153,6 +156,7 @@ End Function
 
 ;### Alpha Object
 Function AlphaObject(id,alpha#)
+	Local tObject.TObject
 	For tObject.TObject=Each TObject
 		If tObject\id=id Then tObject\alpha#=alpha#:Return 1
 	Next
@@ -162,6 +166,7 @@ End Function
 
 ;### Draw Object
 Function DrawObject()
+	Local tObject.TObject, found:Int32, tFrap.TFrap
 	tObject.TObject=tcObject
 	If EntityInView(tObject\h,cam) Then
 		;Name
@@ -201,6 +206,7 @@ End Function
 
 ;### Use Object
 Function UseObject(id)
+	Local tObject.TObject
 	For tObject.TObject=Each TObject
 		If tObject\id=id Then
 		
@@ -230,6 +236,7 @@ End Function
 
 ;### Search Item at Object
 Function SearchObject(id,itemtyp)
+	Local tFind.TFind
 	If ConObject(id)=0 Then Return 0
 	;Find
 	For tFind.TFind=Each TFind
@@ -258,6 +265,7 @@ End Function
 
 ;### Find Item at Object
 Function FindObject(id)
+	Local tFind.TFind, itemtyp:Int32, oldcount:Int32, count:Int32
 	Local wpn
 	If ConUnit(localPlayer\unitID)
 		wpn=tcUnit\playerWeapon
@@ -320,6 +328,7 @@ End Function
 
 ;### Free Object
 Function FreeObject(id,update=1,childs=1,entity=1)
+	Local tObject.TObject
 	For tObject.TObject=Each TObject	
 		If tObject\id=id Then
 			;Delete Entity (Model)
@@ -347,6 +356,7 @@ End Function
 
 ;### Update Object (windsway only)
 Function UpdateObject()
+	Local h:Int32, angle:Float32
 	;Windsway
 	If setWindsway Then
 		h=tcObject\h
@@ -399,6 +409,7 @@ End Function
 
 ;### Determine Serial Peak
 Function SerialpeakObject()
+	Local tObject.TObject
 	Local peak=0
 	For tObject.TObject=Each TObject
 		If tObject\id>peak Then peak=tObject\id
@@ -408,6 +419,7 @@ End Function
 
 ;### Damage Object
 Function DamageObject(damage#,kill=0,pickcords=0)
+	Local tKill.TObject
 	;Decrease Health
 	If GetState(STATE_INVULNERABILITY,CLASS_OBJECT,tcObject\id)=0 Then
 		tcObject\health#=tcObject\health#-damage#
@@ -462,6 +474,7 @@ End Function
 
 ;### Grow Style
 Function GrowObject(o.TObject)
+	Local part:Int32, r:Int32
 	Local perc#=1.0
 	If o\daytimer<0 Then
 		If dObjectGrowtime(o\typ)>0 Then
@@ -494,6 +507,7 @@ End Function
 
 ;### Frap Routine
 Function FrapObject()
+	Local tObject.TObject, mhp:Int32, tFrap.TFrap
 	tObject.TObject=tcObject
 	
 	;Setup
@@ -782,6 +796,7 @@ End Function
 
 ;Get Spawn Position of Object
 Function ObjectSpawnpos(id)
+	Local tObject.TObject, sItem:Int32, sRate:Int32, sXzr:Float32, sYr:Float32, sYo:Float32, sLimit:Int32, sCount:Int32
 	;Find
 	For tObject.TObject=Each TObject
 		If tObject\id=id Then

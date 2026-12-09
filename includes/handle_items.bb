@@ -7,6 +7,7 @@
 
 ;### Set item
 Function SetItem(id=-1,typ,x#=0,y#=0,z#=0,count=1,silent=0)
+	Local tItem.TItem
 	tcItem.TItem=Null
 
 	;Invalid typ? Cancel
@@ -96,6 +97,8 @@ End Function
 ;### Store Item
 ;stores (sets the parent of) an item
 Function StoreItem(id,parentClass,parentID,parentMode=PM_IN,x#=0,y#=0,z#=0)
+	Local tItem.TItem, storemode:Int32, storecount:Int32, free:Int32, needed:Int32, i:Int32, createnew:Int32
+	Local tExists.TItem
 	For tItem.TItem=Each TItem
 		If tItem\id=id Then
 			
@@ -245,6 +248,7 @@ End Function
 ;and splits the item to 2 items if the amount is lower than the
 ;total amount of the item
 Function UnstoreItem(id,count=1,atparent=0,x#=0,y#=0,z#=0)
+	Local tItem.TItem
 	For tItem.TItem=Each TItem
 		If tItem\id=id Then
 		
@@ -284,6 +288,7 @@ End Function
 
 ;### Count stored Items
 Function CountstoredItems(parentClass,parentID,typ=0,dif=0)
+	Local tItem.TItem
 	Local c=0,difc=0
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=parentClass Then
@@ -309,6 +314,7 @@ End Function
 ;all surrounding items will be added to the item
 ;specified by the id parameter.
 Function MergeItem(id,mergerange#=30.)
+	Local tItem.TItem, tMerge.TItem
 	Local mergecount=0
 	For tItem.TItem=Each TItem
 		If tItem\id=id Then
@@ -341,6 +347,7 @@ End Function
 ;### Combine Items
 ;Combines all selected Items
 Function CombineItem(parentClass,parentID,forceid=-1)
+	Local tRcom.TCom, tCcom.TCom, tItem.TItem, locked:Int32, tx.TX, tPcom.TCom, id:Int32
 	Local con				;Conditions Total
 	Local conok				;Conditions Okay (types and counts)
 	Local conokc			;Conditions Okay (types but not counts)
@@ -506,6 +513,7 @@ End Function
 
 ;### Exchange Item (TCitem)
 Function ExchangeItem(class,id,count)
+	Local tItem.TItem
 	;con_add("EXCHANGE: "+Ditem_name(TCitem\typ)+"x"+count+" -> "+class+"#"+id)
 
 	;Check Count
@@ -611,6 +619,7 @@ End Function
 
 ;### Capacity of Object
 Function Capacity(class,id,typ)
+	Local tItem.TItem
 	;Determine Total
 	Local total=0
 	Select class
@@ -633,6 +642,7 @@ End Function
 
 ;### Use Item
 Function UseItem(id)
+	Local tItem.TItem, action:Int32, tasks:Int32
 	For tItem.TItem=Each TItem
 		If tItem\id=id Then
 			
@@ -691,6 +701,7 @@ End Function
 
 ;### Eat Item
 Function EatItem(id)
+	Local tItem.TItem, action:Int32
 	For tItem.TItem=Each TItem
 		If tItem\id=id Then
 			
@@ -714,6 +725,7 @@ End Function
 
 ;### Get Item ID by Handle
 Function GetItem(searchhandle)
+	Local tItem.TItem
 	For tItem.TItem=Each TItem
 		If tItem\h=searchhandle Then
 			tcItem.TItem=tItem
@@ -726,6 +738,7 @@ End Function
 
 ;### Get stored Item
 Function GetStoredItem(typ,parentClass,parentID)
+	Local tItem.TItem
 	For tItem.TItem=Each TItem
 		If tItem\typ=typ Then
 			If tItem\parentClass=parentClass Then
@@ -742,6 +755,7 @@ End Function
 
 ;### Set Item Container
 Function ConItem(id)
+	Local tItem.TItem
 	For tItem.TItem=Each TItem
 		If tItem\id=id Then tcItem.TItem=tItem:Return 1
 	Next
@@ -751,6 +765,7 @@ End Function
 
 ;### Draw Item
 Function DrawItem()
+	Local tItem.TItem
 	tItem.TItem=tcItem
 	If EntityInView(tItem\h,cam) Then
 		;Name
@@ -769,6 +784,7 @@ End Function
 
 ;### Free Item
 Function FreeItem(id,count=-1)
+	Local tItem.TItem
 	For tItem.TItem=Each TItem
 		If tItem\id=id Then
 			If count=-1 Or count>=tItem\count Then
@@ -792,6 +808,7 @@ End Function
 
 ;### Update Items
 Function UpdateItems()
+	Local i:Int32, h:Int32, tery:Float32
 	For i=1 To gItemlistc
 		h=gItemlist(i)\h
 		
@@ -810,6 +827,7 @@ End Function
 
 ;### Determine Serial Peak
 Function SerialpeakItem()
+	Local tItem.TItem
 	Local peak=0
 	For tItem.TItem=Each TItem
 		If tItem\id>peak Then peak=tItem\id
@@ -820,6 +838,7 @@ End Function
 
 ;### Damage Item
 Function DamageItem(damage#,kill=0,pickcords=0)
+	Local tKill.TItem
 	;FX
 	If pickcords=1 Then
 		MaterialFX(inPx#,inPy#,inPz#,dItemMat(tcItem\typ))
@@ -912,6 +931,7 @@ End Function
 
 ;### Get Random Stored Item
 Function ItemGetrandom(parentClass,parentID)
+	Local tItem.TItem
 	Local c=0
 	;Find and Count
 	For tItem.TItem=Each TItem
@@ -944,6 +964,7 @@ End Function
 
 ;### Frap Routine
 Function FrapItem()
+	Local tItem.TItem, mhp:Int32
 	tItem.TItem=tcItem
 	
 	;Setup
@@ -1185,6 +1206,7 @@ End Function
 
 ;Reset Item Physics
 Function ItemPhyreset()
+	Local tItem.TItem
 	For tItem.TItem=Each TItem
 		tItem\phyPause=0
 	Next

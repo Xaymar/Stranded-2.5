@@ -59,6 +59,8 @@ Dim dObjectGroup$(cObjectCount)		;Group
 ;### Load Objects
 
 Function LoadObjects()
+	Local perc:Float32, tFind.TFind, sItem:Int32, sRate:Int32, sXzr:Float32, sYr:Float32, sYo:Float32, sLimit:Int32
+	Local sCount:Int32, tDefparam.TDefparam
 	objectCount=0
 	Dim dObjectIconh(cObjectCount)
 	Dim dObjectModelh(cObjectCount)

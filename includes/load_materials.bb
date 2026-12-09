@@ -57,6 +57,7 @@ End Function
 
 ;### Spawn Material FX
 Function MaterialFX(x#,y#,z#,material,sfx=1)
+	Local i:Int32
 	Select material
 		;None
 		Case MAT_NONE

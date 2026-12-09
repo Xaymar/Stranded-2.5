@@ -104,6 +104,7 @@ End Function
 
 
 Function ParseLoopObjects()
+	Local x.TObject
 	Local args=Int(pLoopargs$)
 	Local f=0
 	;All
@@ -146,6 +147,7 @@ Function ParseLoopObjects()
 End Function
 
 Function ParseLoopUnits()
+	Local x.TUnit
 	Local args=Int(pLoopargs$)
 	Local f=0
 	;All
@@ -188,6 +190,7 @@ Function ParseLoopUnits()
 End Function
 
 Function ParseLoopItems()
+	Local x.TItem
 	Local args=Int(pLoopargs$)
 	Local f=0
 	;All
@@ -230,6 +233,7 @@ Function ParseLoopItems()
 End Function
 
 Function ParseLoopInfos()
+	Local x.TInfo
 	Local args=Int(pLoopargs$)
 	Local f=0
 	;All

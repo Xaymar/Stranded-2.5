@@ -7,6 +7,7 @@
 
 ;### Set Info
 Function SetInfo(id=-1,typ,x#,y#,z#)
+	Local tInfo.TInfo
 	;Invalid typ? Cancel
 	If Len(dInfoName$(typ))=0 Then Return -1
 	
@@ -60,6 +61,7 @@ End Function
 
 ;### Get Info ID by Handle
 Function GetInfo(searchhandle)
+	Local tInfo.TInfo
 	For tInfo.TInfo=Each TInfo
 		If tInfo\h=searchhandle Then 
 			tcInfo.TInfo=tInfo
@@ -72,6 +74,7 @@ End Function
 
 ;### Set Info Container
 Function ConInfo(id)
+	Local tInfo.TInfo
 	For tInfo.TInfo=Each TInfo
 		If tInfo\id=id Then tcInfo.TInfo=tInfo:Return 1
 	Next
@@ -81,6 +84,7 @@ End Function
 
 ;### Free Info
 Function FreeInfo(id)
+	Local tInfo.TInfo
 	For tInfo.TInfo=Each TInfo	
 		If tInfo\id=id Then
 			;Childs
@@ -107,6 +111,7 @@ End Function
 
 ;### Draw Infos
 Function DrawInfo()
+	Local tInfo.TInfo, dist:Int32
 	For tInfo.TInfo=Each TInfo
 		;In View
 		If EntityInView(tInfo\h,cam) Then
@@ -160,6 +165,7 @@ End Function
 
 ;### Update Info
 Function UpdateInfo()
+	Local l:Int32, dir:Int32, dist:Float32, nx:Float32, nz:Float32, x:Int32
 	Local c,t
 	Select tcInfo\typ
 		;Trigger Range
@@ -300,6 +306,7 @@ End Function
 
 ;### Determine Serial Peak
 Function SerialpeakInfo()
+	Local tInfo.TInfo
 	Local peak=0
 	For tInfo.TInfo=Each TInfo
 		If tInfo\id>peak Then peak=tInfo\id
@@ -331,6 +338,7 @@ End Function
 
 ;### Info Object in area of info typ
 Function InfoArea(typ,x#,z#)
+	Local tInfo.TInfo
 	For tInfo.TInfo=Each TInfo
 		If tInfo\typ=typ Then
 			;Check
@@ -346,6 +354,8 @@ End Function
 
 ;### Spawncontrol
 Function InfoSpawncontrol(tInfo.TInfo,force=0)
+	Local tObject.TObject, i:Int32, a:Int32, dist:Float32, xos:Float32, zos:Float32, fx:Int32, tUnit.TUnit, tItem.TItem
+	Local ypos:Float32
 	Local c=0
 	Local pc=0
 	If tInfo\typ=45 Then
@@ -481,6 +491,7 @@ End Function
 
 ;### Setup Info Sprite
 Function InfoSetupsprite(i.TInfo)
+	Local usesprite:Int32
 	Local x#=EntityX(i\h)
 	Local y#=EntityY(i\h)
 	Local z#=EntityZ(i\h)
@@ -570,6 +581,7 @@ End Function
 
 ;### Frap Routine
 Function FrapInfo()
+	Local tInfo.TInfo, mhp:Int32
 	tInfo.TInfo=tcInfo
 	
 	;Setup

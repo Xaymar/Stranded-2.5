@@ -308,6 +308,7 @@ End Function
 
 ;### Slider
 Function GUISlider(x,y,steps,id,active=1)
+	Local i:Int32
 	If steps<31 Then
 		For i=0 To steps
 			UIDrawImage gfxSlider(3),x+(i*(100/steps)),y+8
@@ -558,6 +559,7 @@ End Function
 
 ;### Healthbar
 Function GUIHealthbar#(x,y,current#,max#,blink=1,image=0)
+	Local perc:Int32
 	;Image
 	If image=0 Then image=gfxBars
 	;Draw
@@ -761,6 +763,7 @@ End Function
 
 ;### Tiny Text Button
 Function GUITtb(x,y,txt$,forceover=0,tt$="")
+	Local l:Int32
 	l=BmpfLen(txt$,BMPF_TINY)+2
 	;Over
 	Local over
@@ -809,6 +812,7 @@ Function GUIMsg(txt$,col=0,image$="")
 End Function
 
 Function GUIMsgLoop(txt$,col=0,image$="")
+	Local key:Int32, mouse:Int32
 	Local img
 	If image$<>"" Then img=LoadImageChecked(image$,0)
 	If img<>0 Then MidHandle img
@@ -933,6 +937,7 @@ Function GUIWinColor()
 End Function
 
 Function GUIWinColorLoop()
+	Local i:Int32, y:Int32, st:Int32, r:Float32, g:Float32, b:Float32, x:Int32, rt:Int32, bt:Int32, rgb:Int32
 	Local gt
 	Local temp=CreateImage(setScrx,setScry)
 	UISetBuffer FrontBuffer():GrabImage temp,0,0
@@ -1126,6 +1131,7 @@ Function GUIWinFile(info$="",startdir$="",startfile$="",lockeddir=0,save=0)
 End Function
 
 Function GUIWinFileLoop(info$="",startdir$="",startfile$="",lockeddir=0,save=0)
+	Local tFile.TFile, over:Int32
 	Local temp=CreateImage(setScrx,setScry)
 	UISetBuffer FrontBuffer():GrabImage temp,0,0:UISetBuffer BackBuffer()
 	Origin uiActiveX,uiActiveY		;SetBuffer resets the origin of the window (ui_layout.bb)
@@ -1274,6 +1280,7 @@ End Function
 
 ;### List dir
 Function GUIWinFileListdir(path$)
+	Local tFile.TFile, stream:Int32, file:String, extp:Int32, ext:String, driveasc:Int32
 	;Check Path
 	If path$<>"" Then
 		path$=Ntrim$(path$)
@@ -1350,6 +1357,7 @@ End Function
 
 ;### Goto Parent Dir
 Function GUIWinFileParentdir()
+	Local i:Int32
 	If Len(inWinPath$)<=3 Then
 		GUIWinFileListdir("")
 	Else
@@ -1380,6 +1388,7 @@ Function GUIWinMap(mp=0,jumpto$="")
 End Function
 
 Function GUIWinMapLoop(mp=0,jumpto$="")
+	Local j:Int32, tSg.TSg, i:Int32, y:Int32, cache:Int32, loadtemp:String
 	Local temp=CreateImage(setScrx,setScry)
 	UISetBuffer FrontBuffer():GrabImage temp,0,0:UISetBuffer BackBuffer()
 	Origin uiActiveX,uiActiveY		;SetBuffer resets the origin of the window (ui_layout.bb)
@@ -1496,6 +1505,7 @@ Function GUIWinCommand()
 End Function
 
 Function GUIWinCommandLoop()
+	Local i:Int32, yo:Int32, tSgr.TSgr, tSc.TSc, in:String
 	FlushKeys()
 	FlushMouse()
 	Local letter$="a"
@@ -1704,6 +1714,7 @@ Function GUIWinDefvars(class,typ,id)
 End Function
 
 Function GUIWinDefvarsLoop(class,typ,id)
+	Local tDefvar.TDefvar, tx.TX, y:Int32
 	FlushKeys()
 	FlushMouse()
 	Local i=0
@@ -1900,6 +1911,7 @@ Function GUIWinText(txt$)
 End Function
 
 Function GUIWinTextLoop(txt$)
+	Local scrolldown:Int32
 	FlushKeys()
 	FlushMouse()
 	Local scr=0
@@ -1932,6 +1944,7 @@ End Function
 
 ;### GUI Scrollbar
 Function GUIScrollBar(x,y,h,total,offset,visible)
+	Local newo:Int32, overbar:Int32, over:Int32, range:Int32, slideh:Int32, nh:Int32, slidey:Int32, yo:Int32
 	tmpSlideend=0
 	;No Scrollbar required
 	If total<visible Then
@@ -2050,6 +2063,7 @@ End Function
 
 ;GUI Groupsel
 Function GUIGroupsel(x,y,class)
+	Local txt:String, g.TGroup
 	txt$=edGroupn$(class)
 	If txt$="" Then txt$=se$(225)
 	If inEdselgroup=0 Then

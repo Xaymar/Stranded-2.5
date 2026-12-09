@@ -171,6 +171,8 @@ End Function
 
 ;############################################ Draw Font in Rect
 Function BmpfTxtRect(x,y,w,h,txt$,id=0,scroll=0)
+	Local tBmpfS.TBmpfS, nomorecheck:Int32, pend:Int32, path:String, found:Int32, tBmpfImg.TBmpfImg, imgh:Int32
+	Local addstr:String, tid:Int32, rh:Int32
 	Local strlen=StringLength(txt$)
 	Local rx=x
 	Local ry=y
@@ -474,6 +476,7 @@ End Function
 
 ;############################################ Position
 Function BmpfTxtPos(txt$,id,pos)
+	Local x:Int32
 	Local strlen=StringLength(txt$)
 	Local i,sign,os
 	If pos<=3 Then Return 0

@@ -6,6 +6,7 @@
 
 ;### Load Buildings
 Function LoadBuildings()
+	Local tBuiSerial:Int32, tBui.TBui, set:Int32, typ:Int32
 	Local in$,var$,val$
 	Local i,equal
 	Local head=0,req=0,gen=0

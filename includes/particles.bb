@@ -7,6 +7,7 @@
 
 ;### Particle Add (3D)
 Function PAdd(x#,y#,z#,typ,size#=1.,a#=1.)
+	Local tp.TP, r:Int32, m:Int32, surf:Int32, tx:Float32, tz:Float32, v1:Int32, v2:Int32, v3:Int32, v4:Int32
 	tp.TP=New TP
 	If typ<101 Then
 		tp\h=CreateSprite(sceneRoot)
@@ -412,6 +413,7 @@ End Function
 
 ;### Particle Add (2D)
 Function PAdd2D(x,y,typ,size#=0)
+	Local tp.TP
 	;If set_2dfx=0 Then Return
 	tp.TP=New TP
 	tp\typ=typ
@@ -447,6 +449,7 @@ End Function
 
 ;### Particle Update
 Function PUpdate()
+	Local c:Int32, ct:Int32, tp.TP, time:Int32, t1:Int32, t2:Int32, t3:Int32, p:Float32, angle:Int32
 	;Damping of 0.96 per 20 ms, for a frame of any length
 	Local damping#=0.96^f#
 	c=0
@@ -1032,6 +1035,7 @@ End Function
 
 ;### Particle Update 2D
 Function PUpdate2D()
+	Local tp.TP, angle:Int32
 	;Damping of 0.96 per 20 ms, for a frame of any length
 	Local damping#=0.96^f#
 	For tp.TP=Each TP
@@ -1133,6 +1137,7 @@ End Function
 
 ;### Rectscreen
 Function PRectscreen()
+	Local tp.TP, x:Int32, y:Int32
 	For tp.TP=Each TP
 		If tp\typ=P2_D_BLACKRECT Then Delete tp
 	Next
@@ -1146,6 +1151,7 @@ End Function
 
 ;### Kill P2D
 Function PKill2D()
+	Local tp.TP
 	For tp.TP=Each TP
 		If tp\typ<0 Then
 			Delete tp
@@ -1212,6 +1218,7 @@ End Function
 
 ;### Explosion
 Function PExplosion(x#,y#,z#,size#)
+	Local i:Int32
 	;3D Explosion
 	For i=1 To 3
 		PAdd(x#,y#,z#,P_EXPLODE,size#,Rnd(1,1.5))
@@ -1237,6 +1244,7 @@ End Function
 
 ;### Combine
 Function PCombine(source,target)
+	Local sx:Int32, sy:Int32, tx:Int32, ty:Int32, i:Int32, tp.TP
 	Return 0
 	If PItemposition(source) Then
 		sx=tmpX
@@ -1263,6 +1271,7 @@ End Function
 
 ;### Get Item Position in Inventory
 Function PItemposition(typ)
+	Local x:Int32, y:Int32, j:Int32, tItem.TItem
 	x=0:y=0:j=0
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=CLASS_UNIT Then
@@ -1296,6 +1305,7 @@ End Function
 
 ;### Lightning
 Function PLightning(rx#,ry#,rz#,steps=5,size#=5.)
+	Local i:Int32, x1:Float32, y1:Float32, z1:Float32, x2:Float32, y2:Float32, z2:Float32
 	Local p=CreatePivot()
 	PositionEntity p,rx#,ry#,rz#
 	Local thickness#=0.3
@@ -1357,6 +1367,7 @@ End Function
 
 ;### Fragment
 Function PFragment(h)
+	Local i:Int32, nh:Int32, ns:Int32, nv0:Int32, nv1:Int32, nv2:Int32
 	Local surfs=CountSurfaces(h)
 	Local tris,j,v0,v1,v2
 	Local surf

@@ -6,6 +6,7 @@
 
 ;### Get Input
 Function Getinput(gametimer=1)
+	Local i:Int32
 	
 	;Millisecs
 	lastms=ms
@@ -278,6 +279,7 @@ End Function
 
 ;Key Hit?
 Function Inputhit(key)
+	Local i:Int32
 	;Hit?
 	If KeyHit(key) Then Return 1
 	;Settings Keys / Script Keys
@@ -303,6 +305,7 @@ End Function
 
 ;Flush
 Function Flushinput(keys=1,mouse=1)
+	Local i:Int32
 	;Key
 	If keys=1 Then
 		FlushKeys()

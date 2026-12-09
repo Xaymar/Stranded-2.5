@@ -8,6 +8,7 @@ setCmd$=Trim(CommandLine())
 
 ;### Scan Commandline
 Function ParseCommandline()
+	Local i:Int32, modstart:Int32, modend:Int32, modquote:Int32, mods:String, changed:Int32
 	;Default Mod
 	setModDir$="Stranded II"
 	;Locals

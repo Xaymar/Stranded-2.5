@@ -6,6 +6,7 @@
 
 ;Set Skill
 Function SetSkill(skill$,value,caption$="")
+	Local tx.TX
 	;Modify Existing
 	For tx.TX=Each TX
 		If tx\mode=5 Then
@@ -28,6 +29,7 @@ End Function
 
 ;Inc Skill
 Function IncSkill(skill$,modify,caption$="")
+	Local tx.TX
 	;Modify Existing
 	For tx.TX=Each TX
 		If tx\mode=5 Then
@@ -50,6 +52,7 @@ End Function
 
 ;Free Skill
 Function FreeSkill(skill$)
+	Local tx.TX
 	For tx.TX=Each TX
 		If tx\mode=5 Then
 			If tx\key$=skill$ Then
@@ -65,6 +68,7 @@ End Function
 
 ;Got Skill
 Function GotSkill(skill$)
+	Local tx.TX
 	For tx.TX=Each TX
 		If tx\mode=5 Then
 			If tx\key$=skill$ Then
@@ -79,6 +83,7 @@ End Function
 
 ;Skill Value
 Function SkillValue(skill$)
+	Local tx.TX
 	For tx.TX=Each TX
 		If tx\mode=5 Then
 			If tx\key$=skill$ Then
@@ -92,6 +97,7 @@ End Function
 
 ;Skill Name
 Function SkillName(skill$,name$)
+	Local tx.TX
 	For tx.TX=Each TX
 		If tx\mode=5 Then
 			If tx\key$=skill$ Then

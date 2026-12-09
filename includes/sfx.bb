@@ -88,6 +88,7 @@ End Function
 
 ;### Update SFX Stuff
 Function SFXUpdate()
+	Local tSFX.TSFX
 
 	;Music
 	If mfxChan<>0 Then
@@ -174,6 +175,7 @@ End Function
 
 ;### Play
 Function SFXPlay(file$,vol#=1.,pan#=1.,pitch=0)
+	Local tSFX.TSFX
 	;con_add("play "+file$+" vol:"+vol+" pan:"+pan+" pitch:"+pitch)
 	tSFX.TSFX=New TSFX
 	tSFX\file=LoadSound("sfx\"+file$)
@@ -207,6 +209,7 @@ End Function
 
 ;### Stopsounds
 Function Stopsounds()
+	Local tSFX.TSFX
 	For tSFX.TSFX=Each TSFX
 		FreeSound tSFX\file
 		Delete tSFX

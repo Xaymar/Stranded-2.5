@@ -7,6 +7,7 @@
 
 ;### Build
 Function GameBuild(player.TPlayer)
+	Local tObject.TObject, tBui.TBui
 	;Timer Stuff
 	If ConUnit(player\unitID)=0 Then Return 0
 	If gt-tcUnit\playerLastattack<dItemRate(tcUnit\playerWeapon) Then Return 0
@@ -184,6 +185,7 @@ End Function
 
 ;### Start Buildsetup
 Function GameBuildsetupStart(typ,changeh=0)
+	Local buiid:Int32, tBui.TBui, tBuis.TBui
 	If changeh=0 Then
 		inBuildcamh=100
 	Else
@@ -270,6 +272,7 @@ End Function
 
 ;### Buildsetup Update
 Function GameBuildsetupUpdate()
+	Local tObject.TObject, h:Int32, tBui.TBui, yaw:Float32
 	If inMy>50 Then
 		
 		;Place is free?
@@ -405,6 +408,7 @@ End Function
 
 ;### Create Buildplace
 Function GameBuildplace(x#,z#,yaw#,typ)
+	Local space:Int32, buiid:Int32, tBui.TBui, tBuis.TBui, ok:Int32, tObject.TObject, cbs.TBui, i:Int32
 	;Event: on:build_start
 	pSkipevent=0
 	If typ>0 Then
@@ -565,6 +569,7 @@ End Function
 
 ;### Buildplace Focus Stuff
 Function GameBuildfocus(buildplaceid)
+	Local typ:Int32, tBui.TBui
 	ConObject(buildplaceid)
 	If GetState(STATE_BUILDPLACE,CLASS_OBJECT,buildplaceid)
 		typ=tcState\value

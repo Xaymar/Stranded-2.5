@@ -69,6 +69,7 @@ End Function
 
 ;### Initialize AI Stuff (called in load_map function)
 Function AIIni(setupcenter=1)
+	Local x:Int32
 	;Setup AI Center
 	If setupcenter=1 Then
 		PositionEntity tcUnit\aiCh,tcUnit\aiCx#,0,tcUnit\aiCz#
@@ -173,6 +174,7 @@ End Function
 
 ;### Set AI Mode
 Function AIMode(mode,duration=0,setani=1)
+	Local x:Int32, idleanis:Int32
 	If duration=0 Then
 		duration=Rand(1500,3500)
 	EndIf
@@ -260,6 +262,7 @@ End Function
 
 ;### Move
 Function AIMove(speed#,diroff#,landcheck=0)
+	Local tState.TState, h:Int32
 	;Speed Mod.
 	If tcUnit\states=1 Then
 		For tState.TState=Each TState
@@ -311,6 +314,7 @@ End Function
 
 ;### AI Check Stuff
 Function AICheck(attitude=0,landcheck=1,centercheck=1)
+	Local tUnit.TUnit, tame:Int32, doit:Int32, tempunit.TUnit
 	;Don't change mode during attacking-animation!
 	If tcUnit\aiMode<>AI_ATTACK Then
 		;Player this Unit turns to (players.bb)
@@ -569,6 +573,7 @@ End Function
 
 ;### AI Get Food
 Function AIGetfood(water=0)
+	Local tItem.TItem
 	;Get Target Handle
 	Local target=ParentH(tcUnit\aiTargetClass,tcUnit\aiTargetID)
 	If target=0 Then
@@ -739,6 +744,7 @@ End Function
 
 ;### AI Water Test (only swim on if water is deeper in this direction)
 Function AIWatertest()
+	Local ty:Float32
 	ty#=ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))
 	MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 	If ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))>ty# Then
@@ -752,6 +758,7 @@ End Function
 
 ;### AI Shoot
 Function AIShoot(victim.TPlayer)
+	Local t:Int32, i:Int32, lineh:Int32, eTer:Int32
 	;Target
 	t=CreatePivot()
 	PositionEntity t,EntityX(victim\unit\h),EntityY(victim\unit\h),EntityZ(victim\unit\h)
@@ -891,6 +898,7 @@ End Function
 
 ;### Scan Environment for Free Direction
 Function AIScanenv()
+	Local p:Int32, angle:Int32
 	p=CreatePivot()
 	HideEntity tcUnit\h
 	TerrainMeshPickMode(terrainMesh,0)
@@ -916,6 +924,8 @@ End Function
 
 ;### Update Units
 Function UpdateUnit()
+	Local behaviour:Int32, mode:Int32, x:Int32, hdist:Int32, dist:Int32, tItem.TItem, tObject.TObject, pitch:Int32
+	Local tUnit.TUnit, par:Int32, tot:Int32, perc:Float32, tery:Float32, col:Int32, freecon:Int32, rtery:Float32
 	Local aiPrey.TPlayer		;Player an AI include (ai\*.bb) turns to
 	Local stepPlayer.TPlayer	;Player whose unit landed
 	behaviour=dUnitBehaviour(tcUnit\typ)

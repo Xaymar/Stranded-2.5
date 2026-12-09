@@ -6,6 +6,7 @@
 
 ;### Load Combinations
 Function LoadCombinations()
+	Local tCom.TCom, tComSerial:Int32
 	;Delete Old
 	For tCom.TCom=Each TCom:Delete tCom:Next
 	
@@ -150,6 +151,8 @@ End Function
 LoadCombinations()
 
 Function CombinationsSimilar()
+	Local tRcom.TCom, creq:Int32, tCreq.TCom, tSrcom.TCom, tsreq:Int32, ssreq:Int32, tSccom.TCom, tScccom.TCom
+	Local negid:Int32
 	;Grouping Similar Combinations
 	For tRcom.TCom=Each TCom
 		If tRcom\mode=2 Then

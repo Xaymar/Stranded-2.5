@@ -7,6 +7,7 @@
 
 ;### Parent H (Get Handle of Parent)
 Function ParentH(parentClass,parentID,model=0)
+	Local tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	Select parentClass
 		Case CLASS_OBJECT
 			For tObject.TObject=Each TObject
@@ -47,6 +48,7 @@ End Function
 
 ;### Parent Position (Get Position of Parent)
 Function ParentPos(parentClass,parentID)
+	Local tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	Select parentClass
 		Case CLASS_OBJECT
 			For tObject.TObject=Each TObject
@@ -115,6 +117,7 @@ End Function
 
 ;### Parent State Position (Get State Position of an Object)
 Function ParentStatepos(parentClass,parentID)
+	Local tObject.TObject, surf:Int32, vertices:Int32, vertex:Int32, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	Select parentClass
 		;Object
 		Case CLASS_OBJECT
@@ -209,6 +212,7 @@ End Function
 
 ;### Is Parent State Position Static?
 Function ParentStateposstatic(parentClass,parentID)
+	Local tObject.TObject, tUnit.TUnit, tItem.TItem
 	Select parentClass
 		;Object
 		Case CLASS_OBJECT
@@ -253,6 +257,7 @@ End Function
 
 ;### Parent State Position by Vertex
 Function ParentStateposvertex(parentClass,parentID,randomoffset#=5.)
+	Local tObject.TObject, surf:Int32, vertices:Int32, vertex:Int32, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	Select parentClass
 		;Object
 		Case CLASS_OBJECT
@@ -326,6 +331,7 @@ End Function
 
 ;### Parent Material
 Function ParentMaterial(parentClass,parentID)
+	Local tObject.TObject, tUnit.TUnit, tItem.TItem
 	Select parentClass
 		Case CLASS_OBJECT
 			For tObject.TObject=Each TObject
@@ -346,6 +352,7 @@ End Function
 
 ;### Drop Childs (Childs=Items)
 Function DropChilds(parentClass,parentID,in=0,h=0)
+	Local tItem.TItem, xs:Float32, ys:Float32, zs:Float32, sz:Float32
 	;Drop Outside Object
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=parentClass Then
@@ -384,6 +391,7 @@ End Function
 
 ;### Free Childs
 Function FreeChilds(parentClass,parentID)
+	Local tItem.TItem, tState.TState, tx.TX, tTimer.TTimer, tFrap.TFrap, tUp.TUp
 	;Scan
 	Local items=1
 	Local states=1

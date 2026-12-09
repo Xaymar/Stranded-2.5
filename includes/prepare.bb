@@ -6,6 +6,7 @@
 
 ;Cache Viewrange
 Function PrepareCacheViewRanges()
+	Local i:Int32
 	Local maxObjects#=0,maxUnits#=0,maxItems#=0
 	For i=0 To cObjectCount
 		dObjectAfc(i)=(dObjectAutofade(i)*setViewfac#)+300

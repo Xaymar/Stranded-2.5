@@ -117,6 +117,7 @@ End Function
 
 ;### Paste
 Function Paste$()
+	Local i:Int32
 	Local txt$=GetClipboardData$()
 	For i=1 To Len(txt)
 		DebugLog Mid(txt,i,1)+" "+Asc(Mid(txt,i,1))
@@ -126,6 +127,7 @@ End Function
 
 ;### Strip Extension
 Function Stripext$(txt$)
+	Local p:Int32
 	p=Instr(txt$,".")
 	If p<>0 Then
 		Return(Left(txt$,p-1))
@@ -153,6 +155,7 @@ End Function
 
 ;### Extract Path
 Function Path$(txt$)
+	Local l:Int32, i:Int32
 	txt$=Replace(txt$,"/","\")
 	If Instr(txt$,"\")=0 Then
 		Return txt$
@@ -168,6 +171,7 @@ End Function
 
 ;### Meshline
 Function Meshline(x1#,y1#,z1#,x2#,y2#,z2#,thick#=0.3)
+	Local h:Int32
 	;Start Pivot
 	Local s=CreatePivot()
 	PositionEntity s,x1#,y1#,z1#
@@ -204,6 +208,7 @@ End Function
 
 ;### Numsep
 Function Numsep$(txt$)
+	Local l:Int32, c:Int32, n:String, i:Int32
 	If Int(txt)>=0 Then
 		l=Len(txt$)
 		If l>3 Then
@@ -281,6 +286,7 @@ End Function
 
 ;### Map
 Function Genmap(size=256)
+	Local x:Int32, y:Int32, h:Float32, r:Int32, g:Int32, b:Int32, rgb:Int32
 	;Tempvars
 	Local rx=-((terSize/2)*WORLD_SIZE)
 	Local ry=-((terSize/2)*WORLD_SIZE)
@@ -363,6 +369,7 @@ End Function
 ;### Trim exclusive Quote
 ;trim everything in a text besides passages which are quoted
 Function Trimexquote$(txt$)
+	Local i:Int32
 	Local l=Len(txt$)
 	Local s$
 	Local quo=0
@@ -402,6 +409,7 @@ End Function
 
 ;### In Time between Curren Map Time and Last Map Time Update?
 Function Intime(day,hour=0,minute=0)
+	Local check:Int32, current:Int32, lastUpdate:Int32
 	check=(day*100*100)+(hour*100)+minute
 	current=(mapDay*100*100)+(mapHour*100)+mapMinute
 	lastUpdate=(mapLday*100*100)+(mapLhour*100)+mapLminute
@@ -419,6 +427,7 @@ End Function
 
 ;### In Time between Curren Map Time and Last Map Time Update (without days)?
 Function Indailytime(hour,minute=0)
+	Local check:Int32, current:Int32, lastUpdate:Int32
 	check=(mapDay*100*100)+(hour*100)+minute
 	current=(mapDay*100*100)+(mapHour*100)+mapMinute
 	lastUpdate=(mapLday*100*100)+(mapLhour*100)+mapLminute
@@ -441,6 +450,7 @@ End Function
 
 ;### Y Rect
 Function Drawy(img,x,y,h)
+	Local xsize:Int32, ysize:Int32, pos:Int32, rest:Int32
 	xsize=ImageWidth(img)
 	ysize=ImageHeight(img)
 	pos=y
@@ -456,6 +466,7 @@ End Function
 
 ;### Align Pitch to Ground
 Function Groundpitch#(h,dist#=100)
+	Local pitch:Float32
 	;Cache
 	Local rx#=EntityX(h)
 	Local ry#=EntityY(h)
@@ -489,6 +500,7 @@ End Function
 
 
 Function Brightness(file$,mr,mg,mb,c#)
+	Local img:Int32
 	img=LoadImage(ImagePath$(file$))
 	Local w,h
 	Local r,g,b
@@ -556,6 +568,7 @@ End Function
 
 
 Function Cachedata(free=1,otSkills=0,otItems=0,otVars=0,otDiary=0,otStates=0,otLocks=0)
+	Local tXc.TXc, tx.TX, tItem.TItem, i:Int32, tState.TState
 	;Free Old Caches
 	If free=1 Then
 		For tXc.TXc=Each TXc
@@ -697,6 +710,7 @@ End Function
 
 
 Function Screenshot(out=1)
+	Local name:String
 	Local id=1
 	Repeat
 		name$=userFolders\screenshots$+"screen_"+Zerofill$(id,5)+".png"

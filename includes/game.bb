@@ -5,6 +5,7 @@
 ;############################################ GAME
 
 Function Game()
+	Local ct:Int32, x:Int32
 	
 	;Script Dialogs take over the screen (script_dialogs.bb)
 	ScriptDialogUpdateMenu()
@@ -141,6 +142,7 @@ End Function
 ;which the simulation must not do in the middle of a tick (co-op plan, item 0.2). The server never runs them: the game
 ;does, and sends the server the world it loads, until saves move to the server (item 1.5).
 Function GameRunSaveRequests()
+	Local tInQuicksave.TInQuicksave, tp.TP
 	If inQuicksave>0 Then
 		For tInQuicksave.TInQuicksave=Each TInQuicksave
 			tmpLoadmapcmdmap$=tInQuicksave\map$

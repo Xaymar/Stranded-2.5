@@ -100,6 +100,7 @@ End Function
 
 ;############################################ Animal
 Function DriveAnimal(player.TPlayer,tUnit.TUnit)
+	Local anim:Int32, tspeed:Float32, perc:Float32, moved:Int32
 	Local c.TVehicleControl=player\vehicle
 	anim=0
 
@@ -179,6 +180,7 @@ End Function
 
 ;############################################  Vehicle
 Function DriveVehicle(player.TPlayer,tUnit.TUnit)
+	Local anim:Int32, tspeed:Float32, perc:Float32, moved:Int32
 	Local c.TVehicleControl=player\vehicle
 	If tUnit\vh<>0 Then HideEntity tUnit\vh
 	anim=0
@@ -261,6 +263,7 @@ End Function
 
 ;############################################ Watercraft
 Function DriveWatercraft(player.TPlayer,tUnit.TUnit)
+	Local anim:Int32, tspeed:Float32, perc:Float32, moved:Int32
 	Local c.TVehicleControl=player\vehicle
 	If tUnit\vh<>0 Then HideEntity tUnit\vh
 	anim=0
@@ -353,6 +356,7 @@ End Function
 
 ;############################################ Aircraft
 Function DriveAircraft(player.TPlayer,tUnit.TUnit)
+	Local anim:Int32, tspeed:Float32, perc:Float32, moved:Int32, tery:Float32
 	Local c.TVehicleControl=player\vehicle
 	If tUnit\vh<>0 Then HideEntity tUnit\vh
 	anim=0

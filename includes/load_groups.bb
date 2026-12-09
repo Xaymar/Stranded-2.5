@@ -37,6 +37,7 @@ LoadGroups()
 
 
 Function GroupAdd(class,group$,name$)
+	Local g.TGroup
 	If name$="" Then name$=group$
 	If group$="" Then RuntimeError "Missing Group Name"
 	For g.TGroup=Each TGroup

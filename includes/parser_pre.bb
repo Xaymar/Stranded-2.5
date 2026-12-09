@@ -7,6 +7,7 @@
 
 ;### Pre Parse all Scripts
 Function Preparse()
+	Local tx.TX, tInfo.TInfo
 	Local l,i,tot$,sub$,onend
 	
 	;Scan Global Script

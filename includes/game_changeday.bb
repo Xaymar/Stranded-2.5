@@ -7,6 +7,7 @@
 
 ;### Change Day
 Function GameCd()
+	Local tInfo.TInfo
 	;Event
 	ParseGlobalevent("changeday")
 
@@ -36,6 +37,7 @@ End Function
 
 ;### Objects
 Function GameCdObject()
+	Local sItem:Int32, sRate:Int32, sXzr:Float32, sYr:Float32, sYo:Float32, sLimit:Int32, sCount:Int32
 	;Grow
 	If tcObject\daytimer<0 Then
 		;Grow

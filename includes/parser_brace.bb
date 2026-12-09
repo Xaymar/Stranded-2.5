@@ -6,6 +6,7 @@
 
 ;### Jump to next opening Brace
 Function ParseOpenbrace()
+	Local row:Int32, l:Int32, col:Int32, txt:String
 	Local ps=pP
 	;Rows
 	For row=pPl To pLines-1
@@ -41,6 +42,7 @@ End Function
 
 ;### Jump to next closing Brace
 Function ParseClosebrace(equalcount=1)
+	Local row:Int32, l:Int32, col:Int32, txt:String
 	;DebugLog "BRACE: find closing"
 	;Stop
 	Local instring=0

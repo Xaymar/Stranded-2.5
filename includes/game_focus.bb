@@ -57,6 +57,7 @@ End Function
 
 ;Draw Focus Stuff (the processes of the local player: the tick finishes them, PlayerSimProcess)
 Function FocusDraw()
+	Local inPerc:Int32, x:Int32, y:Int32, perc:Int32
 	If localPlayer\procType=0 And inFocus>99 Then inFocus=0
 	Local started=localPlayer\procStart
 	If inFocus<>0 Then

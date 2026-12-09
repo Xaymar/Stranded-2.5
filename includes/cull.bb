@@ -10,6 +10,7 @@
 ;regions (autofade of the definitions, prepare.bb) and the camera range still limit how far the world is drawn.
 
 Function Cull()
+	Local ccull:Int32, ct:Int32, c:Int32, cv:Int32, tInfo.TInfo
 	ccull=MilliSecs()
 	ConUnit(localPlayer\unitID)
 	
@@ -197,6 +198,7 @@ End Function
 
 
 Function CullItems()
+	Local c:Int32, cv:Int32, ct:Int32, tItem.TItem
 	;Items
 	c=0
 	cv=0
@@ -257,6 +259,7 @@ End Function
 
 ;### Let an unstored item fall, swim or hover
 Function ItemPhysics(tItem.TItem)
+	Local par:Int32, tot:Int32, perc:Float32, swim:Int32, tery:Float32
 	;Physics Unpaused
 	If tItem\phyPause<=0 Then
 	

@@ -7,6 +7,7 @@
 
 ;### Load Servers from U.S.G.N.
 Function UsgnSetup()
+	Local tServer.TServer, in:String, sep:Int32
 	BmpfLoadscreen("Loading U.S.G.N. Serverlist")
 	;UDP
 	UDPSetup()
@@ -41,6 +42,7 @@ End Function
 
 ;### Host Server
 Function UsgnHostserver(port)
+	Local in:String
 	BmpfLoadscreen("Adding Server to U.S.G.N. Serverlist")
 	;UDP
 	UDPSetup(port)
@@ -73,6 +75,7 @@ End Function
 
 ;### Join Server
 Function UsgnJoinserver(ip,port,password$="")
+	Local out:Int32, joined:Int32, timeout:Int32
 	;UDP
 	UDPSetup()
 	If udp=0 Then RuntimeError("Failed to initialize UDP Sockets")
@@ -135,6 +138,7 @@ End Function
 
 ;### Ping Servers
 Function UsgnUpdate()
+	Local fip:Int32, fport:Int32, tServer.TServer, id:Int32
 	;Get
 	While RecvUDPMsg(udp)
 		If ReadAvail(udp)>0 Then

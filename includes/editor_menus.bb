@@ -5,6 +5,10 @@
 ;############################################ EDITOR MENUS
 
 Function EditorMenus()
+	Local c1:Int32, tObject.TObject, c2:Int32, tUnit.TUnit, c3:Int32, cstored:Int32, tItem.TItem, c4:Int32, tInfo.TInfo
+	Local c5:Int32, tState.TState, c6:Int32, tx.TX, tAt.TAt, j:Int32, i:Int32, c:Int32, path:String, doload:Int32
+	Local tRecent.TRecent, dosave:Int32, grey:Int32, a:Int32, x:Int32, typ:Int32, h:Int32, scrolldown:Int32
+	Local defvars:Int32, tDefvar.TDefvar, img:Int32, over:Int32
 
 	;Every menu of the editor is a window (ui_layout.bb)
 	UIWindowBegin()
@@ -2236,6 +2240,7 @@ End Function
 ;############################################ EDITOR FILLMENU
 
 Function EditorSetmenu(menu,param=-1)
+	Local tx.TX, tState.TState
 	inPrevmenu=mMenu
 	mMenu=menu
 	inScrScr=0
@@ -2504,6 +2509,7 @@ End Function
 
 ;Save Script
 Function EditorSavescript(class,id=0)
+	Local tx.TX
 	;Global Scripts
 	If class=0 Then
 		If GUITbFilled() Then
@@ -2593,6 +2599,7 @@ End Function
 
 ;Childs Menu to setup Childs
 Function EditorChilds(pclass,pid,states=1,items=1,scripts=1)
+	Local x:Int32, y:Int32, j:Int32, tState.TState, ret:Int32, tItem.TItem, tObject.TObject, tUnit.TUnit, tInfo.TInfo
 	;pclass = parent_class
 	;pid = parent_id
 

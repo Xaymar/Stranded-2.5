@@ -7,6 +7,9 @@
 
 ;### LOAD MAP
 Function LoadMap(path$,pw$)
+	Local in:String, x:Int32, y:Int32, r:Int32, g:Int32, b:Int32, rgb:Int32, i:Int32, h:Int32, c:Int32, id:Int32
+	Local typ:Int32, xp:Float32, zp:Float32, yaw:Float32, yp:Float32, pitch:Float32, parentClass:Int32, parentID:Int32
+	Local tx.TX, tXc.TXc, cx.TX, tAt.TAt, atfile:String, atsize:Int32, atstream:Int32, byte:Int32, citem:Int32, m:Int32
 	mapID$="0"
 	If FileType(path$)=1 Then mapID$=FileSize(path$)
 	Local stream=ReadFile(path$)
@@ -600,6 +603,7 @@ End Function
 
 ;### LOAD MAP ID
 Function LoadMapID$(path$)
+	Local id:String
 	id$="0"
 	If FileType(path$)=1 Then
 		id$=FileSize(path$)
@@ -618,6 +622,7 @@ End Function
 
 ;### LOAD MAP HEADER
 Function LoadMapHeader(path$,image=1)
+	Local in:String, x:Int32, y:Int32, r:Int32, g:Int32, b:Int32, rgb:Int32
 	Local stream=ReadFile(path$)
 	If stream=0 Then ConAdd("Unable to load Map Info from "+path$,BMPF_RED):Return 0
 	
@@ -689,6 +694,7 @@ End Function
 
 ;### LOAD SAVEGAMES
 Function LoadSavegames(loadfirst=1)
+	Local tSg.TSg
 	;Delete old
 	For tSg.TSg=Each TSg
 		Delete tSg
@@ -726,6 +732,7 @@ End Function
 
 ;### LOAD MAPS
 Function LoadMaps(loadfirst=1,mponly=0)
+	Local tSg.TSg
 	;Delete old
 	For tSg.TSg=Each TSg
 		Delete tSg
@@ -780,6 +787,7 @@ End Function
 
 ;### LOAD MAP EXTENSIONS (PREPARE EXTENSIONS!)
 Function LoadMapExtensions()
+	Local tx.TX, tTimer.TTimer, tFrap.TFrap, tUp.TUp, tUnit.TUnit, t3D.T3D
 	For tx.TX=Each TX
 		If tx\mode=6 Then
 			Select tx\key$
@@ -898,6 +906,7 @@ End Function
 
 ;Recent Stuff
 Function LoadRecent(add$="")
+	Local tRecent.TRecent, in:String
 	;Delete old
 	For tRecent.TRecent=Each TRecent
 		Delete tRecent

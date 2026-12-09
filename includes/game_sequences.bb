@@ -53,6 +53,7 @@ End Function
 
 ;### Sequence Start (called by parse_commands)
 Function SeqStart()
+	Local tSeq.TSeq
 	;Params
 	seqBlend=1
 	seqSkipable=0
@@ -163,6 +164,7 @@ End Function
 
 ;### Sequence Update (Main Sequence Stuff called by game_setcam)
 Function SeqUpdate()
+	Local tSeq.TSeq
 	
 	;Update Camera and its Movement / Rotation
 	SeqCammovement()
@@ -430,6 +432,8 @@ End Function
 
 ;### Camera Rotation
 Function SeqCamrotation()
+	Local center:Int32, h:Int32, x1:Float32, y1:Float32, z1:Float32, x2:Float32, y2:Float32, z2:Float32, dx:Float32
+	Local dy:Float32, dz:Float32
 	;Rotatecam
 	Select seqCpoint
 		;0 - Center
@@ -521,6 +525,7 @@ End Function
 
 ;### Sequence Add Event (called by parse_commands)
 Function SeqAddevent(event$)
+	Local tSeq.TSeq, class:String, source:String, txt:String, tx.TX, steptime:Int32, i:Int32, classint:Int32, id:Int32
 	;New Tseq
 	tSeq.TSeq=New TSeq
 	;Set Time

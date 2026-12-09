@@ -6,6 +6,7 @@
 
 ;### Normal Game Input
 Function GameInputNormal()
+	Local i:Int32
 	tcUnit.TUnit=localPlayer\unit
 	If Handle(tcUnit)=0 Then RuntimeError("Missing Player Data (game_input_normal)")
 	

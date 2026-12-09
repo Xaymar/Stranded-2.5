@@ -6,6 +6,7 @@
 
 ;Set Physics
 Function PhySet(class,id,x#,y#,z#,mx#=1.,my#=1.,mz#=1.)
+	Local tState.TState
 	Local found=0
 	For tState.TState=Each TState
 		If tState\typ=STATE_PHY Then

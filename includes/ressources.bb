@@ -8,6 +8,7 @@
 
 ;### Load Ressource
 Function LoadRes(path$,typ,mode=1)
+	Local tRes.TRes, debug:Int32
 	;Pictures that are named by their old extension
 	If typ=RES_IMAGE Or typ=RES_TEXTURE Then path$=ImagePath$(path$)
 	;Link
@@ -68,6 +69,7 @@ End Function
 
 ;### Load Soundset
 Function LoadSoundset(name$)
+	Local tSoundset.TSoundset
 	;Exists?
 	For tSoundset.TSoundset=Each TSoundset
 		If tSoundset\name$=name$ Then
@@ -92,6 +94,7 @@ End Function
 
 ;### Play Soundset Sound
 Function PlaySoundset(name$,sound,entity)
+	Local tSoundset.TSoundset
 	;Find
 	For tSoundset.TSoundset=Each TSoundset
 		If tSoundset\name$=name$ Then
