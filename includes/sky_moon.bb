@@ -28,6 +28,7 @@ Function SkyMoonCreate.SkyMoon(parent:Int32, texture:Int32)
 	EntityTexture m\mesh, texture
 	EntityFX m\mesh, 1 + 2 + 8
 	EntityBlend m\mesh, 3
+	EntityOrder m\mesh, SKY_BODY_ORDER			;Before the clouds, which cover it
 	;The picture lies straight on the front; seen from the front, +X is on the left
 	Local i:Int32
 	For i = 0 To CountVertices(m\surface) - 1
