@@ -25,8 +25,8 @@ Const WATER_REFLECTION_FACES:Int32 = 6			;-X, +Z, +X, -Z, +Y, and -Y with only t
 Const WATER_REFLECTION_RANGE# = 3000.		;Far plane of the reflection without fog, as the main camera
 Const WATER_REFLECTION_SKY# = 0.5			;Sky size in parts of the far plane (corners stay inside it)
 
-Const SEA_SURFACE_NEAR_ALPHA# = 0.4			;Reflection looking straight down
-Const SEA_SURFACE_FAR_ALPHA# = 0.95			;Reflection at the horizon (the water below never quite disappears)
+Const SEA_SURFACE_NEAR_ALPHA# = 0.02			;Reflection looking straight down (Fresnel of water, n = 1.33)...
+Const SEA_SURFACE_FAR_ALPHA# = 1.			;...and at a grazing angle; the water's own color gets what is not reflected
 
 Type WaterReflection
 	Field camera:Int32							;Hidden camera that renders the cube map

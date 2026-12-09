@@ -109,6 +109,17 @@ void bb_user_vertex(inout BB_VertexData v)
 }
 #endif
 
+// Fresnel reflectivity of water (Schlick): deep.w straight down (0.02 for water, n = 1.33), light.w at a grazing angle.
+// What the surface reflects it doesn't let out of the water, so the water's own color is seen by 1 - R and the sky by R
+// (Tessendorf, "Simulating Ocean Water", 4.2: R + T = 1).
+float sea_fresnel(BB_FragmentData f)
+{
+	float facing = saturate(-dot(normalize(f.world), f.normal));
+	float grazing = 1.0 - facing;
+	grazing = grazing * grazing * grazing * grazing * grazing;
+	return lerp(bb_param(deep).w, bb_param(light).w, grazing);
+}
+
 float4 bb_user_fragment(BB_FragmentData f)
 {
 	// The waves again at this pixel's place at rest: its own normal and height
@@ -125,11 +136,7 @@ float4 bb_user_fragment(BB_FragmentData f)
 		float t = pow(facing, SEA_FACING_POWER);
 		t = lerp(t, saturate(0.5 + 0.5 * d.y / bb_param(camera).w), SEA_HEIGHT_SHARE);
 		float3 color = lerp(bb_param(deep).xyz, bb_param(light).xyz, t);
-		return float4(color * base.xyz, base.w);
+		return float4(color * base.xyz * (1.0 - sea_fresnel(f)), base.w);
 	}
-	float facing = saturate(-dot(normalize(f.world), normalize(f.normal)));
-	float grazing = 1.0 - facing;
-	grazing = grazing * grazing * grazing * grazing * grazing;
-	float fresnel = lerp(bb_param(deep).w, bb_param(light).w, grazing);
-	return float4(base.xyz, base.w * fresnel);
+	return float4(base.xyz, base.w * sea_fresnel(f));
 }
