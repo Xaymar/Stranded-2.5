@@ -488,11 +488,11 @@ Function Interface:Void()
 					
 					;Day
 					BmpfTxt(236,535,se$(162)+ ":")
-					BmpfTxt(346,535,mapDay)
+					BmpfTxt(346,535,worldTime\day)
 					
 					;Time (Hour only)
 					BmpfTxt(236,555,sm$(163)+":")
-					BmpfTxt(346,555,mapHour+" "+sm$(36))
+					BmpfTxt(346,555,worldTime\hour+" "+sm$(36))
 					
 					;Sleep
 					If GUIIbutton(742,542,ICON_SLEEP,sm$(164)) Then

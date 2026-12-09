@@ -129,37 +129,37 @@ Function EEnvironmentTick:Void()
 	
 	;Time
 	If mSection<>SECTION_EDITOR Then
-		If Not mapFreezetime Then
+		If Not worldTime\frozen Then
 			;Inc. Minute?
 			If (gt-inTgametime)>=WORLD_MINUTE_MS Then
 				;Set Last Time Update
-				If mapTimeupdate=0 Then
-					mapLday=mapDay						;Map Time Update last Day
-					mapLhour=mapHour						;Map Time Update last Hour
-					mapLminute=mapMinute					;Map Time Update last Minute
-					mapLminute=mapLminute+1
+				If worldTime\updatePending=0 Then
+					worldTime\lastDay=worldTime\day						;Map Time Update last Day
+					worldTime\lastHour=worldTime\hour						;Map Time Update last Hour
+					worldTime\lastMinute=worldTime\minute					;Map Time Update last Minute
+					worldTime\lastMinute=worldTime\lastMinute+1
 					;Inc. Hour
-					If mapLminute>=60 Then
-						mapLminute=0
-						mapLhour=mapLhour+1
+					If worldTime\lastMinute>=60 Then
+						worldTime\lastMinute=0
+						worldTime\lastHour=worldTime\lastHour+1
 						;Inc. Day
-						If mapLhour>=24 Then
-							mapLhour=0
-							mapLday=mapLday+1
+						If worldTime\lastHour>=24 Then
+							worldTime\lastHour=0
+							worldTime\lastDay=worldTime\lastDay+1
 						EndIf
 					EndIf
-					mapTimeupdate=1
+					worldTime\updatePending=1
 				EndIf
 				inTgametime=gt
-				mapMinute=mapMinute+1
+				worldTime\minute=worldTime\minute+1
 				;Inc. Hour
-				If mapMinute>=60 Then
-					mapMinute=0
-					mapHour=mapHour+1
+				If worldTime\minute>=60 Then
+					worldTime\minute=0
+					worldTime\hour=worldTime\hour+1
 					;Inc. Day
-					If mapHour>=24 Then
-						mapHour=0
-						mapDay=mapDay+1
+					If worldTime\hour>=24 Then
+						worldTime\hour=0
+						worldTime\day=worldTime\day+1
 						;Change Day Update Stuff
 						GameCd()
 					EndIf
@@ -174,7 +174,7 @@ End Function
 ;### How far the clock is into the current game minute, 0 to 1 (0 while the time stands still and in the editor). The
 ;light of the day goes on smoothly with it between two game minutes (e_environment_update).
 Function EClockPart#()
-	If mSection=SECTION_EDITOR Or mapFreezetime Then Return 0.
+	If mSection=SECTION_EDITOR Or worldTime\frozen Then Return 0.
 	Local part#=Float(gt-inTgametime)/Float(WORLD_MINUTE_MS)
 	If part<0. Then Return 0.
 	If part>1. Then Return 1.
@@ -318,11 +318,11 @@ Function EEnvironmentUpdateLight:Void()
 	Local ra:Int32,ga:Int32,ba:Int32		;RGB Ambient
 	Local percent#		;Percent
 	;Determine Hours
-	h1=mapHour
-	h2=mapHour+1
+	h1=worldTime\hour
+	h2=worldTime\hour+1
 	If h2>=24 Then h2=0
 	;Determine Final Color by Mixing the Colors of both Hours in Relation to Minutes (and the part of the minute)
-	Local minute#=mapMinute+EClockPart()
+	Local minute#=worldTime\minute+EClockPart()
 	percent#=minute/60.
 	rf=(dLightcycle(h1,0)*(1.-percent#)) + (dLightcycle(h2,0)*(percent#))
 	gf=(dLightcycle(h1,1)*(1.-percent#)) + (dLightcycle(h2,1)*(percent#))
@@ -352,8 +352,8 @@ Function EEnvironmentUpdateLight:Void()
 	;Sun or moon light and ambient light (sky_light.bb)
 	;Clouds hold back the light by the weather (weather.bb)
 	skyLight\overcast=1.-weather\light
-	skyLight\moonPhase=SkyMoonPhase(mapDay,mapHour*60+minute)
-	SkyLightUpdate(skyLight,mapHour*60+minute,rf,gf,bf)
+	skyLight\moonPhase=SkyMoonPhase(worldTime\day,worldTime\hour*60+minute)
+	SkyLightUpdate(skyLight,worldTime\hour*60+minute,rf,gf,bf)
 	SkyCloudsSetCover(skyClouds,weather\cover)
 	SkyCloudsSetThickness(skyClouds,weather\thickness)
 	ESkyColors()
@@ -724,7 +724,7 @@ Function EWeatherTick:Void()
 	If weather=Null Then Return
 	Local elapsed:Int32=gt-weather\gameTime
 	weather\gameTime=gt
-	If elapsed<=0 Or mSection=SECTION_EDITOR Or mapFreezetime Then Return
+	If elapsed<=0 Or mSection=SECTION_EDITOR Or worldTime\frozen Then Return
 	WeatherTick(weather,mapClimate,Float(elapsed)/Float(WORLD_MINUTE_MS))
 	EWeatherChanged()
 End Function

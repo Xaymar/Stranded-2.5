@@ -664,15 +664,15 @@ Function ConTime:Void(args$)
 	If args$<>"" Then
 		Local colon:Int32=Instr(args$,":")
 		If colon>0 Then
-			mapHour=Int(Left(args$,colon-1))
-			mapMinute=Int(Mid(args$,colon+1))
+			worldTime\hour=Int(Left(args$,colon-1))
+			worldTime\minute=Int(Mid(args$,colon+1))
 		Else
-			mapHour=Int(args$)
-			mapMinute=0
+			worldTime\hour=Int(args$)
+			worldTime\minute=0
 		EndIf
-		If mapHour<0 Or mapHour>23 Then mapHour=0
-		If mapMinute<0 Or mapMinute>59 Then mapMinute=0
+		If worldTime\hour<0 Or worldTime\hour>23 Then worldTime\hour=0
+		If worldTime\minute<0 Or worldTime\minute>59 Then worldTime\minute=0
 		EEnvironmentUpdateLight()
 	EndIf
-	ConAdd("Time: day "+mapDay+", "+Right("0"+mapHour,2)+":"+Right("0"+mapMinute,2),BMPF_OVER)
+	ConAdd("Time: day "+worldTime\day+", "+Right("0"+worldTime\hour,2)+":"+Right("0"+worldTime\minute,2),BMPF_OVER)
 End Function

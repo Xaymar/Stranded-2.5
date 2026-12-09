@@ -440,10 +440,10 @@ End Function
 ;############################################ Set Default Map Settings
 Function EditorDefaultmapsettings:Void()
 	;Time
-	mapDay=1
-	mapHour=9
-	mapMinute=0
-	mapFreezetime=0
+	worldTime\day=1
+	worldTime\hour=9
+	worldTime\minute=0
+	worldTime\frozen=0
 	;Sky
 	mapSkybox$="sky"
 	;MP

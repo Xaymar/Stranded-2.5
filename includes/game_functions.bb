@@ -973,43 +973,43 @@ End Function
 
 ;### The night passes (or 6 hours before noon); every sleeping player wakes up
 Function GameSleepPass:Void()
-	gSleep=1 ;reset in cull.bb
+	worldTime\slept=1 ;reset in cull.bb
 
 	;Change Time
-	If mapTimeupdate=0 Then
-		mapLday=mapDay
-		mapLhour=mapHour
-		mapLminute=mapMinute
+	If worldTime\updatePending=0 Then
+		worldTime\lastDay=worldTime\day
+		worldTime\lastHour=worldTime\hour
+		worldTime\lastMinute=worldTime\minute
 		;Inc. Hour
-		If mapLminute>=60 Then
-			mapLminute=0
-			mapLhour=mapLhour+1
+		If worldTime\lastMinute>=60 Then
+			worldTime\lastMinute=0
+			worldTime\lastHour=worldTime\lastHour+1
 			;Inc. Day
-			If mapLhour>=24 Then
-				mapLhour=0
-				mapLday=mapLday+1
+			If worldTime\lastHour>=24 Then
+				worldTime\lastHour=0
+				worldTime\lastDay=worldTime\lastDay+1
 			EndIf
 		EndIf
-		mapTimeupdate=1
+		worldTime\updatePending=1
 	EndIf
 	;Update
 	inTgametime=gt
 	;Change Time or Just the Day
-	If Not mapFreezetime Then
+	If Not worldTime\frozen Then
 		;Sleep until next Morning
-		If mapHour>=12 Then
-			mapHour=7
-			mapMinute=0
+		If worldTime\hour>=12 Then
+			worldTime\hour=7
+			worldTime\minute=0
 			;Change Day Update Stuff
 			GameCd()
-			mapDay=mapDay+1
+			worldTime\day=worldTime\day+1
 		;Sleep 6 hours
 		Else
-			mapHour=mapHour+6
+			worldTime\hour=worldTime\hour+6
 		EndIf
 	Else
 		;Time frozen -> Just Increase Day!
-		mapDay=mapDay+1
+		worldTime\day=worldTime\day+1
 	EndIf
 				
 	;Every sleeper wakes up: fade (local player) and sound
@@ -1028,7 +1028,7 @@ Function GameSleepPass:Void()
 	;Update Light
 	EEnvironmentUpdateLight()
 	
-	;gSleep=0 reset in cull.bb because of script command
+	;worldTime\slept=0 reset in cull.bb because of script command
 End Function
 
 

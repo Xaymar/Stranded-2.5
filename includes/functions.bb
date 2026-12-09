@@ -411,8 +411,8 @@ End Function
 Function Intime:Int32(day:Int32,hour:Int32=0,minute:Int32=0)
 	Local check:Int32, current:Int32, lastUpdate:Int32
 	check=(day*100*100)+(hour*100)+minute
-	current=(mapDay*100*100)+(mapHour*100)+mapMinute
-	lastUpdate=(mapLday*100*100)+(mapLhour*100)+mapLminute
+	current=(worldTime\day*100*100)+(worldTime\hour*100)+worldTime\minute
+	lastUpdate=(worldTime\lastDay*100*100)+(worldTime\lastHour*100)+worldTime\lastMinute
 	;DebugLog "lastupdate: "+lastupdate
 	;DebugLog "check: "+check
 	;DebugLog "current: "+current
@@ -428,16 +428,16 @@ End Function
 ;### In Time between Curren Map Time and Last Map Time Update (without days)?
 Function Indailytime:Int32(hour:Int32,minute:Int32=0)
 	Local check:Int32, current:Int32, lastUpdate:Int32
-	check=(mapDay*100*100)+(hour*100)+minute
-	current=(mapDay*100*100)+(mapHour*100)+mapMinute
-	lastUpdate=(mapLday*100*100)+(mapLhour*100)+mapLminute
+	check=(worldTime\day*100*100)+(hour*100)+minute
+	current=(worldTime\day*100*100)+(worldTime\hour*100)+worldTime\minute
+	lastUpdate=(worldTime\lastDay*100*100)+(worldTime\lastHour*100)+worldTime\lastMinute
 	If check>=lastUpdate Then
 		If check<=current Then
 			Return 1
 		EndIf
 	EndIf
-	If mapLday<mapDay Then
-		check=(mapLday*100*100)+(hour*100)+minute
+	If worldTime\lastDay<worldTime\day Then
+		check=(worldTime\lastDay*100*100)+(hour*100)+minute
 		If check>=lastUpdate Then
 			If check<=current Then
 				Return 1

@@ -671,7 +671,7 @@ Function UseItem:Int32(id:Int32)
 					Select dItemBehaviour$(tItem\typ)
 						Case "watch"
 							action=1
-							If mapHour=13 And mapMinute=37 Then
+							If worldTime\hour=13 And worldTime\minute=37 Then
 								IfMsg("13:37 "+sm$(36)+" - Y4y! t3h 3l!te!")
 								ParseGlobalevent("leet")
 								Parse()
@@ -679,7 +679,7 @@ Function UseItem:Int32(id:Int32)
 								EntityColor tcP\h,0,255,0
 								
 							Else
-								IfMsg(mapHour+":"+mapMinute+" "+sm$(36))
+								IfMsg(worldTime\hour+":"+worldTime\minute+" "+sm$(36))
 							EndIf
 						Case "map"
 							action=1

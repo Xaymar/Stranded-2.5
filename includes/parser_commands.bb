@@ -3072,18 +3072,18 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;setday
 		Case "setday"
-			mapDay=Abs(Int(Param()))
+			worldTime\day=Abs(Int(Param()))
 			
 		;sethour
 		Case "sethour"
-			mapHour=Abs(Int(Param()))
-			If mapHour>23 Then mapHour=0
+			worldTime\hour=Abs(Int(Param()))
+			If worldTime\hour>23 Then worldTime\hour=0
 			EEnvironmentUpdateLight()
 			
 		;setminute
 		Case "setminute"
-			mapMinute=Abs(Int(Param()))
-			If mapMinute>59 Then mapMinute=0
+			worldTime\minute=Abs(Int(Param()))
+			If worldTime\minute>59 Then worldTime\minute=0
 			EEnvironmentUpdateLight()
 			
 		;################################################# MAP INDICATORS
@@ -4448,15 +4448,15 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;Day
 		Case "day"
-			pReturn$=mapDay
+			pReturn$=worldTime\day
 		
 		;Hour
 		Case "hour"
-			pReturn$=mapHour
+			pReturn$=worldTime\hour
 		
 		;Minute
 		Case "minute"
-			pReturn$=mapMinute
+			pReturn$=worldTime\minute
 			
 		;Random
 		Case "random"
@@ -5281,7 +5281,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;Impact Class
 		Case "sleeping"
-			pReturn$=gSleep
+			pReturn$=worldTime\slept
 		
 			
 		;################################################# VARS

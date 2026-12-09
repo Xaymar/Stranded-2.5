@@ -208,7 +208,7 @@ Function EClear:Void()
 	Next
 	
 	;Stuff
-	mapTimeupdate=0
+	worldTime\updatePending=0
 	mapBriefing$=""
 	mapBriefingKey$=""
 	
@@ -219,7 +219,7 @@ Function EClear:Void()
 	localPlayer\dive=0
 	localPlayer\swim=0
 	localPlayer\drive=0
-	gSleep=0
+	worldTime\slept=0
 		
 	;GT
 	gt=0

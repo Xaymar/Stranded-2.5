@@ -659,19 +659,29 @@ End Type
 Global localPlayer.TPlayer=New TPlayer
 localPlayer\vehicle=New TVehicleControl
 
-Global gSleep:Int32								;Sleep?
-
 
 ;############################################ MAP (map_) / SAVEGAME (sg_) / AMBIENT (amb_)
+
+;The time of day of the world. The simulation advances it (e_environment.bb, sleeping in game_functions.bb); timed
+;infos (handle_infos.bb) catch up on the minutes between last* and now while updatePending is set.
+Type TWorldTime
+	Field day:Int32							;Day, from 1
+	Field hour:Int32						;Hour, 0-23
+	Field minute:Int32						;Minute, 0-59
+	Field frozen:Int32						;1: time doesn't pass (map setting)
+	Field updatePending:Int32				;1: time moved on since the timed infos last ran (reset in cull.bb)
+	Field lastDay:Int32						;Time the timed infos ran last: day
+	Field lastHour:Int32					;Time the timed infos ran last: hour
+	Field lastMinute:Int32					;Time the timed infos ran last: minute
+	Field slept:Int32						;1: the player slept since the timed infos last ran (script "sleeping")
+End Type
+Global worldTime.TWorldTime=New TWorldTime
+
 
 Global mapName$							;Map Name (Name of loaded Map)
 Global mapPath$							;Map Path (Full Name + Path of loaded Map)
 Global sessionWorldFile$					;File the server of the session loads its world from (map, save, or the saved random map)
 Global sessionWorldSerial:Int32					;Counts the worlds the game loaded: the server loads sessionWorldFile$ again when it changes
-Global mapDay:Int32								;Map Time Day
-Global mapHour:Int32								;Map Time Hour
-Global mapMinute:Int32							;Map Time Minute
-Global mapFreezetime:Int32						;Map Time frozen?
 Global mapSkybox$				;Map Skybox
 Global mapMultiplayer:Int32						;Map Multiplayer
 Global mapClimate:Int32							;Map Climate
@@ -683,10 +693,6 @@ Global mapBriefingKey$					;Map Briefing Keys (Script Preparsing)
 Global mapPassword$						;Map Editing Password
 Global mapMode$							;Map Mode
 Global mapImage:Int32							;Map Image
-Global mapTimeupdate:Int32						;Map Time Update?
-Global mapLday:Int32								;Map Time Update last Day
-Global mapLhour:Int32							;Map Time Update last Hour
-Global mapLminute:Int32							;Map Time Update last Minute
 Dim mapFog:Int32(3)								;Map Fog (R,G,B,Mode)
 
 Global mapID$								;Map Identification String

@@ -81,10 +81,10 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 	mapPassword$=pw$
 	
 	;Map Vars
-	WriteInt(stream,mapDay)							;Map Time Day
-	WriteByte(stream,mapHour)							;Map Time Hour
-	WriteByte(stream,mapMinute)						;Map Time Minute
-	WriteByte(stream,mapFreezetime)					;Map Time frozen?
+	WriteInt(stream,worldTime\day)							;Map Time Day
+	WriteByte(stream,worldTime\hour)							;Map Time Hour
+	WriteByte(stream,worldTime\minute)						;Map Time Minute
+	WriteByte(stream,worldTime\frozen)					;Map Time frozen?
 	WriteString(stream,mapSkybox$)						;Map Skybox
 	WriteByte(stream,mapMultiplayer)					;Map Multiplayer
 	WriteByte(stream,mapClimate)						;Map Climate
@@ -574,5 +574,5 @@ Function SaveMapExtensions:Void(mode$="",sItems:Int32=1)
 	tx.TX=New TX
 	tx\mode=6
 	tx\key$="lasttime"
-	tx\stuff$=mapLday+","+mapLhour+","+mapLminute
+	tx\stuff$=worldTime\lastDay+","+worldTime\lastHour+","+worldTime\lastMinute
 End Function

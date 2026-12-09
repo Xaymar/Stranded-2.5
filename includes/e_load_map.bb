@@ -96,10 +96,10 @@ Function LoadMap:Int32(path$,pw$)
 	;Map Vars
 	mapName$=Getfilename$(path$)						;Map Name
 	mapPath$=path$										;Map Path
-	mapDay=ReadInt(stream)								;Map Time Day
-	mapHour=ReadByte(stream)							;Map Time Hour
-	mapMinute=ReadByte(stream)							;Map Time Minute
-	mapFreezetime=ReadByte(stream)						;Map Time frozen?
+	worldTime\day=ReadInt(stream)								;Map Time Day
+	worldTime\hour=ReadByte(stream)							;Map Time Hour
+	worldTime\minute=ReadByte(stream)							;Map Time Minute
+	worldTime\frozen=ReadByte(stream)						;Map Time frozen?
 	mapSkybox$=ReadString(stream)						;Map Skybox
 	mapMultiplayer=ReadByte(stream)					;Map Multiplayer
 	mapClimate=ReadByte(stream)						;Map Climate
@@ -109,10 +109,10 @@ Function LoadMap:Int32(path$,pw$)
 	mapFog(1)=ReadByte(stream)							;Map Fog G
 	mapFog(2)=ReadByte(stream)							;Map Fog B
 	mapFog(3)=ReadByte(stream)							;Map Fog Mode
-	mapLday=mapDay									;Map Time Update last Day
-	mapLhour=mapHour									;Map Time Update last Hour
-	mapLminute=mapMinute								;Map Time Update last Minute
-	mapTimeupdate=1
+	worldTime\lastDay=worldTime\day									;Map Time Update last Day
+	worldTime\lastHour=worldTime\hour									;Map Time Update last Hour
+	worldTime\lastMinute=worldTime\minute								;Map Time Update last Minute
+	worldTime\updatePending=1
 	ReadByte(stream)									;Extended Stuff
 		
 	;Interface
@@ -124,15 +124,15 @@ Function LoadMap:Int32(path$,pw$)
 	If setDebugLoad=1 Then
 		GUIMsg("Map Skybox: "+mapSkybox$)
 		GUIMsg("Map Briefing: "+mapBriefing$)
-		GUIMsg("Map Vars Loaded (day "+mapDay+", time "+mapHour+":"+mapMinute+")")
+		GUIMsg("Map Vars Loaded (day "+worldTime\day+", time "+worldTime\hour+":"+worldTime\minute+")")
 	EndIf
 	
 	;Check
-	If mapHour<0 Or mapHour>24 Then
+	If worldTime\hour<0 Or worldTime\hour>24 Then
 		ConAdd("ERROR: Error in Map Vars (Hour)!",BMPF_RED)
 		tmpLoading=0
 		Return 0
-	ElseIf mapMinute<0 Or mapMinute>60 Then
+	ElseIf worldTime\minute<0 Or worldTime\minute>60 Then
 		ConAdd("ERROR: Error in Map Vars (Minute)!",BMPF_RED)
 		tmpLoading=0
 		Return 0
@@ -893,10 +893,10 @@ Function LoadMapExtensions:Void()
 				;Last Time
 				Case "lasttime"
 					Split(tx\stuff$,",",2)
-					mapLday=Int(splits$(0))
-					mapLhour=Int(splits$(1))
-					mapLminute=Int(splits$(2))					
-					mapTimeupdate=1
+					worldTime\lastDay=Int(splits$(0))
+					worldTime\lastHour=Int(splits$(1))
+					worldTime\lastMinute=Int(splits$(2))					
+					worldTime\updatePending=1
 			End Select
 			Delete tx
 		EndIf

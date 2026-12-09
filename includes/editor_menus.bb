@@ -2313,8 +2313,8 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 		;### PROPERTIES
 		Case MENU_ED_SETTINGS
 			;Time
-			inInput$(3)=mapDay+":"+mapHour+":"+mapMinute
-			inCheck(5)=mapFreezetime
+			inInput$(3)=worldTime\day+":"+worldTime\hour+":"+worldTime\minute
+			inCheck(5)=worldTime\frozen
 			;Skybox
 			inInput$(4)=mapSkybox$
 			;Multiplayer
@@ -2559,23 +2559,23 @@ End Function
 Function EditorSaveSettings:Void()
 	;Time
 	Local tstr$=inInput$(3)
-	mapDay=1
-	mapHour=9
-	mapMinute=0
+	worldTime\day=1
+	worldTime\hour=9
+	worldTime\minute=0
 	Local d1:Int32,d2:Int32
 	d1=Instr(tstr$,":")
 	d2=Instr(tstr$,":",d1+1)
 	If d2<>0 Then
-		mapDay=Int(Mid(tstr$,1,d1-1))
-		mapHour=Int(Mid(tstr$,d1+1,d2-d1-1))
-		mapMinute=Int(Mid(tstr$,d2+1,-1))
+		worldTime\day=Int(Mid(tstr$,1,d1-1))
+		worldTime\hour=Int(Mid(tstr$,d1+1,d2-d1-1))
+		worldTime\minute=Int(Mid(tstr$,d2+1,-1))
 	EndIf
-	If mapDay<1 Then mapDay=1
-	If mapHour<0 Then mapHour=0
-	If mapHour>23 Then mapHour=23
-	If mapMinute<0 Then mapMinute=0
-	If mapMinute>59 Then mapMinute=59
-	mapFreezetime=inCheck(5)
+	If worldTime\day<1 Then worldTime\day=1
+	If worldTime\hour<0 Then worldTime\hour=0
+	If worldTime\hour>23 Then worldTime\hour=23
+	If worldTime\minute<0 Then worldTime\minute=0
+	If worldTime\minute>59 Then worldTime\minute=59
+	worldTime\frozen=inCheck(5)
 	;Skybox
 	mapSkybox$=inInput$(4)
 	;Multiplayer

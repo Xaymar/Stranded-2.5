@@ -123,9 +123,9 @@ Function Cull:Void()
 					EndIf
 				EndIf
 			Next
-			If mapTimeupdate=1 Then
-				gSleep=0
-				mapTimeupdate=0
+			If worldTime\updatePending=1 Then
+				worldTime\slept=0
+				worldTime\updatePending=0
 			EndIf
 		EndIf
 	Else
