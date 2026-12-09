@@ -55,6 +55,10 @@ Const SEA_SURFACE_FACING_POWER# = 1.5		;The water is light where it faces the ca
 Const SEA_SURFACE_HEIGHT_SHARE# = 0.3		;Share of the height (deep troughs, light crests) in the color
 Const SEA_SURFACE_PEAK_SHARE# = 0.3		;Sub-surface: how much lighter the crests are where the waves squeeze the water thin...
 Const SEA_SURFACE_SUN_POWER# = 4.			;...and how narrowly more light comes through them looking toward the sun (power)
+Const SEA_SURFACE_DETAIL_CALM# = 0.35		;Steepest slope of the small waves (sea_detail.bb) without wind...
+Const SEA_SURFACE_DETAIL_STORM# = 0.8		;...and in the strongest wind
+Const SEA_SURFACE_DETAIL_NEAR# = 300.		;The small waves fade out from this far from the camera...
+Const SEA_SURFACE_DETAIL_FAR# = 1500.		;...to this far (the tile would repeat visibly)
 Const SEA_SURFACE_COLOR_RANGE# = 0.5		;Heights from -range to +range go from deep to light, range in parts of the highest
 										;waves the strongest wind can make (so low waves in calm weather stay almost one color)...
 Const SEA_SURFACE_COLOR_RANGE_MIN# = 1.	;...but at least this many units
@@ -90,6 +94,7 @@ Type SeaSurface
 	Field waterShader:Int32, reflectionShader:Int32		;...and its instances for the two looks
 	Field waveNameA$[4], waveNameB$[4]		;Names of the parameters of each wave in the shader
 	Field handed:Int32[63]						;Scratch: active waves already handed to the shader this frame
+	Field detail.SeaDetail						;The small waves on top (sea_detail.bb), bending the normals per pixel
 	Field white:Int32								;Texture of the water: white, the shader colors it
 	Field dirty:Int32[15]							;1 while the vertices of a level have to be written again (it moved)
 	Field leeGrid:Int32, leeBuilt:Int32					;Lee grid and lee build the vertices were written with
@@ -230,11 +235,13 @@ Function SeaSurfaceShaderCreate:Void(s.SeaSurface)
 	defines$=defines$+";SEA_DISTANCE_CELLS="+SEA_SURFACE_DISTANCE_CELLS#+";SEA_FINEST="+SEA_SURFACE_FINEST#
 	defines$=defines$+";SEA_RADIUS="+SEA_SURFACE_RADIUS#+";SEA_FLAT_FROM="+SEA_SURFACE_FLAT_FROM#
 	defines$=defines$+";SEA_SHARP_FULL="+SEA_SURFACE_SHARP_FULL#+";SEA_SHARP_NONE="+SEA_SURFACE_SHARP_NONE#
+	defines$=defines$+";SEA_DETAIL_LENGTH="+SEA_DETAIL_LENGTH#+";SEA_DETAIL_NEAR="+SEA_SURFACE_DETAIL_NEAR#+";SEA_DETAIL_FAR="+SEA_SURFACE_DETAIL_FAR#
 	s\shader=LoadShader(SEA_SURFACE_SHADER$,defines$)
 	If s\shader=0 Then RuntimeError "Sea shader "+SEA_SURFACE_SHADER$+": "+ShaderError$()
 	SetShaderVector s\shader,"detail",SEA_SURFACE_LOD_FULL#,SEA_SURFACE_LOD_NONE#,SEA_SURFACE_TILT_FULL#,SEA_SURFACE_TILT_NONE#
 	SetShaderVector s\shader,"deep",Float(SEA_SURFACE_DEEP_R)/255.,Float(SEA_SURFACE_DEEP_G)/255.,Float(SEA_SURFACE_DEEP_B)/255.,SEA_SURFACE_NEAR_ALPHA#
 	SetShaderVector s\shader,"light",Float(SEA_SURFACE_LIGHT_R)/255.,Float(SEA_SURFACE_LIGHT_G)/255.,Float(SEA_SURFACE_LIGHT_B)/255.,SEA_SURFACE_FAR_ALPHA#
+	s\detail=SeaDetailCreate()
 	s\waterShader=CreateShaderInstance(s\shader)
 	SetShaderVector s\waterShader,"look",0.,0.,0.,0.
 	s\reflectionShader=CreateShaderInstance(s\shader)
@@ -498,5 +505,22 @@ Function SeaSurfaceShaderWaves:Void(s.SeaSurface,waves.SeaWaves,camX#,camY#,camZ
 			SetShaderVector s\shader,s\waveNameB$[slot],0.,0.,0.,1.
 		EndIf
 	Next
+	SeaSurfaceShaderDetail(s,waves)
+End Function
+
+
+;### The small waves (sea_detail.bb): the two frames of the tile around the time, how far between them, how steep for the
+;wind and the direction of the sea, per look
+Function SeaSurfaceShaderDetail:Void(s.SeaSurface,waves.SeaWaves)
+	If s\detail=Null Then Return
+	SeaDetailUpdate(s\detail,waves\followWind#)
+	Local frame:Int32=SeaDetailFrame(waves\timeMs,waves\timeFracMs#)
+	SetShaderTexture s\shader,1,s\detail\texture,frame
+	SetShaderTexture s\shader,2,s\detail\texture,(frame+1) Mod SEA_DETAIL_FRAMES
+	Local blend#=SeaDetailBlend(waves\timeMs,waves\timeFracMs#)
+	Local slope#=SEA_SURFACE_DETAIL_CALM#+((SEA_SURFACE_DETAIL_STORM#-SEA_SURFACE_DETAIL_CALM#)*waves\followWind#)
+	Local angle#=waves\angle#*Pi/180.
+	SetShaderVector s\waterShader,"look",0.,slope#,blend#,angle#
+	SetShaderVector s\reflectionShader,"look",1.,slope#,blend#,angle#
 End Function
 

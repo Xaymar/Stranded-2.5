@@ -117,6 +117,7 @@ Include "includes\terrain_mesh.bb"			;Terrain drawn as one Mesh per Chunk
 Include "includes\e_clear.bb"				;Engine Clear
 Include "includes\e_environment.bb"			;Engine Environment
 Include "includes\water_reflection.bb"		;Water Reflection
+Include "includes\sea_detail.bb"			;Sea Detail: FFT tile of small waves on top of the Gerstner waves (looks only)
 Include "includes\sea_surface.bb"			;Sea Surface: discs around the Camera moved by the Waves
 Include "includes\e_save_map.bb"			;Map Save
 Include "includes\e_load_map.bb"			;Map Load

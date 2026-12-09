@@ -31,9 +31,13 @@
 #define SEA_HEIGHT_SHARE 0.3
 #endif
 
+// The small waves (includes/sea_detail.bb): two frames of a tile of slopes (red X, green Z, 0.5 flat), waves along +X
+BB_TEXTURE2D_USER(detailA, 1)
+BB_TEXTURE2D_USER(detailB, 2)
+
 BB_PARAMETERS(P)
 	P(float4, camera)		// Camera in the world (x, y, z), w: heights from -w to +w go from deep to light
-	P(float4, look)			// x: look
+	P(float4, look)			// x: look, y: steepest slope of the small waves, z: blend of the two frames of their tile, w: direction of the sea (radians)
 	P(float4, detail)		// Fade of a layer by the width of the cells in parts of its length: shape full, none; normal full, none
 	P(float4, deep)			// Color of the deepest troughs, w: Fresnel facing the camera
 	P(float4, light)		// Color of the highest crests, w: Fresnel at a grazing angle
@@ -137,6 +141,15 @@ float4 bb_user_fragment(BB_FragmentData f)
 	// Where the waves squeeze the water together (the crests) it is thin, and more light comes through it: 1 - n.y before
 	// normalizing is the squeeze of the Gerstner pushes (1 - Jacobian; Tessendorf 3.7, Sea of Thieves' wave peak mask)
 	float peak = saturate(1.0 - n.y);
+	// The small waves: the tile turned with the sea, its slopes turned back into the world, fading with the distance
+	float turn = bb_param(look).w;
+	float ct = cos(turn);
+	float st = sin(turn);
+	float2 q = float2(ct * f.uv0.x + st * f.uv0.y, -st * f.uv0.x + ct * f.uv0.y) / SEA_DETAIL_LENGTH;
+	float2 slope = lerp(bb_sample(detailA, q).xy, bb_sample(detailB, q).xy, bb_param(look).z) * 2.0 - 1.0;
+	slope = float2(ct * slope.x - st * slope.y, st * slope.x + ct * slope.y);
+	slope = slope * bb_param(look).y * sea_fade(length(f.world), SEA_DETAIL_NEAR, SEA_DETAIL_FAR);
+	n = n + float3(-slope.x, 0.0, -slope.y) * n.y;
 	f.normal = normalize(n);
 	float4 base = bb_default_fragment(f);
 	if (bb_param(look).x < 0.5)
