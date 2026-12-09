@@ -5,14 +5,16 @@
 ;######################################################################################################
 
 ;############################################ Grass Layer
+Const GRASS_UNPLACED:Int32=-2147483648i32		;x/y/yaw of a grass layer whose meshes are not placed yet
+
 ;Makes the grass layer with no map yet: one cell, and room for the meshes of the default count.
 Function GrassCreate.TGrass()
 	Local g.TGrass=New TGrass
 	g\count=19
 	g\distance=15
-	g\x=-2147483648
-	g\y=-2147483648
-	g\yaw=-2147483648
+	g\x=GRASS_UNPLACED
+	g\y=GRASS_UNPLACED
+	g\yaw=GRASS_UNPLACED
 	GrassMeshesAlloc(g)
 	GrassCellsAlloc(g)
 	Return g
@@ -114,9 +116,9 @@ Function GrassMap:Void()
 	;Calculate Value needed to get the Colormap Position
 	grassLayer\cellSize=Float(Float(Float(terSize)/Float(grassLayer\mapSize))*Float(WORLD_SIZE))
 	;Perform spread
-	grassLayer\x=-2147483648
-	grassLayer\y=-2147483648
-	grassLayer\yaw=-2147483648
+	grassLayer\x=GRASS_UNPLACED
+	grassLayer\y=GRASS_UNPLACED
+	grassLayer\yaw=GRASS_UNPLACED
 	GrassSpread()
 End Function
 
@@ -258,8 +260,8 @@ Function GrassFree:Void()
 			If GrassMesh(grassLayer,x,y)<>0 Then FreeEntity GrassMesh(grassLayer,x,y):GrassSetMesh(grassLayer,x,y,0)
 		Next
 	Next
-	grassLayer\x=-2147483648
-	grassLayer\y=-2147483648
+	grassLayer\x=GRASS_UNPLACED
+	grassLayer\y=GRASS_UNPLACED
 End Function
 
 ;### Grass Colors

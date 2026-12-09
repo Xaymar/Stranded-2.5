@@ -249,7 +249,7 @@ Function SaveSettings:Void(cfg.TSettings)
 	;Grass
 	GrassMap()
 	GrassHeightmap()
-	grassLayer\x=-2147483648
-	grassLayer\y=-2147483648
+	grassLayer\x=GRASS_UNPLACED
+	grassLayer\y=GRASS_UNPLACED
 	GrassSpread()
 End Function
