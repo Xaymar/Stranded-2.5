@@ -151,7 +151,7 @@ Type SeaWaveLayer
 	Field index:Int32								;Order of the layer among those that are on (SeaWavesBuild)
 End Type
 
-;### The layers the sea starts with (once), as Xaymar tuned them; "long" is still off.
+;### The layers the sea starts with (once), as Xaymar tuned them.
 ;### The layers the sea starts with (once). Tuning one at a time (Xaymar): only the swell is on.
 Function SeaWaveLayersDefault:Void()
 	If First SeaWaveLayer<>Null Then Return
@@ -161,11 +161,11 @@ Function SeaWaveLayersDefault:Void()
 	l\jitter#=0.958 : l\patch#=0.182
 	l=SeaWaveLayerAdd("wind",   5723,  2.3,   6.72832, 8, 30.,     0.6666, 0.3333,    0, True)	;about 51 m
 	l\jitter#=0.852 : l\patch#=0.281
-	l=SeaWaveLayerAdd("chop",   3928,  0.235, 0.982,   8, 82.182,  1.0, 0.333,        0, True)	;about 24 m
+	l=SeaWaveLayerAdd("chop",   3928,  0.382, 0.982,   8, 62.481,  0.582, 0.582,      0, True)	;about 24 m
 	l\jitter#=0.421 : l\patch#=0.358
 	l=SeaWaveLayerAdd("ripple", 2831,  0.182, 0.382,   8, -58.234, 0.384, 0.828,      0, True)	;about 12.5 m
 	l\jitter#=1.0 : l\patch#=1.0
-	SeaWaveLayerAdd("long",   9000, 1.0,  16.0, 8, 60., 0.25, 0.1, 0, False)		;about 126 m, still shows on the horizon
+	l=SeaWaveLayerAdd("long",   58231, 4.281, 0.283,   1, 0.,      0., 0.,            0, True)	;a slow rise and fall of the whole sea, highest in calm
 End Function
 
 
