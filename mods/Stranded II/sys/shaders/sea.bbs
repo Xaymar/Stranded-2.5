@@ -38,6 +38,9 @@
 #ifndef SEA_DETAIL_SECOND_SHARE
 #define SEA_DETAIL_SECOND_SHARE 0.8
 #endif
+#ifndef SEA_REFLECT_LOWEST
+#define SEA_REFLECT_LOWEST 0.02
+#endif
 #ifndef SEA_HEIGHT_SHARE
 #define SEA_HEIGHT_SHARE 0.3
 #endif
@@ -218,7 +221,11 @@ float4 bb_user_fragment(BB_FragmentData f)
 			return float4(color, base.w);
 		// What the surface reflects it doesn't let out of the water: the sky by R, the water by 1 - R
 		float r = sea_fresnel(f);
-		float3 sky = bb_sample_cube(reflection, reflect(normalize(f.world), f.normal)).xyz;
+		// The mirrored camera only sees above the sea level (its clip plane): a steep wave that reflects downward would show
+		// the cut, so the look stays just above the horizon
+		float3 mirrored = reflect(normalize(f.world), f.normal);
+		mirrored.y = max(mirrored.y, SEA_REFLECT_LOWEST);
+		float3 sky = bb_sample_cube(reflection, normalize(mirrored)).xyz;
 		return float4(lerp(color, sky, r), base.w);
 	}
 }
