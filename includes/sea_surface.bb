@@ -31,12 +31,12 @@
 
 Include "<entity.bb>"
 
-Const SEA_SURFACE_LEVELS:Int32 = 7				;Levels: the last one reaches 2^(levels-1) * LEVEL_CELLS * FINEST / 2 from the camera
-Const SEA_SURFACE_LEVEL_CELLS:Int32 = 96			;Cells per side of a level (4 blocks)
+Const SEA_SURFACE_LEVELS:Int32 = 6				;Levels: the last one reaches 2^(levels-1) * LEVEL_CELLS * FINEST / 2 from the camera
+Const SEA_SURFACE_LEVEL_CELLS:Int32 = 288			;Cells per side of a level (12 blocks)
 Const SEA_SURFACE_BLOCK_CELLS:Int32 = 24			;Cells per side of a block (even)
 Const SEA_SURFACE_FINEST# = 1.0				;Width of a cell of level 0 (units)
-Const SEA_SURFACE_DISTANCE_CELLS# = 23.		;A level lies at least this many of its cells from the camera (the level before covers
-										;24 of them around a point at most one cell away), so cells there are at most distance / 23
+Const SEA_SURFACE_DISTANCE_CELLS# = 71.		;A level lies at least this many of its cells from the camera (the level before covers
+										;72 of them around a point at most one cell away), so cells there are at most distance / 71
 Const SEA_SURFACE_LOD_FULL# = 0.25			;A layer has its full height up to vertices this far apart, in parts of its length...
 Const SEA_SURFACE_LOD_NONE# = 0.5			;...and is gone from this far apart
 Const SEA_SURFACE_TILT_FULL# = 0.25		;The same for how much a layer tilts the normals: with the shape, so the shading always
@@ -71,7 +71,7 @@ Type SeaSurface
 	Field placed:Int32[15]						;1 once a level was placed
 	Field built:Int32[15]							;1 once the triangles of a level were made for its hole
 	Field holeX:Int32[15], holeZ:Int32[15]				;Cell of a level where the level before it starts (-1 = none)
-	Field block.SeaBlock[255]
+	Field block.SeaBlock[1023]
 	Field blockCount:Int32
 	Field pivot:Int32								;Pivot of the blocks (envSea)
 	Field reflection:Int32						;1 while the blocks have a reflection (cube map) to draw
