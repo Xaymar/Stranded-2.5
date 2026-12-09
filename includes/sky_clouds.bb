@@ -7,8 +7,9 @@ Include "<entity.bb>"
 ;Clouds under the sky dome (sky_dome.bb). They are a few wide, flat bowls over the camera, stacked closely, drawn with
 ;the sky: behind everything and without the depth buffer, so they can never cut into the world. The top bowl is the
 ;cloud layer itself, the ones below it show less and less of each cloud, more see-through and darker, so the clouds look
-;thick with a soft, thinning underside. Their picture is noise that repeats seamlessly, made on the CPU once at the
-;start (SkyCloudsCreate) and kept as a density per texel in a texture. How much of the sky is covered (0 clear to 1
+;thick with a soft, thinning underside. Their picture is noise that repeats seamlessly: one small tile of noise is
+;made on the CPU at the start (SkyCloudsCreate), and the GPU adds it up, repeated more often and weaker each time, into
+;a density per texel in a texture, once. How much of the sky is covered (0 clear to 1
 ;overcast) cuts that density into the alpha of one texture per bowl (SkyCloudsSetCover), so weather can drive it. The
 ;cut is done by the GPU (SkyCloudsGenerate): the texture of each bowl is a render target, and a hidden camera draws a few
 ;screen sized quads into it, one after the other, whose custom blends (SetEntityBlend) add, subtract and scale what is
@@ -29,6 +30,8 @@ Include "<entity.bb>"
 
 Const SKY_CLOUD_SIZE = 512					;Width and height of the cloud textures of the lower bowls and of the detail, in texels
 Const SKY_CLOUD_TOP_SIZE = 1024				;Width and height of the top bowl's texture and of the density, in texels (sharper edges)
+Const SKY_CLOUD_TILE_SIZE = 256				;Width and height of the noise tile all noise is drawn from, in texels
+Const SKY_CLOUD_MIN_GRID = 128				;Points across the grid the thinnest density is looked for on
 Const SKY_CLOUD_OCTAVES = 5					;Layers of noise, from SKY_CLOUD_CELLS cells across the texture, doubling
 Const SKY_CLOUD_CELLS = 16					;Cells of the coarsest noise across the texture: the size of the big cloud shapes
 Const SKY_CLOUD_SEED = 7919					;Which pattern the noise makes
@@ -72,9 +75,10 @@ Type SkyClouds
 	Field mesh[SKY_CLOUD_LAYERS - 1]		;Per bowl, from the top (0) down
 	Field surface[SKY_CLOUD_LAYERS - 1]
 	Field texture[SKY_CLOUD_LAYERS - 1]		;Render targets, cut by SkyCloudsGenerate
-	Field density							;Texture, the noise (0 to 1) in every channel of each texel
-	Field detailUp							;Texture, twice what the detail noise adds above its middle (0 to 1)
-	Field detailDown						;Texture, twice what the detail noise takes away below its middle (0 to 1)
+	Field tile								;Texture, one layer of noise the others are drawn from (only while making them)
+	Field density							;Render target, the noise (0 to 1) in every channel of each texel
+	Field detailUp							;Render target, twice what the detail noise adds above its middle (0 to 1)
+	Field detailDown						;Render target, twice what the detail noise takes away below its middle (0 to 1)
 	Field densityMin#						;Thinnest density in the texture, 0 to 1: full cover cuts below it
 	Field camera							;Draws the quads into the bowl textures (hidden, only RenderCamera draws it)
 	Field quads								;Pivot of the quads (hidden, shown only while cutting)
@@ -97,6 +101,8 @@ End Function
 ;### Make the cloud layer under the dome (parent: the dome mesh, so it moves, scales and hides with the sky)
 Function SkyCloudsCreate.SkyClouds(parent, cover#)
 	Local c.SkyClouds = New SkyClouds
+	SkyCloudsCamera(c)
+	SkyCloudsTile(c)
 	SkyCloudsNoise(c)
 	SkyCloudsDetail(c)
 	SkyCloudsCutter(c)
@@ -157,6 +163,7 @@ Function SkyCloudsFree(c.SkyClouds)
 	Next
 	If c\quads <> 0 Then FreeEntity c\quads
 	If c\camera <> 0 Then FreeEntity c\camera
+	If c\tile <> 0 Then FreeTexture c\tile
 	If c\density <> 0 Then FreeTexture c\density
 	If c\detailUp <> 0 Then FreeTexture c\detailUp
 	If c\detailDown <> 0 Then FreeTexture c\detailDown
@@ -206,59 +213,170 @@ Function SkyCloudsLayerSize(layer)
 End Function
 
 
-;### A texture the cut quads read: one value per texel, the same in every channel, without mip maps and repeating. The
-;detail is read texel for texel (point), the density smoothed, so the lower bowls (half its size) get the average of
-;four of its texels.
+;### A render target the cut quads read: one value per texel, the same in every channel, without mip maps and
+;repeating. The detail is read texel for texel (point), the density smoothed, so the lower bowls (half its size) get the
+;average of four of its texels.
 Function SkyCloudsValueTexture(size, point)
-	Return CreateTexture(size, size, 1+2+1024*point)
+	Return CreateTexture(size, size, 1+2+1024*point+4096)
 End Function
 
 
-;### Make the density texture with the cloud noise
-Function SkyCloudsNoise(c.SkyClouds)
-	c\density = SkyCloudsValueTexture(SKY_CLOUD_TOP_SIZE, False)
-	Local buffer = TextureBuffer(c\density), px, py, density, thinnest = 255
+;### Make the one noise tile everything else is drawn from: one layer of smooth value noise, SKY_CLOUD_CELLS cells
+;across, repeating. No mip maps: like the noise on the CPU, the octaves that repeat it often read it at single points
+;(mip maps blurred the finest octaves).
+Function SkyCloudsTile(c.SkyClouds)
+	c\tile = CreateTexture(SKY_CLOUD_TILE_SIZE, SKY_CLOUD_TILE_SIZE, 1+2)
+	Local buffer = TextureBuffer(c\tile), px, py, value
 	LockBuffer buffer
-	For py = 0 To SKY_CLOUD_TOP_SIZE - 1
-		For px = 0 To SKY_CLOUD_TOP_SIZE - 1
-			density = Int(255. * SkyCloudsValueNoise(px, py, SKY_CLOUD_TOP_SIZE, SKY_CLOUD_CELLS, SKY_CLOUD_OCTAVES, 0))
-			If density < thinnest Then thinnest = density
-			WritePixelFast px, py, density * $01010101, buffer
+	For py = 0 To SKY_CLOUD_TILE_SIZE - 1
+		For px = 0 To SKY_CLOUD_TILE_SIZE - 1
+			value = Int(255. * SkyCloudsValueNoise(px, py, SKY_CLOUD_TILE_SIZE, SKY_CLOUD_CELLS, 1, 0))
+			WritePixelFast px, py, value * $01010101, buffer
 		Next
 	Next
 	UnlockBuffer buffer
-	c\densityMin = thinnest / 255.
 End Function
 
 
-;### Make the detail textures with a finer noise that frays the edges of the lower bowls: what is above the middle of
-;the noise goes up, what is below it goes down, both twice as strong to keep the 8 bits of the textures
+;### A quad in front of the cut camera, under parent, showing the noise tile repeats times across, moved by octave
+;(each octave reads the tile at another place, so they don't line up), at strength (0 to 1), drawn at order. The first
+;quad of a texture replaces what is there (add = 0), the others add (1) or take away (-1).
+Function SkyCloudsOctave(c.SkyClouds, parent, repeats#, octave, strength#, order, add)
+	Local quad = SkyCloudsQuad(parent), surface = GetSurface(quad, 1), i, u#, v#
+	Local shiftU# = octave * 0.383, shiftV# = octave * 0.617
+	For i = 0 To 3
+		u = VertexU(surface, i) * repeats + shiftU
+		v = VertexV(surface, i) * repeats + shiftV
+		VertexTexCoords surface, i, u, v
+	Next
+	EntityTexture quad, c\tile
+	EntityFX quad, 1 + 8
+	EntityOrder quad, order
+	EntityColor quad, 255. * strength, 255. * strength, 255. * strength
+	EntityAlpha quad, strength
+	If add = 0 Then
+		SetEntityBlend quad, BB_BLEND_FACTOR_ONE, BB_BLEND_FACTOR_ZERO, BB_BLEND_OP_ADD
+	ElseIf add > 0 Then
+		SetEntityBlend quad, BB_BLEND_FACTOR_ONE, BB_BLEND_FACTOR_ONE, BB_BLEND_OP_ADD
+	Else
+		SetEntityBlend quad, BB_BLEND_FACTOR_ONE, BB_BLEND_FACTOR_ONE, BB_BLEND_OP_REVERSE_SUBTRACT
+	EndIf
+	Return quad
+End Function
+
+
+;### An untextured quad in front of the cut camera: value (0 to 1) replaces what is there (add = 0), is added (1) or
+;taken away (-1); add = 2 multiplies what is there by 1 + value
+Function SkyCloudsConstant(parent, value#, order, add)
+	Local quad = SkyCloudsQuad(parent)
+	EntityFX quad, 1 + 8
+	EntityOrder quad, order
+	EntityColor quad, 255. * value, 255. * value, 255. * value
+	EntityAlpha quad, value
+	Select add
+		Case 0
+			SetEntityBlend quad, BB_BLEND_FACTOR_ONE, BB_BLEND_FACTOR_ZERO, BB_BLEND_OP_ADD
+		Case 1
+			SetEntityBlend quad, BB_BLEND_FACTOR_ONE, BB_BLEND_FACTOR_ONE, BB_BLEND_OP_ADD
+		Case -1
+			SetEntityBlend quad, BB_BLEND_FACTOR_ONE, BB_BLEND_FACTOR_ONE, BB_BLEND_OP_REVERSE_SUBTRACT
+		Case 2
+			SetEntityBlend quad, BB_BLEND_FACTOR_DEST_COLOR, BB_BLEND_FACTOR_ONE, BB_BLEND_OP_ADD, BB_BLEND_FACTOR_DEST_ALPHA, BB_BLEND_FACTOR_ONE
+	End Select
+	Return quad
+End Function
+
+
+;### Draw the quads under parent into a texture of size x size with the cut camera, once
+Function SkyCloudsDraw(c.SkyClouds, parent, texture, size)
+	ShowEntity parent
+	SetCameraBuffer c\camera, TextureBuffer(texture)
+	CameraViewport c\camera, 0, 0, size, size
+	RenderCamera c\camera
+	SetCameraBuffer c\camera, 0
+	HideEntity parent
+End Function
+
+
+;### Make the density texture on the GPU, once: SKY_CLOUD_OCTAVES octaves of the noise tile, each repeating twice as often
+;at half the strength. The thinnest density, which full cover has to cut below, is worked out on the CPU from a coarse
+;grid of the same sum (no reading back from the GPU), a little low to be safe.
+Function SkyCloudsNoise(c.SkyClouds)
+	c\density = SkyCloudsValueTexture(SKY_CLOUD_TOP_SIZE, False)
+	Local quads = CreatePivot(), octave, strength# = 1., total#, repeats = 1
+	PositionEntity quads, 0, SKY_CLOUD_CUT_HEIGHT, 0
+	HideEntity quads
+	For octave = 0 To SKY_CLOUD_OCTAVES - 1
+		total = total + strength
+		strength = strength * 0.5
+	Next
+	strength = 1.
+	For octave = 0 To SKY_CLOUD_OCTAVES - 1
+		SkyCloudsOctave(c, quads, repeats, octave, strength / total, -1 - octave, octave > 0)
+		strength = strength * 0.5
+		repeats = repeats * 2
+	Next
+	SkyCloudsDraw(c, quads, c\density, SKY_CLOUD_TOP_SIZE)
+	FreeEntity quads
+	;Thinnest density: the same sum on a grid of SKY_CLOUD_MIN_GRID points, from the tile's own noise
+	Local gx, gy, x#, y#, value#, thinnest# = 1.
+	For gy = 0 To SKY_CLOUD_MIN_GRID - 1
+		For gx = 0 To SKY_CLOUD_MIN_GRID - 1
+			value = 0.
+			strength = 1.
+			repeats = 1
+			For octave = 0 To SKY_CLOUD_OCTAVES - 1
+				x = (Float(gx) / SKY_CLOUD_MIN_GRID * repeats + octave * 0.383) * SKY_CLOUD_TILE_SIZE
+				y = (Float(gy) / SKY_CLOUD_MIN_GRID * repeats + octave * 0.617) * SKY_CLOUD_TILE_SIZE
+				value = value + strength * SkyCloudsValueNoise(Int(x) Mod SKY_CLOUD_TILE_SIZE, Int(y) Mod SKY_CLOUD_TILE_SIZE, SKY_CLOUD_TILE_SIZE, SKY_CLOUD_CELLS, 1, 0)
+				strength = strength * 0.5
+				repeats = repeats * 2
+			Next
+			If value / total < thinnest Then thinnest = value / total
+		Next
+	Next
+	c\densityMin = thinnest - 0.02
+End Function
+
+
+;### Make the detail textures on the GPU, once: a finer noise (SKY_CLOUD_DETAIL_OCTAVES octaves of the tile, from
+;SKY_CLOUD_DETAIL_CELLS cells across) that frays the edges of the lower bowls. What is above its middle goes into one
+;texture (the noise less a half), what is below into the other (a half less the noise), both doubled to keep the 8 bits.
 Function SkyCloudsDetail(c.SkyClouds)
 	c\detailUp = SkyCloudsValueTexture(SKY_CLOUD_SIZE, True)
 	c\detailDown = SkyCloudsValueTexture(SKY_CLOUD_SIZE, True)
-	Local up = TextureBuffer(c\detailUp), down = TextureBuffer(c\detailDown), px, py, detail, part
-	LockBuffer up
-	LockBuffer down
-	For py = 0 To SKY_CLOUD_SIZE - 1
-		For px = 0 To SKY_CLOUD_SIZE - 1
-			detail = Int(255. * SkyCloudsValueNoise(px, py, SKY_CLOUD_SIZE, SKY_CLOUD_DETAIL_CELLS, SKY_CLOUD_DETAIL_OCTAVES, 100))
-			part = (detail - 128) * 2
-			If part < 0 Then part = 0 ElseIf part > 255 Then part = 255
-			WritePixelFast px, py, part * $01010101, up
-			part = (128 - detail) * 2
-			If part < 0 Then part = 0 ElseIf part > 255 Then part = 255
-			WritePixelFast px, py, part * $01010101, down
-		Next
+	Local up = CreatePivot(), down = CreatePivot(), octave, strength# = 1., total#, repeats#
+	PositionEntity up, 0, SKY_CLOUD_CUT_HEIGHT, 0
+	PositionEntity down, 0, SKY_CLOUD_CUT_HEIGHT, 0
+	HideEntity up
+	HideEntity down
+	For octave = 0 To SKY_CLOUD_DETAIL_OCTAVES - 1
+		total = total + strength
+		strength = strength * 0.5
 	Next
-	UnlockBuffer down
-	UnlockBuffer up
+	SkyCloudsConstant(down, 0.5, -1, 0)
+	strength = 1.
+	repeats = Float(SKY_CLOUD_DETAIL_CELLS) / SKY_CLOUD_CELLS
+	For octave = 0 To SKY_CLOUD_DETAIL_OCTAVES - 1
+		SkyCloudsOctave(c, up, repeats, 10 + octave, strength / total, -1 - octave, octave > 0)
+		SkyCloudsOctave(c, down, repeats, 10 + octave, strength / total, -2 - octave, -1)
+		strength = strength * 0.5
+		repeats = repeats * 2
+	Next
+	SkyCloudsConstant(up, 0.5, -10, -1)
+	SkyCloudsConstant(up, 1., -11, 2)
+	SkyCloudsConstant(down, 1., -11, 2)
+	SkyCloudsDraw(c, up, c\detailUp, SKY_CLOUD_SIZE)
+	SkyCloudsDraw(c, down, c\detailDown, SKY_CLOUD_SIZE)
+	FreeEntity up
+	FreeEntity down
+	FreeTexture c\tile
+	c\tile = 0
 End Function
 
 
-;### Make the hidden camera and the quads that cut the bowls (SkyCloudsGenerate). Each quad is drawn once per bowl, in
-;the order of the list, with its own blend on what the ones before it left in the bowl's texture. The quads blend color
-;and alpha apart: the edge of the alpha is steeper than the shading of the color, and the last two only shade the color.
-Function SkyCloudsCutter(c.SkyClouds)
+;### Make the hidden camera that draws into the cloud textures (hidden, only RenderCamera draws it)
+Function SkyCloudsCamera(c.SkyClouds)
 	c\camera = CreateCamera()
 	HideEntity c\camera
 	PositionEntity c\camera, 0, SKY_CLOUD_CUT_HEIGHT, 0
@@ -267,6 +385,13 @@ Function SkyCloudsCutter(c.SkyClouds)
 	CameraFogMode c\camera, 0
 	CameraDither c\camera, 0					;The textures hold values, not pictures: no noise, no smoothing of edges
 	CameraAntiAlias c\camera, 0
+End Function
+
+
+;### Make the hidden camera and the quads that cut the bowls (SkyCloudsGenerate). Each quad is drawn once per bowl, in
+;the order of the list, with its own blend on what the ones before it left in the bowl's texture. The quads blend color
+;and alpha apart: the edge of the alpha is steeper than the shading of the color, and the last two only shade the color.
+Function SkyCloudsCutter(c.SkyClouds)
 	c\quads = CreatePivot()
 	PositionEntity c\quads, 0, SKY_CLOUD_CUT_HEIGHT, 0
 	HideEntity c\quads
