@@ -41,7 +41,8 @@ Const SEA_SURFACE_SHADER$ = "sys\shaders\sea.bbs"	;The custom shader that moves 
 Const SEA_SURFACE_SHADER_WAVES:Int32 = 5			;Waves the shader has room for (the highest of the active ones)
 Const SEA_SURFACE_BOUNDS_HEIGHT# = 80.		;The mesh has two extra vertices this far above and below the sea level, so its box
 										;holds the waves the GPU makes (culling)
-Const SEA_SURFACE_DEPTH_RANGE# = 255.		;The shore map holds depths of the water from 0 to this (units)
+Const SEA_SURFACE_DEPTH_RANGE# = 223.		;The shore map holds depths of the water from 0 to this (units)...
+Const SEA_SURFACE_LAND_RANGE# = 32.		;...and land up to this high above the sea (as negative depths), so the coast lies where it is between points
 Const SEA_SURFACE_FACING_POWER# = 1.5		;The water is light where it faces the camera and deep where the camera looks along it
 										;(Fresnel, light coming out of the water toward the eye): power of the facing
 Const SEA_SURFACE_HEIGHT_SHARE# = 0.3		;Share of the height (deep troughs, light crests) in the color
@@ -222,7 +223,7 @@ Function SeaSurfaceShaderCreate:Void(s.SeaSurface)
 	defines$=defines$+";SEA_ARC="+(2.*Pi/Float(SEA_SURFACE_SEGMENTS))+";SEA_FINEST="+SEA_SURFACE_FINEST#
 	defines$=defines$+";SEA_LOD_FULL="+SEA_SURFACE_LOD_FULL#+";SEA_LOD_NONE="+SEA_SURFACE_LOD_NONE#
 	defines$=defines$+";SEA_TILT_FULL="+SEA_SURFACE_TILT_FULL#+";SEA_TILT_NONE="+SEA_SURFACE_TILT_NONE#
-	defines$=defines$+";SEA_SHORE_MIN="+SEA_WAVE_SHORE_MIN#+";SEA_DEPTH_RANGE="+SEA_SURFACE_DEPTH_RANGE#
+	defines$=defines$+";SEA_SHORE_MIN="+SEA_WAVE_SHORE_MIN#+";SEA_SHORE_LAND="+SEA_WAVE_SHORE_LAND#+";SEA_DEPTH_RANGE="+SEA_SURFACE_DEPTH_RANGE#+";SEA_LAND_RANGE="+SEA_SURFACE_LAND_RANGE#
 	defines$=defines$+";SEA_RADIUS="+SEA_SURFACE_RADIUS#+";SEA_FLAT_FROM="+SEA_SURFACE_FLAT_FROM#
 	defines$=defines$+";SEA_SHARP_FULL="+SEA_SURFACE_SHARP_FULL#+";SEA_SHARP_NONE="+SEA_SURFACE_SHARP_NONE#
 	defines$=defines$+";SEA_DETAIL_LENGTH="+SEA_DETAIL_LENGTH#+";SEA_DETAIL_NEAR="+SEA_SURFACE_DETAIL_NEAR#+";SEA_DETAIL_FAR="+SEA_SURFACE_DETAIL_FAR#
@@ -304,7 +305,7 @@ Function SeaSurfaceShoreMap:Void(s.SeaSurface,waves.SeaWaves,heights.TTerrainFie
 				SeaWavesShelterAt(waves,worldX#,worldZ#)
 				lee#=waves\shelterAt#[s\leeGrid]
 			EndIf
-			r=Int(255.*depth#/SEA_SURFACE_DEPTH_RANGE#)
+			r=Int(255.*(depth#+SEA_SURFACE_LAND_RANGE#)/(SEA_SURFACE_DEPTH_RANGE#+SEA_SURFACE_LAND_RANGE#))
 			If r<0 Then r=0
 			If r>255 Then r=255
 			g=Int(255.*lee#)

@@ -50,7 +50,7 @@ BB_TEXTURE2D_USER(detailAboveA, 5)
 BB_TEXTURE2D_USER(detailAboveB, 6)
 // The reflection: the cube map the mirrored camera of water_reflection.bb renders
 BB_TEXTURECUBE_USER(reflection, 3)
-// The shore map of sea_surface.bb: depth of the water (red, 0 to SEA_DEPTH_RANGE units) and the lee of the land (green)
+// The shore map of sea_surface.bb: depth of the water (red, -SEA_LAND_RANGE to SEA_DEPTH_RANGE units) and the lee of the land (green)
 BB_TEXTURE2D_USER(shoreMap, 4)
 
 BB_PARAMETERS(P)
@@ -142,9 +142,10 @@ void sea_waves(float2 p, float height, inout float3 d, inout float3 n)
 float sea_shore(float2 p)
 {
 	float4 t = bb_sample_lod(shoreMap, (p - bb_param(shore).xy) * bb_param(shore).z, 0.0);
-	float depth = t.x * SEA_DEPTH_RANGE;
+	float depth = t.x * (SEA_DEPTH_RANGE + SEA_LAND_RANGE) - SEA_LAND_RANGE;
 	float full = bb_param(shore).w;
-	float shore = SEA_SHORE_MIN + (1.0 - SEA_SHORE_MIN) * saturate(depth / full);
+	// Over the land the waves die away (SeaWavesShore)
+	float shore = depth > 0.0 ? SEA_SHORE_MIN + (1.0 - SEA_SHORE_MIN) * saturate(depth / full) : SEA_SHORE_MIN * saturate(1.0 + depth / SEA_SHORE_LAND);
 	return shore * t.y;
 }
 

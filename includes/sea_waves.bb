@@ -25,7 +25,8 @@
 ;its period like on deep water (L = g * T^2 / 2 pi), so long waves run faster than short ones.
 ;
 ;Close to the coast the waves get lower with the depth of the water below them (the heights of the terrain field), down
-;to SEA_WAVE_SHORE_MIN of their height where the water ends, so they lap at the beach and don't flood it.
+;to SEA_WAVE_SHORE_MIN of their height where the water ends, and from there to nothing over SEA_WAVE_SHORE_LAND of
+;land, so they lap at the beach and don't flood it.
 ;
 ;No Globals inside these functions (BlitzLLVM #909): all state is in the SeaWaves that is passed in.
 
@@ -43,7 +44,8 @@ Const SEA_WAVE_SLOPE_DIRECTIONS:Int32 = 16		;Directions the steepest slope of th
 
 Const SEA_WAVE_SHORE_DEPTH# = 60.			;Depth of the water (units) from which the waves have their full height, at least...
 Const SEA_WAVE_SHORE_TOPS# = 1.5			;...this many times as deep as the waves can get, so their troughs never bare the sea floor
-Const SEA_WAVE_SHORE_MIN# = 0.2				;Part of their height the waves keep where the water ends
+Const SEA_WAVE_SHORE_MIN# = 0.2				;Part of their height the waves keep where the water ends...
+Const SEA_WAVE_SHORE_LAND# = 8.				;...gone where the land is this high above the sea (units)
 
 Const SEA_WAVE_SHELTER_FETCH# = 1500.		;Open water (units) behind land that the waves need to grow back to their full height
 Const SEA_WAVE_SHELTER_MIN# = 0.15			;Part of their height the waves have right behind land (the lee of an island)
@@ -410,7 +412,8 @@ Function SeaWavesShore#(s.SeaWaves,heights.TTerrainField,x#,z#)
 	Local full#=s\top#*SEA_WAVE_SHORE_TOPS#
 	If full#<SEA_WAVE_SHORE_DEPTH# Then full#=SEA_WAVE_SHORE_DEPTH#
 	If depth#>=full# Then Return 1.
-	If depth#<=0. Then Return SEA_WAVE_SHORE_MIN#
+	If depth#<=-SEA_WAVE_SHORE_LAND# Then Return 0.
+	If depth#<=0. Then Return SEA_WAVE_SHORE_MIN#*(1.+(depth#/SEA_WAVE_SHORE_LAND#))
 	Return SEA_WAVE_SHORE_MIN#+((1.-SEA_WAVE_SHORE_MIN#)*(depth#/full#))
 End Function
 
