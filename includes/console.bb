@@ -456,6 +456,10 @@ Function ConEnter:Void()
 			ConWindDirection(Trim(Mid(line$,Len(command$)+1)))
 			inConin$=""
 			Return
+		Case "seadetail"
+			ConSeaDetail(Trim(Mid(line$,Len(command$)+1)))
+			inConin$=""
+			Return
 		Case "seawave"
 			ConSeaWave(Trim(Mid(line$,Len(command$)+1)))
 			inConin$=""
@@ -652,6 +656,22 @@ Function ConWindDirection:Void(args$)
 	Local shown#=weather\windDirection# Mod 360.
 	If shown#<0. Then shown#=shown#+360.
 	ConAdd("Wind direction "+Int(shown#)+" degrees (to "+Int(weather\windTargetDirection#)+"), strength "+weather\wind#,BMPF_GREEN)
+End Function
+
+
+;### The small FFT waves on the sea (sea_detail.bb): steepest slope without wind and in the strongest wind; 0 0 is off.
+;Only this game's own sea, until the next start.
+;seadetail                            show them
+;seadetail <calm> [<storm>]           set them (storm defaults to calm)
+Function ConSeaDetail:Void(args$)
+	If seaSurface=Null Then ConAdd("ERROR: No sea",BMPF_RED):Return
+	Local word1$=ConWord(args$,0), word2$=ConWord(args$,1)
+	If word1$<>"" Then
+		seaSurface\detailCalm#=Float(word1$)
+		seaSurface\detailStorm#=seaSurface\detailCalm#
+		If word2$<>"" Then seaSurface\detailStorm#=Float(word2$)
+	EndIf
+	ConAdd("Sea detail slope "+seaSurface\detailCalm#+" calm, "+seaSurface\detailStorm#+" storm",BMPF_GREEN)
 End Function
 
 

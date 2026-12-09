@@ -48,7 +48,7 @@ Const SEA_SURFACE_FACING_POWER# = 1.5		;The water is light where it faces the ca
 Const SEA_SURFACE_HEIGHT_SHARE# = 0.3		;Share of the height (deep troughs, light crests) in the color
 Const SEA_SURFACE_PEAK_SHARE# = 0.3		;Sub-surface: how much lighter the crests are where the waves squeeze the water thin...
 Const SEA_SURFACE_SUN_POWER# = 4.			;...and how narrowly more light comes through them looking toward the sun (power)
-Const SEA_SURFACE_DETAIL_CALM# = 0.35		;Steepest slope of the small waves (sea_detail.bb) without wind...
+Const SEA_SURFACE_DETAIL_CALM# = 0.35		;Steepest slope of the small waves (sea_detail.bb) without wind (default of SeaSurface\detailCalm)...
 Const SEA_SURFACE_DETAIL_STORM# = 0.8		;...and in the strongest wind
 Const SEA_SURFACE_DETAIL_NEAR# = 300.		;The small waves fade out from this far from the camera...
 Const SEA_SURFACE_DETAIL_FAR# = 1500.		;...to this far (the tile would repeat visibly)
@@ -76,6 +76,7 @@ Type SeaSurface
 	Field waveNameA$[4], waveNameB$[4]		;Names of the parameters of each wave in the shader
 	Field handed:Int32[63]						;Scratch: active waves already handed to the shader this frame
 	Field detail.SeaDetail						;The small waves on top (sea_detail.bb), bending the normals per pixel
+	Field detailCalm#, detailStorm#			;Their steepest slope without wind and in the strongest wind (console "seadetail"; 0 0 is off)
 	Field white:Int32								;Texture of the water: white, the shader colors it
 	Field shoreMap:Int32							;Depth (red) and lee (green) per point of the terrain field
 	Field shorePoints:Int32						;Points per side of the shore map (0 = none yet)
@@ -232,6 +233,8 @@ Function SeaSurfaceShaderCreate:Void(s.SeaSurface)
 	SetShaderVector s\shader,"deep",Float(SEA_SURFACE_DEEP_R)/255.,Float(SEA_SURFACE_DEEP_G)/255.,Float(SEA_SURFACE_DEEP_B)/255.,SEA_SURFACE_NEAR_ALPHA#
 	SetShaderVector s\shader,"light",Float(SEA_SURFACE_LIGHT_R)/255.,Float(SEA_SURFACE_LIGHT_G)/255.,Float(SEA_SURFACE_LIGHT_B)/255.,SEA_SURFACE_FAR_ALPHA#
 	s\detail=SeaDetailCreate()
+	s\detailCalm#=SEA_SURFACE_DETAIL_CALM#
+	s\detailStorm#=SEA_SURFACE_DETAIL_STORM#
 	s\waterShader=CreateShaderInstance(s\shader)
 	SetShaderVector s\waterShader,"look",0.,0.,0.,0.
 	If s\reflectionTexture<>0 Then SetShaderTexture s\waterShader,3,s\reflectionTexture
@@ -383,7 +386,7 @@ Function SeaSurfaceShaderDetail:Void(s.SeaSurface,waves.SeaWaves)
 	SetShaderTexture s\shader,5,above,frame
 	SetShaderTexture s\shader,6,above,(frame+1) Mod SEA_DETAIL_FRAMES
 	Local blend#=SeaDetailBlend(waves\timeMs,waves\timeFracMs#)
-	Local slope#=SEA_SURFACE_DETAIL_CALM#+((SEA_SURFACE_DETAIL_STORM#-SEA_SURFACE_DETAIL_CALM#)*waves\followWind#)
+	Local slope#=s\detailCalm#+((s\detailStorm#-s\detailCalm#)*waves\followWind#)
 	Local angle#=waves\angle#*Pi/180.
 	SetShaderVector s\waterShader,"look",Float(s\reflectionShown),slope#,blend#,angle#
 End Function
