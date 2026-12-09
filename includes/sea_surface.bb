@@ -53,6 +53,8 @@ Const SEA_SURFACE_BOUNDS_SIDE# = 40.		;...and this far beyond its sides, so its 
 Const SEA_SURFACE_FACING_POWER# = 1.5		;The water is light where it faces the camera and deep where the camera looks along it
 										;(Fresnel, light coming out of the water toward the eye): power of the facing
 Const SEA_SURFACE_HEIGHT_SHARE# = 0.3		;Share of the height (deep troughs, light crests) in the color
+Const SEA_SURFACE_PEAK_SHARE# = 0.3		;Sub-surface: how much lighter the crests are where the waves squeeze the water thin...
+Const SEA_SURFACE_SUN_POWER# = 4.			;...and how narrowly more light comes through them looking toward the sun (power)
 Const SEA_SURFACE_COLOR_RANGE# = 0.5		;Heights from -range to +range go from deep to light, range in parts of the highest
 										;waves the strongest wind can make (so low waves in calm weather stay almost one color)...
 Const SEA_SURFACE_COLOR_RANGE_MIN# = 1.	;...but at least this many units
@@ -224,6 +226,7 @@ End Function
 Function SeaSurfaceShaderCreate:Void(s.SeaSurface)
 	If s\shader<>0 Then Return
 	Local defines$="SEA_FACING_POWER="+SEA_SURFACE_FACING_POWER#+";SEA_HEIGHT_SHARE="+SEA_SURFACE_HEIGHT_SHARE#
+	defines$=defines$+";SEA_PEAK_SHARE="+SEA_SURFACE_PEAK_SHARE#+";SEA_SUN_POWER="+SEA_SURFACE_SUN_POWER#
 	defines$=defines$+";SEA_DISTANCE_CELLS="+SEA_SURFACE_DISTANCE_CELLS#+";SEA_FINEST="+SEA_SURFACE_FINEST#
 	defines$=defines$+";SEA_RADIUS="+SEA_SURFACE_RADIUS#+";SEA_FLAT_FROM="+SEA_SURFACE_FLAT_FROM#
 	defines$=defines$+";SEA_SHARP_FULL="+SEA_SURFACE_SHARP_FULL#+";SEA_SHARP_NONE="+SEA_SURFACE_SHARP_NONE#
@@ -451,6 +454,14 @@ Function SeaSurfaceBlockWrite:Void(s.SeaSurface,b.SeaBlock,waves.SeaWaves,height
 			VertexTexCoords surface,v,0,height#,0,1
 		Next
 	Next
+End Function
+
+
+;### Where the sun (or moon) is for the shader: unit vector toward it, and how strongly it shines through the crests
+;(0 to 1: none at night or under clouds)
+Function SeaSurfaceSun:Void(s.SeaSurface,x#,y#,z#,strength#)
+	If s\shader=0 Then Return
+	SetShaderVector s\shader,"sun",x#,y#,z#,strength#
 End Function
 
 

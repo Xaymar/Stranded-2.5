@@ -366,6 +366,7 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 	SeaWavesSync()
 	SeaWavesRenderTime(seaWaves,gt,SimClockAlpha())
 	SeaSurfaceUpdate(seaSurface,seaWaves,terrain,EntityX(cam,True),EntityY(cam,True),EntityZ(cam,True),cam)
+	If skyLight<>Null Then SeaSurfaceSun(seaSurface,skyLight\fromX#,skyLight\fromY#,skyLight\fromZ#,skyLight\daylight#*(1.-skyLight\overcast#))
 	Local camSea#=SeaHeightAtCamera()
 
 	;Scroll Water Textures

@@ -21,6 +21,12 @@
 // SEA_DISTANCE_CELLS: cells a level lies at least from the camera; SEA_FINEST: the finest cell; SEA_RADIUS: where the sea
 // ends, SEA_FLAT_FROM: from what part of it the waves lie down; SEA_SHARP_FULL/NONE: the push to the crests fades by the
 // width of the cells in parts of the length of a wave (all from sea_surface.bb)
+#ifndef SEA_PEAK_SHARE
+#define SEA_PEAK_SHARE 0.3
+#endif
+#ifndef SEA_SUN_POWER
+#define SEA_SUN_POWER 4.0
+#endif
 #ifndef SEA_HEIGHT_SHARE
 #define SEA_HEIGHT_SHARE 0.3
 #endif
@@ -31,6 +37,7 @@ BB_PARAMETERS(P)
 	P(float4, detail)		// Fade of a layer by the width of the cells in parts of its length: shape full, none; normal full, none
 	P(float4, deep)			// Color of the deepest troughs, w: Fresnel facing the camera
 	P(float4, light)		// Color of the highest crests, w: Fresnel at a grazing angle
+	P(float4, sun)			// Unit vector toward the sun or moon (xyz) times how strongly it shines through the waves (w)
 	P(float4, wave0a)		// Per wave a: turns per unit along x and z, phase now (turns), height (amplitude)
 	P(float4, wave0b)		// Per wave b: push to the crest (Q * A), push of the crest forward (L * A), k (radians per unit), shortest length of its layer
 	P(float4, wave1a)
@@ -127,6 +134,9 @@ float4 bb_user_fragment(BB_FragmentData f)
 	float3 d = float3(0.0, 0.0, 0.0);
 	float3 n = float3(0.0, 1.0, 0.0);
 	sea_waves(f.uv0, f.uv1.y, d, n);
+	// Where the waves squeeze the water together (the crests) it is thin, and more light comes through it: 1 - n.y before
+	// normalizing is the squeeze of the Gerstner pushes (1 - Jacobian; Tessendorf 3.7, Sea of Thieves' wave peak mask)
+	float peak = saturate(1.0 - n.y);
 	f.normal = normalize(n);
 	float4 base = bb_default_fragment(f);
 	if (bb_param(look).x < 0.5)
@@ -136,6 +146,9 @@ float4 bb_user_fragment(BB_FragmentData f)
 		float facing = saturate(dot(normalize(-f.world), f.normal));
 		float t = pow(facing, SEA_FACING_POWER);
 		t = lerp(t, saturate(0.5 + 0.5 * d.y / bb_param(camera).w), SEA_HEIGHT_SHARE);
+		// Sub-surface (Sea of Thieves): the peaks glow, the more so when the camera looks toward the sun through them
+		float toward = saturate(dot(normalize(f.world), bb_param(sun).xyz));
+		t = saturate(t + peak * (SEA_PEAK_SHARE + pow(toward, SEA_SUN_POWER) * bb_param(sun).w));
 		float3 color = lerp(bb_param(deep).xyz, bb_param(light).xyz, t);
 		return float4(color * base.xyz * (1.0 - sea_fresnel(f)), base.w);
 	}
