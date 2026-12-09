@@ -1245,7 +1245,7 @@ Function ESkyCreate:Void()
 	SkyDomeFree(skyDome)
 	skyDome=SkyDomeCreate(sceneRoot)
 	env\sky=skyDome\mesh
-	EntityOrder env\sky,10					;Behind the clouds (sky_clouds.bb, 9 to 2)
+	EntityOrder env\sky,SKY_DOME_ORDER		;Behind the sun, the moon and the clouds (sky_clouds.bb, 9 to 2)
 	PositionEntity env\sky,0,500,0
 	skyClouds=SkyCloudsCreate(env\sky,weather\cover)
 	ESkyColors()
