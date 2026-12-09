@@ -416,13 +416,12 @@ Function KillUnit:Int32()
 		;Temp Stuff (Tpkill for Parser)
 		tmpKillclass=CLASS_UNIT
 		tmpKillid=tKill\id
-		Local tmpKillpivot:Int32=CreatePivot()
+		Local killPivot:Int32=CreatePivot()
 		If tKill\h<>0 Then
-			PositionEntity tmpKillpivot,EntityX(tKill\h),EntityY(tKill\h),EntityZ(tKill\h)
-			RotateEntity tmpKillpivot,EntityPitch(tKill\h),EntityYaw(tKill\h),EntityRoll(tKill\h)
+			PositionEntity killPivot,EntityX(tKill\h),EntityY(tKill\h),EntityZ(tKill\h)
+			RotateEntity killPivot,EntityPitch(tKill\h),EntityYaw(tKill\h),EntityRoll(tKill\h)
 		EndIf
-		tmpKillmodel=tmpKillpivot
-		ParseKillAdd(tmpKillclass,tmpKillid,tmpKillmodel)
+		ParseKillAdd(tmpKillclass,tmpKillid,killPivot)
 		;Play Death Animation
 		If Handle(tKill)<>0 Then
 			tKill\freeze=0

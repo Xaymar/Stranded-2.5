@@ -453,13 +453,12 @@ Function DamageObject:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:In
 		tmpKillid=tKill\id
 		tmpKillspawntimer=tKill\daytimer
 		FreeObject(tKill\id,1,1,0,fallH)
-		Local tmpKillpivot:Int32=CreatePivot()
+		Local killPivot:Int32=CreatePivot()
 		If fallH<>0 Then
-			PositionEntity tmpKillpivot,EntityX(fallH),EntityY(fallH),EntityZ(fallH)
-			RotateEntity tmpKillpivot,EntityPitch(fallH),EntityYaw(fallH),EntityRoll(fallH)
+			PositionEntity killPivot,EntityX(fallH),EntityY(fallH),EntityZ(fallH)
+			RotateEntity killPivot,EntityPitch(fallH),EntityYaw(fallH),EntityRoll(fallH)
 		EndIf
-		tmpKillmodel=tmpKillpivot
-		ParseKillAdd(tmpKillclass,tmpKillid,tmpKillmodel,tmpKillspawntimer)
+		ParseKillAdd(tmpKillclass,tmpKillid,killPivot,tmpKillspawntimer)
 		;Death Animation "Particle"
 		If fallH<>0 Then
 			PAdd(0,0,0,P_FALL,1.,1.,fallH)

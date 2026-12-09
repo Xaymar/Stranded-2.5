@@ -20,7 +20,6 @@ End Type
 Global tmpIselx:Int32,tmpIsely:Int32,tmpIseltyp:Int32		;Temp Inventory Select
 Global tmpKillclass:Int32						;Temp Killclass
 Global tmpKillid:Int32							;Temp Killid
-Global tmpKillmodel:Int32						;Temp Killmodel
 Global tmpKillspawntimer:Int32					;Temp Spawntimer
 Global tmpDumpvars:Int32							;Temp Dumpvars
 Global tmpSkipevent:Int32						;Temp Skipevent

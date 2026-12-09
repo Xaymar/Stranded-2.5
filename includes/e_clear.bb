@@ -21,7 +21,6 @@ Function EClear:Void()
 	tmpIseltyp=0
 	tmpKillclass=0
 	tmpKillid=0
-	tmpKillmodel=0
 	tmpDumpvars=0
 	tmpSkipevent=0
 	tmpLoading=0
