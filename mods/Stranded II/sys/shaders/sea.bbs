@@ -1,0 +1,119 @@
+// Copyright (C) 2026 Narta Xaymar Dirks <info@xaymar.com>
+// Copyright (C) 2026 Claude <noreply@anthropic.com>
+//
+// The sea surface (includes/sea_surface.bb): the Gerstner waves of includes/sea_waves.bb moved on the GPU.
+// The blocks of the geometry clipmap are flat grids; every vertex carries its place in the world at rest in uv0 (x, z),
+// the share of the wave height the shore and the lee leave there in its color (red), and on the edge of a level, where
+// it has to sit halfway between its neighbours, the step to them in uv1. The same sums run on the CPU for gameplay
+// (SeaWavesSample), with the same sine polynomial, so what floats sits on what is drawn.
+//
+// Looks (look.x): 0 the water, colored by its height from deep to light and lit per pixel; 1 the reflection (cube map,
+// layer 0), shown by the Fresnel of the view angle in the alpha (added onto the water by a custom blend).
+
+BB_PARAMETERS(P)
+	P(float4, camera)		// Camera in the world (x, y, z), w: heights from -w to +w go from deep to light
+	P(float4, look)			// x: look, y: cells a level lies at least from the camera, z: finest cell, w: sea level of the look
+	P(float4, detail)		// Fade of a layer by the width of the cells in parts of its length: shape full, none; normal full, none
+	P(float4, deep)			// Color of the deepest troughs, w: Fresnel facing the camera
+	P(float4, light)		// Color of the highest crests, w: Fresnel at a grazing angle
+	P(float4, wave0a)		// Per wave a: turns per unit along x and z, phase now (turns), height (amplitude)
+	P(float4, wave0b)		// Per wave b: push to the crest (Q * A), push of the crest forward (L * A), k (radians per unit), shortest length of its layer
+	P(float4, wave1a)
+	P(float4, wave1b)
+	P(float4, wave2a)
+	P(float4, wave2b)
+	P(float4, wave3a)
+	P(float4, wave3b)
+	P(float4, wave4a)
+	P(float4, wave4b)
+BB_END_PARAMETERS
+
+// Sine of a phase in turns: brought to -0.5..0.5, a parabola corrected to within 0.001 (SeaWavesSample)
+float sea_sin(float u)
+{
+	u = u - floor(u + 0.5);
+	float p = u * (8.0 - 16.0 * abs(u));
+	return p + 0.225 * (p * abs(p) - p);
+}
+
+// 1 up to full, 0 from none, smooth in between (SeaSurfaceFade)
+float sea_fade(float value, float full, float none)
+{
+	float t = saturate((none - value) / (none - full));
+	return t * t * (3.0 - 2.0 * t);
+}
+
+#ifdef BB_VERTEX
+void sea_wave(float4 a, float4 b, float2 p, float apart, float height, inout float3 d, inout float3 n)
+{
+	if (a.w <= 0.0)
+		return;
+	float shape = sea_fade(apart / b.w, bb_param(detail).x, bb_param(detail).y) * height;
+	float tilt = sea_fade(apart / b.w, bb_param(detail).z, bb_param(detail).w) * height;
+	if (tilt <= 0.0)
+		return;
+	float u = a.x * p.x + a.y * p.y + a.z;
+	float sn = sea_sin(u);
+	float c = sea_sin(u + 0.25);
+	float2 dir = normalize(a.xy);
+	float push = (b.x * c + b.y * sn) * shape;
+	d = d + float3(push * dir.x, a.w * shape * sn, push * dir.y);
+	float ka = b.z * a.w * tilt;
+	n.x = n.x - dir.x * ka * c;
+	n.z = n.z - dir.y * ka * c;
+	n.y = n.y - (b.x * sn - b.y * c) * tilt * b.z;
+}
+
+// All waves at the place p at rest: how far the water there moves (d) and the normal (not of length 1)
+void sea_waves(float2 p, float height, inout float3 d, inout float3 n)
+{
+	float2 fromCamera = abs(p - bb_param(camera).xz);
+	float apart = max(max(fromCamera.x, fromCamera.y) / bb_param(look).y, bb_param(look).z);
+	sea_wave(bb_param(wave0a), bb_param(wave0b), p, apart, height, d, n);
+	sea_wave(bb_param(wave1a), bb_param(wave1b), p, apart, height, d, n);
+	sea_wave(bb_param(wave2a), bb_param(wave2b), p, apart, height, d, n);
+	sea_wave(bb_param(wave3a), bb_param(wave3b), p, apart, height, d, n);
+	sea_wave(bb_param(wave4a), bb_param(wave4b), p, apart, height, d, n);
+}
+
+void bb_user_vertex(inout BB_VertexData v)
+{
+	float height = v.color.x;
+	float3 d = float3(0.0, 0.0, 0.0);
+	float3 n = float3(0.0, 1.0, 0.0);
+	if (v.uv1.x != 0.0 || v.uv1.y != 0.0)
+	{
+		// On the edge of a level: halfway between the two neighbours, like the triangle of the next level there
+		float3 d2 = float3(0.0, 0.0, 0.0);
+		float3 n2 = float3(0.0, 1.0, 0.0);
+		sea_waves(v.uv0 - v.uv1, height, d, n);
+		sea_waves(v.uv0 + v.uv1, height, d2, n2);
+		d = (d + d2) * 0.5;
+		n = normalize(n) + normalize(n2);
+	}
+	else
+	{
+		sea_waves(v.uv0, height, d, n);
+	}
+	v.position = v.position + d;
+	v.normal = normalize(n);
+	v.color = float4(1.0, 1.0, 1.0, 1.0);
+}
+#endif
+
+float4 bb_user_fragment(BB_FragmentData f)
+{
+	float4 base = bb_default_fragment(f);
+	if (bb_param(look).x < 0.5)
+	{
+		float h = f.world.y + bb_param(camera).y - bb_param(look).w;
+		float t = saturate(0.5 + 0.5 * h / bb_param(camera).w);
+		float3 color = lerp(bb_param(deep).xyz, bb_param(light).xyz, t);
+		return float4(color * base.xyz, base.w);
+	}
+	float facing = saturate(-dot(normalize(f.world), normalize(f.normal)));
+	float grazing = 1.0 - facing;
+	grazing = grazing * grazing * grazing * grazing * grazing;
+	float fresnel = lerp(bb_param(deep).w, bb_param(light).w, grazing);
+	return float4(base.xyz, base.w * fresnel);
+}
