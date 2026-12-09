@@ -27,7 +27,8 @@ Include "<entity.bb>"
 ;clouds (below SKY_CLOUD_SOLID) are see-through veils without the thick underside of the lower bowls, thick ones are
 ;solid and darker, so a fully covered sky can be a bright, thin veil or a dark storm.
 
-Const SKY_CLOUD_SIZE = 512					;Width and height of the cloud textures in texels
+Const SKY_CLOUD_SIZE = 512					;Width and height of the cloud textures of the lower bowls and of the detail, in texels
+Const SKY_CLOUD_TOP_SIZE = 1024				;Width and height of the top bowl's texture and of the density, in texels (sharper edges)
 Const SKY_CLOUD_OCTAVES = 5					;Layers of noise, from SKY_CLOUD_CELLS cells across the texture, doubling
 Const SKY_CLOUD_CELLS = 16					;Cells of the coarsest noise across the texture: the size of the big cloud shapes
 Const SKY_CLOUD_SEED = 7919					;Which pattern the noise makes
@@ -101,7 +102,7 @@ Function SkyCloudsCreate.SkyClouds(parent, cover#)
 	SkyCloudsCutter(c)
 	Local layer
 	For layer = 0 To SKY_CLOUD_LAYERS - 1
-		c\texture[layer] = CreateTexture(SKY_CLOUD_SIZE, SKY_CLOUD_SIZE, 1+2+8+4096)
+		c\texture[layer] = CreateTexture(SkyCloudsLayerSize(layer), SkyCloudsLayerSize(layer), 1+2+8+4096)
 		SkyCloudsBowl(c, layer, parent)
 	Next
 	c\cutCover = -1.
@@ -198,21 +199,29 @@ Function SkyCloudsValueNoise#(px, py, size, cells, octaves, seed)
 End Function
 
 
-;### A texture the cut quads read: one value per texel, the same in every channel, read texel for texel (no filter, no
-;mip maps) and repeating
-Function SkyCloudsValueTexture()
-	Return CreateTexture(SKY_CLOUD_SIZE, SKY_CLOUD_SIZE, 1+2+1024)
+;### Width and height of the texture of a bowl: the top one is seen most and sharpest
+Function SkyCloudsLayerSize(layer)
+	If layer = 0 Then Return SKY_CLOUD_TOP_SIZE
+	Return SKY_CLOUD_SIZE
+End Function
+
+
+;### A texture the cut quads read: one value per texel, the same in every channel, without mip maps and repeating. The
+;detail is read texel for texel (point), the density smoothed, so the lower bowls (half its size) get the average of
+;four of its texels.
+Function SkyCloudsValueTexture(size, point)
+	Return CreateTexture(size, size, 1+2+1024*point)
 End Function
 
 
 ;### Make the density texture with the cloud noise
 Function SkyCloudsNoise(c.SkyClouds)
-	c\density = SkyCloudsValueTexture()
+	c\density = SkyCloudsValueTexture(SKY_CLOUD_TOP_SIZE, False)
 	Local buffer = TextureBuffer(c\density), px, py, density, thinnest = 255
 	LockBuffer buffer
-	For py = 0 To SKY_CLOUD_SIZE - 1
-		For px = 0 To SKY_CLOUD_SIZE - 1
-			density = Int(255. * SkyCloudsValueNoise(px, py, SKY_CLOUD_SIZE, SKY_CLOUD_CELLS, SKY_CLOUD_OCTAVES, 0))
+	For py = 0 To SKY_CLOUD_TOP_SIZE - 1
+		For px = 0 To SKY_CLOUD_TOP_SIZE - 1
+			density = Int(255. * SkyCloudsValueNoise(px, py, SKY_CLOUD_TOP_SIZE, SKY_CLOUD_CELLS, SKY_CLOUD_OCTAVES, 0))
 			If density < thinnest Then thinnest = density
 			WritePixelFast px, py, density * $01010101, buffer
 		Next
@@ -225,8 +234,8 @@ End Function
 ;### Make the detail textures with a finer noise that frays the edges of the lower bowls: what is above the middle of
 ;the noise goes up, what is below it goes down, both twice as strong to keep the 8 bits of the textures
 Function SkyCloudsDetail(c.SkyClouds)
-	c\detailUp = SkyCloudsValueTexture()
-	c\detailDown = SkyCloudsValueTexture()
+	c\detailUp = SkyCloudsValueTexture(SKY_CLOUD_SIZE, True)
+	c\detailDown = SkyCloudsValueTexture(SKY_CLOUD_SIZE, True)
 	Local up = TextureBuffer(c\detailUp), down = TextureBuffer(c\detailDown), px, py, detail, part
 	LockBuffer up
 	LockBuffer down
@@ -258,7 +267,6 @@ Function SkyCloudsCutter(c.SkyClouds)
 	CameraFogMode c\camera, 0
 	CameraDither c\camera, 0					;The textures hold values, not pictures: no noise, no smoothing of edges
 	CameraAntiAlias c\camera, 0
-	CameraViewport c\camera, 0, 0, SKY_CLOUD_SIZE, SKY_CLOUD_SIZE
 	c\quads = CreatePivot()
 	PositionEntity c\quads, 0, SKY_CLOUD_CUT_HEIGHT, 0
 	HideEntity c\quads
@@ -361,6 +369,7 @@ Function SkyCloudsGenerate(c.SkyClouds)
 		EntityColor c\quad[3], 255. * shadeStart, 255. * shadeStart, 255. * shadeStart
 		EntityAlpha c\quad[3], alphaStart
 		SetCameraBuffer c\camera, TextureBuffer(c\texture[layer])
+		CameraViewport c\camera, 0, 0, SkyCloudsLayerSize(layer), SkyCloudsLayerSize(layer)
 		RenderCamera c\camera
 	Next
 	SetCameraBuffer c\camera, 0
