@@ -687,7 +687,6 @@ Function ConstGet:Int32(n$)
 	Local tConst.TConst
 	For tConst.TConst=Each TConst
 		If tConst\name$=n$ Then
-			tmpConstv=tConst\value
 			Return 1
 		EndIf
 	Next

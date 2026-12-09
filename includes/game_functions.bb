@@ -28,7 +28,6 @@ Function GamePlayerspawn:Int32(id:Int32=-1,spawnid:Int32=-1)
 			ConAdd("ERROR: Missing info '"+dInfoName$(1)+"' - spawning player at center",BMPF_RED)
 			FreeUnit(id)
 			SetUnit(id,1,0,0)
-			tmpSpawnid=0
 			Return 0
 		EndIf
 		Repeat
@@ -44,7 +43,6 @@ Function GamePlayerspawn:Int32(id:Int32=-1,spawnid:Int32=-1)
 						If localPlayer\unitID=id Then
 							RotateEntity cam,EntityPitch(tInfo\h),EntityYaw(tInfo\h),0
 						EndIf
-						tmpSpawnid=tInfo\id
 						Return 1
 					EndIf
 				EndIf
@@ -64,7 +62,6 @@ Function GamePlayerspawn:Int32(id:Int32=-1,spawnid:Int32=-1)
 					If localPlayer\unitID=id Then
 						RotateEntity cam,EntityPitch(tInfo\h),EntityYaw(tInfo\h),0
 					EndIf
-					tmpSpawnid=spawnid
 					Return 1
 				EndIf
 			EndIf
@@ -72,7 +69,6 @@ Function GamePlayerspawn:Int32(id:Int32=-1,spawnid:Int32=-1)
 		ConAdd("ERROR: Missing info '"+dInfoName$(1)+"' with ID #"+spawnid+" - spawning player at center",BMPF_RED)
 		FreeUnit(id)
 		SetUnit(id,1,0,0)
-		tmpSpawnid=0
 		Return 0
 	EndIf
 End Function
