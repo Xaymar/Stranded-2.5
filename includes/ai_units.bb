@@ -781,7 +781,7 @@ Function AIShoot:Int32(victim.TPlayer)
 	inPz#=PickedZ()
 	
 	;Muzzle Smoke
-	If setEffects>0 Then
+	If settings\effects>0 Then
 		For i=1 To 5
 			PAdd(EntityX(h)+Rnd(-3,3),EntityY(h)+Rnd(-3,3),EntityZ(h)+Rnd(-3,3),P_SMOKE,Rnd(5,7),Rnd(0.15,0.4))
 		Next

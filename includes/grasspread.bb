@@ -14,7 +14,7 @@ Function GrassMap:Void()
 	;Setup Properties by Settings (set_grass)
 	Local fadeStart:Int32
 	Local alpha#
-	Select setGrass
+	Select settings\grass
 		Case 0 grassC=0															
 		Case 1 grassC=10:grassDist=23:fadeStart=grassDist*1:alpha=0.45
 		Case 2 grassC=20:grassDist=22:fadeStart=grassDist*2:alpha=0.43
@@ -113,7 +113,7 @@ Function GrassSpread:Void()
 	grassWind#=(grassWind#+2.*f#) Mod 360
 	RotateTexture gfxGrasspreadtex,0+Sin(grassWind#)*1.5
 	;Grass Activated?
-	If setGrass>0 Then
+	If settings\grass>0 Then
 		Local half:Int32=-(grassC/2)
 		Local camX:Int32=EntityX(cam)
 		Local camZ:Int32=EntityZ(cam)

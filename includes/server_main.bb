@@ -237,7 +237,7 @@ Function ServerMain:Void(modDir$,port:Int32,logFolder$)
 	sv\ackBuf=NetBufferCreate(32)
 	sv\nextSerial=-1
 	;Wind sway of trees and plants only shows: the server would send every swaying tree 20 times per second
-	setWindsway=0
+	settings\windSway=0
 	sv\controlIn=ReadFile("std:in")
 	sv\controlOut=WriteFile("std:out")
 	sv\logOut=WriteFile("std:err")

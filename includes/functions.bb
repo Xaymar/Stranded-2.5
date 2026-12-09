@@ -74,7 +74,7 @@ End Function
 ;### Play
 Function Play:Void(sound:Int32)
 	Local chan:Int32=PlaySound(sound)
-	ChannelVolume chan,setFxvolume#
+	ChannelVolume chan,settings\fxVolume#
 End Function
 
 

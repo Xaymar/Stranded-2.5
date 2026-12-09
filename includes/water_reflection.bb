@@ -42,7 +42,7 @@ Global waterReflection.WaterReflection
 ;### Setup: make, resize or free the reflection for the water quality setting (set_water)
 Function SetupWaterReflection:Void()
 	Local size:Int32, interval:Int32
-	Select setWater
+	Select settings\waterDetail
 		Case 4 size=256 : interval=33
 		Case 5 size=512 : interval=0
 		Case 6 size=1024 : interval=0
@@ -256,7 +256,7 @@ End Function
 
 ;### Far plane of the reflection: the end of the fog, or the range of the main camera without fog
 Function WaterReflectionFar#()
-	If setFog=1 Or mapFog(3)>0 Then Return (500.*setViewfac#)+600-250
+	If settings\fog=1 Or mapFog(3)>0 Then Return (500.*setViewfac#)+600-250
 	Return WATER_REFLECTION_RANGE#
 End Function
 
@@ -266,7 +266,7 @@ End Function
 Function UpdateWaterReflectionFog:Void()
 	Local camera:Int32=waterReflection\camera
 	Local r:Int32=envCol(0), g:Int32=envCol(1), b:Int32=envCol(2)
-	If setFog=1 Or mapFog(3)>0 Then
+	If settings\fog=1 Or mapFog(3)>0 Then
 		;The color of the fog of the main camera: black at night, grey under clouds (e_sky_colors), closer in bad weather
 		r=weather\fogR : g=weather\fogG : b=weather\fogB
 		Local scale#=EWeatherFogScale()

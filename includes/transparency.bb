@@ -22,7 +22,6 @@ Const DEPTH_FADE_SEA#=6.0				;The sea where it meets the shore
 Const DEPTH_FADE_SPRITE_SCALE#=0.5		;Sprites and particles: half their size...
 Const DEPTH_FADE_SPRITE_MIN#=1.0		;...but at least this
 
-Global transparencyQuality:Int32=TRANSPARENCY_NORMAL	;Picked in the settings (settings.cfg)
 Global oitModeApplied:Int32=-1				;The GraphicsOrderIndependentTransparency mode last set
 
 
@@ -31,7 +30,7 @@ Global oitModeApplied:Int32=-1				;The GraphicsOrderIndependentTransparency mode
 ;(which is when the settings menu saves) has crashed it (SIGFPE in pipeline_for, seen going from mode 1 to 3).
 Function ApplyTransparencyQuality:Void()
 	Local mode:Int32=OIT_MODE_NORMAL
-	If transparencyQuality=TRANSPARENCY_HIGH Then mode=OIT_MODE_HIGH
+	If settings\transparencyQuality=TRANSPARENCY_HIGH Then mode=OIT_MODE_HIGH
 	If mode=oitModeApplied Then Return
 	oitModeApplied=mode
 	If Not HWOrderIndependentTransparency() Then mode=0

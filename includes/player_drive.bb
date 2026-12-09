@@ -94,7 +94,7 @@ Function DriveSound:Void(tUnit.TUnit,c.TVehicleControl)
 	Else
 		tUnit\chan=PlaySoundset(dUnitSFX(tUnit\typ),SND_MOVE,tUnit\h)
 	EndIf
-	ChannelVolume tUnit\chan,Float((Float(Abs(c\speed#))/c\top#))*setFxvolume#
+	ChannelVolume tUnit\chan,Float((Float(Abs(c\speed#))/c\top#))*settings\fxVolume#
 End Function
 
 

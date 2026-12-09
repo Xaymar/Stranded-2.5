@@ -61,20 +61,20 @@ Function MaterialFX:Void(x#,y#,z#,material:Int32,sfx:Int32=1)
 	Select material
 		;None
 		Case MAT_NONE
-			If setEffects>0 Then PAdd(x#+Rnd(-5,5),y#+Rnd(-3,3),z#+Rnd(-5,5),P_SMOKE,Rnd(5,10),Rnd(0.3,1.5))
+			If settings\effects>0 Then PAdd(x#+Rnd(-5,5),y#+Rnd(-3,3),z#+Rnd(-5,5),P_SMOKE,Rnd(5,10),Rnd(0.3,1.5))
 		;Wood
 		Case MAT_WOOD
-			If setEffects>0 Then 
+			If settings\effects>0 Then 
 				PAdd(x#+Rnd(-3,3),y#+Rnd(-3,3),z#+Rnd(-3,3),P_SMOKE,Rnd(3,5),Rnd(0.3,0.7))
 				EntityColor tcP\h,Rand(65,100),50,0
-				For i=1 To (setEffects*3)
+				For i=1 To (settings\effects*3)
 					PAdd(x#,y#,z#,P_WOOD,Rand(1,3),3)
 				Next
 			EndIf
 			If sfx Then SimSoundPoint(x,y,z,sfxMatWood(Rand(0,1)))
 		;Stone
 		Case MAT_STONE
-			If setEffects>0 Then 
+			If settings\effects>0 Then 
 				PAdd(x#+Rnd(-3,3),y#+Rnd(-3,3),z#+Rnd(-3,3),P_SMOKE,Rnd(3,5),Rnd(0.3,0.7))
 				If Rand(2)=1 Then PAdd(x#,y#,z#,P_SPARK,Rand(1,5),3)
 			EndIf
@@ -86,8 +86,8 @@ Function MaterialFX:Void(x#,y#,z#,material:Int32,sfx:Int32=1)
 			If sfx Then SimSoundPoint(x,y,z,sfxMatDust(0))
 		;Leaf
 		Case MAT_LEAF
-			If setEffects>0 Then 
-				For i=1 To (setEffects*3)
+			If settings\effects>0 Then 
+				For i=1 To (settings\effects*3)
 					;p_add(x#+Rnd(-5,5),y#+Rnd(-3,3),z#+Rnd(-5,5),Cp_subsplatter,Rnd(1,5),Rnd(0.9,1.5))
 					;EntityColor TCp\h,0,Rand(100,255),0
 				Next
@@ -95,15 +95,15 @@ Function MaterialFX:Void(x#,y#,z#,material:Int32,sfx:Int32=1)
 			If sfx Then SimSoundPoint(x,y,z,sfxMatLeaf(Rand(0,3)))
 		;Metal
 		Case MAT_METAL
-			If setEffects>0 Then 
+			If settings\effects>0 Then 
 				If Rand(2)=1 Then PAdd(x#,y#,z#,P_SPARK,Rand(1,5),3)
 			EndIf
 			If sfx Then SimSoundPoint(x,y,z,sfxMatMetal(0))
 		;Flesh
 		Case MAT_FLESH
-			If setEffects>0 Then 
-				If setGore=1 Then
-					For i=1 To (setEffects*3)
+			If settings\effects>0 Then 
+				If settings\gore=1 Then
+					For i=1 To (settings\effects*3)
 						PAdd(x#+Rnd(-5,5),y#+Rnd(-3,3),z#+Rnd(-5,5),P_SPLATTER,Rnd(1,5),Rnd(0.9,1.5))
 					Next
 				EndIf
@@ -111,8 +111,8 @@ Function MaterialFX:Void(x#,y#,z#,material:Int32,sfx:Int32=1)
 			If sfx Then SimSoundPoint(x,y,z,sfxMatFlesh(Rand(0,4)))
 		;Water
 		Case MAT_WATER
-			If setEffects>0 Then
-				For i=1 To (setEffects*3)
+			If settings\effects>0 Then
+				For i=1 To (settings\effects*3)
 					PAdd(x,y,z,P_SPARK,Rand(1,2),3)
 					EntityColor tcP\h,Rand(230,240),Rand(230,240),255
 				Next
@@ -126,8 +126,8 @@ Function MaterialFX:Void(x#,y#,z#,material:Int32,sfx:Int32=1)
 			EndIf
 		;Lava
 		Case MAT_LAVA
-			If setEffects>0 Then
-				For i=1 To (setEffects*3)
+			If settings\effects>0 Then
+				For i=1 To (settings\effects*3)
 					PAdd(x#,y#,z#,P_SPARK,Rand(1,5),3)
 				Next
 			EndIf

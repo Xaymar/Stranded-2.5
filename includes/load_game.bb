@@ -310,7 +310,7 @@ Function LoadGame:Void()
 	Forever
 	CloseDir(dir)
 	;The mod may decide about gore for the player
-	If gameRules\gore>=0 Then setGore=gameRules\gore
+	If gameRules\gore>=0 Then settings\gore=gameRules\gore
 End Function
 
 LoadGame()

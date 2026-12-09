@@ -43,8 +43,8 @@ Function PostFXSetup:Void()
 		postFX\target[i]=CreateTexture(setScrx,setScry,POSTFX_TARGET_FLAGS)
 		If postFX\target[i]=0 Then
 			ConAdd("ERROR: Failed to create the post processing render targets",BMPF_RED)
-			If setMb=1 Then
-				setMb=0
+			If settings\motionBlur=1 Then
+				settings\motionBlur=0
 				ConAdd("WARNING: Motion blur has been disabled automatically",BMPF_RED)
 			EndIf
 			PostFXFree()
@@ -91,8 +91,8 @@ Function PostFXSetup:Void()
 	EntityOrder mbSprite,-200
 	ScaleSprite mbSprite,10.,ratio#*10.
 	EntityFX mbSprite,1+8
-	EntityAlpha mbSprite,setMbAlpha#
-	If setMbAlpha#>PEAKBLUR# Then EntityAlpha mbSprite,PEAKBLUR#
+	EntityAlpha mbSprite,settings\motionBlurAlpha#
+	If settings\motionBlurAlpha#>PEAKBLUR# Then EntityAlpha mbSprite,PEAKBLUR#
 	HideEntity mbSprite
 End Function
 
@@ -130,9 +130,9 @@ Function PostFXBegin:Void()
 	;Script Motionblur?
 	If inScriptblur#>0. Then MbOverride(inScriptblur#)
 	;Which Effects?
-	Local alpha#=setMbAlpha#
+	Local alpha#=settings\motionBlurAlpha#
 	If setMbAlphaOverride#>alpha# Then alpha#=setMbAlphaOverride#
-	postFX\blur=(setMb<>0) And (alpha#>0.)
+	postFX\blur=(settings\motionBlur<>0) And (alpha#>0.)
 	postFX\active=postFX\blur Or PostFXWobbleOn() Or SkyEyeActive(postFX\eye)
 	If postFX\active=False Then
 		postFX\historyValid=False
@@ -187,7 +187,7 @@ End Function
 
 ;############################################ Dive Wobble on? (camera under water, 2D effects on)
 Function PostFXWobbleOn:Int32()
-	If set2Dfx=0 Then Return False
+	If settings\effects2D=0 Then Return False
 	Return EntityY(cam)<0
 End Function
 

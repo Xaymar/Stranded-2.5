@@ -42,7 +42,7 @@ Function SetObject:Int32(id:Int32=-1,typ:Int32,x#,z#,yaw#=0)
 	tObject\windsway#=Rand(0,360)
 	
 	;Detail Texture
-	If setTerrain>1 Then
+	If settings\terrainDetail>1 Then
 		If dObjectDetailtex$(typ)<>0 Then
 			If dObjectDetailtex$(typ)="1" Then
 				EntityTexture tObject\h,gfxStruc,0,2
@@ -358,7 +358,7 @@ End Function
 Function UpdateObject:Void()
 	Local h:Int32, angle:Float32
 	;Windsway
-	If setWindsway Then
+	If settings\windSway Then
 		h=tcObject\h
 		angle#=tcObject\windsway#
 		angle#=(angle#+(dObjectSwayspeed#(tcObject\typ)*f#)) Mod 360

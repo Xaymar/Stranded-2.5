@@ -248,7 +248,7 @@ Global serverRootDir$=""
 If launch\rootIsCurrentDir Then serverRootDir$=launch\rootDir$
 
 ;-join: the server of another game, instead of a game of our own
-If launch\joinAddress$<>"" Then ServerJoin(serverProcess,launch\joinAddress$,launch\joinPort,launch\joinToken$,setName$)
+If launch\joinAddress$<>"" Then ServerJoin(serverProcess,launch\joinAddress$,launch\joinPort,launch\joinToken$,settings\playerName$)
 
 While Not mPerformquit
 	
@@ -282,7 +282,7 @@ While Not mPerformquit
 
 	;Everywhere
 	SimSoundsPlay(cam)
-	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,sessionWorldFile$,sessionWorldSerial,launch\modDir$,setDebug,serverRootDir$,setName$)
+	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,sessionWorldFile$,sessionWorldSerial,launch\modDir$,setDebug,serverRootDir$,settings\playerName$)
 	gframe=gframe+1
 	Console()
 	UIFlip

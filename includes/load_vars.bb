@@ -61,6 +61,11 @@ Global gameRules.TGameRules=GameRulesDefaults()	;Rules of the mod (load_game.bb)
 Global launch.TLaunchOptions=LaunchOptionsDefaults()	;Command line of this run (load_commandline.bb)
 
 
+;############################################ SETTINGS
+
+Global settings.TSettings=SettingsDefaults()	;What the player picked (load_settings.bb, settings.cfg/controls.cfg)
+
+
 ;############################################ SETTING VARS (set_)
 
 Global setDebug:Int32							;Debug Mode
@@ -86,35 +91,17 @@ Global setDebugSeq:Int32						;Debug Sequences
 Global setDebugLoad:Int32=0						;Debug Load
 Global setDrawinterface:Int32=1					;Debug Drawinterface
 
-Global setScrx:Int32,setScrxC:Int32					;Screen X resolution
-Global setScry:Int32,setScryC:Int32					;Screen Y resolution
-Global setScrbit:Int32,setScrbitC:Int32				;Screen Color Depth Bit
+Global setScrx:Int32								;Screen X resolution in use (the chosen one is in settings)
+Global setScry:Int32								;Screen Y resolution in use
+Global setScrbit:Int32								;Screen Color Depth Bit in use
 Global setReboot:Int32							;Reboot?
 
-Global setMsens#							;Mouse Sensibility
-Global setMinvert:Int32							;Mouse Invert
-Global setMsmooth:Int32							;Mouse Smooth
 
-Global setViewrange:Int32,setViewfac#			;Viewrange/Viewrange Factor
-Global setTerrain:Int32							;Terrain Details
-Global setWater:Int32							;Water Details
-Global setSky:Int32								;Sky Details
-Global setEffects:Int32							;Effects
-Global setGrass:Int32							;Grass
+Global setViewfac#							;Viewrange Factor of settings\viewRange
 
-Global set2Dfx:Int32								;2D Effects?
-Global setLightfx:Int32							;Light Effects?
-Global setWindsway:Int32							;Windsway?
-Global setFog:Int32								;Fog?
-Global setHwmultitex:Int32						;Hardware Multitexturing?
 
-Global setMb:Int32								;Motionblur?
-Global setMbAlpha#						;Motionblur Alpha
 Global setMbAlphaOverride#				;Motionblur Override
 
-Global setMusicvolume#						;Music Volume
-Global setFxvolume#						;Sound FX Volume
-Global setName$							;Playername
 
 
 Global setBuildplaceid:Int32						;ID of Building Site Object
@@ -122,7 +109,6 @@ Global setBuildplacewaterid:Int32				;ID of Building Site Object (Water)
 
 Global setXinvert:Int32							;X Mouse Invert (Dizzy)
 
-Global setGore:Int32								;Gore (Blood FX) on/off
 
 Global setFlarefx:Int32							;Sun Lenslfares? (Script Controlled!)
 
@@ -234,13 +220,11 @@ Global inDndShow:Int32							;Drag and Drop Show
 Global inAccelerate#						;Acceleration (Editor)
 
 Global inGetkey:Int32=-1							;Get Keycode for Action
-Dim inKeys:Int32(20)								;Keycodes for Actions
 Dim inKeyname$(262)						;Keynames
 Dim inKeyhit:Int32(41)							;Key Hit
 Dim inKeydown:Int32(41)							;Key Down
 Dim inKeyrelease:Int32(41)						;Key Release
 
-Dim gameScriptkey:Int32(20)						;Keycodes for Scriptkeys (load_game.bb)
 
 Dim inCol:Int32(2)								;Color
 Dim inTercol:Int32(2,2)							;Terrain Colors (Mapgen)

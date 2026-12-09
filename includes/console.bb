@@ -505,9 +505,9 @@ Function ConEnter:Void()
 				ConAdd(EntityX(tUnit\aiCh)+"|"+EntityZ(tUnit\aiCh))
 			Next
 		Case "gore"
-			setGore=1
+			settings\gore=1
 		Case "nogore"
-			setGore=0
+			settings\gore=0
 		Case "interface","if"
 			setDrawinterface=1-setDrawinterface
 		Case "const"

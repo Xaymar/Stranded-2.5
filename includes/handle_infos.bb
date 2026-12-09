@@ -399,7 +399,7 @@ Function InfoSpawncontrol:Void(tInfo.TInfo,force:Int32=0)
 									;FX
 									If EntityInView(tcObject\h,cam) Then
 										If EntityDistance(tcObject\h,cam)<3000 Then
-											For fx=1 To 5+(setEffects*10)
+											For fx=1 To 5+(settings\effects*10)
 												PAdd(EntityX(tcObject\h)+Rnd(-20.,20.),EntityY(tcObject\h)+Rnd(-5.,5.),EntityZ(tcObject\h)+Rnd(-20.,20.),P_SPAWN,Rnd(3,6),Rnd(0.5,2))
 											Next
 										EndIf
@@ -437,7 +437,7 @@ Function InfoSpawncontrol:Void(tInfo.TInfo,force:Int32=0)
 									;FX
 									If EntityInView(tcUnit\h,cam) Then
 										If EntityDistance(tcUnit\h,cam)<3000 Then
-											For fx=1 To 5+(setEffects*10)
+											For fx=1 To 5+(settings\effects*10)
 												PAdd(EntityX(tcUnit\h)+Rnd(-20.,20.),EntityY(tcUnit\h)-dUnitColyr#(tcUnit\typ)+Rnd(-5.,5.),EntityZ(tcUnit\h)+Rnd(-20.,20.),P_SPAWN,Rnd(3,6),Rnd(0.5,2))
 											Next
 										EndIf
@@ -475,7 +475,7 @@ Function InfoSpawncontrol:Void(tInfo.TInfo,force:Int32=0)
 									;FX
 									If EntityInView(tcItem\h,cam) Then
 										If EntityDistance(tcItem\h,cam)<3000 Then
-											For fx=1 To 5+(setEffects*10)
+											For fx=1 To 5+(settings\effects*10)
 												PAdd(EntityX(tcItem\h)+Rnd(-20.,20.),EntityY(tcItem\h)+Rnd(-5.,5.),EntityZ(tcItem\h)+Rnd(-20.,20.),P_SPAWN,Rnd(3,6),Rnd(0.5,2))
 											Next
 										EndIf

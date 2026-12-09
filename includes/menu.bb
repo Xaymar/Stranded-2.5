@@ -25,38 +25,38 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 		Select mMenu
 			;Settings Controls
 			Case MENU_SET_IN
-				setMsens#=0.02*Float(inSlider(0))
-				setMinvert=1
-				If inCheck(0)=1 Then setMinvert=-1
-				setMsmooth=inCheck(1)
+				settings\mouseSpeed#=0.02*Float(inSlider(0))
+				settings\mouseInvert=1
+				If inCheck(0)=1 Then settings\mouseInvert=-1
+				settings\mouseSmooth=inCheck(1)
 				
 			;Settings GFX
 			Case MENU_SET_GFX
 				;Display (display.bb)
-				windowModeChoice=WindowModeFromIndex(inSlider(1))
+				settings\windowMode=WindowModeFromIndex(inSlider(1))
 				Local chosenMode.DisplayMode=DisplayModeAt(displayModeChoiceIndex)
 				If chosenMode<>Null Then
-					setScrxC=chosenMode\width
-					setScryC=chosenMode\height
+					settings\screenWidth=chosenMode\width
+					settings\screenHeight=chosenMode\height
 				EndIf
-				setScrbitC=32
-				setViewrange=inSlider(2)
-				setTerrain=inSlider(3)
-				setWater=inSlider(4)
-				setSky=inSlider(5)
-				setEffects=inSlider(6)
-				setGrass=inSlider(7)
-				set2Dfx=inCheck(0)
-				setLightfx=inCheck(1)
-				setWindsway=inCheck(2)
-				setFog=inCheck(3)
-				setHwmultitex=inCheck(4)
-				setMb=inCheck(5)
-				setMbAlpha#=Float(inSlider(8))/100.
-				transparencyQuality=ValidTransparencyQuality(inSlider(9))
-				frameRateLimit=FrameRateLimitFromIndex(inSlider(10))
+				settings\screenBits=32
+				settings\viewRange=inSlider(2)
+				settings\terrainDetail=inSlider(3)
+				settings\waterDetail=inSlider(4)
+				settings\skyDetail=inSlider(5)
+				settings\effects=inSlider(6)
+				settings\grass=inSlider(7)
+				settings\effects2D=inCheck(0)
+				settings\lightEffects=inCheck(1)
+				settings\windSway=inCheck(2)
+				settings\fog=inCheck(3)
+				settings\multitexture=inCheck(4)
+				settings\motionBlur=inCheck(5)
+				settings\motionBlurAlpha#=Float(inSlider(8))/100.
+				settings\transparencyQuality=ValidTransparencyQuality(inSlider(9))
+				settings\frameRateLimit=FrameRateLimitFromIndex(inSlider(10))
 				;Display changed? It is applied with OK
-				If setScrx<>setScrxC Or setScry<>setScryC Or windowMode<>windowModeChoice Then
+				If setScrx<>settings\screenWidth Or setScry<>settings\screenHeight Or windowMode<>settings\windowMode Then
 					setReboot=1
 				Else
 					setReboot=0
@@ -64,12 +64,12 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 				
 			;Settings SFX
 			Case MENU_SET_SFX
-				setMusicvolume#=Float(inSlider(0))/100.
-				setFxvolume#=Float(inSlider(1))/100.
-				setName$=inInput(0)
+				settings\musicVolume#=Float(inSlider(0))/100.
+				settings\fxVolume#=Float(inSlider(1))/100.
+				settings\playerName$=inInput(0)
 				
 				If ambChan<>0 Then
-					ChannelVolume ambChan,setFxvolume#
+					ChannelVolume ambChan,settings\fxVolume#
 				EndIf
 			
 			;Credits
@@ -88,39 +88,39 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 	Select mMenu
 		;Settings Controls
 		Case MENU_SET_IN
-			inSlider(0)=setMsens#/0.02
+			inSlider(0)=settings\mouseSpeed#/0.02
 			inCheck(0)=0
-			If setMinvert=-1 Then inCheck(0)=1
-			inCheck(1)=setMsmooth
+			If settings\mouseInvert=-1 Then inCheck(0)=1
+			inCheck(1)=settings\mouseSmooth
 			
 		;Settings GFX
 		Case MENU_SET_GFX
 			;Display (display.bb)
 			inSlider(0)=0
-			inSlider(1)=WindowModeIndex(windowModeChoice)
-			RefreshDisplayModes(windowModeChoice)
-			displayModeListMode=windowModeChoice
-			displayModeChoiceIndex=DisplayModeIndex(setScrxC,setScryC)
-			inSlider(2)=setViewrange
-			inSlider(3)=setTerrain
-			inSlider(4)=setWater
-			inSlider(5)=setSky
-			inSlider(6)=setEffects
-			inSlider(7)=setGrass
-			inCheck(0)=set2Dfx
-			inCheck(1)=setLightfx
-			inCheck(2)=setWindsway
-			inCheck(3)=setFog
-			inCheck(4)=setHwmultitex
-			inCheck(5)=setMb
-			inSlider(8)=setMbAlpha#*100.
-			inSlider(9)=transparencyQuality
-			inSlider(10)=FrameRateLimitIndex(frameRateLimit)
+			inSlider(1)=WindowModeIndex(settings\windowMode)
+			RefreshDisplayModes(settings\windowMode)
+			displayModeListMode=settings\windowMode
+			displayModeChoiceIndex=DisplayModeIndex(settings\screenWidth,settings\screenHeight)
+			inSlider(2)=settings\viewRange
+			inSlider(3)=settings\terrainDetail
+			inSlider(4)=settings\waterDetail
+			inSlider(5)=settings\skyDetail
+			inSlider(6)=settings\effects
+			inSlider(7)=settings\grass
+			inCheck(0)=settings\effects2D
+			inCheck(1)=settings\lightEffects
+			inCheck(2)=settings\windSway
+			inCheck(3)=settings\fog
+			inCheck(4)=settings\multitexture
+			inCheck(5)=settings\motionBlur
+			inSlider(8)=settings\motionBlurAlpha#*100.
+			inSlider(9)=settings\transparencyQuality
+			inSlider(10)=FrameRateLimitIndex(settings\frameRateLimit)
 		;Settings SFX
 		Case MENU_SET_SFX
-			inSlider(0)=setMusicvolume#*100.
-			inSlider(1)=setFxvolume#*100.
-			inInput(0)=setName$
+			inSlider(0)=settings\musicVolume#*100.
+			inSlider(1)=settings\fxVolume#*100.
+			inInput(0)=settings\playerName$
 		
 		;Singleplayer
 		Case MENU_SP
@@ -296,7 +296,7 @@ Function Menu:Void()
 			
 			If GUIButton(5,(uiHeight)-100,sm$(3),1,ICON_X) Then
 				MenuSet(MENU_MAIN,0)
-				LoadSettings()
+				LoadSettings(settings)
 				PrepareCacheViewRanges()
 				setReboot=0
 			EndIf
@@ -305,10 +305,10 @@ Function Menu:Void()
 				;New resolution or window mode: applied now (display.bb). Fullscreen never changes the mode of the display, so
 				;there is nothing a monitor could fail to show and no need to ask whether to keep it.
 				If setReboot=1 Then
-					ApplyDisplayMode(setScrxC,setScryC,windowModeChoice)
+					ApplyDisplayMode(settings\screenWidth,settings\screenHeight,settings\windowMode)
 					setReboot=0
 				EndIf
-				SaveSettings()
+				SaveSettings(settings)
 				PrepareCacheViewRanges()
 			EndIf
 			
@@ -852,7 +852,7 @@ Function MenuKeysetting:Void(y:Int32,name$,id:Int32)
 		EndIf
 		;Draw
 		BmpfTxt(236,83+y,name$,over)
-		BmpfTxt(506,83+y,inKeyname$(inKeys(id)),over)
+		BmpfTxt(506,83+y,inKeyname$(settings\keys[id]),over)
 	Else
 		;Draw
 		BmpfTxt(236,83+y,name$,1)
@@ -888,10 +888,10 @@ Function MenuKeysetting:Void(y:Int32,name$,id:Int32)
 		;Set
 		If gotkey<>0 Then
 			For i=0 To 20
-				If inKeys(i)=gotkey Then inKeys(i)=0
-				If gameScriptkey(i)=gotkey Then gameScriptkey(i)=0
+				If settings\keys[i]=gotkey Then settings\keys[i]=0
+				If settings\scriptKeys[i]=gotkey Then settings\scriptKeys[i]=0
 			Next
-			inKeys(id)=gotkey
+			settings\keys[id]=gotkey
 			inGetkey=-1
 			Play(sfxClick)
 		EndIf
@@ -922,7 +922,7 @@ Function MenuKeysettingscript:Void(y:Int32,name$,id:Int32)
 		EndIf
 		;Draw
 		BmpfTxt(236,83+y,name$,over)
-		BmpfTxt(506,83+y,inKeyname$(gameScriptkey(id)),over)
+		BmpfTxt(506,83+y,inKeyname$(settings\scriptKeys[id]),over)
 	Else
 		;Draw
 		BmpfTxt(236,83+y,name$,1)
@@ -958,10 +958,10 @@ Function MenuKeysettingscript:Void(y:Int32,name$,id:Int32)
 		;Set
 		If gotkey<>0 Then
 			For i=0 To 20
-				If inKeys(i)=gotkey Then inKeys(i)=0
-				If gameScriptkey(i)=gotkey Then gameScriptkey(i)=0
+				If settings\keys[i]=gotkey Then settings\keys[i]=0
+				If settings\scriptKeys[i]=gotkey Then settings\scriptKeys[i]=0
 			Next
-			gameScriptkey(id)=gotkey
+			settings\scriptKeys[id]=gotkey
 			inGetkey=-1
 			Play(sfxClick)
 		EndIf
@@ -974,7 +974,7 @@ Function MenuDisplayModeChooser:Void(y:Int32)
 	;Another window mode offers other resolutions: stay as close to the one picked as possible
 	If mode<>displayModeListMode Then
 		Local current.DisplayMode=DisplayModeAt(displayModeChoiceIndex)
-		Local width:Int32=setScrxC,height:Int32=setScryC
+		Local width:Int32=settings\screenWidth,height:Int32=settings\screenHeight
 		If current<>Null Then
 			width=current\width
 			height=current\height

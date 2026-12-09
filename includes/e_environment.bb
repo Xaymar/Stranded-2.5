@@ -74,7 +74,7 @@ Function EEnvironment:Void(update:Int32=1)
 	;EntityTexture env_ground,gfx_terstruc,0,2
 	;EntityTexture env_ground,gfx_terraindirt,0,1
 	EntityTexture envGround,gfxTergrounddirt
-	Select setTerrain
+	Select settings\terrainDetail
 		Case 0
 			EntityColor envGround, 120,120,120
 		Case 1
@@ -219,7 +219,7 @@ Function EEnvironmentUpdate:Void()
 	
 	;Lensflares
 	ShowEntity envLenssun
-	If setLightfx=1 And setFlarefx=1 Then
+	If settings\lightEffects=1 And setFlarefx=1 Then
 	
 		;Lensflares fade with the sun near the horizon and are off at night (sky_light.bb)
 		lensaf#=lensaf#*skyLight\sunFactor
@@ -299,7 +299,7 @@ Function EEnvironmentUpdate:Void()
 	HideEntity envLenssun	
 	
 	;Glare and eye adaptation: looking towards the sun while it can be seen, with the lens flares (sky_sun.bb, sky_eye.bb)
-	If setLightfx=1 And setFlarefx=1 Then
+	If settings\lightEffects=1 And setFlarefx=1 Then
 		SkySunGlare(skySun,skyLight,cam,showf*lensaf#,f#)
 		If postFX<>Null Then SkyEyeUpdate(postFX\eye,skyLight,cam,showf*lensaf#,f#)
 	Else
@@ -379,7 +379,7 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 	Else
 		UIDrawBlock gfxWaterimg,0,0
 	EndIf
-	Select setWater
+	Select settings\waterDetail
 		Case 1
 			For x=0 To size Step 4
 				CopyRect x,0,4,size,x,Sin(isin+Float(Float(x)*2.8125))*3.
@@ -413,7 +413,7 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 		SkyCloudsFog(skyClouds,0)
 		
 		;Fog: the color of the horizon (e_sky_colors: black at night, grey under clouds), closer in bad weather
-		If setFog=1 Or mapFog(3)>0 Then
+		If settings\fog=1 Or mapFog(3)>0 Then
 			Local fogFar#=((500.*setViewfac#)+350)*EWeatherFogScale()
 			CameraFogMode cam,FOG_MODE_RAY
 			CameraFogRange cam,fogFar*WEATHER_FOG_NEAR*EWeatherFogNearScale(),fogFar
@@ -432,9 +432,9 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 					Local waveDistance#=300.
 					Local waveEntity:Int32=0
 					;Waves?
-					If setEffects>0 Then
+					If settings\effects>0 Then
 						;Smome
-						If setEffects=1 Then
+						If settings\effects=1 Then
 							For tWave.TWave=Each TWave
 								If Rand(2)=1 Then
 									dist=EntityDistance(cam,tWave\h)
@@ -497,8 +497,8 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 				PAdd(EntityX(cam)+Rnd(-5,5),EntityY(cam)-10,EntityZ(cam)+Rnd(-5,5),10,Rnd(1,3))
 			EndIf
 			;Hover
-			If setEffects>0 Then
-				If setEffects=1 Then
+			If settings\effects>0 Then
+				If settings\effects=1 Then
 					If Rand(4)=1 Then
 						y=EntityY(cam)+Rand(-100,100)
 						If y>-20 Then y=-Rand(20,70)
@@ -787,7 +787,7 @@ Function EWeatherFall:Void()
 			envWeatherchan=SFX(sfxRain)
 		EndIf
 		If wet>1. Then wet=1.
-		If envWeatherchan<>0 Then ChannelVolume envWeatherchan,setFxvolume#*(0.3+0.7*wet)
+		If envWeatherchan<>0 Then ChannelVolume envWeatherchan,settings\fxVolume#*(0.3+0.7*wet)
 	ElseIf envWeatherchan<>0 Then
 		If ChannelPlaying(envWeatherchan) Then StopChannel envWeatherchan
 		envWeatherchan=0
@@ -795,7 +795,7 @@ Function EWeatherFall:Void()
 	;Rain, hail and snow: one sprite per drop around the camera (weather_fall.bb), as many as the effects setting allows.
 	;The world goes on while a menu like the inventory is open (the server runs on its own), so the weather does too.
 	WeatherFallShow(weatherFall,1)
-	WeatherFallUpdate(weatherFall,f#,1,cam,weather\rain,weather\hail,weather\snow,(setEffects+1)/3.,weather\windX,weather\windZ,weather\wind,weather\fogR,weather\fogG,weather\fogB,skyLight\daylight)
+	WeatherFallUpdate(weatherFall,f#,1,cam,weather\rain,weather\hail,weather\snow,(settings\effects+1)/3.,weather\windX,weather\windZ,weather\wind,weather\fogR,weather\fogG,weather\fogB,skyLight\daylight)
 
 	;Thunder: a chance every second, some with a flash
 	If inT1000Go=1 And weather\thunder>0. Then
@@ -858,7 +858,7 @@ Function ETerrain:Void(size:Int32,texColor$)
 	ScaleTexture terTexColor,scalefac#,-scalefac#
 		
 	;Texture Stuff
-	Select setTerrain
+	Select settings\terrainDetail
 		Case 0
 			TerrainMeshColor(terrainMesh,120,120,120)
 			TextureBlend terTexColor,1

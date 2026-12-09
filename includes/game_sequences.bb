@@ -498,11 +498,11 @@ Function SeqCamrotation:Void()
 				inMxs#=-inMxs#
 			EndIf
 			;X-Axis
-			If inMxs<>0 Then RotateEntity cam,EntityPitch(cam),EntityYaw(cam)+(inMxs#*setMsens#),EntityRoll(cam)
+			If inMxs<>0 Then RotateEntity cam,EntityPitch(cam),EntityYaw(cam)+(inMxs#*settings\mouseSpeed#),EntityRoll(cam)
 			;Y-Axis
 			If inMys<>0 Then
 				;Invert?
-				inMys#=(inMys#*setMsens#)*setMinvert
+				inMys#=(inMys#*settings\mouseSpeed#)*settings\mouseInvert
 				;Rotate
 				If inMys>0 Then
 					If EntityPitch(cam)+inMys>85

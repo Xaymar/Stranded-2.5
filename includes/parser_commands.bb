@@ -3531,14 +3531,14 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 						id=Int(idstring$)
 					EndIf
 				EndIf
-				For i=1 To 10+(setEffects*10)
+				For i=1 To 10+(settings\effects*10)
 					PAdd(x#+Rnd(-size#,size#),y#+Rnd(-5.,5.),z#+Rnd(-size#,size#),P_SPAWN,Rnd(3,6),Rnd(0.5,2))
 					EntityColor tcP\h,r,g,b
 					tcP\fx#=speed#
 					If id>0 Then PParent(id,tcP)
 				Next
 			Else
-				For i=1 To 10+(setEffects*10)
+				For i=1 To 10+(settings\effects*10)
 					PAdd(x#+Rnd(-size#,size#),y#+Rnd(-5.,5.),z#+Rnd(-size#,size#),P_SPAWN,Rnd(3,6),Rnd(0.5,2))
 					tcP\fx#=speed#
 					If id>0 Then PParent(id,tcP)
@@ -5402,8 +5402,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				Case "yres" pReturn$=uiHeight
 				Case "depth" pReturn$=setScrbit
 				Case "debug" pReturn$=setDebug
-				Case "viewrange" pReturn$=setViewrange
-				Case "gore" pReturn$=setGore
+				Case "viewrange" pReturn$=settings\viewRange
+				Case "gore" pReturn$=settings\gore
 				Case "commandline" pReturn$=launch\commandLine$
 				Case "chat" pReturn$=inChat$
 				Case "lastchat" pReturn$=inLastchat$
