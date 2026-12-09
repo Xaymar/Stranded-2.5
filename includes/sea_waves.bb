@@ -51,6 +51,10 @@ Const SEA_WAVE_SHELTER_GRIDS:Int32 = 8			;Directions the lee is known for: every
 Const SEA_WAVE_SHELTER_REBUILD_MS:Int32 = 500		;While the terrain changes (editor), the lee is made again at most this often
 
 Const SEA_WAVE_MIN_AMPLITUDE# = 0.02		;Waves lower than this are left out
+Const SEA_WAVE_FOLLOW_MS# = 20000.			;The waves grow and die down towards the height the wind gives them by a time constant of this
+										;many ms of game time (the sea doesn't snap over when the wind changes or turns)
+Const SEA_WAVE_FOLLOW_GAP_MS:Int32 = 2000		;More game time than this since the last time (or going back) jumps right there
+Const SEA_WAVE_FOLLOW_DONE# = 0.005		;Closer than this (units) to the height the wind gives them, the waves are there
 Const SEA_WAVE_MIN_SHARE# = 0.05			;Directions with less than this share of the strongest one of their layer are left out
 Const SEA_WAVE_TICK_MS# = 16.666667			;Game time of one tick (sim_clock.bb)
 Const SEA_WAVE_LAST_TICK_MS:Int32 = 17			;Game time back to the tick before (16 or 17 ms; close enough for riding)
@@ -70,7 +74,11 @@ Type SeaWaves
 	Field shelterGrid:Int32[63]					;Lee grid of the direction closest to the wave's
 
 	;Set by the wind (SeaWavesSetWind)
-	Field amplitude#[63]					;Height of each wave (units)
+	Field amplitude#[63]					;Height of each wave now (units), following target
+	Field target#[63]						;Height the wind gives each wave (units)
+	Field followWind#						;Strength of the wind the sharpness follows, the same way
+	Field followMs:Int32, followed:Int32			;Game time the heights followed the wind last; False to jump there at once
+	Field settled:Int32							;The heights are where the wind wants them
 	Field sharp#[63]						;Push back and forth of each wave (units): Q * A
 	Field lean#[63]							;Push of the crest forward and the trough back (units): L * A
 	Field weight#[63]						;Share of its layer each wave gets for the wind
@@ -207,15 +215,19 @@ Function SeaWavesBuild:Void(s.SeaWaves)
 	If wind#<0. Then wind#=0.
 	s\wind#=-1.
 	If s\windX#=0. And s\windZ#=0. Then s\windZ#=1.
-	SeaWavesSetWind(s,wind#,s\windX#,s\windZ#)
+	s\followed=False
+	SeaWavesSetWind(s,wind#,s\windX#,s\windZ#,s\followMs)
 	s\timeMs=-1
 	SeaWavesAt(s,0,0.)
 End Function
 
 
 ;### Heights of the waves for the wind: strength 0 to 1, direction the wind blows to as a unit vector
-Function SeaWavesSetWind:Void(s.SeaWaves,wind#,windX#,windZ#)
-	If wind#=s\wind# And windX#=s\windX# And windZ#=s\windZ# Then Return
+Function SeaWavesSetWind:Void(s.SeaWaves,wind#,windX#,windZ#,timeMs:Int32)
+	If wind#=s\wind# And windX#=s\windX# And windZ#=s\windZ# Then
+		SeaWavesFollow(s,timeMs)
+		Return
+	EndIf
 	s\wind#=wind#
 	s\windX#=windX#
 	s\windZ#=windZ#
@@ -229,7 +241,7 @@ Function SeaWavesSetWind:Void(s.SeaWaves,wind#,windX#,windZ#)
 	;whether the wind blows along one direction or between two.
 	Local l.SeaWaveLayer, i:Int32, k:Int32, c#, best:Int32, fromWave:Int32=0, toWave:Int32, spread#, sum#, height#
 	For i=0 To SEA_WAVE_MAX-1
-		s\amplitude#[i]=0.
+		s\target#[i]=0.
 	Next
 	For l=Each SeaWaveLayer
 		If l\index>=0 Then
@@ -271,12 +283,47 @@ Function SeaWavesSetWind:Void(s.SeaWaves,wind#,windX#,windZ#)
 			height#=l\calm#+((l\storm#-l\calm#)*wind#)
 			If sum#>0. Then
 				For i=fromWave To toWave
-					s\amplitude#[i]=height#*s\weight#[i]/sum#
+					s\target#[i]=height#*s\weight#[i]/sum#
 				Next
 			EndIf
 			fromWave=toWave+1
 		EndIf
 	Next
+	s\settled=False
+	SeaWavesFollow(s,timeMs)
+End Function
+
+
+;### The heights of the waves go towards the ones the wind gives them (SEA_WAVE_FOLLOW_MS), by the game time since the
+;last time; then the pushes and the waves that count are worked out for them
+Function SeaWavesFollow:Void(s.SeaWaves,timeMs:Int32)
+	If s\settled And s\followed Then
+		s\followMs=timeMs
+		Return
+	EndIf
+	If s\followed And timeMs=s\followMs Then Return
+	Local i:Int32, c#, part#=1.
+	;A jump of the game time (a map or save loaded) jumps the waves too
+	If s\followed And timeMs>s\followMs And (timeMs-s\followMs)<=SEA_WAVE_FOLLOW_GAP_MS Then
+		part#=1.-Exp(-Float(timeMs-s\followMs)/SEA_WAVE_FOLLOW_MS#)
+	EndIf
+	s\followMs=timeMs
+	s\followed=True
+	Local wind#=s\wind#
+	If wind#<0. Then wind#=0.
+	If wind#>1. Then wind#=1.
+	s\followWind#=s\followWind#+((wind#-s\followWind#)*part#)
+	s\settled=(Abs(wind#-s\followWind#)<0.001)
+	For i=0 To s\waveCount-1
+		s\amplitude#[i]=s\amplitude#[i]+((s\target#[i]-s\amplitude#[i])*part#)
+		If Abs(s\target#[i]-s\amplitude#[i])<SEA_WAVE_FOLLOW_DONE# Then
+			s\amplitude#[i]=s\target#[i]
+		Else
+			s\settled=False
+		EndIf
+	Next
+	If s\settled Then s\followWind#=wind#
+	wind#=s\followWind#
 
 	;The pushes of waves running the same way add up; of waves crossing each other only the part along a direction does
 	;(cos^2). The sharpness counts along the direction where they add up most, so a storm with all waves running with the

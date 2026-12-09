@@ -1303,7 +1303,7 @@ End Function
 Function SeaWavesSync:Void()
 	If seaWaves=Null Then seaWaves=SeaWavesCreate()
 	If weather=Null Then Return
-	SeaWavesSetWind(seaWaves,weather\wind,weather\windX,weather\windZ)
+	SeaWavesSetWind(seaWaves,weather\wind,weather\windX,weather\windZ,gt)
 	SeaWavesShelterSync(seaWaves,terrain)
 End Function
 
