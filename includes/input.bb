@@ -65,7 +65,7 @@ Function Getinput:Void(gametimer:Int32=1)
 	If inMhit(1) Then inMark=0
 	
 	;Keys
-	If mSection=SECTION_GAME_SP Or mSection=SECTION_GAME_MP
+	If mSection=SECTION_GAME_SP
 		For i=0 To 20
 			;Normal Key
 			If inKeys(i)<255 Then

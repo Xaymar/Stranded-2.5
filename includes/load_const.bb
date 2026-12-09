@@ -33,7 +33,6 @@ Const PEAKBLUR#=0.97						;Peak Motion Blur
 
 Const SECTION_MENU:Int32=0						;Menu
 Const SECTION_GAME_SP:Int32=1					;Game SP
-Const SECTION_GAME_MP:Int32=2					;Game MP
 Const SECTION_EDITOR:Int32=3						;Editor
 
 
@@ -48,9 +47,6 @@ Const MENU_SET_INSCRIPT:Int32=54					;Settings Input for Scriptkeys
 Const MENU_SP:Int32=60							;Singleplayer
 Const MENU_SP_LOAD:Int32=61						;Singleplayer Load
 Const MENU_RANDOM:Int32=70						;Random
-Const MENU_MP:Int32=80							;Multiplayer (Online Games)
-Const MENU_MP_LAN:Int32=81						;Multiplayer (LAN Games)
-Const MENU_MP_CREATE:Int32=82					;Multiplayer Create Game
 Const MENU_CREDITS:Int32=90						;Credits
 Const MENU_QUIT:Int32=100						;Quit?
 

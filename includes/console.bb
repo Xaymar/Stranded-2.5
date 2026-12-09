@@ -191,7 +191,7 @@ End Function
 
 ;### Console Debug
 Function ConDebugMap:Void()
-	If mSection=SECTION_GAME_SP Or mSection=SECTION_GAME_MP Then
+	If mSection=SECTION_GAME_SP Then
 		setDebugMenu=1
 		mMenu=MENU_IF_DEBUG
 		ConClose()

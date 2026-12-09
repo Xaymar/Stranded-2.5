@@ -13,7 +13,7 @@ Function Interface:Void()
 	Local c:Int32, btc:Int32, tradec:Int32, tRd.TTrade, tRd2.TTrade, exc:Int32, over:Int32, buildings:Int32
 	Local buildingsvisible:Int32, groups:Int32, totalbuildings:Int32, grp.TGroup, tBui.TBui, locked:Int32, starty:Int32
 	Local tBuireq.TBui, gentyp:Int32, tCom.TCom, tGen.TCom, txt:String, tReq.TCom, tFind.TFind, restrictedex:Int32
-	Local exreturn:Int32, keyin:String, click:Int32, cheatscript:String, tCscr.TCscr, tUDPCon.TUDPCon
+	Local exreturn:Int32, keyin:String, click:Int32, cheatscript:String, tCscr.TCscr
 	
 	;Player Alive?
 	Local alive:Int32=0,dropTyp:Int32,tradeArgs:Int32
@@ -2433,22 +2433,6 @@ Function Interface:Void()
 					If inKeyhit(KEY_CHAT) Then
 						inChat$=Ntrim$(inChat$)
 						inLastchat$=inChat$
-						If udp<>0 Then
-							If Len(inChat$)>0 Then
-								;Send
-								If mSection=SECTION_GAME_MP Then
-									For tUDPCon.TUDPCon=Each TUDPCon
-										UDPSend(tUDPCon\ip,tUDPCon\port,100,1)
-										UDPWByte(1)
-										UDPWByte(localPlayer\unitID)
-										UDPWTxt(inChat$)
-									Next
-								EndIf
-								;Local Say
-								ConUnit(localPlayer\unitID)
-								IfMsg(tcUnit\playerName$+": "+inChat$,0,CHATSHOW)
-							EndIf
-						EndIf		
 						FlushKeys()
 						mMenu=0
 						inKeyhit(KEY_CHAT)=0

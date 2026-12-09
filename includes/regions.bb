@@ -549,13 +549,6 @@ Function RegionsUpdate:Void()
 				centers=centers+1
 			EndIf
 		Next
-	ElseIf mSection=SECTION_GAME_MP Then
-		For u=Each TUnit
-			If u\id<100 Then
-				RegionsMark(EntityX(u\h,True),EntityZ(u\h,True),REGION_SIM_RANGE,1,0,0,0)
-				centers=centers+1
-			EndIf
-		Next
 	EndIf
 	;No player (the menu's background map): the world around the camera lives
 	If centers=0 Then RegionsMark(camX#,camZ#,REGION_SIM_RANGE,1,0,0,0)

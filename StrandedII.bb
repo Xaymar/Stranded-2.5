@@ -184,12 +184,6 @@ Include "includes\unitpath.bb"				;Unit Paths
 
 Include "includes\tcpcommands.bb"			;TCP Commands
 
-Include "includes\udp.bb"					;UDP Library
-
-Include "includes\mp_usgn.bb"				;Multiplayer USGN Stuff
-Include "includes\mp_game.bb"				;Multiplayer Game Loop
-Include "includes\mp_game_functions.bb"		;Multiplayer Game Functions
-
 Include "includes\server_process.bb"		;Starts and ends the server process of a session
 Include "includes\server_mirror.bb"			;The Game follows the World of its Server
 Include "includes\player_requests.bb"		;Player Requests from the Menus: the Game does them and sends them to the Server
@@ -275,10 +269,6 @@ While Not mPerformquit
 			
 			Game()
 	
-		Case SECTION_GAME_MP
-		
-			GameMP()
-		
 		Case SECTION_EDITOR
 			
 			If ScriptDialogActive() Then

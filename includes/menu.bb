@@ -67,25 +67,11 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 				setMusicvolume#=Float(inSlider(0))/100.
 				setFxvolume#=Float(inSlider(1))/100.
 				setName$=inInput(0)
-				setServerPort=inInput(1)
 				
 				If ambChan<>0 Then
 					ChannelVolume ambChan,setFxvolume#
 				EndIf
 			
-			;Multiplayer
-			Case MENU_MP
-				;Shutdown Multiplayer Stuff
-				UDPClear()
-			
-			;Multiplayer Create Game
-			Case MENU_MP_CREATE
-				setSvName$=inInput(0)
-				setSvPort=inInput(1)
-				setSvPw$=inInput(2)
-				setSvPlayerlimit=inInput(3)
-				setSvMap$=inWinMap$
-				
 			;Credits
 			Case MENU_CREDITS
 				For tTbt.TTbt=Each TTbt
@@ -135,7 +121,6 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 			inSlider(0)=setMusicvolume#*100.
 			inSlider(1)=setFxvolume#*100.
 			inInput(0)=setName$
-			inInput(1)=setServerPort
 		
 		;Singleplayer
 		Case MENU_SP
@@ -157,22 +142,6 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 			inOpt(5)=1
 			inScrScr=0
 		
-		;Multiplayer
-		Case MENU_MP
-			UsgnSetup()
-			
-		;Multiplayer Create Game
-		Case MENU_MP_CREATE
-			If setSvName$="" Then setSvName$=Ss$(sm$(39),setName$)
-			inInput(0)=setSvName$
-			If setSvPort=0 Then setSvPort=setServerPort
-			inInput(1)=setServerPort
-			inInput(2)=setSvPw$
-			If setSvPlayerlimit=0 Then setSvPlayerlimit=4
-			inInput(3)=setSvPlayerlimit
-			LoadMaps(1,1)
-			If setSvMap$<>"" Then inWinMap$=setSvMap$
-			
 		;Credits
 		Case MENU_CREDITS
 			inInput(0)=uiHeight
@@ -192,7 +161,7 @@ End Function
 
 ;### Menu
 Function Menu:Void()
-	Local y:Int32, pick:Int32, i:Int32, j:Int32, tSg.TSg, c:Int32, loadtemp:String, tServer.TServer, over:Int32
+	Local y:Int32, pick:Int32, i:Int32, j:Int32, tSg.TSg, c:Int32, loadtemp:String, over:Int32
 	Local col:Int32, ping:Int32, tTbt.TTbt
 	
 	;Unpaused?
@@ -278,12 +247,6 @@ Function Menu:Void()
 					LoadSavegames()
 					inScrScr=0
 				EndIf
-				y=y+50
-			EndIf
-			
-			;Multiplayer
-			If gameMMultiplayer=1 Then
-				If GUIButton(5,5+y,sm$(43)) Then MenuSet(MENU_MP)
 				y=y+50
 			EndIf
 			
@@ -530,9 +493,6 @@ Function Menu:Void()
 						
 						BmpfTxt(236,279,sm$(114)+":")
 						GUIInput(436,279,256,0)
-						
-						BmpfTxt(236,309,sm$(115)+":")
-						GUIInput(436,309,128,1)
 						
 						
 					EndIf
@@ -819,190 +779,6 @@ Function Menu:Void()
 			
 			If GUIButton(5,(uiHeight)-50,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
 		
-		;Multiplayer
-		Case MENU_MP
-			
-			;Buttons
-			If GUIButton(5,5,sm$(125)) Then MenuSet(MENU_MP)
-			If GUIButton(5,5+50,sm$(126),0) Then MenuSet(MENU_MP_LAN)
-			If GUIButton(5,5+100,sm$(127)) Then MenuSet(MENU_MP_CREATE)
-			
-			If GUIButton(5,(uiHeight)-50,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
-			
-			;Window
-			UIWindowBegin()
-			UIDrawImage gfxWin,215,0
-			UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-			BmpfTxt(236+37,10,sm$(125))
-			UIDrawImage gfxWinbar,215,42
-			
-			;Scrolltext
-			BmpfTxtScroll(236,60,inUsgnMsg$,0,740,inUsgnMsgscr#)
-			inUsgnMsgscr#=inUsgnMsgscr#-1.*f#
-			If inT500Go Then
-				If inUsgnMsgscr#<-BmpfLen(inUsgnMsg$) Then
-					inUsgnMsgscr#=500
-				EndIf
-			EndIf
-			
-			;Descriptions
-			BmpfTxt(260,80,sm$(128),BMPF_DARK)
-			BmpfTxt(450,80,sm$(33),BMPF_DARK)
-			BmpfTxt(620,80,sm$(129),BMPF_DARK)
-			BmpfTxt(690,80,sm$(130),BMPF_DARK)
-			
-			;Black Rect
-			UIColor 0,0,0
-			UIRect 236,100,500,473,1
-			
-			;List Servers
-			i=0:j=0
-			For tServer.TServer=Each TServer
-				If tServer\name<>"" Then
-					j=j+1
-					If j>inScrScr Then
-						
-						;Over / Click
-						over=0
-						If inMx>=236 Then
-							If inMy>=105+(i*20) Then
-								If inMx<=736 Then
-									If inMy<105+(i*20)+20 Then
-										over=1
-										GUITt(inMx,inMy,tServer\name$+" ("+DottedIP(tServer\ip)+":"+tServer\port+") "+sm$(132))
-										;Click
-										If inMhit(1) Then
-											UsgnJoinserver(tServer\ip,tServer\port)
-										EndIf
-									EndIf
-								EndIf
-							EndIf
-						EndIf
-						
-						;Password
-						If tServer\password=1 Then
-							If over Then
-								UIDrawImage gfxIcons,233,99+(i*20),ICON_PW
-							Else
-								UIDrawImage gfxIconsPassive,233,99+(i*20),ICON_PW
-							EndIf
-						EndIf
-						
-						;Name
-						BmpfTxtMl(260,105+(i*20),tServer\name$,over,450-5)
-						
-						;Map
-						BmpfTxtMl(450,105+(i*20),tServer\map$,over,620-5)
-						
-						;Players
-						col=BMPF_YELLOW
-						If tServer\players=tServer\maxPlayers Then col=BMPF_RED
-						BmpfTxt(620,105+(i*20),tServer\players+"/"+tServer\maxPlayers,col)
-						
-						
-						;Ping
-						If tServer\ping<>0 Then
-							ping=tServer\ping
-							col=BMPF_GREEN
-							If ping>100 Then col=BMPF_YELLOW
-							If ping>200 Then col=BMPF_RED
-							BmpfTxt(690,105+(i*20),ping,col)
-						EndIf
-							
-						
-						i=i+1
-						If i>22 Then Exit
-					EndIf
-				EndIf
-			Next
-			
-			;Scroll
-			If GUIIbutton(742,100,ICON_UP,sm$(29),inScrScr>0) Then
-				inScrScr=inScrScr-1
-			EndIf
-			If GUIIbutton(742,542,ICON_DOWN,sm$(30),i>22) Then
-				inScrScr=inScrScr+1
-			EndIf
-			
-			UIWindowEnd()
-			
-			;Update Net Stuff
-			If udp<>0 Then
-				UsgnUpdate()
-			EndIf
-			
-		;Multiplayer Create Game
-		Case MENU_MP_CREATE
-		
-			;Buttons
-			If GUIButton(5,5,sm$(125)) Then MenuSet(MENU_MP)
-			If GUIButton(5,5+50,sm$(126),0) Then MenuSet(MENU_MP_LAN)
-			If GUIButton(5,5+100,sm$(127)) Then MenuSet(MENU_MP_CREATE)
-			
-			If GUIButton(5,(uiHeight)-50,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
-			
-			;Window
-			UIWindowBegin()
-			UIDrawImage gfxWin,215,0
-			UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-			BmpfTxt(236+37,10,sm$(127))
-			UIDrawImage gfxWinbar,215,42
-			
-			;Server Name
-			BmpfTxt(236,63,sm$(133)+":")
-			GUIInput(436,63,256,0)
-			
-			;Server Port		
-			BmpfTxt(236,93,sm$(115)+":")
-			GUIInput(436,93,64,1)
-			
-			;Server Map
-			BmpfTxt(236,133,sm$(33)+":")
-			
-			If inWinMap$="" Then
-				BmpfTxt(436,133,sm$(134),BMPF_RED)
-				UIColor 0,0,0
-				UIRect 436,163,96,72,1
-			Else
-				BmpfTxt(436,133,inWinMap$)
-				If mapImage<>0 Then UIDrawBlock mapImage,436,163
-			EndIf
-			
-			;Browse
-			If GUIIbutton(742,133,ICON_DIR,sm$(135)) Then
-				If Not GUIWinMap(1,inWinMap$) Then
-					If inWinMap$<>"" Then LoadMapHeader("maps\"+inWinMap$+".s2")
-				EndIf
-			EndIf
-			
-			;Server Password
-			BmpfTxt(236,243,sm$(136)+":")
-			GUIInput(436,243,128,2)
-			
-			;Player Limit
-			BmpfTxt(236,273,sm$(137)+":")
-			GUIInput(436,273,64,3)
-			
-			;Start
-			If GUIIbutton(742,542,ICON_OK,sm$(127)) Then
-				;Cache Values
-				setSvName$=Trim(inInput$(0))
-				If Len(setSvName$)>20 Then setSvName$=Trim(Left(setSvName$,20))
-				If setSvName$="" Then setSvName$="Server"
-				setSvPort=Abs(Int(inInput$(1)))
-				setSvIP=0
-				setSvMap$=inWinMap$
-				setSvPw$=inInput$(2)
-				setSvPlayerlimit=Int(inInput$(3))
-				If setSvPlayerlimit<1 Then setSvPlayerlimit=1
-				If setSvPlayerlimit>4 Then setSvPlayerlimit=4
-				;Setup
-				MenuSet(MENU_MAIN)
-				UsgnHostserver(setSvPort)
-			EndIf
-			UIWindowEnd()
-		
-						
 		;Credits
 		Case MENU_CREDITS	
 			

@@ -115,7 +115,6 @@ Global setMbAlphaOverride#				;Motionblur Override
 Global setMusicvolume#						;Music Volume
 Global setFxvolume#						;Sound FX Volume
 Global setName$							;Playername
-Global setServerPort:Int32						;Serverport
 
 Global setCmd$								;Commandline
 Global setRootDir$							;Stranded II Dir
@@ -130,14 +129,6 @@ Global setXinvert:Int32							;X Mouse Invert (Dizzy)
 Global setGore:Int32								;Gore (Blood FX) on/off
 
 Global setFlarefx:Int32							;Sun Lenslfares? (Script Controlled!)
-
-;Server Settings
-Global setSvName$
-Global setSvPort:Int32
-Global setSvIP:Int32
-Global setSvMap$
-Global setSvPw$
-Global setSvPlayerlimit:Int32
 
 
 ;############################################ SCENE
@@ -763,22 +754,6 @@ Global ambChan:Int32								;Ambient Chan
 Global ambMode:Int32								;Ambient Mode (1 Land, -1 Water)
 
 
-;############################################ MULTIPLAYER (mp_)
-
-Global mpJoinserver:Int32						;MP Joinserver Mode
-
-Global mpSendpostimer:Int32						;MP Send Position Timer
-Global mpSendposrate:Int32=50					;MP Send Position Rate (ms)
-Global mpSendpingtimer:Int32						;MP Send Ping Timer
-Global mpLastping:Int32							;MP Last Ping (by Server)
-
-;Player Data Cache (Used in Join Process)
-Global mpName$								;MP Player Name
-Global mpID:Int32								;MP Player ID
-Global mpIP:Int32								;MP Player IP
-
-
-
 ;############################################ OBJECT (1)
 
 Global objectSerial:Int32						;Object serial number
@@ -1242,35 +1217,6 @@ Type TSgr
 	Field group$
 End Type
 
-
-;############################################ SERVER
-
-;Server
-Type TServer
-	Field ip:Int32								;Server IP
-	Field port:Int32								;Server Port
-	
-	Field name$								;Server Name
-	Field map$								;Server Map
-	Field players:Int32							;Server Players
-	Field maxPlayers:Int32						;Server Maxplayers
-	Field password:Int32							;Server Password
-	
-	Field ping:Int32								;Server Ping
-	Field pingstamp:Int32							;Server Pingstamp
-	
-	Field timer:Int32								;Server Timer
-End Type
-
-;############################################ MUTLIPLAYER POSITION
-
-;Position
-Type TPos
-	Field id:Int32								;Player ID
-	Field time:Int32								;Time of arrival
-	Field x#,y#,z#							;Position
-	Field yaw#								;Yaw
-End Type
 
 ;############################################ ATTACHMENT
 

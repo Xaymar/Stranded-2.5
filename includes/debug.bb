@@ -7,7 +7,7 @@
 
 ;### Normal Debug Output
 Function Debug:Void()
-	Local debugtime:Int32, y:Int32, tUDPCon.TUDPCon, i:Int32, tSeq.TSeq
+	Local debugtime:Int32, y:Int32, i:Int32, tSeq.TSeq
 	If setDebug Then
 		debugtime=MilliSecs()
 		
@@ -29,13 +29,6 @@ Function Debug:Void()
 		;bmpf_txt_r(set_scrx-3,30, (ms-TCunit\phy_ft)+" Last Col.",5)
 		;EndIf
 				
-		;UDP
-		y=450
-		For tUDPCon.TUDPCon=Each TUDPCon
-			BmpfTxtR(uiWidth-3,y,DottedIP(tUDPCon\ip)+":"+tUDPCon\port)
-			y=y+15
-		Next
-		
 		;Y for Outputs
 		y=25
 		
