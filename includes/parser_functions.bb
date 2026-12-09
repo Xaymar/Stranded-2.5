@@ -144,7 +144,7 @@ Function ParseGlobalevent:Void(event$,info$="")
 	Next
 	;Object Definitions
 	For i=1 To cObjectCount
-		If Instr(dObjectScriptk$(i),Char(166)+event$) Then
+		If Instr(objectDefs\def[i]\scriptKey,Char(166)+event$) Then
 			For tObject.TObject=Each TObject
 				If tObject\typ=i Then
 					;Add Parse Task
@@ -153,7 +153,7 @@ Function ParseGlobalevent:Void(event$,info$="")
 					tPt\id=tObject\id
 					tPt\event$=event$
 					tPt\info$=info$
-					tPt\script$=dObjectScript$(i)
+					tPt\script$=objectDefs\def[i]\script
 				EndIf
 			Next
 		EndIf
@@ -319,8 +319,8 @@ Function ParseEmuevent:Void(class:Int32,id:Int32,event$,info$="")
 	Select class
 		Case CLASS_OBJECT
 			If ConObject(id) Then
-				If Instr(dObjectScriptk$(tcObject\typ),Char(166)+event$) Then
-					ParseTask(class,id,event$,info$,dObjectScript(tcObject\typ))
+				If Instr(objectDefs\def[tcObject\typ]\scriptKey,Char(166)+event$) Then
+					ParseTask(class,id,event$,info$,objectDefs\def[tcObject\typ]\script)
 				EndIf
 			EndIf
 		Case CLASS_UNIT
@@ -1306,7 +1306,7 @@ Function ParseError:Int32(id$,param$="")
 			pErd$(5)=pErd$(5)+"Global Map Script"
 		Case CLASS_OBJECT
 			If ConObject(pEnvID) Then
-				pErd$(5)=pErd$(5)+"Object "+pEnvID+" ("+dObjectName$(tcObject\typ)+" type "+tcObject\typ+")"
+				pErd$(5)=pErd$(5)+"Object "+pEnvID+" ("+objectDefs\def[tcObject\typ]\name+" type "+tcObject\typ+")"
 			Else
 				pErd$(5)=pErd$(5)+"Object "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf

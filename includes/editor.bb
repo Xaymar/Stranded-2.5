@@ -371,7 +371,7 @@ Function Editor:Void()
 		;### Object Menu
 		Case 1
 			
-			If objectCountE=0 Then RuntimeError("No editor objects defined!")
+			If objectDefs\editorCount=0 Then RuntimeError("No editor objects defined!")
 			
 			;Group Selection
 			If GUIGroupsel(5,190,CLASS_OBJECT) Then
@@ -386,7 +386,7 @@ Function Editor:Void()
 					If j>inObjectScr Then
 						If inEditorSidebar=1 Then
 							UIDrawBlock gfxIfItemback,5+x,223+y
-							If GUIIconbox(5+x,223+y,dObjectIconh(i),dObjectName$(i)+" ("+i+")",i=inObjectSel) Then
+							If GUIIconbox(5+x,223+y,objectDefs\def[i]\iconImage,objectDefs\def[i]\name+" ("+i+")",i=inObjectSel) Then
 								;p_pixelizeeat(5+x,223+y,Dobject_iconh(i))
 								inObjectSel=i
 								EditorSetdummy(CLASS_OBJECT,i)
@@ -895,7 +895,7 @@ Function Editor:Void()
 						;Special Positioning / Hide in FRAP Mode
 						;Objects
 						If inOpt(0)=1 Then
-							Select dObjectAlign(inObjectSel)
+							Select objectDefs\def[inObjectSel]\align
 								Case 0 ;-
 								Case 1 If EntityY(inEditorDummy)<1 Then PositionEntity inEditorDummy,inPx#,1,inPz#
 								Case 2 RotateEntity inEditorDummy,Groundpitch#(inEditorDummy,60),inEdrot,0

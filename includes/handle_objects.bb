@@ -11,7 +11,7 @@ Function SetObject:Int32(id:Int32=-1,typ:Int32,x#,z#,yaw#=0)
 	tcObject.TObject=Null
 
 	;Invalid typ? Cancel
-	If Len(dObjectName$(typ))=0 Then Return -1
+	If Len(objectDefs\def[typ]\name)=0 Then Return -1
 	
 	;Add at End
 	If id=-1 Then
@@ -20,7 +20,7 @@ Function SetObject:Int32(id:Int32=-1,typ:Int32,x#,z#,yaw#=0)
 	EndIf
 	
 	;Check Model
-	If dObjectModelh(typ)=0 Then
+	If objectDefs\def[typ]\modelEntity=0 Then
 		LoadObjectModel(typ)
 	EndIf
 	
@@ -28,26 +28,26 @@ Function SetObject:Int32(id:Int32=-1,typ:Int32,x#,z#,yaw#=0)
 	tObject.TObject=New TObject
 	tObject\id=id
 	tObject\typ=typ
-	Local h:Int32=CopyEntity(dObjectModelh(typ),sceneRoot)
+	Local h:Int32=CopyEntity(objectDefs\def[typ]\modelEntity,sceneRoot)
 	tObject\h=h
 	
 	;Adjust
-	ScaleEntity h,dObjectSize#(typ,0),dObjectSize#(typ,1),dObjectSize#(typ,2)
-	EntityColor h,dObjectColor(typ,0),dObjectColor(typ,1),dObjectColor(typ,2)
-	If dObjectFX(typ)<>0 Then EntityFX h,dObjectFX(typ)
-	EntityAlpha h,dObjectAlpha#(typ)
+	ScaleEntity h,objectDefs\def[typ]\size[0],objectDefs\def[typ]\size[1],objectDefs\def[typ]\size[2]
+	EntityColor h,objectDefs\def[typ]\color[0],objectDefs\def[typ]\color[1],objectDefs\def[typ]\color[2]
+	If objectDefs\def[typ]\fx<>0 Then EntityFX h,objectDefs\def[typ]\fx
+	EntityAlpha h,objectDefs\def[typ]\alpha
 	EntityDepthFade h,DEPTH_FADE_MODEL	;Soft edges for see-through objects (transparency.bb)
-	tObject\alpha#=dObjectAlpha#(typ)
-	If dObjectShininess#(typ)>0.0 EntityShininess h,dObjectShininess#(typ)
+	tObject\alpha#=objectDefs\def[typ]\alpha
+	If objectDefs\def[typ]\shininess>0.0 EntityShininess h,objectDefs\def[typ]\shininess
 	tObject\windsway#=Rand(0,360)
 	
 	;Detail Texture
 	If settings\terrainDetail>1 Then
-		If dObjectDetailtex$(typ)<>0 Then
-			If dObjectDetailtex$(typ)="1" Then
+		If objectDefs\def[typ]\detailTexture<>0 Then
+			If objectDefs\def[typ]\detailTexture="1" Then
 				EntityTexture tObject\h,gfxStruc,0,2
 			Else
-				Local detailtex:Int32=LoadRes(dObjectDetailtex$(typ),RES_TEXTURE,256+512)
+				Local detailtex:Int32=LoadRes(objectDefs\def[typ]\detailTexture,RES_TEXTURE,256+512)
 				If detailtex<>0 Then
 					TextureBlend detailtex,5
 					EntityTexture tObject\h,detailtex,0,2
@@ -57,15 +57,15 @@ Function SetObject:Int32(id:Int32=-1,typ:Int32,x#,z#,yaw#=0)
 	EndIf
 	
 	;Values
-	tObject\health#=dObjectHealth#(typ)
-	tObject\healthMax#=dObjectHealth#(typ)
+	tObject\health#=objectDefs\def[typ]\health
+	tObject\healthMax#=objectDefs\def[typ]\health
 	
 	;Rotate
 	RotateEntity h,0,yaw#,0
 	
 	;Position
 	PositionEntity h,x#,ETery(x#,z#),z#
-	Select dObjectAlign(typ)
+	Select objectDefs\def[typ]\align
 		Case 0 ;-
 		Case 1 If EntityY(h)<1 Then PositionEntity h,x#,1,z#
 		Case 2 RotateEntity h,Groundpitch#(h,60),yaw#,0
@@ -75,7 +75,7 @@ Function SetObject:Int32(id:Int32=-1,typ:Int32,x#,z#,yaw#=0)
 	If mSection=SECTION_EDITOR Then
 		EntityPickMode h,2,1
 	Else
-		If dObjectCol(typ)>0 Then
+		If objectDefs\def[typ]\collision>0 Then
 			EntityPickMode h,2,1
 		EndIf
 	EndIf
@@ -83,10 +83,10 @@ Function SetObject:Int32(id:Int32=-1,typ:Int32,x#,z#,yaw#=0)
 	;Collision and Collision Handle
 	If mSection<>SECTION_EDITOR Then
 		;1 / 4
-		If dObjectCol(typ)=1 Or dObjectCol(typ)=4 Then
-			If dObjectSwayspeed#(typ)<>0. Then
-				tObject\ch=CopyEntity(dObjectModelh(typ),sceneRoot)
-				ScaleEntity tObject\ch,dObjectSize#(typ,0),dObjectSize#(typ,1),dObjectSize#(typ,2)
+		If objectDefs\def[typ]\collision=1 Or objectDefs\def[typ]\collision=4 Then
+			If objectDefs\def[typ]\swaySpeed<>0. Then
+				tObject\ch=CopyEntity(objectDefs\def[typ]\modelEntity,sceneRoot)
+				ScaleEntity tObject\ch,objectDefs\def[typ]\size[0],objectDefs\def[typ]\size[1],objectDefs\def[typ]\size[2]
 				EntityAlpha tObject\ch,0.0
 				EntityType tObject\ch,WORLD_COL
 				PositionEntity tObject\ch,EntityX(h),EntityY(h),EntityZ(h)
@@ -95,9 +95,9 @@ Function SetObject:Int32(id:Int32=-1,typ:Int32,x#,z#,yaw#=0)
 				EntityType h,WORLD_COL
 			EndIf
 		;3
-		ElseIf dObjectCol(typ)=3 Then
-			tObject\ch=CopyEntity(dObjectModelh(typ),sceneRoot)
-			ScaleEntity tObject\ch,dObjectSize#(typ,0),dObjectSize#(typ,1),dObjectSize#(typ,2)
+		ElseIf objectDefs\def[typ]\collision=3 Then
+			tObject\ch=CopyEntity(objectDefs\def[typ]\modelEntity,sceneRoot)
+			ScaleEntity tObject\ch,objectDefs\def[typ]\size[0],objectDefs\def[typ]\size[1],objectDefs\def[typ]\size[2]
 			EntityAlpha tObject\ch,0.0
 			EntityType tObject\ch,WORLD_COL
 			PositionEntity tObject\ch,EntityX(h),EntityY(h),EntityZ(h)
@@ -114,8 +114,8 @@ Function SetObject:Int32(id:Int32=-1,typ:Int32,x#,z#,yaw#=0)
 	;Event: on:create
 	If tmpLoading=0 Then
 		SetParsecache(CLASS_OBJECT,tObject\id,"create")
-		If Instr(dObjectScriptk$(tObject\typ),Char(166)+"create") Then
-			ParseTask(CLASS_OBJECT,tObject\id,"create","",dObjectScript(tObject\typ))
+		If Instr(objectDefs\def[tObject\typ]\scriptKey,Char(166)+"create") Then
+			ParseTask(CLASS_OBJECT,tObject\id,"create","",objectDefs\def[tObject\typ]\script)
 		EndIf
 	EndIf
 	
@@ -171,7 +171,7 @@ Function DrawObject:Void()
 	If EntityInView(tObject\h,cam) Then
 		;Name
 		CameraProject(cam,EntityX(tObject\h),EntityY(tObject\h),EntityZ(tObject\h))
-		BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tObject\id+" "+dObjectName$(tObject\typ),BMPF_TINY)
+		BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tObject\id+" "+objectDefs\def[tObject\typ]\name,BMPF_TINY)
 		;Free Rotation and Position
 		If KeyHit(57) Then
 			found=0
@@ -198,7 +198,7 @@ Function DrawObject:Void()
 			EndIf
 		EndIf
 		;Info
-		inEdoverinfo$=Ss$(se$(197),dObjectName$(tObject\typ))
+		inEdoverinfo$=Ss$(se$(197),objectDefs\def[tObject\typ]\name)
 		If KeyHit(211) Then FreeObject(tObject\id)
 	EndIf
 End Function
@@ -212,8 +212,8 @@ Function UseObject:Int32(id:Int32)
 		
 			;Event: on:use
 			SetParsecache(CLASS_OBJECT,tObject\id,"use")
-			If Instr(dObjectScriptk$(tObject\typ),Char(166)+"use") Then
-				ParseTask(CLASS_OBJECT,tObject\id,"use","",dObjectScript(tObject\typ))
+			If Instr(objectDefs\def[tObject\typ]\scriptKey,Char(166)+"use") Then
+				ParseTask(CLASS_OBJECT,tObject\id,"use","",objectDefs\def[tObject\typ]\script)
 			EndIf
 			
 			;Search
@@ -288,7 +288,7 @@ Function FindObject:Int32(id:Int32)
 	Next
 	If total=0 Then Return 0 ;Nothing to find here
 	;Ratio
-	If Rand(1,100)<=Int(dObjectSearchratio#(tcObject\typ)) Then
+	If Rand(1,100)<=Int(objectDefs\def[tcObject\typ]\searchRatio) Then
 		;Random
 		Local totalR:Int32=Rand(0,total)
 		Local totalT:Int32=0
@@ -362,15 +362,15 @@ Function UpdateObject:Void()
 	If settings\windSway Then
 		h=tcObject\h
 		angle#=tcObject\windsway#
-		angle#=(angle#+(dObjectSwayspeed#(tcObject\typ)*f#)) Mod 360
+		angle#=(angle#+(objectDefs\def[tcObject\typ]\swaySpeed*f#)) Mod 360
 		tcObject\windsway#=angle#
-		RotateEntity h,EntityPitch(h),EntityYaw(h),Sin(angle#)*dObjectSwaypower#(tcObject\typ)
+		RotateEntity h,EntityPitch(h),EntityYaw(h),Sin(angle#)*objectDefs\def[tcObject\typ]\swayPower
 	EndIf
 End Function
 
 ;### Update Object (based on behaviour)
 Function UpdateObjectBehaviour:Void()
-	Select dObjectBehaviour$(tcObject\typ)
+	Select objectDefs\def[tcObject\typ]\behaviour
 		;Fountain
 		Case "fountain"
 			;FX
@@ -399,8 +399,8 @@ Function UpdateObjectBehaviour:Void()
 				If PlayerNear(tcObject\h,50) Then
 					;Event: on:trigger
 					SetParsecache(CLASS_OBJECT,tcObject\id,"trigger")
-					If Instr(dObjectScriptk$(tcObject\typ),Char(166)+"trigger") Then
-						ParseTask(CLASS_OBJECT,tcObject\id,"trigger","",dObjectScript(tcObject\typ))
+					If Instr(objectDefs\def[tcObject\typ]\scriptKey,Char(166)+"trigger") Then
+						ParseTask(CLASS_OBJECT,tcObject\id,"trigger","",objectDefs\def[tcObject\typ]\script)
 					EndIf
 				EndIf
 			EndIf		
@@ -428,23 +428,23 @@ Function DamageObject:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:In
 		tcObject\health#=tcObject\health#-damage#
 	EndIf
 	If pickcords=1 Then
-		MaterialFX(inPx#,inPy#,inPz#,dObjectMat(tcObject\typ))
+		MaterialFX(inPx#,inPy#,inPz#,objectDefs\def[tcObject\typ]\material)
 	ElseIf pickcords=0
-		MaterialFX(EntityX(tcObject\h),EntityY(tcObject\h),EntityZ(tcObject\h),dObjectMat(tcObject\typ))
+		MaterialFX(EntityX(tcObject\h),EntityY(tcObject\h),EntityZ(tcObject\h),objectDefs\def[tcObject\typ]\material)
 	EndIf
 	;Kill?
 	If tcObject\health#<=0. Or kill=1 Then
 		tKill.TObject=tcObject
 		;Event: on:kill
 		SetParsecache(CLASS_OBJECT,tcObject\id,"kill")
-		If Instr(dObjectScriptk$(tcObject\typ),Char(166)+"kill") Then
-			ParseTask(CLASS_OBJECT,tcObject\id,"kill","",dObjectScript(tcObject\typ))
+		If Instr(objectDefs\def[tcObject\typ]\scriptKey,Char(166)+"kill") Then
+			ParseTask(CLASS_OBJECT,tcObject\id,"kill","",objectDefs\def[tcObject\typ]\script)
 			;parse_sel(Cclass_object,TCobject\id,"kill")
 		EndIf
 		;Drop Child Items
 		DropChilds(CLASS_OBJECT,tKill\id,1,tKill\h)
 		;Behaviour based Stuff
-		Select dObjectBehaviour$(tKill\typ)
+		Select objectDefs\def[tKill\typ]\behaviour
 			Case "tree" SimSoundAt(sfxTreefall,tKill\h)
 		End Select
 		;Free
@@ -478,29 +478,29 @@ Function GrowObject:Void(o.TObject)
 	Local part:Int32, r:Int32
 	Local perc#=1.0
 	If o\daytimer<0 Then
-		If dObjectGrowtime(o\typ)>0 Then
+		If objectDefs\def[o\typ]\growTime>0 Then
 			;Determine Growth Percentage
-			part=dObjectGrowtime(o\typ)+o\daytimer
+			part=objectDefs\def[o\typ]\growTime+o\daytimer
 			If part<1 Then part=1
-			perc#=Float( Float(part) / Float(dObjectGrowtime(o\typ)) )
+			perc#=Float( Float(part) / Float(objectDefs\def[o\typ]\growTime) )
 			If perc#>1.0 Then perc#=1.0
 		EndIf
 	EndIf
 
 	;Setup Size
-	ScaleEntity o\h,dObjectSize#(o\typ,0)*perc#,dObjectSize#(o\typ,1)*perc#,dObjectSize#(o\typ,2)*perc#
+	ScaleEntity o\h,objectDefs\def[o\typ]\size[0]*perc#,objectDefs\def[o\typ]\size[1]*perc#,objectDefs\def[o\typ]\size[2]*perc#
 	If o\ch<>0 Then
-		ScaleEntity o\ch,dObjectSize#(o\typ,0)*perc#,dObjectSize#(o\typ,1)*perc#,dObjectSize#(o\typ,2)*perc#
+		ScaleEntity o\ch,objectDefs\def[o\typ]\size[0]*perc#,objectDefs\def[o\typ]\size[1]*perc#,objectDefs\def[o\typ]\size[2]*perc#
 	EndIf
 	
 	;Setup Color
-	r=dObjectColor(o\typ,1)
+	r=objectDefs\def[o\typ]\color[1]
 	r=r+(255.0*(1.0-perc#))
-	EntityColor o\h,dObjectColor(o\typ,0),r,dObjectColor(o\typ,2)
+	EntityColor o\h,objectDefs\def[o\typ]\color[0],r,objectDefs\def[o\typ]\color[2]
 	
 	;Setup Health
-	If o\healthMax#<>Ceil(dObjectHealth#(o\typ)*perc#)
-		o\healthMax#=Ceil(dObjectHealth#(o\typ)*perc#)
+	If o\healthMax#<>Ceil(objectDefs\def[o\typ]\health*perc#)
+		o\healthMax#=Ceil(objectDefs\def[o\typ]\health*perc#)
 		o\health#=o\healthMax#
 	EndIf
 End Function
@@ -661,7 +661,7 @@ Function FrapObject:Void()
 						
 						UILine rx2D,ry2D,px,py
 						
-						If dObjectSwayspeed#(tObject\typ)=0. Then
+						If objectDefs\def[tObject\typ]\swaySpeed=0. Then
 						
 							UIDrawImage gfxEz,px,py
 							
@@ -764,11 +764,11 @@ Function FrapObject:Void()
 				;Name
 				If inFrapdown=0 Then
 					CameraProject(cam,EntityX(tObject\h),EntityY(tObject\h),EntityZ(tObject\h))
-					BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tObject\id+" "+dObjectName$(tObject\typ),BMPF_TINY)
+					BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tObject\id+" "+objectDefs\def[tObject\typ]\name,BMPF_TINY)
 				EndIf
 				
 				;Info
-				inEdoverinfo$=Ss$(se$(197),dObjectName$(tObject\typ))
+				inEdoverinfo$=Ss$(se$(197),objectDefs\def[tObject\typ]\name)
 				
 			EndIf
 		EndIf			
@@ -802,9 +802,9 @@ Function ObjectSpawnpos:Int32(id:Int32,Out x#,Out y#,Out z#)
 	;Find
 	For tObject.TObject=Each TObject
 		If tObject\id=id Then
-			If dObjectSpawn$(tObject\typ)<>"" Then
+			If objectDefs\def[tObject\typ]\spawn<>"" Then
 				;Split
-				Split(dObjectSpawn$(tcObject\typ))
+				Split(objectDefs\def[tcObject\typ]\spawn)
 				sItem=Int(splits$(0))
 				sRate=Int(splits$(1))
 				sXzr#=Float(splits$(2))

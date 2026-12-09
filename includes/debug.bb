@@ -177,7 +177,7 @@ Function Dbugcmd:Void(p1$,p2$="")
 			ConAdd("object #"+Int(p2$))
 			For tObject.TObject=Each TObject
 				If tObject\id=Int(p2$) Then
-					ConAdd("type: "+tObject\typ+" ("+dObjectName$(tObject\typ)+")")
+					ConAdd("type: "+tObject\typ+" ("+objectDefs\def[tObject\typ]\name+")")
 					ConAdd("health: "+tObject\health#+"/"+tObject\healthMax#)
 					ConAdd("position: "+Int(EntityX(tObject\h))+","+Int(EntityY(tObject\h))+","+Int(EntityZ(tObject\h)))
 					ConAdd("rotation: "+Int(EntityPitch(tObject\h))+","+Int(EntityYaw(tObject\h))+","+Int(EntityRoll(tObject\h)))

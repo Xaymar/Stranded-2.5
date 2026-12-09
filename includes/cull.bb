@@ -40,7 +40,7 @@ Function Cull:Void()
 			cv=cv+CullObject(r\showObjects)
 			;Behaviour (simulation)
 			If r\active Then
-				If dObjectActive(tcObject\typ)=1 Then
+				If objectDefs\def[tcObject\typ]\active=1 Then
 					UpdateObjectBehaviour()
 				EndIf
 			EndIf
@@ -167,7 +167,7 @@ Function CullObject:Int32(inView:Int32)
 	If inView=0 Then
 		HideEntity tcObject\h
 		If tcObject\ch<>0 Then
-			If dObjectCol(tcObject\typ)<>3 Then HideEntity tcObject\ch
+			If objectDefs\def[tcObject\typ]\collision<>3 Then HideEntity tcObject\ch
 		EndIf
 		Return 0
 	Else
@@ -178,14 +178,14 @@ Function CullObject:Int32(inView:Int32)
 			ShowEntity tcObject\ch
 		EndIf
 		;Windsway
-		If dObjectSwayspeed#(tcObject\typ)<>0. Then
+		If objectDefs\def[tcObject\typ]\swaySpeed<>0. Then
 			If settings\windSway Then
 				Local h:Int32=tcObject\h
 				Local angle#=tcObject\windsway#
 				;Faster and further in strong wind (weather.bb)
-				angle#=(angle#+(dObjectSwayspeed#(tcObject\typ)*(0.6+weather\wind)*f#)) Mod 360
+				angle#=(angle#+(objectDefs\def[tcObject\typ]\swaySpeed*(0.6+weather\wind)*f#)) Mod 360
 				tcObject\windsway#=angle#
-				RotateEntity h,EntityPitch(h),EntityYaw(h),Sin(angle#)*dObjectSwaypower#(tcObject\typ)*(0.4+1.6*weather\wind)
+				RotateEntity h,EntityPitch(h),EntityYaw(h),Sin(angle#)*objectDefs\def[tcObject\typ]\swayPower*(0.4+1.6*weather\wind)
 			EndIf
 		EndIf
 		Return 1

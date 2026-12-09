@@ -369,8 +369,8 @@ Function EClear:Void()
 	
 	;Reset Definition Scripts
 	For i=1 To cObjectCount
-		dObjectScript$(i)=dObjectScripto$(i)
-		dObjectScriptk$(i)=PreparseString$(dObjectScript$(i))
+		objectDefs\def[i]\script=objectDefs\def[i]\scriptOverride
+		objectDefs\def[i]\scriptKey=PreparseString$(objectDefs\def[i]\script)
 	Next
 	For i=1 To cUnitCount
 		dUnitScript$(i)=dUnitScripto$(i)

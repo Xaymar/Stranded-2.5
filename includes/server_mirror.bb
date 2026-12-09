@@ -341,7 +341,7 @@ End Function
 Function ObjectGoneOnServer:Void(o.TObject)
 	Local fallH:Int32
 	DropChilds(CLASS_OBJECT,o\id,1,o\h)
-	If dObjectBehaviour$(o\typ)="tree" Then SimSoundAt(sfxTreefall,o\h)
+	If objectDefs\def[o\typ]\behaviour="tree" Then SimSoundAt(sfxTreefall,o\h)
 	fallH=0
 	FreeObject(o\id,1,1,0,fallH)
 	If fallH<>0 Then

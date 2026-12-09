@@ -227,8 +227,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				Select classint
 					Case CLASS_OBJECT
 						If typ<1 Or typ>cObjectCount Then ParseError("typerange",typ)
-						dObjectScript$(typ)=dObjectScript$(typ)+Char(166)+txt$
-						dObjectScriptk$(typ)=PreparseString$(dObjectScript$(typ))
+						objectDefs\def[typ]\script=objectDefs\def[typ]\script+Char(166)+txt$
+						objectDefs\def[typ]\scriptKey=PreparseString$(objectDefs\def[typ]\script)
 					Case CLASS_UNIT
 						If typ<1 Or typ>cUnitCount Then ParseError("typerange",typ)
 						dUnitScript$(typ)=dUnitScript$(typ)+Char(166)+txt$
@@ -273,8 +273,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				Select classint
 					Case CLASS_OBJECT
 						If typ<1 Or typ>cObjectCount Then ParseError("typerange",typ)
-						dObjectScript$(typ)=txt$
-						dObjectScriptk$(typ)=PreparseString$(dObjectScript$(typ))
+						objectDefs\def[typ]\script=txt$
+						objectDefs\def[typ]\scriptKey=PreparseString$(objectDefs\def[typ]\script)
 					Case CLASS_UNIT
 						If typ<1 Or typ>cUnitCount Then ParseError("typerange",typ)
 						dUnitScript$(typ)=txt$
@@ -301,8 +301,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			Select classint
 				Case CLASS_OBJECT
 					If typ<1 Or typ>cObjectCount Then ParseError("typerange",typ)
-					dObjectScript$(typ)=""
-					dObjectScriptk$(typ)=""
+					objectDefs\def[typ]\script=""
+					objectDefs\def[typ]\scriptKey=""
 				Case CLASS_UNIT
 					If typ<1 Or typ>cUnitCount Then ParseError("typerange",typ)
 					dUnitScript$(typ)=""
@@ -436,8 +436,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				tObject.TObject=rgnCursor\object
 				If EntityDistance(tObject\h,tempp)<range Then
 					skip=SetParsecache(CLASS_OBJECT,tObject\id,event$)
-					If Instr(dObjectScriptk$(tObject\typ),Char(166)+event$) Then
-						ParseTask(CLASS_OBJECT,tObject\id,event$,"",dObjectScript(tObject\typ))
+					If Instr(objectDefs\def[tObject\typ]\scriptKey,Char(166)+event$) Then
+						ParseTask(CLASS_OBJECT,tObject\id,event$,"",objectDefs\def[tObject\typ]\script)
 						skip=1
 					EndIf
 					If skip Then
@@ -1308,7 +1308,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 		Case "growtime"
 			id=Param()
 			If id>=0 And id<=cObjectCount
-				pReturn$=dObjectGrowtime(id)
+				pReturn$=objectDefs\def[id]\growTime
 			Else
 				pReturn$=0
 			EndIf
@@ -1609,8 +1609,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					Next
 					Select mode
 						Case 0 pReturn$=Capacity(classint,id,typ)
-						Case 1 pReturn$=(Capacity(classint,id,typ)-dObjectMaxweight(typ))
-						Case 2 pReturn$=dObjectMaxweight(typ)
+						Case 1 pReturn$=(Capacity(classint,id,typ)-objectDefs\def[typ]\maxWeight)
+						Case 2 pReturn$=objectDefs\def[typ]\maxWeight
 					End Select
 				Case CLASS_UNIT
 					For tUnit.TUnit=Each TUnit
@@ -1971,7 +1971,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			Select classint
 				Case CLASS_OBJECT
 					If id>=0 And id<=cObjectCount Then
-						pReturn$=dObjectBehaviour(id)
+						pReturn$=objectDefs\def[id]\behaviour
 					Else
 						ParseError("typerange",id)
 					EndIf
@@ -2000,7 +2000,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			Select classint
 				Case CLASS_OBJECT
 					If id>=0 And id<=cObjectCount Then
-						pReturn$=dObjectName(id)
+						pReturn$=objectDefs\def[id]\name
 					Else
 						ParseError("typerange",id)
 					EndIf
@@ -3783,9 +3783,9 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					Case CLASS_OBJECT
 						For tObject.TObject=Each TObject
 							If tObject\id=id Then
-								sx#=sx#*dObjectSize#(tObject\typ,0)
-								sy#=sy#*dObjectSize#(tObject\typ,1)
-								sz#=sz#*dObjectSize#(tObject\typ,2)
+								sx#=sx#*objectDefs\def[tObject\typ]\size[0]
+								sy#=sy#*objectDefs\def[tObject\typ]\size[1]
+								sz#=sz#*objectDefs\def[tObject\typ]\size[2]
 								;Scale Collisionmodel
 								If tObject\ch<>0 Then
 									ScaleEntity tObject\ch,sx#,sy#,sz#,1
@@ -3905,12 +3905,12 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 							tcObject\h=CopyEntity(newmodel,sceneRoot)
 							PositionEntity tcObject\h,posX#,posY#,posZ#
 							RotateEntity tcObject\h,0,tmpYaw#,0
-							If dObjectCol(tcObject\typ)>0 Then EntityPickMode tcObject\h,2,1
-							If dObjectCol(tcObject\typ)=1 Then EntityType tcObject\h,WORLD_COL
+							If objectDefs\def[tcObject\typ]\collision>0 Then EntityPickMode tcObject\h,2,1
+							If objectDefs\def[tcObject\typ]\collision=1 Then EntityType tcObject\h,WORLD_COL
 							;Collisions
 							;1 / 4
-							If dObjectCol(tcObject\typ)=1 Or dObjectCol(tcObject\typ)=4 Then
-								If dObjectSwayspeed#(tcObject\typ)<>0. Then
+							If objectDefs\def[tcObject\typ]\collision=1 Or objectDefs\def[tcObject\typ]\collision=4 Then
+								If objectDefs\def[tcObject\typ]\swaySpeed<>0. Then
 									tcObject\ch=CopyEntity(newmodel,sceneRoot)
 									PositionEntity tcObject\ch,posX#,posY#,posZ#
 									RotateEntity tcObject\ch,0,tmpYaw#,0
@@ -3920,7 +3920,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 									EntityType tcObject\h,WORLD_COL
 								EndIf
 							;3
-							ElseIf dObjectCol(tcObject\typ)=3 Then
+							ElseIf objectDefs\def[tcObject\typ]\collision=3 Then
 								tcObject\ch=CopyEntity(newmodel,sceneRoot)
 								PositionEntity tcObject\ch,posX#,posY#,posZ#
 								RotateEntity tcObject\ch,0,tmpYaw#,0
@@ -4554,7 +4554,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					rgnCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(countinrangehandle,True),EntityZ(countinrangehandle,True),range)
 					While RegionCursorNext(rgnCursor)
 						tObject.TObject=rgnCursor\object
-						If dObjectBehaviour$(tObject\typ)=behaviour$ Then
+						If objectDefs\def[tObject\typ]\behaviour=behaviour$ Then
 							If EntityDistance(countinrangehandle,tObject\h)<=range Then
 								pReturn$=Int(pReturn$)+1
 							EndIf
@@ -5045,7 +5045,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			Select classint
 				Case CLASS_OBJECT
 					If ConObject(id) Then
-						If dObjectMat(tcObject\typ)=mat Then pReturn$=1
+						If objectDefs\def[tcObject\typ]\material=mat Then pReturn$=1
 					EndIf
 				Case CLASS_UNIT
 					If ConUnit(id) Then
@@ -5074,7 +5074,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			Select classint
 				Case CLASS_OBJECT
 					If ConObject(id) Then
-						If dObjectBehaviour$(tcObject\typ)=behaviour$ Then pReturn$=1
+						If objectDefs\def[tcObject\typ]\behaviour=behaviour$ Then pReturn$=1
 					EndIf
 				Case CLASS_UNIT
 					If ConUnit(id) Then

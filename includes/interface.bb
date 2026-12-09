@@ -1345,7 +1345,7 @@ Function Interface:Void()
 															If inMy<=y+45+63 Then
 																over=1
 																If typ>0 Then
-																	GUITt(inMx,inMy,Ss$(sm$(161),dObjectName$(typ)))
+																	GUITt(inMx,inMy,Ss$(sm$(161),objectDefs\def[typ]\name))
 																Else
 																	GUITt(inMx,inMy,Ss$(sm$(161),dUnitName$(Abs(typ))))
 																EndIf
@@ -1363,9 +1363,9 @@ Function Interface:Void()
 												EndIf
 												;Object (Positive Type)
 												If typ>0 Then
-													GUIIconbox(236,63+starty,dObjectIconh(typ),Ss$(sm$(161),dObjectName$(typ)),0)
+													GUIIconbox(236,63+starty,objectDefs\def[typ]\iconImage,Ss$(sm$(161),objectDefs\def[typ]\name),0)
 													;bmpf_txt(236+45,63+5+starty,Dobject_name$(typ),over)
-													BmpfTxtRect(236+45,63+starty,150,50,dObjectName$(typ),over)
+													BmpfTxtRect(236+45,63+starty,150,50,objectDefs\def[typ]\name,over)
 												;Unit (Negative Type)
 												Else
 													GUIIconbox(236,63+starty,dUnitIconh(Abs(typ)),Ss$(sm$(161),dUnitName$(Abs(typ))),0)
@@ -1467,7 +1467,7 @@ Function Interface:Void()
 													If inMy<=y+45+63 Then
 														over=1
 														If typ>0 Then
-															GUITt(inMx,inMy,Ss$(sm$(161),dObjectName$(typ)))
+															GUITt(inMx,inMy,Ss$(sm$(161),objectDefs\def[typ]\name))
 														Else
 															GUITt(inMx,inMy,Ss$(sm$(161),dUnitName$(Abs(typ))))
 														EndIf
@@ -1484,9 +1484,9 @@ Function Interface:Void()
 										EndIf
 										;Object (Positive Type)
 										If typ>0 Then
-											GUIIconbox(236,63+starty,dObjectIconh(typ),Ss$(sm$(161),dObjectName$(typ)),0)
+											GUIIconbox(236,63+starty,objectDefs\def[typ]\iconImage,Ss$(sm$(161),objectDefs\def[typ]\name),0)
 											;bmpf_txt(236+45,63+5+starty,Dobject_name$(typ),over)
-											BmpfTxtRect(236+45,63+starty,150,50,dObjectName$(typ),over)
+											BmpfTxtRect(236+45,63+starty,150,50,objectDefs\def[typ]\name,over)
 										;Unit (Negative Type)
 										Else
 											GUIIconbox(236,63+starty,dUnitIconh(Abs(typ)),Ss$(sm$(161),dUnitName$(Abs(typ))),0)
@@ -1708,9 +1708,9 @@ Function Interface:Void()
 					
 					;Icon
 					UIDrawBlock gfxIfItemback,236,63
-					UIDrawImage dObjectIconh(typ),236,63
+					UIDrawImage objectDefs\def[typ]\iconImage,236,63
 					;Name
-					BmpfTxt(236+45,63,dObjectName$(typ),BMPF_NORM)
+					BmpfTxt(236+45,63,objectDefs\def[typ]\name,BMPF_NORM)
 					;Health
 					If ConObject(Int(inInput$(1))) Then
 						GUIHealthbar#(236+45,63+20,tcObject\health#,tcObject\healthMax#)
@@ -1758,7 +1758,7 @@ Function Interface:Void()
 					Select inExClass
 						Case CLASS_OBJECT
 							If ConObject(inExID) Then
-								BmpfTxt(236+37,10,Ss(sm$(202),dObjectName$(tcObject\typ)) )
+								BmpfTxt(236+37,10,Ss(sm$(202),objectDefs\def[tcObject\typ]\name) )
 							EndIf
 						Case CLASS_UNIT
 							If ConUnit(inExID) Then
@@ -1942,7 +1942,7 @@ Function Interface:Void()
 					Select inExClass
 						Case CLASS_OBJECT
 							ConObject(inExID)
-							total=dObjectMaxweight(tcObject\typ)
+							total=objectDefs\def[tcObject\typ]\maxWeight
 							BmpfTxt(236,524,Ss$(sm$(150),Numsep$(x),Numsep$(total),Numsep$(total-x)),BMPF_TINY)
 						Case CLASS_UNIT
 							ConUnit(inExID)
@@ -2374,7 +2374,7 @@ Function Interface:Void()
 					UIDrawImage gfxIcons,236,5,ICON_BUILD
 					;Object (Positive Type)
 					If inBuildsetupTyp>0 Then
-						BmpfTxt(236+37,10, Ss$(sm$(161),dObjectName$(inBuildsetupTyp)))
+						BmpfTxt(236+37,10, Ss$(sm$(161),objectDefs\def[inBuildsetupTyp]\name))
 					;Unit (Negative Type)
 					Else
 						BmpfTxt(236+37,10, Ss$(sm$(161),dUnitName$(Abs(inBuildsetupTyp))))

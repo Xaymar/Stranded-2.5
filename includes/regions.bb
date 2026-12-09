@@ -607,7 +607,7 @@ Function RegionApplyMarks:Void(r.TRegion)
 		While o<>Null
 			HideEntity o\h
 			If o\ch<>0 Then
-				If dObjectCol(o\typ)<>3 Then HideEntity o\ch
+				If objectDefs\def[o\typ]\collision<>3 Then HideEntity o\ch
 			EndIf
 			o=o\rgnNext
 		Wend

@@ -5,7 +5,7 @@
 Function Updatewatersystem
 
 	For tObject.TObject=Each TObject
-		Select dObjectBehaviour(tObject\typ)
+		Select objectDefs\def[tObject\typ]\behaviour
 			Case "fountain"
 			Case "pipe_full","pipe_empty"
 		End Select

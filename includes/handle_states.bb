@@ -879,7 +879,7 @@ Function UpdateState:Void()
 									If tObject\h<>0 Then
 										If EntityDistance(tObject\h,cam)>75 Then
 											;Reset Collision
-											If dObjectCol(tObject\typ)>0 Then
+											If objectDefs\def[tObject\typ]\collision>0 Then
 												If tObject\ch<>0 Then
 													EntityType tObject\ch,WORLD_COL
 												Else

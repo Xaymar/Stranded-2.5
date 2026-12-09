@@ -41,7 +41,7 @@ Function ColJump:Int32()
 			h=CollisionEntity(tcUnit\h,i)
 			If GetObject(h)<>-1 Then
 				;High Collision - No Jump!
-				If dObjectCol(tcObject\typ)<>4 Then
+				If objectDefs\def[tcObject\typ]\collision<>4 Then
 					If CollisionY(tcUnit\h,i)>(EntityY(tcUnit\h)-(dUnitColyr#(tcUnit\typ)/1.5)) Then
 						Return 0
 					EndIf
@@ -64,7 +64,7 @@ Function ColPlayer:Void()
 			h=CollisionEntity(tcUnit\h,i)
 			If GetObject(h)<>-1 Then
 				;High Collision
-				If dObjectCol(tcObject\typ)<>4 Then
+				If objectDefs\def[tcObject\typ]\collision<>4 Then
 					If CollisionY(tcUnit\h,i)>(EntityY(tcUnit\h)-(dUnitColyr#(tcUnit\typ)/1.5)) Then						
 						;X Correction
 						If CollisionX(tcUnit\h,i)>EntityX(tcUnit\h) Then

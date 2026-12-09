@@ -9,8 +9,8 @@ Function PrepareCacheViewRanges:Void()
 	Local i:Int32
 	Local maxObjects#=0,maxUnits#=0,maxItems#=0
 	For i=0 To cObjectCount
-		dObjectAfc(i)=(dObjectAutofade(i)*setViewfac#)+300
-		If Len(dObjectName$(i))>0 And dObjectAfc(i)>maxObjects# Then maxObjects#=dObjectAfc(i)
+		objectDefs\def[i]\autofadeCache=(objectDefs\def[i]\autofade*setViewfac#)+300
+		If Len(objectDefs\def[i]\name)>0 And objectDefs\def[i]\autofadeCache>maxObjects# Then maxObjects#=objectDefs\def[i]\autofadeCache
 	Next
 	For i=0 To cUnitCount
 		dUnitAfc(i)=(dUnitAutofade(i)*setViewfac#)+300

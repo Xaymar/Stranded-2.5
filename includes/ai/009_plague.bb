@@ -39,7 +39,7 @@ If inT3000Go=1 Then
 			For tObject.TObject=Each TObject
 				dist=EntityDistance(tObject\h,tcUnit\h)
 				If dist<hdist Then
-					If dObjectBehaviour$(tObject\typ)="plague_target" Then
+					If objectDefs\def[tObject\typ]\behaviour="plague_target" Then
 						hdist=dist
 						tcUnit\aiTargetClass=CLASS_OBJECT
 						tcUnit\aiTargetID=tObject\id

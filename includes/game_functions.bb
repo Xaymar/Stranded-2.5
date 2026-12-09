@@ -315,7 +315,7 @@ Function GameUse:Int32(player.TPlayer)
 						PlayerPick(player,WORLD_USERANGE)
 						
 						;Enable Picking on Parent Object
-						If dObjectCol(tcObject\typ)>0 Then
+						If objectDefs\def[tcObject\typ]\collision>0 Then
 							EntityPickMode tcObject\h,2,1
 						EndIf
 						
@@ -807,7 +807,7 @@ Function GamePicking:Void(mode:Int32)
 	If mode=1 Then
 		;Objects
 		For tObject.TObject=Each TObject
-			If dObjectCol(tObject\typ)>0 Then
+			If objectDefs\def[tObject\typ]\collision>0 Then
 				EntityPickMode tObject\h,2,1
 			EndIf
 		Next
@@ -880,8 +880,8 @@ Function GameDamage:Int32(entity:Int32,damage#,causer:Int32,pickcords:Int32=0,by
 		If causer=localPlayer\unitID Then
 			;Event: on:hit
 			SetParsecache(CLASS_OBJECT,tcObject\id,"hit")
-			If Instr(dObjectScriptk$(tcObject\typ),Char(166)+"hit") Then
-				ParseTask(CLASS_OBJECT,tcObject\id,"hit","",dObjectScript(tcObject\typ))
+			If Instr(objectDefs\def[tcObject\typ]\scriptKey,Char(166)+"hit") Then
+				ParseTask(CLASS_OBJECT,tcObject\id,"hit","",objectDefs\def[tcObject\typ]\script)
 			EndIf
 		EndIf
 		If Handle(tcObject)<>0 Then
@@ -1103,8 +1103,8 @@ Function GameDig:Int32(player.TPlayer,range:Int32=100)
 		tObject.TObject=rgnCursor\object
 		If EntityDistance(tObject\h,eye)<range Then
 			skip=SetParsecache(CLASS_OBJECT,tObject\id,"dig")
-			If Instr(dObjectScriptk$(tObject\typ),Char(166)+"dig") Then
-				ParseTask(CLASS_OBJECT,tObject\id,"dig","",dObjectScript(tObject\typ))
+			If Instr(objectDefs\def[tObject\typ]\scriptKey,Char(166)+"dig") Then
+				ParseTask(CLASS_OBJECT,tObject\id,"dig","",objectDefs\def[tObject\typ]\script)
 				skip=1
 			EndIf
 			If skip Then RegionCursorEnd(rgnCursor):Return 1
@@ -1204,8 +1204,8 @@ Function GameFish:Int32(player.TPlayer,range:Int32=150)
 		tObject.TObject=rgnCursor\object
 		If EntityDistance(tObject\h,eye)<range Then
 			skip=SetParsecache(CLASS_OBJECT,tObject\id,"fish")
-			If Instr(dObjectScriptk$(tObject\typ),Char(166)+"fish") Then
-				ParseTask(CLASS_OBJECT,tObject\id,"fish","",dObjectScript(tObject\typ))
+			If Instr(objectDefs\def[tObject\typ]\scriptKey,Char(166)+"fish") Then
+				ParseTask(CLASS_OBJECT,tObject\id,"fish","",objectDefs\def[tObject\typ]\script)
 				skip=1
 			EndIf
 			If skip Then RegionCursorEnd(rgnCursor):Return 1
@@ -1317,8 +1317,8 @@ Function GameCatch:Int32(player.TPlayer,range#=200)
 				Case CLASS_OBJECT
 					tObject.TObject=tcObject
 					skip=SetParsecache(CLASS_OBJECT,tObject\id,"catch")
-					If Instr(dObjectScriptk$(tObject\typ),Char(166)+"catch") Then
-						ParseTask(CLASS_OBJECT,tObject\id,"catch","",dObjectScript(tObject\typ))
+					If Instr(objectDefs\def[tObject\typ]\scriptKey,Char(166)+"catch") Then
+						ParseTask(CLASS_OBJECT,tObject\id,"catch","",objectDefs\def[tObject\typ]\script)
 						skip=1
 					EndIf
 					If skip Then Return 1

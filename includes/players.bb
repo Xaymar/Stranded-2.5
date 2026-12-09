@@ -77,7 +77,7 @@ End Function
 Function PlayerStepSound:Void(player.TPlayer)
 	Local other:Int32=CollisionEntity(player\unit\h,1)
 	If GetObject(other)<>-1 Then
-		If Handle(tcObject) Then MaterialStepsfx(dObjectMat(tcObject\typ),player)
+		If Handle(tcObject) Then MaterialStepsfx(objectDefs\def[tcObject\typ]\material,player)
 		Return
 	EndIf
 	If GetItem(other)<>-1 Then

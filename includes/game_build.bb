@@ -121,7 +121,7 @@ Function GameBuildFinish:Void(player.TPlayer,site.TObject,typ:Int32,id:Int32)
 		buildclass=CLASS_OBJECT
 		buildid=tcObject\id
 		;Disable Collision, Add Ghost State
-		If dObjectCol(tcObject\typ)>0 Then
+		If objectDefs\def[tcObject\typ]\collision>0 Then
 			If tcObject\ch<>0 Then
 				EntityType tcObject\ch,0
 			Else
@@ -168,8 +168,8 @@ Function GameBuildFinish:Void(player.TPlayer,site.TObject,typ:Int32,id:Int32)
 	Next
 	;Event: on:build_finish
 	If typ>0 Then
-		If Instr(dObjectScriptk$(typ),Char(166)+"build_finish") Then
-			ParseTask(CLASS_OBJECT,buildid,"build_finish","",dObjectScript$(typ))
+		If Instr(objectDefs\def[typ]\scriptKey,Char(166)+"build_finish") Then
+			ParseTask(CLASS_OBJECT,buildid,"build_finish","",objectDefs\def[typ]\script)
 			ParseSelEvent("build_finish")
 		EndIf
 	Else
@@ -194,8 +194,8 @@ Function GameBuildsetupStart:Void(typ:Int32,changeh:Int32=0)
 	;Event: on:build_setup
 	pSkipevent=0
 	If typ>0 Then
-		If Instr(dObjectScriptk$(typ),Char(166)+"build_setup") Then
-			ParseTask(0,0,"build_setup","",dObjectScript$(typ))
+		If Instr(objectDefs\def[typ]\scriptKey,Char(166)+"build_setup") Then
+			ParseTask(0,0,"build_setup","",objectDefs\def[typ]\script)
 			ParseSelEvent("build_setup")
 		EndIf
 	Else
@@ -209,8 +209,8 @@ Function GameBuildsetupStart:Void(typ:Int32,changeh:Int32=0)
 		;Dummy Model
 		If typ>0 Then
 			LoadObjectModel(typ)
-			inBuildsetupDummy=CopyEntity(dObjectModelh(typ),sceneRoot)
-			ScaleEntity inBuildsetupDummy,dObjectSize#(typ,0),dObjectSize#(typ,1),dObjectSize#(typ,2)
+			inBuildsetupDummy=CopyEntity(objectDefs\def[typ]\modelEntity,sceneRoot)
+			ScaleEntity inBuildsetupDummy,objectDefs\def[typ]\size[0],objectDefs\def[typ]\size[1],objectDefs\def[typ]\size[2]
 		Else
 			inBuildsetupDummy=CopyEntity(dUnitModelh(Abs(typ)),sceneRoot)
 			ScaleEntity inBuildsetupDummy,dUnitSize#(Abs(typ),0),dUnitSize#(Abs(typ),1),dUnitSize#(Abs(typ),2)
@@ -222,9 +222,9 @@ Function GameBuildsetupStart:Void(typ:Int32,changeh:Int32=0)
 		;Buildsetup at Water Surface?
 		inBuildsetupWatersurface=0
 		If typ>0 Then
-			If dObjectBehaviour$(typ)="aligntowater" Then
+			If objectDefs\def[typ]\behaviour="aligntowater" Then
 				inBuildsetupWatersurface=1
-			ElseIf dObjectBehaviour$(typ)="buildingsite_water" Then
+			ElseIf objectDefs\def[typ]\behaviour="buildingsite_water" Then
 				inBuildsetupWatersurface=1
 			EndIf
 		Else
@@ -281,7 +281,7 @@ Function GameBuildsetupUpdate:Void()
 			Case 0,1,2,3,4,5
 				EntityColor inBuildsetupDummy,0,255,0
 				For tObject.TObject=Each TObject
-					If dObjectCol(tObject\typ)<>0 Then
+					If objectDefs\def[tObject\typ]\collision<>0 Then
 						If EntityInView(tObject\h,cam) Then
 							If MeshesIntersect(tObject\h,inBuildsetupDummy) Then
 								EntityColor inBuildsetupDummy,255,0,0
@@ -335,7 +335,7 @@ Function GameBuildsetupUpdate:Void()
 				;Special Positioning
 				If inBuildsetupTyp>0 Then
 					;Objects
-					Select dObjectAlign(inBuildsetupTyp)
+					Select objectDefs\def[inBuildsetupTyp]\align
 						Case 0 ;-
 						Case 1 PositionEntity inBuildsetupDummy,x2#,1,z2#
 						Case 2 RotateEntity inBuildsetupDummy,Groundpitch#(inBuildsetupDummy,60),yaw#,0
@@ -412,8 +412,8 @@ Function GameBuildplace:Int32(x#,z#,yaw#,typ:Int32)
 	;Event: on:build_start
 	pSkipevent=0
 	If typ>0 Then
-		If Instr(dObjectScriptk$(typ),Char(166)+"build_start") Then
-			ParseTask(0,0,"build_start","",dObjectScript$(typ))
+		If Instr(objectDefs\def[typ]\scriptKey,Char(166)+"build_start") Then
+			ParseTask(0,0,"build_start","",objectDefs\def[typ]\script)
 			ParseSelEvent("build_start")
 		EndIf
 	Else
@@ -576,7 +576,7 @@ Function GameBuildfocus:Void(buildplaceid:Int32)
 		;Buildplace Name
 		inFoX=uiWidth/2:inFoY=35
 		If typ>0 Then
-			BmpfTxtC(inFoX,inFoY, Ss$(sm$(177),dObjectName$(typ)))
+			BmpfTxtC(inFoX,inFoY, Ss$(sm$(177),objectDefs\def[typ]\name))
 		Else
 			BmpfTxtC(inFoX,inFoY, Ss$(sm$(177),dUnitName$(Abs(typ))))
 		EndIf

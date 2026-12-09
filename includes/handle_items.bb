@@ -623,7 +623,7 @@ Function Capacity:Int32(class:Int32,id:Int32,typ:Int32)
 	;Determine Total
 	Local total:Int32=0
 	Select class
-		Case CLASS_OBJECT total=dObjectMaxweight(typ)
+		Case CLASS_OBJECT total=objectDefs\def[typ]\maxWeight
 		Case CLASS_UNIT total=dUnitMaxweight(typ)
 	End Select
 	Local used:Int32=0

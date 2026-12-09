@@ -19,7 +19,7 @@ Function EditorIni:Void(menu:Int32=MENU_ED_NEW)
 	;Determine first Stuff for Lists
 	;First Object
 	For i=0 To cObjectCount
-		If dObjectName$(i)<>"" Then inObjectSel=i:Exit
+		If objectDefs\def[i]\name<>"" Then inObjectSel=i:Exit
 	Next
 	;First Unit
 	For i=0 To cUnitCount
@@ -40,8 +40,8 @@ Function EditorIni:Void(menu:Int32=MENU_ED_NEW)
 		Select g\class
 			Case CLASS_OBJECT
 				For i=0 To cObjectCount
-					If dObjectIned(i)=1 Then
-						If dObjectGroup(i)=g\group Then
+					If objectDefs\def[i]\inEditor=1 Then
+						If objectDefs\def[i]\group=g\group Then
 							c=c+1
 						EndIf
 					EndIf
@@ -387,8 +387,8 @@ Function EditorSetdummy:Void(class:Int32,typ:Int32)
 	Select class
 		Case CLASS_OBJECT
 			LoadObjectModel(typ)
-			inEditorDummy=CopyEntity(dObjectModelh(typ),sceneRoot)
-			ScaleEntity inEditorDummy,dObjectSize#(typ,0),dObjectSize#(typ,1),dObjectSize#(typ,2)
+			inEditorDummy=CopyEntity(objectDefs\def[typ]\modelEntity,sceneRoot)
+			ScaleEntity inEditorDummy,objectDefs\def[typ]\size[0],objectDefs\def[typ]\size[1],objectDefs\def[typ]\size[2]
 		Case CLASS_UNIT
 			inEditorDummy=CopyEntity(dUnitModelh(typ),sceneRoot)
 			ScaleEntity inEditorDummy,dUnitSize#(typ,0),dUnitSize#(typ,1),dUnitSize#(typ,2)		
@@ -417,7 +417,7 @@ Function EditorSetmode:Void(mode:Int32,picking:Int32=1)
 			If picking Then EditorPicking(0)
 		;1 - Objects
 		Case CLASS_OBJECT
-			If objectCount=0 Then RuntimeError("No objects defined!")
+			If objectDefs\count=0 Then RuntimeError("No objects defined!")
 			If picking Then EditorPicking(CLASS_OBJECT)
 			EditorSetdummy(CLASS_OBJECT,inObjectSel)
 		;2 - Units
@@ -1116,9 +1116,9 @@ Function EditorList:Void(class:Int32,group$)
 		Select class
 			Case CLASS_OBJECT
 				For i=0 To cObjectCount
-					If dObjectName$(i)<>"" Then
-						If dObjectIned(i)<>0 Then
-							tmp$=dObjectGroup(i)+","
+					If objectDefs\def[i]\name<>"" Then
+						If objectDefs\def[i]\inEditor<>0 Then
+							tmp$=objectDefs\def[i]\group+","
 							tmp$=Replace(tmp$," ","")
 							If Instr(tmp$,group$)>0 Or group$="," Then
 								tGroupl=New TGroupl
