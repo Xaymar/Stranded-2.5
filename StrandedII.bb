@@ -283,7 +283,7 @@ While Not mPerformquit
 
 	;Everywhere
 	SimSoundsPlay(cam)
-	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,session\worldFile,session\worldSerial,launch\modDir$,setDebug,serverRootDir$,settings\playerName$)
+	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,session\worldFile,session\worldSerial,launch\modDir$,setDebug,serverRootDir$,settings\playerName$,settings\hostOpen)
 	gframe=gframe+1
 	Console()
 	UIFlip

@@ -13,6 +13,7 @@ Type TSettings
 	Field screenBits:Int32							;Color depth, always 32
 	Field windowMode:Int32							;WINDOW_MODE_* picked, applied with the settings
 	Field frameRateLimit:Int32						;Most frames per second, or FRAME_RATE_UNLIMITED
+	Field hostOpen:Int32							;Let others join the games this game starts (New Game, Load Game)
 	;Details
 	Field viewRange:Int32							;0-4 (setViewfac# is its factor)
 	Field terrainDetail:Int32,waterDetail:Int32,skyDetail:Int32
@@ -140,6 +141,8 @@ Function LoadSettings:Void(cfg.TSettings)
 		Else
 			cfg\frameRateLimit=ValidFrameRateLimit(Int(frameRateLine$))
 		EndIf
+		;Added by Stranded 2.5; older files end before it and don't let others join
+		cfg\hostOpen=(Int(ReadLine(stream))=1)
 		CloseFile(stream)
 	EndIf
 	
@@ -215,6 +218,7 @@ Function SaveSettings:Void(cfg.TSettings)
 	WriteLine(stream,cfg\windowMode)
 	WriteLine(stream,cfg\transparencyQuality)
 	WriteLine(stream,cfg\frameRateLimit)
+	WriteLine(stream,cfg\hostOpen)
 	CloseFile(stream)
 	
 	;Setup
