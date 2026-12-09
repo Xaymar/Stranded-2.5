@@ -28,6 +28,8 @@
 ;between two levels. The normals fade with the shape, so the shading always matches
 ;the waves that are drawn.
 
+Include "<entity.bb>"
+
 Const SEA_SURFACE_LEVELS = 7				;Levels: the last one reaches 2^(levels-1) * LEVEL_CELLS * FINEST / 2 from the camera
 Const SEA_SURFACE_LEVEL_CELLS = 96			;Cells per side of a level (4 blocks)
 Const SEA_SURFACE_BLOCK_CELLS = 24			;Cells per side of a block (even)
@@ -211,9 +213,13 @@ Function SeaSurfaceLook(s.SeaSurface,look)
 	;colors). The reflection: vertex alpha (Fresnel), always blended, lit per vertex as before (per pixel the cube map
 	;draws dark lines along the crests, BlitzLLVM #1078). The color: the ramp by height, full bright.
 	;The water and the color are two-sided: where a crest folds over, its triangles turn around.
+	;The reflection adds onto the water (source alpha, one, add) instead of blending over it: a dark night sky then adds
+	;almost nothing and the water stays visible below it. The other looks unset the blend again.
 	Local texture=s\colorTarget, fx=(s\waterFX-(s\waterFX And 2)) Or 16, alpha#=s\waterAlpha#, y#=SEA_LEVEL#, lighting=1
+	Local blendSource=0, blendDestination=0, blendOp=0
 	If look=2 Then
 		texture=s\reflectionTexture : fx=2+32 : alpha#=1. : y#=SEA_LEVEL#+SEA_SURFACE_REFLECTION_LIFT# : lighting=0
+		blendSource=BB_BLEND_FACTOR_SRC_ALPHA : blendDestination=BB_BLEND_FACTOR_ONE : blendOp=BB_BLEND_OP_ADD
 	ElseIf look=3 Then
 		texture=s\colorRamp : fx=1+16 : alpha#=1. : lighting=0
 	EndIf
@@ -226,6 +232,7 @@ Function SeaSurfaceLook(s.SeaSurface,look)
 			EntityFX mesh,fx
 			EntityAlpha mesh,alpha#
 			EntityLighting mesh,lighting
+			SetEntityBlend mesh,blendSource,blendDestination,blendOp
 		EndIf
 	Next
 End Function
