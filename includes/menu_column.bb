@@ -40,3 +40,195 @@ Function PlankDraw:Void(art.TPlankArt,x:Int32,y:Int32,w:Int32,h:Int32,over:Int32
 	UIDrawImageRectScaled(image,x+capW,y,w-capW*2,h,art\capW,0,artW-art\capW*2,artH)
 	UIDrawImageRectScaled(image,x+w-capW,y,capW,h,artW-art\capW,0,art\capW,artH)
 End Function
+
+
+;############################################ Column
+
+Const MENU_COLUMN_MAX:Int32=8					;Buttons a column can have
+Const MENU_COLUMN_X:Int32=30					;Left edge of the logo and the planks
+Const MENU_LOGO_Y:Int32=60
+Const MENU_LOGO_W:Int32=460					;Width of the logo when there is room for it
+Const MENU_LOGO_MIN_H:Int32=60					;Smaller than this, the logo is left out
+Const MENU_PLANK_W:Int32=400
+Const MENU_PLANK_H:Int32=90					;Height of a plank when there is room for it
+Const MENU_PLANK_MIN_H:Int32=60					;The planks shrink down to this before the logo does
+Const MENU_PLANK_GAP:Int32=12					;Between two planks
+Const MENU_GROUP_GAP:Int32=28					;Extra space above the bottom group (Quit)
+Const MENU_MARGIN:Int32=30					;From the bottom of the screen, and between the logo and the planks
+Const MENU_KEY_UP:Int32=200					;Scancodes that move the focus and activate
+Const MENU_KEY_DOWN:Int32=208
+Const MENU_KEY_RETURN:Int32=28
+Const MENU_KEY_NUMPAD_ENTER:Int32=156
+
+;A button of the column
+Type TMenuButton
+	Field label$
+	Field action:Int32						;MENU_ACTION_*
+	Field group:Int32						;0 the entries, 1 the group at the bottom (Quit)
+	Field enabled:Int32						;0: shown dark, can't be focused or activated
+	Field x:Int32,y:Int32,w:Int32,h:Int32		;Where it is, in interface pixels (MenuColumnLayout)
+End Type
+
+;The logo and the planks at the left edge of the main menu
+Type TMenuColumn
+	Field buttons.TMenuButton[MENU_COLUMN_MAX-1]
+	Field count:Int32
+	Field focus:Int32						;Button that is highlighted and that Enter activates, -1 for none
+	Field art.TPlankArt
+	Field logo:Int32						;Image of the logo, 0 for none
+	Field logoX:Int32,logoY:Int32,logoW:Int32,logoH:Int32	;0 x 0: no room for it
+	Field layoutW:Int32,layoutH:Int32			;Screen size in interface pixels the layout is for
+End Type
+
+
+;### A column without buttons
+Function MenuColumnCreate.TMenuColumn(logo:Int32)
+	Local col.TMenuColumn=New TMenuColumn
+	col\focus=-1
+	col\art=PlankArtLoad()
+	col\logo=logo
+	Return col
+End Function
+
+
+;### Add a button below the ones of its group
+Function MenuColumnAdd.TMenuButton(col.TMenuColumn,label$,action:Int32,group:Int32=0)
+	If col\count>=MENU_COLUMN_MAX Then RuntimeError("MenuColumnAdd: more than "+MENU_COLUMN_MAX+" buttons")
+	Local button.TMenuButton=New TMenuButton
+	button\label$=label$
+	button\action=action
+	button\group=group
+	button\enabled=1
+	col\buttons[col\count]=button
+	col\count=col\count+1
+	col\layoutW=0								;Laid out again before it is drawn
+	Return button
+End Function
+
+
+;### Where the logo and the buttons go for the size of the screen: the bottom group at the bottom, the entries above it,
+;### the logo at the top. The planks shrink first and the logo after them when the screen is too low for all of it.
+Function MenuColumnLayout:Void(col.TMenuColumn)
+	Local i:Int32,entries:Int32,bottoms:Int32
+	For i=0 To col\count-1
+		If col\buttons[i]\group=0 Then entries=entries+1 Else bottoms=bottoms+1
+	Next
+	Local gaps:Int32=0
+	If col\count>1 Then gaps=col\count-1
+	Local groupGap:Int32=0
+	If entries>0 And bottoms>0 Then groupGap=MENU_GROUP_GAP
+	;The logo as big as it may be
+	Local logoW:Int32=0,logoH:Int32=0
+	If col\logo<>0 Then
+		logoW=MENU_LOGO_W
+		logoH=Int(Float(MENU_LOGO_W)*Float(ImageHeight(col\logo))/Float(ImageWidth(col\logo)))
+	EndIf
+	Local top:Int32=MENU_LOGO_Y+logoH+MENU_MARGIN
+	Local bottom:Int32=uiHeight-MENU_MARGIN
+	;Planks and gaps shrink together
+	Local plankH:Int32=MENU_PLANK_H,gap:Int32=MENU_PLANK_GAP,extra:Int32=groupGap
+	Local needed:Int32=col\count*MENU_PLANK_H+gaps*MENU_PLANK_GAP+groupGap
+	If needed>bottom-top And needed>0 Then
+		Local factor#=Float(bottom-top)/Float(needed)
+		If factor<Float(MENU_PLANK_MIN_H)/Float(MENU_PLANK_H) Then factor=Float(MENU_PLANK_MIN_H)/Float(MENU_PLANK_H)
+		plankH=Int(Float(MENU_PLANK_H)*factor)
+		gap=Int(Float(MENU_PLANK_GAP)*factor)
+		extra=Int(Float(groupGap)*factor)
+		needed=col\count*plankH+gaps*gap+extra
+		;Still too much: the logo gets what is left above the planks
+		If needed>bottom-top And logoH>0 Then
+			logoH=bottom-needed-MENU_MARGIN-MENU_LOGO_Y
+			If logoH<MENU_LOGO_MIN_H Then
+				logoH=0:logoW=0
+			Else
+				logoW=Int(Float(logoH)*Float(ImageWidth(col\logo))/Float(ImageHeight(col\logo)))
+			EndIf
+		EndIf
+	EndIf
+	col\logoX=MENU_COLUMN_X+(MENU_PLANK_W-logoW)/2
+	If logoW>MENU_PLANK_W Then col\logoX=MENU_COLUMN_X
+	col\logoY=MENU_LOGO_Y
+	col\logoW=logoW
+	col\logoH=logoH
+	;Buttons from the bottom up, in reverse order of adding
+	Local y:Int32=bottom-plankH
+	Local button.TMenuButton
+	For i=col\count-1 To 0 Step -1
+		button=col\buttons[i]
+		button\x=MENU_COLUMN_X
+		button\y=y
+		button\w=MENU_PLANK_W
+		button\h=plankH
+		y=y-plankH-gap
+		If i>0 Then
+			If button\group<>col\buttons[i-1]\group Then y=y-extra
+		EndIf
+	Next
+	col\layoutW=uiWidth
+	col\layoutH=uiHeight
+End Function
+
+
+;### Index of the button at x,y, -1 for none
+Function MenuColumnButtonAt:Int32(col.TMenuColumn,x:Int32,y:Int32)
+	Local i:Int32,button.TMenuButton
+	For i=0 To col\count-1
+		button=col\buttons[i]
+		If button\enabled And x>=button\x And x<button\x+button\w And y>=button\y And y<button\y+button\h Then Return i
+	Next
+	Return -1
+End Function
+
+
+;### Focus to the next enabled button in direction (1 down, -1 up), around the ends
+Function MenuColumnMoveFocus:Void(col.TMenuColumn,direction:Int32)
+	Local i:Int32,index:Int32=col\focus
+	If index<0 And direction<0 Then index=0
+	For i=1 To col\count
+		index=index+direction
+		If index<0 Then index=col\count-1
+		If index>=col\count Then index=0
+		If col\buttons[index]\enabled Then
+			col\focus=index
+			Return
+		EndIf
+	Next
+End Function
+
+
+;### Mouse and keys: the action of the button that was activated, MENU_ACTION_NONE if none was. The mouse takes the focus
+;### when it moves over a button, Up and Down move it, Enter or a click activates.
+Function MenuColumnUpdate:Int32(col.TMenuColumn)
+	If col\layoutW<>uiWidth Or col\layoutH<>uiHeight Then MenuColumnLayout(col)
+	If col\count=0 Then Return MENU_ACTION_NONE
+	Local under:Int32=MenuColumnButtonAt(col,inMx,inMy)
+	If under>=0 And (inMx<>inMxo Or inMy<>inMyo) Then col\focus=under
+	If KeyHit(MENU_KEY_UP) Then MenuColumnMoveFocus(col,-1)
+	If KeyHit(MENU_KEY_DOWN) Then MenuColumnMoveFocus(col,1)
+	If inMhit(1) And under>=0 Then
+		col\focus=under
+		Return col\buttons[under]\action
+	EndIf
+	If (KeyHit(MENU_KEY_RETURN) Or KeyHit(MENU_KEY_NUMPAD_ENTER)) And col\focus>=0 Then Return col\buttons[col\focus]\action
+	Return MENU_ACTION_NONE
+End Function
+
+
+;### The logo and the planks; the button of the active page (MENU_ACTION_*) is highlighted like the focused one
+Function MenuColumnDraw:Void(col.TMenuColumn,active:Int32=MENU_ACTION_NONE)
+	If col\layoutW<>uiWidth Or col\layoutH<>uiHeight Then MenuColumnLayout(col)
+	If col\logoW>0 Then UIDrawImageScaled(col\logo,col\logoX,col\logoY,col\logoW,col\logoH)
+	Local i:Int32,button.TMenuButton,lit:Int32,font:Int32
+	Local scale#
+	For i=0 To col\count-1
+		button=col\buttons[i]
+		lit=(i=col\focus Or button\action=active)
+		PlankDraw(col\art,button\x,button\y,button\w,button\h,lit)
+		font=0
+		If lit Then font=1
+		If button\action=MENU_ACTION_QUIT Then font=3
+		If button\enabled=0 Then font=2
+		scale=Float(button\h)/45.0
+		BmpfTxtCScaled(button\x+button\w/2,button\y+(button\h-Int(Float(bmpfFramesy(font))*scale))/2,button\label$,font,scale)
+	Next
+End Function

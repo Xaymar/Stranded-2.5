@@ -50,6 +50,15 @@ Const MENU_RANDOM:Int32=70						;Random
 Const MENU_CREDITS:Int32=90						;Credits
 Const MENU_QUIT:Int32=100						;Quit?
 
+;What a button of the main menu column does (menu_column.bb)
+Const MENU_ACTION_NONE:Int32=0
+Const MENU_ACTION_NEW:Int32=1						;New Game
+Const MENU_ACTION_LOAD:Int32=2					;Load Game
+Const MENU_ACTION_JOIN:Int32=3					;Join Game
+Const MENU_ACTION_OPTIONS:Int32=4					;Options
+Const MENU_ACTION_QUIT:Int32=5					;Quit
+Const MENU_ACTION_CREDITS:Int32=6					;Credits
+
 
 ;Editor
 Const MENU_ED_NEW:Int32=1
