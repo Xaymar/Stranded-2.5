@@ -256,6 +256,8 @@ Function SkyCloudsCutter(c.SkyClouds)
 	CameraRange c\camera, 0.5, 2.
 	CameraClsMode c\camera, False, False		;The first quad replaces everything
 	CameraFogMode c\camera, 0
+	CameraDither c\camera, 0					;The textures hold values, not pictures: no noise, no smoothing of edges
+	CameraAntiAlias c\camera, 0
 	CameraViewport c\camera, 0, 0, SKY_CLOUD_SIZE, SKY_CLOUD_SIZE
 	c\quads = CreatePivot()
 	PositionEntity c\quads, 0, SKY_CLOUD_CUT_HEIGHT, 0
