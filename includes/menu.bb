@@ -575,13 +575,13 @@ Function Menu:Void()
 				UIRect 236,63,96,72,1
 				BmpfTxt(336,63,sm$(156),BMPF_RED)
 			Else
-				If mapImage<>0 Then UIDrawBlock mapImage,236,63
+				If mapPreview\image<>0 Then UIDrawBlock mapPreview\image,236,63
 				BmpfTxt(336,63,sm$(33)+":")
 				BmpfTxt(450,63,loadtemp$)
 				BmpfTxt(336,83,sm$(158)+":")
-				BmpfTxt(450,83,sgDate$)
+				BmpfTxt(450,83,mapPreview\date)
 				BmpfTxt(336,103,sm$(35)+":")
-				BmpfTxt(450,103,sgTime$+" "+sm$(36))
+				BmpfTxt(450,103,mapPreview\time+" "+sm$(36))
 			EndIf
 					
 			;Load
@@ -661,13 +661,13 @@ Function Menu:Void()
 				UIRect 236,63,96,72,1
 				BmpfTxt(336,63,sm$(156),BMPF_RED)
 			Else
-				If mapImage<>0 Then UIDrawBlock mapImage,236,63
+				If mapPreview\image<>0 Then UIDrawBlock mapPreview\image,236,63
 				BmpfTxt(336,63,sm$(157)+":")
 				BmpfTxt(450,63,loadtemp$)
 				BmpfTxt(336,83,sm$(158)+":")
-				BmpfTxt(450,83,sgDate$)
+				BmpfTxt(450,83,mapPreview\date)
 				BmpfTxt(336,103,sm$(35)+":")
-				BmpfTxt(450,103,sgTime$+" "+sm$(36))
+				BmpfTxt(450,103,mapPreview\time+" "+sm$(36))
 			EndIf
 			
 			;Delete

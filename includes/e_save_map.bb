@@ -60,8 +60,8 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 	
 	;Image
 	SaveMapImage(mode$)
-	UISetBuffer ImageBuffer(mapImage)
-	LockBuffer ImageBuffer(mapImage)
+	UISetBuffer ImageBuffer(mapPreview\image)
+	LockBuffer ImageBuffer(mapPreview\image)
 	For x=0 To 96-1
 		For y=0 To 72-1
 			rgb=ReadPixelFast(x,y)
@@ -70,7 +70,7 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 			WriteByte(stream,rgb And $FF)				;B
 		Next
 	Next
-	UnlockBuffer ImageBuffer(mapImage)
+	UnlockBuffer ImageBuffer(mapPreview\image)
 	UISetBuffer BackBuffer()
 	
 	;Password Header
@@ -434,8 +434,8 @@ Function SaveMapImage:Void(mode$)
 	o1#=EntityPitch(cam)
 	o2#=EntityYaw(cam)
 	;Create Image
-	If mapImage<>0 Then UIFreeImage(mapImage)
-	mapImage=CreateImage(setScrx,setScry)
+	If mapPreview\image<>0 Then UIFreeImage(mapPreview\image)
+	mapPreview\image=CreateImage(setScrx,setScry)
 	;Get Previewimage Info
 	If mode$="map" Then
 		For tInfo.TInfo=Each TInfo
@@ -459,18 +459,18 @@ Function SaveMapImage:Void(mode$)
 			HideEntity tInfo\h
 		Next
 	EndIf
-	If PostFXRenderToImage(mapImage)=False Then
+	If PostFXRenderToImage(mapPreview\image)=False Then
 		RenderWorld()
-		GrabImage mapImage,0,0
+		GrabImage mapPreview\image,0,0
 	EndIf
 	;Resize Image
-	ResizeImage mapImage,96,72
+	ResizeImage mapPreview\image,96,72
 	;Add Previewimage
 	If pvimg<>0 Then
 		If ImageWidth(pvimg)<>96 Or ImageHeight(pvimg)<>72 Then
 			ResizeImage pvimg,96,72
 		EndIf
-		UISetBuffer ImageBuffer(mapImage)
+		UISetBuffer ImageBuffer(mapPreview\image)
 		UIDrawImage pvimg,0,0
 		UISetBuffer BackBuffer()
 		UIFreeImage pvimg

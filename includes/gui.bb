@@ -1467,13 +1467,13 @@ Function GUIWinMapLoop:Int32(mp:Int32=0,jumpto$="")
 				BmpfTxt(336,63,sm$(32),BMPF_RED)
 			EndIf
 		Else
-			UIDrawBlock mapImage,236,63
+			UIDrawBlock mapPreview\image,236,63
 			BmpfTxt(336,63,sm$(33)+":")
 			BmpfTxt(450,63,loadtemp$)
 			BmpfTxt(336,83,sm$(34)+":")
-			BmpfTxt(450,83,sgDate$)
+			BmpfTxt(450,83,mapPreview\date)
 			BmpfTxt(336,103,sm$(35)+":")
-			BmpfTxt(450,103,sgTime$+" "+sm$(36))
+			BmpfTxt(450,103,mapPreview\time+" "+sm$(36))
 		EndIf
 		
 		;Load

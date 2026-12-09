@@ -54,10 +54,10 @@ Function LoadMap:Int32(path$,pw$)
 	ReadLine(stream)							;###
 	
 	;Image
-	If mapImage<>0 Then UIFreeImage(mapImage)
-	mapImage=CreateImage(96,72)
-	UISetBuffer ImageBuffer(mapImage)
-	LockBuffer ImageBuffer(mapImage)
+	If mapPreview\image<>0 Then UIFreeImage(mapPreview\image)
+	mapPreview\image=CreateImage(96,72)
+	UISetBuffer ImageBuffer(mapPreview\image)
+	LockBuffer ImageBuffer(mapPreview\image)
 	For x=0 To 96-1
 		For y=0 To 72-1
 			r=ReadByte(stream)							;R
@@ -67,11 +67,11 @@ Function LoadMap:Int32(path$,pw$)
 			WritePixelFast(x,y,rgb)
 		Next
 	Next
-	UnlockBuffer ImageBuffer(mapImage)
+	UnlockBuffer ImageBuffer(mapPreview\image)
 	UISetBuffer BackBuffer()
 	;Debug Show Map Image
 	If setDebugLoad=1 Then
-		GUIWinImage("",mapImage)
+		GUIWinImage("",mapPreview\image)
 	EndIf
 
 	;Password Header
@@ -632,10 +632,10 @@ Function LoadMapHeader:Int32(path$,image:Int32=1)
 	in$=ReadLine(stream)
 	If Left(in$,15)<>"### Stranded II" Then RuntimeError("Invalid Map! (Invalid Header)")
 	ReadLine(stream)							;Version
-	sgDate$=ReadLine(stream)					;Date
-	sgTime$=ReadLine(stream)					;Time
+	mapPreview\date=ReadLine(stream)					;Date
+	mapPreview\time=ReadLine(stream)					;Time
 	Local f$=ReadLine(stream)					;Format
-	currentMap\mode=ReadLine(stream)					;Mode
+	mapPreview\mode=ReadLine(stream)					;Mode
 	ReadLine(stream)							;Type Format
 	ReadLine(stream)
 	ReadLine(stream)
@@ -645,10 +645,10 @@ Function LoadMapHeader:Int32(path$,image:Int32=1)
 	
 	;Image
 	If image=1 Then
-		If mapImage<>0 Then UIFreeImage(mapImage)
-		mapImage=CreateImage(96,72)
-		UISetBuffer ImageBuffer(mapImage)
-		LockBuffer ImageBuffer(mapImage)
+		If mapPreview\image<>0 Then UIFreeImage(mapPreview\image)
+		mapPreview\image=CreateImage(96,72)
+		UISetBuffer ImageBuffer(mapPreview\image)
+		LockBuffer ImageBuffer(mapPreview\image)
 		For x=0 To 96-1
 			For y=0 To 72-1
 				r=ReadByte(stream)							;R
@@ -658,9 +658,9 @@ Function LoadMapHeader:Int32(path$,image:Int32=1)
 				WritePixelFast(x,y,rgb)
 			Next
 		Next
-		UnlockBuffer ImageBuffer(mapImage)
+		UnlockBuffer ImageBuffer(mapPreview\image)
 		UISetBuffer BackBuffer()
-		UIMaskImage mapImage,255,0,255
+		UIMaskImage mapPreview\image,255,0,255
 	Else
 		For x=0 To 96-1
 			For y=0 To 72-1
@@ -681,7 +681,7 @@ Function LoadMapHeader:Int32(path$,image:Int32=1)
 	ReadByte(stream)									;Map Time Minute
 	ReadByte(stream)									;Map Time frozen?
 	ReadString(stream)									;Map Skybox
-	sgMultiplayer=ReadByte(stream)						;Map Multiplayer
+	mapPreview\multiplayer=ReadByte(stream)						;Map Multiplayer
 	ReadByte(stream)									;Map Climate
 	ReadString(stream)									;Map Music
 	ReadString(stream)									;Map Briefing
@@ -719,7 +719,7 @@ Function LoadSavegames:Void(loadfirst:Int32=1)
 	EndIf
 	;Loadfirst
 	If loadfirst Then
-		If mapImage<>0 Then UIFreeImage mapImage:mapImage=0
+		If mapPreview\image<>0 Then UIFreeImage mapPreview\image:mapPreview\image=0
 		For tSg.TSg=Each TSg
 			LoadMapHeader(userFolders\saves$+tSg\name$+".sav")
 			inOpt(0)=1
@@ -760,21 +760,21 @@ Function LoadMaps:Void(loadfirst:Int32=1,mponly:Int32=0)
 	If mponly=1 Then
 		For tSg.TSg=Each TSg
 			LoadMapHeader("maps\"+tSg\name$+".s2",0)
-			If sgMultiplayer=0 Then
+			If mapPreview\multiplayer=0 Then
 				Delete tSg
 			EndIf
 		Next
 	ElseIf mponly=-1 Then
 		For tSg.TSg=Each TSg
 			LoadMapHeader("maps\"+tSg\name$+".s2",0)
-			If sgMultiplayer=1 Then
+			If mapPreview\multiplayer=1 Then
 				Delete tSg
 			EndIf
 		Next		
 	EndIf
 	;Loadfirst
 	If loadfirst Then
-		If mapImage<>0 Then UIFreeImage mapImage:mapImage=0
+		If mapPreview\image<>0 Then UIFreeImage mapPreview\image:mapPreview\image=0
 		For tSg.TSg=Each TSg
 			LoadMapHeader("maps\"+tSg\name$+".s2")
 			inOpt(0)=1

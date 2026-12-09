@@ -680,7 +680,6 @@ Global worldTime.TWorldTime=New TWorldTime
 
 Global sessionWorldFile$					;File the server of the session loads its world from (map, save, or the saved random map)
 Global sessionWorldSerial:Int32					;Counts the worlds the game loaded: the server loads sessionWorldFile$ again when it changes
-Global mapImage:Int32							;Map Image
 
 ;The loaded map: what its file says about the world (LoadMap in e_load_map.bb, written by SaveMap in e_save_map.bb).
 Type TMap
@@ -704,9 +703,16 @@ Type TMap
 End Type
 Global currentMap.TMap=New TMap
 
-Global sgDate$								;Savegame Date
-Global sgTime$								;Savegame Time
-Global sgMultiplayer:Int32						;Savegame Multiplayer
+;The header of the map or save selected in a menu (LoadMapHeader in e_load_map.bb), shown next to the list. SaveMap
+;draws the preview image of the map it saves into image as well.
+Type TMapPreview
+	Field date$								;Date the file was saved
+	Field time$								;Time the file was saved
+	Field mode$								;"map" or "sav"
+	Field multiplayer:Int32					;Multiplayer map
+	Field image:Int32						;Preview image (96x72), 0 if none is loaded
+End Type
+Global mapPreview.TMapPreview=New TMapPreview
 
 Global ambFile:Int32								;Ambient Music
 Global ambChan:Int32								;Ambient Chan
