@@ -221,7 +221,7 @@ Function EditorGenmap:Void(ctexsize:Int32=128)
 	BmpfLoadscreen("Initialing")
 	;The colour map of a generated world comes from its biomes (map_world.bb), 2 cells a texel
 	ctexsize=MapWorldColormapSize(size)
-	terTexColor=CreateTexture(ctexsize,ctexsize,1+4096)
+	terrainInfo\colorTexture=CreateTexture(ctexsize,ctexsize,1+4096)
 	;Initiale Terrain and Environment
 	ETerrain(size,"generated")
 	EEnvironment()
@@ -242,8 +242,8 @@ Function EditorGencolormap:Void(updatecolorset:Int32=1)
 		Return
 	EndIf
 	If mSection=SECTION_EDITOR Then BmpfLoadscreen("Generating Colormap")
-	Local ctexsize:Int32=TextureHeight(terTexColor)
-	Local size:Int32=terSize
+	Local ctexsize:Int32=TextureHeight(terrainInfo\colorTexture)
+	Local size:Int32=terrainInfo\size
 	If updatecolorset=1 Then
 		;Set Colorset: Normal
 		;e_tercol(230,223,145,0)
@@ -279,7 +279,7 @@ Function EditorGencolormap:Void(updatecolorset:Int32=1)
 				ETercol(gameRules\terrainColor[33],gameRules\terrainColor[34],gameRules\terrainColor[35],2)
 		End Select
 	EndIf
-	UISetBuffer TextureBuffer(terTexColor)
+	UISetBuffer TextureBuffer(terrainInfo\colorTexture)
 	Local h#
 	Local a#,r:Int32,g:Int32,b:Int32
 	Local r2:Int32,g2:Int32,b2:Int32
@@ -541,8 +541,8 @@ End Function
 Function EditorGrassmaptobuffer:Void()
 	Local x:Int32, y:Int32, rgb:Int32, r:Int32, g:Int32, b:Int32
 	;Update Grassmap Colors
-	UISetBuffer TextureBuffer(terTexColor)
-	LockBuffer TextureBuffer(terTexColor)
+	UISetBuffer TextureBuffer(terrainInfo\colorTexture)
+	LockBuffer TextureBuffer(terrainInfo\colorTexture)
 	For x=0 To grassLayer\mapSize-1
 		For y=0 To grassLayer\mapSize-1
 			rgb=ReadPixelFast(x,y)
@@ -551,7 +551,7 @@ Function EditorGrassmaptobuffer:Void()
 			GrassSetCell(grassLayer,x,y,2,rgb And $FF)
 		Next
 	Next
-	UnlockBuffer TextureBuffer(terTexColor)
+	UnlockBuffer TextureBuffer(terrainInfo\colorTexture)
 	;Save to Buffer
 	Local size:Int32=grassLayer\mapSize
 	If inEditorBuffer<>0 Then UIFreeImage inEditorBuffer
@@ -913,8 +913,8 @@ End Function
 ;############################################ Editor Reset Cam
 Function EditorResetcam:Void()
 	;Position
-	Local x:Int32=-(terSize*WORLD_SIZE)/2
-	Local z:Int32=-(terSize*WORLD_SIZE)/2
+	Local x:Int32=-(terrainInfo\size*WORLD_SIZE)/2
+	Local z:Int32=-(terrainInfo\size*WORLD_SIZE)/2
 	Local y:Int32=ETery(x,z)
 	If y<0 Then
 		y=150
@@ -968,8 +968,8 @@ End Function
 Function EditorPaintcm:Void(x3D#,z3D#,size:Int32,r:Int32,g:Int32,b:Int32)
 	Local a:Float32
 	;Translate 3D to 2D Coords
-	Local sc3D#=WORLD_SIZE*terSize
-	Local sc2D#=TextureHeight(terTexColor)
+	Local sc3D#=WORLD_SIZE*terrainInfo\size
+	Local sc2D#=TextureHeight(terrainInfo\colorTexture)
 	Local tfac#=sc3D#/sc2D#
 	Local x:Int32=(x3D#+(sc3D#/2.))/tfac#
 	Local y:Int32=(z3D#+(sc3D#/2.))/tfac#
@@ -977,8 +977,8 @@ Function EditorPaintcm:Void(x3D#,z3D#,size:Int32,r:Int32,g:Int32,b:Int32)
 	
 	;Paint
 	Local bsize:Int32=Int(sc2D#)
-	UISetBuffer TextureBuffer(terTexColor)
-	LockBuffer TextureBuffer(terTexColor)
+	UISetBuffer TextureBuffer(terrainInfo\colorTexture)
+	LockBuffer TextureBuffer(terrainInfo\colorTexture)
 	Local rad:Int32=size/2
 	Local sx:Int32=x-rad
 	Local sy:Int32=y-rad
@@ -1015,7 +1015,7 @@ Function EditorPaintcm:Void(x3D#,z3D#,size:Int32,r:Int32,g:Int32,b:Int32)
 			EndIf
 		Next
 	Next
-	UnlockBuffer TextureBuffer(terTexColor)
+	UnlockBuffer TextureBuffer(terrainInfo\colorTexture)
 	UISetBuffer BackBuffer()	
 End Function
 

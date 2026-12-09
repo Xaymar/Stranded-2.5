@@ -288,9 +288,9 @@ End Function
 Function Genmap:Void(size:Int32=256)
 	Local x:Int32, y:Int32, h:Float32, r:Int32, g:Int32, b:Int32, rgb:Int32
 	;Tempvars
-	Local rx:Int32=-((terSize/2)*WORLD_SIZE)
-	Local ry:Int32=-((terSize/2)*WORLD_SIZE)
-	Local fac#=Float(Float(terSize*WORLD_SIZE)/Float(size-1))
+	Local rx:Int32=-((terrainInfo\size/2)*WORLD_SIZE)
+	Local ry:Int32=-((terrainInfo\size/2)*WORLD_SIZE)
+	Local fac#=Float(Float(terrainInfo\size*WORLD_SIZE)/Float(size-1))
 
 	;Free
 	If currentMap\overviewImage<>0 Then

@@ -108,11 +108,11 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 	BmpfLoadscreen(s$(11),20)
 	Local keepPaint:Int32=0
 	If keepSeed Then keepPaint=(MapWorldPaintChanged()=0)
-	h=TextureHeight(terTexColor)						;Colortexture Size
+	h=TextureHeight(terrainInfo\colorTexture)						;Colortexture Size
 	If keepPaint Then h=0
 	WriteInt(stream,h)
-	UISetBuffer TextureBuffer(terTexColor)
-	LockBuffer TextureBuffer(terTexColor)
+	UISetBuffer TextureBuffer(terrainInfo\colorTexture)
+	LockBuffer TextureBuffer(terrainInfo\colorTexture)
 	For x=0 To h-1
 		For y=0 To h-1
 			rgb=ReadPixelFast(x,y)
@@ -121,7 +121,7 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 			WriteByte(stream,rgb And $FF)				;B
 		Next
 	Next
-	UnlockBuffer TextureBuffer(terTexColor)
+	UnlockBuffer TextureBuffer(terrainInfo\colorTexture)
 	UISetBuffer BackBuffer()
 	
 	;Heightmap
@@ -129,9 +129,9 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 	If keepSeed Then
 		MapWorldWriteHeights(stream)						;Size and the changed points only
 	Else
-		WriteInt(stream,terSize)							;Terrain Size
-		For x=0 To terSize
-			For y=0 To terSize
+		WriteInt(stream,terrainInfo\size)							;Terrain Size
+		For x=0 To terrainInfo\size
+			For y=0 To terrainInfo\size
 				WriteFloat(stream,TerrainFieldGet(terrain,x,y))	;Height
 			Next
 		Next

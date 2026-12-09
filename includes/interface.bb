@@ -2641,7 +2641,7 @@ Function IfMap:Void()
 		UIDrawBlock currentMap\overviewImage,cx-128,cy-128
 		
 		;Factor
-		fac#=Float(Float(terSize*WORLD_SIZE)/Float(256))
+		fac#=Float(Float(terrainInfo\size*WORLD_SIZE)/Float(256))
 		
 		;Map Indications
 		For tInfo.TInfo=Each TInfo

@@ -60,8 +60,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			zpos#=Param()									;Z
 			ParseComma(1)
 			mode=Int(Param())								;Mode
-			x#=(xpos#+(terSize/2*WORLD_SIZE))/WORLD_SIZE
-			z#=(zpos#+(terSize/2*WORLD_SIZE))/WORLD_SIZE
+			x#=(xpos#+(terrainInfo\size/2*WORLD_SIZE))/WORLD_SIZE
+			z#=(zpos#+(terrainInfo\size/2*WORLD_SIZE))/WORLD_SIZE
 			Select mode					
 				Case 0										;Get Height					
 					pReturn$=TerrainFieldGet(terrain,x,z)*100.
@@ -5221,7 +5221,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;Mapsize
 		Case "mapsize"
-			pReturn$=(terSize*WORLD_SIZE)
+			pReturn$=(terrainInfo\size*WORLD_SIZE)
 		
 		;Count
 		Case "count"

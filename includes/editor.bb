@@ -272,8 +272,8 @@ Function Editor:Void()
 			;Transform
 			If TerrainMeshOwns(terrainMesh,inPe) Then
 				;Calc
-				x=(inPx#+(terSize/2*WORLD_SIZE))/WORLD_SIZE
-				z=(inPz#+(terSize/2*WORLD_SIZE))/WORLD_SIZE
+				x=(inPx#+(terrainInfo\size/2*WORLD_SIZE))/WORLD_SIZE
+				z=(inPz#+(terrainInfo\size/2*WORLD_SIZE))/WORLD_SIZE
 				;Brush 3D Visualization
 				;in_edbrushangle#=(in_edbrushangle#+5.*f) Mod 360
 				;visx#=in_px#+(Sin(in_edbrushangle#)*(Cworld_size*(in_edbrush+1)))
@@ -305,7 +305,7 @@ Function Editor:Void()
 				Next
 				
 				;2D Paint Brush Visualization
-				pbvf=(WORLD_SIZE*terSize)/TextureHeight(terTexColor)
+				pbvf=(WORLD_SIZE*terrainInfo\size)/TextureHeight(terrainInfo\colorTexture)
 				EditorRange(inPx#,inPy#,inPz#,(inEdbrush)*pbvf)
 				
 				

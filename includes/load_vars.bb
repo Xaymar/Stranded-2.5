@@ -557,13 +557,18 @@ End Type
 Global music.TMusic=New TMusic
 
 
-;############################################ TERRAIN VARS (ter_)
+;############################################ TERRAIN
 
 Global terrain.TTerrainField				;Terrain Heights (terrain_field.bb, also used by the server)
 Global terrainMesh.TTerrainMesh				;Terrain Chunk Meshes (terrain_mesh.bb)
-Global terSize:Int32								;Terrain Size
-Global terTexColor:Int32						;Terrain Colortexture
-Global terGroundy#							;Terrain Ground Y
+
+;What the map says about its terrain besides the heights (e_load_map.bb, e_environment.bb).
+Type TTerrainInfo
+	Field size:Int32						;Cells per side of the terrain
+	Field colorTexture:Int32				;Color texture (colormap) of the terrain
+	Field groundY#							;Height of the terrain's corner: the ground plane lies there, nothing goes below
+End Type
+Global terrainInfo.TTerrainInfo=New TTerrainInfo
 
 
 ;############################################ ENVIRONMENT

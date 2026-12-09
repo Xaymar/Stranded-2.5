@@ -145,9 +145,9 @@ Function LoadMap:Int32(path$,pw$)
 	BmpfLoadscreen(s$(22),20)					
 	h=ReadInt(stream)									;Colortexture Size (0: a generated map that gets it from its biomes)
 	If h>0 Then
-		terTexColor=CreateTexture(h,h,256+4096)
-		UISetBuffer TextureBuffer(terTexColor)
-		LockBuffer TextureBuffer(terTexColor)
+		terrainInfo\colorTexture=CreateTexture(h,h,256+4096)
+		UISetBuffer TextureBuffer(terrainInfo\colorTexture)
+		LockBuffer TextureBuffer(terrainInfo\colorTexture)
 		For x=0 To h-1
 			For y=0 To h-1
 				r=ReadByte(stream)							;R
@@ -157,7 +157,7 @@ Function LoadMap:Int32(path$,pw$)
 				WritePixelFast(x,y,rgb)
 			Next
 		Next
-		UnlockBuffer TextureBuffer(terTexColor)
+		UnlockBuffer TextureBuffer(terrainInfo\colorTexture)
 		UISetBuffer BackBuffer()
 	EndIf
 	
@@ -176,11 +176,11 @@ Function LoadMap:Int32(path$,pw$)
 			Return 0
 		EndIf
 	Else
-		terSize=ReadInt(stream)							;Terrain Size
-		If terSize<0 Then terSize=32
-		ETerrain(terSize,"generated")
-		For x=0 To terSize
-			For y=0 To terSize
+		terrainInfo\size=ReadInt(stream)							;Terrain Size
+		If terrainInfo\size<0 Then terrainInfo\size=32
+		ETerrain(terrainInfo\size,"generated")
+		For x=0 To terrainInfo\size
+			For y=0 To terrainInfo\size
 				TerrainFieldSet(terrain,x,y,WORLDGEN_SEA#+(ReadFloat(stream)-WORLDGEN_SEA#)*heightScale#)	;Height
 			Next
 		Next
@@ -189,7 +189,7 @@ Function LoadMap:Int32(path$,pw$)
 	Delete world
 	
 	;Debug
-	If setDebugLoad=1 Then GUIMsg("Heightmap loaded ("+terSize+"x"+terSize+")")
+	If setDebugLoad=1 Then GUIMsg("Heightmap loaded ("+terrainInfo\size+"x"+terrainInfo\size+")")
 
 	;Grassmap
 	BmpfLoadscreen(s$(24),35)
@@ -207,7 +207,7 @@ Function LoadMap:Int32(path$,pw$)
 	If setDebugLoad=1 Then GUIMsg("Grassmap loaded")
 	
 	;Ground Y
-	terGroundy=TerrainFieldY(terrain,-((terSize/2)*WORLD_SIZE),-((terSize/2)*WORLD_SIZE))
+	terrainInfo\groundY=TerrainFieldY(terrain,-((terrainInfo\size/2)*WORLD_SIZE),-((terrainInfo\size/2)*WORLD_SIZE))
 
 	
 	;on:preload

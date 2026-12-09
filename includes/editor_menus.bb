@@ -180,11 +180,11 @@ Function EditorMenus:Void()
 			
 			;Size (Terrain)
 			BmpfTxt(236,63,se$(77)+":")
-			BmpfTxt(450,63,terSize+"x"+terSize)
+			BmpfTxt(450,63,terrainInfo\size+"x"+terrainInfo\size)
 			;Size (Colormap)
 			BmpfTxt(236,83,se$(78)+":")
-			If terTexColor<>0 Then
-				BmpfTxt(450,83,TextureWidth(terTexColor)+"x"+TextureHeight(terTexColor)+" Pixel")
+			If terrainInfo\colorTexture<>0 Then
+				BmpfTxt(450,83,TextureWidth(terrainInfo\colorTexture)+"x"+TextureHeight(terrainInfo\colorTexture)+" Pixel")
 			Else
 				BmpfTxt(450,83,"N/A",BMPF_RED)
 			EndIf
@@ -761,8 +761,8 @@ Function EditorMenus:Void()
 				If GUIWinFile(se$(122),launch\rootDir$,"",0,0) Then
 					inInput$(3)=inWinPath$+inWinFile$
 					If ETerraincm(inInput$(3)) Then
-						EditorTextobuffer(terTexColor)
-						inInput$(4)=TextureHeight(terTexColor)
+						EditorTextobuffer(terrainInfo\colorTexture)
+						inInput$(4)=TextureHeight(terrainInfo\colorTexture)
 						GrassMap()
 					Else
 						GUIMsg(se$(119),BMPF_RED)
@@ -866,14 +866,14 @@ Function EditorMenus:Void()
 			;Update
 			If GUIIbutton(742-37-47,542,ICON_UPDATE,se$(128)) Then
 				EditorGencolormap(0)
-				EditorTextobuffer(terTexColor)
+				EditorTextobuffer(terrainInfo\colorTexture)
 				PKill2D()
 			EndIf
 			;Close
 			If GUIIbutton(742-37,542,ICON_X,sm$(3)) Then mMenu=0
 			;Ok
 			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
-				EditorBuffertotex(terTexColor)
+				EditorBuffertotex(terrainInfo\colorTexture)
 				mMenu=0
 			EndIf
 			
@@ -2288,11 +2288,11 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 			inEdtool=0
 		;Colormap
 		Case MENU_ED_COLORMAP
-			EditorTextobuffer(terTexColor)
+			EditorTextobuffer(terrainInfo\colorTexture)
 			inEditorBufferx=-5
 			inEditorBuffery=-5
 			inInput(3)=""
-			inInput(4)=TextureHeight(terTexColor)
+			inInput(4)=TextureHeight(terrainInfo\colorTexture)
 			inEdtool=0
 			inSlider(10)=100
 		;Grassmap
@@ -2303,7 +2303,7 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 			inEdtool=0
 		;Random
 		Case MENU_ED_RANDOM
-			inInput(3)=(terSize*terSize)/4
+			inInput(3)=(terrainInfo\size*terrainInfo\size)/4
 			inCheck(5)=1
 			inCheck(6)=0
 			inCheck(7)=0

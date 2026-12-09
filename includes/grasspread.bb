@@ -92,15 +92,15 @@ Function GrassMap:Void()
 			HideEntity GrassMesh(grassLayer,x,y)
 		Next
 	Next
-	;Generate Colormap Array (grass_rgb) out of the Terrain Color Texture (ter_tex_color)
-	grassLayer\mapSize=TextureHeight(terTexColor)
+	;Generate the grass cells out of the terrain color texture (terrainInfo\colorTexture)
+	grassLayer\mapSize=TextureHeight(terrainInfo\colorTexture)
 	GrassCellsAlloc(grassLayer)
 	If currentMap\world<>Null Then
 		;A generated world knows its colours and grass from its biomes (map_world.bb)
 		MapWorldGrass()
 	Else
-		UISetBuffer TextureBuffer(terTexColor)
-		LockBuffer TextureBuffer(terTexColor)
+		UISetBuffer TextureBuffer(terrainInfo\colorTexture)
+		LockBuffer TextureBuffer(terrainInfo\colorTexture)
 		For x=0 To grassLayer\mapSize-1
 			For y=0 To grassLayer\mapSize-1
 				rgb=ReadPixelFast(x,y)
@@ -110,11 +110,11 @@ Function GrassMap:Void()
 				GrassSetCell(grassLayer,x,y,3,1)
 			Next
 		Next
-		UnlockBuffer TextureBuffer(terTexColor)
+		UnlockBuffer TextureBuffer(terrainInfo\colorTexture)
 		UISetBuffer BackBuffer()
 	EndIf
 	;Calculate Value needed to get the Colormap Position
-	grassLayer\cellSize=Float(Float(Float(terSize)/Float(grassLayer\mapSize))*Float(WORLD_SIZE))
+	grassLayer\cellSize=Float(Float(Float(terrainInfo\size)/Float(grassLayer\mapSize))*Float(WORLD_SIZE))
 	;Perform spread
 	grassLayer\x=GRASS_UNPLACED
 	grassLayer\y=GRASS_UNPLACED
@@ -131,8 +131,8 @@ Function GrassHeightmap:Void()
 		MapWorldGrass()
 		Return
 	EndIf
-	Local size:Int32=terSize
-	Local ctexsize:Int32=TextureHeight(terTexColor)
+	Local size:Int32=terrainInfo\size
+	Local ctexsize:Int32=TextureHeight(terrainInfo\colorTexture)
 	Local texsize:Int32=ctexsize-1
 	Local rx:Int32=-((size/2)*WORLD_SIZE)
 	Local ry:Int32=-((size/2)*WORLD_SIZE)
@@ -173,7 +173,7 @@ Function GrassSpread:Void()
 		Local half:Int32=-(grassLayer\count/2)
 		Local camX:Int32=EntityX(cam)
 		Local camZ:Int32=EntityZ(cam)
-		Local terhalf:Int32=(terSize/2)*WORLD_SIZE
+		Local terhalf:Int32=(terrainInfo\size/2)*WORLD_SIZE
 		;Update necessary? (position changed)
 		;1 - Gras Position Update (caused by cam movement)
 		;2 - Gras Visibility Update (caused by cam rotation)

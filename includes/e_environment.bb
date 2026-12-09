@@ -580,17 +580,17 @@ Function EEnvironmentSetupWater:Void()
 		Delete tWave
 	Next
 	sizef=16
-	size=(terSize*WORLD_SIZE)/sizef
+	size=(terrainInfo\size*WORLD_SIZE)/sizef
 	Local grid.TWaveGrid=WaveGridCreate(size)
-	Local os:Int32=(terSize/2)*WORLD_SIZE
+	Local os:Int32=(terrainInfo\size/2)*WORLD_SIZE
 	Local h#
 	Local hxp#,hxm#
 	Local hzp#,hzm#
 	Local x:Int32,z:Int32
 	Local cnt:Int32
 	;Basic Scan
-	For x=-(terSize/2)*WORLD_SIZE To (terSize/2)*WORLD_SIZE Step 8
-		For z=-(terSize/2)*WORLD_SIZE To (terSize/2)*WORLD_SIZE Step 8
+	For x=-(terrainInfo\size/2)*WORLD_SIZE To (terrainInfo\size/2)*WORLD_SIZE Step 8
+		For z=-(terrainInfo\size/2)*WORLD_SIZE To (terrainInfo\size/2)*WORLD_SIZE Step 8
 			;Scan Height
 			h#=TerrainFieldY(terrain,x,z)
 			WaveGridSetHeight(grid,(x+os)/sizef,(z+os)/sizef,h#)
@@ -861,15 +861,15 @@ Function ETerrain:Void(size:Int32,texColor$)
 	Local sizecheck#
 	sizecheck#=Log(size)/Log(2)
 	If Int(sizecheck#)<>sizecheck# Or size<16 Then RuntimeError("'"+size+"' is an invalid Terrainsize! ")
-	terSize=size
+	terrainInfo\size=size
 
 	;Build Terrain: heights (terrain_field.bb) and their chunk meshes (terrain_mesh.bb), which replace CreateTerrain
 	TerrainMeshFree(terrainMesh)
 	TerrainFieldFree(terrain)
-	terrain=TerrainFieldCreate(terSize)
+	terrain=TerrainFieldCreate(terrainInfo\size)
 	terrainMesh=TerrainMeshCreate(terrain,sceneRoot)
-	For x=0 To terSize
-	For z=0 To terSize
+	For x=0 To terrainInfo\size
+	For z=0 To terrainInfo\size
 		TerrainFieldSet(terrain,x,z,0.5+Rnd(0.0,0.02)*WORLD_HEIGHT_STEP#)
 		If Rand(50)=1 TerrainFieldSet(terrain,x,z,0.5+0.5*WORLD_HEIGHT_STEP#)
 	Next
@@ -878,28 +878,28 @@ Function ETerrain:Void(size:Int32,texColor$)
 	;Colortexture (Load from File or use already generated Texture)
 	If texColor$<>"generated" Then
 		;Load
-		If terTexColor<>0 Then FreeTexture terTexColor
+		If terrainInfo\colorTexture<>0 Then FreeTexture terrainInfo\colorTexture
 		texColor$=ImagePath$(texColor$)
 		If (FileType(texColor$)=1) Then
-			terTexColor=LoadTexture(texColor$,1+4096)
-			TerrainMeshTexture(terrainMesh,terTexColor,0)
+			terrainInfo\colorTexture=LoadTexture(texColor$,1+4096)
+			TerrainMeshTexture(terrainMesh,terrainInfo\colorTexture,0)
 		Else
-			terTexColor=CreateTexture(64,64,1+4096)
-			TerrainMeshTexture(terrainMesh,terTexColor,0)
+			terrainInfo\colorTexture=CreateTexture(64,64,1+4096)
+			TerrainMeshTexture(terrainMesh,terrainInfo\colorTexture,0)
 		EndIf
 	Else
 		;Use generated
-		TerrainMeshTexture(terrainMesh,terTexColor,0)
+		TerrainMeshTexture(terrainMesh,terrainInfo\colorTexture,0)
 	EndIf
-	texsize=TextureHeight(terTexColor)
-	scalefac#=Float(Float(Float(terSize)/Float(texsize))*Float(WORLD_SIZE))*(Float(texsize)/Float(WORLD_SIZE))
-	ScaleTexture terTexColor,scalefac#,-scalefac#
+	texsize=TextureHeight(terrainInfo\colorTexture)
+	scalefac#=Float(Float(Float(terrainInfo\size)/Float(texsize))*Float(WORLD_SIZE))*(Float(texsize)/Float(WORLD_SIZE))
+	ScaleTexture terrainInfo\colorTexture,scalefac#,-scalefac#
 		
 	;Texture Stuff
 	Select settings\terrainDetail
 		Case 0
 			TerrainMeshColor(terrainMesh,120,120,120)
-			TextureBlend terTexColor,1
+			TextureBlend terrainInfo\colorTexture,1
 		Case 1
 			TerrainMeshColor(terrainMesh,240,240,240)
 			TerrainMeshTexture(terrainMesh,gfxTerraindirt,1)
@@ -919,8 +919,8 @@ End Function
 Function ETerrainsmooth:Void()
 	Local x:Int32, z:Int32
 	Local h#
-	For x=1 To terSize-1
-		For z=1 To terSize-1
+	For x=1 To terrainInfo\size-1
+		For z=1 To terrainInfo\size-1
 			h#=TerrainFieldGet(terrain,x,z)*8.
 			h#=h#+TerrainFieldGet(terrain,x-1,z-1)
 			h#=h#+TerrainFieldGet(terrain,x-1,z)*2.
@@ -941,8 +941,8 @@ End Function
 Function ETerraindistort:Void(power#)
 	Local x:Int32, z:Int32
 	Local h#
-	For x=1 To terSize-1
-		For z=1 To terSize-1
+	For x=1 To terrainInfo\size-1
+		For z=1 To terrainInfo\size-1
 			If Rand(3)=1 Then
 				h#=TerrainFieldGet(terrain,x,z)
 				h#=h#+Rnd(-power#,power#)
@@ -973,12 +973,12 @@ Function ETerrainhm:Int32(file$,scale#)
 	Local temp:Int32=LoadImage(ImagePath$(file$))
 	If temp=0 Then Return 0
 	BmpfLoadscreen("Preparing Heightmap Image")
-	ResizeImage temp,terSize,terSize
+	ResizeImage temp,terrainInfo\size,terrainInfo\size
 	BmpfLoadscreen("Creating Terrain")
 	UISetBuffer ImageBuffer(temp)
 	LockBuffer ImageBuffer(temp)
-	For x=0 To terSize-1
-		For y=0 To terSize-1
+	For x=0 To terrainInfo\size-1
+		For y=0 To terrainInfo\size-1
 			rgb=ReadPixelFast(x,y)
 			r=(rgb And $FF0000)/$10000
 			TerrainFieldSet(terrain,x,y,scale#*Float(Float(r)/255.))
@@ -997,16 +997,16 @@ Function ETerraincm:Int32(file$,loadscreen:Int32=1)
 	If loadscreen=1 Then BmpfLoadscreen("Loading Colormap")
 	file$=ImagePath$(file$)
 	If (FileType(file$)=1) Then
-		If terTexColor<>0 Then FreeTexture terTexColor
-		terTexColor=LoadTexture(file$,1+4096)
-		TerrainMeshTexture(terrainMesh,terTexColor,0)
+		If terrainInfo\colorTexture<>0 Then FreeTexture terrainInfo\colorTexture
+		terrainInfo\colorTexture=LoadTexture(file$,1+4096)
+		TerrainMeshTexture(terrainMesh,terrainInfo\colorTexture,0)
 	Else
 		Return 0
 	EndIf
 	;Scale
-	texsize=TextureHeight(terTexColor)
-	scalefac#=Float(Float(Float(terSize)/Float(texsize))*Float(WORLD_SIZE))*(Float(texsize)/Float(WORLD_SIZE))
-	ScaleTexture terTexColor,scalefac#,-scalefac#
+	texsize=TextureHeight(terrainInfo\colorTexture)
+	scalefac#=Float(Float(Float(terrainInfo\size)/Float(texsize))*Float(WORLD_SIZE))*(Float(texsize)/Float(WORLD_SIZE))
+	ScaleTexture terrainInfo\colorTexture,scalefac#,-scalefac#
 	;Okay
 	Return 1
 End Function
@@ -1033,22 +1033,22 @@ Function ETerraincmscale:Int32(newscale:Int32)
 	If newscale<8 Then newscale=8:GUIMsg("Die min. Groesse von 8x8 Pixeln wird verwendet!")
 	If newscale>4096 Then newscale=4096:GUIMsg("Die max. Groesse von 4096x4096 Pixeln wird verwendet!")
 	;Perform scale
-	EditorTextobuffer(terTexColor)
+	EditorTextobuffer(terrainInfo\colorTexture)
 	ResizeImage inEditorBuffer,newscale,newscale
-	FreeTexture terTexColor
-	terTexColor=CreateTexture(newscale,newscale,1+4096)
-	If terTexColor=0 Then RuntimeError("Failed to create "+newsize+"x"+newsize+" terrain texture")
-	EditorBuffertotex(terTexColor)
+	FreeTexture terrainInfo\colorTexture
+	terrainInfo\colorTexture=CreateTexture(newscale,newscale,1+4096)
+	If terrainInfo\colorTexture=0 Then RuntimeError("Failed to create "+newsize+"x"+newsize+" terrain texture")
+	EditorBuffertotex(terrainInfo\colorTexture)
 	;Update
 	GrassMap()
 	GrassHeightmap()
-	EditorTextobuffer(terTexColor)
+	EditorTextobuffer(terrainInfo\colorTexture)
 	PKill2D()
 	;Scale
-	texsize=TextureHeight(terTexColor)
-	scalefac#=Float(Float(Float(terSize)/Float(texsize))*Float(WORLD_SIZE))*(Float(texsize)/Float(WORLD_SIZE))
-	ScaleTexture terTexColor,scalefac#,-scalefac#
-	TerrainMeshTexture(terrainMesh,terTexColor,0)
+	texsize=TextureHeight(terrainInfo\colorTexture)
+	scalefac#=Float(Float(Float(terrainInfo\size)/Float(texsize))*Float(WORLD_SIZE))*(Float(texsize)/Float(WORLD_SIZE))
+	ScaleTexture terrainInfo\colorTexture,scalefac#,-scalefac#
+	TerrainMeshTexture(terrainMesh,terrainInfo\colorTexture,0)
 	;Okay
 	Return newscale
 End Function
@@ -1057,8 +1057,8 @@ End Function
 ;### Terrain Complete Height Change
 Function ETerraincompleteh:Void(change#)
 	Local x:Int32, z:Int32, h:Float32
-	For x=1 To terSize-1
-		For z=1 To terSize-1
+	For x=1 To terrainInfo\size-1
+		For z=1 To terrainInfo\size-1
 			h#=TerrainFieldGet(terrain,x,z)
 			h#=h#+change#
 			If h#>1. Then h#=1.
@@ -1074,11 +1074,11 @@ Function ETerrainborder:Void(absh#,change#=0)
 	Local x:Int32, h:Float32
 	;Set Absolute
 	If absh#<>-1. Then
-		For x=0 To terSize		
+		For x=0 To terrainInfo\size		
 			TerrainFieldSet(terrain,x,0,absh#)
-			TerrainFieldSet(terrain,x,terSize,absh#)
+			TerrainFieldSet(terrain,x,terrainInfo\size,absh#)
 			TerrainFieldSet(terrain,0,x,absh#)
-			TerrainFieldSet(terrain,terSize,x,absh#)
+			TerrainFieldSet(terrain,terrainInfo\size,x,absh#)
 		Next
 	;Change
 	Else
@@ -1086,11 +1086,11 @@ Function ETerrainborder:Void(absh#,change#=0)
 		h#=h#+change#
 		If h#>1. Then h#=1.
 		If h#<0. Then h#=0.
-		For x=0 To terSize		
+		For x=0 To terrainInfo\size		
 			TerrainFieldSet(terrain,x,0,h#)
-			TerrainFieldSet(terrain,x,terSize,h#)
+			TerrainFieldSet(terrain,x,terrainInfo\size,h#)
 			TerrainFieldSet(terrain,0,x,h#)
-			TerrainFieldSet(terrain,terSize,x,h#)
+			TerrainFieldSet(terrain,terrainInfo\size,x,h#)
 		Next
 	EndIf
 End Function
@@ -1104,8 +1104,8 @@ Function ETerraintrans:Void(rx:Int32,rz:Int32,change#,r:Int32=1)
 		For z=(rz-r) To (rz+r)
 			dist#=Sqr((x-rx)^2+(z-rz)^2)
 			If dist#<r Then
-				If x>0 And x<terSize Then
-					If z>0 And z<terSize Then
+				If x>0 And x<terrainInfo\size Then
+					If z>0 And z<terrainInfo\size Then
 						perc#=(dist#/Float(r))
 						perc#=1.-perc#
 						h#=TerrainFieldGet(terrain,x,z)
@@ -1130,8 +1130,8 @@ Function ETerrainflatten:Void(rx:Int32,rz:Int32,r:Int32=1)
 		For z=(rz-r) To (rz+r)
 			dist#=Sqr((x-rx)^2+(z-rz)^2)
 			If dist#<r Then
-				If x>0 And x<terSize Then
-					If z>0 And z<terSize Then
+				If x>0 And x<terrainInfo\size Then
+					If z>0 And z<terrainInfo\size Then
 						perc#=(dist#/Float(r))
 						If perc#>1.0 Then perc#=1.0
 						;perc#=1.-perc#
@@ -1159,8 +1159,8 @@ Function ETerrainsmoothp:Void(rx:Int32,rz:Int32,r:Int32=1)
 		For z=(rz-r) To (rz+r)
 			dist#=Sqr((x-rx)^2+(z-rz)^2)
 			If dist#<r Then
-				If x>1 And x<terSize-1 Then
-					If z>1 And z<terSize-1 Then
+				If x>1 And x<terrainInfo\size-1 Then
+					If z>1 And z<terrainInfo\size-1 Then
 						h#=TerrainFieldGet(terrain,x,z)*8.
 						h#=h#+TerrainFieldGet(terrain,x-1,z-1)
 						h#=h#+TerrainFieldGet(terrain,x-1,z)*2.
@@ -1188,8 +1188,8 @@ Function ETerraindistortp:Void(rx:Int32,rz:Int32,change#,r:Int32=1)
 		For z=(rz-r) To (rz+r)
 			dist#=Sqr((x-rx)^2+(z-rz)^2)
 			If dist#<r Then
-				If x>0 And x<terSize Then
-					If z>0 And z<terSize Then
+				If x>0 And x<terrainInfo\size Then
+					If z>0 And z<terrainInfo\size Then
 						perc#=(dist#/Float(r))
 						perc#=1.-perc#
 						h#=TerrainFieldGet(terrain,x,z)
@@ -1208,20 +1208,20 @@ End Function
 ;### Terrain Ground
 Function ETerrainground:Void(fx:Int32=1)
 	;Position
-	terGroundy=TerrainFieldY(terrain,-((terSize/2)*WORLD_SIZE),-((terSize/2)*WORLD_SIZE))
-	PositionEntity env\ground,0,terGroundy,0
+	terrainInfo\groundY=TerrainFieldY(terrain,-((terrainInfo\size/2)*WORLD_SIZE),-((terrainInfo\size/2)*WORLD_SIZE))
+	PositionEntity env\ground,0,terrainInfo\groundY,0
 	;Color & Stuff
 	If fx=1 Then
-		LockBuffer TextureBuffer(terTexColor)
-		Local rgb:Int32=ReadPixelFast(0,0,TextureBuffer(terTexColor))
-		UnlockBuffer TextureBuffer(terTexColor)
+		LockBuffer TextureBuffer(terrainInfo\colorTexture)
+		Local rgb:Int32=ReadPixelFast(0,0,TextureBuffer(terrainInfo\colorTexture))
+		UnlockBuffer TextureBuffer(terrainInfo\colorTexture)
 		Local r:Int32=(rgb And $FF0000)/$10000
 		Local g:Int32=(rgb And $FF00)/$100
 		Local b:Int32=rgb And $FF
 		EntityColor env\ground,Float(r)*0.85,Float(g)*0.85,Float(b)*0.85
 		EntityType env\ground,WORLD_COL
 		EntityPickMode env\ground,2,1
-		If terGroundy<=0 Then
+		If terrainInfo\groundY<=0 Then
 			EntityOrder env\ground,1
 		Else
 			EntityOrder env\ground,0
@@ -1327,7 +1327,7 @@ Const WEATHER_FOG_NEAR_CLOSER#=0.95			;How much closer the start of the fog come
 ;### Terrain Y
 Function ETery#(x#,z#)
 	Local y#=TerrainFieldY(terrain,x#,z#)
-	If y#<terGroundy# Then Return terGroundy#
+	If y#<terrainInfo\groundY Then Return terrainInfo\groundY
 	Return y#
 End Function
 
@@ -1338,7 +1338,7 @@ Function EGc:Void(h:Int32,add#)
 	Return
 	;DEBUG
 	Local y#=TerrainFieldY(terrain,EntityX#(h),EntityZ#(h))
-	If y#<terGroundy#+add# Then y#=terGroundy#
+	If y#<terrainInfo\groundY+add# Then y#=terrainInfo\groundY
 	hy#=EntityY#(h)
 	If hy#<y#+add# Then
 		PositionEntity h,EntityX#(h),y#+add#,EntityZ#(h),0

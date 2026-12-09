@@ -138,11 +138,11 @@ End Type
 Function MapWorldReadHeights:Int32(stream:Int32,hd.TMapWorldHeader)
 	Local cells:Int32=ReadInt(stream)
 	If cells<>hd\cells Then Return 0
-	terSize=cells
+	terrainInfo\size=cells
 	;A save without a colour map gets one from the biomes
-	Local paint:Int32=(terTexColor=0)
-	If paint Then terTexColor=CreateTexture(MapWorldColormapSize(cells),MapWorldColormapSize(cells),1+4096)
-	ETerrain(terSize,"generated")
+	Local paint:Int32=(terrainInfo\colorTexture=0)
+	If paint Then terrainInfo\colorTexture=CreateTexture(MapWorldColormapSize(cells),MapWorldColormapSize(cells),1+4096)
+	ETerrain(terrainInfo\size,"generated")
 	MapWorldGenerate(hd\seed,hd\cells,hd\preset)
 	If paint Then MapWorldColormap()
 	Local points:Int32=cells+1
@@ -211,16 +211,16 @@ End Function
 
 ;Draws the colour map of the generated world into terTexColor
 Function MapWorldColormap:Void()
-	Local size:Int32=TextureHeight(terTexColor)
+	Local size:Int32=TextureHeight(terrainInfo\colorTexture)
 	Local x:Int32,y:Int32
-	UISetBuffer TextureBuffer(terTexColor)
-	LockBuffer TextureBuffer(terTexColor)
+	UISetBuffer TextureBuffer(terrainInfo\colorTexture)
+	LockBuffer TextureBuffer(terrainInfo\colorTexture)
 	For x=0 To size-1
 		For y=0 To size-1
 			WritePixelFast x,y,$FF000000 Or MapWorldColormapRGB(x,y,size)
 		Next
 	Next
-	UnlockBuffer TextureBuffer(terTexColor)
+	UnlockBuffer TextureBuffer(terrainInfo\colorTexture)
 	UISetBuffer BackBuffer()
 End Function
 
@@ -241,19 +241,19 @@ End Function
 ;1 when the colour map or the grass of the map differ from what the biomes give (painted in the editor): then a save
 ;keeps them. Reads the texture back, as saving a colour map always did.
 Function MapWorldPaintChanged:Int32()
-	If currentMap\world=Null Or terTexColor=0 Then Return 1
-	Local size:Int32=TextureHeight(terTexColor)
+	If currentMap\world=Null Or terrainInfo\colorTexture=0 Then Return 1
+	Local size:Int32=TextureHeight(terrainInfo\colorTexture)
 	If size<>MapWorldColormapSize(currentMap\world\wg\cells) Then Return 1
 	Local x:Int32,y:Int32,changed:Int32
-	UISetBuffer TextureBuffer(terTexColor)
-	LockBuffer TextureBuffer(terTexColor)
+	UISetBuffer TextureBuffer(terrainInfo\colorTexture)
+	LockBuffer TextureBuffer(terrainInfo\colorTexture)
 	For x=0 To size-1
 		For y=0 To size-1
 			If (ReadPixelFast(x,y) And $FFFFFF)<>MapWorldColormapRGB(x,y,size) Then changed=1:Exit
 		Next
 		If changed Then Exit
 	Next
-	UnlockBuffer TextureBuffer(terTexColor)
+	UnlockBuffer TextureBuffer(terrainInfo\colorTexture)
 	UISetBuffer BackBuffer()
 	If changed Then Return 1
 	If grassLayer\mapSize<>size Then Return 1

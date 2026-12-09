@@ -42,9 +42,9 @@ Function EClear:Void()
 	TerrainFieldFree(terrain)
 	terrain=Null
 	;Terrain Tex Color
-	If terTexColor<>0 Then
-		FreeTexture terTexColor
-		terTexColor=0
+	If terrainInfo\colorTexture<>0 Then
+		FreeTexture terrainInfo\colorTexture
+		terrainInfo\colorTexture=0
 	EndIf
 	
 	;### ENVIRONMENT
