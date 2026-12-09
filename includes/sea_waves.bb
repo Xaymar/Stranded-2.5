@@ -130,7 +130,7 @@ Type SeaWaveLayer
 	Field calm#, storm#						;Height (amplitude, half of crest to trough) in units without wind and in the strongest wind
 	Field directions:Int32						;Waves around the compass, evenly; they turn with the sea (SeaWaves\angle)
 	Field turn#								;Angle of the first direction (degrees), so the layers don't line up
-	Field spreadCalm#, spreadStorm#			;How the height spreads over the directions around the wind (power of the cosine; low is wide)
+	Field spreadCalm#, spreadStorm#			;How the height spreads over the directions around the wind: 0 all with the wind, 1 all directions alike
 	Field keep:Int32								;Only this many directions closest to the wind (0 all; 1 jumps when the wind turns)
 	Field index:Int32								;Order of the layer among those that are on (SeaWavesBuild)
 End Type
@@ -139,12 +139,12 @@ End Type
 ;### The layers the sea starts with (once). Tuning one at a time (Xaymar): only the swell is on.
 Function SeaWaveLayersDefault:Void()
 	If First SeaWaveLayer<>Null Then Return
-	;            name      period  calm   storm  directions turn  spread calm/storm  keep  on
-	SeaWaveLayerAdd("swell",  5000, 1.5,  24.0, 8, 0.,  2., 12., 1, True)		;about 39 m long
-	SeaWaveLayerAdd("wind",   2800, 0.5,  12.0, 8, 15., 2., 12., 0, False)		;about 12 m
-	SeaWaveLayerAdd("chop",   1400, 0.25, 2.0,  8, 30., 2., 12., 0, False)		;about 3 m
-	SeaWaveLayerAdd("ripple", 800,  0.08, 0.8,  8, 45., 2., 12., 0, False)		;about 1 m
-	SeaWaveLayerAdd("long",   9000, 1.0,  16.0, 8, 60., 2., 12., 0, False)		;about 126 m, still shows on the horizon
+	;            name      period  calm   storm  directions turn  spread calm/storm keep  on
+	SeaWaveLayerAdd("swell",  5000, 1.5,  24.0, 8, 0.,  0.25, 0.1, 1, True)		;about 39 m long
+	SeaWaveLayerAdd("wind",   2800, 0.5,  12.0, 8, 15., 0.25, 0.1, 0, False)		;about 12 m
+	SeaWaveLayerAdd("chop",   1400, 0.25, 2.0,  8, 30., 0.25, 0.1, 0, False)		;about 3 m
+	SeaWaveLayerAdd("ripple", 800,  0.08, 0.8,  8, 45., 0.25, 0.1, 0, False)		;about 1 m
+	SeaWaveLayerAdd("long",   9000, 1.0,  16.0, 8, 60., 0.25, 0.1, 0, False)		;about 126 m, still shows on the horizon
 End Function
 
 
@@ -231,6 +231,15 @@ Function SeaWavesBuild:Void(s.SeaWaves)
 End Function
 
 
+
+;### The power for a spread of 0 to 1: a direction at 180 degrees * spread from the wind gets half the height of the
+;one with the wind. 1 is every direction alike (power 0), 0 only the direction with the wind (a very high power).
+Function SeaWaveSpreadPower#(spread#)
+	If spread#>=1. Then Return 0.
+	If spread#<0.001 Then spread#=0.001
+	Return Log(0.5)/Log((1.+Cos(180.*spread#))*0.5)
+End Function
+
 ;### Heights of the waves for the wind: strength 0 to 1, direction the wind blows to as a unit vector
 Function SeaWavesSetWind:Void(s.SeaWaves,wind#,windX#,windZ#,timeMs:Int32)
 	s\windX#=windX#
@@ -243,23 +252,29 @@ Function SeaWavesSetWind:Void(s.SeaWaves,wind#,windX#,windZ#,timeMs:Int32)
 	If wind#<0. Then wind#=0.
 	If wind#>1. Then wind#=1.
 
-	;How much each direction gets: a power of the cosine of the angle to the wind, nothing against it. Calm water has
-	;many small waves from many directions (cos^2); the stronger the wind, the higher the power, until a storm is one big
-	;wave per layer running with the wind and the small ones across it are gone. The waves of a layer together have
-	;the height of the layer where they meet in phase as squares (sqr of the sum of the squares), so a layer is as high
-	;whether the wind blows along one direction or between two.
-	Local l.SeaWaveLayer, i:Int32, k:Int32, c#, best:Int32, fromWave:Int32=0, toWave:Int32, spread#, sum#, height#
+	;How much each direction gets: ((1 + cos of its angle to the wind) / 2) to a power that the spread of the layer sets
+	;(SeaWaveSpreadPower). Calm water has many small waves from many directions; the stronger the wind, the narrower
+	;the spread, until a storm is one big wave per layer running with the wind and the small ones across it are gone.
+	;The waves of a layer together have the height of the layer where they meet in phase as squares (sqr of the sum of
+	;the squares), so a layer is as high whether the wind blows along one direction or between two.
+	Local l.SeaWaveLayer, i:Int32, k:Int32, c#, best:Int32, fromWave:Int32=0, toWave:Int32, power#, sum#, height#
 	For i=0 To SEA_WAVE_MAX-1
 		s\target#[i]=0.
 	Next
 	For l=Each SeaWaveLayer
 		If l\index>=0 Then
 			toWave=fromWave+l\directions-1
-			spread#=l\spreadCalm#+((l\spreadStorm#-l\spreadCalm#)*wind#)
+			power#=SeaWaveSpreadPower(l\spreadCalm#+((l\spreadStorm#-l\spreadCalm#)*wind#))
 			For i=fromWave To toWave
 				;Against the direction of the sea, which turns after the wind (SeaWavesFollow)
-				c#=Cos(s\baseAngle#[i])
-				If c#>0. Then s\weight#[i]=c#^spread# Else s\weight#[i]=0.
+				c#=(1.+Cos(s\baseAngle#[i]))*0.5
+				If power#<=0. Then
+					s\weight#[i]=1.
+				ElseIf c#>0. Then
+					s\weight#[i]=c#^power#
+				Else
+					s\weight#[i]=0.
+				EndIf
 			Next
 			;The keep directions closest to the wind (negative while picked), then the rest dropped
 			If l\keep>0 Then

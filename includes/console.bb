@@ -659,7 +659,7 @@ End Function
 ;or other players'), until the next start.
 ;seawave                              list the layers
 ;seawave <layer> <field> <value>      on (0/1), period (ms), calm, storm (height), directions, turn (degrees),
-;                                     spreadcalm, spreadstorm (power of the cosine), keep (directions closest to the wind)
+;                                     spreadcalm, spreadstorm (0 all with the wind, 1 all directions), keep (directions closest to the wind)
 Function ConSeaWave:Void(args$)
 	If seaWaves=Null Then ConAdd("ERROR: No sea",BMPF_RED):Return
 	Local name$=ConWord(args$,0), what$=Lower(ConWord(args$,1)), value$=ConWord(args$,2)
