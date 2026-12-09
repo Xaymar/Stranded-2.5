@@ -16,10 +16,9 @@
 ;Where two levels meet, the edge vertices of the finer one between two vertices of the coarser one sit on the line
 ;between them, so there are no cracks.
 ;
-;One mesh per block is drawn twice (RenderWorldWithSea, water_reflection.bb): as the water, colored by its height from
-;deep in the troughs to light on the crests (which gives it the look of depth) and lit per pixel, and as the reflection
-;over it (the cube map, half a unit higher), shown by how the view ray meets the wave (Fresnel, Schlick) per pixel:
-;slopes that turn away from the camera mirror the sky, the ones that face it show the water. envSea2, the old flat
+;One mesh per block, drawn once: the shader colors the water (deep to light, sub-surface on the crests), lights it per
+;pixel and mixes in the reflection (the cube map of water_reflection.bb, read by the reflected view ray) by the Fresnel
+;of water: slopes that turn away from the camera mirror the sky, the ones that face it show the water. envSea2, the old flat
 ;plane, stays as what picks and line picks hit at the sea level, but isn't drawn (alpha 0).
 ;
 ;A wave needs a few vertices along its length, or it flickers between them. So each layer of waves fades out with the
@@ -45,7 +44,6 @@ Const SEA_SURFACE_RADIUS# = 3000.			;The sea ends in a circle this far from the 
 Const SEA_SURFACE_FLAT_FROM# = 0.6			;The waves lie down from this part of the radius to its end, so the rim of the sea is flat
 Const SEA_SURFACE_SHARP_FULL# = 0.02		;The push to the crests (sharpness, lean) is full up to cells this wide in parts of the length
 Const SEA_SURFACE_SHARP_NONE# = 0.06		;of a wave, and gone from this wide (round sines far away, where wide cells can't draw sharp crests)
-Const SEA_SURFACE_REFLECTION_LIFT# = 0.5	;The reflection is this much over the water
 Const SEA_SURFACE_SHADER$ = "sys\shaders\sea.bbs"	;The custom shader that moves and colors the sea
 Const SEA_SURFACE_SHADER_WAVES:Int32 = 5			;Waves the shader has room for (the highest of the active ones)
 Const SEA_SURFACE_BOUNDS_HEIGHT# = 80.		;Every block has two extra vertices this far above and below the sea level...
@@ -89,9 +87,10 @@ Type SeaSurface
 	Field reflection:Int32						;1 while the blocks have a reflection (cube map) to draw
 	Field reflectionTexture:Int32					;The cube map of the reflection (0 for none)
 	Field waterFX:Int32, waterAlpha#				;EntityFX and alpha of the water (SeaSurfaceWaterFX/Alpha)
-	Field look:Int32								;Look the blocks have now: 0 none yet, 1 water, 2 reflection
+	Field look:Int32								;Look the blocks have now: 0 none yet, 1 water
 	Field shader:Int32							;The custom shader (once; it stays for every map)...
-	Field waterShader:Int32, reflectionShader:Int32		;...and its instances for the two looks
+	Field waterShader:Int32						;...and its instance for the water
+	Field reflectionShown:Int32					;1 while the water shows the reflection (over the water, a cube map set)
 	Field waveNameA$[4], waveNameB$[4]		;Names of the parameters of each wave in the shader
 	Field handed:Int32[63]						;Scratch: active waves already handed to the shader this frame
 	Field detail.SeaDetail						;The small waves on top (sea_detail.bb), bending the normals per pixel
@@ -150,7 +149,7 @@ Function CreateSeaSurface:Int32(s.SeaSurface,parent:Int32)
 		;The two corners of the box the waves can reach (in no triangle)
 		AddVertex surface,-SEA_SURFACE_BOUNDS_SIDE#,-SEA_SURFACE_BOUNDS_HEIGHT#,-SEA_SURFACE_BOUNDS_SIDE#,0,0
 		AddVertex surface,(Float(n)*h#)+SEA_SURFACE_BOUNDS_SIDE#,SEA_SURFACE_BOUNDS_HEIGHT#,(Float(n)*h#)+SEA_SURFACE_BOUNDS_SIDE#,0,0
-		EntityDepthFade mesh,DEPTH_FADE_SEA		;Soft shore line of the reflection (transparency.bb; nothing on the solid water)
+		EntityDepthFade mesh,DEPTH_FADE_SEA		;Soft shore line while the water is see-through (transparency.bb)
 		s\block[k]\mesh=mesh
 	Next
 	;Triangles are made when the levels are placed (SeaSurfaceUpdate)
@@ -194,34 +193,34 @@ End Function
 Function SeaSurfaceReflectionTexture:Void(s.SeaSurface,texture:Int32)
 	s\reflectionTexture=texture
 	s\reflection=(texture<>0)
+	;Only the shader reads it (bb_sample_cube), the built-in look leaves it out
+	If texture<>0 Then TextureBlend texture,0
+	If s\waterShader<>0 Then SetShaderTexture s\waterShader,3,texture
 End Function
 
 
-;### Draw the blocks as the water (1) or as the reflection (2), which lies a little higher
+;### Show the reflection on the water or not (under water it isn't seen)
+Function SeaSurfaceReflectionShow:Void(s.SeaSurface,shown:Int32)
+	s\reflectionShown=(shown<>0 And s\reflection<>0)
+End Function
+
+
+;### Draw the blocks as the water (1): white, colored by the shader and lit per pixel, two-sided (where a crest folds
+;over, its triangles turn around), with the reflection mixed in by the shader
 Function SeaSurfaceLook:Void(s.SeaSurface,look:Int32)
 	If s\pivot=0 Or look=s\look Then Return
 	s\look=look
-	;The water: white, colored by the shader and lit per pixel, two-sided (where a crest folds over, its triangles turn
-	;around). The reflection: the cube map, full bright (it already holds the lit world and sky; lighting it per vertex
-	;showed the triangles far away), its alpha the Fresnel from the shader. It adds onto the water (source alpha, one, add)
-	;instead of blending over it: a dark night sky then adds almost nothing and the water stays visible below it.
-	Local shader:Int32=s\waterShader, texture:Int32=s\white, fx:Int32=(s\waterFX-(s\waterFX And 2)) Or 16, alpha#=s\waterAlpha#
-	Local y#=SEA_LEVEL#, lighting:Int32=1, blendSource:Int32=0, blendDestination:Int32=0, blendOp:Int32=0
-	If look=2 Then
-		shader=s\reflectionShader : texture=s\reflectionTexture : fx=1 Or 32 : alpha#=1. : y#=SEA_LEVEL#+SEA_SURFACE_REFLECTION_LIFT# : lighting=0
-		blendSource=BB_BLEND_FACTOR_SRC_ALPHA : blendDestination=BB_BLEND_FACTOR_ONE : blendOp=BB_BLEND_OP_ADD
-	EndIf
-	PositionEntity s\pivot,0,y#,0,True
+	Local fx:Int32=(s\waterFX-(s\waterFX And 2)) Or 16
+	PositionEntity s\pivot,0,SEA_LEVEL#,0,True
 	Local k:Int32, mesh:Int32
 	For k=0 To s\blockCount-1
 		mesh=s\block[k]\mesh
 		If mesh<>0 Then
-			SetEntityShader mesh,shader
-			EntityTexture mesh,texture
+			SetEntityShader mesh,s\waterShader
+			EntityTexture mesh,s\white
 			EntityFX mesh,fx
-			EntityAlpha mesh,alpha#
-			EntityLighting mesh,lighting
-			SetEntityBlend mesh,blendSource,blendDestination,blendOp
+			EntityAlpha mesh,s\waterAlpha#
+			EntityLighting mesh,1
 		EndIf
 	Next
 End Function
@@ -244,8 +243,7 @@ Function SeaSurfaceShaderCreate:Void(s.SeaSurface)
 	s\detail=SeaDetailCreate()
 	s\waterShader=CreateShaderInstance(s\shader)
 	SetShaderVector s\waterShader,"look",0.,0.,0.,0.
-	s\reflectionShader=CreateShaderInstance(s\shader)
-	SetShaderVector s\reflectionShader,"look",1.,0.,0.,0.
+	If s\reflectionTexture<>0 Then SetShaderTexture s\waterShader,3,s\reflectionTexture
 	Local slot:Int32
 	For slot=0 To SEA_SURFACE_SHADER_WAVES-1
 		s\waveNameA$[slot]="wave"+slot+"a"
@@ -520,7 +518,6 @@ Function SeaSurfaceShaderDetail:Void(s.SeaSurface,waves.SeaWaves)
 	Local blend#=SeaDetailBlend(waves\timeMs,waves\timeFracMs#)
 	Local slope#=SEA_SURFACE_DETAIL_CALM#+((SEA_SURFACE_DETAIL_STORM#-SEA_SURFACE_DETAIL_CALM#)*waves\followWind#)
 	Local angle#=waves\angle#*Pi/180.
-	SetShaderVector s\waterShader,"look",0.,slope#,blend#,angle#
-	SetShaderVector s\reflectionShader,"look",1.,slope#,blend#,angle#
+	SetShaderVector s\waterShader,"look",Float(s\reflectionShown),slope#,blend#,angle#
 End Function
 

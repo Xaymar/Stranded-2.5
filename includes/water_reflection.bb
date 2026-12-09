@@ -96,48 +96,14 @@ Function AttachWaterReflection:Void()
 End Function
 
 
-;### RenderWorld, with the sea drawn twice when it has a reflection: first the sky, the ground plane and the water
-;alone (the sky and the ground draw without a depth test, EntityOrder, so they must come before the water), then the rest
-;of the world over them with the sea as the reflection (added by the Fresnel the sea shader works out per pixel). The world comes
-;after the water, so the see-through things in front of the sea (rain, particles, leaves) are drawn over the reflection
-;and not under it, and the shore line of the reflection fades against the terrain (EntityDepthFade).
+;### RenderWorld with the sea: the sea shader mixes the reflection (cube map) into the water itself, in the same pass
 Function RenderWorldWithSea:Void()
-	If seaSurface=Null Or envSea=0 Or envSky=0 Then
-		RenderWorld()
-		Return
+	If seaSurface<>Null And envSea<>0 Then
+		SeaSurfaceLook(seaSurface,1)
+		;Under water the reflection (it faces up) is not seen
+		SeaSurfaceReflectionShow(seaSurface,CameraOverWater())
 	EndIf
-	SeaSurfaceLook(seaSurface,1)
-	;Without a reflection, or under water (the reflection faces up and is not seen from below), only the water
-	If seaSurface\reflection=0 Or CameraOverWater()=False Then
-		RenderWorld()
-		Return
-	EndIf
-
-	;The sky, the ground and the water, lit by the lights of the scene: they leave sceneRoot for a moment, so that hiding
-	;it hides everything else
-	EntityParent envSky,0
-	If envGround<>0 Then EntityParent envGround,0
-	EntityParent envSea,0
-	SceneLightsParent(0)
-	HideEntity sceneRoot
-	RenderCamera cam
-	ShowEntity sceneRoot
-	SceneLightsParent(sceneRoot)
-	EntityParent envSea,sceneRoot
-	If envGround<>0 Then EntityParent envGround,sceneRoot
-	EntityParent envSky,sceneRoot
-
-	;The world over them, keeping their color and depth, with the sea as the reflection
-	SeaSurfaceLook(seaSurface,2)
-	;The ground again, but with the depth test, so that it stays under the water (ETerrainground sets its order)
-	HideEntity envSky
-	If envGround<>0 Then EntityOrder envGround,0
-	CameraClsMode cam,0,0
 	RenderWorld()
-	CameraClsMode cam,1,1
-	If envGround<>0 And terGroundy<=0 Then EntityOrder envGround,1
-	ShowEntity envSky
-	SeaSurfaceLook(seaSurface,1)
 End Function
 
 
