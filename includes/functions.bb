@@ -288,20 +288,20 @@ End Function
 Function Genmap:Void(size:Int32=256)
 	Local x:Int32, y:Int32, h:Float32, r:Int32, g:Int32, b:Int32, rgb:Int32
 	;Tempvars
-	Local rx:Int32=-((terSize/2)*WORLD_SIZE)
-	Local ry:Int32=-((terSize/2)*WORLD_SIZE)
-	Local fac#=Float(Float(terSize*WORLD_SIZE)/Float(size-1))
+	Local rx:Int32=-((terrainInfo\size/2)*WORLD_SIZE)
+	Local ry:Int32=-((terrainInfo\size/2)*WORLD_SIZE)
+	Local fac#=Float(Float(terrainInfo\size*WORLD_SIZE)/Float(size-1))
 
 	;Free
-	If mapMapImage<>0 Then
-		UIFreeImage mapMapImage
-		mapMapImage=0
+	If currentMap\overviewImage<>0 Then
+		UIFreeImage currentMap\overviewImage
+		currentMap\overviewImage=0
 	EndIf
 	
 	;Create
-	mapMapImage=CreateImage(size,size)
-	UISetBuffer ImageBuffer(mapMapImage)
-	LockBuffer ImageBuffer(mapMapImage)
+	currentMap\overviewImage=CreateImage(size,size)
+	UISetBuffer ImageBuffer(currentMap\overviewImage)
+	LockBuffer ImageBuffer(currentMap\overviewImage)
 	
 	For x=0 To size-1
 		For y=0 To size-1
@@ -333,7 +333,7 @@ Function Genmap:Void(size:Int32=256)
 		Next
 	Next
 	
-	UnlockBuffer ImageBuffer(mapMapImage)
+	UnlockBuffer ImageBuffer(currentMap\overviewImage)
 	UISetBuffer BackBuffer()
 End Function
 
@@ -411,8 +411,8 @@ End Function
 Function Intime:Int32(day:Int32,hour:Int32=0,minute:Int32=0)
 	Local check:Int32, current:Int32, lastUpdate:Int32
 	check=(day*100*100)+(hour*100)+minute
-	current=(mapDay*100*100)+(mapHour*100)+mapMinute
-	lastUpdate=(mapLday*100*100)+(mapLhour*100)+mapLminute
+	current=(worldTime\day*100*100)+(worldTime\hour*100)+worldTime\minute
+	lastUpdate=(worldTime\lastDay*100*100)+(worldTime\lastHour*100)+worldTime\lastMinute
 	;DebugLog "lastupdate: "+lastupdate
 	;DebugLog "check: "+check
 	;DebugLog "current: "+current
@@ -428,16 +428,16 @@ End Function
 ;### In Time between Curren Map Time and Last Map Time Update (without days)?
 Function Indailytime:Int32(hour:Int32,minute:Int32=0)
 	Local check:Int32, current:Int32, lastUpdate:Int32
-	check=(mapDay*100*100)+(hour*100)+minute
-	current=(mapDay*100*100)+(mapHour*100)+mapMinute
-	lastUpdate=(mapLday*100*100)+(mapLhour*100)+mapLminute
+	check=(worldTime\day*100*100)+(hour*100)+minute
+	current=(worldTime\day*100*100)+(worldTime\hour*100)+worldTime\minute
+	lastUpdate=(worldTime\lastDay*100*100)+(worldTime\lastHour*100)+worldTime\lastMinute
 	If check>=lastUpdate Then
 		If check<=current Then
 			Return 1
 		EndIf
 	EndIf
-	If mapLday<mapDay Then
-		check=(mapLday*100*100)+(hour*100)+minute
+	If worldTime\lastDay<worldTime\day Then
+		check=(worldTime\lastDay*100*100)+(hour*100)+minute
 		If check>=lastUpdate Then
 			If check<=current Then
 				Return 1

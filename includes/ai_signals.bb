@@ -127,7 +127,7 @@ Function AIBehavioursignal:Void(class:Int32,id:Int32,mode:Int32,typ:Int32,range:
 			;Living?
 			If tUnit\health>0 Then
 				;Correct Behaviour?
-				If dUnitBehaviour(tUnit\typ)=typ Then
+				If unitDefs\def[tUnit\typ]\behaviour=typ Then
 					;In Range?
 					If EntityDistance(tUnit\h,target)<range Then
 						;Handle Stuff

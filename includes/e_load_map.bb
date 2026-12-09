@@ -10,8 +10,8 @@ Function LoadMap:Int32(path$,pw$)
 	Local in:String, x:Int32, y:Int32, r:Int32, g:Int32, b:Int32, rgb:Int32, i:Int32, h:Int32, c:Int32, id:Int32
 	Local typ:Int32, xp:Float32, zp:Float32, yaw:Float32, yp:Float32, pitch:Float32, parentClass:Int32, parentID:Int32
 	Local tx.TX, tXc.TXc, cx.TX, tAt.TAt, atfile:String, atsize:Int32, atstream:Int32, byte:Int32, citem:Int32, m:Int32
-	mapID$="0"
-	If FileType(path$)=1 Then mapID$=FileSize(path$)
+	currentMap\id="0"
+	If FileType(path$)=1 Then currentMap\id=FileSize(path$)
 	Local stream:Int32=ReadFile(path$)
 	If stream=0 Then ConAdd("Unable to load Map "+path$,BMPF_RED):Return 0
 	EClear()
@@ -24,10 +24,10 @@ Function LoadMap:Int32(path$,pw$)
 	in$=ReadLine(stream)
 	If Left(in$,15)<>"### Stranded II" Then RuntimeError("Invalid Map! (Invalid Header)")
 	ReadLine(stream)							;Version
-	mapID$=mapID$+ReadLine(stream)			;Date
-	mapID$=mapID$+ReadLine(stream)			;Time
+	currentMap\id=currentMap\id+ReadLine(stream)			;Date
+	currentMap\id=currentMap\id+ReadLine(stream)			;Time
 	Local f$=ReadLine(stream)					;Format
-	mapMode$=ReadLine(stream)					;Mode
+	currentMap\mode=ReadLine(stream)					;Mode
 	
 	;Type Format
 	Local tfobject:Int32=0
@@ -54,10 +54,10 @@ Function LoadMap:Int32(path$,pw$)
 	ReadLine(stream)							;###
 	
 	;Image
-	If mapImage<>0 Then UIFreeImage(mapImage)
-	mapImage=CreateImage(96,72)
-	UISetBuffer ImageBuffer(mapImage)
-	LockBuffer ImageBuffer(mapImage)
+	If mapPreview\image<>0 Then UIFreeImage(mapPreview\image)
+	mapPreview\image=CreateImage(96,72)
+	UISetBuffer ImageBuffer(mapPreview\image)
+	LockBuffer ImageBuffer(mapPreview\image)
 	For x=0 To 96-1
 		For y=0 To 72-1
 			r=ReadByte(stream)							;R
@@ -67,11 +67,11 @@ Function LoadMap:Int32(path$,pw$)
 			WritePixelFast(x,y,rgb)
 		Next
 	Next
-	UnlockBuffer ImageBuffer(mapImage)
+	UnlockBuffer ImageBuffer(mapPreview\image)
 	UISetBuffer BackBuffer()
 	;Debug Show Map Image
 	If setDebugLoad=1 Then
-		GUIWinImage("",mapImage)
+		GUIWinImage("",mapPreview\image)
 	EndIf
 
 	;Password Header
@@ -85,7 +85,7 @@ Function LoadMap:Int32(path$,pw$)
 			tmpLoading=0
 			Return 0
 		EndIf
-		mapPassword$=pw$
+		currentMap\password=pw$
 	EndIf
 	
 	;Debug
@@ -94,25 +94,25 @@ Function LoadMap:Int32(path$,pw$)
 	EndIf
 	
 	;Map Vars
-	mapName$=Getfilename$(path$)						;Map Name
-	mapPath$=path$										;Map Path
-	mapDay=ReadInt(stream)								;Map Time Day
-	mapHour=ReadByte(stream)							;Map Time Hour
-	mapMinute=ReadByte(stream)							;Map Time Minute
-	mapFreezetime=ReadByte(stream)						;Map Time frozen?
-	mapSkybox$=ReadString(stream)						;Map Skybox
-	mapMultiplayer=ReadByte(stream)					;Map Multiplayer
-	mapClimate=ReadByte(stream)						;Map Climate
-	mapMusic$=ReadString(stream)						;Map Music
-	mapBriefing$=ReadString(stream)					;Map Briefing (Global Map Script)
-	mapFog(0)=ReadByte(stream)							;Map Fog R
-	mapFog(1)=ReadByte(stream)							;Map Fog G
-	mapFog(2)=ReadByte(stream)							;Map Fog B
-	mapFog(3)=ReadByte(stream)							;Map Fog Mode
-	mapLday=mapDay									;Map Time Update last Day
-	mapLhour=mapHour									;Map Time Update last Hour
-	mapLminute=mapMinute								;Map Time Update last Minute
-	mapTimeupdate=1
+	currentMap\name=Getfilename$(path$)						;Map Name
+	currentMap\path=path$										;Map Path
+	worldTime\day=ReadInt(stream)								;Map Time Day
+	worldTime\hour=ReadByte(stream)							;Map Time Hour
+	worldTime\minute=ReadByte(stream)							;Map Time Minute
+	worldTime\frozen=ReadByte(stream)						;Map Time frozen?
+	currentMap\skybox=ReadString(stream)						;Map Skybox
+	currentMap\multiplayer=ReadByte(stream)					;Map Multiplayer
+	currentMap\climate=ReadByte(stream)						;Map Climate
+	currentMap\music=ReadString(stream)						;Map Music
+	currentMap\briefing=ReadString(stream)					;Map Briefing (Global Map Script)
+	currentMap\fog[0]=ReadByte(stream)							;Map Fog R
+	currentMap\fog[1]=ReadByte(stream)							;Map Fog G
+	currentMap\fog[2]=ReadByte(stream)							;Map Fog B
+	currentMap\fog[3]=ReadByte(stream)							;Map Fog Mode
+	worldTime\lastDay=worldTime\day									;Map Time Update last Day
+	worldTime\lastHour=worldTime\hour									;Map Time Update last Hour
+	worldTime\lastMinute=worldTime\minute								;Map Time Update last Minute
+	worldTime\updatePending=1
 	ReadByte(stream)									;Extended Stuff
 		
 	;Interface
@@ -122,17 +122,17 @@ Function LoadMap:Int32(path$,pw$)
 	
 	;Debug
 	If setDebugLoad=1 Then
-		GUIMsg("Map Skybox: "+mapSkybox$)
-		GUIMsg("Map Briefing: "+mapBriefing$)
-		GUIMsg("Map Vars Loaded (day "+mapDay+", time "+mapHour+":"+mapMinute+")")
+		GUIMsg("Map Skybox: "+currentMap\skybox)
+		GUIMsg("Map Briefing: "+currentMap\briefing)
+		GUIMsg("Map Vars Loaded (day "+worldTime\day+", time "+worldTime\hour+":"+worldTime\minute+")")
 	EndIf
 	
 	;Check
-	If mapHour<0 Or mapHour>24 Then
+	If worldTime\hour<0 Or worldTime\hour>24 Then
 		ConAdd("ERROR: Error in Map Vars (Hour)!",BMPF_RED)
 		tmpLoading=0
 		Return 0
-	ElseIf mapMinute<0 Or mapMinute>60 Then
+	ElseIf worldTime\minute<0 Or worldTime\minute>60 Then
 		ConAdd("ERROR: Error in Map Vars (Minute)!",BMPF_RED)
 		tmpLoading=0
 		Return 0
@@ -145,9 +145,9 @@ Function LoadMap:Int32(path$,pw$)
 	BmpfLoadscreen(s$(22),20)					
 	h=ReadInt(stream)									;Colortexture Size (0: a generated map that gets it from its biomes)
 	If h>0 Then
-		terTexColor=CreateTexture(h,h,256+4096)
-		UISetBuffer TextureBuffer(terTexColor)
-		LockBuffer TextureBuffer(terTexColor)
+		terrainInfo\colorTexture=CreateTexture(h,h,256+4096)
+		UISetBuffer TextureBuffer(terrainInfo\colorTexture)
+		LockBuffer TextureBuffer(terrainInfo\colorTexture)
 		For x=0 To h-1
 			For y=0 To h-1
 				r=ReadByte(stream)							;R
@@ -157,7 +157,7 @@ Function LoadMap:Int32(path$,pw$)
 				WritePixelFast(x,y,rgb)
 			Next
 		Next
-		UnlockBuffer TextureBuffer(terTexColor)
+		UnlockBuffer TextureBuffer(terrainInfo\colorTexture)
 		UISetBuffer BackBuffer()
 	EndIf
 	
@@ -176,11 +176,11 @@ Function LoadMap:Int32(path$,pw$)
 			Return 0
 		EndIf
 	Else
-		terSize=ReadInt(stream)							;Terrain Size
-		If terSize<0 Then terSize=32
-		ETerrain(terSize,"generated")
-		For x=0 To terSize
-			For y=0 To terSize
+		terrainInfo\size=ReadInt(stream)							;Terrain Size
+		If terrainInfo\size<0 Then terrainInfo\size=32
+		ETerrain(terrainInfo\size,"generated")
+		For x=0 To terrainInfo\size
+			For y=0 To terrainInfo\size
 				TerrainFieldSet(terrain,x,y,WORLDGEN_SEA#+(ReadFloat(stream)-WORLDGEN_SEA#)*heightScale#)	;Height
 			Next
 		Next
@@ -189,7 +189,7 @@ Function LoadMap:Int32(path$,pw$)
 	Delete world
 	
 	;Debug
-	If setDebugLoad=1 Then GUIMsg("Heightmap loaded ("+terSize+"x"+terSize+")")
+	If setDebugLoad=1 Then GUIMsg("Heightmap loaded ("+terrainInfo\size+"x"+terrainInfo\size+")")
 
 	;Grassmap
 	BmpfLoadscreen(s$(24),35)
@@ -197,7 +197,7 @@ Function LoadMap:Int32(path$,pw$)
 	If h>0 Then
 		For x=0 To h
 			For y=0 To h
-				grassRGB(x,y,3)=ReadByte(stream)			;Gras? 1/0
+				GrassSetCell(grassLayer,x,y,3,ReadByte(stream))			;Gras? 1/0
 			Next
 		Next
 	EndIf
@@ -207,11 +207,11 @@ Function LoadMap:Int32(path$,pw$)
 	If setDebugLoad=1 Then GUIMsg("Grassmap loaded")
 	
 	;Ground Y
-	terGroundy=TerrainFieldY(terrain,-((terSize/2)*WORLD_SIZE),-((terSize/2)*WORLD_SIZE))
+	terrainInfo\groundY=TerrainFieldY(terrain,-((terrainInfo\size/2)*WORLD_SIZE),-((terrainInfo\size/2)*WORLD_SIZE))
 
 	
 	;on:preload
-	mapBriefingKey$=PreparseString$(mapBriefing$)
+	currentMap\briefingKey=PreparseString$(currentMap\briefing)
 	ParseGlobalevent("preload")
 	ParseSelEvent("preload")
 	
@@ -367,7 +367,7 @@ Function LoadMap:Int32(path$,pw$)
 			ReadFloat(stream):ReadFloat(stream):ReadFloat(stream)
 			ReadFloat(stream):ReadFloat(stream):ReadFloat(stream)
 			ReadInt(stream):ReadFloat(stream):ReadString(stream)
-			ConAdd("Unable to create state "+typ+" ("+dStateName$(typ)+") @ "+parentClass+","+parentID)
+			ConAdd("Unable to create state "+typ+" ("+stateDefs\def[typ]\name+") @ "+parentClass+","+parentID)
 		EndIf
 	Next
 	;Debug
@@ -392,7 +392,7 @@ Function LoadMap:Int32(path$,pw$)
 	
 	;Set Definition Vars with default Values on Start (not in editor!)
 	If mSection<>SECTION_EDITOR Then
-		If mapMode$="map" Then
+		If currentMap\mode="map" Then
 			DefvarIni()
 		EndIf
 	EndIf
@@ -440,7 +440,7 @@ Function LoadMap:Int32(path$,pw$)
 	Next
 	
 	;Load Cam Angels (sav)
-	If mapMode$="sav" Then
+	If currentMap\mode="sav" Then
 		Local campitch#=ReadFloat(stream)
 		Local camyaw#=ReadFloat(stream)
 		RotateEntity cam,campitch#,camyaw#,0
@@ -464,7 +464,7 @@ Function LoadMap:Int32(path$,pw$)
 	Else
 	
 		;Attachments
-		If mapMode$="map" Then
+		If currentMap\mode="map" Then
 			For tAt.TAt=Each TAt
 				Delete tAt
 			Next
@@ -495,8 +495,8 @@ Function LoadMap:Int32(path$,pw$)
 	EndIf
 
 	;Music
-	If mapMusic$<>"" Then
-		ambFile=LoadSound("sfx\"+mapMusic$)
+	If currentMap\music<>"" Then
+		ambience\sound=LoadSound("sfx\"+currentMap\music)
 		;If amb_file<>0 Then LoopSound amb_file
 	EndIf
 	
@@ -508,7 +508,7 @@ Function LoadMap:Int32(path$,pw$)
 	BmpfLoadscreen(s$(32),100)
 	ConAdd("")
 	If mSection=SECTION_GAME_SP Then
-		If mapMode$="map" Then
+		If currentMap\mode="map" Then
 			localPlayer\unitID=1
 			GamePlayerspawn(1)
 			GameSetplayer(1)
@@ -562,13 +562,13 @@ Function LoadMap:Int32(path$,pw$)
 	
 	;The server of the session loads the same world (server_process.bb)
 	If mSection=SECTION_GAME_SP Then
-		sessionWorldFile$=path$
-		sessionWorldSerial=sessionWorldSerial+1
+		session\worldFile=path$
+		session\worldSerial=session\worldSerial+1
 	EndIf
 
 	;Parse Scripts
 	tmpLoading=0
-	If mapMode$="map" Then
+	If currentMap\mode="map" Then
 		;on:start
 		ParseGlobalevent("start")
 		ParseSelEvent("start")
@@ -632,10 +632,10 @@ Function LoadMapHeader:Int32(path$,image:Int32=1)
 	in$=ReadLine(stream)
 	If Left(in$,15)<>"### Stranded II" Then RuntimeError("Invalid Map! (Invalid Header)")
 	ReadLine(stream)							;Version
-	sgDate$=ReadLine(stream)					;Date
-	sgTime$=ReadLine(stream)					;Time
+	mapPreview\date=ReadLine(stream)					;Date
+	mapPreview\time=ReadLine(stream)					;Time
 	Local f$=ReadLine(stream)					;Format
-	mapMode$=ReadLine(stream)					;Mode
+	mapPreview\mode=ReadLine(stream)					;Mode
 	ReadLine(stream)							;Type Format
 	ReadLine(stream)
 	ReadLine(stream)
@@ -645,10 +645,10 @@ Function LoadMapHeader:Int32(path$,image:Int32=1)
 	
 	;Image
 	If image=1 Then
-		If mapImage<>0 Then UIFreeImage(mapImage)
-		mapImage=CreateImage(96,72)
-		UISetBuffer ImageBuffer(mapImage)
-		LockBuffer ImageBuffer(mapImage)
+		If mapPreview\image<>0 Then UIFreeImage(mapPreview\image)
+		mapPreview\image=CreateImage(96,72)
+		UISetBuffer ImageBuffer(mapPreview\image)
+		LockBuffer ImageBuffer(mapPreview\image)
 		For x=0 To 96-1
 			For y=0 To 72-1
 				r=ReadByte(stream)							;R
@@ -658,9 +658,9 @@ Function LoadMapHeader:Int32(path$,image:Int32=1)
 				WritePixelFast(x,y,rgb)
 			Next
 		Next
-		UnlockBuffer ImageBuffer(mapImage)
+		UnlockBuffer ImageBuffer(mapPreview\image)
 		UISetBuffer BackBuffer()
-		UIMaskImage mapImage,255,0,255
+		UIMaskImage mapPreview\image,255,0,255
 	Else
 		For x=0 To 96-1
 			For y=0 To 72-1
@@ -681,7 +681,7 @@ Function LoadMapHeader:Int32(path$,image:Int32=1)
 	ReadByte(stream)									;Map Time Minute
 	ReadByte(stream)									;Map Time frozen?
 	ReadString(stream)									;Map Skybox
-	sgMultiplayer=ReadByte(stream)						;Map Multiplayer
+	mapPreview\multiplayer=ReadByte(stream)						;Map Multiplayer
 	ReadByte(stream)									;Map Climate
 	ReadString(stream)									;Map Music
 	ReadString(stream)									;Map Briefing
@@ -719,7 +719,7 @@ Function LoadSavegames:Void(loadfirst:Int32=1)
 	EndIf
 	;Loadfirst
 	If loadfirst Then
-		If mapImage<>0 Then UIFreeImage mapImage:mapImage=0
+		If mapPreview\image<>0 Then UIFreeImage mapPreview\image:mapPreview\image=0
 		For tSg.TSg=Each TSg
 			LoadMapHeader(userFolders\saves$+tSg\name$+".sav")
 			inOpt(0)=1
@@ -760,21 +760,21 @@ Function LoadMaps:Void(loadfirst:Int32=1,mponly:Int32=0)
 	If mponly=1 Then
 		For tSg.TSg=Each TSg
 			LoadMapHeader("maps\"+tSg\name$+".s2",0)
-			If sgMultiplayer=0 Then
+			If mapPreview\multiplayer=0 Then
 				Delete tSg
 			EndIf
 		Next
 	ElseIf mponly=-1 Then
 		For tSg.TSg=Each TSg
 			LoadMapHeader("maps\"+tSg\name$+".s2",0)
-			If sgMultiplayer=1 Then
+			If mapPreview\multiplayer=1 Then
 				Delete tSg
 			EndIf
 		Next		
 	EndIf
 	;Loadfirst
 	If loadfirst Then
-		If mapImage<>0 Then UIFreeImage mapImage:mapImage=0
+		If mapPreview\image<>0 Then UIFreeImage mapPreview\image:mapPreview\image=0
 		For tSg.TSg=Each TSg
 			LoadMapHeader("maps\"+tSg\name$+".s2")
 			inOpt(0)=1
@@ -808,7 +808,7 @@ Function LoadMapExtensions:Void()
 				;Weather
 				Case "weather"
 					WeatherLoad(weather,tx\value$)
-					envCweather=WeatherOldNumber(weather)
+					env\weatherNumber=WeatherOldNumber(weather)
 					SkyCloudsSetCover(skyClouds,weather\cover)
 				Case "env_cweather"
 					;Saves from before weather.bb
@@ -893,10 +893,10 @@ Function LoadMapExtensions:Void()
 				;Last Time
 				Case "lasttime"
 					Split(tx\stuff$,",",2)
-					mapLday=Int(splits$(0))
-					mapLhour=Int(splits$(1))
-					mapLminute=Int(splits$(2))					
-					mapTimeupdate=1
+					worldTime\lastDay=Int(splits$(0))
+					worldTime\lastHour=Int(splits$(1))
+					worldTime\lastMinute=Int(splits$(2))					
+					worldTime\updatePending=1
 			End Select
 			Delete tx
 		EndIf

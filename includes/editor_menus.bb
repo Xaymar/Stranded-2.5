@@ -127,14 +127,14 @@ Function EditorMenus:Void()
 			
 			;Fog
 			BmpfTxt(236,255,se$(68)+":")
-			If GUIColorbox(mapFog(0),mapFog(1),mapFog(2),450,255,32,16,se$(76))
-				inSlider(0)=Float(mapFog(0))/2.55
-				inSlider(1)=Float(mapFog(1))/2.55
-				inSlider(2)=Float(mapFog(2))/2.55
+			If GUIColorbox(currentMap\fog[0],currentMap\fog[1],currentMap\fog[2],450,255,32,16,se$(76))
+				inSlider(0)=Float(currentMap\fog[0])/2.55
+				inSlider(1)=Float(currentMap\fog[1])/2.55
+				inSlider(2)=Float(currentMap\fog[2])/2.55
 				If GUIWinColor() Then
-					mapFog(0)=inWinColor(0)
-					mapFog(1)=inWinColor(1)
-					mapFog(2)=inWinColor(2)
+					currentMap\fog[0]=inWinColor(0)
+					currentMap\fog[1]=inWinColor(1)
+					currentMap\fog[2]=inWinColor(2)
 				EndIf
 			EndIf
 			
@@ -180,11 +180,11 @@ Function EditorMenus:Void()
 			
 			;Size (Terrain)
 			BmpfTxt(236,63,se$(77)+":")
-			BmpfTxt(450,63,terSize+"x"+terSize)
+			BmpfTxt(450,63,terrainInfo\size+"x"+terrainInfo\size)
 			;Size (Colormap)
 			BmpfTxt(236,83,se$(78)+":")
-			If terTexColor<>0 Then
-				BmpfTxt(450,83,TextureWidth(terTexColor)+"x"+TextureHeight(terTexColor)+" Pixel")
+			If terrainInfo\colorTexture<>0 Then
+				BmpfTxt(450,83,TextureWidth(terrainInfo\colorTexture)+"x"+TextureHeight(terrainInfo\colorTexture)+" Pixel")
 			Else
 				BmpfTxt(450,83,"N/A",BMPF_RED)
 			EndIf
@@ -239,27 +239,27 @@ Function EditorMenus:Void()
 					Local objectfit:Int32
 					Local unitfit:Int32
 					For tObject.TObject=Each TObject
-						If tObject\healthMax#>dObjectHealth#(tObject\typ) Then
-							tObject\healthMax#=dObjectHealth#(tObject\typ)
+						If tObject\healthMax#>objectDefs\def[tObject\typ]\health Then
+							tObject\healthMax#=objectDefs\def[tObject\typ]\health
 							If tObject\health#>tObject\healthMax# Then
 								tObject\health#=tObject\healthMax#
 							EndIf
 							objectfit=objectfit+1
-						ElseIf tObject\healthMax#<dObjectHealth#(tObject\typ) Then
-							tObject\healthMax#=dObjectHealth#(tObject\typ)
+						ElseIf tObject\healthMax#<objectDefs\def[tObject\typ]\health Then
+							tObject\healthMax#=objectDefs\def[tObject\typ]\health
 							tObject\health#=tObject\healthMax#
 							objectfit=objectfit+1
 						EndIf
 					Next
 					For tUnit.TUnit=Each TUnit
-						If tUnit\healthMax#>dUnitHealth#(tUnit\typ) Then
-							tUnit\healthMax#=dUnitHealth#(tUnit\typ)
+						If tUnit\healthMax#>unitDefs\def[tUnit\typ]\health Then
+							tUnit\healthMax#=unitDefs\def[tUnit\typ]\health
 							If tUnit\health#>tUnit\healthMax# Then
 								tUnit\health#=tUnit\healthMax#
 							EndIf
 							unitfit=unitfit+1
-						ElseIf tUnit\healthMax#<dUnitHealth#(tUnit\typ) Then 
-							tUnit\healthMax#=dUnitHealth#(tUnit\typ)
+						ElseIf tUnit\healthMax#<unitDefs\def[tUnit\typ]\health Then 
+							tUnit\healthMax#=unitDefs\def[tUnit\typ]\health
 							tUnit\health#=tUnit\healthMax#
 							unitfit=unitfit+1
 						EndIf
@@ -278,10 +278,10 @@ Function EditorMenus:Void()
 			If GUIIbutton(236,100,ICON_OK,se$(89),inOpt(0)>0) Then
 				Local name$
 				Select inOpt(0)
-					Case CLASS_OBJECT name$=dObjectName$(inObjectSel)
-					Case CLASS_UNIT name$=dUnitName$(inUnitSel)
-					Case CLASS_ITEM name$=dItemName$(inItemSel)
-					Case CLASS_INFO name$=dInfoName$(inInfoSel)
+					Case CLASS_OBJECT name$=objectDefs\def[inObjectSel]\name
+					Case CLASS_UNIT name$=unitDefs\def[inUnitSel]\name
+					Case CLASS_ITEM name$=itemDefs\def[inItemSel]\name
+					Case CLASS_INFO name$=infoDefs\def[inInfoSel]\name
 				End Select
 				If GUIMsgdecide(Ss$(se$(90),name$))
 					Local delcount:Int32
@@ -761,8 +761,8 @@ Function EditorMenus:Void()
 				If GUIWinFile(se$(122),launch\rootDir$,"",0,0) Then
 					inInput$(3)=inWinPath$+inWinFile$
 					If ETerraincm(inInput$(3)) Then
-						EditorTextobuffer(terTexColor)
-						inInput$(4)=TextureHeight(terTexColor)
+						EditorTextobuffer(terrainInfo\colorTexture)
+						inInput$(4)=TextureHeight(terrainInfo\colorTexture)
 						GrassMap()
 					Else
 						GUIMsg(se$(119),BMPF_RED)
@@ -866,14 +866,14 @@ Function EditorMenus:Void()
 			;Update
 			If GUIIbutton(742-37-47,542,ICON_UPDATE,se$(128)) Then
 				EditorGencolormap(0)
-				EditorTextobuffer(terTexColor)
+				EditorTextobuffer(terrainInfo\colorTexture)
 				PKill2D()
 			EndIf
 			;Close
 			If GUIIbutton(742-37,542,ICON_X,sm$(3)) Then mMenu=0
 			;Ok
 			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
-				EditorBuffertotex(terTexColor)
+				EditorBuffertotex(terrainInfo\colorTexture)
 				mMenu=0
 			EndIf
 			
@@ -952,8 +952,8 @@ Function EditorMenus:Void()
 					BmpfTxt(236,93,se$(138)+":")
 					typ=tObject\typ
 					UIDrawBlock gfxIfItemback,450,93
-					UIDrawImage dObjectIconh(typ),450,93
-					BmpfTxt(495,93,dObjectName$(typ)+" ("+typ+")")
+					UIDrawImage objectDefs\def[typ]\iconImage,450,93
+					BmpfTxt(495,93,objectDefs\def[typ]\name+" ("+typ+")")
 					h=tObject\h
 					
 					BmpfTxt(236,140,se$(139)+":")
@@ -968,7 +968,7 @@ Function EditorMenus:Void()
 					If Float(inInput(5))>Float(inInput(6)) Then inInput(5)=Float(inInput(6))
 					
 					;Description
-					scrolldown=BmpfTxtRect(236,210,500,160,dObjectDescr(typ),2,inScrDescr)
+					scrolldown=BmpfTxtRect(236,210,500,160,objectDefs\def[typ]\descr,2,inScrDescr)
 					If GUIIbutton(742,210,ICON_UP,sm$(29),inScrDescr>0) Then
 						inScrDescr=inScrDescr-1
 					EndIf
@@ -993,7 +993,7 @@ Function EditorMenus:Void()
 			
 			;Spawn
 			If i=1 Then
-				If dObjectSpawn$(tcObject\typ)<>"" Then
+				If objectDefs\def[tcObject\typ]\spawn<>"" Then
 					If GUIIbutton(236+37,542,78,"Spawn") Then
 						GameCdObject()
 					EndIf
@@ -1044,8 +1044,8 @@ Function EditorMenus:Void()
 			EndIf
 			
 			;Info
-			If GUIIbutton(742-(37*4),542,ICON_INFO,se$(144),Len(dObjectDescr(typ))>0) Then
-				GUIWinText(dObjectDescr(typ))
+			If GUIIbutton(742-(37*4),542,ICON_INFO,se$(144),Len(objectDefs\def[typ]\descr)>0) Then
+				GUIWinText(objectDefs\def[typ]\descr)
 			EndIf
 		
 		;Unit Properties
@@ -1072,8 +1072,8 @@ Function EditorMenus:Void()
 					BmpfTxt(236,93,se$(138)+":")
 					typ=tUnit\typ
 					UIDrawBlock gfxIfItemback,450,93
-					UIDrawImage dUnitIconh(typ),450,93
-					BmpfTxt(495,93,dUnitName$(typ)+" ("+typ+")")
+					UIDrawImage unitDefs\def[typ]\iconImage,450,93
+					BmpfTxt(495,93,unitDefs\def[typ]\name+" ("+typ+")")
 					h=tUnit\h
 					
 					BmpfTxt(236,140,se$(139)+":")
@@ -1088,7 +1088,7 @@ Function EditorMenus:Void()
 					If Float(inInput(5))>Float(inInput(6)) Then inInput(5)=Float(inInput(6))
 					
 					;Description
-					scrolldown=BmpfTxtRect(236,210,500,160,dUnitDescr(typ),2,inScrDescr)
+					scrolldown=BmpfTxtRect(236,210,500,160,unitDefs\def[typ]\descr,2,inScrDescr)
 					If GUIIbutton(742,210,ICON_UP,sm$(29),inScrDescr>0) Then
 						inScrDescr=inScrDescr-1
 					EndIf
@@ -1149,8 +1149,8 @@ Function EditorMenus:Void()
 			EndIf
 			
 			;Info
-			If GUIIbutton(742-(37*4),542,ICON_INFO,se$(144),Len(dUnitDescr(typ))>0) Then
-				GUIWinText(dUnitDescr(typ))
+			If GUIIbutton(742-(37*4),542,ICON_INFO,se$(144),Len(unitDefs\def[typ]\descr)>0) Then
+				GUIWinText(unitDefs\def[typ]\descr)
 			EndIf
 			
 			
@@ -1179,8 +1179,8 @@ Function EditorMenus:Void()
 					BmpfTxt(236,93,se$(138)+":")
 					typ=tItem\typ
 					UIDrawBlock gfxIfItemback,450,93
-					UIDrawImage dItemIconh(typ),450,93
-					BmpfTxt(495,93,dItemName$(typ)+" ("+typ+")")
+					UIDrawImage itemDefs\def[typ]\iconImage,450,93
+					BmpfTxt(495,93,itemDefs\def[typ]\name+" ("+typ+")")
 					h=tItem\h
 					If tItem\parentClass<>0 Then
 						If tItem\parentMode=PM_IN Then
@@ -1195,8 +1195,8 @@ Function EditorMenus:Void()
 					;Health
 					BmpfTxt(236,165,se$(140)+":")
 					GUIInput(450,165,128,5)
-					BmpfTxt(590,165,"/ "+dItemHealth#(typ))
-					x=GUIHealthbar#(450,190,Float(inInput(5)),dItemHealth#(typ))
+					BmpfTxt(590,165,"/ "+itemDefs\def[typ]\health)
+					x=GUIHealthbar#(450,190,Float(inInput(5)),itemDefs\def[typ]\health)
 					If x<>-1 Then inInput(5)=x
 					
 					;Count
@@ -1216,7 +1216,7 @@ Function EditorMenus:Void()
 					GUIInput(450,235,128,7,x)
 					
 					;Description
-					scrolldown=BmpfTxtRect(236,260,500,120,dItemDescr(typ),2,inScrDescr)
+					scrolldown=BmpfTxtRect(236,260,500,120,itemDefs\def[typ]\descr,2,inScrDescr)
 					If GUIIbutton(742,260,ICON_UP,sm$(29),inScrDescr>0) Then
 						inScrDescr=inScrDescr-1
 					EndIf
@@ -1304,8 +1304,8 @@ Function EditorMenus:Void()
 			EndIf
 			
 			;Info
-			If GUIIbutton(742-(37*4),542,ICON_INFO,se$(144),Len(dItemDescr(typ))>0) Then
-				GUIWinText(dItemDescr(typ))
+			If GUIIbutton(742-(37*4),542,ICON_INFO,se$(144),Len(itemDefs\def[typ]\descr)>0) Then
+				GUIWinText(itemDefs\def[typ]\descr)
 			EndIf
 			
 		;Info Properties
@@ -1332,8 +1332,8 @@ Function EditorMenus:Void()
 					BmpfTxt(236,93,se$(138)+":")
 					typ=tInfo\typ
 					UIDrawBlock gfxIfItemback,450,93
-					UIDrawImage gfxIcons,450+4,93+4,dInfoFrame(typ)
-					BmpfTxt(495,93,dInfoName$(typ)+" ("+typ+")")
+					UIDrawImage gfxIcons,450+4,93+4,infoDefs\def[typ]\frame
+					BmpfTxt(495,93,infoDefs\def[typ]\name+" ("+typ+")")
 					h=tInfo\h
 					
 					;Infostuff
@@ -1532,9 +1532,9 @@ Function EditorMenus:Void()
 							UIDrawBlock gfxIfItemback,450,240
 							img=0
 							Select inOpt(3)
-								Case CLASS_OBJECT img=dObjectIconh(Int(inInput$(5)))
-								Case CLASS_UNIT img=dUnitIconh(Int(inInput$(5)))
-								Case CLASS_ITEM img=dItemIconh(Int(inInput$(5)))
+								Case CLASS_OBJECT img=objectDefs\def[Int(inInput$(5))]\iconImage
+								Case CLASS_UNIT img=unitDefs\def[Int(inInput$(5))]\iconImage
+								Case CLASS_ITEM img=itemDefs\def[Int(inInput$(5))]\iconImage
 							End Select
 							If GUIIconbox(450,240,img,"",0)<>0 Then
 								Select inOpt(3)
@@ -1617,13 +1617,13 @@ Function EditorMenus:Void()
 							
 						;Default
 						Default
-							If dInfoDescr(typ)="" Then
+							If infoDefs\def[typ]\descr="" Then
 								;Nothing Special
 								BmpfTxt(236,140,se$(144)+":")
 								BmpfTxt(450,140,se$(169))
 							Else
 								;Description
-								scrolldown=BmpfTxtRect(236,140,500,230,dInfoDescr(typ),2,inScrDescr)
+								scrolldown=BmpfTxtRect(236,140,500,230,infoDefs\def[typ]\descr,2,inScrDescr)
 								If GUIIbutton(742,140,ICON_UP,sm$(29),inScrDescr>0) Then
 									inScrDescr=inScrDescr-1
 								EndIf
@@ -1682,8 +1682,8 @@ Function EditorMenus:Void()
 			EndIf
 			
 			;Info
-			If GUIIbutton(742-(37*4),542,ICON_INFO,se$(144),Len(dInfoDescr(typ))>0) Then
-				GUIWinText(dInfoDescr(typ))
+			If GUIIbutton(742-(37*4),542,ICON_INFO,se$(144),Len(infoDefs\def[typ]\descr)>0) Then
+				GUIWinText(infoDefs\def[typ]\descr)
 			EndIf
 			
 		;Script Editor
@@ -1751,7 +1751,7 @@ Function EditorMenus:Void()
 			If GUIIbutton(236,542,ICON_X,se$(141)) Then
 				If GUIMsgdecide(se$(176),BMPF_RED,sm$(2),sm$(1))
 					If Int(inInput(3))=0 Then
-						mapBriefing$=""
+						currentMap\briefing=""
 					ElseIf Int(inInput(3))=-1 Then
 						edSetscript$=""
 					Else
@@ -1810,10 +1810,10 @@ Function EditorMenus:Void()
 							BmpfTxt(236,63,se$(138)+":")
 							typ=tState\typ
 							UIDrawBlock gfxIfItemback,450,63
-							UIDrawImage gfxStates,450+10,63+10,(dStateFrame(tState\typ))
+							UIDrawImage gfxStates,450+10,63+10,(stateDefs\def[tState\typ]\frame)
 							UIDrawImage gfxState,450+10,63+10,inStatefxf
 							
-							BmpfTxt(495,63,dStateName$(typ)+" ("+typ+")")
+							BmpfTxt(495,63,stateDefs\def[typ]\name+" ("+typ+")")
 							
 							;Power/Damage (value_f#)
 							BmpfTxt(236,140,se$(193)+":")
@@ -1924,8 +1924,8 @@ Function EditorMenus:Void()
 							;Output
 							typ=tObject\typ
 							UIDrawBlock gfxIfItemback,236,y
-							UIDrawImage dObjectIconh(typ),236,y
-							BmpfTxt(236+45,y,"#"+tObject\id+" "+dObjectName$(typ)+" ("+typ+")",over)
+							UIDrawImage objectDefs\def[typ]\iconImage,236,y
+							BmpfTxt(236+45,y,"#"+tObject\id+" "+objectDefs\def[typ]\name+" ("+typ+")",over)
 							;Action
 							If over Then
 								If inMrelease(1) Then
@@ -1967,8 +1967,8 @@ Function EditorMenus:Void()
 							;Output
 							typ=tUnit\typ
 							UIDrawBlock gfxIfItemback,236,y
-							UIDrawImage dUnitIconh(typ),236,y
-							BmpfTxt(236+45,y,"#"+tUnit\id+" "+dUnitName$(typ)+" ("+typ+")",over)
+							UIDrawImage unitDefs\def[typ]\iconImage,236,y
+							BmpfTxt(236+45,y,"#"+tUnit\id+" "+unitDefs\def[typ]\name+" ("+typ+")",over)
 							;Action
 							If over Then
 								If inMrelease(1) Then
@@ -2010,8 +2010,8 @@ Function EditorMenus:Void()
 							;Output
 							typ=tItem\typ
 							UIDrawBlock gfxIfItemback,236,y
-							UIDrawImage dItemIconh(typ),236,y
-							BmpfTxt(236+45,y,"#"+tItem\id+" "+dItemName$(typ)+" ("+typ+")",over)
+							UIDrawImage itemDefs\def[typ]\iconImage,236,y
+							BmpfTxt(236+45,y,"#"+tItem\id+" "+itemDefs\def[typ]\name+" ("+typ+")",over)
 							If tItem\parentClass=0 Then
 								BmpfTxt(236+45,y+18,tItem\count+"x",BMPF_DARK)
 							Else
@@ -2058,8 +2058,8 @@ Function EditorMenus:Void()
 							;Output
 							typ=tInfo\typ
 							UIDrawBlock gfxIfItemback,236,y
-							UIDrawImage gfxIcons,236+4,y+4,dInfoFrame(typ)
-							BmpfTxt(236+45,y,"#"+tInfo\id+" "+dInfoName$(typ)+" ("+typ+")",over)
+							UIDrawImage gfxIcons,236+4,y+4,infoDefs\def[typ]\frame
+							BmpfTxt(236+45,y,"#"+tInfo\id+" "+infoDefs\def[typ]\name+" ("+typ+")",over)
 							;Action
 							If over Then
 								If inMrelease(1) Then
@@ -2101,9 +2101,9 @@ Function EditorMenus:Void()
 							;Output
 							typ=tState\typ
 							UIDrawBlock gfxIfItemback,236,y
-							UIDrawImage gfxStates,236+10,y+10,dStateFrame(typ)
+							UIDrawImage gfxStates,236+10,y+10,stateDefs\def[typ]\frame
 							UIDrawImage gfxState,236+10,y+10,inStatefxf
-							BmpfTxt(236+45,y,dStateName$(typ)+" ("+typ+")",over)
+							BmpfTxt(236+45,y,stateDefs\def[typ]\name+" ("+typ+")",over)
 							Select tState\parentClass
 								Case CLASS_OBJECT BmpfTxt(236+45,y+18,"@ "+se$(165)+" #"+tState\parentID,BMPF_DARK) 
 								Case CLASS_UNIT BmpfTxt(236+45,y+18,"@ "+se$(166)+" #"+tState\parentID,BMPF_DARK)
@@ -2160,22 +2160,22 @@ Function EditorMenus:Void()
 									Case CLASS_OBJECT
 										BmpfTxt(236+45,y+18,"@ "+se$(165)+" #"+tx\parentID,BMPF_DARK) 
 										If ConObject(tx\parentID) Then
-											UIDrawImage dObjectIconh(tcObject\typ),236,y
+											UIDrawImage objectDefs\def[tcObject\typ]\iconImage,236,y
 										EndIf
 									Case CLASS_UNIT
 										BmpfTxt(236+45,y+18,"@ "+se$(166)+" #"+tx\parentID,BMPF_DARK)
 										If ConUnit(tx\parentID) Then
-											UIDrawImage dUnitIconh(tcUnit\typ),236,y
+											UIDrawImage unitDefs\def[tcUnit\typ]\iconImage,236,y
 										EndIf
 									Case CLASS_ITEM
 										BmpfTxt(236+45,y+18,"@ "+se$(168)+" #"+tx\parentID,BMPF_DARK)
 										If ConItem(tx\parentID) Then
-											UIDrawImage dItemIconh(tcItem\typ),236,y
+											UIDrawImage itemDefs\def[tcItem\typ]\iconImage,236,y
 										EndIf
 									Case CLASS_INFO
 										BmpfTxt(236+45,y+18,"@ "+se$(167)+" #"+tx\parentID,BMPF_DARK)
 										If ConInfo(tx\parentID) Then
-											UIDrawImage gfxIcons,236+4,y+4,dInfoFrame(tcInfo\typ)
+											UIDrawImage gfxIcons,236+4,y+4,infoDefs\def[tcInfo\typ]\frame
 										EndIf
 									Default
 										BmpfTxt(236+45,y+18,"Global",BMPF_DARK)
@@ -2288,11 +2288,11 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 			inEdtool=0
 		;Colormap
 		Case MENU_ED_COLORMAP
-			EditorTextobuffer(terTexColor)
+			EditorTextobuffer(terrainInfo\colorTexture)
 			inEditorBufferx=-5
 			inEditorBuffery=-5
 			inInput(3)=""
-			inInput(4)=TextureHeight(terTexColor)
+			inInput(4)=TextureHeight(terrainInfo\colorTexture)
 			inEdtool=0
 			inSlider(10)=100
 		;Grassmap
@@ -2303,7 +2303,7 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 			inEdtool=0
 		;Random
 		Case MENU_ED_RANDOM
-			inInput(3)=(terSize*terSize)/4
+			inInput(3)=(terrainInfo\size*terrainInfo\size)/4
 			inCheck(5)=1
 			inCheck(6)=0
 			inCheck(7)=0
@@ -2313,20 +2313,20 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 		;### PROPERTIES
 		Case MENU_ED_SETTINGS
 			;Time
-			inInput$(3)=mapDay+":"+mapHour+":"+mapMinute
-			inCheck(5)=mapFreezetime
+			inInput$(3)=worldTime\day+":"+worldTime\hour+":"+worldTime\minute
+			inCheck(5)=worldTime\frozen
 			;Skybox
-			inInput$(4)=mapSkybox$
+			inInput$(4)=currentMap\skybox
 			;Multiplayer
-			inCheck(6)=mapMultiplayer
+			inCheck(6)=currentMap\multiplayer
 			;Climate
-			inOpt(3)=mapClimate
+			inOpt(3)=currentMap\climate
 			;Background Music
-			inInput$(5)=mapMusic$
+			inInput$(5)=currentMap\music
 			;Fog
-			inCheck(7)=mapFog(3)
+			inCheck(7)=currentMap\fog[3]
 			;Briefing/Global Scripts
-			GUITbLoadstring(mapBriefing$,Char(166))
+			GUITbLoadstring(currentMap\briefing,Char(166))
 			
 		;Object Properties
 		Case MENU_ED_OBJECTS
@@ -2459,7 +2459,7 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 			;in_input(4)=Script Parent ID
 			GUITbLoadstring("","")
 			If inPrevmenu=MENU_ED_SETTINGS
-				GUITbLoadstring(mapBriefing$,Char(166))
+				GUITbLoadstring(currentMap\briefing,Char(166))
 			ElseIf Int(inInput(3))=-1 Then
 				GUITbLoadstring(edSetscript$,Char(166))
 			Else
@@ -2497,9 +2497,9 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 			
 		;Map
 		Case MENU_ED_MAP
-			If mapMapImage<>0 Then
-				UIFreeImage mapMapImage
-				mapMapImage=0
+			If currentMap\overviewImage<>0 Then
+				UIFreeImage currentMap\overviewImage
+				currentMap\overviewImage=0
 			EndIf
 			
 			
@@ -2513,9 +2513,9 @@ Function EditorSavescript:Int32(class:Int32,id:Int32=0)
 	;Global Scripts
 	If class=0 Then
 		If GUITbFilled() Then
-			mapBriefing$=GUITbSavestring$(Char(166))
+			currentMap\briefing=GUITbSavestring$(Char(166))
 		Else
-			mapBriefing$=""
+			currentMap\briefing=""
 		EndIf
 		Return 1
 	ElseIf class=-1 Then
@@ -2559,38 +2559,38 @@ End Function
 Function EditorSaveSettings:Void()
 	;Time
 	Local tstr$=inInput$(3)
-	mapDay=1
-	mapHour=9
-	mapMinute=0
+	worldTime\day=1
+	worldTime\hour=9
+	worldTime\minute=0
 	Local d1:Int32,d2:Int32
 	d1=Instr(tstr$,":")
 	d2=Instr(tstr$,":",d1+1)
 	If d2<>0 Then
-		mapDay=Int(Mid(tstr$,1,d1-1))
-		mapHour=Int(Mid(tstr$,d1+1,d2-d1-1))
-		mapMinute=Int(Mid(tstr$,d2+1,-1))
+		worldTime\day=Int(Mid(tstr$,1,d1-1))
+		worldTime\hour=Int(Mid(tstr$,d1+1,d2-d1-1))
+		worldTime\minute=Int(Mid(tstr$,d2+1,-1))
 	EndIf
-	If mapDay<1 Then mapDay=1
-	If mapHour<0 Then mapHour=0
-	If mapHour>23 Then mapHour=23
-	If mapMinute<0 Then mapMinute=0
-	If mapMinute>59 Then mapMinute=59
-	mapFreezetime=inCheck(5)
+	If worldTime\day<1 Then worldTime\day=1
+	If worldTime\hour<0 Then worldTime\hour=0
+	If worldTime\hour>23 Then worldTime\hour=23
+	If worldTime\minute<0 Then worldTime\minute=0
+	If worldTime\minute>59 Then worldTime\minute=59
+	worldTime\frozen=inCheck(5)
 	;Skybox
-	mapSkybox$=inInput$(4)
+	currentMap\skybox=inInput$(4)
 	;Multiplayer
-	mapMultiplayer=inCheck(6)
+	currentMap\multiplayer=inCheck(6)
 	;Climate
-	mapClimate=inOpt(3)			
+	currentMap\climate=inOpt(3)			
 	;Background Music
-	mapMusic$=inInput$(5)
+	currentMap\music=inInput$(5)
 	;Fog
-	mapFog(3)=inCheck(7)
+	currentMap\fog[3]=inCheck(7)
 	;Briefing / Global Scripts
 	If GUITbFilled() Then
-		mapBriefing$=GUITbSavestring$(Char(166))
+		currentMap\briefing=GUITbSavestring$(Char(166))
 	Else
-		mapBriefing$=""
+		currentMap\briefing=""
 	EndIf
 	;Update Light
 	EEnvironmentUpdateLight()
@@ -2626,7 +2626,7 @@ Function EditorChilds:Void(pclass:Int32,pid:Int32,states:Int32=1,items:Int32=1,s
 							inInput(5)=pid
 							EditorSetmenu(MENU_ED_STATES)
 						Else
-							UIDrawImage gfxStates,x+10,390+10,(dStateFrame(tState\typ))
+							UIDrawImage gfxStates,x+10,390+10,(stateDefs\def[tState\typ]\frame)
 							UIDrawImage gfxState,x+10,390+10,inStatefxf
 						EndIf
 						x=x+45
@@ -2664,7 +2664,7 @@ Function EditorChilds:Void(pclass:Int32,pid:Int32,states:Int32=1,items:Int32=1,s
 					j=j+1
 					If j>inScrScr2 Then
 						UIDrawBlock gfxIfItemback,x,440
-						ret=GUIIconbox(x,440,dItemIconh(tItem\typ),se$(181),0)
+						ret=GUIIconbox(x,440,itemDefs\def[tItem\typ]\iconImage,se$(181),0)
 						If ret=1 Then
 							FreeItem(tItem\id)
 							If inScrScr2>0 Then inScrScr2=inScrScr2-1

@@ -48,13 +48,13 @@ Function PlayerSimMove:Void(player.TPlayer)
 	If inGt5000Go Then
 		If tcUnit\health>0. Then
 			Local damage#=0
-			If tcUnit\hunger#>=dUnitStore#(tcUnit\typ) Then
+			If tcUnit\hunger#>=unitDefs\def[tcUnit\typ]\store Then
 				damage#=damage#+gameRules\exhaustedDamage#[0]
 			EndIf	
-			If tcUnit\thirst#>=dUnitStore#(tcUnit\typ) Then
+			If tcUnit\thirst#>=unitDefs\def[tcUnit\typ]\store Then
 				damage#=damage#+gameRules\exhaustedDamage#[1]
 			EndIf
-			If tcUnit\exhaustion#>=dUnitStore#(tcUnit\typ) Then
+			If tcUnit\exhaustion#>=unitDefs\def[tcUnit\typ]\store Then
 				damage#=damage#+gameRules\exhaustedDamage#[2]
 			EndIf
 			If damage#>0. Then
@@ -70,7 +70,7 @@ Function PlayerSimMove:Void(player.TPlayer)
 	EndIf
 	
 	;Dive: the eyes of the unit under water, air runs out
-	If EntityY(h)+dUnitEyes#(tcUnit\typ)<0. Then
+	If EntityY(h)+unitDefs\def[tcUnit\typ]\eyes<0. Then
 		If player\dive=0 Then
 			PlayerSound(player,sfxStartdive)
 			player\dive=1
@@ -92,10 +92,10 @@ Function PlayerSimMove:Void(player.TPlayer)
 	If player\drive>0 Then Return
 	
 	;Move Speed Influence by States
-	speed#=dUnitSpeed#(tcUnit\typ)
+	speed#=unitDefs\def[tcUnit\typ]\speed
 	If tcUnit\states=1 Then
 		For tState.TState=Each TState
-			If dStateA(tState\typ) Then
+			If stateDefs\def[tState\typ]\active Then
 				If tState\parentClass=CLASS_UNIT Then
 					If tState\parentID=tcUnit\id Then
 						Select tState\typ
@@ -132,7 +132,7 @@ Function PlayerSimMove:Void(player.TPlayer)
 	
 	moved=0
 	;Move Land
-	If EntityY(tcUnit\h)>0.-(dUnitColyr(tcUnit\typ)/2.) Then
+	If EntityY(tcUnit\h)>0.-(unitDefs\def[tcUnit\typ]\collisionRadiusY/2.) Then
 		player\swim=0
 		;Jumpmove
 		If (gt-tcUnit\phyJump#)<0. Then
@@ -173,14 +173,14 @@ Function PlayerSimMove:Void(player.TPlayer)
 				If ms-player\stepMs>500 Then
 					If gt-tcUnit\phyFall<20 Then
 						;Land
-						If (EntityY(tcUnit\h)-dUnitColyr(tcUnit\typ))>0. Then
+						If (EntityY(tcUnit\h)-unitDefs\def[tcUnit\typ]\collisionRadiusY)>0. Then
 							;Collision? -> Sound depending on Object\Item Material
 							If EntityCollided(tcUnit\h,WORLD_COL) Then
 								PlayerStepSound(player)
 							;No Collision? -> Normal Step Sound
 							Else
 								;Only on Ground (avoid Step Sound while in air!)
-								If Abs((EntityY(tcUnit\h)-dUnitColyr(tcUnit\typ))-ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h)))<5. Then
+								If Abs((EntityY(tcUnit\h)-unitDefs\def[tcUnit\typ]\collisionRadiusY)-ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h)))<5. Then
 									PlayerSound(player,sfxStep(Rand(0,3)))
 								EndIf
 							EndIf
@@ -230,12 +230,12 @@ Function PlayerSimMove:Void(player.TPlayer)
 			moved=1
 		EndIf
 		;Keep on Water Surface (avoids jerks)
-		If EntityY(tcUnit\h)>0.-(dUnitColyr(tcUnit\typ)/2.) Then
-			PositionEntity tcUnit\h,EntityX(tcUnit\h),-(dUnitColyr(tcUnit\typ)/2.),EntityZ(tcUnit\h)							
+		If EntityY(tcUnit\h)>0.-(unitDefs\def[tcUnit\typ]\collisionRadiusY/2.) Then
+			PositionEntity tcUnit\h,EntityX(tcUnit\h),-(unitDefs\def[tcUnit\typ]\collisionRadiusY/2.),EntityZ(tcUnit\h)							
 		EndIf
 		;Waves
 		If inGt100Go Then
-			If EntityY(tcUnit\h)+dUnitEyes#(tcUnit\typ)>0 Then
+			If EntityY(tcUnit\h)+unitDefs\def[tcUnit\typ]\eyes>0 Then
 				PAdd(EntityX(tcUnit\h)+Rnd(-3,3),1,EntityZ(tcUnit\h)+Rnd(-3,3),P_RWAVE,Rnd(3,6),Rnd(0.3,0.7))
 			EndIf					
 		EndIf
@@ -256,7 +256,7 @@ Function PlayerSimMove:Void(player.TPlayer)
 					PlayerSound(player,sfxDrown)
 					;Bubbles
 					For i=1 To 5
-						PAdd(EntityX(tcUnit\h)+Rnd(-5,5),EntityY(tcUnit\h)+dUnitEyes#(tcUnit\typ)-10,EntityZ(tcUnit\h)+Rnd(-5,5),10,Rnd(1,3))
+						PAdd(EntityX(tcUnit\h)+Rnd(-5,5),EntityY(tcUnit\h)+unitDefs\def[tcUnit\typ]\eyes-10,EntityZ(tcUnit\h)+Rnd(-5,5),10,Rnd(1,3))
 					Next
 					;Damage
 					HurtUnit(gameRules\diveDamage#,0,-1)

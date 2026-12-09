@@ -116,9 +116,13 @@ Global camxz:Int32								;Camera XZ Pivot
 
 ;############################################ LISTENER
 
-Global listener:Int32
-Global sfxWorldBus:Int32							;Audio bus of the sounds in the world (3D), see SfxCreateListener
-Global sfxWaterFilter:Int32						;Low-pass on it that muffles the world under water
+;The listener of the game's 3D sound (SFXCreateListener in sfx.bb), on the camera.
+Type TListener
+	Field entity:Int32						;Listener entity
+	Field worldBus:Int32					;Audio bus of the sounds in the world (3D)
+	Field waterFilter:Int32					;Low-pass on worldBus that muffles the world under water
+End Type
+Global listener.TListener
 
 
 ;############################################ MENU (m_)
@@ -537,83 +541,84 @@ Global seqFlwY#							;Follow Y-Offset
 Global seqFlwZ#							;Follow Z-Offset
 
 
-;############################################ MUSIC (mfx_)
+;############################################ MUSIC
 
-Global mfxChan:Int32								;Music Channel
-Global mfxFile:Int32								;Music File
-Global mfxFilename$						;Music Filename
-Global mfxPeakvol#							;Music Peak Volume
-Global mfxVol#								;Music Volume
-Global mfxFade:Int32								;Music Fade Mode (0=none, 1=in, -1=out)
-Global mfxFadeStart:Int32						;Music Fade Start (gt)
-Global mfxFadeend:Int32							;Music Fade End (gt)
+;The music a script plays (script command music, sfx.bb). Client side: the server sends the command to the games.
+Type TMusic
+	Field channel:Int32						;Channel playing it, 0 if none
+	Field sound:Int32						;Loaded music, 0 if none
+	Field fileName$							;File of the loaded music, "" if none
+	Field peakVolume#						;Volume once faded in (times the music volume setting)
+	Field volume#							;Volume now
+	Field fade:Int32						;Fade: 0 none, 1 in, -1 out
+	Field fadeStart:Int32					;gt the fade started at
+	Field fadeDuration:Int32				;Length of the fade in ms of gt
+End Type
+Global music.TMusic=New TMusic
 
 
-;############################################ TERRAIN VARS (ter_)
+;############################################ TERRAIN
 
 Global terrain.TTerrainField				;Terrain Heights (terrain_field.bb, also used by the server)
 Global terrainMesh.TTerrainMesh				;Terrain Chunk Meshes (terrain_mesh.bb)
-Global terSize:Int32								;Terrain Size
-Global terTexColor:Int32						;Terrain Colortexture
-Global terGroundy#							;Terrain Ground Y
+
+;What the map says about its terrain besides the heights (e_load_map.bb, e_environment.bb).
+Type TTerrainInfo
+	Field size:Int32						;Cells per side of the terrain
+	Field colorTexture:Int32				;Color texture (colormap) of the terrain
+	Field groundY#							;Height of the terrain's corner: the ground plane lies there, nothing goes below
+End Type
+Global terrainInfo.TTerrainInfo=New TTerrainInfo
 
 
-;############################################ ENVIRONMENT VARS (env_)
+;############################################ ENVIRONMENT
 
-Global envSea:Int32,envSea2:Int32,envSeascr#			;Sea Handle and Stuff
-Global envSeasinus#						;Sea Sinus
-Global envSky:Int32								;Sky Handle (mesh of skyDome)
+;What the game shows of the world around the camera (e_environment.bb): sea, sky, ground, lens flare and the colors
+;of the time of day. Client side; the systems in Types of their own (sky, clouds, weather) stay separate Globals.
+Type TEnvironment
+	Field sea:Int32							;Sea surface with the reflection: disc around the camera (water_reflection.bb)
+	Field seaPlane:Int32					;Water plane under it: water color texture, picked for water
+	Field seaScroll#						;Texture scroll of the water plane
+	Field seaSine#							;Phase of the sea's up and down movement in degrees
+	Field sky:Int32							;Sky mesh (of skyDome)
+	Field ground:Int32						;Ground plane under the terrain
+	Field weatherNumber:Int32				;Weather as old maps and scripts know it: 0 sun, 1 rain, 2 snow, 3 thunder (WeatherOldNumber)
+	Field weatherChannel:Int32				;Channel of the weather sound
+	Field color:Int32[2]					;Light color of the time of day (R, G, B)
+	Field waterColorReduction:Int32[2]		;Subtracted from color under water (R, G, B; script command watercolor)
+	Field itemLight:Int32					;Light of a burning item the player holds, 0 if none
+	Field itemChannel:Int32					;Fire sound of that item
+	Field lensPivot:Int32					;Lens flare pivot on the camera
+	Field lensSun:Int32						;Virtual sun the lens flare checks for sight
+End Type
+Global env.TEnvironment=New TEnvironment
+
 Global skyDome.SkyDome						;Generated sky (sky_dome.bb)
 Global skyClouds.SkyClouds					;Clouds under the sky (sky_clouds.bb)
 Global weather.Weather						;Weather of the world (weather.bb)
 Global weatherFall.WeatherFall				;Rain, hail and snow around the camera (weather_fall.bb)
-Global envGround:Int32							;Ground Handle
-Global envLight:Int32							;Light Handle (Sun/Moon Light)
 Global skyLight.SkyLight					;Sun and Moon (sky_light.bb)
-Global envCweather:Int32							;Current Weather
-											;0 - Normal
-											;1 - Rain
-											;2 - Snow
-											;3 - Thunder
-Global envWeatherchan:Int32						;Weatherchan (for Weather SFX)
-
-Dim envCol:Int32(2)								;Environment Colors
-Dim envWcol:Int32(2)								;Water Color Reduction
-
-Global envWatersin#						;Water Sinus
-
-Dim envWavematrix:Int32(0,0)						;Wave Matrix! Yeah!
-Dim envWavematrixy#(0,0)					;Wave Matrix Heights
-
-
-Global envItemlight:Int32						;Itemlight (Light Handle)
-Global envItemchan:Int32							;Itemchannel (Item SFX)
-
-Global envLenspivot:Int32						;Lenspivot (Cam Child Pivot for Lensflares)
-Global envLenssun:Int32							;Lenssun (Virtual Sun for Lensflares)
-
 Global skyMoon.SkyMoon						;Moon (sky_moon.bb)
 Global skySun.SkySun						;Sun Disc (sky_sun.bb)
 
 
+;############################################ GRASS
 
-
-;############################################ GRAS (grass_)
-
-Global grassC:Int32=19							;Grass Count
-Global grassDist:Int32=15						;Grass Distance
-Global grassMapsize:Int32						;Grass Map Size
-Global grassF#								;Grass Factor Stuff
-Global grassX:Int32,grassY:Int32						;Grass Position (Update req?)
-Global grassYaw:Int32							;Grass Yaw
-Global grassWind#							;Grass Wind
-Dim grassRGB:Int32(0,0,0)						;Grass Colors
-Dim grassH:Int32(grassC,grassC)				;Grass Handles
-
-
-;############################################ MOTIONBLUR (mb_)
-
-Global mbSprite:Int32							;Motionblur Sprite
+;The grass around the camera (grasspread.bb): a square of (count+1)^2 grass meshes that follows the camera, colored from
+;a map of cells over the terrain. Client side.
+Type TGrass
+	Field count:Int32						;Meshes per side minus 1 (settings\grass)
+	Field distance:Int32					;Distance between two meshes
+	Field mapSize:Int32						;Cells per side of the map minus 1 (height of the terrain color texture)
+	Field cellSize#							;World units per cell
+	Field x:Int32							;Corner of the square the meshes were placed at, MIN_INT32 to place them again
+	Field y:Int32
+	Field yaw:Int32							;Camera yaw the meshes were shown for
+	Field windPhase#						;Phase of the wind sway of the grass texture in degrees
+	Field meshes:Int32						;Bank, an Int32 per mesh: entity (GrassMesh)
+	Field cells:Int32						;Bank, 4 bytes per cell: red, green, blue, 1 if grass grows (GrassCell)
+End Type
+Global grassLayer.TGrass=GrassCreate()
 
 
 ;############################################ GAME (g_)
@@ -659,64 +664,73 @@ End Type
 Global localPlayer.TPlayer=New TPlayer
 localPlayer\vehicle=New TVehicleControl
 
-Dim gObjectlist.TObject(0)					;Active Object List
-Global gObjectlistc:Int32						;Active Object List Count
-Global gObjecttimer:Int32						;Object Update Timer
 
-Dim gUnitlist.TUnit(0)						;Active Unit List
-Global gUnitlistc:Int32							;Active Unit List Count
-Global gUnittimer:Int32							;Unit Update Timer
+;############################################ MAP / SESSION / AMBIENCE
 
-Dim gItemlist.TItem(0)						;Active Item List
-Global gItemlistc:Int32							;Active Item List Count
-Global gItemtimer:Int32							;Item Update Timer
+;The time of day of the world. The simulation advances it (e_environment.bb, sleeping in game_functions.bb); timed
+;infos (handle_infos.bb) catch up on the minutes between last* and now while updatePending is set.
+Type TWorldTime
+	Field day:Int32							;Day, from 1
+	Field hour:Int32						;Hour, 0-23
+	Field minute:Int32						;Minute, 0-59
+	Field frozen:Int32						;1: time doesn't pass (map setting)
+	Field updatePending:Int32				;1: time moved on since the timed infos last ran (reset in cull.bb)
+	Field lastDay:Int32						;Time the timed infos ran last: day
+	Field lastHour:Int32					;Time the timed infos ran last: hour
+	Field lastMinute:Int32					;Time the timed infos ran last: minute
+	Field slept:Int32						;1: the player slept since the timed infos last ran (script "sleeping")
+End Type
+Global worldTime.TWorldTime=New TWorldTime
 
-Global gUnpaused:Int32							;Game Unpaused?
 
-Global gSleep:Int32								;Sleep?
+;The game's session with its server (server_process.bb): which world the server should run.
+Type TSession
+	Field worldFile$						;File the server loads its world from (map, save, or the saved random map)
+	Field worldSerial:Int32					;Counts the worlds the game loaded: the server loads worldFile$ again when it changes
+End Type
+Global session.TSession=New TSession
 
 
-;############################################ MAP (map_) / SAVEGAME (sg_) / AMBIENT (amb_)
+;The loaded map: what its file says about the world (LoadMap in e_load_map.bb, written by SaveMap in e_save_map.bb).
+Type TMap
+	Field name$								;File name of the map
+	Field path$								;Full path of the map file
+	Field id$								;Identifies the map file (size, date and time): saves know which map they belong to
+	Field mode$								;"map" or "sav"
+	Field password$							;Editing password
+	Field skybox$							;Skybox
+	Field multiplayer:Int32					;Multiplayer map
+	Field climate:Int32						;Climate (weather.bb picks the weather of it)
+	Field seed:Int32						;Seed the map was generated from (worldgen.bb), 0 if it was not
+	Field world.TWorldBuild					;The generated world of the map (map_world.bb), Null if it was not generated
+	Field music$							;Ambient music file
+	Field briefing$							;Briefing (map script)
+	Field briefingKey$						;Briefing keys (script preparsing)
+	Field fog:Int32[3]						;Fog R, G, B and mode
+	Field rainRatio:Int32					;Rain ratio
+	Field snowRatio:Int32					;Snow ratio
+	Field overviewImage:Int32				;Image of the map overview (map item), 0 until it is drawn
+End Type
+Global currentMap.TMap=New TMap
 
-Global mapName$							;Map Name (Name of loaded Map)
-Global mapPath$							;Map Path (Full Name + Path of loaded Map)
-Global sessionWorldFile$					;File the server of the session loads its world from (map, save, or the saved random map)
-Global sessionWorldSerial:Int32					;Counts the worlds the game loaded: the server loads sessionWorldFile$ again when it changes
-Global mapDay:Int32								;Map Time Day
-Global mapHour:Int32								;Map Time Hour
-Global mapMinute:Int32							;Map Time Minute
-Global mapFreezetime:Int32						;Map Time frozen?
-Global mapSkybox$,mapSkyboxh:Int32				;Map Skybox
-Global mapMultiplayer:Int32						;Map Multiplayer
-Global mapClimate:Int32							;Map Climate
-Global mapSeed:Int32								;Seed the map was generated from (worldgen.bb), 0 if it was not
-Global mapWorld.TWorldBuild				;The generated world of the map (map_world.bb), Null if it was not generated
-Global mapMusic$,mapMusich$				;Map Music
-Global mapBriefing$						;Map Briefing (Map Script)
-Global mapBriefingKey$					;Map Briefing Keys (Script Preparsing)
-Global mapPassword$						;Map Editing Password
-Global mapMode$							;Map Mode
-Global mapImage:Int32							;Map Image
-Global mapTimeupdate:Int32						;Map Time Update?
-Global mapLday:Int32								;Map Time Update last Day
-Global mapLhour:Int32							;Map Time Update last Hour
-Global mapLminute:Int32							;Map Time Update last Minute
-Dim mapFog:Int32(3)								;Map Fog (R,G,B,Mode)
+;The header of the map or save selected in a menu (LoadMapHeader in e_load_map.bb), shown next to the list. SaveMap
+;draws the preview image of the map it saves into image as well.
+Type TMapPreview
+	Field date$								;Date the file was saved
+	Field time$								;Time the file was saved
+	Field mode$								;"map" or "sav"
+	Field multiplayer:Int32					;Multiplayer map
+	Field image:Int32						;Preview image (96x72), 0 if none is loaded
+End Type
+Global mapPreview.TMapPreview=New TMapPreview
 
-Global mapID$								;Map Identification String
-
-Global mapRainRatio:Int32						;Map Rainratio
-Global mapSnowRatio:Int32						;Map Snowratio
-
-Global mapMapImage:Int32							;Map Map Image
-
-Global sgDate$								;Savegame Date
-Global sgTime$								;Savegame Time
-Global sgMultiplayer:Int32						;Savegame Multiplayer
-
-Global ambFile:Int32								;Ambient Music
-Global ambChan:Int32								;Ambient Chan
-Global ambMode:Int32								;Ambient Mode (1 Land, -1 Water)
+;The ambient loop of the map (its music, sfx.bb), or the diving sound under water. Client side.
+Type TAmbience
+	Field sound:Int32						;Loaded ambient loop of the map, 0 if none
+	Field channel:Int32						;Channel playing it or the diving sound, 0 if none
+	Field mode:Int32						;Playing: 1 the land loop, -1 the diving sound, 0 nothing yet
+End Type
+Global ambience.TAmbience=New TAmbience
 
 
 ;############################################ OBJECT (1)

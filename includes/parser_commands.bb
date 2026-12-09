@@ -60,8 +60,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			zpos#=Param()									;Z
 			ParseComma(1)
 			mode=Int(Param())								;Mode
-			x#=(xpos#+(terSize/2*WORLD_SIZE))/WORLD_SIZE
-			z#=(zpos#+(terSize/2*WORLD_SIZE))/WORLD_SIZE
+			x#=(xpos#+(terrainInfo\size/2*WORLD_SIZE))/WORLD_SIZE
+			z#=(zpos#+(terrainInfo\size/2*WORLD_SIZE))/WORLD_SIZE
 			Select mode					
 				Case 0										;Get Height					
 					pReturn$=TerrainFieldGet(terrain,x,z)*100.
@@ -92,15 +92,15 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				Case "eat"
 					SFXEmit sfxEat,cam
 					If mMenu=MENU_IF_ITEMS Then
-						If dItemIconh(tmpIseltyp)<>0 Then
-							PPixelizeeat(tmpIselx,tmpIsely,dItemIconh(tmpIseltyp),0,1,0)
+						If itemDefs\def[tmpIseltyp]\iconImage<>0 Then
+							PPixelizeeat(tmpIselx,tmpIsely,itemDefs\def[tmpIseltyp]\iconImage,0,1,0)
 						EndIf
 					EndIf
 				Case "drink"
 					SFXEmit sfxDrink,cam
 					If mMenu=MENU_IF_ITEMS Then
-						If dItemIconh(tmpIseltyp)<>0 Then
-							PPixelizeeat(tmpIselx,tmpIsely,dItemIconh(tmpIseltyp),0,1,1)
+						If itemDefs\def[tmpIseltyp]\iconImage<>0 Then
+							PPixelizeeat(tmpIselx,tmpIsely,itemDefs\def[tmpIseltyp]\iconImage,0,1,1)
 						EndIf
 					EndIf
 			End Select
@@ -129,8 +129,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 		Case "fry"
 			SFX(sfxFizzle)
 			If mMenu=MENU_IF_ITEMS Then
-				If dItemIconh(tmpIseltyp)<>0 Then
-					PPixelizeeat(tmpIselx,tmpIsely,dItemIconh(tmpIseltyp),1,1,0)
+				If itemDefs\def[tmpIseltyp]\iconImage<>0 Then
+					PPixelizeeat(tmpIselx,tmpIsely,itemDefs\def[tmpIseltyp]\iconImage,1,1,0)
 				EndIf
 			EndIf
 			
@@ -174,7 +174,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				Case CLASS_ITEM
 					For tItem.TItem=Each TItem
 						If tItem\id=id Then
-							pReturn$=dItemHealth#(tItem\typ)
+							pReturn$=itemDefs\def[tItem\typ]\health
 							Exit
 						EndIf
 					Next
@@ -227,20 +227,20 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				Select classint
 					Case CLASS_OBJECT
 						If typ<1 Or typ>cObjectCount Then ParseError("typerange",typ)
-						dObjectScript$(typ)=dObjectScript$(typ)+Char(166)+txt$
-						dObjectScriptk$(typ)=PreparseString$(dObjectScript$(typ))
+						objectDefs\def[typ]\script=objectDefs\def[typ]\script+Char(166)+txt$
+						objectDefs\def[typ]\scriptKey=PreparseString$(objectDefs\def[typ]\script)
 					Case CLASS_UNIT
 						If typ<1 Or typ>cUnitCount Then ParseError("typerange",typ)
-						dUnitScript$(typ)=dUnitScript$(typ)+Char(166)+txt$
-						dUnitScriptk$(typ)=PreparseString$(dUnitScript$(typ))
+						unitDefs\def[typ]\script=unitDefs\def[typ]\script+Char(166)+txt$
+						unitDefs\def[typ]\scriptKey=PreparseString$(unitDefs\def[typ]\script)
 					Case CLASS_ITEM
 						If typ<1 Or typ>cItemCount Then ParseError("typerange",typ)
-						dItemScript$(typ)=dItemScript$(typ)+Char(166)+txt$
-						dItemScriptk$(typ)=PreparseString$(dItemScript$(typ))
+						itemDefs\def[typ]\script=itemDefs\def[typ]\script+Char(166)+txt$
+						itemDefs\def[typ]\scriptKey=PreparseString$(itemDefs\def[typ]\script)
 					Case CLASS_INFO
 						If typ<1 Or typ>INFO_COUNT_MAX Then ParseError("typerange",typ)
-						dInfoScript$(typ)=dInfoScript$(typ)+Char(166)+txt$
-						dInfoScriptk$(typ)=PreparseString$(dInfoScript$(typ))
+						infoDefs\def[typ]\script=infoDefs\def[typ]\script+Char(166)+txt$
+						infoDefs\def[typ]\scriptKey=PreparseString$(infoDefs\def[typ]\script)
 					Default
 						ParseError("wrongclass",ParseGetclasstxt$(classint))
 				End Select
@@ -273,20 +273,20 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				Select classint
 					Case CLASS_OBJECT
 						If typ<1 Or typ>cObjectCount Then ParseError("typerange",typ)
-						dObjectScript$(typ)=txt$
-						dObjectScriptk$(typ)=PreparseString$(dObjectScript$(typ))
+						objectDefs\def[typ]\script=txt$
+						objectDefs\def[typ]\scriptKey=PreparseString$(objectDefs\def[typ]\script)
 					Case CLASS_UNIT
 						If typ<1 Or typ>cUnitCount Then ParseError("typerange",typ)
-						dUnitScript$(typ)=txt$
-						dUnitScriptk$(typ)=PreparseString$(dUnitScript$(typ))
+						unitDefs\def[typ]\script=txt$
+						unitDefs\def[typ]\scriptKey=PreparseString$(unitDefs\def[typ]\script)
 					Case CLASS_ITEM
 						If typ<1 Or typ>cItemCount Then ParseError("typerange",typ)
-						dItemScript$(typ)=txt$
-						dItemScriptk$(typ)=PreparseString$(dItemScript$(typ))
+						itemDefs\def[typ]\script=txt$
+						itemDefs\def[typ]\scriptKey=PreparseString$(itemDefs\def[typ]\script)
 					Case CLASS_INFO
 						If typ<1 Or typ>INFO_COUNT_MAX Then ParseError("typerange",typ)
-						dInfoScript$(typ)=txt$
-						dInfoScriptk$(typ)=PreparseString$(dInfoScript$(typ))
+						infoDefs\def[typ]\script=txt$
+						infoDefs\def[typ]\scriptKey=PreparseString$(infoDefs\def[typ]\script)
 					Default
 						ParseError("wrongclass",ParseGetclasstxt$(classint))
 				End Select
@@ -301,20 +301,20 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			Select classint
 				Case CLASS_OBJECT
 					If typ<1 Or typ>cObjectCount Then ParseError("typerange",typ)
-					dObjectScript$(typ)=""
-					dObjectScriptk$(typ)=""
+					objectDefs\def[typ]\script=""
+					objectDefs\def[typ]\scriptKey=""
 				Case CLASS_UNIT
 					If typ<1 Or typ>cUnitCount Then ParseError("typerange",typ)
-					dUnitScript$(typ)=""
-					dUnitScriptk$(typ)=""
+					unitDefs\def[typ]\script=""
+					unitDefs\def[typ]\scriptKey=""
 				Case CLASS_ITEM
 					If typ<1 Or typ>cItemCount Then ParseError("typerange",typ)
-					dItemScript$(typ)=""
-					dItemScriptk$(typ)=""
+					itemDefs\def[typ]\script=""
+					itemDefs\def[typ]\scriptKey=""
 				Case CLASS_INFO
 					If typ<1 Or typ>INFO_COUNT_MAX Then ParseError("typerange",typ)
-					dInfoScript$(typ)=""
-					dInfoScriptk$(typ)=""
+					infoDefs\def[typ]\script=""
+					infoDefs\def[typ]\scriptKey=""
 				Default
 					ParseError("wrongclass",ParseGetclasstxt$(classint))
 			End Select
@@ -436,8 +436,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				tObject.TObject=rgnCursor\object
 				If EntityDistance(tObject\h,tempp)<range Then
 					skip=SetParsecache(CLASS_OBJECT,tObject\id,event$)
-					If Instr(dObjectScriptk$(tObject\typ),Char(166)+event$) Then
-						ParseTask(CLASS_OBJECT,tObject\id,event$,"",dObjectScript(tObject\typ))
+					If Instr(objectDefs\def[tObject\typ]\scriptKey,Char(166)+event$) Then
+						ParseTask(CLASS_OBJECT,tObject\id,event$,"",objectDefs\def[tObject\typ]\script)
 						skip=1
 					EndIf
 					If skip Then
@@ -455,8 +455,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					tUnit.TUnit=rgnCursor\unit
 					If EntityDistance(tUnit\h,tempp)<range Then
 						skip=SetParsecache(CLASS_UNIT,tUnit\id,event$)
-						If Instr(dUnitScriptk$(tUnit\typ),Char(166)+event$) Then
-							ParseTask(CLASS_UNIT,tUnit\id,event$,"",dUnitScript(tUnit\typ))
+						If Instr(unitDefs\def[tUnit\typ]\scriptKey,Char(166)+event$) Then
+							ParseTask(CLASS_UNIT,tUnit\id,event$,"",unitDefs\def[tUnit\typ]\script)
 							skip=1
 						EndIf
 						If skip Then
@@ -476,8 +476,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					If tItem\parentMode=PM_OUT Then
 						If EntityDistance(tItem\h,tempp)<range Then
 							skip=SetParsecache(CLASS_ITEM,tItem\id,event$)
-							If Instr(dItemScriptk$(tItem\typ),Char(166)+event$) Then
-								ParseTask(CLASS_ITEM,tItem\id,event$,"",dItemScript(tItem\typ))
+							If Instr(itemDefs\def[tItem\typ]\scriptKey,Char(166)+event$) Then
+								ParseTask(CLASS_ITEM,tItem\id,event$,"",itemDefs\def[tItem\typ]\script)
 								skip=1
 							EndIf
 							If skip Then
@@ -497,8 +497,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					tInfo.TInfo=rgnCursor\info
 					If EntityDistance(tInfo\h,tempp)<range Then
 						skip=SetParsecache(CLASS_INFO,tInfo\id,event$)
-						If Instr(dInfoScriptk$(tInfo\typ),Char(166)+event$) Then
-							ParseTask(CLASS_INFO,tInfo\id,event$,"",dInfoScript(tInfo\typ))
+						If Instr(infoDefs\def[tInfo\typ]\scriptKey,Char(166)+event$) Then
+							ParseTask(CLASS_INFO,tInfo\id,event$,"",infoDefs\def[tInfo\typ]\script)
 							skip=1
 						EndIf
 						If skip Then
@@ -724,8 +724,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				;Global
 				If classint=0 Then
 					;map_briefing$=map_briefing$+Char(166)+txt$
-					mapBriefing$=txt$
-					mapBriefingKey$=PreparseString$(mapBriefing$)
+					currentMap\briefing=txt$
+					currentMap\briefingKey=PreparseString$(currentMap\briefing)
 				EndIf
 				;Local
 				scriptsaved=0
@@ -792,9 +792,9 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				scriptsaved=0
 				;Global
 				If classint=0 Then
-					mapBriefing$=mapBriefing$+Char(166)+txt$
+					currentMap\briefing=currentMap\briefing+Char(166)+txt$
 					;map_briefing$=txt$
-					mapBriefingKey$=PreparseString$(mapBriefing$)
+					currentMap\briefingKey=PreparseString$(currentMap\briefing)
 					scriptsaved=1
 				EndIf
 				;Local
@@ -1183,13 +1183,13 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;Rainratio
 		Case "rainratio"
-			mapRainRatio=Param()
-			WeatherClimateDefaults(weather,mapRainRatio,mapSnowRatio)
+			currentMap\rainRatio=Param()
+			WeatherClimateDefaults(weather,currentMap\rainRatio,currentMap\snowRatio)
 		
 		;Snowratio
 		Case "snowratio"
-			mapSnowRatio=Param()
-			WeatherClimateDefaults(weather,mapRainRatio,mapSnowRatio)
+			currentMap\snowRatio=Param()
+			WeatherClimateDefaults(weather,currentMap\rainRatio,currentMap\snowRatio)
 			
 		;Timer
 		Case "timer"
@@ -1308,7 +1308,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 		Case "growtime"
 			id=Param()
 			If id>=0 And id<=cObjectCount
-				pReturn$=dObjectGrowtime(id)
+				pReturn$=objectDefs\def[id]\growTime
 			Else
 				pReturn$=0
 			EndIf
@@ -1337,7 +1337,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;wateralpha
 		Case "wateralpha"
-			EntityAlpha envSea2,Float(Param())		;Alpha
+			EntityAlpha env\seaPlane,Float(Param())		;Alpha
 			
 		;watertexture
 		Case "watertexture"
@@ -1354,9 +1354,9 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				UISetBuffer TextureBuffer(gfxWater)
 				UIDrawBlock gfxWaterimgCustom,0,0
 				GetColor 0,0
-				envWcol(0)=255-ColorRed()
-				envWcol(1)=255-ColorGreen()
-				envWcol(2)=255-ColorBlue()
+				env\waterColorReduction[0]=255-ColorRed()
+				env\waterColorReduction[1]=255-ColorGreen()
+				env\waterColorReduction[2]=255-ColorBlue()
 				UISetBuffer BackBuffer()
 			Else
 				ParseError("unable to load water texture '"+path$+"'")
@@ -1416,7 +1416,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 		;skytexture
 		Case "skytexture"
 			path$=Params()							;Path
-			mapSkybox$=path$
+			currentMap\skybox=path$
 			ESkyCreate()
 			
 		;grasscolor
@@ -1482,15 +1482,15 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 				If tcUnit\id=unitID Then
 					;Health
 					If tcUnit\healthMax#>0. Then
-						tcUnit\health#=dUnitHealth#(tcUnit\typ)
+						tcUnit\health#=unitDefs\def[tcUnit\typ]\health
 					Else
-						tcUnit\healthMax#=dUnitHealth#(tcUnit\typ)
-						tcUnit\health#=dUnitHealth#(tcUnit\typ)
+						tcUnit\healthMax#=unitDefs\def[tcUnit\typ]\health
+						tcUnit\health#=unitDefs\def[tcUnit\typ]\health
 					EndIf
 					;Picking/Collisions
-					If dUnitCol(tcUnit\typ)>0 Then
-						EntityType tcUnit\h,dUnitCol(tcUnit\typ)
-						EntityRadius tcUnit\h,dUnitColxr#(tcUnit\typ),dUnitColyr#(tcUnit\typ)	
+					If unitDefs\def[tcUnit\typ]\collision>0 Then
+						EntityType tcUnit\h,unitDefs\def[tcUnit\typ]\collision
+						EntityRadius tcUnit\h,unitDefs\def[tcUnit\typ]\collisionRadiusX,unitDefs\def[tcUnit\typ]\collisionRadiusY	
 					EndIf
 					EntityPickMode tcUnit\mh,2,1
 					;AI Initiale (without setting center)
@@ -1609,8 +1609,8 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					Next
 					Select mode
 						Case 0 pReturn$=Capacity(classint,id,typ)
-						Case 1 pReturn$=(Capacity(classint,id,typ)-dObjectMaxweight(typ))
-						Case 2 pReturn$=dObjectMaxweight(typ)
+						Case 1 pReturn$=(Capacity(classint,id,typ)-objectDefs\def[typ]\maxWeight)
+						Case 2 pReturn$=objectDefs\def[typ]\maxWeight
 					End Select
 				Case CLASS_UNIT
 					For tUnit.TUnit=Each TUnit
@@ -1618,13 +1618,13 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					Next
 					Select mode
 						Case 0 pReturn$=Capacity(classint,id,typ)
-						Case 1 pReturn$=(Capacity(classint,id,typ)-dUnitMaxweight(typ))
-						Case 2 pReturn$=dUnitMaxweight(typ)
+						Case 1 pReturn$=(Capacity(classint,id,typ)-unitDefs\def[typ]\maxWeight)
+						Case 2 pReturn$=unitDefs\def[typ]\maxWeight
 					End Select
 				Case CLASS_ITEM
 					For tItem.TItem=Each TItem
 						If tItem\id=id Then
-							pReturn$=dItemWeight(tItem\typ)
+							pReturn$=itemDefs\def[tItem\typ]\weight
 							Exit
 						EndIf
 					Next
@@ -1685,7 +1685,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 						If classint=CLASS_UNIT Then
 							For tUnit.TUnit=Each TUnit
 								If tUnit\id=id Then
-									PositionEntity p2,posX#,posY#-(dUnitColyr#(tUnit\typ)/2.0),posZ#
+									PositionEntity p2,posX#,posY#-(unitDefs\def[tUnit\typ]\collisionRadiusY/2.0),posZ#
 									PointEntity p,p2
 									Exit
 								EndIf
@@ -1775,7 +1775,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 							If tUnit\health>0 Then
 								If EntityDistance(tUnit\h,p)<lowdist Then
 									lowdist=EntityDistance(tUnit\h,p)
-									PositionEntity p2,EntityX(tUnit\h),EntityY(tUnit\h)-(dUnitColyr#(tUnit\typ)/2.0),EntityZ(tUnit\h)
+									PositionEntity p2,EntityX(tUnit\h),EntityY(tUnit\h)-(unitDefs\def[tUnit\typ]\collisionRadiusY/2.0),EntityZ(tUnit\h)
 									found=1
 								EndIf
 							EndIf
@@ -1813,7 +1813,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 						If tUnit\id>=100 Then
 							If tUnit\health>0 Then
 								If EntityDistance(tUnit\h,p)<lowdist Then
-									If AIAgressive(dUnitBehaviour(tUnit\typ))=1 Then
+									If AIAgressive(unitDefs\def[tUnit\typ]\behaviour)=1 Then
 										tame=0
 										If tUnit\states=1 Then
 											If GetState(STATE_TAME,CLASS_UNIT,tUnit\id)=1 Then
@@ -1822,7 +1822,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 										EndIf
 										If tame=0 Then
 											lowdist=EntityDistance(tUnit\h,p)
-											PositionEntity p2,EntityX(tUnit\h),EntityY(tUnit\h)-(dUnitColyr#(tUnit\typ)/2.0),EntityZ(tUnit\h)
+											PositionEntity p2,EntityX(tUnit\h),EntityY(tUnit\h)-(unitDefs\def[tUnit\typ]\collisionRadiusY/2.0),EntityZ(tUnit\h)
 											found=1
 										EndIf
 									EndIf
@@ -1971,19 +1971,19 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			Select classint
 				Case CLASS_OBJECT
 					If id>=0 And id<=cObjectCount Then
-						pReturn$=dObjectBehaviour(id)
+						pReturn$=objectDefs\def[id]\behaviour
 					Else
 						ParseError("typerange",id)
 					EndIf
 				Case CLASS_UNIT
 					If id>=0 And id<=cUnitCount Then
-						pReturn$=dUnitBehaviour(id)
+						pReturn$=unitDefs\def[id]\behaviour
 					Else
 						ParseError("typerange",id)
 					EndIf
 				Case CLASS_ITEM
 					If id>=0 And id<=cItemCount Then
-						pReturn$=dItemBehaviour(id)
+						pReturn$=itemDefs\def[id]\behaviour
 					Else
 						ParseError("typerange",id)
 					EndIf
@@ -2000,19 +2000,19 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			Select classint
 				Case CLASS_OBJECT
 					If id>=0 And id<=cObjectCount Then
-						pReturn$=dObjectName(id)
+						pReturn$=objectDefs\def[id]\name
 					Else
 						ParseError("typerange",id)
 					EndIf
 				Case CLASS_UNIT
 					If id>=0 And id<=cUnitCount Then
-						pReturn$=dUnitName(id)
+						pReturn$=unitDefs\def[id]\name
 					Else
 						ParseError("typerange",id)
 					EndIf
 				Case CLASS_ITEM
 					If id>=0 And id<=cItemCount Then
-						pReturn$=dItemName(id)
+						pReturn$=itemDefs\def[id]\name
 					Else
 						ParseError("typerange",id)
 					EndIf
@@ -2079,26 +2079,26 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 		;Player Speed
 		Case "player_speed"
 			fval#=Param()
-			dUnitSpeed#(1)=fval#
+			unitDefs\def[1]\speed=fval#
 			
 		;Player Damage
 		Case "player_damage"
 			fval#=Param()
-			dUnitDamage#(1)=fval#				
+			unitDefs\def[1]\damage=fval#				
 			
 		;Player Attackrange
 		Case "player_attackrange"
 			fval#=Param()
-			dUnitAttackrange(1)=fval#			
+			unitDefs\def[1]\attackRange=fval#			
 		
 		;Maxweight
 		Case "player_maxweight"
 			fval#=Param()
-			dUnitMaxweight(1)=fval#
+			unitDefs\def[1]\maxWeight=fval#
 			
 		;Mat
 		Case "player_mat"
-			dUnitMat(1)=GetMaterial(Param())
+			unitDefs\def[1]\material=GetMaterial(Param())
 			
 		;Player Weapon
 		Case "player_weapon"
@@ -2127,7 +2127,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(cam,True),EntityZ(cam,True),300)
 			While RegionCursorNext(rgnCursor)
 				tUnit.TUnit=rgnCursor\unit
-				If AIAgressive(dUnitBehaviour(tUnit\typ))=1 Then
+				If AIAgressive(unitDefs\def[tUnit\typ]\behaviour)=1 Then
 					If tUnit\aiMode=AI_MOVETARGET Or tUnit\aiMode=AI_ATTACK Then
 						If tUnit\health>0. Then
 							If EntityDistance(tUnit\h,cam)<300 Then
@@ -2206,7 +2206,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			id=SetItem(-1,typ,EntityX(cam),EntityY(cam),EntityZ(cam),count)
 			StoreItem(id,CLASS_UNIT,1)
 			PAdd2D(uiWidth/2,uiHeight/2,-2,typ)
-			IfMsg(Ss$(sm$(180),dItemName$(typ),(count)),BMPF_GREEN)
+			IfMsg(Ss$(sm$(180),itemDefs\def[typ]\name,(count)),BMPF_GREEN)
 			sfx sfxCollect
 		
 		;################################################# BUFFER
@@ -2793,7 +2793,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			EndIf
 			If path$<>0 Then
 				Genmap(classint)
-				SaveImage mapMapImage,path$
+				SaveImage currentMap\overviewImage,path$
 				If classint<>256 Then Genmap(256)
 			EndIf
 			
@@ -3072,18 +3072,18 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;setday
 		Case "setday"
-			mapDay=Abs(Int(Param()))
+			worldTime\day=Abs(Int(Param()))
 			
 		;sethour
 		Case "sethour"
-			mapHour=Abs(Int(Param()))
-			If mapHour>23 Then mapHour=0
+			worldTime\hour=Abs(Int(Param()))
+			If worldTime\hour>23 Then worldTime\hour=0
 			EEnvironmentUpdateLight()
 			
 		;setminute
 		Case "setminute"
-			mapMinute=Abs(Int(Param()))
-			If mapMinute>59 Then mapMinute=0
+			worldTime\minute=Abs(Int(Param()))
+			If worldTime\minute>59 Then worldTime\minute=0
 			EEnvironmentUpdateLight()
 			
 		;################################################# MAP INDICATORS
@@ -3593,7 +3593,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			EndIf
 			If ConUnit(unitID) Then
 				For i=1 To 15
-					PAdd(EntityX(tcUnit\h)+Rnd(-5,5),EntityY(tcUnit\h)+Rnd(-5,5)+dUnitEyes#(tcUnit\typ),EntityZ(tcUnit\h)+Rnd(-5,5),P_SUBSPLATTER,Rnd(4,5),Rnd(0.9,3.))
+					PAdd(EntityX(tcUnit\h)+Rnd(-5,5),EntityY(tcUnit\h)+Rnd(-5,5)+unitDefs\def[tcUnit\typ]\eyes,EntityZ(tcUnit\h)+Rnd(-5,5),P_SUBSPLATTER,Rnd(4,5),Rnd(0.9,3.))
 					tcP\frame=2
 					tcP\r#=Rnd(50,150)
 					tcP\g#=tcP\r#+Rnd(0,55)
@@ -3663,36 +3663,36 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			SFXMusic(file$,vol#)
 			If ParseComma(0) Then							;Fade
 				fade=Param()
-				mfxFade=1
-				mfxFadeStart=gt
-				mfxFadeend=Abs(fade)
+				music\fade=1
+				music\fadeStart=gt
+				music\fadeDuration=Abs(fade)
 			EndIf
 			
 		;Stopmusic
 		Case "stopmusic"
-			If mfxFile<>0 Then FreeSound(mfxFile)
-			mfxFile=0
-			mfxChan=0
+			If music\sound<>0 Then FreeSound(music\sound)
+			music\sound=0
+			music\channel=0
 			
 		;Fademusic
 		Case "fademusic"
 			fade=Param()
-			mfxFade=-1
-			mfxFadeStart=gt
-			mfxFadeend=Abs(fade)
+			music\fade=-1
+			music\fadeStart=gt
+			music\fadeDuration=Abs(fade)
 			
 		;Musicvolume
 		Case "musicvolume"
-			mfxFade=0
-			mfxPeakvol#=Param()
+			music\fade=0
+			music\peakVolume=Param()
 			
 		;Ambientsfx
 		Case "ambientsfx"
-			If ambChan<>0 Then StopChannel ambChan
-			If ambFile<>0 Then FreeSound ambFile
-			mapMusic$=Param()
-			If mapMusic$<>"" Then
-				ambFile=LoadSound("sfx\"+mapMusic$)
+			If ambience\channel<>0 Then StopChannel ambience\channel
+			If ambience\sound<>0 Then FreeSound ambience\sound
+			currentMap\music=Param()
+			If currentMap\music<>"" Then
+				ambience\sound=LoadSound("sfx\"+currentMap\music)
 			EndIf
 			
 			
@@ -3783,9 +3783,9 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					Case CLASS_OBJECT
 						For tObject.TObject=Each TObject
 							If tObject\id=id Then
-								sx#=sx#*dObjectSize#(tObject\typ,0)
-								sy#=sy#*dObjectSize#(tObject\typ,1)
-								sz#=sz#*dObjectSize#(tObject\typ,2)
+								sx#=sx#*objectDefs\def[tObject\typ]\size[0]
+								sy#=sy#*objectDefs\def[tObject\typ]\size[1]
+								sz#=sz#*objectDefs\def[tObject\typ]\size[2]
 								;Scale Collisionmodel
 								If tObject\ch<>0 Then
 									ScaleEntity tObject\ch,sx#,sy#,sz#,1
@@ -3797,17 +3797,17 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					Case CLASS_UNIT
 						For tUnit.TUnit=Each TUnit
 							If tUnit\id=id Then
-								If dUnitCol(tUnit\typ)>0 Then
-									EntityRadius tUnit\h,dUnitColxr#(tUnit\typ)*sx#,dUnitColyr#(tUnit\typ)*sy#
+								If unitDefs\def[tUnit\typ]\collision>0 Then
+									EntityRadius tUnit\h,unitDefs\def[tUnit\typ]\collisionRadiusX*sx#,unitDefs\def[tUnit\typ]\collisionRadiusY*sy#
 									If setDebug Then
 										EntityParent tUnit\mh,sceneRoot
-										ScaleEntity tUnit\h,dUnitColxr#(tUnit\typ)*sx#,dUnitColyr#(tUnit\typ)*sy#,dUnitColxr#(tUnit\typ)*sx#
+										ScaleEntity tUnit\h,unitDefs\def[tUnit\typ]\collisionRadiusX*sx#,unitDefs\def[tUnit\typ]\collisionRadiusY*sy#,unitDefs\def[tUnit\typ]\collisionRadiusX*sx#
 										EntityParent tUnit\mh,tUnit\h
 									EndIf
 								EndIf
-								sx#=sx#*dUnitSize#(tUnit\typ,0)
-								sy#=sy#*dUnitSize#(tUnit\typ,1)
-								sz#=sz#*dUnitSize#(tUnit\typ,2)
+								sx#=sx#*unitDefs\def[tUnit\typ]\size[0]
+								sy#=sy#*unitDefs\def[tUnit\typ]\size[1]
+								sz#=sz#*unitDefs\def[tUnit\typ]\size[2]
 								Exit
 							EndIf
 						Next
@@ -3815,13 +3815,13 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					Case CLASS_ITEM
 						For tItem.TItem=Each TItem
 							If tItem\id=id Then
-								sx#=sx#*dItemSize#(tItem\typ,0)
-								sy#=sy#*dItemSize#(tItem\typ,1)
-								sz#=sz#*dItemSize#(tItem\typ,2)
-								If dItemRadius#(tItem\typ)=0. Then
+								sx#=sx#*itemDefs\def[tItem\typ]\size[0]
+								sy#=sy#*itemDefs\def[tItem\typ]\size[1]
+								sz#=sz#*itemDefs\def[tItem\typ]\size[2]
+								If itemDefs\def[tItem\typ]\radius=0. Then
 									EntityRadius tItem\h,5.*sx#
 								Else
-									EntityRadius tItem\h,dItemRadius#(tItem\typ)*sx#
+									EntityRadius tItem\h,itemDefs\def[tItem\typ]\radius*sx#
 								EndIf
 								Exit
 							EndIf
@@ -3905,12 +3905,12 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 							tcObject\h=CopyEntity(newmodel,sceneRoot)
 							PositionEntity tcObject\h,posX#,posY#,posZ#
 							RotateEntity tcObject\h,0,tmpYaw#,0
-							If dObjectCol(tcObject\typ)>0 Then EntityPickMode tcObject\h,2,1
-							If dObjectCol(tcObject\typ)=1 Then EntityType tcObject\h,WORLD_COL
+							If objectDefs\def[tcObject\typ]\collision>0 Then EntityPickMode tcObject\h,2,1
+							If objectDefs\def[tcObject\typ]\collision=1 Then EntityType tcObject\h,WORLD_COL
 							;Collisions
 							;1 / 4
-							If dObjectCol(tcObject\typ)=1 Or dObjectCol(tcObject\typ)=4 Then
-								If dObjectSwayspeed#(tcObject\typ)<>0. Then
+							If objectDefs\def[tcObject\typ]\collision=1 Or objectDefs\def[tcObject\typ]\collision=4 Then
+								If objectDefs\def[tcObject\typ]\swaySpeed<>0. Then
 									tcObject\ch=CopyEntity(newmodel,sceneRoot)
 									PositionEntity tcObject\ch,posX#,posY#,posZ#
 									RotateEntity tcObject\ch,0,tmpYaw#,0
@@ -3920,7 +3920,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 									EntityType tcObject\h,WORLD_COL
 								EndIf
 							;3
-							ElseIf dObjectCol(tcObject\typ)=3 Then
+							ElseIf objectDefs\def[tcObject\typ]\collision=3 Then
 								tcObject\ch=CopyEntity(newmodel,sceneRoot)
 								PositionEntity tcObject\ch,posX#,posY#,posZ#
 								RotateEntity tcObject\ch,0,tmpYaw#,0
@@ -3933,12 +3933,12 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 							tcItem\h=CopyEntity(newmodel,sceneRoot)
 							PositionEntity tcItem\h,posX#,posY#,posZ#
 							RotateEntity tcObject\h,0,tmpYaw#,0
-							If dItemRadius#(tcItem\typ)=0. Then
+							If itemDefs\def[tcItem\typ]\radius=0. Then
 								EntityPickMode tcItem\h,2,1
 								EntityRadius tcItem\h,5
 								EntityType tcItem\h,WORLD_COL
 							Else
-								EntityRadius tcItem\h,dItemRadius#(tcItem\typ)
+								EntityRadius tcItem\h,itemDefs\def[tcItem\typ]\radius
 								EntityPickMode tcItem\h,1,1
 								EntityType tcItem\h,WORLD_COL
 							EndIf
@@ -4448,15 +4448,15 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;Day
 		Case "day"
-			pReturn$=mapDay
+			pReturn$=worldTime\day
 		
 		;Hour
 		Case "hour"
-			pReturn$=mapHour
+			pReturn$=worldTime\hour
 		
 		;Minute
 		Case "minute"
-			pReturn$=mapMinute
+			pReturn$=worldTime\minute
 			
 		;Random
 		Case "random"
@@ -4554,7 +4554,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					rgnCursor=RegionCursorBox(REGION_CLASS_OBJECT,EntityX(countinrangehandle,True),EntityZ(countinrangehandle,True),range)
 					While RegionCursorNext(rgnCursor)
 						tObject.TObject=rgnCursor\object
-						If dObjectBehaviour$(tObject\typ)=behaviour$ Then
+						If objectDefs\def[tObject\typ]\behaviour=behaviour$ Then
 							If EntityDistance(countinrangehandle,tObject\h)<=range Then
 								pReturn$=Int(pReturn$)+1
 							EndIf
@@ -4568,7 +4568,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(countinrangehandle,True),EntityZ(countinrangehandle,True),range)
 					While RegionCursorNext(rgnCursor)
 						tUnit.TUnit=rgnCursor\unit
-						If dUnitBehaviour(tUnit\typ)=behaviourint Then
+						If unitDefs\def[tUnit\typ]\behaviour=behaviourint Then
 							If EntityDistance(countinrangehandle,tUnit\h)<=range Then
 								pReturn$=Int(pReturn$)+1
 							EndIf
@@ -4582,7 +4582,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 					While RegionCursorNext(rgnCursor)
 						tItem.TItem=rgnCursor\item
 						If tItem\parentClass=0 Then
-							If dItemBehaviour$(tItem\typ)=behaviour$ Then
+							If itemDefs\def[tItem\typ]\behaviour=behaviour$ Then
 								If EntityDistance(countinrangehandle,tItem\h)<=range Then
 									pReturn$=Int(pReturn$)+1
 								EndIf
@@ -4987,7 +4987,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;Weather
 		Case "getweather"
-			pReturn$=envCweather
+			pReturn$=env\weatherNumber
 		Case "getweathername"
 			pReturn$=weather\kind[weather\toKind]\name$
 		Case "getweatherpart"
@@ -5045,15 +5045,15 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			Select classint
 				Case CLASS_OBJECT
 					If ConObject(id) Then
-						If dObjectMat(tcObject\typ)=mat Then pReturn$=1
+						If objectDefs\def[tcObject\typ]\material=mat Then pReturn$=1
 					EndIf
 				Case CLASS_UNIT
 					If ConUnit(id) Then
-						If dUnitMat(tcUnit\typ)=mat Then pReturn$=1
+						If unitDefs\def[tcUnit\typ]\material=mat Then pReturn$=1
 					EndIf
 				Case CLASS_ITEM
 					If ConItem(id) Then
-						If dItemMat(tcItem\typ)=mat Then pReturn$=1
+						If itemDefs\def[tcItem\typ]\material=mat Then pReturn$=1
 					EndIf
 			End Select
 		
@@ -5074,15 +5074,15 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			Select classint
 				Case CLASS_OBJECT
 					If ConObject(id) Then
-						If dObjectBehaviour$(tcObject\typ)=behaviour$ Then pReturn$=1
+						If objectDefs\def[tcObject\typ]\behaviour=behaviour$ Then pReturn$=1
 					EndIf
 				Case CLASS_UNIT
 					If ConUnit(id) Then
-						If dUnitBehaviour(tcUnit\typ)=AIGetbehaviour(behaviour$) Then pReturn$=1
+						If unitDefs\def[tcUnit\typ]\behaviour=AIGetbehaviour(behaviour$) Then pReturn$=1
 					EndIf
 				Case CLASS_ITEM
 					If ConItem(id) Then
-						If dItemBehaviour$(tcItem\typ)=behaviour$ Then pReturn$=1
+						If itemDefs\def[tcItem\typ]\behaviour=behaviour$ Then pReturn$=1
 					EndIf
 			End Select
 			
@@ -5128,7 +5128,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 						If tItem\id=id Then
 							tItem\health#=tItem\health#+value#
 							If tItem\health#<0 Then tItem\health#=0
-							If tItem\health#>dItemHealth(tItem\typ) Then tItem\health#=dItemHealth(tItem\typ)
+							If tItem\health#>itemDefs\def[tItem\typ]\health Then tItem\health#=itemDefs\def[tItem\typ]\health
 							pReturn$=tItem\health#
 							Exit
 						EndIf
@@ -5221,7 +5221,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;Mapsize
 		Case "mapsize"
-			pReturn$=(terSize*WORLD_SIZE)
+			pReturn$=(terrainInfo\size*WORLD_SIZE)
 		
 		;Count
 		Case "count"
@@ -5281,7 +5281,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;Impact Class
 		Case "sleeping"
-			pReturn$=gSleep
+			pReturn$=worldTime\slept
 		
 			
 		;################################################# VARS

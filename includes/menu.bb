@@ -68,8 +68,8 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 				settings\fxVolume#=Float(inSlider(1))/100.
 				settings\playerName$=inInput(0)
 				
-				If ambChan<>0 Then
-					ChannelVolume ambChan,settings\fxVolume#
+				If ambience\channel<>0 Then
+					ChannelVolume ambience\channel,settings\fxVolume#
 				EndIf
 			
 			;Credits
@@ -163,9 +163,6 @@ End Function
 Function Menu:Void()
 	Local y:Int32, pick:Int32, i:Int32, j:Int32, tSg.TSg, c:Int32, loadtemp:String, over:Int32
 	Local col:Int32, ping:Int32, tTbt.TTbt
-	
-	;Unpaused?
-	gUnpaused=1
 	
 	;Input
 	Getinput()
@@ -578,13 +575,13 @@ Function Menu:Void()
 				UIRect 236,63,96,72,1
 				BmpfTxt(336,63,sm$(156),BMPF_RED)
 			Else
-				If mapImage<>0 Then UIDrawBlock mapImage,236,63
+				If mapPreview\image<>0 Then UIDrawBlock mapPreview\image,236,63
 				BmpfTxt(336,63,sm$(33)+":")
 				BmpfTxt(450,63,loadtemp$)
 				BmpfTxt(336,83,sm$(158)+":")
-				BmpfTxt(450,83,sgDate$)
+				BmpfTxt(450,83,mapPreview\date)
 				BmpfTxt(336,103,sm$(35)+":")
-				BmpfTxt(450,103,sgTime$+" "+sm$(36))
+				BmpfTxt(450,103,mapPreview\time+" "+sm$(36))
 			EndIf
 					
 			;Load
@@ -664,13 +661,13 @@ Function Menu:Void()
 				UIRect 236,63,96,72,1
 				BmpfTxt(336,63,sm$(156),BMPF_RED)
 			Else
-				If mapImage<>0 Then UIDrawBlock mapImage,236,63
+				If mapPreview\image<>0 Then UIDrawBlock mapPreview\image,236,63
 				BmpfTxt(336,63,sm$(157)+":")
 				BmpfTxt(450,63,loadtemp$)
 				BmpfTxt(336,83,sm$(158)+":")
-				BmpfTxt(450,83,sgDate$)
+				BmpfTxt(450,83,mapPreview\date)
 				BmpfTxt(336,103,sm$(35)+":")
-				BmpfTxt(450,103,sgTime$+" "+sm$(36))
+				BmpfTxt(450,103,mapPreview\time+" "+sm$(36))
 			EndIf
 			
 			;Delete

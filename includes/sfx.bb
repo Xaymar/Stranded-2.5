@@ -31,25 +31,27 @@ Const SFX_DRY_CUTOFF#=20000.0
 ;### Create the Listener
 ;The listener hears 3D sounds with a smooth falloff curve, the real size of the world and air absorption. The sounds of the world
 ;play on their own bus, whose low-pass muffles them under water (SfxUnderwater); music, ambience and the interface stay clear.
-Function SFXCreateListener:Int32(parent:Int32)
+Function SFXCreateListener.TListener(parent:Int32)
 	SetFalloff SFX_FALLOFF_CURVE
-	Local handle:Int32=CreateListener(parent,SFX_ROLLOFF#,SFX_DOPPLER#,SFX_METERS_PER_UNIT#)
+	Local l.TListener=New TListener
+	l\entity=CreateListener(parent,SFX_ROLLOFF#,SFX_DOPPLER#,SFX_METERS_PER_UNIT#)
 	ListenerAirAbsorption SFX_AIR_ABSORPTION#
-	sfxWorldBus=CreateAudioBus()
-	sfxWaterFilter=AddAudioEffect(sfxWorldBus,BB_EFFECT_LOWPASS)
-	AudioEffectParam sfxWaterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_DRY_CUTOFF#
-	Return handle
+	l\worldBus=CreateAudioBus()
+	l\waterFilter=AddAudioEffect(l\worldBus,BB_EFFECT_LOWPASS)
+	AudioEffectParam l\waterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_DRY_CUTOFF#
+	Return l
 End Function
 
 
 ;### Under Water
 ;Muffles the sounds of the world (1) or clears them again (0), with a short fade.
 Function SFXUnderwater:Void(underwater:Int32)
-	If sfxWaterFilter=0 Then Return
+	If listener=Null Then Return
+	If listener\waterFilter=0 Then Return
 	If underwater Then
-		AudioEffectParam sfxWaterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_WATER_CUTOFF#,SFX_WATER_FADE_MS
+		AudioEffectParam listener\waterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_WATER_CUTOFF#,SFX_WATER_FADE_MS
 	Else
-		AudioEffectParam sfxWaterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_DRY_CUTOFF#,SFX_WATER_FADE_MS
+		AudioEffectParam listener\waterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_DRY_CUTOFF#,SFX_WATER_FADE_MS
 	EndIf
 End Function
 
@@ -91,42 +93,42 @@ Function SFXUpdate:Void()
 	Local tSFX.TSFX
 
 	;Music
-	If mfxChan<>0 Then
+	If music\channel<>0 Then
 		;Repeat
-		If Not ChannelPlaying(mfxChan) Then
-			mfxChan=PlaySound(mfxFile)
+		If Not ChannelPlaying(music\channel) Then
+			music\channel=PlaySound(music\sound)
 		EndIf
 		;Fading
-		If mfxFade<>0 Then
+		If music\fade<>0 Then
 			Local perc#
-			If mfxFade=1 Then
+			If music\fade=1 Then
 				;In
-				perc#=Float(gt-mfxFadeStart)/Float(mfxFadeend)
-				If (gt-mfxFadeStart)>=mfxFadeend Then
-					mfxVol#=mfxPeakvol#*settings\musicVolume#
-					mfxFade=0
+				perc#=Float(gt-music\fadeStart)/Float(music\fadeDuration)
+				If (gt-music\fadeStart)>=music\fadeDuration Then
+					music\volume=music\peakVolume*settings\musicVolume#
+					music\fade=0
 				Else
-					mfxVol#=Float(mfxPeakvol#*perc#)*settings\musicVolume#
+					music\volume=Float(music\peakVolume*perc#)*settings\musicVolume#
 				EndIf
 			Else
 				;Out
-				perc#=1.-Float(gt-mfxFadeStart)/Float(mfxFadeend)
-				If (gt-mfxFadeStart)>=mfxFadeend Then
-					mfxFade=0
-					FreeSound(mfxFile)
-					mfxFile=0
-					mfxFilename$=""
-					mfxChan=0
+				perc#=1.-Float(gt-music\fadeStart)/Float(music\fadeDuration)
+				If (gt-music\fadeStart)>=music\fadeDuration Then
+					music\fade=0
+					FreeSound(music\sound)
+					music\sound=0
+					music\fileName=""
+					music\channel=0
 				Else
-					mfxVol#=Float(mfxPeakvol#*perc#)*settings\musicVolume#
+					music\volume=Float(music\peakVolume*perc#)*settings\musicVolume#
 				EndIf
 			EndIf
 		Else
 			;Use Peak-Volume @ no Fading
-			mfxVol#=mfxPeakvol#*settings\musicVolume#
+			music\volume=music\peakVolume*settings\musicVolume#
 		EndIf
 		;Set Volume
-		ChannelVolume mfxChan,mfxVol#*settings\musicVolume#
+		ChannelVolume music\channel,music\volume*settings\musicVolume#
 	EndIf
 	
 	;SFXs (free played sfx)
@@ -140,33 +142,33 @@ Function SFXUpdate:Void()
 	;Ambient
 	If EntityY(cam)>0 Then
 		;Over Water
-		If ambMode<>1 Then
+		If ambience\mode<>1 Then
 			SFXUnderwater(0)
-			If ambChan<>0 Then StopChannel ambChan
-			If ambFile<>0 Then
-				ambChan=SFX(ambFile)
+			If ambience\channel<>0 Then StopChannel ambience\channel
+			If ambience\sound<>0 Then
+				ambience\channel=SFX(ambience\sound)
 			EndIf
-			ambMode=1
+			ambience\mode=1
 		Else
-			If ambChan<>0 Then
-				If ChannelPlaying(ambChan)=0 Then
-					If ambFile<>0 Then
-						ambChan=SFX(ambFile)
+			If ambience\channel<>0 Then
+				If ChannelPlaying(ambience\channel)=0 Then
+					If ambience\sound<>0 Then
+						ambience\channel=SFX(ambience\sound)
 					EndIf
 				EndIf
 			Else
-				If ambFile<>0 Then
-					ambChan=SFX(ambFile)
+				If ambience\sound<>0 Then
+					ambience\channel=SFX(ambience\sound)
 				EndIf
 			EndIf
 		EndIf
 	Else
 		;Under Water
-		If ambMode<>-1 Then
+		If ambience\mode<>-1 Then
 			SFXUnderwater(1)
-			If ambChan<>0 Then StopChannel ambChan
-			ambChan=SFX(sfxDive)
-			ambMode=-1
+			If ambience\channel<>0 Then StopChannel ambience\channel
+			ambience\channel=SFX(sfxDive)
+			ambience\mode=-1
 		EndIf
 	EndIf
 
@@ -194,16 +196,16 @@ End Function
 
 ;### Music
 Function SFXMusic:Int32(file$,vol#=1.)
-	If mfxFile<>0 Then FreeSound(mfxFile)
-	mfxFile=LoadSound("sfx\"+file$)
-	If mfxFile=0 Then
+	If music\sound<>0 Then FreeSound(music\sound)
+	music\sound=LoadSound("sfx\"+file$)
+	If music\sound=0 Then
 		Return 0
 	EndIf
-	mfxFilename$=file$
-	mfxChan=PlaySound(mfxFile)
-	mfxFade=0
-	mfxPeakvol#=vol#
-	ChannelVolume mfxChan,mfxPeakvol#*settings\musicVolume#
+	music\fileName=file$
+	music\channel=PlaySound(music\sound)
+	music\fade=0
+	music\peakVolume=vol#
+	ChannelVolume music\channel,music\peakVolume*settings\musicVolume#
 End Function
 
 
@@ -232,7 +234,7 @@ Function SFXEmit:Int32(sound:Int32,emitter:Int32,volume#=1.)
 	Local chan:Int32=EmitSound(sound,emitter)
 	If chan<>0 Then
 		ChannelVolume chan,settings\fxVolume#*volume#
-		ChannelBus chan,sfxWorldBus
+		If listener<>Null Then ChannelBus chan,listener\worldBus
 	EndIf
 	Return chan
 End Function

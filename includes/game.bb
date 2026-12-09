@@ -12,7 +12,6 @@ Function Game:Void()
 	
 	;Menus don't pause the game: the world runs on the server, which goes on like in co-op (game time, particles, waves,
 	;projectiles and weather with it). Menus only take the player's input.
-	gUnpaused=1
 	
 	;Input (once per frame; game time advances in the ticks)
 	Getinput(0)
@@ -25,7 +24,7 @@ Function Game:Void()
 	EndIf
 	
 	;Units follow the server once its world is the game's (server_mirror.bb)
-	unitsFollowServer=ServerMirrorReady(serverProcess,sessionWorldSerial)
+	unitsFollowServer=ServerMirrorReady(serverProcess,session\worldSerial)
 	
 	;Simulation: the fixed 60 Hz ticks that are due (sim_clock.bb), f# is one tick in each of them
 	SimClockBeginTicks()
@@ -109,11 +108,7 @@ Function Game:Void()
 	EndIf
 			
 	;Particles (projectiles move in the ticks)
-	If gUnpaused Then
-		PUpdate()
-	Else
-		PUpdate2D()
-	EndIf
+	PUpdate()
 
 	;Crosshair
 	If mMenu=0 Then
@@ -201,7 +196,7 @@ End Function
 ;### One fixed 60 Hz tick of the game simulation (sim_clock.bb). f# is SIM_TICK_F# here.
 ;Input (into commands, player_move.bb), the camera, rendering, particles and the interface run once per frame in game().
 Function GameSimTick:Void()
-	SimClockBeginTick(gUnpaused)
+	SimClockBeginTick()
 	
 	;Movement and action commands of every player (player_move.bb, player_actions.bb)
 	Local player.TPlayer
@@ -256,9 +251,7 @@ Function GameSimTick:Void()
 	;States, Unitpaths, Projectiles
 	UpdateState()
 	UpUpdate()
-	If gUnpaused Then
-		ProUpdate()
-	EndIf
+	ProUpdate()
 	
 	;Players driving sit on their vehicles (player_drive.bb)
 	If mMenu=0 Then

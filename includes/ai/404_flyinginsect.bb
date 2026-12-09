@@ -19,11 +19,11 @@ Select tcUnit\aiMode
 	Case AI_MOVEL
 		AIMovesound()
 		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
-		TurnEntity tcUnit\h,0,dUnitTspeed#(tcUnit\typ)*f#,0
+		TurnEntity tcUnit\h,0,unitDefs\def[tcUnit\typ]\turnSpeed*f#,0
 	Case AI_MOVER
 		AIMovesound()
 		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
-		TurnEntity tcUnit\h,0,-dUnitTspeed#(tcUnit\typ)*f#,0
+		TurnEntity tcUnit\h,0,-unitDefs\def[tcUnit\typ]\turnSpeed*f#,0
 	Case AI_RETURN,AI_SRETURN
 		AIMovesound()
 		AIReturn(1)

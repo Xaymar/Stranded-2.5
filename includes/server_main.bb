@@ -186,7 +186,6 @@ Function ServerTickWorld:Void(sv.TServerMain)
 	Local tick:Int32,startUs:UInt64,tookUs:UInt64
 	For tick=1 To simClock\frameTicks
 		mMenu=0
-		gUnpaused=1
 		startUs=Microseconds()
 		PlayerNetApply()
 		GameSimTick()

@@ -236,9 +236,9 @@ Function Endinput:Void(tooltip:Int32=1,cursor:Int32=1,scripthelper:Int32=1)
 	;Drag and Drop
 	If inDnd=1 Then
 		If mMenu=MENU_IF_ITEMS Or mMenu=MENU_IF_EXCHANGE Then
-			If dItemIconh(inDndTyp)<>0 Then
+			If itemDefs\def[inDndTyp]\iconImage<>0 Then
 				If inDndShow=1 Then
-					UIDrawImage dItemIconh(inDndTyp),inMx-inDndPivotx-1,inMy-inDndPivoty-1
+					UIDrawImage itemDefs\def[inDndTyp]\iconImage,inMx-inDndPivotx-1,inMy-inDndPivoty-1
 					;Drop (Inventory only)
 					If Not UIInWindow(inMx,inMy) Then
 						If inDndSrc=0 Then

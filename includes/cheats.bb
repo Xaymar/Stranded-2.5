@@ -71,9 +71,9 @@ Function CheatRevive:Void(player.TPlayer)
 	If player=Null Then Return
 	If ConUnit(player\unitID)=0 Then Return
 	player\dead=0
-	tcUnit\healthMax#=dUnitHealth#(tcUnit\typ)
-	tcUnit\health#=dUnitHealth#(tcUnit\typ)
-	EntityType tcUnit\h,dUnitCol(tcUnit\typ)
+	tcUnit\healthMax#=unitDefs\def[tcUnit\typ]\health
+	tcUnit\health#=unitDefs\def[tcUnit\typ]\health
+	EntityType tcUnit\h,unitDefs\def[tcUnit\typ]\collision
 	EntityPickMode tcUnit\mh,2,1
 End Function
 

@@ -41,17 +41,17 @@ Function GameCdObject:Void()
 	;Grow
 	If tcObject\daytimer<0 Then
 		;Grow
-		If dObjectGrowtime(tcObject\typ)>0 Then
+		If objectDefs\def[tcObject\typ]\growTime>0 Then
 			tcObject\daytimer=tcObject\daytimer+1
 			GrowObject(tcObject)
 		EndIf
 	Else
 		;Spawn Stuff
-		If dObjectSpawn$(tcObject\typ)<>"" Then
+		If objectDefs\def[tcObject\typ]\spawn<>"" Then
 			;Increase Daytimer
 			tcObject\daytimer=tcObject\daytimer+1
 			;Get Spawn Values
-			Split(dObjectSpawn$(tcObject\typ))
+			Split(objectDefs\def[tcObject\typ]\spawn)
 			sItem=Int(splits$(0))
 			sRate=Int(splits$(1))
 			sXzr#=Float(splits$(2))
@@ -75,18 +75,18 @@ Function GameCdObject:Void()
 			EndIf
 		EndIf
 		;Change Health
-		If dObjectHealthchange(tcObject\typ)<>0 Then
-			If dObjectHealthchange(tcObject\typ)<0 Then
+		If objectDefs\def[tcObject\typ]\healthChange<>0 Then
+			If objectDefs\def[tcObject\typ]\healthChange<0 Then
 				;Decrease Health
 				If GetState(STATE_INVULNERABILITY,CLASS_OBJECT,tcObject\id)=0 Then
-					tcObject\health#=tcObject\health#+dObjectHealthchange#(tcObject\typ)
+					tcObject\health#=tcObject\health#+objectDefs\def[tcObject\typ]\healthChange
 					If tcObject\health#<=0. Then
 						DamageObject(0,1)
 					EndIf
 				EndIf
 			Else
 				;Increase Health
-				tcObject\health#=tcObject\health#+dObjectHealthchange#(tcObject\typ)
+				tcObject\health#=tcObject\health#+objectDefs\def[tcObject\typ]\healthChange
 				If tcObject\health#>tcObject\healthMax# Then
 					tcObject\health#=tcObject\healthMax#
 				EndIf
@@ -105,7 +105,7 @@ Function GameCdUnit:Void()
 		EndIf
 	;Change Health
 	Else
-		HealthUnit(dUnitHealthchange#(tcUnit\typ))
+		HealthUnit(unitDefs\def[tcUnit\typ]\healthChange)
 	EndIf
 End Function
 
@@ -114,20 +114,20 @@ End Function
 Function GameCdItem:Void()
 	;Change Health
 	If tcItem\parentClass=0 Then
-		If dItemHealthchange(tcItem\typ)<>0 Then
-			If dItemHealthchange(tcItem\typ)<0 Then
+		If itemDefs\def[tcItem\typ]\healthChange<>0 Then
+			If itemDefs\def[tcItem\typ]\healthChange<0 Then
 				;Decrease Health
 				If GetState(STATE_INVULNERABILITY,CLASS_ITEM,tcItem\id)=0 Then
-					tcItem\health#=tcItem\health#+dItemHealthchange#(tcItem\typ)
+					tcItem\health#=tcItem\health#+itemDefs\def[tcItem\typ]\healthChange
 					If tcItem\health#<=0. Then
 						FreeItem(tcItem\id)
 					EndIf
 				EndIf
 			Else
 				;Increase Health
-				tcItem\health#=tcItem\health#+dItemHealthchange#(tcItem\typ)
-				If tcItem\health#>dItemHealth#(tcItem\typ) Then
-					tcItem\health#=dItemHealth#(tcItem\typ)
+				tcItem\health#=tcItem\health#+itemDefs\def[tcItem\typ]\healthChange
+				If tcItem\health#>itemDefs\def[tcItem\typ]\health Then
+					tcItem\health#=itemDefs\def[tcItem\typ]\health
 				EndIf
 			EndIf
 		EndIf

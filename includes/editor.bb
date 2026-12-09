@@ -11,15 +11,12 @@ Function Editor:Void()
 	Local visx2:Float32, visz2:Float32, visy2:Float32, lx1:Int32, ly1:Int32, lx2:Int32, ly2:Int32, pbvf:Int32
 	Local tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo, y:Int32, j:Int32, tGroupl.TGroupl, shift:Int32
 	
-	;Unpaused?
-	gUnpaused=1
-	
 	;Input
 	Getinput()
 	inEdoverinfo$=""
 	
 	;Terrain Ground
-	HideEntity envGround
+	HideEntity env\ground
 	ETerrainground(0)
 	
 	;Render
@@ -275,8 +272,8 @@ Function Editor:Void()
 			;Transform
 			If TerrainMeshOwns(terrainMesh,inPe) Then
 				;Calc
-				x=(inPx#+(terSize/2*WORLD_SIZE))/WORLD_SIZE
-				z=(inPz#+(terSize/2*WORLD_SIZE))/WORLD_SIZE
+				x=(inPx#+(terrainInfo\size/2*WORLD_SIZE))/WORLD_SIZE
+				z=(inPz#+(terrainInfo\size/2*WORLD_SIZE))/WORLD_SIZE
 				;Brush 3D Visualization
 				;in_edbrushangle#=(in_edbrushangle#+5.*f) Mod 360
 				;visx#=in_px#+(Sin(in_edbrushangle#)*(Cworld_size*(in_edbrush+1)))
@@ -308,7 +305,7 @@ Function Editor:Void()
 				Next
 				
 				;2D Paint Brush Visualization
-				pbvf=(WORLD_SIZE*terSize)/TextureHeight(terTexColor)
+				pbvf=(WORLD_SIZE*terrainInfo\size)/TextureHeight(terrainInfo\colorTexture)
 				EditorRange(inPx#,inPy#,inPz#,(inEdbrush)*pbvf)
 				
 				
@@ -374,7 +371,7 @@ Function Editor:Void()
 		;### Object Menu
 		Case 1
 			
-			If objectCountE=0 Then RuntimeError("No editor objects defined!")
+			If objectDefs\editorCount=0 Then RuntimeError("No editor objects defined!")
 			
 			;Group Selection
 			If GUIGroupsel(5,190,CLASS_OBJECT) Then
@@ -389,7 +386,7 @@ Function Editor:Void()
 					If j>inObjectScr Then
 						If inEditorSidebar=1 Then
 							UIDrawBlock gfxIfItemback,5+x,223+y
-							If GUIIconbox(5+x,223+y,dObjectIconh(i),dObjectName$(i)+" ("+i+")",i=inObjectSel) Then
+							If GUIIconbox(5+x,223+y,objectDefs\def[i]\iconImage,objectDefs\def[i]\name+" ("+i+")",i=inObjectSel) Then
 								;p_pixelizeeat(5+x,223+y,Dobject_iconh(i))
 								inObjectSel=i
 								EditorSetdummy(CLASS_OBJECT,i)
@@ -493,7 +490,7 @@ Function Editor:Void()
 		;### Unit Menu
 		Case 2
 			
-			If unitCountE=0 Then RuntimeError("No editor units defined!")
+			If unitDefs\editorCount=0 Then RuntimeError("No editor units defined!")
 					
 			;Group Selection
 			If GUIGroupsel(5,190,CLASS_UNIT)=1 Then
@@ -508,7 +505,7 @@ Function Editor:Void()
 					If j>inUnitScr Then
 						If inEditorSidebar=1 Then
 							UIDrawBlock gfxIfItemback,5+x,223+y
-							If GUIIconbox(5+x,223+y,dUnitIconh(i),dUnitName$(i)+" ("+i+")",i=inUnitSel) Then
+							If GUIIconbox(5+x,223+y,unitDefs\def[i]\iconImage,unitDefs\def[i]\name+" ("+i+")",i=inUnitSel) Then
 								;p_pixelizeeat(5+x,223+y,Dunit_iconh(i))
 								inUnitSel=i
 								EditorSetdummy(CLASS_UNIT,i)
@@ -601,7 +598,7 @@ Function Editor:Void()
 		;### Item Menu
 		Case 3
 			
-			If itemCountE=0 Then RuntimeError("No editor items defined!")
+			If itemDefs\editorCount=0 Then RuntimeError("No editor items defined!")
 						
 			;Group Selection
 			If GUIGroupsel(5,190,CLASS_ITEM)=1 Then
@@ -616,7 +613,7 @@ Function Editor:Void()
 					If j>inItemScr Then
 						If inEditorSidebar=1 Then
 							UIDrawBlock gfxIfItemback,5+x,223+y
-							If GUIIconbox(5+x,223+y,dItemIconh(i),dItemName$(i)+" ("+i+")",i=inItemSel) Then
+							If GUIIconbox(5+x,223+y,itemDefs\def[i]\iconImage,itemDefs\def[i]\name+" ("+i+")",i=inItemSel) Then
 								;p_pixelizeeat(5+x,223+y,Ditem_iconh(i))
 								inItemSel=i
 								EditorSetdummy(CLASS_ITEM,i)
@@ -720,13 +717,13 @@ Function Editor:Void()
 					If j>inInfoScr Then
 						If inEditorSidebar=1 Then
 							UIDrawBlock gfxIfItemback,5+x,223+y
-							If GUIIconbox(5+x,223+y,0,dInfoName$(i)+" ("+i+")",i=inInfoSel) Then
+							If GUIIconbox(5+x,223+y,0,infoDefs\def[i]\name+" ("+i+")",i=inInfoSel) Then
 								inInfoSel=i
 								EditorSetdummy(CLASS_INFO,i)
 								inFrapdown=0
 								inFraph=0
 							EndIf
-							UIDrawImage gfxIcons,5+x+4,223+y+4,(dInfoFrame(i))
+							UIDrawImage gfxIcons,5+x+4,223+y+4,(infoDefs\def[i]\frame)
 						EndIf
 						x=x+45
 						If x>=180 Then
@@ -793,7 +790,7 @@ Function Editor:Void()
 				;Info
 				If TerrainMeshOwns(terrainMesh,inPe)=0 And inTurnh=0 Then
 					If GetInfo(inPe)>-1 Then
-						inEdoverinfo$=Ss$(se$(197),dInfoName$(tcInfo\typ))
+						inEdoverinfo$=Ss$(se$(197),infoDefs\def[tcInfo\typ]\name)
 						If KeyHit(57) Then inFraph=tcInfo\h
 						If KeyHit(211) Then FreeInfo(tcInfo\id)
 					EndIf
@@ -821,16 +818,16 @@ Function Editor:Void()
 			;List
 			x=0:y=0:j=0
 			For i=0 To STATE_COUNT_MAX
-				If dStateName$(i)<>"" Then
+				If stateDefs\def[i]\name<>"" Then
 					If inStateSel=0 Then inStateSel=i
 					j=j+1
 					If j>inStateScr Then
 						If inEditorSidebar=1 Then
 							UIDrawBlock gfxIfItemback,5+x,223+y
-							If GUIIconbox(5+x,223+y,0,dStateName$(i)+" ("+i+")",i=inStateSel) Then
+							If GUIIconbox(5+x,223+y,0,stateDefs\def[i]\name+" ("+i+")",i=inStateSel) Then
 								inStateSel=i
 							EndIf
-							UIDrawImage gfxStates,5+x+10,223+y+10,(dStateFrame(i))
+							UIDrawImage gfxStates,5+x+10,223+y+10,(stateDefs\def[i]\frame)
 							UIDrawImage gfxState,5+x+10,223+y+10,inStatefxf
 						EndIf
 						x=x+45
@@ -855,7 +852,7 @@ Function Editor:Void()
 				EndIf
 				UIDrawBlock gfxScrollspace,194,223
 				If mMenu=0 Then
-					inStateScr=GUIScrollBar(158+16,228,528-228,stateCount/4,inStateScr/4,28/4)*4
+					inStateScr=GUIScrollBar(158+16,228,528-228,stateDefs\count/4,inStateScr/4,28/4)*4
 				EndIf
 				
 			EndIf
@@ -898,7 +895,7 @@ Function Editor:Void()
 						;Special Positioning / Hide in FRAP Mode
 						;Objects
 						If inOpt(0)=1 Then
-							Select dObjectAlign(inObjectSel)
+							Select objectDefs\def[inObjectSel]\align
 								Case 0 ;-
 								Case 1 If EntityY(inEditorDummy)<1 Then PositionEntity inEditorDummy,inPx#,1,inPz#
 								Case 2 RotateEntity inEditorDummy,Groundpitch#(inEditorDummy,60),inEdrot,0
@@ -906,7 +903,7 @@ Function Editor:Void()
 							If inFraph<>0 Then HideEntity inEditorDummy
 						;Units
 						ElseIf inOpt(0)=2 Then
-							Select dUnitAlign(inUnitSel)
+							Select unitDefs\def[inUnitSel]\align
 								Case 0 ;-
 								Case 1 If EntityY(inEditorDummy)<1 PositionEntity inEditorDummy,inPx#,1,inPz#
 							End Select

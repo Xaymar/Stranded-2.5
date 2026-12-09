@@ -950,8 +950,8 @@ Function PUpdate:Void()
 				
 			;-2 Itemcollect
 			Case P2_D_ITEM
-				If dItemIconh(Int(tp\a#))<>0 Then
-					UIDrawImage dItemIconh(Int(tp\a#)),tp\x#,tp\y#
+				If itemDefs\def[Int(tp\a#)]\iconImage<>0 Then
+					UIDrawImage itemDefs\def[Int(tp\a#)]\iconImage,tp\x#,tp\y#
 				EndIf
 				tp\fy#=tp\fy#+(1.*f#)
 				tp\fx#=tp\fx#*damping#
@@ -1031,108 +1031,6 @@ Function PUpdate:Void()
 		setDebugRtParticles$=(MilliSecs()-ct)+" ms Particles ("+c+")"
 	EndIf
 End Function
-
-
-;### Particle Update 2D
-Function PUpdate2D:Void()
-	Local tp.TP, angle:Int32
-	;Damping of 0.96 per 20 ms, for a frame of any length
-	Local damping#=0.96^f#
-	For tp.TP=Each TP
-		If tp\typ<0 Then
-			Select tp\typ
-				
-				;-1 Black Rect
-				Case P2_D_BLACKRECT
-					UIColor 0,0,0
-					UIRect tp\x#,tp\y#,tp\a#,tp\a#,1
-					tp\x#=tp\x#+1.*f#
-					tp\y#=tp\y#+1.*f#
-					tp\a#=tp\a#-2.*f#
-					If Int(tp\a#)<=0 Then
-						Delete tp 
-					EndIf
-					
-				;-2 Itemcollect
-				Case P2_D_ITEM
-					If dItemIconh(Int(tp\a#))<>0 Then
-						UIDrawImage dItemIconh(Int(tp\a#)),tp\x#,tp\y#
-					EndIf
-					tp\fy#=tp\fy#+(1.*f#)
-					tp\fx#=tp\fx#*damping#
-					tp\y#=tp\y#+Float(tp\fy#*(2.5*f#))
-					tp\x#=tp\x#+Float(tp\fx#*(2.5*f#))
-					If tp\y>uiHeight Then Delete tp
-					
-				;-3 Dot
-				Case P2_D_DOT
-					tp\x#=tp\x#+(tp\fx#*f#)
-					tp\y#=tp\y#+(tp\fy#*f#)
-					LockBuffer BackBuffer()
-					If tp\x>1 Then
-						If tp\y>1 Then
-							If tp\x<(uiWidth-2)
-								If tp\y<(uiHeight-2)
-									WritePixelFast tp\x,tp\y,tp\age
-									If tp\frame Then
-										WritePixelFast tp\x+1,tp\y,tp\age
-										WritePixelFast tp\x,tp\y+1,tp\age
-										WritePixelFast tp\x+1,tp\y+1,tp\age
-									EndIf
-								Else
-									Delete tp
-								EndIf
-							Else
-								Delete tp
-							EndIf
-						Else
-							Delete tp
-						EndIf
-					Else
-						Delete tp
-					EndIf
-					UnlockBuffer BackBuffer()
-					
-				;-4 Controlled Dot
-				Case P2_D_CDOT
-					angle=ATan2(tp\fx#-tp\x#,tp\y#-tp\fy#)
-					tp\x#=tp\x#+Sin(angle)*tp\fz#*f#
-					tp\y#=tp\y#-Cos(angle)*tp\fz#*f#
-					LockBuffer BackBuffer()
-					If tp\x>1 Then
-						If tp\y>1 Then
-							If tp\x<(uiWidth-2)
-								If tp\y<(uiHeight-2)
-									WritePixelFast tp\x,tp\y,tp\age
-									If tp\frame Then
-										WritePixelFast tp\x+1,tp\y,tp\age
-										WritePixelFast tp\x,tp\y+1,tp\age
-										WritePixelFast tp\x+1,tp\y+1,tp\age
-									EndIf
-								Else
-									Delete tp
-								EndIf
-							Else
-								Delete tp
-							EndIf
-						Else
-							Delete tp
-						EndIf
-					Else
-						Delete tp
-					EndIf
-					UnlockBuffer BackBuffer()
-					If Abs(tp\x-tp\fx)<10 Then
-						If Abs(tp\y-tp\fy)<10 Then
-							Delete tp
-						EndIf
-					EndIf
-					
-			End Select
-		EndIf
-	Next
-End Function
-
 
 
 ;### Rectscreen
@@ -1347,19 +1245,19 @@ End Function
 
 ;### Projectile (Stuck)
 Function PProjectile:Void(oldh:Int32,typ:Int32,parentClass:Int32,parentID:Int32)
-	Local h:Int32=CopyEntity(dItemModelh(typ),sceneRoot)
+	Local h:Int32=CopyEntity(itemDefs\def[typ]\modelEntity,sceneRoot)
 	;Adjust
-	ScaleEntity h,dItemSize#(typ,0),dItemSize#(typ,1),dItemSize#(typ,2)
-	EntityColor h,dItemColor(typ,0),dItemColor(typ,1),dItemColor(typ,2)
-	If dItemFX(typ)<>0 Then EntityFX h,dItemFX(typ)
-	EntityAlpha h,dItemAlpha#(typ)
-	If dItemShininess#(typ)>0.0 EntityShininess h,dItemShininess#(typ)
-	If dItemBlend(typ)<>0 Then EntityBlend h,dItemBlend(typ)
+	ScaleEntity h,itemDefs\def[typ]\size[0],itemDefs\def[typ]\size[1],itemDefs\def[typ]\size[2]
+	EntityColor h,itemDefs\def[typ]\color[0],itemDefs\def[typ]\color[1],itemDefs\def[typ]\color[2]
+	If itemDefs\def[typ]\fx<>0 Then EntityFX h,itemDefs\def[typ]\fx
+	EntityAlpha h,itemDefs\def[typ]\alpha
+	If itemDefs\def[typ]\shininess>0.0 EntityShininess h,itemDefs\def[typ]\shininess
+	If itemDefs\def[typ]\blend<>0 Then EntityBlend h,itemDefs\def[typ]\blend
 	;Position \ Rotation
 	PositionEntity h,EntityX(oldh,1),EntityY(oldh,1),EntityZ(oldh,1)
 	RotateEntity h,EntityPitch(oldh,1),EntityYaw(oldh,1),EntityRoll(oldh,1)
 	;Setup Particle
-	PAdd(0,0,0,P_STUCK,1.,dItemAlpha#(typ),h)
+	PAdd(0,0,0,P_STUCK,1.,itemDefs\def[typ]\alpha,h)
 	tcP\age=parentClass
 	tcP\timer=parentID
 End Function

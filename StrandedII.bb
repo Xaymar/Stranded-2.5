@@ -207,16 +207,16 @@ If 1=0
 
 For i=0 To cItemCount
 	br=1
-	If dItemIcon$(i)<>"" Then Brightness(dItemIcon$(i),0,0,0,br)
+	If itemDefs\def[i]\icon<>"" Then Brightness(itemDefs\def[i]\icon,0,0,0,br)
 Next
 
 For i=0 To cObjectCount
 	br=1
-	If dObjectIcon$(i)<>"" Then Brightness(dObjectIcon$(i),0,0,0,br)
+	If objectDefs\def[i]\icon<>"" Then Brightness(objectDefs\def[i]\icon,0,0,0,br)
 Next
 For i=0 To cUnitCount
 	br=1
-	If dUnitIcon$(i)<>"" Then Brightness(dUnitIcon$(i),0,0,0,br)
+	If unitDefs\def[i]\icon<>"" Then Brightness(unitDefs\def[i]\icon,0,0,0,br)
 Next
 EndIf
 
@@ -282,7 +282,7 @@ While Not mPerformquit
 
 	;Everywhere
 	SimSoundsPlay(cam)
-	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,sessionWorldFile$,sessionWorldSerial,launch\modDir$,setDebug,serverRootDir$,settings\playerName$)
+	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,session\worldFile,session\worldSerial,launch\modDir$,setDebug,serverRootDir$,settings\playerName$)
 	gframe=gframe+1
 	Console()
 	UIFlip

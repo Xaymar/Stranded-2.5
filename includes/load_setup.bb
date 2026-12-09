@@ -44,7 +44,6 @@ camxz=CreatePivot(sceneRoot)
 skyLight=SkyLightCreate(sceneRoot)
 weather=WeatherCreate(gameRules\rainRatio,gameRules\snowRatio)
 weatherFall=WeatherFallCreate(sceneRoot)
-envLight=skyLight\light
 
 ;Random
 SeedRnd(MilliSecs())
