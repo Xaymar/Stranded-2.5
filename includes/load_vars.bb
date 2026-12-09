@@ -537,16 +537,20 @@ Global seqFlwY#							;Follow Y-Offset
 Global seqFlwZ#							;Follow Z-Offset
 
 
-;############################################ MUSIC (mfx_)
+;############################################ MUSIC
 
-Global mfxChan:Int32								;Music Channel
-Global mfxFile:Int32								;Music File
-Global mfxFilename$						;Music Filename
-Global mfxPeakvol#							;Music Peak Volume
-Global mfxVol#								;Music Volume
-Global mfxFade:Int32								;Music Fade Mode (0=none, 1=in, -1=out)
-Global mfxFadeStart:Int32						;Music Fade Start (gt)
-Global mfxFadeend:Int32							;Music Fade End (gt)
+;The music a script plays (script command music, sfx.bb). Client side: the server sends the command to the games.
+Type TMusic
+	Field channel:Int32						;Channel playing it, 0 if none
+	Field sound:Int32						;Loaded music, 0 if none
+	Field fileName$							;File of the loaded music, "" if none
+	Field peakVolume#						;Volume once faded in (times the music volume setting)
+	Field volume#							;Volume now
+	Field fade:Int32						;Fade: 0 none, 1 in, -1 out
+	Field fadeStart:Int32					;gt the fade started at
+	Field fadeDuration:Int32				;Length of the fade in ms of gt
+End Type
+Global music.TMusic=New TMusic
 
 
 ;############################################ TERRAIN VARS (ter_)

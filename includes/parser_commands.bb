@@ -3663,28 +3663,28 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			SFXMusic(file$,vol#)
 			If ParseComma(0) Then							;Fade
 				fade=Param()
-				mfxFade=1
-				mfxFadeStart=gt
-				mfxFadeend=Abs(fade)
+				music\fade=1
+				music\fadeStart=gt
+				music\fadeDuration=Abs(fade)
 			EndIf
 			
 		;Stopmusic
 		Case "stopmusic"
-			If mfxFile<>0 Then FreeSound(mfxFile)
-			mfxFile=0
-			mfxChan=0
+			If music\sound<>0 Then FreeSound(music\sound)
+			music\sound=0
+			music\channel=0
 			
 		;Fademusic
 		Case "fademusic"
 			fade=Param()
-			mfxFade=-1
-			mfxFadeStart=gt
-			mfxFadeend=Abs(fade)
+			music\fade=-1
+			music\fadeStart=gt
+			music\fadeDuration=Abs(fade)
 			
 		;Musicvolume
 		Case "musicvolume"
-			mfxFade=0
-			mfxPeakvol#=Param()
+			music\fade=0
+			music\peakVolume=Param()
 			
 		;Ambientsfx
 		Case "ambientsfx"

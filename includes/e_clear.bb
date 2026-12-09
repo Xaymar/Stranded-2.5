@@ -326,16 +326,16 @@ Function EClear:Void()
 	ambMode=0
 	
 	;MUSIC
-	If mfxChan<>0 Then
-		If ChannelPlaying(mfxChan) Then
-			StopChannel(mfxChan)
+	If music\channel<>0 Then
+		If ChannelPlaying(music\channel) Then
+			StopChannel(music\channel)
 		EndIf
-		mfxChan=0
+		music\channel=0
 	EndIf
-	If mfxFile<>0 Then FreeSound(mfxFile)
-	mfxFade=0
-	mfxFile=0
-	mfxFilename$=""
+	If music\sound<>0 Then FreeSound(music\sound)
+	music\fade=0
+	music\sound=0
+	music\fileName=""
 	
 	;Attachments
 	For tAt.TAt=Each TAt

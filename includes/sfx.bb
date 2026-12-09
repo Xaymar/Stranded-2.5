@@ -91,42 +91,42 @@ Function SFXUpdate:Void()
 	Local tSFX.TSFX
 
 	;Music
-	If mfxChan<>0 Then
+	If music\channel<>0 Then
 		;Repeat
-		If Not ChannelPlaying(mfxChan) Then
-			mfxChan=PlaySound(mfxFile)
+		If Not ChannelPlaying(music\channel) Then
+			music\channel=PlaySound(music\sound)
 		EndIf
 		;Fading
-		If mfxFade<>0 Then
+		If music\fade<>0 Then
 			Local perc#
-			If mfxFade=1 Then
+			If music\fade=1 Then
 				;In
-				perc#=Float(gt-mfxFadeStart)/Float(mfxFadeend)
-				If (gt-mfxFadeStart)>=mfxFadeend Then
-					mfxVol#=mfxPeakvol#*settings\musicVolume#
-					mfxFade=0
+				perc#=Float(gt-music\fadeStart)/Float(music\fadeDuration)
+				If (gt-music\fadeStart)>=music\fadeDuration Then
+					music\volume=music\peakVolume*settings\musicVolume#
+					music\fade=0
 				Else
-					mfxVol#=Float(mfxPeakvol#*perc#)*settings\musicVolume#
+					music\volume=Float(music\peakVolume*perc#)*settings\musicVolume#
 				EndIf
 			Else
 				;Out
-				perc#=1.-Float(gt-mfxFadeStart)/Float(mfxFadeend)
-				If (gt-mfxFadeStart)>=mfxFadeend Then
-					mfxFade=0
-					FreeSound(mfxFile)
-					mfxFile=0
-					mfxFilename$=""
-					mfxChan=0
+				perc#=1.-Float(gt-music\fadeStart)/Float(music\fadeDuration)
+				If (gt-music\fadeStart)>=music\fadeDuration Then
+					music\fade=0
+					FreeSound(music\sound)
+					music\sound=0
+					music\fileName=""
+					music\channel=0
 				Else
-					mfxVol#=Float(mfxPeakvol#*perc#)*settings\musicVolume#
+					music\volume=Float(music\peakVolume*perc#)*settings\musicVolume#
 				EndIf
 			EndIf
 		Else
 			;Use Peak-Volume @ no Fading
-			mfxVol#=mfxPeakvol#*settings\musicVolume#
+			music\volume=music\peakVolume*settings\musicVolume#
 		EndIf
 		;Set Volume
-		ChannelVolume mfxChan,mfxVol#*settings\musicVolume#
+		ChannelVolume music\channel,music\volume*settings\musicVolume#
 	EndIf
 	
 	;SFXs (free played sfx)
@@ -194,16 +194,16 @@ End Function
 
 ;### Music
 Function SFXMusic:Int32(file$,vol#=1.)
-	If mfxFile<>0 Then FreeSound(mfxFile)
-	mfxFile=LoadSound("sfx\"+file$)
-	If mfxFile=0 Then
+	If music\sound<>0 Then FreeSound(music\sound)
+	music\sound=LoadSound("sfx\"+file$)
+	If music\sound=0 Then
 		Return 0
 	EndIf
-	mfxFilename$=file$
-	mfxChan=PlaySound(mfxFile)
-	mfxFade=0
-	mfxPeakvol#=vol#
-	ChannelVolume mfxChan,mfxPeakvol#*settings\musicVolume#
+	music\fileName=file$
+	music\channel=PlaySound(music\sound)
+	music\fade=0
+	music\peakVolume=vol#
+	ChannelVolume music\channel,music\peakVolume*settings\musicVolume#
 End Function
 
 
