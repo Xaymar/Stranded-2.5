@@ -31,25 +31,27 @@ Const SFX_DRY_CUTOFF#=20000.0
 ;### Create the Listener
 ;The listener hears 3D sounds with a smooth falloff curve, the real size of the world and air absorption. The sounds of the world
 ;play on their own bus, whose low-pass muffles them under water (SfxUnderwater); music, ambience and the interface stay clear.
-Function SFXCreateListener:Int32(parent:Int32)
+Function SFXCreateListener.TListener(parent:Int32)
 	SetFalloff SFX_FALLOFF_CURVE
-	Local handle:Int32=CreateListener(parent,SFX_ROLLOFF#,SFX_DOPPLER#,SFX_METERS_PER_UNIT#)
+	Local l.TListener=New TListener
+	l\entity=CreateListener(parent,SFX_ROLLOFF#,SFX_DOPPLER#,SFX_METERS_PER_UNIT#)
 	ListenerAirAbsorption SFX_AIR_ABSORPTION#
-	sfxWorldBus=CreateAudioBus()
-	sfxWaterFilter=AddAudioEffect(sfxWorldBus,BB_EFFECT_LOWPASS)
-	AudioEffectParam sfxWaterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_DRY_CUTOFF#
-	Return handle
+	l\worldBus=CreateAudioBus()
+	l\waterFilter=AddAudioEffect(l\worldBus,BB_EFFECT_LOWPASS)
+	AudioEffectParam l\waterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_DRY_CUTOFF#
+	Return l
 End Function
 
 
 ;### Under Water
 ;Muffles the sounds of the world (1) or clears them again (0), with a short fade.
 Function SFXUnderwater:Void(underwater:Int32)
-	If sfxWaterFilter=0 Then Return
+	If listener=Null Then Return
+	If listener\waterFilter=0 Then Return
 	If underwater Then
-		AudioEffectParam sfxWaterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_WATER_CUTOFF#,SFX_WATER_FADE_MS
+		AudioEffectParam listener\waterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_WATER_CUTOFF#,SFX_WATER_FADE_MS
 	Else
-		AudioEffectParam sfxWaterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_DRY_CUTOFF#,SFX_WATER_FADE_MS
+		AudioEffectParam listener\waterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_DRY_CUTOFF#,SFX_WATER_FADE_MS
 	EndIf
 End Function
 
@@ -232,7 +234,7 @@ Function SFXEmit:Int32(sound:Int32,emitter:Int32,volume#=1.)
 	Local chan:Int32=EmitSound(sound,emitter)
 	If chan<>0 Then
 		ChannelVolume chan,settings\fxVolume#*volume#
-		ChannelBus chan,sfxWorldBus
+		If listener<>Null Then ChannelBus chan,listener\worldBus
 	EndIf
 	Return chan
 End Function

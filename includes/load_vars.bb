@@ -116,9 +116,13 @@ Global camxz:Int32								;Camera XZ Pivot
 
 ;############################################ LISTENER
 
-Global listener:Int32
-Global sfxWorldBus:Int32							;Audio bus of the sounds in the world (3D), see SfxCreateListener
-Global sfxWaterFilter:Int32						;Low-pass on it that muffles the world under water
+;The listener of the game's 3D sound (SFXCreateListener in sfx.bb), on the camera.
+Type TListener
+	Field entity:Int32						;Listener entity
+	Field worldBus:Int32					;Audio bus of the sounds in the world (3D)
+	Field waterFilter:Int32					;Low-pass on worldBus that muffles the world under water
+End Type
+Global listener.TListener
 
 
 ;############################################ MENU (m_)
