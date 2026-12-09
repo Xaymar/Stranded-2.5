@@ -29,6 +29,15 @@
 #ifndef SEA_SUN_POWER
 #define SEA_SUN_POWER 4.0
 #endif
+#ifndef SEA_DETAIL_SECOND_SCALE
+#define SEA_DETAIL_SECOND_SCALE 0.43
+#endif
+#ifndef SEA_DETAIL_SECOND_TURN
+#define SEA_DETAIL_SECOND_TURN 0.45
+#endif
+#ifndef SEA_DETAIL_SECOND_SHARE
+#define SEA_DETAIL_SECOND_SHARE 0.8
+#endif
 #ifndef SEA_HEIGHT_SHARE
 #define SEA_HEIGHT_SHARE 0.3
 #endif
@@ -62,6 +71,15 @@ BB_PARAMETERS(P)
 	P(float4, wave4a)
 	P(float4, wave4b)
 BB_END_PARAMETERS
+
+// The slopes of the small waves at q (in tiles): the two frames around the time, of the tiles of the winds below and
+// above the wind now
+float2 sea_detail(float2 q)
+{
+	float2 below = lerp(bb_sample(detailA, q).xy, bb_sample(detailB, q).xy, bb_param(look).z);
+	float2 above = lerp(bb_sample(detailAboveA, q).xy, bb_sample(detailAboveB, q).xy, bb_param(look).z);
+	return lerp(below, above, bb_param(camera).y) * 2.0 - 1.0;
+}
 
 // Sine of a phase in turns: brought to -0.5..0.5, a parabola corrected to within 0.001 (SeaWavesSample)
 float sea_sin(float u)
@@ -172,9 +190,13 @@ float4 bb_user_fragment(BB_FragmentData f)
 	float ct = cos(turn);
 	float st = sin(turn);
 	float2 q = float2(ct * f.uv0.x + st * f.uv0.y, -st * f.uv0.x + ct * f.uv0.y) / SEA_DETAIL_LENGTH;
-	float2 below = lerp(bb_sample(detailA, q).xy, bb_sample(detailB, q).xy, bb_param(look).z);
-	float2 above = lerp(bb_sample(detailAboveA, q).xy, bb_sample(detailAboveB, q).xy, bb_param(look).z);
-	float2 slope = lerp(below, above, bb_param(camera).y) * 2.0 - 1.0;
+	// The tile a second time, larger and turned a little, so its repeats don't line up (one tile alone showed them)
+	float c2 = cos(SEA_DETAIL_SECOND_TURN);
+	float s2 = sin(SEA_DETAIL_SECOND_TURN);
+	float2 q2 = float2(c2 * q.x + s2 * q.y, -s2 * q.x + c2 * q.y) * SEA_DETAIL_SECOND_SCALE + float2(0.37, 0.71);
+	float2 second = sea_detail(q2);
+	second = float2(c2 * second.x - s2 * second.y, s2 * second.x + c2 * second.y);
+	float2 slope = (sea_detail(q) + second * SEA_DETAIL_SECOND_SHARE) / sqrt(1.0 + SEA_DETAIL_SECOND_SHARE * SEA_DETAIL_SECOND_SHARE);
 	slope = float2(ct * slope.x - st * slope.y, st * slope.x + ct * slope.y);
 	slope = slope * bb_param(look).y * sea_fade(length(f.world), SEA_DETAIL_NEAR, SEA_DETAIL_FAR);
 	n = n + float3(-slope.x, 0.0, -slope.y) * n.y;
