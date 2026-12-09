@@ -3,9 +3,12 @@
 //
 // The sea surface (includes/sea_surface.bb): the Gerstner waves of includes/sea_waves.bb moved on the GPU.
 // The blocks of the geometry clipmap are flat grids; every vertex carries its place in the world at rest in uv0 (x, z),
-// the share of the wave height the shore and the lee leave there in its color (red), and on the edge of a level, where
-// it has to sit halfway between its neighbours, the step to them in uv1. The same sums run on the CPU for gameplay
-// (SeaWavesSample), with the same sine polynomial, so what floats sits on what is drawn.
+// and in uv1.y the share of the wave height the shore and the lee leave there. The same sums run on the CPU for gameplay (SeaWavesSample), with the same sine polynomial, so what floats
+// sits on what is drawn.
+//
+// The vertex shader moves the vertices; the fragment shader works the normal and the height out again for every pixel
+// from its place at rest (uv0 is linear in it, so it is exact), so the shading and the color never show the triangles,
+// not even of the wide cells far away.
 //
 // Looks (look.x): 0 the water, colored by its height from deep to light and lit per pixel; 1 the reflection (cube map,
 // layer 0), shown by the Fresnel of the view angle in the alpha (added onto the water by a custom blend).
@@ -43,7 +46,6 @@ float sea_fade(float value, float full, float none)
 	return t * t * (3.0 - 2.0 * t);
 }
 
-#ifdef BB_VERTEX
 void sea_wave(float4 a, float4 b, float2 p, float apart, float height, inout float3 d, inout float3 n)
 {
 	if (a.w <= 0.0)
@@ -69,6 +71,8 @@ void sea_waves(float2 p, float height, inout float3 d, inout float3 n)
 {
 	float2 fromCamera = abs(p - bb_param(camera).xz);
 	float apart = max(max(fromCamera.x, fromCamera.y) / bb_param(look).y, bb_param(look).z);
+	// Toward the end of the sea the waves lie down, so its rim lies on the sea level at the horizon instead of standing
+	// against the sky
 	sea_wave(bb_param(wave0a), bb_param(wave0b), p, apart, height, d, n);
 	sea_wave(bb_param(wave1a), bb_param(wave1b), p, apart, height, d, n);
 	sea_wave(bb_param(wave2a), bb_param(wave2b), p, apart, height, d, n);
@@ -76,38 +80,28 @@ void sea_waves(float2 p, float height, inout float3 d, inout float3 n)
 	sea_wave(bb_param(wave4a), bb_param(wave4b), p, apart, height, d, n);
 }
 
+#ifdef BB_VERTEX
 void bb_user_vertex(inout BB_VertexData v)
 {
-	float height = v.color.x;
 	float3 d = float3(0.0, 0.0, 0.0);
 	float3 n = float3(0.0, 1.0, 0.0);
-	if (v.uv1.x != 0.0 || v.uv1.y != 0.0)
-	{
-		// On the edge of a level: halfway between the two neighbours, like the triangle of the next level there
-		float3 d2 = float3(0.0, 0.0, 0.0);
-		float3 n2 = float3(0.0, 1.0, 0.0);
-		sea_waves(v.uv0 - v.uv1, height, d, n);
-		sea_waves(v.uv0 + v.uv1, height, d2, n2);
-		d = (d + d2) * 0.5;
-		n = normalize(n) + normalize(n2);
-	}
-	else
-	{
-		sea_waves(v.uv0, height, d, n);
-	}
+	sea_waves(v.uv0, v.uv1.y, d, n);
 	v.position = v.position + d;
 	v.normal = normalize(n);
-	v.color = float4(1.0, 1.0, 1.0, 1.0);
 }
 #endif
 
 float4 bb_user_fragment(BB_FragmentData f)
 {
+	// The waves again at this pixel's place at rest: its own normal and height
+	float3 d = float3(0.0, 0.0, 0.0);
+	float3 n = float3(0.0, 1.0, 0.0);
+	sea_waves(f.uv0, f.uv1.y, d, n);
+	f.normal = normalize(n);
 	float4 base = bb_default_fragment(f);
 	if (bb_param(look).x < 0.5)
 	{
-		float h = f.world.y + bb_param(camera).y - bb_param(look).w;
-		float t = saturate(0.5 + 0.5 * h / bb_param(camera).w);
+		float t = saturate(0.5 + 0.5 * d.y / bb_param(camera).w);
 		float3 color = lerp(bb_param(deep).xyz, bb_param(light).xyz, t);
 		return float4(color * base.xyz, base.w);
 	}

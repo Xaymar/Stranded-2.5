@@ -8,7 +8,7 @@
 ;every next level has cells twice as wide and covers twice the size, with a hole where the level before it lies. Each
 ;level is cut into 4 x 4 blocks (chunks) of SEA_SURFACE_BLOCK_CELLS cells, one mesh each. The waves move the vertices on the
 ;GPU (custom shader sys\shaders\sea.bbs): each vertex carries its place in the world at rest (first texture coordinates)
-;and how much of the wave height the shore and the lee leave there (red of its color), written only when its level
+;and how much of the wave height the shore and the lee leave there (second texture coordinates), written only when its level
 ;moves; every frame only the waves themselves are handed to the shader. The same sums run on the CPU for gameplay
 ;(sea_waves.bb), so what floats sits on what is drawn. A level moves in steps of two of its cells, so
 ;its vertices are always on the same points of the world and the waves never swim through them as the camera moves.
@@ -25,8 +25,8 @@
 ;A wave needs a few vertices along its length, or it flickers between them. So each layer of waves fades out with the
 ;distance from the camera where the cells can get too wide for it: the ripples close to the camera, the swell much
 ;farther. The fade goes by the distance alone (not by the level), so it is smooth and the same on both sides of the edge
-;between two levels (the edge vertices of the finer level take the waves halfway between their neighbours, second
-;texture coordinates). The normals fade with the shape, so the shading always matches
+;between two levels (the triangles on the outer edge of a level leave out the vertices in the middle of the next
+;level's edge, so no crack opens there). The normals fade with the shape, so the shading always matches
 ;the waves that are drawn.
 
 Include "<entity.bb>"
@@ -136,8 +136,6 @@ Function CreateSeaSurface:Int32(s.SeaSurface,parent:Int32)
 		;The two corners of the box the waves can reach (in no triangle)
 		AddVertex surface,-SEA_SURFACE_BOUNDS_SIDE#,-SEA_SURFACE_BOUNDS_HEIGHT#,-SEA_SURFACE_BOUNDS_SIDE#,0,0
 		AddVertex surface,(Float(n)*h#)+SEA_SURFACE_BOUNDS_SIDE#,SEA_SURFACE_BOUNDS_HEIGHT#,(Float(n)*h#)+SEA_SURFACE_BOUNDS_SIDE#,0,0
-		VertexColor surface,(n+1)*(n+1),0,0,0,255
-		VertexColor surface,((n+1)*(n+1))+1,0,0,0,255
 		EntityDepthFade mesh,DEPTH_FADE_SEA		;Soft shore line of the reflection (transparency.bb; nothing on the solid water)
 		s\block[k]\mesh=mesh
 	Next
@@ -242,32 +240,98 @@ End Function
 ;### Triangles of a block for where the level before it lies (hole, in cells of the level; -1 for none). Diagonals
 ;alternate like a checkerboard on the cells of the world (as BlitzLLVM terrains do), so the shading shows no stripes.
 Function SeaSurfaceBlockTriangles:Void(s.SeaSurface,b.SeaBlock,holeX:Int32,holeZ:Int32)
-	Local n:Int32=SEA_SURFACE_BLOCK_CELLS, hole:Int32=SEA_SURFACE_LEVEL_CELLS/2
+	Local n:Int32=SEA_SURFACE_BLOCK_CELLS, hole:Int32=SEA_SURFACE_LEVEL_CELLS/2, side:Int32=SEA_SURFACE_LEVEL_CELLS
 	Local i:Int32, j:Int32, cx:Int32, cz:Int32, v:Int32, count:Int32=0, mesh:Int32=b\mesh, surface:Int32
-	If mesh<>0 Then
-			surface=GetSurface(mesh,1)
-			ClearSurface surface,False,True
-			count=0
-			For j=0 To n-1
-				cz=(b\bz*n)+j
-				For i=0 To n-1
-					cx=(b\bx*n)+i
-					If holeX<0 Or cx<holeX Or cx>=holeX+hole Or cz<holeZ Or cz>=holeZ+hole Then
-						v=(j*(n+1))+i
-						If ((cx+cz) And 1)=0 Then
-							AddTriangle surface,v,v+n+1,v+n+2
-							AddTriangle surface,v,v+n+2,v+1
-						Else
-							AddTriangle surface,v,v+n+1,v+1
-							AddTriangle surface,v+n+1,v+n+2,v+1
-						EndIf
-						count=count+1
-					EndIf
-				Next
-			Next
-			If count>0 Then ShowEntity mesh Else HideEntity mesh
+	Local edgeZ:Int32, edgeX:Int32, nearX:Int32, nearZ:Int32
+	If mesh=0 Then
+		b\hasTriangles=False
+		Return
 	EndIf
+	surface=GetSurface(mesh,1)
+	ClearSurface surface,False,True
+	For j=0 To n-1
+		cz=(b\bz*n)+j
+		For i=0 To n-1
+			cx=(b\bx*n)+i
+			If holeX<0 Or cx<holeX Or cx>=holeX+hole Or cz<holeZ Or cz>=holeZ+hole Then
+				count=count+1
+				;On the outer edge of the level, the next level's triangles span two cells: the triangles there leave out the
+				;odd edge vertex (in pairs of cells, fans around the middle in the corners), so both sides share the same
+				;edge and no crack opens between them (a vertex in the middle of the other level's edge is a T-junction)
+				nearX=(cx<2 Or cx>=side-2)
+				nearZ=(cz<2 Or cz>=side-2)
+				edgeZ=(cz=0 Or cz=side-1)
+				edgeX=(cx=0 Or cx=side-1)
+				If nearX And nearZ Then
+					If (cx And 1)=0 And (cz And 1)=0 Then SeaSurfaceCornerFan(surface,b,i,j)
+				ElseIf edgeZ Then
+					If (cx And 1)=0 Then
+						If cz=0 Then SeaSurfaceEdgePair(surface,i,0,1,0,0,1) Else SeaSurfaceEdgePair(surface,i,n,1,0,0,-1)
+					EndIf
+				ElseIf edgeX Then
+					If (cz And 1)=0 Then
+						If cx=0 Then SeaSurfaceEdgePair(surface,0,j,0,1,1,0) Else SeaSurfaceEdgePair(surface,n,j,0,1,-1,0)
+					EndIf
+				Else
+					v=(j*(n+1))+i
+					If ((cx+cz) And 1)=0 Then
+						AddTriangle surface,v,v+n+1,v+n+2
+						AddTriangle surface,v,v+n+2,v+1
+					Else
+						AddTriangle surface,v,v+n+1,v+1
+						AddTriangle surface,v+n+1,v+n+2,v+1
+					EndIf
+				EndIf
+			EndIf
+		Next
+	Next
+	If count>0 Then ShowEntity mesh Else HideEntity mesh
 	b\hasTriangles=(count>0)
+End Function
+
+
+;### One triangle by the grid places of its corners (block vertex i, j), turned like the others of the mesh
+Function SeaSurfaceTriangle:Void(surface:Int32,ia:Int32,ja:Int32,ib:Int32,jb:Int32,ic:Int32,jc:Int32)
+	Local n:Int32=SEA_SURFACE_BLOCK_CELLS
+	Local a:Int32=(ja*(n+1))+ia, b:Int32=(jb*(n+1))+ib, c:Int32=(jc*(n+1))+ic
+	If ((ib-ia)*(jc-ja))-((jb-ja)*(ic-ia))<0 Then
+		AddTriangle surface,a,b,c
+	Else
+		AddTriangle surface,a,c,b
+	EndIf
+End Function
+
+
+;### Two cells along the outer edge of the level, from edge vertex (i, j) along (alongI, alongJ), the inner row one step
+;(inI, inJ) in: three triangles that leave out the odd edge vertex
+Function SeaSurfaceEdgePair:Void(surface:Int32,i:Int32,j:Int32,alongI:Int32,alongJ:Int32,inI:Int32,inJ:Int32)
+	Local i2:Int32=i+(2*alongI), j2:Int32=j+(2*alongJ)
+	Local mi:Int32=i+alongI+inI, mj:Int32=j+alongJ+inJ
+	SeaSurfaceTriangle(surface,i,j,i2,j2,mi,mj)
+	SeaSurfaceTriangle(surface,i,j,mi,mj,i+inI,j+inJ)
+	SeaSurfaceTriangle(surface,i2,j2,i2+inI,j2+inJ,mi,mj)
+End Function
+
+
+;### The 2 x 2 cells in a corner of the level from block vertex (i, j): a fan around the middle that leaves out the odd
+;vertices on the outer edge of the level
+Function SeaSurfaceCornerFan:Void(surface:Int32,b.SeaBlock,i:Int32,j:Int32)
+	Local n:Int32=SEA_SURFACE_BLOCK_CELLS, side:Int32=SEA_SURFACE_LEVEL_CELLS
+	Local ringI:Int32[7], ringJ:Int32[7], k:Int32, count:Int32=0, x:Int32, z:Int32
+	Local di:Int32[7], dj:Int32[7]
+	di[0]=0 : dj[0]=0 : di[1]=1 : dj[1]=0 : di[2]=2 : dj[2]=0 : di[3]=2 : dj[3]=1
+	di[4]=2 : dj[4]=2 : di[5]=1 : dj[5]=2 : di[6]=0 : dj[6]=2 : di[7]=0 : dj[7]=1
+	For k=0 To 7
+		x=(b\bx*n)+i+di[k] : z=(b\bz*n)+j+dj[k]
+		;Middles of a side that lie on the outer edge of the level are left out
+		If (k And 1)=0 Or Not (x=0 Or x=side Or z=0 Or z=side) Then
+			ringI[count]=i+di[k] : ringJ[count]=j+dj[k]
+			count=count+1
+		EndIf
+	Next
+	For k=0 To count-1
+		SeaSurfaceTriangle(surface,ringI[k],ringJ[k],ringI[(k+1) Mod count],ringJ[(k+1) Mod count],i+1,j+1)
+	Next
 End Function
 
 
@@ -345,18 +409,16 @@ Function SeaSurfaceUpdate:Void(s.SeaSurface,waves.SeaWaves,heights.TTerrainField
 End Function
 
 
-;### Write the vertices of one block at rest: place in the world (first texture coordinates), how much of the wave
-;height the shore and the lee leave there (red), and on the edge of the level the step to the two neighbours that an
-;odd vertex sits halfway between (second texture coordinates). The shader moves them by the waves.
+;### Write the vertices of one block at rest: place in the world (first texture coordinates) and how much of the wave
+;height the shore and the lee leave there (second texture coordinates, y). The shader moves them by the waves.
 Function SeaSurfaceBlockWrite:Void(s.SeaSurface,b.SeaBlock,waves.SeaWaves,heights.TTerrainField,camX#,camZ#)
 	If b\mesh=0 Then Return
 	Local n:Int32=SEA_SURFACE_BLOCK_CELLS, side:Int32=SEA_SURFACE_LEVEL_CELLS
 	Local level:Int32=b\level, h#=s\spacing#[level]
 	Local cellX:Int32=s\startX[level]+(b\bx*n), cellZ:Int32=s\startZ[level]+(b\bz*n)
 	Local originX#=Float(cellX)*h#, originZ#=Float(cellZ)*h#
-	Local edgeLeft:Int32=(b\bx=0), edgeRight:Int32=(b\bx=(side/n)-1), edgeFront:Int32=(b\bz=0), edgeBack:Int32=(b\bz=(side/n)-1)
 	Local surface:Int32=GetSurface(b\mesh,1)
-	Local i:Int32, j:Int32, v:Int32, worldX#, worldZ#, distance#, height#, stepX#, stepZ#
+	Local i:Int32, j:Int32, v:Int32, worldX#, worldZ#, distance#, height#
 	For j=0 To n
 		For i=0 To n
 			worldX#=originX#+(Float(i)*h#)
@@ -372,16 +434,10 @@ Function SeaSurfaceBlockWrite:Void(s.SeaSurface,b.SeaBlock,waves.SeaWaves,height
 			height#=height#*waves\shelterAt#[s\leeGrid]
 			If height#<0. Then height#=0.
 			If height#>1. Then height#=1.
-			;On the edge of the level, every other vertex sits between its neighbours, on the edge of the next level's
-			;triangle
-			stepX#=0. : stepZ#=0.
-			If (j And 1)=1 And ((edgeLeft And i=0) Or (edgeRight And i=n)) Then stepZ#=h#
-			If (i And 1)=1 And ((edgeFront And j=0) Or (edgeBack And j=n)) Then stepX#=h#
 			v=(j*(n+1))+i
 			VertexCoords surface,v,worldX#-originX#,0,worldZ#-originZ#
 			VertexTexCoords surface,v,worldX#,worldZ#,0,0
-			VertexTexCoords surface,v,stepX#,stepZ#,0,1
-			VertexColor surface,v,Int(height#*255.),255,255,255
+			VertexTexCoords surface,v,0,height#,0,1
 		Next
 	Next
 End Function
