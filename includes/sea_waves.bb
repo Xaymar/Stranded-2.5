@@ -60,7 +60,7 @@ Const SEA_WAVE_MIN_AMPLITUDE# = 0.02		;Waves lower than this are left out
 Const SEA_WAVE_FOLLOW_MS# = 20000.			;The waves grow and die down towards the height the wind gives them by a time constant of this
 										;many ms of game time (the sea doesn't snap over when the wind changes or turns)
 Const SEA_WAVE_TURN_PER_S# = 0.5			;Degrees per second of game time the sea turns after the wind at most
-Const SEA_WAVE_FOLLOW_GAP_MS:Int32 = 2000		;More game time than this since the last time (or going back) jumps right there
+Const SEA_WAVE_FOLLOW_GAP_MS:Int32 = 2000		;More game time than this since the last time counts as this much (going back jumps)
 Const SEA_WAVE_FOLLOW_DONE# = 0.005		;Closer than this (units) to the height the wind gives them, the waves are there
 Const SEA_WAVE_MIN_SHARE# = 0.05			;Directions with less than this share of the strongest one of their layer are left out
 Const SEA_WAVE_TICK_MS# = 16.666667			;Game time of one tick (sim_clock.bb)
@@ -308,12 +308,6 @@ Function SeaWavesSetWind:Void(s.SeaWaves,wind#,windX#,windZ#,timeMs:Int32)
 					s\weight#[i]=0.
 				EndIf
 			Next
-			;Each direction a bit off at random, the same every time (jitter)
-			If l\jitter#>0. Then
-				For i=fromWave To toWave
-					s\weight#[i]=s\weight#[i]*(1.+(SeaWaveClamp01(l\jitter#)*((2.*SeaWaveHash01(i,0,l\index+16))-1.)))
-				Next
-			EndIf
 			;The keep directions closest to the wind (negative while picked), then the rest dropped
 			If l\keep>0 Then
 				For k=1 To l\keep
@@ -331,6 +325,13 @@ Function SeaWavesSetWind:Void(s.SeaWaves,wind#,windX#,windZ#,timeMs:Int32)
 				Next
 				For i=fromWave To toWave
 					If s\weight#[i]<0. Then s\weight#[i]=-s\weight#[i] Else s\weight#[i]=0.
+				Next
+			EndIf
+			;Each direction a bit off at random, the same every time (jitter), after keep picked by the plain spread: else
+			;a change of the spread with the wind could swap which directions are kept
+			If l\jitter#>0. Then
+				For i=fromWave To toWave
+					s\weight#[i]=s\weight#[i]*(1.+(SeaWaveClamp01(l\jitter#)*((2.*SeaWaveHash01(i,0,l\index+16))-1.)))
 				Next
 			EndIf
 			c#=0.
@@ -436,10 +437,13 @@ End Function
 Function SeaWavesFollow:Void(s.SeaWaves,timeMs:Int32)
 	If s\followed And timeMs=s\followMs Then Return
 	Local i:Int32, c#, part#=1., turnMax#=-1.
-	;A jump of the game time (a map or save loaded) jumps the waves too
-	If s\followed And timeMs>s\followMs And (timeMs-s\followMs)<=SEA_WAVE_FOLLOW_GAP_MS Then
-		part#=1.-Exp(-Float(timeMs-s\followMs)/SEA_WAVE_FOLLOW_MS#)
-		turnMax#=SEA_WAVE_TURN_PER_S#*Float(timeMs-s\followMs)/1000.
+	;The game time going back (a map loaded: it starts at 0 again) jumps the waves there. Going forward by a lot (a long
+	;hitch, a save) counts as at most SEA_WAVE_FOLLOW_GAP_MS, so the sea never snaps while the game runs.
+	If s\followed And timeMs>s\followMs Then
+		Local passed:Int32=timeMs-s\followMs
+		If passed>SEA_WAVE_FOLLOW_GAP_MS Then passed=SEA_WAVE_FOLLOW_GAP_MS
+		part#=1.-Exp(-Float(passed)/SEA_WAVE_FOLLOW_MS#)
+		turnMax#=SEA_WAVE_TURN_PER_S#*Float(passed)/1000.
 	EndIf
 	s\followMs=timeMs
 
