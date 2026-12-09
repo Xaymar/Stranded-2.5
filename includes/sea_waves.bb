@@ -150,16 +150,20 @@ Type SeaWaveLayer
 	Field index:Int32								;Order of the layer among those that are on (SeaWavesBuild)
 End Type
 
-
+;### The layers the sea starts with (once), as Xaymar tuned them; "long" is still off.
 ;### The layers the sea starts with (once). Tuning one at a time (Xaymar): only the swell is on.
 Function SeaWaveLayersDefault:Void()
 	If First SeaWaveLayer<>Null Then Return
-	;            name      period  calm   storm  directions turn  spread calm/storm keep  on
-	SeaWaveLayerAdd("swell",  15000, 8.233, 29.8328, 8, 0.,  1.0, 0.182, 1, True)	;about 351 m long (Xaymar's tuning)
-	SeaWaveLayerAdd("wind",   5723, 2.3,  6.72832, 8, 30., 0.6666, 0.3333, 0, True)	;about 51 m (Xaymar's tuning)
-	Local chop.SeaWaveLayer=SeaWaveLayerAdd("chop",   2813, 0.235, 1.2,  8, 82.182, 1.0, 0.333, 0, True)	;about 12 m (Xaymar's tuning)
-	chop\jitter#=0.5 : chop\patch#=0.7		;Broken up (a first guess, tune with "seawave chop jitter/patch")
-	SeaWaveLayerAdd("ripple", 800,  0.08, 0.8,  8, 45., 0.25, 0.1, 0, False)		;about 1 m
+	Local l.SeaWaveLayer
+	;            name      period  calm   storm    directions turn     spread calm/storm  keep  on		(Xaymar's tuning)
+	l=SeaWaveLayerAdd("swell",  13482, 8.233, 29.8328, 8, 0.,      0.823, 0.321,      1, True)	;about 284 m
+	l\jitter#=0.958 : l\patch#=0.182
+	l=SeaWaveLayerAdd("wind",   5723,  2.3,   6.72832, 8, 30.,     0.6666, 0.3333,    0, True)	;about 51 m
+	l\jitter#=0.852 : l\patch#=0.281
+	l=SeaWaveLayerAdd("chop",   3928,  0.235, 0.982,   8, 82.182,  1.0, 0.333,        0, True)	;about 24 m
+	l\jitter#=0.421 : l\patch#=0.358
+	l=SeaWaveLayerAdd("ripple", 2831,  0.182, 0.654,   8, -58.234, 1.0, 1.0,          0, True)	;about 12.5 m
+	l\jitter#=0.283 : l\patch#=0.82
 	SeaWaveLayerAdd("long",   9000, 1.0,  16.0, 8, 60., 0.25, 0.1, 0, False)		;about 126 m, still shows on the horizon
 End Function
 
