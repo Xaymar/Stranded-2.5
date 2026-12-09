@@ -452,6 +452,10 @@ Function ConEnter:Void()
 			ConWeatherPart(Trim(Mid(line$,Len(command$)+1)))
 			inConin$=""
 			Return
+		Case "winddir"
+			ConWindDirection(Trim(Mid(line$,Len(command$)+1)))
+			inConin$=""
+			Return
 		Case "seawave"
 			ConSeaWave(Trim(Mid(line$,Len(command$)+1)))
 			inConin$=""
@@ -625,6 +629,29 @@ Function ConWeatherPart:Void(args$)
 		Return
 	EndIf
 	ConWeatherShow()
+End Function
+
+
+;### Turn the wind of the day (weather.bb) toward a direction in degrees (0 = toward +X, 90 = toward +Z); it turns there
+;at the usual pace and holds the longest time before it wanders again. "now" turns it at once. Only this game's own
+;weather, like seawave.
+;winddir                    show the direction
+;winddir <degrees> [now]    turn toward it
+Function ConWindDirection:Void(args$)
+	If weather=Null Then ConAdd("ERROR: No weather",BMPF_RED):Return
+	Local word1$=ConWord(args$,0)
+	If word1$<>"" Then
+		Local target#=Float(word1$)
+		;The shorter way round from where it points now
+		Local now#=weather\windDirection#
+		target#=now#+((((target#-now#) Mod 360.)+540.) Mod 360.)-180.
+		weather\windTargetDirection#=target#
+		weather\windMinutes#=Float(WEATHER_WIND_CHANGE_MAX)
+		If Lower(ConWord(args$,1))="now" Then weather\windDirection#=target#
+	EndIf
+	Local shown#=weather\windDirection# Mod 360.
+	If shown#<0. Then shown#=shown#+360.
+	ConAdd("Wind direction "+Int(shown#)+" degrees (to "+Int(weather\windTargetDirection#)+"), strength "+weather\wind#,BMPF_GREEN)
 End Function
 
 
