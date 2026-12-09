@@ -50,6 +50,9 @@ Const SEA_SURFACE_SHADER$ = "sys\shaders\sea.bbs"	;The custom shader that moves 
 Const SEA_SURFACE_SHADER_WAVES:Int32 = 5			;Waves the shader has room for (the highest of the active ones)
 Const SEA_SURFACE_BOUNDS_HEIGHT# = 80.		;Every block has two extra vertices this far above and below the sea level...
 Const SEA_SURFACE_BOUNDS_SIDE# = 40.		;...and this far beyond its sides, so its box holds the waves the GPU makes (culling)
+Const SEA_SURFACE_FACING_POWER# = 1.5		;The water is light where it faces the camera and deep where the camera looks along it
+										;(Fresnel, light coming out of the water toward the eye): power of the facing
+Const SEA_SURFACE_HEIGHT_SHARE# = 0.3		;Share of the height (deep troughs, light crests) in the color
 Const SEA_SURFACE_COLOR_RANGE# = 0.5		;Heights from -range to +range go from deep to light, range in parts of the highest
 										;waves the strongest wind can make (so low waves in calm weather stay almost one color)...
 Const SEA_SURFACE_COLOR_RANGE_MIN# = 1.	;...but at least this many units
@@ -220,7 +223,7 @@ End Function
 ;### The shader, its two instances and the white texture (once; they stay for every map)
 Function SeaSurfaceShaderCreate:Void(s.SeaSurface)
 	If s\shader<>0 Then Return
-	s\shader=LoadShader(SEA_SURFACE_SHADER$)
+	s\shader=LoadShader(SEA_SURFACE_SHADER$,"SEA_FACING_POWER="+SEA_SURFACE_FACING_POWER#+";SEA_HEIGHT_SHARE="+SEA_SURFACE_HEIGHT_SHARE#)
 	If s\shader=0 Then RuntimeError "Sea shader "+SEA_SURFACE_SHADER$+": "+ShaderError$()
 	SetShaderVector s\shader,"edge",SEA_SURFACE_RADIUS#*SEA_SURFACE_FLAT_FROM#,SEA_SURFACE_RADIUS#,SEA_SURFACE_SHARP_FULL#,SEA_SURFACE_SHARP_NONE#
 	SetShaderVector s\shader,"detail",SEA_SURFACE_LOD_FULL#,SEA_SURFACE_LOD_NONE#,SEA_SURFACE_TILT_FULL#,SEA_SURFACE_TILT_NONE#

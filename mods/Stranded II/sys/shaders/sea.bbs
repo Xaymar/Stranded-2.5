@@ -13,6 +13,15 @@
 // Looks (look.x): 0 the water, colored by its height from deep to light and lit per pixel; 1 the reflection (cube map,
 // layer 0), shown by the Fresnel of the view angle in the alpha (added onto the water by a custom blend).
 
+// Defines from LoadShader (sea_surface.bb): SEA_FACING_POWER, how quickly the color goes deep as the surface turns away
+// from the camera; SEA_HEIGHT_SHARE, the share of the height in the color
+#ifndef SEA_FACING_POWER
+#define SEA_FACING_POWER 1.5
+#endif
+#ifndef SEA_HEIGHT_SHARE
+#define SEA_HEIGHT_SHARE 0.3
+#endif
+
 BB_PARAMETERS(P)
 	P(float4, camera)		// Camera in the world (x, y, z), w: heights from -w to +w go from deep to light
 	P(float4, look)			// x: look, y: cells a level lies at least from the camera, z: finest cell, w: sea level of the look
@@ -110,7 +119,11 @@ float4 bb_user_fragment(BB_FragmentData f)
 	float4 base = bb_default_fragment(f);
 	if (bb_param(look).x < 0.5)
 	{
-		float t = saturate(0.5 + 0.5 * d.y / bb_param(camera).w);
+		// The light that comes out of the water toward the eye: bright where the surface faces the camera, deep where the
+		// camera looks along it (Fresnel), with a share of the height on top so the crests stay a bit lighter
+		float facing = saturate(dot(normalize(-f.world), f.normal));
+		float t = pow(facing, SEA_FACING_POWER);
+		t = lerp(t, saturate(0.5 + 0.5 * d.y / bb_param(camera).w), SEA_HEIGHT_SHARE);
 		float3 color = lerp(bb_param(deep).xyz, bb_param(light).xyz, t);
 		return float4(color * base.xyz, base.w);
 	}
