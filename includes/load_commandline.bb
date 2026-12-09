@@ -7,7 +7,8 @@
 ;What the command line of this run asks for, read once at the start (ParseCommandline)
 Type TLaunchOptions
 	Field commandLine$							;The whole command line
-	Field inbb:Int32								;-inbb: the current folder is the game folder
+	Field inbb:Int32								;-inbb: the current folder is the game folder (also found without it)
+	Field rootIsCurrentDir:Int32					;The game folder is the current folder, not the folder of the executable
 	Field rootDir$								;Game folder, ends with \
 	Field modDir$								;-mod: folder of the mod in mods\ (default Stranded II)
 	Field windowed:Int32							;-win: start in a window
@@ -210,13 +211,17 @@ Function ParseCommandline:Void(options.TLaunchOptions)
 			
 		Wend
 	EndIf
-	;Root Dir
-	If inbb=1 Then
-		options\rootDir$=CurrentDir()
+	;Game folder: the current folder when it holds the game (core and mods), as when the compiler runs the game from a
+	;temporary folder, otherwise the folder of the executable. -inbb forces the current folder.
+	Local current$=CurrentDir()
+	If Right(current$,1)<>"\" Then current$=current$+"\"
+	If inbb=1 Or (FileType(current$+"core")=2 And FileType(current$+"mods")=2) Then
+		options\rootDir$=current$
+		options\rootIsCurrentDir=1
 	Else
 		options\rootDir$=SystemProperty("APPDIR")
+		If Right(options\rootDir$,1)<>"\" Then options\rootDir$=options\rootDir$+"\"
 	EndIf
-	If Right(options\rootDir$,1)<>"\" Then options\rootDir$=options\rootDir$+"\"
 	;Mod Dir
 	If options\modDir$<>"Stranded II"
 		If FileType(options\rootDir$+"mods\"+options\modDir$)<>2 Then

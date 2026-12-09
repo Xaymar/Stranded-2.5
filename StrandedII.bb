@@ -243,9 +243,9 @@ Unrealsoftware()
 
 MenuStart()
 
-;Game folder the server process starts in with -inbb (server_process.bb)
+;Game folder the server process starts in when it is the current folder (server_process.bb)
 Global serverRootDir$=""
-If launch\inbb Then serverRootDir$=launch\rootDir$
+If launch\rootIsCurrentDir Then serverRootDir$=launch\rootDir$
 
 ;-join: the server of another game, instead of a game of our own
 If launch\joinAddress$<>"" Then ServerJoin(serverProcess,launch\joinAddress$,launch\joinPort,launch\joinToken$,setName$)
