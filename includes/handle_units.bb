@@ -799,7 +799,7 @@ Function UnitSpeed#()
 			If tState\typ<=STATE_COUNT_MAX Then
 				If tState\parentClass=CLASS_UNIT Then
 					If tState\parentID=tcUnit\id Then
-						If dStateA(tState\typ) Then
+						If stateDefs\def[tState\typ]\active Then
 							Select tState\typ
 								Case STATE_FROSTBITE speed#=speed#*0.5
 								Case STATE_FRACTURE speed#=speed#*0.5

@@ -1810,10 +1810,10 @@ Function EditorMenus:Void()
 							BmpfTxt(236,63,se$(138)+":")
 							typ=tState\typ
 							UIDrawBlock gfxIfItemback,450,63
-							UIDrawImage gfxStates,450+10,63+10,(dStateFrame(tState\typ))
+							UIDrawImage gfxStates,450+10,63+10,(stateDefs\def[tState\typ]\frame)
 							UIDrawImage gfxState,450+10,63+10,inStatefxf
 							
-							BmpfTxt(495,63,dStateName$(typ)+" ("+typ+")")
+							BmpfTxt(495,63,stateDefs\def[typ]\name+" ("+typ+")")
 							
 							;Power/Damage (value_f#)
 							BmpfTxt(236,140,se$(193)+":")
@@ -2101,9 +2101,9 @@ Function EditorMenus:Void()
 							;Output
 							typ=tState\typ
 							UIDrawBlock gfxIfItemback,236,y
-							UIDrawImage gfxStates,236+10,y+10,dStateFrame(typ)
+							UIDrawImage gfxStates,236+10,y+10,stateDefs\def[typ]\frame
 							UIDrawImage gfxState,236+10,y+10,inStatefxf
-							BmpfTxt(236+45,y,dStateName$(typ)+" ("+typ+")",over)
+							BmpfTxt(236+45,y,stateDefs\def[typ]\name+" ("+typ+")",over)
 							Select tState\parentClass
 								Case CLASS_OBJECT BmpfTxt(236+45,y+18,"@ "+se$(165)+" #"+tState\parentID,BMPF_DARK) 
 								Case CLASS_UNIT BmpfTxt(236+45,y+18,"@ "+se$(166)+" #"+tState\parentID,BMPF_DARK)
@@ -2626,7 +2626,7 @@ Function EditorChilds:Void(pclass:Int32,pid:Int32,states:Int32=1,items:Int32=1,s
 							inInput(5)=pid
 							EditorSetmenu(MENU_ED_STATES)
 						Else
-							UIDrawImage gfxStates,x+10,390+10,(dStateFrame(tState\typ))
+							UIDrawImage gfxStates,x+10,390+10,(stateDefs\def[tState\typ]\frame)
 							UIDrawImage gfxState,x+10,390+10,inStatefxf
 						EndIf
 						x=x+45

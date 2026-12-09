@@ -139,7 +139,7 @@ Function Interface:Void()
 						If tState\parentID=localPlayer\unitID Then
 							If tState\typ<50 Then
 								UIDrawImage gfxState,x,2,inStatefxf
-								UIDrawImage gfxStates,x,2,dStateFrame(tState\typ)
+								UIDrawImage gfxStates,x,2,stateDefs\def[tState\typ]\frame
 								x=x+26
 							EndIf
 						EndIf
@@ -447,14 +447,14 @@ Function Interface:Void()
 								If tState\typ<50 Then
 									;Draw
 									UIDrawImage gfxState,236+x,150,inStatefxf
-									UIDrawImage gfxStates,236+x,150,dStateFrame(tState\typ)
+									UIDrawImage gfxStates,236+x,150,stateDefs\def[tState\typ]\frame
 									;Check Mouse Over
 									If inMx>=236+x Then
 										If inMy>=150 Then 
 											If inMx<=236+x+26 Then
 												If inMy<=150+26 Then
 													;Tool Tip
-													GUITt(inMx,inMy,dStateName$(tState\typ))
+													GUITt(inMx,inMy,stateDefs\def[tState\typ]\name)
 												EndIf
 											EndIf
 										EndIf

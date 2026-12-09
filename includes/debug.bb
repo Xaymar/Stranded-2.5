@@ -256,7 +256,7 @@ Function Dbugcmdchilds:Void(class:Int32,id:Int32)
 	For tState.TState=Each TState
 		If tState\parentClass=class Then
 			If tState\parentID=id Then
-				ConAdd(tState\typ+" ("+dStateName(tState\typ)+")")
+				ConAdd(tState\typ+" ("+stateDefs\def[tState\typ]\name+")")
 			EndIf
 		EndIf
 	Next

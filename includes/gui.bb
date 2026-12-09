@@ -636,12 +636,12 @@ Function GUIClassselbox:Int32(x:Int32,y:Int32,class:Int32,in:Int32)
 	If img=0 Then
 		If over Then
 			If inMdown(1) Then
-				UIDrawImage gfxStates,x+11,y+11,dStateFrame(Int(inInput$(in)))
+				UIDrawImage gfxStates,x+11,y+11,stateDefs\def[Int(inInput$(in))]\frame
 			Else
-				UIDrawImage gfxStates,x+10,y+10,dStateFrame(Int(inInput$(in)))
+				UIDrawImage gfxStates,x+10,y+10,stateDefs\def[Int(inInput$(in))]\frame
 			EndIf
 		Else
-			UIDrawImage gfxStates,x+10,y+10,dStateFrame(Int(inInput$(in)))
+			UIDrawImage gfxStates,x+10,y+10,stateDefs\def[Int(inInput$(in))]\frame
 		EndIf
 	Else
 		If over Then

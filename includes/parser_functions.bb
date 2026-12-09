@@ -1330,7 +1330,7 @@ Function ParseError:Int32(id$,param$="")
 			EndIf
 		Case CLASS_STATE
 			If ConObject(pEnvID) Then
-				pErd$(5)=pErd$(5)+"State "+pEnvID+" ("+dStateName$(tcState\typ)+" type "+tcState\typ+")"
+				pErd$(5)=pErd$(5)+"State "+pEnvID+" ("+stateDefs\def[tcState\typ]\name+" type "+tcState\typ+")"
 			Else
 				pErd$(5)=pErd$(5)+"State "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf

@@ -95,7 +95,7 @@ Function PlayerSimMove:Void(player.TPlayer)
 	speed#=dUnitSpeed#(tcUnit\typ)
 	If tcUnit\states=1 Then
 		For tState.TState=Each TState
-			If dStateA(tState\typ) Then
+			If stateDefs\def[tState\typ]\active Then
 				If tState\parentClass=CLASS_UNIT Then
 					If tState\parentID=tcUnit\id Then
 						Select tState\typ

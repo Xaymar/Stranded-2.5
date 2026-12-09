@@ -367,7 +367,7 @@ Function LoadMap:Int32(path$,pw$)
 			ReadFloat(stream):ReadFloat(stream):ReadFloat(stream)
 			ReadFloat(stream):ReadFloat(stream):ReadFloat(stream)
 			ReadInt(stream):ReadFloat(stream):ReadString(stream)
-			ConAdd("Unable to create state "+typ+" ("+dStateName$(typ)+") @ "+parentClass+","+parentID)
+			ConAdd("Unable to create state "+typ+" ("+stateDefs\def[typ]\name+") @ "+parentClass+","+parentID)
 		EndIf
 	Next
 	;Debug

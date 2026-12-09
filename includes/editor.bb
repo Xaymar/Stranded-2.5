@@ -818,16 +818,16 @@ Function Editor:Void()
 			;List
 			x=0:y=0:j=0
 			For i=0 To STATE_COUNT_MAX
-				If dStateName$(i)<>"" Then
+				If stateDefs\def[i]\name<>"" Then
 					If inStateSel=0 Then inStateSel=i
 					j=j+1
 					If j>inStateScr Then
 						If inEditorSidebar=1 Then
 							UIDrawBlock gfxIfItemback,5+x,223+y
-							If GUIIconbox(5+x,223+y,0,dStateName$(i)+" ("+i+")",i=inStateSel) Then
+							If GUIIconbox(5+x,223+y,0,stateDefs\def[i]\name+" ("+i+")",i=inStateSel) Then
 								inStateSel=i
 							EndIf
-							UIDrawImage gfxStates,5+x+10,223+y+10,(dStateFrame(i))
+							UIDrawImage gfxStates,5+x+10,223+y+10,(stateDefs\def[i]\frame)
 							UIDrawImage gfxState,5+x+10,223+y+10,inStatefxf
 						EndIf
 						x=x+45
@@ -852,7 +852,7 @@ Function Editor:Void()
 				EndIf
 				UIDrawBlock gfxScrollspace,194,223
 				If mMenu=0 Then
-					inStateScr=GUIScrollBar(158+16,228,528-228,stateCount/4,inStateScr/4,28/4)*4
+					inStateScr=GUIScrollBar(158+16,228,528-228,stateDefs\count/4,inStateScr/4,28/4)*4
 				EndIf
 				
 			EndIf
