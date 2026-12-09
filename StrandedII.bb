@@ -122,6 +122,7 @@ Include "includes\map_world.bb"			;Map World (a generated map saved as its seed 
 
 Include "includes\gui.bb"					;GUI
 Include "includes\gui_tb.bb"				;GUI Textbox
+Include "includes\menu_column.bb"			;Main Menu Column
 Include "includes\input.bb"					;Input
 Include "includes\debug.bb"					;Debug Outputs
 Include "includes\functions.bb"				;Functions

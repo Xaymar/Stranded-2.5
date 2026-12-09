@@ -580,6 +580,33 @@ Function UIDrawPart:Void(entry.UIImage,x:Int32,y:Int32,rx:Int32,ry:Int32,rw:Int3
 End Function
 
 
+;### A whole frame stretched to w x h at x,y (the handle of the image is ignored)
+Function UIDrawImageScaled:Void(image:Int32,x:Int32,y:Int32,w:Int32,h:Int32,frame:Int32=0)
+	If image=0 Then Return
+	UIDrawImageRectScaled(image,x,y,w,h,0,0,ImageWidth(image),ImageHeight(image),frame)
+End Function
+
+
+;### Part of a frame stretched to w x h at x,y (the handle of the image is ignored). Into an image or texture it is drawn
+;### at its own size, there is no scaled 2D drawing.
+Function UIDrawImageRectScaled:Void(image:Int32,x:Int32,y:Int32,w:Int32,h:Int32,rx:Int32,ry:Int32,rw:Int32,rh:Int32,frame:Int32=0)
+	If uiToScreen=0 Then
+		DrawImageRect image,x,y,rx,ry,rw,rh,frame
+		Return
+	EndIf
+	If image=0 Or w<=0 Or h<=0 Then Return
+	Local entry.UIImage=UIImageOf(image,0)
+	UIPrepareTexture(entry)
+	If rx<0 Or ry<0 Or rw<=0 Or rh<=0 Or rx+rw>entry\frameW Or ry+rh>entry\frameH Then Return
+	If frame<0 Or frame>=entry\frames Then frame=0
+	Local fx#=Float((frame Mod entry\columns)*entry\frameW+rx)
+	Local fy#=Float((frame/entry\columns)*entry\frameH+ry)
+	Local left#=Float(x+uiActiveX),top#=Float(y+uiActiveY)
+	Local right#=left+Float(w),bottom#=top+Float(h)
+	UIQuad(entry,left,top,right,top,right,bottom,left,bottom,fx,fy,fx+Float(rw),fy+Float(rh),$FFFFFFFF)
+End Function
+
+
 ;### Rect, filled or as a frame of one pixel
 Function UIRect:Void(x:Int32,y:Int32,w:Int32,h:Int32,solid:Int32=1)
 	If uiToScreen=0 Then

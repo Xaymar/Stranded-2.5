@@ -15,6 +15,10 @@ Const UI_WINDOW_X:Int32=215					;Where the window is at that resolution
 Const UI_WINDOW_RIGHT:Int32=795
 Const UI_WINDOW_BOTTOM:Int32=595
 
+Const UI_MENU_WINDOW_ORIGIN_X:Int32=255		;Origin that puts the window 40 px right of the main menu column (menu_column.bb,
+										;30+400), while the menu has room for that (UiMenuPagesBeside)
+Const UI_MENU_PAGE_BUTTON_GAP:Int32=20		;Between the window and the buttons of a page right of it (MenuPageButton)
+
 Const UI_ORIGIN_STACK:Int32=8					;How deep UiWindowBegin/UiScreenBegin can be nested
 
 Global uiOriginX:Int32						;How far the window is moved from where it is at 800x600
@@ -32,6 +36,20 @@ Function UpdateUILayout:Void()
 	uiOriginY=(uiHeight-UI_LAYOUT_HEIGHT)/2
 	If uiOriginX<0 Then uiOriginX=0
 	If uiOriginY<0 Then uiOriginY=0
+End Function
+
+
+;### Are menu pages beside the main menu column? Needs room for the column, the window and the page's buttons right of it.
+Function UIMenuPagesBeside:Int32()
+	If mSection<>SECTION_MENU Then Return 0
+	Return uiWidth>=UI_MENU_WINDOW_ORIGIN_X+UI_WINDOW_RIGHT+UI_MENU_PAGE_BUTTON_GAP+190+5
+End Function
+
+
+;### Left of the window coordinates: beside the menu column, or centered right of the buttons at the left edge
+Function UIWindowOriginX:Int32()
+	If UIMenuPagesBeside() Then Return UI_MENU_WINDOW_ORIGIN_X
+	Return uiOriginX
 End Function
 
 
@@ -67,9 +85,9 @@ End Function
 ;### Draw in window coordinates (vertical=0: only moved sideways, for the bars at the top of the screen)
 Function UIWindowBegin:Void(vertical:Int32=1)
 	If vertical Then
-		UIPushOrigin(uiOriginX,uiOriginY)
+		UIPushOrigin(UIWindowOriginX(),uiOriginY)
 	Else
-		UIPushOrigin(uiOriginX,0)
+		UIPushOrigin(UIWindowOriginX(),0)
 	EndIf
 End Function
 
@@ -90,7 +108,7 @@ End Function
 
 ;### Is a point of the screen inside the window?
 Function UIInWindow:Int32(x:Int32,y:Int32)
-	x=x-uiOriginX
+	x=x-UIWindowOriginX()
 	y=y-uiOriginY
 	Return x>=UI_WINDOW_X And x<=UI_WINDOW_RIGHT And y<=UI_WINDOW_BOTTOM And y>=0
 End Function
