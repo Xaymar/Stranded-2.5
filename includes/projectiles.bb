@@ -354,8 +354,7 @@ Function ProUpdate:Void()
 									PositionEntity ft,EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h)
 									TurnEntity ft,EntityPitch(tPro\h),EntityYaw(tPro\h),EntityRoll(tPro\mh),1
 									;Fadespeed based on Effect Settings
-									tmpPh=ft
-									PAdd(0,tPro\tset#[0],tPro\tset#[1],P_RESFADE)
+									PAdd(0,tPro\tset#[0],tPro\tset#[1],P_RESFADE,1.,1.,ft)
 									EntityColor tcP\h,tPro\tcol[0],tPro\tcol[1],tPro\tcol[2]
 									EntityAlpha tcP\h,dItemAlpha#(tPro\typ)
 									tcP\a#=dItemAlpha#(tPro\typ)
@@ -376,11 +375,10 @@ Function ProUpdate:Void()
 							EntityColor ft,255,255,255
 							EntityAlpha ft,0.3
 							;Fadespeed based on Effect Settings
-							tmpPh=ft
 							If settings\effects=1 Then
-								PAdd(0,0.3,0.025,P_FADEOUT)
+								PAdd(0,0.3,0.025,P_FADEOUT,1.,1.,ft)
 							Else
-								PAdd(0,0.3,0.018,P_FADEOUT)
+								PAdd(0,0.3,0.018,P_FADEOUT,1.,1.,ft)
 							EndIf
 						EndIf
 					EndIf

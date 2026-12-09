@@ -17,13 +17,11 @@ Type TCache									;Cache Type
 End Type
 
 ;Temporary Variables
-Global tmpH:Int32								;Temp Handle
 Global tmpIselx:Int32,tmpIsely:Int32,tmpIseltyp:Int32		;Temp Inventory Select
 Global tmpKillclass:Int32						;Temp Killclass
 Global tmpKillid:Int32							;Temp Killid
 Global tmpKillmodel:Int32						;Temp Killmodel
 Global tmpKillspawntimer:Int32					;Temp Spawntimer
-Global tmpPh:Int32								;Temp Particle Handle
 Global tmpDumpvars:Int32							;Temp Dumpvars
 Global tmpSkipevent:Int32						;Temp Skipevent
 Global tmpLoading:Int32							;Temp Loading Map?

@@ -6,7 +6,7 @@
 
 
 ;### Particle Add (3D)
-Function PAdd:Void(x#,y#,z#,typ:Int32,size#=1.,a#=1.)
+Function PAdd:Void(x#,y#,z#,typ:Int32,size#=1.,a#=1.,h:Int32=0)
 	Local tp.TP, r:Int32, m:Int32, surf:Int32, tx:Float32, tz:Float32, v1:Int32, v2:Int32, v3:Int32, v4:Int32
 	tp.TP=New TP
 	If typ<101 Then
@@ -372,13 +372,13 @@ Function PAdd:Void(x#,y#,z#,typ:Int32,size#=1.,a#=1.)
 			
 		;101 - Fadeout
 		Case P_FADEOUT
-			tp\h=tmpPh
+			tp\h=h
 			tp\a#=y#
 			tp\fx#=z#
 			
 		;102 - Fall
 		Case P_FALL
-			tp\h=tmpPh
+			tp\h=h
 			;Fall Directon
 			tp\fx#=1
 			If Rand(0,1) Then tp\fx=-1
@@ -387,13 +387,13 @@ Function PAdd:Void(x#,y#,z#,typ:Int32,size#=1.,a#=1.)
 			
 		;103 - Resfade
 		Case P_RESFADE
-			tp\h=tmpPh
+			tp\h=h
 			tp\r#=y#
 			tp\g#=z#
 			
 		;104 - Stuck
 		Case P_STUCK
-			tp\h=tmpPh
+			tp\h=h
 			tp\a#=a#
 			
 	End Select
@@ -1335,8 +1335,7 @@ Function PLightning:Void(rx#,ry#,rz#,steps:Int32=5,size#=5.)
 		;	FreeEntity nh
 		;EndIf
 		
-		tmpPh=nh
-		PAdd(0,1.,0.2,P_FADEOUT)
+		PAdd(0,1.,0.2,P_FADEOUT,1.,1.,nh)
 	Next
 	
 	;tmp_ph=h
@@ -1360,8 +1359,7 @@ Function PProjectile:Void(oldh:Int32,typ:Int32,parentClass:Int32,parentID:Int32)
 	PositionEntity h,EntityX(oldh,1),EntityY(oldh,1),EntityZ(oldh,1)
 	RotateEntity h,EntityPitch(oldh,1),EntityYaw(oldh,1),EntityRoll(oldh,1)
 	;Setup Particle
-	tmpPh=h
-	PAdd(0,0,0,P_STUCK,1.,dItemAlpha#(typ))
+	PAdd(0,0,0,P_STUCK,1.,dItemAlpha#(typ),h)
 	tcP\age=parentClass
 	tcP\timer=parentID
 End Function

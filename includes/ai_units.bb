@@ -838,8 +838,7 @@ Function AIShoot:Int32(victim.TPlayer)
 		EndIf
 		If lineh<>0 Then
 			EntityBlend lineh,3
-			tmpPh=lineh
-			PAdd(0,0.2,0.011,P_FADEOUT)
+			PAdd(0,0.2,0.011,P_FADEOUT,1.,1.,lineh)
 		EndIf
 			
 		FreeEntity target

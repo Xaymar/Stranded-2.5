@@ -327,7 +327,8 @@ End Function
 
 
 ;### Free Object
-Function FreeObject:Int32(id:Int32,update:Int32=1,childs:Int32=1,entity:Int32=1)
+Function FreeObject:Int32(id:Int32,update:Int32=1,childs:Int32=1,entity:Int32=1,Out keptH:Int32=0)
+	keptH=0
 	Local tObject.TObject
 	For tObject.TObject=Each TObject	
 		If tObject\id=id Then
@@ -336,8 +337,8 @@ Function FreeObject:Int32(id:Int32,update:Int32=1,childs:Int32=1,entity:Int32=1)
 			If entity=1 Then
 				If tObject\h<>0 Then FreeEntity tObject\h
 			Else
-				tmpH=tObject\h
-				EntityType tmpH,0
+				keptH=tObject\h
+				EntityType keptH,0
 			EndIf
 			;Delete
 			RegionDetachObject(tObject)
@@ -419,6 +420,7 @@ End Function
 
 ;### Damage Object
 Function DamageObject:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:Int32=0)
+	Local fallH:Int32
 	killed=0
 	Local tKill.TObject
 	;Decrease Health
@@ -446,24 +448,23 @@ Function DamageObject:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:In
 			Case "tree" SimSoundAt(sfxTreefall,tKill\h)
 		End Select
 		;Free
-		tmpH=0
+		fallH=0
 		tmpKillclass=CLASS_OBJECT
 		tmpKillid=tKill\id
 		tmpKillspawntimer=tKill\daytimer
-		FreeObject(tKill\id,1,1,0)
+		FreeObject(tKill\id,1,1,0,fallH)
 		Local tmpKillpivot:Int32=CreatePivot()
-		If tmpH<>0 Then
-			PositionEntity tmpKillpivot,EntityX(tmpH),EntityY(tmpH),EntityZ(tmpH)
-			RotateEntity tmpKillpivot,EntityPitch(tmpH),EntityYaw(tmpH),EntityRoll(tmpH)
+		If fallH<>0 Then
+			PositionEntity tmpKillpivot,EntityX(fallH),EntityY(fallH),EntityZ(fallH)
+			RotateEntity tmpKillpivot,EntityPitch(fallH),EntityYaw(fallH),EntityRoll(fallH)
 		EndIf
 		tmpKillmodel=tmpKillpivot
 		ParseKillAdd(tmpKillclass,tmpKillid,tmpKillmodel,tmpKillspawntimer)
 		;Death Animation "Particle"
-		If tmpH<>0 Then
-			tmpPh=tmpH
-			PAdd(0,0,0,P_FALL)
-			EntityType tmpH,0		
-			EntityPickMode tmpH,0,0
+		If fallH<>0 Then
+			PAdd(0,0,0,P_FALL,1.,1.,fallH)
+			EntityType fallH,0		
+			EntityPickMode fallH,0,0
 		EndIf
 		killed=1
 		ItemPhyreset()

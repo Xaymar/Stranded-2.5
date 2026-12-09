@@ -16,14 +16,12 @@ Function EClear:Void()
 	MapWorldFree()
 	
 	;### Temp
-	tmpH=0
 	tmpIselx=0
 	tmpIsely=0
 	tmpIseltyp=0
 	tmpKillclass=0
 	tmpKillid=0
 	tmpKillmodel=0
-	tmpPh=0
 	tmpDumpvars=0
 	tmpSkipevent=0
 	tmpLoading=0

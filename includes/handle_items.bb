@@ -889,7 +889,6 @@ Function DamageItem:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:Int3
 		Local tmpKillpivot:Int32=CreatePivot()
 		PositionEntity tmpKillpivot,EntityX(tKill\h),EntityY(tKill\h),EntityZ(tKill\h)
 		RotateEntity tmpKillpivot,EntityPitch(tKill\h),EntityYaw(tKill\h),EntityRoll(tKill\h)
-		tmpH=0
 		tmpKillclass=CLASS_ITEM
 		tmpKillid=tKill\id
 		tmpKillmodel=tmpKillpivot
