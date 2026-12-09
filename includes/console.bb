@@ -456,6 +456,10 @@ Function ConEnter:Void()
 			ConTime(Trim(Mid(line$,Len(command$)+1)))
 			inConin$=""
 			Return
+		Case "grass"
+			ConGrass(Trim(Mid(line$,Len(command$)+1)))
+			inConin$=""
+			Return
 	End Select
 	Select line$
 		Case "clear","cls"
@@ -675,4 +679,22 @@ Function ConTime:Void(args$)
 		EEnvironmentUpdateLight()
 	EndIf
 	ConAdd("Time: day "+mapDay+", "+Right("0"+mapHour,2)+":"+Right("0"+mapMinute,2),BMPF_OVER)
+End Function
+
+
+;### Grass style (to compare them):
+;grass                show the style
+;grass blades|sheets  draw the grass as blades of 5 vertices or as sheets with the picture of a tuft
+Function ConGrass:Void(args$)
+	Local word1$=Lower(ConWord(args$,0))
+	Local style:Int32=-1
+	If word1$="blades" Then style=GRASS_STYLE_BLADES
+	If word1$="sheets" Then style=GRASS_STYLE_SHEETS
+	If word1$<>"" And style<0 Then ConAdd("ERROR: grass blades|sheets",BMPF_RED):Return
+	If style>=0 Then
+		GrassDestroy(grass)
+		grass=GrassCreate(style)
+	EndIf
+	If grass=Null Then ConAdd("No grass yet") : Return
+	If grass\style=GRASS_STYLE_SHEETS Then ConAdd("Grass: sheets") Else ConAdd("Grass: blades")
 End Function
