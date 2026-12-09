@@ -164,9 +164,6 @@ Function Menu:Void()
 	Local y:Int32, pick:Int32, i:Int32, j:Int32, tSg.TSg, c:Int32, loadtemp:String, over:Int32
 	Local col:Int32, ping:Int32, tTbt.TTbt
 	
-	;Unpaused?
-	gUnpaused=1
-	
 	;Input
 	Getinput()
 	

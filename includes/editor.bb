@@ -11,9 +11,6 @@ Function Editor:Void()
 	Local visx2:Float32, visz2:Float32, visy2:Float32, lx1:Int32, ly1:Int32, lx2:Int32, ly2:Int32, pbvf:Int32
 	Local tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo, y:Int32, j:Int32, tGroupl.TGroupl, shift:Int32
 	
-	;Unpaused?
-	gUnpaused=1
-	
 	;Input
 	Getinput()
 	inEdoverinfo$=""

@@ -427,32 +427,17 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 		If mSection<>SECTION_EDITOR Then
 			If gt-inWaverate>gameRules\waveRate Then
 				inWaverate=gt
-				If gUnpaused Then
-					;Nearest wave within 300 units, which the wave sound comes from
-					Local waveDistance#=300.
-					Local waveEntity:Int32=0
-					;Waves?
-					If settings\effects>0 Then
-						;Smome
-						If settings\effects=1 Then
-							For tWave.TWave=Each TWave
-								If Rand(2)=1 Then
-									dist=EntityDistance(cam,tWave\h)
-									If dist<1000
-										If dist<300 Then
-											If dist<waveDistance# Then waveDistance#=dist:waveEntity=tWave\h
-											PAdd(tWave\x,0,tWave\z,P_WAVE,Rand(20,30),tWave\dir)
-										ElseIf EntityInView(tWave\h,cam) Then
-											PAdd(tWave\x,0,tWave\z,P_WAVE,Rand(20,30),tWave\dir)
-										EndIf
-									EndIf
-								EndIf
-							Next
-						;Many
-						Else
-							For tWave.TWave=Each TWave
+				;Nearest wave within 300 units, which the wave sound comes from
+				Local waveDistance#=300.
+				Local waveEntity:Int32=0
+				;Waves?
+				If settings\effects>0 Then
+					;Smome
+					If settings\effects=1 Then
+						For tWave.TWave=Each TWave
+							If Rand(2)=1 Then
 								dist=EntityDistance(cam,tWave\h)
-								If dist<1500
+								If dist<1000
 									If dist<300 Then
 										If dist<waveDistance# Then waveDistance#=dist:waveEntity=tWave\h
 										PAdd(tWave\x,0,tWave\z,P_WAVE,Rand(20,30),tWave\dir)
@@ -460,13 +445,26 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 										PAdd(tWave\x,0,tWave\z,P_WAVE,Rand(20,30),tWave\dir)
 									EndIf
 								EndIf
-							Next
-						EndIf
+							EndIf
+						Next
+					;Many
+					Else
+						For tWave.TWave=Each TWave
+							dist=EntityDistance(cam,tWave\h)
+							If dist<1500
+								If dist<300 Then
+									If dist<waveDistance# Then waveDistance#=dist:waveEntity=tWave\h
+									PAdd(tWave\x,0,tWave\z,P_WAVE,Rand(20,30),tWave\dir)
+								ElseIf EntityInView(tWave\h,cam) Then
+									PAdd(tWave\x,0,tWave\z,P_WAVE,Rand(20,30),tWave\dir)
+								EndIf
+							EndIf
+						Next
 					EndIf
-					;Wave SFX
-					If waveEntity<>0 Then
-						SimSoundAt(sfxWave(Rand(0,2)),waveEntity,Rnd(0.3,0.6))
-					EndIf
+				EndIf
+				;Wave SFX
+				If waveEntity<>0 Then
+					SimSoundAt(sfxWave(Rand(0,2)),waveEntity,Rnd(0.3,0.6))
 				EndIf
 			EndIf
 		EndIf
@@ -491,25 +489,23 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 		CameraFogColor cam,wr*skyLight\daylight,wg*skyLight\daylight,wb*skyLight\daylight
 		
 		;Bubbles + Stuff
-		If gUnpaused Then
-			;Bubbles
-			If Rand(10)=1 Then
-				PAdd(EntityX(cam)+Rnd(-5,5),EntityY(cam)-10,EntityZ(cam)+Rnd(-5,5),10,Rnd(1,3))
-			EndIf
-			;Hover
-			If settings\effects>0 Then
-				If settings\effects=1 Then
-					If Rand(4)=1 Then
-						y=EntityY(cam)+Rand(-100,100)
-						If y>-20 Then y=-Rand(20,70)
-						PAdd(EntityX(cam)+Rand(-200,200),y,EntityZ(cam)+Rnd(-200,200),P_HOVER,Rnd(0.3,5))
-					EndIf
-				Else
-					If Rand(2)=1 Then
-						y=EntityY(cam)+Rand(-100,100)
-						If y>-20 Then y=-Rand(20,70)
-						PAdd(EntityX(cam)+Rand(-200,200),y,EntityZ(cam)+Rnd(-200,200),P_HOVER,Rnd(0.3,5))
-					EndIf
+		;Bubbles
+		If Rand(10)=1 Then
+			PAdd(EntityX(cam)+Rnd(-5,5),EntityY(cam)-10,EntityZ(cam)+Rnd(-5,5),10,Rnd(1,3))
+		EndIf
+		;Hover
+		If settings\effects>0 Then
+			If settings\effects=1 Then
+				If Rand(4)=1 Then
+					y=EntityY(cam)+Rand(-100,100)
+					If y>-20 Then y=-Rand(20,70)
+					PAdd(EntityX(cam)+Rand(-200,200),y,EntityZ(cam)+Rnd(-200,200),P_HOVER,Rnd(0.3,5))
+				EndIf
+			Else
+				If Rand(2)=1 Then
+					y=EntityY(cam)+Rand(-100,100)
+					If y>-20 Then y=-Rand(20,70)
+					PAdd(EntityX(cam)+Rand(-200,200),y,EntityZ(cam)+Rnd(-200,200),P_HOVER,Rnd(0.3,5))
 				EndIf
 			EndIf
 		EndIf

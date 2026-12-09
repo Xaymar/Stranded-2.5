@@ -659,8 +659,6 @@ End Type
 Global localPlayer.TPlayer=New TPlayer
 localPlayer\vehicle=New TVehicleControl
 
-Global gUnpaused:Int32							;Game Unpaused?
-
 Global gSleep:Int32								;Sleep?
 
 
