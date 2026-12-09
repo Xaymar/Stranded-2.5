@@ -14,9 +14,9 @@
 ;each with its own period, heights and spread, and one wave in each of its directions around the compass. Layers can be
 ;switched on and changed one by one while the game runs (console "seawave"), then SeaWavesBuild makes the waves again.
 ;The wind decides how high each wave is: the waves that run with the wind are high, the ones across it low, the ones
-;against it gone. The directions themselves never turn: when the wind
-;turns, the heights fade from one direction over to the next. A wave that turned would shift the water far away from the
-;origin by a lot for a small turn (the phase is distance times turn), so the sea would run sideways.
+;against it gone. All waves turn together with the direction of the sea, which follows the wind slowly (at most
+;SEA_WAVE_TURN_PER_S): a turning wave shifts the water far from the middle of the world by the distance times the turn,
+;so a slow turn around the middle (the island) keeps the crests there in place and lets the far ones slide only a bit.
 ;
 ;Each wave has a whole number of milliseconds as its period, so its phase in time is (gt Mod period) / period: exact for
 ;any game time, where a phase of gt * speed would lose precision as the game goes on. Phases are counted in turns (1 is a
@@ -53,6 +53,7 @@ Const SEA_WAVE_SHELTER_REBUILD_MS:Int32 = 500		;While the terrain changes (edito
 Const SEA_WAVE_MIN_AMPLITUDE# = 0.02		;Waves lower than this are left out
 Const SEA_WAVE_FOLLOW_MS# = 20000.			;The waves grow and die down towards the height the wind gives them by a time constant of this
 										;many ms of game time (the sea doesn't snap over when the wind changes or turns)
+Const SEA_WAVE_TURN_PER_S# = 0.5			;Degrees per second of game time the sea turns after the wind at most
 Const SEA_WAVE_FOLLOW_GAP_MS:Int32 = 2000		;More game time than this since the last time (or going back) jumps right there
 Const SEA_WAVE_FOLLOW_DONE# = 0.005		;Closer than this (units) to the height the wind gives them, the waves are there
 Const SEA_WAVE_MIN_SHARE# = 0.05			;Directions with less than this share of the strongest one of their layer are left out
@@ -66,7 +67,9 @@ Type SeaWaves
 	Field layerCount:Int32						;Layers that are on, and the shortest length of the waves of each
 	Field layerLength#[7]
 	Field periodMs:Int32[63]						;Period in ms
-	Field dirX#[63], dirZ#[63]				;Direction the wave runs to (unit vector)
+	Field baseAngle#[63]					;Direction of the wave against the direction of the sea (degrees)
+	Field length#[63]						;Length of the wave (units)
+	Field dirX#[63], dirZ#[63]				;Direction the wave runs to (unit vector), turned with the sea
 	Field turnX#[63], turnZ#[63]			;Turns of phase per unit along X and Z (direction / length)
 	Field kRad#[63]							;Radians of phase per unit (2 pi / length), for the slope
 	Field phase#[63]						;Phase at the origin at time 0 (turns)
@@ -79,6 +82,7 @@ Type SeaWaves
 	Field followWind#						;Strength of the wind the sharpness follows, the same way
 	Field followMs:Int32, followed:Int32			;Game time the heights followed the wind last; False to jump there at once
 	Field settled:Int32							;The heights are where the wind wants them
+	Field angle#							;Direction of the sea: the waves turn with it, slowly after the wind (degrees, 0 = +X)
 	Field topStorm#							;Sum of the heights of the layers that are on in the strongest wind
 	Field sharp#[63]						;Push back and forth of each wave (units): Q * A
 	Field lean#[63]							;Push of the crest forward and the trough back (units): L * A
@@ -122,7 +126,7 @@ Type SeaWaveLayer
 	Field on:Int32								;False leaves the layer out
 	Field periodMs:Int32							;Period in ms; the length follows from it as on deep water
 	Field calm#, storm#						;Height (amplitude, half of crest to trough) in units without wind and in the strongest wind
-	Field directions:Int32						;Waves around the compass, evenly; the directions never turn with the wind
+	Field directions:Int32						;Waves around the compass, evenly; they turn with the sea (SeaWaves\angle)
 	Field turn#								;Angle of the first direction (degrees), so the layers don't line up
 	Field spreadCalm#, spreadStorm#			;How the height spreads over the directions around the wind (power of the cosine; low is wide)
 	Field keep:Int32								;Only this many directions closest to the wind (0 all; 1 jumps when the wind turns)
@@ -197,14 +201,11 @@ Function SeaWavesBuild:Void(s.SeaWaves)
 				length#=SEA_WAVE_GRAVITY#*(Float(period)/1000.)*(Float(period)/1000.)/(2.*Pi)
 				If shortest#<0. Or length#<shortest# Then shortest#=length#
 				s\periodMs[i]=period
-				s\dirX#[i]=Cos(angle#)
-				s\dirZ#[i]=Sin(angle#)
-				s\turnX#[i]=s\dirX#[i]/length#
-				s\turnZ#[i]=s\dirZ#[i]/length#
+				s\baseAngle#[i]=angle#
+				s\length#[i]=length#
 				s\kRad#[i]=(2.*Pi)/length#
 				s\phase#[i]=Float(((i*137)+(l\index*59)) Mod 360)/360.
 				s\layer[i]=l\index
-				s\shelterGrid[i]=Int(Floor((angle#/45.)+0.5)) Mod SEA_WAVE_SHELTER_GRIDS
 				i=i+1
 			Next
 			s\layerLength#[l\index]=shortest#
@@ -212,6 +213,7 @@ Function SeaWavesBuild:Void(s.SeaWaves)
 		EndIf
 	Next
 	s\waveCount=i
+	SeaWavesTurn(s)
 	s\topStorm#=0.
 	For l=Each SeaWaveLayer
 		If l\index>=0 Then s\topStorm#=s\topStorm#+l\storm#
@@ -229,13 +231,13 @@ End Function
 
 ;### Heights of the waves for the wind: strength 0 to 1, direction the wind blows to as a unit vector
 Function SeaWavesSetWind:Void(s.SeaWaves,wind#,windX#,windZ#,timeMs:Int32)
-	If wind#=s\wind# And windX#=s\windX# And windZ#=s\windZ# Then
+	s\windX#=windX#
+	s\windZ#=windZ#
+	If wind#=s\wind# Then
 		SeaWavesFollow(s,timeMs)
 		Return
 	EndIf
 	s\wind#=wind#
-	s\windX#=windX#
-	s\windZ#=windZ#
 	If wind#<0. Then wind#=0.
 	If wind#>1. Then wind#=1.
 
@@ -253,7 +255,8 @@ Function SeaWavesSetWind:Void(s.SeaWaves,wind#,windX#,windZ#,timeMs:Int32)
 			toWave=fromWave+l\directions-1
 			spread#=l\spreadCalm#+((l\spreadStorm#-l\spreadCalm#)*wind#)
 			For i=fromWave To toWave
-				c#=(s\dirX#[i]*windX#)+(s\dirZ#[i]*windZ#)
+				;Against the direction of the sea, which turns after the wind (SeaWavesFollow)
+				c#=Cos(s\baseAngle#[i])
 				If c#>0. Then s\weight#[i]=c#^spread# Else s\weight#[i]=0.
 			Next
 			;The keep directions closest to the wind (negative while picked), then the rest dropped
@@ -299,20 +302,50 @@ Function SeaWavesSetWind:Void(s.SeaWaves,wind#,windX#,windZ#,timeMs:Int32)
 End Function
 
 
+;### Directions of the waves for the direction of the sea (angle)
+Function SeaWavesTurn:Void(s.SeaWaves)
+	Local i:Int32, angle#
+	For i=0 To s\waveCount-1
+		angle#=s\baseAngle#[i]+s\angle#
+		angle#=angle#-(360.*Floor(angle#/360.))
+		s\dirX#[i]=Cos(angle#)
+		s\dirZ#[i]=Sin(angle#)
+		s\turnX#[i]=s\dirX#[i]/s\length#[i]
+		s\turnZ#[i]=s\dirZ#[i]/s\length#[i]
+		s\shelterGrid[i]=Int(Floor((angle#/45.)+0.5)) Mod SEA_WAVE_SHELTER_GRIDS
+	Next
+End Function
+
+
 ;### The heights of the waves go towards the ones the wind gives them (SEA_WAVE_FOLLOW_MS), by the game time since the
 ;last time; then the pushes and the waves that count are worked out for them
 Function SeaWavesFollow:Void(s.SeaWaves,timeMs:Int32)
-	If s\settled And s\followed Then
-		s\followMs=timeMs
-		Return
-	EndIf
 	If s\followed And timeMs=s\followMs Then Return
-	Local i:Int32, c#, part#=1.
+	Local i:Int32, c#, part#=1., turnMax#=-1.
 	;A jump of the game time (a map or save loaded) jumps the waves too
 	If s\followed And timeMs>s\followMs And (timeMs-s\followMs)<=SEA_WAVE_FOLLOW_GAP_MS Then
 		part#=1.-Exp(-Float(timeMs-s\followMs)/SEA_WAVE_FOLLOW_MS#)
+		turnMax#=SEA_WAVE_TURN_PER_S#*Float(timeMs-s\followMs)/1000.
 	EndIf
 	s\followMs=timeMs
+
+	;The sea turns after the wind, the shorter way round and at most SEA_WAVE_TURN_PER_S: all waves turn together around
+	;the middle of the world (the island), so the crests far from it slide sideways a bit while it turns
+	If s\windX#<>0. Or s\windZ#<>0. Then
+		Local turn#=ATan2(s\windZ#,s\windX#)-s\angle#
+		turn#=turn#-(360.*Floor((turn#+180.)/360.))
+		If turnMax#>=0. Then
+			If turn#>turnMax# Then turn#=turnMax#
+			If turn#<-turnMax# Then turn#=-turnMax#
+		EndIf
+		If turn#<>0. Then
+			s\angle#=s\angle#+turn#
+			s\angle#=s\angle#-(360.*Floor(s\angle#/360.))
+			SeaWavesTurn(s)
+			s\settled=False
+		EndIf
+	EndIf
+	If s\settled And s\followed Then Return
 	s\followed=True
 	Local wind#=s\wind#
 	If wind#<0. Then wind#=0.
