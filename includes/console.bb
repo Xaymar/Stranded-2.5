@@ -482,6 +482,10 @@ Function ConEnter:Void()
 			ConSeaDetail(Trim(Mid(line$,Len(command$)+1)))
 			inConin$=""
 			Return
+		Case "seacrest"
+			ConSeaCrest(Trim(Mid(line$,Len(command$)+1)))
+			inConin$=""
+			Return
 		Case "seawave"
 			ConSeaWave(Trim(Mid(line$,Len(command$)+1)))
 			inConin$=""
@@ -736,6 +740,44 @@ Function ConSeaWave:Void(args$)
 		ConAdd(l\name$+": on "+l\on+", period "+l\periodMs+", calm "+l\calm#+", storm "+l\storm#+", directions "+l\directions+", turn "+l\turn#+", spread "+l\spreadCalm#+"/"+l\spreadStorm#+", keep "+l\keep+", jitter "+l\jitter#+", patch "+l\patch#)
 	Next
 	ConAdd(seaWaves\activeCount+" active waves")
+End Function
+
+
+;### Tune where and how hard the crests of the sea break (SeaCrest in sea_waves.bb) while the game runs. Only this
+;game's own sea, until the next start.
+;seacrest                      show the values
+;seacrest <field> <value>      sharpcalm, sharpstorm (sharpness between patches, 1 = cusps), peakcalm, peakstorm (inside),
+;                              leancalm, leanstorm (lean inside), covercalm, coverstorm (0-1 share of the sea),
+;                              size (units), drift (units/s), life (ms)
+Function ConSeaCrest:Void(args$)
+	If seaWaves=Null Then ConAdd("ERROR: No sea",BMPF_RED):Return
+	Local c.SeaCrest=seaWaves\crest
+	Local what$=Lower(ConWord(args$,0)), value$=ConWord(args$,1)
+	If what$<>"" Then
+		If value$="" Then
+			ConAdd("ERROR: seacrest <field> <value>, e.g. seacrest coverstorm 0.6",BMPF_RED)
+			ConAdd("fields: sharpcalm sharpstorm peakcalm peakstorm leancalm leanstorm covercalm coverstorm size drift life")
+		Else
+			Select what$
+				Case "sharpcalm" c\sharpCalm#=Float(value$)
+				Case "sharpstorm" c\sharpStorm#=Float(value$)
+				Case "peakcalm" c\peakCalm#=Float(value$)
+				Case "peakstorm" c\peakStorm#=Float(value$)
+				Case "leancalm" c\leanCalm#=Float(value$)
+				Case "leanstorm" c\leanStorm#=Float(value$)
+				Case "covercalm" c\coverCalm#=Float(value$)
+				Case "coverstorm" c\coverStorm#=Float(value$)
+				Case "size" c\size#=Float(value$)
+				Case "drift" c\drift#=Float(value$)
+				Case "life" c\lifeMs=Int(value$)
+				Default
+					ConAdd("ERROR: unknown field "+what$,BMPF_RED)
+			End Select
+			SeaWavesCrestSet(seaWaves,seaWaves\followWind#)
+		EndIf
+	EndIf
+	ConAdd("Sea crests: sharp "+c\sharpCalm#+"/"+c\sharpStorm#+", peak "+c\peakCalm#+"/"+c\peakStorm#+", lean "+c\leanCalm#+"/"+c\leanStorm#+", cover "+c\coverCalm#+"/"+c\coverStorm#,BMPF_GREEN)
+	ConAdd("size "+c\size#+", drift "+c\drift#+", life "+c\lifeMs+" (now: sharp "+seaWaves\crestBase#+", peak "+seaWaves\crestPeak#+", cover "+(1.-seaWaves\crestThreshold#)+")",BMPF_GREEN)
 End Function
 
 
