@@ -259,6 +259,7 @@ End Function
 Function MenuCreditsBoxDraw:Int32(box.TMenuCreditsBox)
 	Local x:Int32=uiWidth-MENU_MARGIN-MENU_CREDITS_W
 	Local y:Int32=uiHeight-MENU_MARGIN-MENU_CREDITS_H
+	If x<MENU_COLUMN_X+MENU_PLANK_W+MENU_MARGIN Then Return 0		;No room right of the column (800 wide): left out
 	Local over:Int32=(inMx>=x And inMx<x+MENU_CREDITS_W And inMy>=y And inMy<y+MENU_CREDITS_H)
 	UIDrawImageScaled(box\back,x,y,MENU_CREDITS_W,MENU_CREDITS_H)
 	UIDrawImageScaled(box\logo,x+12,y+(MENU_CREDITS_H-MENU_CREDITS_LOGO_H)/2,MENU_CREDITS_LOGO_W,MENU_CREDITS_LOGO_H)
