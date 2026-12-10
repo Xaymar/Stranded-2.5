@@ -21,7 +21,7 @@ BB_PARAMETERS(P)
 	P(float4, field)		// Terrain: world x, z of height 0, 0; size in units; points per side
 	P(float4, ground)		// x: units of the heights 0..1, y: lowest root (sea level), z: share of the blades at most, w: distance where thinning starts
 	P(float4, shape)		// x: height scale, y: width scale, z: bend at full wind (part of the height), w: flutter
-	P(float4, patch)		// x: patch size, y: time (seconds) for the flutter
+	P(float4, patch)		// x: patch size, y: time (seconds) for the flutter, z: points per side of the height window
 	P(float4, lod)			// x: share of the sparse roots (rank below it), y: distance where the dense ones start to go, z: where they are gone
 BB_END_PARAMETERS
 
@@ -36,7 +36,10 @@ float grass_point(float2 i)
 {
 	float points = bb_param(field).w;
 	i = clamp(i, float2(0.0, 0.0), float2(points - 1.0, points - 1.0));
-	float3 c = bb_sample_lod(heightMap, (i + 0.5) / points, 0.0).xyz;
+	// The height map is a window around the camera that wraps: point i is at texel i mod its size
+	float size = bb_param(patch).z;
+	float2 texel = i - size * floor(i / size);
+	float3 c = bb_sample_lod(heightMap, (texel + 0.5) / size, 0.0).xyz;
 	c = floor(c * 255.0 + 0.5);
 	return (c.x * 65536.0 + c.y * 256.0 + c.z) / 16777215.0;
 }

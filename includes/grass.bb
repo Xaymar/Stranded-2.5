@@ -23,6 +23,8 @@ Const GRASS_PATCH_SIZE#=128.					;Side of a patch in units (2 terrain cells)
 Const GRASS_BOUND#=300.							;How far above and below its entity the ground of a patch may be
 Const GRASS_SLOTS_MAX:Int32=168					;Patches at most: 13 x 13 - 1
 Const GRASS_SEA_MARGIN#=2.						;Roots stay this far above the sea level (y 0)
+Const GRASS_HEIGHT_WINDOW:Int32=64				;Points per side of the height window around the camera (wraps)
+Const GRASS_HEIGHT_RECENTER:Int32=12			;Points the camera may move from its middle before it moves
 
 ;### What a grass setting (settings\grass 1..4) draws
 Type GrassQuality
@@ -50,7 +52,10 @@ Type TGrass
 	Field tuft:Int32							;Texture of the sheets
 	Field pivot:Int32							;Parent of every copy (under sceneRoot)
 
-	Field heightMap:Int32, heightPoints:Int32	;Heights of the terrain, points per side
+	Field heightMap:Int32						;Heights of the terrain in a window around the camera (GrassHeightsUpdate)
+	Field heightField.TTerrainField, heightPoints:Int32	;Field and its points per side the window was made for
+	Field heightX:Int32, heightZ:Int32			;First point of the window
+	Field heightReady:Int32						;0: write the whole window again
 	Field grassMap:Int32, grassMapSize:Int32	;grassRGB: color, and grass or not in the alpha
 	Field mapDirty:Int32						;grassRGB changed (GrassMapChanged)
 
@@ -188,37 +193,60 @@ End Function
 
 ;############################################ Textures
 
-;The heights of the terrain into the height map: all of it when its size changed, else what changed
-Function GrassHeightsUpdate:Void(g.TGrass,tf.TTerrainField)
+;The heights of the terrain around the camera into the height map, a window of GRASS_HEIGHT_WINDOW points that wraps
+;(point x, z sits at texel x Mod size, z Mod size), so only points near the camera are ever read: the field can make its
+;heights on demand. The window moves when the camera gets GRASS_HEIGHT_RECENTER points from its middle; points that
+;changed are written again where they lie in it.
+Function GrassHeightsUpdate:Void(g.TGrass,tf.TTerrainField,camX#,camZ#)
 	Local x0:Int32, z0:Int32, x1:Int32, z1:Int32
 	Local changed:Int32=TerrainFieldTakeChanges(tf,x0,z0,x1,z1)
-	If g\heightMap=0 Or g\heightPoints<>tf\points Then
-		If g\heightMap<>0 Then FreeTexture g\heightMap
-		g\heightPoints=tf\points
-		g\heightMap=CreateTexture(tf\points,tf\points,1+16+32+1024)
+	Local size:Int32=GRASS_HEIGHT_WINDOW
+	Local cx:Int32=TerrainFieldCellX(tf,camX#), cz:Int32=TerrainFieldCellZ(tf,camZ#)
+	Local half:Int32=size/2
+	If g\heightMap=0 Then
+		g\heightMap=CreateTexture(size,size,1+1024)
 		SetShaderTexture g\shader,1,g\heightMap
+		g\heightField=Null
+	EndIf
+	If g\heightField<>tf Or g\heightPoints<>tf\points Then
+		g\heightField=tf
+		g\heightPoints=tf\points
 		SetShaderVector g\shader,"field",tf\originX#,tf\originZ#,Float(tf\cells*WORLD_SIZE),Float(tf\points)
-		x0=0 : z0=0 : x1=tf\cells : z1=tf\cells
+		g\heightReady=0
+	EndIf
+	If g\heightReady=0 Or Abs(cx-(g\heightX+half))>GRASS_HEIGHT_RECENTER Or Abs(cz-(g\heightZ+half))>GRASS_HEIGHT_RECENTER Then
+		;A new window: all of it
+		g\heightX=cx-half : g\heightZ=cz-half : g\heightReady=1
+		x0=g\heightX : z0=g\heightZ : x1=g\heightX+size-1 : z1=g\heightZ+size-1
 		changed=1
-		g\placed=0
+	Else
+		;Only what changed inside the window
+		If x0<g\heightX Then x0=g\heightX
+		If z0<g\heightZ Then z0=g\heightZ
+		If x1>g\heightX+size-1 Then x1=g\heightX+size-1
+		If z1>g\heightZ+size-1 Then z1=g\heightZ+size-1
+		If x1<x0 Or z1<z0 Then changed=0
 	EndIf
 	If changed=0 Then Return
-	If x0<0 Then x0=0
-	If z0<0 Then z0=0
-	If x1>tf\cells Then x1=tf\cells
-	If z1>tf\cells Then z1=tf\cells
 	Local x:Int32, z:Int32, h#
 	UISetBuffer TextureBuffer(g\heightMap)
 	LockBuffer TextureBuffer(g\heightMap)
 	For z=z0 To z1
 		For x=x0 To x1
-			h#=PeekFloat(tf\heights,(z*tf\points+x)*4)
-			WritePixelFast x,z,$FF000000 Or Int(h#*16777215.)
+			h#=TerrainFieldGet(tf,x,z)
+			WritePixelFast GrassWrap(x,size),GrassWrap(z,size),$FF000000 Or Int(h#*16777215.)
 		Next
 	Next
 	UnlockBuffer TextureBuffer(g\heightMap)
 	UISetBuffer BackBuffer()
 	g\placed=0
+End Function
+
+;i Mod size, also for negative i
+Function GrassWrap:Int32(i:Int32,size:Int32)
+	Local r:Int32=i Mod size
+	If r<0 Then r=r+size
+	Return r
 End Function
 
 ;grassRGB into the grass map: color, and the alpha 255 where grass grows
@@ -257,7 +285,8 @@ Function GrassUpdate:Void(g.TGrass,level:Int32,camera:Int32,tf.TTerrainField,w.W
 		Return
 	EndIf
 	GrassMake(g)
-	GrassHeightsUpdate(g,tf)
+	Local camX#=EntityX(camera,True), camY#=EntityY(camera,True), camZ#=EntityZ(camera,True)
+	GrassHeightsUpdate(g,tf,camX#,camZ#)
 	GrassMapUpdate(g)
 	If g\side<>q\side Then GrassMakeCopies(g,q\side)
 	If g\quality<>q Then
@@ -269,7 +298,6 @@ Function GrassUpdate:Void(g.TGrass,level:Int32,camera:Int32,tf.TTerrainField,w.W
 		SetShaderVector g\shader,"lod",sparse#,nearEdge#*0.6,nearEdge#,0.
 	EndIf
 
-	Local camX#=EntityX(camera,True), camY#=EntityY(camera,True), camZ#=EntityZ(camera,True)
 	Local cx:Int32=Int(Floor(camX#/GRASS_PATCH_SIZE#)), cz:Int32=Int(Floor(camZ#/GRASS_PATCH_SIZE#))
 	If g\placed=0 Or cx<>g\cellX Or cz<>g\cellZ Then GrassPlace(g,tf,cx,cz)
 
@@ -284,7 +312,7 @@ Function GrassUpdate:Void(g.TGrass,level:Int32,camera:Int32,tf.TTerrainField,w.W
 	g\windPhase#=g\windPhase#-Floor(g\windPhase#)
 	SetShaderVector g\shader,"camera",camX#,camY#,camZ#,q\farDistance#
 	SetShaderVector g\shader,"wind",windX#,windZ#,wind#,g\windPhase#
-	SetShaderVector g\shader,"patch",GRASS_PATCH_SIZE#,Float(ms Mod 3600000)/1000.,0.,0.
+	SetShaderVector g\shader,"patch",GRASS_PATCH_SIZE#,Float(ms Mod 3600000)/1000.,Float(GRASS_HEIGHT_WINDOW),0.
 End Function
 
 ;Puts the copies on the patches around the patch cx, cz
