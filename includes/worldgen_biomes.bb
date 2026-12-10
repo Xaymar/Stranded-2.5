@@ -55,9 +55,9 @@ Const WORLDGEN_BIOME_COUNT:Int32=17
 Const WORLDGEN_BIOME_BEACH_HEIGHT#=2.5		;Beach up to this many metres above the sea
 Const WORLDGEN_BIOME_CLIFF_SLOPE#=0.9		;Cliff from this rise per metre (about 42 degrees)
 Const WORLDGEN_BIOME_ROCKY_SLOPE#=0.45		;Rocky from this rise per metre (about 24 degrees)
-Const WORLDGEN_BIOME_BANK_REACH#=3.0		;Riverbank this many cells from fresh water
-Const WORLDGEN_BIOME_LAVA_REACH#=1.5		;Half width of a lava flow, in cells (about 10 m)
-Const WORLDGEN_BIOME_MARGIN:Int32=5			;Points around a window that a biome depends on: water reach (bank reach + 1) and slope
+Const WORLDGEN_BIOME_BANK_REACH#=19.2/WORLDGEN_CELL_METRES#		;Riverbank this many cells from fresh water (19.2 m)
+Const WORLDGEN_BIOME_LAVA_REACH#=9.6/WORLDGEN_CELL_METRES#		;Half width of a lava flow, in cells (9.6 m)
+Const WORLDGEN_BIOME_MARGIN:Int32=Int(WORLDGEN_BIOME_BANK_REACH#+1.0)+2	;Points around a window that a biome depends on: water reach (bank reach + 1) and slope
 Const WORLDGEN_BIOME_ASH_HEAT#=0.6			;Heat from which the ground around a vent is ash
 
 Type TWorldBiomes
@@ -157,19 +157,20 @@ Function WorldBiomesLandAt:Int32(bi.TWorldBiomes,loc.TWorldLocate,h#,slope#,gx#,
 	heat#=0.0
 	If vo<>Null Then heat#=WorldTerrainLocated(loc,vo\siteHeat,vo\cornerHeat)
 	;Noise on the heat too, so that the ash field doesn't end along polygon sides
-	If heat#>0.3 Then heat#=heat#+(WorldFbm(gx#/24.0,gz#/24.0,bi\seedTemp+7,3)-0.5)*0.5
+	If heat#>0.3 Then heat#=heat#+(WorldFbm(gx#/(153.6/WORLDGEN_CELL_METRES#),gz#/(153.6/WORLDGEN_CELL_METRES#),bi\seedTemp+7,3)-0.5)*0.5
 	;The climate of the graph, half as much colder again as the cells rise above the graph (ridges of the detail)
 	temp#=WorldTerrainLocated(loc,cl\siteTemp,cl\cornerTemp)
 	temp#=temp#+WORLDGEN_CLIMATE_LAPSE#*0.5*(WorldTerrainLocated(loc,sh\siteHeight,sh\cornerHeight)-h#)
-	temp#=temp#+(WorldFbm(gx#/48.0,gz#/48.0,bi\seedTemp,3)-0.5)*4.0
+	temp#=temp#+(WorldFbm(gx#/(307.2/WORLDGEN_CELL_METRES#),gz#/(307.2/WORLDGEN_CELL_METRES#),bi\seedTemp,3)-0.5)*4.0
 	wet#=WorldTerrainLocated(loc,cl\siteWet,cl\cornerWet)
-	wet#=wet#+(WorldFbm(gx#/40.0,gz#/40.0,bi\seedWet,3)-0.5)*0.25
+	wet#=wet#+(WorldFbm(gx#/(256.0/WORLDGEN_CELL_METRES#),gz#/(256.0/WORLDGEN_CELL_METRES#),bi\seedWet,3)-0.5)*0.25
 	If bankNear>0 Then wet#=wet#+0.3*Float(bankNear)/WORLDGEN_BIOME_BANK_REACH#
 	;How close to the water the riverbank reaches wanders along the river: wide on flat ground, narrow where
 	;it is steep, and now and then gone so the land around runs down to the water
-	need=2
+	;need counts cells: 12.8 m, give or take 19.2 m of noise, more by 19.2 m per unit of slope
+	need=Int(12.8/WORLDGEN_CELL_METRES#)
 	If bankNear>0 Then
-		need=2+Int((WorldFbm(gx#/10.0,gz#/10.0,bi\seedWet+11,2)-0.5)*6.0+slope#*3.0)
+		need=Int(12.8/WORLDGEN_CELL_METRES#)+Int(((WorldFbm(gx#/(64.0/WORLDGEN_CELL_METRES#),gz#/(64.0/WORLDGEN_CELL_METRES#),bi\seedWet+11,2)-0.5)*6.0+slope#*3.0)*6.4/WORLDGEN_CELL_METRES#)
 		If need<1 Then need=1
 	EndIf
 	Return WorldBiomesPick(above#,slope#,temp#,wet#,heat#,bankNear,need)

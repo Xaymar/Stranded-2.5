@@ -147,7 +147,7 @@ Function WorldClimateTemperature:Void(cl.TWorldClimate,g.TWorldGraph,sh.TWorldSh
 		;The sea keeps the coast mild: up to 1.5 degrees cooler right at it
 		coast#=PeekFloat(sh\cornerCoast,c*4)
 		If coast#>=0.0 Then t#=t#-1.5*(1.0-WorldSmoothstep(0.0,Float(g\spacing),coast#))
-		t#=t#+(WorldFbm(x#/128.0,z#/128.0,cl\seed+3,2)-0.5)*3.0
+		t#=t#+(WorldFbm(x#/(819.2/WORLDGEN_CELL_METRES#),z#/(819.2/WORLDGEN_CELL_METRES#),cl\seed+3,2)-0.5)*3.0
 		;Heat to degrees: steep, so that only the land right at a vent or a flow is scorching and the edge of the hot
 		;area is just warm (heat 0.1: +3 degrees, 0.3: +46, 0.6 next to glowing lava: +250, 1 at a vent: +900)
 		If vo<>Null Then t#=t#+WORLDGEN_CLIMATE_HEAT_TEMP#*(PeekFloat(vo\cornerHeat,c*4)^2.5)
@@ -234,7 +234,7 @@ Function WorldClimateWetness:Void(cl.TWorldClimate,g.TWorldGraph,sh.TWorldShape,
 			s=WorldGraphSiteAt(g,WorldGenMaxF(WorldGenMinF(x#+cl\windX#*sp#*0.5,Float(g\cells)),0.0),WorldGenMaxF(WorldGenMinF(z#+cl\windZ#*sp#*0.5,Float(g\cells)),0.0))
 			face#=WorldGenMaxF(PeekFloat(sh\siteHeight,s*4)-h#,0.0)*0.0012*WORLDGEN_HEIGHT_METRES#
 			w#=0.2+0.45*sea#+0.4*water#+face#-shadow#
-			w#=w#+(WorldFbm(x#/96.0,z#/96.0,cl\seed+7,2)-0.5)*0.1
+			w#=w#+(WorldFbm(x#/(614.4/WORLDGEN_CELL_METRES#),z#/(614.4/WORLDGEN_CELL_METRES#),cl\seed+7,2)-0.5)*0.1
 		EndIf
 		If vo<>Null Then
 			heat#=WorldGenMinF(PeekFloat(vo\cornerHeat,c*4)*3.0,1.0)

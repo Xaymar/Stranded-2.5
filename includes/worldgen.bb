@@ -20,7 +20,7 @@
 ;No Globals and no Dim arrays inside these functions (BlitzLLVM #909): all state is in a TWorldGen that is passed in,
 ;and the layers are Banks.
 
-Const WORLDGEN_VERSION:Int32=7					;Bump when the same seed would give a different world
+Const WORLDGEN_VERSION:Int32=8					;Bump when the same seed would give a different world
 
 ;Stages, each with its own random generator
 Const WORLDGEN_STAGE_HEIGHT:Int32=1				;The island mask (named for the noise height it made up to version 1)

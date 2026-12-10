@@ -50,7 +50,7 @@ Const WORLDGEN_TERRAIN_RIDGES#=45.0/WORLDGEN_HEIGHT_METRES#	;Height of the ridge
 Const WORLDGEN_TERRAIN_BEACH#=3.84/WORLDGEN_HEIGHT_METRES#	;Above the sea by this, detail fades in (beaches stay flat below it)
 
 Const WORLDGEN_GULLY_OCTAVES:Int32=5				;Octaves of the erosion filter (worldgen_terrain.bb, 5b)
-Const WORLDGEN_GULLY_WAVE#=64.0				;Width of a gully and its ridge in the first octave, in cells (about 410 m); halves per octave
+Const WORLDGEN_GULLY_WAVE#=409.6/WORLDGEN_CELL_METRES#	;Width of a gully and its ridge in the first octave, in cells (409.6 m); halves per octave
 Const WORLDGEN_GULLY_HEIGHT#=20.0			;Height of the first octave's gullies in metres; halves per octave
 Const WORLDGEN_GULLY_WEIGHT#=0.5			;Gullies weighted down against the fade towards peaks and valleys...
 Const WORLDGEN_GULLY_STRENGTH#=2.0			;...and the whole effect up by the inverse: pointy peaks
@@ -62,11 +62,11 @@ Const WORLDGEN_GULLY_SHORE#=3.0				;No erosion below this many metres above the 
 Const WORLDGEN_GULLY_LAND#=150.0				;...full erosion from this many metres up
 Const WORLDGEN_CRATER_RADIUS#=0.3			;Crater radius, in graph spacings (about 120 m on 64-cell polygons)
 Const WORLDGEN_CRATER_DEPTH#=80.0/WORLDGEN_HEIGHT_METRES#	;Crater depth below the rim
-Const WORLDGEN_LAVA_CHANNEL_HALF#=1.2		;Half width of a glowing lava channel, in cells (about 15 m wide)
+Const WORLDGEN_LAVA_CHANNEL_HALF#=7.68/WORLDGEN_CELL_METRES#	;Half width of a glowing lava channel, in cells (about 15 m wide)
 Const WORLDGEN_LAVA_CHANNEL_SINK#=1.5		;Its lava stands this many metres below the ground line it follows
 Const WORLDGEN_LAVA_LEVEE#=3.5				;The levees on both sides stand this many metres above the lava
-Const WORLDGEN_LAVA_LEVEE_WIDTH#=2.5			;and fall away over this many cells
-Const WORLDGEN_LAVA_TONGUE_HALF#=5.0			;Half width of a cooled flow, in cells (about 65 m wide)
+Const WORLDGEN_LAVA_LEVEE_WIDTH#=16.0/WORLDGEN_CELL_METRES#	;and fall away over this many cells (16 m)
+Const WORLDGEN_LAVA_TONGUE_HALF#=32.0/WORLDGEN_CELL_METRES#	;Half width of a cooled flow, in cells (64 m wide)
 Const WORLDGEN_LAVA_TONGUE_THICK#=5.0		;A cooled flow stands this many metres above the ground it ran over
 Const WORLDGEN_LAVA_TONGUE_ROUGH#=1.5		;Most its blocky top goes up or down, in metres
 Const WORLDGEN_LAVA_POOL_DEPTH#=25.0		;Lava in an active crater stands this many metres above the crater floor
@@ -74,10 +74,11 @@ Const WORLDGEN_LAVA_POOL_FREEBOARD#=8.0	;The crater rim stands at least this man
 Const WORLDGEN_LAVA_RIM_REACH#=2.0		;How far out the rim may be built up, in crater radii
 Const WORLDGEN_LAVA_RIM_SLOPE#=1.0		;and how steeply it falls away outside, per metre (45 degrees)
 
-Const WORLDGEN_RIVER_MIN_HALF#=0.6			;Least half width of a carved channel, in cells
-Const WORLDGEN_RIVER_BANK#=1.5				;Width of the banks beside a channel, in cells
+Const WORLDGEN_PATH_POINT#=6.4/WORLDGEN_CELL_METRES#		;Cells between two points of the noisy line a river or lava flow follows (6.4 m; 128 points at most)
+Const WORLDGEN_RIVER_MIN_HALF#=3.84/WORLDGEN_CELL_METRES#	;Least half width of a carved channel, in cells (3.84 m)
+Const WORLDGEN_RIVER_BANK#=9.6/WORLDGEN_CELL_METRES#		;Width of the banks beside a channel, in cells (9.6 m)
 Const WORLDGEN_RIVER_VALLEY#=1.1			;Where a river cuts through higher ground, the valley sides rise at most this much per metre (on average)
-Const WORLDGEN_RIVER_VALLEY_MAX#=24.0		;Widest a valley side may reach out from the channel, in cells
+Const WORLDGEN_RIVER_VALLEY_MAX#=153.6/WORLDGEN_CELL_METRES#	;Widest a valley side may reach out from the channel, in cells (153.6 m)
 Const WORLDGEN_RIVER_WIDTH_VARY#=0.35		;Channel and bank width change along a river by up to this share either way
 Const WORLDGEN_RIVER_ROUGH#=2.5				;Roughness of valley sides, in metres either way
 Const WORLDGEN_LAKE_REACH#=1.2				;How far a lake fills from its corner, in graph spacings
@@ -189,7 +190,7 @@ Function WorldTerrainRun:Void(t.TWorldTerrain,w.TWorldGen,upTo:Int32,count:Int32
 	WorldTerrainDetail(t,w)
 	WorldTerrainGullies(t,w)
 	WorldTerrainCraters(t,w)
-	WorldGenThermalErosion(w,4,4.48/WORLDGEN_HEIGHT_METRES#,0.25)
+	WorldGenThermalErosion(w,4,0.7*WORLDGEN_CELL_METRES#/WORLDGEN_HEIGHT_METRES#,0.25)
 	If upTo<WORLDGEN_TERRAIN_UPTO_RIVERS Then Return
 	WorldTerrainRivers(t,w)
 	If count Then t\riverPoints=WorldTerrainCountWater(w)
@@ -557,9 +558,9 @@ End Function
 
 ;Height h of map point gx, gz with the detail on it
 Function WorldTerrainDetailAt#(t.TWorldTerrain,h#,gx#,gz#)
-	Local fHills#=1.0/40.0						;Wavelengths in cells, the same on every map size: 256 m hills
-	Local fRidges#=1.0/90.0
-	Local fSea#=1.0/90.0
+	Local fHills#=WORLDGEN_CELL_METRES#/256.0				;Wavelengths in metres, the same on every map size: 256 m hills
+	Local fRidges#=WORLDGEN_CELL_METRES#/576.0
+	Local fSea#=WORLDGEN_CELL_METRES#/576.0
 	Local above#=h#-WORLDGEN_SEA#
 	Local land#,high#,hills#,ridges#
 	If above#>0.0 Then
@@ -811,12 +812,12 @@ Function WorldTerrainPlanRivers:Void(t.TWorldTerrain)
 				lb#=PeekFloat(dr\cornerLevel,dn*4)
 				If PeekByte(dr\cornerKind,dn)=WORLDGEN_DRAIN_MOUTH Or PeekByte(dr\cornerKind,dn)=WORLDGEN_DRAIN_SEA Then lb#=WORLDGEN_SEA#
 				If lb#>la# Then lb#=la#
-				;The noisy line, about one point per cell, turned to run downstream
+				;The noisy line, a point about every 6.4 m (WORLDGEN_PATH_POINT), turned to run downstream
 				ax#=PeekFloat(g\cornerX,c*4):az#=PeekFloat(g\cornerZ,c*4)
 				bx#=PeekFloat(g\cornerX,dn*4):bz#=PeekFloat(g\cornerZ,dn*4)
 				len#=Sqr((bx#-ax#)*(bx#-ax#)+(bz#-az#)*(bz#-az#))
 				depth=1
-				While depth<7 And Float(1 Shl depth)<len#
+				While depth<7 And Float(1 Shl depth)<len#/WORLDGEN_PATH_POINT#
 					depth=depth+1
 				Wend
 				n=WorldGraphEdgePath(g,e,depth,0.7)
@@ -835,7 +836,7 @@ Function WorldTerrainPlanRivers:Void(t.TWorldTerrain)
 					z0#=WorldGenMinF(z0#,PeekFloat(path,k*12+4)):z1#=WorldGenMaxF(z1#,PeekFloat(path,k*12+4))
 				Next
 				;The ground the edge cuts through, out as far as the valley sides look (WorldTerrainPlanSegment)
-				reach#=(half#+WORLDGEN_RIVER_BANK#)*(1.0+WORLDGEN_RIVER_WIDTH_VARY#)+WORLDGEN_RIVER_VALLEY_MAX#+2.0
+				reach#=(half#+WORLDGEN_RIVER_BANK#)*(1.0+WORLDGEN_RIVER_WIDTH_VARY#)+WORLDGEN_RIVER_VALLEY_MAX#+12.8/WORLDGEN_CELL_METRES#
 				w=WorldTerrainWindowAround(t,Int(Floor(x0#-reach#)),Int(Floor(z0#-reach#)),Int(Ceil(x1#+reach#)),Int(Ceil(z1#+reach#)),WORLDGEN_TERRAIN_MARGIN,WORLDGEN_TERRAIN_UPTO_EROSION)
 				;Water level along it: from the corner levels, never above the ground of the line, never rising
 				lv#=la#
@@ -874,7 +875,7 @@ Function WorldTerrainPlanSegment:Void(t.TWorldTerrain,w.TWorldGen,ax#,az#,la#,bx
 	Local nx#=0.0, nz#=1.0, o#, cut#=0.0
 	Local wx#=-Float(w\ox), wz#=-Float(w\oz)
 	If nl#>0.0 Then nx#=-(bz#-az#)/nl#:nz#=(bx#-ax#)/nl#
-	o#=inner#+2.0
+	o#=inner#+12.8/WORLDGEN_CELL_METRES#
 	While o#<inner#+WORLDGEN_RIVER_VALLEY_MAX#
 		cut#=WorldGenMaxF(cut#,(WorldGenSample(w\height,w\points,mx#+nx#*o#+wx#,mz#+nz#*o#+wz#)-ml#)/o#)
 		cut#=WorldGenMaxF(cut#,(WorldGenSample(w\height,w\points,mx#-nx#*o#+wx#,mz#-nz#*o#+wz#)-ml#)/o#)
@@ -884,13 +885,13 @@ Function WorldTerrainPlanSegment:Void(t.TWorldTerrain,w.TWorldGen,ax#,az#,la#,bx
 	;on) meets ground rising like that at d=(inner*s+rough)/(s-cut); past that point nothing gets carved.
 	Local low#=side#*0.6
 	Local reach#=inner#+WORLDGEN_RIVER_VALLEY_MAX#
-	If cut#<low# Then reach#=WorldGenMinF(reach#,(inner#*low#+WORLDGEN_RIVER_ROUGH#/WORLDGEN_HEIGHT_METRES#)/(low#-cut#)+2.0)
+	If cut#<low# Then reach#=WorldGenMinF(reach#,(inner#*low#+WORLDGEN_RIVER_ROUGH#/WORLDGEN_HEIGHT_METRES#)/(low#-cut#)+12.8/WORLDGEN_CELL_METRES#)
 	;Width and steepness wander slowly along the river: taken once at the middle of the segment, which is about a cell
 	;long, so neighbouring segments hardly differ
-	Local wv#=(WorldFbm(mx#/24.0,mz#/24.0,t\seedRiver,2)-0.5)*2.0
+	Local wv#=(WorldFbm(mx#/(153.6/WORLDGEN_CELL_METRES#),mz#/(153.6/WORLDGEN_CELL_METRES#),t\seedRiver,2)-0.5)*2.0
 	Local hw#=half#*(1.0+wv#*WORLDGEN_RIVER_WIDTH_VARY#)
 	Local bw#=WORLDGEN_RIVER_BANK#*(1.0-wv#*WORLDGEN_RIVER_WIDTH_VARY#)
-	Local sw#=side#*(0.6+0.8*WorldFbm(mx#/16.0,mz#/16.0,t\seedRiver+1,3))
+	Local sw#=side#*(0.6+0.8*WorldFbm(mx#/(102.4/WORLDGEN_CELL_METRES#),mz#/(102.4/WORLDGEN_CELL_METRES#),t\seedRiver+1,3))
 	Local s:Int32=t\riverCount*WORLDGEN_RIVER_SEGMENT_FLOATS*4
 	If s+WORLDGEN_RIVER_SEGMENT_FLOATS*4>BankSize(t\rivers) Then ResizeBank(t\rivers,BankSize(t\rivers)*2)
 	PokeFloat(t\rivers,s,ax#):PokeFloat(t\rivers,s+4,az#):PokeFloat(t\rivers,s+8,la#)
@@ -974,7 +975,7 @@ Function WorldTerrainRivers:Void(t.TWorldTerrain,w.TWorldGen)
 								WorldGenSet(level,points,x,z,bank#)
 							EndIf
 							wall#=bank#+(d#-hw#)*sw#
-							wall#=wall#+(WorldFbm(fx#/3.0,fz#/3.0,t\seedRiver+2,2)-0.5)*2.0*rough#*WorldSmoothstep(hw#,hw#+bw#*2.0,d#)
+							wall#=wall#+(WorldFbm(fx#/(19.2/WORLDGEN_CELL_METRES#),fz#/(19.2/WORLDGEN_CELL_METRES#),t\seedRiver+2,2)-0.5)*2.0*rough#*WorldSmoothstep(hw#,hw#+bw#*2.0,d#)
 							If wall#<WorldGenGet(cut,points,x,z) Then WorldGenSet(cut,points,x,z,wall#)
 						EndIf
 					EndIf
@@ -1026,7 +1027,7 @@ Function WorldTerrainPlanFlows:Void(t.TWorldTerrain)
 			bx#=PeekFloat(g\cornerX,b*4):bz#=PeekFloat(g\cornerZ,b*4)
 			len#=Sqr((bx#-ax#)*(bx#-ax#)+(bz#-az#)*(bz#-az#))
 			depth=1
-			While depth<7 And Float(1 Shl depth)<len#
+			While depth<7 And Float(1 Shl depth)<len#/WORLDGEN_PATH_POINT#
 				depth=depth+1
 			Wend
 			n=WorldGraphEdgePath(g,e,depth,0.7)
@@ -1106,7 +1107,7 @@ Function WorldTerrainFlows:Void(t.TWorldTerrain,w.TWorldGen)
 			reach#=half#+WORLDGEN_LAVA_LEVEE_WIDTH#
 		Else
 			half#=WORLDGEN_LAVA_TONGUE_HALF#
-			reach#=half#+1.5
+			reach#=half#+9.6/WORLDGEN_CELL_METRES#
 		EndIf
 		If WorldTerrainTouches(w,WorldGenMinF(ax#,bx#)-reach#,WorldGenMinF(az#,bz#)-reach#,WorldGenMaxF(ax#,bx#)+reach#,WorldGenMaxF(az#,bz#)+reach#) Then
 			x0=WorldTerrainLo(WorldGenMinF(ax#,bx#)-reach#,w\ox,points)
@@ -1144,8 +1145,8 @@ Function WorldTerrainFlows:Void(t.TWorldTerrain,w.TWorldGen)
 							EndIf
 						Else
 							;Tongue: flat-topped with blocky noise, steep edges
-							shape#=1.0-WorldSmoothstep(half#-1.0,reach#,d#)
-							rough#=(WorldFbm(fx#/5.0,fz#/5.0,t\seedLava,2)-0.5)*2.0*WORLDGEN_LAVA_TONGUE_ROUGH#
+							shape#=1.0-WorldSmoothstep(half#-6.4/WORLDGEN_CELL_METRES#,reach#,d#)
+							rough#=(WorldFbm(fx#/(32.0/WORLDGEN_CELL_METRES#),fz#/(32.0/WORLDGEN_CELL_METRES#),t\seedLava,2)-0.5)*2.0*WORLDGEN_LAVA_TONGUE_ROUGH#
 							If shape#>0.0 Then
 								If line#+(WORLDGEN_LAVA_TONGUE_THICK#+rough#)*shape#*m#>WorldGenGet(raise,points,x,z) Then WorldGenSet(raise,points,x,z,line#+(WORLDGEN_LAVA_TONGUE_THICK#+rough#)*shape#*m#)
 							EndIf

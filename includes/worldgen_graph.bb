@@ -30,7 +30,8 @@
 
 Const WORLDGEN_STAGE_GRAPH:Int32=2				;Stage seed of the graph (worldgen.bb has the other stages)
 
-Const WORLDGEN_GRAPH_SPACING:Int32=64				;Grid square of a site, in cells (64 cells = 410 m): 256 sites on 1024 cells
+Const WORLDGEN_GRAPH_SPACING_MIN#=102.4		;Smallest grid square of a site, in metres (WorldBuildSpacing)
+Const WORLDGEN_GRAPH_SPACING_MAX#=409.6		;Largest: a big island has about 400 m polygons
 Const WORLDGEN_GRAPH_JITTER#=0.4			;Most a site moves from the middle of its square, in squares
 Const WORLDGEN_GRAPH_MAX_SIDES:Int32=16			;Most corners (and neighbours) a polygon can have
 Const WORLDGEN_GRAPH_CLIP_MAX:Int32=64			;Most vertices while a polygon is cut

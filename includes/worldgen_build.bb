@@ -23,11 +23,13 @@ Type TWorldBuild
 	Field genMicros:ULong					;All stages together
 End Type
 
-;Polygon size for a map: 16 polygons across, 16 to 64 cells each (64 cells, 410 m, on the full 1024-cell map)
+;Polygon size for a map, in cells: 16 polygons across, but 102.4 to 409.6 m each (WORLDGEN_GRAPH_SPACING_MIN/MAX)
 Function WorldBuildSpacing:Int32(cells:Int32)
 	Local spacing:Int32=cells/16
-	If spacing<16 Then spacing=16
-	If spacing>WORLDGEN_GRAPH_SPACING Then spacing=WORLDGEN_GRAPH_SPACING
+	Local least:Int32=Int(Floor(WORLDGEN_GRAPH_SPACING_MIN#/WORLDGEN_CELL_METRES#+0.5))
+	Local most:Int32=Int(Floor(WORLDGEN_GRAPH_SPACING_MAX#/WORLDGEN_CELL_METRES#+0.5))
+	If spacing<least Then spacing=least
+	If spacing>most Then spacing=most
 	Return spacing
 End Function
 
