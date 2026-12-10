@@ -51,6 +51,61 @@ Function WorldBuildCreate.TWorldBuild(seed:Int32,cells:Int32,preset:Int32=WORLDG
 	Return b
 End Function
 
+;Generates the n*n points of the map from x0,z0 on (inside the map) on their own: height, water, lava and biome
+;layers of a window (WorldGenWindow; free it with WorldGenFree). The same as those points of the whole map, bit for
+;bit, wherever the window lies: it is worked out on a window with the margins of the terrain and biome stages around
+;it, from the coarse field and the plans of the island-wide stages.
+Function WorldBuildTile.TWorldGen(b.TWorldBuild,x0:Int32,z0:Int32,n:Int32)
+	Local margin:Int32=WORLDGEN_TERRAIN_MARGIN+WORLDGEN_BIOME_MARGIN
+	Local points:Int32=b\wg\points
+	Local m:Int32=n+margin*2
+	If m>points Then m=points
+	Local ox:Int32=WorldTerrainClampI(x0-margin,points-m)
+	Local oz:Int32=WorldTerrainClampI(z0-margin,points-m)
+	Local w.TWorldGen=WorldGenWindow(b\wg,ox,oz,m)
+	WorldTerrainRun(b\tr,w,WORLDGEN_TERRAIN_UPTO_ALL)
+	WorldBiomesFill(b\bi,w)
+	Local tile.TWorldGen=WorldGenWindow(b\wg,x0,z0,n)
+	Local z:Int32,src:Int32,dst:Int32
+	For z=0 To n-1
+		src=((z+z0-oz)*m+(x0-ox))
+		dst=z*n
+		CopyBank(w\height,src*4,tile\height,dst*4,n*4)
+		CopyBank(w\water,src*4,tile\water,dst*4,n*4)
+		CopyBank(w\lava,src*4,tile\lava,dst*4,n*4)
+		CopyBank(w\biome,src,tile\biome,dst,n)
+	Next
+	WorldGenFree(w)
+	Return tile
+End Function
+
+;Builds the whole map tile by tile and counts the points that differ from the whole-map layers (0: regions come out
+;the same as the whole map, seams included)
+Function WorldBuildTileCheck:Int32(b.TWorldBuild,n:Int32)
+	Local points:Int32=b\wg\points
+	Local bad:Int32=0
+	Local tx:Int32,tz:Int32,x:Int32,z:Int32,x0:Int32,z0:Int32,size:Int32,o:Int32,p:Int32
+	Local tile.TWorldGen
+	For tz=0 To points-1 Step n
+		For tx=0 To points-1 Step n
+			size=n
+			x0=tx:z0=tz
+			If x0+size>points Then x0=points-size
+			If z0+size>points Then z0=points-size
+			tile=WorldBuildTile(b,x0,z0,size)
+			For z=0 To size-1
+				For x=0 To size-1
+					o=z*size+x
+					p=(z+z0)*points+(x+x0)
+					If PeekInt(tile\height,o*4)<>PeekInt(b\wg\height,p*4) Or PeekInt(tile\water,o*4)<>PeekInt(b\wg\water,p*4) Or PeekInt(tile\lava,o*4)<>PeekInt(b\wg\lava,p*4) Or PeekByte(tile\biome,o)<>PeekByte(b\wg\biome,p) Then bad=bad+1
+				Next
+			Next
+			WorldGenFree(tile)
+		Next
+	Next
+	Return bad
+End Function
+
 Function WorldBuildFree:Void(b.TWorldBuild)
 	If b=Null Then Return
 	WorldBiomesFree(b\bi)
