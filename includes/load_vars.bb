@@ -703,6 +703,7 @@ Type TMap
 	Field climate:Int32						;Climate (weather.bb picks the weather of it)
 	Field seed:Int32						;Seed the map was generated from (worldgen.bb), 0 if it was not
 	Field world.TWorldBuild					;The generated world of the map (map_world.bb), Null if it was not generated
+	Field fill.TWorldFill					;Regions of the generated world filled with things so far (world_fill.bb)
 	Field music$							;Ambient music file
 	Field briefing$							;Briefing (map script)
 	Field briefingKey$						;Briefing keys (script preparsing)

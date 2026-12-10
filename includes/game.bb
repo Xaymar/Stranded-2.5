@@ -242,6 +242,9 @@ Function GameSimTick:Void()
 		EndIf
 	Next
 	
+	;Regions players come near get their things (world_fill.bb): by the world's owner, the server once the game follows it
+	If unitsFollowServer=0 And currentMap\fill<>Null Then WorldFillPlayers(currentMap\fill,terrain)
+	
 	;Update Objects / Units / Infos / Timer / Parse Scripts
 	Cull()
 	

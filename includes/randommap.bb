@@ -340,17 +340,19 @@ Function Randommapcreate:Void()
 	ParseGlobalevent("preload")
 	ParseSelEvent("preload")
 	
-	;Fill
-	BmpfLoadscreen("Filling Island")
-	tmpLoading=1
-	count=(terrainInfo\size*terrainInfo\size)/4
-	Randommap(count,1,1,1)
-	tmpLoading=0
-	
 	;Player
 	localPlayer\unitID=1
 	GamePlayerspawn(1)
 	GameSetplayer(1)
+	
+	;Fill: the regions around the player now, the others when players come near them (world_fill.bb)
+	BmpfLoadscreen("Filling Island")
+	tmpLoading=1
+	currentMap\fill=WorldFillCreate(currentMap\seed,inOpt(5),terrain\chunksPerSide)
+	If localPlayer\unit<>Null Then
+		WorldFillAround(currentMap\fill,terrain,EntityX(localPlayer\unit\h),EntityZ(localPlayer\unit\h),WORLD_FILL_RANGE#,currentMap\fill\side*currentMap\fill\side)
+	EndIf
+	tmpLoading=0
 	
 	;Scripts start/load
 	ParseGlobalevent("start")
