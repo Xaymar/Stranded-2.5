@@ -704,7 +704,7 @@ End Function
 ;### Tune a layer of the sea waves (sea_waves.bb) while the game runs. Only this game's own sea changes (not the server's
 ;or other players'), until the next start.
 ;seawave                              list the layers
-;seawave <layer> <field> <value>      on (0/1), period (ms), calm, storm (height), directions, turn (degrees),
+;seawave <layer> <field> <value>      on (0/1), period (ms), calm, storm (height in metres), directions, turn (degrees),
 ;                                     spreadcalm, spreadstorm (0 all with the wind, 1 all directions), keep (directions closest to the wind),
 ;                                     jitter (0-1 random height per direction), patch (0-1 rise and fall in patches)
 Function ConSeaWave:Void(args$)
@@ -748,7 +748,7 @@ End Function
 ;seacrest                      show the values
 ;seacrest <field> <value>      sharpcalm, sharpstorm (sharpness between patches, 1 = cusps), peakcalm, peakstorm (inside),
 ;                              leancalm, leanstorm (lean inside), covercalm, coverstorm (0-1 share of the sea),
-;                              size (units), drift (units/s), life (ms)
+;                              size (m), drift (m/s), life (ms)
 Function ConSeaCrest:Void(args$)
 	If seaWaves=Null Then ConAdd("ERROR: No sea",BMPF_RED):Return
 	Local c.SeaCrest=seaWaves\crest

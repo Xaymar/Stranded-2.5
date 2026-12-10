@@ -26,23 +26,23 @@
 Include "<entity.bb>"
 
 Const SEA_SURFACE_SEGMENTS:Int32 = 320			;Vertices on every ring of the mesh
-Const SEA_SURFACE_FINEST# = 1.0				;Rings lie at least this far apart (units), close to the camera
-Const SEA_SURFACE_SNAP# = 1.0				;The mesh follows the camera in steps of this many units
+Const SEA_SURFACE_FINEST# = 0.05*WORLD_UNITS_PER_METRE#	;Rings lie at least this far apart, close to the camera
+Const SEA_SURFACE_SNAP# = 0.05*WORLD_UNITS_PER_METRE#	;The mesh follows the camera in steps of this
 Const SEA_SURFACE_SURFACE_VERTICES:Int32 = 60000	;A surface of the mesh takes at most about this many vertices (16 bit indices)
 Const SEA_SURFACE_LOD_FULL# = 0.25			;A layer has its full height up to vertices this far apart, in parts of its length...
 Const SEA_SURFACE_LOD_NONE# = 0.5			;...and is gone from this far apart
 Const SEA_SURFACE_TILT_FULL# = 0.25		;The same for how much a layer tilts the normals: with the shape, so the shading always
 Const SEA_SURFACE_TILT_NONE# = 0.5			;matches the waves that are there
-Const SEA_SURFACE_RADIUS# = 3000.			;The sea ends in a circle this far from the camera (the far plane of the main camera)
+Const SEA_SURFACE_RADIUS# = 150.*WORLD_UNITS_PER_METRE#	;The sea ends in a circle this far from the camera (the far plane of the main camera)
 Const SEA_SURFACE_FLAT_FROM# = 0.6			;The waves lie down from this part of the radius to its end, so the rim of the sea is flat
 Const SEA_SURFACE_SHARP_FULL# = 0.02		;The push to the crests (sharpness, lean) is full up to cells this wide in parts of the length
 Const SEA_SURFACE_SHARP_NONE# = 0.06		;of a wave, and gone from this wide (round sines far away, where wide cells can't draw sharp crests)
 Const SEA_SURFACE_SHADER$ = "sys\shaders\sea.bbs"	;The custom shader that moves and colors the sea
 Const SEA_SURFACE_SHADER_LAYERS:Int32 = 5		;Wave layers the shader has room for (the first ones that are on), each up to 8 directions
-Const SEA_SURFACE_BOUNDS_HEIGHT# = 80.		;The mesh has two extra vertices this far above and below the sea level, so its box
+Const SEA_SURFACE_BOUNDS_HEIGHT# = 4.*WORLD_UNITS_PER_METRE#	;The mesh has two extra vertices this far above and below the sea level, so its box
 										;holds the waves the GPU makes (culling)
-Const SEA_SURFACE_DEPTH_RANGE# = 223.		;The shore map holds depths of the water from 0 to this (units)...
-Const SEA_SURFACE_LAND_RANGE# = 32.		;...and land up to this high above the sea (as negative depths), so the coast lies where it is between points
+Const SEA_SURFACE_DEPTH_RANGE# = 11.15*WORLD_UNITS_PER_METRE#	;The shore map holds depths of the water from 0 to this...
+Const SEA_SURFACE_LAND_RANGE# = 1.6*WORLD_UNITS_PER_METRE#	;...and land up to this high above the sea (as negative depths), so the coast lies where it is between points
 Const SEA_SURFACE_FACING_POWER# = 1.5		;The water is light where it faces the camera and deep where the camera looks along it
 										;(Fresnel, light coming out of the water toward the eye): power of the facing
 Const SEA_SURFACE_HEIGHT_SHARE# = 0.3		;Share of the height (deep troughs, light crests) in the color
@@ -50,11 +50,11 @@ Const SEA_SURFACE_PEAK_SHARE# = 0.3		;Sub-surface: how much lighter the crests a
 Const SEA_SURFACE_SUN_POWER# = 4.			;...and how narrowly more light comes through them looking toward the sun (power)
 Const SEA_SURFACE_DETAIL_CALM# = 0.35		;Steepest slope of the small waves (sea_detail.bb) without wind (default of SeaSurface\detailCalm)...
 Const SEA_SURFACE_DETAIL_STORM# = 0.8		;...and in the strongest wind
-Const SEA_SURFACE_DETAIL_NEAR# = 300.		;The small waves fade out from this far from the camera...
-Const SEA_SURFACE_DETAIL_FAR# = 1500.		;...to this far (the tile would repeat visibly)
+Const SEA_SURFACE_DETAIL_NEAR# = 15.*WORLD_UNITS_PER_METRE#	;The small waves fade out from this far from the camera...
+Const SEA_SURFACE_DETAIL_FAR# = 75.*WORLD_UNITS_PER_METRE#	;...to this far (the tile would repeat visibly)
 Const SEA_SURFACE_COLOR_RANGE# = 0.5		;Heights from -range to +range go from deep to light, range in parts of the highest
 										;waves the strongest wind can make (so low waves in calm weather stay almost one color)...
-Const SEA_SURFACE_COLOR_RANGE_MIN# = 1.	;...but at least this many units
+Const SEA_SURFACE_COLOR_RANGE_MIN# = 0.05*WORLD_UNITS_PER_METRE#	;...but at least this
 Const SEA_SURFACE_DEEP_R:Int32 = 14				;Color of the deepest troughs...
 Const SEA_SURFACE_DEEP_G:Int32 = 62
 Const SEA_SURFACE_DEEP_B:Int32 = 82
@@ -351,7 +351,7 @@ Function SeaSurfaceShaderWaves:Void(s.SeaSurface,waves.SeaWaves,meshX#,meshZ#)
 	;The layers: the shader makes their waves again (sea.bbs sea_layer) from the period, directions, first wave, index and
 	;turn, the sharpness per height (the same for all) and the height of the highest wave with the steps of all of them
 	SetShaderVector s\shader,"crest",waves\crestBase#,waves\crestPeak#,waves\crestLean#,waves\crestThreshold#
-	SetShaderVector s\shader,"time",waves\loopPart#,Float(waves\crestCells),Float(waves\crestStages),waves\crest\size#
+	SetShaderVector s\shader,"time",waves\loopPart#,Float(waves\crestCells),Float(waves\crestStages),waves\crest\size#*WORLD_UNITS_PER_METRE#
 	Local slot:Int32, ids:Int32
 	For slot=0 To SEA_SURFACE_SHADER_LAYERS-1
 		If slot<waves\layerCount Then

@@ -20,14 +20,14 @@
 
 Const SEA_DETAIL_SIZE:Int32 = 64					;Points per side of a tile (a power of 2); Type fields below hold [4095] = 64*64-1
 Const SEA_DETAIL_BITS:Int32 = 6					;log2 of SEA_DETAIL_SIZE
-Const SEA_DETAIL_LENGTH# = 128.				;Width of a tile in units
+Const SEA_DETAIL_LENGTH# = 6.4*WORLD_UNITS_PER_METRE#	;Width of a tile
 Const SEA_DETAIL_FRAMES:Int32 = 16				;Frames of a tile in SEA_DETAIL_PERIOD_MS
 Const SEA_DETAIL_PERIOD_MS:Int32 = 8000			;A tile repeats in time after this
 Const SEA_DETAIL_WINDS:Int32 = 4				;Tiles from calm to storm; the Type field texture holds [3] = SEA_DETAIL_WINDS-1
-Const SEA_DETAIL_WIND_CALM# = 20.				;Wind speed (units per second, 10 units = 1 m) of the spectrum without wind...
-Const SEA_DETAIL_WIND_STORM# = 150.			;...and in the strongest wind
-Const SEA_DETAIL_SMALLEST# = 1.				;Waves shorter than about this (units) are damped away (Tessendorf eq. 24)
-Const SEA_DETAIL_LONGEST# = 32.				;Waves longer than about this (units) are left to the Gerstner waves (high pass)
+Const SEA_DETAIL_WIND_CALM# = 1.4*WORLD_UNITS_PER_METRE#	;Wind speed of the spectrum without wind...
+Const SEA_DETAIL_WIND_STORM# = 10.6*WORLD_UNITS_PER_METRE#	;...and in the strongest wind
+Const SEA_DETAIL_SMALLEST# = 0.05*WORLD_UNITS_PER_METRE#	;Waves shorter than about this are damped away (Tessendorf eq. 24)
+Const SEA_DETAIL_LONGEST# = 1.6*WORLD_UNITS_PER_METRE#	;Waves longer than about this are left to the Gerstner waves (high pass)
 Const SEA_DETAIL_SIGMAS# = 3.				;The texture holds this many standard deviations of the slopes (the rare steeper ones clip)
 Const SEA_DETAIL_AGAINST# = 0.07			;What is left of the waves running against the wind
 Const SEA_DETAIL_ANISOTROPY# = 16.			;Anisotropic filtering of the tiles

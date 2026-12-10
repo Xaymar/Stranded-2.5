@@ -42,32 +42,31 @@ Const SEA_WAVE_LAYER_DIRECTIONS_MAX:Int32 = 8	;Directions of one layer at most (
 Const SEA_WAVE_PATCH_WAVES# = 6.				;Patches of a layer (SeaWaveLayer\patch) are about this many of its waves across
 Const SEA_WAVE_LOOP_MS:Int32 = 600000			;Every wave makes a whole number of turns in this game time, so the shader can work
 												;its phase out from the time in the loop alone (sea.bbs)
-Const SEA_WAVE_UNITS_PER_METRE# = 10.		;World units in one metre (the world moves to metres later: then 1)
-Const SEA_WAVE_GRAVITY# = 9.81*SEA_WAVE_UNITS_PER_METRE#	;Gravity in units per second^2
+Const SEA_WAVE_GRAVITY# = 9.81*WORLD_UNITS_PER_METRE#	;Gravity in units per second^2 (load_const.bb)
 
 Const SEA_WAVE_CREST_SOFT# = 0.08			;The edge of a crest patch: the noise goes from none to full over twice this
 Const SEA_WAVE_SLOPE_DIRECTIONS:Int32 = 16		;Directions the steepest slope of the waves together is looked for in
 
-Const SEA_WAVE_SHORE_DEPTH# = 60.			;Depth of the water (units) from which the waves have their full height, at least...
+Const SEA_WAVE_SHORE_DEPTH# = 3.*WORLD_UNITS_PER_METRE#	;Depth of the water from which the waves have their full height, at least...
 Const SEA_WAVE_SHORE_TOPS# = 1.5			;...this many times as deep as the waves can get, so their troughs never bare the sea floor
 Const SEA_WAVE_SHORE_MIN# = 0.2				;Part of their height the waves keep where the water ends...
-Const SEA_WAVE_SHORE_LAND# = 8.				;...gone where the land is this high above the sea (units)
+Const SEA_WAVE_SHORE_LAND# = 0.4*WORLD_UNITS_PER_METRE#	;...gone where the land is this high above the sea
 
-Const SEA_WAVE_SHELTER_FETCH# = 1500.		;Open water (units) behind land that the waves need to grow back to their full height
+Const SEA_WAVE_SHELTER_FETCH# = 75.*WORLD_UNITS_PER_METRE#	;Open water behind land that the waves need to grow back to their full height
 Const SEA_WAVE_SHELTER_MIN# = 0.15			;Part of their height the waves have right behind land (the lee of an island)
 Const SEA_WAVE_SHELTER_GRIDS:Int32 = 8			;Directions the lee is known for: every 45 degrees, along the terrain grid
 Const SEA_WAVE_SHELTER_REBUILD_MS:Int32 = 500		;While the terrain changes (editor), the lee is made again at most this often
 
-Const SEA_WAVE_MIN_AMPLITUDE# = 0.02		;Waves lower than this are left out
+Const SEA_WAVE_MIN_AMPLITUDE# = 0.001*WORLD_UNITS_PER_METRE#	;Waves lower than this are left out
 Const SEA_WAVE_FOLLOW_MS# = 20000.			;The waves grow and die down towards the height the wind gives them by a time constant of this
 										;many ms of game time (the sea doesn't snap over when the wind changes or turns)
 Const SEA_WAVE_TURN_PER_S# = 0.5			;Degrees per second of game time the sea turns after the wind at most
 Const SEA_WAVE_FOLLOW_GAP_MS:Int32 = 2000		;More game time than this since the last time counts as this much (going back jumps)
-Const SEA_WAVE_FOLLOW_DONE# = 0.005		;Closer than this (units) to the height the wind gives them, the waves are there
+Const SEA_WAVE_FOLLOW_DONE# = 0.00025*WORLD_UNITS_PER_METRE#	;Closer than this to the height the wind gives them, the waves are there
 Const SEA_WAVE_MIN_SHARE# = 0.05			;Directions with less than this share of the strongest one of their layer are left out
 Const SEA_WAVE_TICK_MS# = 16.666667			;Game time of one tick (sim_clock.bb)
 Const SEA_WAVE_LAST_TICK_MS:Int32 = 17			;Game time back to the tick before (16 or 17 ms; close enough for riding)
-Const SEA_WAVE_RIDE# = 8.					;What swims less than this below the surface rides the waves
+Const SEA_WAVE_RIDE# = 0.4*WORLD_UNITS_PER_METRE#	;What swims less than this below the surface rides the waves
 
 Type SeaWaves
 	;The waves, made from the layers that are on (SeaWavesBuild)
@@ -146,7 +145,7 @@ Type SeaWaveLayer
 	Field name$
 	Field on:Int32								;False leaves the layer out
 	Field periodMs:Int32							;Period in ms; the length follows from it as on deep water
-	Field calm#, storm#						;Height (amplitude, half of crest to trough) in units without wind and in the strongest wind
+	Field calm#, storm#						;Height (amplitude, half of crest to trough) in metres without wind and in the strongest wind
 	Field directions:Int32						;Waves around the compass, evenly; they turn with the sea (SeaWaves\angle)
 	Field turn#								;Angle of the first direction (degrees), so the layers don't line up
 	Field spreadCalm#, spreadStorm#			;How the height spreads over the directions around the wind: 0 all with the wind, 1 all directions alike
@@ -164,8 +163,8 @@ Type SeaCrest
 	Field peakCalm#, peakStorm#				;Sharpness inside the patches (where the crests break)
 	Field leanCalm#, leanStorm#				;Lean inside the patches (none between them)
 	Field coverCalm#, coverStorm#			;0 to 1: how much of the sea the patches cover (roughly; value noise)
-	Field size#								;Size of a noise cell (units): patches are about this big
-	Field drift#							;Speed the patches run with the wind (units per second)
+	Field size#								;Size of a noise cell (metres): patches are about this big
+	Field drift#							;Speed the patches run with the wind (metres per second)
 	Field lifeMs:Int32						;A patch fades out and others come up over this game time
 End Type
 
@@ -174,16 +173,18 @@ End Type
 Function SeaWaveLayersDefault:Void()
 	If First SeaWaveLayer<>Null Then Return
 	Local l.SeaWaveLayer
-	;            name      period  calm   storm    directions turn     spread calm/storm  keep  on		(Xaymar's tuning)
-	l=SeaWaveLayerAdd("swell",  13482, 8.233, 29.8328, 8, 0.,      0.823, 0.321,      1, True)	;about 284 m
+	;Xaymar tuned these at 10 units a metre; at WORLD_UNITS_PER_METRE 20 the periods are 1/sqrt(2) of his, so every wave
+	;keeps the length (in units) he tuned, and the heights are his units in metres.
+	;            name      period  calm (m)  storm (m)  directions turn     spread calm/storm  keep  on
+	l=SeaWaveLayerAdd("swell",  9533,  0.41165,  1.49164,   8, 0.,      0.823, 0.321,      1, True)	;about 142 m
 	l\jitter#=0.958 : l\patch#=0.182
-	l=SeaWaveLayerAdd("wind",   5723,  2.3,   6.72832, 8, 30.,     0.6666, 0.3333,    0, True)	;about 51 m
+	l=SeaWaveLayerAdd("wind",   4047,  0.115,    0.336416,  8, 30.,     0.6666, 0.3333,    0, True)	;about 26 m
 	l\jitter#=0.852 : l\patch#=0.281
-	l=SeaWaveLayerAdd("chop",   3928,  0.382, 0.982,   8, 62.481,  0.582, 0.582,      0, True)	;about 24 m
+	l=SeaWaveLayerAdd("chop",   2778,  0.0191,   0.0491,    8, 62.481,  0.582, 0.582,      0, True)	;about 12 m
 	l\jitter#=0.421 : l\patch#=0.358
-	l=SeaWaveLayerAdd("ripple", 2831,  0.182, 0.382,   8, -58.234, 0.384, 0.828,      0, True)	;about 12.5 m
+	l=SeaWaveLayerAdd("ripple", 2002,  0.0091,   0.0191,    8, -58.234, 0.384, 0.828,      0, True)	;about 6.3 m
 	l\jitter#=1.0 : l\patch#=1.0
-	l=SeaWaveLayerAdd("long",   58231, 4.281, 0.283,   1, 0.,      0., 0.,            0, True)	;a slow rise and fall of the whole sea, highest in calm
+	l=SeaWaveLayerAdd("long",   41175, 0.21405,  0.01415,   1, 0.,      0., 0.,            0, True)	;a slow rise and fall of the whole sea, highest in calm
 End Function
 
 
@@ -223,7 +224,7 @@ Function SeaWavesCreate.SeaWaves()
 	s\crest\peakCalm#=0.5 : s\crest\peakStorm#=0.95
 	s\crest\leanCalm#=0.05 : s\crest\leanStorm#=0.35
 	s\crest\coverCalm#=0.08 : s\crest\coverStorm#=0.6
-	s\crest\size#=150. : s\crest\drift#=60. : s\crest\lifeMs=8000
+	s\crest\size#=7.5 : s\crest\drift#=3. : s\crest\lifeMs=8000
 	SeaWaveLayersDefault()
 	SeaWavesBuild(s)
 	SeaWavesFullDetail(s)
@@ -275,7 +276,7 @@ Function SeaWavesBuild:Void(s.SeaWaves)
 	SeaWavesTurn(s)
 	s\topStorm#=0.
 	For l=Each SeaWaveLayer
-		If l\index>=0 Then s\topStorm#=s\topStorm#+l\storm#
+		If l\index>=0 Then s\topStorm#=s\topStorm#+(l\storm#*WORLD_UNITS_PER_METRE#)
 	Next
 	Local wind#=s\wind#
 	If wind#<0. Then wind#=0.
@@ -369,7 +370,7 @@ Function SeaWavesSetWind:Void(s.SeaWaves,wind#,windX#,windZ#,timeMs:Int32)
 				sum#=sum#+(s\weight#[i]*s\weight#[i])
 			Next
 			sum#=Sqr(sum#)
-			height#=l\calm#+((l\storm#-l\calm#)*wind#)
+			height#=(l\calm#+((l\storm#-l\calm#)*wind#))*WORLD_UNITS_PER_METRE#
 			If sum#>0. Then
 				For i=fromWave To toWave
 					s\target#[i]=height#*s\weight#[i]/sum#
@@ -553,7 +554,7 @@ Function SeaWavesCrestSet:Void(s.SeaWaves,wind#)
 	s\crestPeak#=c\peakCalm#+((c\peakStorm#-c\peakCalm#)*wind#)
 	s\crestLean#=c\leanCalm#+((c\leanStorm#-c\leanCalm#)*wind#)
 	s\crestThreshold#=1.-(c\coverCalm#+((c\coverStorm#-c\coverCalm#)*wind#))
-	If c\size#<1. Then c\size#=1.
+	If c\size#<0.05 Then c\size#=0.05
 	s\crestCells=Int(Floor((c\drift#*Float(SEA_WAVE_LOOP_MS)/1000./c\size#)+0.5))
 	If s\crestCells<1 Then s\crestCells=1
 	If c\lifeMs<100 Then c\lifeMs=100
@@ -583,7 +584,7 @@ End Function
 ;fades from one seed to the next every lifeMs
 Function SeaWavesCrestAt:Void(s.SeaWaves,x#,z#)
 	Local angle#=s\angle#
-	Local size#=s\crest\size#
+	Local size#=s\crest\size#*WORLD_UNITS_PER_METRE#
 	Local along#=((x#*Cos(angle#))+(z#*Sin(angle#)))/size#
 	Local across#=((z#*Cos(angle#))-(x#*Sin(angle#)))/size#
 	along#=along#-(Float(s\crestCells)*s\loopPart#)
