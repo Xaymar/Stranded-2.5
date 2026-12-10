@@ -116,7 +116,7 @@ Function WorldShapeLand:Void(sh.TWorldShape,g.TWorldGraph,wg.TWorldGen)
 	sh\landSites=0
 	For s=0 To sh\siteCount-1
 		If PeekByte(g\siteBorder,s)=0 Then
-			If WorldGenSample(wg\island,wg\points,WorldGraphSiteX(g,s),WorldGraphSiteZ(g,s))>0.5 Then
+			If WorldGenIslandSample(wg,WorldGraphSiteX(g,s),WorldGraphSiteZ(g,s))>0.5 Then
 				PokeByte(sh\siteLand,s,1)
 				sh\landSites=sh\landSites+1
 			EndIf

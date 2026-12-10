@@ -37,7 +37,7 @@ End Function
 Function WorldBuildCreate.TWorldBuild(seed:Int32,cells:Int32,preset:Int32=WORLDGEN_PRESET_NORMAL,whole:Int32=True)
 	Local start:ULong=Microseconds()
 	Local b.TWorldBuild=New TWorldBuild
-	b\wg=WorldGenCreate(seed,cells,preset)
+	b\wg=WorldGenCreate(seed,cells,preset,whole)
 	WorldGenIsland(b\wg)
 	b\g=WorldGraphBuild(cells,WorldBuildSpacing(cells),b\wg\seed)
 	b\sh=WorldShapeBuild(b\g,b\wg)
@@ -59,6 +59,7 @@ End Function
 Function WorldBuildWhole:Void(b.TWorldBuild)
 	If b\whole Then Return
 	Local start:ULong=Microseconds()
+	WorldGenLayers(b\wg)
 	WorldTerrainRun(b\tr,b\wg,WORLDGEN_TERRAIN_UPTO_ALL,True)
 	WorldBiomesFill(b\bi,b\wg,True)
 	b\whole=True

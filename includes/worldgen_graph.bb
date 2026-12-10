@@ -653,7 +653,7 @@ Function WorldGraphDump:Int32(g.TWorldGraph,wg.TWorldGen,path$,scale:Int32)
 	For pz=0 To size-1
 		For px=0 To size-1
 			s=WorldGraphSiteAt(g,(Float(px)+0.5)/Float(scale),(Float(pz)+0.5)/Float(scale))
-			land#=WorldGenGet(wg\island,wg\points,WorldGraphCell(g,PeekFloat(g\siteX,s*4)),WorldGraphCell(g,PeekFloat(g\siteZ,s*4)))
+			land#=WorldGenIslandAt#(wg,WorldGraphCell(g,PeekFloat(g\siteX,s*4)),WorldGraphCell(g,PeekFloat(g\siteZ,s*4)))
 			shade=Int(WorldHash(s,0,77) And 31)-16
 			If land#>0.5 Then
 				r=90+shade:gr=150+shade:b=70+shade
