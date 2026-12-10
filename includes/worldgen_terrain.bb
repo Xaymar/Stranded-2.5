@@ -85,7 +85,8 @@ Const WORLDGEN_LAKE_REACH#=1.2				;How far a lake fills from its corner, in grap
 Const WORLDGEN_LAKE_BOWL#=0.35				;Radius of the bowl dug under a lake corner, in graph spacings (0.55..1.45 of it)
 Const WORLDGEN_LAKE_DEPTH#=4.0				;Depth of that bowl in metres
 
-Const WORLDGEN_TERRAIN_MARGIN:Int32=7			;Points around a window that a point of it can depend on: gullies 2, erosion 4, lips 1
+Const WORLDGEN_GULLY_SLOPE_STEP:Int32=Int(12.8/WORLDGEN_CELL_METRES#)	;Points either side the gullies measure the slope over (12.8 m)
+Const WORLDGEN_TERRAIN_MARGIN:Int32=WORLDGEN_GULLY_SLOPE_STEP+5	;Points around a window that a point of it can depend on: gullies, erosion 4, lips 1
 
 ;How far WorldTerrainRun goes
 Const WORLDGEN_TERRAIN_UPTO_EROSION:Int32=1		;Base, detail, gullies, craters, erosion
@@ -645,11 +646,14 @@ Function WorldTerrainGullies:Void(t.TWorldTerrain,wg.TWorldGen)
 	CopyBank(wg\height,0,source,0,points*points*4)
 	Local x:Int32,z:Int32
 	Local gx#,gz#
+	;Over a few metres, not a cell: on small cells the creases of the coarse field would steer the stripes
+	Local k:Int32=WORLDGEN_GULLY_SLOPE_STEP
+	Local span#=Float(2*k)
 	For z=0 To points-1
 		For x=0 To points-1
 			;Slope of the ground before erosion, in metres per metre
-			gx#=(PeekFloat(source,(z*points+WorldTerrainClampI(x+2,points-1))*4)-PeekFloat(source,(z*points+WorldTerrainClampI(x-2,points-1))*4))*WORLDGEN_HEIGHT_METRES#/(4.0*cellM#)
-			gz#=(PeekFloat(source,(WorldTerrainClampI(z+2,points-1)*points+x)*4)-PeekFloat(source,(WorldTerrainClampI(z-2,points-1)*points+x)*4))*WORLDGEN_HEIGHT_METRES#/(4.0*cellM#)
+			gx#=(PeekFloat(source,(z*points+WorldTerrainClampI(x+k,points-1))*4)-PeekFloat(source,(z*points+WorldTerrainClampI(x-k,points-1))*4))*WORLDGEN_HEIGHT_METRES#/(span#*cellM#)
+			gz#=(PeekFloat(source,(WorldTerrainClampI(z+k,points-1)*points+x)*4)-PeekFloat(source,(WorldTerrainClampI(z-k,points-1)*points+x)*4))*WORLDGEN_HEIGHT_METRES#/(span#*cellM#)
 			WorldGenSet(wg\height,points,x,z,WorldTerrainGullyAt#(t,PeekFloat(source,(z*points+x)*4),gx#,gz#,Float(x+wg\ox),Float(z+wg\oz)))
 		Next
 	Next

@@ -57,7 +57,8 @@ Const WORLDGEN_BIOME_CLIFF_SLOPE#=0.9		;Cliff from this rise per metre (about 42
 Const WORLDGEN_BIOME_ROCKY_SLOPE#=0.45		;Rocky from this rise per metre (about 24 degrees)
 Const WORLDGEN_BIOME_BANK_REACH#=19.2/WORLDGEN_CELL_METRES#		;Riverbank this many cells from fresh water (19.2 m)
 Const WORLDGEN_BIOME_LAVA_REACH#=9.6/WORLDGEN_CELL_METRES#		;Half width of a lava flow, in cells (9.6 m)
-Const WORLDGEN_BIOME_MARGIN:Int32=Int(WORLDGEN_BIOME_BANK_REACH#+1.0)+2	;Points around a window that a biome depends on: water reach (bank reach + 1) and slope
+Const WORLDGEN_BIOME_SLOPE_STEP:Int32=Int(6.4/WORLDGEN_CELL_METRES#)	;Points either side a biome measures the slope over (6.4 m)
+Const WORLDGEN_BIOME_MARGIN:Int32=Int(WORLDGEN_BIOME_BANK_REACH#+1.0)+1+WORLDGEN_BIOME_SLOPE_STEP	;Points around a window that a biome depends on: water reach (bank reach + 1) and slope
 Const WORLDGEN_BIOME_ASH_HEAT#=0.6			;Heat from which the ground around a vent is ash
 
 Type TWorldBiomes
@@ -103,6 +104,8 @@ Function WorldBiomesFill:Void(bi.TWorldBiomes,wg.TWorldGen,count:Int32=False)
 	Local x:Int32,z:Int32,biome:Int32,o:Int32
 	Local h#,w#,dhx#,dhz#,gx#,gz#
 	Local cellM#=WORLDGEN_CELL_METRES#
+	Local k:Int32=WORLDGEN_BIOME_SLOPE_STEP
+	Local span#=Float(2*k)
 	For z=0 To points-1
 		For x=0 To points-1
 			h#=WorldGenGet(wg\height,points,x,z)
@@ -121,9 +124,9 @@ Function WorldBiomesFill:Void(bi.TWorldBiomes,wg.TWorldGen,count:Int32=False)
 			ElseIf PeekByte(lava,o)=WORLDGEN_LAVA_COOLED Then
 				biome=WORLDGEN_BIOME_BASALT
 			Else
-				;Slope over the points around it, rise per metre
-				dhx#=(WorldGenGet(wg\height,points,WorldTerrainClampI(x+1,points-1),z)-WorldGenGet(wg\height,points,WorldTerrainClampI(x-1,points-1),z))*WORLDGEN_HEIGHT_METRES#/(2.0*cellM#)
-				dhz#=(WorldGenGet(wg\height,points,x,WorldTerrainClampI(z+1,points-1))-WorldGenGet(wg\height,points,x,WorldTerrainClampI(z-1,points-1)))*WORLDGEN_HEIGHT_METRES#/(2.0*cellM#)
+				;Slope over the points around it (WORLDGEN_BIOME_SLOPE_STEP either side), rise per metre
+				dhx#=(WorldGenGet(wg\height,points,WorldTerrainClampI(x+k,points-1),z)-WorldGenGet(wg\height,points,WorldTerrainClampI(x-k,points-1),z))*WORLDGEN_HEIGHT_METRES#/(span#*cellM#)
+				dhz#=(WorldGenGet(wg\height,points,x,WorldTerrainClampI(z+k,points-1))-WorldGenGet(wg\height,points,x,WorldTerrainClampI(z-k,points-1)))*WORLDGEN_HEIGHT_METRES#/(span#*cellM#)
 				biome=WorldBiomesLandAt(bi,loc,h#,Sqr(dhx#*dhx#+dhz#*dhz#),gx#,gz#,PeekByte(bank,o))
 			EndIf
 			PokeByte(wg\biome,o,biome)
