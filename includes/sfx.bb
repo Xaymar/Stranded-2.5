@@ -6,9 +6,9 @@
 Include "<audio.bb>"
 
 ;### 3D Sound Falloff
-;One unit of the world is about a tenth of a meter (the player's eyes are 16 units up), which sets the distances that 3D sounds fade
-;over and how strong the doppler shift is.
-Const SFX_METERS_PER_UNIT#=0.1
+;The size of a unit of the world in meters (WORLD_UNITS_PER_METRE), which sets the distances that 3D sounds fade over and how strong
+;the doppler shift is.
+Const SFX_METERS_PER_UNIT#=1.0/WORLD_UNITS_PER_METRE#
 ;The falloff curve of BlitzLLVM for 3D sounds: 0 is its own curve, 1 / (1 + rolloff * meters * 0.05).
 Const SFX_FALLOFF_CURVE:Int32=0
 ;How fast 3D sounds fade between their near and far distance.
@@ -17,10 +17,10 @@ Const SFX_DOPPLER#=1.0
 ;The range of every 3D sound (SoundRange), in units of the world: full volume up to SFX_RANGE_NEAR, then the falloff curve, scaled
 ;by BlitzLLVM so that it reaches silence at SFX_RANGE_FAR. Sounds that the game only starts near the player start within the far
 ;distance, where they are silent, so they fade in.
-Const SFX_RANGE_NEAR#=10.0
-Const SFX_RANGE_FAR#=1000.0
-;Distant sounds lose their high frequencies: the cutoff is 2,000,000 Hz / (amount * meters), so at 10 it is 20 kHz at 10 m
-;(100 units), 4 kHz at 50 m and 2 kHz at 100 m (the far distance).
+Const SFX_RANGE_NEAR#=1.0*WORLD_UNITS_PER_METRE#		;1 m
+Const SFX_RANGE_FAR#=100.0*WORLD_UNITS_PER_METRE#	;100 m
+;Distant sounds lose their high frequencies: the cutoff is 2,000,000 Hz / (amount * meters), so at 10 it is 20 kHz at 10 m,
+;4 kHz at 50 m and 2 kHz at 100 m (the far distance).
 Const SFX_AIR_ABSORPTION#=10.0
 ;Under water the world is muffled by a low-pass at this cutoff, faded in and out over SFX_WATER_FADE_MS.
 Const SFX_WATER_CUTOFF#=600.0
