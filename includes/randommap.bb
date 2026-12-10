@@ -196,6 +196,27 @@ LoadRandommap()
 
 
 ;Fill Map
+;Places the thing of a random map entry at x, y, z (y: the ground) turned to yaw
+Function RandommapPlace:Void(tRan.TRan,x#,y#,z#,yaw#)
+	Select tRan\class
+		;Object
+		Case CLASS_OBJECT
+			SetObject(-1,tRan\id,x#,z#,yaw#)
+			DefvarOncreate(CLASS_OBJECT,tcObject\id,tRan\id)
+		;Unit
+		Case CLASS_UNIT
+			SetUnit(-1,tRan\id,x#,z#)
+			DefvarOncreate(CLASS_UNIT,tcUnit\id,tRan\id)
+			RotateEntity tcUnit\h,0,yaw#,0
+			If mSection<>SECTION_EDITOR Then AIIni()
+		;Item
+		Case CLASS_ITEM
+			SetItem(-1,tRan\id,x#,y#,z#)
+			DefvarOncreate(CLASS_ITEM,tcItem\id,tRan\id)
+			RotateEntity tcItem\h,0,yaw#,0
+	End Select
+End Function
+
 Function Randommap:Int32(stuffcount:Int32,objects:Int32=1,UNITS:Int32=1,items:Int32=0)
 	Local tRan.TRan, j:Int32, rid:Int32, retry:Int32, typ:Int32
 	
@@ -277,33 +298,7 @@ Function Randommap:Int32(stuffcount:Int32,objects:Int32=1,UNITS:Int32=1,items:In
 					If y#<=tRan\r2# Then
 				
 						;All Okay! Set!
-						Select tRan\class
-				
-							;Object
-							Case CLASS_OBJECT
-								SetObject(-1,tRan\id,x#,z#,yaw#)
-								DefvarOncreate(CLASS_OBJECT,tcObject\id,tRan\id)
-								
-								
-							;Unit
-							Case CLASS_UNIT
-								SetUnit(-1,tRan\id,x#,z#)
-								DefvarOncreate(CLASS_UNIT,tcUnit\id,tRan\id)
-								RotateEntity tcUnit\h,0,yaw#,0
-								If mSection<>SECTION_EDITOR Then AIIni()
-							
-							;Item
-							Case CLASS_ITEM
-								SetItem(-1,tRan\id,x#,y#,z#)
-								DefvarOncreate(CLASS_ITEM,tcItem\id,tRan\id)
-								RotateEntity tcItem\h,0,yaw#,0
-								
-							;Info	
-							Case CLASS_INFO
-								SetInfo(-1,typ,x#,y#,z#)
-								DefvarOncreate(CLASS_INFO,tcInfo\id,tRan\id)
-						
-						End Select
+						RandommapPlace(tRan,x#,y#,z#,yaw#)
 						
 						Exit
 						
