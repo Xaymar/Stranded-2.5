@@ -224,45 +224,47 @@ Function MapWorldColormapSize:Int32(cells:Int32)
 End Function
 
 ;Colour ($RRGGBB) of texel px, py of a colour map of size texels: the mean of the biome colours of the points it
-;covers, with a little hashed noise. Texel x, y lies over cell x, z (see EditorGencolormap).
+;covers, with a little hashed noise. Texel x, y lies over cell x, z (see EditorGencolormap). The biomes are those of
+;the far view (WorldBuildFarBiome): the whole map is never generated for it, and every machine gets the same colours
+;whatever regions it has made.
 Function MapWorldColormapRGB:Int32(px:Int32,py:Int32,size:Int32)
-	WorldBuildWhole(currentMap\world)
-	Local wg.TWorldGen=currentMap\world\wg
-	Local points:Int32=wg\points
-	Local stp:Int32=wg\cells/size
+	Local b.TWorldBuild=currentMap\world
+	Local cells:Int32=b\wg\cells
+	Local stp:Int32=cells/size
 	If stp<1 Then stp=1
-	Local x0:Int32=px*wg\cells/size
-	Local z0:Int32=py*wg\cells/size
+	Local fine:Int32=WorldBuildFarStep(b)
+	If fine>stp Then fine=stp
+	Local x0:Int32=px*cells/size
+	Local z0:Int32=py*cells/size
 	Local x:Int32,z:Int32,rgb:Int32,n:Int32
-	Local r:Int32,g:Int32,b:Int32
-	For z=z0 To WorldTerrainClampI(z0+stp-1,points-1)
-		For x=x0 To WorldTerrainClampI(x0+stp-1,points-1)
-			rgb=WorldBiomeColor(PeekByte(wg\biome,z*points+x))
+	Local r:Int32,g:Int32,bl:Int32
+	For z=z0 To WorldTerrainClampI(z0+stp-1,cells) Step fine
+		For x=x0 To WorldTerrainClampI(x0+stp-1,cells) Step fine
+			rgb=WorldBiomeColor(WorldBuildFarBiome(b,x,z))
 			r=r+((rgb Shr 16) And 255)
 			g=g+((rgb Shr 8) And 255)
-			b=b+(rgb And 255)
+			bl=bl+(rgb And 255)
 			n=n+1
 		Next
 	Next
-	Local noise:Int32=Int(WorldHashFloat(px,py,wg\seed)*9.0)-4
+	Local noise:Int32=Int(WorldHashFloat(px,py,b\wg\seed)*9.0)-4
 	r=WorldTerrainClampI(r/n+noise,255)
 	g=WorldTerrainClampI(g/n+noise,255)
-	b=WorldTerrainClampI(b/n+noise,255)
-	Return (r Shl 16) Or (g Shl 8) Or b
+	bl=WorldTerrainClampI(bl/n+noise,255)
+	Return (r Shl 16) Or (g Shl 8) Or bl
 End Function
 
-;1 when grass grows on texel px, py: the biome at its first point has grass
+;1 when grass grows on texel px, py: the far-view biome at its first point has grass
 Function MapWorldGrassFlag:Int32(px:Int32,py:Int32,size:Int32)
-	WorldBuildWhole(currentMap\world)
-	Local wg.TWorldGen=currentMap\world\wg
-	Local x:Int32=px*wg\cells/size
-	Local z:Int32=py*wg\cells/size
-	Select PeekByte(wg\biome,z*wg\points+x)
+	Local b.TWorldBuild=currentMap\world
+	Local x:Int32=px*b\wg\cells/size
+	Local z:Int32=py*b\wg\cells/size
+	Select WorldBuildFarBiome(b,x,z)
 		Case WORLDGEN_BIOME_GRASSLAND,WORLDGEN_BIOME_SAVANNA,WORLDGEN_BIOME_FOREST,WORLDGEN_BIOME_RAINFOREST,WORLDGEN_BIOME_RIVERBANK,WORLDGEN_BIOME_SWAMP
 			Return 1
 		Case WORLDGEN_BIOME_SCRUB
 			;Tufts only
-			If WorldHashFloat(px,py,wg\seed+1)<0.3 Then Return 1
+			If WorldHashFloat(px,py,b\wg\seed+1)<0.3 Then Return 1
 	End Select
 	Return 0
 End Function
