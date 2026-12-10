@@ -17,12 +17,11 @@ Const TRANSPARENCY_HIGH:Int32=1				;Settings choice: order independent (weighted
 Const OIT_MODE_NORMAL:Int32=0					;GraphicsOrderIndependentTransparency modes for them (BlitzLLVM's other modes are not
 Const OIT_MODE_HIGH:Int32=1					;in a working state, so they are not offered)
 
-Const DEPTH_FADE_MODEL#=2.0				;Objects, units and items: 0.2 m
-Const DEPTH_FADE_SEA#=6.0				;The sea where it meets the shore
+Const DEPTH_FADE_MODEL#=0.2*WORLD_UNITS_PER_METRE#	;Objects, units and items: 0.2 m
+Const DEPTH_FADE_SEA#=0.6*WORLD_UNITS_PER_METRE#	;The sea where it meets the shore: 0.6 m
 Const DEPTH_FADE_SPRITE_SCALE#=0.5		;Sprites and particles: half their size...
 Const DEPTH_FADE_SPRITE_MIN#=1.0		;...but at least this
 
-Global transparencyQuality:Int32=TRANSPARENCY_NORMAL	;Picked in the settings (settings.cfg)
 Global oitModeApplied:Int32=-1				;The GraphicsOrderIndependentTransparency mode last set
 
 
@@ -31,7 +30,7 @@ Global oitModeApplied:Int32=-1				;The GraphicsOrderIndependentTransparency mode
 ;(which is when the settings menu saves) has crashed it (SIGFPE in pipeline_for, seen going from mode 1 to 3).
 Function ApplyTransparencyQuality:Void()
 	Local mode:Int32=OIT_MODE_NORMAL
-	If transparencyQuality=TRANSPARENCY_HIGH Then mode=OIT_MODE_HIGH
+	If settings\transparencyQuality=TRANSPARENCY_HIGH Then mode=OIT_MODE_HIGH
 	If mode=oitModeApplied Then Return
 	oitModeApplied=mode
 	If Not HWOrderIndependentTransparency() Then mode=0

@@ -12,7 +12,6 @@ Function Game:Void()
 	
 	;Menus don't pause the game: the world runs on the server, which goes on like in co-op (game time, particles, waves,
 	;projectiles and weather with it). Menus only take the player's input.
-	gUnpaused=1
 	
 	;Input (once per frame; game time advances in the ticks)
 	Getinput(0)
@@ -25,7 +24,7 @@ Function Game:Void()
 	EndIf
 	
 	;Units follow the server once its world is the game's (server_mirror.bb)
-	unitsFollowServer=ServerMirrorReady(serverProcess,sessionWorldSerial)
+	unitsFollowServer=ServerMirrorReady(serverProcess,session\worldSerial)
 	
 	;Simulation: the fixed 60 Hz ticks that are due (sim_clock.bb), f# is one tick in each of them
 	SimClockBeginTicks()
@@ -109,11 +108,7 @@ Function Game:Void()
 	EndIf
 			
 	;Particles (projectiles move in the ticks)
-	If gUnpaused Then
-		PUpdate()
-	Else
-		PUpdate2D()
-	EndIf
+	PUpdate()
 
 	;Crosshair
 	If mMenu=0 Then
@@ -150,21 +145,21 @@ Function GameRunSaveRequests:Void()
 				;Quicksave
 				Case 1
 					Delete tInQuicksave
-					If gameMLoadsave=1 Then
+					If gameRules\menuLoadSave=1 Then
 						SaveMap(userFolders\saves$+"QUICKSAVE.sav","sav","")
 					EndIf
 				;Quickload
 				Case 2
 					Delete tInQuicksave
 					If FileType(userFolders\saves$+"QUICKSAVE.sav")=1 Then
-						If gameMLoadsave=1 Then
+						If gameRules\menuLoadSave=1 Then
 							LoadMap(userFolders\saves$+"QUICKSAVE.sav","")
 						EndIf
 					EndIf
 				;Autosave
 				Case 3
 					Delete tInQuicksave
-					If gameMLoadsave=1 Then
+					If gameRules\menuLoadSave=1 Then
 						SaveMap(userFolders\saves$+"AUTOSAVE.sav","sav","")
 						For tp.TP=Each TP
 							If tp\typ=-1 Then Delete tp
@@ -174,7 +169,7 @@ Function GameRunSaveRequests:Void()
 				Case 4
 					Delete tInQuicksave
 					If FileType(userFolders\saves$+"AUTOSAVE.sav")=1 Then
-						If gameMLoadsave=1 Then
+						If gameRules\menuLoadSave=1 Then
 							LoadMap(userFolders\saves$+"AUTOSAVE.sav","")
 						EndIf
 					EndIf
@@ -201,7 +196,7 @@ End Function
 ;### One fixed 60 Hz tick of the game simulation (sim_clock.bb). f# is SIM_TICK_F# here.
 ;Input (into commands, player_move.bb), the camera, rendering, particles and the interface run once per frame in game().
 Function GameSimTick:Void()
-	SimClockBeginTick(gUnpaused)
+	SimClockBeginTick()
 	
 	;Movement and action commands of every player (player_move.bb, player_actions.bb)
 	Local player.TPlayer
@@ -256,9 +251,7 @@ Function GameSimTick:Void()
 	;States, Unitpaths, Projectiles
 	UpdateState()
 	UpUpdate()
-	If gUnpaused Then
-		ProUpdate()
-	EndIf
+	ProUpdate()
 	
 	;Players driving sit on their vehicles (player_drive.bb)
 	If mMenu=0 Then

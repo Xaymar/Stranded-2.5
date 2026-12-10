@@ -46,6 +46,7 @@ Function SkySunCreate.SkySun(parent:Int32, camera:Int32)
 	ScaleSprite u\sprite, SKY_MOON_SIZE, SKY_MOON_SIZE
 	EntityFX u\sprite, 1 + 8
 	EntityBlend u\sprite, 3
+	EntityOrder u\sprite, SKY_BODY_ORDER		;Before the clouds, which cover it
 	HideEntity u\sprite
 	;Glare: big enough to cover the screen at any zoom, just past the near plane of the camera
 	u\glare = CreateSprite(camera)

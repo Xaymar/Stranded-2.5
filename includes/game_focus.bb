@@ -80,7 +80,7 @@ Function FocusDraw:Void()
 			Case STATE_PC_DIG
 				BmpfTxtC(uiWidth/2,35,sm$(178))
 				x=uiWidth/2-51:y=55
-				perc=Float(Float(gt-started)/Float(gameDigtime))*100.
+				perc=Float(Float(gt-started)/Float(gameRules\digTime))*100.
 				UIDrawBlock gfxIfBarback,x,y
 				UIDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
 			
@@ -88,7 +88,7 @@ Function FocusDraw:Void()
 			Case STATE_PC_FISH
 				BmpfTxtC(uiWidth/2,35,sm$(179))
 				x=uiWidth/2-51:y=55
-				perc=Float(Float(gt-started)/Float(gameFishtime))*100.
+				perc=Float(Float(gt-started)/Float(gameRules\fishTime))*100.
 				UIDrawBlock gfxIfBarback,x,y
 				UIDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
 				

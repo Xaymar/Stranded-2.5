@@ -90,14 +90,14 @@ Function SetParsecache:Int32(class:Int32,id:Int32,event$="",info$="")
 	;Global Script
 	If class=0 Then
 		If id=0 Then
-			If Instr(mapBriefingKey$,Char(166)+event$) Then
+			If Instr(currentMap\briefingKey,Char(166)+event$) Then
 				;Add Parse Task
 				tPt.TPt=New TPt
 				tPt\class=0
 				tPt\id=0
 				tPt\event$=event$
 				tPt\info$=info$
-				tPt\script$=mapBriefing$
+				tPt\script$=currentMap\briefing
 			EndIf
 		EndIf
 	EndIf
@@ -109,24 +109,24 @@ End Function
 Function ParseGlobalevent:Void(event$,info$="")
 	Local tPt.TPt, tx.TX, i:Int32, tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	;Game Script
-	If Instr(gameScriptk$,Char(166)+event$) Then
+	If Instr(gameRules\scriptEvents$,Char(166)+event$) Then
 		;Add Parse Task
 		tPt.TPt=New TPt
 		tPt\class=-1
 		tPt\id=0
 		tPt\event$=event$
 		tPt\info$=info$
-		tPt\script$=gameScript$
+		tPt\script$=gameRules\script$
 	EndIf
 	;Global Script
-	If Instr(mapBriefingKey$,Char(166)+event$) Then
+	If Instr(currentMap\briefingKey,Char(166)+event$) Then
 		;Add Parse Task
 		tPt.TPt=New TPt
 		tPt\class=0
 		tPt\id=0
 		tPt\event$=event$
 		tPt\info$=info$
-		tPt\script$=mapBriefing$
+		tPt\script$=currentMap\briefing
 	EndIf
 	;Scripts
 	For tx.TX=Each TX
@@ -144,7 +144,7 @@ Function ParseGlobalevent:Void(event$,info$="")
 	Next
 	;Object Definitions
 	For i=1 To cObjectCount
-		If Instr(dObjectScriptk$(i),Char(166)+event$) Then
+		If Instr(objectDefs\def[i]\scriptKey,Char(166)+event$) Then
 			For tObject.TObject=Each TObject
 				If tObject\typ=i Then
 					;Add Parse Task
@@ -153,14 +153,14 @@ Function ParseGlobalevent:Void(event$,info$="")
 					tPt\id=tObject\id
 					tPt\event$=event$
 					tPt\info$=info$
-					tPt\script$=dObjectScript$(i)
+					tPt\script$=objectDefs\def[i]\script
 				EndIf
 			Next
 		EndIf
 	Next
 	;Unit Definitions
 	For i=1 To cUnitCount
-		If Instr(dUnitScriptk$(i),Char(166)+event$) Then
+		If Instr(unitDefs\def[i]\scriptKey,Char(166)+event$) Then
 			For tUnit.TUnit=Each TUnit
 				If tUnit\typ=i Then
 					;Add Parse Task
@@ -169,14 +169,14 @@ Function ParseGlobalevent:Void(event$,info$="")
 					tPt\id=tUnit\id
 					tPt\event$=event$
 					tPt\info$=info$
-					tPt\script$=dUnitScript$(i)
+					tPt\script$=unitDefs\def[i]\script
 				EndIf
 			Next
 		EndIf
 	Next
 	;Item Definitions
 	For i=1 To cItemCount
-		If Instr(dItemScriptk$(i),Char(166)+event$) Then
+		If Instr(itemDefs\def[i]\scriptKey,Char(166)+event$) Then
 			For tItem.TItem=Each TItem
 				If tItem\typ=i Then
 					;Add Parse Task
@@ -185,14 +185,14 @@ Function ParseGlobalevent:Void(event$,info$="")
 					tPt\id=tItem\id
 					tPt\event$=event$
 					tPt\info$=info$
-					tPt\script$=dItemScript$(i)
+					tPt\script$=itemDefs\def[i]\script
 				EndIf
 			Next
 		EndIf
 	Next
 	;Info Definitions
 	For i=1 To INFO_COUNT_MAX
-		If Instr(dInfoScriptk$(i),Char(166)+event$) Then
+		If Instr(infoDefs\def[i]\scriptKey,Char(166)+event$) Then
 			For tInfo.TInfo=Each TInfo
 				If tInfo\typ=i Then
 					;Add Parse Task
@@ -201,7 +201,7 @@ Function ParseGlobalevent:Void(event$,info$="")
 					tPt\id=tInfo\id
 					tPt\event$=event$
 					tPt\info$=info$
-					tPt\script$=dInfoScript$(i)
+					tPt\script$=infoDefs\def[i]\script
 				EndIf
 			Next
 		EndIf
@@ -319,26 +319,26 @@ Function ParseEmuevent:Void(class:Int32,id:Int32,event$,info$="")
 	Select class
 		Case CLASS_OBJECT
 			If ConObject(id) Then
-				If Instr(dObjectScriptk$(tcObject\typ),Char(166)+event$) Then
-					ParseTask(class,id,event$,info$,dObjectScript(tcObject\typ))
+				If Instr(objectDefs\def[tcObject\typ]\scriptKey,Char(166)+event$) Then
+					ParseTask(class,id,event$,info$,objectDefs\def[tcObject\typ]\script)
 				EndIf
 			EndIf
 		Case CLASS_UNIT
 			If ConUnit(id) Then
-				If Instr(dUnitScriptk$(tcUnit\typ),Char(166)+event$) Then
-					ParseTask(class,id,event$,info$,dUnitScript(tcUnit\typ))
+				If Instr(unitDefs\def[tcUnit\typ]\scriptKey,Char(166)+event$) Then
+					ParseTask(class,id,event$,info$,unitDefs\def[tcUnit\typ]\script)
 				EndIf
 			EndIf
 		Case CLASS_ITEM
 			If ConItem(id) Then
-				If Instr(dItemScriptk$(tcItem\typ),Char(166)+event$) Then
-					ParseTask(class,id,event$,info$,dItemScript(tcItem\typ))
+				If Instr(itemDefs\def[tcItem\typ]\scriptKey,Char(166)+event$) Then
+					ParseTask(class,id,event$,info$,itemDefs\def[tcItem\typ]\script)
 				EndIf
 			EndIf
 		Case CLASS_INFO
 			If ConInfo(id) Then
-				If Instr(dInfoScriptk$(tcInfo\typ),Char(166)+event$) Then
-					ParseTask(class,id,event$,info$,dInfoScript(tcInfo\typ))
+				If Instr(infoDefs\def[tcInfo\typ]\scriptKey,Char(166)+event$) Then
+					ParseTask(class,id,event$,info$,infoDefs\def[tcInfo\typ]\script)
 				EndIf
 			EndIf
 	End Select
@@ -1269,7 +1269,7 @@ Function ParseError:Int32(id$,param$="")
 		Case "object"
 			pErd$(0)="Object/Unit/Item/Info with ID '"+param$+"' does not exist"
 		Case "infotype"
-			pErd$(0)="Info of type '"+dInfoName$(Int(param$))+"' expected"
+			pErd$(0)="Info of type '"+infoDefs\def[Int(param$)]\name+"' expected"
 		Case "txtsource"
 			pErd$(0)="'"+param$+"' is no valid text source"
 			pErd$(1)="Use either an info id or a text file"
@@ -1306,31 +1306,31 @@ Function ParseError:Int32(id$,param$="")
 			pErd$(5)=pErd$(5)+"Global Map Script"
 		Case CLASS_OBJECT
 			If ConObject(pEnvID) Then
-				pErd$(5)=pErd$(5)+"Object "+pEnvID+" ("+dObjectName$(tcObject\typ)+" type "+tcObject\typ+")"
+				pErd$(5)=pErd$(5)+"Object "+pEnvID+" ("+objectDefs\def[tcObject\typ]\name+" type "+tcObject\typ+")"
 			Else
 				pErd$(5)=pErd$(5)+"Object "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
 		Case CLASS_UNIT
 			If ConUnit(pEnvID) Then
-				pErd$(5)=pErd$(5)+"Unit "+pEnvID+" ("+dUnitName$(tcUnit\typ)+" type "+tcUnit\typ+")"
+				pErd$(5)=pErd$(5)+"Unit "+pEnvID+" ("+unitDefs\def[tcUnit\typ]\name+" type "+tcUnit\typ+")"
 			Else
 				pErd$(5)=pErd$(5)+"Unit "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
 		Case CLASS_ITEM
 			If ConItem(pEnvID) Then
-				pErd$(5)=pErd$(5)+"Item "+pEnvID+" ("+dItemName$(tcItem\typ)+" type "+tcItem\typ+")"
+				pErd$(5)=pErd$(5)+"Item "+pEnvID+" ("+itemDefs\def[tcItem\typ]\name+" type "+tcItem\typ+")"
 			Else
 				pErd$(5)=pErd$(5)+"Item "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
 		Case CLASS_INFO
 			If ConInfo(pEnvID) Then
-				pErd$(5)=pErd$(5)+"Info "+pEnvID+" ("+dInfoName$(tcInfo\typ)+" type "+tcInfo\typ+")"
+				pErd$(5)=pErd$(5)+"Info "+pEnvID+" ("+infoDefs\def[tcInfo\typ]\name+" type "+tcInfo\typ+")"
 			Else
 				pErd$(5)=pErd$(5)+"Info "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
 		Case CLASS_STATE
 			If ConObject(pEnvID) Then
-				pErd$(5)=pErd$(5)+"State "+pEnvID+" ("+dStateName$(tcState\typ)+" type "+tcState\typ+")"
+				pErd$(5)=pErd$(5)+"State "+pEnvID+" ("+stateDefs\def[tcState\typ]\name+" type "+tcState\typ+")"
 			Else
 				pErd$(5)=pErd$(5)+"State "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
@@ -1370,23 +1370,23 @@ Function ParseIsevent:Int32(txt$)
 End Function
 
 
-Function ParseClassid:Void()
-	tmpGclass=0
-	tmpGid=0
+Function ParseClassid:Void(Out cls:Int32,Out id:Int32)
+	cls=0
+	id=0
 	;Class
 	Local class$=Param()
 	Select class$
-		Case "object",CLASS_OBJECT tmpGclass=CLASS_OBJECT
-		Case "unit",CLASS_UNIT tmpGclass=CLASS_UNIT
-		Case "item",CLASS_ITEM tmpGclass=CLASS_ITEM
-		Case "info",CLASS_INFO tmpGclass=CLASS_INFO
-		Case "state",CLASS_STATE tmpGclass=CLASS_STATE
-		Case "self" tmpGclass=pEnvClass : tmpGid=pEnvID : Return
-		Case "player" tmpGclass=CLASS_UNIT : tmpGid=ParsePlayer()\unitID : Return
+		Case "object",CLASS_OBJECT cls=CLASS_OBJECT
+		Case "unit",CLASS_UNIT cls=CLASS_UNIT
+		Case "item",CLASS_ITEM cls=CLASS_ITEM
+		Case "info",CLASS_INFO cls=CLASS_INFO
+		Case "state",CLASS_STATE cls=CLASS_STATE
+		Case "self" cls=pEnvClass : id=pEnvID : Return
+		Case "player" cls=CLASS_UNIT : id=ParsePlayer()\unitID : Return
 	End Select
 	;ID
 	ParseComma(1)
-	tmpGid=Param()
+	id=Param()
 	Return
 End Function
 

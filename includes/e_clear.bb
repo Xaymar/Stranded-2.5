@@ -16,31 +16,14 @@ Function EClear:Void()
 	MapWorldFree()
 	
 	;### Temp
-	tmpX#=0
-	tmpY#=0
-	tmpZ#=0
-	tmpRx#=0
-	tmpRy#=0
-	tmpRz#=0
-	tmpH=0
-	tmpClass=0
-	tmpID=0
-	tmpTy#=0
 	tmpIselx=0
 	tmpIsely=0
 	tmpIseltyp=0
-	tmpKill=0
 	tmpKillclass=0
 	tmpKillid=0
-	tmpKillmodel=0
-	tmpPh=0
-	tmpLines=0
-	tmpLinesvisible=0
-	tmpSpawnid=0
 	tmpDumpvars=0
 	tmpSkipevent=0
 	tmpLoading=0
-	tmpSetcam=0
 	tmpTarclass=0
 	tmpTarid=0
 	tmpTarx#=0
@@ -59,21 +42,21 @@ Function EClear:Void()
 	TerrainFieldFree(terrain)
 	terrain=Null
 	;Terrain Tex Color
-	If terTexColor<>0 Then
-		FreeTexture terTexColor
-		terTexColor=0
+	If terrainInfo\colorTexture<>0 Then
+		FreeTexture terrainInfo\colorTexture
+		terrainInfo\colorTexture=0
 	EndIf
 	
 	;### ENVIRONMENT
 	
 	;Environment Sea
-	If envSea<>0 Then
-		FreeEntity envSea
-		envSea=0
+	If env\sea<>0 Then
+		FreeEntity env\sea
+		env\sea=0
 	EndIf
-	If envSea2<>0 Then
-		FreeEntity envSea2
-		envSea2=0
+	If env\seaPlane<>0 Then
+		FreeEntity env\seaPlane
+		env\seaPlane=0
 	EndIf
 	If seaSurface<>Null Then SeaSurfaceForget(seaSurface)
 	If gfxWaterimgCustom<>0 Then
@@ -83,18 +66,18 @@ Function EClear:Void()
 		UISetBuffer BackBuffer()
 		gfxWaterimgCustom=0
 	EndIf
-	envWcol(0)=220
-	envWcol(1)=110
-	envWcol(2)=90
+	env\waterColorReduction[0]=220
+	env\waterColorReduction[1]=110
+	env\waterColorReduction[2]=90
 	;Environment Sky
 	SkyCloudsFree(skyClouds) : skyClouds=Null
 	SkyDomeFree(skyDome)
 	skyDome=Null
-	envSky=0
+	env\sky=0
 	;Ground
-	If envGround<>0 Then
-		FreeEntity envGround
-		envGround=0
+	If env\ground<>0 Then
+		FreeEntity env\ground
+		env\ground=0
 	EndIf
 	;Environment Light
 	;If env_light<>0 Then
@@ -103,22 +86,22 @@ Function EClear:Void()
 	;EndIf
 	;Environment Weather
 	WeatherSet(weather,WEATHER_SUN,0.)
-	envCweather=0
-	If envWeatherchan<>0 Then
-		If ChannelPlaying(envWeatherchan) Then
-			StopChannel envWeatherchan
-			envWeatherchan=0
+	env\weatherNumber=0
+	If env\weatherChannel<>0 Then
+		If ChannelPlaying(env\weatherChannel) Then
+			StopChannel env\weatherChannel
+			env\weatherChannel=0
 		EndIf
 	EndIf
 	;Itemlight
-	If envItemlight<>0 Then
-		FreeEntity envItemlight
-		envItemlight=0
+	If env\itemLight<>0 Then
+		FreeEntity env\itemLight
+		env\itemLight=0
 	EndIf
 	;Itemchan
-	If envItemchan<>0 Then
-		If ChannelPlaying(envItemchan) Then StopChannel envItemchan
-		envItemchan=0
+	If env\itemChannel<>0 Then
+		If ChannelPlaying(env\itemChannel) Then StopChannel env\itemChannel
+		env\itemChannel=0
 	EndIf
 	;Moon
 	SkyMoonFree(skyMoon)
@@ -141,8 +124,6 @@ Function EClear:Void()
 		If tObject\h<>0 Then FreeEntity tObject\h
 		Delete tObject
 	Next
-	gObjectlistc=0
-	Dim gObjectlist(0)
 	objectSerial=0
 
 	;UNIT
@@ -154,8 +135,6 @@ Function EClear:Void()
 		If tUnit\chan<>0 Then StopChannel tUnit\chan
 		Delete tUnit
 	Next
-	gUnitlistc=0
-	Dim gUnitlist(0)
 	unitSerial=99
 
 	;ITEM
@@ -230,9 +209,9 @@ Function EClear:Void()
 	Next
 	
 	;Stuff
-	mapTimeupdate=0
-	mapBriefing$=""
-	mapBriefingKey$=""
+	worldTime\updatePending=0
+	currentMap\briefing=""
+	currentMap\briefingKey=""
 	
 	;Player
 	localPlayer\unitID=0
@@ -241,7 +220,7 @@ Function EClear:Void()
 	localPlayer\dive=0
 	localPlayer\swim=0
 	localPlayer\drive=0
-	gSleep=0
+	worldTime\slept=0
 		
 	;GT
 	gt=0
@@ -336,28 +315,28 @@ Function EClear:Void()
 	Next
 	
 	;Stop/Free AMB Channel and Sound
-	If ambChan<>0 Then
-		StopChannel ambChan
-		ambChan=0
+	If ambience\channel<>0 Then
+		StopChannel ambience\channel
+		ambience\channel=0
 	EndIf
-	If ambFile<>0 Then
-		FreeSound(ambFile)
-		ambFile=0
+	If ambience\sound<>0 Then
+		FreeSound(ambience\sound)
+		ambience\sound=0
 	EndIf
-	ambChan=0
-	ambMode=0
+	ambience\channel=0
+	ambience\mode=0
 	
 	;MUSIC
-	If mfxChan<>0 Then
-		If ChannelPlaying(mfxChan) Then
-			StopChannel(mfxChan)
+	If music\channel<>0 Then
+		If ChannelPlaying(music\channel) Then
+			StopChannel(music\channel)
 		EndIf
-		mfxChan=0
+		music\channel=0
 	EndIf
-	If mfxFile<>0 Then FreeSound(mfxFile)
-	mfxFade=0
-	mfxFile=0
-	mfxFilename$=""
+	If music\sound<>0 Then FreeSound(music\sound)
+	music\fade=0
+	music\sound=0
+	music\fileName=""
 	
 	;Attachments
 	For tAt.TAt=Each TAt
@@ -365,14 +344,14 @@ Function EClear:Void()
 	Next
 	
 	;Map Image
-	If mapMapImage<>0 Then
-		UIFreeImage mapMapImage
-		mapMapImage=0
+	If currentMap\overviewImage<>0 Then
+		UIFreeImage currentMap\overviewImage
+		currentMap\overviewImage=0
 	EndIf
 	
 	;Map Ratios
-	mapRainRatio=gameRainRatio
-	mapSnowRatio=gameSnowRatio
+	currentMap\rainRatio=gameRules\rainRatio
+	currentMap\snowRatio=gameRules\snowRatio
 	
 	;Timers
 	For tTimer.TTimer=Each TTimer
@@ -391,32 +370,32 @@ Function EClear:Void()
 	
 	;Reset Definition Scripts
 	For i=1 To cObjectCount
-		dObjectScript$(i)=dObjectScripto$(i)
-		dObjectScriptk$(i)=PreparseString$(dObjectScript$(i))
+		objectDefs\def[i]\script=objectDefs\def[i]\scriptOverride
+		objectDefs\def[i]\scriptKey=PreparseString$(objectDefs\def[i]\script)
 	Next
 	For i=1 To cUnitCount
-		dUnitScript$(i)=dUnitScripto$(i)
-		dUnitScriptk$(i)=PreparseString$(dUnitScript$(i))
+		unitDefs\def[i]\script=unitDefs\def[i]\scriptOverride
+		unitDefs\def[i]\scriptKey=PreparseString$(unitDefs\def[i]\script)
 	Next
 	For i=1 To cItemCount
-		dItemScript$(i)=dItemScripto$(i)
-		dItemScriptk$(i)=PreparseString$(dItemScript$(i))
+		itemDefs\def[i]\script=itemDefs\def[i]\scriptOverride
+		itemDefs\def[i]\scriptKey=PreparseString$(itemDefs\def[i]\script)
 	Next
 	For i=1 To INFO_COUNT_MAX
-		dInfoScript$(i)=dInfoScripto$(i)
-		dInfoScriptk$(i)=PreparseString$(dInfoScript$(i))
+		infoDefs\def[i]\script=infoDefs\def[i]\scriptOverride
+		infoDefs\def[i]\scriptKey=PreparseString$(infoDefs\def[i]\script)
 	Next
 		
 	;Reset Player Stuff
-	dUnitSpeed#(1)=dUnitSpeed#(0)
-	dUnitDamage#(1)=dUnitDamage#(0)
-	dUnitAttackrange(1)=dUnitAttackrange(0)
-	dUnitMaxweight(1)=dUnitMaxweight(0)
-	dUnitMat(1)=dUnitMat(0)
+	unitDefs\def[1]\speed=unitDefs\def[0]\speed
+	unitDefs\def[1]\damage=unitDefs\def[0]\damage
+	unitDefs\def[1]\attackRange=unitDefs\def[0]\attackRange
+	unitDefs\def[1]\maxWeight=unitDefs\def[0]\maxWeight
+	unitDefs\def[1]\material=unitDefs\def[0]\material
 	
 	;Reset Game Inf Stuff
-	gameJumptime=gameJumptime2
-	gameJumpfac#=gameJumpfac2#
+	gameRules\jumpTime=gameRules\baseJumpTime
+	gameRules\jumpFactor#=gameRules\baseJumpFactor#
 	
 	;Reset Parse Stuff
 	pParseinprogress=0

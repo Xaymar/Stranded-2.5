@@ -103,23 +103,23 @@ End Function
 
 
 ;### Get Class / ID by Handle
-Function HaGetclass:Int32(h:Int32,bycollisionpivot:Int32=1)
-	tmpClass=0
-	tmpID=0
+Function HaGetclass:Int32(h:Int32,Out cls:Int32,Out id:Int32,bycollisionpivot:Int32=1)
+	cls=0
+	id=0
 	;Object?
 	If GetObject(h)>-1 Then
-		tmpClass=CLASS_OBJECT
-		tmpID=tcObject\id
+		cls=CLASS_OBJECT
+		id=tcObject\id
 		Return 1
 	;Unit?
 	ElseIf GetUnit(h,bycollisionpivot)>-1 Then
-		tmpClass=CLASS_UNIT
-		tmpID=tcUnit\id
+		cls=CLASS_UNIT
+		id=tcUnit\id
 		Return 1
 	;Item?
 	ElseIf GetItem(h)>-1 Then
-		tmpClass=CLASS_ITEM
-		tmpID=tcItem\id
+		cls=CLASS_ITEM
+		id=tcItem\id
 		Return 1
 	;FAILED!
 	Else
@@ -249,8 +249,8 @@ Function HaHeal:Int32(class:Int32,id:Int32,damage#)
 		Case CLASS_OBJECT
 			If ConObject(id)
 				tcObject\health=tcObject\health+damage#
-				If tcObject\health>dObjectHealth(tcObject\typ) Then
-					tcObject\health=dObjectHealth(tcObject\typ)
+				If tcObject\health>objectDefs\def[tcObject\typ]\health Then
+					tcObject\health=objectDefs\def[tcObject\typ]\health
 				EndIf
 			EndIf
 		Case CLASS_UNIT
@@ -263,8 +263,8 @@ Function HaHeal:Int32(class:Int32,id:Int32,damage#)
 		Case CLASS_ITEM
 			If ConItem(id) Then
 				tcItem\health=tcItem\health+damage#
-				If tcItem\health>dItemHealth(tcItem\typ) Then
-					tcItem\health=dItemHealth(tcItem\typ)
+				If tcItem\health>itemDefs\def[tcItem\typ]\health Then
+					tcItem\health=itemDefs\def[tcItem\typ]\health
 				EndIf
 			EndIf
 	End Select
@@ -458,15 +458,15 @@ Function HaTypeexists:Int32(class:Int32,typ:Int32)
 		;Object
 		Case CLASS_OBJECT
 			If typ>cObjectCount Then Return 0
-			If dObjectName$(typ)<>"" Then Return 1
+			If objectDefs\def[typ]\name<>"" Then Return 1
 		;Unit
 		Case CLASS_UNIT
 			If typ>cUnitCount Then Return 0
-			If dUnitName$(typ)<>"" Then Return 1
+			If unitDefs\def[typ]\name<>"" Then Return 1
 		;Item
 		Case CLASS_ITEM
 			If typ>cItemCount Then Return 0
-			If dItemName$(typ)<>"" Then Return 1
+			If itemDefs\def[typ]\name<>"" Then Return 1
 	End Select
 	Return 0
 End Function

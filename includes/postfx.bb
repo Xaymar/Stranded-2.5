@@ -27,6 +27,8 @@ Type PostFXState
 	Field active:Int32							;The main camera draws into a target this frame
 	Field blur:Int32								;Motion blur is used this frame
 	Field bent:Int32								;The mesh rows are bent by the wobble
+	Field blurSprite:Int32							;Motion blur: sprite in front of the main camera with the picture of the last frame
+	Field wobblePhase#								;Phase of the dive wobble in degrees, grows with time
 	Field eye.SkyEye						;Afterimages of looking at the sun (sky_eye.bb)
 End Type
 
@@ -43,8 +45,8 @@ Function PostFXSetup:Void()
 		postFX\target[i]=CreateTexture(setScrx,setScry,POSTFX_TARGET_FLAGS)
 		If postFX\target[i]=0 Then
 			ConAdd("ERROR: Failed to create the post processing render targets",BMPF_RED)
-			If setMb=1 Then
-				setMb=0
+			If settings\motionBlur=1 Then
+				settings\motionBlur=0
 				ConAdd("WARNING: Motion blur has been disabled automatically",BMPF_RED)
 			EndIf
 			PostFXFree()
@@ -85,22 +87,29 @@ Function PostFXSetup:Void()
 	EntityPickMode postFX\mesh,0
 	HideEntity postFX\mesh
 	;Motion Blur Sprite (in front of the main camera, shows the picture of the last frame)
-	mbSprite=CreateSprite(cam)
-	SpriteViewMode mbSprite,2
-	PositionEntity mbSprite,0,0,10
-	EntityOrder mbSprite,-200
-	ScaleSprite mbSprite,10.,ratio#*10.
-	EntityFX mbSprite,1+8
-	EntityAlpha mbSprite,setMbAlpha#
-	If setMbAlpha#>PEAKBLUR# Then EntityAlpha mbSprite,PEAKBLUR#
-	HideEntity mbSprite
+	postFX\blurSprite=CreateSprite(cam)
+	SpriteViewMode postFX\blurSprite,2
+	PositionEntity postFX\blurSprite,0,0,10
+	EntityOrder postFX\blurSprite,-200
+	ScaleSprite postFX\blurSprite,10.,ratio#*10.
+	EntityFX postFX\blurSprite,1+8
+	PostFXBlurAlpha(settings\motionBlurAlpha#)
+	HideEntity postFX\blurSprite
+End Function
+
+
+;############################################ Motion blur strength (settings\motionBlurAlpha), at most PEAKBLUR
+Function PostFXBlurAlpha:Void(alpha#)
+	If postFX=Null Then Return
+	If alpha#>PEAKBLUR# Then alpha#=PEAKBLUR#
+	EntityAlpha postFX\blurSprite,alpha#
 End Function
 
 
 ;############################################ Free
 Function PostFXFree:Void()
-	If mbSprite<>0 Then FreeEntity mbSprite:mbSprite=0
 	If postFX=Null Then Return
+	If postFX\blurSprite<>0 Then FreeEntity postFX\blurSprite
 	If cam<>0 Then SetCameraBuffer cam,0
 	If postFX\mesh<>0 Then FreeEntity postFX\mesh
 	SkyEyeFree(postFX\eye)
@@ -130,27 +139,27 @@ Function PostFXBegin:Void()
 	;Script Motionblur?
 	If inScriptblur#>0. Then MbOverride(inScriptblur#)
 	;Which Effects?
-	Local alpha#=setMbAlpha#
+	Local alpha#=settings\motionBlurAlpha#
 	If setMbAlphaOverride#>alpha# Then alpha#=setMbAlphaOverride#
-	postFX\blur=(setMb<>0) And (alpha#>0.)
+	postFX\blur=(settings\motionBlur<>0) And (alpha#>0.)
 	postFX\active=postFX\blur Or PostFXWobbleOn() Or SkyEyeActive(postFX\eye)
 	If postFX\active=False Then
 		postFX\historyValid=False
-		HideEntity mbSprite
+		HideEntity postFX\blurSprite
 		Return
 	EndIf
 	;Main Camera into this frame's Target
 	SetCameraBuffer cam,TextureBuffer(postFX\target[postFX\current])
 	;Blend in the last Picture
 	If postFX\blur And postFX\historyValid Then
-		EntityTexture mbSprite,postFX\target[1-postFX\current]
+		EntityTexture postFX\blurSprite,postFX\target[1-postFX\current]
 		;Stranded II lit the blur sprite by the scene (no EntityFX), which by accident faded the last picture every frame and kept
 		;the trail to a few frames, but also darkened the picture depending on the time of day. Blending in less of the last picture
 		;gives the same short trail without the darkening: 0.7 was picked by comparing with Stranded II (0.6 too weak, 0.8 too strong).
-		EntityAlpha mbSprite,alpha#*POSTFX_BLUR_KEEP#
-		ShowEntity mbSprite
+		EntityAlpha postFX\blurSprite,alpha#*POSTFX_BLUR_KEEP#
+		ShowEntity postFX\blurSprite
 	Else
-		HideEntity mbSprite
+		HideEntity postFX\blurSprite
 	EndIf
 End Function
 
@@ -162,7 +171,7 @@ Function PostFXEnd:Void()
 	SetCameraBuffer cam,0
 	;Dive Wobble
 	If PostFXWobbleOn() Then
-		envWatersin#=envWatersin#+(6.*f#)
+		postFX\wobblePhase#=postFX\wobblePhase#+(6.*f#)
 		PostFXBend(POSTFX_WOBBLE_PIXELS#*Float(setScry)/600.)
 	ElseIf postFX\bent Then
 		PostFXBend(0.)
@@ -187,7 +196,7 @@ End Function
 
 ;############################################ Dive Wobble on? (camera under water, 2D effects on)
 Function PostFXWobbleOn:Int32()
-	If set2Dfx=0 Then Return False
+	If settings\effects2D=0 Then Return False
 	Return Not CameraOverWater()
 End Function
 
@@ -198,7 +207,7 @@ Function PostFXBend:Void(amplitude#)
 	Local pixelU#=1./Float(setScrx)
 	For row=0 To POSTFX_ROWS
 		y#=Float(row)*Float(setScry)/Float(POSTFX_ROWS)
-		shift#=Sin(envWatersin#+y#*POSTFX_WOBBLE_STEP#)*amplitude#*pixelU#
+		shift#=Sin(postFX\wobblePhase#+y#*POSTFX_WOBBLE_STEP#)*amplitude#*pixelU#
 		VertexTexCoords postFX\surface,row*2,-shift#,VertexV(postFX\surface,row*2)
 		VertexTexCoords postFX\surface,row*2+1,1.-shift#,VertexV(postFX\surface,row*2+1)
 	Next
@@ -211,7 +220,7 @@ End Function
 Function PostFXRenderToImage:Int32(image:Int32)
 	If postFX=Null Then Return False
 	Local target:Int32=postFX\target[postFX\current]
-	HideEntity mbSprite						;It may show this very target
+	HideEntity postFX\blurSprite						;It may show this very target
 	SetCameraBuffer cam,TextureBuffer(target)
 	RenderCamera cam
 	SetCameraBuffer cam,0

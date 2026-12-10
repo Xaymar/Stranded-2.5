@@ -42,14 +42,14 @@ Global soundNameCache.TSoundName		;The last one found
 ;A sound from where an entity is now
 Function SimSoundAt:Void(sound:Int32,entity:Int32,volume#=1.)
 	If sound=0 Or entity=0 Then Return
-	If setServer And simSoundUnit=0 Then Return
+	If launch\server And simSoundUnit=0 Then Return
 	SimSoundPoint(EntityX(entity,True),EntityY(entity,True),EntityZ(entity,True),sound,volume#)
 End Function
 
 ;A sound from a place in the world
 Function SimSoundPoint:Void(x#,y#,z#,sound:Int32,volume#=1.)
 	If sound=0 Then Return
-	If setServer And simSoundUnit=0 Then Return
+	If launch\server And simSoundUnit=0 Then Return
 	Local s.TSimSound=New TSimSound
 	s\kind=SIM_SOUND_POINT
 	s\sound=sound
@@ -61,7 +61,7 @@ End Function
 ;A sound the player makes
 Function SimSoundPlayer:Void(sound:Int32,volume#=1.,slot:Int32=0)
 	If sound=0 Then Return
-	If setServer And simSoundUnit=0 Then Return
+	If launch\server And simSoundUnit=0 Then Return
 	Local s.TSimSound=New TSimSound
 	s\kind=SIM_SOUND_PLAYER
 	s\sound=sound

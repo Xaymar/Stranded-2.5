@@ -77,17 +77,17 @@ End Function
 Function PlayerStepSound:Void(player.TPlayer)
 	Local other:Int32=CollisionEntity(player\unit\h,1)
 	If GetObject(other)<>-1 Then
-		If Handle(tcObject) Then MaterialStepsfx(dObjectMat(tcObject\typ),player)
+		If Handle(tcObject) Then MaterialStepsfx(objectDefs\def[tcObject\typ]\material,player)
 		Return
 	EndIf
 	If GetItem(other)<>-1 Then
-		If Handle(tcItem) Then MaterialStepsfx(dItemMat(tcItem\typ),player)
+		If Handle(tcItem) Then MaterialStepsfx(itemDefs\def[tcItem\typ]\material,player)
 		Return
 	EndIf
 	Local vehicle.TUnit
 	For vehicle=Each TUnit
 		If vehicle\vh=other Then
-			MaterialStepsfx(dUnitMat(vehicle\typ),player)
+			MaterialStepsfx(unitDefs\def[vehicle\typ]\material,player)
 			Return
 		EndIf
 	Next
@@ -151,4 +151,35 @@ Function PlayerViewPosition:Int32(player.TPlayer,Out x#,Out y#,Out z#)
 	y#=player\viewPrevY#+(player\viewY#-player\viewPrevY#)*alpha#+player\viewOffY#
 	z#=player\viewPrevZ#+(player\viewZ#-player\viewPrevZ#)*alpha#+player\viewOffZ#
 	Return True
+End Function
+
+
+;### A player name that is safe to show and send: at most 15 characters, letters, digits, space and ()-._[]
+Function PlayerNameClean$(name$)
+	Local s:Int32,i:Int32
+	name$=Trim(name$)
+	If Len(name$)>15 Then
+		name$=Left(name$,15)
+	EndIf
+	For i=1 To Len(name$)
+		s=Asc(Mid(name$,i,1))
+		If s<48 Then
+			Select s
+				Case 32,40,41,45,46
+				Default name$=Replace(name$,Chr(s),"_")
+			End Select
+		ElseIf s>57 And s<65
+			name$=Replace(name$,Chr(s),"_")
+		ElseIf s>90 And s<97 Then
+			Select s
+				Case 91,93,95
+				Default name$=Replace(name$,Chr(s),"_")
+			End Select
+		ElseIf s>122 Then
+			name$=Replace(name$,Chr(s),"_")
+		EndIf
+	Next
+	name$=Replace(name$,"__","_")
+	If name$="" Then name$="Mr. Stranded"
+	Return name$
 End Function

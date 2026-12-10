@@ -7,6 +7,7 @@
 
 ;### Set State
 Function SetState:Int32(typ:Int32,parentClass:Int32,parentID:Int32)
+	Local posX#,posY#,posZ#,posRy#
 	Local value:Float32, tState.TState, h:Int32, wet:Float32, ia:Int32, c.TState, fire:Float32, i:Int32, tUnit.TUnit
 	;Free same States
 	value#=0.
@@ -38,7 +39,7 @@ Function SetState:Int32(typ:Int32,parentClass:Int32,parentID:Int32)
 		;Fire
 		Case STATE_FIRE
 			;Do not allow Fire during Rain/Snow
-			If envCweather=1 Or envCweather=2 Then
+			If env\weatherNumber=1 Or env\weatherNumber=2 Then
 				Delete tState
 				Return 0
 			EndIf
@@ -95,8 +96,8 @@ Function SetState:Int32(typ:Int32,parentClass:Int32,parentID:Int32)
 				tState\light=CreateLight(2,sceneRoot)
 				LightColor tState\light,255,255,0
 				LightRange tState\light,50
-				ParentStatepos(parentClass,parentID)
-				PositionEntity tState\light,tmpX#,tmpY#,tmpZ#
+				ParentStatepos(parentClass,parentID,posX#,posY#,posZ#,posRy#)
+				PositionEntity tState\light,posX#,posY#,posZ#
 			EndIf
 		
 		;Wet
@@ -164,8 +165,8 @@ Function SetState:Int32(typ:Int32,parentClass:Int32,parentID:Int32)
 				tState\light=CreateLight(2,sceneRoot)
 				LightColor tState\light,255,255,0
 				LightRange tState\light,50
-				ParentStatepos(parentClass,parentID)
-				PositionEntity tState\light,tmpX#,tmpY#,tmpZ#
+				ParentStatepos(parentClass,parentID,posX#,posY#,posZ#,posRy#)
+				PositionEntity tState\light,posX#,posY#,posZ#
 			EndIf
 			;Wet State
 			For c.TState=Each TState
@@ -194,8 +195,8 @@ Function SetState:Int32(typ:Int32,parentClass:Int32,parentID:Int32)
 			tState\light=CreateLight(2,sceneRoot)
 			LightColor tState\light,0,0,255
 			LightRange tState\light,75
-			ParentStateposvertex(parentClass,parentID)
-			PositionEntity tState\light,tmpX#,tmpY#,tmpZ#
+			ParentStateposvertex(parentClass,parentID,posX#,posY#,posZ#,posRy#)
+			PositionEntity tState\light,posX#,posY#,posZ#
 			
 		;Bloodrush
 		Case STATE_BLOODRUSH
@@ -208,8 +209,8 @@ Function SetState:Int32(typ:Int32,parentClass:Int32,parentID:Int32)
 			ScaleSprite tState\h,tState\value,tState\value
 			EntityTexture tState\h,gfxPFlare(0)
 			EntityBlend tState\h,3
-			ParentStatepos(parentClass,parentID)
-			PositionEntity tState\h,tmpX#,tmpY#,tmpZ#
+			ParentStatepos(parentClass,parentID,posX#,posY#,posZ#,posRy#)
+			PositionEntity tState\h,posX#,posY#,posZ#
 			;EntityParent Tstate\h,parent_h(parent_class,parent_id)
 			EntityAlpha tState\h,0.25
 			SoftEdgeSprite(tState\h,Float(tState\value))	;Soft edges (transparency.bb)
@@ -218,8 +219,8 @@ Function SetState:Int32(typ:Int32,parentClass:Int32,parentID:Int32)
 		;Light
 		Case STATE_LIGHT
 			tState\h=CreateLight(2,sceneRoot)
-			ParentStatepos(parentClass,parentID)
-			PositionEntity tState\h,tmpX#,tmpY#,tmpZ#
+			ParentStatepos(parentClass,parentID,posX#,posY#,posZ#,posRy#)
+			PositionEntity tState\h,posX#,posY#,posZ#
 			tState\valueS$="255,255,255"
 			tState\value=10
 			LightRange tState\h,tState\value
@@ -233,7 +234,7 @@ Function SetState:Int32(typ:Int32,parentClass:Int32,parentID:Int32)
 	
 	;Unit States Stuff
 	If parentClass=CLASS_UNIT
-		If dStateA(typ)=1 Then
+		If stateDefs\def[typ]\active=1 Then
 			For tUnit.TUnit=Each TUnit
 				If tUnit\id=parentID Then
 					tUnit\states=1
@@ -288,9 +289,10 @@ End Function
 
 ;### Attach State to Handle
 Function AttachState:Int32(h:Int32,typ:Int32,onlyonclass:Int32=-1,bycollisionpivot:Int32=1)
-	If HaGetclass(h,bycollisionpivot) Then
-		If onlyonclass=-1 Or onlyonclass=tmpClass Then
-			If SetState(typ,tmpClass,tmpID) Then
+	Local hitClass:Int32,hitID:Int32
+	If HaGetclass(h,hitClass,hitID,bycollisionpivot) Then
+		If onlyonclass=-1 Or onlyonclass=hitClass Then
+			If SetState(typ,hitClass,hitID) Then
 				Return 1
 			EndIf
 		EndIf
@@ -334,7 +336,7 @@ Function FreeState:Int32(typ:Int32,parentClass:Int32,parentID:Int32)
 						For t2.TState=Each TState
 							If t2\parentClass=CLASS_UNIT Then
 								If t2\parentID=parentID Then
-									If dStateA(t2\typ)=1 Then
+									If stateDefs\def[t2\typ]\active=1 Then
 										set=1
 										Exit
 									EndIf
@@ -400,6 +402,7 @@ End Function
 
 ;### Get State Position
 Function StateInrange:Int32(rooth:Int32,typ:Int32,range:Int32=WORLD_USERANGE)
+	Local posX#,posY#,posZ#,posRy#
 	Local tState.TState
 	Local p1:Int32,p2:Int32
 	p1=CreatePivot()
@@ -407,8 +410,8 @@ Function StateInrange:Int32(rooth:Int32,typ:Int32,range:Int32=WORLD_USERANGE)
 	PositionEntity p1,EntityX(rooth),EntityY(rooth),EntityZ(rooth)
 	For tState.TState=Each TState
 		If tState\typ=typ Then
-			If ParentStatepos(tState\parentClass,tState\parentID) Then
-				PositionEntity p2,tmpX#,tmpY#,tmpZ#
+			If ParentStatepos(tState\parentClass,tState\parentID,posX#,posY#,posZ#,posRy#) Then
+				PositionEntity p2,posX#,posY#,posZ#
 				If EntityDistance(p1,p2)<=range Then
 					FreeEntity p1
 					FreeEntity p2
@@ -463,6 +466,7 @@ End Function
 
 ;### Update States
 Function UpdateState:Void()
+	Local posX#,posY#,posZ#,posRy#
 	Local c:Int32, ct:Int32, tState.TState, i:Int32, h:Int32, range:Int32, tObject.TObject
 	c=0
 	ct=MilliSecs()
@@ -506,10 +510,10 @@ Function UpdateState:Void()
 			Case STATE_BLEEDING
 				;Blood
 				If inGt500Go Then
-					ParentStatepos(tState\parentClass,tState\parentID)
-					If Incam(tmpX#,tmpZ#) Then
+					ParentStatepos(tState\parentClass,tState\parentID,posX#,posY#,posZ#,posRy#)
+					If Incam(posX#,posZ#) Then
 						For i=1 To 3
-							PAdd(tmpX#,tmpY#,tmpZ#,P_SPLATTER,Rnd(1,5),Rnd(0.9,1.5))
+							PAdd(posX#,posY#,posZ#,P_SPLATTER,Rnd(1,5),Rnd(0.9,1.5))
 						Next
 					EndIf
 				EndIf
@@ -526,9 +530,9 @@ Function UpdateState:Void()
 			Case STATE_INTOXICATION
 				;Poison Clouds
 				If inGt500Go Then
-					ParentStatepos(tState\parentClass,tState\parentID)
-					If Incam(tmpX#,tmpZ#) Then
-						PAdd(tmpX#,tmpY#,tmpZ#,P_SMOKE,Rnd(1,5),Rnd(0.9,1.5))
+					ParentStatepos(tState\parentClass,tState\parentID,posX#,posY#,posZ#,posRy#)
+					If Incam(posX#,posZ#) Then
+						PAdd(posX#,posY#,posZ#,P_SMOKE,Rnd(1,5),Rnd(0.9,1.5))
 						EntityColor tcP\h,Rand(0,255),Rand(150,255),0
 						EntityBlend tcP\h,3
 					EndIf
@@ -549,15 +553,15 @@ Function UpdateState:Void()
 			Case STATE_FIRE
 				;Flames
 				If inGt100Go Then
-					ParentStatepos(tState\parentClass,tState\parentID)
-					If Incam(tmpX#,tmpZ#) Then
-						PAdd(tmpX#,tmpY#,tmpZ#,P_FLAMES,5,1)
+					ParentStatepos(tState\parentClass,tState\parentID,posX#,posY#,posZ#,posRy#)
+					If Incam(posX#,posZ#) Then
+						PAdd(posX#,posY#,posZ#,P_FLAMES,5,1)
 						If Rand(5)=1 Then
-							PAdd(tmpX#,tmpY#,tmpZ#,P_FIRESPARK,Rand(2,6),1)
+							PAdd(posX#,posY#,posZ#,P_FIRESPARK,Rand(2,6),1)
 						EndIf
 						If inGt5000Go Then
 							If Rand(1)=1 Then
-								PAdd(tmpX#,tmpY#,tmpZ#,P_SPARK,Rand(1,2),3)
+								PAdd(posX#,posY#,posZ#,P_SPARK,Rand(1,2),3)
 							EndIf
 						EndIf
 					EndIf
@@ -572,12 +576,12 @@ Function UpdateState:Void()
 				;Light
 				If inGt50Go Then
 					If tState\light<>0 Then
-						LightColor tState\light,gameFirelightbrightness,Rnd(gameFirelightbrightness-50,gameFirelightbrightness),0
-						range=gameFirelightsize+Rnd(-5,5)
+						LightColor tState\light,gameRules\fireLightBrightness,Rnd(gameRules\fireLightBrightness-50,gameRules\fireLightBrightness),0
+						range=gameRules\fireLightSize+Rnd(-5,5)
 						If range<0 Then range=0
 						LightRange tState\light,range
-						ParentStatepos(tState\parentClass,tState\parentID)
-						PositionEntity tState\light,tmpX#,tmpY#,tmpZ#
+						ParentStatepos(tState\parentClass,tState\parentID,posX#,posY#,posZ#,posRy#)
+						PositionEntity tState\light,posX#,posY#,posZ#
 						If EntityDistance(cam,tState\light)<((300.*setViewfac#)+300) Then
 							ShowEntity tState\light
 						Else
@@ -588,24 +592,24 @@ Function UpdateState:Void()
 				;Damage
 				If inGt5000Go Then
 					If mSection<>SECTION_EDITOR Then
-						ParentPos(tState\parentClass,tState\parentID)
+						ParentPos(tState\parentClass,tState\parentID,posX#,posY#,posZ#)
 						If tState\valueF#<>0 Then
 							If HaDamage(tState\parentClass,tState\parentID,tState\valueF#)=2 Then
 								;End of Fire - Expand?!
 								For tObject.TObject=Each TObject
-									If Dist#(tmpX#,tmpZ#,EntityX(tObject\h),EntityZ(tObject\h))<=gameFirerange Then
+									If Dist#(posX#,posZ#,EntityX(tObject\h),EntityZ(tObject\h))<=gameRules\fireRange Then
 										SetState(STATE_FIRE,CLASS_OBJECT,tObject\id)
 									EndIf
 								Next
 								;Prevent Double Deletion!
-								tmpRy#=1
+								posRy#=1
 							EndIf
 						EndIf
 					EndIf
 				EndIf
 				;Kill Under Water
 				If inGt50Go Then
-					If tmpRy#<0 Then
+					If posRy#<0 Then
 						h=ParentH(tState\parentClass,tState\parentID)
 						If h<>0 Then
 							SimSoundAt(sfxFizzle,h)
@@ -621,15 +625,15 @@ Function UpdateState:Void()
 			Case STATE_ETERNALFIRE
 				;Flames
 				If inGt100Go Then
-					ParentStatepos(tState\parentClass,tState\parentID)
-					If Incam(tmpX#,tmpZ#) Then
-						PAdd(tmpX#,tmpY#,tmpZ#,P_FLAMES,5,1)
+					ParentStatepos(tState\parentClass,tState\parentID,posX#,posY#,posZ#,posRy#)
+					If Incam(posX#,posZ#) Then
+						PAdd(posX#,posY#,posZ#,P_FLAMES,5,1)
 						If Rand(5)=1 Then
-							PAdd(tmpX#,tmpY#,tmpZ#,P_FIRESPARK,Rand(2,6),1)
+							PAdd(posX#,posY#,posZ#,P_FIRESPARK,Rand(2,6),1)
 						EndIf
 						If inGt5000Go Then
 							If Rand(1)=1 Then
-								PAdd(tmpX#,tmpY#,tmpZ#,P_SPARK,Rand(1,2),3)
+								PAdd(posX#,posY#,posZ#,P_SPARK,Rand(1,2),3)
 							EndIf
 						EndIf
 					EndIf
@@ -644,12 +648,12 @@ Function UpdateState:Void()
 				;Light
 				If inGt50Go Then
 					If tState\light<>0 Then
-						LightColor tState\light,gameFirelightbrightness,Rnd(gameFirelightbrightness-50,gameFirelightbrightness),0
-						range=gameFirelightsize+Rnd(-5,5)
+						LightColor tState\light,gameRules\fireLightBrightness,Rnd(gameRules\fireLightBrightness-50,gameRules\fireLightBrightness),0
+						range=gameRules\fireLightSize+Rnd(-5,5)
 						If range<0 Then range=0
 						LightRange tState\light,range
-						ParentStatepos(tState\parentClass,tState\parentID)
-						PositionEntity tState\light,tmpX#,tmpY#,tmpZ#
+						ParentStatepos(tState\parentClass,tState\parentID,posX#,posY#,posZ#,posRy#)
+						PositionEntity tState\light,posX#,posY#,posZ#
 						If EntityDistance(cam,tState\light)<((300.*setViewfac#)+300) Then
 							ShowEntity tState\light
 						Else
@@ -695,8 +699,8 @@ Function UpdateState:Void()
 					If tState\light<>0 Then
 						LightColor tState\light,50,50,Rand(150,200)
 						LightRange tState\light,Rnd(50,100)
-						ParentStateposvertex(tState\parentClass,tState\parentID)
-						PositionEntity tState\light,tmpX#,tmpY#,tmpZ#
+						ParentStateposvertex(tState\parentClass,tState\parentID,posX#,posY#,posZ#,posRy#)
+						PositionEntity tState\light,posX#,posY#,posZ#
 						If EntityDistance(cam,tState\light)<((100.*setViewfac#)+300) Then
 							ShowEntity tState\light
 						Else
@@ -706,14 +710,14 @@ Function UpdateState:Void()
 						;Lightning / Sparks
 						If Rand(3=1) Then
 							If EntityDistance(cam,tState\light)<500 Then
-								If Incam(tmpX#,tmpZ#) Then						
-									PLightning(tmpX#,tmpY#,tmpZ#,Rand(3,6),Rnd(4,8))
+								If Incam(posX#,posZ#) Then						
+									PLightning(posX#,posY#,posZ#,Rand(3,6),Rnd(4,8))
 									If Rand(2)=1 Then
-										PAdd(tmpX#,tmpY#,tmpZ#,P_SPARK,Rand(1,2),1)
+										PAdd(posX#,posY#,posZ#,P_SPARK,Rand(1,2),1)
 										EntityColor tcP\h,255,255,150
 									EndIf
 									If Rand(4)=1 Then
-										SimSoundPoint(tmpX#,tmpY#,tmpZ#,sfxSpark(Rand(0,3)))
+										SimSoundPoint(posX#,posY#,posZ#,sfxSpark(Rand(0,3)))
 									EndIf
 								EndIf
 							EndIf
@@ -734,9 +738,9 @@ Function UpdateState:Void()
 			Case STATE_BLOODRUSH
 				;Particles
 				If inGt50Go Then
-					ParentStatepos(tState\parentClass,tState\parentID)
-					If Incam(tmpX#,tmpZ#) Then
-						PAdd(tmpX#+Rnd(-5,5),tmpY#+Rnd(5),tmpZ#+Rnd(-5,5),P_STARFLARE,Rnd(1,5),Rnd(0.4,1))
+					ParentStatepos(tState\parentClass,tState\parentID,posX#,posY#,posZ#,posRy#)
+					If Incam(posX#,posZ#) Then
+						PAdd(posX#+Rnd(-5,5),posY#+Rnd(5),posZ#+Rnd(-5,5),P_STARFLARE,Rnd(1,5),Rnd(0.4,1))
 						EntityColor tcP\h,255,Rand(0,100),0
 					EndIf
 				EndIf
@@ -761,9 +765,9 @@ Function UpdateState:Void()
 			Case STATE_WET
 				;Drips
 				If inGt500Go Then
-					ParentStatepos(tState\parentClass,tState\parentID)
-					If Incam(tmpX#,tmpZ#) Then
-						PAdd(tmpX#,tmpY#,tmpZ#,P_SPARK,Rand(1,2),3)
+					ParentStatepos(tState\parentClass,tState\parentID,posX#,posY#,posZ#,posRy#)
+					If Incam(posX#,posZ#) Then
+						PAdd(posX#,posY#,posZ#,P_SPARK,Rand(1,2),3)
 						EntityColor tcP\h,Rand(230,240),Rand(230,240),255
 					EndIf
 				EndIf
@@ -789,9 +793,9 @@ Function UpdateState:Void()
 			Case STATE_HEALING
 				;Particles
 				If inGt50Go Then
-					ParentStatepos(tState\parentClass,tState\parentID)
-					If Incam(tmpX#,tmpZ#) Then
-						PAdd(tmpX#+Rnd(-5,5),tmpY#+Rnd(5),tmpZ#+Rnd(-5,5),P_STARFLARE,Rnd(1,5),Rnd(0.4,1))
+					ParentStatepos(tState\parentClass,tState\parentID,posX#,posY#,posZ#,posRy#)
+					If Incam(posX#,posZ#) Then
+						PAdd(posX#+Rnd(-5,5),posY#+Rnd(5),posZ#+Rnd(-5,5),P_STARFLARE,Rnd(1,5),Rnd(0.4,1))
 						EntityColor tcP\h,Rand(0,100),255,0
 					EndIf
 				EndIf
@@ -811,9 +815,9 @@ Function UpdateState:Void()
 			Case STATE_TAME
 				;Particles
 				If inGt100Go Then
-					ParentStatepos(tState\parentClass,tState\parentID)
-					If Incam(tmpX#,tmpZ#) Then
-						PAdd(tmpX#+Rnd(-5,5),tmpY#+Rnd(5),tmpZ#+Rnd(-5,5),P_STARFLARE,Rnd(1,5),Rnd(0.4,1))
+					ParentStatepos(tState\parentClass,tState\parentID,posX#,posY#,posZ#,posRy#)
+					If Incam(posX#,posZ#) Then
+						PAdd(posX#+Rnd(-5,5),posY#+Rnd(5),posZ#+Rnd(-5,5),P_STARFLARE,Rnd(1,5),Rnd(0.4,1))
 						EntityColor tcP\h,255,75,Rnd(100,200)
 					EndIf
 				EndIf
@@ -822,8 +826,8 @@ Function UpdateState:Void()
 			Case STATE_FLARE
 				If tState\parentClass=CLASS_UNIT Then
 					If tState\h<>0 Then
-						ParentStatepos(tState\parentClass,tState\parentID)
-						PositionEntity tState\h,tmpX#,tmpY#,tmpZ#
+						ParentStatepos(tState\parentClass,tState\parentID,posX#,posY#,posZ#,posRy#)
+						PositionEntity tState\h,posX#,posY#,posZ#
 					EndIf
 				EndIf
 			
@@ -831,9 +835,9 @@ Function UpdateState:Void()
 			Case STATE_SMOKE
 				;Smoke Clouds
 				If inGt500Go Then
-					ParentStatepos(tState\parentClass,tState\parentID)
-					If Incam(tmpX#,tmpZ#) Then
-						PAdd(tmpX#,tmpY#,tmpZ#,P_SMOKE,Rnd(1,5),Rnd(0.9,2.4))
+					ParentStatepos(tState\parentClass,tState\parentID,posX#,posY#,posZ#,posRy#)
+					If Incam(posX#,posZ#) Then
+						PAdd(posX#,posY#,posZ#,P_SMOKE,Rnd(1,5),Rnd(0.9,2.4))
 					EndIf
 				EndIf
 			
@@ -841,8 +845,8 @@ Function UpdateState:Void()
 			Case STATE_LIGHT
 				If tState\parentClass=CLASS_UNIT Then
 					If tState\h<>0 Then
-						ParentStatepos(tState\parentClass,tState\parentID)
-						PositionEntity tState\h,tmpX#,tmpY#,tmpZ#
+						ParentStatepos(tState\parentClass,tState\parentID,posX#,posY#,posZ#,posRy#)
+						PositionEntity tState\h,posX#,posY#,posZ#
 						If EntityDistance(cam,tState\h)<((300.*setViewfac#)+300) Then
 							ShowEntity tState\h
 						Else
@@ -855,9 +859,9 @@ Function UpdateState:Void()
 			Case STATE_PARTICLES
 				;Particles
 				If inGt50Go Then
-					ParentStatepos(tState\parentClass,tState\parentID)
-					If Incam(tmpX#,tmpZ#) Then
-						PAdd(tmpX#+Rnd(-3,3),tmpY#+Rnd(-3,3),tmpZ#+Rnd(-3,3),P_STARFLARE,Rnd(1,5),Rnd(0.9,2.4))
+					ParentStatepos(tState\parentClass,tState\parentID,posX#,posY#,posZ#,posRy#)
+					If Incam(posX#,posZ#) Then
+						PAdd(posX#+Rnd(-3,3),posY#+Rnd(-3,3),posZ#+Rnd(-3,3),P_STARFLARE,Rnd(1,5),Rnd(0.9,2.4))
 						If tState\r>-1 Then
 							EntityColor tcP\h,tState\r,tState\g,tState\b
 						EndIf
@@ -875,7 +879,7 @@ Function UpdateState:Void()
 									If tObject\h<>0 Then
 										If EntityDistance(tObject\h,cam)>75 Then
 											;Reset Collision
-											If dObjectCol(tObject\typ)>0 Then
+											If objectDefs\def[tObject\typ]\collision>0 Then
 												If tObject\ch<>0 Then
 													EntityType tObject\ch,WORLD_COL
 												Else

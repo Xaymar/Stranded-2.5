@@ -9,7 +9,7 @@
 Function SetInfo:Int32(id:Int32=-1,typ:Int32,x#,y#,z#)
 	Local tInfo.TInfo
 	;Invalid typ? Cancel
-	If Len(dInfoName$(typ))=0 Then Return -1
+	If Len(infoDefs\def[typ]\name)=0 Then Return -1
 	
 	;Add at End
 	If id=-1 Then
@@ -120,12 +120,12 @@ Function DrawInfo:Void()
 			If dist<1500 Then
 				;Icon
 				CameraProject(cam,EntityX(tInfo\h),EntityY(tInfo\h),EntityZ(tInfo\h))
-				UIDrawImage gfxIcons,UIProjectedX()-16,UIProjectedY()-16,dInfoFrame(tInfo\typ)
+				UIDrawImage gfxIcons,UIProjectedX()-16,UIProjectedY()-16,infoDefs\def[tInfo\typ]\frame
 				If inOpt(0)=4 Then
 					;Details
 					If dist<1000 Then
 						;Text
-						BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tInfo\id+" "+dInfoName$(tInfo\typ),BMPF_TINY)
+						BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tInfo\id+" "+infoDefs\def[tInfo\typ]\name,BMPF_TINY)
 						;Special
 						Select tInfo\typ
 							;Trigger Range
@@ -200,9 +200,9 @@ Function UpdateInfo:Void()
 						EndIf
 					;Every X Game Minutes
 					Case 1
-						If mapTimeupdate Then
-							c=(mapDay*24*60)+(mapHour*60)+mapMinute
-							l=(mapLday*24*60)+(mapLhour*60)+mapLminute
+						If worldTime\updatePending Then
+							c=(worldTime\day*24*60)+(worldTime\hour*60)+worldTime\minute
+							l=(worldTime\lastDay*24*60)+(worldTime\lastHour*60)+worldTime\lastMinute
 							tcInfo\timer=tcInfo\timer+(c-l)
 							If tcInfo\timer>=tcInfo\ints[1] Then
 								tcInfo\timer=0
@@ -211,7 +211,7 @@ Function UpdateInfo:Void()
 						EndIf
 					;At Special Gametime
 					Case 2
-						If mapTimeupdate Then
+						If worldTime\updatePending Then
 							If Intime(tcInfo\ints[1],tcInfo\ints[2],Int(tcInfo\floats[0])) Then
 								;Only triggered once - so deactivate!
 								tcInfo\floats[1]=0
@@ -222,7 +222,7 @@ Function UpdateInfo:Void()
 						EndIf
 					;Daily at defined Time
 					Case 3
-						If mapTimeupdate Then
+						If worldTime\updatePending Then
 							If Indailytime(tcInfo\ints[1],tcInfo\ints[2]) Then
 								SetParsecache(CLASS_INFO,tcInfo\id,"trigger","triggered (daily at defined time)")
 							EndIf
@@ -393,13 +393,13 @@ Function InfoSpawncontrol:Void(tInfo.TInfo,force:Int32=0)
 									RotateEntity tcObject\h,0,Rnd(360),0
 									;Event
 									SetParsecache(CLASS_OBJECT,tcObject\id,"spawn")
-									If Instr(dObjectScriptk$(tcObject\typ),Char(166)+"spawn") Then
-										ParseTask(CLASS_OBJECT,tcObject\id,"spawn","",dObjectScript(tcObject\typ))
+									If Instr(objectDefs\def[tcObject\typ]\scriptKey,Char(166)+"spawn") Then
+										ParseTask(CLASS_OBJECT,tcObject\id,"spawn","",objectDefs\def[tcObject\typ]\script)
 									EndIf
 									;FX
 									If EntityInView(tcObject\h,cam) Then
 										If EntityDistance(tcObject\h,cam)<3000 Then
-											For fx=1 To 5+(setEffects*10)
+											For fx=1 To 5+(settings\effects*10)
 												PAdd(EntityX(tcObject\h)+Rnd(-20.,20.),EntityY(tcObject\h)+Rnd(-5.,5.),EntityZ(tcObject\h)+Rnd(-20.,20.),P_SPAWN,Rnd(3,6),Rnd(0.5,2))
 											Next
 										EndIf
@@ -431,14 +431,14 @@ Function InfoSpawncontrol:Void(tInfo.TInfo,force:Int32=0)
 									AIIni()
 									;Event
 									SetParsecache(CLASS_UNIT,tcUnit\id,"spawn")
-									If Instr(dUnitScriptk$(tcUnit\typ),Char(166)+"spawn") Then
-										ParseTask(CLASS_UNIT,tcUnit\id,"spawn","",dUnitScript(tcUnit\typ))
+									If Instr(unitDefs\def[tcUnit\typ]\scriptKey,Char(166)+"spawn") Then
+										ParseTask(CLASS_UNIT,tcUnit\id,"spawn","",unitDefs\def[tcUnit\typ]\script)
 									EndIf
 									;FX
 									If EntityInView(tcUnit\h,cam) Then
 										If EntityDistance(tcUnit\h,cam)<3000 Then
-											For fx=1 To 5+(setEffects*10)
-												PAdd(EntityX(tcUnit\h)+Rnd(-20.,20.),EntityY(tcUnit\h)-dUnitColyr#(tcUnit\typ)+Rnd(-5.,5.),EntityZ(tcUnit\h)+Rnd(-20.,20.),P_SPAWN,Rnd(3,6),Rnd(0.5,2))
+											For fx=1 To 5+(settings\effects*10)
+												PAdd(EntityX(tcUnit\h)+Rnd(-20.,20.),EntityY(tcUnit\h)-unitDefs\def[tcUnit\typ]\collisionRadiusY+Rnd(-5.,5.),EntityZ(tcUnit\h)+Rnd(-20.,20.),P_SPAWN,Rnd(3,6),Rnd(0.5,2))
 											Next
 										EndIf
 									EndIf
@@ -469,13 +469,13 @@ Function InfoSpawncontrol:Void(tInfo.TInfo,force:Int32=0)
 									RotateEntity tcItem\h,0,Rnd(360),0
 									;Event
 									SetParsecache(CLASS_ITEM,tcItem\id,"spawn")
-									If Instr(dItemScriptk$(tcItem\typ),Char(166)+"spawn") Then
-										ParseTask(CLASS_ITEM,tcItem\id,"spawn","",dItemScript(tcItem\typ))
+									If Instr(itemDefs\def[tcItem\typ]\scriptKey,Char(166)+"spawn") Then
+										ParseTask(CLASS_ITEM,tcItem\id,"spawn","",itemDefs\def[tcItem\typ]\script)
 									EndIf
 									;FX
 									If EntityInView(tcItem\h,cam) Then
 										If EntityDistance(tcItem\h,cam)<3000 Then
-											For fx=1 To 5+(setEffects*10)
+											For fx=1 To 5+(settings\effects*10)
 												PAdd(EntityX(tcItem\h)+Rnd(-20.,20.),EntityY(tcItem\h)+Rnd(-5.,5.),EntityZ(tcItem\h)+Rnd(-20.,20.),P_SPAWN,Rnd(3,6),Rnd(0.5,2))
 											Next
 										EndIf
@@ -834,11 +834,11 @@ Function FrapInfo:Void()
 				;Name
 				If inFrapdown=0 Then
 					CameraProject(cam,EntityX(tInfo\h),EntityY(tInfo\h),EntityZ(tInfo\h))
-					BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tInfo\id+" "+dInfoName$(tInfo\typ),BMPF_TINY)
+					BmpfTxtC(UIProjectedX(),UIProjectedY()-30,"#"+tInfo\id+" "+infoDefs\def[tInfo\typ]\name,BMPF_TINY)
 				EndIf
 				
 				;Info
-				inEdoverinfo$=Ss$(se$(197),dInfoName$(tInfo\typ))
+				inEdoverinfo$=Ss$(se$(197),infoDefs\def[tInfo\typ]\name)
 				
 			EndIf
 		EndIf			

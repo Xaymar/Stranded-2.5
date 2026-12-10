@@ -31,6 +31,9 @@ Include "<process.bb>"
 Const SERVER_START_TIMEOUT_MS:Int32=10000		;From start to "ready"
 Const SERVER_STOP_TIMEOUT_MS:Int32=3000		;From quit to KillProcess, and from there to KillProcess with force
 
+Const SERVER_TOKEN_LENGTH:Int32=6				;Join code: short enough to read out, 32^6 (about a billion) codes
+Const SERVER_TOKEN_CHARS$="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"	;No look-alikes (0/O, 1/I/L)
+
 Const SERVER_STATE_STOPPED:Int32=0
 Const SERVER_STATE_STARTING:Int32=1			;Started, waiting for "ready"
 Const SERVER_STATE_RUNNING:Int32=2			;Ready for players
@@ -53,13 +56,16 @@ Type TServerProcess
 	Field net.TNetHost					;The game's end of the connection to the server, Null when there is none
 	Field connection.TNetPeer			;Its connection
 	Field connected:Int32						;The server accepted the game
-	Field worldSentSerial:Int32				;sessionWorldSerial of the world last sent to the server, -1 for none
+	Field worldSentSerial:Int32				;session\worldSerial of the world last sent to the server, -1 for none
 	Field rep.TRepClient				;The server's world as it came over the connection, Null while not connected
 	Field repReportUs:UInt64			;Microseconds() of the next comparison in the console (-debug)
 	Field commands.TPlayerNetOutput		;Commands of the local player to send, Null while not connected
+	Field open:Int32							;Others may join the server of this game (settings\hostOpen when it started)
 	Field remote:Int32						;The game joined the server of another game: no process of its own
 	Field remoteAddress$				;Where that server is
 	Field joinedWorld:Int32					;Remote: serial number of the server's world the game loaded, -1 for none
+	Field dropReason:Int32					;NET_REASON_* of the connection ending this frame, -1 while it didn't
+	Field joinError$					;Why the last join failed before the game got in ("" when it didn't fail)
 End Type
 
 Const SERVER_REP_REPORT_US:Int32=10000000		;Compare the mirror with the game's world every 10 seconds (-debug)
@@ -76,12 +82,12 @@ Function ServerExecutable$()
 	Return exe$
 End Function
 
-;A new random session token: 128 bits as 32 hexadecimal digits
+;A new random session token, the join code that others type: SERVER_TOKEN_LENGTH characters of SERVER_TOKEN_CHARS
 Function ServerNewToken$(sp.TServerProcess)
 	If sp\random=0 Then sp\random=CreateRandom()
 	Local token$="",i:Int32
-	For i=1 To 4
-		token$=token$+Hex(SampleRandom(sp\random,-2147483648i32,2147483647))
+	For i=1 To SERVER_TOKEN_LENGTH
+		token$=token$+Mid(SERVER_TOKEN_CHARS$,SampleRandom(sp\random,1,Len(SERVER_TOKEN_CHARS$)),1)
 	Next
 	Return token$
 End Function
@@ -96,9 +102,11 @@ Function ServerProcessStart:Int32(sp.TServerProcess,modDir$,debug:Int32,rootDir$
 		Return False
 	EndIf
 	Local command$=QuoteArgument(exe$)+" -server -mod "+QuoteArgument(modDir$)
+	;Open: on the port LAN discovery asks
+	If sp\open Then command$=command$+" -port "+NET_DEFAULT_PORT
 	If debug Then command$=command$+" -debug"
 	sp\debug=debug
-	;With -inbb the game folder is the current folder, which the game left for the mod folder: start the server there
+	;The game folder is the current folder, which the game left for the mod folder: start the server there
 	Local currentDir$=""
 	If rootDir$<>"" Then
 		command$=command$+" -inbb"
@@ -122,6 +130,7 @@ Function ServerProcessStart:Int32(sp.TServerProcess,modDir$,debug:Int32,rootDir$
 	sp\errorOut=ReadProcessStream(sp\process,"std:err")
 	sp\token$=ServerNewToken(sp)
 	WriteLine sp\controlIn,SERVER_MSG_TOKEN$+" "+sp\token$
+	If sp\open Then WriteLine sp\controlIn,SERVER_MSG_OPEN$+" 1 "+sp\playerName$
 	sp\state=SERVER_STATE_STARTING
 	sp\port=0
 	sp\worldSentSerial=-1
@@ -169,7 +178,7 @@ Function ServerProcessReadAll:Void(sp.TServerProcess)
 					sp\port=Int(ServerMsgText(line$))
 					sp\state=SERVER_STATE_RUNNING
 					If sp\debug Then ConAdd("SERVER: Ready on UDP port "+sp\port,BMPF_GREEN)
-					ConAdd("SERVER: Others join this game with -join <your address>:"+sp\port+" "+sp\token$,BMPF_GREEN)
+					If sp\open Then ConAdd("SERVER: Others join this game at <your address>:"+sp\port+" with the code "+sp\token$,BMPF_GREEN)
 					ServerConnect(sp)
 				EndIf
 			Case SERVER_MSG_PONG$
@@ -249,6 +258,7 @@ End Function
 ;Once per frame: what came from the server over the network: the connection and the world (replication.bb)
 Function ServerConnectionUpdate:Void(sp.TServerProcess)
 	If sp\net=Null Then Return
+	sp\dropReason=-1
 	;Sounds of the frame before that the game didn't play (server_mirror.bb)
 	RepClientDropSounds()
 	;The commands of the ticks of this frame (player_net.bb), sent with this update
@@ -263,6 +273,7 @@ Function ServerConnectionUpdate:Void(sp.TServerProcess)
 				sp\connected=1
 				If sp\debug Then ConAdd("SERVER: Connected as player "+ev\peer\remoteIndex+", round trip "+Int(NetPeerRttMs(ev\peer))+" ms",BMPF_GREEN)
 			Case NET_EVENT_DISCONNECTED
+				sp\dropReason=ev\reason
 				;The process ending is reported by ServerProcessEnded; this is the connection alone
 				If sp\state=SERVER_STATE_RUNNING Then ConAdd("SERVER: Connection lost ("+NetReasonText(ev\reason)+")",BMPF_RED)
 				sp\connected=0
@@ -292,7 +303,7 @@ Function ServerConnectionUpdate:Void(sp.TServerProcess)
 	EndIf
 End Function
 
-;The game is connected and its mirror holds the world of worldSerial (sessionWorldSerial), the one the game loaded,
+;The game is connected and its mirror holds the world of worldSerial (session\worldSerial), the one the game loaded,
 ;with every entity of it
 Function ServerMirrorReady:Int32(sp.TServerProcess,worldSerial:Int32)
 	If sp\connected=0 Then Return False
@@ -338,11 +349,12 @@ Function ServerProcessSendWorld:Void(sp.TServerProcess,worldFile$,worldSerial:In
 End Function
 
 ;Once per frame in the main loop: a session (wanted, a single-player game) has a server, everything else doesn't.
-;worldFile$ and worldSerial are the world of the session (sessionWorldFile$, sessionWorldSerial): the server loads it
-;again whenever worldSerial changes. rootDir$ is the game folder with -inbb, "" otherwise. playerName$ is what the game
+;worldFile$ and worldSerial are the world of the session (session\worldFile$, session\worldSerial): the server loads it
+;again whenever worldSerial changes. rootDir$ is the game folder when it is the current folder (see ParseCommandline), "" otherwise. playerName$ is what the game
 ;connects to it with.
-Function ServerSessionUpdate:Void(sp.TServerProcess,wanted:Int32,worldFile$,worldSerial:Int32,modDir$,debug:Int32,rootDir$="",playerName$="")
+Function ServerSessionUpdate:Void(sp.TServerProcess,wanted:Int32,worldFile$,worldSerial:Int32,modDir$,debug:Int32,rootDir$="",playerName$="",open:Int32=False)
 	sp\playerName$=playerName$
+	If sp\state=SERVER_STATE_STOPPED Then sp\open=open		;Takes effect for the next session
 	If sp\remote Then
 		ServerJoinUpdate(sp,wanted)
 		Return
@@ -368,6 +380,7 @@ Function ServerJoin:Void(sp.TServerProcess,address$,port:Int32,token$,playerName
 	sp\port=port
 	sp\token$=token$
 	sp\joinedWorld=-1
+	sp\joinError$=""
 	ConAdd("SERVER: Joining "+address$+":"+port,BMPF_GREEN)
 	ServerConnect(sp,address$)
 End Function
@@ -390,6 +403,13 @@ Function ServerJoinUpdate:Void(sp.TServerProcess,wanted:Int32)
 	Local wasConnected:Int32=sp\connected
 	ServerConnectionUpdate(sp)
 	If sp\net=Null Then Return
+	;Refused (wrong code, full) or no answer: the game never got in
+	If wasConnected=0 And sp\dropReason>=0 Then
+		sp\joinError$=NetReasonText(sp\dropReason)
+		ConAdd("SERVER: Could not join "+sp\remoteAddress$+":"+sp\port+" ("+sp\joinError$+")",BMPF_RED)
+		ServerLeave(sp)
+		Return
+	EndIf
 	If wasConnected And sp\connected=0 Then
 		ConAdd("SERVER: Lost the connection to "+sp\remoteAddress$+":"+sp\port,BMPF_RED)
 		ServerLeave(sp)
@@ -405,8 +425,8 @@ Function ServerJoinUpdate:Void(sp.TServerProcess,wanted:Int32)
 		setDebugTestmap=0
 		LoadMap(sp\rep\file$,"")
 		;The mirror is of the server's world: its serial number, not the one LoadMap counted
-		sessionWorldFile$=sp\rep\file$
-		sessionWorldSerial=sp\rep\world
+		session\worldFile=sp\rep\file$
+		session\worldSerial=sp\rep\world
 	EndIf
 	ServerJoinBindPlayer(sp)
 End Function

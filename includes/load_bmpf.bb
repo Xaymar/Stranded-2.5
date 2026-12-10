@@ -123,6 +123,32 @@ Function BmpfTxtR:Void(x:Int32,y:Int32,txt$,id:Int32=0)
 End Function
 
 
+;############################################ Draw Font (center, scaled)
+;Every character drawn scale times as big, centered on x
+Function BmpfTxtCScaled:Void(x:Int32,y:Int32,txt$,id:Int32,scale#)
+	Local strlen:Int32=StringLength(txt$)
+	Local i:Int32,sign:Int32
+	Local cellW:Int32=Int(Float(bmpfFramesx(id))*scale)
+	Local cellH:Int32=Int(Float(bmpfFramesy(id))*scale)
+	Local left#=Float(x)-Float(BmpfLenScaled(txt$,id,scale))/2.0
+	For i=1 To strlen
+		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
+		If sign<>32 Then
+			UIDrawImageScaled(bmpfImage(id),Int(left),y,cellW,cellH,bmpfFramesc(sign,id))
+			left=left+Float(bmpfFramesw(sign,id))*scale
+		Else
+			left=left+Float(bmpfFramesx(id)/2)*scale
+		EndIf
+	Next
+End Function
+
+
+;############################################ Font len (scaled)
+Function BmpfLenScaled:Int32(txt$,id:Int32,scale#)
+	Return Int(Float(BmpfLen(txt$,id))*scale)
+End Function
+
+
 ;############################################ Font len
 Function BmpfLen:Int32(txt$,id:Int32=0)
 	Local strlen:Int32=StringLength(txt$)
@@ -170,7 +196,8 @@ End Function
 
 
 ;############################################ Draw Font in Rect
-Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scroll:Int32=0)
+Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scroll:Int32=0,Out lines:Int32=0,Out linesVisible:Int32=0)
+	lines=0:linesVisible=0
 	Local tBmpfS.TBmpfS, nomorecheck:Int32, pend:Int32, path:String, found:Int32, tBmpfImg.TBmpfImg, imgh:Int32
 	Local addstr:String, tid:Int32, rh:Int32
 	Local strlen:Int32=StringLength(txt$)
@@ -186,27 +213,27 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 	
 	;String Keyvars Replacen
 	If Instr(txt$,"$key_") Then
-		txt$=Replace(txt$,"$key_forward",inKeyname$(inKeys(KEY_FORWARD)))
-		txt$=Replace(txt$,"$key_backward",inKeyname$(inKeys(KEY_BACKWARD)))
-		txt$=Replace(txt$,"$key_left",inKeyname$(inKeys(KEY_LEFT)))
-		txt$=Replace(txt$,"$key_right",inKeyname$(inKeys(KEY_RIGHT)))
+		txt$=Replace(txt$,"$key_forward",inKeyname$(settings\keys[KEY_FORWARD]))
+		txt$=Replace(txt$,"$key_backward",inKeyname$(settings\keys[KEY_BACKWARD]))
+		txt$=Replace(txt$,"$key_left",inKeyname$(settings\keys[KEY_LEFT]))
+		txt$=Replace(txt$,"$key_right",inKeyname$(settings\keys[KEY_RIGHT]))
 		
-		txt$=Replace(txt$,"$key_jump",inKeyname$(inKeys(KEY_JUMP)))
-		txt$=Replace(txt$,"$key_sleep",inKeyname$(inKeys(KEY_SLEEP)))
+		txt$=Replace(txt$,"$key_jump",inKeyname$(settings\keys[KEY_JUMP]))
+		txt$=Replace(txt$,"$key_sleep",inKeyname$(settings\keys[KEY_SLEEP]))
 		
-		txt$=Replace(txt$,"$key_attack1",inKeyname$(inKeys(KEY_ATTACK1)))
-		txt$=Replace(txt$,"$key_attack2",inKeyname$(inKeys(KEY_ATTACK2)))
-		txt$=Replace(txt$,"$key_next",inKeyname$(inKeys(KEY_NEXT)))
-		txt$=Replace(txt$,"$key_prev",inKeyname$(inKeys(KEY_PREV)))
-		txt$=Replace(txt$,"$key_drop",inKeyname$(inKeys(KEY_DROP)))
+		txt$=Replace(txt$,"$key_attack1",inKeyname$(settings\keys[KEY_ATTACK1]))
+		txt$=Replace(txt$,"$key_attack2",inKeyname$(settings\keys[KEY_ATTACK2]))
+		txt$=Replace(txt$,"$key_next",inKeyname$(settings\keys[KEY_NEXT]))
+		txt$=Replace(txt$,"$key_prev",inKeyname$(settings\keys[KEY_PREV]))
+		txt$=Replace(txt$,"$key_drop",inKeyname$(settings\keys[KEY_DROP]))
 		
-		txt$=Replace(txt$,"$key_use",inKeyname$(inKeys(KEY_USE)))
-		txt$=Replace(txt$,"$key_chat",inKeyname$(inKeys(KEY_CHAT)))
-		txt$=Replace(txt$,"$key_char",inKeyname$(inKeys(KEY_CHAR)))
-		txt$=Replace(txt$,"$key_items",inKeyname$(inKeys(KEY_ITEMS)))
-		txt$=Replace(txt$,"$key_diary",inKeyname$(inKeys(KEY_DIARY)))
-		txt$=Replace(txt$,"$key_quicksave",inKeyname$(inKeys(KEY_QUICKSAVE)))
-		txt$=Replace(txt$,"$key_quickload",inKeyname$(inKeys(KEY_QUICKLOAD)))
+		txt$=Replace(txt$,"$key_use",inKeyname$(settings\keys[KEY_USE]))
+		txt$=Replace(txt$,"$key_chat",inKeyname$(settings\keys[KEY_CHAT]))
+		txt$=Replace(txt$,"$key_char",inKeyname$(settings\keys[KEY_CHAR]))
+		txt$=Replace(txt$,"$key_items",inKeyname$(settings\keys[KEY_ITEMS]))
+		txt$=Replace(txt$,"$key_diary",inKeyname$(settings\keys[KEY_DIARY]))
+		txt$=Replace(txt$,"$key_quicksave",inKeyname$(settings\keys[KEY_QUICKSAVE]))
+		txt$=Replace(txt$,"$key_quickload",inKeyname$(settings\keys[KEY_QUICKLOAD]))
 	EndIf
 	
 	;String nach anderen Vars durchgehen
@@ -277,8 +304,8 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 	
 	;Lines in Types anlegen
 	x=0
-	tmpLines=0
-	tmpLinesvisible=0
+	lines=0
+	linesVisible=0
 	strlen=StringLength(txt$)
 	For i=1 To strlen
 		;Zeichenlänge
@@ -299,7 +326,7 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 			i=lastspace
 			lastbreak=lastspace+add
 			lastspace=0
-			tmpLines=tmpLines+1
+			lines=lines+1
 		Else
 			;Lastspace
 			add=0
@@ -317,7 +344,7 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 	;Lastline
 	tBmpfS.TBmpfS=New TBmpfS
 	tBmpfS\s$=Trimspace(StringMid(txt$,lastbreak,-1))
-	tmpLines=tmpLines+1
+	lines=lines+1
 		
 	;Ausgeben unter Berücksichtigung des Scrolls
 	x=rx
@@ -325,7 +352,7 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 	i=0
 	For tBmpfS.TBmpfS=Each TBmpfS
 		If i>=scroll Then
-			tmpLinesvisible=tmpLinesvisible+1
+			linesVisible=linesVisible+1
 			;Image
 			If Left(tBmpfS\s$,5)="$img=" Then
 				path$=Trim(Mid(tBmpfS\s$,6,-1))
@@ -355,7 +382,7 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 	Next
 	;Lines Left
 	Repeat
-		tmpLinesvisible=tmpLinesvisible+1
+		linesVisible=linesVisible+1
 		y=y+20
 		If y>rh+h Then Return 1
 	Forever

@@ -48,14 +48,14 @@ Function PlayerSimMove:Void(player.TPlayer)
 	If inGt5000Go Then
 		If tcUnit\health>0. Then
 			Local damage#=0
-			If tcUnit\hunger#>=dUnitStore#(tcUnit\typ) Then
-				damage#=damage#+gameExhDamage#(0)
+			If tcUnit\hunger#>=unitDefs\def[tcUnit\typ]\store Then
+				damage#=damage#+gameRules\exhaustedDamage#[0]
 			EndIf	
-			If tcUnit\thirst#>=dUnitStore#(tcUnit\typ) Then
-				damage#=damage#+gameExhDamage#(1)
+			If tcUnit\thirst#>=unitDefs\def[tcUnit\typ]\store Then
+				damage#=damage#+gameRules\exhaustedDamage#[1]
 			EndIf
-			If tcUnit\exhaustion#>=dUnitStore#(tcUnit\typ) Then
-				damage#=damage#+gameExhDamage#(2)
+			If tcUnit\exhaustion#>=unitDefs\def[tcUnit\typ]\store Then
+				damage#=damage#+gameRules\exhaustedDamage#[2]
 			EndIf
 			If damage#>0. Then
 				HurtUnit(damage#)
@@ -70,7 +70,7 @@ Function PlayerSimMove:Void(player.TPlayer)
 	EndIf
 	
 	;Dive: the eyes of the unit under the waves, air runs out
-	If EntityY(h)+dUnitEyes#(tcUnit\typ)<SeaHeight(EntityX(h),EntityZ(h)) Then
+	If EntityY(h)+unitDefs\def[tcUnit\typ]\eyes<SeaHeight(EntityX(h),EntityZ(h)) Then
 		If player\dive=0 Then
 			PlayerSound(player,sfxStartdive)
 			player\dive=1
@@ -92,10 +92,10 @@ Function PlayerSimMove:Void(player.TPlayer)
 	If player\drive>0 Then Return
 	
 	;Move Speed Influence by States
-	speed#=dUnitSpeed#(tcUnit\typ)
+	speed#=unitDefs\def[tcUnit\typ]\speed
 	If tcUnit\states=1 Then
 		For tState.TState=Each TState
-			If dStateA(tState\typ) Then
+			If stateDefs\def[tState\typ]\active Then
 				If tState\parentClass=CLASS_UNIT Then
 					If tState\parentID=tcUnit\id Then
 						Select tState\typ
@@ -134,21 +134,21 @@ Function PlayerSimMove:Void(player.TPlayer)
 	;Height of the waves where the player is (sea_waves.bb)
 	Local sea#=SeaHeight(EntityX(tcUnit\h),EntityZ(tcUnit\h))
 	;Move Land
-	If EntityY(tcUnit\h)>sea#-(dUnitColyr(tcUnit\typ)/2.) Then
+	If EntityY(tcUnit\h)>sea#-(unitDefs\def[tcUnit\typ]\collisionRadiusY/2.) Then
 		player\swim=0
 		;Jumpmove
 		If (gt-tcUnit\phyJump#)<0. Then
 			If (player\cmdKeys And PLAYER_CMD_FORWARD)<>0 Then
-				GameMove(speed#*gameJumpfac#,90)
+				GameMove(speed#*gameRules\jumpFactor#,90)
 			EndIf
 			If (player\cmdKeys And PLAYER_CMD_BACKWARD)<>0 Then
-				GameMove(speed#*gameJumpfac#,270)
+				GameMove(speed#*gameRules\jumpFactor#,270)
 			EndIf
 			If (player\cmdKeys And PLAYER_CMD_LEFT)<>0 Then
-				GameMove(speed#*gameJumpfac#,180)
+				GameMove(speed#*gameRules\jumpFactor#,180)
 			EndIf
 			If (player\cmdKeys And PLAYER_CMD_RIGHT)<>0 Then
-				GameMove(speed#*gameJumpfac#,0)
+				GameMove(speed#*gameRules\jumpFactor#,0)
 			EndIf					
 		;Move
 		Else
@@ -170,19 +170,19 @@ Function PlayerSimMove:Void(player.TPlayer)
 			EndIf
 			If moved=1 Then
 				;Exhaust
-				If inGt100Go Then GameExhaust(gameExhMove#(0),gameExhMove#(1),gameExhMove#(2))
+				If inGt100Go Then GameExhaust(gameRules\exhaustMove#[0],gameRules\exhaustMove#[1],gameRules\exhaustMove#[2])
 				;Move Sound
 				If ms-player\stepMs>500 Then
 					If gt-tcUnit\phyFall<20 Then
 						;Land
-						If (EntityY(tcUnit\h)-dUnitColyr(tcUnit\typ))>sea# Then
+						If (EntityY(tcUnit\h)-unitDefs\def[tcUnit\typ]\collisionRadiusY)>sea# Then
 							;Collision? -> Sound depending on Object\Item Material
 							If EntityCollided(tcUnit\h,WORLD_COL) Then
 								PlayerStepSound(player)
 							;No Collision? -> Normal Step Sound
 							Else
 								;Only on Ground (avoid Step Sound while in air!)
-								If Abs((EntityY(tcUnit\h)-dUnitColyr(tcUnit\typ))-ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h)))<5. Then
+								If Abs((EntityY(tcUnit\h)-unitDefs\def[tcUnit\typ]\collisionRadiusY)-ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h)))<5. Then
 									PlayerSound(player,sfxStep(Rand(0,3)))
 								EndIf
 							EndIf
@@ -233,18 +233,18 @@ Function PlayerSimMove:Void(player.TPlayer)
 		EndIf
 		;Keep on Water Surface (avoids jerks): on the waves where the player swam to
 		sea#=SeaHeight(EntityX(tcUnit\h),EntityZ(tcUnit\h))
-		If EntityY(tcUnit\h)>sea#-(dUnitColyr(tcUnit\typ)/2.) Then
-			PositionEntity tcUnit\h,EntityX(tcUnit\h),sea#-(dUnitColyr(tcUnit\typ)/2.),EntityZ(tcUnit\h)
+		If EntityY(tcUnit\h)>sea#-(unitDefs\def[tcUnit\typ]\collisionRadiusY/2.) Then
+			PositionEntity tcUnit\h,EntityX(tcUnit\h),sea#-(unitDefs\def[tcUnit\typ]\collisionRadiusY/2.),EntityZ(tcUnit\h)
 		EndIf
 		;Waves
 		If inGt100Go Then
-			If EntityY(tcUnit\h)+dUnitEyes#(tcUnit\typ)>sea# Then
+			If EntityY(tcUnit\h)+unitDefs\def[tcUnit\typ]\eyes>sea# Then
 				PAdd(EntityX(tcUnit\h)+Rnd(-3,3),sea#+1,EntityZ(tcUnit\h)+Rnd(-3,3),P_RWAVE,Rnd(3,6),Rnd(0.3,0.7))
 			EndIf					
 		EndIf
 		;Sound + Exhaust
 		If moved=1 Then
-			If inGt100Go Then GameExhaust(gameExhSwim#(0),gameExhSwim#(1),gameExhSwim#(2))
+			If inGt100Go Then GameExhaust(gameRules\exhaustSwim#[0],gameRules\exhaustSwim#[1],gameRules\exhaustSwim#[2])
 			If ms-player\stepMs>1000 Then
 				PlayerSound(player,sfxSwim)
 				player\stepMs=ms
@@ -252,17 +252,17 @@ Function PlayerSimMove:Void(player.TPlayer)
 		EndIf
 		
 		;Damage (Air Lack)
-		If gameDivetime>-1 Then
-			If (gt-player\airTimer)>=gameDivetime Then
+		If gameRules\diveTime>-1 Then
+			If (gt-player\airTimer)>=gameRules\diveTime Then
 				If inGt1000Go Then
 					;SFX
 					PlayerSound(player,sfxDrown)
 					;Bubbles
 					For i=1 To 5
-						PAdd(EntityX(tcUnit\h)+Rnd(-5,5),EntityY(tcUnit\h)+dUnitEyes#(tcUnit\typ)-10,EntityZ(tcUnit\h)+Rnd(-5,5),10,Rnd(1,3))
+						PAdd(EntityX(tcUnit\h)+Rnd(-5,5),EntityY(tcUnit\h)+unitDefs\def[tcUnit\typ]\eyes-10,EntityZ(tcUnit\h)+Rnd(-5,5),10,Rnd(1,3))
 					Next
 					;Damage
-					HurtUnit(gameDivedamage#,0,-1)
+					HurtUnit(gameRules\diveDamage#,0,-1)
 				EndIf
 			EndIf
 		EndIf
@@ -273,11 +273,11 @@ Function PlayerSimMove:Void(player.TPlayer)
 		If (gt-tcUnit\phyFt)<10 Then
 			If player\dive=0 Then
 				If ColJump() Then
-					tcUnit\phyJump#=gt+gameJumptime
+					tcUnit\phyJump#=gt+gameRules\jumpTime
 					;Exhaust
 					If (gt-player\lastJump)>100 Then
 						If EntityY(tcUnit\h)>SeaHeight(EntityX(tcUnit\h),EntityZ(tcUnit\h)) Then
-							GameExhaust(gameExhJump#(0),gameExhJump#(1),gameExhJump#(2))
+							GameExhaust(gameRules\exhaustJump#[0],gameRules\exhaustJump#[1],gameRules\exhaustJump#[2])
 						EndIf
 						player\lastJump=gt
 					EndIf

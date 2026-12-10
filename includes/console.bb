@@ -213,7 +213,7 @@ End Function
 
 ;### Console Debug
 Function ConDebugMap:Void()
-	If mSection=SECTION_GAME_SP Or mSection=SECTION_GAME_MP Then
+	If mSection=SECTION_GAME_SP Then
 		setDebugMenu=1
 		mMenu=MENU_IF_DEBUG
 		ConClose()
@@ -345,9 +345,9 @@ Function ConListitems:Void()
 	ConAdd("*** Item List ***",0)
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=0 Then
-			ConAdd("#"+tItem\id+" "+dItemName$(tItem\typ)+" "+tItem\count+"x",BMPF_YELLOW)
+			ConAdd("#"+tItem\id+" "+itemDefs\def[tItem\typ]\name+" "+tItem\count+"x",BMPF_YELLOW)
 		Else
-			ConAdd("#"+tItem\id+" "+dItemName$(tItem\typ)+" "+tItem\count+"x (stored "+tItem\parentClass+","+tItem\parentID+","+tItem\parentMode+")",BMPF_DARK)
+			ConAdd("#"+tItem\id+" "+itemDefs\def[tItem\typ]\name+" "+tItem\count+"x (stored "+tItem\parentClass+","+tItem\parentID+","+tItem\parentMode+")",BMPF_DARK)
 		EndIf
 	Next
 End Function
@@ -358,9 +358,9 @@ Function ConListscripts:Void()
 	Local txt:String, x:Int32, tScr.TX
 	ConAdd()
 	ConAdd("*** Scripts List ***",0)
-	If mapBriefing$<>"" Then
+	If currentMap\briefing<>"" Then
 		ConAdd("Script @ 0,0 (Map Script)")
-		txt$=mapBriefing$
+		txt$=currentMap\briefing
 		Repeat
 			x=Instr(txt$,Char(166))
 			If x<>0 Then
@@ -438,12 +438,12 @@ Function ConModinfo:Void()
 	Local tBui.TBui, tCom.TCom
 	ConAdd()
 	ConAdd("*** Mod Info ***",0)
-	ConAdd("Name/Dir: "+setModDir$,1)
+	ConAdd("Name/Dir: "+launch\modDir$,1)
 	ConAdd("---------------",0)	
-	ConAdd("Objects: "+objectCount,1)
-	ConAdd("Units: "+unitCount,1)
-	ConAdd("Items: "+itemCount,1)
-	ConAdd("Infos: "+infoCount,1)
+	ConAdd("Objects: "+objectDefs\count,1)
+	ConAdd("Units: "+unitDefs\count,1)
+	ConAdd("Items: "+itemDefs\count,1)
+	ConAdd("Infos: "+infoDefs\count,1)
 	ConAdd("---------------",0)	
 	Local c:Int32=0
 	For tBui.TBui=Each TBui
@@ -543,9 +543,9 @@ Function ConEnter:Void()
 				ConAdd(EntityX(tUnit\aiCh)+"|"+EntityZ(tUnit\aiCh))
 			Next
 		Case "gore"
-			setGore=1
+			settings\gore=1
 		Case "nogore"
-			setGore=0
+			settings\gore=0
 		Case "interface","if"
 			setDrawinterface=1-setDrawinterface
 		Case "const"
@@ -821,15 +821,15 @@ Function ConTime:Void(args$)
 	If args$<>"" Then
 		Local colon:Int32=Instr(args$,":")
 		If colon>0 Then
-			mapHour=Int(Left(args$,colon-1))
-			mapMinute=Int(Mid(args$,colon+1))
+			worldTime\hour=Int(Left(args$,colon-1))
+			worldTime\minute=Int(Mid(args$,colon+1))
 		Else
-			mapHour=Int(args$)
-			mapMinute=0
+			worldTime\hour=Int(args$)
+			worldTime\minute=0
 		EndIf
-		If mapHour<0 Or mapHour>23 Then mapHour=0
-		If mapMinute<0 Or mapMinute>59 Then mapMinute=0
+		If worldTime\hour<0 Or worldTime\hour>23 Then worldTime\hour=0
+		If worldTime\minute<0 Or worldTime\minute>59 Then worldTime\minute=0
 		EEnvironmentUpdateLight()
 	EndIf
-	ConAdd("Time: day "+mapDay+", "+Right("0"+mapHour,2)+":"+Right("0"+mapMinute,2),BMPF_OVER)
+	ConAdd("Time: day "+worldTime\day+", "+Right("0"+worldTime\hour,2)+":"+Right("0"+worldTime\minute,2),BMPF_OVER)
 End Function

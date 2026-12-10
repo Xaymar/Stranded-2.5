@@ -19,7 +19,7 @@ Function PlayerSimDrive:Void(player.TPlayer)
 			;Vehicle is follows a unit path?
 			If UpControlled(tUnit\id)=0 Then
 				
-				Select dUnitBehaviour(tUnit\typ)
+				Select unitDefs\def[tUnit\typ]\behaviour
 					
 					;Vehicle
 					Case 500
@@ -70,7 +70,7 @@ Function PlayerSeat:Void(player.TPlayer)
 	EndIf
 	Local h:Int32=player\unit\h
 	HideEntity h
-	PositionEntity h,EntityX(tcUnit\h),EntityY(tcUnit\h)+dUnitDriveoffset#(tcUnit\typ),EntityZ(tcUnit\h)
+	PositionEntity h,EntityX(tcUnit\h),EntityY(tcUnit\h)+unitDefs\def[tcUnit\typ]\driveOffset,EntityZ(tcUnit\h)
 	ShowEntity h
 	;Reset AI Timer (Avoid AI Movement)
 	tcUnit\aiMode=0
@@ -86,15 +86,15 @@ End Function
 
 ;### Engine sound of a moving vehicle, louder with its speed (none on the server)
 Function DriveSound:Void(tUnit.TUnit,c.TVehicleControl)
-	If setServer Then Return
+	If launch\server Then Return
 	If tUnit\chan<>0 Then
 		If ChannelPlaying(tUnit\chan)=0 Then
-			tUnit\chan=PlaySoundset(dUnitSFX(tUnit\typ),SND_MOVE,tUnit\h)
+			tUnit\chan=PlaySoundset(unitDefs\def[tUnit\typ]\sfx,SND_MOVE,tUnit\h)
 		EndIf
 	Else
-		tUnit\chan=PlaySoundset(dUnitSFX(tUnit\typ),SND_MOVE,tUnit\h)
+		tUnit\chan=PlaySoundset(unitDefs\def[tUnit\typ]\sfx,SND_MOVE,tUnit\h)
 	EndIf
-	ChannelVolume tUnit\chan,Float((Float(Abs(c\speed#))/c\top#))*setFxvolume#
+	ChannelVolume tUnit\chan,Float((Float(Abs(c\speed#))/c\top#))*settings\fxVolume#
 End Function
 
 
@@ -166,12 +166,12 @@ Function DriveAnimal:Void(player.TPlayer,tUnit.TUnit)
 		Animate tUnit\mh,0
 		tUnit\ani=0
 	Else
-		If tUnit\ani<>dUnitAniMove(tUnit\typ,1) Then
-			tUnit\ani=dUnitAniMove(tUnit\typ,1)
-			If dUnitLoopmoveani(tUnit\typ)=1 Then
-				Animate tUnit\mh,1,dUnitAniMove(tUnit\typ,0),dUnitAniMove(tUnit\typ,1),1.
+		If tUnit\ani<>unitDefs\def[tUnit\typ]\aniMove[1] Then
+			tUnit\ani=unitDefs\def[tUnit\typ]\aniMove[1]
+			If unitDefs\def[tUnit\typ]\loopMoveAni=1 Then
+				Animate tUnit\mh,1,unitDefs\def[tUnit\typ]\aniMove[0],unitDefs\def[tUnit\typ]\aniMove[1],1.
 			Else
-				Animate tUnit\mh,2,dUnitAniMove(tUnit\typ,0),dUnitAniMove(tUnit\typ,1),1.
+				Animate tUnit\mh,2,unitDefs\def[tUnit\typ]\aniMove[0],unitDefs\def[tUnit\typ]\aniMove[1],1.
 			EndIf
 		EndIf	
 	EndIf
@@ -248,12 +248,12 @@ Function DriveVehicle:Void(player.TPlayer,tUnit.TUnit)
 		Animate tUnit\mh,0
 		tUnit\ani=0
 	Else
-		If tUnit\ani<>dUnitAniMove(tUnit\typ,1) Then
-			tUnit\ani=dUnitAniMove(tUnit\typ,1)
-			If dUnitLoopmoveani(tUnit\typ)=1 Then
-				Animate tUnit\mh,1,dUnitAniMove(tUnit\typ,0),dUnitAniMove(tUnit\typ,1),1.
+		If tUnit\ani<>unitDefs\def[tUnit\typ]\aniMove[1] Then
+			tUnit\ani=unitDefs\def[tUnit\typ]\aniMove[1]
+			If unitDefs\def[tUnit\typ]\loopMoveAni=1 Then
+				Animate tUnit\mh,1,unitDefs\def[tUnit\typ]\aniMove[0],unitDefs\def[tUnit\typ]\aniMove[1],1.
 			Else
-				Animate tUnit\mh,2,dUnitAniMove(tUnit\typ,0),dUnitAniMove(tUnit\typ,1),1.
+				Animate tUnit\mh,2,unitDefs\def[tUnit\typ]\aniMove[0],unitDefs\def[tUnit\typ]\aniMove[1],1.
 			EndIf
 		EndIf	
 	EndIf
@@ -341,12 +341,12 @@ Function DriveWatercraft:Void(player.TPlayer,tUnit.TUnit)
 		Animate tUnit\mh,0
 		tUnit\ani=0
 	Else
-		If tUnit\ani<>dUnitAniMove(tUnit\typ,1) Then
-			tUnit\ani=dUnitAniMove(tUnit\typ,1)
-			If dUnitLoopmoveani(tUnit\typ)=1 Then
-				Animate tUnit\mh,1,dUnitAniMove(tUnit\typ,0),dUnitAniMove(tUnit\typ,1),1.
+		If tUnit\ani<>unitDefs\def[tUnit\typ]\aniMove[1] Then
+			tUnit\ani=unitDefs\def[tUnit\typ]\aniMove[1]
+			If unitDefs\def[tUnit\typ]\loopMoveAni=1 Then
+				Animate tUnit\mh,1,unitDefs\def[tUnit\typ]\aniMove[0],unitDefs\def[tUnit\typ]\aniMove[1],1.
 			Else
-				Animate tUnit\mh,2,dUnitAniMove(tUnit\typ,0),dUnitAniMove(tUnit\typ,1),1.
+				Animate tUnit\mh,2,unitDefs\def[tUnit\typ]\aniMove[0],unitDefs\def[tUnit\typ]\aniMove[1],1.
 			EndIf
 		EndIf	
 	EndIf
@@ -424,12 +424,12 @@ Function DriveAircraft:Void(player.TPlayer,tUnit.TUnit)
 		Animate tUnit\mh,0
 		tUnit\ani=0
 	Else
-		If tUnit\ani<>dUnitAniMove(tUnit\typ,1) Then
-			tUnit\ani=dUnitAniMove(tUnit\typ,1)
-			If dUnitLoopmoveani(tUnit\typ)=1 Then
-				Animate tUnit\mh,1,dUnitAniMove(tUnit\typ,0),dUnitAniMove(tUnit\typ,1),1.
+		If tUnit\ani<>unitDefs\def[tUnit\typ]\aniMove[1] Then
+			tUnit\ani=unitDefs\def[tUnit\typ]\aniMove[1]
+			If unitDefs\def[tUnit\typ]\loopMoveAni=1 Then
+				Animate tUnit\mh,1,unitDefs\def[tUnit\typ]\aniMove[0],unitDefs\def[tUnit\typ]\aniMove[1],1.
 			Else
-				Animate tUnit\mh,2,dUnitAniMove(tUnit\typ,0),dUnitAniMove(tUnit\typ,1),1.
+				Animate tUnit\mh,2,unitDefs\def[tUnit\typ]\aniMove[0],unitDefs\def[tUnit\typ]\aniMove[1],1.
 			EndIf
 		EndIf	
 	EndIf
@@ -449,8 +449,8 @@ Function DriveAircraft:Void(player.TPlayer,tUnit.TUnit)
 		
 		;Keep over Terrain
 		tery#=ETery(EntityX(tUnit\h),EntityZ(tUnit\h))
-		If EntityY(tUnit\h)<(tery#+dUnitColyr(tUnit\typ)) Then
-			PositionEntity tUnit\h,EntityX(tUnit\h),tery#+dUnitColyr(tUnit\typ),EntityZ(tUnit\h)
+		If EntityY(tUnit\h)<(tery#+unitDefs\def[tUnit\typ]\collisionRadiusY) Then
+			PositionEntity tUnit\h,EntityX(tUnit\h),tery#+unitDefs\def[tUnit\typ]\collisionRadiusY,EntityZ(tUnit\h)
 		EndIf
 	EndIf
 	
@@ -467,9 +467,9 @@ Function PlayerDriveStart:Void(player.TPlayer,typ:Int32)
 	c\speed#=0
 	c\steer=0
 	;Stuff
-	c\top#=dUnitSpeed#(typ)
-	c\turn#=dUnitTspeed#(typ)
-	Split(dUnitV$(typ),",",4)
+	c\top#=unitDefs\def[typ]\speed
+	c\turn#=unitDefs\def[typ]\turnSpeed
+	Split(unitDefs\def[typ]\vehicle,",",4)
 	c\acceleration#=Float(splits$(0))
 	c\friction#=Float(splits$(1))
 	c\steering=Int(splits$(2))

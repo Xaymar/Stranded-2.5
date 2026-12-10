@@ -47,42 +47,43 @@ End Function
 
 
 ;### Parent Position (Get Position of Parent)
-Function ParentPos:Int32(parentClass:Int32,parentID:Int32)
+Function ParentPos:Int32(parentClass:Int32,parentID:Int32,Out x#,Out y#,Out z#)
+	x#=0:y#=0:z#=0
 	Local tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	Select parentClass
 		Case CLASS_OBJECT
 			For tObject.TObject=Each TObject
 				If tObject\id=parentID Then
-					tmpX#=EntityX(tObject\h)
-					tmpY#=EntityY(tObject\h)
-					tmpZ#=EntityZ(tObject\h)
+					x#=EntityX(tObject\h)
+					y#=EntityY(tObject\h)
+					z#=EntityZ(tObject\h)
 					Return 1
 				EndIf
 			Next
 		Case CLASS_UNIT
 			For tUnit.TUnit=Each TUnit
 				If tUnit\id=parentID Then
-					tmpX#=EntityX(tUnit\h)
-					tmpY#=EntityY(tUnit\h)
-					tmpZ#=EntityZ(tUnit\h)
+					x#=EntityX(tUnit\h)
+					y#=EntityY(tUnit\h)
+					z#=EntityZ(tUnit\h)
 					Return 1
 				EndIf
 			Next
 		Case CLASS_ITEM
 			For tItem.TItem=Each TItem
 				If tItem\id=parentID Then
-					tmpX#=EntityX(tItem\h)
-					tmpY#=EntityY(tItem\h)
-					tmpZ#=EntityZ(tItem\h)
+					x#=EntityX(tItem\h)
+					y#=EntityY(tItem\h)
+					z#=EntityZ(tItem\h)
 					Return 1
 				EndIf
 			Next
 		Case CLASS_INFO
 			For tInfo.TInfo=Each TInfo
 				If tInfo\h=parentID Then
-					tmpX#=EntityX(tInfo\h)
-					tmpY#=EntityY(tInfo\h)
-					tmpZ#=EntityZ(tInfo\h)
+					x#=EntityX(tInfo\h)
+					y#=EntityY(tInfo\h)
+					z#=EntityZ(tInfo\h)
 					Return 1
 				EndIf
 			Next
@@ -116,30 +117,31 @@ End Function
 
 
 ;### Parent State Position (Get State Position of an Object)
-Function ParentStatepos:Int32(parentClass:Int32,parentID:Int32)
+Function ParentStatepos:Int32(parentClass:Int32,parentID:Int32,Out x#,Out y#,Out z#,Out ry#)
+	x#=0:y#=0:z#=0:ry#=0
 	Local tObject.TObject, surf:Int32, vertices:Int32, vertex:Int32, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	Select parentClass
 		;Object
 		Case CLASS_OBJECT
 			For tObject.TObject=Each TObject
 				If tObject\id=parentID Then
-					tmpRy#=EntityY(tObject\h)+dObjectState#(tObject\typ,2)
-					If dObjectState#(tObject\typ,0)=1 Then
-						tmpX#=EntityX(tObject\h)+dObjectState#(tObject\typ,1)
-						tmpY#=EntityY(tObject\h)+dObjectState#(tObject\typ,2)
-						tmpZ#=EntityZ(tObject\h)+dObjectState#(tObject\typ,3)
+					ry#=EntityY(tObject\h)+objectDefs\def[tObject\typ]\state[2]
+					If objectDefs\def[tObject\typ]\state[0]=1 Then
+						x#=EntityX(tObject\h)+objectDefs\def[tObject\typ]\state[1]
+						y#=EntityY(tObject\h)+objectDefs\def[tObject\typ]\state[2]
+						z#=EntityZ(tObject\h)+objectDefs\def[tObject\typ]\state[3]
 						Return 1
 					Else
 						surf=GetSurface(tObject\h,Rand(1,CountSurfaces(tObject\h)))
 						vertices=CountVertices(surf)-1
 						vertex=Rand(0,vertices)
-						tmpX#=VertexX(surf,vertex)
-						tmpY#=VertexY(surf,vertex)
-						tmpZ#=VertexZ(surf,vertex)
-						TFormPoint tmpX#,tmpY#,tmpZ#,tObject\h,0
-						tmpX#=TFormedX()
-						tmpY#=TFormedY()
-						tmpZ#=TFormedZ()
+						x#=VertexX(surf,vertex)
+						y#=VertexY(surf,vertex)
+						z#=VertexZ(surf,vertex)
+						TFormPoint x#,y#,z#,tObject\h,0
+						x#=TFormedX()
+						y#=TFormedY()
+						z#=TFormedZ()
 						Return 1
 					EndIf
 				EndIf
@@ -148,23 +150,23 @@ Function ParentStatepos:Int32(parentClass:Int32,parentID:Int32)
 		Case CLASS_UNIT
 			For tUnit.TUnit=Each TUnit
 				If tUnit\id=parentID Then
-					tmpRy#=EntityY(tUnit\h)+dUnitState#(tUnit\typ,2)
-					If dUnitState#(tUnit\typ,0)=1 Then
-						tmpX#=EntityX(tUnit\h)+dUnitState#(tUnit\typ,1)
-						tmpY#=EntityY(tUnit\h)+dUnitState#(tUnit\typ,2)
-						tmpZ#=EntityZ(tUnit\h)+dUnitState#(tUnit\typ,3)
+					ry#=EntityY(tUnit\h)+unitDefs\def[tUnit\typ]\state[2]
+					If unitDefs\def[tUnit\typ]\state[0]=1 Then
+						x#=EntityX(tUnit\h)+unitDefs\def[tUnit\typ]\state[1]
+						y#=EntityY(tUnit\h)+unitDefs\def[tUnit\typ]\state[2]
+						z#=EntityZ(tUnit\h)+unitDefs\def[tUnit\typ]\state[3]
 						Return 1
 					Else
 						surf=GetSurface(tUnit\mh,1)
 						vertices=CountVertices(surf)-1
 						vertex=Rand(0,vertices)
-						tmpX#=VertexX(surf,vertex)
-						tmpY#=VertexY(surf,vertex)
-						tmpZ#=VertexZ(surf,vertex)
-						TFormPoint tmpX#,tmpY#,tmpZ#,tUnit\mh,0
-						tmpX#=TFormedX()
-						tmpY#=TFormedY()
-						tmpZ#=TFormedZ()
+						x#=VertexX(surf,vertex)
+						y#=VertexY(surf,vertex)
+						z#=VertexZ(surf,vertex)
+						TFormPoint x#,y#,z#,tUnit\mh,0
+						x#=TFormedX()
+						y#=TFormedY()
+						z#=TFormedZ()
 						Return 1
 					EndIf
 				EndIf
@@ -173,23 +175,23 @@ Function ParentStatepos:Int32(parentClass:Int32,parentID:Int32)
 		Case CLASS_ITEM
 			For tItem.TItem=Each TItem
 				If tItem\id=parentID Then
-					tmpRy#=EntityY(tItem\h)+dItemState#(tItem\typ,2)
-					If dItemState#(tItem\typ,0)=1 Then
-						tmpX#=EntityX(tItem\h)+dItemState#(tItem\typ,1)
-						tmpY#=EntityY(tItem\h)+dItemState#(tItem\typ,2)
-						tmpZ#=EntityZ(tItem\h)+dItemState#(tItem\typ,3)
+					ry#=EntityY(tItem\h)+itemDefs\def[tItem\typ]\state[2]
+					If itemDefs\def[tItem\typ]\state[0]=1 Then
+						x#=EntityX(tItem\h)+itemDefs\def[tItem\typ]\state[1]
+						y#=EntityY(tItem\h)+itemDefs\def[tItem\typ]\state[2]
+						z#=EntityZ(tItem\h)+itemDefs\def[tItem\typ]\state[3]
 						Return 1
 					Else
 						surf=GetSurface(tItem\h,1)
 						vertices=CountVertices(surf)-1
 						vertex=Rand(0,vertices)
-						tmpX#=VertexX(surf,vertex)
-						tmpY#=VertexY(surf,vertex)
-						tmpZ#=VertexZ(surf,vertex)
-						TFormPoint tmpX#,tmpY#,tmpZ#,tItem\h,0
-						tmpX#=TFormedX()
-						tmpY#=TFormedY()
-						tmpZ#=TFormedZ()
+						x#=VertexX(surf,vertex)
+						y#=VertexY(surf,vertex)
+						z#=VertexZ(surf,vertex)
+						TFormPoint x#,y#,z#,tItem\h,0
+						x#=TFormedX()
+						y#=TFormedY()
+						z#=TFormedZ()
 						Return 1
 					EndIf
 				EndIf
@@ -198,10 +200,10 @@ Function ParentStatepos:Int32(parentClass:Int32,parentID:Int32)
 		Case CLASS_INFO
 			For tInfo.TInfo=Each TInfo
 				If tInfo\id=parentID Then
-					tmpX#=EntityX(tInfo\h)
-					tmpY#=EntityY(tInfo\h)
-					tmpZ#=EntityZ(tInfo\h)
-					tmpRy#=tmpY#
+					x#=EntityX(tInfo\h)
+					y#=EntityY(tInfo\h)
+					z#=EntityZ(tInfo\h)
+					ry#=y#
 					Return 1
 				EndIf
 			Next
@@ -218,7 +220,7 @@ Function ParentStateposstatic:Int32(parentClass:Int32,parentID:Int32)
 		Case CLASS_OBJECT
 			For tObject.TObject=Each TObject
 				If tObject\id=parentID Then
-					If dObjectState#(tObject\typ,0)=1 Then
+					If objectDefs\def[tObject\typ]\state[0]=1 Then
 						Return 1
 					Else
 						Return 0
@@ -229,7 +231,7 @@ Function ParentStateposstatic:Int32(parentClass:Int32,parentID:Int32)
 		Case CLASS_UNIT
 			For tUnit.TUnit=Each TUnit
 				If tUnit\id=parentID Then
-					If dUnitState#(tUnit\typ,0)=1 Then
+					If unitDefs\def[tUnit\typ]\state[0]=1 Then
 						Return 1
 					Else
 						Return 0
@@ -240,8 +242,7 @@ Function ParentStateposstatic:Int32(parentClass:Int32,parentID:Int32)
 		Case CLASS_ITEM
 			For tItem.TItem=Each TItem
 				If tItem\id=parentID Then
-					tmpRy#=EntityY(tItem\h)+dItemState#(tItem\typ,2)
-					If dItemState#(tItem\typ,0)=1 Then
+					If itemDefs\def[tItem\typ]\state[0]=1 Then
 						Return 1
 					Else
 						Return 0
@@ -256,24 +257,25 @@ End Function
 
 
 ;### Parent State Position by Vertex
-Function ParentStateposvertex:Int32(parentClass:Int32,parentID:Int32,randomoffset#=5.)
+Function ParentStateposvertex:Int32(parentClass:Int32,parentID:Int32,Out x#,Out y#,Out z#,Out ry#,randomoffset#=5.)
+	x#=0:y#=0:z#=0:ry#=0
 	Local tObject.TObject, surf:Int32, vertices:Int32, vertex:Int32, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	Select parentClass
 		;Object
 		Case CLASS_OBJECT
 			For tObject.TObject=Each TObject
 				If tObject\id=parentID Then
-					tmpRy#=EntityY(tObject\h)+dObjectState#(tObject\typ,2)
+					ry#=EntityY(tObject\h)+objectDefs\def[tObject\typ]\state[2]
 					surf=GetSurface(tObject\h,Rand(1,CountSurfaces(tObject\h)))
 					vertices=CountVertices(surf)-1
 					vertex=Rand(0,vertices)
-					tmpX#=VertexX(surf,vertex)
-					tmpY#=VertexY(surf,vertex)
-					tmpZ#=VertexZ(surf,vertex)
-					TFormPoint tmpX#,tmpY#,tmpZ#,tObject\h,0
-					tmpX#=TFormedX()
-					tmpY#=TFormedY()
-					tmpZ#=TFormedZ()
+					x#=VertexX(surf,vertex)
+					y#=VertexY(surf,vertex)
+					z#=VertexZ(surf,vertex)
+					TFormPoint x#,y#,z#,tObject\h,0
+					x#=TFormedX()
+					y#=TFormedY()
+					z#=TFormedZ()
 					Return 1
 				EndIf
 			Next
@@ -281,17 +283,17 @@ Function ParentStateposvertex:Int32(parentClass:Int32,parentID:Int32,randomoffse
 		Case CLASS_UNIT
 			For tUnit.TUnit=Each TUnit
 				If tUnit\id=parentID Then
-					tmpRy#=EntityY(tUnit\h)+dUnitState#(tUnit\typ,2)
+					ry#=EntityY(tUnit\h)+unitDefs\def[tUnit\typ]\state[2]
 					surf=GetSurface(tUnit\mh,1)
 					vertices=CountVertices(surf)-1
 					vertex=Rand(0,vertices)
-					tmpX#=VertexX(surf,vertex)
-					tmpY#=VertexY(surf,vertex)
-					tmpZ#=VertexZ(surf,vertex)
-					TFormPoint tmpX#,tmpY#,tmpZ#,tUnit\mh,0
-					tmpX#=TFormedX()
-					tmpY#=TFormedY()
-					tmpZ#=TFormedZ()
+					x#=VertexX(surf,vertex)
+					y#=VertexY(surf,vertex)
+					z#=VertexZ(surf,vertex)
+					TFormPoint x#,y#,z#,tUnit\mh,0
+					x#=TFormedX()
+					y#=TFormedY()
+					z#=TFormedZ()
 					Return 1
 				EndIf
 			Next
@@ -299,17 +301,17 @@ Function ParentStateposvertex:Int32(parentClass:Int32,parentID:Int32,randomoffse
 		Case CLASS_ITEM
 			For tItem.TItem=Each TItem
 				If tItem\id=parentID Then
-					tmpRy#=EntityY(tItem\h)+dItemState#(tItem\typ,2)
+					ry#=EntityY(tItem\h)+itemDefs\def[tItem\typ]\state[2]
 					surf=GetSurface(tItem\h,1)
 					vertices=CountVertices(surf)-1
 					vertex=Rand(0,vertices)
-					tmpX#=VertexX(surf,vertex)
-					tmpY#=VertexY(surf,vertex)
-					tmpZ#=VertexZ(surf,vertex)
-					TFormPoint tmpX#,tmpY#,tmpZ#,tItem\h,0
-					tmpX#=TFormedX()
-					tmpY#=TFormedY()
-					tmpZ#=TFormedZ()
+					x#=VertexX(surf,vertex)
+					y#=VertexY(surf,vertex)
+					z#=VertexZ(surf,vertex)
+					TFormPoint x#,y#,z#,tItem\h,0
+					x#=TFormedX()
+					y#=TFormedY()
+					z#=TFormedZ()
 					Return 1
 				EndIf
 			Next
@@ -317,10 +319,10 @@ Function ParentStateposvertex:Int32(parentClass:Int32,parentID:Int32,randomoffse
 		Case CLASS_INFO
 			For tInfo.TInfo=Each TInfo
 				If tInfo\id=parentID Then
-					tmpX#=EntityX(tInfo\h)+Rnd(-randomoffset#,randomoffset#)
-					tmpY#=EntityY(tInfo\h)+Rnd(-randomoffset#,randomoffset#)
-					tmpZ#=EntityZ(tInfo\h)+Rnd(-randomoffset#,randomoffset#)
-					tmpRy#=tmpY#
+					x#=EntityX(tInfo\h)+Rnd(-randomoffset#,randomoffset#)
+					y#=EntityY(tInfo\h)+Rnd(-randomoffset#,randomoffset#)
+					z#=EntityZ(tInfo\h)+Rnd(-randomoffset#,randomoffset#)
+					ry#=y#
 					Return 1
 				EndIf
 			Next
@@ -335,15 +337,15 @@ Function ParentMaterial:Int32(parentClass:Int32,parentID:Int32)
 	Select parentClass
 		Case CLASS_OBJECT
 			For tObject.TObject=Each TObject
-				If tObject\id=parentID Then Return dObjectMat(tObject\typ)
+				If tObject\id=parentID Then Return objectDefs\def[tObject\typ]\material
 			Next
 		Case CLASS_UNIT
 			For tUnit.TUnit=Each TUnit
-				If tUnit\id=parentID Then Return dUnitMat(tUnit\typ)
+				If tUnit\id=parentID Then Return unitDefs\def[tUnit\typ]\material
 			Next
 		Case CLASS_ITEM
 			For tItem.TItem=Each TItem
-				If tItem\id=parentID Then Return dItemMat(tItem\typ)
+				If tItem\id=parentID Then Return itemDefs\def[tItem\typ]\material
 			Next
 	End Select
 	Return 0	

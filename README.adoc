@@ -33,11 +33,11 @@ Get `blitzcc` from the https://github.com/Xaymar/BlitzLLVM/releases[BlitzLLVM re
 
 [source,sh]
 ----
-blitzcc StrandedII.bb --args -inbb -win      # build and run in windowed mode
+blitzcc StrandedII.bb --args -win            # build and run in windowed mode
 blitzcc -o build/StrandedII StrandedII.bb   # only build build/StrandedII.exe
 ----
 
-An executable built with `-o` uses its own folder as the game folder, so either move it into the root of the repository or start it with `-inbb` from there. The port to BlitzLLVM is in progress, so not everything may work yet.
+The game folder is the current folder when it holds `core/` and `mods/`, otherwise the folder of the executable, so an executable built with `-o` runs from the root of the repository as well as next to the game files. The port to BlitzLLVM is in progress, so not everything may work yet.
 
 === Where the game keeps your files
 
@@ -65,7 +65,7 @@ You need Blitz3D 1.98 or higher; the demo version can't compile it. Blitz3D has 
 
 [cols="1,3"]
 |===
-| `-inbb` | Use the current directory as the game folder instead of the folder of the executable. Needed when the game is run by the compiler from a temporary directory.
+| `-inbb` | Use the current directory as the game folder even if it has no `core/` and `mods/`. Without it the game already uses the current directory when it holds the game, and the folder of the executable otherwise.
 | `-win` | Run in a window.
 | `-debug` | Turn on debug mode.
 | `-setup` | Delete `core/mods.inf`, so that the list of mods is created again when the game starts.

@@ -22,7 +22,7 @@
 ;read the values in their tick. WeatherWrite/WeatherRead carry the state to the players. Everything a player sees (sky,
 ;light, fog, rain, sound) only reads the values once per frame (e_environment.bb, sky_*.bb), so it works the same on
 ;every player.
-;Old maps and scripts know four weathers (0 sun, 1 rain, 2 snow, 3 thunder): env_cweather keeps that number up to date
+;Old maps and scripts know four weathers (0 sun, 1 rain, 2 snow, 3 thunder): env\weatherNumber keeps that number up to date
 ;from the kind (WeatherOldNumber) and e_environment_setweather turns it into a kind. Scripts change the weather at once,
 ;as they always did.
 

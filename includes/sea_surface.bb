@@ -16,7 +16,7 @@
 ;
 ;The shader colors the water (deep to light, sub-surface on the crests), lights it per pixel and mixes in the reflection
 ;(the cube map of water_reflection.bb, read by the reflected view ray) by the Fresnel of water: slopes that turn away from
-;the camera mirror the sky, the ones that face it show the water. envSea2, the old flat plane, stays as what picks and line
+;the camera mirror the sky, the ones that face it show the water. env\seaPlane, the old flat plane, stays as what picks and line
 ;picks hit at the sea level, but isn't drawn (alpha 0).
 ;
 ;A wave needs a few vertices along its length, or it flickers between them. So each layer of waves fades out with the
@@ -64,7 +64,7 @@ Const SEA_SURFACE_LIGHT_B:Int32 = 170
 
 Type SeaSurface
 	Field mesh:Int32								;The round mesh around the camera (0 when there is none)
-	Field pivot:Int32								;Pivot of the mesh (envSea)
+	Field pivot:Int32								;Pivot of the mesh (env\sea)
 	Field originX#, originZ#					;Where the mesh is now (the camera, in steps of SEA_SURFACE_SNAP)
 	Field reflection:Int32						;1 while there is a reflection (cube map)
 	Field reflectionTexture:Int32					;The cube map of the reflection (0 for none)
@@ -96,7 +96,7 @@ Function SeaSurfaceCreate.SeaSurface()
 End Function
 
 
-;### The round mesh under a pivot (envSea): rings of SEA_SURFACE_SEGMENTS vertices around the middle, flat until the
+;### The round mesh under a pivot (env\sea): rings of SEA_SURFACE_SEGMENTS vertices around the middle, flat until the
 ;waves move them
 Function CreateSeaSurface:Int32(s.SeaSurface,parent:Int32)
 	SeaSurfaceShaderCreate(s)

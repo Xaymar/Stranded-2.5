@@ -320,7 +320,7 @@ Function RepServerCreate.TRepServer()
 End Function
 
 ;A new world was loaded (file$ "": there is no world). Everyone gets it from the next scan on. serial is its serial
-;number (the game's sessionWorldSerial), -1 to count on from the world before.
+;number (the game's session\worldSerial), -1 to count on from the world before.
 Function RepServerSetWorld:Void(rs.TRepServer,file$,serial:Int32=-1)
 	RepIndexClear(rs\index)
 	RepStatesClear()

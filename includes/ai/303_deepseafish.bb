@@ -18,7 +18,7 @@ Select tcUnit\aiMode
 		AIMovesound()
 		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 		;Collision?
-		If ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))<=(EntityY(tcUnit\h)-dUnitColyr#(tcUnit\typ)) Then
+		If ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))<=(EntityY(tcUnit\h)-unitDefs\def[tcUnit\typ]\collisionRadiusY) Then
 			If Rand(1,2)=1 Then AIMode(AI_MOVEL) Else AIMode(AI_MOVER)
 		ElseIf EntityCollided(tcUnit\h,WORLD_COL) Then
 			If Rand(1,2)=1 Then AIMode(AI_MOVEL) Else AIMode(AI_MOVER)
@@ -26,28 +26,28 @@ Select tcUnit\aiMode
 	Case AI_MOVEL
 		;Move
 		AIMovesound()
-		TurnEntity tcUnit\h,0,dUnitTspeed#(tcUnit\typ)*f#,0
+		TurnEntity tcUnit\h,0,unitDefs\def[tcUnit\typ]\turnSpeed*f#,0
 		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 		;Collision?
-		If ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))<=(EntityY(tcUnit\h)-dUnitColyr#(tcUnit\typ)) Then
+		If ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))<=(EntityY(tcUnit\h)-unitDefs\def[tcUnit\typ]\collisionRadiusY) Then
 			MoveEntity tcUnit\h,0,0,-UnitSpeed#()*f#
-			TurnEntity tcUnit\h,0,dUnitTspeed#(tcUnit\typ)*f#*2,0
+			TurnEntity tcUnit\h,0,unitDefs\def[tcUnit\typ]\turnSpeed*f#*2,0
 			AIWatertest()
 		ElseIf EntityCollided(tcUnit\h,WORLD_COL) Then
-			TurnEntity tcUnit\h,0,dUnitTspeed#(tcUnit\typ)*f#*2,0
+			TurnEntity tcUnit\h,0,unitDefs\def[tcUnit\typ]\turnSpeed*f#*2,0
 		EndIf
 	Case AI_MOVER
 		;Move
 		AIMovesound()
-		TurnEntity tcUnit\h,0,-dUnitTspeed#(tcUnit\typ)*f#,0
+		TurnEntity tcUnit\h,0,-unitDefs\def[tcUnit\typ]\turnSpeed*f#,0
 		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
 		;Collision?
-		If ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))<=(EntityY(tcUnit\h)-dUnitColyr#(tcUnit\typ)) Then
+		If ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))<=(EntityY(tcUnit\h)-unitDefs\def[tcUnit\typ]\collisionRadiusY) Then
 			MoveEntity tcUnit\h,0,0,-UnitSpeed#()*f#
-			TurnEntity tcUnit\h,0,-dUnitTspeed#(tcUnit\typ)*f#*2,0
+			TurnEntity tcUnit\h,0,-unitDefs\def[tcUnit\typ]\turnSpeed*f#*2,0
 			AIWatertest()
 		ElseIf EntityCollided(tcUnit\h,WORLD_COL) Then
-			TurnEntity tcUnit\h,0,-dUnitTspeed#(tcUnit\typ)*f#*2,0
+			TurnEntity tcUnit\h,0,-unitDefs\def[tcUnit\typ]\turnSpeed*f#*2,0
 		EndIf
 	Case AI_RETURN
 		AIMovesound()

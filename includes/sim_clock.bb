@@ -218,13 +218,13 @@ Function SimClockBeginTicks:Void()
 	simClock\frameFlags=0
 End Function
 
-;Starts one game tick: f# is one tick, game time advances (when the game isn't paused) and the timers of the tick are set.
-Function SimClockBeginTick:Void(advanceGameTime:Int)
+;Starts one game tick: f# is one tick, game time advances and the timers of the tick are set.
+Function SimClockBeginTick:Void()
 	Local previousGt:Int=gt
 	Local previousTick:Int=simClock\simTicks
 	f#=SIM_TICK_F#
 	simClock\simTicks=simClock\simTicks+1
-	If advanceGameTime=1 Then SimClockAdvanceGameTime()
+	SimClockAdvanceGameTime()
 	Local flags:Int=SimTimeFlags(previousTick,simClock\simTicks,previousGt,gt)
 	SimApplyTimeFlags(flags)
 	simClock\frameFlags=simClock\frameFlags Or flags

@@ -21,6 +21,8 @@
 ;
 ;With "-connect <port> <token>" it only connects to a server on this computer, such as StrandedII -server, prints
 ;"connected <slot>" or "failed <reason>", leaves and ends. CI uses it to check the real server.
+;With "-discover <port>" it asks for servers on that port with LAN discovery for 3 seconds and prints one line per server
+;that answered, "found <address>:<port> <players>/<max> <name> | <map>", or "found nothing" (exit code 0 either way).
 
 Include "../../includes/text.bb"
 Include "../../includes/net.bb"
@@ -471,7 +473,30 @@ Function ConnectOnly:Void(port:Int32,token$)
 	End
 End Function
 
+;-discover <port>: the servers that answer LAN discovery on that port
+Function DiscoverOnly:Void(port:Int32)
+	Local host.TNetHost=NetHostCreate(NetTransportUDP(0),False)
+	Local timer:Int32=CreateTimer(60),frame:Int32
+	NetDiscover(host,port)
+	For frame=1 To 60*3
+		WaitTimer(timer)
+		NetHostUpdate(host)
+	Next
+	Local info.TNetServerInfo,found:Int32=0
+	For info=Each TNetServerInfo
+		If info\host=host Then
+			Print "found "+info\address$+":"+info\port+" "+info\players+"/"+info\maxPlayers+" "+info\name$+" | "+info\map$
+			found=found+1
+		EndIf
+	Next
+	If found=0 Then Print "found nothing"
+	NetHostDestroy(host)
+	FreeTimer(timer)
+	End
+End Function
+
 Local args$=Trim(CommandLine$())
+If Left(args$,10)="-discover " Then DiscoverOnly(Int(Mid(args$,11)))
 If Left(args$,9)="-connect " Then
 	args$=Mid(args$,10)
 	ConnectOnly(Int(Left(args$,Instr(args$," ")-1)),Mid(args$,Instr(args$," ")+1))
