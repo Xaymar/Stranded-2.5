@@ -862,6 +862,7 @@ Function ETerrain:Void(size:Int32,texColor$)
 	sizecheck#=Log(size)/Log(2)
 	If Int(sizecheck#)<>sizecheck# Or size<16 Then RuntimeError("'"+size+"' is an invalid Terrainsize! ")
 	terrainInfo\size=size
+	RegionsFitMap(size)							;The region grid covers the whole terrain (regions.bb)
 
 	;Build Terrain: heights (terrain_field.bb) and their chunk meshes (terrain_mesh.bb), which replace CreateTerrain
 	TerrainMeshFree(terrainMesh)
