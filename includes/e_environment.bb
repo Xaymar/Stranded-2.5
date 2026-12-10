@@ -579,7 +579,9 @@ Function EEnvironmentSetupWater:Void()
 		FreeEntity tWave\h
 		Delete tWave
 	Next
+	;Grid squares of 16 units, but at most 1024 across, so that a big map's grid stays small (5 MB)
 	sizef=16
+	If (terrainInfo\size*WORLD_SIZE)/sizef>1024 Then sizef=(terrainInfo\size*WORLD_SIZE+1023)/1024
 	size=(terrainInfo\size*WORLD_SIZE)/sizef
 	Local grid.TWaveGrid=WaveGridCreate(size)
 	Local os:Int32=(terrainInfo\size/2)*WORLD_SIZE
@@ -589,15 +591,18 @@ Function EEnvironmentSetupWater:Void()
 	Local x:Int32,z:Int32
 	Local cnt:Int32
 	;Basic Scan
-	;One look in the middle of every grid square (sizef 16), at the far-view heights: the whole map is never generated for it
-	For x=-os+8 To os Step 16
-		For z=-os+8 To os Step 16
+	;One look in the middle of every grid square, at the far-view heights: the whole map is never generated for it
+	Local gx:Int32,gz:Int32
+	For gx=0 To size-1
+		For gz=0 To size-1
+			x=-os+gx*sizef+sizef/2
+			z=-os+gz*sizef+sizef/2
 			;Scan Height
 			h#=TerrainFieldY(terrain,x,z,True)
-			WaveGridSetHeight(grid,(x+os)/sizef,(z+os)/sizef,h#)
+			WaveGridSetHeight(grid,gx,gz,h#)
 			;Shore?
 			If Abs(h#)<5 Then
-				WaveGridSetMark(grid,(x+os)/sizef,(z+os)/sizef,1)
+				WaveGridSetMark(grid,gx,gz,1)
 				cnt=cnt+1
 			EndIf
 		Next
