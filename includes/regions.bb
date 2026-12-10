@@ -7,7 +7,8 @@
 ;world (not stored inside something) is filed in the region (the column of chunks on X/Z) it stands in, and keeps its
 ;position as chunk X/Y/Z (integers) plus a relative X/Y/Z inside that chunk (floats). The entity handle still holds
 ;the world position: maps stay within one float space (+-32768 units, the area the grid covers), so the simulation
-;works in world floats and the chunk form is what saves, the network and a floating origin will use.
+;works in world floats and the chunk form is what saves, the network and a floating origin will use. The grid grows
+;with the map (RegionsFitMap): at least +-REGION_GRID_HALF_MIN regions from the origin, more for bigger terrain.
 ;
 ;- Simulation: regions within REGION_SIM_RANGE of a player are active. Only they run AI, object behaviours and item
 ;  physics; the others are dormant and catch up when they wake (RegionWake).
@@ -19,9 +20,7 @@
 ;RegionRefreshObject/Unit/Item/Info, and a slow sweep (RegionSweep) catches anything else within a few seconds.
 
 Const REGION_SIZE:Int32=1024						;Size of a chunk in units (16 terrain cells)
-Const REGION_GRID_HALF:Int32=32					;Regions from the origin to each edge of the grid
-Const REGION_GRID_WIDTH:Int32=64					;Regions per row of the grid (2*REGION_GRID_HALF)
-Const REGION_COUNT:Int32=4096						;Regions in the grid (REGION_GRID_WIDTH^2), covering +-32768 units
+Const REGION_GRID_HALF_MIN:Int32=32				;Least regions from the origin to each edge of the grid (+-32768 units)
 Const REGION_SIM_RANGE:Int32=1536					;Distance around a player (units) whose regions are simulated
 Const REGION_SWEEP_PER_FRAME:Int32=64				;Entities per class checked each frame by the sweep
 
@@ -37,7 +36,7 @@ Const REGION_CURSOR_LISTED:Int32=1				;Regions that cull() visits this frame (ac
 
 Type TRegion
 	Field index:Int32								;Index in regionGrid
-	Field gridX:Int32,gridZ:Int32						;Position in the grid (0 To REGION_GRID_WIDTH-1)
+	Field gridX:Int32,gridZ:Int32						;Position in the grid (0 To regionWorld\gridWidth-1)
 	Field firstObject.TObject				;Entities filed in this region (linked through rgnNext/rgnPrev)
 	Field firstUnit.TUnit
 	Field firstItem.TItem
@@ -73,6 +72,9 @@ Type TRegionCursor
 End Type
 
 Type TRegionWorld
+	Field gridHalf:Int32							;Regions from the origin to each edge of the grid
+	Field gridWidth:Int32							;Regions per row of the grid (2*gridHalf)
+	Field grid:Int32								;Bank of gridWidth^2 TRegion handles, row by row
 	Field frame:Int32								;Counts RegionsUpdate calls
 	Field ready:Int32								;Visible flags were worked out since the map was loaded
 	Field firstListed.TRegion				;Regions cull() visits this frame
@@ -87,23 +89,56 @@ Type TRegionWorld
 End Type
 
 Global regionWorld.TRegionWorld=New TRegionWorld
-Dim regionGrid.TRegion(REGION_COUNT-1)
 RegionsInit()
 
 
 ;### Init the grid
 Function RegionsInit:Void()
+	RegionsMakeGrid(REGION_GRID_HALF_MIN)
+	RegionsSetViewRanges(2000,2000,2000)
+End Function
+
+;### Region number index of the grid
+Function RegionGrid.TRegion(index:Int32)
+	Return Object.TRegion(PeekInt(regionWorld\grid,index*4))
+End Function
+
+;### Makes the grid with half regions from the origin to each edge (frees the old one: no entity may be filed)
+Function RegionsMakeGrid:Void(half:Int32)
+	Local r.TRegion
+	For r=Each TRegion
+		Delete r
+	Next
+	If regionWorld\grid<>0 Then FreeBank(regionWorld\grid)
+	regionWorld\gridHalf=half
+	regionWorld\gridWidth=half*2
+	regionWorld\grid=CreateBank(regionWorld\gridWidth*regionWorld\gridWidth*4)
 	Local gridX:Int32,gridZ:Int32,index:Int32
-	For gridZ=0 To REGION_GRID_WIDTH-1
-		For gridX=0 To REGION_GRID_WIDTH-1
-			index=gridZ*REGION_GRID_WIDTH+gridX
-			regionGrid(index)=New TRegion
-			regionGrid(index)\index=index
-			regionGrid(index)\gridX=gridX
-			regionGrid(index)\gridZ=gridZ
+	For gridZ=0 To regionWorld\gridWidth-1
+		For gridX=0 To regionWorld\gridWidth-1
+			index=gridZ*regionWorld\gridWidth+gridX
+			r=New TRegion
+			r\index=index
+			r\gridX=gridX
+			r\gridZ=gridZ
+			PokeInt(regionWorld\grid,index*4,Handle(r))
 		Next
 	Next
-	RegionsSetViewRanges(2000,2000,2000)
+	regionWorld\firstListed=Null
+	regionWorld\listedCount=0
+	regionWorld\activeCount=0
+	regionWorld\ready=0
+End Function
+
+;### Grows or shrinks the grid to cover a terrain of cells cells (centred on the origin), before anything is filed
+Function RegionsFitMap:Void(cells:Int32)
+	Local half:Int32=(cells*WORLD_SIZE/2+REGION_SIZE-1)/REGION_SIZE+1
+	If half<REGION_GRID_HALF_MIN Then half=REGION_GRID_HALF_MIN
+	If half=regionWorld\gridHalf Then Return
+	;Entities point at their regions: keep the grid while any is there
+	If First TObject<>Null Or First TUnit<>Null Or First TItem<>Null Or First TInfo<>Null Then Return
+	RegionsClear()
+	RegionsMakeGrid(half)
 End Function
 
 
@@ -171,26 +206,26 @@ End Function
 
 ;### Grid column/row of a world coordinate (clamped to the grid)
 Function RegionGridCoord:Int32(v#)
-	Local g:Int32=Int(Floor(v#/Float(REGION_SIZE)))+REGION_GRID_HALF
+	Local g:Int32=Int(Floor(v#/Float(REGION_SIZE)))+regionWorld\gridHalf
 	If g<0 Then Return 0
-	If g>=REGION_GRID_WIDTH Then Return REGION_GRID_WIDTH-1
+	If g>=regionWorld\gridWidth Then Return regionWorld\gridWidth-1
 	Return g
 End Function
 
 ;### Region of a chunk (clamped to the grid)
 Function RegionOfChunk.TRegion(chunkX:Int32,chunkZ:Int32)
-	Local gridX:Int32=chunkX+REGION_GRID_HALF
-	Local gridZ:Int32=chunkZ+REGION_GRID_HALF
+	Local gridX:Int32=chunkX+regionWorld\gridHalf
+	Local gridZ:Int32=chunkZ+regionWorld\gridHalf
 	If gridX<0 Then gridX=0
-	If gridX>=REGION_GRID_WIDTH Then gridX=REGION_GRID_WIDTH-1
+	If gridX>=regionWorld\gridWidth Then gridX=regionWorld\gridWidth-1
 	If gridZ<0 Then gridZ=0
-	If gridZ>=REGION_GRID_WIDTH Then gridZ=REGION_GRID_WIDTH-1
-	Return regionGrid(gridZ*REGION_GRID_WIDTH+gridX)
+	If gridZ>=regionWorld\gridWidth Then gridZ=regionWorld\gridWidth-1
+	Return RegionGrid(gridZ*regionWorld\gridWidth+gridX)
 End Function
 
 ;### Region of a world position
 Function RegionAt.TRegion(x#,z#)
-	Return regionGrid(RegionGridCoord(z#)*REGION_GRID_WIDTH+RegionGridCoord(x#))
+	Return RegionGrid(RegionGridCoord(z#)*regionWorld\gridWidth+RegionGridCoord(x#))
 End Function
 
 
@@ -504,7 +539,7 @@ Function RegionsMark:Void(x#,z#,range#,active:Int32,objects:Int32,UNITS:Int32,it
 	Local z0:Int32=RegionGridCoord(z#-range#),z1:Int32=RegionGridCoord(z#+range#)
 	For gridZ=z0 To z1
 		For gridX=x0 To x1
-			r=regionGrid(gridZ*REGION_GRID_WIDTH+gridX)
+			r=RegionGrid(gridZ*regionWorld\gridWidth+gridX)
 			If r\stamp<>regionWorld\frame Then
 				r\stamp=regionWorld\frame
 				r\markActive=0
@@ -738,7 +773,7 @@ Function RegionCursorNext:Int32(c.TRegionCursor)
 		;Next region
 		If c\mode=REGION_CURSOR_BOX Then
 			If c\gridZ>c\z1 Then Return 0
-			c\region=regionGrid(c\gridZ*REGION_GRID_WIDTH+c\gridX)
+			c\region=RegionGrid(c\gridZ*regionWorld\gridWidth+c\gridX)
 			c\gridX=c\gridX+1
 			If c\gridX>c\x1 Then
 				c\gridX=c\x0
