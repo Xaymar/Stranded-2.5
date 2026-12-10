@@ -56,7 +56,7 @@ End Function
 Function PlayerSeat:Void(player.TPlayer)
 	If player\drive=0 Then Return
 	If Handle(player\unit)=0 Then Return
-	If player\unit\health#<=0. Then
+	If player\unit\health<=0. Then
 		player\drive=0
 		Return
 	EndIf
@@ -64,7 +64,7 @@ Function PlayerSeat:Void(player.TPlayer)
 		player\drive=0
 		Return
 	EndIf
-	If tcUnit\healthMax#<=0. Then
+	If tcUnit\healthMax<=0. Then
 		player\drive=0
 		Return
 	EndIf
@@ -77,9 +77,9 @@ Function PlayerSeat:Void(player.TPlayer)
 	tcUnit\aiDuration=5000
 	tcUnit\aiTimer=gt
 	;Reset Center
-	If Sqr((EntityX(tcUnit\h)-tcUnit\aiCx#)^2+(EntityZ(tcUnit\h)-tcUnit\aiCz#)^2)>200 Then
-		tcUnit\aiCx#=EntityX(tcUnit\h)
-		tcUnit\aiCz#=EntityZ(tcUnit\h)
+	If Sqr((EntityX(tcUnit\h)-tcUnit\aiCx)^2+(EntityZ(tcUnit\h)-tcUnit\aiCz)^2)>200 Then
+		tcUnit\aiCx=EntityX(tcUnit\h)
+		tcUnit\aiCz=EntityZ(tcUnit\h)
 	EndIf
 End Function
 
@@ -94,7 +94,7 @@ Function DriveSound:Void(tUnit.TUnit,c.TVehicleControl)
 	Else
 		tUnit\chan=PlaySoundset(unitDefs\def[tUnit\typ]\sfx,SND_MOVE,tUnit\h)
 	EndIf
-	ChannelVolume tUnit\chan,Float((Float(Abs(c\speed#))/c\top#))*settings\fxVolume#
+	ChannelVolume tUnit\chan,Float32((Float32(Abs(c\speed))/c\top))*settings\fxVolume
 End Function
 
 
@@ -105,57 +105,57 @@ Function DriveAnimal:Void(player.TPlayer,tUnit.TUnit)
 	anim=0
 
 	;Rotate Left/Right
-	tspeed#=c\turn#
+	tspeed=c\turn
 	If c\steering=1 Then
-		perc#=Abs(c\speed#)/c\top#
-		tspeed#=tspeed#*perc#
+		perc=Abs(c\speed)/c\top
+		tspeed=tspeed*perc
 	ElseIf c\steering=2 Then
-		perc#=Abs(c\speed#)/c\top#
-		tspeed#=tspeed#*perc#
-		tspeed#=tspeed#+(c\turn#/2.)
-		If tspeed#>c\turn# Then tspeed#=c\turn#
+		perc=Abs(c\speed)/c\top
+		tspeed=tspeed*perc
+		tspeed=tspeed+(c\turn/2.)
+		If tspeed>c\turn Then tspeed=c\turn
 	EndIf
 	If (player\cmdKeys And PLAYER_CMD_LEFT)<>0 Then
-		c\steer=c\steer+7.0*f#
+		c\steer=c\steer+7.0*f
 		If c\steer>100. Then c\steer=100.
 	ElseIf (player\cmdKeys And PLAYER_CMD_RIGHT)<>0 Then
-		c\steer=c\steer-7.0*f#	
+		c\steer=c\steer-7.0*f	
 		If c\steer<-100. Then c\steer=-100.
 	Else
 		If c\steer>0. Then
-			c\steer=c\steer-7.0*f#
+			c\steer=c\steer-7.0*f
 		ElseIf c\steer<0 Then
-			c\steer=c\steer+7.0*f#
+			c\steer=c\steer+7.0*f
 		EndIf
 	EndIf
 	If c\steer<>0. Then
-		TurnEntity tUnit\h,0,tspeed*f*Float(c\steer/100.),0
+		TurnEntity tUnit\h,0,tspeed*f*Float32(c\steer/100.),0
 	EndIf
 	
 	;Move
 	moved=0
 	If (player\cmdKeys And PLAYER_CMD_FORWARD)<>0 Then
-		c\speed#=c\speed#+c\acceleration#
-		If c\speed#>c\top# Then c\speed#=c\top#
+		c\speed=c\speed+c\acceleration
+		If c\speed>c\top Then c\speed=c\top
 		moved=1
 	ElseIf (player\cmdKeys And PLAYER_CMD_BACKWARD)<>0 Then
-		c\speed#=c\speed#-c\acceleration#
-		If c\speed#<-c\top# Then c\speed#=-c\top#
+		c\speed=c\speed-c\acceleration
+		If c\speed<-c\top Then c\speed=-c\top
 		moved=1
 	EndIf
 	
 	;Perform
 	If moved=0 Then
-		If c\speed#>0. Then
-			c\speed#=c\speed#-c\friction#
-			If c\speed#<0. Then c\speed#=0.
-		ElseIf c\speed#<0. Then
-			c\speed#=c\speed#+c\friction#
-			If c\speed#>0. Then c\speed#=0.
+		If c\speed>0. Then
+			c\speed=c\speed-c\friction
+			If c\speed<0. Then c\speed=0.
+		ElseIf c\speed<0. Then
+			c\speed=c\speed+c\friction
+			If c\speed>0. Then c\speed=0.
 		EndIf
 	EndIf
-	If c\speed#<>0. Then
-		MoveEntity tUnit\h,0,0,c\speed#*f
+	If c\speed<>0. Then
+		MoveEntity tUnit\h,0,0,c\speed*f
 		anim=1
 		;Sound
 		DriveSound(tUnit,c)
@@ -186,58 +186,58 @@ Function DriveVehicle:Void(player.TPlayer,tUnit.TUnit)
 	anim=0
 
 	;Rotate Left/Right
-	tspeed#=c\turn#
+	tspeed=c\turn
 	If c\steering=1 Then
-		perc#=Abs(c\speed#)/c\top#
-		tspeed#=tspeed#*perc#
+		perc=Abs(c\speed)/c\top
+		tspeed=tspeed*perc
 	ElseIf c\steering=2 Then
-		perc#=Abs(c\speed#)/c\top#
-		tspeed#=tspeed#*perc#
-		tspeed#=tspeed#+(c\turn#/2.)
-		If tspeed#>c\turn# Then tspeed#=c\turn#
+		perc=Abs(c\speed)/c\top
+		tspeed=tspeed*perc
+		tspeed=tspeed+(c\turn/2.)
+		If tspeed>c\turn Then tspeed=c\turn
 	EndIf
 	
 	If (player\cmdKeys And PLAYER_CMD_LEFT)<>0 Then
-		c\steer=c\steer+6.0*f#
+		c\steer=c\steer+6.0*f
 		If c\steer>100. Then c\steer=100.
 	ElseIf (player\cmdKeys And PLAYER_CMD_RIGHT)<>0 Then
-		c\steer=c\steer-6.0*f#	
+		c\steer=c\steer-6.0*f	
 		If c\steer<-100. Then c\steer=-100.
 	Else
 		If c\steer>0. Then
-			c\steer=c\steer-5.5*f#
+			c\steer=c\steer-5.5*f
 		ElseIf c\steer<0 Then
-			c\steer=c\steer+5.5*f#
+			c\steer=c\steer+5.5*f
 		EndIf
 	EndIf
 	If c\steer<>0. Then
-		TurnEntity tUnit\h,0,tspeed*f*Float(c\steer/100.),0
+		TurnEntity tUnit\h,0,tspeed*f*Float32(c\steer/100.),0
 	EndIf
 	
 	;Move
 	moved=0
 	If (player\cmdKeys And PLAYER_CMD_FORWARD)<>0 Then
-		c\speed#=c\speed#+c\acceleration#
-		If c\speed#>c\top# Then c\speed#=c\top#
+		c\speed=c\speed+c\acceleration
+		If c\speed>c\top Then c\speed=c\top
 		moved=1
 	ElseIf (player\cmdKeys And PLAYER_CMD_BACKWARD)<>0 Then
-		c\speed#=c\speed#-c\acceleration#
-		If c\speed#<-c\top# Then c\speed#=-c\top#
+		c\speed=c\speed-c\acceleration
+		If c\speed<-c\top Then c\speed=-c\top
 		moved=1
 	EndIf
 	
 	;Perform
 	If moved=0 Then
-		If c\speed#>0. Then
-			c\speed#=c\speed#-c\friction#
-			If c\speed#<0. Then c\speed#=0.
-		ElseIf c\speed#<0. Then
-			c\speed#=c\speed#+c\friction#
-			If c\speed#>0. Then c\speed#=0.
+		If c\speed>0. Then
+			c\speed=c\speed-c\friction
+			If c\speed<0. Then c\speed=0.
+		ElseIf c\speed<0. Then
+			c\speed=c\speed+c\friction
+			If c\speed>0. Then c\speed=0.
 		EndIf
 	EndIf
-	If c\speed#<>0. Then
-		MoveEntity tUnit\h,0,0,c\speed#*f
+	If c\speed<>0. Then
+		MoveEntity tUnit\h,0,0,c\speed*f
 		anim=1
 		;Sound
 		DriveSound(tUnit,c)
@@ -269,63 +269,63 @@ Function DriveWatercraft:Void(player.TPlayer,tUnit.TUnit)
 	anim=0
 	
 	;Rotate Left/Right
-	tspeed#=c\turn#
+	tspeed=c\turn
 	If c\steering=1 Then
-		perc#=Abs(c\speed#)/c\top#
-		tspeed#=tspeed#*perc#
+		perc=Abs(c\speed)/c\top
+		tspeed=tspeed*perc
 	ElseIf c\steering=2 Then
-		perc#=Abs(c\speed#)/c\top#
-		tspeed#=tspeed#*perc#
-		tspeed#=tspeed#+(c\turn#/2.)
-		If tspeed#>c\turn# Then tspeed#=c\turn#
+		perc=Abs(c\speed)/c\top
+		tspeed=tspeed*perc
+		tspeed=tspeed+(c\turn/2.)
+		If tspeed>c\turn Then tspeed=c\turn
 	EndIf
 	
 	If (player\cmdKeys And PLAYER_CMD_LEFT)<>0 Then
-		c\steer=c\steer+2.1*f#
+		c\steer=c\steer+2.1*f
 		If c\steer>100. Then c\steer=100.
 	ElseIf (player\cmdKeys And PLAYER_CMD_RIGHT)<>0 Then
-		c\steer=c\steer-2.1*f#	
+		c\steer=c\steer-2.1*f	
 		If c\steer<-100. Then c\steer=-100.
 	Else
 		If c\steer>0. Then
-			c\steer=c\steer-2.0*f#
+			c\steer=c\steer-2.0*f
 		ElseIf c\steer<0 Then
-			c\steer=c\steer+2.0*f#
+			c\steer=c\steer+2.0*f
 		EndIf
 	EndIf
 	If c\steer<>0. Then
-		TurnEntity tUnit\h,0,tspeed*f*Float(c\steer/100.),0
+		TurnEntity tUnit\h,0,tspeed*f*Float32(c\steer/100.),0
 	EndIf
 	
 	;Move
 	moved=0
 	If (player\cmdKeys And PLAYER_CMD_FORWARD)<>0 Then
-		c\speed#=c\speed#+c\acceleration#
-		If c\speed#>c\top# Then c\speed#=c\top#
+		c\speed=c\speed+c\acceleration
+		If c\speed>c\top Then c\speed=c\top
 		moved=1
 	ElseIf (player\cmdKeys And PLAYER_CMD_BACKWARD)<>0 Then
-		c\speed#=c\speed#-c\acceleration#
-		If c\speed#<-c\top# Then c\speed#=-c\top#
+		c\speed=c\speed-c\acceleration
+		If c\speed<-c\top Then c\speed=-c\top
 		moved=1
 	EndIf
 	
 	;Perform
 	If moved=0 Then
-		If c\speed#>0. Then
-			c\speed#=c\speed#-c\friction#
-			If c\speed#<0. Then c\speed#=0.
-		ElseIf c\speed#<0. Then
-			c\speed#=c\speed#+c\friction#
-			If c\speed#>0. Then c\speed#=0.
+		If c\speed>0. Then
+			c\speed=c\speed-c\friction
+			If c\speed<0. Then c\speed=0.
+		ElseIf c\speed<0. Then
+			c\speed=c\speed+c\friction
+			If c\speed>0. Then c\speed=0.
 		EndIf
 	EndIf
-	If c\speed#<>0. Then
-		MoveEntity tUnit\h,0,0,c\speed#*f
+	If c\speed<>0. Then
+		MoveEntity tUnit\h,0,0,c\speed*f
 		anim=1
 		;Landcheck
 		If ETery(EntityX(tUnit\h),EntityZ(tUnit\h))>-1 Then
-			MoveEntity tUnit\h,0,0,-c\speed#*f
-			c\speed#=0
+			MoveEntity tUnit\h,0,0,-c\speed*f
+			c\speed=0
 		Else
 			;Waves
 			If inGt100Go Then
@@ -362,58 +362,58 @@ Function DriveAircraft:Void(player.TPlayer,tUnit.TUnit)
 	anim=0
 
 	;Rotate Left/Right
-	tspeed#=c\turn#
+	tspeed=c\turn
 	If c\steering=1 Then
-		perc#=Abs(c\speed#)/c\top#
-		tspeed#=tspeed#*perc#
+		perc=Abs(c\speed)/c\top
+		tspeed=tspeed*perc
 	ElseIf c\steering=2 Then
-		perc#=Abs(c\speed#)/c\top#
-		tspeed#=tspeed#*perc#
-		tspeed#=tspeed#+(c\turn#/2.)
-		If tspeed#>c\turn# Then tspeed#=c\turn#
+		perc=Abs(c\speed)/c\top
+		tspeed=tspeed*perc
+		tspeed=tspeed+(c\turn/2.)
+		If tspeed>c\turn Then tspeed=c\turn
 	EndIf
 	
 	If (player\cmdKeys And PLAYER_CMD_LEFT)<>0 Then
-		c\steer=c\steer+6.0*f#
+		c\steer=c\steer+6.0*f
 		If c\steer>100. Then c\steer=100.
 	ElseIf (player\cmdKeys And PLAYER_CMD_RIGHT)<>0 Then
-		c\steer=c\steer-6.0*f#	
+		c\steer=c\steer-6.0*f	
 		If c\steer<-100. Then c\steer=-100.
 	Else
 		If c\steer>0. Then
-			c\steer=c\steer-5.5*f#
+			c\steer=c\steer-5.5*f
 		ElseIf c\steer<0 Then
-			c\steer=c\steer+5.5*f#
+			c\steer=c\steer+5.5*f
 		EndIf
 	EndIf
 	If c\steer<>0. Then
-		TurnEntity tUnit\h,0,tspeed*f*Float(c\steer/100.),0
+		TurnEntity tUnit\h,0,tspeed*f*Float32(c\steer/100.),0
 	EndIf
 	
 	;Move
 	moved=0
 	If (player\cmdKeys And PLAYER_CMD_FORWARD)<>0 Then
-		c\speed#=c\speed#+c\acceleration#
-		If c\speed#>c\top# Then c\speed#=c\top#
+		c\speed=c\speed+c\acceleration
+		If c\speed>c\top Then c\speed=c\top
 		moved=1
 	ElseIf (player\cmdKeys And PLAYER_CMD_BACKWARD)<>0 Then
-		c\speed#=c\speed#-c\acceleration#
-		If c\speed#<-c\top# Then c\speed#=-c\top#
+		c\speed=c\speed-c\acceleration
+		If c\speed<-c\top Then c\speed=-c\top
 		moved=1
 	EndIf
 	
 	;Perform
 	If moved=0 Then
-		If c\speed#>0. Then
-			c\speed#=c\speed#-c\friction#
-			If c\speed#<0. Then c\speed#=0.
-		ElseIf c\speed#<0. Then
-			c\speed#=c\speed#+c\friction#
-			If c\speed#>0. Then c\speed#=0.
+		If c\speed>0. Then
+			c\speed=c\speed-c\friction
+			If c\speed<0. Then c\speed=0.
+		ElseIf c\speed<0. Then
+			c\speed=c\speed+c\friction
+			If c\speed>0. Then c\speed=0.
 		EndIf
 	EndIf
-	If c\speed#<>0. Then
-		MoveEntity tUnit\h,0,0,c\speed#*f
+	If c\speed<>0. Then
+		MoveEntity tUnit\h,0,0,c\speed*f
 		anim=1
 		;Sound
 		DriveSound(tUnit,c)
@@ -435,22 +435,22 @@ Function DriveAircraft:Void(player.TPlayer,tUnit.TUnit)
 	EndIf
 	
 	;Rise/Fall
-	perc#=c\speed#/c\top#
+	perc=c\speed/c\top
 	;Rise
-	If perc#>0.5 Then
+	If perc>0.5 Then
 		;perc#=perc#*2.
 		;perc#=1.-perc#
 	
-		TranslateEntity tUnit\h,0,3.*f#*perc#,0
+		TranslateEntity tUnit\h,0,3.*f*perc,0
 	;Fall
 	Else
-		perc#=1.-perc#
-		TranslateEntity tUnit\h,0,-10.*f#*perc#,0
+		perc=1.-perc
+		TranslateEntity tUnit\h,0,-10.*f*perc,0
 		
 		;Keep over Terrain
-		tery#=ETery(EntityX(tUnit\h),EntityZ(tUnit\h))
-		If EntityY(tUnit\h)<(tery#+unitDefs\def[tUnit\typ]\collisionRadiusY) Then
-			PositionEntity tUnit\h,EntityX(tUnit\h),tery#+unitDefs\def[tUnit\typ]\collisionRadiusY,EntityZ(tUnit\h)
+		tery=ETery(EntityX(tUnit\h),EntityZ(tUnit\h))
+		If EntityY(tUnit\h)<(tery+unitDefs\def[tUnit\typ]\collisionRadiusY) Then
+			PositionEntity tUnit\h,EntityX(tUnit\h),tery+unitDefs\def[tUnit\typ]\collisionRadiusY,EntityZ(tUnit\h)
 		EndIf
 	EndIf
 	
@@ -464,24 +464,24 @@ End Function
 Function PlayerDriveStart:Void(player.TPlayer,typ:Int32)
 	Local c.TVehicleControl=player\vehicle
 	;Start at 0 Speed!
-	c\speed#=0
+	c\speed=0
 	c\steer=0
 	;Stuff
-	c\top#=unitDefs\def[typ]\speed
-	c\turn#=unitDefs\def[typ]\turnSpeed
+	c\top=unitDefs\def[typ]\speed
+	c\turn=unitDefs\def[typ]\turnSpeed
 	Split(unitDefs\def[typ]\vehicle,",",4)
-	c\acceleration#=Float(splits$(0))
-	c\friction#=Float(splits$(1))
-	c\steering=Int(splits$(2))
-	c\maxDepth=Int(splits$(3))
-	c\flySpeed#=Float(splits$(4))
+	c\acceleration=Float32(splits(0))
+	c\friction=Float32(splits(1))
+	c\steering=Int32(splits(2))
+	c\maxDepth=Int32(splits(3))
+	c\flySpeed=Float32(splits(4))
 End Function
 
 ;### Run the driving part of the movement command of player for one tick: only alive, not frozen, driving
 Function PlayerSimDriveCommand:Void(player.TPlayer)
 	If player\drive=0 Then Return
 	If Handle(player\unit)=0 Then Return
-	If player\unit\health#<=0. Then Return
+	If player\unit\health<=0. Then Return
 	If player\unit\freeze<>0 Then Return
 	PlayerSimDrive(player)
 End Function

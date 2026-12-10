@@ -24,8 +24,8 @@ Const SIM_SOUND_PLAYER:Int32=2
 Type TSimSound
 	Field kind:Int32
 	Field sound:Int32							;Sound handle
-	Field x#,y#,z#						;SIM_SOUND_POINT: where, in world floats
-	Field volume#
+	Field x:Float32,y:Float32,z:Float32						;SIM_SOUND_POINT: where, in world floats
+	Field volume:Float32
 	Field slot:Int32							;SIM_SOUND_PLAYER: slot of the player who made it
 	Field unitID:Int32						;Unit whose AI made it, 0 for anything else
 End Type
@@ -33,48 +33,48 @@ End Type
 ;The file of a 3D sound, to send it over the network
 Type TSoundName
 	Field sound:Int32
-	Field path$
+	Field path:String
 End Type
 
 Global simSoundUnit:Int32						;Unit whose AI runs now (UpdateUnit in Cull), 0 outside of it
 Global soundNameCache.TSoundName		;The last one found
 
 ;A sound from where an entity is now
-Function SimSoundAt:Void(sound:Int32,entity:Int32,volume#=1.)
+Function SimSoundAt:Void(sound:Int32,entity:Int32,volume:Float32=1.)
 	If sound=0 Or entity=0 Then Return
 	If launch\server And simSoundUnit=0 Then Return
-	SimSoundPoint(EntityX(entity,True),EntityY(entity,True),EntityZ(entity,True),sound,volume#)
+	SimSoundPoint(EntityX(entity,True),EntityY(entity,True),EntityZ(entity,True),sound,volume)
 End Function
 
 ;A sound from a place in the world
-Function SimSoundPoint:Void(x#,y#,z#,sound:Int32,volume#=1.)
+Function SimSoundPoint:Void(x:Float32,y:Float32,z:Float32,sound:Int32,volume:Float32=1.)
 	If sound=0 Then Return
 	If launch\server And simSoundUnit=0 Then Return
 	Local s.TSimSound=New TSimSound
 	s\kind=SIM_SOUND_POINT
 	s\sound=sound
-	s\x#=x#:s\y#=y#:s\z#=z#
-	s\volume#=volume#
+	s\x=x:s\y=y:s\z=z
+	s\volume=volume
 	s\unitID=simSoundUnit
 End Function
 
 ;A sound the player makes
-Function SimSoundPlayer:Void(sound:Int32,volume#=1.,slot:Int32=0)
+Function SimSoundPlayer:Void(sound:Int32,volume:Float32=1.,slot:Int32=0)
 	If sound=0 Then Return
 	If launch\server And simSoundUnit=0 Then Return
 	Local s.TSimSound=New TSimSound
 	s\kind=SIM_SOUND_PLAYER
 	s\sound=sound
-	s\volume#=volume#
+	s\volume=volume
 	s\slot=slot
 	s\unitID=simSoundUnit
 End Function
 
 ;A sound of a sound set (ressources.bb, SND_*) from where an entity is now
-Function SimSoundset:Void(name$,which:Int32,entity:Int32)
+Function SimSoundset:Void(name:String,which:Int32,entity:Int32)
 	Local tSoundset.TSoundset
 	For tSoundset=Each TSoundset
-		If tSoundset\name$=name$ Then
+		If tSoundset\name=name Then
 			Select which
 				Case SND_SPOT SimSoundAt(tSoundset\spot,entity)
 				Case SND_ATTACK SimSoundAt(tSoundset\attack,entity)
@@ -98,11 +98,11 @@ Function SimSoundsPlay:Void(listener:Int32)
 			Case SIM_SOUND_POINT
 				;Channels keep playing after their emitter is freed (as SFX3D does)
 				emitter=CreatePivot()
-				PositionEntity emitter,s\x#,s\y#,s\z#,True
-				SFXEmit(s\sound,emitter,s\volume#)
+				PositionEntity emitter,s\x,s\y,s\z,True
+				SFXEmit(s\sound,emitter,s\volume)
 				FreeEntity emitter
 			Case SIM_SOUND_PLAYER
-				SFXEmit(s\sound,listener,s\volume#)
+				SFXEmit(s\sound,listener,s\volume)
 		End Select
 		Delete s
 	Next
@@ -113,36 +113,36 @@ End Function
 ;### Names of sounds
 
 ;Notes the file a 3D sound was loaded from (SFXLoad3D)
-Function SoundNameAdd:Void(sound:Int32,path$)
+Function SoundNameAdd:Void(sound:Int32,path:String)
 	If sound=0 Then Return
 	Local n.TSoundName=New TSoundName
 	n\sound=sound
-	n\path$=Lower(path$)
+	n\path=Lower(path)
 End Function
 
 ;The file of a sound, "" when it has none
-Function SoundNameOf$(sound:Int32)
+Function SoundNameOf:String(sound:Int32)
 	If soundNameCache<>Null Then
-		If soundNameCache\sound=sound Then Return soundNameCache\path$
+		If soundNameCache\sound=sound Then Return soundNameCache\path
 	EndIf
 	Local n.TSoundName
 	For n=Each TSoundName
 		If n\sound=sound Then
 			soundNameCache=n
-			Return n\path$
+			Return n\path
 		EndIf
 	Next
 	Return ""
 End Function
 
 ;The sound loaded from a file, 0 when there is none
-Function SoundByName:Int32(path$)
+Function SoundByName:Int32(path:String)
 	If soundNameCache<>Null Then
-		If soundNameCache\path$=path$ Then Return soundNameCache\sound
+		If soundNameCache\path=path Then Return soundNameCache\sound
 	EndIf
 	Local n.TSoundName
 	For n=Each TSoundName
-		If n\path$=path$ Then
+		If n\path=path Then
 			soundNameCache=n
 			Return n\sound
 		EndIf

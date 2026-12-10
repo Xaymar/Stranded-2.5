@@ -69,7 +69,7 @@ Function GrassMap:Void()
 	GrassFree()
 	;Setup Properties by Settings (set_grass)
 	Local fadeStart:Int32
-	Local alpha#
+	Local alpha:Float32
 	Select settings\grass
 		Case 0 grassLayer\count=0															
 		Case 1 grassLayer\count=10:grassLayer\distance=23:fadeStart=grassLayer\distance*1:alpha=0.45
@@ -114,7 +114,7 @@ Function GrassMap:Void()
 		UISetBuffer BackBuffer()
 	EndIf
 	;Calculate Value needed to get the Colormap Position
-	grassLayer\cellSize=Float(Float(Float(terrainInfo\size)/Float(grassLayer\mapSize))*Float(WORLD_SIZE))
+	grassLayer\cellSize=Float32(Float32(Float32(terrainInfo\size)/Float32(grassLayer\mapSize))*Float32(WORLD_SIZE))
 	;Perform spread
 	grassLayer\x=GRASS_UNPLACED
 	grassLayer\y=GRASS_UNPLACED
@@ -136,24 +136,24 @@ Function GrassHeightmap:Void()
 	Local texsize:Int32=ctexsize-1
 	Local rx:Int32=-((size/2)*WORLD_SIZE)
 	Local ry:Int32=-((size/2)*WORLD_SIZE)
-	Local fac#=Float(Float(size*WORLD_SIZE)/Float(ctexsize))
+	Local fac:Float32=Float32(Float32(size*WORLD_SIZE)/Float32(ctexsize))
 	For x=0 To texsize
 		For y=0 To texsize
 			;Reset
 			GrassSetCell(grassLayer,x,y,3,1)
 		
 			;Get Height
-			h#=Float(TerrainFieldY(terrain,rx+(x*fac#),ry+(y*fac#))/Float(WORLD_HEIGHT))+0.5
+			h=Float32(TerrainFieldY(terrain,rx+(x*fac),ry+(y*fac))/Float32(WORLD_HEIGHT))+0.5
 			
 			;Deep Disable
-			If h#<0.54 Then
-				If h#<0.52 Then
+			If h<0.54 Then
+				If h<0.52 Then
 					GrassSetCell(grassLayer,x,y,3,0)
 				Else
 					If Rand(3)<>1 Then GrassSetCell(grassLayer,x,y,3,0)
 				EndIf
 			;Mountain Disable
-			ElseIf h#>0.57 Then
+			ElseIf h>0.57 Then
 				If Rand(10)<>1 Then GrassSetCell(grassLayer,x,y,3,0)
 			EndIf
 		Next
@@ -166,7 +166,7 @@ End Function
 Function GrassSpread:Void()
 	Local x:Int32, y:Int32, gx:Float32, gz:Float32, gy:Float32, gcx:Int32, gcy:Int32
 	;Grass Wind Tex. Rotation
-	grassLayer\windPhase=(grassLayer\windPhase+2.*f#) Mod 360
+	grassLayer\windPhase=(grassLayer\windPhase+2.*f) Mod 360
 	RotateTexture gfxGrasspreadtex,0+Sin(grassLayer\windPhase)*1.5
 	;Grass Activated?
 	If settings\grass>0 Then
@@ -179,10 +179,10 @@ Function GrassSpread:Void()
 		;2 - Gras Visibility Update (caused by cam rotation)
 		Local update:Int32=0
 		;X Change?
-		If grassLayer\x<>((Int(camX)/grassLayer\distance)+half)*grassLayer\distance Then
+		If grassLayer\x<>((Int32(camX)/grassLayer\distance)+half)*grassLayer\distance Then
 			update=1
 		;Y Change?
-		ElseIf grassLayer\y<>((Int(camZ)/grassLayer\distance)+half)*grassLayer\distance Then
+		ElseIf grassLayer\y<>((Int32(camZ)/grassLayer\distance)+half)*grassLayer\distance Then
 			update=1
 		;Yaw Change?
 		ElseIf Abs(EntityYaw(cam)-grassLayer\yaw)>0 Then
@@ -190,17 +190,17 @@ Function GrassSpread:Void()
 		EndIf
 		;Instant Update
 		If update=1 Then
-			grassLayer\x=((Int(camX)/grassLayer\distance)+half)*grassLayer\distance
-			grassLayer\y=((Int(camZ)/grassLayer\distance)+half)*grassLayer\distance
+			grassLayer\x=((Int32(camX)/grassLayer\distance)+half)*grassLayer\distance
+			grassLayer\y=((Int32(camZ)/grassLayer\distance)+half)*grassLayer\distance
 			For x=0 To grassLayer\count
 				For y=0 To grassLayer\count
 					;Position
-					gx#=((Int(camX)/grassLayer\distance)+half+x)*grassLayer\distance
-					gz#=((Int(camZ)/grassLayer\distance)+half+y)*grassLayer\distance
-					If Int(gx#) Mod 2=0 Then gx#=gx#+grassLayer\distance/2
-					If Int(gz#) Mod 2=0 Then gz#=gz#+grassLayer\distance/2
-					gy#=TerrainFieldY(terrain,gx#,gz#)
-					PositionEntity GrassMesh(grassLayer,x,y),gx#,gy#,gz#
+					gx=((Int32(camX)/grassLayer\distance)+half+x)*grassLayer\distance
+					gz=((Int32(camZ)/grassLayer\distance)+half+y)*grassLayer\distance
+					If Int32(gx) Mod 2=0 Then gx=gx+grassLayer\distance/2
+					If Int32(gz) Mod 2=0 Then gz=gz+grassLayer\distance/2
+					gy=TerrainFieldY(terrain,gx,gz)
+					PositionEntity GrassMesh(grassLayer,x,y),gx,gy,gz
 					gcx=((gx+terhalf)/grassLayer\cellSize)
 					gcy=((gz+terhalf)/grassLayer\cellSize)
 					;In Map?
@@ -221,15 +221,15 @@ Function GrassSpread:Void()
 		;Timed Update
 		ElseIf update=2 Then
 			If inT100Go Then
-				grassLayer\x=((Int(camX)/grassLayer\distance)+half)*grassLayer\distance
-				grassLayer\y=((Int(camZ)/grassLayer\distance)+half)*grassLayer\distance
+				grassLayer\x=((Int32(camX)/grassLayer\distance)+half)*grassLayer\distance
+				grassLayer\y=((Int32(camZ)/grassLayer\distance)+half)*grassLayer\distance
 				For x=0 To grassLayer\count
 					For y=0 To grassLayer\count
 						;Position
-						gx#=((Int(camX)/grassLayer\distance)+half+x)*grassLayer\distance
-						gz#=((Int(camZ)/grassLayer\distance)+half+y)*grassLayer\distance
-						If Int(gx#) Mod 2=0 Then gx#=gx#+grassLayer\distance/2
-						If Int(gz#) Mod 2=0 Then gz#=gz#+grassLayer\distance/2
+						gx=((Int32(camX)/grassLayer\distance)+half+x)*grassLayer\distance
+						gz=((Int32(camZ)/grassLayer\distance)+half+y)*grassLayer\distance
+						If Int32(gx) Mod 2=0 Then gx=gx+grassLayer\distance/2
+						If Int32(gz) Mod 2=0 Then gz=gz+grassLayer\distance/2
 						gcx=((gx+terhalf)/grassLayer\cellSize)
 						gcy=((gz+terhalf)/grassLayer\cellSize)
 						;In Map?

@@ -6,7 +6,7 @@
 
 
 ;### Set unit
-Function SetUnit:Int32(id:Int32=-1,typ:Int32,x#,z#)
+Function SetUnit:Int32(id:Int32=-1,typ:Int32,x:Float32,z:Float32)
 	Local tUnit.TUnit, vh:Int32
 	tcUnit.TUnit=Null
 
@@ -20,7 +20,7 @@ Function SetUnit:Int32(id:Int32=-1,typ:Int32,x#,z#)
 	EndIf
 	
 	;Determine Terrain Y for Unit
-	Local y#=ETery(x#,z#)+50.
+	Local y:Float32=ETery(x,z)+50.
 	
 	;Create
 	tUnit.TUnit=New TUnit
@@ -39,7 +39,7 @@ Function SetUnit:Int32(id:Int32=-1,typ:Int32,x#,z#)
 		ch=CreatePivot(sceneRoot)
 		tUnit\hPivot=1
 	EndIf
-	PositionEntity ch,x#,y#+unitDefs\def[typ]\collisionRadiusY,z#
+	PositionEntity ch,x,y+unitDefs\def[typ]\collisionRadiusY,z
 	If unitDefs\def[typ]\collision>0 Then
 		EntityType ch,unitDefs\def[typ]\collision
 		EntityRadius ch,unitDefs\def[typ]\collisionRadiusX,unitDefs\def[typ]\collisionRadiusY	
@@ -48,7 +48,7 @@ Function SetUnit:Int32(id:Int32=-1,typ:Int32,x#,z#)
 	
 	;Create Model (Type:mh, Local:h)
 	Local h:Int32=CopyEntity(unitDefs\def[typ]\modelEntity,sceneRoot)
-	PositionEntity h,x#,y#,z#
+	PositionEntity h,x,y,z
 	tUnit\mh=h
 	
 	;Animate Model (in editor)
@@ -81,15 +81,15 @@ Function SetUnit:Int32(id:Int32=-1,typ:Int32,x#,z#)
 	EndIf
 	
 	;Values
-	tUnit\health#=unitDefs\def[typ]\health
-	tUnit\healthMax#=unitDefs\def[typ]\health
+	tUnit\health=unitDefs\def[typ]\health
+	tUnit\healthMax=unitDefs\def[typ]\health
 	;Tunit\hunger#=Dunit_store#(typ)
 	;Tunit\thirst#=Dunit_store#(typ)
 	;Tunit\exhaustion#=Dunit_store#(typ)
 	
 	;AI
-	tUnit\aiCx#=x#
-	tUnit\aiCz#=z#
+	tUnit\aiCx=x
+	tUnit\aiCz=z
 	tUnit\aiCh=CreatePivot(sceneRoot)
 	
 	;Parent
@@ -98,7 +98,7 @@ Function SetUnit:Int32(id:Int32=-1,typ:Int32,x#,z#)
 	;Position
 	Select unitDefs\def[typ]\align
 		Case 0 TranslateEntity ch,0,-50.,0
-		Case 1 PositionEntity tUnit\h,x#,1+unitDefs\def[typ]\collisionRadiusY,z#
+		Case 1 PositionEntity tUnit\h,x,1+unitDefs\def[typ]\collisionRadiusY,z
 	End Select
 	
 	;Pick
@@ -198,9 +198,9 @@ Function DrawUnit:Void()
 				tFrap.TFrap=New TFrap
 				tFrap\parentClass=CLASS_UNIT
 				tFrap\parentID=tUnit\id
-				tFrap\y#=EntityY(tUnit\h)
-				tFrap\pitch#=0.
-				tFrap\roll#=0.
+				tFrap\y=EntityY(tUnit\h)
+				tFrap\pitch=0.
+				tFrap\roll=0.
 				inFraph=tUnit\h
 			;Existing FRAP
 			Else
@@ -208,7 +208,7 @@ Function DrawUnit:Void()
 			EndIf
 		EndIf
 		;Info
-		inEdoverinfo$=Ss$(se$(197),unitDefs\def[tUnit\typ]\name)
+		inEdoverinfo=Ss(se(197),unitDefs\def[tUnit\typ]\name)
 		If KeyHit(211) Then FreeUnit(tUnit\id)
 	EndIf
 End Function
@@ -226,7 +226,7 @@ Function DrawUnitsDebug:Void()
 				;ID / Name
 				BmpfTxtC(x,y-45,"#"+tUnit\id+" "+unitDefs\def[tUnit\typ]\name,BMPF_TINY)
 				;AI
-				BmpfTxtC(x,y-35,AIModetxt$(tUnit\aiMode),BMPF_TINY)
+				BmpfTxtC(x,y-35,AIModetxt(tUnit\aiMode),BMPF_TINY)
 			EndIf
 		EndIf
 	Next
@@ -250,7 +250,7 @@ Function UseUnit:Int32(id:Int32)
 			If pSkipevent=0 Then
 				If Handle(tUnit)<>0 Then
 					;Loot when dead
-					If tUnit\health#<=0. Then
+					If tUnit\health<=0. Then
 						IfExchange(CLASS_UNIT,id)
 					EndIf
 				EndIf
@@ -305,17 +305,17 @@ End Function
 
 
 ;### Hurt Unit
-Function HurtUnit:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:Int32=0)
+Function HurtUnit:Int32(damage:Float32,kill:Int32=0,pickcords:Int32=0,Out killed:Int32=0)
 	killed=0
 	;Decrase Health
 	If GetState(STATE_INVULNERABILITY,CLASS_UNIT,tcUnit\id)=0 Then
-		tcUnit\health#=tcUnit\health#-damage#
-		If tcUnit\healthMax#<=0 Then
-			tcUnit\health#=0
+		tcUnit\health=tcUnit\health-damage
+		If tcUnit\healthMax<=0 Then
+			tcUnit\health=0
 		EndIf
 		;Player Hit Sound
 		If tcUnit\id=localPlayer\unitID Then
-			If tcUnit\health#>0 Then
+			If tcUnit\health>0 Then
 				If Rand(5)<>2 Then
 					SimSoundAt(sfxHumanhit(Rand(0,4)),tcUnit\h)
 				EndIf
@@ -323,7 +323,7 @@ Function HurtUnit:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:Int32=
 		EndIf
 	EndIf
 	If pickcords=1 Then
-		MaterialFX(inPx#,inPy#,inPz#,unitDefs\def[tcUnit\typ]\material)
+		MaterialFX(inPx,inPy,inPz,unitDefs\def[tcUnit\typ]\material)
 	ElseIf pickcords=0
 		MaterialFX(EntityX(tcUnit\h),EntityY(tcUnit\h)+unitDefs\def[tcUnit\typ]\eyes,EntityZ(tcUnit\h),unitDefs\def[tcUnit\typ]\material)
 	EndIf
@@ -333,13 +333,13 @@ Function HurtUnit:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:Int32=
 		EntityColor tcP\h,255,0,0
 	EndIf
 	;Kill?
-	If tcUnit\health#<=0 Or kill=1 Then
+	If tcUnit\health<=0 Or kill=1 Then
 		killed=KillUnit()
 		Return 2
 	;AI Reaction on Hit!
 	Else
-		If tcUnit\healthMax#>0 Then
-			If tcUnit\health#>0 Then
+		If tcUnit\healthMax>0 Then
+			If tcUnit\health>0 Then
 				;Action
 				Local action:Int32=0
 				;0 - none
@@ -384,11 +384,11 @@ End Function
 
 
 ;### Change Health
-Function HealthUnit:Void(change#)
-	tcUnit\health#=tcUnit\health#+change#
-	If tcUnit\health#>tcUnit\healthMax# Then tcUnit\health#=tcUnit\healthMax#
+Function HealthUnit:Void(change:Float32)
+	tcUnit\health=tcUnit\health+change
+	If tcUnit\health>tcUnit\healthMax Then tcUnit\health=tcUnit\healthMax
 	;Kill?
-	If tcUnit\health#<=0
+	If tcUnit\health<=0
 		KillUnit()
 	EndIf
 End Function
@@ -400,11 +400,11 @@ Function KillUnit:Int32()
 	Local tKill.TUnit, tState.TState
 	;Health 0
 	tKill.TUnit=tcUnit
-	tcUnit\health#=0
-	If tcUnit\healthMax#>0. Then
+	tcUnit\health=0
+	If tcUnit\healthMax>0. Then
 		;Set State to "killed" by setting health_max to 0
-		tKill\healthMax#=0
-		tKill\health#=0
+		tKill\healthMax=0
+		tKill\health=0
 		;Spawn Items
 		SpawnUnitItems(tcUnit\id,tcUnit\typ)
 		;Event: on:kill
@@ -428,13 +428,13 @@ Function KillUnit:Int32()
 			If tKill\ani<>unitDefs\def[tKill\typ]\aniDie[1] Then
 				tKill\ani=unitDefs\def[tKill\typ]\aniDie[1]
 				tKill\aniMode=3
-				tKill\aniSpeed#=unitDefs\def[tKill\typ]\aniDie[0]
+				tKill\aniSpeed=unitDefs\def[tKill\typ]\aniDie[0]
 				Animate tKill\mh,3,unitDefs\def[tKill\typ]\aniDie[0],unitDefs\def[tKill\typ]\aniDie[1]
 				;SFX
 				SimSoundset(unitDefs\def[tKill\typ]\sfx,SND_DIE,tKill\h)
 			EndIf
 			;Health Max
-			tKill\healthMax#=0
+			tKill\healthMax=0
 		EndIf
 		killed=1
 	EndIf
@@ -466,19 +466,19 @@ End Function
 ;### Check Values
 Function UnitValues:Void()
 	;Max Health
-	If tcUnit\healthMax#<0 Then tcUnit\healthMax#=0.
+	If tcUnit\healthMax<0 Then tcUnit\healthMax=0.
 	;Health
-	If tcUnit\health#<=0 Then tcUnit\health#=0
-	If tcUnit\health#>tcUnit\healthMax# Then tcUnit\health#=tcUnit\healthMax#
+	If tcUnit\health<=0 Then tcUnit\health=0
+	If tcUnit\health>tcUnit\healthMax Then tcUnit\health=tcUnit\healthMax
 	;Hunger
-	If tcUnit\hunger#>unitDefs\def[tcUnit\typ]\store Then tcUnit\hunger#=unitDefs\def[tcUnit\typ]\store
-	If tcUnit\hunger#<0 Then tcUnit\hunger#=0
+	If tcUnit\hunger>unitDefs\def[tcUnit\typ]\store Then tcUnit\hunger=unitDefs\def[tcUnit\typ]\store
+	If tcUnit\hunger<0 Then tcUnit\hunger=0
 	;Thirst
-	If tcUnit\thirst#>unitDefs\def[tcUnit\typ]\store Then tcUnit\thirst#=unitDefs\def[tcUnit\typ]\store
-	If tcUnit\thirst#<0 Then tcUnit\thirst#=0
+	If tcUnit\thirst>unitDefs\def[tcUnit\typ]\store Then tcUnit\thirst=unitDefs\def[tcUnit\typ]\store
+	If tcUnit\thirst<0 Then tcUnit\thirst=0
 	;Exhaustion
-	If tcUnit\exhaustion#>unitDefs\def[tcUnit\typ]\store Then tcUnit\exhaustion#=unitDefs\def[tcUnit\typ]\store
-	If tcUnit\exhaustion#<0 Then tcUnit\exhaustion#=0
+	If tcUnit\exhaustion>unitDefs\def[tcUnit\typ]\store Then tcUnit\exhaustion=unitDefs\def[tcUnit\typ]\store
+	If tcUnit\exhaustion<0 Then tcUnit\exhaustion=0
 End Function
 
 
@@ -500,24 +500,24 @@ End Function
 
 
 ;### Animate
-Function AniUnit:Void(mode:Int32,speed#,seq:Int32,transition#=1.,override:Int32=0)
+Function AniUnit:Void(mode:Int32,speed:Float32,seq:Int32,transition:Float32=1.,override:Int32=0)
 	If tcUnit\ani<>seq Or override=1 Then
 		tcUnit\ani=seq
 		tcUnit\aniMode=mode
-		tcUnit\aniSpeed#=speed#
-		Animate tcUnit\mh,mode,speed#,seq,transition#
+		tcUnit\aniSpeed=speed
+		Animate tcUnit\mh,mode,speed,seq,transition
 	EndIf
 End Function
 
 
 ;### Position Unit
-Function PosUnit:Void(unit.TUnit,x#,y#,z#)
+Function PosUnit:Void(unit.TUnit,x:Float32,y:Float32,z:Float32)
 	HideEntity unit\h
-	PositionEntity unit\h,x#,y#,z#								
+	PositionEntity unit\h,x,y,z								
 	ShowEntity unit\h
 	If unit\vh<>0 Then
 		HideEntity unit\vh
-		PositionEntity unit\vh,x#,y#,z#
+		PositionEntity unit\vh,x,y,z
 		ShowEntity unit\vh
 	EndIf
 End Function
@@ -530,19 +530,19 @@ Function FrapUnit:Void()
 	
 	;Setup
 	Local h:Int32=tUnit\h
-	Local size#=20.
+	Local size:Float32=20.
 	Local piv:Int32=CreatePivot()
-	Local rx#=EntityX(h)
-	Local ry#=EntityY(h)
-	Local rz#=EntityZ(h)
-	CameraProject(cam,rx#,ry#,rz#)
+	Local rx:Float32=EntityX(h)
+	Local ry:Float32=EntityY(h)
+	Local rz:Float32=EntityZ(h)
+	CameraProject(cam,rx,ry,rz)
 	Local rx2D:Int32=UIProjectedX()
 	Local ry2D:Int32=UIProjectedY()
 	Local px:Int32
 	Local py:Int32
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
 	
-	Local s#=0.25
+	Local s:Float32=0.25
 	Local shift:Int32=KeyDown(42)+KeyDown(54)
 	
 	If EntityInView(tUnit\h,cam) Then
@@ -552,8 +552,8 @@ Function FrapUnit:Void()
 				
 				;(1) Red Pitch
 				UIColor 255,0,0
-				PositionEntity piv,rx#,ry#,rz#
-				MoveEntity piv,size#,0,0
+				PositionEntity piv,rx,ry,rz
+				MoveEntity piv,size,0,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
 				px=UIProjectedX()
 				py=UIProjectedY()
@@ -576,7 +576,7 @@ Function FrapUnit:Void()
 												inMyo=inMy
 												inFrapdown=1											
 												inCursorf=2
-												MoveEntity h,Float(Float(inMxs#+inMys#)*s#),0,0
+												MoveEntity h,Float32(Float32(inMxs+inMys)*s),0,0
 											EndIf
 										EndIf
 									EndIf
@@ -591,7 +591,7 @@ Function FrapUnit:Void()
 								inMyo=inMy
 								inFrapdown=1
 								inCursorf=2
-								MoveEntity h,Float(Float(inMxs#+inMys#)*s#),0,0
+								MoveEntity h,Float32(Float32(inMxs+inMys)*s),0,0
 							EndIf
 						EndIf
 						
@@ -600,8 +600,8 @@ Function FrapUnit:Void()
 					
 				;(2) Green Yaw
 				UIColor 0,255,0
-				PositionEntity piv,rx#,ry#,rz#
-				MoveEntity piv,0,size#,0
+				PositionEntity piv,rx,ry,rz
+				MoveEntity piv,0,size,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
 				px=UIProjectedX()
 				py=UIProjectedY()
@@ -624,7 +624,7 @@ Function FrapUnit:Void()
 												inMyo=inMy
 												inFrapdown=2
 												inCursorf=2
-												MoveEntity h,0,Float(Float(inMxs#+inMys#)*s#),0
+												MoveEntity h,0,Float32(Float32(inMxs+inMys)*s),0
 											EndIf
 										EndIf
 									EndIf
@@ -639,7 +639,7 @@ Function FrapUnit:Void()
 								inMyo=inMy
 								inFrapdown=2
 								inCursorf=2
-								MoveEntity h,0,Float(Float(inMxs#+inMys#)*s#),0
+								MoveEntity h,0,Float32(Float32(inMxs+inMys)*s),0
 							EndIf
 						EndIf
 						
@@ -648,8 +648,8 @@ Function FrapUnit:Void()
 				
 				;(3) Blue Roll
 				UIColor 0,0,255
-				PositionEntity piv,rx#,ry#,rz#
-				MoveEntity piv,0,0,size#
+				PositionEntity piv,rx,ry,rz
+				MoveEntity piv,0,0,size
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
 				px=UIProjectedX()
 				py=UIProjectedY()
@@ -672,7 +672,7 @@ Function FrapUnit:Void()
 												inMyo=inMy
 												inFrapdown=3
 												inCursorf=2
-												MoveEntity h,0,0,Float(Float(inMxs#+inMys#)*s#)
+												MoveEntity h,0,0,Float32(Float32(inMxs+inMys)*s)
 											EndIf
 										EndIf
 									EndIf
@@ -687,7 +687,7 @@ Function FrapUnit:Void()
 								inMyo=inMy
 								inFrapdown=3
 								inCursorf=2
-								MoveEntity h,0,0,Float(Float(inMxs#+inMys#)*s#)
+								MoveEntity h,0,0,Float32(Float32(inMxs+inMys)*s)
 							EndIf	
 						EndIf
 						
@@ -712,11 +712,11 @@ Function FrapUnit:Void()
 										inMyo=inMy
 										inFrapdown=4
 										inCursorf=2
-										TranslateEntity h,0,-inMys#*s#,0
+										TranslateEntity h,0,-inMys*s,0
 										mhp=CreatePivot()
 										PositionEntity mhp,EntityX(h),0,EntityZ(h)
 										RotateEntity mhp,0,EntityYaw(cam),0
-										MoveEntity mhp,-inMxs#*s#,0,inMzs#*s#
+										MoveEntity mhp,-inMxs*s,0,inMzs*s
 										PositionEntity h,EntityX(mhp),EntityY(h),EntityZ(mhp)
 										FreeEntity mhp
 									EndIf
@@ -733,11 +733,11 @@ Function FrapUnit:Void()
 						inMyo=inMy
 						inFrapdown=4
 						inCursorf=2
-						TranslateEntity h,0,-inMys#*s#,0
+						TranslateEntity h,0,-inMys*s,0
 						mhp=CreatePivot()
 						PositionEntity mhp,EntityX(h),0,EntityZ(h)
 						RotateEntity mhp,0,EntityYaw(cam),0
-						MoveEntity mhp,-inMxs#*s#,0,inMzs#*s#
+						MoveEntity mhp,-inMxs*s,0,inMzs*s
 						PositionEntity h,EntityX(mhp),EntityY(h),EntityZ(mhp)
 						FreeEntity mhp
 					EndIf
@@ -750,7 +750,7 @@ Function FrapUnit:Void()
 				EndIf
 				
 				;Info
-				inEdoverinfo$=Ss$(se$(197),unitDefs\def[tUnit\typ]\name)
+				inEdoverinfo=Ss(se(197),unitDefs\def[tUnit\typ]\name)
 				
 			EndIf
 		EndIf			
@@ -760,7 +760,7 @@ Function FrapUnit:Void()
 	For tFrap.TFrap=Each TFrap
 		If tFrap\parentClass=CLASS_UNIT Then
 			If tFrap\parentID=tUnit\id Then
-				tFrap\y#=EntityY(tUnit\h)
+				tFrap\y=EntityY(tUnit\h)
 				;Tfrap\pitch#=EntityPitch(Tunit\h)
 				;Tfrap\roll#=EntityRoll(Tunit\h)
 				Exit
@@ -791,9 +791,9 @@ End Function
 
 
 ;Calc Speed
-Function UnitSpeed#()
+Function UnitSpeed:Float32()
 	Local tState.TState
-	Local speed#=unitDefs\def[tcUnit\typ]\speed
+	Local speed:Float32=unitDefs\def[tcUnit\typ]\speed
 	If tcUnit\states=1 Then
 		For tState.TState=Each TState
 			If tState\typ<=STATE_COUNT_MAX Then
@@ -801,11 +801,11 @@ Function UnitSpeed#()
 					If tState\parentID=tcUnit\id Then
 						If stateDefs\def[tState\typ]\active Then
 							Select tState\typ
-								Case STATE_FROSTBITE speed#=speed#*0.5
-								Case STATE_FRACTURE speed#=speed#*0.5
-								Case STATE_ELECTROSHOCK speed#=speed#*0.5
-								Case STATE_BLOODRUSH speed#=speed#*tState\valueF#
-								Case STATE_SPEEDMOD speed#=tState\valueF# 
+								Case STATE_FROSTBITE speed=speed*0.5
+								Case STATE_FRACTURE speed=speed*0.5
+								Case STATE_ELECTROSHOCK speed=speed*0.5
+								Case STATE_BLOODRUSH speed=speed*tState\valueF
+								Case STATE_SPEEDMOD speed=tState\valueF 
 							End Select
 						EndIf
 					EndIf
@@ -813,7 +813,7 @@ Function UnitSpeed#()
 			EndIf
 		Next
 	EndIf
-	Return speed#
+	Return speed
 End Function
 
 
@@ -850,9 +850,9 @@ Function UnitLoadani:Int32(typ:Int32,f1:Int32,f2:Int32)
 End Function
 
 ;Scriptani
-Function UnitScriptani:Int32(id:Int32,f1:Int32,f2:Int32,speed#,mode:Int32=3)
+Function UnitScriptani:Int32(id:Int32,f1:Int32,f2:Int32,speed:Float32,mode:Int32=3)
 	Local tUnit.TUnit, tSani.TSani
-	ConAdd("animate unit "+id+" "+f1+" - "+f2+" speed "+speed#+" mode "+mode)
+	ConAdd("animate unit "+id+" "+f1+" - "+f2+" speed "+speed+" mode "+mode)
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id=id Then
 			;Exists?
@@ -864,8 +864,8 @@ Function UnitScriptani:Int32(id:Int32,f1:Int32,f2:Int32,speed#,mode:Int32=3)
 								Animate tUnit\mh,0
 								tUnit\ani=tSani\h
 								tUnit\aniMode=mode
-								tUnit\aniSpeed#=speed#
-								Animate tUnit\mh,mode,speed#,tSani\h,1.
+								tUnit\aniSpeed=speed
+								Animate tUnit\mh,mode,speed,tSani\h,1.
 								tUnit\aiMode=AI_SANI
 								tUnit\aiTimer=gt+10000
 								ConAdd("existing sani")
@@ -885,8 +885,8 @@ Function UnitScriptani:Int32(id:Int32,f1:Int32,f2:Int32,speed#,mode:Int32=3)
 				Animate tUnit\mh,0
 				tUnit\ani=tSani\h
 				tUnit\aniMode=mode
-				tUnit\aniSpeed#=speed#
-				Animate tUnit\mh,mode,speed#,tSani\h,1.
+				tUnit\aniSpeed=speed
+				Animate tUnit\mh,mode,speed,tSani\h,1.
 				tUnit\aiMode=AI_SANI
 				tUnit\aiTimer=gt+10000
 				ConAdd("new sani")

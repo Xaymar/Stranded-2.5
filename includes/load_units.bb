@@ -7,56 +7,56 @@
 
 ;One unit type of the sys\units*.inf files
 Type TUnitDef
-	Field name$								;Name
-	Field icon$								;Icon Path
+	Field name:String								;Name
+	Field icon:String								;Icon Path
 	Field iconImage:Int32						;Icon Handle
-	Field model$								;Model Path
+	Field model:String								;Model Path
 	Field modelEntity:Int32					;Model Handle
-	Field size#[2]								;Model Size (x,y,z)
+	Field size:Float32[2]								;Model Size (x,y,z)
 	Field color:Int32[2]						;Model Color (r,g,b)
 	Field fx:Int32								;Model FX
 	Field autofade:Int32						;Model Autofade
-	Field alpha#								;Model Alpha
-	Field shininess#							;Model Shininess
+	Field alpha:Float32								;Model Alpha
+	Field shininess:Float32							;Model Shininess
 	Field collision:Int32						;Collision
-	Field collisionRadiusX#					;Collision X Radius
-	Field collisionRadiusY#					;Collision Y Radius
+	Field collisionRadiusX:Float32					;Collision X Radius
+	Field collisionRadiusY:Float32					;Collision Y Radius
 	Field material:Int32						;Material
-	Field health#								;Health
-	Field healthChange#						;Health Change
-	Field store#								;Amount of max. "storable" Food/Water (Hunger/Thirst)
+	Field health:Float32								;Health
+	Field healthChange:Float32						;Health Change
+	Field store:Float32								;Amount of max. "storable" Food/Water (Hunger/Thirst)
 	Field maxWeight:Int32						;Max Weight
 	Field timer:Int32							;Game Timer
-	Field state#[3]							;State Mode (0) + Offsets
-	Field aniIdle1#[1]							;Ani Idle 1
-	Field aniIdle2#[1]							;Ani Idle 2
-	Field aniIdle3#[1]							;Ani Idle 3
-	Field aniMove#[1]							;Ani Move
-	Field aniAttack#[1]						;Ani Attack
-	Field aniUse#[1]							;Ani Use
-	Field aniDie#[1]							;Ani Die
-	Field aniSpecial#[1]						;Ani Special
+	Field state:Float32[3]							;State Mode (0) + Offsets
+	Field aniIdle1:Float32[1]							;Ani Idle 1
+	Field aniIdle2:Float32[1]							;Ani Idle 2
+	Field aniIdle3:Float32[1]							;Ani Idle 3
+	Field aniMove:Float32[1]							;Ani Move
+	Field aniAttack:Float32[1]						;Ani Attack
+	Field aniUse:Float32[1]							;Ani Use
+	Field aniDie:Float32[1]							;Ani Die
+	Field aniSpecial:Float32[1]						;Ani Special
 	Field loopMoveAni:Int32					;Loop Move Animation?
-	Field sfx$									;Sfx Source
+	Field sfx:String									;Sfx Source
 	Field behaviour:Int32						;Behaviour
-	Field searchRatio#							;Search Ratio
-	Field speed#								;Movement Speed
-	Field turnSpeed#							;Turn Speed
-	Field eyes#								;Height of the Eyes
-	Field damage#								;Attack Damage
+	Field searchRatio:Float32							;Search Ratio
+	Field speed:Float32								;Movement Speed
+	Field turnSpeed:Float32							;Turn Speed
+	Field eyes:Float32								;Height of the Eyes
+	Field damage:Float32								;Attack Damage
 	Field range:Int32							;Range of Perception
 	Field attackRange:Int32					;Attack Range
 	Field territory:Int32						;Territory
-	Field driveOffset#							;Drive Offset (Player Position when driving)
-	Field script$								;Script Stuff?
-	Field scriptKey$							;Script Key
-	Field scriptOverride$						;Script Override
+	Field driveOffset:Float32							;Drive Offset (Player Position when driving)
+	Field script:String								;Script Stuff?
+	Field scriptKey:String							;Script Key
+	Field scriptOverride:String						;Script Override
 	Field align:Int32							;Unit Alignment (Set by behaviour): 0 normal, 1 water surface
-	Field vehicle$								;Vehicle Stuff
+	Field vehicle:String								;Vehicle Stuff
 	Field autofadeCache:Int32					;Autofade Cache
-	Field descr$								;Description
+	Field descr:String								;Description
 	Field inEditor:Int32						;In Editor?
-	Field group$								;Group
+	Field group:String								;Group
 End Type
 
 ;All unit types, by type id (1 to limit, from game.inf; every id up to limit has a definition, empty if no file has it)
@@ -91,30 +91,30 @@ Function LoadUnits:Void()
 		unitDefs\def[defID]\iconImage=0
 		unitDefs\def[defID]\modelEntity=0
 	Next
-	Local in$,var$,val$
+	Local in:String,var:String,val:String
 	Local i:Int32,equal:Int32
 	Local stream:Int32
-	Local file$
+	Local file:String
 
 	Local dir:Int32=ReadDir("sys")
 	If dir=0 Then RuntimeError("Unable to read sys dir")
 	Repeat
-		file$=NextFile(dir)
-		If Left(file$,5)="units" And Lower(Right(file$,4))=".inf" Then
+		file=NextFile(dir)
+		If Left(file,5)="units" And Lower(Right(file,4))=".inf" Then
 	
-			stream=ReadFile("sys\"+file$)
-			If stream=0 Then RuntimeError("Unable to read sys\"+file$)
+			stream=ReadFile("sys\"+file)
+			If stream=0 Then RuntimeError("Unable to read sys\"+file)
 			While Not Eof(stream)
-				in$=ReadLine(stream)
-				equal=Instr(in$,"=")
-				If Left(in$,1)="#" Then equal=0
+				in=ReadLine(stream)
+				equal=Instr(in,"=")
+				If Left(in,1)="#" Then equal=0
 				If equal>0 Then
-					var$=Trim(Left(in$,equal-1))
-					val$=Trimspace(Mid(in$,equal+1,-1))
-					Select var$
+					var=Trim(Left(in,equal-1))
+					val=Trimspace(Mid(in,equal+1,-1))
+					Select var
 						Case "id"
 							unitDefs\count=unitDefs\count+1
-							i=Int(val$)
+							i=Int32(val)
 							If (i<1 Or i>cUnitCount) Then RuntimeError("ID between 1 and "+cUnitCount+" expected!")
 							If unitDefs\def[i]\name<>"" Then RuntimeError("Unit with ID "+i+" is already defined as '"+unitDefs\def[i]\name+"'!")
 							unitDefs\def[i]\iconImage=gfxDefaulticon
@@ -147,131 +147,131 @@ Function LoadUnits:Void()
 							unitDefs\def[i]\inEditor=1
 							
 							;Vehicle Stuff
-							acceleration#=0.03
-							friction#=0.04
+							acceleration=0.03
+							friction=0.04
 							steering=2
 							maxd=3
-							flySpeed#=3.
-							unitDefs\def[i]\vehicle=acceleration#+","+friction#+","+steering+","+maxd+","+flySpeed#
+							flySpeed=3.
+							unitDefs\def[i]\vehicle=acceleration+","+friction+","+steering+","+maxd+","+flySpeed
 							
 							;Progress 60 - 80
 							If loadUnitsC>0 Then
-								perc#=Float(Float(unitDefs\count)/Float(loadUnitsC))
-								BmpfLoadscreen(s$(4),60+(20.*perc#))
+								perc=Float32(Float32(unitDefs\count)/Float32(loadUnitsC))
+								BmpfLoadscreen(s(4),60+(20.*perc))
 							EndIf
 							
-						Case "const" ConstSet(val$,i)	
-						Case "name" unitDefs\def[i]\name=val$
+						Case "const" ConstSet(val,i)	
+						Case "name" unitDefs\def[i]\name=val
 						Case "icon"
-							unitDefs\def[i]\icon=val$
+							unitDefs\def[i]\icon=val
 							If unitDefs\def[i]\iconImage<>0 Then
 								If unitDefs\def[i]\iconImage<>gfxDefaulticon Then UIFreeImage unitDefs\def[i]\iconImage:unitDefs\def[i]\iconImage=0
 							EndIf
 							unitDefs\def[i]\iconImage=LoadRes(unitDefs\def[i]\icon,RES_IMAGE,0)
 						Case "model"
-							unitDefs\def[i]\model=val$
+							unitDefs\def[i]\model=val
 							If unitDefs\def[i]\modelEntity<>0 Then FreeEntity unitDefs\def[i]\modelEntity:unitDefs\def[i]\modelEntity=0
 							unitDefs\def[i]\modelEntity=LoadRes(unitDefs\def[i]\model,RES_ANIMMESH)
 							If unitDefs\def[i]\modelEntity=0 Then RuntimeError("Unable to load "+unitDefs\def[i]\model)
 							HideEntity unitDefs\def[i]\modelEntity		 
-						Case "x" unitDefs\def[i]\size[0]=Float(val$)
-						Case "y" unitDefs\def[i]\size[1]=Float(val$)
-						Case "z" unitDefs\def[i]\size[2]=Float(val$)
-						Case "scale" unitDefs\def[i]\size[0]=Float(val$):unitDefs\def[i]\size[1]=Float(val$):unitDefs\def[i]\size[2]=Float(val$)
-						Case "r" unitDefs\def[i]\color[0]=Int(val$) 
-						Case "g" unitDefs\def[i]\color[1]=Int(val$)
-						Case "b" unitDefs\def[i]\color[2]=Int(val$)
+						Case "x" unitDefs\def[i]\size[0]=Float32(val)
+						Case "y" unitDefs\def[i]\size[1]=Float32(val)
+						Case "z" unitDefs\def[i]\size[2]=Float32(val)
+						Case "scale" unitDefs\def[i]\size[0]=Float32(val):unitDefs\def[i]\size[1]=Float32(val):unitDefs\def[i]\size[2]=Float32(val)
+						Case "r" unitDefs\def[i]\color[0]=Int32(val) 
+						Case "g" unitDefs\def[i]\color[1]=Int32(val)
+						Case "b" unitDefs\def[i]\color[2]=Int32(val)
 						Case "color"
-							Split$(val$,",",2)
-							unitDefs\def[i]\color[0]=Int(Trim(splits$(0)))
-							unitDefs\def[i]\color[1]=Int(Trim(splits$(1)))
-							unitDefs\def[i]\color[2]=Int(Trim(splits$(2)))
-						Case "fx" unitDefs\def[i]\fx=Int(val$)
-						Case "autofade" unitDefs\def[i]\autofade=Int(val$)
-						Case "alpha" unitDefs\def[i]\alpha=Float(val$)
-						Case "shine" unitDefs\def[i]\shininess=Float(val$)
+							Split(val,",",2)
+							unitDefs\def[i]\color[0]=Int32(Trim(splits(0)))
+							unitDefs\def[i]\color[1]=Int32(Trim(splits(1)))
+							unitDefs\def[i]\color[2]=Int32(Trim(splits(2)))
+						Case "fx" unitDefs\def[i]\fx=Int32(val)
+						Case "autofade" unitDefs\def[i]\autofade=Int32(val)
+						Case "alpha" unitDefs\def[i]\alpha=Float32(val)
+						Case "shine" unitDefs\def[i]\shininess=Float32(val)
 						
-						Case "col" unitDefs\def[i]\collision=Int(val$)
-						Case "colxr" unitDefs\def[i]\collisionRadiusX=Float(val$)
-						Case "colyr" unitDefs\def[i]\collisionRadiusY=Float(val$)
-						Case "mat" unitDefs\def[i]\material=GetMaterial(val$)
-						Case "health"	unitDefs\def[i]\health=Float(val$)
+						Case "col" unitDefs\def[i]\collision=Int32(val)
+						Case "colxr" unitDefs\def[i]\collisionRadiusX=Float32(val)
+						Case "colyr" unitDefs\def[i]\collisionRadiusY=Float32(val)
+						Case "mat" unitDefs\def[i]\material=GetMaterial(val)
+						Case "health"	unitDefs\def[i]\health=Float32(val)
 										unitDefs\def[i]\healthChange=unitDefs\def[i]\health/5.
-						Case "healthchange" unitDefs\def[i]\healthChange=Float(val$)
-						Case "store" unitDefs\def[i]\store=Float(val$)
-						Case "maxweight" unitDefs\def[i]\maxWeight=Int(val$)
-						Case "gt" unitDefs\def[i]\timer=Int(val$)
+						Case "healthchange" unitDefs\def[i]\healthChange=Float32(val)
+						Case "store" unitDefs\def[i]\store=Float32(val)
+						Case "maxweight" unitDefs\def[i]\maxWeight=Int32(val)
+						Case "gt" unitDefs\def[i]\timer=Int32(val)
 						
 						Case "state"
-							If val$="random" Then
+							If val="random" Then
 								unitDefs\def[i]\state[0]=0
 							Else
-								Split$(val$,",",2)
+								Split(val,",",2)
 								unitDefs\def[i]\state[0]=1
-								unitDefs\def[i]\state[1]=Float(Trim(splits$(0)))
-								unitDefs\def[i]\state[2]=Float(Trim(splits$(1)))
-								unitDefs\def[i]\state[3]=Float(Trim(splits$(2)))	
+								unitDefs\def[i]\state[1]=Float32(Trim(splits(0)))
+								unitDefs\def[i]\state[2]=Float32(Trim(splits(1)))
+								unitDefs\def[i]\state[3]=Float32(Trim(splits(2)))	
 							EndIf
 						
 						Case "ani_idle1"
-							Split$(val$,",",2)
-							f1=Int(Trim(splits$(0)))
-							f2=Int(Trim(splits$(1)))
-							unitDefs\def[i]\aniIdle1[0]=Float(Trim(splits$(2)))
+							Split(val,",",2)
+							f1=Int32(Trim(splits(0)))
+							f2=Int32(Trim(splits(1)))
+							unitDefs\def[i]\aniIdle1[0]=Float32(Trim(splits(2)))
 							unitDefs\def[i]\aniIdle1[1]=ExtractAnimSeq(unitDefs\def[i]\modelEntity,f1,f2)
 						Case "ani_idle2"
-							Split$(val$,",",2)
-							f1=Int(Trim(splits$(0)))
-							f2=Int(Trim(splits$(1)))
-							unitDefs\def[i]\aniIdle2[0]=Float(Trim(splits$(2)))
+							Split(val,",",2)
+							f1=Int32(Trim(splits(0)))
+							f2=Int32(Trim(splits(1)))
+							unitDefs\def[i]\aniIdle2[0]=Float32(Trim(splits(2)))
 							unitDefs\def[i]\aniIdle2[1]=ExtractAnimSeq(unitDefs\def[i]\modelEntity,f1,f2)
 						Case "ani_idle3"
-							Split$(val$,",",2)
-							f1=Int(Trim(splits$(0)))
-							f2=Int(Trim(splits$(1)))
-							unitDefs\def[i]\aniIdle3[0]=Float(Trim(splits$(2)))
+							Split(val,",",2)
+							f1=Int32(Trim(splits(0)))
+							f2=Int32(Trim(splits(1)))
+							unitDefs\def[i]\aniIdle3[0]=Float32(Trim(splits(2)))
 							unitDefs\def[i]\aniIdle3[1]=ExtractAnimSeq(unitDefs\def[i]\modelEntity,f1,f2)
 						Case "ani_move"
-							Split$(val$,",",2)
-							f1=Int(Trim(splits$(0)))
-							f2=Int(Trim(splits$(1)))
-							unitDefs\def[i]\aniMove[0]=Float(Trim(splits$(2)))
+							Split(val,",",2)
+							f1=Int32(Trim(splits(0)))
+							f2=Int32(Trim(splits(1)))
+							unitDefs\def[i]\aniMove[0]=Float32(Trim(splits(2)))
 							unitDefs\def[i]\aniMove[1]=ExtractAnimSeq(unitDefs\def[i]\modelEntity,f1,f2)
 						Case "ani_attack"
-							Split$(val$,",",2)
-							f1=Int(Trim(splits$(0)))
-							f2=Int(Trim(splits$(1)))
-							unitDefs\def[i]\aniAttack[0]=Float(Trim(splits$(2)))
+							Split(val,",",2)
+							f1=Int32(Trim(splits(0)))
+							f2=Int32(Trim(splits(1)))
+							unitDefs\def[i]\aniAttack[0]=Float32(Trim(splits(2)))
 							unitDefs\def[i]\aniAttack[1]=ExtractAnimSeq(unitDefs\def[i]\modelEntity,f1,f2)
 						Case "ani_use"
-							Split$(val$,",",2)
-							f1=Int(Trim(splits$(0)))
-							f2=Int(Trim(splits$(1)))
-							unitDefs\def[i]\aniUse[0]=Float(Trim(splits$(2)))
+							Split(val,",",2)
+							f1=Int32(Trim(splits(0)))
+							f2=Int32(Trim(splits(1)))
+							unitDefs\def[i]\aniUse[0]=Float32(Trim(splits(2)))
 							unitDefs\def[i]\aniUse[1]=ExtractAnimSeq(unitDefs\def[i]\modelEntity,f1,f2)
 						Case "ani_die"
-							Split$(val$,",",2)
-							f1=Int(Trim(splits$(0)))
-							f2=Int(Trim(splits$(1)))
-							unitDefs\def[i]\aniDie[0]=Float(Trim(splits$(2)))
+							Split(val,",",2)
+							f1=Int32(Trim(splits(0)))
+							f2=Int32(Trim(splits(1)))
+							unitDefs\def[i]\aniDie[0]=Float32(Trim(splits(2)))
 							unitDefs\def[i]\aniDie[1]=ExtractAnimSeq(unitDefs\def[i]\modelEntity,f1,f2)
 						Case "ani_special"
-							Split$(val$,",",2)
-							f1=Int(Trim(splits$(0)))
-							f2=Int(Trim(splits$(1)))
-							unitDefs\def[i]\aniSpecial[0]=Float(Trim(splits$(2)))
+							Split(val,",",2)
+							f1=Int32(Trim(splits(0)))
+							f2=Int32(Trim(splits(1)))
+							unitDefs\def[i]\aniSpecial[0]=Float32(Trim(splits(2)))
 							unitDefs\def[i]\aniSpecial[1]=ExtractAnimSeq(unitDefs\def[i]\modelEntity,f1,f2)
 						
 						Case "loopmoveani"
-							unitDefs\def[i]\loopMoveAni=Int(val$)
+							unitDefs\def[i]\loopMoveAni=Int32(val)
 						
-						Case "sfx" unitDefs\def[i]\sfx=val$
-							LoadSoundset(val$)
+						Case "sfx" unitDefs\def[i]\sfx=val
+							LoadSoundset(val)
 							
 						Case "behaviour"
-							unitDefs\def[i]\behaviour=AIGetbehaviour(val$)
+							unitDefs\def[i]\behaviour=AIGetbehaviour(val)
 							If unitDefs\def[i]\behaviour=0 Then
-								If setDebug Then ConAdd("ERROR: Invalid unit behaviour '"+val$+"'",BMPF_RED)
+								If setDebug Then ConAdd("ERROR: Invalid unit behaviour '"+val+"'",BMPF_RED)
 							EndIf
 							Select unitDefs\def[i]\behaviour
 								;Watercraft
@@ -281,100 +281,100 @@ Function LoadUnits:Void()
 						
 						Case "loot"
 							;Add
-							Split$(val$,",",1)
+							Split(val,",",1)
 							tFind.TFind=New TFind
 							tFind\class=CLASS_UNIT
 							tFind\parent=i
-							tFind\typ=Int(Trim(splits$(0)))
-							tFind\max=Int(Trim(splits$(1)))
+							tFind\typ=Int32(Trim(splits(0)))
+							tFind\max=Int32(Trim(splits(1)))
 		
 							;Ceck
 							If tFind\max<=1 Then tFind\max=1
 						
 						
 						Case "script"
-							If val$="start" Then
+							If val="start" Then
 								While Not Eof(stream)
-									val$=ReadLine(stream)
-									If val$="script=end" Then
+									val=ReadLine(stream)
+									If val="script=end" Then
 										Exit
 									Else
-										unitDefs\def[i]\script=unitDefs\def[i]\script+Trim(val$)+Char(166)
+										unitDefs\def[i]\script=unitDefs\def[i]\script+Trim(val)+Char(166)
 									EndIf
 								Wend
 								unitDefs\def[i]\scriptOverride=unitDefs\def[i]\script
-								unitDefs\def[i]\scriptKey=PreparseString$(unitDefs\def[i]\script)
+								unitDefs\def[i]\scriptKey=PreparseString(unitDefs\def[i]\script)
 							EndIf
 						
-						Case "speed" unitDefs\def[i]\speed=Float(val$)
-						Case "turnspeed" unitDefs\def[i]\turnSpeed=Float(val$)
-						Case "eyes" unitDefs\def[i]\eyes=Float(val$)
-						Case "damage" unitDefs\def[i]\damage=Float(val$)
+						Case "speed" unitDefs\def[i]\speed=Float32(val)
+						Case "turnspeed" unitDefs\def[i]\turnSpeed=Float32(val)
+						Case "eyes" unitDefs\def[i]\eyes=Float32(val)
+						Case "damage" unitDefs\def[i]\damage=Float32(val)
 						
-						Case "range" unitDefs\def[i]\range=Int(val$)
-						Case "attackrange" unitDefs\def[i]\attackRange=Int(val$)
+						Case "range" unitDefs\def[i]\range=Int32(val)
+						Case "attackrange" unitDefs\def[i]\attackRange=Int32(val)
 						
-						Case "rideoffset" unitDefs\def[i]\driveOffset=Float(val$)
+						Case "rideoffset" unitDefs\def[i]\driveOffset=Float32(val)
 						
 						;Vehicle Values
 						Case "acceleration"
-							acceleration#=Float(val$)
-							unitDefs\def[i]\vehicle=acceleration#+","+friction#+","+steering+","+maxd+","+flySpeed#	
+							acceleration=Float32(val)
+							unitDefs\def[i]\vehicle=acceleration+","+friction+","+steering+","+maxd+","+flySpeed	
 						Case "friction"
-							friction#=Float(val$)
-							unitDefs\def[i]\vehicle=acceleration#+","+friction#+","+steering+","+maxd+","+flySpeed#
+							friction=Float32(val)
+							unitDefs\def[i]\vehicle=acceleration+","+friction+","+steering+","+maxd+","+flySpeed
 						Case "steering"
-							steering=Int(val$)
-							unitDefs\def[i]\vehicle=acceleration#+","+friction#+","+steering+","+maxd+","+flySpeed#
+							steering=Int32(val)
+							unitDefs\def[i]\vehicle=acceleration+","+friction+","+steering+","+maxd+","+flySpeed
 						Case "maxdepth"
-							maxd=Int(val$)
-							unitDefs\def[i]\vehicle=acceleration#+","+friction#+","+steering+","+maxd+","+flySpeed#
+							maxd=Int32(val)
+							unitDefs\def[i]\vehicle=acceleration+","+friction+","+steering+","+maxd+","+flySpeed
 						Case "flyspeed"
-							flySpeed#=Float(val$)
-							unitDefs\def[i]\vehicle=acceleration#+","+friction#+","+steering+","+maxd+","+flySpeed#
+							flySpeed=Float32(val)
+							unitDefs\def[i]\vehicle=acceleration+","+friction+","+steering+","+maxd+","+flySpeed
 													
 						;Description
 						Case "description"
-							If val$="start" Then
+							If val="start" Then
 								While Not Eof(stream)
-									val$=ReadLine(stream)
-									If val$="description=end" Then
+									val=ReadLine(stream)
+									If val="description=end" Then
 										Exit
 									Else
-										unitDefs\def[i]\descr=unitDefs\def[i]\descr+Trim(val$)+Char(166)
+										unitDefs\def[i]\descr=unitDefs\def[i]\descr+Trim(val)+Char(166)
 									EndIf
 								Wend
 							EndIf
 							
 						;In Editor
 						Case "editor"
-							unitDefs\def[i]\inEditor=Int(val$)
+							unitDefs\def[i]\inEditor=Int32(val)
 							
 						;Def Param
 						Case "param"
-							Split(val$)
+							Split(val)
 							tDefparam.TDefparam=New TDefparam
 							tDefparam\class=CLASS_UNIT
 							tDefparam\typ=i
-							tDefparam\key$=splits$(0)
-							tDefparam\value=splits$(1) ;Int(splits$(1))
+							tDefparam\key=splits(0)
+							tDefparam\value=splits(1) ;Int(splits$(1))
 							
 						;Var
 						Case "var"
-							Split(val$)
+							Split(val)
 							DefvarSet(CLASS_UNIT,i)
 
 						;Group
 						Case "group"
-							unitDefs\def[i]\group=GroupSet$(CLASS_UNIT,val$)
+							unitDefs\def[i]\group=GroupSet(CLASS_UNIT,val)
 							
-						Default RuntimeError "Invalid UNIT Property '"+var$+"'"
+						Default RuntimeError "Invalid UNIT Property '"+var+"'"
 					End Select
 				EndIf
 			Wend
 			CloseFile(stream)
 	
-		ElseIf file$="" Then
+		ElseIf file="" Then
 			Exit
 		EndIf
 	Forever
@@ -404,7 +404,7 @@ If unitDefs\count=0 Then
 	If FileType("sys\units.inf")=1 Then
 		RuntimeError("Unit with ID 1 must be defined (used as player unit)!")
 	Else
-		ModCopyTemplate("units.template",launch\rootDir$+"mods\"+launch\modDir$+"\","sys\units.inf")
+		ModCopyTemplate("units.template",launch\rootDir+"mods\"+launch\modDir+"\","sys\units.inf")
 		LoadUnits()
 	EndIf
 EndIf

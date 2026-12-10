@@ -20,37 +20,37 @@ Function EditorMenus:Void()
 		;New
 		Case MENU_ED_NEW
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0
 			UIDrawImage gfxIcons,236,5,ICON_NEW
-			BmpfTxt(236+37,10,se$(1)+"...")
+			BmpfTxt(236+37,10,se(1)+"...")
 			UIDrawImage gfxWinbar,215,42
 			
 			;Size
-			BmpfTxt(236,63,se$(30)+":")
+			BmpfTxt(236,63,se(30)+":")
 			
-			BmpfTxt(450,63,se$(31)+":",4)
+			BmpfTxt(450,63,se(31)+":",4)
 			GUIOpt(450,63+20,"16x16",0,3)
 			GUIOpt(450,63+40,"32x32",1,3)
 			;gui_opt(450,63+60,"64x64",2,3)
 			
-			BmpfTxt(550,63,se$(32)+":",1)
+			BmpfTxt(550,63,se(32)+":",1)
 			GUIOpt(550,63+20,"64x64",3,3) ;gui_opt(550,63+20,"128x128",3,3)
 			GUIOpt(550,63+40,"128x128",4,3) ;gui_opt(550,63+40,"256x256",4,3)
 			;gui_opt(550,63+60,"512x512",5,3)
 			
-			BmpfTxt(650,63,se$(33)+":",3)
+			BmpfTxt(650,63,se(33)+":",3)
 			GUIOpt(650,63+20,"256x256",6,3) ;gui_opt(650,63+20,"1024x1024",6,3)
 			;gui_opt(650,63+40,"512x512",7,3,0) ;gui_opt(650,63+40,"2048x2048",7,3,0)
 			;gui_opt(650,63+60,"4096x4096",8,3,0)
 			
 			;Terrain
-			BmpfTxt(236,163,se$(34)+":")
-			GUIOpt(450,163,se$(35),0,4)
-			GUIOpt(450,163+20,se$(36),1,4)
-			GUIOpt(450,163+40,se$(37),2,4)
-			GUIOpt(450,163+60,se$(38),3,4)
-			GUIOpt(450,163+80,se$(39),4,4)
-			GUIOpt(450,163+100,se$(40),5,4)
+			BmpfTxt(236,163,se(34)+":")
+			GUIOpt(450,163,se(35),0,4)
+			GUIOpt(450,163+20,se(36),1,4)
+			GUIOpt(450,163+40,se(37),2,4)
+			GUIOpt(450,163+60,se(38),3,4)
+			GUIOpt(450,163+80,se(39),4,4)
+			GUIOpt(450,163+100,se(40),5,4)
 			
 			;Vegetation
 			;bmpf_txt(236,303,se$(41)+":")
@@ -67,70 +67,70 @@ Function EditorMenus:Void()
 			;gui_check(450,303+200,se$(51),8,in_opt(5)>0)
 			
 			;Cancel/Okay
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Then
 				EditorDefaultmapsettings()				;Standardmapeinstellungen
 				EditorGenmap()							;Map generieren (Zufall und so)
 				EditorGencolormap()					;Colormap generieren (aus Heightmap)
 				GrassMap()								;Grassmap generieren (aus Colormap)
 				GrassHeightmap()						;Grassmap anpassen (an Heightmap)
 				mMenu=0
-				inEdmap$=""
+				inEdmap=""
 				EditorResetcam()
 			EndIf
-			If GUIIbutton(742-37,542,ICON_X,sm$(3)) Then mMenu=0
+			If GUIIbutton(742-37,542,ICON_X,sm(3)) Then mMenu=0
 			
 		;Settings
 		Case MENU_ED_SETTINGS
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0
 			UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-			BmpfTxt(236+37,10,se$(4)+"...")
+			BmpfTxt(236+37,10,se(4)+"...")
 			UIDrawImage gfxWinbar,215,42
 			
 			;Time
-			BmpfTxt(236,63,se$(52)+":")
+			BmpfTxt(236,63,se(52)+":")
 			GUIInput(450,63,128,3)
-			GUICheck(590,63,se$(53),5)
+			GUICheck(590,63,se(53),5)
 			
 			;Skybox
-			BmpfTxt(236,88,se$(54)+":")
-			GUIInput(450,88,256,4,1,se$(55))
+			BmpfTxt(236,88,se(54)+":")
+			GUIInput(450,88,256,4,1,se(55))
 			;Browse
-			If GUIIbutton(742,83,ICON_DIR,se$(75)) Then
-				If GUIWinFile(se$(56),launch\rootDir$+"mods\"+launch\modDir$+"\skies","",1) Then
-					inInput$(4)=EditorGetskybox$(inWinFile$)
+			If GUIIbutton(742,83,ICON_DIR,se(75)) Then
+				If GUIWinFile(se(56),launch\rootDir+"mods\"+launch\modDir+"\skies","",1) Then
+					inInput(4)=EditorGetskybox(inWinFile)
 				EndIf
 			EndIf
 			
 			;Multiplayer
-			BmpfTxt(236,118,sm$(43)+":")
-			GUICheck(450,118,se$(57),6)
+			BmpfTxt(236,118,sm(43)+":")
+			GUICheck(450,118,se(57),6)
 			
 			;Climate
-			BmpfTxt(236,143,se$(58)+":")
-			GUIOpt(450,143,se$(59),0,3)			;Normal (Sun/Rain)
-			GUIOpt(450,143+20,se$(60),1,3)			;Arctic (Sun/Snow)
-			GUIOpt(450,143+40,se$(61),2,3)			;Sun only
-			GUIOpt(450,143+60,se$(62),3,3)			;Rain only
-			GUIOpt(580,143+40,se$(63),4,3)			;Snow only
-			GUIOpt(580,143+60,se$(64),5,3)			;Lightning only
+			BmpfTxt(236,143,se(58)+":")
+			GUIOpt(450,143,se(59),0,3)			;Normal (Sun/Rain)
+			GUIOpt(450,143+20,se(60),1,3)			;Arctic (Sun/Snow)
+			GUIOpt(450,143+40,se(61),2,3)			;Sun only
+			GUIOpt(450,143+60,se(62),3,3)			;Rain only
+			GUIOpt(580,143+40,se(63),4,3)			;Snow only
+			GUIOpt(580,143+60,se(64),5,3)			;Lightning only
 			
 			;Background Music
-			BmpfTxt(236,225,se$(65)+":")
-			GUIInput(450,225,256,5,1,se$(66))
+			BmpfTxt(236,225,se(65)+":")
+			GUIInput(450,225,256,5,1,se(66))
 			;Browse
-			If GUIIbutton(742,220,ICON_DIR,se$(75)) Then
-				If GUIWinFile(se$(67),launch\rootDir$+"mods\"+launch\modDir$+"\sfx","",1) Then
-					inInput$(5)=inWinFile$
+			If GUIIbutton(742,220,ICON_DIR,se(75)) Then
+				If GUIWinFile(se(67),launch\rootDir+"mods\"+launch\modDir+"\sfx","",1) Then
+					inInput(5)=inWinFile
 				EndIf
 			EndIf
 			
 			;Fog
-			BmpfTxt(236,255,se$(68)+":")
-			If GUIColorbox(currentMap\fog[0],currentMap\fog[1],currentMap\fog[2],450,255,32,16,se$(76))
-				inSlider(0)=Float(currentMap\fog[0])/2.55
-				inSlider(1)=Float(currentMap\fog[1])/2.55
-				inSlider(2)=Float(currentMap\fog[2])/2.55
+			BmpfTxt(236,255,se(68)+":")
+			If GUIColorbox(currentMap\fog[0],currentMap\fog[1],currentMap\fog[2],450,255,32,16,se(76))
+				inSlider(0)=Float32(currentMap\fog[0])/2.55
+				inSlider(1)=Float32(currentMap\fog[1])/2.55
+				inSlider(2)=Float32(currentMap\fog[2])/2.55
 				If GUIWinColor() Then
 					currentMap\fog[0]=inWinColor(0)
 					currentMap\fog[1]=inWinColor(1)
@@ -138,51 +138,51 @@ Function EditorMenus:Void()
 				EndIf
 			EndIf
 			
-			GUICheck(500,255,se$(69),7)
+			GUICheck(500,255,se(69),7)
 			
 			;Global
-			BmpfTxt(236,285,se$(70))
+			BmpfTxt(236,285,se(70))
 			GUITb(450,285,285,16)
-			If GUIIbutton(742,285,ICON_SCRIPT,se$(71)) Then 
+			If GUIIbutton(742,285,ICON_SCRIPT,se(71)) Then 
 				EditorSavescript(0)
 				inInput(3)=0
 				EditorSetmenu(MENU_ED_SCRIPTS)
 			EndIf
 			
 			;Checkmap
-			If GUIIbutton(236,542,ICON_CHECK,se$(72)) Then
+			If GUIIbutton(236,542,ICON_CHECK,se(72)) Then
 				EditorTestmap()
 			EndIf
 			;Options
-			If GUIIbutton(236+37,542,ICON_OPTIONS,se$(73)) Then EditorSetmenu(MENU_ED_OPTIONS)
+			If GUIIbutton(236+37,542,ICON_OPTIONS,se(73)) Then EditorSetmenu(MENU_ED_OPTIONS)
 			;Infolist
-			If GUIIbutton(236+37+37,542,ICON_LIST,se$(74)) Then EditorSetmenu(MENU_ED_INFOLIST)
+			If GUIIbutton(236+37+37,542,ICON_LIST,se(74)) Then EditorSetmenu(MENU_ED_INFOLIST)
 			;Attachments			
-			If GUIIbutton(236+37+37+37,542,ICON_DIR,se$(186)) Then EditorSetmenu(MENU_ED_ATTACHMENTS) 
+			If GUIIbutton(236+37+37+37,542,ICON_DIR,se(186)) Then EditorSetmenu(MENU_ED_ATTACHMENTS) 
 			
 			;Cancel/Okay
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Then
 				EditorSaveSettings()
 				mMenu=0
 				;Sky
 				ESkyCreate()
 				EEnvironmentUpdateLight()
 			EndIf
-			If GUIIbutton(742-37,542,ICON_X,sm$(3)) Then mMenu=0
+			If GUIIbutton(742-37,542,ICON_X,sm(3)) Then mMenu=0
 			
 		;Infolist
 		Case MENU_ED_INFOLIST
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0
 			UIDrawImage gfxIcons,236,5,ICON_LIST
-			BmpfTxt(236+37,10,se$(74))
+			BmpfTxt(236+37,10,se(74))
 			UIDrawImage gfxWinbar,215,42
 			
 			;Size (Terrain)
-			BmpfTxt(236,63,se$(77)+":")
+			BmpfTxt(236,63,se(77)+":")
 			BmpfTxt(450,63,terrainInfo\size+"x"+terrainInfo\size)
 			;Size (Colormap)
-			BmpfTxt(236,83,se$(78)+":")
+			BmpfTxt(236,83,se(78)+":")
 			If terrainInfo\colorTexture<>0 Then
 				BmpfTxt(450,83,TextureWidth(terrainInfo\colorTexture)+"x"+TextureHeight(terrainInfo\colorTexture)+" Pixel")
 			Else
@@ -191,99 +191,99 @@ Function EditorMenus:Void()
 			
 			
 			;Counts
-			BmpfTxt(236,123,se$(7)+":")
+			BmpfTxt(236,123,se(7)+":")
 			c1=0:For tObject.TObject=Each TObject:c1=c1+1:Next
 			BmpfTxt(450,123,c1)
-			BmpfTxt(236,143,se$(8)+":")
+			BmpfTxt(236,143,se(8)+":")
 			c2=0:For tUnit.TUnit=Each TUnit:c2=c2+1:Next
 			BmpfTxt(450,143,c2)
-			BmpfTxt(236,163,se$(9)+":")
+			BmpfTxt(236,163,se(9)+":")
 			c3=0
 			cstored=0
 			For tItem.TItem=Each TItem
 				c3=c3+1
 				If tItem\parentClass<>0 Then cstored=cstored+1
 			Next
-			BmpfTxt(450,163,c3+" "+Ss$(se$(79),cstored))
-			BmpfTxt(236,183,se$(10)+":")
+			BmpfTxt(450,163,c3+" "+Ss(se(79),cstored))
+			BmpfTxt(236,183,se(10)+":")
 			c4=0:For tInfo.TInfo=Each TInfo:c4=c4+1:Next
 			BmpfTxt(450,183,c4)
-			BmpfTxt(236,203,se$(80)+":")
+			BmpfTxt(236,203,se(80)+":")
 			c5=0:For tState.TState=Each TState:c5=c5+1:Next
 			BmpfTxt(450,203,c5)
-			BmpfTxt(236,223,se$(81)+":")
+			BmpfTxt(236,223,se(81)+":")
 			c6=0:For tx.TX=Each TX:c6=c6+1:Next
 			BmpfTxt(450,223,c6)
 			
 			BmpfTxt(236,243,"----------",BMPF_DARK)
 			BmpfTxt(450,243,"----------",BMPF_DARK)
 			
-			BmpfTxt(236,263,se$(82)+":")
-			BmpfTxt(450,263,(c1+c2+c3+c4+c5+c6)+Ss$(se$(83),(c1+c2+c3)))  
+			BmpfTxt(236,263,se(82)+":")
+			BmpfTxt(450,263,(c1+c2+c3+c4+c5+c6)+Ss(se(83),(c1+c2+c3)))  
 			
 			
 			;Okay
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then mMenu=0
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Then mMenu=0
 			
 		;Options
 		Case MENU_ED_OPTIONS
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0
 			UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-			BmpfTxt(236+37,10,se$(73))
+			BmpfTxt(236+37,10,se(73))
 			UIDrawImage gfxWinbar,215,42
 			
 			;Health
-			If GUIIbutton(236,63,ICON_OK,se$(84)) Then
-				If GUIMsgdecide(se$(85))
+			If GUIIbutton(236,63,ICON_OK,se(84)) Then
+				If GUIMsgdecide(se(85))
 					Local objectfit:Int32
 					Local unitfit:Int32
 					For tObject.TObject=Each TObject
-						If tObject\healthMax#>objectDefs\def[tObject\typ]\health Then
-							tObject\healthMax#=objectDefs\def[tObject\typ]\health
-							If tObject\health#>tObject\healthMax# Then
-								tObject\health#=tObject\healthMax#
+						If tObject\healthMax>objectDefs\def[tObject\typ]\health Then
+							tObject\healthMax=objectDefs\def[tObject\typ]\health
+							If tObject\health>tObject\healthMax Then
+								tObject\health=tObject\healthMax
 							EndIf
 							objectfit=objectfit+1
-						ElseIf tObject\healthMax#<objectDefs\def[tObject\typ]\health Then
-							tObject\healthMax#=objectDefs\def[tObject\typ]\health
-							tObject\health#=tObject\healthMax#
+						ElseIf tObject\healthMax<objectDefs\def[tObject\typ]\health Then
+							tObject\healthMax=objectDefs\def[tObject\typ]\health
+							tObject\health=tObject\healthMax
 							objectfit=objectfit+1
 						EndIf
 					Next
 					For tUnit.TUnit=Each TUnit
-						If tUnit\healthMax#>unitDefs\def[tUnit\typ]\health Then
-							tUnit\healthMax#=unitDefs\def[tUnit\typ]\health
-							If tUnit\health#>tUnit\healthMax# Then
-								tUnit\health#=tUnit\healthMax#
+						If tUnit\healthMax>unitDefs\def[tUnit\typ]\health Then
+							tUnit\healthMax=unitDefs\def[tUnit\typ]\health
+							If tUnit\health>tUnit\healthMax Then
+								tUnit\health=tUnit\healthMax
 							EndIf
 							unitfit=unitfit+1
-						ElseIf tUnit\healthMax#<unitDefs\def[tUnit\typ]\health Then 
-							tUnit\healthMax#=unitDefs\def[tUnit\typ]\health
-							tUnit\health#=tUnit\healthMax#
+						ElseIf tUnit\healthMax<unitDefs\def[tUnit\typ]\health Then 
+							tUnit\healthMax=unitDefs\def[tUnit\typ]\health
+							tUnit\health=tUnit\healthMax
 							unitfit=unitfit+1
 						EndIf
 					Next
 					If objectfit+unitfit>0 Then
-						GUIMsg(Ss$(se$(86),objectfit,unitfit),BMPF_GREEN)
+						GUIMsg(Ss(se(86),objectfit,unitfit),BMPF_GREEN)
 					Else
-						GUIMsg(se$(87),BMPF_RED)
+						GUIMsg(se(87),BMPF_RED)
 					EndIf
 				EndIf
 			EndIf
-			BmpfTxt(273,63,se$(84))
-			BmpfTxt(273,79,se$(88),BMPF_TINY)
+			BmpfTxt(273,63,se(84))
+			BmpfTxt(273,79,se(88),BMPF_TINY)
 			
 			;Free
-			If GUIIbutton(236,100,ICON_OK,se$(89),inOpt(0)>0) Then
-				Local name$
+			If GUIIbutton(236,100,ICON_OK,se(89),inOpt(0)>0) Then
+				Local name:String
 				Select inOpt(0)
-					Case CLASS_OBJECT name$=objectDefs\def[inObjectSel]\name
-					Case CLASS_UNIT name$=unitDefs\def[inUnitSel]\name
-					Case CLASS_ITEM name$=itemDefs\def[inItemSel]\name
-					Case CLASS_INFO name$=infoDefs\def[inInfoSel]\name
+					Case CLASS_OBJECT name=objectDefs\def[inObjectSel]\name
+					Case CLASS_UNIT name=unitDefs\def[inUnitSel]\name
+					Case CLASS_ITEM name=itemDefs\def[inItemSel]\name
+					Case CLASS_INFO name=infoDefs\def[inInfoSel]\name
 				End Select
-				If GUIMsgdecide(Ss$(se$(90),name$))
+				If GUIMsgdecide(Ss(se(90),name))
 					Local delcount:Int32
 					Select inOpt(0)
 						Case CLASS_OBJECT
@@ -301,7 +301,7 @@ Function EditorMenus:Void()
 								EndIf
 							Next
 						Case CLASS_ITEM
-							Local delstored:Int32=GUIMsgdecide(se$(91),0,sm$(2),sm$(1))
+							Local delstored:Int32=GUIMsgdecide(se(91),0,sm(2),sm(1))
 							For tItem.TItem=Each TItem
 								If tItem\typ=inItemSel Then
 									If delstored=1 Or tItem\parentClass=0 Then
@@ -319,27 +319,27 @@ Function EditorMenus:Void()
 							Next
 					End Select
 					If delcount>0 Then
-						GUIMsg( Ss$(se$(92),delcount,name$) ,BMPF_GREEN)
+						GUIMsg( Ss(se(92),delcount,name) ,BMPF_GREEN)
 					Else
-						GUIMsg( Ss$(se$(93),name$) ,BMPF_RED)
+						GUIMsg( Ss(se(93),name) ,BMPF_RED)
 					EndIf
 				EndIf
 			EndIf
-			BmpfTxt(273,100,se$(89))
-			BmpfTxt(273,116,se$(94),BMPF_TINY)
+			BmpfTxt(273,100,se(89))
+			BmpfTxt(273,116,se(94),BMPF_TINY)
 			
 			;Free
-			If GUIIbutton(236,137,ICON_OK,se$(95)) Then
+			If GUIIbutton(236,137,ICON_OK,se(95)) Then
 				Local statedel:Int32
 				Local scriptdel:Int32
 				Local itemdel:Int32
-				If GUIMsgdecide(se$(96)) Then
+				If GUIMsgdecide(se(96)) Then
 					For tState.TState=Each TState
 						FreeState(tState\typ,tState\parentClass,tState\parentID)
 						statedel=statedel+1
 					Next
 				EndIf
-				If GUIMsgdecide(se$(97)) Then
+				If GUIMsgdecide(se(97)) Then
 					For tx.TX=Each TX
 						If tx\mode=0 Then
 							Delete tx
@@ -347,7 +347,7 @@ Function EditorMenus:Void()
 						EndIf
 					Next
 				EndIf
-				If GUIMsgdecide(se$(98)) Then
+				If GUIMsgdecide(se(98)) Then
 					For tItem.TItem=Each TItem
 						If tItem\parentClass<>0 Then
 							FreeItem(tItem\id)
@@ -356,25 +356,25 @@ Function EditorMenus:Void()
 					Next
 				EndIf
 				If statedel+scriptdel+itemdel>0 Then
-					GUIMsg( Ss$(se$(99),statedel,scriptdel,itemdel),BMPF_GREEN)
+					GUIMsg( Ss(se(99),statedel,scriptdel,itemdel),BMPF_GREEN)
 				Else
-					GUIMsg(se$(101),BMPF_RED)
+					GUIMsg(se(101),BMPF_RED)
 				EndIf
 			EndIf
-			BmpfTxt(273,137,se$(95))
-			BmpfTxt(273,153,se$(100),BMPF_TINY)
+			BmpfTxt(273,137,se(95))
+			BmpfTxt(273,153,se(100),BMPF_TINY)
 
 			
 			;Cancel/Okay
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then EditorSetmenu(MENU_ED_SETTINGS)
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Then EditorSetmenu(MENU_ED_SETTINGS)
 			
 			
 		;Attachments
 		Case MENU_ED_ATTACHMENTS
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0
 			UIDrawImage gfxIcons,236,5,ICON_DIR
-			BmpfTxt(236+37,10,se$(186))
+			BmpfTxt(236+37,10,se(186))
 			UIDrawImage gfxWinbar,215,42
 			
 			;Black Rect
@@ -386,10 +386,10 @@ Function EditorMenus:Void()
 			For tAt.TAt=Each TAt
 				
 				;Name
-				BmpfTxt(236+37+5,63+(y*37)+12,tAt\path$)
+				BmpfTxt(236+37+5,63+(y*37)+12,tAt\path)
 				
 				;Button
-				If GUIIbutton(236+5,63+(y*37)+5,ICON_X,se$(188)) Then
+				If GUIIbutton(236+5,63+(y*37)+5,ICON_X,se(188)) Then
 					Delete tAt
 				EndIf
 				
@@ -402,54 +402,54 @@ Function EditorMenus:Void()
 			Next
 			
 			;Add
-			If GUIIbutton(236,542,ICON_INC,se$(187)+"...",y<>-1) Then
-				If GUIWinFile(se$(187)+"...",launch\rootDir$+"mods\"+launch\modDir$,"") Then
+			If GUIIbutton(236,542,ICON_INC,se(187)+"...",y<>-1) Then
+				If GUIWinFile(se(187)+"...",launch\rootDir+"mods\"+launch\modDir,"") Then
 				;gui_win_file(se$(67),set_rootdir$+"mods\"+set_moddir$+"\sfx","",1)
 					tAt.TAt=New TAt
-					If Instr(inWinPath$,launch\rootDir$+"mods\"+launch\modDir$+"\")=1 Then
-						inWinPath$=Replace(inWinPath$,launch\rootDir$+"mods\"+launch\modDir$+"\","")
-						tAt\path$=inWinPath$+inWinFile$
+					If Instr(inWinPath,launch\rootDir+"mods\"+launch\modDir+"\")=1 Then
+						inWinPath=Replace(inWinPath,launch\rootDir+"mods\"+launch\modDir+"\","")
+						tAt\path=inWinPath+inWinFile
 					Else
-						GUIMsg(se$(189),BMPF_RED)
+						GUIMsg(se(189),BMPF_RED)
 					EndIf
 				EndIf
 			EndIf
 			
 			;Cancel/Okay
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then EditorSetmenu(MENU_ED_SETTINGS)
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Then EditorSetmenu(MENU_ED_SETTINGS)
 		
 		
 		
 		;Random
 		Case MENU_ED_RANDOM
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0
 			UIDrawImage gfxIcons,236,5,ICON_ALL
-			BmpfTxt(236+37,10,se$(216))
+			BmpfTxt(236+37,10,se(216))
 			UIDrawImage gfxWinbar,215,42
 			
 			;Amount
-			BmpfTxt(236,63,se$(143)+":")
+			BmpfTxt(236,63,se(143)+":")
 			GUIInput(450,63,256,3)
 		
 			;Objects
-			BmpfTxt(236,100,se$(203)+":")
-			GUICheck(450,100,se$(7),5)
-			GUICheck(450,100+20,se$(8),6)
-			GUICheck(450,100+20+20,se$(9),7)
+			BmpfTxt(236,100,se(203)+":")
+			GUICheck(450,100,se(7),5)
+			GUICheck(450,100+20,se(8),6)
+			GUICheck(450,100+20+20,se(9),7)
 			
 			;Profile
-			BmpfTxt(236,283,se$(129)+":")
+			BmpfTxt(236,283,se(129)+":")
 			y=0
 			UIColor 0,0,0
 			UIRect 431,278,306,298,1
 			j=0
 			y=0
 			For i=1 To cRandomC
-				If dRprofile$(i)<>"" Then
+				If dRprofile(i)<>"" Then
 					j=j+1
 					If j>inScrScr
-						GUIOpt(436,283+(y*20),dRprofile$(i),i,5)
+						GUIOpt(436,283+(y*20),dRprofile(i),i,5)
 						y=y+1
 						If y>13 Then Exit
 					EndIf
@@ -457,28 +457,28 @@ Function EditorMenus:Void()
 			Next
 			
 			;Scroll
-			If GUIIbutton(742,283,ICON_UP,sm$(29),inScrScr>0) Then
+			If GUIIbutton(742,283,ICON_UP,sm(29),inScrScr>0) Then
 				inScrScr=inScrScr-1
 			EndIf
-			If GUIIbutton(742,542-37,ICON_DOWN,sm$(30),y>13) Then
+			If GUIIbutton(742,542-37,ICON_DOWN,sm(30),y>13) Then
 				inScrScr=inScrScr+1
 			EndIf
 			
-			If inMzs#>0. And inScrScr>0 Then inScrScr=inScrScr-1
-			If inMzs#<0. And y>13 Then inScrScr=inScrScr+1
+			If inMzs>0. And inScrScr>0 Then inScrScr=inScrScr-1
+			If inMzs<0. And y>13 Then inScrScr=inScrScr+1
 			
 			c=0
 			For i=1 To cRandomC
-				If dRprofile$(i)<>"" Then c=c+1
+				If dRprofile(i)<>"" Then c=c+1
 			Next
 			inScrScr=GUIScrollBar(742,320,180,c,inScrScr,14)
 			
 			
 			;Cancel/Okay
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
-				If Int(inInput(3))>0 Then
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Then
+				If Int32(inInput(3))>0 Then
 					LoadRandommap(inOpt(5))
-					Randommap(Int(inInput(3)),inCheck(5),inCheck(6),inCheck(7))
+					Randommap(Int32(inInput(3)),inCheck(5),inCheck(6),inCheck(7))
 				EndIf
 				mMenu=0
 			EndIf
@@ -488,42 +488,42 @@ Function EditorMenus:Void()
 		;Quit
 		Case MENU_ED_QUIT
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0
 			UIDrawImage gfxIcons,236,5,ICON_X
-			BmpfTxt(236+37,10,se$(5)+"...")
+			BmpfTxt(236+37,10,se(5)+"...")
 			UIDrawImage gfxWinbar,215,42
 			
 			;Text
-			BmpfTxt(236,63,se$(102))
-			BmpfTxt(236,83,se$(103),3)
+			BmpfTxt(236,63,se(102))
+			BmpfTxt(236,83,se(103),3)
 			
 			;Cancel/Okay
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Then
 				EditorQuit()
 				MenuStart()
 			EndIf
-			If GUIIbutton(742-37,542,ICON_X,sm$(3)) Then mMenu=0
+			If GUIIbutton(742-37,542,ICON_X,sm(3)) Then mMenu=0
 			
 		;Load
 		Case MENU_ED_LOAD
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0
 			UIDrawImage gfxIcons,236,5,ICON_LOAD
-			BmpfTxt(236+37,10,se$(2)+"...")
+			BmpfTxt(236+37,10,se(2)+"...")
 			UIDrawImage gfxWinbar,215,42
 			
 			;Name/PW
-			BmpfTxt(236,63,se$(104)+":")
+			BmpfTxt(236,63,se(104)+":")
 			GUIInput(450,63,256,3)
-			BmpfTxt(236,88,se$(105)+":")
+			BmpfTxt(236,88,se(105)+":")
 			GUIInput(450,88,128,4)
 			
 			;Browse
-			If GUIIbutton(742,63,ICON_DIR,se$(75)) Then
-				If GUIWinFile(se$(2)+"...",launch\rootDir$+"mods\"+launch\modDir$+"\maps","",0) Then
-					path$=Replace(inWinPath$,launch\rootDir$+"mods\"+launch\modDir$+"\maps","")
-					If Left(path$,1)="\" Then path$=Mid(path$,2,-1)
-					inInput$(3)=path$+Stripext(inWinFile$)
+			If GUIIbutton(742,63,ICON_DIR,se(75)) Then
+				If GUIWinFile(se(2)+"...",launch\rootDir+"mods\"+launch\modDir+"\maps","",0) Then
+					path=Replace(inWinPath,launch\rootDir+"mods\"+launch\modDir+"\maps","")
+					If Left(path,1)="\" Then path=Mid(path,2,-1)
+					inInput(3)=path+Stripext(inWinFile)
 				EndIf
 			EndIf
 			
@@ -531,8 +531,8 @@ Function EditorMenus:Void()
 			y=1
 			doload=0
 			For tRecent.TRecent=Each TRecent
-				If GUITxtb(236,110+(y*20),tRecent\file$) Then
-					inInput(3)=tRecent\file$
+				If GUITxtb(236,110+(y*20),tRecent\file) Then
+					inInput(3)=tRecent\file
 					If Left(inInput(3),5)="maps\" Or Left(inInput(3),5)="maps/" Then
 						inInput(3)=Mid(inInput(3),6,-1)
 					EndIf
@@ -542,55 +542,55 @@ Function EditorMenus:Void()
 			Next
 			
 			;Okay
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Or doload Then
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Or doload Then
 				inInput(3)=Replace(inInput(3),".S2","")
 				inInput(3)=Replace(inInput(3),".s2","")
 				If Instr(inInput(3),":") Then
-					If LoadMap(inInput(3)+".s2",inInput$(4)) Then
+					If LoadMap(inInput(3)+".s2",inInput(4)) Then
 						LoadRecent(inInput(3)+".s2")
-						inEdmap$=inInput(3)
+						inEdmap=inInput(3)
 						mMenu=0
 						EditorResetcam()
 					Else
-						GUIMsg(se$(106),BMPF_RED)
+						GUIMsg(se(106),BMPF_RED)
 						EditorIni(MENU_ED_NEW)
 					EndIf
 				Else
-					If LoadMap("maps\"+inInput(3)+".s2",inInput$(4)) Then
+					If LoadMap("maps\"+inInput(3)+".s2",inInput(4)) Then
 						LoadRecent("maps\"+inInput(3)+".s2")
-						inEdmap$=inInput(3)
+						inEdmap=inInput(3)
 						mMenu=0
 						EditorResetcam()
 					Else
-						GUIMsg(se$(106),BMPF_RED)
+						GUIMsg(se(106),BMPF_RED)
 						EditorIni(MENU_ED_NEW)
 					EndIf
 				EndIf
 			EndIf
 			;Cancel
-			If GUIIbutton(742-37,542,ICON_X,sm$(3)) Then mMenu=0
+			If GUIIbutton(742-37,542,ICON_X,sm(3)) Then mMenu=0
 			
 			
 		;Save
 		Case MENU_ED_SAVE
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0
 			UIDrawImage gfxIcons,236,5,ICON_SAVE
-			BmpfTxt(236+37,10,se$(3)+"...")
+			BmpfTxt(236+37,10,se(3)+"...")
 			UIDrawImage gfxWinbar,215,42
 			
 			;Name/PW
-			BmpfTxt(236,63,se$(104)+":")
+			BmpfTxt(236,63,se(104)+":")
 			GUIInput(450,63,256,3)
-			BmpfTxt(236,88,se$(105)+":")
+			BmpfTxt(236,88,se(105)+":")
 			GUIInput(450,88,128,4)
 			
 			;Browse
-			If GUIIbutton(742,63,ICON_DIR,se$(75)) Then
-				If GUIWinFile(se$(3)+"...",launch\rootDir$+"mods\"+launch\modDir$+"\maps","",0,1) Then
-					path$=Replace(inWinPath$,launch\rootDir$+"mods\"+launch\modDir$+"\maps","")
-					If Left(path$,1)="\" Then path$=Mid(path$,2,-1)
-					inInput$(3)=path$+Stripext(inWinFile$)
+			If GUIIbutton(742,63,ICON_DIR,se(75)) Then
+				If GUIWinFile(se(3)+"...",launch\rootDir+"mods\"+launch\modDir+"\maps","",0,1) Then
+					path=Replace(inWinPath,launch\rootDir+"mods\"+launch\modDir+"\maps","")
+					If Left(path,1)="\" Then path=Mid(path,2,-1)
+					inInput(3)=path+Stripext(inWinFile)
 				EndIf
 			EndIf
 			
@@ -598,8 +598,8 @@ Function EditorMenus:Void()
 			y=1
 			dosave=0
 			For tRecent.TRecent=Each TRecent
-				If GUITxtb(236,110+(y*20),tRecent\file$) Then
-					inInput(3)=tRecent\file$
+				If GUITxtb(236,110+(y*20),tRecent\file) Then
+					inInput(3)=tRecent\file
 					If Left(inInput(3),5)="maps\" Or Left(inInput(3),5)="maps/" Then
 						inInput(3)=Mid(inInput(3),6,-1)
 					EndIf
@@ -609,84 +609,84 @@ Function EditorMenus:Void()
 			Next
 			
 			;Okay
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Or dosave Then
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Or dosave Then
 				inInput(3)=Replace(inInput(3),".S2","")
 				inInput(3)=Replace(inInput(3),".s2","")
 				If Instr(inInput(3),":") Then
 					If FileType(inInput(3)+".s2")=1 Then
-						If GUIMsgdecide(se$(107),BMPF_RED) Then
-							If SaveMap(inInput(3)+".s2","map",inInput$(4)) Then
+						If GUIMsgdecide(se(107),BMPF_RED) Then
+							If SaveMap(inInput(3)+".s2","map",inInput(4)) Then
 								LoadRecent(inInput(3)+".s2")
-								inEdmap$=inInput(3)
+								inEdmap=inInput(3)
 								mMenu=0
 							Else
-								GUIMsg(se$(108),BMPF_RED)
+								GUIMsg(se(108),BMPF_RED)
 							EndIf
 						EndIf
 					Else
-						If SaveMap(inInput(3)+".s2","map",inInput$(4)) Then
+						If SaveMap(inInput(3)+".s2","map",inInput(4)) Then
 							LoadRecent(inInput(3)+".s2")
-							inEdmap$=inInput(3)
+							inEdmap=inInput(3)
 							mMenu=0
 						Else
-							GUIMsg(se$(108),BMPF_RED)
+							GUIMsg(se(108),BMPF_RED)
 						EndIf
 					EndIf
 				Else
-					If FileType("maps\"+inInput(3)+".s2")=1 And inEdmap$<>inInput(3) Then
-						If GUIMsgdecide(se$(107),BMPF_RED) Then
-							If SaveMap("maps\"+inInput(3)+".s2","map",inInput$(4)) Then
+					If FileType("maps\"+inInput(3)+".s2")=1 And inEdmap<>inInput(3) Then
+						If GUIMsgdecide(se(107),BMPF_RED) Then
+							If SaveMap("maps\"+inInput(3)+".s2","map",inInput(4)) Then
 								LoadRecent("maps\"+inInput(3)+".s2")
-								inEdmap$=inInput(3)
+								inEdmap=inInput(3)
 								mMenu=0
 							Else
-								GUIMsg(se$(108),BMPF_RED)
+								GUIMsg(se(108),BMPF_RED)
 							EndIf
 						EndIf
 					Else
-						If SaveMap("maps\"+inInput(3)+".s2","map",inInput$(4)) Then
+						If SaveMap("maps\"+inInput(3)+".s2","map",inInput(4)) Then
 							LoadRecent("maps\"+inInput(3)+".s2")
-							inEdmap$=inInput(3)
+							inEdmap=inInput(3)
 							mMenu=0
 						Else
-							GUIMsg(se$(108),BMPF_RED)
+							GUIMsg(se(108),BMPF_RED)
 						EndIf
 					EndIf
 				EndIf
 			EndIf
 			;Cancel
-			If GUIIbutton(742-37,542,ICON_X,sm$(3)) Then mMenu=0
+			If GUIIbutton(742-37,542,ICON_X,sm(3)) Then mMenu=0
 		
 		;Heightmap
 		Case MENU_ED_HEIGHTMAP
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0
 			UIDrawImage gfxIcons,236,5,ICON_HEIGHTMAP
-			BmpfTxt(236+37,10,se$(11)+"...")
+			BmpfTxt(236+37,10,se(11)+"...")
 			UIDrawImage gfxWinbar,215,42
 			
 			;Map/Scale
-			BmpfTxt(236,63,se$(109)+":")
+			BmpfTxt(236,63,se(109)+":")
 			GUIInput(702,63,64,4)
 							
 			;Import
-			If GUIIbutton(742-37,103,ICON_LOAD,se$(110)) Then
-				If GUIWinFile(se$(110),launch\rootDir$,"",0,0) Then
-					inInput$(3)=inWinPath$+inWinFile$
-					If ETerrainhm(inInput$(3),Float(inInput$(4))) Then
+			If GUIIbutton(742-37,103,ICON_LOAD,se(110)) Then
+				If GUIWinFile(se(110),launch\rootDir,"",0,0) Then
+					inInput(3)=inWinPath+inWinFile
+					If ETerrainhm(inInput(3),Float32(inInput(4))) Then
 						EditorHeightmaptobuffer()
 					Else
-						GUIMsg(se$(119),BMPF_RED)
+						GUIMsg(se(119),BMPF_RED)
 					EndIf
 				EndIf
 			EndIf
 			;Export
-			If GUIIbutton(742,103,ICON_SAVE,se$(111)) Then
-				If GUIWinFile(se$(111),launch\rootDir$,"",0,1) Then
-					inInput$(3)=inWinPath$+inWinFile$
-					If SaveImage(inEditorBuffer,inInput$(3)) Then
+			If GUIIbutton(742,103,ICON_SAVE,se(111)) Then
+				If GUIWinFile(se(111),launch\rootDir,"",0,1) Then
+					inInput(3)=inWinPath+inWinFile
+					If SaveImage(inEditorBuffer,inInput(3)) Then
 					Else
-						GUIMsg(se$(119),BMPF_RED)
+						GUIMsg(se(119),BMPF_RED)
 					EndIf
 				EndIf
 			EndIf
@@ -698,33 +698,33 @@ Function EditorMenus:Void()
 			EditorBufferwin(236,160,500,375)
 			
 			;Colors
-			grey=Float(inSlider(0))*2.55
-			GUIColorbox(grey,grey,grey,236,542,64,32,se$(112)+": "+grey)
+			grey=Float32(inSlider(0))*2.55
+			GUIColorbox(grey,grey,grey,236,542,64,32,se(112)+": "+grey)
 			GUISlider(236+64+10,550,100,0)
 			
 			;Alpha
 			a=inSlider(10)
-			BmpfTxtC(460+32,542,se$(113)+":",BMPF_TINY)
+			BmpfTxtC(460+32,542,se(113)+":",BMPF_TINY)
 			BmpfTxtC(460+32,542+16,a+"%",BMPF_TINY)
 			GUISlider(460+64+10,550,100,10)
 			
 			;Tools
-			If GUIIbutton(742,160,ICON_BRUSH,se$(114),1,inEdtool=0) Then
+			If GUIIbutton(742,160,ICON_BRUSH,se(114),1,inEdtool=0) Then
 				inEdtool=0
 			EndIf
-			If GUIIbutton(742,160+37,ICON_SPRAY,se$(115),1,inEdtool=1) Then
+			If GUIIbutton(742,160+37,ICON_SPRAY,se(115),1,inEdtool=1) Then
 				inEdtool=1
 			EndIf
-			If GUIIbutton(742,160+37+37,ICON_SUN,se$(116),1,inEdtool=2) Then
+			If GUIIbutton(742,160+37+37,ICON_SUN,se(116),1,inEdtool=2) Then
 				inEdtool=2
 			EndIf
-			If GUIIbutton(742,160+37+37+37,ICON_MOON,se$(117),1,inEdtool=3) Then
+			If GUIIbutton(742,160+37+37+37,ICON_MOON,se(117),1,inEdtool=3) Then
 				inEdtool=3
 			EndIf
-			If GUIIbutton(742,160+37+37+37+37,83,se$(224),1,inEdtool=4) Then
+			If GUIIbutton(742,160+37+37+37+37,83,se(224),1,inEdtool=4) Then
 				inEdtool=4
 			EndIf
-			If GUIIbutton(742,160+37+37+37+37+37+37,ICON_MAGNIFIER,se$(118),1,inEdzoom>1) Then
+			If GUIIbutton(742,160+37+37+37+37+37+37,ICON_MAGNIFIER,se(118),1,inEdzoom>1) Then
 				inEdzoom=inEdzoom*2
 				If inEdzoom>8 Then inEdzoom=1
 				inEditorBufferx=-5
@@ -733,9 +733,9 @@ Function EditorMenus:Void()
 			BmpfTxt(742+12,160+37+37+37+37+37+37+15,inEdzoom+"x",BMPF_TINY)
 				
 			;Close
-			If GUIIbutton(742-37,542,ICON_X,sm$(3)) Then mMenu=0
+			If GUIIbutton(742-37,542,ICON_X,sm(3)) Then mMenu=0
 			;Ok
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Then
 				EditorBuffertoheightmap()
 				mMenu=0
 			EndIf
@@ -744,38 +744,38 @@ Function EditorMenus:Void()
 		;Colormap
 		Case MENU_ED_COLORMAP
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0
 			UIDrawImage gfxIcons,236,5,ICON_COLORMAP
-			BmpfTxt(236+37,10,se$(12)+"...")
+			BmpfTxt(236+37,10,se(12)+"...")
 			UIDrawImage gfxWinbar,215,42
 			
 			;Map/Scale
-			BmpfTxt(236,63,se$(120)+":")
+			BmpfTxt(236,63,se(120)+":")
 			GUIInput(702-37,63,64,4)
-			If GUIIbutton(742,63,ICON_OK,se$(121)) Then
-				inInput$(4)=ETerraincmscale(inInput$(4))
+			If GUIIbutton(742,63,ICON_OK,se(121)) Then
+				inInput(4)=ETerraincmscale(inInput(4))
 			EndIf
 					
 			;Import
-			If GUIIbutton(742-37,103,ICON_LOAD,se$(122)) Then
-				If GUIWinFile(se$(122),launch\rootDir$,"",0,0) Then
-					inInput$(3)=inWinPath$+inWinFile$
-					If ETerraincm(inInput$(3)) Then
+			If GUIIbutton(742-37,103,ICON_LOAD,se(122)) Then
+				If GUIWinFile(se(122),launch\rootDir,"",0,0) Then
+					inInput(3)=inWinPath+inWinFile
+					If ETerraincm(inInput(3)) Then
 						EditorTextobuffer(terrainInfo\colorTexture)
-						inInput$(4)=TextureHeight(terrainInfo\colorTexture)
+						inInput(4)=TextureHeight(terrainInfo\colorTexture)
 						GrassMap()
 					Else
-						GUIMsg(se$(119),BMPF_RED)
+						GUIMsg(se(119),BMPF_RED)
 					EndIf
 				EndIf
 			EndIf
 			;Export
-			If GUIIbutton(742,103,ICON_SAVE,se$(123)) Then
-				If GUIWinFile(se$(123),launch\rootDir$,"",0,1) Then
-					inInput$(3)=inWinPath$+inWinFile$
-					If SaveImage(inEditorBuffer,inInput$(3)) Then
+			If GUIIbutton(742,103,ICON_SAVE,se(123)) Then
+				If GUIWinFile(se(123),launch\rootDir,"",0,1) Then
+					inInput(3)=inWinPath+inWinFile
+					If SaveImage(inEditorBuffer,inInput(3)) Then
 					Else
-						GUIMsg(se$(119),BMPF_RED)
+						GUIMsg(se(119),BMPF_RED)
 					EndIf
 				EndIf
 			EndIf
@@ -787,46 +787,46 @@ Function EditorMenus:Void()
 			EditorBufferwin(236,160,500,375)
 			
 			;Maincolor
-			If GUIColorbox(inCol(0),inCol(1),inCol(2),236,542,64,32,se$(124)) Then
-				inSlider(0)=Float(inCol(0))/2.55
-				inSlider(1)=Float(inCol(1))/2.55
-				inSlider(2)=Float(inCol(2))/2.55
+			If GUIColorbox(inCol(0),inCol(1),inCol(2),236,542,64,32,se(124)) Then
+				inSlider(0)=Float32(inCol(0))/2.55
+				inSlider(1)=Float32(inCol(1))/2.55
+				inSlider(2)=Float32(inCol(2))/2.55
 				If GUIWinColor() Then
 					inCol(0)=inWinColor(0):inCol(1)=inWinColor(1):inCol(2)=inWinColor(2)
 				EndIf
 			EndIf
 			;Deepcolor
-			x=GUIColorbox(inTercol(0,0),inTercol(1,0),inTercol(2,0),236+64+15,542,32,32,se$(125))
+			x=GUIColorbox(inTercol(0,0),inTercol(1,0),inTercol(2,0),236+64+15,542,32,32,se(125))
 			If x=1 Then
 				inCol(0)=inTercol(0,0):inCol(1)=inTercol(1,0):inCol(2)=inTercol(2,0)
 			ElseIf x=2 Then
-				inSlider(0)=Float(inTercol(0,0))/2.55
-				inSlider(1)=Float(inTercol(1,0))/2.55
-				inSlider(2)=Float(inTercol(2,0))/2.55
+				inSlider(0)=Float32(inTercol(0,0))/2.55
+				inSlider(1)=Float32(inTercol(1,0))/2.55
+				inSlider(2)=Float32(inTercol(2,0))/2.55
 				If GUIWinColor() Then
 					ETercol(inWinColor(0),inWinColor(1),inWinColor(2),0)
 				EndIf
 			EndIf
 			;Basecolor
-			x=GUIColorbox(inTercol(0,1),inTercol(1,1),inTercol(2,1),236+64+15+37,542,32,32,se$(126))
+			x=GUIColorbox(inTercol(0,1),inTercol(1,1),inTercol(2,1),236+64+15+37,542,32,32,se(126))
 			If x=1 Then
 				inCol(0)=inTercol(0,1):inCol(1)=inTercol(1,1):inCol(2)=inTercol(2,1)
 			ElseIf x=2 Then
-				inSlider(0)=Float(inTercol(0,1))/2.55
-				inSlider(1)=Float(inTercol(1,1))/2.55
-				inSlider(2)=Float(inTercol(2,1))/2.55
+				inSlider(0)=Float32(inTercol(0,1))/2.55
+				inSlider(1)=Float32(inTercol(1,1))/2.55
+				inSlider(2)=Float32(inTercol(2,1))/2.55
 				If GUIWinColor() Then
 					ETercol(inWinColor(0),inWinColor(1),inWinColor(2),1)
 				EndIf
 			EndIf
 			;Heightcolor
-			x=GUIColorbox(inTercol(0,2),inTercol(1,2),inTercol(2,2),236+64+15+37+37,542,32,32,se$(127))
+			x=GUIColorbox(inTercol(0,2),inTercol(1,2),inTercol(2,2),236+64+15+37+37,542,32,32,se(127))
 			If x=1 Then
 				inCol(0)=inTercol(0,2):inCol(1)=inTercol(1,2):inCol(2)=inTercol(2,2)
 			ElseIf x=2 Then
-				inSlider(0)=Float(inTercol(0,2))/2.55
-				inSlider(1)=Float(inTercol(1,2))/2.55
-				inSlider(2)=Float(inTercol(2,2))/2.55
+				inSlider(0)=Float32(inTercol(0,2))/2.55
+				inSlider(1)=Float32(inTercol(1,2))/2.55
+				inSlider(2)=Float32(inTercol(2,2))/2.55
 				If GUIWinColor() Then
 					ETercol(inWinColor(0),inWinColor(1),inWinColor(2),2)
 				EndIf
@@ -834,27 +834,27 @@ Function EditorMenus:Void()
 			
 			;Alpha
 			a=inSlider(10)
-			BmpfTxtC(460+32,542,se$(113)+":",BMPF_TINY)
+			BmpfTxtC(460+32,542,se(113)+":",BMPF_TINY)
 			BmpfTxtC(460+32,542+16,a+"%",BMPF_TINY)
 			GUISlider(460+64+10,550,100,10)
 			
 			;Tools
-			If GUIIbutton(742,160,ICON_BRUSH,se$(114),1,inEdtool=0) Then
+			If GUIIbutton(742,160,ICON_BRUSH,se(114),1,inEdtool=0) Then
 				inEdtool=0
 			EndIf
-			If GUIIbutton(742,160+37,ICON_SPRAY,se$(115),1,inEdtool=1) Then
+			If GUIIbutton(742,160+37,ICON_SPRAY,se(115),1,inEdtool=1) Then
 				inEdtool=1
 			EndIf
-			If GUIIbutton(742,160+37+37,ICON_SUN,se$(116),1,inEdtool=2) Then
+			If GUIIbutton(742,160+37+37,ICON_SUN,se(116),1,inEdtool=2) Then
 				inEdtool=2
 			EndIf
-			If GUIIbutton(742,160+37+37+37,ICON_MOON,se$(117),1,inEdtool=3) Then
+			If GUIIbutton(742,160+37+37+37,ICON_MOON,se(117),1,inEdtool=3) Then
 				inEdtool=3
 			EndIf
-			If GUIIbutton(742,160+37+37+37+37,83,se$(224),1,inEdtool=4) Then
+			If GUIIbutton(742,160+37+37+37+37,83,se(224),1,inEdtool=4) Then
 				inEdtool=4
 			EndIf
-			If GUIIbutton(742,160+37+37+37+37+37+37,ICON_MAGNIFIER,se$(118),1,inEdzoom>1) Then
+			If GUIIbutton(742,160+37+37+37+37+37+37,ICON_MAGNIFIER,se(118),1,inEdzoom>1) Then
 				inEdzoom=inEdzoom*2
 				If inEdzoom>8 Then inEdzoom=1
 				inEditorBufferx=-5
@@ -864,15 +864,15 @@ Function EditorMenus:Void()
 			
 			
 			;Update
-			If GUIIbutton(742-37-47,542,ICON_UPDATE,se$(128)) Then
+			If GUIIbutton(742-37-47,542,ICON_UPDATE,se(128)) Then
 				EditorGencolormap(0)
 				EditorTextobuffer(terrainInfo\colorTexture)
 				PKill2D()
 			EndIf
 			;Close
-			If GUIIbutton(742-37,542,ICON_X,sm$(3)) Then mMenu=0
+			If GUIIbutton(742-37,542,ICON_X,sm(3)) Then mMenu=0
 			;Ok
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Then
 				EditorBuffertotex(terrainInfo\colorTexture)
 				mMenu=0
 			EndIf
@@ -881,9 +881,9 @@ Function EditorMenus:Void()
 		;Grassmap
 		Case MENU_ED_GRASS_MAP
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0
 			UIDrawImage gfxIcons,236,5,ICON_GRASS_MAP
-			BmpfTxt(236+37,10,se$(13)+"...")
+			BmpfTxt(236+37,10,se(13)+"...")
 			UIDrawImage gfxWinbar,215,42
 					
 			;Bar
@@ -893,23 +893,23 @@ Function EditorMenus:Void()
 			EditorBufferwin(236,160,500,375)
 			
 			;Grassmode
-			If GUIIbutton(236,542,ICON_GRASS_MAP,se$(129),1,inEdgrassmode=1) Then
+			If GUIIbutton(236,542,ICON_GRASS_MAP,se(129),1,inEdgrassmode=1) Then
 				inEdgrassmode=1-inEdgrassmode
 			EndIf
 			If inEdgrassmode=1 Then
-				BmpfTxt(236+37,542+5,se$(129)+": "+se$(130),BMPF_GREEN)
+				BmpfTxt(236+37,542+5,se(129)+": "+se(130),BMPF_GREEN)
 			Else
-				BmpfTxt(236+37,542+5,se$(129)+": "+se$(131),BMPF_RED)
+				BmpfTxt(236+37,542+5,se(129)+": "+se(131),BMPF_RED)
 			EndIf
 			
 			;Tools
-			If GUIIbutton(742,160,ICON_BRUSH,se$(114),1,inEdtool=0) Then
+			If GUIIbutton(742,160,ICON_BRUSH,se(114),1,inEdtool=0) Then
 				inEdtool=0
 			EndIf
-			If GUIIbutton(742,160+37,ICON_SPRAY,se$(115),1,inEdtool=1) Then
+			If GUIIbutton(742,160+37,ICON_SPRAY,se(115),1,inEdtool=1) Then
 				inEdtool=1
 			EndIf
-			If GUIIbutton(742,160+37+37+37+37+37+37,ICON_MAGNIFIER,se$(118),1,inEdzoom>1) Then
+			If GUIIbutton(742,160+37+37+37+37+37+37,ICON_MAGNIFIER,se(118),1,inEdzoom>1) Then
 				inEdzoom=inEdzoom*2
 				If inEdzoom>8 Then inEdzoom=1
 				inEditorBufferx=-5
@@ -918,65 +918,65 @@ Function EditorMenus:Void()
 			BmpfTxt(742+12,160+37+37+37+37+37+37+15,inEdzoom+"x",BMPF_TINY)
 			
 			;Update
-			If GUIIbutton(742-47,542,ICON_UPDATE,se$(132)) Then
+			If GUIIbutton(742-47,542,ICON_UPDATE,se(132)) Then
 				GrassHeightmap()
 				EditorGrassmaptobuffer()
 				PKill2D()
 			EndIf
 			;Ok
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Then
 				mMenu=0
 			EndIf
 			
 		;Object Properties
 		Case MENU_ED_OBJECTS
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0:inOpt(0)=CLASS_OBJECT:EditorSetmode(CLASS_OBJECT)
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0:inOpt(0)=CLASS_OBJECT:EditorSetmode(CLASS_OBJECT)
 			UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-			BmpfTxt(236+37,10,se$(133))
+			BmpfTxt(236+37,10,se(133))
 			UIDrawImage gfxWinbar,215,42
 			
 			;ID
-			BmpfTxt(236,63,se$(137)+":")
+			BmpfTxt(236,63,se(137)+":")
 			GUIInput(450,63,64,3)
-			inInput(3)=Int(inInput(3))
+			inInput(3)=Int32(inInput(3))
 			If Len(inInput(3))>6 Then inInput(3)=Left(inInput(3),6)
 			If inInputfocus=3 Then EditorSetmenu(MENU_ED_OBJECTS,inInput(3))
 			
 			;Exists?
 			i=0
 			For tObject.TObject=Each TObject
-				If tObject\id=Int(inInput(3)) Then
+				If tObject\id=Int32(inInput(3)) Then
 					i=1
 					
-					BmpfTxt(236,93,se$(138)+":")
+					BmpfTxt(236,93,se(138)+":")
 					typ=tObject\typ
 					UIDrawBlock gfxIfItemback,450,93
 					UIDrawImage objectDefs\def[typ]\iconImage,450,93
 					BmpfTxt(495,93,objectDefs\def[typ]\name+" ("+typ+")")
 					h=tObject\h
 					
-					BmpfTxt(236,140,se$(139)+":")
+					BmpfTxt(236,140,se(139)+":")
 					GUIInput(450,140,128,4)
 					
-					BmpfTxt(236,165,se$(140)+":")
+					BmpfTxt(236,165,se(140)+":")
 					GUIInput(450,165,128,5)
 					BmpfTxt(590,165,"/")
 					GUIInput(600,165,128,6)
-					x=GUIHealthbar#(450,190,Float(inInput(5)),Float(inInput(6)))
+					x=GUIHealthbar(450,190,Float32(inInput(5)),Float32(inInput(6)))
 					If x<>-1 Then inInput(5)=x
-					If Float(inInput(5))>Float(inInput(6)) Then inInput(5)=Float(inInput(6))
+					If Float32(inInput(5))>Float32(inInput(6)) Then inInput(5)=Float32(inInput(6))
 					
 					;Description
 					scrolldown=BmpfTxtRect(236,210,500,160,objectDefs\def[typ]\descr,2,inScrDescr)
-					If GUIIbutton(742,210,ICON_UP,sm$(29),inScrDescr>0) Then
+					If GUIIbutton(742,210,ICON_UP,sm(29),inScrDescr>0) Then
 						inScrDescr=inScrDescr-1
 					EndIf
-					If GUIIbutton(742,370-32,ICON_DOWN,sm$(30),scrolldown=0) Then
+					If GUIIbutton(742,370-32,ICON_DOWN,sm(30),scrolldown=0) Then
 						inScrDescr=inScrDescr+1
 					EndIf
 					
-					EditorChilds(CLASS_OBJECT,Int(inInput(3)))
+					EditorChilds(CLASS_OBJECT,Int32(inInput(3)))
 					
 					tcObject.TObject=tObject
 					
@@ -987,7 +987,7 @@ Function EditorMenus:Void()
 			If Not i Then BmpfTxt(236,93,"N/A",3)
 			
 			;Jump to Parent
-			If GUIIbutton(742-37,5,ICON_CAM,se$(202),i) Then
+			If GUIIbutton(742-37,5,ICON_CAM,se(202),i) Then
 				EditorJumpto(CLASS_OBJECT,inInput(3))
 			EndIf
 			
@@ -1005,27 +1005,27 @@ Function EditorMenus:Void()
 			EndIf
 			
 			;Delete
-			If GUIIbutton(236,542,ICON_X,se$(141),i) Then
-				FreeObject(Int(inInput(3)))
+			If GUIIbutton(236,542,ICON_X,se(141),i) Then
+				FreeObject(Int32(inInput(3)))
 				mMenu=0:inOpt(0)=CLASS_OBJECT:EditorSetmode(CLASS_OBJECT)
 			EndIf
 			
 			;Okay
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Then
 				If i Then
 					;Rotation
-					RotateEntity tObject\h,EntityPitch(tObject\h),Float(inInput(4)),EntityRoll(tObject\h)
+					RotateEntity tObject\h,EntityPitch(tObject\h),Float32(inInput(4)),EntityRoll(tObject\h)
 					;Health
-					tObject\health#=Float(inInput(5))
-					tObject\healthMax#=Float(inInput(6))
+					tObject\health=Float32(inInput(5))
+					tObject\healthMax=Float32(inInput(6))
 					;Script
-					EditorSavescript(CLASS_OBJECT,Int(inInput(3)))
+					EditorSavescript(CLASS_OBJECT,Int32(inInput(3)))
 				EndIf
 				mMenu=0:inOpt(0)=CLASS_OBJECT:EditorSetmode(CLASS_OBJECT)
 			EndIf
 			
 			;Cancel
-			If GUIIbutton(742-37,542,ICON_X,sm$(3)) Then mMenu=0:inOpt(0)=CLASS_OBJECT:EditorSetmode(CLASS_OBJECT)
+			If GUIIbutton(742-37,542,ICON_X,sm(3)) Then mMenu=0:inOpt(0)=CLASS_OBJECT:EditorSetmode(CLASS_OBJECT)
 			
 			;Defvars
 			defvars=0
@@ -1039,64 +1039,64 @@ Function EditorMenus:Void()
 					EndIf
 				Next
 			EndIf
-			If GUIIbutton(742-(37*3),542,ICON_OPTIONS,se$(223),defvars) Then
-				GUIWinDefvars(CLASS_OBJECT,typ,Int(inInput(3)))
+			If GUIIbutton(742-(37*3),542,ICON_OPTIONS,se(223),defvars) Then
+				GUIWinDefvars(CLASS_OBJECT,typ,Int32(inInput(3)))
 			EndIf
 			
 			;Info
-			If GUIIbutton(742-(37*4),542,ICON_INFO,se$(144),Len(objectDefs\def[typ]\descr)>0) Then
+			If GUIIbutton(742-(37*4),542,ICON_INFO,se(144),Len(objectDefs\def[typ]\descr)>0) Then
 				GUIWinText(objectDefs\def[typ]\descr)
 			EndIf
 		
 		;Unit Properties
 		Case MENU_ED_UNITS
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0:inOpt(0)=CLASS_UNIT:EditorSetmode(CLASS_UNIT)
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0:inOpt(0)=CLASS_UNIT:EditorSetmode(CLASS_UNIT)
 			UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-			BmpfTxt(236+37,10,se$(134))
+			BmpfTxt(236+37,10,se(134))
 			UIDrawImage gfxWinbar,215,42
 			
 			;ID
-			BmpfTxt(236,63,se$(137)+":")
+			BmpfTxt(236,63,se(137)+":")
 			GUIInput(450,63,64,3)
-			inInput(3)=Int(inInput(3))
+			inInput(3)=Int32(inInput(3))
 			If Len(inInput(3))>6 Then inInput(3)=Left(inInput(3),6)
 			If inInputfocus=3 Then EditorSetmenu(MENU_ED_UNITS,inInput(3))
 			
 			;Exists?
 			i=0
 			For tUnit.TUnit=Each TUnit
-				If tUnit\id=Int(inInput(3)) Then
+				If tUnit\id=Int32(inInput(3)) Then
 					i=1
 					
-					BmpfTxt(236,93,se$(138)+":")
+					BmpfTxt(236,93,se(138)+":")
 					typ=tUnit\typ
 					UIDrawBlock gfxIfItemback,450,93
 					UIDrawImage unitDefs\def[typ]\iconImage,450,93
 					BmpfTxt(495,93,unitDefs\def[typ]\name+" ("+typ+")")
 					h=tUnit\h
 					
-					BmpfTxt(236,140,se$(139)+":")
+					BmpfTxt(236,140,se(139)+":")
 					GUIInput(450,140,128,4)
 					
-					BmpfTxt(236,165,se$(140)+":")
+					BmpfTxt(236,165,se(140)+":")
 					GUIInput(450,165,128,5)
 					BmpfTxt(590,165,"/")
 					GUIInput(600,165,128,6)
-					x=GUIHealthbar#(450,190,Float(inInput(5)),Float(inInput(6)))
+					x=GUIHealthbar(450,190,Float32(inInput(5)),Float32(inInput(6)))
 					If x<>-1 Then inInput(5)=x
-					If Float(inInput(5))>Float(inInput(6)) Then inInput(5)=Float(inInput(6))
+					If Float32(inInput(5))>Float32(inInput(6)) Then inInput(5)=Float32(inInput(6))
 					
 					;Description
 					scrolldown=BmpfTxtRect(236,210,500,160,unitDefs\def[typ]\descr,2,inScrDescr)
-					If GUIIbutton(742,210,ICON_UP,sm$(29),inScrDescr>0) Then
+					If GUIIbutton(742,210,ICON_UP,sm(29),inScrDescr>0) Then
 						inScrDescr=inScrDescr-1
 					EndIf
-					If GUIIbutton(742,370-32,ICON_DOWN,sm$(30),scrolldown=0) Then
+					If GUIIbutton(742,370-32,ICON_DOWN,sm(30),scrolldown=0) Then
 						inScrDescr=inScrDescr+1
 					EndIf
 					
-					EditorChilds(CLASS_UNIT,Int(inInput(3)))
+					EditorChilds(CLASS_UNIT,Int32(inInput(3)))
 					
 					Exit					
 				EndIf
@@ -1105,32 +1105,32 @@ Function EditorMenus:Void()
 			If Not i Then BmpfTxt(236,93,"N/A",3)
 			
 			;Jump to Parent
-			If GUIIbutton(742-37,5,ICON_CAM,se$(202),i) Then
+			If GUIIbutton(742-37,5,ICON_CAM,se(202),i) Then
 				EditorJumpto(CLASS_UNIT,inInput(3))
 			EndIf
 			
 			;Delete
-			If GUIIbutton(236,542,ICON_X,se$(141),i) Then
-				FreeUnit(Int(inInput(3)))
+			If GUIIbutton(236,542,ICON_X,se(141),i) Then
+				FreeUnit(Int32(inInput(3)))
 				mMenu=0:inOpt(0)=CLASS_UNIT:EditorSetmode(CLASS_UNIT)
 			EndIf
 			
 			;Okay
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Then
 				If i Then
 					;Rotation
-					RotateEntity tUnit\h,EntityPitch(tUnit\h),Float(inInput(4)),EntityRoll(tUnit\h)
+					RotateEntity tUnit\h,EntityPitch(tUnit\h),Float32(inInput(4)),EntityRoll(tUnit\h)
 					;Health
-					tUnit\health#=Float(inInput(5))
-					tUnit\healthMax#=Float(inInput(6))
+					tUnit\health=Float32(inInput(5))
+					tUnit\healthMax=Float32(inInput(6))
 					;Script
-					EditorSavescript(CLASS_UNIT,Int(inInput(3)))
+					EditorSavescript(CLASS_UNIT,Int32(inInput(3)))
 				EndIf
 				mMenu=0:inOpt(0)=CLASS_UNIT:EditorSetmode(CLASS_UNIT)
 			EndIf
 			
 			;Cancel
-			If GUIIbutton(742-37,542,ICON_X,sm$(3)) Then mMenu=0:inOpt(0)=CLASS_UNIT:EditorSetmode(CLASS_UNIT)			
+			If GUIIbutton(742-37,542,ICON_X,sm(3)) Then mMenu=0:inOpt(0)=CLASS_UNIT:EditorSetmode(CLASS_UNIT)			
 			
 			;Defvars
 			defvars=0
@@ -1144,12 +1144,12 @@ Function EditorMenus:Void()
 					EndIf
 				Next
 			EndIf
-			If GUIIbutton(742-(37*3),542,ICON_OPTIONS,se$(223),defvars) Then
-				GUIWinDefvars(CLASS_UNIT,typ,Int(inInput(3)))
+			If GUIIbutton(742-(37*3),542,ICON_OPTIONS,se(223),defvars) Then
+				GUIWinDefvars(CLASS_UNIT,typ,Int32(inInput(3)))
 			EndIf
 			
 			;Info
-			If GUIIbutton(742-(37*4),542,ICON_INFO,se$(144),Len(unitDefs\def[typ]\descr)>0) Then
+			If GUIIbutton(742-(37*4),542,ICON_INFO,se(144),Len(unitDefs\def[typ]\descr)>0) Then
 				GUIWinText(unitDefs\def[typ]\descr)
 			EndIf
 			
@@ -1157,26 +1157,26 @@ Function EditorMenus:Void()
 		;Item Properties
 		Case MENU_ED_ITEMS
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0:inOpt(0)=3:EditorPicking(CLASS_ITEM)
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0:inOpt(0)=3:EditorPicking(CLASS_ITEM)
 			UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-			BmpfTxt(236+37,10,se$(135))
+			BmpfTxt(236+37,10,se(135))
 			UIDrawImage gfxWinbar,215,42
 			
 			;ID
-			BmpfTxt(236,63,se$(137)+":")
+			BmpfTxt(236,63,se(137)+":")
 			GUIInput(450,63,64,3)
-			inInput(3)=Int(inInput(3))
+			inInput(3)=Int32(inInput(3))
 			If Len(inInput(3))>6 Then inInput(3)=Left(inInput(3),6)
 			If inInputfocus=3 Then EditorSetmenu(MENU_ED_ITEMS,inInput(3))
 			
 			;Exists?
 			i=0
 			For tItem.TItem=Each TItem
-				If tItem\id=Int(inInput(3)) Then
+				If tItem\id=Int32(inInput(3)) Then
 					i=1
 					
 					;Item
-					BmpfTxt(236,93,se$(138)+":")
+					BmpfTxt(236,93,se(138)+":")
 					typ=tItem\typ
 					UIDrawBlock gfxIfItemback,450,93
 					UIDrawImage itemDefs\def[typ]\iconImage,450,93
@@ -1184,23 +1184,23 @@ Function EditorMenus:Void()
 					h=tItem\h
 					If tItem\parentClass<>0 Then
 						If tItem\parentMode=PM_IN Then
-							BmpfTxt(495,113,"("+se$(142)+")")
+							BmpfTxt(495,113,"("+se(142)+")")
 						EndIf
 					EndIf
 					
 					;Rotation
-					BmpfTxt(236,140,se$(139)+":")
+					BmpfTxt(236,140,se(139)+":")
 					GUIInput(450,140,128,4)
 					
 					;Health
-					BmpfTxt(236,165,se$(140)+":")
+					BmpfTxt(236,165,se(140)+":")
 					GUIInput(450,165,128,5)
 					BmpfTxt(590,165,"/ "+itemDefs\def[typ]\health)
-					x=GUIHealthbar#(450,190,Float(inInput(5)),itemDefs\def[typ]\health)
+					x=GUIHealthbar(450,190,Float32(inInput(5)),itemDefs\def[typ]\health)
 					If x<>-1 Then inInput(5)=x
 					
 					;Count
-					BmpfTxt(236,205,se$(143)+":")
+					BmpfTxt(236,205,se(143)+":")
 					GUIInput(450,205,128,6)
 					
 					;Attach to Objects
@@ -1209,23 +1209,23 @@ Function EditorMenus:Void()
 						If tItem\parentMode=PM_IN Then x=0
 					EndIf
 					If x=1 Then
-						BmpfTxt(236,235,se$(219)+":")
+						BmpfTxt(236,235,se(219)+":")
 					Else
-						BmpfTxt(236,235,se$(219)+":",BMPF_DARK)
+						BmpfTxt(236,235,se(219)+":",BMPF_DARK)
 					EndIf
 					GUIInput(450,235,128,7,x)
 					
 					;Description
 					scrolldown=BmpfTxtRect(236,260,500,120,itemDefs\def[typ]\descr,2,inScrDescr)
-					If GUIIbutton(742,260,ICON_UP,sm$(29),inScrDescr>0) Then
+					If GUIIbutton(742,260,ICON_UP,sm(29),inScrDescr>0) Then
 						inScrDescr=inScrDescr-1
 					EndIf
-					If GUIIbutton(742,380-32,ICON_DOWN,sm$(30),scrolldown=0) Then
+					If GUIIbutton(742,380-32,ICON_DOWN,sm(30),scrolldown=0) Then
 						inScrDescr=inScrDescr+1
 					EndIf
 					
 					;Childs
-					EditorChilds(CLASS_ITEM,Int(inInput(3)),1,0,1)
+					EditorChilds(CLASS_ITEM,Int32(inInput(3)),1,0,1)
 					
 					Exit
 				EndIf
@@ -1234,7 +1234,7 @@ Function EditorMenus:Void()
 			If Not i Then BmpfTxt(236,93,"N/A",3)
 			
 			;Jump to Parent
-			If GUIIbutton(742-37,5,ICON_CAM,se$(202),i) Then
+			If GUIIbutton(742-37,5,ICON_CAM,se(202),i) Then
 				If tItem\parentClass=0 Then
 					EditorJumpto(CLASS_ITEM,inInput(3))
 				Else
@@ -1243,21 +1243,21 @@ Function EditorMenus:Void()
 			EndIf
 			
 			;Delete
-			If GUIIbutton(236,542,ICON_X,se$(141),i) Then
-				FreeItem(Int(inInput(3)))
+			If GUIIbutton(236,542,ICON_X,se(141),i) Then
+				FreeItem(Int32(inInput(3)))
 				mMenu=0:inOpt(0)=3:EditorPicking(CLASS_ITEM)
 			EndIf
 			
 			;Okay
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Then
 				If i Then
 					;Rotation
-					RotateEntity tItem\h,EntityPitch(tItem\h),Float(inInput(4)),EntityRoll(tItem\h)
+					RotateEntity tItem\h,EntityPitch(tItem\h),Float32(inInput(4)),EntityRoll(tItem\h)
 					;Health
-					tItem\health#=Float(inInput(5))
+					tItem\health=Float32(inInput(5))
 					;Count
-					If Int(inInput(6))<1 Then inInput(6)=1
-					tItem\count=Int(inInput(6))
+					If Int32(inInput(6))<1 Then inInput(6)=1
+					tItem\count=Int32(inInput(6))
 					;Save Object
 					x=1
 					If tItem\parentClass<>0 Then
@@ -1268,7 +1268,7 @@ Function EditorMenus:Void()
 					If x=1 Then
 						If inInput(7)<>0 Then
 							tItem\parentClass=CLASS_OBJECT
-							tItem\parentID=Int(inInput(7))
+							tItem\parentID=Int32(inInput(7))
 							tItem\parentMode=PM_OUT
 							RotateEntity tItem\h,-90,EntityYaw(tItem\h),0
 						Else
@@ -1279,13 +1279,13 @@ Function EditorMenus:Void()
 						EndIf
 					EndIf
 					;Script
-					EditorSavescript(CLASS_ITEM,Int(inInput(3)))
+					EditorSavescript(CLASS_ITEM,Int32(inInput(3)))
 				EndIf
 				mMenu=0:inOpt(0)=3:EditorPicking(CLASS_ITEM)
 			EndIf
 			
 			;Cancel
-			If GUIIbutton(742-37,542,ICON_X,sm$(3)) Then mMenu=0:inOpt(0)=3:EditorPicking(CLASS_ITEM)
+			If GUIIbutton(742-37,542,ICON_X,sm(3)) Then mMenu=0:inOpt(0)=3:EditorPicking(CLASS_ITEM)
 			
 			;Defvars
 			defvars=0
@@ -1299,37 +1299,37 @@ Function EditorMenus:Void()
 					EndIf
 				Next
 			EndIf
-			If GUIIbutton(742-(37*3),542,ICON_OPTIONS,se$(223),defvars) Then
-				GUIWinDefvars(CLASS_ITEM,typ,Int(inInput(3)))
+			If GUIIbutton(742-(37*3),542,ICON_OPTIONS,se(223),defvars) Then
+				GUIWinDefvars(CLASS_ITEM,typ,Int32(inInput(3)))
 			EndIf
 			
 			;Info
-			If GUIIbutton(742-(37*4),542,ICON_INFO,se$(144),Len(itemDefs\def[typ]\descr)>0) Then
+			If GUIIbutton(742-(37*4),542,ICON_INFO,se(144),Len(itemDefs\def[typ]\descr)>0) Then
 				GUIWinText(itemDefs\def[typ]\descr)
 			EndIf
 			
 		;Info Properties
 		Case MENU_ED_INFOS
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0
 			UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-			BmpfTxt(236+37,10,se$(136))
+			BmpfTxt(236+37,10,se(136))
 			UIDrawImage gfxWinbar,215,42
 			
 			;ID
-			BmpfTxt(236,63,se$(137)+":")
+			BmpfTxt(236,63,se(137)+":")
 			GUIInput(450,63,64,3)
-			inInput(3)=Int(inInput(3))
+			inInput(3)=Int32(inInput(3))
 			If Len(inInput(3))>6 Then inInput(3)=Left(inInput(3),6)
 			If inInputfocus=3 Then EditorSetmenu(MENU_ED_INFOS,inInput(3))
 						
 			;Exists?
 			i=0
 			For tInfo.TInfo=Each TInfo
-				If tInfo\id=Int(inInput(3)) Then
+				If tInfo\id=Int32(inInput(3)) Then
 					i=1
 					
-					BmpfTxt(236,93,se$(138)+":")
+					BmpfTxt(236,93,se(138)+":")
 					typ=tInfo\typ
 					UIDrawBlock gfxIfItemback,450,93
 					UIDrawImage gfxIcons,450+4,93+4,infoDefs\def[typ]\frame
@@ -1340,36 +1340,36 @@ Function EditorMenus:Void()
 					Select typ
 						;Spawnpoint
 						Case 1
-							BmpfTxt(236,140,se$(144)+":")
-							BmpfTxt(450,140,se$(145))
+							BmpfTxt(236,140,se(144)+":")
+							BmpfTxt(450,140,se(145))
 							
 						;Sprite
 						Case 5
 							;Image
-							BmpfTxt(236,140,se$(207)+":")
+							BmpfTxt(236,140,se(207)+":")
 							GUIInput(450,140,256,4)
 
 							;Browse
-							If GUIIbutton(742,140,ICON_DIR,se$(75)) Then
-								If GUIWinFile(se$(2)+"...",launch\rootDir$+"mods\"+launch\modDir$,"",0) Then
-									path$=Replace(inWinPath$,launch\rootDir$+"mods\"+launch\modDir$,"")
-									If Left(path$,1)="\" Then path$=Mid(path$,2,-1)
-									inInput$(4)=path$+inWinFile$
+							If GUIIbutton(742,140,ICON_DIR,se(75)) Then
+								If GUIWinFile(se(2)+"...",launch\rootDir+"mods\"+launch\modDir,"",0) Then
+									path=Replace(inWinPath,launch\rootDir+"mods\"+launch\modDir,"")
+									If Left(path,1)="\" Then path=Mid(path,2,-1)
+									inInput(4)=path+inWinFile
 								EndIf
 							EndIf
 							
 							;Size
-							BmpfTxt(236,170,se$(30)+":")
+							BmpfTxt(236,170,se(30)+":")
 							GUIInput(450,170,64,5)
 							BmpfTxt(450+64+5,170,"x")
 							GUIInput(450+64+15,170,64,6)
 							
 							;Color
-							BmpfTxt(236,200,se$(194)+":")
+							BmpfTxt(236,200,se(194)+":")
 							If GUIColorbox(inScol(0),inScol(1),inScol(2),450,200,64,32) Then
-								inSlider(0)=Float(inScol(0))/2.55
-								inSlider(1)=Float(inScol(1))/2.55
-								inSlider(2)=Float(inScol(2))/2.55
+								inSlider(0)=Float32(inScol(0))/2.55
+								inSlider(1)=Float32(inScol(1))/2.55
+								inSlider(2)=Float32(inScol(2))/2.55
 								If GUIWinColor() Then
 									inScol(0)=inWinColor(0)
 									inScol(1)=inWinColor(1)
@@ -1378,239 +1378,239 @@ Function EditorMenus:Void()
 							EndIf
 							
 							;Alpha
-							BmpfTxt(236,240,se$(196)+":")
+							BmpfTxt(236,240,se(196)+":")
 							GUISlider(450,240,100,0)
 							
 							;Blend
-							BmpfTxt(236,270,se$(208)+":")
-							GUICheck(450,270,se$(208),0)
+							BmpfTxt(236,270,se(208)+":")
+							GUICheck(450,270,se(208),0)
 							
 							;Fix
-							BmpfTxt(236,300,se$(209)+":")
-							GUICheck(450,300,se$(210),1)
+							BmpfTxt(236,300,se(209)+":")
+							GUICheck(450,300,se(210),1)
 							
 						
 						;Trigger Range
 						Case 10
-							BmpfTxt(236,140,se$(146)+":")
-							If GUIOpt(450,140,se$(147),0,3) Then inInput$(4)=0
-							If GUIOpt(450,160,se$(148),CLASS_OBJECT,3) Then inInput$(4)=0
-							If GUIOpt(450,180,se$(149),CLASS_UNIT,3) Then inInput$(4)=0
-							If GUIOpt(450,200,se$(150),CLASS_ITEM,3) Then inInput$(4)=0
-							If GUIOpt(450,220,se$(151),CLASS_STATE,3) Then inInput$(4)=0
+							BmpfTxt(236,140,se(146)+":")
+							If GUIOpt(450,140,se(147),0,3) Then inInput(4)=0
+							If GUIOpt(450,160,se(148),CLASS_OBJECT,3) Then inInput(4)=0
+							If GUIOpt(450,180,se(149),CLASS_UNIT,3) Then inInput(4)=0
+							If GUIOpt(450,200,se(150),CLASS_ITEM,3) Then inInput(4)=0
+							If GUIOpt(450,220,se(151),CLASS_STATE,3) Then inInput(4)=0
 							
 							If inOpt(3)>0 Then
-								BmpfTxt(236,240,se$(138)+":")
+								BmpfTxt(236,240,se(138)+":")
 							Else
-								BmpfTxt(236,240,se$(138)+":",BMPF_DARK)
+								BmpfTxt(236,240,se(138)+":",BMPF_DARK)
 							EndIf
 							UIDrawBlock gfxIfItemback,450,240
 							GUIClassselbox(450,240,inOpt(3),4)
 							
-							BmpfTxt(236,287,se$(143)+":")
+							BmpfTxt(236,287,se(143)+":")
 							GUIOperator(450,287,7)
 							GUIInput(636,287,64,5)
 							
-							BmpfTxt(236,312,se$(152)+":")
+							BmpfTxt(236,312,se(152)+":")
 							GUIInput(450,312,64,6)
 							
-							BmpfTxt(236,337,se$(153)+":")
-							GUICheck(450,337,se$(154),0)
+							BmpfTxt(236,337,se(153)+":")
+							GUICheck(450,337,se(154),0)
 							
 						;Trigger Time
 						Case 11
-							BmpfTxt(236,140,se$(146)+":")
-							GUIOpt(450,140,se$(155),0,3)
-							GUIOpt(450,160,se$(156),1,3)
-							GUIOpt(450,180,se$(157),2,3)
-							GUIOpt(450,200,se$(158),3,3)
+							BmpfTxt(236,140,se(146)+":")
+							GUIOpt(450,140,se(155),0,3)
+							GUIOpt(450,160,se(156),1,3)
+							GUIOpt(450,180,se(157),2,3)
+							GUIOpt(450,200,se(158),3,3)
 							;gui_opt(450,220,se$(159),4,3)
 							
 							Select inOpt(3)
 								Case 0
-									BmpfTxt(236,240,se$(160)+":")
+									BmpfTxt(236,240,se(160)+":")
 									GUIInput(450,240,64,4)
 								Case 1
-									BmpfTxt(236,240,se$(161)+":")
+									BmpfTxt(236,240,se(161)+":")
 									GUIInput(450,240,64,4)
 								Case 2
-									BmpfTxt(236,240,se$(162)+":")
+									BmpfTxt(236,240,se(162)+":")
 									GUIInput(450,240,64,4)
-									BmpfTxt(236,265,se$(163)+":")
+									BmpfTxt(236,265,se(163)+":")
 									GUIInput(450,265,64,5)
-									BmpfTxt(236,290,se$(164)+":")
+									BmpfTxt(236,290,se(164)+":")
 									GUIInput(450,290,64,6)
 								Case 3
-									BmpfTxt(236,250,se$(163)+":")
+									BmpfTxt(236,250,se(163)+":")
 									GUIInput(450,250,64,4)
-									BmpfTxt(236,275,se$(164)+":")
+									BmpfTxt(236,275,se(164)+":")
 									GUIInput(450,275,64,5)
 							End Select
 							
-							BmpfTxt(236,315,se$(153)+":")
-							GUICheck(450,315,se$(154),0)
+							BmpfTxt(236,315,se(153)+":")
+							GUICheck(450,315,se(154),0)
 							
 						;Trigger Item Count
 						Case 12
-							BmpfTxt(236,140,se$(146)+":")
-							GUIOpt(450,140,se$(147),0,3)
-							GUIOpt(450,160,se$(165),CLASS_OBJECT,3)
-							GUIOpt(450,180,se$(166),CLASS_UNIT,3)
-							GUIOpt(450,200,se$(167),CLASS_INFO,3)
+							BmpfTxt(236,140,se(146)+":")
+							GUIOpt(450,140,se(147),0,3)
+							GUIOpt(450,160,se(165),CLASS_OBJECT,3)
+							GUIOpt(450,180,se(166),CLASS_UNIT,3)
+							GUIOpt(450,200,se(167),CLASS_INFO,3)
 							
 							If inOpt(3)>0 Then
-								BmpfTxt(236,220,se$(137)+":")
+								BmpfTxt(236,220,se(137)+":")
 							Else
-								BmpfTxt(236,220,se$(137)+":",BMPF_DARK)
+								BmpfTxt(236,220,se(137)+":",BMPF_DARK)
 							EndIf
 							GUIInput(450,220,64,4,inOpt(3)>0)
 							
-							BmpfTxt(236,245,se$(168)+":")
+							BmpfTxt(236,245,se(168)+":")
 							UIDrawBlock gfxIfItemback,450,245
 							GUIClassselbox(450,245,CLASS_ITEM,5)
 							
-							BmpfTxt(236,292,se$(143)+":")
+							BmpfTxt(236,292,se(143)+":")
 							GUIOperator(450,292,7)
 							GUIInput(636,292,64,6)
 							
-							BmpfTxt(236,317,se$(153)+":")
-							GUICheck(450,317,se$(154),0)
+							BmpfTxt(236,317,se(153)+":")
+							GUICheck(450,317,se(154),0)
 						
 						;Map Indication
 						Case 36
-							BmpfTxt(236,140,se$(190)+":")
+							BmpfTxt(236,140,se(190)+":")
 							GUIOpt(450,140,"      ",0,3):UIDrawImage gfxArrows,475,147,0
 							GUIOpt(450,160,"      ",9,3):UIDrawImage gfxArrows,475,167,9
 							GUIOpt(450,180,"      ",10,3):UIDrawImage gfxArrows,475,187,10
 							GUIOpt(450,200,"      ",11,3):UIDrawImage gfxArrows,475,207,11
 							
-							BmpfTxt(236,225,se$(144)+":")
+							BmpfTxt(236,225,se(144)+":")
 							GUIInput(450,225,256,4)
 							
-							BmpfTxt(236,317,se$(153)+":")
-							GUICheck(450,317,se$(154),0)
+							BmpfTxt(236,317,se(153)+":")
+							GUICheck(450,317,se(154),0)
 							
 						;Freshwater Area
 						Case 41
-							BmpfTxt(236,140,se$(152)+":")
+							BmpfTxt(236,140,se(152)+":")
 							GUIInput(450,140,64,4)
 							
 						;Dig Area
 						Case 42
-							BmpfTxt(236,140,se$(152)+":")
+							BmpfTxt(236,140,se(152)+":")
 							GUIInput(450,140,64,4)
 							
 						;Fishing Area
 						Case 43
-							BmpfTxt(236,140,se$(152)+":")
+							BmpfTxt(236,140,se(152)+":")
 							GUIInput(450,140,64,4)
 							
 						;Area
 						Case 44
-							BmpfTxt(236,140,se$(152)+":")
+							BmpfTxt(236,140,se(152)+":")
 							GUIInput(450,140,64,4)
 							
 						;Spawn-Control
 						Case 45
-							BmpfTxt(236,140,se$(152)+":")
+							BmpfTxt(236,140,se(152)+":")
 							GUIInput(450,140,64,4)
 							
-							BmpfTxt(236,175,se$(203)+":")
-							If GUIOpt(450,175,se$(165),CLASS_OBJECT,3) Then
+							BmpfTxt(236,175,se(203)+":")
+							If GUIOpt(450,175,se(165),CLASS_OBJECT,3) Then
 								inOpt(0)=1
-								inInput$(5)=0
+								inInput(5)=0
 							EndIf
-							If GUIOpt(450,195,se$(166),CLASS_UNIT,3) Then
+							If GUIOpt(450,195,se(166),CLASS_UNIT,3) Then
 								inOpt(0)=2
-								inInput$(5)=0
+								inInput(5)=0
 							EndIf
-							If GUIOpt(450,215,se$(168),CLASS_ITEM,3) Then
+							If GUIOpt(450,215,se(168),CLASS_ITEM,3) Then
 								inOpt(0)=3
-								inInput$(5)=0
+								inInput(5)=0
 							EndIf
 							
 							UIDrawBlock gfxIfItemback,450,240
 							img=0
 							Select inOpt(3)
-								Case CLASS_OBJECT img=objectDefs\def[Int(inInput$(5))]\iconImage
-								Case CLASS_UNIT img=unitDefs\def[Int(inInput$(5))]\iconImage
-								Case CLASS_ITEM img=itemDefs\def[Int(inInput$(5))]\iconImage
+								Case CLASS_OBJECT img=objectDefs\def[Int32(inInput(5))]\iconImage
+								Case CLASS_UNIT img=unitDefs\def[Int32(inInput(5))]\iconImage
+								Case CLASS_ITEM img=itemDefs\def[Int32(inInput(5))]\iconImage
 							End Select
 							If GUIIconbox(450,240,img,"",0)<>0 Then
 								Select inOpt(3)
 									Case CLASS_OBJECT
 										If inOpt(0)=1 Then
-											inInput$(5)=inObjectSel
+											inInput(5)=inObjectSel
 										Else
 											 inOpt(0)=1
 										EndIf
 									Case CLASS_UNIT
 										If inOpt(0)=2 Then
-											inInput$(5)=inUnitSel
+											inInput(5)=inUnitSel
 										Else
 											inOpt(0)=2
 										EndIf
 									Case CLASS_ITEM
 										If inOpt(0)=3 Then
-											inInput$(5)=inItemSel
+											inInput(5)=inItemSel
 										Else
 											inOpt(0)=3
 										EndIf
 								End Select
 							EndIf
 							
-							BmpfTxt(236,295,se$(215)+":")
+							BmpfTxt(236,295,se(215)+":")
 							GUIInput(450,295,64,7)
 							BmpfTxt(450+90,295,"/")
 							GUIInput(450+100,295,64,6)
 							
-							BmpfTxt(236,327,se$(214)+":")
+							BmpfTxt(236,327,se(214)+":")
 							GUIInput(450,327,64,8)
 							
-							BmpfTxt(236,359,se$(153)+":")
-							GUICheck(450,359,se$(154),0)
+							BmpfTxt(236,359,se(153)+":")
+							GUICheck(450,359,se(154),0)
 						
 						;AI Area
 						Case 46
-							BmpfTxt(236,140,se$(152)+":")
+							BmpfTxt(236,140,se(152)+":")
 							GUIInput(450,140,64,4)
 							
-							BmpfTxt(236,170,se$(211)+":")
-							GUIOpt(450,170,se$(212),0,3)
-							GUIOpt(450,190,se$(213),1,3)
+							BmpfTxt(236,170,se(211)+":")
+							GUIOpt(450,170,se(212),0,3)
+							GUIOpt(450,190,se(213),1,3)
 							
 						;Loudspeaker
 						Case 47
 							;Sound
-							BmpfTxt(236,140,se$(220)+":")
+							BmpfTxt(236,140,se(220)+":")
 							GUIInput(450,140,256,4)
 
 							;Browse
-							If GUIIbutton(742,140,ICON_DIR,se$(75)) Then
-								If GUIWinFile(se$(2)+"...",launch\rootDir$+"mods\"+launch\modDir$,"",0) Then
-									path$=Replace(inWinPath$,launch\rootDir$+"mods\"+launch\modDir$,"")
-									If Left(path$,1)="\" Then path$=Mid(path$,2,-1)
-									inInput$(4)=path$+inWinFile$
+							If GUIIbutton(742,140,ICON_DIR,se(75)) Then
+								If GUIWinFile(se(2)+"...",launch\rootDir+"mods\"+launch\modDir,"",0) Then
+									path=Replace(inWinPath,launch\rootDir+"mods\"+launch\modDir,"")
+									If Left(path,1)="\" Then path=Mid(path,2,-1)
+									inInput(4)=path+inWinFile
 								EndIf
 							EndIf
 							
 							;Radius
-							BmpfTxt(236,170,se$(152)+":")
+							BmpfTxt(236,170,se(152)+":")
 							GUIInput(450,170,64,5)
-							BmpfTxt(450,200,se$(221))
+							BmpfTxt(450,200,se(221))
 							
 						;Previewimage
 						Case 48
 							;Image
-							BmpfTxt(236,140,se$(207)+":")
+							BmpfTxt(236,140,se(207)+":")
 							GUIInput(450,140,256,4)
 
 							;Browse
-							If GUIIbutton(742,140,ICON_DIR,se$(75)) Then
-								If GUIWinFile(se$(2)+"...",launch\rootDir$+"mods\"+launch\modDir$,"",0) Then
-									path$=Replace(inWinPath$,launch\rootDir$+"mods\"+launch\modDir$,"")
-									If Left(path$,1)="\" Then path$=Mid(path$,2,-1)
-									inInput$(4)=path$+inWinFile$
+							If GUIIbutton(742,140,ICON_DIR,se(75)) Then
+								If GUIWinFile(se(2)+"...",launch\rootDir+"mods\"+launch\modDir,"",0) Then
+									path=Replace(inWinPath,launch\rootDir+"mods\"+launch\modDir,"")
+									If Left(path,1)="\" Then path=Mid(path,2,-1)
+									inInput(4)=path+inWinFile
 								EndIf
 							EndIf
 							
@@ -1619,15 +1619,15 @@ Function EditorMenus:Void()
 						Default
 							If infoDefs\def[typ]\descr="" Then
 								;Nothing Special
-								BmpfTxt(236,140,se$(144)+":")
-								BmpfTxt(450,140,se$(169))
+								BmpfTxt(236,140,se(144)+":")
+								BmpfTxt(450,140,se(169))
 							Else
 								;Description
 								scrolldown=BmpfTxtRect(236,140,500,230,infoDefs\def[typ]\descr,2,inScrDescr)
-								If GUIIbutton(742,140,ICON_UP,sm$(29),inScrDescr>0) Then
+								If GUIIbutton(742,140,ICON_UP,sm(29),inScrDescr>0) Then
 									inScrDescr=inScrDescr-1
 								EndIf
-								If GUIIbutton(742,370-32,ICON_DOWN,sm$(30),scrolldown=0) Then
+								If GUIIbutton(742,370-32,ICON_DOWN,sm(30),scrolldown=0) Then
 									inScrDescr=inScrDescr+1
 								EndIf
 							EndIf
@@ -1635,7 +1635,7 @@ Function EditorMenus:Void()
 					End Select			
 					
 					;Childs
-					EditorChilds(CLASS_INFO,Int(inInput(3)),1,1,1)
+					EditorChilds(CLASS_INFO,Int32(inInput(3)),1,1,1)
 					
 					Exit
 				EndIf
@@ -1644,18 +1644,18 @@ Function EditorMenus:Void()
 			If Not i Then BmpfTxt(236,93,"N/A",3)
 			
 			;Jump to Parent
-			If GUIIbutton(742-37,5,ICON_CAM,se$(202),i) Then
+			If GUIIbutton(742-37,5,ICON_CAM,se(202),i) Then
 				EditorJumpto(CLASS_INFO,inInput(3))
 			EndIf
 			
 			;Delete
-			If GUIIbutton(236,542,ICON_X,se$(141),i) Then
-				FreeInfo(Int(inInput(3)))
+			If GUIIbutton(236,542,ICON_X,se(141),i) Then
+				FreeInfo(Int32(inInput(3)))
 				mMenu=0:inOpt(0)=4:EditorPicking(CLASS_INFO)
 			EndIf
 			
 			;Okay
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Then
 				If i=1 Then
 					EditorSaveinfo(tInfo)
 				EndIf
@@ -1663,7 +1663,7 @@ Function EditorMenus:Void()
 			EndIf
 			
 			;Cancel
-			If GUIIbutton(742-37,542,ICON_X,sm$(3)) Then mMenu=0:inOpt(0)=4:EditorPicking(CLASS_INFO)
+			If GUIIbutton(742-37,542,ICON_X,sm(3)) Then mMenu=0:inOpt(0)=4:EditorPicking(CLASS_INFO)
 				
 			;Defvars
 			defvars=0
@@ -1677,21 +1677,21 @@ Function EditorMenus:Void()
 					EndIf
 				Next
 			EndIf
-			If GUIIbutton(742-(37*3),542,ICON_OPTIONS,se$(223),defvars) Then
-				GUIWinDefvars(CLASS_INFO,typ,Int(inInput(3)))
+			If GUIIbutton(742-(37*3),542,ICON_OPTIONS,se(223),defvars) Then
+				GUIWinDefvars(CLASS_INFO,typ,Int32(inInput(3)))
 			EndIf
 			
 			;Info
-			If GUIIbutton(742-(37*4),542,ICON_INFO,se$(144),Len(infoDefs\def[typ]\descr)>0) Then
+			If GUIIbutton(742-(37*4),542,ICON_INFO,se(144),Len(infoDefs\def[typ]\descr)>0) Then
 				GUIWinText(infoDefs\def[typ]\descr)
 			EndIf
 			
 		;Script Editor
 		Case MENU_ED_SCRIPTS
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0
 			UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-			BmpfTxt(236+37,10,se$(71))
+			BmpfTxt(236+37,10,se(71))
 			UIDrawImage gfxWinbar,215,42
 			
 			;Focus
@@ -1700,64 +1700,64 @@ Function EditorMenus:Void()
 			;ID
 			i=0
 			For tx.TX=Each TX
-				If tx\parentClass=Int(inInput(3)) Then
-					If tx\parentID=Int(inInput(4)) Then
+				If tx\parentClass=Int32(inInput(3)) Then
+					If tx\parentID=Int32(inInput(4)) Then
 						i=1
 						Exit
 					EndIf
 				EndIf
 			Next
 			
-			BmpfTxt(236,63,se$(170)+":")
-			Select Int(inInput(3))
-				Case 0 BmpfTxt(450,63,se$(171))
-				Case -1 BmpfTxt(450,63,se$(226))
-				Case CLASS_OBJECT BmpfTxt(450,63, Ss$(se$(172),inInput(4)) )
-				Case CLASS_UNIT BmpfTxt(450,63, Ss$(se$(173),inInput(4)) )
-				Case CLASS_ITEM BmpfTxt(450,63, Ss$(se$(174),inInput(4)) )
-				Case CLASS_INFO BmpfTxt(450,63, Ss$(se$(175),inInput(4)) )
+			BmpfTxt(236,63,se(170)+":")
+			Select Int32(inInput(3))
+				Case 0 BmpfTxt(450,63,se(171))
+				Case -1 BmpfTxt(450,63,se(226))
+				Case CLASS_OBJECT BmpfTxt(450,63, Ss(se(172),inInput(4)) )
+				Case CLASS_UNIT BmpfTxt(450,63, Ss(se(173),inInput(4)) )
+				Case CLASS_ITEM BmpfTxt(450,63, Ss(se(174),inInput(4)) )
+				Case CLASS_INFO BmpfTxt(450,63, Ss(se(175),inInput(4)) )
 			End Select
 				
 			GUITb(236,85,538,29,1,1)
 			
 			;Okay
-			If GUIIbutton(742,542,ICON_OK, sm$(5)) Then
-				EditorSavescript(Int(inInput(3)),Int(inInput(4)))
-				EditorSetmenu(inPrevmenu,Int(inInput(4)))
+			If GUIIbutton(742,542,ICON_OK, sm(5)) Then
+				EditorSavescript(Int32(inInput(3)),Int32(inInput(4)))
+				EditorSetmenu(inPrevmenu,Int32(inInput(4)))
 			EndIf
 			;Cancel
-			If GUIIbutton(742-37,542,ICON_X,sm$(3)) Then
-				EditorSetmenu(inPrevmenu,Int(inInput(4)))
+			If GUIIbutton(742-37,542,ICON_X,sm(3)) Then
+				EditorSetmenu(inPrevmenu,Int32(inInput(4)))
 			EndIf
 			
 			;Jump to Parent
-			If GUIIbutton(742-37,5,ICON_CAM,se$(202)) Then
+			If GUIIbutton(742-37,5,ICON_CAM,se(202)) Then
 				EditorJumpto(inInput(3),inInput(4))
 			EndIf
 			
 			;Help
 			x=0
 			If inSh=1 Then
-				If inShCmd$<>0 Then
+				If inShCmd<>0 Then
 					x=1
 				EndIf
 			EndIf
-			If GUIIbutton(236+37,542,ICON_MAGNIFIER,Ss(se$(222),inShCmd$),x,0,59) Then
-				ExecFile("http://www.stranded.unrealsoftware.de/s2_commands.php?cmd="+inShCmd$+"#cmd")
+			If GUIIbutton(236+37,542,ICON_MAGNIFIER,Ss(se(222),inShCmd),x,0,59) Then
+				ExecFile("http://www.stranded.unrealsoftware.de/s2_commands.php?cmd="+inShCmd+"#cmd")
 			EndIf
 			
 			
 			;Delete
-			If GUIIbutton(236,542,ICON_X,se$(141)) Then
-				If GUIMsgdecide(se$(176),BMPF_RED,sm$(2),sm$(1))
-					If Int(inInput(3))=0 Then
+			If GUIIbutton(236,542,ICON_X,se(141)) Then
+				If GUIMsgdecide(se(176),BMPF_RED,sm(2),sm(1))
+					If Int32(inInput(3))=0 Then
 						currentMap\briefing=""
-					ElseIf Int(inInput(3))=-1 Then
-						edSetscript$=""
+					ElseIf Int32(inInput(3))=-1 Then
+						edSetscript=""
 					Else
 						If i Then Delete tx
 					EndIf
-					EditorSetmenu(inPrevmenu,Int(inInput(4)))
+					EditorSetmenu(inPrevmenu,Int32(inInput(4)))
 				EndIf
 			EndIf
 			
@@ -1767,21 +1767,21 @@ Function EditorMenus:Void()
 			;EndIf
 			
 			;Load
-			If GUIIbutton(236+37+37,542,ICON_LOAD,se$(177)) Then
-				If GUIWinFile(se$(177),launch\rootDir$,"",0,0) Then
-					GUITbLoadfile(inWinPath$+inWinFile$)
+			If GUIIbutton(236+37+37,542,ICON_LOAD,se(177)) Then
+				If GUIWinFile(se(177),launch\rootDir,"",0,0) Then
+					GUITbLoadfile(inWinPath+inWinFile)
 				EndIf
 			EndIf
 			;Export
-			If GUIIbutton(236+37+37+37,542,ICON_SAVE,se$(178)) Then
-				If GUIWinFile(se$(178),launch\rootDir$,"",0,1) Then
-					GUITbSavefile(inWinPath$+inWinFile$)
+			If GUIIbutton(236+37+37+37,542,ICON_SAVE,se(178)) Then
+				If GUIWinFile(se(178),launch\rootDir,"",0,1) Then
+					GUITbSavefile(inWinPath+inWinFile)
 				EndIf
 			EndIf
 			
 			;Add Command
 			GUITbScripthelperList()
-			If GUIIbutton(236+37+37+37+5+37,542,ICON_INC,se$(179)) Then
+			If GUIIbutton(236+37+37+37+5+37,542,ICON_INC,se(179)) Then
 				GUIWinCommand()
 			EndIf 
 
@@ -1789,25 +1789,25 @@ Function EditorMenus:Void()
 		;State Properties
 		Case MENU_ED_STATES
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0:inOpt(0)=3
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0:inOpt(0)=3
 			UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-			BmpfTxt(236+37,10,se$(192))
+			BmpfTxt(236+37,10,se(192))
 			UIDrawImage gfxWinbar,215,42
 						
 			;Exists?
 			i=0
 			For tState.TState=Each TState
-				If tState\typ=Int(inInput(3)) Then
-					If tState\parentClass=Int(inInput(4)) Then
-						If tState\parentID=Int(inInput(5)) Then
+				If tState\typ=Int32(inInput(3)) Then
+					If tState\parentClass=Int32(inInput(4)) Then
+						If tState\parentID=Int32(inInput(5)) Then
 							i=1
 							
 							;Jump to Parent
-							If GUIIbutton(742-37,5,ICON_CAM,se$(202)) Then
+							If GUIIbutton(742-37,5,ICON_CAM,se(202)) Then
 								EditorJumpto(tState\parentClass,tState\parentID)
 							EndIf
 							
-							BmpfTxt(236,63,se$(138)+":")
+							BmpfTxt(236,63,se(138)+":")
 							typ=tState\typ
 							UIDrawBlock gfxIfItemback,450,63
 							UIDrawImage gfxStates,450+10,63+10,(stateDefs\def[tState\typ]\frame)
@@ -1816,16 +1816,16 @@ Function EditorMenus:Void()
 							BmpfTxt(495,63,stateDefs\def[typ]\name+" ("+typ+")")
 							
 							;Power/Damage (value_f#)
-							BmpfTxt(236,140,se$(193)+":")
+							BmpfTxt(236,140,se(193)+":")
 							GUIInput(450,140,128,6)
 							
 							;Color
 							If tState\typ=STATE_FLARE Or tState\typ=STATE_LIGHT Or tState\typ=STATE_PARTICLES Then
-								BmpfTxt(236,170,se$(194)+":")
+								BmpfTxt(236,170,se(194)+":")
 								If GUIColorbox(inScol(0),inScol(1),inScol(2),450,170,64,32) Then
-									inSlider(0)=Float(inScol(0))/2.55
-									inSlider(1)=Float(inScol(1))/2.55
-									inSlider(2)=Float(inScol(2))/2.55
+									inSlider(0)=Float32(inScol(0))/2.55
+									inSlider(1)=Float32(inScol(1))/2.55
+									inSlider(2)=Float32(inScol(2))/2.55
 									If GUIWinColor() Then
 										inScol(0)=inWinColor(0)
 										inScol(1)=inWinColor(1)
@@ -1836,7 +1836,7 @@ Function EditorMenus:Void()
 							
 							;Size
 							If tState\typ=STATE_FLARE Or tState\typ=STATE_LIGHT Then
-								BmpfTxt(236,210,se$(195)+":")
+								BmpfTxt(236,210,se(195)+":")
 								GUIInput(450,210,64,7)
 							EndIf
 																	
@@ -1849,23 +1849,23 @@ Function EditorMenus:Void()
 			If Not i Then BmpfTxt(236,93,"N/A",3)
 			
 			;Delete
-			If GUIIbutton(236,542,ICON_X,se$(141),i) Then
-				FreeState(Int(inInput(3)),Int(inInput(4)),Int(inInput(5)))
+			If GUIIbutton(236,542,ICON_X,se(141),i) Then
+				FreeState(Int32(inInput(3)),Int32(inInput(4)),Int32(inInput(5)))
 				mMenu=0
 			EndIf
 			
 			;Okay
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Then
 				If i Then
 					;Value
-					tState\valueF#=Float(inInput$(6))
+					tState\valueF=Float32(inInput(6))
 					;Color
 					If tState\typ=STATE_FLARE Or tState\typ=STATE_LIGHT Or tState\typ=STATE_PARTICLES Then
-						tState\valueS$=inScol(0)+","+inScol(1)+","+inScol(2)
+						tState\valueS=inScol(0)+","+inScol(1)+","+inScol(2)
 					EndIf
 					;Size
 					If tState\typ=STATE_FLARE Or tState\typ=STATE_LIGHT Then
-						tState\value=Int(inInput$(7))
+						tState\value=Int32(inInput(7))
 					EndIf
 					;Look
 					tcState.TState=tState
@@ -1875,25 +1875,25 @@ Function EditorMenus:Void()
 			EndIf
 			
 			;Cancel
-			If GUIIbutton(742-37,542,ICON_X,sm$(3)) Then mMenu=0
+			If GUIIbutton(742-37,542,ICON_X,sm(3)) Then mMenu=0
 			
 
 
 		;List
 		Case MENU_ED_LIST
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0
 			UIDrawImage gfxIcons,236,5,ICON_LIST
-			BmpfTxt(236+37,10,se$(201))
+			BmpfTxt(236+37,10,se(201))
 			UIDrawImage gfxWinbar,215,42
 			
 			;Groups
-			If GUIOpt(236,63,se$(7),CLASS_OBJECT,3) Then inScrScr=0
-			If GUIOpt(236,63+20,se$(8),CLASS_UNIT,3) Then inScrScr=0
-			If GUIOpt(236+200,63,se$(9),CLASS_ITEM,3) Then inScrScr=0
-			If GUIOpt(236+200,63+20,se$(10),CLASS_INFO,3) Then inScrScr=0
-			If GUIOpt(236+400,63,se$(80),CLASS_STATE,3) Then inScrScr=0
-			If GUIOpt(236+400,63+20,se$(81),100,3) Then inScrScr=0
+			If GUIOpt(236,63,se(7),CLASS_OBJECT,3) Then inScrScr=0
+			If GUIOpt(236,63+20,se(8),CLASS_UNIT,3) Then inScrScr=0
+			If GUIOpt(236+200,63,se(9),CLASS_ITEM,3) Then inScrScr=0
+			If GUIOpt(236+200,63+20,se(10),CLASS_INFO,3) Then inScrScr=0
+			If GUIOpt(236+400,63,se(80),CLASS_STATE,3) Then inScrScr=0
+			If GUIOpt(236+400,63+20,se(81),100,3) Then inScrScr=0
 			
 			UIDrawImage gfxWinbar,215,63+40
 			
@@ -2015,7 +2015,7 @@ Function EditorMenus:Void()
 							If tItem\parentClass=0 Then
 								BmpfTxt(236+45,y+18,tItem\count+"x",BMPF_DARK)
 							Else
-								BmpfTxt(236+45,y+18,tItem\count+"x ("+se$(142)+")",BMPF_DARK)
+								BmpfTxt(236+45,y+18,tItem\count+"x ("+se(142)+")",BMPF_DARK)
 							EndIf						
 							;Action
 							If over Then
@@ -2105,10 +2105,10 @@ Function EditorMenus:Void()
 							UIDrawImage gfxState,236+10,y+10,inStatefxf
 							BmpfTxt(236+45,y,stateDefs\def[typ]\name+" ("+typ+")",over)
 							Select tState\parentClass
-								Case CLASS_OBJECT BmpfTxt(236+45,y+18,"@ "+se$(165)+" #"+tState\parentID,BMPF_DARK) 
-								Case CLASS_UNIT BmpfTxt(236+45,y+18,"@ "+se$(166)+" #"+tState\parentID,BMPF_DARK)
-								Case CLASS_ITEM BmpfTxt(236+45,y+18,"@ "+se$(168)+" #"+tState\parentID,BMPF_DARK)
-								Case CLASS_INFO BmpfTxt(236+45,y+18,"@ "+se$(167)+" #"+tState\parentID,BMPF_DARK)
+								Case CLASS_OBJECT BmpfTxt(236+45,y+18,"@ "+se(165)+" #"+tState\parentID,BMPF_DARK) 
+								Case CLASS_UNIT BmpfTxt(236+45,y+18,"@ "+se(166)+" #"+tState\parentID,BMPF_DARK)
+								Case CLASS_ITEM BmpfTxt(236+45,y+18,"@ "+se(168)+" #"+tState\parentID,BMPF_DARK)
+								Case CLASS_INFO BmpfTxt(236+45,y+18,"@ "+se(167)+" #"+tState\parentID,BMPF_DARK)
 								Default  BmpfTxt(236+45,y+18,"Global",BMPF_DARK)
 							End Select
 							;Action
@@ -2158,22 +2158,22 @@ Function EditorMenus:Void()
 								BmpfTxt(236+45,y,"Script",over)
 								Select tx\parentClass
 									Case CLASS_OBJECT
-										BmpfTxt(236+45,y+18,"@ "+se$(165)+" #"+tx\parentID,BMPF_DARK) 
+										BmpfTxt(236+45,y+18,"@ "+se(165)+" #"+tx\parentID,BMPF_DARK) 
 										If ConObject(tx\parentID) Then
 											UIDrawImage objectDefs\def[tcObject\typ]\iconImage,236,y
 										EndIf
 									Case CLASS_UNIT
-										BmpfTxt(236+45,y+18,"@ "+se$(166)+" #"+tx\parentID,BMPF_DARK)
+										BmpfTxt(236+45,y+18,"@ "+se(166)+" #"+tx\parentID,BMPF_DARK)
 										If ConUnit(tx\parentID) Then
 											UIDrawImage unitDefs\def[tcUnit\typ]\iconImage,236,y
 										EndIf
 									Case CLASS_ITEM
-										BmpfTxt(236+45,y+18,"@ "+se$(168)+" #"+tx\parentID,BMPF_DARK)
+										BmpfTxt(236+45,y+18,"@ "+se(168)+" #"+tx\parentID,BMPF_DARK)
 										If ConItem(tx\parentID) Then
 											UIDrawImage itemDefs\def[tcItem\typ]\iconImage,236,y
 										EndIf
 									Case CLASS_INFO
-										BmpfTxt(236+45,y+18,"@ "+se$(167)+" #"+tx\parentID,BMPF_DARK)
+										BmpfTxt(236+45,y+18,"@ "+se(167)+" #"+tx\parentID,BMPF_DARK)
 										If ConInfo(tx\parentID) Then
 											UIDrawImage gfxIcons,236+4,y+4,infoDefs\def[tcInfo\typ]\frame
 										EndIf
@@ -2212,20 +2212,20 @@ Function EditorMenus:Void()
 			End Select
 			
 			;Scroll
-			If GUIIbutton(742,124,ICON_UP,sm$(29),inScrScr>0) Then
+			If GUIIbutton(742,124,ICON_UP,sm(29),inScrScr>0) Then
 				inScrScr=inScrScr-1
 			EndIf
-			If GUIIbutton(742,542-37,ICON_DOWN,sm$(30),scrolldown) Then
+			If GUIIbutton(742,542-37,ICON_DOWN,sm(30),scrolldown) Then
 				inScrScr=inScrScr+1
 			EndIf
 			
 			;Okay
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then mMenu=0
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Then mMenu=0
 			
 		;Map
 		Case MENU_ED_MAP
 			UIDrawImage gfxWin,215,0
-			If GUIIbutton(742,5,ICON_X,sm$(15),1,0,1) Then mMenu=0
+			If GUIIbutton(742,5,ICON_X,sm(15),1,0,1) Then mMenu=0
 			UIDrawImage gfxWinbar,215,42
 				
 			IfMap()
@@ -2265,14 +2265,14 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 			inInput(3)=""
 			inInput(4)=""
 			inOpt(3)=0
-			If inEdmap$<>"" Then inInput(3)=inEdmap$
+			If inEdmap<>"" Then inInput(3)=inEdmap
 		;Save
 		Case MENU_ED_SAVE
 			LoadRecent()
 			inInput(3)=""
 			inInput(4)=""
 			inOpt(3)=0
-			If inEdmap$<>"" Then inInput(3)=inEdmap$
+			If inEdmap<>"" Then inInput(3)=inEdmap
 			
 		;### TERRAIN
 		
@@ -2313,16 +2313,16 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 		;### PROPERTIES
 		Case MENU_ED_SETTINGS
 			;Time
-			inInput$(3)=worldTime\day+":"+worldTime\hour+":"+worldTime\minute
+			inInput(3)=worldTime\day+":"+worldTime\hour+":"+worldTime\minute
 			inCheck(5)=worldTime\frozen
 			;Skybox
-			inInput$(4)=currentMap\skybox
+			inInput(4)=currentMap\skybox
 			;Multiplayer
 			inCheck(6)=currentMap\multiplayer
 			;Climate
 			inOpt(3)=currentMap\climate
 			;Background Music
-			inInput$(5)=currentMap\music
+			inInput(5)=currentMap\music
 			;Fog
 			inCheck(7)=currentMap\fog[3]
 			;Briefing/Global Scripts
@@ -2331,16 +2331,16 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 		;Object Properties
 		Case MENU_ED_OBJECTS
 			If param<>-1 Then inInput(3)=param
-			If ConObject(Int(inInput(3))) Then
+			If ConObject(Int32(inInput(3))) Then
 				inInput(4)=EntityYaw(tcObject\h)
-				inInput(5)=tcObject\health#
-				inInput(6)=tcObject\healthMax#
+				inInput(5)=tcObject\health
+				inInput(6)=tcObject\healthMax
 				GUITbLoadstring("","")
 				For tx.TX=Each TX
 					If tx\parentClass=CLASS_OBJECT Then
-						If tx\parentID=Int(inInput(3)) Then
+						If tx\parentID=Int32(inInput(3)) Then
 							If tx\mode=0 Then
-								GUITbLoadstring(tx\value$,Char(166))
+								GUITbLoadstring(tx\value,Char(166))
 							EndIf
 						EndIf
 					EndIf
@@ -2349,16 +2349,16 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 		;Unit Properties
 		Case MENU_ED_UNITS
 			If param<>-1 Then inInput(3)=param
-			If ConUnit(Int(inInput(3))) Then
+			If ConUnit(Int32(inInput(3))) Then
 				inInput(4)=EntityYaw(tcUnit\h)
-				inInput(5)=tcUnit\health#
-				inInput(6)=tcUnit\healthMax#
+				inInput(5)=tcUnit\health
+				inInput(6)=tcUnit\healthMax
 				GUITbLoadstring("","")
 				For tx.TX=Each TX
 					If tx\parentClass=CLASS_UNIT Then
-						If tx\parentID=Int(inInput(3)) Then
+						If tx\parentID=Int32(inInput(3)) Then
 							If tx\mode=0 Then
-								GUITbLoadstring(tx\value$,Char(166))
+								GUITbLoadstring(tx\value,Char(166))
 							EndIf
 						EndIf
 					EndIf
@@ -2367,16 +2367,16 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 		;Item Properties
 		Case MENU_ED_ITEMS
 			If param<>-1 Then inInput(3)=param
-			If ConItem(Int(inInput(3))) Then
+			If ConItem(Int32(inInput(3))) Then
 				inInput(4)=EntityYaw(tcItem\h)
-				inInput(5)=tcItem\health#
+				inInput(5)=tcItem\health
 				inInput(6)=tcItem\count
 				GUITbLoadstring("","")
 				For tx.TX=Each TX
 					If tx\parentClass=CLASS_ITEM Then
-						If tx\parentID=Int(inInput(3)) Then
+						If tx\parentID=Int32(inInput(3)) Then
 							If tx\mode=0 Then
-								GUITbLoadstring(tx\value$,Char(166))
+								GUITbLoadstring(tx\value,Char(166))
 							EndIf
 						EndIf
 					EndIf
@@ -2391,7 +2391,7 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 		;Info Properties
 		Case MENU_ED_INFOS
 			If param<>-1 Then inInput(3)=param
-			If ConInfo(Int(inInput(3))) Then
+			If ConInfo(Int32(inInput(3))) Then
 				Select tcInfo\typ
 					;Sprite
 					Case 5
@@ -2401,17 +2401,17 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 						inScol(0)=tcInfo\ints[0]
 						inScol(1)=tcInfo\ints[1]
 						inScol(2)=tcInfo\ints[2]
-						inSlider(0)=Float(tcInfo\floats[2]*100.)
-						inCheck(0)=Int(tcInfo\strings[1])
-						inCheck(1)=Int(tcInfo\strings[2])
+						inSlider(0)=Float32(tcInfo\floats[2]*100.)
+						inCheck(0)=Int32(tcInfo\strings[1])
+						inCheck(1)=Int32(tcInfo\strings[2])
 					;Trigger Range,Trigger Time,Trigger Item Count
 					Case 10,11,12
 						inOpt(3)=tcInfo\ints[0]
 						inInput(4)=tcInfo\ints[1]
 						inInput(5)=tcInfo\ints[2]
-						inInput(6)=Int(tcInfo\floats[0])
-						inCheck(0)=Int(tcInfo\floats[1])
-						inInput(7)=Int(tcInfo\floats[2])
+						inInput(6)=Int32(tcInfo\floats[0])
+						inCheck(0)=Int32(tcInfo\floats[1])
+						inInput(7)=Int32(tcInfo\floats[2])
 					;Map Indication
 					Case 36
 						inOpt(3)=tcInfo\ints[0]
@@ -2419,24 +2419,24 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 						inInput(4)=tcInfo\strings[0]
 					;Areas
 					Case 41,42,43,44
-						inInput(4)=Int(tcInfo\floats[0])
+						inInput(4)=Int32(tcInfo\floats[0])
 					;Spawn Control
 					Case 45
-						inInput(4)=Int(tcInfo\floats[0])
-						inCheck(0)=Int(tcInfo\floats[1])
+						inInput(4)=Int32(tcInfo\floats[0])
+						inCheck(0)=Int32(tcInfo\floats[1])
 						inOpt(3)=tcInfo\ints[0]
 						inInput(5)=tcInfo\ints[1]
 						inInput(6)=tcInfo\ints[2]
-						inInput(7)=Int(tcInfo\strings[0])
-						inInput(8)=Int(tcInfo\strings[1])
+						inInput(7)=Int32(tcInfo\strings[0])
+						inInput(8)=Int32(tcInfo\strings[1])
 					;AI Area
 					Case 46
-						inInput(4)=Int(tcInfo\floats[0])
+						inInput(4)=Int32(tcInfo\floats[0])
 						inOpt(3)=tcInfo\ints[0]
 					;Loudspeaker
 					Case 47
 						inInput(4)=tcInfo\strings[0]
-						inInput(5)=Int(tcInfo\floats[0])
+						inInput(5)=Int32(tcInfo\floats[0])
 					;Previewimage
 					Case 48
 						inInput(4)=tcInfo\strings[0]
@@ -2444,9 +2444,9 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 				GUITbLoadstring("","")
 				For tx.TX=Each TX
 					If tx\parentClass=CLASS_INFO Then
-						If tx\parentID=Int(inInput(3)) Then
+						If tx\parentID=Int32(inInput(3)) Then
 							If tx\mode=0 Then
-								GUITbLoadstring(tx\value$,Char(166))
+								GUITbLoadstring(tx\value,Char(166))
 							EndIf
 						EndIf
 					EndIf
@@ -2460,14 +2460,14 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 			GUITbLoadstring("","")
 			If inPrevmenu=MENU_ED_SETTINGS
 				GUITbLoadstring(currentMap\briefing,Char(166))
-			ElseIf Int(inInput(3))=-1 Then
-				GUITbLoadstring(edSetscript$,Char(166))
+			ElseIf Int32(inInput(3))=-1 Then
+				GUITbLoadstring(edSetscript,Char(166))
 			Else
 				For tx.TX=Each TX
-					If tx\parentClass=Int(inInput(3)) Then
-						If tx\parentID=Int(inInput(4)) Then
+					If tx\parentClass=Int32(inInput(3)) Then
+						If tx\parentID=Int32(inInput(4)) Then
 							If tx\mode=0 Then
-								GUITbLoadstring(tx\value$,Char(166))
+								GUITbLoadstring(tx\value,Char(166))
 								Exit
 							EndIf
 						EndIf
@@ -2481,15 +2481,15 @@ Function EditorSetmenu:Void(menu:Int32,param:Int32=-1)
 			;in_input(4)=State Parent Class
 			;in_input(5)=State Parent ID
 			For tState.TState=Each TState
-				If tState\typ=Int(inInput(3)) Then
-					If tState\parentClass=Int(inInput(4)) Then
-						If tState\parentID=Int(inInput(5)) Then
-							inInput$(6)=tState\valueF#
-							inInput$(7)=tState\value
-							Split(tState\valueS$,",",3)
-							inScol(0)=splits$(0)
-							inScol(1)=splits$(1)
-							inScol(2)=splits$(2)
+				If tState\typ=Int32(inInput(3)) Then
+					If tState\parentClass=Int32(inInput(4)) Then
+						If tState\parentID=Int32(inInput(5)) Then
+							inInput(6)=tState\valueF
+							inInput(7)=tState\value
+							Split(tState\valueS,",",3)
+							inScol(0)=splits(0)
+							inScol(1)=splits(1)
+							inScol(2)=splits(2)
 						EndIf
 					EndIf
 				EndIf
@@ -2513,16 +2513,16 @@ Function EditorSavescript:Int32(class:Int32,id:Int32=0)
 	;Global Scripts
 	If class=0 Then
 		If GUITbFilled() Then
-			currentMap\briefing=GUITbSavestring$(Char(166))
+			currentMap\briefing=GUITbSavestring(Char(166))
 		Else
 			currentMap\briefing=""
 		EndIf
 		Return 1
 	ElseIf class=-1 Then
 		If GUITbFilled() Then
-			edSetscript$=GUITbSavestring$(Char(166))
+			edSetscript=GUITbSavestring(Char(166))
 		Else
-			edSetscript$=""
+			edSetscript=""
 		EndIf
 		Return 1		
 	EndIf
@@ -2532,7 +2532,7 @@ Function EditorSavescript:Int32(class:Int32,id:Int32=0)
 			If tx\parentID=id Then
 				If tx\mode=0 Then
 					If GUITbFilled() Then
-						tx\value$=GUITbSavestring$(Char(166))
+						tx\value=GUITbSavestring(Char(166))
 						Return 1
 					Else
 						Delete tx
@@ -2547,7 +2547,7 @@ Function EditorSavescript:Int32(class:Int32,id:Int32=0)
 		tx.TX=New TX
 		tx\parentClass=class
 		tx\parentID=id
-		tx\value$=GUITbSavestring$(Char(166))
+		tx\value=GUITbSavestring(Char(166))
 		Return 1
 	Else
 		Return 0
@@ -2558,17 +2558,17 @@ End Function
 ;Save Settings
 Function EditorSaveSettings:Void()
 	;Time
-	Local tstr$=inInput$(3)
+	Local tstr:String=inInput(3)
 	worldTime\day=1
 	worldTime\hour=9
 	worldTime\minute=0
 	Local d1:Int32,d2:Int32
-	d1=Instr(tstr$,":")
-	d2=Instr(tstr$,":",d1+1)
+	d1=Instr(tstr,":")
+	d2=Instr(tstr,":",d1+1)
 	If d2<>0 Then
-		worldTime\day=Int(Mid(tstr$,1,d1-1))
-		worldTime\hour=Int(Mid(tstr$,d1+1,d2-d1-1))
-		worldTime\minute=Int(Mid(tstr$,d2+1,-1))
+		worldTime\day=Int32(Mid(tstr,1,d1-1))
+		worldTime\hour=Int32(Mid(tstr,d1+1,d2-d1-1))
+		worldTime\minute=Int32(Mid(tstr,d2+1,-1))
 	EndIf
 	If worldTime\day<1 Then worldTime\day=1
 	If worldTime\hour<0 Then worldTime\hour=0
@@ -2577,18 +2577,18 @@ Function EditorSaveSettings:Void()
 	If worldTime\minute>59 Then worldTime\minute=59
 	worldTime\frozen=inCheck(5)
 	;Skybox
-	currentMap\skybox=inInput$(4)
+	currentMap\skybox=inInput(4)
 	;Multiplayer
 	currentMap\multiplayer=inCheck(6)
 	;Climate
 	currentMap\climate=inOpt(3)			
 	;Background Music
-	currentMap\music=inInput$(5)
+	currentMap\music=inInput(5)
 	;Fog
 	currentMap\fog[3]=inCheck(7)
 	;Briefing / Global Scripts
 	If GUITbFilled() Then
-		currentMap\briefing=GUITbSavestring$(Char(166))
+		currentMap\briefing=GUITbSavestring(Char(166))
 	Else
 		currentMap\briefing=""
 	EndIf
@@ -2608,7 +2608,7 @@ Function EditorChilds:Void(pclass:Int32,pid:Int32,states:Int32=1,items:Int32=1,s
 
 		;Child States List
 		x=0:y=0:j=0
-		BmpfTxt(236,390,se$(180)+":")
+		BmpfTxt(236,390,se(180)+":")
 		x=450
 		For tState.TState=Each TState
 			If tState\parentClass=pclass Then
@@ -2616,7 +2616,7 @@ Function EditorChilds:Void(pclass:Int32,pid:Int32,states:Int32=1,items:Int32=1,s
 					j=j+1
 					If j>inScrScr Then
 						UIDrawBlock gfxIfItemback,x,390
-						ret=GUIIconbox(x,390,0,se$(181),0)
+						ret=GUIIconbox(x,390,0,se(181),0)
 						If ret=1 Then
 							FreeState(tState\typ,tState\parentClass,tState\parentID)
 							If inScrScr>0 Then inScrScr=inScrScr-1
@@ -2637,7 +2637,7 @@ Function EditorChilds:Void(pclass:Int32,pid:Int32,states:Int32=1,items:Int32=1,s
 		Next
 		
 		;Child State Options
-		If GUIIbutton(742,390,ICON_INC,se$(182)) Then
+		If GUIIbutton(742,390,ICON_INC,se(182)) Then
 			If inOpt(0)<>CLASS_STATE Then
 				inOpt(0)=CLASS_STATE
 				EditorSetmode(CLASS_STATE)
@@ -2646,8 +2646,8 @@ Function EditorChilds:Void(pclass:Int32,pid:Int32,states:Int32=1,items:Int32=1,s
 				If x>(450+45*3) Then inScrScr=inScrScr+1
 			EndIf
 		EndIf
-		If GUIIbutton(742-37,390,ICON_RIGHT,se$(183),x>(450+45*3)) Then inScrScr=inScrScr+1
-		If GUIIbutton(742-37-37,390,ICON_LEFT,se$(184),inScrScr>0) Then inScrScr=inScrScr-1
+		If GUIIbutton(742-37,390,ICON_RIGHT,se(183),x>(450+45*3)) Then inScrScr=inScrScr+1
+		If GUIIbutton(742-37-37,390,ICON_LEFT,se(184),inScrScr>0) Then inScrScr=inScrScr-1
 	
 	EndIf
 	
@@ -2656,7 +2656,7 @@ Function EditorChilds:Void(pclass:Int32,pid:Int32,states:Int32=1,items:Int32=1,s
 	
 		;Child Items List
 		x=0:y=0:j=0
-		BmpfTxt(236,440,se$(9)+":")
+		BmpfTxt(236,440,se(9)+":")
 		x=450
 		For tItem.TItem=Each TItem
 			If tItem\parentClass=pclass Then
@@ -2664,7 +2664,7 @@ Function EditorChilds:Void(pclass:Int32,pid:Int32,states:Int32=1,items:Int32=1,s
 					j=j+1
 					If j>inScrScr2 Then
 						UIDrawBlock gfxIfItemback,x,440
-						ret=GUIIconbox(x,440,itemDefs\def[tItem\typ]\iconImage,se$(181),0)
+						ret=GUIIconbox(x,440,itemDefs\def[tItem\typ]\iconImage,se(181),0)
 						If ret=1 Then
 							FreeItem(tItem\id)
 							If inScrScr2>0 Then inScrScr2=inScrScr2-1
@@ -2680,7 +2680,7 @@ Function EditorChilds:Void(pclass:Int32,pid:Int32,states:Int32=1,items:Int32=1,s
 			EndIf
 		Next
 		;Child Item Options
-		If GUIIbutton(742,440,ICON_INC,se$(185)) Then
+		If GUIIbutton(742,440,ICON_INC,se(185)) Then
 			If inOpt(0)<>CLASS_ITEM Then
 				inOpt(0)=CLASS_ITEM
 				EditorSetmode(CLASS_ITEM)
@@ -2690,8 +2690,8 @@ Function EditorChilds:Void(pclass:Int32,pid:Int32,states:Int32=1,items:Int32=1,s
 				If x>(450+45*3) Then inScrScr2=inScrScr2+1
 			EndIf
 		EndIf
-		If GUIIbutton(742-37,440,ICON_RIGHT,se$(183),x>(450+45*3)) Then inScrScr2=inScrScr2+1
-		If GUIIbutton(742-37-37,440,ICON_LEFT,se$(184),inScrScr2>0) Then inScrScr2=inScrScr2-1
+		If GUIIbutton(742-37,440,ICON_RIGHT,se(183),x>(450+45*3)) Then inScrScr2=inScrScr2+1
+		If GUIIbutton(742-37-37,440,ICON_LEFT,se(184),inScrScr2>0) Then inScrScr2=inScrScr2-1
 		
 	
 	EndIf
@@ -2700,9 +2700,9 @@ Function EditorChilds:Void(pclass:Int32,pid:Int32,states:Int32=1,items:Int32=1,s
 	If scripts Then
 	
 		;Scripts
-		BmpfTxt(236,490,se$(170)+":")
+		BmpfTxt(236,490,se(170)+":")
 		GUITb(450,490,285,3,0,1)
-		If GUIIbutton(742,490,ICON_SCRIPT,se$(71)) Then
+		If GUIIbutton(742,490,ICON_SCRIPT,se(71)) Then
 			;Save Stuff
 			Select pclass
 				;Object
@@ -2710,12 +2710,12 @@ Function EditorChilds:Void(pclass:Int32,pid:Int32,states:Int32=1,items:Int32=1,s
 					For tObject.TObject=Each TObject
 						If tObject\id=pid Then
 							;Rotation
-							RotateEntity tObject\h,EntityPitch(tObject\h),Float(inInput(4)),EntityRoll(tObject\h)
+							RotateEntity tObject\h,EntityPitch(tObject\h),Float32(inInput(4)),EntityRoll(tObject\h)
 							;Health
-							tObject\health#=Float(inInput(5))
-							tObject\healthMax#=Float(inInput(6))
+							tObject\health=Float32(inInput(5))
+							tObject\healthMax=Float32(inInput(6))
 							;Script
-							EditorSavescript(CLASS_OBJECT,Int(inInput(3)))
+							EditorSavescript(CLASS_OBJECT,Int32(inInput(3)))
 							Exit
 						EndIf
 					Next
@@ -2724,12 +2724,12 @@ Function EditorChilds:Void(pclass:Int32,pid:Int32,states:Int32=1,items:Int32=1,s
 					For tUnit.TUnit=Each TUnit
 						If tUnit\id=pid Then
 							;Rotation
-							RotateEntity tUnit\h,EntityPitch(tUnit\h),Float(inInput(4)),EntityRoll(tUnit\h)
+							RotateEntity tUnit\h,EntityPitch(tUnit\h),Float32(inInput(4)),EntityRoll(tUnit\h)
 							;Health
-							tUnit\health#=Float(inInput(5))
-							tUnit\healthMax#=Float(inInput(6))
+							tUnit\health=Float32(inInput(5))
+							tUnit\healthMax=Float32(inInput(6))
 							;Script
-							EditorSavescript(CLASS_UNIT,Int(inInput(3)))
+							EditorSavescript(CLASS_UNIT,Int32(inInput(3)))
 							Exit
 						EndIf
 					Next
@@ -2738,14 +2738,14 @@ Function EditorChilds:Void(pclass:Int32,pid:Int32,states:Int32=1,items:Int32=1,s
 					For tItem.TItem=Each TItem
 						If tItem\id=pid Then
 							;Rotation
-							RotateEntity tItem\h,EntityPitch(tItem\h),Float(inInput(4)),EntityRoll(tItem\h)
+							RotateEntity tItem\h,EntityPitch(tItem\h),Float32(inInput(4)),EntityRoll(tItem\h)
 							;Health
-							tItem\health#=Float(inInput(5))
+							tItem\health=Float32(inInput(5))
 							;Count
-							If Int(inInput(6))<1 Then inInput(6)=1
-							tItem\count=Int(inInput(6))
+							If Int32(inInput(6))<1 Then inInput(6)=1
+							tItem\count=Int32(inInput(6))
 							;Script
-							EditorSavescript(CLASS_ITEM,Int(inInput(3)))
+							EditorSavescript(CLASS_ITEM,Int32(inInput(3)))
 							Exit
 						EndIf
 					Next
@@ -2778,7 +2778,7 @@ Function EditorSaveinfo:Void(tInfo.TInfo)
 			tInfo\ints[0]=inScol(0)
 			tInfo\ints[1]=inScol(1)
 			tInfo\ints[2]=inScol(2)
-			tInfo\floats[2]=Float(Float(inSlider(0))/100.)
+			tInfo\floats[2]=Float32(Float32(inSlider(0))/100.)
 			tInfo\strings[1]=inCheck(0)
 			tInfo\strings[2]=inCheck(1)
 			InfoVts()
@@ -2786,41 +2786,41 @@ Function EditorSaveinfo:Void(tInfo.TInfo)
 		;Trigger Range,Trigger Time,Trigger Item Count
 		Case 10,11,12
 			tInfo\ints[0]=inOpt(3)
-			tInfo\ints[1]=Int(inInput(4))
-			tInfo\ints[2]=Int(inInput(5))
-			tInfo\floats[0]=Int(inInput(6))
-			tInfo\floats[1]=Int(inCheck(0))
-			tInfo\floats[2]=Int(inInput(7))
+			tInfo\ints[1]=Int32(inInput(4))
+			tInfo\ints[2]=Int32(inInput(5))
+			tInfo\floats[0]=Int32(inInput(6))
+			tInfo\floats[1]=Int32(inCheck(0))
+			tInfo\floats[2]=Int32(inInput(7))
 			InfoVts()
 		;Map Indication
 		Case 36
 			tInfo\ints[0]=inOpt(3)
-			tInfo\ints[1]=Int(inCheck(0))
+			tInfo\ints[1]=Int32(inCheck(0))
 			tInfo\strings[0]=inInput(4)
 			InfoVts()
 		;Areas
 		Case 41,42,43,44
-			tcInfo\floats[0]=Int(inInput(4))
+			tcInfo\floats[0]=Int32(inInput(4))
 			InfoVts()
 		;Spawn Control
 		Case 45
-			tcInfo\floats[0]=Int(inInput(4))
-			tInfo\floats[1]=Int(inCheck(0))
+			tcInfo\floats[0]=Int32(inInput(4))
+			tInfo\floats[1]=Int32(inCheck(0))
 			tcInfo\ints[0]=inOpt(3)
-			tcInfo\ints[1]=Int(inInput(5))
-			tcInfo\ints[2]=Int(inInput(6))
-			tcInfo\strings[0]=Int(inInput(7))
-			tcInfo\strings[1]=Int(inInput(8))
+			tcInfo\ints[1]=Int32(inInput(5))
+			tcInfo\ints[2]=Int32(inInput(6))
+			tcInfo\strings[0]=Int32(inInput(7))
+			tcInfo\strings[1]=Int32(inInput(8))
 			InfoVts()
 		;AI Area
 		Case 46
-			tcInfo\floats[0]=Int(inInput(4))
+			tcInfo\floats[0]=Int32(inInput(4))
 			tcInfo\ints[0]=inOpt(3)
 			InfoVts()
 		;Loudspeaker
 		Case 47
 			tInfo\strings[0]=inInput(4)
-			tcInfo\floats[0]=Int(inInput(5))
+			tcInfo\floats[0]=Int32(inInput(5))
 			InfoVts()
 		;Previewimage
 		Case 48
@@ -2828,5 +2828,5 @@ Function EditorSaveinfo:Void(tInfo.TInfo)
 			InfoVts()
 	End Select
 	;Save Script
-	EditorSavescript(CLASS_INFO,Int(inInput(3)))
+	EditorSavescript(CLASS_INFO,Int32(inInput(3)))
 End Function
