@@ -47,6 +47,7 @@ Function Game:Void()
 		ServerMirrorItems(serverProcess)
 		ServerMirrorObjects(serverProcess)
 		ServerMirrorStates(serverProcess)
+		ServerMirrorFills(serverProcess)
 	EndIf
 	If serverProcess\rep<>Null Then
 		serverProcess\rep\goneCount=0

@@ -21,6 +21,9 @@
 ;									count * state, Short gone,			(fire, poison, ...: TState); all of them on joining
 ;									gone * (Short typ, Byte parentClass, Int parentID)
 ;
+;	REP_MSG_FILLS		reliable	Int world, Short count,			Regions the server filled with things (world_fill.bb);
+;									count * Int region					all of them on joining
+;
 ;state:	Short typ, Byte parentClass, Int parentID, Int value, Float valueF, Float x, y, z
 ;sound:	Byte kind, Int unitID, String file, Float volume, then Float x, y, z (SIM_SOUND_POINT) or Byte slot (SIM_SOUND_PLAYER)
 ;
@@ -43,6 +46,8 @@ Const REP_MSG_CHANGES:Int32=2
 Const REP_MSG_SNAPSHOT:Int32=3
 Const REP_MSG_SOUNDS:Int32=4
 Const REP_MSG_STATES:Int32=5
+Const REP_MSG_FILLS:Int32=6
+Const REP_FILLS_MAX:Int32=240					;Regions per REP_MSG_FILLS message, so that it fits in one fragment
 
 Const REP_SNAPSHOT_TICKS:Int32=3				;Every 3rd tick: 20 snapshots per second at the 60 Hz tick
 Const REP_POSE_SIZE:Int32=35					;Bytes of a pose
@@ -143,6 +148,9 @@ Type TRepClient
 	Field stateGoneCount:Int32
 	Field gone:Int32							;Bank of class and id (Int each) of objects and items that went since the game looked
 	Field goneCount:Int32
+	Field fills:Int32							;Bank of the regions (Int) the server filled in this world (world_fill.bb)
+	Field fillCount:Int32
+	Field fillsTaken:Int32						;Of them, the ones the game has marked (ServerMirrorFills)
 End Type
 
 ;############################################ INDEX
@@ -378,6 +386,41 @@ Function RepServerJoin:Void(rs.TRepServer,peer.TNetPeer,tick:Int32)
 	RepServerWriteStates(rs)
 	NetSend(peer,NET_CHANNEL_RELIABLE,rs\buf)
 	rs\bytesSent=rs\bytesSent+rs\buf\length
+	;Every region filled so far
+	If currentMap\fill<>Null Then
+		Local wf.TWorldFill=currentMap\fill
+		Local all:Int32=CreateBank(4*64),allCount:Int32=0,i:Int32
+		For i=0 To wf\side*wf\side-1
+			If PeekByte(wf\filled,i) Then
+				If 4*allCount+4>BankSize(all) Then ResizeBank all,BankSize(all)*2
+				PokeInt all,4*allCount,i
+				allCount=allCount+1
+			EndIf
+		Next
+		For i=0 To allCount-1 Step REP_FILLS_MAX
+			RepServerWriteFills(rs,all,i,RepMinI(REP_FILLS_MAX,allCount-i))
+			NetSend(peer,NET_CHANNEL_RELIABLE,rs\buf)
+			rs\bytesSent=rs\bytesSent+rs\buf\length
+		Next
+		FreeBank all
+	EndIf
+End Function
+
+Function RepMinI:Int32(a:Int32,b:Int32)
+	If a<b Then Return a
+	Return b
+End Function
+
+;count regions (Ints in bank from index start on) as one REP_MSG_FILLS message in buf
+Function RepServerWriteFills:Void(rs.TRepServer,bank:Int32,start:Int32,count:Int32)
+	NetBufferClear(rs\buf)
+	NetWriteByte(rs\buf,REP_MSG_FILLS)
+	NetWriteInt(rs\buf,rs\world)
+	NetWriteShort(rs\buf,count)
+	Local i:Int32
+	For i=start To start+count-1
+		NetWriteInt(rs\buf,PeekInt(bank,4*i))
+	Next
 End Function
 
 ;The changes collected in spawns and despawns as one message in buf
@@ -492,6 +535,17 @@ Function RepServerUpdate:Void(rs.TRepServer,host.TNetHost,tick:Int32)
 		NetBroadcast(host,NET_CHANNEL_RELIABLE,rs\buf)
 		rs\bytesSent=rs\bytesSent+rs\buf\length*NetHostPeerCount(host)
 	EndIf
+	;Regions filled since the last time (their things are in the changes above)
+	If currentMap\fill<>Null Then
+		Local fresh:Int32
+		Local freshCount:Int32=WorldFillTakeFresh(currentMap\fill,fresh)
+		Local start:Int32
+		For start=0 To freshCount-1 Step REP_FILLS_MAX
+			RepServerWriteFills(rs,fresh,start,RepMinI(REP_FILLS_MAX,freshCount-start))
+			NetBroadcast(host,NET_CHANNEL_RELIABLE,rs\buf)
+			rs\bytesSent=rs\bytesSent+rs\buf\length*NetHostPeerCount(host)
+		Next
+	EndIf
 
 	;Snapshot of what moved, in messages of one fragment each
 	Local count:Int32=0
@@ -588,6 +642,7 @@ Function RepClientCreate.TRepClient()
 	rc\newUnits=CreateBank(4*64)
 	rc\gone=CreateBank(8*64)
 	rc\statesGone=CreateBank(12*16)
+	rc\fills=CreateBank(4*64)
 	Return rc
 End Function
 
@@ -597,6 +652,7 @@ Function RepClientFree:Void(rc.TRepClient)
 	FreeBank rc\newUnits
 	FreeBank rc\gone
 	FreeBank rc\statesGone
+	FreeBank rc\fills
 	Delete rc
 End Function
 
@@ -621,6 +677,8 @@ Function RepClientReceive:Int32(rc.TRepClient,buf.TNetBuffer)
 			rc\goneCount=0
 			RepStatesClear()
 			rc\stateGoneCount=0
+			rc\fillCount=0
+			rc\fillsTaken=0
 		Case REP_MSG_CHANGES
 			If world<>rc\world Then Return 1		;Of a world before this one
 			Local changesTick:Int32=NetReadInt(buf)
@@ -681,6 +739,16 @@ Function RepClientReceive:Int32(rc.TRepClient,buf.TNetBuffer)
 				rc\poses=rc\poses+1
 			Next
 			If buf\overflow Then rc\broken=rc\broken+1:Return 0
+		Case REP_MSG_FILLS
+			If world<>rc\world Then Return 1
+			count=NetReadShort(buf)
+			For i=1 To count
+				id=NetReadInt(buf)
+				If buf\overflow Then rc\broken=rc\broken+1:Return 0
+				If 4*rc\fillCount+4>BankSize(rc\fills) Then ResizeBank rc\fills,BankSize(rc\fills)*2
+				PokeInt rc\fills,4*rc\fillCount,id
+				rc\fillCount=rc\fillCount+1
+			Next
 		Case REP_MSG_STATES
 			If world<>rc\world Then Return 1
 			RepClientReceiveStates(rc,buf)
