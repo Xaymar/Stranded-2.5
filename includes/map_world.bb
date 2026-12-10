@@ -26,35 +26,68 @@
 
 Const MAP_WORLD_MAX_CHANGES#=0.25			;Share of changed points up to which a save keeps only the changes
 
-;Generates a world from a seed (0: a new one) into the terrain of the map, and keeps it in currentMap\world
+;Generates a world from a seed (0: a new one) for the terrain of the map, and keeps it in currentMap\world. Only the
+;island-wide stages run here: the terrain generates its heights region by region as they are asked for.
 Function MapWorldGenerate:Void(seed:Int32,cells:Int32,preset:Int32)
 	MapWorldFree()
-	currentMap\world=WorldBuildCreate(seed,cells,preset)
-	WorldGenApplyTerrain(currentMap\world\wg,terrain)
+	currentMap\world=WorldBuildCreate(seed,cells,preset,False)
+	TerrainFieldSource(terrain,currentMap\world)
 	TerrainMeshUpdate(terrainMesh)
 	currentMap\seed=currentMap\world\wg\seed
 	ConAdd("World seed "+currentMap\seed+" ("+cells+" cells, preset "+preset+", generator "+WORLDGEN_VERSION+", "+(currentMap\world\genMicros/1000)+" ms)")
 End Function
 
 Function MapWorldFree:Void()
+	If terrain<>Null Then
+		If terrain\source=currentMap\world Then TerrainFieldFill(terrain,0.5)
+	EndIf
 	WorldBuildFree(currentMap\world)
 	currentMap\world=Null
 	currentMap\seed=0
 End Function
 
-;Points of the terrain that differ from the generated heights
+;Points of the terrain that differ from the generated heights (only blocks that TerrainFieldSet changed can)
 Function MapWorldChanges:Int32()
 	If currentMap\world=Null Then Return 0
 	Local points:Int32=currentMap\world\wg\points
 	If terrain=Null Then Return 0
 	If terrain\points<>points Then Return points*points
-	Local x:Int32,z:Int32,n:Int32
-	For z=0 To points-1
-		For x=0 To points-1
-			If TerrainFieldGet(terrain,x,z)<>WorldGenGet(currentMap\world\wg\height,points,x,z) Then n=n+1
+	Local bx:Int32,bz:Int32,n:Int32
+	For bz=0 To terrain\blocksPerSide-1
+		For bx=0 To terrain\blocksPerSide-1
+			If TerrainFieldBlockEdited(terrain,bx,bz) Then n=n+MapWorldBlockChanges(bx,bz,0)
 		Next
 	Next
 	Return n
+End Function
+
+;Points of block bx, bz of the terrain that differ from the generated heights; with a stream, also writes each of
+;them (Int index z*points+x, Float height)
+Function MapWorldBlockChanges:Int32(bx:Int32,bz:Int32,stream:Int32)
+	Local points:Int32=currentMap\world\wg\points
+	Local n:Int32=TERRAIN_BLOCK_POINTS
+	If n>points Then n=points
+	Local px0:Int32=bx*TERRAIN_BLOCK_POINTS, pz0:Int32=bz*TERRAIN_BLOCK_POINTS
+	Local x0:Int32=px0, z0:Int32=pz0
+	If x0+n>points Then x0=points-n
+	If z0+n>points Then z0=points-n
+	Local tile.TWorldGen=WorldBuildTileHeights(currentMap\world,x0,z0,n)
+	Local x:Int32,z:Int32,count:Int32
+	Local h#
+	For z=pz0 To WorldTerrainClampI(pz0+TERRAIN_BLOCK_POINTS-1,points-1)
+		For x=px0 To WorldTerrainClampI(px0+TERRAIN_BLOCK_POINTS-1,points-1)
+			h#=TerrainFieldGet(terrain,x,z)
+			If h#<>WorldGenGet(tile\height,n,x-x0,z-z0) Then
+				count=count+1
+				If stream<>0 Then
+					WriteInt(stream,z*points+x)
+					WriteFloat(stream,h#)
+				EndIf
+			EndIf
+		Next
+	Next
+	WorldGenFree(tile)
+	Return count
 End Function
 
 ;1 when a save of the map can keep only the seed and the changes
@@ -71,18 +104,12 @@ End Function
 
 ;Writes the heightmap section of a save that keeps the seed: the changed points only
 Function MapWorldWriteHeights:Void(stream:Int32)
-	Local points:Int32=currentMap\world\wg\points
-	Local x:Int32,z:Int32
-	Local h#
+	Local bx:Int32,bz:Int32
 	WriteInt(stream,currentMap\world\wg\cells)
 	WriteInt(stream,MapWorldChanges())
-	For z=0 To points-1
-		For x=0 To points-1
-			h#=TerrainFieldGet(terrain,x,z)
-			If h#<>WorldGenGet(currentMap\world\wg\height,points,x,z) Then
-				WriteInt(stream,z*points+x)
-				WriteFloat(stream,h#)
-			EndIf
+	For bz=0 To terrain\blocksPerSide-1
+		For bx=0 To terrain\blocksPerSide-1
+			If TerrainFieldBlockEdited(terrain,bx,bz) Then MapWorldBlockChanges(bx,bz,stream)
 		Next
 	Next
 End Function
@@ -170,6 +197,7 @@ End Function
 ;Colour ($RRGGBB) of texel px, py of a colour map of size texels: the mean of the biome colours of the points it
 ;covers, with a little hashed noise. Texel x, y lies over cell x, z (see EditorGencolormap).
 Function MapWorldColormapRGB:Int32(px:Int32,py:Int32,size:Int32)
+	WorldBuildWhole(currentMap\world)
 	Local wg.TWorldGen=currentMap\world\wg
 	Local points:Int32=wg\points
 	Local stp:Int32=wg\cells/size
@@ -196,6 +224,7 @@ End Function
 
 ;1 when grass grows on texel px, py: the biome at its first point has grass
 Function MapWorldGrassFlag:Int32(px:Int32,py:Int32,size:Int32)
+	WorldBuildWhole(currentMap\world)
 	Local wg.TWorldGen=currentMap\world\wg
 	Local x:Int32=px*wg\cells/size
 	Local z:Int32=py*wg\cells/size
