@@ -70,7 +70,8 @@ End Type
 
 ;############################################ Setup
 
-Function WorldBiomesBuild.TWorldBiomes(wg.TWorldGen,g.TWorldGraph,sh.TWorldShape,vo.TWorldVolcanoes,cl.TWorldClimate)
+;Fills the biome layer of wg (whole), or only gets ready to fill windows of it (WorldBiomesFill)
+Function WorldBiomesBuild.TWorldBiomes(wg.TWorldGen,g.TWorldGraph,sh.TWorldShape,vo.TWorldVolcanoes,cl.TWorldClimate,whole:Int32=True)
 	Local start:ULong=Microseconds()
 	Local bi.TWorldBiomes=New TWorldBiomes
 	bi\seed=WorldGenStageSeed(wg\seed,WORLDGEN_STAGE_BIOMES)
@@ -80,7 +81,7 @@ Function WorldBiomesBuild.TWorldBiomes(wg.TWorldGen,g.TWorldGraph,sh.TWorldShape
 	FreeRandom(rng)
 	bi\counts=CreateBank(WORLDGEN_BIOME_COUNT*4)
 	bi\g=g:bi\sh=sh:bi\vo=vo:bi\cl=cl
-	WorldBiomesFill(bi,wg,True)
+	If whole Then WorldBiomesFill(bi,wg,True)
 	bi\genMicros=Microseconds()-start
 	Return bi
 End Function

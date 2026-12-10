@@ -125,8 +125,9 @@ End Type
 ;############################################ Setup
 
 ;Turns the graph stages into wg's height, water and lava layers: the coarse field and the plans for the whole island,
-;then every point of the map (the same as filling it window by window, see WorldTerrainRun)
-Function WorldTerrainBuild.TWorldTerrain(wg.TWorldGen,g.TWorldGraph,sh.TWorldShape,vo.TWorldVolcanoes,dr.TWorldDrainage,rv.TWorldRivers,cl.TWorldClimate)
+;then (whole) every point of the map (the same as filling it window by window, see WorldTerrainRun). Without whole the
+;layers stay empty and windows are filled as they are asked for.
+Function WorldTerrainBuild.TWorldTerrain(wg.TWorldGen,g.TWorldGraph,sh.TWorldShape,vo.TWorldVolcanoes,dr.TWorldDrainage,rv.TWorldRivers,cl.TWorldClimate,whole:Int32=True)
 	Local start:ULong=Microseconds()
 	Local t.TWorldTerrain=New TWorldTerrain
 	t\wg=wg:t\g=g:t\sh=sh:t\vo=vo:t\dr=dr:t\rv=rv:t\cl=cl
@@ -148,7 +149,7 @@ Function WorldTerrainBuild.TWorldTerrain(wg.TWorldGen,g.TWorldGraph,sh.TWorldSha
 	WorldTerrainPlanFlows(t)
 	WorldTerrainPlanLakes(t)
 	WorldTerrainPlanPools(t)
-	WorldTerrainRun(t,wg,WORLDGEN_TERRAIN_UPTO_ALL,True)
+	If whole Then WorldTerrainRun(t,wg,WORLDGEN_TERRAIN_UPTO_ALL,True)
 
 	t\genMicros=Microseconds()-start
 	Return t
