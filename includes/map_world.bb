@@ -8,8 +8,10 @@
 ;header and only the terrain points the player or the editor changed; loading generates the world again from the
 ;seed and puts the changes back. A whole 1024-cell island would otherwise be 4 MB of heights in every save.
 ;
-;The colour map and the grass of such a map come from its biomes (MapWorldColormap, MapWorldGrass); a save leaves
-;them out (colour map size 0, no grass section) unless they were painted in the editor.
+;Such a map colours its terrain by the biomes, vertex by vertex, as the regions are generated (TerrainMeshVertexColors),
+;instead of a colour map texture; only a save that brought a painted colour map along uses that. The grass comes from
+;the biomes too (MapWorldGrass); a save leaves both out (colour map size 0, no grass section) unless they were painted
+;in the editor.
 ;
 ;Header line (the first of the free lines after the type format line):
 ;  worldgen <version> <seed> <cells> <preset>
@@ -32,9 +34,24 @@ Function MapWorldGenerate:Void(seed:Int32,cells:Int32,preset:Int32)
 	MapWorldFree()
 	currentMap\world=WorldBuildCreate(seed,cells,preset,False)
 	TerrainFieldSource(terrain,currentMap\world)
+	MapWorldLooks(True)
 	TerrainMeshUpdate(terrainMesh)
 	currentMap\seed=currentMap\world\wg\seed
 	ConAdd("World seed "+currentMap\seed+" ("+cells+" cells, preset "+preset+", generator "+WORLDGEN_VERSION+", "+(currentMap\world\genMicros/1000)+" ms)")
+End Function
+
+;Colours the terrain by the biomes (vertices) or by the colour map texture
+Function MapWorldLooks:Void(byBiomes:Int32)
+	If terrainMesh=Null Then Return
+	TerrainMeshVertexColors(terrainMesh,byBiomes)
+	If byBiomes Then
+		TerrainMeshTexture(terrainMesh,0,0)
+		;Without detail textures the colour map was the whole colour (alpha blend): so are the vertices
+		If settings\terrainDetail=0 Then TerrainMeshColor(terrainMesh,255,255,255)
+	Else
+		TerrainMeshTexture(terrainMesh,terrainInfo\colorTexture,0)
+		If settings\terrainDetail=0 Then TerrainMeshColor(terrainMesh,120,120,120)
+	EndIf
 End Function
 
 Function MapWorldFree:Void()
@@ -171,7 +188,8 @@ Function MapWorldReadHeights:Int32(stream:Int32,hd.TMapWorldHeader)
 	If paint Then terrainInfo\colorTexture=CreateTexture(MapWorldColormapSize(cells),MapWorldColormapSize(cells),1+4096)
 	ETerrain(terrainInfo\size,"generated")
 	MapWorldGenerate(hd\seed,hd\cells,hd\preset)
-	If paint Then MapWorldColormap()
+	;A colour map painted in the editor came with the save: show it instead of the biomes
+	If paint=0 Then MapWorldLooks(False)
 	Local points:Int32=cells+1
 	Local count:Int32=ReadInt(stream)
 	Local i:Int32,index:Int32
@@ -238,8 +256,12 @@ Function MapWorldGrassFlag:Int32(px:Int32,py:Int32,size:Int32)
 	Return 0
 End Function
 
-;Draws the colour map of the generated world into terTexColor
+;Draws the colour map of the generated world into terTexColor (not while the terrain shows the biomes itself: then it
+;stays unused)
 Function MapWorldColormap:Void()
+	If terrainMesh<>Null Then
+		If terrainMesh\vertexColors Then Return
+	EndIf
 	Local size:Int32=TextureHeight(terrainInfo\colorTexture)
 	Local x:Int32,y:Int32
 	UISetBuffer TextureBuffer(terrainInfo\colorTexture)
@@ -274,6 +296,8 @@ Function MapWorldPaintChanged:Int32()
 	Local size:Int32=TextureHeight(terrainInfo\colorTexture)
 	If size<>MapWorldColormapSize(currentMap\world\wg\cells) Then Return 1
 	Local x:Int32,y:Int32,changed:Int32
+	;Coloured by the biomes: the colour map is unused, only the grass can have been painted
+	If terrainMesh\vertexColors Then Return MapWorldGrassChanged(size)
 	UISetBuffer TextureBuffer(terrainInfo\colorTexture)
 	LockBuffer TextureBuffer(terrainInfo\colorTexture)
 	For x=0 To size-1
@@ -285,6 +309,12 @@ Function MapWorldPaintChanged:Int32()
 	UnlockBuffer TextureBuffer(terrainInfo\colorTexture)
 	UISetBuffer BackBuffer()
 	If changed Then Return 1
+	Return MapWorldGrassChanged(size)
+End Function
+
+;1 when the grass cells differ from what the biomes give
+Function MapWorldGrassChanged:Int32(size:Int32)
+	Local x:Int32,y:Int32
 	If grassLayer\mapSize<>size Then Return 1
 	For x=0 To size-1
 		For y=0 To size-1
