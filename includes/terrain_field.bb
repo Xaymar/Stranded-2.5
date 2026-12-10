@@ -17,7 +17,8 @@
 ;made when a height in it is first read or set. A field with a source (a TWorldBuild of worldgen_build.bb) generates
 ;the blocks from it, TERRAIN_GEN_BLOCKS x TERRAIN_GEN_BLOCKS of them at a time (WorldBuildTile), so only the ground
 ;that is asked for is ever generated; without a source a new block is flat (fillHeight). TerrainFieldLoaded says
-;whether a point is there yet without making it. Blocks that TerrainFieldSet changed are marked edited, so a save
+;whether a point is there yet without making it. Generated blocks also keep the biome of every point
+;(TerrainFieldBiome), which colours the ground. Blocks that TerrainFieldSet changed are marked edited, so a save
 ;of a generated map only has to look at those.
 ;
 ;Chunks: the field is cut along the region grid (regions.bb, REGION_SIZE units, 16 cells), so a chunk of terrain is the
@@ -38,6 +39,7 @@ Type TTerrainField
 	Field blocksPerSide:Int32						;Blocks per side: points / TERRAIN_BLOCK_POINTS, rounded up
 	Field blocks:Int32							;Bank of one Bank handle per block (index bz*blocksPerSide+bx), 0 = not made yet
 	Field edited:Int32							;Bank of one Byte per block: 1 when TerrainFieldSet changed a height in it
+	Field biomes:Int32							;Bank of one Bank handle per block: a Byte per point, its WORLDGEN_BIOME_* (0 = none)
 	Field fillHeight#							;Height of new blocks without a source
 	Field source.TWorldBuild						;Generator of the heights (Null: flat)
 	Field loadedBlocks:Int32						;Blocks made so far
@@ -63,6 +65,7 @@ Function TerrainFieldCreate.TTerrainField(cells:Int32,h#=0.5)
 	f\blocksPerSide=(f\points+TERRAIN_BLOCK_POINTS-1)/TERRAIN_BLOCK_POINTS
 	f\blocks=CreateBank(f\blocksPerSide*f\blocksPerSide*4)
 	f\edited=CreateBank(f\blocksPerSide*f\blocksPerSide)
+	f\biomes=CreateBank(f\blocksPerSide*f\blocksPerSide*4)
 	f\originCell=-cells/2
 	f\firstChunkCell=TerrainFieldFloorDiv(f\originCell,TERRAIN_CHUNK_CELLS)*TERRAIN_CHUNK_CELLS
 	f\chunksPerSide=TerrainFieldFloorDiv(f\originCell+cells-1,TERRAIN_CHUNK_CELLS)-TerrainFieldFloorDiv(f\originCell,TERRAIN_CHUNK_CELLS)+1
@@ -77,6 +80,7 @@ Function TerrainFieldFree:Void(f.TTerrainField)
 	TerrainFieldDrop(f)
 	If f\blocks<>0 Then FreeBank(f\blocks)
 	If f\edited<>0 Then FreeBank(f\edited)
+	If f\biomes<>0 Then FreeBank(f\biomes)
 	If f\dirty<>0 Then FreeBank(f\dirty)
 	Delete f
 End Function
@@ -107,6 +111,9 @@ Function TerrainFieldDrop:Void(f.TTerrainField)
 		h=PeekInt(f\blocks,i*4)
 		If h<>0 Then FreeBank(h)
 		PokeInt(f\blocks,i*4,0)
+		h=PeekInt(f\biomes,i*4)
+		If h<>0 Then FreeBank(h)
+		PokeInt(f\biomes,i*4,0)
 		PokeByte(f\edited,i,0)
 	Next
 	f\loadedBlocks=0
@@ -153,6 +160,31 @@ Function TerrainFieldGetFar#(f.TTerrainField,x:Int32,z:Int32)
 	If z<0 Then z=0
 	If z>f\cells Then z=f\cells
 	Return WorldBuildFarHeight(f\source,x,z)
+End Function
+
+;Biome (WORLDGEN_BIOME_*) of a grid point of generated ground, 0 without a source. Generates its block like
+;TerrainFieldGet.
+Function TerrainFieldBiome:Int32(f.TTerrainField,x:Int32,z:Int32)
+	If f\source=Null Then Return 0
+	If x<0 Then x=0
+	If x>f\cells Then x=f\cells
+	If z<0 Then z=0
+	If z>f\cells Then z=f\cells
+	Local bx:Int32=x Shr TERRAIN_BLOCK_SHIFT, bz:Int32=z Shr TERRAIN_BLOCK_SHIFT
+	TerrainFieldBlock(f,bx,bz)
+	Local bank:Int32=PeekInt(f\biomes,(bz*f\blocksPerSide+bx)*4)
+	If bank=0 Then Return 0
+	Return PeekByte(bank,((z And (TERRAIN_BLOCK_POINTS-1)) Shl TERRAIN_BLOCK_SHIFT)+(x And (TERRAIN_BLOCK_POINTS-1)))
+End Function
+
+;Biome of a grid point for the far view, like TerrainFieldGetFar: a preview where the block isn't there
+Function TerrainFieldBiomeFar:Int32(f.TTerrainField,x:Int32,z:Int32)
+	If f\source=Null Or TerrainFieldLoaded(f,x,z) Then Return TerrainFieldBiome(f,x,z)
+	If x<0 Then x=0
+	If x>f\cells Then x=f\cells
+	If z<0 Then z=0
+	If z>f\cells Then z=f\cells
+	Return WorldBuildFarBiome(f\source,x,z)
 End Function
 
 ;Is the height of grid point x, z there already (no block has to be made or generated to read it)?
@@ -207,12 +239,14 @@ Function TerrainFieldGenerate:Void(f.TTerrainField,bx:Int32,bz:Int32)
 	Local x0:Int32=gx0*TERRAIN_BLOCK_POINTS, z0:Int32=gz0*TERRAIN_BLOCK_POINTS
 	If x0+n>f\points Then x0=f\points-n
 	If z0+n>f\points Then z0=f\points-n
-	Local tile.TWorldGen=WorldBuildTileHeights(f\source,x0,z0,n)
-	Local cx:Int32,cz:Int32,bank:Int32,row:Int32,px:Int32,pz:Int32,count:Int32
+	Local tile.TWorldGen=WorldBuildTile(f\source,x0,z0,n)
+	Local cx:Int32,cz:Int32,bank:Int32,biomes:Int32,row:Int32,px:Int32,pz:Int32,count:Int32
 	For cz=gz0 To gz1
 		For cx=gx0 To gx1
 			If PeekInt(f\blocks,(cz*f\blocksPerSide+cx)*4)=0 Then
 				bank=TerrainFieldNewBlock(f,cx,cz)
+				biomes=CreateBank(TERRAIN_BLOCK_POINTS*TERRAIN_BLOCK_POINTS)
+				PokeInt(f\biomes,(cz*f\blocksPerSide+cx)*4,biomes)
 				px=cx*TERRAIN_BLOCK_POINTS
 				count=TERRAIN_BLOCK_POINTS
 				If px+count>f\points Then count=f\points-px
@@ -220,6 +254,7 @@ Function TerrainFieldGenerate:Void(f.TTerrainField,bx:Int32,bz:Int32)
 					pz=cz*TERRAIN_BLOCK_POINTS+row
 					If pz>=f\points Then Exit
 					CopyBank(tile\height,((pz-z0)*n+(px-x0))*4,bank,row*TERRAIN_BLOCK_POINTS*4,count*4)
+					CopyBank(tile\biome,(pz-z0)*n+(px-x0),biomes,row*TERRAIN_BLOCK_POINTS,count)
 				Next
 			EndIf
 		Next
