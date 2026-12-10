@@ -20,7 +20,7 @@
 ;No Globals and no Dim arrays inside these functions (BlitzLLVM #909): all state is in a TWorldGen that is passed in,
 ;and the layers are Banks.
 
-Const WORLDGEN_VERSION:Int32=6					;Bump when the same seed would give a different world
+Const WORLDGEN_VERSION:Int32=7					;Bump when the same seed would give a different world
 
 ;Stages, each with its own random generator
 Const WORLDGEN_STAGE_HEIGHT:Int32=1				;The island mask (named for the noise height it made up to version 1)
@@ -43,7 +43,8 @@ Type TWorldGen
 	;Parameters
 	Field seed:Int32								;World seed, never 0
 	Field cells:Int32								;Terrain cells per side (a power of 2, 16 to 1024)
-	Field points:Int32							;Grid points per side (cells+1)
+	Field points:Int32							;Grid points per side (cells+1); of a window, its own size
+	Field ox:Int32,oz:Int32						;A window (WorldGenWindow): the map point its point 0,0 is (0,0 for the whole map)
 	Field preset:Int32							;WORLDGEN_PRESET_*
 	Field seaRatio#							;Island radius as a share of half the map
 
@@ -82,6 +83,28 @@ Function WorldGenCreate.TWorldGen(seed:Int32,cells:Int32,preset:Int32=WORLDGEN_P
 	wg\island=CreateBank(bytes)
 	wg\biome=CreateBank(wg\points*wg\points)
 	Return wg
+End Function
+
+;A square window of n*n points of the map, from map point ox,oz on, with layers of its own (no island layer). The
+;terrain and biome stages can fill a window instead of the whole map (worldgen_terrain.bb, regions).
+Function WorldGenWindow.TWorldGen(wg.TWorldGen,ox:Int32,oz:Int32,n:Int32)
+	Local w.TWorldGen=New TWorldGen
+	w\seed=wg\seed
+	w\cells=wg\cells
+	w\points=n
+	w\ox=ox
+	w\oz=oz
+	w\preset=wg\preset
+	w\seaRatio#=wg\seaRatio#
+	w\seedWarpX=wg\seedWarpX
+	w\seedWarpZ=wg\seedWarpZ
+	w\centerX#=wg\centerX#
+	w\centerZ#=wg\centerZ#
+	w\height=CreateBank(n*n*4)
+	w\water=CreateBank(n*n*4)
+	w\lava=CreateBank(n*n*4)
+	w\biome=CreateBank(n*n)
+	Return w
 End Function
 
 ;Frees a generator and its layers
