@@ -64,7 +64,7 @@ Function PAdd:Void(x#,y#,z#,typ:Int32,size#=1.,a#=1.,h:Int32=0)
 			RotateSprite tp\h,Rand(360)
 			tp\fy#=Rnd(0.05,0.1)
 			tp\a#=a#
-			If EntityY(cam)<=0 Then
+			If Not CameraOverWater() Then
 				PositionEntity tp\h,x#,-1,z#
 				RotateEntity tp\h,-90,0,-90
 			Else
@@ -452,6 +452,9 @@ Function PUpdate:Void()
 	Local c:Int32, ct:Int32, tp.TP, time:Int32, t1:Int32, t2:Int32, t3:Int32, p:Float32, angle:Int32
 	;Damping of 0.96 per 20 ms, for a frame of any length
 	Local damping#=0.96^f#
+	;Rings and waves on the water ride on the waves: over the surface, or under it when the camera is under water
+	Local rwaveLift#=2.
+	If Not CameraOverWater() Then rwaveLift#=-1.
 	c=0
 	ct=MilliSecs()
 	For tp.TP=Each TP
@@ -501,6 +504,7 @@ Function PUpdate:Void()
 			Case P_RWAVE
 				tp\size#=tp\size#+(tp\fy#*f#)
 				ScaleSprite tp\h,tp\size#,tp\size#
+				PositionEntity tp\h,EntityX(tp\h),SeaHeightDrawn(EntityX(tp\h),EntityZ(tp\h))+rwaveLift#,EntityZ(tp\h)
 				tp\a#=tp\a#-(0.02*f#) 
 				EntityAlpha tp\h,tp\a#
 				If tp\a#<0.0 Then
@@ -540,6 +544,7 @@ Function PUpdate:Void()
 				EndIf
 				EntityAlpha tp\h,tp\a#
 				TranslateEntity tp\h,-Sin(tp\fy#)*f#*0.4,0,Cos(tp\fy#)*f#*0.4
+				PositionEntity tp\h,EntityX(tp\h),SeaHeightDrawn(EntityX(tp\h),EntityZ(tp\h))+1.,EntityZ(tp\h)
 				If tp\fx#=1 Then
 					If tp\a#<0.0 Then
 						FreeEntity tp\h

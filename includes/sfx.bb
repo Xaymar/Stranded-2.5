@@ -140,7 +140,7 @@ Function SFXUpdate:Void()
 	Next
 	
 	;Ambient
-	If EntityY(cam)>0 Then
+	If CameraOverWater() Then
 		;Over Water
 		If ambience\mode<>1 Then
 			SFXUnderwater(0)

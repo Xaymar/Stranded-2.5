@@ -254,7 +254,7 @@ Global inEditorSidebar:Int32					;Editor Sidebar?
 
 Global inBuildsetupDummy:Int32					;Dummy Model for Buildsetup
 Global inBuildsetupTyp:Int32					;Buildsetup Typ (positive=object,negative=unit)
-Global inBuildsetupWatersurface:Int32			;Build at Watersurface?
+Global inBuildsetupWaterSurface:Int32			;Build at Watersurface?
 Global inBuildsetupSpace:Int32					;Spacemode for Building
 Global inBuildsetupID:Int32						;Buildsetup ID
 

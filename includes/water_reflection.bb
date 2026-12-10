@@ -13,20 +13,20 @@
 ;Each face is drawn twice: first the sky (with its clouds) alone without the clip plane, then the world with it. The mirrored
 ;camera is below the water, so the clip plane would also cut away the sky close to the horizon (everything the camera sees
 ;at less than atan(2 * height / sky size) above it), and the far sea would reflect the clear color instead of the sky.
-;The sea itself is a disc around the camera (CreateSeaSurface) that is not fogged: the reflection camera already fogs what it
-;reflects by the length of the reflected ray, and the sky is never fogged, so the sea reflects it up to the horizon. How much
-;of the reflection shows grows toward the horizon like real water does (Fresnel, Schlick's approximation), per ring of vertices.
+;The sea itself is one round mesh around the camera (sea_surface.bb), moved by the waves. The reflection camera fogs what
+;it reflects by the length of the reflected ray (the sky is never fogged there), and the main camera fogs the sea itself
+;like everything else, so in thick fog the sea fades away with the water below it. How much
+;of the reflection shows grows toward the horizon like real water does (Fresnel, Schlick's approximation), per pixel in the sea shader.
+;The waves tilt the normals of its vertices, so the reflection moves with them. It is still made for a flat sea at the
+;sea level: the waves are low against what is reflected, so the mirrored camera doesn't follow them.
 
-Const WATER_REFLECTION_FACES:Int32 = 5			;-X, +Z, +X, -Z, +Y. -Y is never read while the camera is above the water.
+Const WATER_REFLECTION_FACES:Int32 = 6			;-X, +Z, +X, -Z, +Y, and -Y with only the fog color: steep wave normals
+										;reflect the view ray down, which showed a black face.
 Const WATER_REFLECTION_RANGE# = 3000.		;Far plane of the reflection without fog, as the main camera
 Const WATER_REFLECTION_SKY# = 0.5			;Sky size in parts of the far plane (corners stay inside it)
 
-Const SEA_SURFACE_RINGS:Int32 = 48				;Rings of vertices around the camera, each SEA_SURFACE_GROWTH times as far as the one before
-Const SEA_SURFACE_SEGMENTS:Int32 = 64				;Vertices per ring
-Const SEA_SURFACE_FIRST# = 1.0				;Radius of the first ring
-Const SEA_SURFACE_RADIUS# = 3000.			;Radius of the last ring: the far plane of the main camera
-Const SEA_SURFACE_NEAR_ALPHA# = 0.4			;Reflection looking straight down
-Const SEA_SURFACE_FAR_ALPHA# = 0.95			;Reflection at the horizon (the water below never quite disappears)
+Const SEA_SURFACE_NEAR_ALPHA# = 0.02			;Reflection looking straight down (Fresnel of water, n = 1.33)...
+Const SEA_SURFACE_FAR_ALPHA# = 1.			;...and at a grazing angle; the water's own color gets what is not reflected
 
 Type WaterReflection
 	Field camera:Int32							;Hidden camera that renders the cube map
@@ -34,7 +34,6 @@ Type WaterReflection
 	Field size:Int32								;Width and height of a cube face in pixels
 	Field interval:Int32							;Milliseconds between two updates (0 = every frame)
 	Field lastUpdate:Int32						;MilliSecs() of the last update
-	Field seaHeight#						;Camera height above the sea that the alpha of the sea surface was made for (-1 = none)
 End Type
 Global waterReflection.WaterReflection
 
@@ -51,7 +50,7 @@ Function SetupWaterReflection:Void()
 	;No reflection
 	If size=0 Then
 		FreeWaterReflection()
-		If env\sea<>0 Then HideEntity env\sea
+		If seaSurface<>Null Then SeaSurfaceReflectionTexture(seaSurface,0)
 		Return
 	EndIf
 
@@ -85,91 +84,26 @@ Function SetupWaterReflection:Void()
 End Function
 
 
-;### Give env\sea the cube map, or hide it without a reflection. e_environment makes env\sea again with every map, and
-;the new entity can get the handle of the old one, so this is called there and not decided by comparing handles.
+;### Give the sea the cube map, or none without a reflection. e_environment makes the sea again with every map, so
+;this is called there.
 Function AttachWaterReflection:Void()
-	If env\sea=0 Then Return
+	If seaSurface=Null Then Return
 	If waterReflection=Null Then
-		HideEntity env\sea
-		Return
+		SeaSurfaceReflectionTexture(seaSurface,0)
+	Else
+		SeaSurfaceReflectionTexture(seaSurface,waterReflection\texture)
 	EndIf
-	EntityTexture env\sea,waterReflection\texture
-	ShowEntity env\sea
-	waterReflection\seaHeight#=-1
 End Function
 
 
-;### The sea surface that shows the reflection: a disc of rings around its center, which follows the camera. The rings get
-;wider with the distance, so close to the camera there are enough vertices for the reflection, which is worked out per
-;vertex, and far away the triangles stay few. The center vertex is first, then ring after ring, starting at the angle 0.
-Function CreateSeaSurface:Int32(parent:Int32)
-	Local mesh:Int32=CreateMesh(parent)
-	Local surface:Int32=CreateSurface(mesh)
-	Local growth#=(SEA_SURFACE_RADIUS#/SEA_SURFACE_FIRST#)^(1.0/Float(SEA_SURFACE_RINGS-1))
-	Local radius#=SEA_SURFACE_FIRST#
-	Local ring:Int32, segment:Int32, angle#
-
-	AddVertex surface,0,0,0
-	For ring=0 To SEA_SURFACE_RINGS-1
-		For segment=0 To SEA_SURFACE_SEGMENTS-1
-			angle#=360.0*Float(segment)/Float(SEA_SURFACE_SEGMENTS)
-			AddVertex surface,Cos(angle#)*radius#,0,Sin(angle#)*radius#
-		Next
-		radius#=radius#*growth#
-	Next
-
-	;Triangles face up (clockwise seen from above)
-	Local inner:Int32, outer:Int32, nextSegment:Int32
-	For segment=0 To SEA_SURFACE_SEGMENTS-1
-		nextSegment=(segment+1) Mod SEA_SURFACE_SEGMENTS
-		AddTriangle surface,0,1+nextSegment,1+segment
-	Next
-	For ring=0 To SEA_SURFACE_RINGS-2
-		inner=1+(ring*SEA_SURFACE_SEGMENTS)
-		outer=inner+SEA_SURFACE_SEGMENTS
-		For segment=0 To SEA_SURFACE_SEGMENTS-1
-			nextSegment=(segment+1) Mod SEA_SURFACE_SEGMENTS
-			AddTriangle surface,inner+segment,inner+nextSegment,outer+nextSegment
-			AddTriangle surface,inner+segment,outer+nextSegment,outer+segment
-		Next
-	Next
-	UpdateNormals mesh
-
-	;Vertex colors and alpha (2), no fog (8), always blended (32)
-	EntityFX mesh,2+8+32
-	Return mesh
-End Function
-
-
-;### Keep the sea surface under the camera, and make the alpha of its rings for the height of the camera: the flatter the
-;view ray meets the water, the more of the reflection shows (Schlick: F = F0 + (1 - F0) * (1 - cos)^5).
-Function UpdateSeaSurface:Void()
-	Local level#=EntityY(env\sea,True)
-	PositionEntity env\sea,EntityX(cam,True),level#,EntityZ(cam,True),True
-
-	Local height#=EntityY(cam,True)-level#
-	If height#<0.1 Then height#=0.1
-	If Abs(height#-waterReflection\seaHeight#)<0.05*height# Then Return
-	waterReflection\seaHeight#=height#
-
-	Local surface:Int32=GetSurface(env\sea,1)
-	Local growth#=(SEA_SURFACE_RADIUS#/SEA_SURFACE_FIRST#)^(1.0/Float(SEA_SURFACE_RINGS-1))
-	Local radius#=0
-	Local ring:Int32, segment:Int32, vertex:Int32, grazing#, alpha#
-	For ring=-1 To SEA_SURFACE_RINGS-1
-		grazing#=1.0-(height#/Sqr((height#*height#)+(radius#*radius#)))
-		alpha#=SEA_SURFACE_NEAR_ALPHA#+((SEA_SURFACE_FAR_ALPHA#-SEA_SURFACE_NEAR_ALPHA#)*(grazing#^5))
-		If ring<0 Then
-			VertexColor surface,0,255,255,255,alpha#
-			radius#=SEA_SURFACE_FIRST#
-		Else
-			vertex=1+(ring*SEA_SURFACE_SEGMENTS)
-			For segment=0 To SEA_SURFACE_SEGMENTS-1
-				VertexColor surface,vertex+segment,255,255,255,alpha#
-			Next
-			radius#=radius#*growth#
-		EndIf
-	Next
+;### RenderWorld with the sea: the sea shader mixes the reflection (cube map) into the water itself, in the same pass
+Function RenderWorldWithSea:Void()
+	If seaSurface<>Null And env\sea<>0 Then
+		SeaSurfaceLook(seaSurface,1)
+		;Under water the reflection (it faces up) is not seen
+		SeaSurfaceReflectionShow(seaSurface,CameraOverWater())
+	EndIf
+	RenderWorld()
 End Function
 
 
@@ -186,7 +120,6 @@ End Function
 ;### Update: render the cube map (only while the camera is above the water)
 Function UpdateWaterReflection:Void(forced:Int32=0)
 	If waterReflection=Null Or env\sea=0 Then Return
-	UpdateSeaSurface()
 	Local now:Int32=MilliSecs()
 	If forced=0 And (now-waterReflection\lastUpdate)<waterReflection\interval Then Return
 	waterReflection\lastUpdate=now
@@ -222,8 +155,18 @@ Function UpdateWaterReflection:Void(forced:Int32=0)
 			Case 2 RotateEntity camera,0,-90,0		;+X
 			Case 3 RotateEntity camera,0,180,0		;-Z
 			Case 4 RotateEntity camera,-90,0,0		;+Y
+			Case 5 RotateEntity camera,90,0,0		;-Y
 		End Select
-		RenderWaterReflectionFace(camera)
+		If face<5 Then
+			RenderWaterReflectionFace(camera)
+		Else
+			;Down the ray would meet other water far away: the color of the fog at the horizon, cleared without drawing
+			HideEntity sceneRoot
+			SetCameraClipPlaneEnabled camera,0,0
+			CameraClsMode camera,1,1
+			RenderCamera camera
+			ShowEntity sceneRoot
+		EndIf
 	Next
 
 	ShowEntity cam
@@ -279,4 +222,21 @@ Function UpdateWaterReflectionFog:Void()
 	CameraRange camera,1,WaterReflectionFar()
 	;What the sky does not cover (close to the horizon) gets the color of the fog or the sky
 	CameraClsColor camera,r,g,b
+End Function
+
+
+;### Move all lights of the scene under another parent (0 or sceneRoot): the sun and its bounce (sky_light.bb), the light
+;of a held torch, and the lights of fires, electro shocks and light states (handle_states.bb). Their places in the world
+;stay as they are.
+Function SceneLightsParent:Void(parent:Int32)
+	If skyLight<>Null Then
+		EntityParent skyLight\light,parent
+		EntityParent skyLight\bounce,parent
+	EndIf
+	If env\itemLight<>0 Then EntityParent env\itemLight,parent
+	Local state.TState
+	For state=Each TState
+		If state\light<>0 Then EntityParent state\light,parent
+		If state\typ=STATE_LIGHT And state\h<>0 Then EntityParent state\h,parent
+	Next
 End Function

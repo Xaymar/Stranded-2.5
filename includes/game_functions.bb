@@ -120,7 +120,7 @@ Function GameSetcam:Int32()
 		Case MENU_IF_BUILDSETUP
 			If ConUnit(localPlayer\unitID) Then
 				If EntityY(tcUnit\h)<0 Then
-					If inBuildsetupWatersurface=0 Then
+					If inBuildsetupWaterSurface=0 Then
 						If EntityDistance(tcUnit\h,cam)<inBuildcamh Then
 							TranslateEntity cam,0,(5.*f#),0
 							If (EntityPitch(cam)+1.*f)<85 Then RotateEntity cam,EntityPitch(cam)+(1.*f),EntityYaw(cam),EntityRoll(cam)

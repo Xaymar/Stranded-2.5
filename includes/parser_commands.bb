@@ -1337,7 +1337,7 @@ Function ParseCommands:Void(jumptosemi:Int32=1,internal:Int32=0)
 			
 		;wateralpha
 		Case "wateralpha"
-			EntityAlpha env\seaPlane,Float(Param())		;Alpha
+			If seaSurface<>Null Then SeaSurfaceWaterAlpha(seaSurface,Float(Param()))	;Alpha
 			
 		;watertexture
 		Case "watertexture"

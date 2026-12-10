@@ -67,6 +67,7 @@ Include "includes\sky_eye.bb"				;Eye Adaptation to the Sun
 Include "includes\sky_dome.bb"				;Generated Sky
 Include "includes\sky_clouds.bb"				;Generated Clouds under the Sky
 Include "includes\weather.bb"				;Weather: kinds, climates, wind
+Include "includes\sea_waves.bb"				;Sea Waves: Gerstner waves by the wind, height of the sea anywhere
 Include "includes\weather_fall.bb"			;Rain, hail and snow around the camera, one sprite per drop
 Include "includes\weather_marks.bb"			;Rings, splashes and puddles where the rain lands
 Include "includes\weather_cover.bb"			;Where rain, hail and snow land: a grid of picked heights around the camera
@@ -116,6 +117,8 @@ Include "includes\terrain_mesh.bb"			;Terrain drawn as one Mesh per Chunk
 Include "includes\e_clear.bb"				;Engine Clear
 Include "includes\e_environment.bb"			;Engine Environment
 Include "includes\water_reflection.bb"		;Water Reflection
+Include "includes\sea_detail.bb"			;Sea Detail: FFT tile of small waves on top of the Gerstner waves (looks only)
+Include "includes\sea_surface.bb"			;Sea Surface: discs around the Camera moved by the Waves
 Include "includes\e_save_map.bb"			;Map Save
 Include "includes\e_load_map.bb"			;Map Load
 Include "includes\map_world.bb"			;Map World (a generated map saved as its seed and changes)

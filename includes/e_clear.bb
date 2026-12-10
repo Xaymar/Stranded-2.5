@@ -58,6 +58,7 @@ Function EClear:Void()
 		FreeEntity env\seaPlane
 		env\seaPlane=0
 	EndIf
+	If seaSurface<>Null Then SeaSurfaceForget(seaSurface)
 	If gfxWaterimgCustom<>0 Then
 		UIFreeImage gfxWaterimgCustom
 		UISetBuffer TextureBuffer(gfxWater)

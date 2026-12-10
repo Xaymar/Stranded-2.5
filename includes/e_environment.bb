@@ -16,19 +16,17 @@ Const FOG_MODE_RAY:Int32=2
 Function EEnvironment:Void(update:Int32=1)
 	Local tLensf.TLensf
 
-	;Sea 1
+	;Waves (sea_waves.bb) and the round sea mesh they move (sea_surface.bb)
+	If seaWaves=Null Then seaWaves=SeaWavesCreate()
+	If seaSurface=Null Then seaSurface=SeaSurfaceCreate()
+	;Sea 1: the water and its reflection
 	If env\sea<>0 Then FreeEntity env\sea
-	env\sea=CreateSeaSurface(sceneRoot)	;Disc around the camera, alpha and no fog (water_reflection.bb)
-	EntityColor env\sea,255,255,255	;The reflection is not tinted: the water color comes from env\seaPlane
-	EntityDepthFade env\sea,DEPTH_FADE_SEA	;Soft shore line (transparency.bb)
-	PositionEntity env\sea,0,1,0
+	env\sea=CreateSeaSurface(seaSurface,sceneRoot)	;Round mesh around the camera, moved by the waves (pivot)
 	AttachWaterReflection()				;Cube map reflection (water_reflection.bb)
-	;Sea 2
+	;Sea 2: the flat plane at the sea level, which picks hit; not drawn
 	If env\seaPlane<>0 Then FreeEntity env\seaPlane
 	env\seaPlane=CreatePlane(1,sceneRoot)
-	EntityTexture env\seaPlane,gfxWater
-	;ScaleTexture gfx_water,0.001,0.001
-	ScaleTexture gfxWater,200,200
+	EntityAlpha env\seaPlane,0
 	RotateEntity env\seaPlane,0,0,0
 	
 	;Sky
@@ -196,7 +194,7 @@ Function EEnvironmentUpdate:Void()
 	;Weather (weather.bb): rain, hail and snow around the camera, the sound of the rain and thunder
 	;Over Water (the camera)
 	lensaf#=1.0-0.7*EWeatherCloudBlock()
-	If EntityY(cam)>0 Then
+	If CameraOverWater() Then
 		EWeatherFall()
 	;Under Water	
 	Else
@@ -363,9 +361,16 @@ End Function
 ;### Update Water
 Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 	Local size:Int32, isin:Int32, x:Int32, y:Int32, tWave.TWave, dist:Int32, wr:Int32, wg:Int32, wb:Int32
+	;Waves: by the wind of the weather, at the time between the ticks that this frame shows (sea_waves.bb), moving the
+	;the round sea mesh around the camera (sea_surface.bb)
+	SeaWavesSync()
+	SeaWavesRenderTime(seaWaves,gt,SimClockAlpha())
+	SeaSurfaceUpdate(seaSurface,seaWaves,terrain,EntityX(cam,True),EntityY(cam,True),EntityZ(cam,True),cam)
+	If skyLight<>Null Then SeaSurfaceSun(seaSurface,skyLight\fromX#,skyLight\fromY#,skyLight\fromZ#,skyLight\daylight#*(1.-skyLight\overcast#))
+	Local camSea#=SeaHeightAtCamera()
+
 	;Scroll Water Textures
-	env\seaScroll=(env\seaScroll+0.0003*f#) Mod 128
-	PositionTexture gfxWater,env\seaScroll,env\seaScroll
+	env\seaScroll#=(env\seaScroll#+0.0003*f#) Mod 128
 	
 	;Water Sinus
 	env\seaSine=(env\seaSine+2.*f#) Mod 360
@@ -405,10 +410,11 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 	UISetBuffer BackBuffer()
 	
 	;Over Water
-	If EntityY(cam)>0 Then
+	If EntityY(cam)>camSea# Then
 		
 		;Surface + Sky
 		RotateEntity env\seaPlane,0,0,0
+		SeaSurfaceWaterFX(seaSurface,2)
 		EntityFX env\sky,SKY_DOME_FX
 		SkyCloudsFog(skyClouds,0)
 		
@@ -475,8 +481,9 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 	;Under Water
 	Else
 		
-		;Surface + Sky
+		;Surface + Sky: the water is seen from below
 		RotateEntity env\seaPlane,0,0,-180
+		SeaSurfaceWaterFX(seaSurface,2+16)
 		EntityFX env\sky,SKY_DOME_FX-8	;Fogged under water
 		SkyCloudsFog(skyClouds,1)
 		
@@ -512,12 +519,12 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 	
 	EndIf
 	
-	;Cam Pos
-	If Abs(EntityY(cam))<1.3 Then
-		If EntityY(cam)>0. Then
-			PositionEntity cam,EntityX(cam),1.3,EntityZ(cam)
+	;Cam Pos: not right in the water surface
+	If Abs(EntityY(cam)-camSea#)<1.3 Then
+		If EntityY(cam)>camSea# Then
+			PositionEntity cam,EntityX(cam),camSea#+1.3,EntityZ(cam)
 		Else
-			PositionEntity cam,EntityX(cam),-1.3,EntityZ(cam)
+			PositionEntity cam,EntityX(cam),camSea#-1.3,EntityZ(cam)
 		EndIf
 	EndIf
 End Function
@@ -1330,6 +1337,61 @@ Function ETery#(x#,z#)
 	If y#<terrainInfo\groundY Then Return terrainInfo\groundY
 	Return y#
 End Function
+
+;### Waves by the wind of the weather now (sea_waves.bb). Cheap when the wind didn't change.
+Function SeaWavesSync:Void()
+	If seaWaves=Null Then seaWaves=SeaWavesCreate()
+	If weather=Null Then Return
+	SeaWavesSetWind(seaWaves,weather\wind,weather\windX,weather\windZ,gt)
+	SeaWavesShelterSync(seaWaves,terrain)
+End Function
+
+;### Height of the sea surface at x, z in the game time of this tick: for the simulation (swimming, floating, boats).
+;The same on the server and every player.
+Function SeaHeight#(x#,z#)
+	SeaWavesSync()
+	Return SeaWaveHeight(seaWaves,terrain,x#,z#,gt)
+End Function
+
+;### Is y over the waves at x, z in this tick? Quick for anything higher than any wave can reach.
+Function SeaAbove:Int32(x#,z#,y#)
+	SeaWavesSync()
+	If y#>SEA_LEVEL#+seaWaves\top# Then Return True
+	Return y#>SeaWaveHeight(seaWaves,terrain,x#,z#,gt)
+End Function
+
+;### An entity that floats (at the waves less below) or swims close below them goes up and down with the water in this
+;tick: by how much the waves rose or fell where it is since the last tick, but never out of the water. Deeper down
+;(SEA_WAVE_RIDE) or out of the water it stays where it is.
+Function SeaUnitRide:Void(h:Int32,below#)
+	SeaWavesSync()
+	Local x#=EntityX(h), y#=EntityY(h), z#=EntityZ(h)
+	If y#+below#>SEA_LEVEL#+seaWaves\top#+0.01 Then Return
+	Local lastY#=SeaWaveHeight(seaWaves,terrain,x#,z#,gt-SEA_WAVE_LAST_TICK_MS)-below#
+	If y#>lastY#+0.01 Or y#<lastY#-SEA_WAVE_RIDE# Then Return
+	Local nowY#=SeaWaveHeight(seaWaves,terrain,x#,z#,gt)-below#
+	y#=y#+(nowY#-lastY#)
+	If y#>nowY# Then y#=nowY#
+	PositionEntity h,x#,y#,z#
+End Function
+
+;### Height of the sea surface at x, z as it is drawn in this frame (things that only show, such as ripples)
+Function SeaHeightDrawn#(x#,z#)
+	SeaWavesSync()
+	Return SeaWaveHeight(seaWaves,terrain,x#,z#,seaWaves\renderGt,seaWaves\renderFracMs#)
+End Function
+
+;### Is the camera over the water surface as it is drawn in this frame?
+Function CameraOverWater:Int32()
+	Return EntityY(cam,True)>SeaHeightAtCamera()
+End Function
+
+;### Height of the sea surface at the camera as it is drawn in this frame (under or over the water)
+Function SeaHeightAtCamera#()
+	SeaWavesSync()
+	Return SeaWaveHeight(seaWaves,terrain,EntityX(cam,True),EntityZ(cam,True),seaWaves\renderGt,seaWaves\renderFracMs#)
+End Function
+
 
 ;### Ground Collision
 Function EGc:Void(h:Int32,add#)

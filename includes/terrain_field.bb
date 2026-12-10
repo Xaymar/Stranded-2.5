@@ -33,6 +33,7 @@ Type TTerrainField
 	Field chunksPerSide:Int32
 	Field dirty:Int32								;Bank of one Byte per chunk (index z*chunksPerSide+x): 1 when it changed
 	Field dirtyCount:Int32						;Chunks marked in dirty
+	Field changes:Int32							;Counts every change of the heights, so users of them know to look again
 End Type
 
 ;############################################ Setup
@@ -69,6 +70,7 @@ Function TerrainFieldFill:Void(f.TTerrainField,h#)
 	For i=0 To count-1
 		PokeFloat(f\heights,i*4,h#)
 	Next
+	f\changes=f\changes+1
 	TerrainFieldMarkAll(f)
 End Function
 
@@ -95,6 +97,7 @@ Function TerrainFieldSet:Void(f.TTerrainField,x:Int32,z:Int32,h#)
 	If h#<0. Then h#=0.
 	If h#>1. Then h#=1.
 	PokeFloat(f\heights,(z*f\points+x)*4,h#)
+	f\changes=f\changes+1
 	;The point is a corner of the cells x-1..x; the normals of the points x-1 and x+1 lean on it too, and they are
 	;corners of the cells x-2..x+1
 	TerrainFieldMarkCells(f,x-2,z-2,x+1,z+1)
