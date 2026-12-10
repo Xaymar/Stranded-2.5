@@ -34,10 +34,10 @@ python3 tools/stylefix/stylefix.py --check  # only list the files that would cha
 
 Stranded builds in the modern mode of BlitzLLVM, which wants a type on every declaration and a declaration for every variable:
 
-* Every `Local`, `Global`, `Const`, `Dim`, `Field` and parameter has a type: `count:Int32`, `speed#` or `speed:Float32`, `name$` or `name:String`, `tUnit.TUnit`.
+* Every `Local`, `Global`, `Const`, `Dim`, `Field` and parameter has a type, written out with its size: `count:Int32`, `speed:Float32`, `name:String`, `tUnit.TUnit`. The type characters (`speed#`, `name$`, `count%`, `Left$(...)`) and type names without a size (`:Int`, `:Float`, `Int(x)`, `Float(x)`) are errors; use `Int32(x)`, `Float32(x)`, and `SampleRandom:Float32(...)` for the type of a call.
 * Every Function has a type, also for what it gives back: `Function UnitSpeed:Float32()`, and `Function AIMode:Void(...)` when it gives nothing.
 * Every variable is declared before it is used, also the counter of a `For` loop: `Local i:Int32` before `For i=0 To 9`.
-* A `For` loop counts with an integer, and its start, end and step have the type of the counter: `For i=Int(start#) To 360`.
+* A `For` loop counts with an integer, and its start, end and step have the type of the counter: `For i=Int32(start) To 360`.
 
 Handles (entities, images, sounds, streams, ...) are `Int32` for now. BlitzLLVM 2.2 gives them types of their own (`:Entity`, `:Image`, ...).
 
@@ -52,3 +52,15 @@ python3 tools/typefix/typefix.py --blitzcc /path/to/blitzcc tools/net-test/net_t
 ----
 
 A branch that was made before the migration runs it, commits, and then merges. It lists what it can't fix (`For` loops that count with a real number or mix types), which is fixed by hand.
+
+=== Long type notation with typenotation
+
+`tools/typenotation/typenotation.py` compiles the game and its tools with `blitzcc` and fixes the errors about type characters and type names without a size, without changing what the program does: a character is left out where a name is used (`x# = y# * 2` becomes `x = y * 2`) and written as the long type where it is declared (`Local x#` becomes `Local x:Float32`), and `Int`, `Float`, `Int()`, `Float()` get their size. It is used instead of `blitz-tidy`, which can't fix an include on its own and writes the long type at every use.
+
+[source,sh]
+----
+python3 tools/typenotation/typenotation.py --blitzcc /path/to/blitzcc                          # the game and its tools
+python3 tools/typenotation/typenotation.py --blitzcc /path/to/blitzcc tools/net-test/net_test.bb  # one program
+----
+
+A branch that was made before the migration merges root, keeping its own side where they conflict, runs it, and commits. It stops at any other error it finds; fix that one and run it again from the unfixed files.
