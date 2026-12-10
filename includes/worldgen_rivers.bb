@@ -301,7 +301,7 @@ Function WorldRiversDump:Int32(rv.TWorldRivers,sh.TWorldShape,vo.TWorldVolcanoes
 	WorldShapeDumpFaults(sh,g,pixels,scale)
 	Local depth:Int32=WorldGraphDumpDepth(g,scale)
 	Local e:Int32,c:Int32,px:Int32,pz:Int32,dx:Int32,dz:Int32,o:Int32,w:Int32
-	Local metresPerPixel#=Float(WORLD_SIZE)*0.1/Float(scale)
+	Local metresPerPixel#=WORLDGEN_CELL_METRES#/Float(scale)
 	For e=0 To rv\edgeCount-1
 		If PeekFloat(rv\edgeFlow,e*4)>0.0 Then
 			w=Int(WorldRiversEdgeWidth(rv,e)/metresPerPixel#)

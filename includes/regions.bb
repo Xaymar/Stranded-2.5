@@ -19,8 +19,8 @@
 ;Moving or freeing an entity must keep the registry up to date: set_*/free_* do it, code that moves an entity calls
 ;RegionRefreshObject/Unit/Item/Info, and a slow sweep (RegionSweep) catches anything else within a few seconds.
 
-Const REGION_SIZE:Int32=1024						;Size of a chunk in units (16 terrain cells)
-Const REGION_GRID_HALF_MIN:Int32=32				;Least regions from the origin to each edge of the grid (+-32768 units)
+Const REGION_SIZE:Int32=32*WORLD_SIZE				;Size of a chunk in units: 32 terrain cells, 40 m
+Const REGION_GRID_HALF_MIN:Int32=32				;Least regions from the origin to each edge of the grid (+-1280 m)
 Const REGION_SIM_RANGE:Int32=1536					;Distance around a player (units) whose regions are simulated
 Const REGION_SWEEP_PER_FRAME:Int32=64				;Entities per class checked each frame by the sweep
 

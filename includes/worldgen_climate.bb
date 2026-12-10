@@ -452,7 +452,7 @@ Function WorldClimateDump:Int32(cl.TWorldClimate,sh.TWorldShape,rv.TWorldRivers,
 	Next
 	Local depth:Int32=WorldGraphDumpDepth(g,scale)
 	Local e:Int32,w:Int32
-	Local metresPerPixel#=Float(WORLD_SIZE)*0.1/Float(scale)
+	Local metresPerPixel#=WORLDGEN_CELL_METRES#/Float(scale)
 	If rv<>Null Then
 		For e=0 To rv\edgeCount-1
 			If PeekFloat(rv\edgeFlow,e*4)>0.0 And PeekByte(rv\edgeDry,e)=0 Then
