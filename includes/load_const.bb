@@ -11,7 +11,7 @@ Const WORLD_SIZE:Int32=64						;Terrain X/Z Size (3.2 m)
 Const WORLD_HEIGHT:Int32=25600					;Terrain Height: heights 0..1 span 2560 m in worldgen's old 10 units a metre, the sea is at 0.5
 											;(worldgen moves to WORLD_UNITS_PER_METRE once the terrain cell size is decided)
 Const WORLD_HEIGHT_CLASSIC:Int32=3200			;Terrain Height of Stranded II: plain maps without a height line were made for it
-Const WORLD_HEIGHT_STEP#=Float(WORLD_HEIGHT_CLASSIC)/Float(WORLD_HEIGHT)	;Editor height steps keep their size in units
+Const WORLD_HEIGHT_STEP#=1.0*WORLD_HEIGHT_CLASSIC/WORLD_HEIGHT	;Editor height steps keep their size in units (Float32() isn't constant yet, BlitzLLVM #1252)
 Const WORLD_MSCALE#=2						;Mesh Scale
 
 Const WORLD_G#=9.81						;World Gravity
