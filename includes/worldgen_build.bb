@@ -65,6 +65,13 @@ Function WorldBuildWhole:Void(b.TWorldBuild)
 	b\genMicros=b\genMicros+(Microseconds()-start)
 End Function
 
+;Height 0..1 of map point x, z, as far as it can be had without generating its region: the real height when the
+;whole map is there, else the preview of the terrain stage (no erosion, rivers or lakes)
+Function WorldBuildFarHeight#(b.TWorldBuild,x:Int32,z:Int32)
+	If b\whole Then Return WorldGenGet(b\wg\height,b\wg\points,x,z)
+	Return WorldTerrainPreviewHeight(b\tr,Float(x),Float(z))
+End Function
+
 ;Generates the n*n points of the map from x0,z0 on (inside the map) on their own: height, water, lava and biome
 ;layers of a window (WorldGenWindow; free it with WorldGenFree). The same as those points of the whole map, bit for
 ;bit, wherever the window lies: it is worked out on a window with the margins of the terrain and biome stages around
