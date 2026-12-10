@@ -144,6 +144,17 @@ Function TerrainFieldSet:Void(f.TTerrainField,x:Int32,z:Int32,h#)
 	TerrainFieldMarkCells(f,x-2,z-2,x+1,z+1)
 End Function
 
+;Height 0..1 of a grid point for the far view: the height when its block is there, else (with a source) a preview of
+;it that needs nothing generated (WorldBuildFarHeight)
+Function TerrainFieldGetFar#(f.TTerrainField,x:Int32,z:Int32)
+	If f\source=Null Or TerrainFieldLoaded(f,x,z) Then Return TerrainFieldGet(f,x,z)
+	If x<0 Then x=0
+	If x>f\cells Then x=f\cells
+	If z<0 Then z=0
+	If z>f\cells Then z=f\cells
+	Return WorldBuildFarHeight(f\source,x,z)
+End Function
+
 ;Is the height of grid point x, z there already (no block has to be made or generated to read it)?
 Function TerrainFieldLoaded:Int32(f.TTerrainField,x:Int32,z:Int32)
 	If x<0 Then x=0
@@ -214,6 +225,8 @@ Function TerrainFieldGenerate:Void(f.TTerrainField,bx:Int32,bz:Int32)
 		Next
 	Next
 	WorldGenFree(tile)
+	;What was drawn of this ground so far was a preview of it
+	TerrainFieldMarkCells(f,gx0*TERRAIN_BLOCK_POINTS-2,gz0*TERRAIN_BLOCK_POINTS-2,(gx1+1)*TERRAIN_BLOCK_POINTS,(gz1+1)*TERRAIN_BLOCK_POINTS)
 	f\genMicros=f\genMicros+(Microseconds()-start)
 End Function
 
