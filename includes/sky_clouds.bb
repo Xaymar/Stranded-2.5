@@ -85,14 +85,21 @@ End Function
 ;### Make the cloud layer under the dome (parent: the dome mesh, so it moves, scales and hides with the sky)
 Function SkyCloudsCreate.SkyClouds(parent:Int32, cover#)
 	Local c.SkyClouds = New SkyClouds
-	c\shader = LoadShader(SKY_CLOUD_SHADER, SkyCloudsDefines$())
-	If c\shader = 0 Then RuntimeError "Unable to compile " + SKY_CLOUD_SHADER + ": " + ShaderError$()
-	SkyCloudsNoise(c)
-	SetShaderTexture c\shader, 0, c\noise
+	;Headless (BLITZLLVM_HEADLESS=1) there is no graphics device to compile the shader for and nothing is drawn: the
+	;bowls are made without shader and noise, and the rest leaves them alone.
+	Local drawn:Int32 = GetEnv("BLITZLLVM_HEADLESS") <> "1"
+	If drawn Then
+		c\shader = LoadShader(SKY_CLOUD_SHADER, SkyCloudsDefines$())
+		If c\shader = 0 Then RuntimeError "Unable to compile " + SKY_CLOUD_SHADER + ": " + ShaderError$()
+		SkyCloudsNoise(c)
+		SetShaderTexture c\shader, 0, c\noise
+	EndIf
 	Local layer:Int32
 	For layer = 0 To SKY_CLOUD_LAYERS - 1
-		c\instance[layer] = CreateShaderInstance(c\shader)
-		SetShaderInt c\instance[layer], "layer", layer
+		If drawn Then
+			c\instance[layer] = CreateShaderInstance(c\shader)
+			SetShaderInt c\instance[layer], "layer", layer
+		EndIf
 		SkyCloudsBowl(c, layer, parent)
 	Next
 	SkyCloudsSetCover(c, cover, True)
@@ -128,7 +135,7 @@ Function SkyCloudsBowl:Void(c.SkyClouds, layer:Int32, parent:Int32)
 			AddTriangle surface, a + 1, b, b + 1
 		Next
 	Next
-	SetEntityShader mesh, c\instance[layer]
+	If c\instance[layer] <> 0 Then SetEntityShader mesh, c\instance[layer]
 	EntityFX mesh, SKY_CLOUD_FX
 	EntityOrder mesh, SKY_CLOUD_ORDER - layer		;After the dome, top bowl first, before the world
 	c\mesh[layer] = mesh
@@ -220,7 +227,7 @@ Function SkyCloudsSetCover:Void(c.SkyClouds, cover#, atOnce:Int32 = False)
 	If cover < 0. Then cover = 0.
 	If cover > 1. Then cover = 1.
 	c\cover = cover
-	SetShaderFloat c\shader, "threshold", SkyCloudsThreshold(c)
+	If c\shader <> 0 Then SetShaderFloat c\shader, "threshold", SkyCloudsThreshold(c)
 End Function
 
 
@@ -257,7 +264,7 @@ Function SkyCloudsMove:Void(c.SkyClouds, frameStep#, cameraX#, cameraZ#, windX#,
 	c\windU = (c\windU + windX * drift) Mod 1.
 	c\windV = (c\windV + windZ * drift) Mod 1.
 	Local parallax# = SKY_CLOUD_HEIGHT / (SKY_CLOUD_WORLD_HEIGHT * SKY_CLOUD_TILE)
-	SetShaderVector c\shader, "offset", (c\windU - cameraX * parallax) Mod 1., (c\windV - cameraZ * parallax) Mod 1.
+	If c\shader <> 0 Then SetShaderVector c\shader, "offset", (c\windU - cameraX * parallax) Mod 1., (c\windV - cameraZ * parallax) Mod 1.
 End Function
 
 
