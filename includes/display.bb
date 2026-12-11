@@ -8,44 +8,42 @@
 ; from the primary display.
 
 ;Window modes, as Graphics3D takes them
-Const WINDOW_MODE_FULLSCREEN=1			;Borderless over the whole primary display, the picture scaled with its aspect kept
-Const WINDOW_MODE_WINDOW=2				;A window with a border
-Const WINDOW_MODE_BORDERLESS=4			;A window without a border
+Const WINDOW_MODE_FULLSCREEN:Int32=1			;Borderless over the whole primary display, the picture scaled with its aspect kept
+Const WINDOW_MODE_WINDOW:Int32=2				;A window with a border
+Const WINDOW_MODE_BORDERLESS:Int32=4			;A window without a border
 
-Const DISPLAY_DEPTH=30					;R10G10B10A2 buffers: less banding in skies and fog than 8 bits per channel
-Const WINDOW_FRAME_WIDTH=16				;Room a window with a border needs around its picture: the frame, and in height
-Const WINDOW_FRAME_HEIGHT=80			;also the title bar and a taskbar (BlitzLLVM can't tell the usable area of a display)
-Const DISPLAY_MIN_WIDTH=800				;The interface is laid out for at least this
-Const DISPLAY_MIN_HEIGHT=600
-Const RENDER_DITHER=1					;Dither: noise instead of bands in gradients (sky, fog)
-Const RENDER_ANTIALIAS=2				;AntiAlias: SMAA T2x on what the cameras draw to the BackBuffer
+Const DISPLAY_DEPTH:Int32=30					;R10G10B10A2 buffers: less banding in skies and fog than 8 bits per channel
+Const WINDOW_FRAME_WIDTH:Int32=16				;Room a window with a border needs around its picture: the frame, and in height
+Const WINDOW_FRAME_HEIGHT:Int32=80			;also the title bar and a taskbar (BlitzLLVM can't tell the usable area of a display)
+Const DISPLAY_MIN_WIDTH:Int32=800				;The interface is laid out for at least this
+Const DISPLAY_MIN_HEIGHT:Int32=600
+Const RENDER_DITHER:Int32=1					;Dither: noise instead of bands in gradients (sky, fog)
+Const RENDER_ANTIALIAS:Int32=2				;AntiAlias: SMAA T2x on what the cameras draw to the BackBuffer
 
 ;Frame rate limit (SetGraphicsRefreshRate). Flip 1 waits for the display and keeps the limit, which also works on a display
 ;with a variable refresh rate. The simulation stays at its fixed 60 ticks per second (sim_clock.bb) whatever the limit is.
-Const FRAME_RATE_UNLIMITED=0			;No limit: as many frames as the display shows (Flip 1 still waits for it)
-Const FRAME_RATE_MIN=30					;The settings offer FRAME_RATE_MIN to FRAME_RATE_MAX in steps of FRAME_RATE_STEP...
-Const FRAME_RATE_MAX=120
-Const FRAME_RATE_STEP=10
-Const FRAME_RATE_CHOICES=11				;...and Unlimited after them: (MAX-MIN)/STEP+2 places on the slider
-Const FRAME_RATE_DEFAULT=60				;One frame per tick of the simulation
+Const FRAME_RATE_UNLIMITED:Int32=0			;No limit: as many frames as the display shows (Flip 1 still waits for it)
+Const FRAME_RATE_MIN:Int32=30					;The settings offer FRAME_RATE_MIN to FRAME_RATE_MAX in steps of FRAME_RATE_STEP...
+Const FRAME_RATE_MAX:Int32=120
+Const FRAME_RATE_STEP:Int32=10
+Const FRAME_RATE_CHOICES:Int32=11				;...and Unlimited after them: (MAX-MIN)/STEP+2 places on the slider
+Const FRAME_RATE_DEFAULT:Int32=60				;One frame per tick of the simulation
 
-Global windowMode=WINDOW_MODE_FULLSCREEN	;The window mode in use
-Global windowModeChoice=WINDOW_MODE_FULLSCREEN	;The window mode picked in the settings, applied with them
-Global displayModeCount					;How many entries the DisplayMode list has
-Global displayModeListMode				;The window mode the list was made for
-Global displayModeChoiceIndex			;The resolution picked in the settings, a position in the list
-Global frameRateLimit=FRAME_RATE_DEFAULT	;Most frames per second, or FRAME_RATE_UNLIMITED (settings.cfg)
+Global windowMode:Int32=WINDOW_MODE_FULLSCREEN	;The window mode in use
+Global displayModeCount:Int32					;How many entries the DisplayMode list has
+Global displayModeListMode:Int32				;The window mode the list was made for
+Global displayModeChoiceIndex:Int32			;The resolution picked in the settings, a position in the list
 
 ;A resolution the settings offer, sorted from small to large
 Type DisplayMode
-	Field width
-	Field height
-	Field native
+	Field width:Int32
+	Field height:Int32
+	Field native:Int32
 End Type
 
 
 ;### Is this a window mode Graphics3D knows?
-Function IsWindowMode(mode)
+Function IsWindowMode:Int32(mode:Int32)
 	Select mode
 		Case WINDOW_MODE_FULLSCREEN,WINDOW_MODE_WINDOW,WINDOW_MODE_BORDERLESS
 			Return True
@@ -55,7 +53,7 @@ End Function
 
 
 ;### Window mode from a position of the settings slider and back (0 = window, 1 = borderless, 2 = fullscreen)
-Function WindowModeFromIndex(index)
+Function WindowModeFromIndex:Int32(index:Int32)
 	Select index
 		Case 0 Return WINDOW_MODE_WINDOW
 		Case 1 Return WINDOW_MODE_BORDERLESS
@@ -63,7 +61,7 @@ Function WindowModeFromIndex(index)
 	Return WINDOW_MODE_FULLSCREEN
 End Function
 
-Function WindowModeIndex(mode)
+Function WindowModeIndex:Int32(mode:Int32)
 	Select mode
 		Case WINDOW_MODE_WINDOW Return 0
 		Case WINDOW_MODE_BORDERLESS Return 1
@@ -73,7 +71,7 @@ End Function
 
 
 ;### Name of a window mode, from the strings of the mod (English when the mod has none)
-Function WindowModeName$(mode)
+Function WindowModeName$(mode:Int32)
 	Select mode
 		Case WINDOW_MODE_WINDOW Return StringOr$(sm$(206),"Window")
 		Case WINDOW_MODE_BORDERLESS Return StringOr$(sm$(207),"Borderless Window")
@@ -90,7 +88,7 @@ End Function
 
 
 ;### Aspect ratio of a resolution as people know it (16:9, 21:9, ...)
-Function DisplayAspect$(width,height)
+Function DisplayAspect$(width:Int32,height:Int32)
 	If width<=0 Or height<=0 Then Return ""
 	Local ratio#=Float(width)/Float(height)
 	If Abs(ratio-4.0/3.0)<0.02 Then Return "4:3"
@@ -100,7 +98,7 @@ Function DisplayAspect$(width,height)
 	If ratio>2.3 And ratio<2.45 Then Return "21:9"
 	If Abs(ratio-32.0/9.0)<0.05 Then Return "32:9"
 	;Anything else: the reduced fraction
-	Local a=width,b=height,t
+	Local a:Int32=width,b:Int32=height,t:Int32
 	While b<>0
 		t=a Mod b
 		a=b
@@ -111,7 +109,7 @@ End Function
 
 
 ;### Text for a resolution in the settings: "2560x1440 (16:9, native)"
-Function DisplayModeLabel$(width,height)
+Function DisplayModeLabel$(width:Int32,height:Int32)
 	Local label$=width+"x"+height+" ("+DisplayAspect$(width,height)
 	If width=DisplayWidth(PrimaryDisplay()) And height=DisplayHeight(PrimaryDisplay()) Then
 		label$=label$+", "+StringOr$(sm$(209),"native")
@@ -121,7 +119,7 @@ End Function
 
 
 ;### Add a resolution to the sorted list, once
-Function AddDisplayMode(width,height)
+Function AddDisplayMode:Void(width:Int32,height:Int32)
 	If width<DISPLAY_MIN_WIDTH Or height<DISPLAY_MIN_HEIGHT Then Return
 	Local mode.DisplayMode
 	For mode=Each DisplayMode
@@ -146,8 +144,8 @@ End Function
 
 ;### Can a window mode show this size? Fullscreen scales any size to the display. A window with a border has to be smaller
 ;than the display, or its title bar ends up off the screen; one without a border can be as large as the display.
-Function DisplayModeFits(width,height,mode)
-	Local display=PrimaryDisplay()
+Function DisplayModeFits:Int32(width:Int32,height:Int32,mode:Int32)
+	Local display:Int32=PrimaryDisplay()
 	Select mode
 		Case WINDOW_MODE_FULLSCREEN
 			Return True
@@ -160,33 +158,33 @@ End Function
 
 ;### Fill the list of resolutions for a window mode
 ;Fullscreen shows the picture over the whole display at any size, a window can't be larger than the display.
-Function RefreshDisplayModes(mode)
+Function RefreshDisplayModes:Void(mode:Int32)
 	Delete Each DisplayMode
 	displayModeCount=0
-	Local display=PrimaryDisplay()
-	Local nativeWidth=DisplayWidth(display)
-	Local nativeHeight=DisplayHeight(display)
-	Local i
+	Local display:Int32=PrimaryDisplay()
+	Local nativeWidth:Int32=DisplayWidth(display)
+	Local nativeHeight:Int32=DisplayHeight(display)
+	Local i:Int32
 	For i=0 To CountDisplayModes(display)-1
-		Local width=DisplayModeWidth(display,i)
-		Local height=DisplayModeHeight(display,i)
+		Local width:Int32=DisplayModeWidth(display,i)
+		Local height:Int32=DisplayModeHeight(display,i)
 		If DisplayModeFits(width,height,mode) Then AddDisplayMode(width,height)
 	Next
 	If DisplayModeFits(nativeWidth,nativeHeight,mode) Then AddDisplayMode(nativeWidth,nativeHeight)
 	;The size in use and the saved one, also when the display doesn't list them (a window can be any size)
 	If DisplayModeFits(setScrx,setScry,mode) Then AddDisplayMode(setScrx,setScry)
-	If DisplayModeFits(setScrxC,setScryC,mode) Then AddDisplayMode(setScrxC,setScryC)
+	If DisplayModeFits(settings\screenWidth,settings\screenHeight,mode) Then AddDisplayMode(settings\screenWidth,settings\screenHeight)
 	;A display smaller than the interface still needs one entry
 	If displayModeCount=0 Then AddDisplayMode(DISPLAY_MIN_WIDTH,DISPLAY_MIN_HEIGHT)
 End Function
 
 
 ;### Position of a resolution in the list, or of the closest one
-Function DisplayModeIndex(width,height)
-	Local index=0,best=0,bestDistance=-1
+Function DisplayModeIndex:Int32(width:Int32,height:Int32)
+	Local index:Int32=0,best:Int32=0,bestDistance:Int32=-1
 	Local mode.DisplayMode
 	For mode=Each DisplayMode
-		Local distance=Abs(mode\width-width)+Abs(mode\height-height)
+		Local distance:Int32=Abs(mode\width-width)+Abs(mode\height-height)
 		If bestDistance<0 Or distance<bestDistance Then
 			best=index
 			bestDistance=distance
@@ -198,7 +196,7 @@ End Function
 
 
 ;### Resolution at a position of the list
-Function DisplayModeAt.DisplayMode(index)
+Function DisplayModeAt.DisplayMode(index:Int32)
 	Local mode.DisplayMode
 	For mode=Each DisplayMode
 		If index=0 Then Return mode
@@ -209,26 +207,26 @@ End Function
 
 
 ;### Pick what the game starts with: the saved resolution and window mode, native fullscreen when there are none
-Function ResolveStartDisplay()
-	setScrx=setScrxC
-	setScry=setScryC
-	windowMode=windowModeChoice
+Function ResolveStartDisplay:Void()
+	setScrx=settings\screenWidth
+	setScry=settings\screenHeight
+	windowMode=settings\windowMode
 	If Not IsWindowMode(windowMode) Then windowMode=WINDOW_MODE_FULLSCREEN
 	;-win on the command line
-	If setScrwin>1 Then windowMode=WINDOW_MODE_WINDOW
+	If launch\windowed Then windowMode=WINDOW_MODE_WINDOW
 	If windowMode<>WINDOW_MODE_FULLSCREEN And Windowed3D()=0 Then
 		ConAdd("ERROR: Unable to run Stranded II in windowed mode",BMPF_RED)
 		windowMode=WINDOW_MODE_FULLSCREEN
 	EndIf
-	Local display=PrimaryDisplay()
+	Local display:Int32=PrimaryDisplay()
 	If setScrx<=0 Or setScry<=0 Then
 		setScrx=DisplayWidth(display)
 		setScry=DisplayHeight(display)
 	EndIf
 	;A window has to fit on the display: else the largest size that does
 	If Not DisplayModeFits(setScrx,setScry,windowMode) Then
-		setScrxC=0
-		setScryC=0
+		settings\screenWidth=0
+		settings\screenHeight=0
 		RefreshDisplayModes(windowMode)
 		Local largest.DisplayMode=Last DisplayMode
 		setScrx=largest\width
@@ -237,15 +235,15 @@ Function ResolveStartDisplay()
 	If setScrx<DISPLAY_MIN_WIDTH Then setScrx=DISPLAY_MIN_WIDTH
 	If setScry<DISPLAY_MIN_HEIGHT Then setScry=DISPLAY_MIN_HEIGHT
 	setScrbit=DISPLAY_DEPTH
-	setScrxC=setScrx
-	setScryC=setScry
-	setScrbitC=32
-	windowModeChoice=windowMode
+	settings\screenWidth=setScrx
+	settings\screenHeight=setScry
+	settings\screenBits=32
+	settings\windowMode=windowMode
 End Function
 
 
 ;### Change resolution and window mode while the game runs
-Function ApplyDisplayMode(width,height,mode)
+Function ApplyDisplayMode:Void(width:Int32,height:Int32,mode:Int32)
 	If Not IsWindowMode(mode) Then mode=WINDOW_MODE_FULLSCREEN
 	If width<DISPLAY_MIN_WIDTH Then width=DISPLAY_MIN_WIDTH
 	If height<DISPLAY_MIN_HEIGHT Then height=DISPLAY_MIN_HEIGHT
@@ -262,7 +260,7 @@ End Function
 ;### Dither and AntiAlias for the 3D picture, and AutoSuspend
 ;Graphics3D with keep=True keeps both, but without keep it resets them, so they are set after every call. AntiAlias leaves 2D
 ;drawing alone; Dither applies to the whole shown picture until the interface is drawn into a texture of its own.
-Function ApplyRenderQuality()
+Function ApplyRenderQuality:Void()
 	Dither RENDER_DITHER
 	AntiAlias RENDER_ANTIALIAS
 	;Keep running when the window is not in front. Graphics3D turns AutoSuspend on for fullscreen, which would stop a co-op
@@ -275,17 +273,17 @@ End Function
 ;### The frame rate limit from the settings. Every Flip of the game is a Flip 1 (UIFlip), which keeps it. The server
 ;(-server) has no limit: it never shows a frame, but its loading screens still Flip, and with a limit each of those
 ;waited a frame (loading the mod took seconds longer, and its clock lagged behind).
-Function ApplyFrameRateLimit()
-	If setServer Then
+Function ApplyFrameRateLimit:Void()
+	If launch\server Then
 		SetGraphicsRefreshRate 0.0
 	Else
-		SetGraphicsRefreshRate Float(ValidFrameRateLimit(frameRateLimit))
+		SetGraphicsRefreshRate Float(ValidFrameRateLimit(settings\frameRateLimit))
 	EndIf
 End Function
 
 
 ;### A limit the settings offer: a step from FRAME_RATE_MIN to FRAME_RATE_MAX, or FRAME_RATE_UNLIMITED
-Function ValidFrameRateLimit(limit)
+Function ValidFrameRateLimit:Int32(limit:Int32)
 	If limit=FRAME_RATE_UNLIMITED Then Return FRAME_RATE_UNLIMITED
 	If limit<FRAME_RATE_MIN Then Return FRAME_RATE_MIN
 	If limit>FRAME_RATE_MAX Then Return FRAME_RATE_MAX
@@ -294,7 +292,7 @@ End Function
 
 
 ;### Place of a limit on the settings slider (0 to FRAME_RATE_CHOICES-1, Unlimited last)
-Function FrameRateLimitIndex(limit)
+Function FrameRateLimitIndex:Int32(limit:Int32)
 	limit=ValidFrameRateLimit(limit)
 	If limit=FRAME_RATE_UNLIMITED Then Return FRAME_RATE_CHOICES-1
 	Return (limit-FRAME_RATE_MIN)/FRAME_RATE_STEP
@@ -302,7 +300,7 @@ End Function
 
 
 ;### The limit at a place of the settings slider
-Function FrameRateLimitFromIndex(index)
+Function FrameRateLimitFromIndex:Int32(index:Int32)
 	If index>=FRAME_RATE_CHOICES-1 Then Return FRAME_RATE_UNLIMITED
 	If index<0 Then index=0
 	Return FRAME_RATE_MIN+index*FRAME_RATE_STEP
@@ -310,14 +308,14 @@ End Function
 
 
 ;### Name of a limit, from the strings of the mod (English when the mod has none)
-Function FrameRateLimitName$(limit)
+Function FrameRateLimitName$(limit:Int32)
 	If limit=FRAME_RATE_UNLIMITED Then Return StringOr$(sm$(214),"Unlimited")
 	Return limit+" FPS"
 End Function
 
 
 ;### Make again what is sized to the screen
-Function RebuildScreenResources()
+Function RebuildScreenResources:Void()
 	UISetBuffer BackBuffer()
 	HidePointer()
 	UIRenderResize()
@@ -333,8 +331,8 @@ End Function
 
 
 ;### Images as wide or as high as the screen in interface pixels (window borders, sidebar)
-Function CreateScreenImages()
-	Local buffer=GraphicsBuffer()
+Function CreateScreenImages:Void()
+	Local buffer:Int32=GraphicsBuffer()
 	If gfxBorder(3)<>0 Then UIFreeImage gfxBorder(3)
 	gfxBorder(3)=CreateImage(uiWidth,16)
 	UISetBuffer ImageBuffer(gfxBorder(3))

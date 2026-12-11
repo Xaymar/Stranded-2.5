@@ -5,17 +5,18 @@
 ;############################################ Load Combinations
 
 ;### Load Combinations
-Function LoadCombinations()
+Function LoadCombinations:Void()
+	Local tCom.TCom, tComSerial:Int32
 	;Delete Old
 	For tCom.TCom=Each TCom:Delete tCom:Next
 	
 	Local in$,var$,val$
-	Local i,equal
-	Local head=0,req=0,gen=0
-	Local stream
+	Local i:Int32,equal:Int32
+	Local head:Int32=0,req:Int32=0,gen:Int32=0
+	Local stream:Int32
 	Local file$
 
-	Local dir=ReadDir("sys")
+	Local dir:Int32=ReadDir("sys")
 	If dir=0 Then RuntimeError("Unable to read sys dir")
 	Repeat
 		file$=NextFile(dir)
@@ -149,7 +150,9 @@ End Function
 
 LoadCombinations()
 
-Function CombinationsSimilar()
+Function CombinationsSimilar:Void()
+	Local tRcom.TCom, creq:Int32, tCreq.TCom, tSrcom.TCom, tsreq:Int32, ssreq:Int32, tSccom.TCom, tScccom.TCom
+	Local negid:Int32
 	;Grouping Similar Combinations
 	For tRcom.TCom=Each TCom
 		If tRcom\mode=2 Then

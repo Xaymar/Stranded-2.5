@@ -48,151 +48,151 @@
 
 Include "<random.bb>"
 
-Const NET_MAGIC=$3253					;"S2"
-Const NET_PROTOCOL_VERSION=1			;Change on every change of the wire format
-Const NET_DEFAULT_PORT=27250			;Port of a hosted game, and where LAN discovery asks
+Const NET_MAGIC:Int32=$3253					;"S2"
+Const NET_PROTOCOL_VERSION:Int32=1			;Change on every change of the wire format
+Const NET_DEFAULT_PORT:Int32=27250			;Port of a hosted game, and where LAN discovery asks
 
-Const NET_MAX_PEERS=8					;Players per server (co-op decision: up to 8)
-Const NET_MAX_PACKET=1200				;Bytes in a packet, below the MTU of every usual path
-Const NET_PACKET_HEADER=19				;Bytes before the messages of a DATA packet
-Const NET_MESSAGE_HEADER=7				;Bytes before the data of a message, at most
-Const NET_FRAGMENT_SIZE=1024			;Data of a message in one packet; bigger messages go in fragments
-Const NET_MAX_FRAGMENTS=255				;Of an unreliable message (255 KiB); reliable ones have no such limit
-Const NET_MAX_MESSAGE=16777216			;Biggest message after reassembly (16 MiB)
-Const NET_RELIABLE_WINDOW=512			;Reliable messages in flight; the receiver holds as many out of order
-Const NET_MESSAGES_PER_PACKET=32		;Reliable messages in one packet, for the record of what a packet held
-Const NET_SENT_RING=256					;Packets remembered for acks
-Const NET_SENT_ENTRY=72					;Bytes per remembered packet: UInt time, UShort sequence, UByte used, UByte count, UShort ids[32]
-Const NET_CONNECT_SIZE=512				;CONNECT is padded to this
-Const NET_DISCOVER_SIZE=128				;DISCOVER is padded to this, more than an INFO answer can be
-Const NET_MAX_STRING=255				;Longest token, name or map in the handshake and discovery
-Const NET_RECEIVE_SIZE=65536			;Biggest datagram
+Const NET_MAX_PEERS:Int32=8					;Players per server (co-op decision: up to 8)
+Const NET_MAX_PACKET:Int32=1200				;Bytes in a packet, below the MTU of every usual path
+Const NET_PACKET_HEADER:Int32=19				;Bytes before the messages of a DATA packet
+Const NET_MESSAGE_HEADER:Int32=7				;Bytes before the data of a message, at most
+Const NET_FRAGMENT_SIZE:Int32=1024			;Data of a message in one packet; bigger messages go in fragments
+Const NET_MAX_FRAGMENTS:Int32=255				;Of an unreliable message (255 KiB); reliable ones have no such limit
+Const NET_MAX_MESSAGE:Int32=16777216			;Biggest message after reassembly (16 MiB)
+Const NET_RELIABLE_WINDOW:Int32=512			;Reliable messages in flight; the receiver holds as many out of order
+Const NET_MESSAGES_PER_PACKET:Int32=32		;Reliable messages in one packet, for the record of what a packet held
+Const NET_SENT_RING:Int32=256					;Packets remembered for acks
+Const NET_SENT_ENTRY:Int32=72					;Bytes per remembered packet: UInt time, UShort sequence, UByte used, UByte count, UShort ids[32]
+Const NET_CONNECT_SIZE:Int32=512				;CONNECT is padded to this
+Const NET_DISCOVER_SIZE:Int32=128				;DISCOVER is padded to this, more than an INFO answer can be
+Const NET_MAX_STRING:Int32=255				;Longest token, name or map in the handshake and discovery
+Const NET_RECEIVE_SIZE:Int32=65536			;Biggest datagram
 
-Const NET_TIMEOUT_US=10000000			;Nothing received for this long: the connection is lost
-Const NET_CONNECT_TIMEOUT_US=10000000	;No answer to CONNECT for this long: give up
-Const NET_CONNECT_RESEND_US=250000		;Resend CONNECT this often
-Const NET_KEEPALIVE_US=100000			;Send at least one packet this often, for acks and the timeout
-Const NET_RESEND_MIN_US=30000			;Never resend a reliable message sooner than this
-Const NET_RESEND_MAX_US=1000000			;Nor later
-Const NET_DISCONNECT_REPEAT=3			;DISCONNECT is sent this often, as nobody acks it
-Const NET_MAX_PACKETS_PER_UPDATE=32		;Per peer and update: 32 * 1.2 KB * 60 Hz is about 2.3 MB/s
-Const NET_UNRELIABLE_QUEUE_MAX=262144	;Unreliable bytes waiting to be sent; beyond that the oldest are dropped
+Const NET_TIMEOUT_US:Int32=10000000			;Nothing received for this long: the connection is lost
+Const NET_CONNECT_TIMEOUT_US:Int32=10000000	;No answer to CONNECT for this long: give up
+Const NET_CONNECT_RESEND_US:Int32=250000		;Resend CONNECT this often
+Const NET_KEEPALIVE_US:Int32=100000			;Send at least one packet this often, for acks and the timeout
+Const NET_RESEND_MIN_US:Int32=30000			;Never resend a reliable message sooner than this
+Const NET_RESEND_MAX_US:Int32=1000000			;Nor later
+Const NET_DISCONNECT_REPEAT:Int32=3			;DISCONNECT is sent this often, as nobody acks it
+Const NET_MAX_PACKETS_PER_UPDATE:Int32=32		;Per peer and update: 32 * 1.2 KB * 60 Hz is about 2.3 MB/s
+Const NET_UNRELIABLE_QUEUE_MAX:Int32=262144	;Unreliable bytes waiting to be sent; beyond that the oldest are dropped
 
 ;Packet types
-Const NET_PACKET_CONNECT=1
-Const NET_PACKET_ACCEPT=2
-Const NET_PACKET_DENY=3
-Const NET_PACKET_DATA=4
-Const NET_PACKET_DISCONNECT=5
-Const NET_PACKET_DISCOVER=6
-Const NET_PACKET_INFO=7
+Const NET_PACKET_CONNECT:Int32=1
+Const NET_PACKET_ACCEPT:Int32=2
+Const NET_PACKET_DENY:Int32=3
+Const NET_PACKET_DATA:Int32=4
+Const NET_PACKET_DISCONNECT:Int32=5
+Const NET_PACKET_DISCOVER:Int32=6
+Const NET_PACKET_INFO:Int32=7
 
 ;Channels
-Const NET_CHANNEL_RELIABLE=0
-Const NET_CHANNEL_UNRELIABLE=1
-Const NET_FLAG_CHANNEL=3
-Const NET_FLAG_FRAGMENT=4				;Reliable: more fragments follow; unreliable: one fragment of a message
+Const NET_CHANNEL_RELIABLE:Int32=0
+Const NET_CHANNEL_UNRELIABLE:Int32=1
+Const NET_FLAG_CHANNEL:Int32=3
+Const NET_FLAG_FRAGMENT:Int32=4				;Reliable: more fragments follow; unreliable: one fragment of a message
 
 ;Peer states
-Const NET_PEER_FREE=0
-Const NET_PEER_CONNECTING=1				;Client: CONNECT sent, waiting for ACCEPT
-Const NET_PEER_CONNECTED=2
+Const NET_PEER_FREE:Int32=0
+Const NET_PEER_CONNECTING:Int32=1				;Client: CONNECT sent, waiting for ACCEPT
+Const NET_PEER_CONNECTED:Int32=2
 
 ;Events
-Const NET_EVENT_CONNECTED=1
-Const NET_EVENT_DISCONNECTED=2
-Const NET_EVENT_MESSAGE=3
+Const NET_EVENT_CONNECTED:Int32=1
+Const NET_EVENT_DISCONNECTED:Int32=2
+Const NET_EVENT_MESSAGE:Int32=3
 
 ;Why a connection ended or was refused
-Const NET_REASON_NONE=0
-Const NET_REASON_QUIT=1					;The other side ended it
-Const NET_REASON_TIMEOUT=2
-Const NET_REASON_FULL=3
-Const NET_REASON_TOKEN=4				;Wrong session token or password
-Const NET_REASON_VERSION=5				;Other protocol version
-Const NET_REASON_KICKED=6
-Const NET_REASON_PROTOCOL=7				;Broken data
-Const NET_REASON_CLOSED=8				;Not accepting players (yet)
+Const NET_REASON_NONE:Int32=0
+Const NET_REASON_QUIT:Int32=1					;The other side ended it
+Const NET_REASON_TIMEOUT:Int32=2
+Const NET_REASON_FULL:Int32=3
+Const NET_REASON_TOKEN:Int32=4				;Wrong session token or password
+Const NET_REASON_VERSION:Int32=5				;Other protocol version
+Const NET_REASON_KICKED:Int32=6
+Const NET_REASON_PROTOCOL:Int32=7				;Broken data
+Const NET_REASON_CLOSED:Int32=8				;Not accepting players (yet)
 
 ;Transports
-Const NET_TRANSPORT_UDP=1
-Const NET_TRANSPORT_LOOPBACK=2
+Const NET_TRANSPORT_UDP:Int32=1
+Const NET_TRANSPORT_LOOPBACK:Int32=2
 Const NET_LOOPBACK_ADDRESS$="loopback"
 
-Const NET_DATAGRAM_DELAYED=1			;Waits for its time to be sent (simulated latency)
-Const NET_DATAGRAM_LOOPBACK=2			;Waits for a loopback transport to receive it
+Const NET_DATAGRAM_DELAYED:Int32=1			;Waits for its time to be sent (simulated latency)
+Const NET_DATAGRAM_LOOPBACK:Int32=2			;Waits for a loopback transport to receive it
 
 ;############################################ TYPES
 
 ;A message being built or read: a bank that grows, with a read position
 Type TNetBuffer
-	Field bank
-	Field capacity
-	Field length						;Bytes written
-	Field pos							;Read position
-	Field overflow						;A read went past the end: the data is broken
+	Field bank:Int32
+	Field capacity:Int32
+	Field length:Int32						;Bytes written
+	Field pos:Int32							;Read position
+	Field overflow:Int32						;A read went past the end: the data is broken
 End Type
 
 ;Where datagrams go and come from
 Type TNetTransport
-	Field kind							;NET_TRANSPORT_*
-	Field udp							;UDP stream
-	Field ownsUDP						;Close it with the transport
-	Field port							;UDP port, or the loopback port
+	Field kind:Int32							;NET_TRANSPORT_*
+	Field udp:Int32							;UDP stream
+	Field ownsUDP:Int32						;Close it with the transport
+	Field port:Int32							;UDP port, or the loopback port
 	Field fromAddress$					;Sender of the datagram last received
-	Field fromPort
+	Field fromPort:Int32
 	;Simulated bad networks (NetTransportSimulate), for tests
 	Field lossPercent#
-	Field latencyMs
-	Field jitterMs
-	Field random
-	Field datagramsSent
-	Field datagramsDropped
+	Field latencyMs:Int32
+	Field jitterMs:Int32
+	Field random:Int32
+	Field datagramsSent:Int32
+	Field datagramsDropped:Int32
 End Type
 
 ;A datagram waiting: to be sent later (simulated latency) or to be received by a loopback transport
 Type TNetDatagram
-	Field kind							;NET_DATAGRAM_*
+	Field kind:Int32							;NET_DATAGRAM_*
 	Field transport.TNetTransport		;Delayed: who sends it
-	Field toPort						;Loopback: who receives it
-	Field fromPort						;Loopback: who sent it
+	Field toPort:Int32						;Loopback: who receives it
+	Field fromPort:Int32						;Loopback: who sent it
 	Field address$						;Delayed: where it goes
-	Field port
+	Field port:Int32
 	Field dueUs:ULong
-	Field bank
-	Field size
+	Field bank:Int32
+	Field size:Int32
 End Type
 
 ;A message in a queue
 Type TNetMsg
-	Field channel
-	Field flags
+	Field channel:Int32
+	Field flags:Int32
 	Field id:UShort						;Reliable id, or unreliable sequence
-	Field fragIndex
-	Field fragCount
-	Field bank
-	Field size
+	Field fragIndex:Int32
+	Field fragCount:Int32
+	Field bank:Int32
+	Field size:Int32
 	Field sentUs:ULong					;Last time it went out
-	Field sendCount
-	Field acked
+	Field sendCount:Int32
+	Field acked:Int32
 	Field nextMsg.TNetMsg
 End Type
 
 ;One connection
 Type TNetPeer
 	Field host.TNetHost
-	Field index							;Slot in the host, 0 to NET_MAX_PEERS-1; on a server also the player slot
-	Field state							;NET_PEER_*
+	Field index:Int32							;Slot in the host, 0 to NET_MAX_PEERS-1; on a server also the player slot
+	Field state:Int32							;NET_PEER_*
 	Field address$
-	Field port
+	Field port:Int32
 	Field name$							;Name the client gave
 	Field token$						;Client: token to show
 	Field clientSalt:UInt
 	Field serverSalt:UInt
 	Field salt:UInt						;clientSalt Xor serverSalt, in every DATA packet
-	Field remoteIndex					;Client: the slot the server gave it
-	Field reason						;Why it ended (NET_REASON_*)
-	Field user							;Free for the game, such as a player id
+	Field remoteIndex:Int32					;Client: the slot the server gave it
+	Field reason:Int32						;Why it ended (NET_REASON_*)
+	Field user:Int32							;Free for the game, such as a player id
 
 	Field startUs:ULong
 	Field lastRecvUs:ULong
@@ -203,9 +203,9 @@ Type TNetPeer
 	Field localSeq:UShort				;Next packet sequence
 	Field remoteSeq:UShort				;Newest packet received
 	Field recvBits:ULong				;Which of the 64 packets before remoteSeq arrived
-	Field hasReceived
-	Field needAck						;Something arrived since the last packet sent
-	Field sentRing						;Bank of NET_SENT_RING * NET_SENT_ENTRY: what each packet held
+	Field hasReceived:Int32
+	Field needAck:Int32						;Something arrived since the last packet sent
+	Field sentRing:Int32						;Bank of NET_SENT_RING * NET_SENT_ENTRY: what each packet held
 
 	;Reliable, sending
 	Field sendHead.TNetMsg
@@ -222,36 +222,36 @@ Type TNetPeer
 	Field unrelHead.TNetMsg
 	Field unrelTail.TNetMsg
 	Field unrelNextSeq:UShort
-	Field unrelQueued					;Bytes in the queue
+	Field unrelQueued:Int32					;Bytes in the queue
 
 	;Unreliable, receiving
 	Field unrelLastSeq:UShort
-	Field unrelHasLast
+	Field unrelHasLast:Int32
 	Field unrelGroup:UShort				;Sequence of the message being put together
-	Field unrelGroupActive
-	Field unrelFragCount
-	Field unrelFragGot
-	Field unrelFragLast					;Length of the last fragment
-	Field unrelFragBank					;NET_MAX_FRAGMENTS * NET_FRAGMENT_SIZE
-	Field unrelFragHave					;Bank of NET_MAX_FRAGMENTS flags
+	Field unrelGroupActive:Int32
+	Field unrelFragCount:Int32
+	Field unrelFragGot:Int32
+	Field unrelFragLast:Int32					;Length of the last fragment
+	Field unrelFragBank:Int32					;NET_MAX_FRAGMENTS * NET_FRAGMENT_SIZE
+	Field unrelFragHave:Int32					;Bank of NET_MAX_FRAGMENTS flags
 
 	;Statistics
-	Field packetsSent
-	Field packetsReceived
-	Field packetsAcked
-	Field packetsLost					;Never acked
-	Field resends
-	Field bytesSent
-	Field bytesReceived
-	Field unreliableDropped				;Fragments dropped from a full queue
+	Field packetsSent:Int32
+	Field packetsReceived:Int32
+	Field packetsAcked:Int32
+	Field packetsLost:Int32					;Never acked
+	Field resends:Int32
+	Field bytesSent:Int32
+	Field bytesReceived:Int32
+	Field unreliableDropped:Int32				;Fragments dropped from a full queue
 End Type
 
 ;What happened, from NetHostNextEvent
 Type TNetEvent
-	Field kind							;NET_EVENT_*
+	Field kind:Int32							;NET_EVENT_*
 	Field peer.TNetPeer
-	Field channel
-	Field reason						;NET_REASON_*, for NET_EVENT_DISCONNECTED
+	Field channel:Int32
+	Field reason:Int32						;NET_REASON_*, for NET_EVENT_DISCONNECTED
 	Field payload.TNetBuffer				;NET_EVENT_MESSAGE: the message, read from position 0
 	Field nextEvent.TNetEvent
 End Type
@@ -260,11 +260,11 @@ End Type
 Type TNetServerInfo
 	Field host.TNetHost
 	Field address$
-	Field port
-	Field version
-	Field players
-	Field maxPlayers
-	Field password
+	Field port:Int32
+	Field version:Int32
+	Field players:Int32
+	Field maxPlayers:Int32
+	Field password:Int32
 	Field name$
 	Field map$
 	Field pingUs:ULong
@@ -274,17 +274,17 @@ End Type
 ;One end: a server with up to NET_MAX_PEERS players, or a client with one connection
 Type TNetHost
 	Field transport.TNetTransport
-	Field isServer
+	Field isServer:Int32
 	Field token$						;Server: what a CONNECT has to carry
-	Field accepting						;Server: takes players (the single-player server only after it has its token)
-	Field maxPeers						;Server: at most NET_MAX_PEERS
-	Field discoverable					;Server: answers DISCOVER
+	Field accepting:Int32						;Server: takes players (the single-player server only after it has its token)
+	Field maxPeers:Int32						;Server: at most NET_MAX_PEERS
+	Field discoverable:Int32					;Server: answers DISCOVER
 	Field name$							;Server: shown in LAN discovery
 	Field map$
 	Field peers.TNetPeer[NET_MAX_PEERS]
-	Field random
-	Field recvBank
-	Field packet						;Bank for building a packet
+	Field random:Int32
+	Field recvBank:Int32
+	Field packet:Int32						;Bank for building a packet
 	Field eventHead.TNetEvent
 	Field eventTail.TNetEvent
 	Field current.TNetEvent				;Event last given out, freed on the next call
@@ -297,7 +297,7 @@ End Type
 
 ;############################################ BUFFERS
 
-Function NetBufferCreate.TNetBuffer(capacity=256)
+Function NetBufferCreate.TNetBuffer(capacity:Int32=256)
 	Local buf.TNetBuffer=New TNetBuffer
 	If capacity<16 Then capacity=16
 	buf\bank=CreateBank(capacity)
@@ -305,66 +305,66 @@ Function NetBufferCreate.TNetBuffer(capacity=256)
 	Return buf
 End Function
 
-Function NetBufferFree(buf.TNetBuffer)
+Function NetBufferFree:Void(buf.TNetBuffer)
 	If buf=Null Then Return
 	FreeBank(buf\bank)
 	Delete buf
 End Function
 
 ;Empties it for writing
-Function NetBufferClear(buf.TNetBuffer)
+Function NetBufferClear:Void(buf.TNetBuffer)
 	buf\length=0
 	buf\pos=0
 	buf\overflow=0
 End Function
 
 ;Makes room for count more bytes
-Function NetBufferReserve(buf.TNetBuffer,count)
+Function NetBufferReserve:Void(buf.TNetBuffer,count:Int32)
 	If buf\length+count<=buf\capacity Then Return
-	Local capacity=buf\capacity*2
+	Local capacity:Int32=buf\capacity*2
 	If capacity<buf\length+count Then capacity=buf\length+count
 	ResizeBank(buf\bank,capacity)
 	buf\capacity=capacity
 End Function
 
-Function NetWriteByte(buf.TNetBuffer,value)
+Function NetWriteByte:Void(buf.TNetBuffer,value:Int32)
 	NetBufferReserve(buf,1)
 	PokeByte(buf\bank,buf\length,value)
 	buf\length=buf\length+1
 End Function
 
-Function NetWriteShort(buf.TNetBuffer,value)
+Function NetWriteShort:Void(buf.TNetBuffer,value:Int32)
 	NetBufferReserve(buf,2)
 	PokeShort(buf\bank,buf\length,value)
 	buf\length=buf\length+2
 End Function
 
-Function NetWriteInt(buf.TNetBuffer,value)
+Function NetWriteInt:Void(buf.TNetBuffer,value:Int32)
 	NetBufferReserve(buf,4)
 	PokeInt(buf\bank,buf\length,value)
 	buf\length=buf\length+4
 End Function
 
-Function NetWriteFloat(buf.TNetBuffer,value#)
+Function NetWriteFloat:Void(buf.TNetBuffer,value#)
 	NetBufferReserve(buf,4)
 	PokeFloat(buf\bank,buf\length,value#)
 	buf\length=buf\length+4
 End Function
 
 ;The bytes of the UTF-8 text, at most 65535
-Function NetWriteString(buf.TNetBuffer,text$)
-	Local count=Len(text$)
+Function NetWriteString:Void(buf.TNetBuffer,text$)
+	Local count:Int32=Len(text$)
 	If count>65535 Then count=65535
 	NetBufferReserve(buf,2+count)
 	PokeShort(buf\bank,buf\length,count)
-	Local i
+	Local i:Int32
 	For i=1 To count
 		PokeByte(buf\bank,buf\length+1+i,Asc(Mid(text$,i,1)))
 	Next
 	buf\length=buf\length+2+count
 End Function
 
-Function NetWriteBytes(buf.TNetBuffer,bank,offset,count)
+Function NetWriteBytes:Void(buf.TNetBuffer,bank:Int32,offset:Int32,count:Int32)
 	If count<=0 Then Return
 	NetBufferReserve(buf,count)
 	CopyBank(bank,offset,buf\bank,buf\length,count)
@@ -372,30 +372,30 @@ Function NetWriteBytes(buf.TNetBuffer,bank,offset,count)
 End Function
 
 ;Whether count more bytes can be read; marks the buffer broken if not
-Function NetReadCheck(buf.TNetBuffer,count)
+Function NetReadCheck:Int32(buf.TNetBuffer,count:Int32)
 	If buf\pos+count<=buf\length Then Return True
 	buf\overflow=1
 	buf\pos=buf\length
 	Return False
 End Function
 
-Function NetReadLeft(buf.TNetBuffer)
+Function NetReadLeft:Int32(buf.TNetBuffer)
 	Return buf\length-buf\pos
 End Function
 
-Function NetReadByte(buf.TNetBuffer)
+Function NetReadByte:Int32(buf.TNetBuffer)
 	If Not NetReadCheck(buf,1) Then Return 0
 	buf\pos=buf\pos+1
 	Return PeekByte(buf\bank,buf\pos-1)
 End Function
 
-Function NetReadShort(buf.TNetBuffer)
+Function NetReadShort:Int32(buf.TNetBuffer)
 	If Not NetReadCheck(buf,2) Then Return 0
 	buf\pos=buf\pos+2
 	Return PeekShort(buf\bank,buf\pos-2)
 End Function
 
-Function NetReadInt(buf.TNetBuffer)
+Function NetReadInt:Int32(buf.TNetBuffer)
 	If Not NetReadCheck(buf,4) Then Return 0
 	buf\pos=buf\pos+4
 	Return PeekInt(buf\bank,buf\pos-4)
@@ -408,9 +408,9 @@ Function NetReadFloat#(buf.TNetBuffer)
 End Function
 
 Function NetReadString$(buf.TNetBuffer)
-	Local count=NetReadShort(buf)
+	Local count:Int32=NetReadShort(buf)
 	If Not NetReadCheck(buf,count) Then Return ""
-	Local text$="",i
+	Local text$="",i:Int32
 	For i=0 To count-1
 		text$=text$+Chr(PeekByte(buf\bank,buf\pos+i))
 	Next
@@ -419,7 +419,7 @@ Function NetReadString$(buf.TNetBuffer)
 End Function
 
 ;Copies count bytes into a bank
-Function NetReadBytes(buf.TNetBuffer,bank,offset,count)
+Function NetReadBytes:Int32(buf.TNetBuffer,bank:Int32,offset:Int32,count:Int32)
 	If Not NetReadCheck(buf,count) Then Return False
 	CopyBank(buf\bank,buf\pos,bank,offset,count)
 	buf\pos=buf\pos+count
@@ -427,23 +427,23 @@ Function NetReadBytes(buf.TNetBuffer,bank,offset,count)
 End Function
 
 ;Strings in packets: UShort length and UTF-8 bytes, cut at maxLength bytes. Returns the offset after it, or -1 past size.
-Function NetPokeString(bank,offset,text$,maxLength=NET_MAX_STRING)
-	Local count=Len(text$)
+Function NetPokeString:Int32(bank:Int32,offset:Int32,text$,maxLength:Int32=NET_MAX_STRING)
+	Local count:Int32=Len(text$)
 	If count>maxLength Then count=maxLength
 	PokeShort(bank,offset,count)
-	Local i
+	Local i:Int32
 	For i=1 To count
 		PokeByte(bank,offset+1+i,Asc(Mid(text$,i,1)))
 	Next
 	Return offset+2+count
 End Function
 
-Function NetPeekString$(bank,offset,size,Out nextOffset,maxLength=NET_MAX_STRING)
+Function NetPeekString$(bank:Int32,offset:Int32,size:Int32,Out nextOffset:Int32,maxLength:Int32=NET_MAX_STRING)
 	nextOffset=-1
 	If offset+2>size Then Return ""
-	Local count=PeekShort(bank,offset)
+	Local count:Int32=PeekShort(bank,offset)
 	If count>maxLength Or offset+2+count>size Then Return ""
-	Local text$="",i
+	Local text$="",i:Int32
 	For i=0 To count-1
 		text$=text$+Chr(PeekByte(bank,offset+2+i))
 	Next
@@ -454,21 +454,21 @@ End Function
 ;############################################ SEQUENCE NUMBERS
 ;Packet and message numbers are UShorts that wrap around: a is newer than b when it is less than half the range ahead.
 
-Function NetSeqDiff(a:UShort,b:UShort)
+Function NetSeqDiff:Int32(a:UShort,b:UShort)
 	Return (Int(a)-Int(b)) And $FFFF
 End Function
 
-Function NetSeqNewer(a:UShort,b:UShort)
-	Local d=NetSeqDiff(a,b)
+Function NetSeqNewer:Int32(a:UShort,b:UShort)
+	Local d:Int32=NetSeqDiff(a,b)
 	Return d>0 And d<32768
 End Function
 
 ;############################################ TRANSPORTS
 
 ;Datagrams over UDP, on a port (0: the system picks one). Null if the port can't be used.
-Function NetTransportUDP.TNetTransport(port=0)
+Function NetTransportUDP.TNetTransport(port:Int32=0)
 	UDPTimeouts(0)
-	Local udp=CreateUDPStream(port)
+	Local udp:Int32=CreateUDPStream(port)
 	If udp=0 Then Return Null
 	Local t.TNetTransport=NetTransportFromUDP(udp)
 	t\ownsUDP=1
@@ -476,7 +476,7 @@ Function NetTransportUDP.TNetTransport(port=0)
 End Function
 
 ;Datagrams over a UDP stream that is already open (and stays open after NetTransportClose)
-Function NetTransportFromUDP.TNetTransport(udp)
+Function NetTransportFromUDP.TNetTransport(udp:Int32)
 	UDPTimeouts(0)
 	Local t.TNetTransport=New TNetTransport
 	t\kind=NET_TRANSPORT_UDP
@@ -487,8 +487,8 @@ End Function
 
 ;Datagrams in memory, between transports of this program, for tests. Address NET_LOOPBACK_ADDRESS$, port as given
 ;(0: the next free one).
-Function NetTransportLoopback.TNetTransport(port=0)
-	Local other.TNetTransport,taken
+Function NetTransportLoopback.TNetTransport(port:Int32=0)
+	Local other.TNetTransport,taken:Int32
 	If port=0 Then
 		port=1
 		Repeat
@@ -505,7 +505,7 @@ Function NetTransportLoopback.TNetTransport(port=0)
 	Return t
 End Function
 
-Function NetTransportClose(t.TNetTransport)
+Function NetTransportClose:Void(t.TNetTransport)
 	If t=Null Then Return
 	Local d.TNetDatagram
 	For d=Each TNetDatagram
@@ -520,7 +520,7 @@ Function NetTransportClose(t.TNetTransport)
 End Function
 
 ;Makes the transport lose lossPercent of what it sends and deliver the rest latencyMs (+- jitterMs) later. For tests.
-Function NetTransportSimulate(t.TNetTransport,lossPercent#,latencyMs,jitterMs=0,seed=0)
+Function NetTransportSimulate:Void(t.TNetTransport,lossPercent#,latencyMs:Int32,jitterMs:Int32=0,seed:Int32=0)
 	t\lossPercent#=lossPercent#
 	t\latencyMs=latencyMs
 	t\jitterMs=jitterMs
@@ -528,14 +528,14 @@ Function NetTransportSimulate(t.TNetTransport,lossPercent#,latencyMs,jitterMs=0,
 End Function
 
 ;Sends size bytes of bank
-Function NetTransportSend(t.TNetTransport,address$,port,bank,size)
+Function NetTransportSend:Void(t.TNetTransport,address$,port:Int32,bank:Int32,size:Int32)
 	t\datagramsSent=t\datagramsSent+1
 	If t\random<>0 Then
 		If t\lossPercent#>0 And SampleRandom#(t\random,0,100)<t\lossPercent# Then
 			t\datagramsDropped=t\datagramsDropped+1
 			Return
 		EndIf
-		Local delayMs=t\latencyMs
+		Local delayMs:Int32=t\latencyMs
 		If t\jitterMs>0 Then delayMs=delayMs+SampleRandom(t\random,-t\jitterMs,t\jitterMs)
 		If delayMs>0 Then
 			Local d.TNetDatagram=New TNetDatagram
@@ -553,7 +553,7 @@ Function NetTransportSend(t.TNetTransport,address$,port,bank,size)
 	NetTransportSendNow(t,address$,port,bank,size)
 End Function
 
-Function NetTransportSendNow(t.TNetTransport,address$,port,bank,size)
+Function NetTransportSendNow:Void(t.TNetTransport,address$,port:Int32,bank:Int32,size:Int32)
 	Select t\kind
 		Case NET_TRANSPORT_UDP
 			WriteBytes(bank,t\udp,0,size)
@@ -571,7 +571,7 @@ Function NetTransportSendNow(t.TNetTransport,address$,port,bank,size)
 End Function
 
 ;Sends the delayed datagrams that are due
-Function NetTransportFlushDelayed(t.TNetTransport,nowUs:ULong)
+Function NetTransportFlushDelayed:Void(t.TNetTransport,nowUs:ULong)
 	If t\random=0 Then Return
 	Local d.TNetDatagram
 	For d=Each TNetDatagram
@@ -585,10 +585,10 @@ End Function
 
 ;Takes the next datagram into bank (at least NET_RECEIVE_SIZE). Returns its size, 0 when there is none.
 ;fromAddress$ and fromPort say who sent it.
-Function NetTransportReceive(t.TNetTransport,bank)
+Function NetTransportReceive:Int32(t.TNetTransport,bank:Int32)
 	Select t\kind
 		Case NET_TRANSPORT_UDP
-			Local size=RecvUDPMsg(t\udp)
+			Local size:Int32=RecvUDPMsg(t\udp)
 			If size<=0 Then Return 0
 			If size>BankSize(bank) Then
 				;Not one of ours; dropped
@@ -622,7 +622,7 @@ End Function
 ;############################################ HOSTS
 
 ;A server (isServer) or a client on a transport. The host owns the transport from now on.
-Function NetHostCreate.TNetHost(transport.TNetTransport,isServer)
+Function NetHostCreate.TNetHost(transport.TNetTransport,isServer:Int32)
 	Local host.TNetHost=New TNetHost
 	host\transport=transport
 	host\isServer=isServer
@@ -637,9 +637,9 @@ Function NetHostCreate.TNetHost(transport.TNetTransport,isServer)
 End Function
 
 ;Ends every connection (telling the other side), and frees the host and its transport
-Function NetHostDestroy(host.TNetHost)
+Function NetHostDestroy:Void(host.TNetHost)
 	If host=Null Then Return
-	Local i
+	Local i:Int32
 	For i=0 To NET_MAX_PEERS-1
 		If host\peers[i]<>Null Then
 			If host\peers[i]\state<>NET_PEER_FREE Then NetPeerDisconnect(host\peers[i],NET_REASON_QUIT)
@@ -657,13 +657,13 @@ Function NetHostDestroy(host.TNetHost)
 End Function
 
 ;The port the host receives on
-Function NetHostPort(host.TNetHost)
+Function NetHostPort:Int32(host.TNetHost)
 	Return host\transport\port
 End Function
 
 ;Connected peers
-Function NetHostPeerCount(host.TNetHost)
-	Local i,count
+Function NetHostPeerCount:Int32(host.TNetHost)
+	Local i:Int32,count:Int32
 	For i=0 To NET_MAX_PEERS-1
 		If host\peers[i]<>Null Then
 			If host\peers[i]\state=NET_PEER_CONNECTED Then count=count+1
@@ -678,7 +678,7 @@ End Function
 
 ;A free slot, made ready for a new connection; Null when all are taken
 Function NetHostAllocPeer.TNetPeer(host.TNetHost)
-	Local i,limit=host\maxPeers
+	Local i:Int32,limit:Int32=host\maxPeers
 	If limit>NET_MAX_PEERS Then limit=NET_MAX_PEERS
 	If Not host\isServer Then limit=1
 	For i=0 To limit-1
@@ -700,8 +700,8 @@ End Function
 ;The connected (or connecting) peer at an address. A client has only one, and connects to a name or address that
 ;may be written in another way than the answers come from (localhost, ::ffff:127.0.0.1), so there the port and
 ;the salt decide.
-Function NetHostFindPeer.TNetPeer(host.TNetHost,address$,port)
-	Local i
+Function NetHostFindPeer.TNetPeer(host.TNetHost,address$,port:Int32)
+	Local i:Int32
 	If Not host\isServer Then
 		If host\peers[0]=Null Then Return Null
 		If host\peers[0]\state<>NET_PEER_FREE And host\peers[0]\port=port Then Return host\peers[0]
@@ -716,7 +716,7 @@ Function NetHostFindPeer.TNetPeer(host.TNetHost,address$,port)
 End Function
 
 ;Client: starts connecting to a server. The result comes as NET_EVENT_CONNECTED or NET_EVENT_DISCONNECTED.
-Function NetHostConnect.TNetPeer(host.TNetHost,address$,port,token$,name$)
+Function NetHostConnect.TNetPeer(host.TNetHost,address$,port:Int32,token$,name$)
 	If host\isServer Then Return Null
 	If host\peers[0]<>Null Then
 		If host\peers[0]\state<>NET_PEER_FREE Then NetPeerDisconnect(host\peers[0],NET_REASON_QUIT)
@@ -739,7 +739,7 @@ End Function
 ;############################################ PEERS
 
 ;Back to a fresh state, queues emptied
-Function NetPeerReset(peer.TNetPeer)
+Function NetPeerReset:Void(peer.TNetPeer)
 	NetPeerClearQueues(peer)
 	peer\state=NET_PEER_FREE
 	peer\address$=""
@@ -772,22 +772,22 @@ Function NetPeerReset(peer.TNetPeer)
 	peer\bytesSent=0
 	peer\bytesReceived=0
 	peer\unreliableDropped=0
-	Local i
+	Local i:Int32
 	For i=0 To NET_SENT_RING*NET_SENT_ENTRY-1 Step 4
 		PokeInt(peer\sentRing,i,0)
 	Next
 	NetBufferClear(peer\assembly)
 End Function
 
-Function NetMsgFree(msg.TNetMsg)
+Function NetMsgFree:Void(msg.TNetMsg)
 	If msg=Null Then Return
 	If msg\bank<>0 Then FreeBank(msg\bank)
 	Delete msg
 End Function
 
 ;Frees every queued message
-Function NetPeerClearQueues(peer.TNetPeer)
-	Local msg.TNetMsg,nextMsg.TNetMsg,i
+Function NetPeerClearQueues:Void(peer.TNetPeer)
+	Local msg.TNetMsg,nextMsg.TNetMsg,i:Int32
 	msg=peer\sendHead
 	While msg<>Null
 		nextMsg=msg\nextMsg
@@ -815,7 +815,7 @@ Function NetPeerClearQueues(peer.TNetPeer)
 	peer\unrelGroupActive=0
 End Function
 
-Function NetPeerFree(peer.TNetPeer)
+Function NetPeerFree:Void(peer.TNetPeer)
 	NetPeerClearQueues(peer)
 	FreeBank(peer\sentRing)
 	If peer\unrelFragBank<>0 Then FreeBank(peer\unrelFragBank)
@@ -831,10 +831,10 @@ End Function
 
 ;Ends a connection. The other side is told (unless tell is False), and a NET_EVENT_DISCONNECTED follows.
 ;The slot is free again right away, so read what is needed from the event's peer before the next NetHostUpdate.
-Function NetPeerDisconnect(peer.TNetPeer,reason=NET_REASON_QUIT,tell=True)
+Function NetPeerDisconnect:Void(peer.TNetPeer,reason:Int32=NET_REASON_QUIT,tell:Int32=True)
 	If peer=Null Then Return
 	If peer\state=NET_PEER_FREE Then Return
-	Local i
+	Local i:Int32
 	If tell And peer\state=NET_PEER_CONNECTED Then
 		For i=1 To NET_DISCONNECT_REPEAT
 			NetPeerSendDisconnect(peer,reason)
@@ -844,7 +844,7 @@ Function NetPeerDisconnect(peer.TNetPeer,reason=NET_REASON_QUIT,tell=True)
 End Function
 
 ;The connection ended: event, queues freed, slot free
-Function NetPeerDropped(peer.TNetPeer,reason)
+Function NetPeerDropped:Void(peer.TNetPeer,reason:Int32)
 	peer\reason=reason
 	NetHostPushEvent(peer\host,NET_EVENT_DISCONNECTED,peer,0,Null,reason)
 	NetPeerClearQueues(peer)
@@ -857,8 +857,8 @@ Function NetPeerRttMs#(peer.TNetPeer)
 End Function
 
 ;Reliable messages waiting for their ack, or for their turn
-Function NetPeerPending(peer.TNetPeer)
-	Local count,msg.TNetMsg=peer\sendHead
+Function NetPeerPending:Int32(peer.TNetPeer)
+	Local count:Int32,msg.TNetMsg=peer\sendHead
 	While msg<>Null
 		If Not msg\acked Then count=count+1
 		msg=msg\nextMsg
@@ -868,7 +868,7 @@ End Function
 
 ;############################################ EVENTS
 
-Function NetHostPushEvent(host.TNetHost,kind,peer.TNetPeer,channel,payload.TNetBuffer,reason=NET_REASON_NONE)
+Function NetHostPushEvent:Void(host.TNetHost,kind:Int32,peer.TNetPeer,channel:Int32,payload.TNetBuffer,reason:Int32=NET_REASON_NONE)
 	Local ev.TNetEvent=New TNetEvent
 	ev\kind=kind
 	ev\peer=peer
@@ -883,7 +883,7 @@ Function NetHostPushEvent(host.TNetHost,kind,peer.TNetPeer,channel,payload.TNetB
 	host\eventTail=ev
 End Function
 
-Function NetEventFree(ev.TNetEvent)
+Function NetEventFree:Void(ev.TNetEvent)
 	If ev=Null Then Return
 	If ev\payload<>Null Then NetBufferFree(ev\payload)
 	Delete ev
@@ -904,7 +904,7 @@ Function NetHostNextEvent.TNetEvent(host.TNetHost)
 	Return ev
 End Function
 
-Function NetHostClearEvents(host.TNetHost)
+Function NetHostClearEvents:Void(host.TNetHost)
 	While NetHostNextEvent(host)<>Null
 	Wend
 End Function
@@ -913,17 +913,17 @@ End Function
 
 ;Queues the message in buf (all of it, from 0 to its length) on a channel. Big messages are split in fragments.
 ;Returns False if it can't be sent (not connected, too big).
-Function NetSend(peer.TNetPeer,channel,buf.TNetBuffer)
+Function NetSend:Int32(peer.TNetPeer,channel:Int32,buf.TNetBuffer)
 	Return NetSendBank(peer,channel,buf\bank,0,buf\length)
 End Function
 
-Function NetSendBank(peer.TNetPeer,channel,bank,offset,size)
+Function NetSendBank:Int32(peer.TNetPeer,channel:Int32,bank:Int32,offset:Int32,size:Int32)
 	If peer=Null Then Return False
 	If peer\state<>NET_PEER_CONNECTED Then Return False
 	If size<0 Or size>NET_MAX_MESSAGE Then Return False
-	Local count=(size+NET_FRAGMENT_SIZE-1)/NET_FRAGMENT_SIZE
+	Local count:Int32=(size+NET_FRAGMENT_SIZE-1)/NET_FRAGMENT_SIZE
 	If count<1 Then count=1
-	Local i,piece,msg.TNetMsg
+	Local i:Int32,piece:Int32,msg.TNetMsg
 	If channel=NET_CHANNEL_RELIABLE Then
 		For i=0 To count-1
 			piece=size-i*NET_FRAGMENT_SIZE
@@ -978,8 +978,8 @@ Function NetSendBank(peer.TNetPeer,channel,bank,offset,size)
 End Function
 
 ;The same message to every connected peer, but except
-Function NetBroadcast(host.TNetHost,channel,buf.TNetBuffer,except.TNetPeer=Null)
-	Local i
+Function NetBroadcast:Void(host.TNetHost,channel:Int32,buf.TNetBuffer,except.TNetPeer=Null)
+	Local i:Int32
 	For i=0 To NET_MAX_PEERS-1
 		If host\peers[i]<>Null And host\peers[i]<>except Then
 			If host\peers[i]\state=NET_PEER_CONNECTED Then NetSend(host\peers[i],channel,buf)
@@ -987,7 +987,7 @@ Function NetBroadcast(host.TNetHost,channel,buf.TNetBuffer,except.TNetPeer=Null)
 	Next
 End Function
 
-Function NetMsgCreate.TNetMsg(bank,offset,size)
+Function NetMsgCreate.TNetMsg(bank:Int32,offset:Int32,size:Int32)
 	Local msg.TNetMsg=New TNetMsg
 	msg\size=size
 	If size>0 Then
@@ -999,19 +999,19 @@ End Function
 
 ;############################################ SENDING PACKETS
 
-Function NetHostSendPacket(host.TNetHost,address$,port,size)
+Function NetHostSendPacket:Void(host.TNetHost,address$,port:Int32,size:Int32)
 	NetTransportSend(host\transport,address$,port,host\packet,size)
 End Function
 
-Function NetPacketStart(host.TNetHost,kind)
+Function NetPacketStart:Int32(host.TNetHost,kind:Int32)
 	PokeShort(host\packet,0,NET_MAGIC)
 	PokeByte(host\packet,2,kind)
 	Return 3
 End Function
 
-Function NetPeerSendConnect(peer.TNetPeer)
+Function NetPeerSendConnect:Void(peer.TNetPeer)
 	Local host.TNetHost=peer\host
-	Local offset=NetPacketStart(host,NET_PACKET_CONNECT)
+	Local offset:Int32=NetPacketStart(host,NET_PACKET_CONNECT)
 	PokeShort(host\packet,offset,NET_PROTOCOL_VERSION)
 	PokeInt(host\packet,offset+2,Int(peer\clientSalt))
 	offset=NetPokeString(host\packet,offset+6,peer\token$)
@@ -1024,24 +1024,24 @@ Function NetPeerSendConnect(peer.TNetPeer)
 	peer\lastSendUs=host\nowUs
 End Function
 
-Function NetHostSendAccept(host.TNetHost,peer.TNetPeer)
-	Local offset=NetPacketStart(host,NET_PACKET_ACCEPT)
+Function NetHostSendAccept:Void(host.TNetHost,peer.TNetPeer)
+	Local offset:Int32=NetPacketStart(host,NET_PACKET_ACCEPT)
 	PokeInt(host\packet,offset,Int(peer\clientSalt))
 	PokeInt(host\packet,offset+4,Int(peer\serverSalt))
 	PokeByte(host\packet,offset+8,peer\index)
 	NetHostSendPacket(host,peer\address$,peer\port,offset+9)
 End Function
 
-Function NetHostSendDeny(host.TNetHost,address$,port,clientSalt:UInt,reason)
-	Local offset=NetPacketStart(host,NET_PACKET_DENY)
+Function NetHostSendDeny:Void(host.TNetHost,address$,port:Int32,clientSalt:UInt,reason:Int32)
+	Local offset:Int32=NetPacketStart(host,NET_PACKET_DENY)
 	PokeInt(host\packet,offset,Int(clientSalt))
 	PokeByte(host\packet,offset+4,reason)
 	NetHostSendPacket(host,address$,port,offset+5)
 End Function
 
-Function NetPeerSendDisconnect(peer.TNetPeer,reason)
+Function NetPeerSendDisconnect:Void(peer.TNetPeer,reason:Int32)
 	Local host.TNetHost=peer\host
-	Local offset=NetPacketStart(host,NET_PACKET_DISCONNECT)
+	Local offset:Int32=NetPacketStart(host,NET_PACKET_DISCONNECT)
 	PokeInt(host\packet,offset,Int(peer\salt))
 	PokeByte(host\packet,offset+4,reason)
 	NetHostSendPacket(host,peer\address$,peer\port,offset+5)
@@ -1056,15 +1056,15 @@ Function NetPeerResendUs:ULong(peer.TNetPeer)
 End Function
 
 ;Sends what is due: reliable messages (new and to resend), the unreliable queue, acks and keepalives
-Function NetPeerSendPackets(peer.TNetPeer)
+Function NetPeerSendPackets:Void(peer.TNetPeer)
 	If peer\state<>NET_PEER_CONNECTED Then Return
 	Local host.TNetHost=peer\host
-	Local bank=host\packet
+	Local bank:Int32=host\packet
 	Local nowUs:ULong=host\nowUs
 	Local resendUs:ULong=NetPeerResendUs(peer)
 	Local headID:UShort
 	If peer\sendHead<>Null Then headID=peer\sendHead\id
-	Local packets,offset,count,entry,slot,headerSize,fits,sendIt
+	Local packets:Int32,offset:Int32,count:Int32,entry:Int32,slot:Int32,headerSize:Int32,fits:Int32,sendIt:Int32
 	Local msg.TNetMsg
 
 	For packets=1 To NET_MAX_PACKETS_PER_UPDATE
@@ -1154,8 +1154,8 @@ End Function
 ;############################################ RECEIVING
 
 ;An ack for a packet: its reliable messages arrived, and its age is a round trip
-Function NetPeerAckPacket(peer.TNetPeer,seq:UShort)
-	Local entry=(Int(seq) Mod NET_SENT_RING)*NET_SENT_ENTRY
+Function NetPeerAckPacket:Void(peer.TNetPeer,seq:UShort)
+	Local entry:Int32=(Int(seq) Mod NET_SENT_RING)*NET_SENT_ENTRY
 	If PeekByte(peer\sentRing,entry+6)<>1 Then Return
 	If PeekShort(peer\sentRing,entry+4)<>Int(seq) Then Return
 	PokeByte(peer\sentRing,entry+6,2)
@@ -1164,7 +1164,7 @@ Function NetPeerAckPacket(peer.TNetPeer,seq:UShort)
 	Local nowLow:UInt=UInt(peer\host\nowUs)
 	Local rtt#=Float(nowLow-sentLow)
 	peer\rttUs#=peer\rttUs#*0.9+rtt#*0.1
-	Local count=PeekByte(peer\sentRing,entry+7),i,id:UShort,msg.TNetMsg
+	Local count:Int32=PeekByte(peer\sentRing,entry+7),i:Int32,id:UShort,msg.TNetMsg
 	For i=0 To count-1
 		id=UShort(PeekShort(peer\sentRing,entry+8+i*2))
 		msg=peer\sendSlots[Int(id) Mod NET_RELIABLE_WINDOW]
@@ -1184,7 +1184,7 @@ Function NetPeerAckPacket(peer.TNetPeer,seq:UShort)
 End Function
 
 ;A DATA packet of a connected peer
-Function NetPeerReceiveData(peer.TNetPeer,bank,size)
+Function NetPeerReceiveData:Void(peer.TNetPeer,bank:Int32,size:Int32)
 	Local host.TNetHost=peer\host
 	Local seq:UShort=UShort(PeekShort(bank,7))
 	Local ack:UShort=UShort(PeekShort(bank,9))
@@ -1196,7 +1196,7 @@ Function NetPeerReceiveData(peer.TNetPeer,bank,size)
 	If size>NET_PACKET_HEADER Then peer\needAck=1
 
 	;Which packets of the other side arrived
-	Local d
+	Local d:Int32
 	If peer\hasReceived=0 Then
 		peer\remoteSeq=seq
 		peer\recvBits=0
@@ -1218,13 +1218,13 @@ Function NetPeerReceiveData(peer.TNetPeer,bank,size)
 
 	;Which of ours arrived
 	NetPeerAckPacket(peer,ack)
-	Local i
+	Local i:Int32
 	For i=0 To 63
 		If (ackBits And (ULong(1) Shl i))<>0 Then NetPeerAckPacket(peer,UShort(ack-1-i))
 	Next
 
 	;Messages
-	Local offset=NET_PACKET_HEADER,flags,channel,length,id:UShort,fragIndex,fragCount,headerSize
+	Local offset:Int32=NET_PACKET_HEADER,flags:Int32,channel:Int32,length:Int32,id:UShort,fragIndex:Int32,fragCount:Int32,headerSize:Int32
 	While offset<size
 		If offset+5>size Then
 			NetPeerDisconnect(peer,NET_REASON_PROTOCOL)
@@ -1271,17 +1271,17 @@ Function NetPeerReceiveData(peer.TNetPeer,bank,size)
 End Function
 
 ;Hands a whole message to the game
-Function NetPeerDeliver(peer.TNetPeer,channel,bank,offset,size)
+Function NetPeerDeliver:Void(peer.TNetPeer,channel:Int32,bank:Int32,offset:Int32,size:Int32)
 	Local payload.TNetBuffer=NetBufferCreate(size)
 	NetWriteBytes(payload,bank,offset,size)
 	NetHostPushEvent(peer\host,NET_EVENT_MESSAGE,peer,channel,payload)
 End Function
 
 ;A reliable message or fragment: held until the ones before it arrived, then delivered in order
-Function NetPeerReceiveReliable(peer.TNetPeer,id:UShort,flags,bank,offset,size)
-	Local d=NetSeqDiff(id,peer\recvExpected)
+Function NetPeerReceiveReliable:Void(peer.TNetPeer,id:UShort,flags:Int32,bank:Int32,offset:Int32,size:Int32)
+	Local d:Int32=NetSeqDiff(id,peer\recvExpected)
 	If d>=NET_RELIABLE_WINDOW Then Return			;Already delivered (a resend), or out of the window
-	Local slot=Int(id) Mod NET_RELIABLE_WINDOW
+	Local slot:Int32=Int(id) Mod NET_RELIABLE_WINDOW
 	If peer\recvSlots[slot]<>Null Then Return		;Already held
 	Local msg.TNetMsg=NetMsgCreate(bank,offset,size)
 	msg\id=id
@@ -1318,7 +1318,7 @@ Function NetPeerReceiveReliable(peer.TNetPeer,id:UShort,flags,bank,offset,size)
 End Function
 
 ;A fragment of an unreliable message. Only the newest message is put together; a fragment of a newer one drops it.
-Function NetPeerReceiveFragment(peer.TNetPeer,seq:UShort,index,count,bank,offset,size)
+Function NetPeerReceiveFragment:Void(peer.TNetPeer,seq:UShort,index:Int32,count:Int32,bank:Int32,offset:Int32,size:Int32)
 	If count<2 Or index>=count Then Return
 	If peer\unrelHasLast And NetSeqNewer(seq,peer\unrelLastSeq)=0 Then Return	;Older than what was delivered
 	If peer\unrelGroupActive Then
@@ -1331,7 +1331,7 @@ Function NetPeerReceiveFragment(peer.TNetPeer,seq:UShort,index,count,bank,offset
 		peer\unrelFragBank=CreateBank(NET_MAX_FRAGMENTS*NET_FRAGMENT_SIZE)
 		peer\unrelFragHave=CreateBank(NET_MAX_FRAGMENTS)
 	EndIf
-	Local i
+	Local i:Int32
 	If peer\unrelGroupActive=0 Then
 		peer\unrelGroupActive=1
 		peer\unrelGroup=seq
@@ -1358,11 +1358,11 @@ Function NetPeerReceiveFragment(peer.TNetPeer,seq:UShort,index,count,bank,offset
 End Function
 
 ;Server: a player asks to connect
-Function NetHostReceiveConnect(host.TNetHost,bank,size,address$,port)
+Function NetHostReceiveConnect:Void(host.TNetHost,bank:Int32,size:Int32,address$,port:Int32)
 	If size<NET_CONNECT_SIZE Then Return				;Not padded: could be used to make us send more than we got
-	Local version=PeekShort(bank,3)
+	Local version:Int32=PeekShort(bank,3)
 	Local clientSalt:UInt=UInt(PeekInt(bank,5))
-	Local offset
+	Local offset:Int32
 	Local token$=NetPeekString(bank,9,size,offset)
 	If offset<0 Then Return
 	Local name$=NetPeekString(bank,offset,size,offset)
@@ -1411,10 +1411,10 @@ Function NetHostReceiveConnect(host.TNetHost,bank,size,address$,port)
 End Function
 
 ;Server: answers LAN discovery
-Function NetHostReceiveDiscover(host.TNetHost,bank,size,address$,port)
+Function NetHostReceiveDiscover:Void(host.TNetHost,bank:Int32,size:Int32,address$,port:Int32)
 	If host\discoverable=0 Or size<NET_DISCOVER_SIZE Then Return
-	Local nonce=PeekInt(bank,5)
-	Local offset=NetPacketStart(host,NET_PACKET_INFO)
+	Local nonce:Int32=PeekInt(bank,5)
+	Local offset:Int32=NetPacketStart(host,NET_PACKET_INFO)
 	PokeInt(host\packet,offset,nonce)
 	PokeShort(host\packet,offset+4,NET_PROTOCOL_VERSION)
 	PokeByte(host\packet,offset+6,NetHostPeerCount(host))
@@ -1427,10 +1427,10 @@ Function NetHostReceiveDiscover(host.TNetHost,bank,size,address$,port)
 End Function
 
 ;Client: a server answered LAN discovery
-Function NetHostReceiveInfo(host.TNetHost,bank,size,address$,port)
+Function NetHostReceiveInfo:Void(host.TNetHost,bank:Int32,size:Int32,address$,port:Int32)
 	If host\discoverUs=0 Or size<12 Then Return
 	If UInt(PeekInt(bank,3))<>host\discoverNonce Then Return
-	Local offset
+	Local offset:Int32
 	Local name$=NetPeekString(bank,12,size,offset)
 	If offset<0 Then Return
 	Local map$=NetPeekString(bank,offset,size,offset)
@@ -1456,10 +1456,10 @@ Function NetHostReceiveInfo(host.TNetHost,bank,size,address$,port)
 End Function
 
 ;One datagram
-Function NetHostReceivePacket(host.TNetHost,bank,size,address$,port)
+Function NetHostReceivePacket:Void(host.TNetHost,bank:Int32,size:Int32,address$,port:Int32)
 	If size<3 Then Return
 	If PeekShort(bank,0)<>NET_MAGIC Then Return
-	Local kind=PeekByte(bank,2),peer.TNetPeer,clientSalt:UInt
+	Local kind:Int32=PeekByte(bank,2),peer.TNetPeer,clientSalt:UInt
 	Select kind
 		Case NET_PACKET_CONNECT
 			If host\isServer Then NetHostReceiveConnect(host,bank,size,address$,port)
@@ -1510,16 +1510,16 @@ End Function
 ;############################################ UPDATE
 
 ;Once per frame or tick: takes everything that arrived, handles timeouts and resends, sends what is queued
-Function NetHostUpdate(host.TNetHost)
+Function NetHostUpdate:Void(host.TNetHost)
 	host\nowUs=Microseconds()
 	NetTransportFlushDelayed(host\transport,host\nowUs)
-	Local size
+	Local size:Int32
 	Repeat
 		size=NetTransportReceive(host\transport,host\recvBank)
 		If size>0 Then NetHostReceivePacket(host,host\recvBank,size,host\transport\fromAddress$,host\transport\fromPort)
 	Until size=0
 
-	Local i,peer.TNetPeer
+	Local i:Int32,peer.TNetPeer
 	For i=0 To NET_MAX_PEERS-1
 		peer=host\peers[i]
 		If peer<>Null Then
@@ -1542,10 +1542,10 @@ Function NetHostUpdate(host.TNetHost)
 End Function
 
 ;Sends what was queued since NetHostUpdate, without receiving. For a reply in the same tick.
-Function NetHostFlush(host.TNetHost)
+Function NetHostFlush:Void(host.TNetHost)
 	host\nowUs=Microseconds()
 	NetTransportFlushDelayed(host\transport,host\nowUs)
-	Local i
+	Local i:Int32
 	For i=0 To NET_MAX_PEERS-1
 		If host\peers[i]<>Null Then NetPeerSendPackets(host\peers[i])
 	Next
@@ -1557,15 +1557,15 @@ End Function
 ;port. Answers become TNetServerInfo entries of the
 ;host. Call it every few seconds while a list of games is shown; NetHostUpdate takes the answers.
 
-Function NetDiscover(host.TNetHost,port=NET_DEFAULT_PORT)
+Function NetDiscover:Void(host.TNetHost,port:Int32=NET_DEFAULT_PORT)
 	If host\isServer Then Return
 	host\nowUs=Microseconds()
 	host\discoverNonce=NetHostRandomUInt(host)
 	host\discoverUs=host\nowUs
-	Local offset=NetPacketStart(host,NET_PACKET_DISCOVER)
+	Local offset:Int32=NetPacketStart(host,NET_PACKET_DISCOVER)
 	PokeShort(host\packet,offset,NET_PROTOCOL_VERSION)
 	PokeInt(host\packet,offset+2,Int(host\discoverNonce))
-	Local size
+	Local size:Int32
 	For size=offset+6 To NET_DISCOVER_SIZE-1
 		PokeByte(host\packet,size,0)
 	Next
@@ -1579,7 +1579,7 @@ Function NetDiscover(host.TNetHost,port=NET_DEFAULT_PORT)
 		Return
 	EndIf
 	NetHostSendPacket(host,"127.0.0.1",port,size)
-	Local count=CountHostIPs(""),i,ip,hostPart,network$
+	Local count:Int32=CountHostIPs(""),i:Int32,ip:Int32,hostPart:Int32,network$
 	For i=1 To count
 		ip=HostIP(i)
 		;Loopback (127.x) is covered above
@@ -1594,7 +1594,7 @@ Function NetDiscover(host.TNetHost,port=NET_DEFAULT_PORT)
 End Function
 
 ;Forgets the servers found so far
-Function NetDiscoverClear(host.TNetHost)
+Function NetDiscoverClear:Void(host.TNetHost)
 	Local info.TNetServerInfo
 	For info=Each TNetServerInfo
 		If info\host=host Then Delete info
@@ -1603,7 +1603,7 @@ End Function
 
 ;############################################ TEXT
 
-Function NetReasonText$(reason)
+Function NetReasonText$(reason:Int32)
 	Select reason
 		Case NET_REASON_NONE		Return "no reason"
 		Case NET_REASON_QUIT		Return "left"

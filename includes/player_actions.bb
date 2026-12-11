@@ -7,23 +7,23 @@
 ;(cmdHits, kept until a tick runs them) and held (PLAYER_CMD_ATTACK1 in cmdKeys), and every tick runs the actions of
 ;every player (PlayerSimActions). Actions aim from the eyes of the player (PlayerEyeUpdate), not from the camera.
 
-Const PLAYER_CMD_ATTACK1=32				;cmdKeys: attack 1 held down
+Const PLAYER_CMD_ATTACK1:Int32=32				;cmdKeys: attack 1 held down
 
-Const PLAYER_ACT_USE=1						;cmdHits: use
-Const PLAYER_ACT_ATTACK1=2					;cmdHits: attack 1 hit (items that are only used, once per hit)
-Const PLAYER_ACT_ATTACK2=4					;cmdHits: attack 2
-Const PLAYER_ACT_WEAPON=8					;cmdHits: take cmdWeapon in hand
-Const PLAYER_ACT_NEXT=16					;cmdHits: next weapon
-Const PLAYER_ACT_PREV=32					;cmdHits: previous weapon
-Const PLAYER_ACT_SLEEP=64					;cmdHits: sleep
+Const PLAYER_ACT_USE:Int32=1						;cmdHits: use
+Const PLAYER_ACT_ATTACK1:Int32=2					;cmdHits: attack 1 hit (items that are only used, once per hit)
+Const PLAYER_ACT_ATTACK2:Int32=4					;cmdHits: attack 2
+Const PLAYER_ACT_WEAPON:Int32=8					;cmdHits: take cmdWeapon in hand
+Const PLAYER_ACT_NEXT:Int32=16					;cmdHits: next weapon
+Const PLAYER_ACT_PREV:Int32=32					;cmdHits: previous weapon
+Const PLAYER_ACT_SLEEP:Int32=64					;cmdHits: sleep
 
 
 ;### Action keys of the local input: hits are added until a tick runs them
-Function PlayerInputActions(player.TPlayer)
-	Local hits=0
+Function PlayerInputActions:Void(player.TPlayer)
+	Local hits:Int32=0
 	If inKeyhit(KEY_USE) Then hits=hits Or PLAYER_ACT_USE
 	;Weapon 1-9 Direct Selection, 0 for the Hands
-	Local i
+	Local i:Int32
 	For i=1 To 9
 		If KeyHit(i+1) Then PlayerInputWeapon(player,player\quickslot[i])
 	Next
@@ -46,7 +46,7 @@ End Function
 
 
 ;### Take an item type in hand (-1: the hands) with the next tick
-Function PlayerInputWeapon(player.TPlayer,typ)
+Function PlayerInputWeapon:Void(player.TPlayer,typ:Int32)
 	If typ=0 Then Return
 	player\cmdWeapon=typ
 	player\cmdHits=player\cmdHits Or PLAYER_ACT_WEAPON
@@ -54,11 +54,11 @@ End Function
 
 
 ;### Put the eyes of player at the eyes of its unit, turned where it looks. Returns the pivot.
-Function PlayerEyeUpdate(player.TPlayer)
+Function PlayerEyeUpdate:Int32(player.TPlayer)
 	If player\eye=0 Then player\eye=CreatePivot()
 	Local u.TUnit=player\unit
 	If u<>Null Then
-		PositionEntity player\eye,EntityX(u\h),EntityY(u\h)+dUnitEyes#(u\typ),EntityZ(u\h)
+		PositionEntity player\eye,EntityX(u\h),EntityY(u\h)+unitDefs\def[u\typ]\eyes,EntityZ(u\h)
 	EndIf
 	RotateEntity player\eye,player\cmdPitch#,player\cmdYaw#,0
 	Return player\eye
@@ -66,7 +66,7 @@ End Function
 
 
 ;### The eyes of the player playing unit unitID, the camera if no player plays it
-Function PlayerEyeOf(unitID)
+Function PlayerEyeOf:Int32(unitID:Int32)
 	Local player.TPlayer=PlayerByUnit(unitID)
 	If player=Null Then Return cam
 	If player\eye=0 Then PlayerEyeUpdate(player)
@@ -75,32 +75,32 @@ End Function
 
 
 ;### Pick range# ahead of the eyes of player, past its own unit, the sea only with sea=1. Sets inPe and inPx/y/z#.
-Function PlayerPick(player.TPlayer,range#,sea=0)
-	Local eye=player\eye
+Function PlayerPick:Int32(player.TPlayer,range#,sea:Int32=0)
+	Local eye:Int32=player\eye
 	If eye=0 Then eye=PlayerEyeUpdate(player)
 	TFormVector 0,0,range#,eye,0
 	Local dx#=TFormedX(),dy#=TFormedY(),dz#=TFormedZ()
 	If Handle(player\unit)<>0 Then EntityPickMode player\unit\h,0
-	If sea Then EntityPickMode envSea2,2,1
+	If sea Then EntityPickMode env\seaPlane,2,1
 	inPe=LinePick(EntityX(eye,True),EntityY(eye,True),EntityZ(eye,True),dx#,dy#,dz#,WORLD_USERADIUS)
 	inPx#=PickedX()
 	inPy#=PickedY()
 	inPz#=PickedZ()
-	If sea Then EntityPickMode envSea2,0
+	If sea Then EntityPickMode env\seaPlane,0
 	If Handle(player\unit)<>0 Then EntityPickMode player\unit\h,2,1
 	Return inPe
 End Function
 
 
 ;### A message for player on its screen (only the local player's for now; the network sends them with slice 3)
-Function PlayerMessage(player.TPlayer,msg$,col=0)
+Function PlayerMessage:Void(player.TPlayer,msg$,col:Int32=0)
 	If player=localPlayer Then IfMsg(msg$,col)
 End Function
 
 
 ;### Run the action command of player for one tick: weapon choice, use, attack 1 (held) or attack 2
-Function PlayerSimActions(player.TPlayer)
-	Local hits=player\cmdHits
+Function PlayerSimActions:Void(player.TPlayer)
+	Local hits:Int32=player\cmdHits
 	player\cmdHits=0
 	If Handle(player\unit)=0 Then Return
 	If player\unit\health#<=0. Then Return
@@ -127,11 +127,11 @@ End Function
 
 
 ;### Finish the process player is busy with (build, dig, fish, custom) once its time is over
-Function PlayerSimProcess(player.TPlayer)
+Function PlayerSimProcess:Void(player.TPlayer)
 	If player\procType=0 Then Return
 	If Handle(player\unit)=0 Then Return
 	If player\unit\health#<=0. Then Return
-	Local elapsed=gt-player\procStart
+	Local elapsed:Int32=gt-player\procStart
 	Select player\procType
 		;Build: shows the build place for a while
 		Case STATE_PC_BUILD
@@ -139,13 +139,13 @@ Function PlayerSimProcess(player.TPlayer)
 		;Dig
 		Case STATE_PC_DIG
 			If inT500Go Then PlayerSound(player,sfxDig)
-			If elapsed>=gameDigtime Then
+			If elapsed>=gameRules\digTime Then
 				player\procType=0
 				GameDig(player)
 			EndIf
 		;Fish
 		Case STATE_PC_FISH
-			If elapsed>=gameFishtime Then
+			If elapsed>=gameRules\fishTime Then
 				player\procType=0
 				GameFish(player)
 			EndIf

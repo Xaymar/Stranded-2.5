@@ -19,14 +19,14 @@
 
 ;A unit of the game follows the server: not played or driven by a player of the game. Dead ones too: the server has
 ;their corpse and takes it away. Vehicles too, unless the local player drives them: those the game drives itself.
-Function UnitFollowsServer(u.TUnit)
+Function UnitFollowsServer:Int32(u.TUnit)
 	If PlayerByUnit(u\id)<>Null Then Return False
 	If PlayerDriving(u\id)<>Null Then Return False
 	Return True
 End Function
 
 ;Once per frame after the ticks, before the camera: units that follow the server take its pose and animation
-Function ServerMirrorUnits(sp.TServerProcess)
+Function ServerMirrorUnits:Void(sp.TServerProcess)
 	Local rc.TRepClient=sp\rep
 	Local u.TUnit=First TUnit,nextU.TUnit,e.TRepEntity
 	Local x#,y#,z#,pitch#,yaw#,roll#
@@ -65,8 +65,8 @@ End Function
 
 ;Once per frame after ServerMirrorUnits: the sounds the server's AI made for units that follow the server play here.
 ;The rest the game made itself.
-Function ServerMirrorSounds(sp.TServerProcess)
-	Local rs.TRepSound,u.TUnit,mySlot=0
+Function ServerMirrorSounds:Void(sp.TServerProcess)
+	Local rs.TRepSound,u.TUnit,mySlot:Int32=0
 	If sp\connection<>Null Then mySlot=sp\connection\remoteIndex
 	For rs=Each TRepSound
 		u=UnitByID(rs\unitID)
@@ -84,7 +84,7 @@ Function ServerMirrorSounds(sp.TServerProcess)
 End Function
 
 ;The unit with an id, Null when there is none
-Function UnitByID.TUnit(id)
+Function UnitByID.TUnit(id:Int32)
 	Local u.TUnit
 	For u=Each TUnit
 		If u\id=id Then Return u
@@ -94,7 +94,7 @@ End Function
 
 ;Once per frame: health, hunger, thirst and exhaustion that changed on the server. The local player's unit takes all
 ;four, and gets the blood and red screen of HurtUnit when it lost health; units that follow the server take their health.
-Function ServerMirrorStats(sp.TServerProcess)
+Function ServerMirrorStats:Void(sp.TServerProcess)
 	Local rc.TRepClient=sp\rep
 	Local u.TUnit,e.TRepEntity,lost#
 	For u=Each TUnit
@@ -110,7 +110,7 @@ Function ServerMirrorStats(sp.TServerProcess)
 					If lost#>=1 And u\health#>0 Then
 						tcUnit=u
 						u\health#=e\health#
-						MaterialFX(EntityX(u\h),EntityY(u\h)+dUnitEyes#(u\typ),EntityZ(u\h),dUnitMat(u\typ))
+						MaterialFX(EntityX(u\h),EntityY(u\h)+unitDefs\def[u\typ]\eyes,EntityZ(u\h),unitDefs\def[u\typ]\material)
 						PAdd(0,0,0,P_FLASH,0.06,0.75)
 						EntityColor tcP\h,255,0,0
 						If u\health#<=0 Then KillUnit()
@@ -128,11 +128,11 @@ End Function
 
 ;A unit that follows the server died there: it dies in the game like in KillUnit, but without its items and kill events,
 ;which came and ran on the server. Its death animation comes from the server.
-Function UnitDiedOnServer(u.TUnit)
+Function UnitDiedOnServer:Void(u.TUnit)
 	u\health#=0
 	u\healthMax#=0
 	u\freeze=0
-	SimSoundset(dUnitSFX(u\typ),SND_DIE,u\h)
+	SimSoundset(unitDefs\def[u\typ]\sfx,SND_DIE,u\h)
 	EntityType u\h,0
 	EntityPickMode u\mh,2,1
 	Local st.TState
@@ -144,10 +144,10 @@ End Function
 
 ;Once per frame before ServerMirrorUnits: units that came on the server and that the game doesn't have are made, where
 ;the server has them
-Function ServerMirrorSpawnUnits(sp.TServerProcess)
+Function ServerMirrorSpawnUnits:Void(sp.TServerProcess)
 	Local rc.TRepClient=sp\rep
 	If rc\newUnitCount=0 Then Return
-	Local i,id,e.TRepEntity,loading
+	Local i:Int32,id:Int32,e.TRepEntity,loading:Int32
 	Local x#,y#,z#,pitch#,yaw#,roll#
 	For i=0 To rc\newUnitCount-1
 		id=PeekInt(rc\newUnits,4*i)
@@ -180,16 +180,16 @@ End Function
 ;in the game right away; one the server never had (the game guessed) goes after that time. An item of the server that
 ;the game doesn't have is made when it comes, else after that time (the game took it away ahead of the server). Items that agree with the server lie, fall and float where the server has them.
 
-Const MIRROR_ITEM_GRACE=1000			;Milliseconds the game's item may differ from the server's
+Const MIRROR_ITEM_GRACE:Int32=1000			;Milliseconds the game's item may differ from the server's
 
 ;An item of the game lies where the server has it: the server's world is followed, and the item agrees with it
-Function ItemFollowsServer(i.TItem)
+Function ItemFollowsServer:Int32(i.TItem)
 	If unitsFollowServer=0 Then Return False
 	Return i\mirrorMiss=0
 End Function
 
 ;The item agrees with the server's
-Function ItemAgreesWithServer(i.TItem,e.TRepEntity)
+Function ItemAgreesWithServer:Int32(i.TItem,e.TRepEntity)
 	If i\typ<>e\typ Or i\count<>e\count Then Return False
 	If i\parentClass<>e\parentClass Or i\parentID<>e\parentID Then Return False
 	If i\parentClass<>0 And i\parentMode<>e\parentMode Then Return False
@@ -197,7 +197,7 @@ Function ItemAgreesWithServer(i.TItem,e.TRepEntity)
 End Function
 
 ;The item takes count, health and parent of the server's (same type)
-Function ItemTakeServer(i.TItem,e.TRepEntity)
+Function ItemTakeServer:Void(i.TItem,e.TRepEntity)
 	i\count=e\count
 	i\health#=e\health#
 	If i\parentClass<>e\parentClass Or i\parentID<>e\parentID Or i\parentMode<>e\parentMode Then
@@ -220,7 +220,7 @@ Function ItemTakeServer(i.TItem,e.TRepEntity)
 End Function
 
 ;Makes the server's item in the game, without its create events, which ran on the server
-Function ItemFromServer(rc.TRepClient,e.TRepEntity)
+Function ItemFromServer:Void(rc.TRepClient,e.TRepEntity)
 	Local x#,y#,z#,pitch#,yaw#,roll#
 	RepClientPose(rc,CLASS_ITEM,e\id,x#,y#,z#,pitch#,yaw#,roll#)
 	If SetItem(e\id,e\typ,x#,y#,z#,e\count,1)=-1 Then Return
@@ -233,18 +233,18 @@ Function ItemFromServer(rc.TRepClient,e.TRepEntity)
 End Function
 
 ;Once per frame after the ticks, before the camera: items of the game follow the server's
-Function ServerMirrorItems(sp.TServerProcess)
+Function ServerMirrorItems:Void(sp.TServerProcess)
 	Local rc.TRepClient=sp\rep
-	Local now=SimClockRunMs()
+	Local now:Int32=SimClockRunMs()
 	If now=0 Then now=1
-	Local bank=rc\index\banks[CLASS_ITEM-1],offset,h,e.TRepEntity
+	Local bank:Int32=rc\index\banks[CLASS_ITEM-1],offset:Int32,h:Int32,e.TRepEntity
 	For offset=0 To BankSize(bank)-4 Step 4
 		h=PeekInt(bank,offset)
 		If h<>0 Then Object.TRepEntity(h)\seen=0
 	Next
 
 	;Items that went on the server
-	Local n,id
+	Local n:Int32,id:Int32
 	For n=0 To rc\goneCount-1
 		If PeekInt(rc\gone,8*n)=CLASS_ITEM Then
 			id=PeekInt(rc\gone,8*n+4)
@@ -325,10 +325,10 @@ End Function
 ;kill events, which ran on the server); one the server never had goes after that time. An object of the server that
 ;the game doesn't have is made when it comes, else after that time. Objects stand where the server has them.
 
-Const MIRROR_OBJECT_GRACE=1000			;Milliseconds the game's object may differ from the server's
+Const MIRROR_OBJECT_GRACE:Int32=1000			;Milliseconds the game's object may differ from the server's
 
 ;The object with an id, Null when there is none
-Function ObjectByID.TObject(id)
+Function ObjectByID.TObject(id:Int32)
 	Local o.TObject
 	For o=Each TObject
 		If o\id=id Then Return o
@@ -338,21 +338,21 @@ End Function
 
 ;The object went on the server: it falls like a killed one (DamageObject), but its kill events ran on the server. Its
 ;items drop as they did there.
-Function ObjectGoneOnServer(o.TObject)
+Function ObjectGoneOnServer:Void(o.TObject)
+	Local fallH:Int32
 	DropChilds(CLASS_OBJECT,o\id,1,o\h)
-	If dObjectBehaviour$(o\typ)="tree" Then SimSoundAt(sfxTreefall,o\h)
-	tmpH=0
-	FreeObject(o\id,1,1,0)
-	If tmpH<>0 Then
-		tmpPh=tmpH
-		PAdd(0,0,0,P_FALL)
-		EntityType tmpH,0
-		EntityPickMode tmpH,0,0
+	If objectDefs\def[o\typ]\behaviour="tree" Then SimSoundAt(sfxTreefall,o\h)
+	fallH=0
+	FreeObject(o\id,1,1,0,fallH)
+	If fallH<>0 Then
+		PAdd(0,0,0,P_FALL,1.,1.,fallH)
+		EntityType fallH,0
+		EntityPickMode fallH,0,0
 	EndIf
 End Function
 
 ;Puts the object where the server has it
-Function ObjectTakeServerPose(rc.TRepClient,o.TObject)
+Function ObjectTakeServerPose:Void(rc.TRepClient,o.TObject)
 	Local x#,y#,z#,pitch#,yaw#,roll#
 	RepClientPose(rc,CLASS_OBJECT,o\id,x#,y#,z#,pitch#,yaw#,roll#)
 	PositionEntity o\h,x#,y#,z#,True
@@ -365,10 +365,10 @@ Function ObjectTakeServerPose(rc.TRepClient,o.TObject)
 End Function
 
 ;Makes the server's object in the game, without its create events, which ran on the server
-Function ObjectFromServer(rc.TRepClient,e.TRepEntity)
+Function ObjectFromServer:Void(rc.TRepClient,e.TRepEntity)
 	Local x#,y#,z#
 	RepClientPosition(rc,CLASS_OBJECT,e\id,x#,y#,z#)
-	Local loading=tmpLoading
+	Local loading:Int32=tmpLoading
 	tmpLoading=1
 	SetObject(e\id,e\typ,x#,z#)
 	tmpLoading=loading
@@ -383,18 +383,18 @@ Function ObjectFromServer(rc.TRepClient,e.TRepEntity)
 End Function
 
 ;Once per frame after ServerMirrorItems: objects of the game follow the server's
-Function ServerMirrorObjects(sp.TServerProcess)
+Function ServerMirrorObjects:Void(sp.TServerProcess)
 	Local rc.TRepClient=sp\rep
-	Local now=SimClockRunMs()
+	Local now:Int32=SimClockRunMs()
 	If now=0 Then now=1
-	Local bank=rc\index\banks[CLASS_OBJECT-1],offset,h,e.TRepEntity
+	Local bank:Int32=rc\index\banks[CLASS_OBJECT-1],offset:Int32,h:Int32,e.TRepEntity
 	For offset=0 To BankSize(bank)-4 Step 4
 		h=PeekInt(bank,offset)
 		If h<>0 Then Object.TRepEntity(h)\seen=0
 	Next
 
 	;Objects that went on the server
-	Local n,id,o.TObject
+	Local n:Int32,id:Int32,o.TObject
 	For n=0 To rc\goneCount-1
 		If PeekInt(rc\gone,8*n)=CLASS_OBJECT Then
 			id=PeekInt(rc\gone,8*n+4)
@@ -478,10 +478,10 @@ End Function
 ;Their values are the server's whenever the server's change. Processes of players and short pushes (STATE_PHY) stay
 ;with the game (RepStateReplicated).
 
-Const MIRROR_STATE_GRACE=1000			;Milliseconds the game's states may differ from the server's
+Const MIRROR_STATE_GRACE:Int32=1000			;Milliseconds the game's states may differ from the server's
 
 ;The state takes the values of the server's
-Function StateTakeServer(tState.TState,st.TRepState)
+Function StateTakeServer:Void(tState.TState,st.TRepState)
 	tState\value=st\value
 	tState\valueF#=st\valueF#
 	tState\x#=st\x#
@@ -492,9 +492,9 @@ Function StateTakeServer(tState.TState,st.TRepState)
 End Function
 
 ;Once per frame after ServerMirrorObjects: states of the game follow the server's
-Function ServerMirrorStates(sp.TServerProcess)
+Function ServerMirrorStates:Void(sp.TServerProcess)
 	Local rc.TRepClient=sp\rep
-	Local now=SimClockRunMs()
+	Local now:Int32=SimClockRunMs()
 	If now=0 Then now=1
 	Local st.TRepState
 	For st=Each TRepState
@@ -502,7 +502,7 @@ Function ServerMirrorStates(sp.TServerProcess)
 	Next
 
 	;States that went on the server
-	Local n
+	Local n:Int32
 	For n=0 To rc\stateGoneCount-1
 		If RepStateFind(PeekInt(rc\statesGone,12*n),PeekInt(rc\statesGone,12*n+4),PeekInt(rc\statesGone,12*n+8))=Null Then
 			FreeState(PeekInt(rc\statesGone,12*n),PeekInt(rc\statesGone,12*n+4),PeekInt(rc\statesGone,12*n+8))
@@ -510,7 +510,7 @@ Function ServerMirrorStates(sp.TServerProcess)
 	Next
 
 	;States of the game
-	Local tState.TState=First TState,nextState.TState,freeing=0
+	Local tState.TState=First TState,nextState.TState,freeing:Int32=0
 	While tState<>Null
 		nextState=After tState
 		If RepStateReplicated(tState\typ) Then

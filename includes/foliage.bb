@@ -22,7 +22,7 @@ Const FOLIAGE_TEXTURE_TAG$="_a."		;Part of the file name of the textures that ar
 
 ;### The texture filters of the game. With cutOut, "_a" textures are loaded masked as well (models); without, they are only
 ;alpha (particles, sprites, the interface), where the soft edge is wanted.
-Function SetTextureFilters(cutOut)
+Function SetTextureFilters:Void(cutOut:Int32)
 	ClearTextureFilters()
 	TextureFilter("",1+8)		;Color, mipmapping in every Texture
 	If cutOut Then
@@ -41,9 +41,9 @@ End Function
 
 
 ;### Load a model with its "_a" textures masked, and make the surfaces that use them solid
-Function LoadFoliageMesh(path$,animated)
+Function LoadFoliageMesh:Int32(path$,animated:Int32)
 	SetTextureFilters(True)
-	Local mesh
+	Local mesh:Int32
 	If animated Then
 		mesh=LoadAnimMesh(path$)
 	Else
@@ -56,14 +56,14 @@ End Function
 
 
 ;### Brush alpha 1 on every surface of the entity and its children whose first texture is a cut out "_a" texture
-Function MakeFoliageSolid(entity)
+Function MakeFoliageSolid:Void(entity:Int32)
 	If EntityClass$(entity)="Mesh" Then
-		Local count=CountSurfaces(entity)
-		Local i
+		Local count:Int32=CountSurfaces(entity)
+		Local i:Int32
 		For i=1 To count
-			Local surface=GetSurface(entity,i)
-			Local brush=GetSurfaceBrush(surface)
-			Local texture=GetBrushTexture(brush,0)
+			Local surface:Int32=GetSurface(entity,i)
+			Local brush:Int32=GetSurfaceBrush(surface)
+			Local texture:Int32=GetBrushTexture(brush,0)
 			If texture<>0 Then
 				If Instr(Lower$(TextureName$(texture)),FOLIAGE_TEXTURE_TAG$)>0 Then
 					BrushAlpha brush,1.0
@@ -74,7 +74,7 @@ Function MakeFoliageSolid(entity)
 			FreeBrush brush
 		Next
 	EndIf
-	Local c
+	Local c:Int32
 	For c=1 To CountChildren(entity)
 		MakeFoliageSolid(GetChild(entity,c))
 	Next

@@ -9,25 +9,29 @@
 ; UiWindowEnd moves them back. Anything that has to be on the screen as a whole in between (a message box with its own loop)
 ; uses UiScreenBegin/UiScreenEnd. getinput gives in_mx/in_my relative to the origin in use, so a loop of its own works too.
 
-Const UI_LAYOUT_WIDTH=800				;The resolution the interface coordinates are written for
-Const UI_LAYOUT_HEIGHT=600
-Const UI_WINDOW_X=215					;Where the window is at that resolution
-Const UI_WINDOW_RIGHT=795
-Const UI_WINDOW_BOTTOM=595
+Const UI_LAYOUT_WIDTH:Int32=800				;The resolution the interface coordinates are written for
+Const UI_LAYOUT_HEIGHT:Int32=600
+Const UI_WINDOW_X:Int32=215					;Where the window is at that resolution
+Const UI_WINDOW_RIGHT:Int32=795
+Const UI_WINDOW_BOTTOM:Int32=595
 
-Const UI_ORIGIN_STACK=8					;How deep UiWindowBegin/UiScreenBegin can be nested
+Const UI_MENU_WINDOW_ORIGIN_X:Int32=255		;Origin that puts the window 40 px right of the main menu column (menu_column.bb,
+										;30+400), while the menu has room for that (UiMenuPagesBeside)
+Const UI_MENU_PAGE_BUTTON_GAP:Int32=20		;Between the window and the buttons of a page right of it (MenuPageButton)
 
-Global uiOriginX						;How far the window is moved from where it is at 800x600
-Global uiOriginY
-Global uiActiveX						;The 2D origin in use right now, which in_mx/in_my are relative to (getinput)
-Global uiActiveY
-Global uiStackDepth						;Origins saved by UiPushOrigin
-Dim uiStackX(UI_ORIGIN_STACK)
-Dim uiStackY(UI_ORIGIN_STACK)
+Const UI_ORIGIN_STACK:Int32=8					;How deep UiWindowBegin/UiScreenBegin can be nested
+
+Global uiOriginX:Int32						;How far the window is moved from where it is at 800x600
+Global uiOriginY:Int32
+Global uiActiveX:Int32						;The 2D origin in use right now, which in_mx/in_my are relative to (getinput)
+Global uiActiveY:Int32
+Global uiStackDepth:Int32						;Origins saved by UiPushOrigin
+Dim uiStackX:Int32(UI_ORIGIN_STACK)
+Dim uiStackY:Int32(UI_ORIGIN_STACK)
 
 
 ;### Where the window goes for the resolution in use
-Function UpdateUILayout()
+Function UpdateUILayout:Void()
 	uiOriginX=(uiWidth-UI_LAYOUT_WIDTH)/2
 	uiOriginY=(uiHeight-UI_LAYOUT_HEIGHT)/2
 	If uiOriginX<0 Then uiOriginX=0
@@ -35,8 +39,22 @@ Function UpdateUILayout()
 End Function
 
 
+;### Are menu pages beside the main menu column? Needs room for the column, the window and the page's buttons right of it.
+Function UIMenuPagesBeside:Int32()
+	If mSection<>SECTION_MENU Then Return 0
+	Return uiWidth>=UI_MENU_WINDOW_ORIGIN_X+UI_WINDOW_RIGHT+UI_MENU_PAGE_BUTTON_GAP+190+5
+End Function
+
+
+;### Left of the window coordinates: beside the menu column, or centered right of the buttons at the left edge
+Function UIWindowOriginX:Int32()
+	If UIMenuPagesBeside() Then Return UI_MENU_WINDOW_ORIGIN_X
+	Return uiOriginX
+End Function
+
+
 ;### Apply an origin to drawing and the mouse
-Function UISetOrigin(x,y)
+Function UISetOrigin:Void(x:Int32,y:Int32)
 	inMx=inMx+uiActiveX-x
 	inMy=inMy+uiActiveY-y
 	uiActiveX=x
@@ -46,7 +64,7 @@ End Function
 
 
 ;### Draw relative to x,y until UiPopOrigin (also again after a SetBuffer, which resets the origin)
-Function UIPushOrigin(x,y)
+Function UIPushOrigin:Void(x:Int32,y:Int32)
 	If uiStackDepth>=UI_ORIGIN_STACK Then RuntimeError("UiPushOrigin: nested too deep")
 	uiStackX(uiStackDepth)=uiActiveX
 	uiStackY(uiStackDepth)=uiActiveY
@@ -54,7 +72,7 @@ Function UIPushOrigin(x,y)
 	UISetOrigin(x,y)
 End Function
 
-Function UIPopOrigin()
+Function UIPopOrigin:Void()
 	If uiStackDepth=0 Then
 		UISetOrigin(0,0)
 		Return
@@ -65,32 +83,32 @@ End Function
 
 
 ;### Draw in window coordinates (vertical=0: only moved sideways, for the bars at the top of the screen)
-Function UIWindowBegin(vertical=1)
+Function UIWindowBegin:Void(vertical:Int32=1)
 	If vertical Then
-		UIPushOrigin(uiOriginX,uiOriginY)
+		UIPushOrigin(UIWindowOriginX(),uiOriginY)
 	Else
-		UIPushOrigin(uiOriginX,0)
+		UIPushOrigin(UIWindowOriginX(),0)
 	EndIf
 End Function
 
-Function UIWindowEnd()
+Function UIWindowEnd:Void()
 	UIPopOrigin()
 End Function
 
 
 ;### Something drawn over the whole screen from inside a window (a message box with its own loop)
-Function UIScreenBegin()
+Function UIScreenBegin:Void()
 	UIPushOrigin(0,0)
 End Function
 
-Function UIScreenEnd()
+Function UIScreenEnd:Void()
 	UIPopOrigin()
 End Function
 
 
 ;### Is a point of the screen inside the window?
-Function UIInWindow(x,y)
-	x=x-uiOriginX
+Function UIInWindow:Int32(x:Int32,y:Int32)
+	x=x-UIWindowOriginX()
 	y=y-uiOriginY
 	Return x>=UI_WINDOW_X And x<=UI_WINDOW_RIGHT And y<=UI_WINDOW_BOTTOM And y>=0
 End Function

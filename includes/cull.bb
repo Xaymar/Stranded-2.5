@@ -9,12 +9,13 @@
 ;them out of collisions and picks, so what happened far away depended on where the camera was. The view range of the
 ;regions (autofade of the definitions, prepare.bb) and the camera range still limit how far the world is drawn.
 
-Function Cull()
+Function Cull:Void()
+	Local ccull:Int32, ct:Int32, c:Int32, cv:Int32, tInfo.TInfo
 	ccull=MilliSecs()
 	ConUnit(localPlayer\unitID)
 	
 	;Regions: what is simulated (around players) and what is in view (around the camera)
-	Local cursor.TRegionCursor,r.TRegion,unitMoves
+	Local cursor.TRegionCursor,r.TRegion,unitMoves:Int32
 	ct=MilliSecs()
 	If mSection<>SECTION_EDITOR Then
 		RegionsUpdate()
@@ -39,7 +40,7 @@ Function Cull()
 			cv=cv+CullObject(r\showObjects)
 			;Behaviour (simulation)
 			If r\active Then
-				If dObjectActive(tcObject\typ)=1 Then
+				If objectDefs\def[tcObject\typ]\active=1 Then
 					UpdateObjectBehaviour()
 				EndIf
 			EndIf
@@ -77,16 +78,14 @@ Function Cull()
 			EndIf
 			;Update (simulation, only in active regions)
 			If r\active Or PlayerByUnit(tcUnit\id)<>Null Then
-				If gUnpaused Then
-					;Units that follow the server move in ServerMirrorUnits (server_mirror.bb)
-					unitMoves=1
-					If unitsFollowServer Then unitMoves=1-UnitFollowsServer(tcUnit)
-					If unitMoves Then
-						simSoundUnit=tcUnit\id
-						UpdateUnit()
-						simSoundUnit=0
-						If cursor\unit<>Null Then RegionRefreshUnit(cursor\unit)
-					EndIf
+				;Units that follow the server move in ServerMirrorUnits (server_mirror.bb)
+				unitMoves=1
+				If unitsFollowServer Then unitMoves=1-UnitFollowsServer(tcUnit)
+				If unitMoves Then
+					simSoundUnit=tcUnit\id
+					UpdateUnit()
+					simSoundUnit=0
+					If cursor\unit<>Null Then RegionRefreshUnit(cursor\unit)
 				EndIf
 			EndIf
 		Wend
@@ -107,28 +106,26 @@ Function Cull()
 	If mSection<>SECTION_EDITOR Then
 		;Update Infos (Game)
 		If inT1000Go Then
-			If gUnpaused=1 Then
-				c=0
-				cv=0
-				ct=MilliSecs()
-				For tInfo.TInfo=Each TInfo
-					c=c+1
-					If tInfo\typ>=10 Then
-						If tInfo\typ<30 Then
-							cv=cv+1
-							tcInfo.TInfo=tInfo
-							UpdateInfo()
-						ElseIf tInfo\typ>40 Then
-							cv=cv+1
-							tcInfo.TInfo=tInfo
-							UpdateInfo()
-						EndIf
+			c=0
+			cv=0
+			ct=MilliSecs()
+			For tInfo.TInfo=Each TInfo
+				c=c+1
+				If tInfo\typ>=10 Then
+					If tInfo\typ<30 Then
+						cv=cv+1
+						tcInfo.TInfo=tInfo
+						UpdateInfo()
+					ElseIf tInfo\typ>40 Then
+						cv=cv+1
+						tcInfo.TInfo=tInfo
+						UpdateInfo()
 					EndIf
-				Next
-				If mapTimeupdate=1 Then
-					gSleep=0
-					mapTimeupdate=0
 				EndIf
+			Next
+			If worldTime\updatePending=1 Then
+				worldTime\slept=0
+				worldTime\updatePending=0
 			EndIf
 		EndIf
 	Else
@@ -165,12 +162,12 @@ End Function
 
 
 ;### Show/hide one object (TCobject) by its region, sway it in the wind; 1 when shown
-Function CullObject(inView)
+Function CullObject:Int32(inView:Int32)
 	;Hide in regions out of view range (frustum culling is CameraCulling)
 	If inView=0 Then
 		HideEntity tcObject\h
 		If tcObject\ch<>0 Then
-			If dObjectCol(tcObject\typ)<>3 Then HideEntity tcObject\ch
+			If objectDefs\def[tcObject\typ]\collision<>3 Then HideEntity tcObject\ch
 		EndIf
 		Return 0
 	Else
@@ -181,14 +178,14 @@ Function CullObject(inView)
 			ShowEntity tcObject\ch
 		EndIf
 		;Windsway
-		If dObjectSwayspeed#(tcObject\typ)<>0. Then
-			If setWindsway Then
-				Local h=tcObject\h
+		If objectDefs\def[tcObject\typ]\swaySpeed<>0. Then
+			If settings\windSway Then
+				Local h:Int32=tcObject\h
 				Local angle#=tcObject\windsway#
 				;Faster and further in strong wind (weather.bb)
-				angle#=(angle#+(dObjectSwayspeed#(tcObject\typ)*(0.6+weather\wind)*f#)) Mod 360
+				angle#=(angle#+(objectDefs\def[tcObject\typ]\swaySpeed*(0.6+weather\wind)*f#)) Mod 360
 				tcObject\windsway#=angle#
-				RotateEntity h,EntityPitch(h),EntityYaw(h),Sin(angle#)*dObjectSwaypower#(tcObject\typ)*(0.4+1.6*weather\wind)
+				RotateEntity h,EntityPitch(h),EntityYaw(h),Sin(angle#)*objectDefs\def[tcObject\typ]\swayPower*(0.4+1.6*weather\wind)
 			EndIf
 		EndIf
 		Return 1
@@ -196,7 +193,8 @@ Function CullObject(inView)
 End Function
 
 
-Function CullItems()
+Function CullItems:Void()
+	Local c:Int32, cv:Int32, ct:Int32, tItem.TItem
 	;Items
 	c=0
 	cv=0
@@ -219,7 +217,7 @@ Function CullItems()
 				If tItem\parentClass=0 Then
 					;Unstored Items fall (only while shown: hidden entities don't collide)
 					;Items that follow the server fall there (server_mirror.bb)
-					If gUnpaused And r\active And ItemFollowsServer(tItem)=0 Then
+					If r\active And ItemFollowsServer(tItem)=0 Then
 						If tItem\phyPause<=0 Then
 							ItemPhysics(tItem)
 							If cursor\item<>Null Then RegionRefreshItem(cursor\item)
@@ -256,7 +254,8 @@ End Function
 
 
 ;### Let an unstored item fall, swim or hover
-Function ItemPhysics(tItem.TItem)
+Function ItemPhysics:Void(tItem.TItem)
+	Local par:Int32, tot:Int32, perc:Float32, swim:Int32, tery:Float32
 	;Physics Unpaused
 	If tItem\phyPause<=0 Then
 	
@@ -265,7 +264,7 @@ Function ItemPhysics(tItem.TItem)
 		If par>WORLD_FACCT Then par=WORLD_FACCT
 		tot=WORLD_FACCT
 		perc#=Float(Float(par)/Float(tot))
-		swim=dMatSwim(dItemMat(tItem\typ))
+		swim=dMatSwim(itemDefs\def[tItem\typ]\material)
 		If swim<>0 Then
 			;Swim
 			If swim=1 Then

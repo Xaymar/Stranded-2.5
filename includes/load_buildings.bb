@@ -5,14 +5,15 @@
 ;############################################ Load Buildings
 
 ;### Load Buildings
-Function LoadBuildings()
+Function LoadBuildings:Void()
+	Local tBuiSerial:Int32, tBui.TBui, set:Int32, typ:Int32
 	Local in$,var$,val$
-	Local i,equal
-	Local head=0,req=0,gen=0
-	Local stream
+	Local i:Int32,equal:Int32
+	Local head:Int32=0,req:Int32=0,gen:Int32=0
+	Local stream:Int32
 	Local file$
 
-	Local dir=ReadDir("sys")
+	Local dir:Int32=ReadDir("sys")
 	If dir=0 Then RuntimeError("Unable to read sys dir")
 	Repeat
 		file$=NextFile(dir)

@@ -6,7 +6,8 @@
 
 
 ;### Particle Add (3D)
-Function PAdd(x#,y#,z#,typ,size#=1.,a#=1.)
+Function PAdd:Void(x#,y#,z#,typ:Int32,size#=1.,a#=1.,h:Int32=0)
+	Local tp.TP, r:Int32, m:Int32, surf:Int32, tx:Float32, tz:Float32, v1:Int32, v2:Int32, v3:Int32, v4:Int32
 	tp.TP=New TP
 	If typ<101 Then
 		tp\h=CreateSprite(sceneRoot)
@@ -29,7 +30,7 @@ Function PAdd(x#,y#,z#,typ,size#=1.,a#=1.)
 			EndIf
 			RotateSprite tp\h,tp\rot#
 			ScaleSprite tp\h,size#,size#
-			Local p=CreatePivot()
+			Local p:Int32=CreatePivot()
 			RotateEntity p,EntityPitch(cam),EntityYaw(cam),EntityRoll(cam)
 			PositionEntity p,EntityX(cam),EntityY(cam),EntityZ(cam)
 			MoveEntity p,0,0,10
@@ -131,7 +132,7 @@ Function PAdd(x#,y#,z#,typ,size#=1.,a#=1.)
 		Case P_SMOKE
 			EntityTexture tp\h,gfxPSmoke(Rand(0,1))
 			ScaleSprite tp\h,size#,size#
-			Local c=Rand(100,150)
+			Local c:Int32=Rand(100,150)
 			EntityColor tp\h,c,c,c
 			tp\rot#=Rand(360)
 			RotateSprite tp\h,tp\rot#
@@ -371,13 +372,13 @@ Function PAdd(x#,y#,z#,typ,size#=1.,a#=1.)
 			
 		;101 - Fadeout
 		Case P_FADEOUT
-			tp\h=tmpPh
+			tp\h=h
 			tp\a#=y#
 			tp\fx#=z#
 			
 		;102 - Fall
 		Case P_FALL
-			tp\h=tmpPh
+			tp\h=h
 			;Fall Directon
 			tp\fx#=1
 			If Rand(0,1) Then tp\fx=-1
@@ -386,13 +387,13 @@ Function PAdd(x#,y#,z#,typ,size#=1.,a#=1.)
 			
 		;103 - Resfade
 		Case P_RESFADE
-			tp\h=tmpPh
+			tp\h=h
 			tp\r#=y#
 			tp\g#=z#
 			
 		;104 - Stuck
 		Case P_STUCK
-			tp\h=tmpPh
+			tp\h=h
 			tp\a#=a#
 			
 	End Select
@@ -411,7 +412,8 @@ Function PAdd(x#,y#,z#,typ,size#=1.,a#=1.)
 End Function
 
 ;### Particle Add (2D)
-Function PAdd2D(x,y,typ,size#=0)
+Function PAdd2D:Int32(x:Int32,y:Int32,typ:Int32,size#=0)
+	Local tp.TP
 	;If set_2dfx=0 Then Return
 	tp.TP=New TP
 	tp\typ=typ
@@ -446,7 +448,8 @@ End Function
 
 
 ;### Particle Update
-Function PUpdate()
+Function PUpdate:Void()
+	Local c:Int32, ct:Int32, tp.TP, time:Int32, t1:Int32, t2:Int32, t3:Int32, p:Float32, angle:Int32
 	;Damping of 0.96 per 20 ms, for a frame of any length
 	Local damping#=0.96^f#
 	c=0
@@ -947,8 +950,8 @@ Function PUpdate()
 				
 			;-2 Itemcollect
 			Case P2_D_ITEM
-				If dItemIconh(Int(tp\a#))<>0 Then
-					UIDrawImage dItemIconh(Int(tp\a#)),tp\x#,tp\y#
+				If itemDefs\def[Int(tp\a#)]\iconImage<>0 Then
+					UIDrawImage itemDefs\def[Int(tp\a#)]\iconImage,tp\x#,tp\y#
 				EndIf
 				tp\fy#=tp\fy#+(1.*f#)
 				tp\fx#=tp\fx#*damping#
@@ -1030,109 +1033,9 @@ Function PUpdate()
 End Function
 
 
-;### Particle Update 2D
-Function PUpdate2D()
-	;Damping of 0.96 per 20 ms, for a frame of any length
-	Local damping#=0.96^f#
-	For tp.TP=Each TP
-		If tp\typ<0 Then
-			Select tp\typ
-				
-				;-1 Black Rect
-				Case P2_D_BLACKRECT
-					UIColor 0,0,0
-					UIRect tp\x#,tp\y#,tp\a#,tp\a#,1
-					tp\x#=tp\x#+1.*f#
-					tp\y#=tp\y#+1.*f#
-					tp\a#=tp\a#-2.*f#
-					If Int(tp\a#)<=0 Then
-						Delete tp 
-					EndIf
-					
-				;-2 Itemcollect
-				Case P2_D_ITEM
-					If dItemIconh(Int(tp\a#))<>0 Then
-						UIDrawImage dItemIconh(Int(tp\a#)),tp\x#,tp\y#
-					EndIf
-					tp\fy#=tp\fy#+(1.*f#)
-					tp\fx#=tp\fx#*damping#
-					tp\y#=tp\y#+Float(tp\fy#*(2.5*f#))
-					tp\x#=tp\x#+Float(tp\fx#*(2.5*f#))
-					If tp\y>uiHeight Then Delete tp
-					
-				;-3 Dot
-				Case P2_D_DOT
-					tp\x#=tp\x#+(tp\fx#*f#)
-					tp\y#=tp\y#+(tp\fy#*f#)
-					LockBuffer BackBuffer()
-					If tp\x>1 Then
-						If tp\y>1 Then
-							If tp\x<(uiWidth-2)
-								If tp\y<(uiHeight-2)
-									WritePixelFast tp\x,tp\y,tp\age
-									If tp\frame Then
-										WritePixelFast tp\x+1,tp\y,tp\age
-										WritePixelFast tp\x,tp\y+1,tp\age
-										WritePixelFast tp\x+1,tp\y+1,tp\age
-									EndIf
-								Else
-									Delete tp
-								EndIf
-							Else
-								Delete tp
-							EndIf
-						Else
-							Delete tp
-						EndIf
-					Else
-						Delete tp
-					EndIf
-					UnlockBuffer BackBuffer()
-					
-				;-4 Controlled Dot
-				Case P2_D_CDOT
-					angle=ATan2(tp\fx#-tp\x#,tp\y#-tp\fy#)
-					tp\x#=tp\x#+Sin(angle)*tp\fz#*f#
-					tp\y#=tp\y#-Cos(angle)*tp\fz#*f#
-					LockBuffer BackBuffer()
-					If tp\x>1 Then
-						If tp\y>1 Then
-							If tp\x<(uiWidth-2)
-								If tp\y<(uiHeight-2)
-									WritePixelFast tp\x,tp\y,tp\age
-									If tp\frame Then
-										WritePixelFast tp\x+1,tp\y,tp\age
-										WritePixelFast tp\x,tp\y+1,tp\age
-										WritePixelFast tp\x+1,tp\y+1,tp\age
-									EndIf
-								Else
-									Delete tp
-								EndIf
-							Else
-								Delete tp
-							EndIf
-						Else
-							Delete tp
-						EndIf
-					Else
-						Delete tp
-					EndIf
-					UnlockBuffer BackBuffer()
-					If Abs(tp\x-tp\fx)<10 Then
-						If Abs(tp\y-tp\fy)<10 Then
-							Delete tp
-						EndIf
-					EndIf
-					
-			End Select
-		EndIf
-	Next
-End Function
-
-
-
 ;### Rectscreen
-Function PRectscreen()
+Function PRectscreen:Void()
+	Local tp.TP, x:Int32, y:Int32
 	For tp.TP=Each TP
 		If tp\typ=P2_D_BLACKRECT Then Delete tp
 	Next
@@ -1145,7 +1048,8 @@ End Function
 
 
 ;### Kill P2D
-Function PKill2D()
+Function PKill2D:Void()
+	Local tp.TP
 	For tp.TP=Each TP
 		If tp\typ<0 Then
 			Delete tp
@@ -1155,7 +1059,7 @@ End Function
 
 
 ;### Kill the fades of a sequence (Cp_seqfade)
-Function PKillseqfade()
+Function PKillseqfade:Void()
 	Local fade.TP
 	For fade=Each TP
 		If fade\typ=P_SEQFADE Then
@@ -1167,11 +1071,11 @@ End Function
 
 
 ;### Pixelize Eat / Drink
-Function PPixelizeeat(rx,ry,img,er=0,eg=1,eb=0)
+Function PPixelizeeat:Int32(rx:Int32,ry:Int32,img:Int32,er:Int32=0,eg:Int32=1,eb:Int32=0)
 	Return 0
-	Local x,y
-	Local h,w
-	Local r,g,b,rgb,f
+	Local x:Int32,y:Int32
+	Local h:Int32,w:Int32
+	Local r:Int32,g:Int32,b:Int32,rgb:Int32,f:Int32
 	w=ImageWidth(img)-1
 	h=ImageHeight(img)-1
 	UISetBuffer ImageBuffer(img)
@@ -1211,7 +1115,8 @@ End Function
 
 
 ;### Explosion
-Function PExplosion(x#,y#,z#,size#)
+Function PExplosion:Void(x#,y#,z#,size#)
+	Local i:Int32
 	;3D Explosion
 	For i=1 To 3
 		PAdd(x#,y#,z#,P_EXPLODE,size#,Rnd(1,1.5))
@@ -1236,14 +1141,16 @@ End Function
 
 
 ;### Combine
-Function PCombine(source,target)
+Function PCombine:Int32(source:Int32,target:Int32)
+	Local posX:Int32,posY:Int32
+	Local sx:Int32, sy:Int32, tx:Int32, ty:Int32, i:Int32, tp.TP
 	Return 0
-	If PItemposition(source) Then
-		sx=tmpX
-		sy=tmpY
-		If PItemposition(target) Then
-			tx=tmpX
-			ty=tmpY
+	If PItemposition(source,posX,posY) Then
+		sx=posX
+		sy=posY
+		If PItemposition(target,posX,posY) Then
+			tx=posX
+			ty=posY
 			;Add
 			For i=0 To 15
 				tp.TP=New TP
@@ -1262,7 +1169,9 @@ End Function
 
 
 ;### Get Item Position in Inventory
-Function PItemposition(typ)
+Function PItemposition:Int32(typ:Int32,Out outX:Int32,Out outY:Int32)
+	outX=0:outY=0
+	Local x:Int32, y:Int32, j:Int32, tItem.TItem
 	x=0:y=0:j=0
 	For tItem.TItem=Each TItem
 		If tItem\parentClass=CLASS_UNIT Then
@@ -1270,8 +1179,8 @@ Function PItemposition(typ)
 				j=j+1
 				If j>inScrScr Then
 					If tItem\typ=typ Then
-						tmpX=236+x
-						tmpY=63+y
+						outX=236+x
+						outY=63+y
 						Return 1
 					EndIf
 					x=x+45
@@ -1285,8 +1194,8 @@ Function PItemposition(typ)
 		EndIf
 	Next
 	If y<225 Then
-		tmpX=236+x
-		tmpY=63+y
+		outX=236+x
+		outY=63+y
 		Return 1
 	Else
 		Return 0
@@ -1295,11 +1204,12 @@ End Function
 
 
 ;### Lightning
-Function PLightning(rx#,ry#,rz#,steps=5,size#=5.)
-	Local p=CreatePivot()
+Function PLightning:Void(rx#,ry#,rz#,steps:Int32=5,size#=5.)
+	Local i:Int32, x1:Float32, y1:Float32, z1:Float32, x2:Float32, y2:Float32, z2:Float32
+	Local p:Int32=CreatePivot()
 	PositionEntity p,rx#,ry#,rz#
 	Local thickness#=0.3
-	Local h,nh
+	Local h:Int32,nh:Int32
 	For i=1 To steps
 		x1#=EntityX(p)
 		y1#=EntityY(p)
@@ -1323,8 +1233,7 @@ Function PLightning(rx#,ry#,rz#,steps=5,size#=5.)
 		;	FreeEntity nh
 		;EndIf
 		
-		tmpPh=nh
-		PAdd(0,1.,0.2,P_FADEOUT)
+		PAdd(0,1.,0.2,P_FADEOUT,1.,1.,nh)
 	Next
 	
 	;tmp_ph=h
@@ -1335,32 +1244,32 @@ End Function
 
 
 ;### Projectile (Stuck)
-Function PProjectile(oldh,typ,parentClass,parentID)
-	Local h=CopyEntity(dItemModelh(typ),sceneRoot)
+Function PProjectile:Void(oldh:Int32,typ:Int32,parentClass:Int32,parentID:Int32)
+	Local h:Int32=CopyEntity(itemDefs\def[typ]\modelEntity,sceneRoot)
 	;Adjust
-	ScaleEntity h,dItemSize#(typ,0),dItemSize#(typ,1),dItemSize#(typ,2)
-	EntityColor h,dItemColor(typ,0),dItemColor(typ,1),dItemColor(typ,2)
-	If dItemFX(typ)<>0 Then EntityFX h,dItemFX(typ)
-	EntityAlpha h,dItemAlpha#(typ)
-	If dItemShininess#(typ)>0.0 EntityShininess h,dItemShininess#(typ)
-	If dItemBlend(typ)<>0 Then EntityBlend h,dItemBlend(typ)
+	ScaleEntity h,itemDefs\def[typ]\size[0],itemDefs\def[typ]\size[1],itemDefs\def[typ]\size[2]
+	EntityColor h,itemDefs\def[typ]\color[0],itemDefs\def[typ]\color[1],itemDefs\def[typ]\color[2]
+	If itemDefs\def[typ]\fx<>0 Then EntityFX h,itemDefs\def[typ]\fx
+	EntityAlpha h,itemDefs\def[typ]\alpha
+	If itemDefs\def[typ]\shininess>0.0 EntityShininess h,itemDefs\def[typ]\shininess
+	If itemDefs\def[typ]\blend<>0 Then EntityBlend h,itemDefs\def[typ]\blend
 	;Position \ Rotation
 	PositionEntity h,EntityX(oldh,1),EntityY(oldh,1),EntityZ(oldh,1)
 	RotateEntity h,EntityPitch(oldh,1),EntityYaw(oldh,1),EntityRoll(oldh,1)
 	;Setup Particle
-	tmpPh=h
-	PAdd(0,0,0,P_STUCK,1.,dItemAlpha#(typ))
+	PAdd(0,0,0,P_STUCK,1.,itemDefs\def[typ]\alpha,h)
 	tcP\age=parentClass
 	tcP\timer=parentID
 End Function
 
 
 ;### Fragment
-Function PFragment(h)
-	Local surfs=CountSurfaces(h)
-	Local tris,j,v0,v1,v2
-	Local surf
-	Local verts
+Function PFragment:Void(h:Int32)
+	Local i:Int32, nh:Int32, ns:Int32, nv0:Int32, nv1:Int32, nv2:Int32
+	Local surfs:Int32=CountSurfaces(h)
+	Local tris:Int32,j:Int32,v0:Int32,v1:Int32,v2:Int32
+	Local surf:Int32
+	Local verts:Int32
 	For i=1 To surfs
 		surf=GetSurface(h,i)
 		tris=CountTriangles(surf)
@@ -1390,7 +1299,7 @@ End Function
 
 
 ;### Parent
-Function PParent(id,tp.TP)
+Function PParent:Void(id:Int32,tp.TP)
 	If ConUnit(id) Then
 		tp\parentID=id
 		tp\parentx#=EntityX(tp\h)-EntityX(tcUnit\h)
@@ -1399,7 +1308,7 @@ Function PParent(id,tp.TP)
 End Function
 
 ;### Settoparent
-Function PToparent(tp.TP)
+Function PToparent:Void(tp.TP)
 	If ConUnit(tp\parentID) Then
 		PositionEntity tp\h,EntityX(tcUnit\h)+tp\parentx#,EntityY(tp\h),EntityZ(tcUnit\h)+tp\parentz#
 	EndIf

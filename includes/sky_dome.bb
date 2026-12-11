@@ -11,9 +11,11 @@
 ;as much as the skybox did.
 
 Const SKY_DOME_RADIUS# = 1000.				;Like the skybox (a cube of +-1000): inside the camera range, scaled by the water reflection
-Const SKY_DOME_SEGMENTS = 32				;Vertices around each ring
-Const SKY_DOME_RINGS = 14					;Rings from below the horizon to the top, elevations in SkyDomeRingElevation
-Const SKY_DOME_FX = 1+2+8+16				;Full bright, vertex colors, no fog, both sides
+Const SKY_DOME_SEGMENTS:Int32 = 32				;Vertices around each ring
+Const SKY_DOME_RINGS:Int32 = 14					;Rings from below the horizon to the top, elevations in SkyDomeRingElevation
+Const SKY_DOME_FX:Int32 = 1+2+8+16				;Full bright, vertex colors, no fog, both sides
+Const SKY_DOME_ORDER:Int32 = 12				;EntityOrder of the dome: drawn first, behind everything
+Const SKY_BODY_ORDER:Int32 = 11				;EntityOrder of the sun and the moon: over the dome, under the clouds (9 to 2)
 Const SKY_ZENITH_R# = 0.35					;Color of the top of the sky as a part of the horizon color: deeper blue
 Const SKY_ZENITH_G# = 0.55
 Const SKY_ZENITH_B# = 0.95
@@ -24,14 +26,14 @@ Const SKY_GLOW_WIDE# = 0.35					;Brightness of the wide glow around the sun
 Const SKY_GLOW_NEAR# = 0.6					;Brightness of the narrow glow close to the sun
 
 Type SkyDome
-	Field mesh
-	Field surface
+	Field mesh:Int32
+	Field surface:Int32
 End Type
 
 
 ;### Elevation in degrees of a ring of the dome, from the lowest (0) to the top (SKY_DOME_RINGS-1).
 ;Rings are closer near the horizon, where the colors change the most.
-Function SkyDomeRingElevation#(ring)
+Function SkyDomeRingElevation#(ring:Int32)
 	Select ring
 		Case 0 Return -20.
 		Case 1 Return -5.
@@ -52,11 +54,11 @@ End Function
 
 
 ;### Make the dome mesh (white until SkyDomeUpdate colors it)
-Function SkyDomeCreate.SkyDome(parent)
+Function SkyDomeCreate.SkyDome(parent:Int32)
 	Local d.SkyDome = New SkyDome
 	d\mesh = CreateMesh(parent)
 	d\surface = CreateSurface(d\mesh)
-	Local ring, seg, elevation#, yaw#
+	Local ring:Int32, seg:Int32, elevation#, yaw#
 	For ring = 0 To SKY_DOME_RINGS - 1
 		elevation = SkyDomeRingElevation(ring)
 		For seg = 0 To SKY_DOME_SEGMENTS
@@ -64,7 +66,7 @@ Function SkyDomeCreate.SkyDome(parent)
 			AddVertex d\surface, Cos(elevation) * Cos(yaw) * SKY_DOME_RADIUS, Sin(elevation) * SKY_DOME_RADIUS, Cos(elevation) * Sin(yaw) * SKY_DOME_RADIUS, Float(seg) / SKY_DOME_SEGMENTS, 1. - Float(ring) / (SKY_DOME_RINGS - 1)
 		Next
 	Next
-	Local row = SKY_DOME_SEGMENTS + 1, a, b
+	Local row:Int32 = SKY_DOME_SEGMENTS + 1, a:Int32, b:Int32
 	For ring = 0 To SKY_DOME_RINGS - 2
 		For seg = 0 To SKY_DOME_SEGMENTS - 1
 			a = ring * row + seg
@@ -79,7 +81,7 @@ End Function
 
 
 ;### Free the dome
-Function SkyDomeFree(d.SkyDome)
+Function SkyDomeFree:Void(d.SkyDome)
 	If d = Null Then Return
 	If d\mesh <> 0 Then FreeEntity d\mesh
 	Delete d
@@ -89,10 +91,10 @@ End Function
 ;### Color the dome: horizon color (hr,hg,hb, the fog color), sun color (sr,sg,sb, the light cycle color) and the sun.
 ;Under thick clouds (s\overcast) the sky is one color, as the clouds spread the light, and the sun hardly glows.
 ;hidden: 0 to 1, how much the fog hides the sky (a whiteout, e_environment.bb): all of it takes the fog color.
-Function SkyDomeUpdate(d.SkyDome, s.SkyLight, hr#, hg#, hb#, sr#, sg#, sb#, hidden# = 0.)
+Function SkyDomeUpdate:Void(d.SkyDome, s.SkyLight, hr#, hg#, hb#, sr#, sg#, sb#, hidden# = 0.)
 	If d = Null Then Return
-	Local count = CountVertices(d\surface)
-	Local i, x#, y#, z#, up#, t#, glow#, cosSun#, r#, g#, b#
+	Local count:Int32 = CountVertices(d\surface)
+	Local i:Int32, x#, y#, z#, up#, t#, glow#, cosSun#, r#, g#, b#
 	;Top of the sky: a deeper blue of the horizon by day, a faint dark blue at night
 	Local zr# = hr * SKY_ZENITH_R + SKY_NIGHT_R * (1. - s\daylight)
 	Local zg# = hg * SKY_ZENITH_G + SKY_NIGHT_G * (1. - s\daylight)

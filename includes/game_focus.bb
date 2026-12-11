@@ -5,7 +5,7 @@
 ;############################################ FOCUS
 
 ;Update Focus
-Function FocusUpdate()
+Function FocusUpdate:Void()
 	If mMenu=0 Then
 		;Rescan every 300 MS
 		If ms-inFoTimer>300 Then
@@ -56,9 +56,10 @@ End Function
 	
 
 ;Draw Focus Stuff (the processes of the local player: the tick finishes them, PlayerSimProcess)
-Function FocusDraw()
+Function FocusDraw:Void()
+	Local inPerc:Int32, x:Int32, y:Int32, perc:Int32
 	If localPlayer\procType=0 And inFocus>99 Then inFocus=0
-	Local started=localPlayer\procStart
+	Local started:Int32=localPlayer\procStart
 	If inFocus<>0 Then
 		Select inFocus	
 			;1 - Text
@@ -79,7 +80,7 @@ Function FocusDraw()
 			Case STATE_PC_DIG
 				BmpfTxtC(uiWidth/2,35,sm$(178))
 				x=uiWidth/2-51:y=55
-				perc=Float(Float(gt-started)/Float(gameDigtime))*100.
+				perc=Float(Float(gt-started)/Float(gameRules\digTime))*100.
 				UIDrawBlock gfxIfBarback,x,y
 				UIDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
 			
@@ -87,7 +88,7 @@ Function FocusDraw()
 			Case STATE_PC_FISH
 				BmpfTxtC(uiWidth/2,35,sm$(179))
 				x=uiWidth/2-51:y=55
-				perc=Float(Float(gt-started)/Float(gameFishtime))*100.
+				perc=Float(Float(gt-started)/Float(gameRules\fishTime))*100.
 				UIDrawBlock gfxIfBarback,x,y
 				UIDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
 				

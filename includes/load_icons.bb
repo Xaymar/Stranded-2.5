@@ -8,37 +8,37 @@
 ; Rendered icons are cached in userFolders\icons$ (see user_folders.bb) and are rendered again when the model file or the
 ; look of the definition (size, color, fx, alpha, shine, blend) changes.
 
-Const ICON_SIZE=40						;Size of an icon in pixels
-Const ICON_RENDER_SIZE=320				;Rendered larger, then cropped to the model and scaled down
+Const ICON_SIZE:Int32=40						;Size of an icon in pixels
+Const ICON_RENDER_SIZE:Int32=320				;Rendered larger, then cropped to the model and scaled down
 Const ICON_ZOOM#=2.5					;Camera zoom, a narrow view keeps the perspective calm
 Const ICON_PITCH#=30.0					;Model pose: tilted towards the camera...
 Const ICON_YAW#=145.0					;...and turned to face the camera at an angle, so the front, a side and the top show
 Const ICON_MARGIN#=1.08				;Space around the model in the icon
 Const ICON_LONG#=1.8					;Models this many times wider than high are turned diagonally...
 Const ICON_DIAGONAL_ROLL#=-45.0			;...by rolling the camera, like the hand-made icons of tools
-Const ICON_AMBIENT=255					;Lighting of the old preview image capturer: full ambient light
-Const ICON_AMBIENT_DEFAULT=127			;Ambient light before the environment sets its own
-Const ICON_CACHE_VERSION=1				;Raise when the rendering changes, so all cached icons are made again
+Const ICON_AMBIENT:Int32=255					;Lighting of the old preview image capturer: full ambient light
+Const ICON_AMBIENT_DEFAULT:Int32=127			;Ambient light before the environment sets its own
+Const ICON_CACHE_VERSION:Int32=1				;Raise when the rendering changes, so all cached icons are made again
 
-Const ICON_KIND_OBJECT=1
-Const ICON_KIND_UNIT=2
-Const ICON_KIND_ITEM=3
+Const ICON_KIND_OBJECT:Int32=1
+Const ICON_KIND_UNIT:Int32=2
+Const ICON_KIND_ITEM:Int32=3
 
 ;Camera and render target, only alive while icons are rendered
 Type IconRenderer
-	Field pivot		;Far below the world, the model is posed in its space
-	Field camera
-	Field texture	;Render target
+	Field pivot:Int32		;Far below the world, the model is posed in its space
+	Field camera:Int32
+	Field texture:Int32	;Render target
 End Type
 
 ;Pixels of the render target that show the model
 Type IconRect
-	Field minX,minY,maxX,maxY
+	Field minX:Int32,minY:Int32,maxX:Int32,maxY:Int32
 End Type
 
 ;Bounds of a posed model in the space of the pivot
 Type IconBounds
-	Field count		;Vertices seen so far
+	Field count:Int32		;Vertices seen so far
 	Field minX#,minY#,minZ#
 	Field maxX#,maxY#,maxZ#
 End Type
@@ -47,8 +47,8 @@ Global iconRenderer.IconRenderer=Null
 
 
 ;### Render the icons of all definitions of a kind that have a model but no icon
-Function IconsRenderMissing(kind)
-	Local i,lastID,image
+Function IconsRenderMissing:Void(kind:Int32)
+	Local i:Int32,lastID:Int32,image:Int32
 	Select kind
 		Case ICON_KIND_OBJECT lastID=cObjectCount
 		Case ICON_KIND_UNIT lastID=cUnitCount
@@ -64,18 +64,18 @@ Function IconsRenderMissing(kind)
 End Function
 
 ;### Does this definition need a rendered icon?
-Function IconNeeded(kind,id)
-	Local handle
+Function IconNeeded:Int32(kind:Int32,id:Int32)
+	Local handle:Int32
 	Select kind
 		Case ICON_KIND_OBJECT
-			If dObjectName$(id)="" Or dObjectModel$(id)="" Then Return 0
-			handle=dObjectIconh(id)
+			If objectDefs\def[id]\name="" Or objectDefs\def[id]\model="" Then Return 0
+			handle=objectDefs\def[id]\iconImage
 		Case ICON_KIND_UNIT
-			If dUnitName$(id)="" Or dUnitModel$(id)="" Then Return 0
-			handle=dUnitIconh(id)
+			If unitDefs\def[id]\name="" Or unitDefs\def[id]\model="" Then Return 0
+			handle=unitDefs\def[id]\iconImage
 		Case ICON_KIND_ITEM
-			If dItemName$(id)="" Or dItemModel$(id)="" Then Return 0
-			handle=dItemIconh(id)
+			If itemDefs\def[id]\name="" Or itemDefs\def[id]\model="" Then Return 0
+			handle=itemDefs\def[id]\iconImage
 		Default
 			Return 0
 	End Select
@@ -84,16 +84,16 @@ Function IconNeeded(kind,id)
 End Function
 
 ;### Use the rendered icon
-Function IconSet(kind,id,image)
+Function IconSet:Void(kind:Int32,id:Int32,image:Int32)
 	Select kind
-		Case ICON_KIND_OBJECT dObjectIconh(id)=image
-		Case ICON_KIND_UNIT dUnitIconh(id)=image
-		Case ICON_KIND_ITEM dItemIconh(id)=image
+		Case ICON_KIND_OBJECT objectDefs\def[id]\iconImage=image
+		Case ICON_KIND_UNIT unitDefs\def[id]\iconImage=image
+		Case ICON_KIND_ITEM itemDefs\def[id]\iconImage=image
 	End Select
 End Function
 
 ;### Name of a kind, used in cache file names
-Function IconKindName$(kind)
+Function IconKindName$(kind:Int32)
 	Select kind
 		Case ICON_KIND_OBJECT Return "object"
 		Case ICON_KIND_UNIT Return "unit"
@@ -103,32 +103,32 @@ Function IconKindName$(kind)
 End Function
 
 ;### Everything that changes how the icon looks, as text
-Function IconSignature$(kind,id)
+Function IconSignature$(kind:Int32,id:Int32)
 	Local model$,look$
 	Select kind
 		Case ICON_KIND_OBJECT
-			model$=dObjectModel$(id)
-			look$=dObjectSize#(id,0)+","+dObjectSize#(id,1)+","+dObjectSize#(id,2)
-			look$=look$+","+dObjectColor(id,0)+","+dObjectColor(id,1)+","+dObjectColor(id,2)
-			look$=look$+","+dObjectFX(id)+","+dObjectAlpha#(id)+","+dObjectShininess#(id)+",0"
+			model$=objectDefs\def[id]\model
+			look$=objectDefs\def[id]\size[0]+","+objectDefs\def[id]\size[1]+","+objectDefs\def[id]\size[2]
+			look$=look$+","+objectDefs\def[id]\color[0]+","+objectDefs\def[id]\color[1]+","+objectDefs\def[id]\color[2]
+			look$=look$+","+objectDefs\def[id]\fx+","+objectDefs\def[id]\alpha+","+objectDefs\def[id]\shininess+",0"
 		Case ICON_KIND_UNIT
-			model$=dUnitModel$(id)
-			look$=dUnitSize#(id,0)+","+dUnitSize#(id,1)+","+dUnitSize#(id,2)
-			look$=look$+","+dUnitColor(id,0)+","+dUnitColor(id,1)+","+dUnitColor(id,2)
-			look$=look$+","+dUnitFX(id)+","+dUnitAlpha#(id)+","+dUnitShininess#(id)+",0"
+			model$=unitDefs\def[id]\model
+			look$=unitDefs\def[id]\size[0]+","+unitDefs\def[id]\size[1]+","+unitDefs\def[id]\size[2]
+			look$=look$+","+unitDefs\def[id]\color[0]+","+unitDefs\def[id]\color[1]+","+unitDefs\def[id]\color[2]
+			look$=look$+","+unitDefs\def[id]\fx+","+unitDefs\def[id]\alpha+","+unitDefs\def[id]\shininess+",0"
 		Case ICON_KIND_ITEM
-			model$=dItemModel$(id)
-			look$=dItemSize#(id,0)+","+dItemSize#(id,1)+","+dItemSize#(id,2)
-			look$=look$+","+dItemColor(id,0)+","+dItemColor(id,1)+","+dItemColor(id,2)
-			look$=look$+","+dItemFX(id)+","+dItemAlpha#(id)+","+dItemShininess#(id)+","+dItemBlend(id)
+			model$=itemDefs\def[id]\model
+			look$=itemDefs\def[id]\size[0]+","+itemDefs\def[id]\size[1]+","+itemDefs\def[id]\size[2]
+			look$=look$+","+itemDefs\def[id]\color[0]+","+itemDefs\def[id]\color[1]+","+itemDefs\def[id]\color[2]
+			look$=look$+","+itemDefs\def[id]\fx+","+itemDefs\def[id]\alpha+","+itemDefs\def[id]\shininess+","+itemDefs\def[id]\blend
 	End Select
 	Return ICON_CACHE_VERSION+"|"+ICON_RENDER_SIZE+"|"+ICON_SIZE+"|"+Lower(model$)+"|"+FileSize(model$)+"|"+look$
 End Function
 
 ;### 32 bit FNV-1a hash of a text
-Function IconHash(text$)
-	Local hash=-2128831035	;2166136261
-	Local i
+Function IconHash:Int32(text$)
+	Local hash:Int32=-2128831035	;2166136261
+	Local i:Int32
 	For i=1 To Len(text$)
 		hash=(hash Xor Asc(Mid(text$,i,1)))*16777619
 	Next
@@ -136,10 +136,10 @@ Function IconHash(text$)
 End Function
 
 ;### Load the cached icon, or render and cache it
-Function IconLoadOrRender(kind,id)
+Function IconLoadOrRender:Int32(kind:Int32,id:Int32)
 	Local prefix$=IconKindName$(kind)+id+"_"
 	Local file$=userFolders\icons$+prefix$+Hex$(IconHash(IconSignature$(kind,id)))+".webp"
-	Local image
+	Local image:Int32
 	If FileType(file$)=1 Then
 		image=LoadImage(file$)
 		If image<>0 Then Return image
@@ -151,8 +151,8 @@ Function IconLoadOrRender(kind,id)
 End Function
 
 ;### Save an icon to the cache, replacing older icons of the same definition
-Function IconCacheStore(image,prefix$,file$)
-	Local dir,name$
+Function IconCacheStore:Void(image:Int32,prefix$,file$)
+	Local dir:Int32,name$
 	If FileType(userFolders\icons$)<>2 Then CreateDir(userFolders\icons$)
 	If FileType(userFolders\icons$)<>2 Then Return
 	dir=ReadDir(userFolders\icons$)
@@ -168,28 +168,28 @@ Function IconCacheStore(image,prefix$,file$)
 End Function
 
 ;### Load the model of a definition and render its icon
-Function IconRenderDefinition(kind,id)
-	Local model
+Function IconRenderDefinition:Int32(kind:Int32,id:Int32)
+	Local model:Int32
 	Select kind
 		Case ICON_KIND_OBJECT
-			model=IconLoadModel(dObjectModel$(id),RES_MESH)
+			model=IconLoadModel(objectDefs\def[id]\model,RES_MESH)
 			If model=0 Then Return 0
-			Return IconRender(model,dObjectSize#(id,0),dObjectSize#(id,1),dObjectSize#(id,2),dObjectColor(id,0),dObjectColor(id,1),dObjectColor(id,2),dObjectFX(id),dObjectAlpha#(id),dObjectShininess#(id),0)
+			Return IconRender(model,objectDefs\def[id]\size[0],objectDefs\def[id]\size[1],objectDefs\def[id]\size[2],objectDefs\def[id]\color[0],objectDefs\def[id]\color[1],objectDefs\def[id]\color[2],objectDefs\def[id]\fx,objectDefs\def[id]\alpha,objectDefs\def[id]\shininess,0)
 		Case ICON_KIND_UNIT
-			model=dUnitModelh(id)
+			model=unitDefs\def[id]\modelEntity
 			If model=0 Then Return 0
-			Return IconRender(model,dUnitSize#(id,0),dUnitSize#(id,1),dUnitSize#(id,2),dUnitColor(id,0),dUnitColor(id,1),dUnitColor(id,2),dUnitFX(id),dUnitAlpha#(id),dUnitShininess#(id),0)
+			Return IconRender(model,unitDefs\def[id]\size[0],unitDefs\def[id]\size[1],unitDefs\def[id]\size[2],unitDefs\def[id]\color[0],unitDefs\def[id]\color[1],unitDefs\def[id]\color[2],unitDefs\def[id]\fx,unitDefs\def[id]\alpha,unitDefs\def[id]\shininess,0)
 		Case ICON_KIND_ITEM
-			model=IconLoadModel(dItemModel$(id),RES_MESH)
+			model=IconLoadModel(itemDefs\def[id]\model,RES_MESH)
 			If model=0 Then Return 0
-			Return IconRender(model,dItemSize#(id,0),dItemSize#(id,1),dItemSize#(id,2),dItemColor(id,0),dItemColor(id,1),dItemColor(id,2),dItemFX(id),dItemAlpha#(id),dItemShininess#(id),dItemBlend(id))
+			Return IconRender(model,itemDefs\def[id]\size[0],itemDefs\def[id]\size[1],itemDefs\def[id]\size[2],itemDefs\def[id]\color[0],itemDefs\def[id]\color[1],itemDefs\def[id]\color[2],itemDefs\def[id]\fx,itemDefs\def[id]\alpha,itemDefs\def[id]\shininess,itemDefs\def[id]\blend)
 	End Select
 	Return 0
 End Function
 
 ;### Load a model through the resource list, so that the game later gets the same handle
-Function IconLoadModel(path$,typ)
-	Local model=LoadRes(path$,typ)
+Function IconLoadModel:Int32(path$,typ:Int32)
+	Local model:Int32=LoadRes(path$,typ)
 	If model=0 Then
 		ConAdd("ERROR: Unable to load "+path$+" to render its icon",BMPF_RED)
 		Return 0
@@ -217,7 +217,7 @@ Function IconSetup.IconRenderer()
 End Function
 
 ;### Free the camera and the render target again
-Function IconCleanup()
+Function IconCleanup:Void()
 	If iconRenderer=Null Then Return
 	FreeEntity iconRenderer\pivot	;Frees the camera with it
 	FreeTexture iconRenderer\texture
@@ -226,8 +226,8 @@ Function IconCleanup()
 End Function
 
 ;### Grow the bounds by every vertex of an entity and its children, in the space of the entity space
-Function IconGrowBounds(bounds.IconBounds,entity,space)
-	Local s,v,surface,c,x#,y#,z#
+Function IconGrowBounds:Void(bounds.IconBounds,entity:Int32,space:Int32)
+	Local s:Int32,v:Int32,surface:Int32,c:Int32,x#,y#,z#
 	If EntityClass$(entity)="Mesh" Then
 		For s=1 To CountSurfaces(entity)
 			surface=GetSurface(entity,s)
@@ -256,11 +256,11 @@ Function IconGrowBounds(bounds.IconBounds,entity,space)
 End Function
 
 ;### Render a model as an icon image, posed and framed automatically
-Function IconRender(model,sizeX#,sizeY#,sizeZ#,red,green,blue,fx,alpha#,shininess#,blend)
+Function IconRender:Int32(model:Int32,sizeX#,sizeY#,sizeZ#,red:Int32,green:Int32,blue:Int32,fx:Int32,alpha#,shininess#,blend:Int32)
 	Local renderer.IconRenderer=IconSetup()
 	Local bounds.IconBounds
 	Local rect.IconRect
-	Local copy,image,found
+	Local copy:Int32,image:Int32,found:Int32
 	Local centerX#,centerY#,centerZ#
 	Local halfWidth#,halfHeight#,halfDepth#,extent#,distance#,near#
 	;Pose the model like the game shows it
@@ -321,9 +321,9 @@ Function IconRender(model,sizeX#,sizeY#,sizeZ#,red,green,blue,fx,alpha#,shinines
 End Function
 
 ;### Render the camera into the render target and find the pixels that show the model
-Function IconRenderPass(renderer.IconRenderer,rect.IconRect)
-	Local buffer=TextureBuffer(renderer\texture)
-	Local x,y
+Function IconRenderPass:Int32(renderer.IconRenderer,rect.IconRect)
+	Local buffer:Int32=TextureBuffer(renderer\texture)
+	Local x:Int32,y:Int32
 	AmbientLight ICON_AMBIENT,ICON_AMBIENT,ICON_AMBIENT
 	RenderCamera renderer\camera
 	AmbientLight ICON_AMBIENT_DEFAULT,ICON_AMBIENT_DEFAULT,ICON_AMBIENT_DEFAULT
@@ -345,8 +345,8 @@ Function IconRenderPass(renderer.IconRenderer,rect.IconRect)
 End Function
 
 ;### Copy the square around everything that is not background out of the render target
-Function IconCrop(texture,rect.IconRect)
-	Local image,side,left,top
+Function IconCrop:Int32(texture:Int32,rect.IconRect)
+	Local image:Int32,side:Int32,left:Int32,top:Int32
 	side=rect\maxX-rect\minX+1
 	If rect\maxY-rect\minY+1>side Then side=rect\maxY-rect\minY+1
 	side=Int(Float(side)*ICON_MARGIN#)
@@ -360,7 +360,7 @@ Function IconCrop(texture,rect.IconRect)
 	Return image
 End Function
 
-Function IconClamp(value,low,high)
+Function IconClamp:Int32(value:Int32,low:Int32,high:Int32)
 	If value<low Then Return low
 	If value>high Then Return high
 	Return value

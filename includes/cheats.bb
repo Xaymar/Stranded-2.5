@@ -7,16 +7,16 @@
 ;them as PLAYER_REQ_CHEAT (player_requests.bb) and the server does them for the game that started it. The items,
 ;states and values they change come back to the game like any other change of the server.
 
-Const CHEAT_INVULNERABLE=1				;Invulnerability on/off, revives a dead player
-Const CHEAT_RESET_VALUES=2				;No hunger, thirst or exhaustion
-Const CHEAT_REMOVE_STATES=3				;Remove all states of the player
-Const CHEAT_GIVE_ITEM=4					;a: item type, b: count
-Const CHEAT_BUILDPLACE_ITEMS=5			;Store the items the nearest building site needs in it
+Const CHEAT_INVULNERABLE:Int32=1				;Invulnerability on/off, revives a dead player
+Const CHEAT_RESET_VALUES:Int32=2				;No hunger, thirst or exhaustion
+Const CHEAT_REMOVE_STATES:Int32=3				;Remove all states of the player
+Const CHEAT_GIVE_ITEM:Int32=4					;a: item type, b: count
+Const CHEAT_BUILDPLACE_ITEMS:Int32=5			;Store the items the nearest building site needs in it
 
 Const CHEAT_BUILDPLACE_RANGE#=75.		;How near a building site has to be
 
 ;Game: a cheat of the local player, on the server while the game follows it
-Function Cheat(kind,a=0,b=0)
+Function Cheat:Void(kind:Int32,a:Int32=0,b:Int32=0)
 	If unitsFollowServer Then
 		PokeInt playerRequestArgs,0,kind
 		PokeInt playerRequestArgs,4,a
@@ -30,9 +30,9 @@ Function Cheat(kind,a=0,b=0)
 End Function
 
 ;Does a cheat for player
-Function CheatRun(player.TPlayer,kind,a=0,b=0)
+Function CheatRun:Void(player.TPlayer,kind:Int32,a:Int32=0,b:Int32=0)
 	If player=Null Then Return
-	Local unitID=player\unitID
+	Local unitID:Int32=player\unitID
 	Select kind
 		Case CHEAT_INVULNERABLE
 			If GetState(STATE_INVULNERABILITY,CLASS_UNIT,unitID)=0 Then
@@ -55,7 +55,7 @@ Function CheatRun(player.TPlayer,kind,a=0,b=0)
 			Next
 		Case CHEAT_GIVE_ITEM
 			If ConUnit(unitID) Then
-				Local id=SetItem(-1,a,EntityX(tcUnit\h),EntityY(tcUnit\h),EntityZ(tcUnit\h),b)
+				Local id:Int32=SetItem(-1,a,EntityX(tcUnit\h),EntityY(tcUnit\h),EntityZ(tcUnit\h),b)
 				If id>0 Then
 					MergeItem(id)
 					StoreItem(id,CLASS_UNIT,unitID)
@@ -67,19 +67,19 @@ Function CheatRun(player.TPlayer,kind,a=0,b=0)
 End Function
 
 ;Brings player back to life with full health
-Function CheatRevive(player.TPlayer)
+Function CheatRevive:Void(player.TPlayer)
 	If player=Null Then Return
 	If ConUnit(player\unitID)=0 Then Return
 	player\dead=0
-	tcUnit\healthMax#=dUnitHealth#(tcUnit\typ)
-	tcUnit\health#=dUnitHealth#(tcUnit\typ)
-	EntityType tcUnit\h,dUnitCol(tcUnit\typ)
+	tcUnit\healthMax#=unitDefs\def[tcUnit\typ]\health
+	tcUnit\health#=unitDefs\def[tcUnit\typ]\health
+	EntityType tcUnit\h,unitDefs\def[tcUnit\typ]\collision
 	EntityPickMode tcUnit\mh,2,1
 End Function
 
 ;Stores the items that the nearest building site to entity h needs in it. Returns 1 when there was one.
-Function CheatBuildplaceItems(h)
-	Local tObject.TObject,tItem.TItem,tBui.TBui,buildingID,stored
+Function CheatBuildplaceItems:Int32(h:Int32)
+	Local tObject.TObject,tItem.TItem,tBui.TBui,buildingID:Int32,stored:Int32
 	For tObject=Each TObject
 		If tObject\typ=setBuildplaceid Or tObject\typ=setBuildplacewaterid Then
 			If EntityDistance(h,tObject\h)<CHEAT_BUILDPLACE_RANGE Then

@@ -5,7 +5,8 @@
 ;######################################################################################################
 
 ;############################################ Editor Initialization
-Function EditorIni(menu=MENU_ED_NEW)
+Function EditorIni:Void(menu:Int32=MENU_ED_NEW)
+	Local i:Int32, g.TGroup, c:Int32, cObjectItem:Int32
 	;Clear
 	EClear()
 
@@ -18,19 +19,19 @@ Function EditorIni(menu=MENU_ED_NEW)
 	;Determine first Stuff for Lists
 	;First Object
 	For i=0 To cObjectCount
-		If dObjectName$(i)<>"" Then inObjectSel=i:Exit
+		If objectDefs\def[i]\name<>"" Then inObjectSel=i:Exit
 	Next
 	;First Unit
 	For i=0 To cUnitCount
-		If dUnitName$(i)<>"" Then inUnitSel=i:Exit
+		If unitDefs\def[i]\name<>"" Then inUnitSel=i:Exit
 	Next
 	;First Item
 	For i=0 To cItemCount
-		If dItemName$(i)<>"" Then inItemSel=i:Exit
+		If itemDefs\def[i]\name<>"" Then inItemSel=i:Exit
 	Next
 	;First Info
 	For i=0 To INFO_COUNT_MAX
-		If dInfoName$(i)<>"" Then inInfoSel=i:Exit
+		If infoDefs\def[i]\name<>"" Then inInfoSel=i:Exit
 	Next
 	
 	;Group Counts
@@ -39,31 +40,31 @@ Function EditorIni(menu=MENU_ED_NEW)
 		Select g\class
 			Case CLASS_OBJECT
 				For i=0 To cObjectCount
-					If dObjectIned(i)=1 Then
-						If dObjectGroup(i)=g\group Then
+					If objectDefs\def[i]\inEditor=1 Then
+						If objectDefs\def[i]\group=g\group Then
 							c=c+1
 						EndIf
 					EndIf
 				Next
 			Case CLASS_UNIT
 				For i=0 To cUnitCount
-					If dUnitIned(i)=1 Then
-						If dUnitGroup(i)=g\group Then
+					If unitDefs\def[i]\inEditor=1 Then
+						If unitDefs\def[i]\group=g\group Then
 							c=c+1
 						EndIf
 					EndIf
 				Next
 			Case CLASS_ITEM
 				For i=0 To cObjectItem
-					If dItemIned(i)=1 Then
-						If dItemGroup(i)=g\group Then
+					If itemDefs\def[i]\inEditor=1 Then
+						If itemDefs\def[i]\group=g\group Then
 							c=c+1
 						EndIf
 					EndIf
 				Next
 			Case CLASS_INFO
 				For i=0 To INFO_COUNT_MAX
-					If dInfoGroup(i)=g\group Then
+					If infoDefs\def[i]\group=g\group Then
 						c=c+1
 					EndIf
 				Next
@@ -92,13 +93,14 @@ End Function
 
 
 ;############################################ Editor Initialization Script Commands
-Function EditorIniSc()
+Function EditorIniSc:Void()
+	Local tSc.TSc, tSgr.TSgr, i:Int32, gexists:Int32, group:String
 	;Script Commands
 	For tSc.TSc=Each TSc
 		Delete tSc
 	Next
-	Local in$,matchpos,match$
-	Local stream=ReadFile(setRootDir$+"core\scriptcommands.inf")
+	Local in$,matchpos:Int32,match$
+	Local stream:Int32=ReadFile(launch\rootDir$+"core\scriptcommands.inf")
 	If stream<>0 Then
 		While Not Eof(stream)
 			in$=ReadLine(stream)
@@ -142,7 +144,8 @@ End Function
 
 
 ;############################################ Editor Quit
-Function EditorQuit()
+Function EditorQuit:Void()
+	Local tSc.TSc, tSgr.TSgr
 	;Script Commands
 	For tSc.TSc=Each TSc
 		Delete tSc
@@ -160,12 +163,13 @@ End Function
 
 
 ;############################################ Set Picking
-Function EditorPicking(mode)
+Function EditorPicking:Void(mode:Int32)
+	Local tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	;Options
-	Local objects=0
-	Local UNITS=0
-	Local items=0
-	Local infos=0
+	Local objects:Int32=0
+	Local UNITS:Int32=0
+	Local items:Int32=0
+	Local infos:Int32=0
 	Select mode
 		Case CLASS_OBJECT objects=1
 		Case CLASS_UNIT UNITS=1
@@ -182,7 +186,7 @@ Function EditorPicking(mode)
 	Next
 	;Items
 	For tItem.TItem=Each TItem
-		If dItemRadius#(tItem\typ)=0. Then
+		If itemDefs\def[tItem\typ]\radius=0. Then
 			EntityPickMode tItem\h,items*2,1
 		Else
 			EntityPickMode tItem\h,items*1,1
@@ -196,11 +200,11 @@ End Function
 
 
 ;############################################ Generate Map
-Function EditorGenmap(ctexsize=128)
+Function EditorGenmap:Void(ctexsize:Int32=128)
 	;Clear
 	EClear()
 	;Get Size
-	Local size
+	Local size:Int32
 	Select inOpt(3)
 		Case 0 size=16
 		Case 1 size=32
@@ -217,7 +221,7 @@ Function EditorGenmap(ctexsize=128)
 	BmpfLoadscreen("Initialing")
 	;The colour map of a generated world comes from its biomes (map_world.bb), 2 cells a texel
 	ctexsize=MapWorldColormapSize(size)
-	terTexColor=CreateTexture(ctexsize,ctexsize,1+4096)
+	terrainInfo\colorTexture=CreateTexture(ctexsize,ctexsize,1+4096)
 	;Initiale Terrain and Environment
 	ETerrain(size,"generated")
 	EEnvironment()
@@ -229,59 +233,60 @@ Function EditorGenmap(ctexsize=128)
 End Function
 
 ;############################################ Generate Color Map
-Function EditorGencolormap(updatecolorset=1)
+Function EditorGencolormap:Void(updatecolorset:Int32=1)
+	Local x:Int32, y:Int32
 	;A generated world colours its terrain by its biomes
-	If mapWorld<>Null Then
+	If currentMap\world<>Null Then
 		If mSection=SECTION_EDITOR Then BmpfLoadscreen("Generating Colormap")
 		MapWorldColormap()
 		Return
 	EndIf
 	If mSection=SECTION_EDITOR Then BmpfLoadscreen("Generating Colormap")
-	Local ctexsize=TextureHeight(terTexColor)
-	Local size=terSize
+	Local ctexsize:Int32=TextureHeight(terrainInfo\colorTexture)
+	Local size:Int32=terrainInfo\size
 	If updatecolorset=1 Then
 		;Set Colorset: Normal
 		;e_tercol(230,223,145,0)
 		;e_tercol(69,138,13,1)
 		;e_tercol(160,172,125,2)
-		ETercol(gameTercol(0,0),gameTercol(1,0),gameTercol(2,0),0)
-		ETercol(gameTercol(3,0),gameTercol(4,0),gameTercol(5,0),1)
-		ETercol(gameTercol(6,0),gameTercol(7,0),gameTercol(8,0),2)
+		ETercol(gameRules\terrainColor[0],gameRules\terrainColor[1],gameRules\terrainColor[2],0)
+		ETercol(gameRules\terrainColor[3],gameRules\terrainColor[4],gameRules\terrainColor[5],1)
+		ETercol(gameRules\terrainColor[6],gameRules\terrainColor[7],gameRules\terrainColor[8],2)
 		Select inOpt(4)
 			;Set Colorset: Desert
 			Case 3
 				;e_tercol(230,223,145,0)
 				;e_tercol(254,243,118,1)
 				;e_tercol(245,204,61,2)
-				ETercol(gameTercol(0,1),gameTercol(1,1),gameTercol(2,1),0)
-				ETercol(gameTercol(3,1),gameTercol(4,1),gameTercol(5,1),1)
-				ETercol(gameTercol(6,1),gameTercol(7,1),gameTercol(8,1),2)
+				ETercol(gameRules\terrainColor[9],gameRules\terrainColor[10],gameRules\terrainColor[11],0)
+				ETercol(gameRules\terrainColor[12],gameRules\terrainColor[13],gameRules\terrainColor[14],1)
+				ETercol(gameRules\terrainColor[15],gameRules\terrainColor[16],gameRules\terrainColor[17],2)
 			;Set Colorset: Snow
 			Case 4
 				;e_tercol(200,224,230,0)
 				;e_tercol(255,255,255,1)
 				;e_tercol(100,100,100,2)
-				ETercol(gameTercol(0,2),gameTercol(1,2),gameTercol(2,2),0)
-				ETercol(gameTercol(3,2),gameTercol(4,2),gameTercol(5,2),1)
-				ETercol(gameTercol(6,2),gameTercol(7,2),gameTercol(8,2),2)
+				ETercol(gameRules\terrainColor[18],gameRules\terrainColor[19],gameRules\terrainColor[20],0)
+				ETercol(gameRules\terrainColor[21],gameRules\terrainColor[22],gameRules\terrainColor[23],1)
+				ETercol(gameRules\terrainColor[24],gameRules\terrainColor[25],gameRules\terrainColor[26],2)
 			;Set Colorset: Swamp
 			Case 5
 				;e_tercol(159,206,0,0)
 				;e_tercol(135,174,0,1)
 				;e_tercol(70,104,72,2)
-				ETercol(gameTercol(0,3),gameTercol(1,3),gameTercol(2,3),0)
-				ETercol(gameTercol(3,3),gameTercol(4,3),gameTercol(5,3),1)
-				ETercol(gameTercol(6,3),gameTercol(7,3),gameTercol(8,3),2)
+				ETercol(gameRules\terrainColor[27],gameRules\terrainColor[28],gameRules\terrainColor[29],0)
+				ETercol(gameRules\terrainColor[30],gameRules\terrainColor[31],gameRules\terrainColor[32],1)
+				ETercol(gameRules\terrainColor[33],gameRules\terrainColor[34],gameRules\terrainColor[35],2)
 		End Select
 	EndIf
-	UISetBuffer TextureBuffer(terTexColor)
+	UISetBuffer TextureBuffer(terrainInfo\colorTexture)
 	Local h#
-	Local a#,r,g,b
-	Local r2,g2,b2
-	Local rgb
-	Local texsize=ctexsize-1
-	Local rx=-((size/2)*WORLD_SIZE)
-	Local ry=-((size/2)*WORLD_SIZE)
+	Local a#,r:Int32,g:Int32,b:Int32
+	Local r2:Int32,g2:Int32,b2:Int32
+	Local rgb:Int32
+	Local texsize:Int32=ctexsize-1
+	Local rx:Int32=-((size/2)*WORLD_SIZE)
+	Local ry:Int32=-((size/2)*WORLD_SIZE)
 	Local fac#=Float(Float(size*WORLD_SIZE)/Float(ctexsize))
 	r2=inTercol(0,1):g2=inTercol(1,1):b2=inTercol(2,1)
 	
@@ -352,10 +357,10 @@ End Function
 
 
 ;############################################ Draw Alpha Pixel Mixed for editor_gencolormap Function
-Function EditorGencolormapApm(r#,g#,b#,r2#,g2#,b2#,a#,x,y)
-	Local nr=(r2#*a#)+(r#*(1.-a#))
-	Local ng=(g2#*a#)+(g#*(1.-a#))
-	Local nb=(b2#*a#)+(b#*(1.-a#))
+Function EditorGencolormapApm:Void(r#,g#,b#,r2#,g2#,b2#,a#,x:Int32,y:Int32)
+	Local nr:Int32=(r2#*a#)+(r#*(1.-a#))
+	Local ng:Int32=(g2#*a#)+(g#*(1.-a#))
+	Local nb:Int32=(b2#*a#)+(b#*(1.-a#))
 	If nr<0 Then
 		nr=0
 	ElseIf nr>255 Then
@@ -371,30 +376,30 @@ Function EditorGencolormapApm(r#,g#,b#,r2#,g2#,b2#,a#,x,y)
 	ElseIf nb>255 Then
 		nb=255
 	EndIf
-	Local rgb=255*$1000000+nr*$10000+ng*$100+nb
+	Local rgb:Int32=255*$1000000+nr*$10000+ng*$100+nb
 	WritePixel x,y,rgb
 End Function
 
 
 ;############################################ Set Dummy
-Function EditorSetdummy(class,typ)
+Function EditorSetdummy:Void(class:Int32,typ:Int32)
 	If inEditorDummy<>0 Then FreeEntity inEditorDummy
 	Select class
 		Case CLASS_OBJECT
 			LoadObjectModel(typ)
-			inEditorDummy=CopyEntity(dObjectModelh(typ),sceneRoot)
-			ScaleEntity inEditorDummy,dObjectSize#(typ,0),dObjectSize#(typ,1),dObjectSize#(typ,2)
+			inEditorDummy=CopyEntity(objectDefs\def[typ]\modelEntity,sceneRoot)
+			ScaleEntity inEditorDummy,objectDefs\def[typ]\size[0],objectDefs\def[typ]\size[1],objectDefs\def[typ]\size[2]
 		Case CLASS_UNIT
-			inEditorDummy=CopyEntity(dUnitModelh(typ),sceneRoot)
-			ScaleEntity inEditorDummy,dUnitSize#(typ,0),dUnitSize#(typ,1),dUnitSize#(typ,2)		
+			inEditorDummy=CopyEntity(unitDefs\def[typ]\modelEntity,sceneRoot)
+			ScaleEntity inEditorDummy,unitDefs\def[typ]\size[0],unitDefs\def[typ]\size[1],unitDefs\def[typ]\size[2]		
 		Case CLASS_ITEM
 			LoadItemModel(typ)
-			If dItemModelh(typ)<>0 Then
-				inEditorDummy=CopyEntity(dItemModelh(typ),sceneRoot)
+			If itemDefs\def[typ]\modelEntity<>0 Then
+				inEditorDummy=CopyEntity(itemDefs\def[typ]\modelEntity,sceneRoot)
 			Else
-				inEditorDummy=CopyEntity(gameDefaultitemmodel,sceneRoot)
+				inEditorDummy=CopyEntity(gameRules\defaultItemModel,sceneRoot)
 			EndIf
-			ScaleEntity inEditorDummy,dItemSize#(typ,0),dItemSize#(typ,1),dItemSize#(typ,2)
+			ScaleEntity inEditorDummy,itemDefs\def[typ]\size[0],itemDefs\def[typ]\size[1],itemDefs\def[typ]\size[2]
 		Case CLASS_INFO
 			inEditorDummy=CreateCube(sceneRoot)
 			ScaleEntity inEditorDummy,5,5,5
@@ -405,14 +410,14 @@ Function EditorSetdummy(class,typ)
 End Function
 
 ;############################################ Set Mode
-Function EditorSetmode(mode,picking=1)
+Function EditorSetmode:Void(mode:Int32,picking:Int32=1)
 	Select mode
 		;0 - Terrain
 		Case 0
 			If picking Then EditorPicking(0)
 		;1 - Objects
 		Case CLASS_OBJECT
-			If objectCount=0 Then RuntimeError("No objects defined!")
+			If objectDefs\count=0 Then RuntimeError("No objects defined!")
 			If picking Then EditorPicking(CLASS_OBJECT)
 			EditorSetdummy(CLASS_OBJECT,inObjectSel)
 		;2 - Units
@@ -421,7 +426,7 @@ Function EditorSetmode(mode,picking=1)
 			EditorSetdummy(CLASS_UNIT,inUnitSel)
 		;3 - Items
 		Case CLASS_ITEM
-			If itemCount=0 Then RuntimeError("No items defined!")
+			If itemDefs\count=0 Then RuntimeError("No items defined!")
 			If picking Then EditorPicking(CLASS_ITEM)
 			EditorSetdummy(CLASS_ITEM,inItemSel)
 		;4 - Infos
@@ -433,35 +438,36 @@ Function EditorSetmode(mode,picking=1)
 End Function
 
 ;############################################ Set Default Map Settings
-Function EditorDefaultmapsettings()
+Function EditorDefaultmapsettings:Void()
 	;Time
-	mapDay=1
-	mapHour=9
-	mapMinute=0
-	mapFreezetime=0
+	worldTime\day=1
+	worldTime\hour=9
+	worldTime\minute=0
+	worldTime\frozen=0
 	;Sky
-	mapSkybox$="sky"
+	currentMap\skybox="sky"
 	;MP
-	mapMultiplayer=0
+	currentMap\multiplayer=0
 	;Climate
-	mapClimate=0
+	currentMap\climate=0
 	;Music
-	mapMusic$="amb_jungle.mp3"
+	currentMap\music="amb_jungle.mp3"
 	;Fog
-	mapFog(0)=255-50
-	mapFog(1)=255-45
-	mapFog(2)=255-10
-	mapFog(3)=0
+	currentMap\fog[0]=255-50
+	currentMap\fog[1]=255-45
+	currentMap\fog[2]=255-10
+	currentMap\fog[3]=0
 	;Briefing
-	mapBriefing$=""
+	currentMap\briefing=""
 	;PW
-	mapPassword$=""
+	currentMap\password=""
 End Function
 
 
 ;############################################ Fill Buffer with Texture
-Function EditorTextobuffer(tex)
-	Local size=TextureHeight(tex)
+Function EditorTextobuffer:Void(tex:Int32)
+	Local x:Int32, y:Int32
+	Local size:Int32=TextureHeight(tex)
 	If inEditorBuffer<>0 Then UIFreeImage inEditorBuffer
 	inEditorBuffer=CreateImage(size,size)
 	LockBuffer TextureBuffer(tex)
@@ -478,8 +484,9 @@ End Function
 
 
 ;############################################ Fill Texture with Buffer
-Function EditorBuffertotex(tex)
-	Local size=TextureHeight(tex)
+Function EditorBuffertotex:Void(tex:Int32)
+	Local x:Int32, y:Int32
+	Local size:Int32=TextureHeight(tex)
 	LockBuffer TextureBuffer(tex)
 	LockBuffer ImageBuffer(inEditorBuffer)
 	For x=0 To size-1
@@ -493,8 +500,9 @@ End Function
 
 
 ;############################################ Buffer to Heightmap
-Function EditorBuffertoheightmap()
-	Local size=ImageHeight(inEditorBuffer)
+Function EditorBuffertoheightmap:Void()
+	Local x:Int32, y:Int32, rgb:Int32, r:Int32, h:Float32
+	Local size:Int32=ImageHeight(inEditorBuffer)
 	UISetBuffer ImageBuffer(inEditorBuffer)
 	LockBuffer ImageBuffer(inEditorBuffer)
 	For x=0 To size-1
@@ -511,8 +519,9 @@ End Function
 
 
 ;############################################ Heightmap to Buffer
-Function EditorHeightmaptobuffer()
-	Local size=terrain\cells
+Function EditorHeightmaptobuffer:Void()
+	Local x:Int32, y:Int32, h:Float32, r:Int32, rgb:Int32
+	Local size:Int32=terrain\cells
 	If inEditorBuffer<>0 Then UIFreeImage inEditorBuffer
 	inEditorBuffer=CreateImage(size,size)
 	LockBuffer ImageBuffer(inEditorBuffer)
@@ -529,31 +538,32 @@ Function EditorHeightmaptobuffer()
 End Function
 
 ;############################################ Grassmap to Buffer
-Function EditorGrassmaptobuffer()
+Function EditorGrassmaptobuffer:Void()
+	Local x:Int32, y:Int32, rgb:Int32, r:Int32, g:Int32, b:Int32
 	;Update Grassmap Colors
-	UISetBuffer TextureBuffer(terTexColor)
-	LockBuffer TextureBuffer(terTexColor)
-	For x=0 To grassMapsize-1
-		For y=0 To grassMapsize-1
+	UISetBuffer TextureBuffer(terrainInfo\colorTexture)
+	LockBuffer TextureBuffer(terrainInfo\colorTexture)
+	For x=0 To grassLayer\mapSize-1
+		For y=0 To grassLayer\mapSize-1
 			rgb=ReadPixelFast(x,y)
-			grassRGB(x,y,0)=(rgb And $FF0000)/$10000
-			grassRGB(x,y,1)=(rgb And $FF00)/$100
-			grassRGB(x,y,2)=rgb And $FF
+			GrassSetCell(grassLayer,x,y,0,(rgb And $FF0000)/$10000)
+			GrassSetCell(grassLayer,x,y,1,(rgb And $FF00)/$100)
+			GrassSetCell(grassLayer,x,y,2,rgb And $FF)
 		Next
 	Next
-	UnlockBuffer TextureBuffer(terTexColor)
+	UnlockBuffer TextureBuffer(terrainInfo\colorTexture)
 	;Save to Buffer
-	Local size=grassMapsize
+	Local size:Int32=grassLayer\mapSize
 	If inEditorBuffer<>0 Then UIFreeImage inEditorBuffer
 	inEditorBuffer=CreateImage(size,size)
 	UISetBuffer ImageBuffer(inEditorBuffer)
 	LockBuffer ImageBuffer(inEditorBuffer)
 	For x=0 To size-1
 		For y=0 To size-1
-			If grassRGB(x,y,3)=1 Then
-				r=grassRGB(x,y,0)
-				g=grassRGB(x,y,1)
-				b=grassRGB(x,y,2)
+			If GrassCell(grassLayer,x,y,3)=1 Then
+				r=GrassCell(grassLayer,x,y,0)
+				g=GrassCell(grassLayer,x,y,1)
+				b=GrassCell(grassLayer,x,y,2)
 			Else
 				r=255:g=0:b=255
 			EndIf
@@ -567,11 +577,12 @@ End Function
 
 
 ;############################################ Buffer Win
-Function EditorBufferwin(x,y,w,h)
-	Local mx,my
+Function EditorBufferwin:Void(x:Int32,y:Int32,w:Int32,h:Int32)
+	Local grey:Int32
+	Local mx:Int32,my:Int32
 	UIColor 0,0,0
 	UIRect x-1,y-1,w+2,h+2,1
-	Local size=ImageHeight(inEditorBuffer)
+	Local size:Int32=ImageHeight(inEditorBuffer)
 	;Zoomed or normal? Zoomed, the part of the buffer is just drawn larger (ui_render.bb)
 	If inEdzoom>1 Then
 		UIDrawBlockZoomed(inEditorBuffer,x,y,inEditorBufferx,inEditorBuffery,w,h,inEdzoom)
@@ -579,7 +590,7 @@ Function EditorBufferwin(x,y,w,h)
 		UIDrawBlockRect inEditorBuffer,x,y,inEditorBufferx,inEditorBuffery,w,h
 	EndIf
 	;Cache
-	Local brush=inEdbrush
+	Local brush:Int32=inEdbrush
 	If inEdbrush<3 Then brush=3
 	;In Area?
 	If inMx>=x Then
@@ -657,18 +668,18 @@ Function EditorBufferwin(x,y,w,h)
 End Function
 
 ;############################################ Buffer Paint
-Function EditorBufferpaint(x,y,size,r,g,b,spray=0,a#)
-	Local bsize=ImageHeight(inEditorBuffer)
+Function EditorBufferpaint:Void(x:Int32,y:Int32,size:Int32,r:Int32,g:Int32,b:Int32,spray:Int32=0,a#)
+	Local bsize:Int32=ImageHeight(inEditorBuffer)
 	SetBuffer ImageBuffer(inEditorBuffer)		;Not UiSetBuffer: only the part painted is copied to the texture again
 	LockBuffer ImageBuffer(inEditorBuffer)
-	Local rad=size/2
-	Local sx=x-rad
-	Local sy=y-rad
-	Local ex=x+rad
-	Local ey=y+rad
-	Local rx=x
-	Local ry=y
-	Local rgb,r2,g2,b2
+	Local rad:Int32=size/2
+	Local sx:Int32=x-rad
+	Local sy:Int32=y-rad
+	Local ex:Int32=x+rad
+	Local ey:Int32=y+rad
+	Local rx:Int32=x
+	Local ry:Int32=y
+	Local rgb:Int32,r2:Int32,g2:Int32,b2:Int32
 	Local dist#, perc#
 	a#=a#/100.
 	a#=1.-a#
@@ -705,7 +716,8 @@ End Function
 
 
 ;############################################ Buffer Getcolor
-Function EditorBuffergetcolor(x,y)
+Function EditorBuffergetcolor:Void(x:Int32,y:Int32)
+	Local r:Int32, g:Int32, b:Int32
 	SetBuffer ImageBuffer(inEditorBuffer)		;Only read, the texture stays
 	GetColor x,y
 	r=ColorRed()
@@ -724,18 +736,19 @@ Function EditorBuffergetcolor(x,y)
 End Function
 
 ;############################################ Buffer Gamma
-Function EditorBuffergamma(x,y,size,mode,power#=10.)
-	Local bsize=ImageHeight(inEditorBuffer)
+Function EditorBuffergamma:Void(x:Int32,y:Int32,size:Int32,mode:Int32,power#=10.)
+	Local spray:Int32
+	Local bsize:Int32=ImageHeight(inEditorBuffer)
 	SetBuffer ImageBuffer(inEditorBuffer)		;Not UiSetBuffer: only the part painted is copied to the texture again
 	LockBuffer ImageBuffer(inEditorBuffer)
-	Local rad=size/2
-	Local sx=x-rad
-	Local sy=y-rad
-	Local ex=x+rad
-	Local ey=y+rad
-	Local rx=x
-	Local ry=y
-	Local rgb,r,g,b
+	Local rad:Int32=size/2
+	Local sx:Int32=x-rad
+	Local sy:Int32=y-rad
+	Local ex:Int32=x+rad
+	Local ey:Int32=y+rad
+	Local rx:Int32=x
+	Local ry:Int32=y
+	Local rgb:Int32,r:Int32,g:Int32,b:Int32
 	Local dist#, perc#
 	For x=sx To ex
 		For y=sy To ey
@@ -785,18 +798,18 @@ End Function
 
 
 ;############################################ Buffer Paint Grassmap
-Function EditorBufferpaintgrassmap(x,y,size)
-	Local bsize=ImageHeight(inEditorBuffer)
+Function EditorBufferpaintgrassmap:Void(x:Int32,y:Int32,size:Int32)
+	Local bsize:Int32=ImageHeight(inEditorBuffer)
 	SetBuffer ImageBuffer(inEditorBuffer)		;Not UiSetBuffer: only the part painted is copied to the texture again
 	LockBuffer ImageBuffer(inEditorBuffer)
-	Local rad=size/2
-	Local sx=x-rad
-	Local sy=y-rad
-	Local ex=x+rad
-	Local ey=y+rad
-	Local rx=x
-	Local ry=y
-	Local rgb,r,g,b
+	Local rad:Int32=size/2
+	Local sx:Int32=x-rad
+	Local sy:Int32=y-rad
+	Local ex:Int32=x+rad
+	Local ey:Int32=y+rad
+	Local rx:Int32=x
+	Local ry:Int32=y
+	Local rgb:Int32,r:Int32,g:Int32,b:Int32
 	Local dist#
 	For x=sx To ex
 		For y=sy To ey
@@ -808,16 +821,16 @@ Function EditorBufferpaintgrassmap(x,y,size)
 							If dist#<(rad) Then
 								;Toolbased Change
 								If inEdtool=0 Then
-									grassRGB(x,y,3)=inEdgrassmode
+									GrassSetCell(grassLayer,x,y,3,inEdgrassmode)
 								Else
-									If Rand(5)=1 Then grassRGB(x,y,3)=inEdgrassmode
+									If Rand(5)=1 Then GrassSetCell(grassLayer,x,y,3,inEdgrassmode)
 								EndIf
 								
 								;Draw
-								If grassRGB(x,y,3)=1 Then
-									r=grassRGB(x,y,0)
-									g=grassRGB(x,y,1)
-									b=grassRGB(x,y,2)
+								If GrassCell(grassLayer,x,y,3)=1 Then
+									r=GrassCell(grassLayer,x,y,0)
+									g=GrassCell(grassLayer,x,y,1)
+									b=GrassCell(grassLayer,x,y,2)
 								Else
 									r=255:g=0:b=255
 								EndIf
@@ -837,18 +850,18 @@ End Function
 
 
 ;############################################ Draw Alpha Pixel Mixed for bufferpaint Function
-Function EditorBufferpaintApm(r#,g#,b#,r2#,g2#,b2#,a#,x,y)
-	Local nr=(r2#*a#)+(r#*(1.-a#))
-	Local ng=(g2#*a#)+(g#*(1.-a#))
-	Local nb=(b2#*a#)+(b#*(1.-a#))
-	Local rgb=255*$1000000+nr*$10000+ng*$100+nb
+Function EditorBufferpaintApm:Void(r#,g#,b#,r2#,g2#,b2#,a#,x:Int32,y:Int32)
+	Local nr:Int32=(r2#*a#)+(r#*(1.-a#))
+	Local ng:Int32=(g2#*a#)+(g#*(1.-a#))
+	Local nb:Int32=(b2#*a#)+(b#*(1.-a#))
+	Local rgb:Int32=255*$1000000+nr*$10000+ng*$100+nb
 	WritePixelFast x,y,rgb
 End Function
 
 
 ;############################################ Get Skybox out of Filename
 Function EditorGetskybox$(name$)
-	Local s
+	Local s:Int32
 	;Is Skybox File?
 	s=Instr(name$,"_bk.")
 	If s=0 Then s=Instr(name$,"_dn.")
@@ -867,7 +880,8 @@ Function EditorGetskybox$(name$)
 End Function
 
 ;############################################ Set to Terrain
-Function EditorSettoterrain()
+Function EditorSettoterrain:Void()
+	Local tObject.TObject, tUnit.TUnit, tItem.TItem
 	Local x#,z#
 	
 	;Objects
@@ -897,11 +911,11 @@ End Function
 
 
 ;############################################ Editor Reset Cam
-Function EditorResetcam()
+Function EditorResetcam:Void()
 	;Position
-	Local x=-(terSize*WORLD_SIZE)/2
-	Local z=-(terSize*WORLD_SIZE)/2
-	Local y=ETery(x,z)
+	Local x:Int32=-(terrainInfo\size*WORLD_SIZE)/2
+	Local z:Int32=-(terrainInfo\size*WORLD_SIZE)/2
+	Local y:Int32=ETery(x,z)
 	If y<0 Then
 		y=150
 	Else
@@ -909,7 +923,7 @@ Function EditorResetcam()
 	EndIf
 	PositionEntity cam,x,y,z
 	;Angle
-	Local anglepiv=CreatePivot()
+	Local anglepiv:Int32=CreatePivot()
 	PositionEntity anglepiv,0,ETery(0,0),0
 	PointEntity cam,anglepiv
 	FreeEntity anglepiv
@@ -917,12 +931,13 @@ End Function
 
 
 ;############################################ Editor Range
-Function EditorRange(rx#,ry#,rz#,range)
+Function EditorRange:Void(rx#,ry#,rz#,range:Int32)
+	Local i:Int32
 	If range=0 Then Return
 	UIColor 0,Abs(255.*Cos(inCa#)),0
-	Local lx1,ly1,lx2,ly2
-	Local p=CreatePivot()
-	For i=(20.*(inCa#/360.)) To 360 Step 20
+	Local lx1:Int32,ly1:Int32,lx2:Int32,ly2:Int32
+	Local p:Int32=CreatePivot()
+	For i=Int(20.*(inCa#/360.)) To 360 Step 20
 		PositionEntity p,rx#,ry#,rz#
 		RotateEntity p,0,i,0
 		MoveEntity p,0,0,range
@@ -950,27 +965,28 @@ End Function
 
 
 ;############################################ Editor Paint Colormap
-Function EditorPaintcm(x3D#,z3D#,size,r,g,b)
+Function EditorPaintcm:Void(x3D#,z3D#,size:Int32,r:Int32,g:Int32,b:Int32)
+	Local a:Float32
 	;Translate 3D to 2D Coords
-	Local sc3D#=WORLD_SIZE*terSize
-	Local sc2D#=TextureHeight(terTexColor)
+	Local sc3D#=WORLD_SIZE*terrainInfo\size
+	Local sc2D#=TextureHeight(terrainInfo\colorTexture)
 	Local tfac#=sc3D#/sc2D#
-	Local x=(x3D#+(sc3D#/2.))/tfac#
-	Local y=(z3D#+(sc3D#/2.))/tfac#
+	Local x:Int32=(x3D#+(sc3D#/2.))/tfac#
+	Local y:Int32=(z3D#+(sc3D#/2.))/tfac#
 	;con_add("paint @ "+x+"|"+y+"  - fac: "+tfac#)
 	
 	;Paint
-	Local bsize=Int(sc2D#)
-	UISetBuffer TextureBuffer(terTexColor)
-	LockBuffer TextureBuffer(terTexColor)
-	Local rad=size/2
-	Local sx=x-rad
-	Local sy=y-rad
-	Local ex=x+rad
-	Local ey=y+rad
-	Local rx=x
-	Local ry=y
-	Local rgb,r2,g2,b2
+	Local bsize:Int32=Int(sc2D#)
+	UISetBuffer TextureBuffer(terrainInfo\colorTexture)
+	LockBuffer TextureBuffer(terrainInfo\colorTexture)
+	Local rad:Int32=size/2
+	Local sx:Int32=x-rad
+	Local sy:Int32=y-rad
+	Local ex:Int32=x+rad
+	Local ey:Int32=y+rad
+	Local rx:Int32=x
+	Local ry:Int32=y
+	Local rgb:Int32,r2:Int32,g2:Int32,b2:Int32
 	Local dist#, perc#
 	a#=0.
 	For x=sx To ex
@@ -999,13 +1015,14 @@ Function EditorPaintcm(x3D#,z3D#,size,r,g,b)
 			EndIf
 		Next
 	Next
-	UnlockBuffer TextureBuffer(terTexColor)
+	UnlockBuffer TextureBuffer(terrainInfo\colorTexture)
 	UISetBuffer BackBuffer()	
 End Function
 
 
 ;############################################ Editor Jump to Object
-Function EditorJumpto(class,id,dist#=50)
+Function EditorJumpto:Void(class:Int32,id:Int32,dist#=50)
+	Local h:Int32, i:Int32
 	h=ParentH(class,id)
 	If h<>0 Then
 		PositionEntity cam,EntityX(h),EntityY(h),EntityZ(h)
@@ -1021,7 +1038,8 @@ End Function
 
 
 ;############################################ Set FX
-Function EditorSetfx(h)
+Function EditorSetfx:Void(h:Int32)
+	Local i:Int32
 	For i=-10 To 10 Step 5
 		PAdd(EntityX(h),EntityY(h)+i,EntityZ(h),P_SHOCKWAVE,30-(Abs(i)*2),0.5)
 		EntityColor tcP\h,0,255,0
@@ -1030,7 +1048,8 @@ End Function
 
 
 ;############################################ Test Map
-Function EditorTestmap(forcecheckmap=0)
+Function EditorTestmap:Int32(forcecheckmap:Int32=0)
+	Local cMenuEdCheck:Int32
 	;Change Menu to Save Stuff of current Menu
 	If forcecheckmap=0 Then EditorSetmenu(cMenuEdCheck)
 	
@@ -1051,18 +1070,18 @@ Function EditorTestmap(forcecheckmap=0)
 		If GUIMsgdecide(se$(206),0,sm$(2),sm$(1)) Then
 			;Save
 			If Instr(inEdmap$,":") Then
-				SaveMap(inEdmap$+".s2","map",mapPassword$)
+				SaveMap(inEdmap$+".s2","map",currentMap\password)
 			Else
-				SaveMap("maps\"+inEdmap$+".s2","map",mapPassword$)
+				SaveMap("maps\"+inEdmap$+".s2","map",currentMap\password)
 			EndIf
 			EditorQuit()
 			mSection=SECTION_GAME_SP
 			setDebugTestmap=1
 			setDebugTestmapfile$=inEdmap$
 			If Instr(inEdmap$,":") Then
-				LoadMap(inEdmap$+".s2",mapPassword$)
+				LoadMap(inEdmap$+".s2",currentMap\password)
 			Else
-				LoadMap("maps\"+inEdmap$+".s2",mapPassword$)
+				LoadMap("maps\"+inEdmap$+".s2",currentMap\password)
 			EndIf
 			Return 1
 		EndIf
@@ -1083,7 +1102,8 @@ End Function
 
 
 ;############################################ Get Skybox out of Filename
-Function EditorList(class,group$)
+Function EditorList:Void(class:Int32,group$)
+	Local tGroupl.TGroupl, i:Int32
 	If class<>edCurrentClass Or group$<>edCurrentGroup$ Then
 		edCurrentClass=class
 		edCurrentGroup=group
@@ -1096,9 +1116,9 @@ Function EditorList(class,group$)
 		Select class
 			Case CLASS_OBJECT
 				For i=0 To cObjectCount
-					If dObjectName$(i)<>"" Then
-						If dObjectIned(i)<>0 Then
-							tmp$=dObjectGroup(i)+","
+					If objectDefs\def[i]\name<>"" Then
+						If objectDefs\def[i]\inEditor<>0 Then
+							tmp$=objectDefs\def[i]\group+","
 							tmp$=Replace(tmp$," ","")
 							If Instr(tmp$,group$)>0 Or group$="," Then
 								tGroupl=New TGroupl
@@ -1110,9 +1130,9 @@ Function EditorList(class,group$)
 				Next
 			Case CLASS_UNIT
 				For i=0 To cUnitCount
-					If dUnitName$(i)<>"" Then
-						If dUnitIned(i)<>0 Then
-							tmp$=dUnitGroup(i)+","
+					If unitDefs\def[i]\name<>"" Then
+						If unitDefs\def[i]\inEditor<>0 Then
+							tmp$=unitDefs\def[i]\group+","
 							tmp$=Replace(tmp$," ","")
 							If Instr(tmp$,group$)>0 Or group$="," Then
 								tGroupl=New TGroupl
@@ -1124,9 +1144,9 @@ Function EditorList(class,group$)
 				Next
 			Case CLASS_ITEM
 				For i=0 To cItemCount
-					If dItemName$(i)<>"" Then
-						If dItemIned(i)<>0 Then
-							tmp$=dItemGroup(i)+","
+					If itemDefs\def[i]\name<>"" Then
+						If itemDefs\def[i]\inEditor<>0 Then
+							tmp$=itemDefs\def[i]\group+","
 							tmp$=Replace(tmp$," ","")
 							If Instr(tmp$,group$)>0 Or group$="," Then
 								tGroupl=New TGroupl
@@ -1138,8 +1158,8 @@ Function EditorList(class,group$)
 				Next
 			Case CLASS_INFO
 				For i=0 To INFO_COUNT_MAX
-					If dInfoName$(i)<>"" Then
-						tmp$=dInfoGroup(i)+","
+					If infoDefs\def[i]\name<>"" Then
+						tmp$=infoDefs\def[i]\group+","
 						tmp$=Replace(tmp$," ","")
 						If Instr(tmp$,group$)>0 Or group$="," Then
 							tGroupl=New TGroupl

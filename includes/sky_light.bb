@@ -16,9 +16,9 @@
 ;overrides), which also dims the sun when a script makes the sky darker. Close to the horizon sun and moon fade out,
 ;so the change from sun to moon at dusk and dawn has no jump.
 
-Const SKY_SUNRISE_MINUTE = 390				;6:30
-Const SKY_SUNSET_MINUTE = 1230				;20:30
-Const SKY_DAY_MINUTES = 1440
+Const SKY_SUNRISE_MINUTE:Int32 = 390				;6:30
+Const SKY_SUNSET_MINUTE:Int32 = 1230				;20:30
+Const SKY_DAY_MINUTES:Int32 = 1440
 Const SKY_TILT# = 35.						;Degrees the path leans from straight overhead towards -Z (noon sun at 55 degrees)
 Const SKY_TWILIGHT# = 8.					;Degrees above the horizon over which sun and moon light fade in
 Const SKY_SUN_STRENGTH# = 0.85				;Brightness of the sun light at noon (0 to 1 of full white)
@@ -41,8 +41,8 @@ Const SKY_MOON_MONTH# = 29.53				;Game days from one new moon to the next
 Const SKY_MOON_SIZE# = 80.					;Half the width of the moon sprite at SKY_BODY_DISTANCE (about 3.8 degrees across)
 
 Type SkyLight
-	Field light								;Directional light (sun or moon)
-	Field bounce							;Directional light from the opposite side (light thrown back)
+	Field light:Int32								;Directional light (sun or moon)
+	Field bounce:Int32							;Directional light from the opposite side (light thrown back)
 	Field sunR#[90], sunG#[90], sunB#[90]	;Sun color at the ground per degree of elevation (0 to 90), 0 to 1
 	Field sunX#, sunY#, sunZ#				;Unit vector from the world towards the sun
 	Field sunFactor#						;0 to 1: how much the sun is up (0 below the horizon)
@@ -58,7 +58,7 @@ End Type
 
 
 ;### Make the light
-Function SkyLightCreate.SkyLight(parent)
+Function SkyLightCreate.SkyLight(parent:Int32)
 	Local s.SkyLight = New SkyLight
 	s\light = CreateLight(1, parent)
 	s\bounce = CreateLight(1, parent)
@@ -73,8 +73,8 @@ End Function
 
 ;### Sun color at the ground for every degree of elevation: transmittance exp(-depth * air mass) per color, with the air
 ;mass of Kasten and Young (1989), relative to the sun straight up, so noon is the plain 5800 K color
-Function SkySunColorTable(s.SkyLight)
-	Local degree, airMass#
+Function SkySunColorTable:Void(s.SkyLight)
+	Local degree:Int32, airMass#
 	For degree = 0 To 90
 		airMass = 1. / (Sin(degree) + 0.50572 * (degree + 6.07995) ^ -1.6364) - 1.
 		s\sunR[degree] = SKY_SUN_KELVIN_R / 255. * Exp(-SKY_AIR_DEPTH_R * airMass)
@@ -93,7 +93,7 @@ End Function
 
 
 ;### Place sun and moon for the minute of the day (0 to 1439) and light the world with the light cycle color
-Function SkyLightUpdate(s.SkyLight, minute#, r#, g#, b#)
+Function SkyLightUpdate:Void(s.SkyLight, minute#, r#, g#, b#)
 	;Angle along the path: 0 at sunrise, 180 at sunset, 180 to 360 during the night
 	Local dayLength# = SKY_SUNSET_MINUTE - SKY_SUNRISE_MINUTE
 	Local sinceRise# = minute - SKY_SUNRISE_MINUTE
@@ -126,7 +126,7 @@ Function SkyLightUpdate(s.SkyLight, minute#, r#, g#, b#)
 	Local lr#, lg#, lb#, dx#, dy#, dz#
 	If s\sunY >= 0. Then
 		;Interpolated sun color, dimmed when a sky override makes the light cycle darker than full
-		Local degree = Int(Floor(elevation)), part# = elevation - degree
+		Local degree:Int32 = Int(Floor(elevation)), part# = elevation - degree
 		If degree >= 90 Then degree = 89 : part = 1.
 		Local cycle# = r
 		If g > cycle Then cycle = g
@@ -167,7 +167,7 @@ End Function
 
 
 ;### Put an entity where the sun (moon=0) or the moon (moon=1) stands, seen from a camera
-Function SkyPositionBody(s.SkyLight, entity, camera, moon)
+Function SkyPositionBody:Void(s.SkyLight, entity:Int32, camera:Int32, moon:Int32)
 	Local x# = s\sunX, y# = s\sunY, z# = s\sunZ
 	If moon Then x = s\moonX : y = s\moonY : z = s\moonZ
 	PositionEntity entity, EntityX(camera, True) + x * SKY_BODY_DISTANCE, EntityY(camera, True) + y * SKY_BODY_DISTANCE, EntityZ(camera, True) + z * SKY_BODY_DISTANCE, True
@@ -175,7 +175,7 @@ End Function
 
 
 ;### Phase of the moon at a time of the map: 0 new moon, 0.5 full moon. Day 1 starts close to full moon.
-Function SkyMoonPhase#(day, minute#)
+Function SkyMoonPhase#(day:Int32, minute#)
 	Local phase# = 0.5 + ((day - 1) + minute / SKY_DAY_MINUTES) / SKY_MOON_MONTH
 	Return phase - Floor(phase)
 End Function

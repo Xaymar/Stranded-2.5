@@ -15,11 +15,11 @@
 ;  Cp1252Byte gives the glyph of a character. GetKey gives Windows-1252 codes: KeyChar$ makes the character.
 
 ;The separator of script lines and fields, Char(166) (the broken bar), is this many bytes long
-Const SEPARATOR_BYTES=2
+Const SEPARATOR_BYTES:Int32=2
 
 ;The code point of a Windows-1252 byte. Bytes 128-159 differ from Unicode; the five that Windows-1252 leaves undefined
 ;(129, 141, 143, 144, 157) stay U+0081 and so on, like Windows does.
-Function Cp1252CodePoint(b)
+Function Cp1252CodePoint:Int32(b:Int32)
 	If b<128 Or b>159 Then Return b
 	Select b
 		Case 128 Return $20AC
@@ -54,7 +54,7 @@ Function Cp1252CodePoint(b)
 End Function
 
 ;The Windows-1252 byte (the glyph of the fonts) of a character, 63 ("?") if Windows-1252 doesn't have it.
-Function Cp1252Byte(c)
+Function Cp1252Byte:Int32(c:Int32)
 	If c<0 Then Return 63
 	If c<128 Then Return c
 	If c>=160 And c<=255 Then Return c
@@ -92,16 +92,16 @@ Function Cp1252Byte(c)
 End Function
 
 ;The character of a key code of GetKey (Windows-1252 for the characters it has, else the code point)
-Function KeyChar$(key)
+Function KeyChar$(key:Int32)
 	If key<256 Then Return Char(Cp1252CodePoint(key))
 	Return Char(key)
 End Function
 
 ;Bytes of the UTF-8 sequence that starts at byte i of txt$ (size bytes long), 0 if no valid one starts there.
 ;No overlong forms, no surrogates, nothing past U+10FFFF.
-Function Utf8SequenceLength(txt$,i,size,lead)
+Function Utf8SequenceLength:Int32(txt$,i:Int32,size:Int32,lead:Int32)
 	If lead<$80 Then Return 1
-	Local extra,c,least
+	Local extra:Int32,c:Int32,least:Int32
 	If lead>=$C2 And lead<=$DF Then
 		extra=1:c=lead And $1F:least=$80
 	ElseIf lead>=$E0 And lead<=$EF Then
@@ -112,7 +112,7 @@ Function Utf8SequenceLength(txt$,i,size,lead)
 		Return 0
 	EndIf
 	If i+extra>size Then Return 0
-	Local k,b
+	Local k:Int32,b:Int32
 	For k=1 To extra
 		b=Asc(Mid(txt$,i+k,1))
 		If (b And $C0)<>$80 Then Return 0
@@ -125,8 +125,8 @@ End Function
 ;Text from bytes that may be Windows-1252 (Stranded II) or UTF-8 (the game): every byte that isn't part of UTF-8
 ;becomes its Windows-1252 character, like ReadLine does for files. UTF-8 text comes back unchanged.
 Function TextFromCp1252$(txt$)
-	Local size=Len(txt$)
-	Local i=1,start=1,b,n
+	Local size:Int32=Len(txt$)
+	Local i:Int32=1,start:Int32=1,b:Int32,n:Int32
 	Local out$=""
 	While i<=size
 		b=Asc(Mid(txt$,i,1))
@@ -156,8 +156,8 @@ End Function
 ;Both work on the bytes (UTF-8, or the Windows-1252 of old maps) and give binary strings, the same bytes Stranded II
 ;wrote: undo them, then TextFromCp1252$ the result before using it as text. Read them back with ReadRawLine$ and
 ;ReadRawString$, as ReadLine and ReadString would turn their bytes into characters.
-Function Code$(txt$,key,mode=0)
-	Local i,out$
+Function Code$(txt$,key:Int32,mode:Int32=0)
+	Local i:Int32,out$
 	If mode<>0 Then key=-key
 	For i=1 To Len(txt$)
 		out$=Chr((Asc(Mid(txt$,i,1))+key) And 255)+out$
@@ -166,7 +166,7 @@ Function Code$(txt$,key,mode=0)
 End Function
 
 Function Strinv$(txt$)
-	Local i,out$
+	Local i:Int32,out$
 	For i=1 To Len(txt$)
 		out$=out$+Chr(255-Asc(Mid(txt$,i,1)))
 	Next
@@ -174,8 +174,8 @@ Function Strinv$(txt$)
 End Function
 
 ;ReadLine without turning bytes into characters: the bytes up to the line break (\n or \r\n)
-Function ReadRawLine$(stream)
-	Local out$="",b
+Function ReadRawLine$(stream:Int32)
+	Local out$="",b:Int32
 	While Not Eof(stream)
 		b=ReadByte(stream)
 		If b=10 Then Exit
@@ -186,8 +186,8 @@ Function ReadRawLine$(stream)
 End Function
 
 ;ReadString without turning bytes into characters: an Int length, then the bytes
-Function ReadRawString$(stream)
-	Local count=ReadInt(stream),i
+Function ReadRawString$(stream:Int32)
+	Local count:Int32=ReadInt(stream),i:Int32
 	Local out$=""
 	For i=1 To count
 		If Eof(stream) Then Exit

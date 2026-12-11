@@ -23,15 +23,15 @@ Type TWorldBuild
 End Type
 
 ;Polygon size for a map: 16 polygons across, 16 to 64 cells each (64 cells, 410 m, on the full 1024-cell map)
-Function WorldBuildSpacing(cells)
-	Local spacing=cells/16
+Function WorldBuildSpacing:Int32(cells:Int32)
+	Local spacing:Int32=cells/16
 	If spacing<16 Then spacing=16
 	If spacing>WORLDGEN_GRAPH_SPACING Then spacing=WORLDGEN_GRAPH_SPACING
 	Return spacing
 End Function
 
 ;Generates a world. seed 0 picks one from the clock.
-Function WorldBuildCreate.TWorldBuild(seed,cells,preset=WORLDGEN_PRESET_NORMAL)
+Function WorldBuildCreate.TWorldBuild(seed:Int32,cells:Int32,preset:Int32=WORLDGEN_PRESET_NORMAL)
 	Local start:ULong=Microseconds()
 	Local b.TWorldBuild=New TWorldBuild
 	b\wg=WorldGenCreate(seed,cells,preset)
@@ -51,7 +51,7 @@ Function WorldBuildCreate.TWorldBuild(seed,cells,preset=WORLDGEN_PRESET_NORMAL)
 	Return b
 End Function
 
-Function WorldBuildFree(b.TWorldBuild)
+Function WorldBuildFree:Void(b.TWorldBuild)
 	If b=Null Then Return
 	WorldBiomesFree(b\bi)
 	WorldTerrainFree(b\tr)

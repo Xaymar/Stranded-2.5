@@ -18,30 +18,30 @@
 ;Inside a tick f# is always SIM_TICK_F#. Outside of the ticks (input, camera, rendering, particles, menus) it is the
 ;length of the frame: the ticks it ran times SIM_TICK_F# on the server, the time the frame took in the game.
 
-Const SIM_TICK_RATE=60						;Ticks per second
+Const SIM_TICK_RATE:Int32=60						;Ticks per second
 Const SIM_TICK_F#=0.8333333					;f# of one tick: 1/1.2, a 16.67 ms tick in units of the old 20 ms frame
-Const SIM_MAX_TICKS_PER_FRAME=6				;Ticks one frame may catch up (keeps real time down to 10 FPS); the rest is dropped so a hitch doesn't spiral
-Const SIM_TICK_LEAD_US=2000					;WaitTimer and Microseconds() don't share a clock: count a tick as due this
+Const SIM_MAX_TICKS_PER_FRAME:Int32=6				;Ticks one frame may catch up (keeps real time down to 10 FPS); the rest is dropped so a hitch doesn't spiral
+Const SIM_TICK_LEAD_US:Int32=2000					;WaitTimer and Microseconds() don't share a clock: count a tick as due this
 											;much early, so that waking up right at the tick doesn't miss it
 Const SIM_FRAME_US#=20000.0					;The old frame f# counts in, in microseconds
-Const SIM_PHASE_LOCK_DIVISOR=8				;SimClockLockPhase moves the ticks by this part of how far a frame is off...
-Const SIM_PHASE_LOCK_MAX_US=200				;...but by no more than this per frame, so the game time stays smooth
+Const SIM_PHASE_LOCK_DIVISOR:Int32=8				;SimClockLockPhase moves the ticks by this part of how far a frame is off...
+Const SIM_PHASE_LOCK_MAX_US:Int32=200				;...but by no more than this per frame, so the game time stays smooth
 
 ;Timers that fire every n ticks or every n ms of game time (bits of TSimClock\frameFlags, see SimTimeFlags)
-Const SIM_FLAG_T50=1
-Const SIM_FLAG_T100=2
-Const SIM_FLAG_T500=4
-Const SIM_FLAG_T1000=8
-Const SIM_FLAG_T2000=16
-Const SIM_FLAG_T3000=32
-Const SIM_FLAG_T5000=64
-Const SIM_FLAG_T10000=128
-Const SIM_FLAG_GT20=256
-Const SIM_FLAG_GT50=512
-Const SIM_FLAG_GT100=1024
-Const SIM_FLAG_GT500=2048
-Const SIM_FLAG_GT1000=4096
-Const SIM_FLAG_GT5000=8192
+Const SIM_FLAG_T50:Int32=1
+Const SIM_FLAG_T100:Int32=2
+Const SIM_FLAG_T500:Int32=4
+Const SIM_FLAG_T1000:Int32=8
+Const SIM_FLAG_T2000:Int32=16
+Const SIM_FLAG_T3000:Int32=32
+Const SIM_FLAG_T5000:Int32=64
+Const SIM_FLAG_T10000:Int32=128
+Const SIM_FLAG_GT20:Int32=256
+Const SIM_FLAG_GT50:Int32=512
+Const SIM_FLAG_GT100:Int32=1024
+Const SIM_FLAG_GT500:Int32=2048
+Const SIM_FLAG_GT1000:Int32=4096
+Const SIM_FLAG_GT5000:Int32=8192
 
 Type TSimClock
 	Field timer:Int							;CreateTimer handle that paces the main loop, 0 when Flip paces it
@@ -62,7 +62,7 @@ Global simClock.TSimClock
 
 ;Starts the clock, before the main loop. pacedByTimer: the server sleeps until the next tick is due; the game passes
 ;False, as Flip 1 and the frame rate limit pace its frames.
-Function SimClockStart(pacedByTimer:Int)
+Function SimClockStart:Void(pacedByTimer:Int)
 	simClock=New TSimClock
 	If pacedByTimer Then simClock\timer=CreateTimer(SIM_TICK_RATE)
 	simClock\baseUs=Microseconds()
@@ -74,7 +74,7 @@ End Function
 
 ;Works out how many ticks the next frame runs, after waiting for the next tick when the clock is paced by its timer.
 ;Once per frame, before Flip.
-Function SimClockWaitFrame()
+Function SimClockWaitFrame:Void()
 	If simClock\timer<>0 Then WaitTimer(simClock\timer)
 	Local nowUs:UInt64=Microseconds()
 	If simClock\timer=0 Then SimClockLockPhase(nowUs)
@@ -105,7 +105,7 @@ End Function
 ;Each frame moves the start of the ticks a little towards having the frame in the middle of a tick. With more frames
 ;than ticks (120: two frames a tick) the frames that are early and late in their tick pull against each other until
 ;they sit evenly between the edges. Only ever by less than half a tick from the middle, so it never adds or drops one.
-Function SimClockLockPhase(nowUs:UInt64)
+Function SimClockLockPhase:Void(nowUs:UInt64)
 	;Where in its tick the frame is, in millionths of a tick (500000 is the middle)
 	Local phase:Int=Int((((nowUs-simClock\baseUs)+SIM_TICK_LEAD_US)*SIM_TICK_RATE) Mod 1000000)
 	Local moveUs:Int=((phase-500000)/SIM_TICK_RATE)/SIM_PHASE_LOCK_DIVISOR
@@ -135,7 +135,7 @@ Function SimClockRunMs:Int()
 End Function
 
 ;Forgets the ticks that are due, after something that took long on purpose (loading a map).
-Function SimClockResync()
+Function SimClockResync:Void()
 	Local nowUs:UInt64=Microseconds()
 	Local due:UInt64=((nowUs-simClock\baseUs)+SIM_TICK_LEAD_US)*SIM_TICK_RATE/1000000
 	simClock\ticksElapsed=due
@@ -144,7 +144,7 @@ Function SimClockResync()
 End Function
 
 ;Advances the game time gt by one tick (1000/60 ms, exact over time).
-Function SimClockAdvanceGameTime()
+Function SimClockAdvanceGameTime:Void()
 	simClock\gtRemainder=simClock\gtRemainder+1000
 	gt=gt+(simClock\gtRemainder/SIM_TICK_RATE)
 	simClock\gtRemainder=simClock\gtRemainder Mod SIM_TICK_RATE
@@ -183,7 +183,7 @@ Function SimTimeFlags:Int(previousTick:Int,currentTick:Int,previousGt:Int,curren
 End Function
 
 ;Sets the in_t*go and in_gt*go timers from SIM_FLAG_* bits.
-Function SimApplyTimeFlags(flags:Int)
+Function SimApplyTimeFlags:Void(flags:Int)
 	inT50Go=(flags And SIM_FLAG_T50)<>0
 	inT100Go=(flags And SIM_FLAG_T100)<>0
 	inT500Go=(flags And SIM_FLAG_T500)<>0
@@ -202,7 +202,7 @@ End Function
 
 ;Timers for a frame outside of the game simulation (menu, editor, dialogs): the ticks the frame took, and game time
 ;that advances with them when advanceGameTime is 1.
-Function SimClockFrameTimers(advanceGameTime:Int)
+Function SimClockFrameTimers:Void(advanceGameTime:Int)
 	Local previousGt:Int=gt
 	If advanceGameTime=1 Then
 		Local i:Int
@@ -214,17 +214,17 @@ Function SimClockFrameTimers(advanceGameTime:Int)
 End Function
 
 ;Starts the ticks of a game frame.
-Function SimClockBeginTicks()
+Function SimClockBeginTicks:Void()
 	simClock\frameFlags=0
 End Function
 
-;Starts one game tick: f# is one tick, game time advances (when the game isn't paused) and the timers of the tick are set.
-Function SimClockBeginTick(advanceGameTime:Int)
+;Starts one game tick: f# is one tick, game time advances and the timers of the tick are set.
+Function SimClockBeginTick:Void()
 	Local previousGt:Int=gt
 	Local previousTick:Int=simClock\simTicks
 	f#=SIM_TICK_F#
 	simClock\simTicks=simClock\simTicks+1
-	If advanceGameTime=1 Then SimClockAdvanceGameTime()
+	SimClockAdvanceGameTime()
 	Local flags:Int=SimTimeFlags(previousTick,simClock\simTicks,previousGt,gt)
 	SimApplyTimeFlags(flags)
 	simClock\frameFlags=simClock\frameFlags Or flags
@@ -232,7 +232,7 @@ End Function
 
 ;Ends the ticks of a game frame: f# is the frame again and the timers show what fired in any of its ticks, for the
 ;code that runs once per frame.
-Function SimClockEndTicks()
+Function SimClockEndTicks:Void()
 	f#=simClock\frameF#
 	SimApplyTimeFlags(simClock\frameFlags)
 End Function

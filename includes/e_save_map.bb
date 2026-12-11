@@ -5,8 +5,10 @@
 ;############################################ Engine Save Map
 
 ;### SAVE MAP
-Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,sLocks=1)
-	Local stream=WriteFile(path$)
+Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int32=1,sDiary:Int32=1,sStates:Int32=1,sLocks:Int32=1)
+	Local x:Int32, y:Int32, rgb:Int32, encodedpw:String, i:Int32, h:Int32, c:Int32, tObject.TObject, tUnit.TUnit
+	Local tItem.TItem, tInfo.TInfo, tState.TState, tx.TX, ds:Int32, tAt.TAt, atstream:Int32, byte:Int32
+	Local stream:Int32=WriteFile(path$)
 	If stream=0 Then Return 0
 	
 	;Event: Presave
@@ -18,7 +20,7 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	;### Headers
 	
 	;A generated map keeps its seed instead of its heights, unless its terrain was changed too much (map_world.bb)
-	Local keepSeed=MapWorldSavesSeed()
+	Local keepSeed:Int32=MapWorldSavesSeed()
 	
 	;Main Header
 	BmpfLoadscreen(s$(10),10)
@@ -30,9 +32,9 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	WriteLine(stream,mode$)						;Mode
 	
 	;Type Format
-	Local tfobject=0
-	Local tfunit=0
-	Local tfitem=0
+	Local tfobject:Int32=0
+	Local tfunit:Int32=0
+	Local tfitem:Int32=0
 	If cObjectCount>255 Then tfobject=1
 	If cUnitCount>255 Then tfunit=1
 	If cItemCount>255 Then tfitem=1
@@ -58,8 +60,8 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	
 	;Image
 	SaveMapImage(mode$)
-	UISetBuffer ImageBuffer(mapImage)
-	LockBuffer ImageBuffer(mapImage)
+	UISetBuffer ImageBuffer(mapPreview\image)
+	LockBuffer ImageBuffer(mapPreview\image)
 	For x=0 To 96-1
 		For y=0 To 72-1
 			rgb=ReadPixelFast(x,y)
@@ -68,30 +70,30 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 			WriteByte(stream,rgb And $FF)				;B
 		Next
 	Next
-	UnlockBuffer ImageBuffer(mapImage)
+	UnlockBuffer ImageBuffer(mapPreview\image)
 	UISetBuffer BackBuffer()
 	
 	;Password Header
-	Local pwkey=Rand(5,250)
+	Local pwkey:Int32=Rand(5,250)
 	WriteByte(stream,pwkey)						;Code Key
 	encodedpw$=Code(pw$,pwkey,0)
 	WriteLine(stream,encodedpw$)				;Password
-	mapPassword$=pw$
+	currentMap\password=pw$
 	
 	;Map Vars
-	WriteInt(stream,mapDay)							;Map Time Day
-	WriteByte(stream,mapHour)							;Map Time Hour
-	WriteByte(stream,mapMinute)						;Map Time Minute
-	WriteByte(stream,mapFreezetime)					;Map Time frozen?
-	WriteString(stream,mapSkybox$)						;Map Skybox
-	WriteByte(stream,mapMultiplayer)					;Map Multiplayer
-	WriteByte(stream,mapClimate)						;Map Climate
-	WriteString(stream,mapMusic$)						;Map Music
-	WriteString(stream,mapBriefing$)					;Map Briefing
-	WriteByte(stream,mapFog(0))						;Map Fog R
-	WriteByte(stream,mapFog(1))						;Map Fog G
-	WriteByte(stream,mapFog(2))						;Map Fog B
-	WriteByte(stream,mapFog(3))						;Map Fog Mode
+	WriteInt(stream,worldTime\day)							;Map Time Day
+	WriteByte(stream,worldTime\hour)							;Map Time Hour
+	WriteByte(stream,worldTime\minute)						;Map Time Minute
+	WriteByte(stream,worldTime\frozen)					;Map Time frozen?
+	WriteString(stream,currentMap\skybox)						;Map Skybox
+	WriteByte(stream,currentMap\multiplayer)					;Map Multiplayer
+	WriteByte(stream,currentMap\climate)						;Map Climate
+	WriteString(stream,currentMap\music)						;Map Music
+	WriteString(stream,currentMap\briefing)					;Map Briefing
+	WriteByte(stream,currentMap\fog[0])						;Map Fog R
+	WriteByte(stream,currentMap\fog[1])						;Map Fog G
+	WriteByte(stream,currentMap\fog[2])						;Map Fog B
+	WriteByte(stream,currentMap\fog[3])						;Map Fog Mode
 	WriteByte(stream,0)									;Extended Stuff
 	
 	;Interface
@@ -104,13 +106,13 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	
 	;Colormap: a generated map leaves it out (size 0) unless it was painted, and gets it from its biomes on load
 	BmpfLoadscreen(s$(11),20)
-	Local keepPaint=0
+	Local keepPaint:Int32=0
 	If keepSeed Then keepPaint=(MapWorldPaintChanged()=0)
-	h=TextureHeight(terTexColor)						;Colortexture Size
+	h=TextureHeight(terrainInfo\colorTexture)						;Colortexture Size
 	If keepPaint Then h=0
 	WriteInt(stream,h)
-	UISetBuffer TextureBuffer(terTexColor)
-	LockBuffer TextureBuffer(terTexColor)
+	UISetBuffer TextureBuffer(terrainInfo\colorTexture)
+	LockBuffer TextureBuffer(terrainInfo\colorTexture)
 	For x=0 To h-1
 		For y=0 To h-1
 			rgb=ReadPixelFast(x,y)
@@ -119,7 +121,7 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 			WriteByte(stream,rgb And $FF)				;B
 		Next
 	Next
-	UnlockBuffer TextureBuffer(terTexColor)
+	UnlockBuffer TextureBuffer(terrainInfo\colorTexture)
 	UISetBuffer BackBuffer()
 	
 	;Heightmap
@@ -127,9 +129,9 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	If keepSeed Then
 		MapWorldWriteHeights(stream)						;Size and the changed points only
 	Else
-		WriteInt(stream,terSize)							;Terrain Size
-		For x=0 To terSize
-			For y=0 To terSize
+		WriteInt(stream,terrainInfo\size)							;Terrain Size
+		For x=0 To terrainInfo\size
+			For y=0 To terrainInfo\size
 				WriteFloat(stream,TerrainFieldGet(terrain,x,y))	;Height
 			Next
 		Next
@@ -140,7 +142,7 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	If keepPaint=0 Then
 		For x=0 To h
 			For y=0 To h
-				WriteByte(stream,grassRGB(x,y,3))			;Gras? 1/0
+				WriteByte(stream,GrassCell(grassLayer,x,y,3))			;Gras? 1/0
 			Next
 		Next
 	EndIf
@@ -169,7 +171,7 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	Next
 
 	;Unit
-	Local peak=100
+	Local peak:Int32=100
 	If mode$="sav" Then peak=0
 	BmpfLoadscreen(s$(15),70)
 	c=0
@@ -395,11 +397,11 @@ Function SaveMap(path$,mode$,pw$,sSkills=1,sItems=1,sVars=1,sDiary=1,sStates=1,s
 	;Attachments
 	If mode$="map" Then
 		For tAt.TAt=Each TAt
-			If FileType(setRootDir$+"mods\"+setModDir$+"\"+tAt\path$)=1 Then
-				atstream=ReadFile(setRootDir$+"mods\"+setModDir$+"\"+tAt\path$)
+			If FileType(launch\rootDir$+"mods\"+launch\modDir$+"\"+tAt\path$)=1 Then
+				atstream=ReadFile(launch\rootDir$+"mods\"+launch\modDir$+"\"+tAt\path$)
 				If atstream<>0 Then
 					WriteLine(stream,Strinv$(tAt\path$))
-					WriteInt(stream,FileSize(setRootDir$+"mods\"+setModDir$+"\"+tAt\path$))
+					WriteInt(stream,FileSize(launch\rootDir$+"mods\"+launch\modDir$+"\"+tAt\path$))
 					While Not Eof(atstream)
 						byte=ReadByte(atstream)
 						byte=255-byte
@@ -422,8 +424,9 @@ End Function
 
 
 ;### SAVE MAP IMAGE
-Function SaveMapImage(mode$)
-	Local pvimg=0
+Function SaveMapImage:Void(mode$)
+	Local tInfo.TInfo
+	Local pvimg:Int32=0
 	Local ox#,oy#,oz#,o1#,o2#
 	ox#=EntityX(cam)
 	oy#=EntityY(cam)
@@ -431,8 +434,8 @@ Function SaveMapImage(mode$)
 	o1#=EntityPitch(cam)
 	o2#=EntityYaw(cam)
 	;Create Image
-	If mapImage<>0 Then UIFreeImage(mapImage)
-	mapImage=CreateImage(setScrx,setScry)
+	If mapPreview\image<>0 Then UIFreeImage(mapPreview\image)
+	mapPreview\image=CreateImage(setScrx,setScry)
 	;Get Previewimage Info
 	If mode$="map" Then
 		For tInfo.TInfo=Each TInfo
@@ -451,23 +454,23 @@ Function SaveMapImage(mode$)
 	EndIf
 	;Render Image
 	If mSection=SECTION_EDITOR Then
-		If mbSprite<>0 Then HideEntity mbSprite
+		If postFX<>Null Then HideEntity postFX\blurSprite
 		For tInfo.TInfo=Each TInfo
 			HideEntity tInfo\h
 		Next
 	EndIf
-	If PostFXRenderToImage(mapImage)=False Then
+	If PostFXRenderToImage(mapPreview\image)=False Then
 		RenderWorld()
-		GrabImage mapImage,0,0
+		GrabImage mapPreview\image,0,0
 	EndIf
 	;Resize Image
-	ResizeImage mapImage,96,72
+	ResizeImage mapPreview\image,96,72
 	;Add Previewimage
 	If pvimg<>0 Then
 		If ImageWidth(pvimg)<>96 Or ImageHeight(pvimg)<>72 Then
 			ResizeImage pvimg,96,72
 		EndIf
-		UISetBuffer ImageBuffer(mapImage)
+		UISetBuffer ImageBuffer(mapPreview\image)
 		UIDrawImage pvimg,0,0
 		UISetBuffer BackBuffer()
 		UIFreeImage pvimg
@@ -478,7 +481,8 @@ End Function
 
 
 ;### SAVE MAP EXTENSIONS (PREPARE EXTENSIONS!)
-Function SaveMapExtensions(mode$="",sItems=1)
+Function SaveMapExtensions:Void(mode$="",sItems:Int32=1)
+	Local tx.TX, tTimer.TTimer, start:Int32, tFrap.TFrap, c.TFrap, tUp.TUp, tUnit.TUnit, t3D.T3D
 	For tx.TX=Each TX
 		If tx\mode=6 Then Delete tx
 	Next
@@ -570,5 +574,5 @@ Function SaveMapExtensions(mode$="",sItems=1)
 	tx.TX=New TX
 	tx\mode=6
 	tx\key$="lasttime"
-	tx\stuff$=mapLday+","+mapLhour+","+mapLminute
+	tx\stuff$=worldTime\lastDay+","+worldTime\lastHour+","+worldTime\lastMinute
 End Function

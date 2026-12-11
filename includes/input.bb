@@ -5,14 +5,15 @@
 ;############################################ INPUT
 
 ;### Get Input
-Function Getinput(gametimer=1)
+Function Getinput:Void(gametimer:Int32=1)
+	Local i:Int32
 	
 	;Millisecs
 	lastms=ms
 	ms=MilliSecs()
 	
 	;Mouse
-	Local downcache
+	Local downcache:Int32
 	For i=1 To 5
 		inMhit(i)=MouseHit(i)
 		downcache=MouseDown(i)
@@ -64,12 +65,12 @@ Function Getinput(gametimer=1)
 	If inMhit(1) Then inMark=0
 	
 	;Keys
-	If mSection=SECTION_GAME_SP Or mSection=SECTION_GAME_MP
+	If mSection=SECTION_GAME_SP
 		For i=0 To 20
 			;Normal Key
-			If inKeys(i)<255 Then
-				inKeyhit(i)=KeyHit(inKeys(i))
-				downcache=KeyDown(inKeys(i))
+			If settings\keys[i]<255 Then
+				inKeyhit(i)=KeyHit(settings\keys[i])
+				downcache=KeyDown(settings\keys[i])
 				If inKeydown(i)=1 And downcache=0 Then
 					inKeyrelease(i)=1
 				Else
@@ -77,7 +78,7 @@ Function Getinput(gametimer=1)
 				EndIf
 				inKeydown(i)=downcache
 			Else
-				Select inKeys(i)
+				Select settings\keys[i]
 					Case 256 inKeyhit(i)=inMhit(1):inKeydown(i)=inMdown(1):inKeyrelease(i)=inMrelease(1)
 					Case 257 inKeyhit(i)=inMhit(2):inKeydown(i)=inMdown(2):inKeyrelease(i)=inMrelease(2)
 					Case 258 inKeyhit(i)=inMhit(3):inKeydown(i)=inMdown(3):inKeyrelease(i)=inMrelease(3)
@@ -92,10 +93,10 @@ Function Getinput(gametimer=1)
 				End Select
 			EndIf
 			;Script Keys
-			If gameScriptkeys>0 Then
-				If gameScriptkey(i)<255 Then
-					inKeyhit(i+21)=KeyHit(gameScriptkey(i))
-					downcache=KeyDown(gameScriptkey(i))
+			If gameRules\hasScriptKeys>0 Then
+				If settings\scriptKeys[i]<255 Then
+					inKeyhit(i+21)=KeyHit(settings\scriptKeys[i])
+					downcache=KeyDown(settings\scriptKeys[i])
 					If inKeydown(i+21)=1 And downcache=0 Then
 						inKeyrelease(i+21)=1
 					Else
@@ -103,7 +104,7 @@ Function Getinput(gametimer=1)
 					EndIf
 					inKeydown(i+21)=downcache
 				Else
-					Select gameScriptkey(i)
+					Select settings\scriptKeys[i]
 						Case 256 inKeyhit(i+21)=inMhit(1):inKeydown(i+21)=inMdown(1):inKeyrelease(i+21)=inMrelease(1)
 						Case 257 inKeyhit(i+21)=inMhit(2):inKeydown(i+21)=inMdown(2):inKeyrelease(i+21)=inMrelease(2)
 						Case 258 inKeyhit(i+21)=inMhit(3):inKeydown(i+21)=inMdown(3):inKeyrelease(i+21)=inMrelease(3)
@@ -195,7 +196,7 @@ Function Getinput(gametimer=1)
 End Function
 
 ;### End Input
-Function Endinput(tooltip=1,cursor=1,scripthelper=1)
+Function Endinput:Void(tooltip:Int32=1,cursor:Int32=1,scripthelper:Int32=1)
 	;Tool tips, drag and drop and the cursor are in screen coordinates (ui_layout.bb)
 	UIScreenBegin()
 	
@@ -235,9 +236,9 @@ Function Endinput(tooltip=1,cursor=1,scripthelper=1)
 	;Drag and Drop
 	If inDnd=1 Then
 		If mMenu=MENU_IF_ITEMS Or mMenu=MENU_IF_EXCHANGE Then
-			If dItemIconh(inDndTyp)<>0 Then
+			If itemDefs\def[inDndTyp]\iconImage<>0 Then
 				If inDndShow=1 Then
-					UIDrawImage dItemIconh(inDndTyp),inMx-inDndPivotx-1,inMy-inDndPivoty-1
+					UIDrawImage itemDefs\def[inDndTyp]\iconImage,inMx-inDndPivotx-1,inMy-inDndPivoty-1
 					;Drop (Inventory only)
 					If Not UIInWindow(inMx,inMy) Then
 						If inDndSrc=0 Then
@@ -277,16 +278,17 @@ Function Endinput(tooltip=1,cursor=1,scripthelper=1)
 End Function
 
 ;Key Hit?
-Function Inputhit(key)
+Function Inputhit:Int32(key:Int32)
+	Local i:Int32
 	;Hit?
 	If KeyHit(key) Then Return 1
 	;Settings Keys / Script Keys
 	For i=0 To 20
-		If inKeys(i)=key Then
+		If settings\keys[i]=key Then
 			If inKeyhit(i)=1 Then Return 1
 		EndIf
-		If gameScriptkeys>0 Then
-			If gameScriptkey(i)=key Then
+		If gameRules\hasScriptKeys>0 Then
+			If settings\scriptKeys[i]=key Then
 				If inKeyhit(i+21) Then Return 1
 			EndIf
 		EndIf
@@ -302,7 +304,8 @@ End Function
 
 
 ;Flush
-Function Flushinput(keys=1,mouse=1)
+Function Flushinput:Void(keys:Int32=1,mouse:Int32=1)
+	Local i:Int32
 	;Key
 	If keys=1 Then
 		FlushKeys()

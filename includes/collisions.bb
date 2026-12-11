@@ -6,7 +6,7 @@
 
 ;Set Collisions
 ColSet()
-Function ColSet()
+Function ColSet:Void()
 	Collisions WORLD_UNIT_COL,WORLD_COL,2,3		;UNITS -> WORLD (Radius->Polygon, slide)
 	;Collisions Cworld_unitcol,Cworld_unitcol,1,3	;UNITS -> UNITS (Radius->Radius, slide)
 	Collisions WORLD_PROCOL,WORLD_COL,2,3			;PROJECTILES -> WORLD (Radius->Polygon, slide)
@@ -17,8 +17,9 @@ End Function
 
 
 ;### Collision Center = Bottom?
-Function ColBottom(h,radius#)
-	Local c=CountCollisions(h)
+Function ColBottom:Void(h:Int32,radius#)
+	Local i:Int32
+	Local c:Int32=CountCollisions(h)
 	Local x#,y#,z#
 	x#=EntityX(h)
 	y#=EntityY(h)
@@ -31,16 +32,17 @@ End Function
 
 
 ;### Jump Col Check
-Function ColJump()
-	Local c=CountCollisions(tcUnit\h)
+Function ColJump:Int32()
+	Local out:Int32, i:Int32, h:Int32
+	Local c:Int32=CountCollisions(tcUnit\h)
 	If c>0 Then
 		out=1
 		For i=1 To c
 			h=CollisionEntity(tcUnit\h,i)
 			If GetObject(h)<>-1 Then
 				;High Collision - No Jump!
-				If dObjectCol(tcObject\typ)<>4 Then
-					If CollisionY(tcUnit\h,i)>(EntityY(tcUnit\h)-(dUnitColyr#(tcUnit\typ)/1.5)) Then
+				If objectDefs\def[tcObject\typ]\collision<>4 Then
+					If CollisionY(tcUnit\h,i)>(EntityY(tcUnit\h)-(unitDefs\def[tcUnit\typ]\collisionRadiusY/1.5)) Then
 						Return 0
 					EndIf
 				EndIf
@@ -54,15 +56,16 @@ End Function
 
 
 ;### Player Collision
-Function ColPlayer()
-	Local c=CountCollisions(tcUnit\h)
+Function ColPlayer:Void()
+	Local i:Int32, h:Int32
+	Local c:Int32=CountCollisions(tcUnit\h)
 	If c>0 Then
 		For i=1 To c
 			h=CollisionEntity(tcUnit\h,i)
 			If GetObject(h)<>-1 Then
 				;High Collision
-				If dObjectCol(tcObject\typ)<>4 Then
-					If CollisionY(tcUnit\h,i)>(EntityY(tcUnit\h)-(dUnitColyr#(tcUnit\typ)/1.5)) Then						
+				If objectDefs\def[tcObject\typ]\collision<>4 Then
+					If CollisionY(tcUnit\h,i)>(EntityY(tcUnit\h)-(unitDefs\def[tcUnit\typ]\collisionRadiusY/1.5)) Then						
 						;X Correction
 						If CollisionX(tcUnit\h,i)>EntityX(tcUnit\h) Then
 							TranslateEntity tcUnit\h,-1,0,0

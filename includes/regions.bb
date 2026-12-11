@@ -18,46 +18,46 @@
 ;Moving or freeing an entity must keep the registry up to date: set_*/free_* do it, code that moves an entity calls
 ;RegionRefreshObject/Unit/Item/Info, and a slow sweep (RegionSweep) catches anything else within a few seconds.
 
-Const REGION_SIZE=1024						;Size of a chunk in units (16 terrain cells)
-Const REGION_GRID_HALF=32					;Regions from the origin to each edge of the grid
-Const REGION_GRID_WIDTH=64					;Regions per row of the grid (2*REGION_GRID_HALF)
-Const REGION_COUNT=4096						;Regions in the grid (REGION_GRID_WIDTH^2), covering +-32768 units
-Const REGION_SIM_RANGE=1536					;Distance around a player (units) whose regions are simulated
-Const REGION_SWEEP_PER_FRAME=64				;Entities per class checked each frame by the sweep
+Const REGION_SIZE:Int32=1024						;Size of a chunk in units (16 terrain cells)
+Const REGION_GRID_HALF:Int32=32					;Regions from the origin to each edge of the grid
+Const REGION_GRID_WIDTH:Int32=64					;Regions per row of the grid (2*REGION_GRID_HALF)
+Const REGION_COUNT:Int32=4096						;Regions in the grid (REGION_GRID_WIDTH^2), covering +-32768 units
+Const REGION_SIM_RANGE:Int32=1536					;Distance around a player (units) whose regions are simulated
+Const REGION_SWEEP_PER_FRAME:Int32=64				;Entities per class checked each frame by the sweep
 
 ;Classes a cursor walks (match Cclass_*)
-Const REGION_CLASS_OBJECT=1
-Const REGION_CLASS_UNIT=2
-Const REGION_CLASS_ITEM=3
-Const REGION_CLASS_INFO=4
+Const REGION_CLASS_OBJECT:Int32=1
+Const REGION_CLASS_UNIT:Int32=2
+Const REGION_CLASS_ITEM:Int32=3
+Const REGION_CLASS_INFO:Int32=4
 
 ;Cursor modes
-Const REGION_CURSOR_BOX=0					;Regions in a rectangle of the grid
-Const REGION_CURSOR_LISTED=1				;Regions that cull() visits this frame (active or in view)
+Const REGION_CURSOR_BOX:Int32=0					;Regions in a rectangle of the grid
+Const REGION_CURSOR_LISTED:Int32=1				;Regions that cull() visits this frame (active or in view)
 
 Type TRegion
-	Field index								;Index in regionGrid
-	Field gridX,gridZ						;Position in the grid (0 To REGION_GRID_WIDTH-1)
+	Field index:Int32								;Index in regionGrid
+	Field gridX:Int32,gridZ:Int32						;Position in the grid (0 To REGION_GRID_WIDTH-1)
 	Field firstObject.TObject				;Entities filed in this region (linked through rgnNext/rgnPrev)
 	Field firstUnit.TUnit
 	Field firstItem.TItem
 	Field firstInfo.TInfo
-	Field objectCount,unitCount,itemCount,infoCount
-	Field active							;Simulated this frame
-	Field showObjects,showUnits,showItems	;In view range of the camera this frame, per class
-	Field stamp								;Frame in which it was last marked
-	Field markActive						;Marks of this frame
-	Field markObjects,markUnits,markItems
-	Field dormantSince						;Game time (gt) when it went dormant
+	Field objectCount:Int32,unitCount:Int32,itemCount:Int32,infoCount:Int32
+	Field active:Int32							;Simulated this frame
+	Field showObjects:Int32,showUnits:Int32,showItems:Int32	;In view range of the camera this frame, per class
+	Field stamp:Int32								;Frame in which it was last marked
+	Field markActive:Int32						;Marks of this frame
+	Field markObjects:Int32,markUnits:Int32,markItems:Int32
+	Field dormantSince:Int32						;Game time (gt) when it went dormant
 	Field nextListed.TRegion				;Regions cull() visits this frame
 	Field nextMarked.TRegion				;Regions marked this frame (built by RegionsUpdate)
 End Type
 
 Type TRegionCursor
-	Field class								;REGION_CLASS_*
-	Field mode								;REGION_CURSOR_*
-	Field x0,z0,x1,z1						;Grid rectangle (box mode)
-	Field gridX,gridZ						;Next region to visit (box mode)
+	Field class:Int32								;REGION_CLASS_*
+	Field mode:Int32								;REGION_CURSOR_*
+	Field x0:Int32,z0:Int32,x1:Int32,z1:Int32						;Grid rectangle (box mode)
+	Field gridX:Int32,gridZ:Int32						;Next region to visit (box mode)
 	Field region.TRegion					;Region of the current entity
 	Field nextRegion.TRegion				;Next region to visit (listed mode)
 	Field object.TObject					;Current entity (Null when it was freed)
@@ -69,21 +69,21 @@ Type TRegionCursor
 	Field nextItem.TItem
 	Field nextInfo.TInfo
 	Field below.TRegionCursor				;Cursor that was open when this one began
-	Field open								;Is on the stack of open cursors
+	Field open:Int32								;Is on the stack of open cursors
 End Type
 
 Type TRegionWorld
-	Field frame								;Counts RegionsUpdate calls
-	Field ready								;Visible flags were worked out since the map was loaded
+	Field frame:Int32								;Counts RegionsUpdate calls
+	Field ready:Int32								;Visible flags were worked out since the map was loaded
 	Field firstListed.TRegion				;Regions cull() visits this frame
-	Field listedCount,activeCount
+	Field listedCount:Int32,activeCount:Int32
 	Field viewObjects#,viewUnits#,viewItems#	;Largest view range of each class (units)
 	Field topCursor.TRegionCursor			;Open cursors, newest first
 	Field sweepObject.TObject				;Next entity the sweep checks
 	Field sweepUnit.TUnit
 	Field sweepItem.TItem
 	Field sweepInfo.TInfo
-	Field queryCandidates,queryHits			;Statistics of range queries (debug)
+	Field queryCandidates:Int32,queryHits:Int32			;Statistics of range queries (debug)
 End Type
 
 Global regionWorld.TRegionWorld=New TRegionWorld
@@ -92,8 +92,8 @@ RegionsInit()
 
 
 ;### Init the grid
-Function RegionsInit()
-	Local gridX,gridZ,index
+Function RegionsInit:Void()
+	Local gridX:Int32,gridZ:Int32,index:Int32
 	For gridZ=0 To REGION_GRID_WIDTH-1
 		For gridX=0 To REGION_GRID_WIDTH-1
 			index=gridZ*REGION_GRID_WIDTH+gridX
@@ -108,7 +108,7 @@ End Function
 
 
 ;### Forget all entities (before e_clear deletes them)
-Function RegionsClear()
+Function RegionsClear:Void()
 	Local r.TRegion
 	For r=Each TRegion
 		r\firstObject=Null
@@ -145,7 +145,7 @@ End Function
 
 
 ;### View ranges of the classes (largest fade distance, see prepare_cache_viewranges)
-Function RegionsSetViewRanges(objects#,UNITS#,items#)
+Function RegionsSetViewRanges:Void(objects#,UNITS#,items#)
 	regionWorld\viewObjects#=objects#
 	regionWorld\viewUnits#=UNITS#
 	regionWorld\viewItems#=items#
@@ -155,32 +155,32 @@ End Function
 ;############################################ Chunk coordinates
 
 ;### Chunk of a world coordinate
-Function ChunkOf(v#)
+Function ChunkOf:Int32(v#)
 	Return Int(Floor(v#/Float(REGION_SIZE)))
 End Function
 
 ;### Position of a world coordinate inside its chunk (0 To REGION_SIZE)
-Function ChunkRelative#(v#,chunk)
+Function ChunkRelative#(v#,chunk:Int32)
 	Return v#-Float(chunk*REGION_SIZE)
 End Function
 
 ;### World coordinate of a chunk and a position inside it
-Function ChunkToWorld#(chunk,relative#)
+Function ChunkToWorld#(chunk:Int32,relative#)
 	Return Float(chunk*REGION_SIZE)+relative#
 End Function
 
 ;### Grid column/row of a world coordinate (clamped to the grid)
-Function RegionGridCoord(v#)
-	Local g=Int(Floor(v#/Float(REGION_SIZE)))+REGION_GRID_HALF
+Function RegionGridCoord:Int32(v#)
+	Local g:Int32=Int(Floor(v#/Float(REGION_SIZE)))+REGION_GRID_HALF
 	If g<0 Then Return 0
 	If g>=REGION_GRID_WIDTH Then Return REGION_GRID_WIDTH-1
 	Return g
 End Function
 
 ;### Region of a chunk (clamped to the grid)
-Function RegionOfChunk.TRegion(chunkX,chunkZ)
-	Local gridX=chunkX+REGION_GRID_HALF
-	Local gridZ=chunkZ+REGION_GRID_HALF
+Function RegionOfChunk.TRegion(chunkX:Int32,chunkZ:Int32)
+	Local gridX:Int32=chunkX+REGION_GRID_HALF
+	Local gridZ:Int32=chunkZ+REGION_GRID_HALF
 	If gridX<0 Then gridX=0
 	If gridX>=REGION_GRID_WIDTH Then gridX=REGION_GRID_WIDTH-1
 	If gridZ<0 Then gridZ=0
@@ -197,7 +197,7 @@ End Function
 ;############################################ Registry: Objects
 
 ;### File an object in the region it stands in (also after it moved)
-Function RegionRefreshObject(o.TObject)
+Function RegionRefreshObject:Void(o.TObject)
 	If o=Null Then Return
 	If o\h=0 Then Return
 	Local x#=EntityX(o\h,True),y#=EntityY(o\h,True),z#=EntityZ(o\h,True)
@@ -221,7 +221,7 @@ Function RegionRefreshObject(o.TObject)
 End Function
 
 ;### Take an object out of its region (freeing=1 when it is about to be deleted)
-Function RegionDetachObject(o.TObject,freeing=1)
+Function RegionDetachObject:Void(o.TObject,freeing:Int32=1)
 	Local c.TRegionCursor
 	If o=Null Then Return
 	If freeing Then
@@ -253,7 +253,7 @@ End Function
 
 ;############################################ Registry: Units
 
-Function RegionRefreshUnit(u.TUnit)
+Function RegionRefreshUnit:Void(u.TUnit)
 	If u=Null Then Return
 	If u\h=0 Then Return
 	Local x#=EntityX(u\h,True),y#=EntityY(u\h,True),z#=EntityZ(u\h,True)
@@ -275,7 +275,7 @@ Function RegionRefreshUnit(u.TUnit)
 	EndIf
 End Function
 
-Function RegionDetachUnit(u.TUnit,freeing=1)
+Function RegionDetachUnit:Void(u.TUnit,freeing:Int32=1)
 	Local c.TRegionCursor
 	If u=Null Then Return
 	If freeing Then
@@ -308,13 +308,13 @@ End Function
 ;Items stored inside of something (Cpm_in) have no region.
 
 ;### Item in the world?
-Function RegionItemInWorld(i.TItem)
+Function RegionItemInWorld:Int32(i.TItem)
 	If i\parentClass=0 Then Return 1
 	If i\parentMode=PM_OUT Then Return 1
 	Return 0
 End Function
 
-Function RegionRefreshItem(i.TItem)
+Function RegionRefreshItem:Void(i.TItem)
 	If i=Null Then Return
 	If i\h=0 Then Return
 	If RegionItemInWorld(i)=0 Then
@@ -346,7 +346,7 @@ Function RegionRefreshItem(i.TItem)
 	EndIf
 End Function
 
-Function RegionDetachItem(i.TItem,freeing=1)
+Function RegionDetachItem:Void(i.TItem,freeing:Int32=1)
 	Local c.TRegionCursor
 	If i=Null Then Return
 	If freeing Then
@@ -376,7 +376,7 @@ End Function
 
 ;############################################ Registry: Infos
 
-Function RegionRefreshInfo(n.TInfo)
+Function RegionRefreshInfo:Void(n.TInfo)
 	If n=Null Then Return
 	If n\h=0 Then Return
 	Local x#=EntityX(n\h,True),y#=EntityY(n\h,True),z#=EntityZ(n\h,True)
@@ -393,7 +393,7 @@ Function RegionRefreshInfo(n.TInfo)
 	r\infoCount=r\infoCount+1
 End Function
 
-Function RegionDetachInfo(n.TInfo,freeing=1)
+Function RegionDetachInfo:Void(n.TInfo,freeing:Int32=1)
 	Local c.TRegionCursor
 	If n=Null Then Return
 	If freeing Then
@@ -422,7 +422,7 @@ End Function
 
 
 ;### File one entity again, by class and id (does not change TCobject/TCunit/TCitem/TCinfo)
-Function RegionRefreshByID(class,id)
+Function RegionRefreshByID:Void(class:Int32,id:Int32)
 	Local o.TObject,u.TUnit,i.TItem,n.TInfo
 	Select class
 		Case CLASS_OBJECT
@@ -446,7 +446,7 @@ End Function
 
 
 ;### File everything again (after loading a map, and every frame in the editor)
-Function RegionsRefreshAll()
+Function RegionsRefreshAll:Void()
 	Local o.TObject,u.TUnit,i.TItem,n.TInfo
 	For o=Each TObject
 		RegionRefreshObject(o)
@@ -466,8 +466,8 @@ End Function
 ;### Check a few entities of each class per frame
 ;Catches entities that were moved without a refresh (scripts, editor, parenting). Every entity is checked once per
 ;(count / REGION_SWEEP_PER_FRAME) frames.
-Function RegionSweep()
-	Local k
+Function RegionSweep:Void()
+	Local k:Int32
 	For k=1 To REGION_SWEEP_PER_FRAME
 		If regionWorld\sweepObject=Null Then regionWorld\sweepObject=First TObject
 		If regionWorld\sweepObject=Null Then Exit
@@ -498,10 +498,10 @@ End Function
 ;############################################ Active and visible regions
 
 ;### Mark the regions in a square around a position
-Function RegionsMark(x#,z#,range#,active,objects,UNITS,items)
-	Local gridX,gridZ,r.TRegion
-	Local x0=RegionGridCoord(x#-range#),x1=RegionGridCoord(x#+range#)
-	Local z0=RegionGridCoord(z#-range#),z1=RegionGridCoord(z#+range#)
+Function RegionsMark:Void(x#,z#,range#,active:Int32,objects:Int32,UNITS:Int32,items:Int32)
+	Local gridX:Int32,gridZ:Int32,r.TRegion
+	Local x0:Int32=RegionGridCoord(x#-range#),x1:Int32=RegionGridCoord(x#+range#)
+	Local z0:Int32=RegionGridCoord(z#-range#),z1:Int32=RegionGridCoord(z#+range#)
 	For gridZ=z0 To z1
 		For gridX=x0 To x1
 			r=regionGrid(gridZ*REGION_GRID_WIDTH+gridX)
@@ -524,7 +524,7 @@ End Function
 
 ;### Work out which regions are simulated and which are in view this frame
 ;Simulation follows the players, presentation follows the camera.
-Function RegionsUpdate()
+Function RegionsUpdate:Void()
 	Local r.TRegion,nextR.TRegion,oldFirst.TRegion,u.TUnit
 	Local camX#=EntityX(cam,True),camZ#=EntityZ(cam,True)
 
@@ -540,19 +540,12 @@ Function RegionsUpdate()
 	regionWorld\firstListed=Null
 
 	;Players
-	Local centers=0
+	Local centers:Int32=0
 	If mSection=SECTION_GAME_SP Then
 		For player=Each TPlayer
 			If Handle(player\unit)<>0 Then
 				;The server has no view: what it simulates around a player is shown, so that it collides
-				RegionsMark(EntityX(player\unit\h,True),EntityZ(player\unit\h,True),REGION_SIM_RANGE,1,setServer,setServer,setServer)
-				centers=centers+1
-			EndIf
-		Next
-	ElseIf mSection=SECTION_GAME_MP Then
-		For u=Each TUnit
-			If u\id<100 Then
-				RegionsMark(EntityX(u\h,True),EntityZ(u\h,True),REGION_SIM_RANGE,1,0,0,0)
+				RegionsMark(EntityX(player\unit\h,True),EntityZ(player\unit\h,True),REGION_SIM_RANGE,1,launch\server,launch\server,launch\server)
 				centers=centers+1
 			EndIf
 		Next
@@ -561,7 +554,7 @@ Function RegionsUpdate()
 	If centers=0 Then RegionsMark(camX#,camZ#,REGION_SIM_RANGE,1,0,0,0)
 
 	;Camera
-	If setServer=0 Then
+	If launch\server=0 Then
 		RegionsMark(camX#,camZ#,regionWorld\viewObjects#,0,1,0,0)
 		RegionsMark(camX#,camZ#,regionWorld\viewUnits#,0,0,1,0)
 		RegionsMark(camX#,camZ#,regionWorld\viewItems#,0,0,0,1)
@@ -597,7 +590,7 @@ Function RegionsUpdate()
 End Function
 
 ;### Take over the marks of this frame and handle the changes
-Function RegionApplyMarks(r.TRegion)
+Function RegionApplyMarks:Void(r.TRegion)
 	Local o.TObject,u.TUnit,i.TItem
 	;Simulation
 	If r\markActive<>r\active Then
@@ -614,7 +607,7 @@ Function RegionApplyMarks(r.TRegion)
 		While o<>Null
 			HideEntity o\h
 			If o\ch<>0 Then
-				If dObjectCol(o\typ)<>3 Then HideEntity o\ch
+				If objectDefs\def[o\typ]\collision<>3 Then HideEntity o\ch
 			EndIf
 			o=o\rgnNext
 		Wend
@@ -642,7 +635,7 @@ End Function
 ;### A dormant region becomes active again
 ;Nothing in it ran while it was dormant (gt-r\dormantSince ms of game time). Reset the clocks that would otherwise
 ;turn the gap into one huge step. Coarse catch-up (growth, healing, states) goes here.
-Function RegionWake(r.TRegion)
+Function RegionWake:Void(r.TRegion)
 	Local u.TUnit,i.TItem
 	u=r\firstUnit
 	While u<>Null
@@ -658,7 +651,7 @@ Function RegionWake(r.TRegion)
 End Function
 
 ;### Is the region of a position simulated?
-Function RegionActiveAt(x#,z#)
+Function RegionActiveAt:Int32(x#,z#)
 	Return RegionAt(x#,z#)\active
 End Function
 
@@ -674,7 +667,7 @@ End Function
 ;	RegionCursorEnd(c)
 
 ;### Open a cursor on the regions that a square around a position touches
-Function RegionCursorBox.TRegionCursor(class,x#,z#,range#)
+Function RegionCursorBox.TRegionCursor(class:Int32,x#,z#,range#)
 	Local c.TRegionCursor=RegionCursorOpen(class,REGION_CURSOR_BOX)
 	c\x0=RegionGridCoord(x#-range#)
 	c\x1=RegionGridCoord(x#+range#)
@@ -686,13 +679,13 @@ Function RegionCursorBox.TRegionCursor(class,x#,z#,range#)
 End Function
 
 ;### Open a cursor on the regions that cull() visits this frame
-Function RegionCursorListed.TRegionCursor(class)
+Function RegionCursorListed.TRegionCursor(class:Int32)
 	Local c.TRegionCursor=RegionCursorOpen(class,REGION_CURSOR_LISTED)
 	c\nextRegion=regionWorld\firstListed
 	Return c
 End Function
 
-Function RegionCursorOpen.TRegionCursor(class,mode)
+Function RegionCursorOpen.TRegionCursor(class:Int32,mode:Int32)
 	Local c.TRegionCursor
 	;Reuse a closed cursor
 	For c=Each TRegionCursor
@@ -712,7 +705,7 @@ Function RegionCursorOpen.TRegionCursor(class,mode)
 End Function
 
 ;### Step to the next entity; 0 when there is none
-Function RegionCursorNext(c.TRegionCursor)
+Function RegionCursorNext:Int32(c.TRegionCursor)
 	Repeat
 		;Next entity in the current region
 		Select c\class
@@ -766,7 +759,7 @@ Function RegionCursorNext(c.TRegionCursor)
 End Function
 
 ;### Close a cursor (also closes cursors opened after it and not ended)
-Function RegionCursorEnd(c.TRegionCursor)
+Function RegionCursorEnd:Void(c.TRegionCursor)
 	If c=Null Then Return
 	If c\open=0 Then Return
 	While regionWorld\topCursor<>Null
@@ -781,7 +774,7 @@ Function RegionCursorEnd(c.TRegionCursor)
 End Function
 
 ;### Close all cursors
-Function RegionCursorsReset()
+Function RegionCursorsReset:Void()
 	Local c.TRegionCursor
 	For c=Each TRegionCursor
 		c\open=0
@@ -796,7 +789,7 @@ End Function
 ;############################################ Range queries
 
 ;### Is an entity within range of a point? (3D, like EntityDistance)
-Function RegionInRange(h,x#,y#,z#,range#)
+Function RegionInRange:Int32(h:Int32,x#,y#,z#,range#)
 	Local dx#=EntityX(h,True)-x#,dy#=EntityY(h,True)-y#,dz#=EntityZ(h,True)-z#
 	Return (dx#*dx#+dy#*dy#+dz#*dz#)<=(range#*range#)
 End Function

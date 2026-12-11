@@ -101,7 +101,8 @@ jobs:
               ;;
             *.zip)
               mkdir -p "$root"
-              unzip -q "$dl"/*"$ASSET" -d "$root"
+              # Not unzip: the windows-2025-vs2026 image from 2026-12-07 no longer has it
+              python -m zipfile -e "$(ls "$dl"/*"$ASSET")" "$root"
               ;;
             *.pkg)
               # Unpacked without installing it. The prefix inside the payload has changed between nightlies
@@ -140,7 +141,7 @@ jobs:
           cd "$RUNNER_TEMP"
           curl -fsSL --retry 3 -o "$name.zip" "https://github.com/mstorsjo/llvm-mingw/releases/download/$LLVM_MINGW_VERSION/$name.zip"
           echo "$LLVM_MINGW_SHA256  $name.zip" | sha256sum -c -
-          unzip -q "$name.zip"
+          python -m zipfile -e "$name.zip" .
           echo "$RUNNER_TEMP/$name/bin" >> "$GITHUB_PATH"
           echo "BLITZLLVM_CC=$RUNNER_TEMP/$name/bin/clang.exe" >> "$GITHUB_ENV"
 
@@ -297,6 +298,22 @@ jobs:
           cat "$log"
           grep -q "^log Player 'net_test' joined" "$log" || { echo "::error::The server did not log the player joining."; exit 1; }
           grep -q "^log Player 'net_test' left" "$log" || { echo "::error::The server did not log the player leaving."; exit 1; }
+
+          # Open to others ("open 1 <name>"): it listens on the asked port and answers LAN discovery with its name
+          log="$RUNNER_TEMP/server-open.log"
+          { echo "token ci-token"; echo "open 1 ci-host"; sleep 15; echo "quit"; sleep 5; } | BLITZLLVM_HEADLESS=1 "./${{ matrix.exe }}" -server -port 27250 > "$log" 2>&1 &
+          pid=$!
+          port=""
+          for i in $(seq 1 300); do
+            port=$(sed -n 's/^ready \([0-9]*\).*/\1/p' "$log" | head -n 1)
+            [ -z "$port" ] || break
+            sleep 0.1
+          done
+          [ "$port" = 27250 ] || { cat "$log"; echo "::error::The open server did not listen on port 27250."; exit 1; }
+          found=$(BLITZLLVM_HEADLESS=1 "$net_test" -discover 27250)
+          echo "$found"
+          echo "$found" | grep -q " ci-host " || { cat "$log"; echo "::error::LAN discovery did not find the open server."; exit 1; }
+          wait "$pid" || true
 
       - name: Package
         run: |

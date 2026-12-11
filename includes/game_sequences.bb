@@ -6,7 +6,7 @@
 
 
 ;### Sequence Blend and Text (2D Stuff)
-Function SeqBlend()
+Function SeqBlend:Void()
 	;Modify Blend Position
 	If seqBlend=1 Then
 		If Int(seqBlendp#)<80 Then
@@ -52,7 +52,8 @@ End Function
 
 
 ;### Sequence Start (called by parse_commands)
-Function SeqStart()
+Function SeqStart:Void()
+	Local tSeq.TSeq
 	;Params
 	seqBlend=1
 	seqSkipable=0
@@ -96,7 +97,7 @@ Function SeqStart()
 	;Fades of the last sequence are timed by its start, so they would be wrong (black) for the new one
 	PKillseqfade()
 	;Start
-	If mSection=SECTION_GAME_SP And setServer=0 Then mMenu=MENU_IF_MOVIE
+	If mSection=SECTION_GAME_SP And launch\server=0 Then mMenu=MENU_IF_MOVIE
 	seqStart=SimClockRunMs()
 	;Server: the player the events and scripts of the sequence mean
 	seqPlayer=Null
@@ -109,7 +110,7 @@ End Function
 
 
 ;### Sequence End
-Function SeqEnd()
+Function SeqEnd:Void()
 	;End
 	If mMenu=MENU_IF_MOVIE Then mMenu=0
 	;Blend off
@@ -120,9 +121,9 @@ End Function
 
 
 ;### Server: runs the events and scripts of the sequence when their time comes, forgets the rest (the games show it)
-Function SeqServerUpdate()
+Function SeqServerUpdate:Void()
 	If First TSeq=Null Then Return
-	Local time=(SimClockRunMs()-seqStart)+1
+	Local time:Int32=(SimClockRunMs()-seqStart)+1
 	Local outer.TPlayer=scriptPlayer
 	If seqPlayer<>Null Then
 		If Handle(seqPlayer)<>0 Then scriptPlayer=seqPlayer
@@ -147,7 +148,7 @@ Function SeqServerUpdate()
 End Function
 
 ;### Skips the sequence (the player pressed escape)
-Function SeqSkip()
+Function SeqSkip:Void()
 	Local tSeq.TSeq
 	For tSeq=Each TSeq
 		Delete tSeq
@@ -162,7 +163,8 @@ End Function
 
 
 ;### Sequence Update (Main Sequence Stuff called by game_setcam)
-Function SeqUpdate()
+Function SeqUpdate:Void()
+	Local tSeq.TSeq
 	
 	;Update Camera and its Movement / Rotation
 	SeqCammovement()
@@ -176,7 +178,7 @@ Function SeqUpdate()
 	EndIf
 	
 	;Sequence Events
-	Local time=(SimClockRunMs()-seqStart)+1
+	Local time:Int32=(SimClockRunMs()-seqStart)+1
 	;DebugLog "ST: "+time
 	For tSeq.TSeq=Each TSeq
 		;Handle if time is come
@@ -370,7 +372,8 @@ End Function
 
 
 ;### Sequence Camera Movement
-Function SeqCammovement()
+Function SeqCammovement:Void()
+	Local posX#,posY#,posZ#
 	;Movement?
 	If seqCstart<>0 Then
 		If seqCend<>0 Then
@@ -385,9 +388,9 @@ Function SeqCammovement()
 			Local z2#=EntityZ(seqCend)
 			
 			;Get Percent of Process
-			Local time=(SimClockRunMs()-seqStart)
-			Local t1=time-seqCstartt
-			Local t2=seqCendt-seqCstartt
+			Local time:Int32=(SimClockRunMs()-seqStart)
+			Local t1:Int32=time-seqCstartt
+			Local t2:Int32=seqCendt-seqCstartt
 			Local perc#=Float(Float(t1)/Float(t2))
 			If perc#<0. Then
 				perc#=0.
@@ -413,11 +416,11 @@ Function SeqCammovement()
 	
 	;Follow
 	If seqFlwClass<>0 Then
-		If ParentPos(seqFlwClass,seqFlwID) Then
-			tmpX#=tmpX#+seqFlwX#
-			tmpY#=tmpY#+seqFlwY#
-			tmpZ#=tmpZ#+seqFlwZ#
-			PositionEntity cam,tmpX#,tmpY#,tmpZ#
+		If ParentPos(seqFlwClass,seqFlwID,posX#,posY#,posZ#) Then
+			posX#=posX#+seqFlwX#
+			posY#=posY#+seqFlwY#
+			posZ#=posZ#+seqFlwZ#
+			PositionEntity cam,posX#,posY#,posZ#
 		EndIf
 	EndIf
 	
@@ -429,7 +432,9 @@ End Function
 
 
 ;### Camera Rotation
-Function SeqCamrotation()
+Function SeqCamrotation:Void()
+	Local center:Int32, h:Int32, x1:Float32, y1:Float32, z1:Float32, x2:Float32, y2:Float32, z2:Float32, dx:Float32
+	Local dy:Float32, dz:Float32
 	;Rotatecam
 	Select seqCpoint
 		;0 - Center
@@ -448,7 +453,7 @@ Function SeqCamrotation()
 		Case 2
 			If seqCend<>0 Then
 					;Create and Setup temp. Rotation Target
-					Local rt=CreatePivot()
+					Local rt:Int32=CreatePivot()
 					PositionEntity rt,EntityX(seqCend),EntityY(seqCend),EntityZ(seqCend)
 					RotateEntity rt,EntityPitch(seqCend),EntityYaw(seqCend),EntityRoll(seqCend)
 					MoveEntity rt,0,0,100000
@@ -465,9 +470,9 @@ Function SeqCamrotation()
 					dy#=y2#-y1#
 					dz#=z2#-z1#
 					;Get Percent of Process
-					Local time=(SimClockRunMs()-seqStart)
-					Local t1=time-seqCstartt
-					Local t2=seqCendt-seqCstartt
+					Local time:Int32=(SimClockRunMs()-seqStart)
+					Local t1:Int32=time-seqCstartt
+					Local t2:Int32=seqCendt-seqCstartt
 					Local perc#=Float(Float(t1)/Float(t2))
 					If perc#<0. Then
 						perc#=0.
@@ -494,11 +499,11 @@ Function SeqCamrotation()
 				inMxs#=-inMxs#
 			EndIf
 			;X-Axis
-			If inMxs<>0 Then RotateEntity cam,EntityPitch(cam),EntityYaw(cam)+(inMxs#*setMsens#),EntityRoll(cam)
+			If inMxs<>0 Then RotateEntity cam,EntityPitch(cam),EntityYaw(cam)+(inMxs#*settings\mouseSpeed#),EntityRoll(cam)
 			;Y-Axis
 			If inMys<>0 Then
 				;Invert?
-				inMys#=(inMys#*setMsens#)*setMinvert
+				inMys#=(inMys#*settings\mouseSpeed#)*settings\mouseInvert
 				;Rotate
 				If inMys>0 Then
 					If EntityPitch(cam)+inMys>85
@@ -520,11 +525,12 @@ End Function
 
 
 ;### Sequence Add Event (called by parse_commands)
-Function SeqAddevent(event$)
+Function SeqAddevent:Void(event$)
+	Local tSeq.TSeq, class:String, source:String, txt:String, tx.TX, steptime:Int32, i:Int32, classint:Int32, id:Int32
 	;New Tseq
 	tSeq.TSeq=New TSeq
 	;Set Time
-	Local t=Param()
+	Local t:Int32=Param()
 	If seqTabs=1 Then
 		;Absolute
 		tSeq\t=t*seqTmod

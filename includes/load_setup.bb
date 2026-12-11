@@ -6,7 +6,7 @@
 
 ;Graphics: the saved resolution and window mode, native fullscreen when there are none (see display.bb). The server
 ;(-server, headless) asks no display: a small window that is never shown.
-If setServer Then
+If launch\server Then
 	setScrx=640
 	setScry=480
 	windowMode=WINDOW_MODE_WINDOW
@@ -19,10 +19,10 @@ UIRenderInit()
 UpdateUILayout()
 
 ;Title + Pointer
-If setModDir$="Stranded II" Then
+If launch\modDir$="Stranded II" Then
 	AppTitle("Stranded II")
 Else
-	AppTitle(setModDir$+" - Stranded II Mod")
+	AppTitle(launch\modDir$+" - Stranded II Mod")
 EndIf
 HidePointer()
 
@@ -42,9 +42,8 @@ camxz=CreatePivot(sceneRoot)
 
 ;Light: sun by day, moon by night (sky_light.bb)
 skyLight=SkyLightCreate(sceneRoot)
-weather=WeatherCreate(gameRainRatio,gameSnowRatio)
+weather=WeatherCreate(gameRules\rainRatio,gameRules\snowRatio)
 weatherFall=WeatherFallCreate(sceneRoot)
-envLight=skyLight\light
 
 ;Random
 SeedRnd(MilliSecs())

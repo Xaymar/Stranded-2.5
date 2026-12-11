@@ -9,7 +9,7 @@
 
 
 ;### Player playing Unit unitID, Null if no player plays it
-Function PlayerByUnit.TPlayer(unitID)
+Function PlayerByUnit.TPlayer(unitID:Int32)
 	If unitID=0 Then Return Null
 	Local player.TPlayer
 	For player=Each TPlayer
@@ -20,7 +20,7 @@ End Function
 
 
 ;### Player driving the Vehicle Unit unitID, Null if no player drives it
-Function PlayerDriving.TPlayer(unitID)
+Function PlayerDriving.TPlayer(unitID:Int32)
 	If unitID=0 Then Return Null
 	Local player.TPlayer
 	For player=Each TPlayer
@@ -34,7 +34,7 @@ End Function
 ;else the nearest player with a unit, Null if no player has a unit
 Function AITarget.TPlayer(unit.TUnit)
 	Local player.TPlayer,best.TPlayer
-	Local bestAlive=-1,bestDist#,alive,dist#
+	Local bestAlive:Int32=-1,bestDist#,alive:Int32,dist#
 	For player=Each TPlayer
 		If Handle(player\unit)<>0 Then
 			alive=(player\unit\health#>0.)
@@ -51,7 +51,7 @@ End Function
 
 
 ;### Is any player's unit within range of entity h?
-Function PlayerNear(h,range#)
+Function PlayerNear:Int32(h:Int32,range#)
 	Local player.TPlayer
 	For player=Each TPlayer
 		If Handle(player\unit)<>0 Then
@@ -64,7 +64,7 @@ End Function
 
 ;### A sound player makes (steps, swimming, breath): its own player hears it as its own,
 ;everybody else hears it from its unit (sim_sounds.bb)
-Function PlayerSound(player.TPlayer,sound,volume#=1.)
+Function PlayerSound:Void(player.TPlayer,sound:Int32,volume#=1.)
 	If player=localPlayer Then
 		SimSoundPlayer(sound,volume#,player\slot)
 	ElseIf Handle(player\unit)<>0 Then
@@ -74,20 +74,20 @@ End Function
 
 
 ;### Step sound of player's unit on what it collided with: the material of an object, item or vehicle, else the ground
-Function PlayerStepSound(player.TPlayer)
-	Local other=CollisionEntity(player\unit\h,1)
+Function PlayerStepSound:Void(player.TPlayer)
+	Local other:Int32=CollisionEntity(player\unit\h,1)
 	If GetObject(other)<>-1 Then
-		If Handle(tcObject) Then MaterialStepsfx(dObjectMat(tcObject\typ),player)
+		If Handle(tcObject) Then MaterialStepsfx(objectDefs\def[tcObject\typ]\material,player)
 		Return
 	EndIf
 	If GetItem(other)<>-1 Then
-		If Handle(tcItem) Then MaterialStepsfx(dItemMat(tcItem\typ),player)
+		If Handle(tcItem) Then MaterialStepsfx(itemDefs\def[tcItem\typ]\material,player)
 		Return
 	EndIf
 	Local vehicle.TUnit
 	For vehicle=Each TUnit
 		If vehicle\vh=other Then
-			MaterialStepsfx(dUnitMat(vehicle\typ),player)
+			MaterialStepsfx(unitDefs\def[vehicle\typ]\material,player)
 			Return
 		EndIf
 	Next
@@ -107,13 +107,13 @@ Const PLAYER_VIEW_SNAP#=64.0				;Moved farther in one tick (teleport, respawn, m
 Const PLAYER_VIEW_CORRECT_RATE#=0.14		;How fast a correction fades in, per f#: half of it in about 5 (100 ms)
 
 ;### After every tick: where player's unit is now
-Function PlayerViewRecord(player.TPlayer)
+Function PlayerViewRecord:Void(player.TPlayer)
 	If player=Null Then Return
 	If player\unitID=0 Or player\unit=Null Then
 		player\viewValid=0
 		Return
 	EndIf
-	Local h=player\unit\h
+	Local h:Int32=player\unit\h
 	Local x#=EntityX(h),y#=EntityY(h),z#=EntityZ(h)
 	Local dx#=x#-player\viewX#,dy#=y#-player\viewY#,dz#=z#-player\viewZ#
 	If player\viewValid=0 Or dx#*dx#+dy#*dy#+dz#*dz#>PLAYER_VIEW_SNAP#*PLAYER_VIEW_SNAP# Then
@@ -127,7 +127,7 @@ Function PlayerViewRecord(player.TPlayer)
 End Function
 
 ;### The server moved player's unit by dx,dy,dz (PlayerNetReconcile): the view keeps where it was and catches up
-Function PlayerViewCorrect(player.TPlayer,dx#,dy#,dz#)
+Function PlayerViewCorrect:Void(player.TPlayer,dx#,dy#,dz#)
 	If player=Null Then Return
 	If player\viewValid=0 Then Return
 	player\viewPrevX#=player\viewPrevX#+dx#:player\viewPrevY#=player\viewPrevY#+dy#:player\viewPrevZ#=player\viewPrevZ#+dz#
@@ -139,7 +139,7 @@ Function PlayerViewCorrect(player.TPlayer,dx#,dy#,dz#)
 End Function
 
 ;### Once per frame: where the view of player is drawn. False when it has no unit to follow (then use the unit).
-Function PlayerViewPosition(player.TPlayer,Out x#,Out y#,Out z#)
+Function PlayerViewPosition:Int32(player.TPlayer,Out x#,Out y#,Out z#)
 	x#=0.:y#=0.:z#=0.
 	If player=Null Then Return False
 	If player\viewValid=0 Then Return False
@@ -151,4 +151,35 @@ Function PlayerViewPosition(player.TPlayer,Out x#,Out y#,Out z#)
 	y#=player\viewPrevY#+(player\viewY#-player\viewPrevY#)*alpha#+player\viewOffY#
 	z#=player\viewPrevZ#+(player\viewZ#-player\viewPrevZ#)*alpha#+player\viewOffZ#
 	Return True
+End Function
+
+
+;### A player name that is safe to show and send: at most 15 characters, letters, digits, space and ()-._[]
+Function PlayerNameClean$(name$)
+	Local s:Int32,i:Int32
+	name$=Trim(name$)
+	If Len(name$)>15 Then
+		name$=Left(name$,15)
+	EndIf
+	For i=1 To Len(name$)
+		s=Asc(Mid(name$,i,1))
+		If s<48 Then
+			Select s
+				Case 32,40,41,45,46
+				Default name$=Replace(name$,Chr(s),"_")
+			End Select
+		ElseIf s>57 And s<65
+			name$=Replace(name$,Chr(s),"_")
+		ElseIf s>90 And s<97 Then
+			Select s
+				Case 91,93,95
+				Default name$=Replace(name$,Chr(s),"_")
+			End Select
+		ElseIf s>122 Then
+			name$=Replace(name$,Chr(s),"_")
+		EndIf
+	Next
+	name$=Replace(name$,"__","_")
+	If name$="" Then name$="Mr. Stranded"
+	Return name$
 End Function

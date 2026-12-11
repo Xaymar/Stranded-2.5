@@ -122,6 +122,7 @@ Include "includes\map_world.bb"			;Map World (a generated map saved as its seed 
 
 Include "includes\gui.bb"					;GUI
 Include "includes\gui_tb.bb"				;GUI Textbox
+Include "includes\menu_column.bb"			;Main Menu Column
 Include "includes\input.bb"					;Input
 Include "includes\debug.bb"					;Debug Outputs
 Include "includes\functions.bb"				;Functions
@@ -184,12 +185,6 @@ Include "includes\unitpath.bb"				;Unit Paths
 
 Include "includes\tcpcommands.bb"			;TCP Commands
 
-Include "includes\udp.bb"					;UDP Library
-
-Include "includes\mp_usgn.bb"				;Multiplayer USGN Stuff
-Include "includes\mp_game.bb"				;Multiplayer Game Loop
-Include "includes\mp_game_functions.bb"		;Multiplayer Game Functions
-
 Include "includes\server_process.bb"		;Starts and ends the server process of a session
 Include "includes\server_mirror.bb"			;The Game follows the World of its Server
 Include "includes\player_requests.bb"		;Player Requests from the Menus: the Game does them and sends them to the Server
@@ -213,16 +208,16 @@ If 1=0
 
 For i=0 To cItemCount
 	br=1
-	If dItemIcon$(i)<>"" Then Brightness(dItemIcon$(i),0,0,0,br)
+	If itemDefs\def[i]\icon<>"" Then Brightness(itemDefs\def[i]\icon,0,0,0,br)
 Next
 
 For i=0 To cObjectCount
 	br=1
-	If dObjectIcon$(i)<>"" Then Brightness(dObjectIcon$(i),0,0,0,br)
+	If objectDefs\def[i]\icon<>"" Then Brightness(objectDefs\def[i]\icon,0,0,0,br)
 Next
 For i=0 To cUnitCount
 	br=1
-	If dUnitIcon$(i)<>"" Then Brightness(dUnitIcon$(i),0,0,0,br)
+	If unitDefs\def[i]\icon<>"" Then Brightness(unitDefs\def[i]\icon,0,0,0,br)
 Next
 EndIf
 
@@ -230,7 +225,7 @@ EndIf
 ;############################################ SERVER
 
 ;-server: the mod is loaded, the server runs its world from here on and never comes back (server_main.bb)
-If setServer Then ServerMain(setModDir$,setServerListenPort,userFolders\cache$)
+If launch\server Then ServerMain(launch\modDir$,launch\serverListenPort,userFolders\cache$)
 
 
 ;############################################ START
@@ -249,12 +244,12 @@ Unrealsoftware()
 
 MenuStart()
 
-;Game folder the server process starts in with -inbb (server_process.bb)
+;Game folder the server process starts in when it is the current folder (server_process.bb)
 Global serverRootDir$=""
-If setInbb Then serverRootDir$=setRootDir$
+If launch\rootIsCurrentDir Then serverRootDir$=launch\rootDir$
 
 ;-join: the server of another game, instead of a game of our own
-If setJoinAddress$<>"" Then ServerJoin(serverProcess,setJoinAddress$,setJoinPort,setJoinToken$,setName$)
+If launch\joinAddress$<>"" Then ServerJoin(serverProcess,launch\joinAddress$,launch\joinPort,launch\joinToken$,settings\playerName$)
 
 While Not mPerformquit
 	
@@ -275,10 +270,6 @@ While Not mPerformquit
 			
 			Game()
 	
-		Case SECTION_GAME_MP
-		
-			GameMP()
-		
 		Case SECTION_EDITOR
 			
 			If ScriptDialogActive() Then
@@ -292,7 +283,7 @@ While Not mPerformquit
 
 	;Everywhere
 	SimSoundsPlay(cam)
-	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,sessionWorldFile$,sessionWorldSerial,setModDir$,setDebug,serverRootDir$,setName$)
+	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,session\worldFile,session\worldSerial,launch\modDir$,setDebug,serverRootDir$,settings\playerName$,settings\hostOpen)
 	gframe=gframe+1
 	Console()
 	UIFlip

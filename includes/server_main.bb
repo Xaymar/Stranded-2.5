@@ -22,30 +22,31 @@
 ;
 ;Players connect over UDP through the network layer (net.bb) and must show the session token.
 
-Const SERVER_STATS_TICKS=600			;Logs how long the world ticks took every 600 ticks (10 seconds)
+Const SERVER_STATS_TICKS:Int32=600			;Logs how long the world ticks took every 600 ticks (10 seconds)
 
 Type TServerMain
-	Field controlIn						;std:in, from the game
-	Field controlOut					;std:out, to the game: control messages only
-	Field logOut						;std:err, to the game: log lines
-	Field logFile						;server.log in the cache folder, 0 if it can't be written
+	Field controlIn:Int32						;std:in, from the game
+	Field controlOut:Int32					;std:out, to the game: control messages only
+	Field logOut:Int32						;std:err, to the game: log lines
+	Field logFile:Int32						;server.log in the cache folder, 0 if it can't be written
 	Field net.TNetHost					;Where the players connect (UDP)
-	Field port							;Its port
+	Field port:Int32							;Its port
 	Field token$						;Session token from the game
+	Field open:Int32						;Others may join (open), not only the game that started it
 	Field wakes:UInt64					;Times the loop woke up
 	Field quit$							;Why the server ends, "" while it runs
 	Field worldFile$					;File the world was loaded from, "" while there is no world
 	Field worldTicks:UInt64				;Ticks the world ran since it was loaded
-	Field statsTicks					;Ticks since the last stats line
+	Field statsTicks:Int32					;Ticks since the last stats line
 	Field statsUs:UInt64				;Microseconds those ticks took
 	Field statsMaxUs:UInt64				;The longest of them
 	Field rep.TRepServer				;What the players got of the world
 	Field ackBuf.TNetBuffer			;Where each player's unit is, for that player (PLAYER_MSG_ACK)
-	Field nextSerial					;Serial number of the next world loaded (serial), -1: count them
+	Field nextSerial:Int32					;Serial number of the next world loaded (serial), -1: count them
 End Type
 
 ;Sends a control line to the game
-Function ServerSend(sv.TServerMain,kind$,text$="")
+Function ServerSend:Void(sv.TServerMain,kind$,text$="")
 	If sv\controlOut=0 Then Return
 	If text$="" Then
 		WriteLine sv\controlOut,kind$
@@ -55,7 +56,7 @@ Function ServerSend(sv.TServerMain,kind$,text$="")
 End Function
 
 ;Logs a line to the game and to server.log
-Function ServerLog(sv.TServerMain,text$)
+Function ServerLog:Void(sv.TServerMain,text$)
 	;Log lines go to std:err, so that std:out holds only control messages. The prefix tells them from errors of the
 	;runtime or the system there (server_control.bb).
 	If sv\logOut<>0 Then WriteLine sv\logOut,SERVER_MSG_LOG$+" "+text$
@@ -65,8 +66,22 @@ Function ServerLog(sv.TServerMain,text$)
 	FlushFile(sv\logFile)
 End Function
 
+;Lets others join (open) or only the game that started the server: open servers take up to NET_MAX_PEERS players
+;(with the session token, the join code) and answer LAN discovery as name$
+Function ServerSetOpen:Void(sv.TServerMain,open:Int32,name$)
+	sv\open=open
+	sv\net\discoverable=open
+	sv\net\name$=name$
+	If open Then
+		sv\net\maxPeers=NET_MAX_PEERS
+		ServerLog(sv,"Open: others may join as '"+name$+"'")
+	Else
+		sv\net\maxPeers=1
+	EndIf
+End Function
+
 ;Reads what the game sent, without waiting
-Function ServerReadControl(sv.TServerMain)
+Function ServerReadControl:Void(sv.TServerMain)
 	Local line$,kind$
 	While ReadAvail(sv\controlIn)>0
 		line$=Trim(ReadLine(sv\controlIn))
@@ -84,6 +99,9 @@ Function ServerReadControl(sv.TServerMain)
 				sv\nextSerial=Int(ServerMsgText(line$))
 			Case SERVER_MSG_LOAD$
 				ServerLoadWorld(sv,ServerMsgText(line$))
+			Case SERVER_MSG_OPEN$
+				Local openText$=ServerMsgText(line$)
+				ServerSetOpen(sv,Left(openText$,1)="1",Trim(Mid(openText$,2)))
 			Case SERVER_MSG_QUIT$
 				sv\quit$="asked to quit"
 			Case ""
@@ -97,7 +115,7 @@ End Function
 
 ;Takes what players sent and lets players in, who get the world. Players send nothing yet (their input comes with
 ;co-op plan item 2.2), so their messages are dropped.
-Function ServerUpdateNetwork(sv.TServerMain)
+Function ServerUpdateNetwork:Void(sv.TServerMain)
 	NetHostUpdate(sv\net)
 	Local ev.TNetEvent
 	Repeat
@@ -128,7 +146,7 @@ End Function
 
 ;Loads the world of the session from a map or save file, with the code the game loads it with. A file that can't be
 ;loaded leaves the server without a world (LoadMap cleared the old one).
-Function ServerLoadWorld(sv.TServerMain,file$)
+Function ServerLoadWorld:Void(sv.TServerMain,file$)
 	Local startUs:UInt64=Microseconds()
 	;What LoadMap and the simulation look at: a single-player game, no menu open
 	mSection=SECTION_GAME_SP
@@ -145,6 +163,15 @@ Function ServerLoadWorld(sv.TServerMain,file$)
 		Return
 	EndIf
 	sv\worldFile$=file$
+	;LAN discovery shows the name of the file, without its folder
+	Local mapName$=file$,i:Int32
+	For i=Len(file$) To 1 Step -1
+		If Mid(file$,i,1)="\" Or Mid(file$,i,1)="/" Then
+			mapName$=Mid(file$,i+1)
+			Exit
+		EndIf
+	Next
+	sv\net\map$=mapName$
 	PlayerNetSpawnAll(sv\net)
 	RepServerSetWorld(sv\rep,file$,sv\nextSerial)
 	ScriptShowClear()
@@ -155,7 +182,7 @@ End Function
 
 ;How many of each kind of entity the world has, for the log
 Function ServerWorldCounts$()
-	Local countObjects=0,countUnits=0,countItems=0,countInfos=0
+	Local countObjects:Int32=0,countUnits:Int32=0,countItems:Int32=0,countInfos:Int32=0
 	Local tObject.TObject,tUnit.TUnit,tItem.TItem,tInfo.TInfo
 	For tObject=Each TObject
 		countObjects=countObjects+1
@@ -173,20 +200,19 @@ Function ServerWorldCounts$()
 End Function
 
 ;Forgets the tick times measured so far
-Function ServerResetStats(sv.TServerMain)
+Function ServerResetStats:Void(sv.TServerMain)
 	sv\statsTicks=0
 	sv\statsUs=0
 	sv\statsMaxUs=0
 End Function
 
 ;Runs the ticks of the world that are due. The server never pauses: no menu, no dialog stops its world.
-Function ServerTickWorld(sv.TServerMain)
+Function ServerTickWorld:Void(sv.TServerMain)
 	If sv\worldFile$="" Then Return
 	SimClockBeginTicks()
-	Local tick,startUs:UInt64,tookUs:UInt64
+	Local tick:Int32,startUs:UInt64,tookUs:UInt64
 	For tick=1 To simClock\frameTicks
 		mMenu=0
-		gUnpaused=1
 		startUs=Microseconds()
 		PlayerNetApply()
 		GameSimTick()
@@ -215,7 +241,7 @@ End Function
 ;the server the world it loads. The scripts run here, so loadmap goes to the game that started the server
 ;(ScriptShowHostCommand, script_show.bb) and only the requests left here are dropped. Saves move to the server with
 ;co-op plan item 1.5.
-Function ServerDropSaveRequests()
+Function ServerDropSaveRequests:Void()
 	If inQuicksave=0 Then Return
 	Local request.TInQuicksave
 	For request=Each TInQuicksave
@@ -226,18 +252,18 @@ End Function
 
 ;Microseconds as milliseconds with two decimals
 Function ServerMs$(us:UInt64)
-	Local hundredths=Int(us/10)
+	Local hundredths:Int32=Int(us/10)
 	Return (hundredths/100)+"."+Right("0"+(hundredths Mod 100),2)
 End Function
 
 ;Runs the server until it ends, then ends the program. Called by StrandedII.bb once the mod is loaded.
-Function ServerMain(modDir$,port,logFolder$)
+Function ServerMain:Void(modDir$,port:Int32,logFolder$)
 	Local sv.TServerMain=New TServerMain
 	sv\rep=RepServerCreate()
 	sv\ackBuf=NetBufferCreate(32)
 	sv\nextSerial=-1
 	;Wind sway of trees and plants only shows: the server would send every swaying tree 20 times per second
-	setWindsway=0
+	settings\windSway=0
 	sv\controlIn=ReadFile("std:in")
 	sv\controlOut=WriteFile("std:out")
 	sv\logOut=WriteFile("std:err")
@@ -247,6 +273,11 @@ Function ServerMain(modDir$,port,logFolder$)
 	ServerLog(sv,"Loaded the mod: "+cObjectCount+" objects, "+cUnitCount+" units, "+cItemCount+" items defined")
 
 	Local transport.TNetTransport=NetTransportUDP(port)
+	If transport=Null And port<>0 Then
+		;Taken (another game hosts on this computer): any free port, LAN discovery won't find it but joining directly works
+		ServerLog(sv,"UDP port "+port+" is taken, listening on another one")
+		transport=NetTransportUDP(0)
+	EndIf
 	If transport=Null Then
 		ServerLog(sv,"Unable to listen on UDP port "+port)
 		ServerSend(sv,SERVER_MSG_BYE$,"no port")
@@ -256,6 +287,7 @@ Function ServerMain(modDir$,port,logFolder$)
 	EndIf
 	sv\net=NetHostCreate(transport,True)
 	sv\net\accepting=0
+	ServerSetOpen(sv,False,"")					;Only the game that started it until it says otherwise (open)
 	sv\port=NetHostPort(sv\net)
 	;The clock of the simulation (sim_clock.bb) paces the server: it sleeps until the next tick is due
 	SimClockStart(True)
@@ -281,8 +313,8 @@ End Function
 ;The server is headless (no window, no GPU, no sound). The runtime reads BLITZLLVM_HEADLESS when the program starts,
 ;so a SetEnv here would come too late: whoever starts the server sets it (the game does, server_process.bb). Without it
 ;the server would open a window or fail where there is no display, so it ends with a clear error instead.
-If setServer And GetEnv("BLITZLLVM_HEADLESS")<>"1" Then
-	Local serverErrorOut=WriteFile("std:err")
+If launch\server And GetEnv("BLITZLLVM_HEADLESS")<>"1" Then
+	Local serverErrorOut:Int32=WriteFile("std:err")
 	WriteLine serverErrorOut,"The server has to run headless: start it with the environment variable BLITZLLVM_HEADLESS=1"
 	End 1
 EndIf

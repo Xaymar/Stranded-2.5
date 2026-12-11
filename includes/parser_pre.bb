@@ -6,11 +6,12 @@
 
 
 ;### Pre Parse all Scripts
-Function Preparse()
-	Local l,i,tot$,sub$,onend
+Function Preparse:Void()
+	Local tx.TX, tInfo.TInfo
+	Local l:Int32,i:Int32,tot$,sub$,onend:Int32
 	
 	;Scan Global Script
-	mapBriefingKey$=PreparseString$(mapBriefing$)
+	currentMap\briefingKey=PreparseString$(currentMap\briefing)
 	
 	;Scan Scripts
 	For tx.TX=Each TX
@@ -40,7 +41,7 @@ End Function
 
 ;### Pre Parse a String
 Function PreparseString$(txt$)
-	Local l,i,s,sub$,onend,key$
+	Local l:Int32,i:Int32,s:Int32,sub$,onend:Int32,key$
 	
 	;Scan String for Constants
 	;If Instr(txt$,"#")>0 Then
