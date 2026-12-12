@@ -59,7 +59,7 @@ Type TTerrainMesh
 	Field shownList:Int32,nextList:Int32				;Banks of drawn nodes (level Shl 24 Or z Shl 12 Or x), last frame and this one
 	Field shownCount:Int32,nextCount:Int32
 	Field frame:Int32								;Counts TerrainMeshView calls
-	Field viewX#,viewZ#						;Camera of the last TerrainMeshView
+	Field viewX:Float32,viewZ:Float32						;Camera of the last TerrainMeshView
 End Type
 
 ;############################################ Setup
@@ -135,8 +135,8 @@ Function TerrainMeshTexture:Void(tm.TTerrainMesh,tex:Int32,index:Int32=0)
 End Function
 
 ;Color of every chunk
-Function TerrainMeshColor:Void(tm.TTerrainMesh,r#,g#,b#)
-	BrushColor tm\brush,r#,g#,b#
+Function TerrainMeshColor:Void(tm.TTerrainMesh,r:Float32,g:Float32,b:Float32)
+	BrushColor tm\brush,r,g,b
 	TerrainMeshRepaint(tm)
 End Function
 
@@ -186,11 +186,11 @@ Function TerrainMeshViewFrom:Void(tm.TTerrainMesh,camera:Int32)
 End Function
 
 ;Chooses the level of each part of the ground for a camera at x, z (relative to the terrain) and shows those nodes only
-Function TerrainMeshView:Void(tm.TTerrainMesh,x#,z#)
+Function TerrainMeshView:Void(tm.TTerrainMesh,x:Float32,z:Float32)
 	If tm=Null Then Return
 	tm\frame=tm\frame+1
-	tm\viewX#=x#
-	tm\viewZ#=z#
+	tm\viewX=x
+	tm\viewZ=z
 	tm\nextCount=0
 	TerrainMeshViewNode(tm,tm\levels-1,0,0)
 
@@ -231,23 +231,23 @@ Function TerrainMeshViewNode:Void(tm.TTerrainMesh,level:Int32,nx:Int32,nz:Int32)
 	If cz1>=f\chunksPerSide Then cz1=f\chunksPerSide-1
 
 	;Distance from the camera to the node on X/Z
-	Local x0#=TerrainFieldPointX(f,TerrainFieldChunkStart(f,cx0)), x1#=TerrainFieldPointX(f,TerrainFieldChunkEnd(f,cx1))
-	Local z0#=TerrainFieldPointZ(f,TerrainFieldChunkStart(f,cz0)), z1#=TerrainFieldPointZ(f,TerrainFieldChunkEnd(f,cz1))
-	Local dx#=0., dz#=0.
-	If tm\viewX#<x0# Then
-		dx#=x0#-tm\viewX#
-	ElseIf tm\viewX#>x1# Then
-		dx#=tm\viewX#-x1#
+	Local x0:Float32=TerrainFieldPointX(f,TerrainFieldChunkStart(f,cx0)), x1:Float32=TerrainFieldPointX(f,TerrainFieldChunkEnd(f,cx1))
+	Local z0:Float32=TerrainFieldPointZ(f,TerrainFieldChunkStart(f,cz0)), z1:Float32=TerrainFieldPointZ(f,TerrainFieldChunkEnd(f,cz1))
+	Local dx:Float32=0., dz:Float32=0.
+	If tm\viewX<x0 Then
+		dx=x0-tm\viewX
+	ElseIf tm\viewX>x1 Then
+		dx=tm\viewX-x1
 	EndIf
-	If tm\viewZ#<z0# Then
-		dz#=z0#-tm\viewZ#
-	ElseIf tm\viewZ#>z1# Then
-		dz#=tm\viewZ#-z1#
+	If tm\viewZ<z0 Then
+		dz=z0-tm\viewZ
+	ElseIf tm\viewZ>z1 Then
+		dz=tm\viewZ-z1
 	EndIf
-	Local size#=x1#-x0#
-	If z1#-z0#>size# Then size#=z1#-z0#
+	Local size:Float32=x1-x0
+	If z1-z0>size Then size=z1-z0
 
-	If level>0 And dx#*dx#+dz#*dz#<(size#*TERRAIN_LOD_SPLIT#)*(size#*TERRAIN_LOD_SPLIT#) Then
+	If level>0 And dx*dx+dz*dz<(size*TERRAIN_LOD_SPLIT)*(size*TERRAIN_LOD_SPLIT) Then
 		TerrainMeshViewNode(tm,level-1,nx*2,nz*2)
 		TerrainMeshViewNode(tm,level-1,nx*2+1,nz*2)
 		TerrainMeshViewNode(tm,level-1,nx*2,nz*2+1)
@@ -350,7 +350,7 @@ Function TerrainMeshBuildNode:Void(tm.TTerrainMesh,level:Int32,nx:Int32,nz:Int32
 		For z=0 To d-1
 			For x=0 To w-1
 				gx=x0+x*stp : gz=z0+z*stp
-				AddVertex(surf,Float((gx-x0)*WORLD_SIZE),0,Float((gz-z0)*WORLD_SIZE),Float(gx),Float(f\cells-gz))
+				AddVertex(surf,Float32((gx-x0)*WORLD_SIZE),0,Float32((gz-z0)*WORLD_SIZE),Float32(gx),Float32(f\cells-gz))
 			Next
 		Next
 		;Two triangles a quad, clockwise seen from above, along alternating diagonals like the field
@@ -398,8 +398,8 @@ Function TerrainMeshBuildNode:Void(tm.TTerrainMesh,level:Int32,nx:Int32,nz:Int32
 	EndIf
 
 	;Heights and smooth normals (central differences over one step, one-sided at the edges of the field)
-	Local hy#,hl#,hr#,hu#,hd#,normX#,normZ#,inv#,lo#=1.,hi#=0.
-	Local slope#=Float(WORLD_HEIGHT)/Float(2*WORLD_SIZE*stp)
+	Local hy:Float32,hl:Float32,hr:Float32,hu:Float32,hd:Float32,normX:Float32,normZ:Float32,inv:Float32,lo:Float32=1.,hi:Float32=0.
+	Local slope:Float32=Float32(WORLD_HEIGHT)/Float32(2*WORLD_SIZE*stp)
 	v=0
 	For z=0 To d-1
 		For x=0 To w-1
@@ -429,7 +429,7 @@ Function TerrainMeshBuildNode:Void(tm.TTerrainMesh,level:Int32,nx:Int32,nz:Int32
 		Next
 	Next
 	;Skirts reach as deep as the ground in the node rises and falls, which is more than any gap to a neighbour can be
-	TerrainMeshSetSkirt(surf,skirtSurf,w,d,base,(hi#-lo#)*Float(WORLD_HEIGHT)+TERRAIN_SKIRT_MIN#*Float(stp))
+	TerrainMeshSetSkirt(surf,skirtSurf,w,d,base,(hi-lo)*Float32(WORLD_HEIGHT)+TERRAIN_SKIRT_MIN*Float32(stp))
 	If level>0 Then PokeByte(tm\nodeDirty[level],index,0)
 End Function
 
@@ -473,22 +473,22 @@ Function TerrainMeshAddSkirt:Void(surf:Int32,w:Int32,d:Int32)
 End Function
 
 ;Puts the skirt vertices from base on under the edge points of the grid in gridSurf, depth units deep
-Function TerrainMeshSetSkirt:Void(gridSurf:Int32,surf:Int32,w:Int32,d:Int32,base:Int32,depth#)
+Function TerrainMeshSetSkirt:Void(gridSurf:Int32,surf:Int32,w:Int32,d:Int32,base:Int32,depth:Float32)
 	Local edge:Int32,i:Int32,count:Int32,g:Int32,v:Int32=base
-	Local px#,py#,pz#,nx#,ny#,nz#,u#,t#
+	Local px:Float32,py:Float32,pz:Float32,nx:Float32,ny:Float32,nz:Float32,u:Float32,t:Float32
 	For edge=0 To 3
 		If edge<2 Then count=w Else count=d
 		For i=0 To count-1
 			g=TerrainMeshEdgePoint(w,d,edge,i)
-			px#=VertexX(gridSurf,g) : py#=VertexY(gridSurf,g) : pz#=VertexZ(gridSurf,g)
-			nx#=VertexNX(gridSurf,g) : ny#=VertexNY(gridSurf,g) : nz#=VertexNZ(gridSurf,g)
-			u#=VertexU(gridSurf,g) : t#=VertexV(gridSurf,g)
-			VertexCoords(surf,v,px#,py#,pz#)
-			VertexNormal(surf,v,nx#,ny#,nz#)
-			VertexTexCoords(surf,v,u#,t#)
-			VertexCoords(surf,v+1,px#,py#-depth#,pz#)
-			VertexNormal(surf,v+1,nx#,ny#,nz#)
-			VertexTexCoords(surf,v+1,u#,t#)
+			px=VertexX(gridSurf,g) : py=VertexY(gridSurf,g) : pz=VertexZ(gridSurf,g)
+			nx=VertexNX(gridSurf,g) : ny=VertexNY(gridSurf,g) : nz=VertexNZ(gridSurf,g)
+			u=VertexU(gridSurf,g) : t=VertexV(gridSurf,g)
+			VertexCoords(surf,v,px,py,pz)
+			VertexNormal(surf,v,nx,ny,nz)
+			VertexTexCoords(surf,v,u,t)
+			VertexCoords(surf,v+1,px,py-depth,pz)
+			VertexNormal(surf,v+1,nx,ny,nz)
+			VertexTexCoords(surf,v+1,u,t)
 			v=v+2
 		Next
 	Next

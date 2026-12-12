@@ -24,7 +24,7 @@
 ;was changed in more than MAP_WORLD_MAX_CHANGES of its points is saved as a plain map instead (the changes would be
 ;bigger than the heights).
 
-Const MAP_WORLD_MAX_CHANGES#=0.25			;Share of changed points up to which a save keeps only the changes
+Const MAP_WORLD_MAX_CHANGES:Float32=0.25			;Share of changed points up to which a save keeps only the changes
 
 ;Generates a world from a seed (0: a new one) for the terrain of the map, and keeps it in currentMap\world. Only the
 ;island-wide stages run here: the terrain generates its heights region by region as they are asked for.
@@ -94,11 +94,11 @@ End Function
 Function MapWorldSavesSeed:Int32()
 	If currentMap\world=Null Then Return 0
 	Local points:Int32=currentMap\world\wg\points
-	Return Float(MapWorldChanges())<=Float(points*points)*MAP_WORLD_MAX_CHANGES#
+	Return Float32(MapWorldChanges())<=Float32(points*points)*MAP_WORLD_MAX_CHANGES
 End Function
 
 ;The header line of a save that keeps the seed
-Function MapWorldHeader$()
+Function MapWorldHeader:String()
 	Return "worldgen "+WORLDGEN_VERSION+" "+currentMap\world\wg\seed+" "+currentMap\world\wg\cells+" "+currentMap\world\wg\preset
 End Function
 
@@ -115,44 +115,44 @@ Function MapWorldWriteHeights:Void(stream:Int32)
 End Function
 
 ;Reads a header line: the world it names in version, seed, cells and preset (worldgen version 0 when it names none)
-Function MapWorldParseHeader.TMapWorldHeader(line$)
+Function MapWorldParseHeader.TMapWorldHeader(line:String)
 	Local hd.TMapWorldHeader=New TMapWorldHeader
-	If Left(line$,9)<>"worldgen " Then Return hd
-	Local rest$=Mid(line$,10)
-	hd\version=Int(MapWorldWord$(rest$,0))
-	hd\seed=Int(MapWorldWord$(rest$,1))
-	hd\cells=Int(MapWorldWord$(rest$,2))
-	hd\preset=Int(MapWorldWord$(rest$,3))
+	If Left(line,9)<>"worldgen " Then Return hd
+	Local rest:String=Mid(line,10)
+	hd\version=Int32(MapWorldWord(rest,0))
+	hd\seed=Int32(MapWorldWord(rest,1))
+	hd\cells=Int32(MapWorldWord(rest,2))
+	hd\preset=Int32(MapWorldWord(rest,3))
 	Return hd
 End Function
 
 ;Word n (from 0) of a line of words split by single spaces
-Function MapWorldWord$(line$,n:Int32)
+Function MapWorldWord:String(line:String,n:Int32)
 	Local start:Int32=1
 	Local p:Int32,i:Int32
 	For i=1 To n
-		p=Instr(line$," ",start)
+		p=Instr(line," ",start)
 		If p=0 Then Return ""
 		start=p+1
 	Next
-	p=Instr(line$," ",start)
-	If p=0 Then Return Mid(line$,start)
-	Return Mid(line$,start,p-start)
+	p=Instr(line," ",start)
+	If p=0 Then Return Mid(line,start)
+	Return Mid(line,start,p-start)
 End Function
 
 ;Header line with the terrain height range (WORLD_HEIGHT) the heights of a map were made for
-Function MapHeightHeader$()
+Function MapHeightHeader:String()
 	Return "height "+WORLD_HEIGHT
 End Function
 
 ;Factor from the heights of a map to this game's heights, from its height header line: maps without one (Stranded II and
 ;older saves) were made for WORLD_HEIGHT_CLASSIC. Heights are scaled around the sea level, so the ground stays at the same
 ;place in units.
-Function MapHeightScale#(line$)
+Function MapHeightScale:Float32(line:String)
 	Local units:Int32=WORLD_HEIGHT_CLASSIC
-	If Left(line$,7)="height " Then units=Int(Mid(line$,8))
+	If Left(line,7)="height " Then units=Int32(Mid(line,8))
 	If units<=0 Then units=WORLD_HEIGHT_CLASSIC
-	Return Float(units)/Float(WORLD_HEIGHT)
+	Return Float32(units)/Float32(WORLD_HEIGHT)
 End Function
 
 Type TMapWorldHeader
@@ -215,7 +215,7 @@ Function MapWorldColormapRGB:Int32(px:Int32,py:Int32,size:Int32)
 			n=n+1
 		Next
 	Next
-	Local noise:Int32=Int(WorldHashFloat(px,py,wg\seed)*9.0)-4
+	Local noise:Int32=Int32(WorldHashFloat(px,py,wg\seed)*9.0)-4
 	r=WorldTerrainClampI(r/n+noise,255)
 	g=WorldTerrainClampI(g/n+noise,255)
 	b=WorldTerrainClampI(b/n+noise,255)

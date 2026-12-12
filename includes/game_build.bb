@@ -60,7 +60,7 @@ Function GameBuild:Int32(player.TPlayer)
 									SetItem(-1,tBui\typ)
 									If player=localPlayer Then PAdd2D(uiWidth/2,uiHeight/2,-2,tBui\typ)
 									StoreItem(tcItem\id,CLASS_OBJECT,tObject\id)
-									PlayerMessage(player,Ss$(sm$(172),itemDefs\def[tBui\typ]\name),BMPF_GREEN)
+									PlayerMessage(player,Ss(sm(172),itemDefs\def[tBui\typ]\name),BMPF_GREEN)
 									PlayerSound(player,sfxBuild)
 									;Build Process
 									GameBuildProcess(player,tObject\id)
@@ -75,7 +75,7 @@ Function GameBuild:Int32(player.TPlayer)
 				;Finished?
 				If total=complete Then
 					;Finished MSG + Sound
-					PlayerMessage(player,sm$(173),BMPF_GREEN)
+					PlayerMessage(player,sm(173),BMPF_GREEN)
 					PlayerSound(player,sfxBuildFinish)
 					;The building comes from the server while the game follows it (server_mirror.bb)
 					If unitsFollowServer=0 Then GameBuildFinish(player,tObject,typ,id)
@@ -83,7 +83,7 @@ Function GameBuild:Int32(player.TPlayer)
 					RegionCursorEnd(rgnCursor)
 					Return 1
 				Else
-					PlayerMessage(player,sm$(174),BMPF_RED)
+					PlayerMessage(player,sm(174),BMPF_RED)
 					PlayerSound(player,sfxFail)
 					;Build Process
 					GameBuildProcess(player,tObject\id)
@@ -96,7 +96,7 @@ Function GameBuild:Int32(player.TPlayer)
 	RegionCursorEnd(rgnCursor)
 	;Open Build Menu
 	If player=localPlayer And launch\server=0 Then
-		inBuildg$=""
+		inBuildg=""
 		mMenu=MENU_IF_BUILD
 		inScrScr=0
 	EndIf
@@ -159,8 +159,8 @@ Function GameBuildFinish:Void(player.TPlayer,site.TObject,typ:Int32,id:Int32)
 	For tBui=Each TBui
 		If tBui\mode=2 Then
 			If tBui\id=id Then
-				If tBui\script$<>"" Then
-					ParseTask(buildclass,buildid,"build","(buildings.inf-script)",tBui\script$)
+				If tBui\script<>"" Then
+					ParseTask(buildclass,buildid,"build","(buildings.inf-script)",tBui\script)
 				EndIf
 				Exit
 			EndIf
@@ -217,8 +217,8 @@ Function GameBuildsetupStart:Void(typ:Int32,changeh:Int32=0)
 		EndIf
 		EntityBlend inBuildsetupDummy,3
 		EntityColor inBuildsetupDummy,0,255,0
-		Local x#=EntityX(cam)
-		Local z#=EntityZ(cam)
+		Local x:Float32=EntityX(cam)
+		Local z:Float32=EntityZ(cam)
 		;Buildsetup at Water Surface?
 		inBuildsetupWatersurface=0
 		If typ>0 Then
@@ -231,7 +231,7 @@ Function GameBuildsetupStart:Void(typ:Int32,changeh:Int32=0)
 			If unitDefs\def[Abs(typ)]\align=1 Then inBuildsetupWatersurface=1
 		EndIf
 		;Pos
-		PositionEntity inBuildsetupDummy,x#,ETery(x#,z#),z#
+		PositionEntity inBuildsetupDummy,x,ETery(x,z),z
 		;Vars
 		inBuildsetupTyp=typ
 		mMenu=MENU_IF_BUILDSETUP
@@ -297,12 +297,12 @@ Function GameBuildsetupUpdate:Void()
 		End Select
 		
 		;Rotate by Mousewheel
-		If inMzs#<>0 Then
+		If inMzs<>0 Then
 			h=inBuildsetupDummy
-			If inMzs#>0 Then
-				RotateEntity h,EntityPitch(h),EntityYaw(h)-(inMzs#*10.),EntityRoll(h)
+			If inMzs>0 Then
+				RotateEntity h,EntityPitch(h),EntityYaw(h)-(inMzs*10.),EntityRoll(h)
 			Else
-				RotateEntity h,EntityPitch(h),EntityYaw(h)-(inMzs#*10.),EntityRoll(h)
+				RotateEntity h,EntityPitch(h),EntityYaw(h)-(inMzs*10.),EntityRoll(h)
 			EndIf
 		EndIf
 			
@@ -310,9 +310,9 @@ Function GameBuildsetupUpdate:Void()
 		If Not inMdown(1) Then
 			If inMrelease(1)=0 Then
 				UICameraPick(cam,inMx,inMy)
-				Local x2#=PickedX()
-				Local z2#=PickedZ()
-				PositionEntity inBuildsetupDummy,x2#,ETery(x2#,z2#),z2#
+				Local x2:Float32=PickedX()
+				Local z2:Float32=PickedZ()
+				PositionEntity inBuildsetupDummy,x2,ETery(x2,z2),z2
 				;Assign to Object (Mode 6)
 				If inBuildsetupSpace=6
 					If GetObject(PickedEntity())<>-1 Then
@@ -337,14 +337,14 @@ Function GameBuildsetupUpdate:Void()
 					;Objects
 					Select objectDefs\def[inBuildsetupTyp]\align
 						Case 0 ;-
-						Case 1 PositionEntity inBuildsetupDummy,x2#,1,z2#
-						Case 2 RotateEntity inBuildsetupDummy,Groundpitch#(inBuildsetupDummy,60),yaw#,0
+						Case 1 PositionEntity inBuildsetupDummy,x2,1,z2
+						Case 2 RotateEntity inBuildsetupDummy,Groundpitch(inBuildsetupDummy,60),yaw,0
 					End Select
 				Else
 					;Units
 					Select unitDefs\def[Abs(inBuildsetupTyp)]\align
 						Case 0 ;-
-						Case 1 PositionEntity inBuildsetupDummy,x2#,1,z2#
+						Case 1 PositionEntity inBuildsetupDummy,x2,1,z2
 					End Select
 				EndIf
 			EndIf
@@ -353,7 +353,7 @@ Function GameBuildsetupUpdate:Void()
 			If inMrelease(1)=0 Then
 				h=inBuildsetupDummy
 				inCursorf=4
-				RotateEntity h,EntityPitch(h),EntityYaw(h)-(inMxs#*f#*0.5),EntityRoll(h)
+				RotateEntity h,EntityPitch(h),EntityYaw(h)-(inMxs*f*0.5),EntityRoll(h)
 				CameraProject cam,EntityX(h),EntityY(h),EntityZ(h)
 				inMx=UIProjectedX():inMy=UIProjectedY()
 				If setDebug=1 Then Drawaxes(h,20)
@@ -373,12 +373,12 @@ Function GameBuildsetupUpdate:Void()
 				;Here and on the server (player_requests.bb)
 				PlayerRequestBuild(EntityX(inBuildsetupDummy),EntityZ(inBuildsetupDummy),EntityYaw(inBuildsetupDummy),inBuildsetupTyp)
 				If GameBuildplace(EntityX(inBuildsetupDummy),EntityZ(inBuildsetupDummy),EntityYaw(inBuildsetupDummy),inBuildsetupTyp) Then
-					IfMsg(sm$(175),BMPF_GREEN)
+					IfMsg(sm(175),BMPF_GREEN)
 					Speech("buildingsite")
 				EndIf
 			Else
 				sfx sfxFail
-				IfMsg(sm$(176),BMPF_RED)
+				IfMsg(sm(176),BMPF_RED)
 				Speech("negative")
 			EndIf
 			GameBuildsetupEnd()
@@ -407,7 +407,7 @@ End Function
 
 
 ;### Create Buildplace
-Function GameBuildplace:Int32(x#,z#,yaw#,typ:Int32)
+Function GameBuildplace:Int32(x:Float32,z:Float32,yaw:Float32,typ:Int32)
 	Local space:Int32, buiid:Int32, tBui.TBui, tBuis.TBui, ok:Int32, tObject.TObject, cbs.TBui, i:Int32
 	;Event: on:build_start
 	pSkipevent=0
@@ -449,9 +449,9 @@ Function GameBuildplace:Int32(x#,z#,yaw#,typ:Int32)
 		Select space
 			;0 - Land
 			Case 0
-				If ETery(x#,z#)<0. Then
+				If ETery(x,z)<0. Then
 					sfx sfxFail
-					IfMsg(sm$(183),BMPF_RED)
+					IfMsg(sm(183),BMPF_RED)
 					Speech("negative")
 					Return 0
 				EndIf
@@ -460,33 +460,33 @@ Function GameBuildplace:Int32(x#,z#,yaw#,typ:Int32)
 				;Check Nothing! Huh!
 			;2 - Water
 			Case 2
-				If ETery(x#,z#)>0. Then
+				If ETery(x,z)>0. Then
 					sfx sfxFail
-					IfMsg(sm$(184),BMPF_RED)
+					IfMsg(sm(184),BMPF_RED)
 					Speech("negative")
 					Return 0
 				EndIf
 			;3 - Shore
 			Case 3
-				If ETery(x#,z#)<-3 And ETery(x#,z#)>3 Then
+				If ETery(x,z)<-3 And ETery(x,z)>3 Then
 					sfx sfxFail
-					IfMsg(sm$(185),BMPF_RED)
+					IfMsg(sm(185),BMPF_RED)
 					Speech("negative")
 					Return 0
 				EndIf
 			;4 - Hill
 			Case 4
-				If ETery(x#,z#)<100. Then
+				If ETery(x,z)<100. Then
 					sfx sfxFail
-					IfMsg(sm$(186),BMPF_RED)
+					IfMsg(sm(186),BMPF_RED)
 					Speech("negative")
 					Return 0
 				EndIf
 			;5 - Shallow water
 			Case 5
-				If ETery(x#,z#)<-3 And ETery(x#,z#)>-0.1 Then
+				If ETery(x,z)<-3 And ETery(x,z)>-0.1 Then
 					sfx sfxFail
-					IfMsg(sm$(187),BMPF_RED)
+					IfMsg(sm(187),BMPF_RED)
 					Speech("negative")
 					Return 0
 				EndIf
@@ -494,8 +494,8 @@ Function GameBuildplace:Int32(x#,z#,yaw#,typ:Int32)
 			Case 6
 				ok=0
 				For tObject.TObject=Each TObject
-					If EntityX(tObject\h)=x# Then
-						If EntityZ(tObject\h)=z# Then
+					If EntityX(tObject\h)=x Then
+						If EntityZ(tObject\h)=z Then
 							For tBui.TBui=Each TBui
 								If tBui\mode=3 Then
 									If tBui\id=buiid Then
@@ -517,7 +517,7 @@ Function GameBuildplace:Int32(x#,z#,yaw#,typ:Int32)
 				Next
 				If ok=0
 					sfx sfxFail
-					IfMsg(sm$(193),BMPF_RED)
+					IfMsg(sm(193),BMPF_RED)
 					Speech("negative")
 					Return 0	
 				EndIf
@@ -533,16 +533,16 @@ Function GameBuildplace:Int32(x#,z#,yaw#,typ:Int32)
 		Next
 		If custom=0 Then
 			;Default Buildingsite
-			If ETery(x#,z#)<0. Then
-				SetObject(-1,setBuildplacewaterid,x#,z#)
+			If ETery(x,z)<0. Then
+				SetObject(-1,setBuildplacewaterid,x,z)
 			Else
-				SetObject(-1,setBuildplaceid,x#,z#)
+				SetObject(-1,setBuildplaceid,x,z)
 			EndIf
 		Else
 			;Custom Buildingsite
-			SetObject(-1,custom,x#,z#)
+			SetObject(-1,custom,x,z)
 		EndIf
-		RotateEntity tcObject\h,0,yaw#,0
+		RotateEntity tcObject\h,0,yaw,0
 		pvLastbuilding=tcObject\id
 		Local tmpbuildplaceid:Int32=tcObject\id
 		;Add Buildplace State in order to Cache Type of Building
@@ -557,9 +557,9 @@ Function GameBuildplace:Int32(x#,z#,yaw#,typ:Int32)
 		;Look at Building
 		PointEntity cam,tcObject\h
 		;Smoke
-		Local y:Int32=ETery(x#,z#)
+		Local y:Int32=ETery(x,z)
 		For i=1 To 10
-			PAdd(x#+Rnd(-10,10),y+Rand(2,5),z#+Rnd(-10,10),20,Rnd(5,10),Rnd(0.3,1.5))
+			PAdd(x+Rnd(-10,10),y+Rand(2,5),z+Rnd(-10,10),20,Rnd(5,10),Rnd(0.3,1.5))
 		Next
 		;Okay
 		Return 1
@@ -576,9 +576,9 @@ Function GameBuildfocus:Void(buildplaceid:Int32)
 		;Buildplace Name
 		inFoX=uiWidth/2:inFoY=35
 		If typ>0 Then
-			BmpfTxtC(inFoX,inFoY, Ss$(sm$(177),objectDefs\def[typ]\name))
+			BmpfTxtC(inFoX,inFoY, Ss(sm(177),objectDefs\def[typ]\name))
 		Else
-			BmpfTxtC(inFoX,inFoY, Ss$(sm$(177),unitDefs\def[Abs(typ)]\name))
+			BmpfTxtC(inFoX,inFoY, Ss(sm(177),unitDefs\def[Abs(typ)]\name))
 		EndIf
 		;Get Building Type ID
 		Local id:Int32
@@ -621,7 +621,7 @@ Function GameBuildfocus:Void(buildplaceid:Int32)
 		Local x:Int32,y:Int32,inline:Int32
 		x=uiWidth/2-51
 		y=55
-		GUIHealthbar#(x,y,completec,totalc)
+		GUIHealthbar(x,y,completec,totalc)
 		Local haveCount:Int32
 		y=75
 		If uncomplete>=8 Then

@@ -6,7 +6,7 @@
 aiPrey=AITarget(tcUnit)
 If aiPrey<>Null Then
 	If EntityDistance(tcUnit\h,aiPrey\unit\h)<unitDefs\def[tcUnit\typ]\attackRange Then
-		RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)+(DeltaYaw(tcUnit\h,aiPrey\unit\h)/(5.*f#)),0
+		RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)+(DeltaYaw(tcUnit\h,aiPrey\unit\h)/(5.*f)),0
 	EndIf
 EndIf
 

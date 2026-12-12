@@ -34,9 +34,9 @@ Const WORLDGEN_PRESET_DESERT:Int32=3
 Const WORLDGEN_PRESET_SNOW:Int32=4
 Const WORLDGEN_PRESET_SWAMP:Int32=5
 
-Const WORLDGEN_SEA#=0.5						;Sea level as terrain height
-Const WORLDGEN_CELL_METRES#=Float(WORLD_SIZE)/10.0		;Size of one terrain cell in metres (10 units a metre)
-Const WORLDGEN_HEIGHT_METRES#=Float(WORLD_HEIGHT)/10.0	;Terrain height 0..1 in metres: heights below are given in metres over this
+Const WORLDGEN_SEA:Float32=0.5						;Sea level as terrain height
+Const WORLDGEN_CELL_METRES:Float32=WORLD_SIZE/10.0		;Size of one terrain cell in metres (10 units a metre) (Float32() isn't constant yet, BlitzLLVM #1252)
+Const WORLDGEN_HEIGHT_METRES:Float32=WORLD_HEIGHT/10.0	;Terrain height 0..1 in metres: heights below are given in metres over this (Float32() isn't constant yet, BlitzLLVM #1252)
 Const WORLDGEN_RNG_ENGINE:Int32=1					;BB_RANDOM_PCG32 of <random.bb>
 
 Type TWorldGen
@@ -46,7 +46,7 @@ Type TWorldGen
 	Field points:Int32							;Grid points per side (cells+1); of a window, its own size
 	Field ox:Int32,oz:Int32						;A window (WorldGenWindow): the map point its point 0,0 is (0,0 for the whole map)
 	Field preset:Int32							;WORLDGEN_PRESET_*
-	Field seaRatio#							;Island radius as a share of half the map
+	Field seaRatio:Float32							;Island radius as a share of half the map
 
 	;Layers: Banks of points*points Floats, row by row (index z*points+x)
 	Field height:Int32							;Terrain height 0..1 (worldgen_terrain.bb)
@@ -58,10 +58,10 @@ Type TWorldGen
 	;Seeds of the noise fields of the island stage, drawn from its generator
 	Field seedWarpX:Int32
 	Field seedWarpZ:Int32
-	Field centerX#							;Island centre, as a share of half the map (-..+)
-	Field centerZ#
+	Field centerX:Float32							;Island centre, as a share of half the map (-..+)
+	Field centerZ:Float32
 
-	Field genMicros:ULong					;How long the last WorldGenIsland took
+	Field genMicros:UInt64					;How long the last WorldGenIsland took
 End Type
 
 ;############################################ Setup
@@ -74,8 +74,8 @@ Function WorldGenCreate.TWorldGen(seed:Int32,cells:Int32,preset:Int32=WORLDGEN_P
 	wg\cells=cells
 	wg\points=cells+1
 	wg\preset=preset
-	wg\seaRatio#=0.74
-	If preset=WORLDGEN_PRESET_MOUNTAINS Or preset=WORLDGEN_PRESET_SWAMP Then wg\seaRatio#=0.78
+	wg\seaRatio=0.74
+	If preset=WORLDGEN_PRESET_MOUNTAINS Or preset=WORLDGEN_PRESET_SWAMP Then wg\seaRatio=0.78
 	Local bytes:Int32=wg\points*wg\points*4
 	wg\height=CreateBank(bytes)
 	wg\water=CreateBank(bytes)
@@ -95,11 +95,11 @@ Function WorldGenWindow.TWorldGen(wg.TWorldGen,ox:Int32,oz:Int32,n:Int32)
 	w\ox=ox
 	w\oz=oz
 	w\preset=wg\preset
-	w\seaRatio#=wg\seaRatio#
+	w\seaRatio=wg\seaRatio
 	w\seedWarpX=wg\seedWarpX
 	w\seedWarpZ=wg\seedWarpZ
-	w\centerX#=wg\centerX#
-	w\centerZ#=wg\centerZ#
+	w\centerX=wg\centerX
+	w\centerZ=wg\centerZ
 	w\height=CreateBank(n*n*4)
 	w\water=CreateBank(n*n*4)
 	w\lava=CreateBank(n*n*4)
@@ -121,66 +121,66 @@ End Function
 ;A new world seed from the clock, never 0
 Function WorldGenNewSeed:Int32()
 	Local rng:Int32=CreateRandom(WORLDGEN_RNG_ENGINE,0)
-	Local seed:Int32=SampleRandom%(rng,1,2147483647)
+	Local seed:Int32=SampleRandom:Int32(rng,1,2147483647)
 	FreeRandom(rng)
 	Return seed
 End Function
 
 ;Seed of the generator of one stage, never 0
 Function WorldGenStageSeed:Int32(seed:Int32,stage:Int32)
-	Local s:Int32=Int(WorldHash(stage,-stage,seed))
+	Local s:Int32=Int32(WorldHash(stage,-stage,seed))
 	If s=0 Then s=1
 	Return s
 End Function
 
 ;############################################ Layers
 
-Function WorldGenGet#(bank:Int32,points:Int32,x:Int32,z:Int32)
+Function WorldGenGet:Float32(bank:Int32,points:Int32,x:Int32,z:Int32)
 	Return PeekFloat(bank,(z*points+x)*4)
 End Function
 
-Function WorldGenSet:Void(bank:Int32,points:Int32,x:Int32,z:Int32,value#)
-	PokeFloat(bank,(z*points+x)*4,value#)
+Function WorldGenSet:Void(bank:Int32,points:Int32,x:Int32,z:Int32,value:Float32)
+	PokeFloat(bank,(z*points+x)*4,value)
 End Function
 
 ;A layer between its points (x, z in cells), bilinear; outside the map it takes the nearest edge point
-Function WorldGenSample#(bank:Int32,points:Int32,x#,z#)
-	Local cells#=Float(points-1)
-	If x#<0.0 Then x#=0.0
-	If z#<0.0 Then z#=0.0
-	If x#>cells# Then x#=cells#
-	If z#>cells# Then z#=cells#
-	Local xi:Int32=Int(Floor(x#))
-	Local zi:Int32=Int(Floor(z#))
+Function WorldGenSample:Float32(bank:Int32,points:Int32,x:Float32,z:Float32)
+	Local cells:Float32=Float32(points-1)
+	If x<0.0 Then x=0.0
+	If z<0.0 Then z=0.0
+	If x>cells Then x=cells
+	If z>cells Then z=cells
+	Local xi:Int32=Int32(Floor(x))
+	Local zi:Int32=Int32(Floor(z))
 	If xi>points-2 Then xi=points-2
 	If zi>points-2 Then zi=points-2
-	Local fx#=x#-Float(xi)
-	Local fz#=z#-Float(zi)
-	Local a#=WorldGenGet(bank,points,xi,zi)
-	Local b#=WorldGenGet(bank,points,xi+1,zi)
-	Local c#=WorldGenGet(bank,points,xi,zi+1)
-	Local d#=WorldGenGet(bank,points,xi+1,zi+1)
-	Return (a#+(b#-a#)*fx#)+((c#+(d#-c#)*fx#)-(a#+(b#-a#)*fx#))*fz#
+	Local fx:Float32=x-Float32(xi)
+	Local fz:Float32=z-Float32(zi)
+	Local a:Float32=WorldGenGet(bank,points,xi,zi)
+	Local b:Float32=WorldGenGet(bank,points,xi+1,zi)
+	Local c:Float32=WorldGenGet(bank,points,xi,zi+1)
+	Local d:Float32=WorldGenGet(bank,points,xi+1,zi+1)
+	Return (a+(b-a)*fx)+((c+(d-c)*fx)-(a+(b-a)*fx))*fz
 End Function
 
 ;FNV-1a over every byte of a bank (a layer of Bytes)
-Function WorldGenBankHash:UInt(bank:Int32)
-	Local h:UInt=2166136261u
+Function WorldGenBankHash:UInt32(bank:Int32)
+	Local h:UInt32=2166136261u
 	Local size:Int32=BankSize(bank)
 	Local i:Int32
 	For i=0 To size-1
-		h=(h Xor UInt(PeekByte(bank,i)))*16777619u
+		h=(h Xor UInt32(PeekByte(bank,i)))*16777619u
 	Next
 	Return h
 End Function
 
 ;FNV-1a over the bits of a layer, to check that a seed gives the same world
-Function WorldGenLayerHash:UInt(bank:Int32)
-	Local h:UInt=2166136261u
+Function WorldGenLayerHash:UInt32(bank:Int32)
+	Local h:UInt32=2166136261u
 	Local size:Int32=BankSize(bank)
 	Local i:Int32
 	For i=0 To size-4 Step 4
-		h=(h Xor UInt(PeekInt(bank,i)))*16777619u
+		h=(h Xor UInt32(PeekInt(bank,i)))*16777619u
 	Next
 	Return h
 End Function
@@ -188,100 +188,100 @@ End Function
 ;############################################ Noise
 
 ;Hash of a lattice point: integer only, the same on every system
-Function WorldHash:UInt(x:Int32,z:Int32,seed:Int32)
-	Local h:UInt=UInt(seed)+UInt(x)*374761393u+UInt(z)*668265263u
+Function WorldHash:UInt32(x:Int32,z:Int32,seed:Int32)
+	Local h:UInt32=UInt32(seed)+UInt32(x)*374761393u+UInt32(z)*668265263u
 	h=(h Xor (h Shr 13))*1274126177u
 	Return h Xor (h Shr 16)
 End Function
 
 ;Value 0..1 of a lattice point
-Function WorldHashFloat#(x:Int32,z:Int32,seed:Int32)
-	Return Float(WorldHash(x,z,seed) Shr 8)/16777216.0
+Function WorldHashFloat:Float32(x:Int32,z:Int32,seed:Int32)
+	Return Float32(WorldHash(x,z,seed) Shr 8)/16777216.0
 End Function
 
 ;Dot product of the gradient of a lattice point with the offset to it: one of 8 directions
-Function WorldGrad#(xi:Int32,zi:Int32,seed:Int32,dx#,dz#)
+Function WorldGrad:Float32(xi:Int32,zi:Int32,seed:Int32,dx:Float32,dz:Float32)
 	Select WorldHash(xi,zi,seed) And 7
-		Case 0 Return dx#
-		Case 1 Return -dx#
-		Case 2 Return dz#
-		Case 3 Return -dz#
-		Case 4 Return (dx#+dz#)*0.70710678
-		Case 5 Return (dx#-dz#)*0.70710678
-		Case 6 Return (-dx#+dz#)*0.70710678
-		Default Return (-dx#-dz#)*0.70710678
+		Case 0 Return dx
+		Case 1 Return -dx
+		Case 2 Return dz
+		Case 3 Return -dz
+		Case 4 Return (dx+dz)*0.70710678
+		Case 5 Return (dx-dz)*0.70710678
+		Case 6 Return (-dx+dz)*0.70710678
+		Default Return (-dx-dz)*0.70710678
 	End Select
 End Function
 
 ;Gradient noise, 0..1 around 0.5, one unit between lattice points
-Function WorldNoise#(x#,z#,seed:Int32)
-	Local fx#=Floor(x#)
-	Local fz#=Floor(z#)
-	Local xi:Int32=Int(fx#)
-	Local zi:Int32=Int(fz#)
-	Local dx#=x#-fx#
-	Local dz#=z#-fz#
+Function WorldNoise:Float32(x:Float32,z:Float32,seed:Int32)
+	Local fx:Float32=Floor(x)
+	Local fz:Float32=Floor(z)
+	Local xi:Int32=Int32(fx)
+	Local zi:Int32=Int32(fz)
+	Local dx:Float32=x-fx
+	Local dz:Float32=z-fz
 	;Quintic fade
-	Local u#=dx#*dx#*dx#*(dx#*(dx#*6.0-15.0)+10.0)
-	Local v#=dz#*dz#*dz#*(dz#*(dz#*6.0-15.0)+10.0)
-	Local n00#=WorldGrad(xi,zi,seed,dx#,dz#)
-	Local n10#=WorldGrad(xi+1,zi,seed,dx#-1.0,dz#)
-	Local n01#=WorldGrad(xi,zi+1,seed,dx#,dz#-1.0)
-	Local n11#=WorldGrad(xi+1,zi+1,seed,dx#-1.0,dz#-1.0)
-	Local nx0#=n00#+(n10#-n00#)*u#
-	Local nx1#=n01#+(n11#-n01#)*u#
-	Local n#=nx0#+(nx1#-nx0#)*v#
+	Local u:Float32=dx*dx*dx*(dx*(dx*6.0-15.0)+10.0)
+	Local v:Float32=dz*dz*dz*(dz*(dz*6.0-15.0)+10.0)
+	Local n00:Float32=WorldGrad(xi,zi,seed,dx,dz)
+	Local n10:Float32=WorldGrad(xi+1,zi,seed,dx-1.0,dz)
+	Local n01:Float32=WorldGrad(xi,zi+1,seed,dx,dz-1.0)
+	Local n11:Float32=WorldGrad(xi+1,zi+1,seed,dx-1.0,dz-1.0)
+	Local nx0:Float32=n00+(n10-n00)*u
+	Local nx1:Float32=n01+(n11-n01)*u
+	Local n:Float32=nx0+(nx1-nx0)*v
 	;Gradient noise of unit vectors stays within about +-0.71
-	n#=0.5+n#*0.70710678
-	If n#<0.0 Then Return 0.0
-	If n#>1.0 Then Return 1.0
-	Return n#
+	n=0.5+n*0.70710678
+	If n<0.0 Then Return 0.0
+	If n>1.0 Then Return 1.0
+	Return n
 End Function
 
 ;Fractal noise: octaves of WorldNoise, each twice the frequency and gain times the strength of the one before. 0..1
-Function WorldFbm#(x#,z#,seed:Int32,octaves:Int32,gain#=0.5)
-	Local sum#=0.0
-	Local amp#=1.0
-	Local norm#=0.0
+Function WorldFbm:Float32(x:Float32,z:Float32,seed:Int32,octaves:Int32,gain:Float32=0.5)
+	Local sum:Float32=0.0
+	Local amp:Float32=1.0
+	Local norm:Float32=0.0
 	Local o:Int32
 	For o=0 To octaves-1
-		sum#=sum#+WorldNoise(x#,z#,seed+o*1013)*amp#
-		norm#=norm#+amp#
-		amp#=amp#*gain#
+		sum=sum+WorldNoise(x,z,seed+o*1013)*amp
+		norm=norm+amp
+		amp=amp*gain
 		;Not exactly 2, so that the lattices of the octaves never line up
-		x#=x#*2.03
-		z#=z#*2.03
+		x=x*2.03
+		z=z*2.03
 	Next
-	Return sum#/norm#
+	Return sum/norm
 End Function
 
 ;Ridged noise: sharp crests where the noise crosses its middle, each octave weighted by the one before. 0..1
-Function WorldRidged#(x#,z#,seed:Int32,octaves:Int32,gain#=0.5)
-	Local sum#=0.0
-	Local amp#=1.0
-	Local norm#=0.0
-	Local weight#=1.0
-	Local r#
+Function WorldRidged:Float32(x:Float32,z:Float32,seed:Int32,octaves:Int32,gain:Float32=0.5)
+	Local sum:Float32=0.0
+	Local amp:Float32=1.0
+	Local norm:Float32=0.0
+	Local weight:Float32=1.0
+	Local r:Float32
 	Local o:Int32
 	For o=0 To octaves-1
-		r#=1.0-Abs(WorldNoise(x#,z#,seed+o*2029)*2.0-1.0)
-		r#=r#*r#*weight#
-		weight#=r#*1.5
-		If weight#>1.0 Then weight#=1.0
-		sum#=sum#+r#*amp#
-		norm#=norm#+amp#
-		amp#=amp#*gain#
-		x#=x#*2.03
-		z#=z#*2.03
+		r=1.0-Abs(WorldNoise(x,z,seed+o*2029)*2.0-1.0)
+		r=r*r*weight
+		weight=r*1.5
+		If weight>1.0 Then weight=1.0
+		sum=sum+r*amp
+		norm=norm+amp
+		amp=amp*gain
+		x=x*2.03
+		z=z*2.03
 	Next
-	Return sum#/norm#
+	Return sum/norm
 End Function
 
-Function WorldSmoothstep#(edge0#,edge1#,x#)
-	Local t#=(x#-edge0#)/(edge1#-edge0#)
-	If t#<0.0 Then t#=0.0
-	If t#>1.0 Then t#=1.0
-	Return t#*t#*(3.0-2.0*t#)
+Function WorldSmoothstep:Float32(edge0:Float32,edge1:Float32,x:Float32)
+	Local t:Float32=(x-edge0)/(edge1-edge0)
+	If t<0.0 Then t=0.0
+	If t>1.0 Then t=1.0
+	Return t*t*(3.0-2.0*t)
 End Function
 
 ;############################################ Island (stage 2)
@@ -289,40 +289,40 @@ End Function
 ;Fills the island layer: where the land is. The polygon graph takes land and sea from it (worldgen_shape.bb); the
 ;heights come from the graph (worldgen_terrain.bb).
 Function WorldGenIsland:Void(wg.TWorldGen)
-	Local start:ULong=Microseconds()
+	Local start:UInt64=Microseconds()
 	Local rng:Int32=CreateRandom(WORLDGEN_RNG_ENGINE,WorldGenStageSeed(wg\seed,WORLDGEN_STAGE_HEIGHT))
 	;Always drawn in this order: the five seeds the noise height of version 1 drew are skipped, so that a seed keeps
 	;the island it had
-	wg\seedWarpX=SampleRandom%(rng,1,2147483647)
-	wg\seedWarpZ=SampleRandom%(rng,1,2147483647)
+	wg\seedWarpX=SampleRandom:Int32(rng,1,2147483647)
+	wg\seedWarpZ=SampleRandom:Int32(rng,1,2147483647)
 	Local skip:Int32
 	For skip=1 To 5
-		SampleRandom%(rng,1,2147483647)
+		SampleRandom:Int32(rng,1,2147483647)
 	Next
-	wg\centerX#=SampleRandom#(rng,-0.08,0.08)
-	wg\centerZ#=SampleRandom#(rng,-0.08,0.08)
+	wg\centerX=SampleRandom:Float32(rng,-0.08,0.08)
+	wg\centerZ=SampleRandom:Float32(rng,-0.08,0.08)
 	FreeRandom(rng)
 
 	Local points:Int32=wg\points
-	Local cells#=Float(wg\cells)
-	Local half#=cells#*0.5
-	Local fWarp#=1.0/(cells#*0.3)
+	Local cells:Float32=Float32(wg\cells)
+	Local half:Float32=cells*0.5
+	Local fWarp:Float32=1.0/(cells*0.3)
 	Local x:Int32,z:Int32
-	Local u#,v#,wu#,wv#,r#,edge#,island#
+	Local u:Float32,v:Float32,wu:Float32,wv:Float32,r:Float32,edge:Float32,island:Float32
 	For z=0 To points-1
 		For x=0 To points-1
 			;Position in half map sizes, -1..1, relative to the island centre
-			u#=(Float(x)-half#)/half#
-			v#=(Float(z)-half#)/half#
+			u=(Float32(x)-half)/half
+			v=(Float32(z)-half)/half
 			;A circle whose edge is bent by noise, which makes bays and headlands
-			wu#=u#-wg\centerX#+(WorldFbm(Float(x)*fWarp#,Float(z)*fWarp#,wg\seedWarpX,3)-0.5)*0.8
-			wv#=v#-wg\centerZ#+(WorldFbm(Float(x)*fWarp#,Float(z)*fWarp#,wg\seedWarpZ,3)-0.5)*0.8
-			r#=Sqr(wu#*wu#+wv#*wv#)
-			island#=1.0-WorldSmoothstep(wg\seaRatio#-0.12,wg\seaRatio#+0.04,r#)
+			wu=u-wg\centerX+(WorldFbm(Float32(x)*fWarp,Float32(z)*fWarp,wg\seedWarpX,3)-0.5)*0.8
+			wv=v-wg\centerZ+(WorldFbm(Float32(x)*fWarp,Float32(z)*fWarp,wg\seedWarpZ,3)-0.5)*0.8
+			r=Sqr(wu*wu+wv*wv)
+			island=1.0-WorldSmoothstep(wg\seaRatio-0.12,wg\seaRatio+0.04,r)
 			;Always open sea at the edges of the map
-			edge#=WorldGenMaxF(Abs(u#),Abs(v#))
-			island#=island#*(1.0-WorldSmoothstep(0.84,0.95,edge#))
-			WorldGenSet(wg\island,points,x,z,island#)
+			edge=WorldGenMaxF(Abs(u),Abs(v))
+			island=island*(1.0-WorldSmoothstep(0.84,0.95,edge))
+			WorldGenSet(wg\island,points,x,z,island)
 		Next
 	Next
 	wg\genMicros=Microseconds()-start
@@ -330,11 +330,11 @@ End Function
 
 ;Thermal erosion: where ground is steeper than the talus height difference to a neighbour, a share of the difference
 ;slides down. The moves of a pass are summed first and applied after it, so the result does not depend on the order.
-Function WorldGenThermalErosion:Void(wg.TWorldGen,passes:Int32,talus#,rate#)
+Function WorldGenThermalErosion:Void(wg.TWorldGen,passes:Int32,talus:Float32,rate:Float32)
 	Local points:Int32=wg\points
 	Local delta:Int32=CreateBank(points*points*4)
 	Local pass:Int32,x:Int32,z:Int32
-	Local h#,d#,move#
+	Local h:Float32,d:Float32,move:Float32
 	For pass=1 To passes
 		For z=0 To points-1
 			For x=0 To points-1
@@ -343,19 +343,19 @@ Function WorldGenThermalErosion:Void(wg.TWorldGen,passes:Int32,talus#,rate#)
 		Next
 		For z=1 To points-2
 			For x=1 To points-2
-				h#=WorldGenGet(wg\height,points,x,z)
+				h=WorldGenGet(wg\height,points,x,z)
 				;Right and lower neighbour; each pair is visited once
-				d#=h#-WorldGenGet(wg\height,points,x+1,z)
-				If Abs(d#)>talus# Then
-					move#=(Abs(d#)-talus#)*rate#*0.5*Sgn(d#)
-					WorldGenAdd(delta,points,x,z,-move#)
-					WorldGenAdd(delta,points,x+1,z,move#)
+				d=h-WorldGenGet(wg\height,points,x+1,z)
+				If Abs(d)>talus Then
+					move=(Abs(d)-talus)*rate*0.5*Sgn(d)
+					WorldGenAdd(delta,points,x,z,-move)
+					WorldGenAdd(delta,points,x+1,z,move)
 				EndIf
-				d#=h#-WorldGenGet(wg\height,points,x,z+1)
-				If Abs(d#)>talus# Then
-					move#=(Abs(d#)-talus#)*rate#*0.5*Sgn(d#)
-					WorldGenAdd(delta,points,x,z,-move#)
-					WorldGenAdd(delta,points,x,z+1,move#)
+				d=h-WorldGenGet(wg\height,points,x,z+1)
+				If Abs(d)>talus Then
+					move=(Abs(d)-talus)*rate*0.5*Sgn(d)
+					WorldGenAdd(delta,points,x,z,-move)
+					WorldGenAdd(delta,points,x,z+1,move)
 				EndIf
 			Next
 		Next
@@ -368,51 +368,51 @@ Function WorldGenThermalErosion:Void(wg.TWorldGen,passes:Int32,talus#,rate#)
 	FreeBank(delta)
 End Function
 
-Function WorldGenAdd:Void(bank:Int32,points:Int32,x:Int32,z:Int32,value#)
+Function WorldGenAdd:Void(bank:Int32,points:Int32,x:Int32,z:Int32,value:Float32)
 	Local offset:Int32=(z*points+x)*4
-	PokeFloat(bank,offset,PeekFloat(bank,offset)+value#)
+	PokeFloat(bank,offset,PeekFloat(bank,offset)+value)
 End Function
 
-Function WorldGenMinF#(a#,b#)
-	If a#<b# Then Return a#
-	Return b#
+Function WorldGenMinF:Float32(a:Float32,b:Float32)
+	If a<b Then Return a
+	Return b
 End Function
 
-Function WorldGenMaxF#(a#,b#)
-	If a#>b# Then Return a#
-	Return b#
+Function WorldGenMaxF:Float32(a:Float32,b:Float32)
+	If a>b Then Return a
+	Return b
 End Function
 
 ;############################################ Output
 
 ;Writes a layer as a greyscale BMP, lo..hi mapped to black..white. North (+z) is up.
-Function WorldGenDumpGray:Int32(wg.TWorldGen,bank:Int32,path$,lo#,hi#)
+Function WorldGenDumpGray:Int32(wg.TWorldGen,bank:Int32,path:String,lo:Float32,hi:Float32)
 	Local points:Int32=wg\points
 	Local pixels:Int32=CreateBank(points*points*3)
 	Local x:Int32,z:Int32,g:Int32,o:Int32
-	Local value#
+	Local value:Float32
 	For z=0 To points-1
 		For x=0 To points-1
-			value#=(WorldGenGet(bank,points,x,z)-lo#)/(hi#-lo#)
-			If value#<0.0 Then value#=0.0
-			If value#>1.0 Then value#=1.0
-			g=Int(value#*255.0)
+			value=(WorldGenGet(bank,points,x,z)-lo)/(hi-lo)
+			If value<0.0 Then value=0.0
+			If value>1.0 Then value=1.0
+			g=Int32(value*255.0)
 			o=(z*points+x)*3
 			PokeByte(pixels,o,g)
 			PokeByte(pixels,o+1,g)
 			PokeByte(pixels,o+2,g)
 		Next
 	Next
-	Local ok:Int32=WorldGenWriteBMP(path$,points,points,pixels)
+	Local ok:Int32=WorldGenWriteBMP(path,points,points,pixels)
 	FreeBank(pixels)
 	Return ok
 End Function
 
 ;Writes width*height BGR pixels (bottom row first) as a 24 bit BMP. Plain file output, so that it works in a
 ;headless process without any graphics.
-Function WorldGenWriteBMP:Int32(path$,width:Int32,height:Int32,pixels:Int32)
+Function WorldGenWriteBMP:Int32(path:String,width:Int32,height:Int32,pixels:Int32)
 	Local rowBytes:Int32=(width*3+3) And (~3)
-	Local file:Int32=WriteFile(path$)
+	Local file:Int32=WriteFile(path)
 	If file=0 Then Return 0
 	;File header
 	WriteByte(file,66):WriteByte(file,77)

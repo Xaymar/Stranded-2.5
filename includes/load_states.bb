@@ -8,10 +8,10 @@ Const STATE_COUNT_MAX:Int32=70
 
 ;A state type of sys\states.inf (fixed states 1-28 and scripted ones)
 Type TStateDef
-	Field name$								;Name
+	Field name:String								;Name
 	Field frame:Int32						;Frame of the icon in icon (gfxStates by default)
 	Field icon:Int32						;Icon image
-	Field script$							;Script
+	Field script:String							;Script
 	Field active:Int32						;1: the state acts on its unit every tick (frostbite, fracture, ...)
 End Type
 
@@ -46,31 +46,31 @@ Function LoadStates:Void()
 	stateDefs\count=0
 	Local stream:Int32=ReadFile("sys\states.inf")
 	If stream=0 Then RuntimeError("Unable to read sys\states.inf")
-	Local in$,var$,val$
+	Local in:String,var:String,val:String
 	Local i:Int32,equal:Int32
 	While Not Eof(stream)
-		in$=ReadLine(stream)
-		equal=Instr(in$,"=")
-		If Left(in$,1)="#" Then equal=0
+		in=ReadLine(stream)
+		equal=Instr(in,"=")
+		If Left(in,1)="#" Then equal=0
 		If equal>0 Then
-			var$=Trim(Left(in$,equal-1))
-			val$=Trimspace(Mid(in$,equal+1,-1))
-			Select var$
+			var=Trim(Left(in,equal-1))
+			val=Trimspace(Mid(in,equal+1,-1))
+			Select var
 				Case "id"
 					stateDefs\count=stateDefs\count+1
-					i=Int(val$)
+					i=Int32(val)
 					If (i<1 Or i>STATE_COUNT_MAX) Then RuntimeError("ID between 1 and "+STATE_COUNT_MAX+" expected!")
 					stateDefs\def[i]\icon=gfxStates
 					
 				
-				Case "const" ConstSet(val$,i)	
-				Case "name" stateDefs\def[i]\name=val$
+				Case "const" ConstSet(val,i)	
+				Case "name" stateDefs\def[i]\name=val
 				Case "frame"
-					stateDefs\def[i]\frame=Int(val$)
+					stateDefs\def[i]\frame=Int32(val)
 					If (stateDefs\def[i]\frame<0 Or stateDefs\def[i]\frame>30) Then RuntimeError("Frame between 0 and 30 expected!")
 					
 				Case "icon"
-					stateDefs\def[i]\icon=LoadRes(val$,RES_IMAGE,0)
+					stateDefs\def[i]\icon=LoadRes(val,RES_IMAGE,0)
 					If stateDefs\def[i]\icon<>0 Then
 						stateDefs\def[i]\frame=0
 					Else
@@ -79,19 +79,19 @@ Function LoadStates:Void()
 					
 				Case "script"
 					If i<29 Then RuntimeError("States from 1-29 are fixed states which cannot have a script")
-					If val$="start" Then
+					If val="start" Then
 						While Not Eof(stream)
-							val$=ReadLine(stream)
-							If val$="script=end" Then
+							val=ReadLine(stream)
+							If val="script=end" Then
 								Exit
 							Else
-								stateDefs\def[i]\script=stateDefs\def[i]\script+Trim(val$)+Char(166)
+								stateDefs\def[i]\script=stateDefs\def[i]\script+Trim(val)+Char(166)
 							EndIf
 						Wend
 					EndIf
 					
 				
-				Default RuntimeError "Invalid STATE Property '"+var$+"'"
+				Default RuntimeError "Invalid STATE Property '"+var+"'"
 			End Select
 		EndIf
 	Wend

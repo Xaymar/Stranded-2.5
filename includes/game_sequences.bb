@@ -9,13 +9,13 @@
 Function SeqBlend:Void()
 	;Modify Blend Position
 	If seqBlend=1 Then
-		If Int(seqBlendp#)<80 Then
-			seqBlendp#=seqBlendp+(2.*f#)
-			If seqBlendp#>80. Then seqBlendp#=80.
+		If Int32(seqBlendp)<80 Then
+			seqBlendp=seqBlendp+(2.*f)
+			If seqBlendp>80. Then seqBlendp=80.
 		EndIf
 	Else
-		If Int(seqBlendp#)>0 Then
-			seqBlendp#=seqBlendp-(2.*f#)
+		If Int32(seqBlendp)>0 Then
+			seqBlendp=seqBlendp-(2.*f)
 		EndIf
 	EndIf
 	;CLS
@@ -33,19 +33,19 @@ Function SeqBlend:Void()
 		EndIf
 	EndIf
 	;Draw Blend?
-	If Int(seqBlendp#)>0 Then
+	If Int32(seqBlendp)>0 Then
 		UIColor 0,0,0
 		;Top Blend
-		UIRect 0,0,uiWidth,seqBlendp#,1
+		UIRect 0,0,uiWidth,seqBlendp,1
 		;Bottom Blend
-		UIRect 0,uiHeight-seqBlendp#,uiWidth,seqBlendp#,1
+		UIRect 0,uiHeight-seqBlendp,uiWidth,seqBlendp,1
 	EndIf
 	;Draw Messages
 	If mSection=SECTION_GAME_SP Then 
 		If mMenu=MENU_IF_MOVIE
-			If seqMsg$(0,0)<>"" Then BmpfTxtC(uiWidth/2,uiHeight-50,seqMsg$(0,0),seqMsg$(0,1))
-			If seqMsg$(1,0)<>"" Then BmpfTxtC(uiWidth/2,30,seqMsg$(1,0),seqMsg$(1,1))
-			If seqMsg$(2,0)<>"" Then BmpfTxtC(uiWidth/2,uiHeight/2-10,seqMsg$(2,0),seqMsg$(2,1))
+			If seqMsg(0,0)<>"" Then BmpfTxtC(uiWidth/2,uiHeight-50,seqMsg(0,0),seqMsg(0,1))
+			If seqMsg(1,0)<>"" Then BmpfTxtC(uiWidth/2,30,seqMsg(1,0),seqMsg(1,1))
+			If seqMsg(2,0)<>"" Then BmpfTxtC(uiWidth/2,uiHeight/2-10,seqMsg(2,0),seqMsg(2,1))
 		EndIf
 	EndIf
 End Function
@@ -62,7 +62,7 @@ Function SeqStart:Void()
 		seqBlend=Param()
 		;Skipable?
 		If ParseComma(0) Then
-			seqSkipable=Int(Param())
+			seqSkipable=Int32(Param())
 			If seqSkipable<>1 Then
 				seqSkipable=0
 			EndIf
@@ -72,7 +72,7 @@ Function SeqStart:Void()
 	seqCpoint=0
 	seqCpointClass=0
 	seqCpointID=0
-	Dim seqMsg$(2,1)
+	Dim seqMsg(2,1)
 	seqTmod=1
 	seqTabs=1
 	seqTlast=0
@@ -131,15 +131,15 @@ Function SeqServerUpdate:Void()
 	Local tSeq.TSeq
 	For tSeq=Each TSeq
 		If time>tSeq\t Then
-			Select tSeq\event$
+			Select tSeq\event
 				Case "event"
 					If tSeq\in[0]=0 Then
-						ParseGlobalevent(tSeq\txt$[0],"performed by seqevent")
+						ParseGlobalevent(tSeq\txt[0],"performed by seqevent")
 					Else
-						ParseEmuevent(tSeq\in[0],tSeq\in[1],tSeq\txt$[0])
+						ParseEmuevent(tSeq\in[0],tSeq\in[1],tSeq\txt[0])
 					EndIf
 				Case "script"
-					ParseTask(0,0,"sequence","triggered by seqscript command",tSeq\txt$[0])
+					ParseTask(0,0,"sequence","triggered by seqscript command",tSeq\txt[0])
 			End Select
 			Delete tSeq
 		EndIf
@@ -186,43 +186,43 @@ Function SeqUpdate:Void()
 			
 			;Debug
 			If setDebug=1 Then
-				If setDebugSeq=1 Then ConAdd("Sequence: "+tSeq\event$+" @ "+tSeq\t+" ms",BMPF_YELLOW)
+				If setDebugSeq=1 Then ConAdd("Sequence: "+tSeq\event+" @ "+tSeq\t+" ms",BMPF_YELLOW)
 			EndIf
 			
-			Select tSeq\event$
+			Select tSeq\event
 				;End
 				Case "end" SeqEnd()
 				;Show a Message
 				Case "msg"
-					seqMsg$(tSeq\in[1],0)=tSeq\txt$[0]	;Text
-					seqMsg$(tSeq\in[1],1)=tSeq\in[0]	;Color
+					seqMsg(tSeq\in[1],0)=tSeq\txt[0]	;Text
+					seqMsg(tSeq\in[1],1)=tSeq\in[0]	;Color
 				;Message Clear
 				Case "msgclear"
 					If tSeq\in[0]=-1 Then
-						seqMsg$(0,0)="":seqMsg$(1,0)="":seqMsg$(2,0)=""
+						seqMsg(0,0)="":seqMsg(1,0)="":seqMsg(2,0)=""
 					Else
-						seqMsg$(tSeq\in[0],0)=""
+						seqMsg(tSeq\in[0],0)=""
 					EndIf
 				;Play a Sound
 				Case "sound"
-					SFXPlay(tSeq\txt$[0],tSeq\fl[0],tSeq\fl[1],tSeq\in[0])
+					SFXPlay(tSeq\txt[0],tSeq\fl[0],tSeq\fl[1],tSeq\in[0])
 				;Set Bar Mode
 				Case "bar" seqBlend=tSeq\in[0]
 				;Hide Bar
-				Case "hidebar" seqBlend=0:seqBlendp#=0
+				Case "hidebar" seqBlend=0:seqBlendp=0
 				;Show Bar
-				Case "showbar" seqBlend=1:seqBlendp#=80
+				Case "showbar" seqBlend=1:seqBlendp=80
 				
 				;Event
 				Case "event"
 					If tSeq\in[0]=0 Then
-						ParseGlobalevent(tSeq\txt$[0],"performed by seqevent")
+						ParseGlobalevent(tSeq\txt[0],"performed by seqevent")
 					Else
-						ParseEmuevent(tSeq\in[0],tSeq\in[1],tSeq\txt$[0])
+						ParseEmuevent(tSeq\in[0],tSeq\in[1],tSeq\txt[0])
 					EndIf	
 				;Script
 				Case "script"
-					ParseTask(0,0,"sequence","triggered by seqscript command",tSeq\txt$[0])
+					ParseTask(0,0,"sequence","triggered by seqscript command",tSeq\txt[0])
 				;Hideplayer
 				Case "hideplayer"
 					seqHideplayer=tSeq\in[0]
@@ -241,7 +241,7 @@ Function SeqUpdate:Void()
 						seqCstart=0
 						seqCend=0
 					Else
-						ConAdd("ERROR: "+tSeq\event$+" @ "+tSeq\t+" ms - info "+tSeq\in[0]+" does not exist",BMPF_RED)
+						ConAdd("ERROR: "+tSeq\event+" @ "+tSeq\t+" ms - info "+tSeq\in[0]+" does not exist",BMPF_RED)
 					EndIf
 				;Movecam
 				Case "movecam"
@@ -278,16 +278,16 @@ Function SeqUpdate:Void()
 					SeqCamrotation()
 				;Flash
 				Case "flash"
-					PAdd(0,0,0,P_FLASH,tSeq\fl#[0],tSeq\fl#[1])
+					PAdd(0,0,0,P_FLASH,tSeq\fl[0],tSeq\fl[1])
 					EntityColor tcP\h,tSeq\in[0],tSeq\in[1],tSeq\in[2]
 					
 				;Fade
 				Case "fade"
 					PAdd(0,0,0,P_SEQFADE)
 					EntityColor tcP\h,tSeq\in[1],tSeq\in[2],tSeq\in[3]
-					tcP\x#=tSeq\t
-					tcP\y#=tSeq\in[0]
-					tcP\fx#=tSeq\in[4]
+					tcP\x=tSeq\t
+					tcP\y=tSeq\in[0]
+					tcP\fx=tSeq\in[4]
 					Select tSeq\in[4]
 						Case 0 EntityAlpha tcP\h,0.
 						Case 1 EntityAlpha tcP\h,0.
@@ -304,10 +304,10 @@ Function SeqUpdate:Void()
 				;Image
 				Case "image"
 					If seqImg<>0 Then UIFreeImage seqImg
-					If tSeq\txt$[0]="0" Or tSeq\txt$[0]="" Then
+					If tSeq\txt[0]="0" Or tSeq\txt[0]="" Then
 						seqImg=0
 					Else
-						seqImg=LoadImageChecked(tSeq\txt$[0],tSeq\in[0])
+						seqImg=LoadImageChecked(tSeq\txt[0],tSeq\in[0])
 						seqImgMasked=tSeq\in[0]
 						If seqImg<>0 Then
 							MidHandle seqImg
@@ -321,13 +321,13 @@ Function SeqUpdate:Void()
 						Select tSeq\in[3]
 							;0 - left
 							Case 0
-								BmpfTxt(tSeq\in[0],tSeq\in[1],tSeq\txt$[0],tSeq\in[2])
+								BmpfTxt(tSeq\in[0],tSeq\in[1],tSeq\txt[0],tSeq\in[2])
 							;1 - middle
 							Case 1
-								BmpfTxtC(tSeq\in[0],tSeq\in[1],tSeq\txt$[0],tSeq\in[2])
+								BmpfTxtC(tSeq\in[0],tSeq\in[1],tSeq\txt[0],tSeq\in[2])
 							;2 - right
 							Case 2
-								BmpfTxtR(tSeq\in[0],tSeq\in[1],tSeq\txt$[0],tSeq\in[2])
+								BmpfTxtR(tSeq\in[0],tSeq\in[1],tSeq\txt[0],tSeq\in[2])
 							;default
 							Default
 								ConAdd("seqimagetext invalid alignment (only 0,1,2 allowed)",BMPF_RED)
@@ -351,15 +351,15 @@ Function SeqUpdate:Void()
 						;Follow
 						seqFlwClass=tSeq\in[0]
 						seqFlwID=tSeq\in[1]
-						seqFlwX#=tSeq\fl#[0]
-						seqFlwY#=tSeq\fl#[1]
-						seqFlwZ#=tSeq\fl#[2]
+						seqFlwX=tSeq\fl[0]
+						seqFlwY=tSeq\fl[1]
+						seqFlwZ=tSeq\fl[2]
 						SeqCammovement()
 
 					EndIf
 				
 				;Default
-				Default ConAdd("INTERNAL ERROR: invalid event '"+tSeq\event$+"' for seq_update",BMPF_RED)
+				Default ConAdd("INTERNAL ERROR: invalid event '"+tSeq\event+"' for seq_update",BMPF_RED)
 				
 			End Select
 			Delete tSeq
@@ -373,37 +373,37 @@ End Function
 
 ;### Sequence Camera Movement
 Function SeqCammovement:Void()
-	Local posX#,posY#,posZ#
+	Local posX:Float32,posY:Float32,posZ:Float32
 	;Movement?
 	If seqCstart<>0 Then
 		If seqCend<>0 Then
 			
 			;Get Start Coordinates
-			Local x1#=EntityX(seqCstart)
-			Local y1#=EntityY(seqCstart)
-			Local z1#=EntityZ(seqCstart)
+			Local x1:Float32=EntityX(seqCstart)
+			Local y1:Float32=EntityY(seqCstart)
+			Local z1:Float32=EntityZ(seqCstart)
 			;Get End Coordinates
-			Local x2#=EntityX(seqCend)
-			Local y2#=EntityY(seqCend)
-			Local z2#=EntityZ(seqCend)
+			Local x2:Float32=EntityX(seqCend)
+			Local y2:Float32=EntityY(seqCend)
+			Local z2:Float32=EntityZ(seqCend)
 			
 			;Get Percent of Process
 			Local time:Int32=(SimClockRunMs()-seqStart)
 			Local t1:Int32=time-seqCstartt
 			Local t2:Int32=seqCendt-seqCstartt
-			Local perc#=Float(Float(t1)/Float(t2))
-			If perc#<0. Then
-				perc#=0.
-			ElseIf perc#>1. Then
-				perc#=1.
+			Local perc:Float32=Float32(Float32(t1)/Float32(t2))
+			If perc<0. Then
+				perc=0.
+			ElseIf perc>1. Then
+				perc=1.
 			EndIf
 			
 			;Get Distances between Start and End
-			Local dx#=x2#-x1#
-			Local dy#=y2#-y1#
-			Local dz#=z2#-z1#
+			Local dx:Float32=x2-x1
+			Local dy:Float32=y2-y1
+			Local dz:Float32=z2-z1
 			;Set Position based on Startposition, Distances and Percentage
-			PositionEntity cam,x1+(dx*perc#),y1+(dy*perc#),z1+(dz*perc#)
+			PositionEntity cam,x1+(dx*perc),y1+(dy*perc),z1+(dz*perc)
 			
 			;Finished?
 			If time>=seqCendt Then
@@ -416,11 +416,11 @@ Function SeqCammovement:Void()
 	
 	;Follow
 	If seqFlwClass<>0 Then
-		If ParentPos(seqFlwClass,seqFlwID,posX#,posY#,posZ#) Then
-			posX#=posX#+seqFlwX#
-			posY#=posY#+seqFlwY#
-			posZ#=posZ#+seqFlwZ#
-			PositionEntity cam,posX#,posY#,posZ#
+		If ParentPos(seqFlwClass,seqFlwID,posX,posY,posZ) Then
+			posX=posX+seqFlwX
+			posY=posY+seqFlwY
+			posZ=posZ+seqFlwZ
+			PositionEntity cam,posX,posY,posZ
 		EndIf
 	EndIf
 	
@@ -458,29 +458,29 @@ Function SeqCamrotation:Void()
 					RotateEntity rt,EntityPitch(seqCend),EntityYaw(seqCend),EntityRoll(seqCend)
 					MoveEntity rt,0,0,100000
 					;Get Start Coordinates
-					x1#=EntityX(seqCpointP)
-					y1#=EntityY(seqCpointP)
-					z1#=EntityZ(seqCpointP)
+					x1=EntityX(seqCpointP)
+					y1=EntityY(seqCpointP)
+					z1=EntityZ(seqCpointP)
 					;Get End Coordinates
-					x2#=EntityX(rt)
-					y2#=EntityY(rt)
-					z2#=EntityZ(rt)
+					x2=EntityX(rt)
+					y2=EntityY(rt)
+					z2=EntityZ(rt)
 					;Get Distances between Start and End
-					dx#=x2#-x1#
-					dy#=y2#-y1#
-					dz#=z2#-z1#
+					dx=x2-x1
+					dy=y2-y1
+					dz=z2-z1
 					;Get Percent of Process
 					Local time:Int32=(SimClockRunMs()-seqStart)
 					Local t1:Int32=time-seqCstartt
 					Local t2:Int32=seqCendt-seqCstartt
-					Local perc#=Float(Float(t1)/Float(t2))
-					If perc#<0. Then
-						perc#=0.
-					ElseIf perc#>1. Then
-						perc#=1.
+					Local perc:Float32=Float32(Float32(t1)/Float32(t2))
+					If perc<0. Then
+						perc=0.
+					ElseIf perc>1. Then
+						perc=1.
 					EndIf
 					;Set Position based on Startposition, Distances and Percentage
-					PositionEntity rt,x1+(dx*perc#),y1+(dy*perc#),z1+(dz*perc#)
+					PositionEntity rt,x1+(dx*perc),y1+(dy*perc),z1+(dz*perc)
 					;Point and Free
 					PointEntity cam,rt
 					FreeEntity rt
@@ -496,14 +496,14 @@ Function SeqCamrotation:Void()
 			;Mouselook
 			If setXinvert=1 Then
 				;Invert X-Axis
-				inMxs#=-inMxs#
+				inMxs=-inMxs
 			EndIf
 			;X-Axis
-			If inMxs<>0 Then RotateEntity cam,EntityPitch(cam),EntityYaw(cam)+(inMxs#*settings\mouseSpeed#),EntityRoll(cam)
+			If inMxs<>0 Then RotateEntity cam,EntityPitch(cam),EntityYaw(cam)+(inMxs*settings\mouseSpeed),EntityRoll(cam)
 			;Y-Axis
 			If inMys<>0 Then
 				;Invert?
-				inMys#=(inMys#*settings\mouseSpeed#)*settings\mouseInvert
+				inMys=(inMys*settings\mouseSpeed)*settings\mouseInvert
 				;Rotate
 				If inMys>0 Then
 					If EntityPitch(cam)+inMys>85
@@ -525,7 +525,7 @@ End Function
 
 
 ;### Sequence Add Event (called by parse_commands)
-Function SeqAddevent:Void(event$)
+Function SeqAddevent:Void(event:String)
 	Local tSeq.TSeq, class:String, source:String, txt:String, tx.TX, steptime:Int32, i:Int32, classint:Int32, id:Int32
 	;New Tseq
 	tSeq.TSeq=New TSeq
@@ -540,15 +540,15 @@ Function SeqAddevent:Void(event$)
 	EndIf
 	seqTlast=tSeq\t
 	;Set Event
-	tSeq\event$=event$
+	tSeq\event=event
 	;Get Params
-	Select event$
+	Select event
 		;End
 		Case "end"
 		;Show a Message
 		Case "msg"
 			ParseComma(1)
-			tSeq\txt$[0]=Param()								;Message
+			tSeq\txt[0]=Param()								;Message
 			tSeq\in[0]=0:tSeq\in[1]=0
 			If ParseComma(0) Then tSeq\in[0]=Param()			;Color
 			If ParseComma(0) Then tSeq\in[1]=Param()			;Pos
@@ -558,45 +558,45 @@ Function SeqAddevent:Void(event$)
 			If ParseComma(0) Then tSeq\in[0]=Param()			;Pos
 		;Play a Sound
 		Case "sound"
-			tSeq\fl#[0]=1.
-			tSeq\fl#[1]=0.
+			tSeq\fl[0]=1.
+			tSeq\fl[1]=0.
 			tSeq\in[0]=0
 			ParseComma(1)
-			tSeq\txt$[0]=Param()								;File
-			If ParseComma(0) Then tSeq\fl#[0]=Param()			;Volume
-			If ParseComma(0) Then tSeq\fl#[1]=Param()			;Pan
+			tSeq\txt[0]=Param()								;File
+			If ParseComma(0) Then tSeq\fl[0]=Param()			;Volume
+			If ParseComma(0) Then tSeq\fl[1]=Param()			;Pan
 			If ParseComma(0) Then tSeq\in[0]=Param()			;Pitch
 		;Parse an event
 		Case "event"
 			ParseComma(1)
-			tSeq\txt$[0]=Param()								;Event
+			tSeq\txt[0]=Param()								;Event
 			If ParseComma(0) Then
-				class$=Param()
-				tSeq\in[0]=ParseGetclass(class$)				;Class
+				class=Param()
+				tSeq\in[0]=ParseGetclass(class)				;Class
 				ParseComma(1)
 				tSeq\in[1]=Param()								;ID
 			EndIf
 		;Script
 		Case "script"
 			ParseComma(1)
-			source$=Params()									;Source
-			txt$=0
-			If Int(source$)<>0 Then
+			source=Params()									;Source
+			txt=0
+			If Int32(source)<>0 Then
 				For tx.TX=Each TX
 					If tx\parentClass=CLASS_INFO Then
-						If tx\parentID=Int(source$) Then
-							txt$=tx\value$
+						If tx\parentID=Int32(source) Then
+							txt=tx\value
 							Exit
 						EndIf
 					EndIf
 				Next
 			Else
-				txt$=ParseLoadscript$(source$)
+				txt=ParseLoadscript(source)
 			EndIf
-			If txt$=0 Or txt$="" Then
-				ParseError("txtsource",source$)
+			If txt=0 Or txt="" Then
+				ParseError("txtsource",source)
 			EndIf
-			tSeq\txt$[0]=txt$
+			tSeq\txt[0]=txt
 			;con_add("seqscript: "+txt$)
 		;Hideplayer
 		Case "hideplayer"
@@ -621,14 +621,14 @@ Function SeqAddevent:Void(event$)
 			ParseComma(1):tSeq\in[1]=Param()					;Target
 		;Campath
 		Case "campath"
-			tSeq\event$="movecam"
+			tSeq\event="movecam"
 			ParseComma(1):steptime=Param()						;Steptime
 			tSeq\in[0]=t+steptime								;Endtime
 			ParseComma(1):tSeq\in[1]=Param()					;Target
 			i=1
 			While ParseComma(0)									;Get more?
 				tSeq.TSeq=New TSeq
-				tSeq\event$="movecam"								;Event
+				tSeq\event="movecam"								;Event
 				tSeq\t=t+steptime*(i)								;Time
 				i=i+1
 				tSeq\in[0]=t+(steptime*i)							;Endtime
@@ -636,17 +636,17 @@ Function SeqAddevent:Void(event$)
 			Wend
 		;Timedcampath
 		Case "timedcampath"
-			tSeq\event$="movecam"
-			ParseComma(1):steptime=Int(Param())				;Steptime
+			tSeq\event="movecam"
+			ParseComma(1):steptime=Int32(Param())				;Steptime
 			tSeq\in[0]=t+steptime								;Endtime
 			ParseComma(1):tSeq\in[1]=Param()					;Target
 			i=1
 			While ParseComma(0)									;Get more?
 				tSeq.TSeq=New TSeq
-				tSeq\event$="movecam"								;Event
-				tSeq\t=Int(t+Int(steptime))							;Time
-				steptime=Int(steptime)+Int(Param())
-				tSeq\in[0]=Int(t)+Int(steptime)						;Endtime
+				tSeq\event="movecam"								;Event
+				tSeq\t=Int32(t+Int32(steptime))							;Time
+				steptime=Int32(steptime)+Int32(Param())
+				tSeq\in[0]=Int32(t)+Int32(steptime)						;Endtime
 				ParseComma(1)
 				tSeq\in[1]=Param()									;Target
 				;con_add("tcp: @ "+Tseq\t+" to "+Tseq\in[1]+" until "+Tseq\in[0])
@@ -656,8 +656,8 @@ Function SeqAddevent:Void(event$)
 			ParseComma(1)
 			tSeq\in[0]=Param()									;Mode
 			If ParseComma(0) Then
-				class$=Param()									;Class
-				classint=ParseGetclass(class$)
+				class=Param()									;Class
+				classint=ParseGetclass(class)
 				If classint=-1 Then
 					classint=pEnvClass
 					id=pEnvID
@@ -672,13 +672,13 @@ Function SeqAddevent:Void(event$)
 		;Flash
 		Case "flash"
 			tSeq\in[0]=255:tSeq\in[1]=255:tSeq\in[2]=255
-			tSeq\fl#[0]=0.05
-			tSeq\fl#[1]=1.1
+			tSeq\fl[0]=0.05
+			tSeq\fl[1]=1.1
 			If ParseComma(0) Then tSeq\in[0]=Param()			;R
 			If ParseComma(0) Then tSeq\in[1]=Param()			;G
 			If ParseComma(0) Then tSeq\in[2]=Param()			;B
-			If ParseComma(0) Then tSeq\fl#[0]=Param()			;Fadespeed
-			If ParseComma(0) Then tSeq\fl#[1]=Param()			;Alpha
+			If ParseComma(0) Then tSeq\fl[0]=Param()			;Fadespeed
+			If ParseComma(0) Then tSeq\fl[1]=Param()			;Alpha
 			
 		;Fade
 		Case "fade"
@@ -704,13 +704,13 @@ Function SeqAddevent:Void(event$)
 		Case "image"
 			ParseComma()
 			tSeq\in[0]=0
-			tSeq\txt$[0]=Param()								;Image
+			tSeq\txt[0]=Param()								;Image
 			If ParseComma(0) Then tSeq\in[0]=Param()			;Masked
 			
 		;itxt
 		Case "itxt"
 			ParseComma()
-			tSeq\txt$[0]=Param()								;Text
+			tSeq\txt[0]=Param()								;Text
 			ParseComma(1)
 			tSeq\in[0]=Param()									;X
 			ParseComma(1)
@@ -724,9 +724,9 @@ Function SeqAddevent:Void(event$)
 		;camfollow
 		Case "camfollow"
 			ParseComma()
-			class$=Param()
-			If class$<>"0" Then									;Class
-				classint=ParseGetclass(class$)
+			class=Param()
+			If class<>"0" Then									;Class
+				classint=ParseGetclass(class)
 				If classint=-1 Then
 					classint=pEnvClass
 					id=pEnvID
@@ -737,21 +737,21 @@ Function SeqAddevent:Void(event$)
 				tSeq\in[0]=classint
 				tSeq\in[1]=id
 				ParseComma()
-				tSeq\fl#[0]=Param()									;X
+				tSeq\fl[0]=Param()									;X
 				ParseComma()
-				tSeq\fl#[1]=Param()									;Y
+				tSeq\fl[1]=Param()									;Y
 				ParseComma()
-				tSeq\fl#[2]=Param()									;Z
+				tSeq\fl[2]=Param()									;Z
 			Else
 				tSeq\in[0]=0
 			EndIf
 		
 		;Default
-		Default ConAdd("INTERNAL ERROR: invalid event '"+event$+"' for seq_addevent",BMPF_RED)
+		Default ConAdd("INTERNAL ERROR: invalid event '"+event+"' for seq_addevent",BMPF_RED)
 			
 	End Select
 	;The game gets the events and scripts of the server's sequences, but they run on the server (SeqServerUpdate)
 	If scriptShowFromServer Then
-		If event$="event" Or event$="script" Then Delete tSeq
+		If event="event" Or event="script" Then Delete tSeq
 	EndIf
 End Function

@@ -17,7 +17,7 @@
 ; The spread grass around the player (grasspread.bb) stays blended: its texture is a soft tuft that fades into the ground, and
 ; cut at one half it becomes a solid block. It needs a texture made of blades before it can be masked.
 
-Const FOLIAGE_TEXTURE_TAG$="_a."		;Part of the file name of the textures that are cut out (lower case)
+Const FOLIAGE_TEXTURE_TAG:String="_a."		;Part of the file name of the textures that are cut out (lower case)
 
 
 ;### The texture filters of the game. With cutOut, "_a" textures are loaded masked as well (models); without, they are only
@@ -41,13 +41,13 @@ End Function
 
 
 ;### Load a model with its "_a" textures masked, and make the surfaces that use them solid
-Function LoadFoliageMesh:Int32(path$,animated:Int32)
+Function LoadFoliageMesh:Int32(path:String,animated:Int32)
 	SetTextureFilters(True)
 	Local mesh:Int32
 	If animated Then
-		mesh=LoadAnimMesh(path$)
+		mesh=LoadAnimMesh(path)
 	Else
-		mesh=LoadMesh(path$)
+		mesh=LoadMesh(path)
 	EndIf
 	SetTextureFilters(False)
 	If mesh<>0 Then MakeFoliageSolid(mesh)
@@ -57,7 +57,7 @@ End Function
 
 ;### Brush alpha 1 on every surface of the entity and its children whose first texture is a cut out "_a" texture
 Function MakeFoliageSolid:Void(entity:Int32)
-	If EntityClass$(entity)="Mesh" Then
+	If EntityClass(entity)="Mesh" Then
 		Local count:Int32=CountSurfaces(entity)
 		Local i:Int32
 		For i=1 To count
@@ -65,7 +65,7 @@ Function MakeFoliageSolid:Void(entity:Int32)
 			Local brush:Int32=GetSurfaceBrush(surface)
 			Local texture:Int32=GetBrushTexture(brush,0)
 			If texture<>0 Then
-				If Instr(Lower$(TextureName$(texture)),FOLIAGE_TEXTURE_TAG$)>0 Then
+				If Instr(Lower(TextureName(texture)),FOLIAGE_TEXTURE_TAG)>0 Then
 					BrushAlpha brush,1.0
 					PaintSurface surface,brush
 				EndIf

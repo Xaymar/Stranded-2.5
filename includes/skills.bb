@@ -5,14 +5,14 @@
 ;############################################ Skills
 
 ;Set Skill
-Function SetSkill:Int32(skill$,value:Int32,caption$="")
+Function SetSkill:Int32(skill:String,value:Int32,caption:String="")
 	Local tx.TX
 	;Modify Existing
 	For tx.TX=Each TX
 		If tx\mode=5 Then
-			If tx\key$=skill$ Then
-				tx\value$=value
-				If caption$<>"" Then tx\stuff$=caption$
+			If tx\key=skill Then
+				tx\value=value
+				If caption<>"" Then tx\stuff=caption
 				Return 2
 			EndIf
 		EndIf
@@ -20,22 +20,22 @@ Function SetSkill:Int32(skill$,value:Int32,caption$="")
 	;Create New
 	tx.TX=New TX
 	tx\mode=5
-	tx\key$=skill$
-	tx\value$=value
-	tx\stuff$=caption$
+	tx\key=skill
+	tx\value=value
+	tx\stuff=caption
 	Return 1
 End Function
 
 
 ;Inc Skill
-Function IncSkill:Int32(skill$,modify:Int32,caption$="")
+Function IncSkill:Int32(skill:String,modify:Int32,caption:String="")
 	Local tx.TX
 	;Modify Existing
 	For tx.TX=Each TX
 		If tx\mode=5 Then
-			If tx\key$=skill$ Then
-				tx\value$=Int(tx\value$)+modify
-				tx\stuff$=caption$
+			If tx\key=skill Then
+				tx\value=Int32(tx\value)+modify
+				tx\stuff=caption
 				Return 1
 			EndIf
 		EndIf
@@ -43,19 +43,19 @@ Function IncSkill:Int32(skill$,modify:Int32,caption$="")
 	;Create New
 	tx.TX=New TX
 	tx\mode=5
-	tx\key$=skill$
-	tx\value$=modify
-	tx\stuff$=caption$
+	tx\key=skill
+	tx\value=modify
+	tx\stuff=caption
 	Return 0
 End Function
 
 
 ;Free Skill
-Function FreeSkill:Int32(skill$)
+Function FreeSkill:Int32(skill:String)
 	Local tx.TX
 	For tx.TX=Each TX
 		If tx\mode=5 Then
-			If tx\key$=skill$ Then
+			If tx\key=skill Then
 				Delete tx
 				Return 1
 			EndIf
@@ -67,11 +67,11 @@ End Function
 
 
 ;Got Skill
-Function GotSkill:Int32(skill$)
+Function GotSkill:Int32(skill:String)
 	Local tx.TX
 	For tx.TX=Each TX
 		If tx\mode=5 Then
-			If tx\key$=skill$ Then
+			If tx\key=skill Then
 				Return 1
 			EndIf
 		EndIf
@@ -82,12 +82,12 @@ End Function
 
 
 ;Skill Value
-Function SkillValue:Int32(skill$)
+Function SkillValue:Int32(skill:String)
 	Local tx.TX
 	For tx.TX=Each TX
 		If tx\mode=5 Then
-			If tx\key$=skill$ Then
-				Return Int(tx\value$)
+			If tx\key=skill Then
+				Return Int32(tx\value)
 			EndIf
 		EndIf
 	Next
@@ -96,12 +96,12 @@ Function SkillValue:Int32(skill$)
 End Function
 
 ;Skill Name
-Function SkillName:Int32(skill$,name$)
+Function SkillName:Int32(skill:String,name:String)
 	Local tx.TX
 	For tx.TX=Each TX
 		If tx\mode=5 Then
-			If tx\key$=skill$ Then
-				tx\stuff$=name$
+			If tx\key=skill Then
+				tx\stuff=name
 				Return 1
 			EndIf
 		EndIf

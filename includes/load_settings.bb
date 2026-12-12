@@ -19,19 +19,19 @@ Type TSettings
 	Field terrainDetail:Int32,waterDetail:Int32,skyDetail:Int32
 	Field effects:Int32,grass:Int32
 	Field effects2D:Int32,lightEffects:Int32,windSway:Int32,fog:Int32,multitexture:Int32
-	Field motionBlur:Int32,motionBlurAlpha#
+	Field motionBlur:Int32,motionBlurAlpha:Float32
 	Field transparencyQuality:Int32					;TRANSPARENCY_NORMAL or TRANSPARENCY_HIGH (transparency.bb)
 	Field gore:Int32								;Blood effects (not saved)
 	;Sound
-	Field musicVolume#,fxVolume#
+	Field musicVolume:Float32,fxVolume:Float32
 	;Controls
-	Field mouseSpeed#
+	Field mouseSpeed:Float32
 	Field mouseInvert:Int32							;1 or -1
 	Field mouseSmooth:Int32
 	Field keys:Int32[20]							;Key codes of the actions (KEY_*)
 	Field scriptKeys:Int32[20]						;Key codes of the script keys of the mod (gameRules\scriptKeyName$)
 	;Multiplayer
-	Field playerName$
+	Field playerName:String
 End Type
 
 ;### Settings before any file is read
@@ -41,19 +41,19 @@ Function SettingsDefaults.TSettings()
 	cfg\windowMode=WINDOW_MODE_FULLSCREEN
 	cfg\frameRateLimit=FRAME_RATE_DEFAULT
 	cfg\transparencyQuality=TRANSPARENCY_NORMAL
-	cfg\mouseSpeed#=0.2
+	cfg\mouseSpeed=0.2
 	cfg\mouseInvert=1
 	Return cfg
 End Function
 
 ;### Where a settings file is saved: the settings folder of the user (see user_folders.bb)
-Function SettingsPath$(file$)
-	Return userFolders\config$+file$
+Function SettingsPath:String(file:String)
+	Return userFolders\config+file
 End Function
 
 ;### Where a settings file is read from: the saved one, or the default of the mod until there is one
-Function SettingsReadPath$(file$)
-	Return UserFile$(SettingsPath$(file$),"sys\"+file$)
+Function SettingsReadPath:String(file:String)
+	Return UserFile(SettingsPath(file),"sys\"+file)
 End Function
 
 
@@ -66,10 +66,10 @@ Function LoadSettings:Void(cfg.TSettings)
 		cfg\scriptKeys[i]=0
 	Next
 	;Controls
-	Local stream:Int32=ReadFile(SettingsReadPath$("controls.cfg"))
+	Local stream:Int32=ReadFile(SettingsReadPath("controls.cfg"))
 	If stream=0 Then
 		;Failed? Set Defaults!
-		cfg\mouseSpeed#=0.2
+		cfg\mouseSpeed=0.2
 		cfg\mouseInvert=1
 		cfg\mouseSmooth=0
 	Else
@@ -78,13 +78,13 @@ Function LoadSettings:Void(cfg.TSettings)
 		For i=0 To 20
 			cfg\keys[i]=ReadShort(stream)
 		Next
-		cfg\mouseSpeed#=ReadFloat(stream)
+		cfg\mouseSpeed=ReadFloat(stream)
 		cfg\mouseInvert=ReadByte(stream)-128
 		cfg\mouseSmooth=ReadByte(stream)
 		CloseFile(stream)
 	EndIf
 	;Scriptcontrols
-	stream=ReadFile(SettingsReadPath$("scriptcontrols.cfg"))
+	stream=ReadFile(SettingsReadPath("scriptcontrols.cfg"))
 	If stream<>0 Then
 		ReadLine(stream)
 		For i=0 To 20
@@ -93,7 +93,7 @@ Function LoadSettings:Void(cfg.TSettings)
 		CloseFile(stream)
 	EndIf
 	;Settings
-	stream=ReadFile(SettingsReadPath$("settings.cfg"))
+	stream=ReadFile(SettingsReadPath("settings.cfg"))
 	If stream=0 Then
 		;Failed? Set Defaults! (0x0 = the native resolution of the display, see ResolveStartDisplay)
 		cfg\screenWidth=0
@@ -102,47 +102,47 @@ Function LoadSettings:Void(cfg.TSettings)
 		cfg\windowMode=WINDOW_MODE_FULLSCREEN
 		cfg\multitexture=1
 		cfg\motionBlur=1
-		cfg\motionBlurAlpha#=0.35
+		cfg\motionBlurAlpha=0.35
 		cfg\transparencyQuality=TRANSPARENCY_NORMAL
 		cfg\frameRateLimit=FRAME_RATE_DEFAULT
 	Else
 		;Load
 		ReadLine(stream)
 		;The resolution in use only changes in ResolveStartDisplay and ApplyDisplayMode
-		cfg\screenWidth=Int(ReadLine(stream))
-		cfg\screenHeight=Int(ReadLine(stream))
+		cfg\screenWidth=Int32(ReadLine(stream))
+		cfg\screenHeight=Int32(ReadLine(stream))
 		cfg\screenBits=32:ReadLine(stream)
 		cfg\viewRange=ReadLine(stream)
 		cfg\terrainDetail=ReadLine(stream)
 		cfg\waterDetail=ReadLine(stream)
 		cfg\skyDetail=ReadLine(stream)
 		cfg\effects=ReadLine(stream)
-		cfg\musicVolume#=ReadLine(stream)
-		cfg\fxVolume#=ReadLine(stream)
+		cfg\musicVolume=ReadLine(stream)
+		cfg\fxVolume=ReadLine(stream)
 		cfg\grass=ReadLine(stream)
 		cfg\effects2D=ReadLine(stream)
 		cfg\lightEffects=ReadLine(stream)
 		cfg\windSway=ReadLine(stream)
-		cfg\playerName$=ReadLine(stream)
+		cfg\playerName=ReadLine(stream)
 		ReadLine(stream)						;Server port of the old Stranded II multiplayer, unused
 		cfg\fog=ReadLine(stream)
 		cfg\multitexture=ReadLine(stream)
 		cfg\motionBlur=ReadLine(stream)
-		cfg\motionBlurAlpha#=ReadLine(stream)
+		cfg\motionBlurAlpha=ReadLine(stream)
 		;Added by Stranded 2.5; older files end before it and get fullscreen
-		cfg\windowMode=Int(ReadLine(stream))
+		cfg\windowMode=Int32(ReadLine(stream))
 		If Not IsWindowMode(cfg\windowMode) Then cfg\windowMode=WINDOW_MODE_FULLSCREEN
 		;Added by Stranded 2.5; older files end before it and get Normal
-		cfg\transparencyQuality=ValidTransparencyQuality(Int(ReadLine(stream)))
+		cfg\transparencyQuality=ValidTransparencyQuality(Int32(ReadLine(stream)))
 		;Added by Stranded 2.5; older files end before it and get the default (an empty line would read as 0, Unlimited)
-		Local frameRateLine$=ReadLine(stream)
-		If frameRateLine$="" Then
+		Local frameRateLine:String=ReadLine(stream)
+		If frameRateLine="" Then
 			cfg\frameRateLimit=FRAME_RATE_DEFAULT
 		Else
-			cfg\frameRateLimit=ValidFrameRateLimit(Int(frameRateLine$))
+			cfg\frameRateLimit=ValidFrameRateLimit(Int32(frameRateLine))
 		EndIf
 		;Added by Stranded 2.5; older files end before it and don't let others join
-		cfg\hostOpen=(Int(ReadLine(stream))=1)
+		cfg\hostOpen=(Int32(ReadLine(stream))=1)
 		CloseFile(stream)
 	EndIf
 	
@@ -150,16 +150,16 @@ Function LoadSettings:Void(cfg.TSettings)
 	
 	;Viewrange
 	Select cfg\viewRange
-		Case 0 setViewfac#=0.5
-		Case 1 setViewfac#=1.0
-		Case 2 setViewfac#=1.5
-		Case 3 setViewfac#=2.5
-		Case 4 setViewfac#=4.0
-		Default setViewfac#=1.5
+		Case 0 setViewfac=0.5
+		Case 1 setViewfac=1.0
+		Case 2 setViewfac=1.5
+		Case 3 setViewfac=2.5
+		Case 4 setViewfac=4.0
+		Default setViewfac=1.5
 	End Select
 	
 	;Motion Blur
-	PostFXBlurAlpha(cfg\motionBlurAlpha#)
+	PostFXBlurAlpha(cfg\motionBlurAlpha)
 	
 End Function
 
@@ -170,30 +170,30 @@ LoadSettings(settings)
 Function SaveSettings:Void(cfg.TSettings)
 	Local i:Int32
 	;Controls
-	Local stream:Int32=WriteFile(SettingsPath$("controls.cfg"))
-	If stream=0 Then RuntimeError("Unable to write "+SettingsPath$("controls.cfg"))
-	WriteLine(stream,"### "+launch\modDir$+" Control Settings (Warning: Editing this File may cause Errors)")
+	Local stream:Int32=WriteFile(SettingsPath("controls.cfg"))
+	If stream=0 Then RuntimeError("Unable to write "+SettingsPath("controls.cfg"))
+	WriteLine(stream,"### "+launch\modDir+" Control Settings (Warning: Editing this File may cause Errors)")
 	For i=0 To 20
 		WriteShort(stream,cfg\keys[i])
 	Next
-	WriteFloat(stream,cfg\mouseSpeed#)
+	WriteFloat(stream,cfg\mouseSpeed)
 	WriteByte(stream,cfg\mouseInvert+128)
 	WriteByte(stream,cfg\mouseSmooth)
 	CloseFile(stream)
 	;Scriptcontrols
 	If gameRules\hasScriptKeys>0 Then
-		stream=WriteFile(SettingsPath$("scriptcontrols.cfg"))
-		If stream=0 Then RuntimeError("Unable to write "+SettingsPath$("scriptcontrols.cfg"))
-		WriteLine(stream,"### "+launch\modDir$+" Script Control Settings (Warning: Editing this File may cause Errors)")
+		stream=WriteFile(SettingsPath("scriptcontrols.cfg"))
+		If stream=0 Then RuntimeError("Unable to write "+SettingsPath("scriptcontrols.cfg"))
+		WriteLine(stream,"### "+launch\modDir+" Script Control Settings (Warning: Editing this File may cause Errors)")
 		For i=0 To 20
 			WriteShort(stream,cfg\scriptKeys[i])
 		Next
 		CloseFile(stream)
 	EndIf
 	;Settings
-	stream=WriteFile(SettingsPath$("settings.cfg"))
-	If stream=0 Then RuntimeError("Unable to write "+SettingsPath$("settings.cfg"))
-	WriteLine(stream,"### "+launch\modDir$+" Settings (Warning: Editing this File may cause Errors)")
+	stream=WriteFile(SettingsPath("settings.cfg"))
+	If stream=0 Then RuntimeError("Unable to write "+SettingsPath("settings.cfg"))
+	WriteLine(stream,"### "+launch\modDir+" Settings (Warning: Editing this File may cause Errors)")
 	WriteLine(stream,cfg\screenWidth)
 	WriteLine(stream,cfg\screenHeight)
 	WriteLine(stream,cfg\screenBits)
@@ -202,19 +202,19 @@ Function SaveSettings:Void(cfg.TSettings)
 	WriteLine(stream,cfg\waterDetail)
 	WriteLine(stream,cfg\skyDetail)
 	WriteLine(stream,cfg\effects)
-	WriteLine(stream,cfg\musicVolume#)
-	WriteLine(stream,cfg\fxVolume#)
+	WriteLine(stream,cfg\musicVolume)
+	WriteLine(stream,cfg\fxVolume)
 	WriteLine(stream,cfg\grass)
 	WriteLine(stream,cfg\effects2D)
 	WriteLine(stream,cfg\lightEffects)
 	WriteLine(stream,cfg\windSway)
-	cfg\playerName$=PlayerNameClean$(cfg\playerName$)
-	WriteLine(stream,cfg\playerName$)
+	cfg\playerName=PlayerNameClean(cfg\playerName)
+	WriteLine(stream,cfg\playerName)
 	WriteLine(stream,0)						;Server port of the old Stranded II multiplayer, unused
 	WriteLine(stream,cfg\fog)
 	WriteLine(stream,cfg\multitexture)
 	WriteLine(stream,cfg\motionBlur)
-	WriteLine(stream,cfg\motionBlurAlpha#)
+	WriteLine(stream,cfg\motionBlurAlpha)
 	WriteLine(stream,cfg\windowMode)
 	WriteLine(stream,cfg\transparencyQuality)
 	WriteLine(stream,cfg\frameRateLimit)
@@ -230,16 +230,16 @@ Function SaveSettings:Void(cfg.TSettings)
 	
 	;Viewrange
 	Select cfg\viewRange
-		Case 0 setViewfac#=0.5
-		Case 1 setViewfac#=1.
-		Case 2 setViewfac#=1.5
-		Case 3 setViewfac#=2.
-		Case 4 setViewfac#=2.5
-		Default setViewfac#=1.5
+		Case 0 setViewfac=0.5
+		Case 1 setViewfac=1.
+		Case 2 setViewfac=1.5
+		Case 3 setViewfac=2.
+		Case 4 setViewfac=2.5
+		Default setViewfac=1.5
 	End Select
 	
 	;Motion Blur
-	PostFXBlurAlpha(cfg\motionBlurAlpha#)
+	PostFXBlurAlpha(cfg\motionBlurAlpha)
 	
 	;Water
 	EEnvironmentSetupWater()

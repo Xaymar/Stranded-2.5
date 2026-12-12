@@ -17,10 +17,10 @@ Const TRANSPARENCY_HIGH:Int32=1				;Settings choice: order independent (weighted
 Const OIT_MODE_NORMAL:Int32=0					;GraphicsOrderIndependentTransparency modes for them (BlitzLLVM's other modes are not
 Const OIT_MODE_HIGH:Int32=1					;in a working state, so they are not offered)
 
-Const DEPTH_FADE_MODEL#=0.2*WORLD_UNITS_PER_METRE#	;Objects, units and items: 0.2 m
-Const DEPTH_FADE_SEA#=0.6*WORLD_UNITS_PER_METRE#	;The sea where it meets the shore: 0.6 m
-Const DEPTH_FADE_SPRITE_SCALE#=0.5		;Sprites and particles: half their size...
-Const DEPTH_FADE_SPRITE_MIN#=1.0		;...but at least this
+Const DEPTH_FADE_MODEL:Float32=0.2*WORLD_UNITS_PER_METRE	;Objects, units and items: 0.2 m
+Const DEPTH_FADE_SEA:Float32=0.6*WORLD_UNITS_PER_METRE	;The sea where it meets the shore: 0.6 m
+Const DEPTH_FADE_SPRITE_SCALE:Float32=0.5		;Sprites and particles: half their size...
+Const DEPTH_FADE_SPRITE_MIN:Float32=1.0		;...but at least this
 
 Global oitModeApplied:Int32=-1				;The GraphicsOrderIndependentTransparency mode last set
 
@@ -46,15 +46,15 @@ End Function
 
 
 ;### Name of a choice, from the strings of the mod (English when the mod has none)
-Function TransparencyQualityName$(quality:Int32)
-	If quality=TRANSPARENCY_HIGH Then Return StringOr$(sm$(88),"High")
-	Return StringOr$(sm$(211),"Normal")
+Function TransparencyQualityName:String(quality:Int32)
+	If quality=TRANSPARENCY_HIGH Then Return StringOr(sm(88),"High")
+	Return StringOr(sm(211),"Normal")
 End Function
 
 
 ;### Soft edges for a sprite or particle, scaled with its size
-Function SoftEdgeSprite:Void(entity:Int32,size#)
-	Local distance#=size#*DEPTH_FADE_SPRITE_SCALE
+Function SoftEdgeSprite:Void(entity:Int32,size:Float32)
+	Local distance:Float32=size*DEPTH_FADE_SPRITE_SCALE
 	If distance<DEPTH_FADE_SPRITE_MIN Then distance=DEPTH_FADE_SPRITE_MIN
 	EntityDepthFade entity,distance
 End Function

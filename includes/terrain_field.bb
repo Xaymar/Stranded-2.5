@@ -54,7 +54,7 @@ End Type
 ;############################################ Setup
 
 ;A flat field of cells x cells, all heights h
-Function TerrainFieldCreate.TTerrainField(cells:Int32,h#=0.5)
+Function TerrainFieldCreate.TTerrainField(cells:Int32,h:Float32=0.5)
 	Local f.TTerrainField=New TTerrainField
 	f\cells=cells
 	f\points=cells+1
@@ -67,7 +67,7 @@ Function TerrainFieldCreate.TTerrainField(cells:Int32,h#=0.5)
 	f\firstChunkCell=TerrainFieldFloorDiv(f\originCell,TERRAIN_CHUNK_CELLS)*TERRAIN_CHUNK_CELLS
 	f\chunksPerSide=TerrainFieldFloorDiv(f\originCell+cells-1,TERRAIN_CHUNK_CELLS)-TerrainFieldFloorDiv(f\originCell,TERRAIN_CHUNK_CELLS)+1
 	f\dirty=CreateBank(f\chunksPerSide*f\chunksPerSide)
-	TerrainFieldFill(f,h#)
+	TerrainFieldFill(f,h)
 	Return f
 End Function
 
@@ -121,7 +121,7 @@ End Function
 ;############################################ Heights
 
 ;Height 0..1 of a grid point; points outside the grid take the closest edge
-Function TerrainFieldGet#(f.TTerrainField,x:Int32,z:Int32)
+Function TerrainFieldGet:Float32(f.TTerrainField,x:Int32,z:Int32)
 	If x<0 Then x=0
 	If x>f\cells Then x=f\cells
 	If z<0 Then z=0
@@ -131,7 +131,7 @@ Function TerrainFieldGet#(f.TTerrainField,x:Int32,z:Int32)
 End Function
 
 ;Sets the height 0..1 of a grid point (clamped to 0..1); points outside the grid are ignored
-Function TerrainFieldSet:Void(f.TTerrainField,x:Int32,z:Int32,h#)
+Function TerrainFieldSet:Void(f.TTerrainField,x:Int32,z:Int32,h:Float32)
 	If x<0 Or z<0 Or x>f\cells Or z>f\cells Then Return
 	If h#<0. Then h#=0.
 	If h#>1. Then h#=1.
@@ -231,15 +231,15 @@ Function TerrainFieldGenerate:Void(f.TTerrainField,bx:Int32,bz:Int32)
 End Function
 
 ;World Y of the ground below/above the world position x, z: on the triangles of the cell, the edges outside the grid
-Function TerrainFieldY#(f.TTerrainField,x#,z#)
+Function TerrainFieldY:Float32(f.TTerrainField,x:Float32,z:Float32)
 	If f=Null Then Return 0.
-	Local lx#=(x#-f\originX#)/Float(WORLD_SIZE)
-	Local lz#=(z#-f\originZ#)/Float(WORLD_SIZE)
-	If lx#<0. Then lx#=0.
-	If lx#>Float(f\cells) Then lx#=Float(f\cells)
-	If lz#<0. Then lz#=0.
-	If lz#>Float(f\cells) Then lz#=Float(f\cells)
-	Local cx:Int32=Floor(lx#), cz:Int32=Floor(lz#)
+	Local lx:Float32=(x-f\originX)/Float32(WORLD_SIZE)
+	Local lz:Float32=(z-f\originZ)/Float32(WORLD_SIZE)
+	If lx<0. Then lx=0.
+	If lx>Float32(f\cells) Then lx=Float32(f\cells)
+	If lz<0. Then lz=0.
+	If lz>Float32(f\cells) Then lz=Float32(f\cells)
+	Local cx:Int32=Floor(lx), cz:Int32=Floor(lz)
 	If cx>=f\cells Then cx=f\cells-1
 	If cz>=f\cells Then cz=f\cells-1
 	Local fx#=lx#-Float(cx), fz#=lz#-Float(cz)
@@ -250,38 +250,38 @@ Function TerrainFieldY#(f.TTerrainField,x#,z#)
 	Local h#
 	If ((cx+cz) And 1)=0 Then
 		;Diagonal from x, z to x+1, z+1
-		If fx#>=fz# Then
-			h#=h00#+(h10#-h00#)*fx#+(h11#-h10#)*fz#
+		If fx>=fz Then
+			h=h00+(h10-h00)*fx+(h11-h10)*fz
 		Else
-			h#=h00#+(h11#-h01#)*fx#+(h01#-h00#)*fz#
+			h=h00+(h11-h01)*fx+(h01-h00)*fz
 		EndIf
 	Else
 		;Diagonal from x+1, z to x, z+1
-		If fx#+fz#<=1. Then
-			h#=h00#+(h10#-h00#)*fx#+(h01#-h00#)*fz#
+		If fx+fz<=1. Then
+			h=h00+(h10-h00)*fx+(h01-h00)*fz
 		Else
-			h#=h11#+(h01#-h11#)*(1.-fx#)+(h10#-h11#)*(1.-fz#)
+			h=h11+(h01-h11)*(1.-fx)+(h10-h11)*(1.-fz)
 		EndIf
 	EndIf
-	Return (h#-0.5)*Float(WORLD_HEIGHT)
+	Return (h-0.5)*Float32(WORLD_HEIGHT)
 End Function
 
 ;World X/Z of a grid point
-Function TerrainFieldPointX#(f.TTerrainField,x:Int32)
-	Return f\originX#+Float(x*WORLD_SIZE)
+Function TerrainFieldPointX:Float32(f.TTerrainField,x:Int32)
+	Return f\originX+Float32(x*WORLD_SIZE)
 End Function
 
-Function TerrainFieldPointZ#(f.TTerrainField,z:Int32)
-	Return f\originZ#+Float(z*WORLD_SIZE)
+Function TerrainFieldPointZ:Float32(f.TTerrainField,z:Int32)
+	Return f\originZ+Float32(z*WORLD_SIZE)
 End Function
 
 ;Grid point closest to a world X/Z (not clamped)
-Function TerrainFieldCellX:Int32(f.TTerrainField,x#)
-	Return Floor((x#-f\originX#)/Float(WORLD_SIZE)+0.5)
+Function TerrainFieldCellX:Int32(f.TTerrainField,x:Float32)
+	Return Floor((x-f\originX)/Float32(WORLD_SIZE)+0.5)
 End Function
 
-Function TerrainFieldCellZ:Int32(f.TTerrainField,z#)
-	Return Floor((z#-f\originZ#)/Float(WORLD_SIZE)+0.5)
+Function TerrainFieldCellZ:Int32(f.TTerrainField,z:Float32)
+	Return Floor((z-f\originZ)/Float32(WORLD_SIZE)+0.5)
 End Function
 
 ;############################################ Chunks

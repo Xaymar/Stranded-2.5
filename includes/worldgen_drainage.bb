@@ -25,7 +25,7 @@ Const WORLDGEN_DRAIN_SEA:Int32=0					;Sea (below sea level and joined to the map
 Const WORLDGEN_DRAIN_LAND:Int32=1
 Const WORLDGEN_DRAIN_LAKE:Int32=2					;Filled: water stands above the ground here
 Const WORLDGEN_DRAIN_MOUTH:Int32=3				;On the coast line: water ends here in the sea next to it
-Const WORLDGEN_DRAIN_STEP#=0.0032/WORLDGEN_HEIGHT_METRES#	;Rise per corner across a filled lake, so that its links stay downhill
+Const WORLDGEN_DRAIN_STEP:Float32=0.0032/WORLDGEN_HEIGHT_METRES	;Rise per corner across a filled lake, so that its links stay downhill
 
 Type TWorldDrainage
 	Field cornerCount:Int32
@@ -37,14 +37,14 @@ Type TWorldDrainage
 	Field cornerWet:Int32							;Bank of Floats
 	Field cornerKind:Int32						;Bank of Bytes
 	Field order:Int32								;Bank of Ints: the corners in the order the flood took them (lowest first)
-	Field landCorners:Int32,lakeCorners:Int32,maxFlow#
-	Field genMicros:ULong
+	Field landCorners:Int32,lakeCorners:Int32,maxFlow:Float32
+	Field genMicros:UInt64
 End Type
 
 ;############################################ Setup
 
 Function WorldDrainageBuild.TWorldDrainage(g.TWorldGraph,sh.TWorldShape,vo.TWorldVolcanoes)
-	Local start:ULong=Microseconds()
+	Local start:UInt64=Microseconds()
 	Local d.TWorldDrainage=New TWorldDrainage
 	Local nc:Int32=g\cornerCount
 	d\cornerCount=nc
@@ -79,7 +79,7 @@ End Function
 
 ;############################################ Access
 
-Function WorldDrainageCornerLevel#(d.TWorldDrainage,c:Int32)
+Function WorldDrainageCornerLevel:Float32(d.TWorldDrainage,c:Int32)
 	Return PeekFloat(d\cornerLevel,c*4)
 End Function
 
@@ -91,7 +91,7 @@ Function WorldDrainageCornerDownEdge:Int32(d.TWorldDrainage,c:Int32)
 	Return PeekInt(d\cornerDownEdge,c*4)
 End Function
 
-Function WorldDrainageCornerFlow#(d.TWorldDrainage,c:Int32)
+Function WorldDrainageCornerFlow:Float32(d.TWorldDrainage,c:Int32)
 	Return PeekFloat(d\cornerFlow,c*4)
 End Function
 
@@ -117,12 +117,12 @@ Function WorldDrainageFlood:Void(d.TWorldDrainage,g.TWorldGraph,sh.TWorldShape)
 	Local seen:Int32=CreateBank(nc)
 	Local heap.TWorldHeap=WorldHeapCreate(nc)
 	Local c:Int32,k:Int32,e:Int32,o:Int32,i:Int32
-	Local h#,level#
+	Local h:Float32,level:Float32
 	For c=0 To nc-1
 		If WorldDrainageOnBorder(g,c) Or WorldGraphCornerEdgeCount(g,c)=0 Or PeekByte(sh\cornerKind,c)=WORLDGEN_CORNER_COAST Then
 			PokeByte(seen,c,1)
 			PokeFloat(d\cornerLevel,c*4,PeekFloat(d\cornerHeight,c*4))
-			If PeekFloat(d\cornerHeight,c*4)<WORLDGEN_SEA# Then
+			If PeekFloat(d\cornerHeight,c*4)<WORLDGEN_SEA Then
 				PokeByte(d\cornerKind,c,WORLDGEN_DRAIN_SEA)
 			ElseIf PeekByte(sh\cornerKind,c)=WORLDGEN_CORNER_COAST Then
 				PokeByte(d\cornerKind,c,WORLDGEN_DRAIN_MOUTH)
@@ -135,22 +135,22 @@ Function WorldDrainageFlood:Void(d.TWorldDrainage,g.TWorldGraph,sh.TWorldShape)
 		c=WorldHeapPop(heap)
 		PokeInt(d\order,taken*4,c)
 		taken=taken+1
-		level#=PeekFloat(d\cornerLevel,c*4)
+		level=PeekFloat(d\cornerLevel,c*4)
 		For k=0 To WorldGraphCornerEdgeCount(g,c)-1
 			e=WorldGraphCornerEdge(g,c,k)
 			o=WorldGraphEdgeOther(g,e,c)
 			If PeekByte(seen,o)=0 Then
 				PokeByte(seen,o,1)
-				h#=PeekFloat(d\cornerHeight,o*4)
-				If h#<WORLDGEN_SEA# And (PeekByte(d\cornerKind,c)=WORLDGEN_DRAIN_SEA Or PeekByte(d\cornerKind,c)=WORLDGEN_DRAIN_MOUTH) Then
+				h=PeekFloat(d\cornerHeight,o*4)
+				If h<WORLDGEN_SEA And (PeekByte(d\cornerKind,c)=WORLDGEN_DRAIN_SEA Or PeekByte(d\cornerKind,c)=WORLDGEN_DRAIN_MOUTH) Then
 					;Open sea goes on: below sea level and reached from the sea or the coast
-					PokeFloat(d\cornerLevel,o*4,h#)
+					PokeFloat(d\cornerLevel,o*4,h)
 					PokeByte(d\cornerKind,o,WORLDGEN_DRAIN_SEA)
-				ElseIf h#<=level# Then
-					PokeFloat(d\cornerLevel,o*4,level#+WORLDGEN_DRAIN_STEP#)
+				ElseIf h<=level Then
+					PokeFloat(d\cornerLevel,o*4,level+WORLDGEN_DRAIN_STEP)
 					PokeByte(d\cornerKind,o,WORLDGEN_DRAIN_LAKE)
 				Else
-					PokeFloat(d\cornerLevel,o*4,h#)
+					PokeFloat(d\cornerLevel,o*4,h)
 				EndIf
 				If PeekByte(d\cornerKind,o)<>WORLDGEN_DRAIN_SEA Then
 					PokeInt(d\cornerDown,o*4,c)
@@ -163,7 +163,7 @@ Function WorldDrainageFlood:Void(d.TWorldDrainage,g.TWorldGraph,sh.TWorldShape)
 	;Edge corners: the sea where they are below sea level, a way off the map otherwise
 	For c=0 To nc-1
 		If WorldDrainageOnBorder(g,c) Or WorldGraphCornerEdgeCount(g,c)=0 Then
-			If PeekFloat(d\cornerHeight,c*4)<WORLDGEN_SEA# Then PokeByte(d\cornerKind,c,WORLDGEN_DRAIN_SEA)
+			If PeekFloat(d\cornerHeight,c*4)<WORLDGEN_SEA Then PokeByte(d\cornerKind,c,WORLDGEN_DRAIN_SEA)
 		EndIf
 	Next
 	;Lakes and land below sea level that the flood reached from the sea without rising are sea too
@@ -192,25 +192,25 @@ End Function
 ;keeps the chain strictly downhill. Lakes keep the flood's links, which lead across the lake to its outlet.
 Function WorldDrainageSteepest:Void(d.TWorldDrainage,g.TWorldGraph)
 	Local c:Int32,k:Int32,e:Int32,o:Int32,best:Int32,bestEdge:Int32
-	Local level#,drop#,bestDrop#,dx#,dz#,len#
+	Local level:Float32,drop:Float32,bestDrop:Float32,dx:Float32,dz:Float32,len:Float32
 	For c=0 To d\cornerCount-1
 		If PeekByte(d\cornerKind,c)=WORLDGEN_DRAIN_LAND And PeekInt(d\cornerDown,c*4)>=0 Then
-			level#=PeekFloat(d\cornerLevel,c*4)
+			level=PeekFloat(d\cornerLevel,c*4)
 			best=-1
-			bestDrop#=0.0
+			bestDrop=0.0
 			For k=0 To WorldGraphCornerEdgeCount(g,c)-1
 				e=WorldGraphCornerEdge(g,c,k)
 				o=WorldGraphEdgeOther(g,e,c)
-				If PeekFloat(d\cornerLevel,o*4)<level# Then
-					dx#=WorldGraphCornerX(g,o)-WorldGraphCornerX(g,c)
-					dz#=WorldGraphCornerZ(g,o)-WorldGraphCornerZ(g,c)
-					len#=Sqr(dx#*dx#+dz#*dz#)
-					If len#<0.001 Then len#=0.001
-					drop#=(level#-PeekFloat(d\cornerLevel,o*4))/len#
-					If best<0 Or drop#>bestDrop# Then
+				If PeekFloat(d\cornerLevel,o*4)<level Then
+					dx=WorldGraphCornerX(g,o)-WorldGraphCornerX(g,c)
+					dz=WorldGraphCornerZ(g,o)-WorldGraphCornerZ(g,c)
+					len=Sqr(dx*dx+dz*dz)
+					If len<0.001 Then len=0.001
+					drop=(level-PeekFloat(d\cornerLevel,o*4))/len
+					If best<0 Or drop>bestDrop Then
 						best=o
 						bestEdge=e
-						bestDrop#=drop#
+						bestDrop=drop
 					EndIf
 				EndIf
 			Next
@@ -237,24 +237,24 @@ End Function
 
 Function WorldDrainageFlow:Void(d.TWorldDrainage,vo.TWorldVolcanoes)
 	Local i:Int32,c:Int32,dn:Int32
-	Local f#,rain#,w#,heat#
-	d\maxFlow#=0.0
+	Local f:Float32,rain:Float32,w:Float32,heat:Float32
+	d\maxFlow=0.0
 	For i=d\cornerCount-1 To 0 Step -1
 		c=PeekInt(d\order,i*4)
 		If PeekByte(d\cornerKind,c)<>WORLDGEN_DRAIN_SEA Then
-			rain#=1.0+2.0*WorldSmoothstep(WORLDGEN_SEA#,WORLDGEN_SEA#+300.0/WORLDGEN_HEIGHT_METRES#,PeekFloat(d\cornerHeight,c*4))
-			heat#=0.0
-			If vo<>Null Then heat#=WorldGenMinF(PeekFloat(vo\cornerHeat,c*4)*4.0,1.0)
-			f#=PeekFloat(d\cornerFlow,c*4)+rain#
+			rain=1.0+2.0*WorldSmoothstep(WORLDGEN_SEA,WORLDGEN_SEA+300.0/WORLDGEN_HEIGHT_METRES,PeekFloat(d\cornerHeight,c*4))
+			heat=0.0
+			If vo<>Null Then heat=WorldGenMinF(PeekFloat(vo\cornerHeat,c*4)*4.0,1.0)
+			f=PeekFloat(d\cornerFlow,c*4)+rain
 			;Hot ground evaporates the rain on it and what runs over it
-			w#=(PeekFloat(d\cornerWet,c*4)+rain#)*(1.0-heat#)
-			PokeFloat(d\cornerFlow,c*4,f#)
-			PokeFloat(d\cornerWet,c*4,w#)
-			If f#>d\maxFlow# Then d\maxFlow#=f#
+			w=(PeekFloat(d\cornerWet,c*4)+rain)*(1.0-heat)
+			PokeFloat(d\cornerFlow,c*4,f)
+			PokeFloat(d\cornerWet,c*4,w)
+			If f>d\maxFlow Then d\maxFlow=f
 			dn=PeekInt(d\cornerDown,c*4)
 			If dn>=0 Then
-				PokeFloat(d\cornerFlow,dn*4,PeekFloat(d\cornerFlow,dn*4)+f#)
-				PokeFloat(d\cornerWet,dn*4,PeekFloat(d\cornerWet,dn*4)+w#)
+				PokeFloat(d\cornerFlow,dn*4,PeekFloat(d\cornerFlow,dn*4)+f)
+				PokeFloat(d\cornerWet,dn*4,PeekFloat(d\cornerWet,dn*4)+w)
 			EndIf
 		EndIf
 	Next
@@ -263,15 +263,15 @@ End Function
 ;############################################ Checks and pictures
 
 ;FNV-1a over the corner levels, links, flows and kinds
-Function WorldDrainageHash:UInt(d.TWorldDrainage)
-	Local h:UInt=2166136261u
+Function WorldDrainageHash:UInt32(d.TWorldDrainage)
+	Local h:UInt32=2166136261u
 	Local i:Int32
 	For i=0 To d\cornerCount-1
-		h=(h Xor UInt(PeekInt(d\cornerLevel,i*4)))*16777619u
-		h=(h Xor UInt(PeekInt(d\cornerDown,i*4)))*16777619u
-		h=(h Xor UInt(PeekInt(d\cornerFlow,i*4)))*16777619u
-		h=(h Xor UInt(PeekInt(d\cornerWet,i*4)))*16777619u
-		h=(h Xor UInt(PeekByte(d\cornerKind,i)))*16777619u
+		h=(h Xor UInt32(PeekInt(d\cornerLevel,i*4)))*16777619u
+		h=(h Xor UInt32(PeekInt(d\cornerDown,i*4)))*16777619u
+		h=(h Xor UInt32(PeekInt(d\cornerFlow,i*4)))*16777619u
+		h=(h Xor UInt32(PeekInt(d\cornerWet,i*4)))*16777619u
+		h=(h Xor UInt32(PeekByte(d\cornerKind,i)))*16777619u
 	Next
 	Return h
 End Function
@@ -279,22 +279,22 @@ End Function
 ;Draws the polygons coloured by height (sea blue by depth, land green to brown to white), the fault lines dark red,
 ;the downhill links as blue noisy lines (thicker and darker the more water runs through them) and lake corners as blue
 ;dots. scale pixels per cell.
-Function WorldDrainageDump:Int32(d.TWorldDrainage,sh.TWorldShape,g.TWorldGraph,path$,scale:Int32)
+Function WorldDrainageDump:Int32(d.TWorldDrainage,sh.TWorldShape,g.TWorldGraph,path:String,scale:Int32)
 	Local size:Int32=g\cells*scale
 	Local pixels:Int32=WorldShapeDumpBase(sh,g,scale)
 	Local px:Int32,pz:Int32,o:Int32
-	Local t#
+	Local t:Float32
 	;Downhill links
 	Local depth:Int32=WorldGraphDumpDepth(g,scale)
 	Local c:Int32,e:Int32,k:Int32,w:Int32,dx:Int32,dz:Int32,cr:Int32,cg:Int32,cb:Int32
-	Local f#
+	Local f:Float32
 	For c=0 To d\cornerCount-1
 		e=PeekInt(d\cornerDownEdge,c*4)
 		If e>=0 Then
-			f#=PeekFloat(d\cornerFlow,c*4)
-			t#=Log(f#)/Log(WorldGenMaxF(d\maxFlow#,2.0))
-			w=Int(t#*3.0)
-			cr=Int(150.0-t#*130.0):cg=Int(190.0-t#*120.0):cb=Int(230.0-t#*30.0)
+			f=PeekFloat(d\cornerFlow,c*4)
+			t=Log(f)/Log(WorldGenMaxF(d\maxFlow,2.0))
+			w=Int32(t*3.0)
+			cr=Int32(150.0-t*130.0):cg=Int32(190.0-t*120.0):cb=Int32(230.0-t*30.0)
 			WorldGraphDumpEdge(g,pixels,scale,e,depth,w,cr,cg,cb)
 		EndIf
 	Next
@@ -302,8 +302,8 @@ Function WorldDrainageDump:Int32(d.TWorldDrainage,sh.TWorldShape,g.TWorldGraph,p
 	;Lake corners
 	For c=0 To d\cornerCount-1
 		If PeekByte(d\cornerKind,c)=WORLDGEN_DRAIN_LAKE Then
-			px=Int(WorldGraphCornerX(g,c)*scale)
-			pz=Int(WorldGraphCornerZ(g,c)*scale)
+			px=Int32(WorldGraphCornerX(g,c)*scale)
+			pz=Int32(WorldGraphCornerZ(g,c)*scale)
 			For dz=-3 To 3
 				For dx=-3 To 3
 					If px+dx>=0 And pz+dz>=0 And px+dx<size And pz+dz<size And dx*dx+dz*dz<=9 Then
@@ -314,7 +314,7 @@ Function WorldDrainageDump:Int32(d.TWorldDrainage,sh.TWorldShape,g.TWorldGraph,p
 			Next
 		EndIf
 	Next
-	Local ok:Int32=WorldGenWriteBMP(path$,size,size,pixels)
+	Local ok:Int32=WorldGenWriteBMP(path,size,size,pixels)
 	FreeBank(pixels)
 	Return ok
 End Function

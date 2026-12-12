@@ -19,41 +19,41 @@
 Const SKY_SUNRISE_MINUTE:Int32 = 390				;6:30
 Const SKY_SUNSET_MINUTE:Int32 = 1230				;20:30
 Const SKY_DAY_MINUTES:Int32 = 1440
-Const SKY_TILT# = 35.						;Degrees the path leans from straight overhead towards -Z (noon sun at 55 degrees)
-Const SKY_TWILIGHT# = 8.					;Degrees above the horizon over which sun and moon light fade in
-Const SKY_SUN_STRENGTH# = 0.85				;Brightness of the sun light at noon (0 to 1 of full white)
-Const SKY_SUN_KELVIN_R# = 255.				;Color of the sun outside the air: a 5800 K black body
-Const SKY_SUN_KELVIN_G# = 243.
-Const SKY_SUN_KELVIN_B# = 233.
-Const SKY_AIR_DEPTH_R# = 0.05				;Optical depth of the air straight up, per color: blue scatters most
-Const SKY_AIR_DEPTH_G# = 0.09
-Const SKY_AIR_DEPTH_B# = 0.18
-Const SKY_MOON_R# = 40.						;Moon light at its full height
-Const SKY_MOON_G# = 48.
-Const SKY_MOON_B# = 80.
-Const SKY_BOUNCE# = 0.2						;Strength of the light thrown back from the opposite side
-Const SKY_AMBIENT_SHARE# = 0.3				;Part of the light cycle color that is ambient light
-Const SKY_OVERCAST_SUN# = 0.85				;How much of the sun light thick clouds take away (weather.bb, overcast 1)
-Const SKY_OVERCAST_AMBIENT# = 0.5			;How much more ambient light thick clouds give (light spread by the clouds)
-Const SKY_DUSK# = 6.						;Degrees below the horizon at which the last daylight is gone (fog is black then)
-Const SKY_BODY_DISTANCE# = 2400.			;Distance of the sun (lens flare) and moon sprite from the camera
-Const SKY_MOON_MONTH# = 29.53				;Game days from one new moon to the next
-Const SKY_MOON_SIZE# = 80.					;Half the width of the moon sprite at SKY_BODY_DISTANCE (about 3.8 degrees across)
+Const SKY_TILT:Float32 = 35.						;Degrees the path leans from straight overhead towards -Z (noon sun at 55 degrees)
+Const SKY_TWILIGHT:Float32 = 8.					;Degrees above the horizon over which sun and moon light fade in
+Const SKY_SUN_STRENGTH:Float32 = 0.85				;Brightness of the sun light at noon (0 to 1 of full white)
+Const SKY_SUN_KELVIN_R:Float32 = 255.				;Color of the sun outside the air: a 5800 K black body
+Const SKY_SUN_KELVIN_G:Float32 = 243.
+Const SKY_SUN_KELVIN_B:Float32 = 233.
+Const SKY_AIR_DEPTH_R:Float32 = 0.05				;Optical depth of the air straight up, per color: blue scatters most
+Const SKY_AIR_DEPTH_G:Float32 = 0.09
+Const SKY_AIR_DEPTH_B:Float32 = 0.18
+Const SKY_MOON_R:Float32 = 40.						;Moon light at its full height
+Const SKY_MOON_G:Float32 = 48.
+Const SKY_MOON_B:Float32 = 80.
+Const SKY_BOUNCE:Float32 = 0.2						;Strength of the light thrown back from the opposite side
+Const SKY_AMBIENT_SHARE:Float32 = 0.3				;Part of the light cycle color that is ambient light
+Const SKY_OVERCAST_SUN:Float32 = 0.85				;How much of the sun light thick clouds take away (weather.bb, overcast 1)
+Const SKY_OVERCAST_AMBIENT:Float32 = 0.5			;How much more ambient light thick clouds give (light spread by the clouds)
+Const SKY_DUSK:Float32 = 6.						;Degrees below the horizon at which the last daylight is gone (fog is black then)
+Const SKY_BODY_DISTANCE:Float32 = 2400.			;Distance of the sun (lens flare) and moon sprite from the camera
+Const SKY_MOON_MONTH:Float32 = 29.53				;Game days from one new moon to the next
+Const SKY_MOON_SIZE:Float32 = 80.					;Half the width of the moon sprite at SKY_BODY_DISTANCE (about 3.8 degrees across)
 
 Type SkyLight
 	Field light:Int32								;Directional light (sun or moon)
 	Field bounce:Int32							;Directional light from the opposite side (light thrown back)
-	Field sunR#[90], sunG#[90], sunB#[90]	;Sun color at the ground per degree of elevation (0 to 90), 0 to 1
-	Field sunX#, sunY#, sunZ#				;Unit vector from the world towards the sun
-	Field sunFactor#						;0 to 1: how much the sun is up (0 below the horizon)
-	Field moonPhase#						;0 to 1: 0 new moon, 0.5 full moon (set before SkyLightUpdate, see SkyMoonPhase)
-	Field moonX#, moonY#, moonZ#			;Unit vector from the world towards the moon
-	Field moonLit#							;0 to 1: how much of the moon's face the sun lights
-	Field moonFactor#						;0 to 1: how much the moon is up (0 below the horizon)
-	Field fromX#, fromY#, fromZ#			;Unit vector towards whichever lights the world now: the sun by day, the moon by night
-	Field daylight#							;0 to 1: daylight in the air, 0 from SKY_DUSK below the horizon (night fog is black)
-	Field lightR#, lightG#, lightB#			;Color of the sun or moon light now, 0 to 255 (clouds are lit with it)
-	Field overcast#							;0 to 1: how much the clouds hold back the light (set by the weather)
+	Field sunR:Float32[90], sunG:Float32[90], sunB:Float32[90]	;Sun color at the ground per degree of elevation (0 to 90), 0 to 1
+	Field sunX:Float32, sunY:Float32, sunZ:Float32				;Unit vector from the world towards the sun
+	Field sunFactor:Float32						;0 to 1: how much the sun is up (0 below the horizon)
+	Field moonPhase:Float32						;0 to 1: 0 new moon, 0.5 full moon (set before SkyLightUpdate, see SkyMoonPhase)
+	Field moonX:Float32, moonY:Float32, moonZ:Float32			;Unit vector from the world towards the moon
+	Field moonLit:Float32							;0 to 1: how much of the moon's face the sun lights
+	Field moonFactor:Float32						;0 to 1: how much the moon is up (0 below the horizon)
+	Field fromX:Float32, fromY:Float32, fromZ:Float32			;Unit vector towards whichever lights the world now: the sun by day, the moon by night
+	Field daylight:Float32							;0 to 1: daylight in the air, 0 from SKY_DUSK below the horizon (night fog is black)
+	Field lightR:Float32, lightG:Float32, lightB:Float32			;Color of the sun or moon light now, 0 to 255 (clouds are lit with it)
+	Field overcast:Float32							;0 to 1: how much the clouds hold back the light (set by the weather)
 End Type
 
 
@@ -74,7 +74,7 @@ End Function
 ;### Sun color at the ground for every degree of elevation: transmittance exp(-depth * air mass) per color, with the air
 ;mass of Kasten and Young (1989), relative to the sun straight up, so noon is the plain 5800 K color
 Function SkySunColorTable:Void(s.SkyLight)
-	Local degree:Int32, airMass#
+	Local degree:Int32, airMass:Float32
 	For degree = 0 To 90
 		airMass = 1. / (Sin(degree) + 0.50572 * (degree + 6.07995) ^ -1.6364) - 1.
 		s\sunR[degree] = SKY_SUN_KELVIN_R / 255. * Exp(-SKY_AIR_DEPTH_R * airMass)
@@ -85,7 +85,7 @@ End Function
 
 
 ;### 0 at 0, 1 at 1 and above, smooth in between
-Function SkySmooth#(x#)
+Function SkySmooth:Float32(x:Float32)
 	If x <= 0. Then Return 0.
 	If x >= 1. Then Return 1.
 	Return x * x * (3. - 2. * x)
@@ -93,12 +93,12 @@ End Function
 
 
 ;### Place sun and moon for the minute of the day (0 to 1439) and light the world with the light cycle color
-Function SkyLightUpdate:Void(s.SkyLight, minute#, r#, g#, b#)
+Function SkyLightUpdate:Void(s.SkyLight, minute:Float32, r:Float32, g:Float32, b:Float32)
 	;Angle along the path: 0 at sunrise, 180 at sunset, 180 to 360 during the night
-	Local dayLength# = SKY_SUNSET_MINUTE - SKY_SUNRISE_MINUTE
-	Local sinceRise# = minute - SKY_SUNRISE_MINUTE
+	Local dayLength:Float32 = SKY_SUNSET_MINUTE - SKY_SUNRISE_MINUTE
+	Local sinceRise:Float32 = minute - SKY_SUNRISE_MINUTE
 	If sinceRise < 0. Then sinceRise = sinceRise + SKY_DAY_MINUTES
-	Local angle#
+	Local angle:Float32
 	If sinceRise < dayLength Then
 		angle = 180. * sinceRise / dayLength
 	Else
@@ -108,13 +108,13 @@ Function SkyLightUpdate:Void(s.SkyLight, minute#, r#, g#, b#)
 	s\sunX = Cos(angle)
 	s\sunY = Sin(angle) * Cos(SKY_TILT)
 	s\sunZ = -Sin(angle) * Sin(SKY_TILT)
-	Local elevation# = ASin(s\sunY)
+	Local elevation:Float32 = ASin(s\sunY)
 	s\sunFactor = SkySmooth(elevation / SKY_TWILIGHT)
-	Local night# = SkySmooth(-elevation / SKY_TWILIGHT)
+	Local night:Float32 = SkySmooth(-elevation / SKY_TWILIGHT)
 
 	;The moon is behind the sun on the same path by its phase: with the sun at new moon, opposite it at full moon. How much
 	;of it is lit follows from where the two stand, so the light and the look of the moon always agree.
-	Local moonAngle# = angle - 360. * s\moonPhase
+	Local moonAngle:Float32 = angle - 360. * s\moonPhase
 	s\moonX = Cos(moonAngle)
 	s\moonY = Sin(moonAngle) * Cos(SKY_TILT)
 	s\moonZ = -Sin(moonAngle) * Sin(SKY_TILT)
@@ -123,22 +123,22 @@ Function SkyLightUpdate:Void(s.SkyLight, minute#, r#, g#, b#)
 	s\daylight = SkySmooth((elevation + SKY_DUSK) / (SKY_DUSK + SKY_TWILIGHT))
 
 	;The light comes from whichever is up and points away from it
-	Local lr#, lg#, lb#, dx#, dy#, dz#
+	Local lr:Float32, lg:Float32, lb:Float32, dx:Float32, dy:Float32, dz:Float32
 	If s\sunY >= 0. Then
 		;Interpolated sun color, dimmed when a sky override makes the light cycle darker than full
-		Local degree:Int32 = Int(Floor(elevation)), part# = elevation - degree
+		Local degree:Int32 = Int32(Floor(elevation)), part:Float32 = elevation - degree
 		If degree >= 90 Then degree = 89 : part = 1.
-		Local cycle# = r
+		Local cycle:Float32 = r
 		If g > cycle Then cycle = g
 		If b > cycle Then cycle = b
-		Local strength# = 255. * SKY_SUN_STRENGTH * s\sunFactor * SkyClamp(cycle) / 255. * (1. - SKY_OVERCAST_SUN * s\overcast)
+		Local strength:Float32 = 255. * SKY_SUN_STRENGTH * s\sunFactor * SkyClamp(cycle) / 255. * (1. - SKY_OVERCAST_SUN * s\overcast)
 		lr = (s\sunR[degree] + (s\sunR[degree + 1] - s\sunR[degree]) * part) * strength
 		lg = (s\sunG[degree] + (s\sunG[degree + 1] - s\sunG[degree]) * part) * strength
 		lb = (s\sunB[degree] + (s\sunB[degree + 1] - s\sunB[degree]) * part) * strength
 		dx = -s\sunX : dy = -s\sunY : dz = -s\sunZ
 	Else
 		;Fades in as the sun sets, as the moon rises and with how much of it is lit
-		Local moon# = night * s\moonFactor * s\moonLit * (1. - SKY_OVERCAST_SUN * s\overcast)
+		Local moon:Float32 = night * s\moonFactor * s\moonLit * (1. - SKY_OVERCAST_SUN * s\overcast)
 		lr = SKY_MOON_R * moon
 		lg = SKY_MOON_G * moon
 		lb = SKY_MOON_B * moon
@@ -152,14 +152,14 @@ Function SkyLightUpdate:Void(s.SkyLight, minute#, r#, g#, b#)
 	RotateEntity s\bounce, VectorPitch(-dx, -dy, -dz), VectorYaw(-dx, -dy, -dz), 0
 	LightColor s\bounce, SkyClamp(lr * SKY_BOUNCE), SkyClamp(lg * SKY_BOUNCE), SkyClamp(lb * SKY_BOUNCE)
 	;At night the ambient light is the light of the moon: the full light cycle ambient at full moon, none at new moon
-	Local ambient# = SKY_AMBIENT_SHARE * (1. + SKY_OVERCAST_AMBIENT * s\overcast)
+	Local ambient:Float32 = SKY_AMBIENT_SHARE * (1. + SKY_OVERCAST_AMBIENT * s\overcast)
 	ambient = ambient * (1. - (1. - s\daylight) * (1. - s\moonFactor * s\moonLit))
 	AmbientLight r * ambient, g * ambient, b * ambient
 End Function
 
 
 ;### Color values stay within 0 to 255
-Function SkyClamp#(v#)
+Function SkyClamp:Float32(v:Float32)
 	If v < 0. Then Return 0.
 	If v > 255. Then Return 255.
 	Return v
@@ -168,14 +168,14 @@ End Function
 
 ;### Put an entity where the sun (moon=0) or the moon (moon=1) stands, seen from a camera
 Function SkyPositionBody:Void(s.SkyLight, entity:Int32, camera:Int32, moon:Int32)
-	Local x# = s\sunX, y# = s\sunY, z# = s\sunZ
+	Local x:Float32 = s\sunX, y:Float32 = s\sunY, z:Float32 = s\sunZ
 	If moon Then x = s\moonX : y = s\moonY : z = s\moonZ
 	PositionEntity entity, EntityX(camera, True) + x * SKY_BODY_DISTANCE, EntityY(camera, True) + y * SKY_BODY_DISTANCE, EntityZ(camera, True) + z * SKY_BODY_DISTANCE, True
 End Function
 
 
 ;### Phase of the moon at a time of the map: 0 new moon, 0.5 full moon. Day 1 starts close to full moon.
-Function SkyMoonPhase#(day:Int32, minute#)
-	Local phase# = 0.5 + ((day - 1) + minute / SKY_DAY_MINUTES) / SKY_MOON_MONTH
+Function SkyMoonPhase:Float32(day:Int32, minute:Float32)
+	Local phase:Float32 = 0.5 + ((day - 1) + minute / SKY_DAY_MINUTES) / SKY_MOON_MONTH
 	Return phase - Floor(phase)
 End Function
