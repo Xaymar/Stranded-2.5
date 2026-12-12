@@ -28,7 +28,7 @@ Function Game:Void()
 	
 	;Simulation: the fixed 60 Hz ticks that are due (sim_clock.bb), f# is one tick in each of them
 	SimClockBeginTicks()
-	Local tick:Int
+	Local tick:Int32
 	For tick=1 To simClock\frameTicks
 		;The server runs the same command for the local player (player_net.bb)
 		If serverProcess\connected Then PlayerNetCapture(serverProcess\commands,localPlayer)
@@ -127,7 +127,7 @@ Function Game:Void()
 	
 	;Debug Times
 	If setDebugRt Then
-		setDebugRtPoststuff$=(MilliSecs()-ct)+" ms Poststuff"
+		setDebugRtPoststuff=(MilliSecs()-ct)+" ms Poststuff"
 	EndIf
 	
 End Function
@@ -141,27 +141,27 @@ Function GameRunSaveRequests:Void()
 	Local tInQuicksave.TInQuicksave, tp.TP
 	If inQuicksave>0 Then
 		For tInQuicksave.TInQuicksave=Each TInQuicksave
-			tmpLoadmapcmdmap$=tInQuicksave\map$
+			tmpLoadmapcmdmap=tInQuicksave\map
 			Select tInQuicksave\mode
 				;Quicksave
 				Case 1
 					Delete tInQuicksave
 					If gameRules\menuLoadSave=1 Then
-						SaveMap(userFolders\saves$+"QUICKSAVE.sav","sav","")
+						SaveMap(userFolders\saves+"QUICKSAVE.sav","sav","")
 					EndIf
 				;Quickload
 				Case 2
 					Delete tInQuicksave
-					If FileType(userFolders\saves$+"QUICKSAVE.sav")=1 Then
+					If FileType(userFolders\saves+"QUICKSAVE.sav")=1 Then
 						If gameRules\menuLoadSave=1 Then
-							LoadMap(userFolders\saves$+"QUICKSAVE.sav","")
+							LoadMap(userFolders\saves+"QUICKSAVE.sav","")
 						EndIf
 					EndIf
 				;Autosave
 				Case 3
 					Delete tInQuicksave
 					If gameRules\menuLoadSave=1 Then
-						SaveMap(userFolders\saves$+"AUTOSAVE.sav","sav","")
+						SaveMap(userFolders\saves+"AUTOSAVE.sav","sav","")
 						For tp.TP=Each TP
 							If tp\typ=-1 Then Delete tp
 						Next
@@ -169,19 +169,19 @@ Function GameRunSaveRequests:Void()
 				;Autoload
 				Case 4
 					Delete tInQuicksave
-					If FileType(userFolders\saves$+"AUTOSAVE.sav")=1 Then
+					If FileType(userFolders\saves+"AUTOSAVE.sav")=1 Then
 						If gameRules\menuLoadSave=1 Then
-							LoadMap(userFolders\saves$+"AUTOSAVE.sav","")
+							LoadMap(userFolders\saves+"AUTOSAVE.sav","")
 						EndIf
 					EndIf
 				;Loadmap
 				Case 5
 					Delete tInQuicksave
-					LoadMap(tmpLoadmapcmdmap$,"")
+					LoadMap(tmpLoadmapcmdmap,"")
 				;Savemap
 				Case 6
-					If SaveMap(tmpLoadmapcmdmap$,"map","",tInQuicksave\skills,tInQuicksave\items,tInQuicksave\vars,tInQuicksave\diary,tInQuicksave\states,tInQuicksave\locks)=0 Then
-						ParseError("Failed to save "+tmpLoadmapcmdmap$)
+					If SaveMap(tmpLoadmapcmdmap,"map","",tInQuicksave\skills,tInQuicksave\items,tInQuicksave\vars,tInQuicksave\diary,tInQuicksave\states,tInQuicksave\locks)=0 Then
+						ParseError("Failed to save "+tmpLoadmapcmdmap)
 					EndIf
 					For tp.TP=Each TP
 						If tp\typ=-1 Then Delete tp
@@ -220,9 +220,9 @@ Function GameSimTick:Void()
 	
 	;Update World
 	Local ct:Int32=MilliSecs()
-	UpdateWorld(f#)
+	UpdateWorld(f)
 	If setDebugRt Then
-		setDebugRtUpdateworld$=(MilliSecs()-ct)+" ms Update"
+		setDebugRtUpdateworld=(MilliSecs()-ct)+" ms Update"
 	EndIf
 	
 	;Player Collision and Teleport, for every player
@@ -238,7 +238,7 @@ Function GameSimTick:Void()
 		If player\tpForce>0 Then
 			player\tpForce=player\tpForce-1
 			If Handle(player\unit) Then
-				PositionEntity player\unit\h,player\tpX#,player\tpY#,player\tpZ#
+				PositionEntity player\unit\h,player\tpX,player\tpY,player\tpZ
 			EndIf
 		EndIf
 	Next

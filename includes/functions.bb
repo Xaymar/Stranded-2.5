@@ -6,66 +6,66 @@
 
 
 ;### Pickedheight
-Function Pheight#()
-	Return ETery(inPx#,inPz#)
+Function Pheight:Float32()
+	Return ETery(inPx,inPz)
 End Function
 
 
 ;### Draw Axes
-Function Drawaxes:Void(h:Int32,size#=20)
+Function Drawaxes:Void(h:Int32,size:Float32=20)
 	Local piv:Int32=CreatePivot()
-	Local rx#=EntityX(h)
-	Local ry#=EntityY(h)
-	Local rz#=EntityZ(h)
-	CameraProject(cam,rx#,ry#,rz#)
+	Local rx:Float32=EntityX(h)
+	Local ry:Float32=EntityY(h)
+	Local rz:Float32=EntityZ(h)
+	CameraProject(cam,rx,ry,rz)
 	Local rx2D:Int32=UIProjectedX()
 	Local ry2D:Int32=UIProjectedY()
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
 	;Red Pitch
 	UIColor 255,0,0
-	PositionEntity piv,rx#,ry#,rz#
-	MoveEntity piv,size#,0,0
+	PositionEntity piv,rx,ry,rz
+	MoveEntity piv,size,0,0
 	CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
 	UILine rx2D,ry2D,UIProjectedX(),UIProjectedY()
 	;Blue Roll
 	UIColor 0,0,255
-	PositionEntity piv,rx#,ry#,rz#
-	MoveEntity piv,0,0,size#
+	PositionEntity piv,rx,ry,rz
+	MoveEntity piv,0,0,size
 	CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
 	UILine rx2D,ry2D,UIProjectedX(),UIProjectedY()
 	;Green Yaw
 	UIColor 0,255,0
-	PositionEntity piv,rx#,ry#,rz#
-	MoveEntity piv,0,size#,0
+	PositionEntity piv,rx,ry,rz
+	MoveEntity piv,0,size,0
 	CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
 	UILine rx2D,ry2D,UIProjectedX(),UIProjectedY()
 End Function
 
 
 ;### Count Instr
-Function Cinstr:Int32(txt$,sign$)
+Function Cinstr:Int32(txt:String,sign:String)
 	Local c:Int32=0
-	Local p:Int32=Instr(txt$,sign$)
+	Local p:Int32=Instr(txt,sign)
 	While p>0
 		c=c+1
-		p=Instr(txt$,sign$,p+Len(sign$))
+		p=Instr(txt,sign,p+Len(sign))
 	Wend
 	Return c
 End Function
 
 ;### Split String
-Function Split$(txt$, sign$=",",limit:Int32=10)
+Function Split:String(txt:String, sign:String=",",limit:Int32=10)
 	Local num:Int32, start:Int32=1, p:Int32
-	If limit<=0 Then limit=Len(txt$)
-	Dim splits$(limit)
+	If limit<=0 Then limit=Len(txt)
+	Dim splits(limit)
 	For num=0 To limit
-		p=Instr(txt$, sign$, start)
+		p=Instr(txt, sign, start)
 		If p=0 Then
-			splits$(num)=Mid(txt$, start, -1)
+			splits(num)=Mid(txt, start, -1)
 			Exit
 		EndIf
-		splits$(num)=Mid(txt$, start, p-start)
-		start=p+Len(sign$)
+		splits(num)=Mid(txt, start, p-start)
+		start=p+Len(sign)
 	Next
 	Return limit
 End Function
@@ -74,7 +74,7 @@ End Function
 ;### Play
 Function Play:Void(sound:Int32)
 	Local chan:Int32=PlaySound(sound)
-	ChannelVolume chan,settings\fxVolume#
+	ChannelVolume chan,settings\fxVolume
 End Function
 
 
@@ -89,9 +89,9 @@ Function Darkbuffer:Void()
 			r=(rgb And $FF0000)/$10000
 			g=(rgb And $FF00)/$100
 			b=rgb And $FF
-			r=Float(r+40)/2.5
-			g=Float(g+20)/2.5
-			b=Float(b+0)/2.5
+			r=Float32(r+40)/2.5
+			g=Float32(g+20)/2.5
+			b=Float32(b+0)/2.5
 			rgb=r*$10000 + g*$100 + b
 			WritePixelFast(x,y,rgb)
 		Next
@@ -102,94 +102,94 @@ End Function
 
 
 ;### New Trim (because of error with "Umlaute" Ä.Ö.Ü in normal trim functions)
-Function Ntrim$(txt$)
-	While Right(txt$,1)=" "
-		txt$=Left(txt$,Len(txt$)-1)
+Function Ntrim:String(txt:String)
+	While Right(txt,1)=" "
+		txt=Left(txt,Len(txt)-1)
 	Wend
-	Return txt$
+	Return txt
 End Function
 
 ;### Copy
-Function Copy:Void(txt$)
-	If txt$="" Then Return 
-	SetClipboardData txt$
+Function Copy:Void(txt:String)
+	If txt="" Then Return 
+	SetClipboardData txt
 End Function
 
 ;### Paste
-Function Paste$()
+Function Paste:String()
 	Local i:Int32
-	Local txt$=GetClipboardData$()
+	Local txt:String=GetClipboardData()
 	For i=1 To Len(txt)
 		DebugLog Mid(txt,i,1)+" "+Asc(Mid(txt,i,1))
 	Next
-	Return txt$
+	Return txt
 End Function
 
 ;### Strip Extension
-Function Stripext$(txt$)
+Function Stripext:String(txt:String)
 	Local p:Int32
-	p=Instr(txt$,".")
+	p=Instr(txt,".")
 	If p<>0 Then
-		Return(Left(txt$,p-1))
+		Return(Left(txt,p-1))
 	Else
-		Return(txt$)
+		Return(txt)
 	EndIf
 End Function
 
 ;### Extreme Value (Limit a value to a maximum/minimum value)
-Function Extval#(val#,ext#)
-	If val#>=0 Then
-		If val#>ext# Then
-			Return ext#
+Function Extval:Float32(val:Float32,ext:Float32)
+	If val>=0 Then
+		If val>ext Then
+			Return ext
 		Else
-			Return val#
+			Return val
 		EndIf
 	Else
-		If val#<ext# Then
-			Return ext#
+		If val<ext Then
+			Return ext
 		Else
-			Return val#
+			Return val
 		EndIf
 	EndIf
 End Function
 
 ;### Extract Path
-Function Path$(txt$)
+Function Path:String(txt:String)
 	Local l:Int32, i:Int32
-	txt$=Replace(txt$,"/","\")
-	If Instr(txt$,"\")=0 Then
-		Return txt$
+	txt=Replace(txt,"/","\")
+	If Instr(txt,"\")=0 Then
+		Return txt
 	Else
-		l=Len(txt$)
+		l=Len(txt)
 		For i=l To 1 Step -1
-			If Mid(txt$,i,1)="\" Then
-				Return Left(txt$,i)
+			If Mid(txt,i,1)="\" Then
+				Return Left(txt,i)
 			EndIf
 		Next
 	EndIf
 End Function
 
 ;### Meshline
-Function Meshline:Int32(x1#,y1#,z1#,x2#,y2#,z2#,thick#=0.3)
+Function Meshline:Int32(x1:Float32,y1:Float32,z1:Float32,x2:Float32,y2:Float32,z2:Float32,thick:Float32=0.3)
 	Local h:Int32
 	;Start Pivot
 	Local s:Int32=CreatePivot()
-	PositionEntity s,x1#,y1#,z1#
+	PositionEntity s,x1,y1,z1
 	;End Pivot
 	Local e:Int32=CreatePivot()
-	PositionEntity e,x2#,y2#,z2#
+	PositionEntity e,x2,y2,z2
 	;Center Pivot
 	Local c:Int32=CreatePivot()
-	PositionEntity c,x1#,y1#,z1#
+	PositionEntity c,x1,y1,z1
 	
 	;Find Center
-	Local dist#=EntityDistance(s,e)
+	Local dist:Float32=EntityDistance(s,e)
 	PointEntity(c,e)
-	MoveEntity c,0,0,dist#/2
+	MoveEntity c,0,0,dist/2
 	
 	;Cube
 	h=CreateCube(sceneRoot)
-	ScaleEntity h,thick#,thick#,dist#/2.
+	ScaleEntity h,thick,thick,dist/2.
 	PositionEntity h,EntityX(c),EntityY(c),EntityZ(c)
 	PointEntity(h,e)
 	
@@ -207,58 +207,58 @@ Function Meshline:Int32(x1#,y1#,z1#,x2#,y2#,z2#,thick#=0.3)
 End Function
 
 ;### Numsep
-Function Numsep$(txt$)
+Function Numsep:String(txt:String)
 	Local l:Int32, c:Int32, n:String, i:Int32
-	If Int(txt)>=0 Then
-		l=Len(txt$)
+	If Int32(txt)>=0 Then
+		l=Len(txt)
 		If l>3 Then
 			c=0
-			n$=""
+			n=""
 			For i=l To 1 Step -1
 				c=c+1
-				n$=Mid(txt$,i,1)+n$
+				n=Mid(txt,i,1)+n
 				If c=3 Then
 					If i>1 Then
-						n$=s$(33)+n$
+						n=s(33)+n
 					EndIf
 					c=0
 				EndIf
 			Next
-			Return n$
+			Return n
 		Else
-			Return txt$
+			Return txt
 		EndIf
 	Else
-		txt$=Mid(txt$,2,-1)
-		l=Len(txt$)
+		txt=Mid(txt,2,-1)
+		l=Len(txt)
 		If l>3 Then
 			c=0
-			n$=""
+			n=""
 			For i=l To 1 Step -1
 				c=c+1
-				n$=Mid(txt$,i,1)+n$
+				n=Mid(txt,i,1)+n
 				If c=3 Then
 					If i>1 Then
-						n$=s$(33)+n$
+						n=s(33)+n
 					EndIf
 					c=0
 				EndIf
 			Next
-			Return "-"+n$
+			Return "-"+n
 		Else
-			Return "-"+txt$
+			Return "-"+txt
 		EndIf
 	EndIf
 End Function
 
 ;### Distance
-Function Dist#(x1#,z1#,x2#,z2#)
-	Return Sqr((x1#-x2#)^2+(z1#-z2#)^2)
+Function Dist:Float32(x1:Float32,z1:Float32,x2:Float32,z2:Float32)
+	Return Sqr((x1-x2)^2+(z1-z2)^2)
 End Function
 
 ;### Incamrange
-Function Incam:Int32(x1#,z1#)
-	If Sqr((x1#-EntityX(cam))^2+(z1#-EntityZ(cam))^2) < (500.*setViewfac#) Then
+Function Incam:Int32(x1:Float32,z1:Float32)
+	If Sqr((x1-EntityX(cam))^2+(z1-EntityZ(cam))^2) < (500.*setViewfac) Then
 		Return 1
 	Else
 		Return 0
@@ -267,21 +267,21 @@ End Function
 
 ;### Trim Text
 ;Remove one space on the left/right
-Function Trimtext$(txt$)
+Function Trimtext:String(txt:String)
 	;Left
-	If Left(txt$,1)=Chr(34) Then txt$=Mid(txt$,2,-1)
+	If Left(txt,1)=Chr(34) Then txt=Mid(txt,2,-1)
 	;Right
-	If Right(txt$,1)=Chr(34) Then txt$=Left(txt$,Len(txt$)-1)
+	If Right(txt,1)=Chr(34) Then txt=Left(txt,Len(txt)-1)
 	;Return
-	Return txt$
+	Return txt
 End Function
 
 ;### Zerofill
-Function Zerofill$(txt$,fill:Int32)
-	While Len(txt$)<fill
-		txt$="0"+txt$
+Function Zerofill:String(txt:String,fill:Int32)
+	While Len(txt)<fill
+		txt="0"+txt
 	Wend
-	Return txt$
+	Return txt
 End Function
 
 ;### Map
@@ -290,7 +290,7 @@ Function Genmap:Void(size:Int32=256)
 	;Tempvars
 	Local rx:Int32=-((terrainInfo\size/2)*WORLD_SIZE)
 	Local ry:Int32=-((terrainInfo\size/2)*WORLD_SIZE)
-	Local fac#=Float(Float(terrainInfo\size*WORLD_SIZE)/Float(size-1))
+	Local fac:Float32=Float32(Float32(terrainInfo\size*WORLD_SIZE)/Float32(size-1))
 
 	;Free
 	If currentMap\overviewImage<>0 Then
@@ -311,20 +311,20 @@ Function Genmap:Void(size:Int32=256)
 			g=105.+(137.*h#)
 			b=52.+(137.*h#)
 			;Underwater
-			If h#<0. Then
+			If h<0. Then
 				r=(r*3+41)/4
 				g=(g*3+221)/4
 				b=(b*3+241)/4
 			EndIf
 			;Grid darken
 			If (x Mod 64=0) Or (y Mod 64=0) Then
-				r=Float(r)/Rnd(1.1,1.2)
-				g=Float(g)/Rnd(1.1,1.2)
-				b=Float(b)/Rnd(1.1,1.2)
+				r=Float32(r)/Rnd(1.1,1.2)
+				g=Float32(g)/Rnd(1.1,1.2)
+				b=Float32(b)/Rnd(1.1,1.2)
 			ElseIf (x Mod 16=0) Or (y Mod 16=0) Then
-				r=Float(r)/Rnd(1.02,1.05)
-				g=Float(g)/Rnd(1.02,1.05)
-				b=Float(b)/Rnd(1.02,1.05)
+				r=Float32(r)/Rnd(1.02,1.05)
+				g=Float32(g)/Rnd(1.02,1.05)
+				b=Float32(b)/Rnd(1.02,1.05)
 			EndIf
 			;Draw
 			rgb=255*$1000000+r*$10000+g*$100+b
@@ -339,28 +339,28 @@ End Function
 
 
 ;### Get File Name out of a Path (with 1 slash max.!)
-Function Getfilename$(path$)
-	path$=Replace(path$,"/","\")
-	Local slash:Int32=Instr(path$,"\")
+Function Getfilename:String(path:String)
+	path=Replace(path,"/","\")
+	Local slash:Int32=Instr(path,"\")
 	Local dot:Int32
 	If slash>0 Then
-		dot=Instr(path$,".",slash)
+		dot=Instr(path,".",slash)
 	Else
-		dot=Instr(path$,".")
+		dot=Instr(path,".")
 	EndIf
 	If dot<>0 Then
 		If slash=0 Then
-			Return Left(path$,dot-1)
+			Return Left(path,dot-1)
 		Else
-			path$=Left(path$,dot-1)
-			path$=Mid(path$,slash+1,-1)
-			Return path$
+			path=Left(path,dot-1)
+			path=Mid(path,slash+1,-1)
+			Return path
 		EndIf
 	Else
 		If slash=0 Then
-			Return path$
+			Return path
 		Else
-			Return Mid(path$,slash+1,-1)
+			Return Mid(path,slash+1,-1)
 		EndIf
 	EndIf
 End Function
@@ -368,42 +368,42 @@ End Function
 
 ;### Trim exclusive Quote
 ;trim everything in a text besides passages which are quoted
-Function Trimexquote$(txt$)
+Function Trimexquote:String(txt:String)
 	Local i:Int32
-	Local l:Int32=Len(txt$)
-	Local s$
+	Local l:Int32=Len(txt)
+	Local s:String
 	Local quo:Int32=0
-	Local out$=""
+	Local out:String=""
 	;Cache To Array
 	For i=1 To l
-		s$=Mid(txt$,i,1)
-		If s$=Chr(34) Then
+		s=Mid(txt,i,1)
+		If s=Chr(34) Then
 			quo=1-quo
-			out$=out$+Chr(34)
+			out=out+Chr(34)
 		Else
 			If quo=0 Then
-				If s$<>" " Then
-					out$=out$+s$
+				If s<>" " Then
+					out=out+s
 				EndIf
 			Else
-				out$=out$+s$
+				out=out+s
 			EndIf
 		EndIf
 	Next
 	;Return
-	Return out$
+	Return out
 End Function
 
 
 ;### Trimspace
-Function Trimspace$(txt$)
-	While Left(txt$,1)=" "
-		txt$=Mid(txt$,2,-1)
+Function Trimspace:String(txt:String)
+	While Left(txt,1)=" "
+		txt=Mid(txt,2,-1)
 	Wend
-	While Right(txt$,1)=" "
-		txt$=Mid(txt$,1,Len(txt$)-1)
+	While Right(txt,1)=" "
+		txt=Mid(txt,1,Len(txt)-1)
 	Wend
-	Return txt$
+	Return txt
 End Function
 
 
@@ -465,29 +465,29 @@ Function Drawy:Void(img:Int32,x:Int32,y:Int32,h:Int32)
 End Function
 
 ;### Align Pitch to Ground
-Function Groundpitch#(h:Int32,dist#=100)
+Function Groundpitch:Float32(h:Int32,dist:Float32=100)
 	Local pitch:Float32
 	;Cache
-	Local rx#=EntityX(h)
-	Local ry#=EntityY(h)
-	Local rz#=EntityZ(h)
-	Local ryaw#=EntityYaw(h)
+	Local rx:Float32=EntityX(h)
+	Local ry:Float32=EntityY(h)
+	Local rz:Float32=EntityZ(h)
+	Local ryaw:Float32=EntityYaw(h)
 	;Setup
 	Local p1:Int32=CreatePivot()
 	Local p2:Int32=CreatePivot()
 	;Position Pivot 1
-	PositionEntity p1,rx#,ry#,rz#
-	RotateEntity p1,0,ryaw#,0
-	MoveEntity p1,0,0,dist#
+	PositionEntity p1,rx,ry,rz
+	RotateEntity p1,0,ryaw,0
+	MoveEntity p1,0,0,dist
 	PositionEntity p2,EntityX(p1),ETery(EntityX(p1),EntityZ(p1)),EntityZ(p1)
 	;Position Pivot 2
-	PositionEntity p2,rx#,ry#,rz#
-	RotateEntity p2,0,ryaw#,0
-	MoveEntity p2,0,0,-dist#
+	PositionEntity p2,rx,ry,rz
+	RotateEntity p2,0,ryaw,0
+	MoveEntity p2,0,0,-dist
 	PositionEntity p2,EntityX(p2),ETery(EntityX(p2),EntityZ(p2)),EntityZ(p2)
 	;Get Pitch
 	PointEntity p2,p1
-	pitch#=EntityPitch(p2)
+	pitch=EntityPitch(p2)
 	;visualization
 	;p_add(EntityX(p1),EntityY(p1),EntityZ(p1),Cp_flames)
 	;p_add(EntityX(p2),EntityY(p2),EntityZ(p2),Cp_flames)
@@ -495,13 +495,13 @@ Function Groundpitch#(h:Int32,dist#=100)
 	FreeEntity p1
 	FreeEntity p2
 	;Return Pitch
-	Return pitch#
+	Return pitch
 End Function
 
 
-Function Brightness:Void(file$,mr:Int32,mg:Int32,mb:Int32,c#)
+Function Brightness:Void(file:String,mr:Int32,mg:Int32,mb:Int32,c:Float32)
 	Local img:Int32
-	img=LoadImage(ImagePath$(file$))
+	img=LoadImage(ImagePath(file))
 	Local w:Int32,h:Int32
 	Local r:Int32,g:Int32,b:Int32
 	Local x:Int32,y:Int32
@@ -515,9 +515,9 @@ Function Brightness:Void(file$,mr:Int32,mg:Int32,mb:Int32,c#)
 			g=ColorGreen()
 			b=ColorBlue()
 			If r<>mr Or g<>mr Or b<>mr Then
-				r=Float(r)*c
-				g=Float(g)*c
-				b=Float(b)*c
+				r=Float32(r)*c
+				g=Float32(g)*c
+				b=Float32(b)*c
 				If r>255 Then r=255
 				If g>255 Then g=255
 				If b>255 Then b=255
@@ -538,27 +538,27 @@ Function Brightness:Void(file$,mr:Int32,mg:Int32,mb:Int32,c#)
 	x=WaitKey()
 	If x=43 Then
 		br=br+0.1
-		Brightness(file$,0,0,0,br)
+		Brightness(file,0,0,0,br)
 		UIFreeImage img
 		Return
 	EndIf
 	If x=45 Then
 		br=br-0.1
-		Brightness(file$,0,0,0,br)
+		Brightness(file,0,0,0,br)
 	    UIFreeImage img
 		Return
 	EndIf
-	If x=32 Then SaveImage(img,file$): UIFreeImage img: Return 
+	If x=32 Then SaveImage(img,file): UIFreeImage img: Return 
 	If x=120 Then  UIFreeImage img: Return 
 End Function
 
 
-Function Viewline:Int32(x1#,y1#,z1#,x2#,y2#,z2#)
+Function Viewline:Int32(x1:Float32,y1:Float32,z1:Float32,x2:Float32,y2:Float32,z2:Float32)
 	Local p1:Int32=CreateCube()
-	PositionEntity p1,x1#,y1#,z1#
+	PositionEntity p1,x1,y1,z1
 	EntityPickMode p1,2,1
 	Local p2:Int32=CreateCube()
-	PositionEntity p2,x2#,y2#,z2#
+	PositionEntity p2,x2,y2,z2
 	EntityPickMode p2,2,1
 	Local v:Int32=EntityVisible(p1,p2)
 	FreeEntity p1
@@ -584,9 +584,9 @@ Function Cachedata:Void(free:Int32=1,otSkills:Int32=0,otItems:Int32=0,otVars:Int
 				tXc\parentClass=tx\parentClass
 				tXc\parentID=tx\parentID
 				tXc\mode=tx\mode
-				tXc\key$=tx\key$
-				tXc\value$=tx\value$
-				tXc\stuff$=tx\stuff$
+				tXc\key=tx\key
+				tXc\value=tx\value
+				tXc\stuff=tx\stuff
 			EndIf
 		Next
 	EndIf
@@ -599,7 +599,7 @@ Function Cachedata:Void(free:Int32=1,otSkills:Int32=0,otItems:Int32=0,otVars:Int
 					tXc.TXc=New TXc
 					tXc\mode=7
 					tXc\typ=tItem\typ
-					tXc\value$=tItem\count
+					tXc\value=tItem\count
 				EndIf
 			EndIf
 		Next
@@ -608,7 +608,7 @@ Function Cachedata:Void(free:Int32=1,otSkills:Int32=0,otItems:Int32=0,otVars:Int
 			tXc.TXc=New TXc
 			tXc\typ=i
 			tXc\mode=8
-			tXc\value$=localPlayer\quickslot[i]
+			tXc\value=localPlayer\quickslot[i]
 		Next
 		;Weapon and Ammo
 		If Handle(localPlayer\unit) Then
@@ -616,12 +616,12 @@ Function Cachedata:Void(free:Int32=1,otSkills:Int32=0,otItems:Int32=0,otVars:Int
 			tXc.TXc=New TXc
 			tXc\typ=10
 			tXc\mode=8
-			tXc\value$=localPlayer\unit\playerWeapon
+			tXc\value=localPlayer\unit\playerWeapon
 			;Ammo
 			tXc.TXc=New TXc
 			tXc\typ=11
 			tXc\mode=8
-			tXc\value$=localPlayer\unit\playerAmmo
+			tXc\value=localPlayer\unit\playerAmmo
 		EndIf
 	EndIf
 	;Cache Global Vars?
@@ -633,9 +633,9 @@ Function Cachedata:Void(free:Int32=1,otSkills:Int32=0,otItems:Int32=0,otVars:Int
 				tXc\parentClass=tx\parentClass
 				tXc\parentID=tx\parentID
 				tXc\mode=tx\mode
-				tXc\key$=tx\key$
-				tXc\value$=tx\value$
-				tXc\stuff$=tx\stuff$
+				tXc\key=tx\key
+				tXc\value=tx\value
+				tXc\stuff=tx\stuff
 			EndIf
 		Next
 	EndIf
@@ -648,9 +648,9 @@ Function Cachedata:Void(free:Int32=1,otSkills:Int32=0,otItems:Int32=0,otVars:Int
 				tXc\parentClass=tx\parentClass
 				tXc\parentID=tx\parentID
 				tXc\mode=tx\mode
-				tXc\key$=tx\key$
-				tXc\value$=tx\value$
-				tXc\stuff$=tx\stuff$
+				tXc\key=tx\key
+				tXc\value=tx\value
+				tXc\stuff=tx\stuff
 			EndIf
 		Next
 	EndIf
@@ -664,10 +664,10 @@ Function Cachedata:Void(free:Int32=1,otSkills:Int32=0,otItems:Int32=0,otVars:Int
 					tXc\typ=tState\typ
 					tXc\parentClass=tState\parentClass
 					tXc\parentID=tState\parentID
-					tXc\stuff$=tState\x#+Char(191)+tState\y#+Char(191)+tState\z#
-					tXc\stuff$=tXc\stuff$+Char(191)+tState\fx#+Char(191)+tState\fy#+Char(191)+tState\fz#
-					tXc\stuff$=tXc\stuff$+Char(191)+tState\value+Char(191)+tState\valueF#+Char(191)+tState\valueS$
-					tXc\stuff$=tXc\stuff$+Char(191)+tState\r+Char(191)+tState\g+Char(191)+tState\b
+					tXc\stuff=tState\x+Char(191)+tState\y+Char(191)+tState\z
+					tXc\stuff=tXc\stuff+Char(191)+tState\fx+Char(191)+tState\fy+Char(191)+tState\fz
+					tXc\stuff=tXc\stuff+Char(191)+tState\value+Char(191)+tState\valueF+Char(191)+tState\valueS
+					tXc\stuff=tXc\stuff+Char(191)+tState\r+Char(191)+tState\g+Char(191)+tState\b
 				EndIf
 			EndIf
 		Next
@@ -681,31 +681,31 @@ Function Cachedata:Void(free:Int32=1,otSkills:Int32=0,otItems:Int32=0,otVars:Int
 				tXc\parentClass=tx\parentClass
 				tXc\parentID=tx\parentID
 				tXc\mode=tx\mode
-				tXc\key$=tx\key$
-				tXc\value$=tx\value$
-				tXc\stuff$=tx\stuff$
+				tXc\key=tx\key
+				tXc\value=tx\value
+				tXc\stuff=tx\stuff
 			EndIf
 		Next
 	EndIf
 End Function
 
 
-Function Reppart$(txt$,otxt$,start:Int32,ntxt$)
-	Local lt$,rt$
+Function Reppart:String(txt:String,otxt:String,start:Int32,ntxt:String)
+	Local lt:String,rt:String
 	;Left Part
 	If start<=1 Then
-		lt$=""
+		lt=""
 	Else
-		lt$=Left(txt$,start-1)
+		lt=Left(txt,start-1)
 	EndIf
 	;Right Part
-	If (start+Len(otxt$)-1)>=Len(txt$) Then
-		rt$=""
+	If (start+Len(otxt)-1)>=Len(txt) Then
+		rt=""
 	Else
-		rt$=Mid(txt$,(start+Len(otxt$)),-1)
+		rt=Mid(txt,(start+Len(otxt)),-1)
 	EndIf
 	;Replace
-	Return lt$+ntxt$+rt$
+	Return lt+ntxt+rt
 End Function
 
 
@@ -713,15 +713,15 @@ Function Screenshot:Void(out:Int32=1)
 	Local name:String
 	Local id:Int32=1
 	Repeat
-		name$=userFolders\screenshots$+"screen_"+Zerofill$(id,5)+".png"
-		If FileType(name$)=0 Then
-			SaveBuffer(BackBuffer(),name$)
+		name=userFolders\screenshots+"screen_"+Zerofill(id,5)+".png"
+		If FileType(name)=0 Then
+			SaveBuffer(BackBuffer(),name)
 			Exit
 		Else
 			id=id+1
 		EndIf
 	Forever
 	If out=1 Then
-		IfMsg("< screenshot saved as '"+name$+"' >",BMPF_YELLOW)
+		IfMsg("< screenshot saved as '"+name+"' >",BMPF_YELLOW)
 	EndIf
 End Function

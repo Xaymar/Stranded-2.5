@@ -43,8 +43,8 @@ Const PLAYER_NET_ENTRY:Int32=20				;Bytes of a command in a queue: keys, look, h
 Const PLAYER_NET_HISTORY:Int32=128			;Positions of the local player's unit the game keeps (2 seconds)
 Const PLAYER_NET_HISTORY_ENTRY:Int32=16		;Int seq, Float x, y, z
 Const PLAYER_NET_ACK_TICKS:Int32=3			;The server says which command it ran every this many ticks
-Const PLAYER_NET_CORRECT_MIN#=1.0		;Smaller differences to the server stay (across)
-Const PLAYER_NET_CORRECT_Y#=16.0		;Smaller differences in height stay: ground, water and falling settle them
+Const PLAYER_NET_CORRECT_MIN:Float32=1.0		;Smaller differences to the server stay (across)
+Const PLAYER_NET_CORRECT_Y:Float32=16.0		;Smaller differences in height stay: ground, water and falling settle them
 
 ;The game's side: the last commands sent
 Type TPlayerNetOutput
@@ -71,13 +71,13 @@ End Type
 
 ;############################################ QUEUE ENTRIES
 
-Function PlayerNetPokeEntry:Void(bank:Int32,offset:Int32,keys:Int32,look:Int32,hits:Int32,weapon:Int32,pitch#,yaw#,seq:Int32=0)
+Function PlayerNetPokeEntry:Void(bank:Int32,offset:Int32,keys:Int32,look:Int32,hits:Int32,weapon:Int32,pitch:Float32,yaw:Float32,seq:Int32=0)
 	PokeByte bank,offset,keys
 	PokeByte bank,offset+1,look
 	PokeByte bank,offset+2,hits
 	PokeInt bank,offset+4,weapon
-	PokeFloat bank,offset+8,pitch#
-	PokeFloat bank,offset+12,yaw#
+	PokeFloat bank,offset+8,pitch
+	PokeFloat bank,offset+12,yaw
 	PokeInt bank,offset+16,seq
 End Function
 
@@ -104,7 +104,7 @@ Function PlayerNetCapture:Void(out.TPlayerNetOutput,player.TPlayer)
 	If out=Null Or player=Null Then Return
 	out\seq=out\seq+1
 	Local offset:Int32=(out\seq Mod PLAYER_NET_SEND_MAX)*PLAYER_NET_ENTRY
-	PlayerNetPokeEntry(out\ring,offset,player\cmdKeys,player\cmdLook,player\cmdHits,player\cmdWeapon,player\cmdPitch#,player\cmdYaw#)
+	PlayerNetPokeEntry(out\ring,offset,player\cmdKeys,player\cmdLook,player\cmdHits,player\cmdWeapon,player\cmdPitch,player\cmdYaw)
 	out\fresh=out\fresh+1
 End Function
 
@@ -124,32 +124,32 @@ End Function
 Function PlayerNetReconcile:Int32(out.TPlayerNetOutput,player.TPlayer,buf.TNetBuffer,world:Int32)
 	Local msgWorld:Int32=NetReadInt(buf)
 	Local seq:Int32=NetReadInt(buf)
-	Local x#=NetReadFloat(buf),y#=NetReadFloat(buf),z#=NetReadFloat(buf)
+	Local x:Float32=NetReadFloat(buf),y:Float32=NetReadFloat(buf),z:Float32=NetReadFloat(buf)
 	If buf\overflow Then Return 0
 	If out=Null Or player=Null Or msgWorld<>world Then Return 1
 	;Unreliable: an older one that came late says nothing new
 	If seq<=out\ackSeq Or seq>out\seq Then Return 1
 	out\ackSeq=seq
-	If Handle(player\unit)=0 Or player\drive<>0 Or player\unit\health#<=0. Then Return 1
+	If Handle(player\unit)=0 Or player\drive<>0 Or player\unit\health<=0. Then Return 1
 	Local offset:Int32=(seq Mod PLAYER_NET_HISTORY)*PLAYER_NET_HISTORY_ENTRY
 	If PeekInt(out\history,offset)<>seq Then Return 1
-	Local dx#=x#-PeekFloat(out\history,offset+4)
-	Local dy#=y#-PeekFloat(out\history,offset+8)
-	Local dz#=z#-PeekFloat(out\history,offset+12)
-	If Abs(dy#)<PLAYER_NET_CORRECT_Y# Then dy#=0.
-	If dy#=0. And dx#*dx#+dz#*dz#<PLAYER_NET_CORRECT_MIN#*PLAYER_NET_CORRECT_MIN# Then Return 1
+	Local dx:Float32=x-PeekFloat(out\history,offset+4)
+	Local dy:Float32=y-PeekFloat(out\history,offset+8)
+	Local dz:Float32=z-PeekFloat(out\history,offset+12)
+	If Abs(dy)<PLAYER_NET_CORRECT_Y Then dy=0.
+	If dy=0. And dx*dx+dz*dz<PLAYER_NET_CORRECT_MIN*PLAYER_NET_CORRECT_MIN Then Return 1
 	;The unit and the positions after that command move by the difference
 	Local h:Int32=player\unit\h
-	PositionEntity h,EntityX(h)+dx#,EntityY(h)+dy#,EntityZ(h)+dz#
+	PositionEntity h,EntityX(h)+dx,EntityY(h)+dy,EntityZ(h)+dz
 	ResetEntity h
-	PlayerViewCorrect(player,dx#,dy#,dz#)	;The camera catches up over a few frames instead of jumping (players.bb)
+	PlayerViewCorrect(player,dx,dy,dz)	;The camera catches up over a few frames instead of jumping (players.bb)
 	Local s:Int32
 	For s=seq+1 To out\seq
 		offset=(s Mod PLAYER_NET_HISTORY)*PLAYER_NET_HISTORY_ENTRY
 		If PeekInt(out\history,offset)=s Then
-			PokeFloat out\history,offset+4,PeekFloat(out\history,offset+4)+dx#
-			PokeFloat out\history,offset+8,PeekFloat(out\history,offset+8)+dy#
-			PokeFloat out\history,offset+12,PeekFloat(out\history,offset+12)+dz#
+			PokeFloat out\history,offset+4,PeekFloat(out\history,offset+4)+dx
+			PokeFloat out\history,offset+8,PeekFloat(out\history,offset+8)+dy
+			PokeFloat out\history,offset+12,PeekFloat(out\history,offset+12)+dz
 		EndIf
 	Next
 	out\corrections=out\corrections+1
@@ -301,15 +301,15 @@ Function PlayerNetReceive:Int32(slot:Int32,buf.TNetBuffer,world:Int32)
 	If player=Null Then Return 1
 	Local in.TPlayerNetInput=player\netInput
 	If in=Null Or msgWorld<>world Then Return 1
-	Local i:Int32,seq:Int32,keys:Int32,look:Int32,hits:Int32,weapon:Int32,pitch#,yaw#,offset:Int32
+	Local i:Int32,seq:Int32,keys:Int32,look:Int32,hits:Int32,weapon:Int32,pitch:Float32,yaw:Float32,offset:Int32
 	For i=1 To count
 		seq=NetReadInt(buf)
 		keys=NetReadByte(buf)
 		look=NetReadByte(buf)
 		hits=NetReadByte(buf)
 		weapon=RepShortSigned(NetReadShort(buf))
-		pitch#=NetReadFloat(buf)
-		yaw#=NetReadFloat(buf)
+		pitch=NetReadFloat(buf)
+		yaw=NetReadFloat(buf)
 		If seq>in\lastSeq Then
 			in\lastSeq=seq
 			in\received=in\received+1
@@ -318,7 +318,7 @@ Function PlayerNetReceive:Int32(slot:Int32,buf.TNetBuffer,world:Int32)
 				PlayerNetMergeOldest(in)
 			EndIf
 			offset=((in\head+in\count) Mod PLAYER_NET_QUEUE)*PLAYER_NET_ENTRY
-			PlayerNetPokeEntry(in\ring,offset,keys,look,hits,weapon,pitch#,yaw#,seq)
+			PlayerNetPokeEntry(in\ring,offset,keys,look,hits,weapon,pitch,yaw,seq)
 			in\count=in\count+1
 		EndIf
 	Next
@@ -366,8 +366,8 @@ Function PlayerNetApply:Void()
 				player\cmdLook=PeekByte(in\ring,offset+1)
 				player\cmdHits=player\cmdHits Or PeekByte(in\ring,offset+2)
 				If (PeekByte(in\ring,offset+2) And PLAYER_ACT_WEAPON)<>0 Then player\cmdWeapon=PeekInt(in\ring,offset+4)
-				player\cmdPitch#=PeekFloat(in\ring,offset+8)
-				player\cmdYaw#=PeekFloat(in\ring,offset+12)
+				player\cmdPitch=PeekFloat(in\ring,offset+8)
+				player\cmdYaw=PeekFloat(in\ring,offset+12)
 				in\lastKeys=player\cmdKeys
 				in\ranSeq=PeekInt(in\ring,offset+16)
 				in\head=(in\head+1) Mod PLAYER_NET_QUEUE
@@ -413,18 +413,18 @@ Function PlayerNetSendAcks:Void(host.TNetHost,world:Int32,tick:Int32,buf.TNetBuf
 End Function
 
 ;"slot n: received, run, late, merged" of every connected player since the last call, "" when none is connected
-Function PlayerNetInputStats$()
-	Local text$="",player.TPlayer,in.TPlayerNetInput
+Function PlayerNetInputStats:String()
+	Local text:String="",player.TPlayer,in.TPlayerNetInput
 	For player=Each TPlayer
 		in=player\netInput
 		If in<>Null Then
-			If text$<>"" Then text$=text$+"; "
-			text$=text$+"player "+player\slot+": "+in\received+" commands, "+in\run+" run, "+in\starved+" late, "+in\merged+" merged"
+			If text<>"" Then text=text+"; "
+			text=text+"player "+player\slot+": "+in\received+" commands, "+in\run+" run, "+in\starved+" late, "+in\merged+" merged"
 			in\received=0
 			in\run=0
 			in\starved=0
 			in\merged=0
 		EndIf
 	Next
-	Return text$
+	Return text
 End Function

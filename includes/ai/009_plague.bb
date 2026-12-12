@@ -64,11 +64,11 @@ Select tcUnit\aiMode
 	Case AI_MOVEL
 		AIMovesound()
 		AIMove(unitDefs\def[tcUnit\typ]\speed,90)
-		TurnEntity tcUnit\h,0,unitDefs\def[tcUnit\typ]\turnSpeed*f#,0
+		TurnEntity tcUnit\h,0,unitDefs\def[tcUnit\typ]\turnSpeed*f,0
 	Case AI_MOVER
 		AIMovesound()
 		AIMove(unitDefs\def[tcUnit\typ]\speed,90)
-		TurnEntity tcUnit\h,0,-unitDefs\def[tcUnit\typ]\turnSpeed*f#,0
+		TurnEntity tcUnit\h,0,-unitDefs\def[tcUnit\typ]\turnSpeed*f,0
 	Case AI_MOVETARGET
 		AIMovesound()
 		AIMovetarget()

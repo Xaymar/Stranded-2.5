@@ -6,15 +6,15 @@
 
 ;What the command line of this run asks for, read once at the start (ParseCommandline)
 Type TLaunchOptions
-	Field commandLine$							;The whole command line
+	Field commandLine:String							;The whole command line
 	Field inbb:Int32								;-inbb: the current folder is the game folder (also found without it)
 	Field rootIsCurrentDir:Int32					;The game folder is the current folder, not the folder of the executable
-	Field rootDir$								;Game folder, ends with \
-	Field modDir$								;-mod: folder of the mod in mods\ (default Stranded II)
+	Field rootDir:String								;Game folder, ends with \
+	Field modDir:String								;-mod: folder of the mod in mods\ (default Stranded II)
 	Field windowed:Int32							;-win: start in a window
 	Field server:Int32							;-server: run as the server of a session (server_main.bb)
 	Field serverListenPort:Int32					;-port: UDP port of the server, 0 lets the system pick one
-	Field joinAddress$,joinPort:Int32,joinToken$	;-join address:port token: join the server of another game (server_process.bb)
+	Field joinAddress:String,joinPort:Int32,joinToken:String	;-join address:port token: join the server of another game (server_process.bb)
 	Field worldGen:Int32							;-worldgen: generate a world headless and end (worldgen_main.bb)
 	Field worldGenSeed:Int32						;Its seed, 0 picks one
 	Field worldGenSize:Int32						;Its size in terrain cells
@@ -24,8 +24,8 @@ End Type
 ;### Launch options before the command line is read
 Function LaunchOptionsDefaults.TLaunchOptions()
 	Local options.TLaunchOptions=New TLaunchOptions
-	options\commandLine$=Trim(CommandLine())
-	options\modDir$="Stranded II"
+	options\commandLine=Trim(CommandLine())
+	options\modDir="Stranded II"
 	options\worldGenSize=256
 	Return options
 End Function
@@ -34,135 +34,135 @@ End Function
 Function ParseCommandline:Void(options.TLaunchOptions)
 	Local i:Int32, modstart:Int32, modend:Int32, modquote:Int32, mods:String, changed:Int32
 	;Default Mod
-	options\modDir$="Stranded II"
+	options\modDir="Stranded II"
 	;Locals
 	Local pP:Int32=1
 	Local pLen:Int32
 	Local space:Int32
-	Local cmd$,param$
-	Local s$,partend:Int32
+	Local cmd:String,param:String
+	Local s:String,partend:Int32
 	Local inbb:Int32
 	Local setupmods:Int32=0
 	options\inbb=0
-	pLen=Len(options\commandLine$)
+	pLen=Len(options\commandLine)
 	If pLen>0 Then
 		;Scan sign by sign
 		While pP<pLen
-			s$=Mid(options\commandLine$,pP,1)
+			s=Mid(options\commandLine,pP,1)
 			
 			;Get Command Line Param introduced by "-"
-			If s$="-" Then
-				If Instr(options\commandLine$,"-",pP+1)=0 Then
-					cmd$=Mid(options\commandLine$,pP,-1)
+			If s="-" Then
+				If Instr(options\commandLine,"-",pP+1)=0 Then
+					cmd=Mid(options\commandLine,pP,-1)
 				Else
-					cmd$=Mid(options\commandLine$,pP,-1)
-					partend=Instr(cmd$,"-",2)
-					cmd$=Left(cmd$,partend-1)
+					cmd=Mid(options\commandLine,pP,-1)
+					partend=Instr(cmd,"-",2)
+					cmd=Left(cmd,partend-1)
 				EndIf
-				If Instr(cmd$," ") Then
-						cmd$=Left(cmd$,Instr(cmd$," ")-1)
+				If Instr(cmd," ") Then
+						cmd=Left(cmd,Instr(cmd," ")-1)
 					EndIf
-				cmd$=Trim(Lower(cmd$))
-				Select cmd$
+				cmd=Trim(Lower(cmd))
+				Select cmd
 				
 					;inbb
 					Case "-inbb"
 						ConAdd("COMMANDLINE: In BB IDE",BMPF_GREEN):inbb=1: options\inbb=1
-						pP=pP+Len(cmd$)
+						pP=pP+Len(cmd)
 					;debug
 					Case "-debug"
 						ConAdd("COMMANDLINE: Debug mode is ON",BMPF_GREEN):setDebug=1
-						pP=pP+Len(cmd$)
+						pP=pP+Len(cmd)
 					;win
 					Case "-win"
 						ConAdd("COMMANDLINE: Using windowed mode",BMPF_GREEN):options\windowed=1
-						pP=pP+Len(cmd$)
+						pP=pP+Len(cmd)
 					;server
 					Case "-server"
 						options\server=1
-						pP=pP+Len(cmd$)
+						pP=pP+Len(cmd)
 					;port of the server
 					Case "-port"
-						pP=pP+Len(cmd$)
-						While pP<=pLen And Mid(options\commandLine$,pP,1)=" "
+						pP=pP+Len(cmd)
+						While pP<=pLen And Mid(options\commandLine,pP,1)=" "
 							pP=pP+1
 						Wend
-						param$=""
-						While pP<=pLen And Mid(options\commandLine$,pP,1)<>" "
-							param$=param$+Mid(options\commandLine$,pP,1)
+						param=""
+						While pP<=pLen And Mid(options\commandLine,pP,1)<>" "
+							param=param+Mid(options\commandLine,pP,1)
 							pP=pP+1
 						Wend
-						options\serverListenPort=Int(param$)
-						If options\serverListenPort<0 Or options\serverListenPort>65535 Or (options\serverListenPort=0 And param$<>"0") Then
-							ConAdd("COMMANDLINE: '"+param$+"' is no valid port",BMPF_RED)
+						options\serverListenPort=Int32(param)
+						If options\serverListenPort<0 Or options\serverListenPort>65535 Or (options\serverListenPort=0 And param<>"0") Then
+							ConAdd("COMMANDLINE: '"+param+"' is no valid port",BMPF_RED)
 							options\serverListenPort=0
 						EndIf
 					;join the server of another game: -join address:port token (server_process.bb)
 					Case "-join"
-						pP=pP+Len(cmd$)
+						pP=pP+Len(cmd)
 						For i=0 To 1
-							While pP<=pLen And Mid(options\commandLine$,pP,1)=" "
+							While pP<=pLen And Mid(options\commandLine,pP,1)=" "
 								pP=pP+1
 							Wend
-							param$=""
-							While pP<=pLen And Mid(options\commandLine$,pP,1)<>" "
-								param$=param$+Mid(options\commandLine$,pP,1)
+							param=""
+							While pP<=pLen And Mid(options\commandLine,pP,1)<>" "
+								param=param+Mid(options\commandLine,pP,1)
 								pP=pP+1
 							Wend
 							If i=0 Then
-								options\joinAddress$=param$
+								options\joinAddress=param
 							Else
-								options\joinToken$=param$
+								options\joinToken=param
 							EndIf
 						Next
-						If Instr(options\joinAddress$,":")>0 Then
-							options\joinPort=Int(Mid(options\joinAddress$,Instr(options\joinAddress$,":")+1))
-							options\joinAddress$=Left(options\joinAddress$,Instr(options\joinAddress$,":")-1)
+						If Instr(options\joinAddress,":")>0 Then
+							options\joinPort=Int32(Mid(options\joinAddress,Instr(options\joinAddress,":")+1))
+							options\joinAddress=Left(options\joinAddress,Instr(options\joinAddress,":")-1)
 						EndIf
-						If options\joinAddress$="" Or options\joinPort<1 Or options\joinPort>65535 Then
+						If options\joinAddress="" Or options\joinPort<1 Or options\joinPort>65535 Then
 							ConAdd("COMMANDLINE: -join needs address:port token",BMPF_RED)
-							options\joinAddress$=""
+							options\joinAddress=""
 						Else
-							ConAdd("COMMANDLINE: Joining "+options\joinAddress$+":"+options\joinPort,BMPF_GREEN)
+							ConAdd("COMMANDLINE: Joining "+options\joinAddress+":"+options\joinPort,BMPF_GREEN)
 						EndIf
 					;worldgen: generate a world headless, write its layers and hash, and end (worldgen_main.bb)
 					Case "-worldgen"
 						options\worldGen=1
-						pP=pP+Len(cmd$)
+						pP=pP+Len(cmd)
 						;Up to three numbers: seed, size in cells, preset
 						For i=0 To 2
-							While pP<=pLen And Mid(options\commandLine$,pP,1)=" "
+							While pP<=pLen And Mid(options\commandLine,pP,1)=" "
 								pP=pP+1
 							Wend
-							param$=""
-							While pP<=pLen And Instr("0123456789",Mid(options\commandLine$,pP,1))>0
-								param$=param$+Mid(options\commandLine$,pP,1)
+							param=""
+							While pP<=pLen And Instr("0123456789",Mid(options\commandLine,pP,1))>0
+								param=param+Mid(options\commandLine,pP,1)
 								pP=pP+1
 							Wend
-							If param$="" Then Exit
+							If param="" Then Exit
 							Select i
-								Case 0 options\worldGenSeed=Int(param$)
-								Case 1 options\worldGenSize=Int(param$)
-								Case 2 options\worldGenPreset=Int(param$)
+								Case 0 options\worldGenSeed=Int32(param)
+								Case 1 options\worldGenSize=Int32(param)
+								Case 2 options\worldGenPreset=Int32(param)
 							End Select
 						Next
 					;setup
 					Case "-setup"
 						setupmods=1
-						pP=pP+Len(cmd$)
+						pP=pP+Len(cmd)
 					;mod
 					Case "-mod"
-						pP=pP+Len(cmd$)
+						pP=pP+Len(cmd)
 						modstart=0
 						modend=0
 						modquote=0
-						mods$=""
+						mods=""
 						For i=pP To pLen
-							mods$=Mid(options\commandLine$,i,1)
+							mods=Mid(options\commandLine,i,1)
 							;Start
 							If modstart=0 Then
-								If mods$<>" " Then
-									If mods$=Chr(34) Then
+								If mods<>" " Then
+									If mods=Chr(34) Then
 										modquote=1
 										modstart=i+1
 									Else
@@ -172,12 +172,12 @@ Function ParseCommandline:Void(options.TLaunchOptions)
 							;End
 							Else
 								If modquote=0 Then
-									If mods$=" " Then
+									If mods=" " Then
 										modend=i
 										Exit
 									EndIf
 								Else
-									If mods$=Chr(34) Then
+									If mods=Chr(34) Then
 										modend=i
 										Exit
 									EndIf
@@ -189,7 +189,7 @@ Function ParseCommandline:Void(options.TLaunchOptions)
 						;Get Mod
 						If modstart>0 And modstart<=pLen Then
 							If modstart<modend Then
-								options\modDir$=Mid(options\commandLine$,modstart,modend-modstart)
+								options\modDir=Mid(options\commandLine,modstart,modend-modstart)
 								pP=modend
 								If modquote=1 Then pP=pP+1
 								changed=1
@@ -200,8 +200,8 @@ Function ParseCommandline:Void(options.TLaunchOptions)
 						EndIf
 					;-default
 					Default
-						ConAdd("COMMANDLINE: '"+cmd$+"' is no valid Command Line Parameter" ,BMPF_RED)
-						pP=pP+Len(cmd$)
+						ConAdd("COMMANDLINE: '"+cmd+"' is no valid Command Line Parameter" ,BMPF_RED)
+						pP=pP+Len(cmd)
 				
 				End Select
 			;No Command - Increase Position
@@ -213,33 +213,33 @@ Function ParseCommandline:Void(options.TLaunchOptions)
 	EndIf
 	;Game folder: the current folder when it holds the game (core and mods), as when the compiler runs the game from a
 	;temporary folder, otherwise the folder of the executable. -inbb forces the current folder.
-	Local current$=CurrentDir()
-	If Right(current$,1)<>"\" Then current$=current$+"\"
-	If inbb=1 Or (FileType(current$+"core")=2 And FileType(current$+"mods")=2) Then
-		options\rootDir$=current$
+	Local current:String=CurrentDir()
+	If Right(current,1)<>"\" Then current=current+"\"
+	If inbb=1 Or (FileType(current+"core")=2 And FileType(current+"mods")=2) Then
+		options\rootDir=current
 		options\rootIsCurrentDir=1
 	Else
-		options\rootDir$=SystemProperty("APPDIR")
-		If Right(options\rootDir$,1)<>"\" Then options\rootDir$=options\rootDir$+"\"
+		options\rootDir=SystemProperty("APPDIR")
+		If Right(options\rootDir,1)<>"\" Then options\rootDir=options\rootDir+"\"
 	EndIf
 	;Mod Dir
-	If options\modDir$<>"Stranded II"
-		If FileType(options\rootDir$+"mods\"+options\modDir$)<>2 Then
-			ConAdd( "COMMANDLINE: Mod '"+options\modDir$+"' does not exist - loading Stranded II" ,BMPF_RED)
-			options\modDir$="Stranded II"
+	If options\modDir<>"Stranded II"
+		If FileType(options\rootDir+"mods\"+options\modDir)<>2 Then
+			ConAdd( "COMMANDLINE: Mod '"+options\modDir+"' does not exist - loading Stranded II" ,BMPF_RED)
+			options\modDir="Stranded II"
 		Else
-			ConAdd( "COMMANDLINE: Loading mod '"+options\modDir$+"'" ,BMPF_GREEN)
+			ConAdd( "COMMANDLINE: Loading mod '"+options\modDir+"'" ,BMPF_GREEN)
 		EndIf
 	EndIf
 	;Set Path
-	If FileType(options\rootDir$+"mods\"+options\modDir$)<>2 Then RuntimeError("Stranded II Mod dir/game files are missing")
-	ChangeDir(options\rootDir$+"mods\"+options\modDir$)
+	If FileType(options\rootDir+"mods\"+options\modDir)<>2 Then RuntimeError("Stranded II Mod dir/game files are missing")
+	ChangeDir(options\rootDir+"mods\"+options\modDir)
 	If setDebug Then ConAdd("Current Dir: "+CurrentDir())
 	ConAdd()
 	;Check Mod
 	If setupmods=1 Then
-		If FileType(options\rootDir$+"core\mods.inf")=1 Then
-			DeleteFile(options\rootDir$+"core\mods.inf")
+		If FileType(options\rootDir+"core\mods.inf")=1 Then
+			DeleteFile(options\rootDir+"core\mods.inf")
 		EndIf
 	EndIf
 	ModCheck()

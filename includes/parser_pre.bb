@@ -8,15 +8,15 @@
 ;### Pre Parse all Scripts
 Function Preparse:Void()
 	Local tx.TX, tInfo.TInfo
-	Local l:Int32,i:Int32,tot$,sub$,onend:Int32
+	Local l:Int32,i:Int32,tot:String,sub:String,onend:Int32
 	
 	;Scan Global Script
-	currentMap\briefingKey=PreparseString$(currentMap\briefing)
+	currentMap\briefingKey=PreparseString(currentMap\briefing)
 	
 	;Scan Scripts
 	For tx.TX=Each TX
 		If tx\mode=0 Then
-			tx\key$=PreparseString$(tx\value$)
+			tx\key=PreparseString(tx\value)
 		EndIf
 	Next
 	
@@ -28,7 +28,7 @@ Function Preparse:Void()
 				If tx\mode=0 Then
 					If tx\parentClass=CLASS_INFO
 						If tx\parentID=tInfo\id Then
-							tx\key$=""
+							tx\key=""
 						EndIf
 					EndIf
 				EndIf
@@ -40,8 +40,8 @@ End Function
 
 
 ;### Pre Parse a String
-Function PreparseString$(txt$)
-	Local l:Int32,i:Int32,s:Int32,sub$,onend:Int32,key$
+Function PreparseString:String(txt:String)
+	Local l:Int32,i:Int32,s:Int32,sub:String,onend:Int32,key:String
 	
 	;Scan String for Constants
 	;If Instr(txt$,"#")>0 Then
@@ -68,21 +68,21 @@ Function PreparseString$(txt$)
 	;EndIf
 	
 	;Scan String for Keys
-	If Instr(txt$,"on:")>0 Then
-		l=Len(txt$)
+	If Instr(txt,"on:")>0 Then
+		l=Len(txt)
 		For i=1 To l
-			sub$=Mid(txt$,i,3)
+			sub=Mid(txt,i,3)
 			;Scan for on
-			If sub$="on:" Then
+			If sub="on:" Then
 				i=i+3
-				onend=ParseEnd(txt$,i)
-				sub$=Mid(txt$,i,onend-i)
+				onend=ParseEnd(txt,i)
+				sub=Mid(txt,i,onend-i)
 				;Add Key
-				key$=key$+Char(166)+sub$
+				key=key+Char(166)+sub
 			EndIf
 		Next
 	EndIf
 	
 	;Return
-	Return key$
+	Return key
 End Function

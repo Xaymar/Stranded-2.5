@@ -31,7 +31,7 @@
 Const WORLDGEN_STAGE_GRAPH:Int32=2				;Stage seed of the graph (worldgen.bb has the other stages)
 
 Const WORLDGEN_GRAPH_SPACING:Int32=64				;Grid square of a site, in cells (64 cells = 410 m): 256 sites on 1024 cells
-Const WORLDGEN_GRAPH_JITTER#=0.4			;Most a site moves from the middle of its square, in squares
+Const WORLDGEN_GRAPH_JITTER:Float32=0.4			;Most a site moves from the middle of its square, in squares
 Const WORLDGEN_GRAPH_MAX_SIDES:Int32=16			;Most corners (and neighbours) a polygon can have
 Const WORLDGEN_GRAPH_CLIP_MAX:Int32=64			;Most vertices while a polygon is cut
 Const WORLDGEN_GRAPH_CORNER_EDGES:Int32=4			;Most edges at one corner
@@ -82,14 +82,14 @@ Type TWorldGraph
 	Field slivers:Int32							;Sides only one polygon has: four sites almost on one circle, where float
 											;rounding cut a side of almost no length on one polygon only. They are
 											;no edge and no neighbour.
-	Field genMicros:ULong					;How long WorldGraphBuild took
+	Field genMicros:UInt64					;How long WorldGraphBuild took
 End Type
 
 ;############################################ Setup
 
 ;Builds the graph of a map of cells x cells, one site per spacing x spacing cells
 Function WorldGraphBuild.TWorldGraph(cells:Int32,spacing:Int32,worldSeed:Int32)
-	Local start:ULong=Microseconds()
+	Local start:UInt64=Microseconds()
 	Local g.TWorldGraph=New TWorldGraph
 	g\cells=cells
 	g\spacing=spacing
@@ -139,12 +139,12 @@ Function WorldGraphBuild.TWorldGraph(cells:Int32,spacing:Int32,worldSeed:Int32)
 
 	;Sites
 	Local i:Int32,j:Int32,s:Int32
-	Local sp#=Float(g\spacing)
+	Local sp:Float32=Float32(g\spacing)
 	For j=0 To g\side-1
 		For i=0 To g\side-1
 			s=j*g\side+i
-			PokeFloat(g\siteX,s*4,(Float(i)+0.5+(WorldHashFloat(i,j,g\seed)-0.5)*2.0*WORLDGEN_GRAPH_JITTER#)*sp#)
-			PokeFloat(g\siteZ,s*4,(Float(j)+0.5+(WorldHashFloat(i,j,g\seed Xor $5BD1E995)-0.5)*2.0*WORLDGEN_GRAPH_JITTER#)*sp#)
+			PokeFloat(g\siteX,s*4,(Float32(i)+0.5+(WorldHashFloat(i,j,g\seed)-0.5)*2.0*WORLDGEN_GRAPH_JITTER)*sp)
+			PokeFloat(g\siteZ,s*4,(Float32(j)+0.5+(WorldHashFloat(i,j,g\seed Xor $5BD1E995)-0.5)*2.0*WORLDGEN_GRAPH_JITTER)*sp)
 		Next
 	Next
 
@@ -197,11 +197,11 @@ End Function
 
 ;############################################ Access
 
-Function WorldGraphSiteX#(g.TWorldGraph,s:Int32)
+Function WorldGraphSiteX:Float32(g.TWorldGraph,s:Int32)
 	Return PeekFloat(g\siteX,s*4)
 End Function
 
-Function WorldGraphSiteZ#(g.TWorldGraph,s:Int32)
+Function WorldGraphSiteZ:Float32(g.TWorldGraph,s:Int32)
 	Return PeekFloat(g\siteZ,s*4)
 End Function
 
@@ -227,11 +227,11 @@ Function WorldGraphNeighbourEdge:Int32(g.TWorldGraph,s:Int32,k:Int32)
 	Return PeekInt(g\siteEdges,(s*WORLDGEN_GRAPH_MAX_SIDES+k)*4)
 End Function
 
-Function WorldGraphCornerX#(g.TWorldGraph,c:Int32)
+Function WorldGraphCornerX:Float32(g.TWorldGraph,c:Int32)
 	Return PeekFloat(g\cornerX,c*4)
 End Function
 
-Function WorldGraphCornerZ#(g.TWorldGraph,c:Int32)
+Function WorldGraphCornerZ:Float32(g.TWorldGraph,c:Int32)
 	Return PeekFloat(g\cornerZ,c*4)
 End Function
 
@@ -256,24 +256,24 @@ Function WorldGraphEdgeOther:Int32(g.TWorldGraph,e:Int32,c:Int32)
 End Function
 
 ;The site that holds a point (in cells): the nearest site, found among the 5 x 5 squares around it
-Function WorldGraphSiteAt:Int32(g.TWorldGraph,x#,z#)
-	Local gi:Int32=Int(Floor(x#/Float(g\spacing)))
-	Local gj:Int32=Int(Floor(z#/Float(g\spacing)))
+Function WorldGraphSiteAt:Int32(g.TWorldGraph,x:Float32,z:Float32)
+	Local gi:Int32=Int32(Floor(x/Float32(g\spacing)))
+	Local gj:Int32=Int32(Floor(z/Float32(g\spacing)))
 	Local best:Int32=-1
-	Local bestD#=0.0
+	Local bestD:Float32=0.0
 	Local i:Int32,j:Int32,s:Int32
-	Local dx#,dz#,d#
+	Local dx:Float32,dz:Float32,d:Float32
 	For j=gj-2 To gj+2
 		If j>=0 And j<g\side Then
 			For i=gi-2 To gi+2
 				If i>=0 And i<g\side Then
 					s=j*g\side+i
-					dx#=x#-PeekFloat(g\siteX,s*4)
-					dz#=z#-PeekFloat(g\siteZ,s*4)
-					d#=dx#*dx#+dz#*dz#
-					If best<0 Or d#<bestD# Then
+					dx=x-PeekFloat(g\siteX,s*4)
+					dz=z-PeekFloat(g\siteZ,s*4)
+					d=dx*dx+dz*dz
+					If best<0 Or d<bestD Then
 						best=s
-						bestD#=d#
+						bestD=d
 					EndIf
 				EndIf
 			Next
@@ -289,62 +289,62 @@ End Function
 Function WorldGraphCutSite:Void(g.TWorldGraph,s:Int32)
 	Local si:Int32=s Mod g\side
 	Local sj:Int32=s/g\side
-	Local sx#=PeekFloat(g\siteX,s*4)
-	Local sz#=PeekFloat(g\siteZ,s*4)
-	Local cells#=Float(g\cells)
-	Local reach#=Float(g\spacing)*3.0
+	Local sx:Float32=PeekFloat(g\siteX,s*4)
+	Local sz:Float32=PeekFloat(g\siteZ,s*4)
+	Local cells:Float32=Float32(g\cells)
+	Local reach:Float32=Float32(g\spacing)*3.0
 
 	;Box, cut to the map, its sides labelled with the map edge or -1 (cut away later)
-	Local x0#=sx#-reach#,x1#=sx#+reach#,z0#=sz#-reach#,z1#=sz#+reach#
+	Local x0:Float32=sx-reach,x1:Float32=sx+reach,z0:Float32=sz-reach,z1:Float32=sz+reach
 	Local lx0:Int32=-1,lx1:Int32=-1,lz0:Int32=-1,lz1:Int32=-1
-	If x0#<=0.0 Then x0#=0.0:lx0=g\siteCount+WORLDGEN_GRAPH_BORDER_X0
-	If x1#>=cells# Then x1#=cells#:lx1=g\siteCount+WORLDGEN_GRAPH_BORDER_X1
-	If z0#<=0.0 Then z0#=0.0:lz0=g\siteCount+WORLDGEN_GRAPH_BORDER_Z0
-	If z1#>=cells# Then z1#=cells#:lz1=g\siteCount+WORLDGEN_GRAPH_BORDER_Z1
+	If x0<=0.0 Then x0=0.0:lx0=g\siteCount+WORLDGEN_GRAPH_BORDER_X0
+	If x1>=cells Then x1=cells:lx1=g\siteCount+WORLDGEN_GRAPH_BORDER_X1
+	If z0<=0.0 Then z0=0.0:lz0=g\siteCount+WORLDGEN_GRAPH_BORDER_Z0
+	If z1>=cells Then z1=cells:lz1=g\siteCount+WORLDGEN_GRAPH_BORDER_Z1
 	Local cur:Int32=g\clipA
 	Local nxt:Int32=g\clipB
 	Local count:Int32=4
-	WorldGraphClipPut(cur,0,x0#,z0#,lz0)
-	WorldGraphClipPut(cur,1,x1#,z0#,lx1)
-	WorldGraphClipPut(cur,2,x1#,z1#,lz1)
-	WorldGraphClipPut(cur,3,x0#,z1#,lx0)
+	WorldGraphClipPut(cur,0,x0,z0,lz0)
+	WorldGraphClipPut(cur,1,x1,z0,lx1)
+	WorldGraphClipPut(cur,2,x1,z1,lz1)
+	WorldGraphClipPut(cur,3,x0,z1,lx0)
 
 	;Cut by every bisector
 	Local i:Int32,j:Int32,o:Int32,k:Int32,kn:Int32,lab:Int32,swap:Int32
-	Local ox#,oz#,nx#,nz#,c#,fa#,fb#,t#,ax#,az#,bx#,bz#
+	Local ox:Float32,oz:Float32,nx:Float32,nz:Float32,c:Float32,fa:Float32,fb:Float32,t:Float32,ax:Float32,az:Float32,bx:Float32,bz:Float32
 	For j=sj-2 To sj+2
 		If j>=0 And j<g\side Then
 			For i=si-2 To si+2
 				If i>=0 And i<g\side And (i<>si Or j<>sj) Then
 					o=j*g\side+i
-					ox#=PeekFloat(g\siteX,o*4)
-					oz#=PeekFloat(g\siteZ,o*4)
+					ox=PeekFloat(g\siteX,o*4)
+					oz=PeekFloat(g\siteZ,o*4)
 					;Keep p where p.(o-s) <= (|o|^2-|s|^2)/2
-					nx#=ox#-sx#
-					nz#=oz#-sz#
-					c#=((ox#*ox#+oz#*oz#)-(sx#*sx#+sz#*sz#))*0.5
+					nx=ox-sx
+					nz=oz-sz
+					c=((ox*ox+oz*oz)-(sx*sx+sz*sz))*0.5
 					kn=0
 					For k=0 To count-1
-						ax#=PeekFloat(cur,k*12)
-						az#=PeekFloat(cur,k*12+4)
+						ax=PeekFloat(cur,k*12)
+						az=PeekFloat(cur,k*12+4)
 						lab=PeekInt(cur,k*12+8)
-						bx#=PeekFloat(cur,((k+1) Mod count)*12)
-						bz#=PeekFloat(cur,((k+1) Mod count)*12+4)
-						fa#=ax#*nx#+az#*nz#-c#
-						fb#=bx#*nx#+bz#*nz#-c#
-						If fa#<=0.0 Then
-							If kn<WORLDGEN_GRAPH_CLIP_MAX Then WorldGraphClipPut(nxt,kn,ax#,az#,lab)
+						bx=PeekFloat(cur,((k+1) Mod count)*12)
+						bz=PeekFloat(cur,((k+1) Mod count)*12+4)
+						fa=ax*nx+az*nz-c
+						fb=bx*nx+bz*nz-c
+						If fa<=0.0 Then
+							If kn<WORLDGEN_GRAPH_CLIP_MAX Then WorldGraphClipPut(nxt,kn,ax,az,lab)
 							kn=kn+1
-							If fb#>0.0 Then
+							If fb>0.0 Then
 								;Leaves: the cut line starts here
-								t#=fa#/(fa#-fb#)
-								If kn<WORLDGEN_GRAPH_CLIP_MAX Then WorldGraphClipPut(nxt,kn,ax#+(bx#-ax#)*t#,az#+(bz#-az#)*t#,o)
+								t=fa/(fa-fb)
+								If kn<WORLDGEN_GRAPH_CLIP_MAX Then WorldGraphClipPut(nxt,kn,ax+(bx-ax)*t,az+(bz-az)*t,o)
 								kn=kn+1
 							EndIf
-						ElseIf fb#<=0.0 Then
+						ElseIf fb<=0.0 Then
 							;Enters: the rest of this side starts here
-							t#=fa#/(fa#-fb#)
-							If kn<WORLDGEN_GRAPH_CLIP_MAX Then WorldGraphClipPut(nxt,kn,ax#+(bx#-ax#)*t#,az#+(bz#-az#)*t#,lab)
+							t=fa/(fa-fb)
+							If kn<WORLDGEN_GRAPH_CLIP_MAX Then WorldGraphClipPut(nxt,kn,ax+(bx-ax)*t,az+(bz-az)*t,lab)
 							kn=kn+1
 						EndIf
 					Next
@@ -362,12 +362,12 @@ Function WorldGraphCutSite:Void(g.TWorldGraph,s:Int32)
 	;Drop sides of no length (a cut through a vertex leaves one behind)
 	kn=0
 	For k=0 To count-1
-		ax#=PeekFloat(cur,k*12)
-		az#=PeekFloat(cur,k*12+4)
-		bx#=PeekFloat(cur,((k+1) Mod count)*12)
-		bz#=PeekFloat(cur,((k+1) Mod count)*12+4)
-		If Abs(ax#-bx#)+Abs(az#-bz#)>0.00001 Then
-			WorldGraphClipPut(nxt,kn,ax#,az#,PeekInt(cur,k*12+8))
+		ax=PeekFloat(cur,k*12)
+		az=PeekFloat(cur,k*12+4)
+		bx=PeekFloat(cur,((k+1) Mod count)*12)
+		bz=PeekFloat(cur,((k+1) Mod count)*12+4)
+		If Abs(ax-bx)+Abs(az-bz)>0.00001 Then
+			WorldGraphClipPut(nxt,kn,ax,az,PeekInt(cur,k*12+8))
 			kn=kn+1
 		EndIf
 	Next
@@ -433,15 +433,15 @@ Function WorldGraphHasSide:Int32(g.TWorldGraph,s:Int32,o:Int32)
 	Return 0
 End Function
 
-Function WorldGraphClipPut:Void(bank:Int32,k:Int32,x#,z#,lab:Int32)
-	PokeFloat(bank,k*12,x#)
-	PokeFloat(bank,k*12+4,z#)
+Function WorldGraphClipPut:Void(bank:Int32,k:Int32,x:Float32,z:Float32,lab:Int32)
+	PokeFloat(bank,k*12,x)
+	PokeFloat(bank,k*12+4,z)
 	PokeInt(bank,k*12+8,lab)
 End Function
 
 ;The corner between site s and labels a and b, made the first time it is asked for. Its position comes from the three
 ;labels in sorted order, so every polygon that shares it gets the same point.
-Function WorldGraphCorner:Int32(g.TWorldGraph,s:Int32,a:Int32,b:Int32,clipX#,clipZ#)
+Function WorldGraphCorner:Int32(g.TWorldGraph,s:Int32,a:Int32,b:Int32,clipX:Float32,clipZ:Float32)
 	;Sort the three labels
 	Local l0:Int32=s,l1:Int32=a,l2:Int32=b,t:Int32
 	If l0>l1 Then t=l0:l0=l1:l1=t
@@ -449,7 +449,7 @@ Function WorldGraphCorner:Int32(g.TWorldGraph,s:Int32,a:Int32,b:Int32,clipX#,cli
 	If l0>l1 Then t=l0:l0=l1:l1=t
 
 	;Look it up
-	Local slot:Int32=Int(WorldHash(l0,l1,l2) And UInt(g\cornerTableMask))
+	Local slot:Int32=Int32(WorldHash(l0,l1,l2) And UInt32(g\cornerTableMask))
 	Local o:Int32
 	Repeat
 		o=slot*16
@@ -475,59 +475,59 @@ Function WorldGraphCorner:Int32(g.TWorldGraph,s:Int32,a:Int32,b:Int32,clipX#,cli
 	PokeInt(g\cornerSites,(c*3+1)*4,l1)
 	PokeInt(g\cornerSites,(c*3+2)*4,l2)
 
-	Local x#=clipX#,z#=clipZ#
+	Local x:Float32=clipX,z:Float32=clipZ
 	Local n:Int32=g\siteCount
-	Local cells#=Float(g\cells)
+	Local cells:Float32=Float32(g\cells)
 	If l0>=0 And l2<n Then
 		;Three sites: the centre of the circle through them
 		WorldGraphCircumcentre(g,l0,l1,l2,c)
 		Return c
 	ElseIf l0>=0 And l1<n And l2>=n Then
 		;Two sites and the map edge: where their bisector meets it
-		Local ax#=PeekFloat(g\siteX,l0*4),az#=PeekFloat(g\siteZ,l0*4)
-		Local bx#=PeekFloat(g\siteX,l1*4),bz#=PeekFloat(g\siteZ,l1*4)
-		Local cc#=((bx#*bx#+bz#*bz#)-(ax#*ax#+az#*az#))*0.5
+		Local ax:Float32=PeekFloat(g\siteX,l0*4),az:Float32=PeekFloat(g\siteZ,l0*4)
+		Local bx:Float32=PeekFloat(g\siteX,l1*4),bz:Float32=PeekFloat(g\siteZ,l1*4)
+		Local cc:Float32=((bx*bx+bz*bz)-(ax*ax+az*az))*0.5
 		Select l2-n
 			Case WORLDGEN_GRAPH_BORDER_X0
-				x#=0.0
-				If bz#<>az# Then z#=cc#/(bz#-az#)
+				x=0.0
+				If bz<>az Then z=cc/(bz-az)
 			Case WORLDGEN_GRAPH_BORDER_X1
-				x#=cells#
-				If bz#<>az# Then z#=(cc#-cells#*(bx#-ax#))/(bz#-az#)
+				x=cells
+				If bz<>az Then z=(cc-cells*(bx-ax))/(bz-az)
 			Case WORLDGEN_GRAPH_BORDER_Z0
-				z#=0.0
-				If bx#<>ax# Then x#=cc#/(bx#-ax#)
+				z=0.0
+				If bx<>ax Then x=cc/(bx-ax)
 			Case WORLDGEN_GRAPH_BORDER_Z1
-				z#=cells#
-				If bx#<>ax# Then x#=(cc#-cells#*(bz#-az#))/(bx#-ax#)
+				z=cells
+				If bx<>ax Then x=(cc-cells*(bz-az))/(bx-ax)
 		End Select
 	ElseIf l0>=0 And l1>=n Then
 		;One site and two map edges: a corner of the map
-		If l1-n=WORLDGEN_GRAPH_BORDER_X1 Or l2-n=WORLDGEN_GRAPH_BORDER_X1 Then x#=cells# Else x#=0.0
-		If l1-n=WORLDGEN_GRAPH_BORDER_Z1 Or l2-n=WORLDGEN_GRAPH_BORDER_Z1 Then z#=cells# Else z#=0.0
+		If l1-n=WORLDGEN_GRAPH_BORDER_X1 Or l2-n=WORLDGEN_GRAPH_BORDER_X1 Then x=cells Else x=0.0
+		If l1-n=WORLDGEN_GRAPH_BORDER_Z1 Or l2-n=WORLDGEN_GRAPH_BORDER_Z1 Then z=cells Else z=0.0
 	EndIf
-	PokeFloat(g\cornerX,c*4,x#)
-	PokeFloat(g\cornerZ,c*4,z#)
+	PokeFloat(g\cornerX,c*4,x)
+	PokeFloat(g\cornerZ,c*4,z)
 	Return c
 End Function
 
 ;Centre of the circle through sites a, b and c (in this order), in Doubles, stored as corner k
 Function WorldGraphCircumcentre:Void(g.TWorldGraph,a:Int32,b:Int32,c:Int32,k:Int32)
-	Local ax:Double=Double(PeekFloat(g\siteX,a*4)),az:Double=Double(PeekFloat(g\siteZ,a*4))
-	Local bx:Double=Double(PeekFloat(g\siteX,b*4)),bz:Double=Double(PeekFloat(g\siteZ,b*4))
-	Local cx:Double=Double(PeekFloat(g\siteX,c*4)),cz:Double=Double(PeekFloat(g\siteZ,c*4))
-	Local d:Double=2.0d*(ax*(bz-cz)+bx*(cz-az)+cx*(az-bz))
-	Local a2:Double=ax*ax+az*az
-	Local b2:Double=bx*bx+bz*bz
-	Local c2:Double=cx*cx+cz*cz
+	Local ax:Float64=Float64(PeekFloat(g\siteX,a*4)),az:Float64=Float64(PeekFloat(g\siteZ,a*4))
+	Local bx:Float64=Float64(PeekFloat(g\siteX,b*4)),bz:Float64=Float64(PeekFloat(g\siteZ,b*4))
+	Local cx:Float64=Float64(PeekFloat(g\siteX,c*4)),cz:Float64=Float64(PeekFloat(g\siteZ,c*4))
+	Local d:Float64=2.0d*(ax*(bz-cz)+bx*(cz-az)+cx*(az-bz))
+	Local a2:Float64=ax*ax+az*az
+	Local b2:Float64=bx*bx+bz*bz
+	Local c2:Float64=cx*cx+cz*cz
 	If d=0.0d Then
-		PokeFloat(g\cornerX,k*4,Float((ax+bx+cx)/3.0d))
-		PokeFloat(g\cornerZ,k*4,Float((az+bz+cz)/3.0d))
+		PokeFloat(g\cornerX,k*4,Float32((ax+bx+cx)/3.0d))
+		PokeFloat(g\cornerZ,k*4,Float32((az+bz+cz)/3.0d))
 		g\errors=g\errors+1
 		Return
 	EndIf
-	PokeFloat(g\cornerX,k*4,Float((a2*(bz-cz)+b2*(cz-az)+c2*(az-bz))/d))
-	PokeFloat(g\cornerZ,k*4,Float((a2*(cx-bx)+b2*(ax-cx)+c2*(bx-ax))/d))
+	PokeFloat(g\cornerX,k*4,Float32((a2*(bz-cz)+b2*(cz-az)+c2*(az-bz))/d))
+	PokeFloat(g\cornerZ,k*4,Float32((a2*(cx-bx)+b2*(ax-cx)+c2*(bx-ax))/d))
 End Function
 
 Function WorldGraphAddNeighbour:Void(g.TWorldGraph,s:Int32,o:Int32,e:Int32)
@@ -557,35 +557,35 @@ End Function
 ;the graph's path bank (WorldGraphPathX/Z, WorldGraphPathCount). It stays inside the quad of its two corners and two
 ;sites, so the lines of neighbouring edges never cross. roughness 0 is the straight edge, 1 wanders the most.
 ;Rivers, coasts and cliffs that follow edges follow these lines. The same edge always gives the same line.
-Function WorldGraphEdgePath:Int32(g.TWorldGraph,e:Int32,depth:Int32,roughness#)
+Function WorldGraphEdgePath:Int32(g.TWorldGraph,e:Int32,depth:Int32,roughness:Float32)
 	Local points:Int32=(1 Shl depth)+1
 	If BankSize(g\pathBank)<points*8 Then ResizeBank(g\pathBank,points*8)
 	Local ca:Int32=PeekInt(g\edgeCornerA,e*4)
 	Local cb:Int32=PeekInt(g\edgeCornerB,e*4)
 	Local sa:Int32=PeekInt(g\edgeSiteA,e*4)
 	Local sb:Int32=PeekInt(g\edgeSiteB,e*4)
-	Local ax#=PeekFloat(g\cornerX,ca*4),az#=PeekFloat(g\cornerZ,ca*4)
-	Local cx#=PeekFloat(g\cornerX,cb*4),cz#=PeekFloat(g\cornerZ,cb*4)
-	Local bx#=PeekFloat(g\siteX,sa*4),bz#=PeekFloat(g\siteZ,sa*4)
-	Local dx#=PeekFloat(g\siteX,sb*4),dz#=PeekFloat(g\siteZ,sb*4)
+	Local ax:Float32=PeekFloat(g\cornerX,ca*4),az:Float32=PeekFloat(g\cornerZ,ca*4)
+	Local cx:Float32=PeekFloat(g\cornerX,cb*4),cz:Float32=PeekFloat(g\cornerZ,cb*4)
+	Local bx:Float32=PeekFloat(g\siteX,sa*4),bz:Float32=PeekFloat(g\siteZ,sa*4)
+	Local dx:Float32=PeekFloat(g\siteX,sb*4),dz:Float32=PeekFloat(g\siteZ,sb*4)
 	;A short edge between far sites has a long thin quad, and its line would wander far out into a spike. Pull the
 	;sites towards the middle of the edge, to at most 3/4 of the edge's length: the smaller quad is inside the old one
-	Local mx#=(ax#+cx#)*0.5,mz#=(az#+cz#)*0.5
-	Local reach#=Sqr((cx#-ax#)*(cx#-ax#)+(cz#-az#)*(cz#-az#))*0.75
-	Local d#=Sqr((bx#-mx#)*(bx#-mx#)+(bz#-mz#)*(bz#-mz#))
-	If d#>reach# Then
-		bx#=mx#+(bx#-mx#)*reach#/d#
-		bz#=mz#+(bz#-mz#)*reach#/d#
+	Local mx:Float32=(ax+cx)*0.5,mz:Float32=(az+cz)*0.5
+	Local reach:Float32=Sqr((cx-ax)*(cx-ax)+(cz-az)*(cz-az))*0.75
+	Local d:Float32=Sqr((bx-mx)*(bx-mx)+(bz-mz)*(bz-mz))
+	If d>reach Then
+		bx=mx+(bx-mx)*reach/d
+		bz=mz+(bz-mz)*reach/d
 	EndIf
-	d#=Sqr((dx#-mx#)*(dx#-mx#)+(dz#-mz#)*(dz#-mz#))
-	If d#>reach# Then
-		dx#=mx#+(dx#-mx#)*reach#/d#
-		dz#=mz#+(dz#-mz#)*reach#/d#
+	d=Sqr((dx-mx)*(dx-mx)+(dz-mz)*(dz-mz))
+	If d>reach Then
+		dx=mx+(dx-mx)*reach/d
+		dz=mz+(dz-mz)*reach/d
 	EndIf
-	PokeFloat(g\pathBank,0,ax#)
-	PokeFloat(g\pathBank,4,az#)
+	PokeFloat(g\pathBank,0,ax)
+	PokeFloat(g\pathBank,4,az)
 	g\pathCount=1
-	WorldGraphSubdivide(g,e,1,depth,roughness#,ax#,az#,bx#,bz#,cx#,cz#,dx#,dz#)
+	WorldGraphSubdivide(g,e,1,depth,roughness,ax,az,bx,bz,cx,cz,dx,dz)
 	Return g\pathCount
 End Function
 
@@ -593,51 +593,51 @@ Function WorldGraphPathCount:Int32(g.TWorldGraph)
 	Return g\pathCount
 End Function
 
-Function WorldGraphPathX#(g.TWorldGraph,k:Int32)
+Function WorldGraphPathX:Float32(g.TWorldGraph,k:Int32)
 	Return PeekFloat(g\pathBank,k*8)
 End Function
 
-Function WorldGraphPathZ#(g.TWorldGraph,k:Int32)
+Function WorldGraphPathZ:Float32(g.TWorldGraph,k:Int32)
 	Return PeekFloat(g\pathBank,k*8+4)
 End Function
 
 ;One step of the subdivision of quad A-B-C-D (the line runs from A to C, B and D are on either side). node numbers
 ;the steps like a heap (children 2n, 2n+1), so its random numbers depend only on the edge and the step.
-Function WorldGraphSubdivide:Void(g.TWorldGraph,e:Int32,node:Int32,depth:Int32,roughness#,ax#,az#,bx#,bz#,cx#,cz#,dx#,dz#)
+Function WorldGraphSubdivide:Void(g.TWorldGraph,e:Int32,node:Int32,depth:Int32,roughness:Float32,ax:Float32,az:Float32,bx:Float32,bz:Float32,cx:Float32,cz:Float32,dx:Float32,dz:Float32)
 	If depth<=0 Then
-		PokeFloat(g\pathBank,g\pathCount*8,cx#)
-		PokeFloat(g\pathBank,g\pathCount*8+4,cz#)
+		PokeFloat(g\pathBank,g\pathCount*8,cx)
+		PokeFloat(g\pathBank,g\pathCount*8+4,cz)
 		g\pathCount=g\pathCount+1
 		Return
 	EndIf
-	Local p#=0.5+(WorldHashFloat(e,node*4,g\seed)-0.5)*0.6*roughness#
-	Local q#=0.5+(WorldHashFloat(e,node*4+1,g\seed)-0.5)*0.6*roughness#
+	Local p:Float32=0.5+(WorldHashFloat(e,node*4,g\seed)-0.5)*0.6*roughness
+	Local q:Float32=0.5+(WorldHashFloat(e,node*4+1,g\seed)-0.5)*0.6*roughness
 	;E on A-D, F on B-C, G on A-B, I on D-C, H between E and F: the new middle of the line. In quad coordinates A is
 	;0,0 B 0,1 C 1,1 D 1,0 and H is p,q, so the two halves A-G-H-E and H-F-C-I tile the quad without folding over
-	Local ex#=ax#+(dx#-ax#)*p#,ez#=az#+(dz#-az#)*p#
-	Local fx#=bx#+(cx#-bx#)*p#,fz#=bz#+(cz#-bz#)*p#
-	Local gx#=ax#+(bx#-ax#)*q#,gz#=az#+(bz#-az#)*q#
-	Local ix#=dx#+(cx#-dx#)*q#,iz#=dz#+(cz#-dz#)*q#
-	Local hx#=ex#+(fx#-ex#)*q#,hz#=ez#+(fz#-ez#)*q#
-	WorldGraphSubdivide(g,e,node*2,depth-1,roughness#,ax#,az#,gx#,gz#,hx#,hz#,ex#,ez#)
-	WorldGraphSubdivide(g,e,node*2+1,depth-1,roughness#,hx#,hz#,fx#,fz#,cx#,cz#,ix#,iz#)
+	Local ex:Float32=ax+(dx-ax)*p,ez:Float32=az+(dz-az)*p
+	Local fx:Float32=bx+(cx-bx)*p,fz:Float32=bz+(cz-bz)*p
+	Local gx:Float32=ax+(bx-ax)*q,gz:Float32=az+(bz-az)*q
+	Local ix:Float32=dx+(cx-dx)*q,iz:Float32=dz+(cz-dz)*q
+	Local hx:Float32=ex+(fx-ex)*q,hz:Float32=ez+(fz-ez)*q
+	WorldGraphSubdivide(g,e,node*2,depth-1,roughness,ax,az,gx,gz,hx,hz,ex,ez)
+	WorldGraphSubdivide(g,e,node*2+1,depth-1,roughness,hx,hz,fx,fz,cx,cz,ix,iz)
 End Function
 
 ;############################################ Checks and pictures
 
 ;FNV-1a over the corners and edges, to check that a seed gives the same graph
-Function WorldGraphHash:UInt(g.TWorldGraph)
-	Local h:UInt=2166136261u
+Function WorldGraphHash:UInt32(g.TWorldGraph)
+	Local h:UInt32=2166136261u
 	Local i:Int32
 	For i=0 To g\cornerCount-1
-		h=(h Xor UInt(PeekInt(g\cornerX,i*4)))*16777619u
-		h=(h Xor UInt(PeekInt(g\cornerZ,i*4)))*16777619u
+		h=(h Xor UInt32(PeekInt(g\cornerX,i*4)))*16777619u
+		h=(h Xor UInt32(PeekInt(g\cornerZ,i*4)))*16777619u
 	Next
 	For i=0 To g\edgeCount-1
-		h=(h Xor UInt(PeekInt(g\edgeSiteA,i*4)))*16777619u
-		h=(h Xor UInt(PeekInt(g\edgeSiteB,i*4)))*16777619u
-		h=(h Xor UInt(PeekInt(g\edgeCornerA,i*4)))*16777619u
-		h=(h Xor UInt(PeekInt(g\edgeCornerB,i*4)))*16777619u
+		h=(h Xor UInt32(PeekInt(g\edgeSiteA,i*4)))*16777619u
+		h=(h Xor UInt32(PeekInt(g\edgeSiteB,i*4)))*16777619u
+		h=(h Xor UInt32(PeekInt(g\edgeCornerA,i*4)))*16777619u
+		h=(h Xor UInt32(PeekInt(g\edgeCornerB,i*4)))*16777619u
 	Next
 	Return h
 End Function
@@ -645,17 +645,17 @@ End Function
 ;Draws the graph over the island: each polygon filled by the island mask at its site (sea blue, land green, with a
 ;little shade per polygon so they can be told apart), its edges as noisy lines and the sites as dots. scale pixels
 ;per cell.
-Function WorldGraphDump:Int32(g.TWorldGraph,wg.TWorldGen,path$,scale:Int32)
+Function WorldGraphDump:Int32(g.TWorldGraph,wg.TWorldGen,path:String,scale:Int32)
 	Local size:Int32=g\cells*scale
 	Local pixels:Int32=CreateBank(size*size*3)
 	Local px:Int32,pz:Int32,s:Int32,o:Int32,r:Int32,gr:Int32,b:Int32,shade:Int32
-	Local land#
+	Local land:Float32
 	For pz=0 To size-1
 		For px=0 To size-1
-			s=WorldGraphSiteAt(g,(Float(px)+0.5)/Float(scale),(Float(pz)+0.5)/Float(scale))
-			land#=WorldGenIslandAt#(wg,WorldGraphCell(g,PeekFloat(g\siteX,s*4)),WorldGraphCell(g,PeekFloat(g\siteZ,s*4)))
-			shade=Int(WorldHash(s,0,77) And 31)-16
-			If land#>0.5 Then
+			s=WorldGraphSiteAt(g,(Float32(px)+0.5)/Float32(scale),(Float32(pz)+0.5)/Float32(scale))
+			land=WorldGenIslandAt(wg,WorldGraphCell(g,PeekFloat(g\siteX,s*4)),WorldGraphCell(g,PeekFloat(g\siteZ,s*4)))
+			shade=Int32(WorldHash(s,0,77) And 31)-16
+			If land>0.5 Then
 				r=90+shade:gr=150+shade:b=70+shade
 			Else
 				r=40+shade:gr=80+shade:b=150+shade
@@ -672,21 +672,21 @@ Function WorldGraphDump:Int32(g.TWorldGraph,wg.TWorldGen,path$,scale:Int32)
 	Next
 	;Sites
 	For s=0 To g\siteCount-1
-		px=Int(PeekFloat(g\siteX,s*4)*scale)
-		pz=Int(PeekFloat(g\siteZ,s*4)*scale)
+		px=Int32(PeekFloat(g\siteX,s*4)*scale)
+		pz=Int32(PeekFloat(g\siteZ,s*4)*scale)
 		If px>=0 And pz>=0 And px<size And pz<size Then
 			o=(pz*size+px)*3
 			PokeByte(pixels,o,255):PokeByte(pixels,o+1,255):PokeByte(pixels,o+2,255)
 		EndIf
 	Next
-	Local ok:Int32=WorldGenWriteBMP(path$,size,size,pixels)
+	Local ok:Int32=WorldGenWriteBMP(path,size,size,pixels)
 	FreeBank(pixels)
 	Return ok
 End Function
 
 ;A cell coordinate as a layer index
-Function WorldGraphCell:Int32(g.TWorldGraph,v#)
-	Local i:Int32=Int(Floor(v#+0.5))
+Function WorldGraphCell:Int32(g.TWorldGraph,v:Float32)
+	Local i:Int32=Int32(Floor(v+0.5))
 	If i<0 Then Return 0
 	If i>g\cells Then Return g\cells
 	Return i
@@ -706,24 +706,24 @@ Function WorldGraphDumpEdge:Void(g.TWorldGraph,pixels:Int32,scale:Int32,e:Int32,
 	Local size:Int32=g\cells*scale
 	Local n:Int32=WorldGraphEdgePath(g,e,depth,0.7)
 	Local k:Int32,dx:Int32,dz:Int32
-	Local x0#,z0#,x1#,z1#
+	Local x0:Float32,z0:Float32,x1:Float32,z1:Float32
 	For k=0 To n-2
-		x0#=PeekFloat(g\pathBank,k*8)*scale:z0#=PeekFloat(g\pathBank,k*8+4)*scale
-		x1#=PeekFloat(g\pathBank,k*8+8)*scale:z1#=PeekFloat(g\pathBank,k*8+12)*scale
+		x0=PeekFloat(g\pathBank,k*8)*scale:z0=PeekFloat(g\pathBank,k*8+4)*scale
+		x1=PeekFloat(g\pathBank,k*8+8)*scale:z1=PeekFloat(g\pathBank,k*8+12)*scale
 		For dz=0 To thick
 			For dx=0 To thick
-				WorldGraphDumpLine(pixels,size,x0#+dx,z0#+dz,x1#+dx,z1#+dz,r,gr,b)
+				WorldGraphDumpLine(pixels,size,x0+dx,z0+dz,x1+dx,z1+dz,r,gr,b)
 			Next
 		Next
 	Next
 End Function
 
-Function WorldGraphDumpLine:Void(pixels:Int32,size:Int32,x0#,z0#,x1#,z1#,r:Int32,gr:Int32,b:Int32)
-	Local steps:Int32=Int(WorldGenMaxF(Abs(x1#-x0#),Abs(z1#-z0#)))+1
+Function WorldGraphDumpLine:Void(pixels:Int32,size:Int32,x0:Float32,z0:Float32,x1:Float32,z1:Float32,r:Int32,gr:Int32,b:Int32)
+	Local steps:Int32=Int32(WorldGenMaxF(Abs(x1-x0),Abs(z1-z0)))+1
 	Local k:Int32,px:Int32,pz:Int32,o:Int32
 	For k=0 To steps
-		px=Int(x0#+(x1#-x0#)*Float(k)/Float(steps))
-		pz=Int(z0#+(z1#-z0#)*Float(k)/Float(steps))
+		px=Int32(x0+(x1-x0)*Float32(k)/Float32(steps))
+		pz=Int32(z0+(z1-z0)*Float32(k)/Float32(steps))
 		If px>=0 And pz>=0 And px<size And pz<size Then
 			o=(pz*size+px)*3
 			PokeByte(pixels,o,b):PokeByte(pixels,o+1,gr):PokeByte(pixels,o+2,r)
@@ -757,23 +757,23 @@ Function WorldHeapFree:Void(h.TWorldHeap)
 End Function
 
 Function WorldHeapLess:Int32(h.TWorldHeap,i:Int32,j:Int32)
-	Local ki#=PeekFloat(h\keys,i*4)
-	Local kj#=PeekFloat(h\keys,j*4)
-	If ki#<kj# Then Return True
-	If ki#>kj# Then Return False
+	Local ki:Float32=PeekFloat(h\keys,i*4)
+	Local kj:Float32=PeekFloat(h\keys,j*4)
+	If ki<kj Then Return True
+	If ki>kj Then Return False
 	Return PeekInt(h\items,i*4)<PeekInt(h\items,j*4)
 End Function
 
 Function WorldHeapSwap:Void(h.TWorldHeap,i:Int32,j:Int32)
 	Local item:Int32=PeekInt(h\items,i*4)
-	Local key#=PeekFloat(h\keys,i*4)
+	Local key:Float32=PeekFloat(h\keys,i*4)
 	PokeInt(h\items,i*4,PeekInt(h\items,j*4))
 	PokeFloat(h\keys,i*4,PeekFloat(h\keys,j*4))
 	PokeInt(h\items,j*4,item)
-	PokeFloat(h\keys,j*4,key#)
+	PokeFloat(h\keys,j*4,key)
 End Function
 
-Function WorldHeapPush:Void(h.TWorldHeap,item:Int32,key#)
+Function WorldHeapPush:Void(h.TWorldHeap,item:Int32,key:Float32)
 	If h\count*4>=BankSize(h\items) Then
 		ResizeBank(h\items,BankSize(h\items)*2)
 		ResizeBank(h\keys,BankSize(h\keys)*2)
@@ -781,7 +781,7 @@ Function WorldHeapPush:Void(h.TWorldHeap,item:Int32,key#)
 	Local i:Int32=h\count
 	h\count=h\count+1
 	PokeInt(h\items,i*4,item)
-	PokeFloat(h\keys,i*4,key#)
+	PokeFloat(h\keys,i*4,key)
 	Local p:Int32
 	While i>0
 		p=(i-1)/2
@@ -818,7 +818,7 @@ Function WorldHeapPop:Int32(h.TWorldHeap)
 	Return top
 End Function
 
-Function WorldHeapTopKey#(h.TWorldHeap)
+Function WorldHeapTopKey:Float32(h.TWorldHeap)
 	Return PeekFloat(h\keys,0)
 End Function
 
@@ -831,13 +831,13 @@ Function WorldGraphCornerDistances:Void(g.TWorldGraph,dist:Int32,cost:Int32,allo
 	Local h.TWorldHeap=WorldHeapCreate(nc)
 	Local done:Int32=CreateBank(nc)
 	Local c:Int32,k:Int32,e:Int32,o:Int32
-	Local dc#,nd#,dx#,dz#
+	Local dc:Float32,nd:Float32,dx:Float32,dz:Float32
 	For c=0 To nc-1
 		If via<>0 Then PokeInt(via,c*4,-1)
 		If PeekFloat(dist,c*4)=0.0 Then WorldHeapPush(h,c,0.0)
 	Next
 	While h\count>0
-		dc#=WorldHeapTopKey(h)
+		dc=WorldHeapTopKey(h)
 		c=WorldHeapPop(h)
 		If PeekByte(done,c)=0 Then
 			PokeByte(done,c,1)
@@ -846,20 +846,20 @@ Function WorldGraphCornerDistances:Void(g.TWorldGraph,dist:Int32,cost:Int32,allo
 				o=WorldGraphEdgeOther(g,e,c)
 				If PeekByte(done,o)=0 Then
 					If allowed=0 Then
-						nd#=1.0
+						nd=1.0
 					Else
-						nd#=Float(PeekByte(allowed,o))
+						nd=Float32(PeekByte(allowed,o))
 					EndIf
-					If nd#>0.0 Then
-						dx#=PeekFloat(g\cornerX,o*4)-PeekFloat(g\cornerX,c*4)
-						dz#=PeekFloat(g\cornerZ,o*4)-PeekFloat(g\cornerZ,c*4)
-						nd#=Sqr(dx#*dx#+dz#*dz#)
-						If cost<>0 Then nd#=nd#*PeekFloat(cost,e*4)
-						nd#=dc#+nd#
-						If PeekFloat(dist,o*4)<0.0 Or nd#<PeekFloat(dist,o*4) Then
-							PokeFloat(dist,o*4,nd#)
+					If nd>0.0 Then
+						dx=PeekFloat(g\cornerX,o*4)-PeekFloat(g\cornerX,c*4)
+						dz=PeekFloat(g\cornerZ,o*4)-PeekFloat(g\cornerZ,c*4)
+						nd=Sqr(dx*dx+dz*dz)
+						If cost<>0 Then nd=nd*PeekFloat(cost,e*4)
+						nd=dc+nd
+						If PeekFloat(dist,o*4)<0.0 Or nd<PeekFloat(dist,o*4) Then
+							PokeFloat(dist,o*4,nd)
 							If via<>0 Then PokeInt(via,o*4,e)
-							WorldHeapPush(h,o,nd#)
+							WorldHeapPush(h,o,nd)
 						EndIf
 					EndIf
 				EndIf

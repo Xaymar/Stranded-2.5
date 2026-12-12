@@ -106,17 +106,17 @@ Function UpUpdate:Void()
 						tcUnit\aiTimer=gt
 						
 						;Cache
-						predist#=EntityDistance(tcUnit\h,tcInfo\h)
+						predist=EntityDistance(tcUnit\h,tcInfo\h)
 						If tcUnit\states=1 Then
-							speed#=UnitSpeed#()*f
+							speed=UnitSpeed()*f
 						Else
-							speed#=unitDefs\def[tcUnit\typ]\speed*f#
+							speed=unitDefs\def[tcUnit\typ]\speed*f
 						EndIf
 						
-						If predist#>100. Then
-							angle#=DeltaYaw(tcUnit\h,tcInfo\h)/5.
+						If predist>100. Then
+							angle=DeltaYaw(tcUnit\h,tcInfo\h)/5.
 						Else
-							angle#=DeltaYaw(tcUnit\h,tcInfo\h)
+							angle=DeltaYaw(tcUnit\h,tcInfo\h)
 						EndIf
 
 						
@@ -125,10 +125,10 @@ Function UpUpdate:Void()
 							
 							;Watercraft
 							Case 501
-								RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)+angle#,0
-								MoveEntity tcUnit\h,0,0,speed#
+								RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)+angle,0
+								MoveEntity tcUnit\h,0,0,speed
 								If ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))>-1 Then
-									MoveEntity tcUnit\h,0,0,-speed#
+									MoveEntity tcUnit\h,0,0,-speed
 								Else
 									If inGt100Go Then
 									PAdd(EntityX(tcUnit\h),1,EntityZ(tcUnit\h),P_RWAVE,Rnd(10,20),Rnd(0.6,0.9))
@@ -137,24 +137,24 @@ Function UpUpdate:Void()
 								
 							;Normal Movement
 							Default
-								RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)+angle#,0
-								MoveEntity tcUnit\h,0,0,speed#
+								RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)+angle,0
+								MoveEntity tcUnit\h,0,0,speed
 						
 						End Select
 						
 
 						;Info Node reached?
-						postdist#=EntityDistance(tcUnit\h,tcInfo\h)
-						If predist#<postdist# Then
-							If Dist#(EntityX(tcUnit\h),EntityZ(tcUnit\h),EntityX(tcInfo\h),EntityZ(tcInfo\h))<(unitDefs\def[tcUnit\typ]\speed*50.0) Then
+						postdist=EntityDistance(tcUnit\h,tcInfo\h)
+						If predist<postdist Then
+							If Dist(EntityX(tcUnit\h),EntityZ(tcUnit\h),EntityX(tcInfo\h),EntityZ(tcInfo\h))<(unitDefs\def[tcUnit\typ]\speed*50.0) Then
 								;Event @ Unit
 								If setDebug=1 Then ConAdd("unitpath "+tRoot\unit+": reached node "+tRoot\info+" @ info "+tcInfo\id,BMPF_GREEN)
 								;con_add("reach node "+TCinfo\id+" predist: "+Int(predist#)+" postdist: "+Int(EntityDistance(TCunit\h,TCinfo\h)))
-								eventname$=Zerofill(tcInfo\id,4)
-								SetParsecache(CLASS_UNIT,tcUnit\id,"node"+eventname$)
-								If Instr(unitDefs\def[tcUnit\typ]\scriptKey,Char(166)+"node"+eventname$) Then
-									ParseTask(CLASS_UNIT,tcUnit\id,"node"+eventname$,"reached by unit "+tcUnit\id,unitDefs\def[tcUnit\typ]\script)
-									ParseSel(CLASS_UNIT,tcUnit\id,"node"+eventname$)
+								eventname=Zerofill(tcInfo\id,4)
+								SetParsecache(CLASS_UNIT,tcUnit\id,"node"+eventname)
+								If Instr(unitDefs\def[tcUnit\typ]\scriptKey,Char(166)+"node"+eventname) Then
+									ParseTask(CLASS_UNIT,tcUnit\id,"node"+eventname,"reached by unit "+tcUnit\id,unitDefs\def[tcUnit\typ]\script)
+									ParseSel(CLASS_UNIT,tcUnit\id,"node"+eventname)
 								EndIf
 								;Event @ Info Node
 								If tcInfo<>Null Then SetParsecache(CLASS_INFO,tcInfo\id,"reach")
@@ -164,8 +164,8 @@ Function UpUpdate:Void()
 								If tn<>Null Then Delete tn
 								;Undo Last Step
 								If tcUnit<>Null Then
-									RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)-angle#,0
-									MoveEntity tcUnit\h,0,0,-speed#							
+									RotateEntity tcUnit\h,0,EntityYaw(tcUnit\h)-angle,0
+									MoveEntity tcUnit\h,0,0,-speed							
 									AICenter()
 								EndIf
 								

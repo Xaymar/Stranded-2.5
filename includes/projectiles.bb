@@ -6,7 +6,7 @@
 ;Stuff that comes out of weapons/enemies ;)
 
 ;### Projectile add
-Function ProAdd:Int32(spawner:Int32,typ:Int32,pitch#,yaw#)
+Function ProAdd:Int32(spawner:Int32,typ:Int32,pitch:Float32,yaw:Float32)
 	Local tPro.TPro, b:String
 	Local unitspawn:Int32=0
 	;Con Spawner
@@ -41,7 +41,7 @@ Function ProAdd:Int32(spawner:Int32,typ:Int32,pitch#,yaw#)
 	
 	;Position & Rotation
 	If unitspawn=1 Then
-		RotateEntity h,pitch#,yaw#,Rnd(0,360)
+		RotateEntity h,pitch,yaw,Rnd(0,360)
 		If PlayerByUnit(tcUnit\id)<>Null Then
 			;Spawn Player Shots at its eyes (due to y pos bug while riding)
 			Local eye:Int32=PlayerEyeOf(tcUnit\id)
@@ -56,7 +56,7 @@ Function ProAdd:Int32(spawner:Int32,typ:Int32,pitch#,yaw#)
 	;Pivot for Movement
 	tPro\h=CreatePivot(sceneRoot)
 	PositionEntity tPro\h,EntityX(tPro\mh),EntityY(tPro\mh),EntityZ(tPro\mh)
-	RotateEntity tPro\h,pitch#,yaw#,0
+	RotateEntity tPro\h,pitch,yaw,0
 	EntityParent tPro\mh,tPro\h
 	
 	;Collisions
@@ -107,32 +107,32 @@ Function ProAdd:Int32(spawner:Int32,typ:Int32,pitch#,yaw#)
 		End Select
 	EndIf
 	;by Behaviour
-	b$=itemDefs\def[tPro\typ]\behaviour
-	If Left(b$,6)="notail" Then
+	b=itemDefs\def[tPro\typ]\behaviour
+	If Left(b,6)="notail" Then
 		tPro\tail=0
-	ElseIf Left(b$,6)="rocket" Then
+	ElseIf Left(b,6)="rocket" Then
 		tPro\tail=PRO_FIRE
-	ElseIf Left(b$,11)="toxicrocket" Then
+	ElseIf Left(b,11)="toxicrocket" Then
 		tPro\tail=PRO_FIRE
-	ElseIf Left(b$,6)="poison" Then
+	ElseIf Left(b,6)="poison" Then
 		tPro\tail=PRO_POISON
-	ElseIf Left(b$,5)="smoke" Then
+	ElseIf Left(b,5)="smoke" Then
 		tPro\tail=PRO_SMOKE
-	ElseIf Left(b$,6)="asmoke" Then
+	ElseIf Left(b,6)="asmoke" Then
 		tPro\tail=PRO_ASMOKE
 		ProAddStyle(tPro,6)
-	ElseIf Left(b$,8)="asparkle" Then
+	ElseIf Left(b,8)="asparkle" Then
 		tPro\tail=PRO_ASPARKLE
 		ProAddStyle(tPro,8)
-	ElseIf Left(b$,13)="asupersparkle" Then
+	ElseIf Left(b,13)="asupersparkle" Then
 		tPro\tail=PRO_ASUPERSPARKLE
 		ProAddStyle(tPro,13)
-		If tPro\tset#[0]<=0 Then tPro\tset#[0]=3
-	ElseIf Left(b$,8)="aresfade" Then
+		If tPro\tset[0]<=0 Then tPro\tset[0]=3
+	ElseIf Left(b,8)="aresfade" Then
 		tPro\tail=PRO_ARESFADE
 		ProAddStyle(tPro,8)
-		If tPro\tset#[0]<=0. Then tPro\tset#[0]=0.15
-		If tPro\tset#[1]=0. Then tPro\tset#[1]=0.2
+		If tPro\tset[0]<=0. Then tPro\tset[0]=0.15
+		If tPro\tset[1]=0. Then tPro\tset[1]=0.2
 	EndIf
 	;Deplete Fire in Water
 	If tPro\tail=PRO_FIRE Then
@@ -149,40 +149,40 @@ End Function
 
 
 Function ProIni:Void()
-	If tcPro\weapon>0 Then tcPro\speed#=itemDefs\def[tcPro\weapon]\speed
-	tcPro\spitch#=EntityPitch(tcPro\h)
-	tcPro\sx#=Sin(tcPro\spitch#)*tcPro\speed#
-	tcPro\sy#=-Cos(tcPro\spitch#)*tcPro\speed#
+	If tcPro\weapon>0 Then tcPro\speed=itemDefs\def[tcPro\weapon]\speed
+	tcPro\spitch=EntityPitch(tcPro\h)
+	tcPro\sx=Sin(tcPro\spitch)*tcPro\speed
+	tcPro\sy=-Cos(tcPro\spitch)*tcPro\speed
 End Function
 
 
 ;### Projectile Style
 Function ProAddStyle:Void(tPro.TPro,offset:Int32)
 	Local txt:String
-	txt$=Mid(itemDefs\def[tPro\typ]\behaviour,offset+1,-1)
-	If txt$="" Then Return
-	If Left(txt$,1)=":" Then
-		txt$=Mid(txt$,2,-1)
+	txt=Mid(itemDefs\def[tPro\typ]\behaviour,offset+1,-1)
+	If txt="" Then Return
+	If Left(txt,1)=":" Then
+		txt=Mid(txt,2,-1)
 		;DebugLog "get colors out of "+txt$
-		Split$(txt$,",",5)
+		Split(txt,",",5)
 		;Red
-		If splits$(0)<>"" Then
-			tPro\tcol[0]=Int(splits$(0))
+		If splits(0)<>"" Then
+			tPro\tcol[0]=Int32(splits(0))
 			;Green
-			If splits$(1)<>"" Then
-				tPro\tcol[1]=Int(splits$(1))
+			If splits(1)<>"" Then
+				tPro\tcol[1]=Int32(splits(1))
 				;Blue
-				If splits$(2)<>"" Then
-					tPro\tcol[2]=Int(splits$(2))
+				If splits(2)<>"" Then
+					tPro\tcol[2]=Int32(splits(2))
 					;Blend
-					If splits$(3)<>"" Then
-						tPro\tfx=Int(splits$(3))
+					If splits(3)<>"" Then
+						tPro\tfx=Int32(splits(3))
 						;Set 0
-						If splits$(4)<>"" Then
-							tPro\tset#[0]=Float(splits$(4))
+						If splits(4)<>"" Then
+							tPro\tset[0]=Float32(splits(4))
 							;Set 1
-							If splits$(5)<>"" Then
-								tPro\tset#[1]=Float(splits$(5))
+							If splits(5)<>"" Then
+								tPro\tset[1]=Float32(splits(5))
 							EndIf
 						EndIf
 					EndIf
@@ -207,26 +207,26 @@ Function ProUpdate:Void()
 		If cc=0 Then
 			;Move
 			If tPro\weapon>0 Then
-				MoveEntity tPro\h,0,0,itemDefs\def[tPro\weapon]\speed*f#
+				MoveEntity tPro\h,0,0,itemDefs\def[tPro\weapon]\speed*f
 			Else
-				MoveEntity tPro\h,0,0,tPro\speed#*f#
+				MoveEntity tPro\h,0,0,tPro\speed*f
 			EndIf
 			;TranslateEntity Tpro\h,Sin(Tpro\sx#*f#),Tpro\sy#*f#,Sin(Tpro\sx#*f#)
 			
 			;Drag (rotate downwards to simulate gravity)
 			turn=0
 			If tPro\weapon=0 Then
-				opitch#=EntityPitch(tPro\h)
-				TurnEntity tPro\h,(tPro\drag#+itemDefs\def[tPro\typ]\drag)*f#,0,0
+				opitch=EntityPitch(tPro\h)
+				TurnEntity tPro\h,(tPro\drag+itemDefs\def[tPro\typ]\drag)*f,0,0
 				turn=1
 			Else
 				If tPro\weapon<>tPro\typ Then
-					opitch#=EntityPitch(tPro\h)
-					TurnEntity tPro\h,(itemDefs\def[tPro\weapon]\drag+itemDefs\def[tPro\typ]\drag)*f#,0,0
+					opitch=EntityPitch(tPro\h)
+					TurnEntity tPro\h,(itemDefs\def[tPro\weapon]\drag+itemDefs\def[tPro\typ]\drag)*f,0,0
 					turn=1
 				Else
-					opitch#=EntityPitch(tPro\h)
-					TurnEntity tPro\h,itemDefs\def[tPro\typ]\drag*f#,0,0
+					opitch=EntityPitch(tPro\h)
+					TurnEntity tPro\h,itemDefs\def[tPro\typ]\drag*f,0,0
 					turn=1
 				EndIf
 			EndIf
@@ -235,7 +235,7 @@ Function ProUpdate:Void()
 			EndIf
 			
 			;Rotate (around own axis)
-			TurnEntity tPro\mh,0,0,10*f#
+			TurnEntity tPro\mh,0,0,10*f
 			
 			;Water
 			;Over Water
@@ -279,7 +279,7 @@ Function ProUpdate:Void()
 							;Smoke Tail
 							Case PRO_SMOKE
 								PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_SMOKE,Rnd(1,5),Rnd(0.6,0.9))
-								tcP\r#=0.025
+								tcP\r=0.025
 							;Fire Tail
 							Case PRO_FIRE
 								If settings\effects=2 Then
@@ -290,13 +290,13 @@ Function ProUpdate:Void()
 								PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_SMOKE,Rnd(3,5),Rnd(0.9,1.5))
 								EntityColor tcP\h,255,Rand(50,255),0
 								EntityBlend tcP\h,3
-								tcP\r#=0.04
+								tcP\r=0.04
 							;Poision Tail
 							Case PRO_POISON
 								PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_SMOKE,Rnd(1,5),Rnd(0.9,1.5))
 								EntityColor tcP\h,0,Rand(150,255),0
 								EntityBlend tcP\h,3
-								tcP\r#=0.02
+								tcP\r=0.02
 							;Blood Tail
 							Case PRO_BLOOD
 								PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_SUBSPLATTER,Rnd(1,5),Rnd(0.9,1.5))
@@ -328,7 +328,7 @@ Function ProUpdate:Void()
 							;Adjustable Sparkle
 							Case PRO_ASPARKLE
 								PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_STARFLARE,Rnd(1,5),Rnd(0.9,1.4))
-								tcP\r#=Rnd(0.01,0.02)
+								tcP\r=Rnd(0.01,0.02)
 								EntityColor tcP\h,tPro\tcol[0],tPro\tcol[1],tPro\tcol[2]
 								Select tPro\tfx<>0
 									Case 0 EntityBlend tcP\h,1
@@ -336,9 +336,9 @@ Function ProUpdate:Void()
 								End Select
 							;Adjustable SUPER Sparkle! YAY!
 							Case PRO_ASUPERSPARKLE
-								For i=1 To Int(tPro\tset#[0])
+								For i=1 To Int32(tPro\tset[0])
 									PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_STARFLARE,Rnd(1,5),Rnd(0.9,1.4))
-									tcP\r#=Rnd(0.02,0.04)
+									tcP\r=Rnd(0.02,0.04)
 									TranslateEntity tcP\h,Rnd(-5,5),Rnd(-5,5),Rnd(-5,5)
 									EntityColor tcP\h,tPro\tcol[0],tPro\tcol[1],tPro\tcol[2]
 									Select tPro\tfx<>0
@@ -354,14 +354,14 @@ Function ProUpdate:Void()
 									PositionEntity ft,EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h)
 									TurnEntity ft,EntityPitch(tPro\h),EntityYaw(tPro\h),EntityRoll(tPro\mh),1
 									;Fadespeed based on Effect Settings
-									PAdd(0,tPro\tset#[0],tPro\tset#[1],P_RESFADE,1.,1.,ft)
+									PAdd(0,tPro\tset[0],tPro\tset[1],P_RESFADE,1.,1.,ft)
 									EntityColor tcP\h,tPro\tcol[0],tPro\tcol[1],tPro\tcol[2]
 									EntityAlpha tcP\h,itemDefs\def[tPro\typ]\alpha
-									tcP\a#=itemDefs\def[tPro\typ]\alpha
-									tcP\fx#=itemDefs\def[tPro\typ]\size[0]
-									tcP\fy#=itemDefs\def[tPro\typ]\size[1]
-									tcP\fz#=itemDefs\def[tPro\typ]\size[2]
-									ScaleEntity tcP\h,tcP\fx#,tcP\fy#,tcP\fz#
+									tcP\a=itemDefs\def[tPro\typ]\alpha
+									tcP\fx=itemDefs\def[tPro\typ]\size[0]
+									tcP\fy=itemDefs\def[tPro\typ]\size[1]
+									tcP\fz=itemDefs\def[tPro\typ]\size[2]
+									ScaleEntity tcP\h,tcP\fx,tcP\fy,tcP\fz
 								EndIf
 						End Select
 					Else
@@ -394,28 +394,28 @@ Function ProUpdate:Void()
 		EndIf
 		If cc<>0 Then
 			;Behaviour Var
-			b$=itemDefs\def[tPro\typ]\behaviour
+			b=itemDefs\def[tPro\typ]\behaviour
 			;(Script) Vars
 			If tPro\weapon=tPro\typ Then
-				pvAttackDamage#=itemDefs\def[tPro\weapon]\damage
+				pvAttackDamage=itemDefs\def[tPro\weapon]\damage
 			Else
-				pvAttackDamage#=Float(itemDefs\def[tPro\weapon]\damage)*Float(itemDefs\def[tPro\typ]\damage)
+				pvAttackDamage=Float32(itemDefs\def[tPro\weapon]\damage)*Float32(itemDefs\def[tPro\typ]\damage)
 			EndIf
 			If tPro\weapon=0 Then
-				pvAttackDamage#=tPro\damage#*Float(itemDefs\def[tPro\typ]\damage)
+				pvAttackDamage=tPro\damage*Float32(itemDefs\def[tPro\typ]\damage)
 			EndIf
 			;if_msg(pv_attack_damage#)
 			pvAttackWeapon=tPro\weapon
 			pvAttackAmmo=tPro\typ
 			;Pick Vars
-			inPx#=EntityX(tPro\h)
-			inPy#=EntityY(tPro\h)
-			inPz#=EntityZ(tPro\h)
+			inPx=EntityX(tPro\h)
+			inPy=EntityY(tPro\h)
+			inPz=EntityZ(tPro\h)
 			;No Impact Damage?
 			noimpactdamage=0
-			If Left(b$,6)="rocket" Then
+			If Left(b,6)="rocket" Then
 				noimpactdamage=1
-			ElseIf Left(b$,11)="toxicrocket" Then
+			ElseIf Left(b,11)="toxicrocket" Then
 				noimpactdamage=1
 			EndIf
 			;Scan Collisions
@@ -452,16 +452,16 @@ Function ProUpdate:Void()
 					pvImpactClass=0
 					pvImpactID=0
 					pvImpactKill=0
-					pvImpactX#=CollisionX(tPro\h,i)
-					pvImpactY#=CollisionY(tPro\h,i)
-					pvImpactZ#=CollisionZ(tPro\h,i)
+					pvImpactX=CollisionX(tPro\h,i)
+					pvImpactY=CollisionY(tPro\h,i)
+					pvImpactZ=CollisionZ(tPro\h,i)
 					pvImpactGround=0
 					;Damage
 					If noimpactdamage=1 Then
-						tmpdmg#=pvAttackDamage#
-						pvAttackDamage#=0
+						tmpdmg=pvAttackDamage
+						pvAttackDamage=0
 					EndIf
-					If GameDamage(h,pvAttackDamage#,tPro\spawner,1,1,hitClass,hitID,hitKilled) Then
+					If GameDamage(h,pvAttackDamage,tPro\spawner,1,1,hitClass,hitID,hitKilled) Then
 						pvImpactClass=hitClass
 						pvImpactID=hitID
 						pvImpactKill=hitKilled
@@ -498,7 +498,7 @@ Function ProUpdate:Void()
 							EndIf
 						EndIf
 					EndIf
-					If noimpactdamage=1 Then pvAttackDamage#=tmpdmg#
+					If noimpactdamage=1 Then pvAttackDamage=tmpdmg
 				Next
 			EndIf
 			
@@ -509,9 +509,9 @@ Function ProUpdate:Void()
 				pvImpactKill=0
 				pvImpactNum=1
 				pvImpactAmount=1
-				pvImpactX#=EntityX(tPro\h)
-				pvImpactY#=EntityY(tPro\h)
-				pvImpactZ#=EntityZ(tPro\h)
+				pvImpactX=EntityX(tPro\h)
+				pvImpactY=EntityY(tPro\h)
+				pvImpactZ=EntityZ(tPro\h)
 				pvImpactGround=1
 				If GetStoredItem(pvAttackWeapon,CLASS_UNIT,localPlayer\unitID) Then
 					SetParsecache(CLASS_ITEM,tcItem\id,"impact")
@@ -544,11 +544,11 @@ Function ProUpdate:Void()
 			
 			;Behaviour Stuff
 			;Rocket			
-			If Left(b$,6)="rocket" Then
+			If Left(b,6)="rocket" Then
 				;FX / Damage
-				GameExplosion(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),100,pvAttackDamage#,1)
+				GameExplosion(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),100,pvAttackDamage,1)
 			;Toxicrocket
-			ElseIf Left(b$,11)="toxicrocket" Then
+			ElseIf Left(b,11)="toxicrocket" Then
 				;FX
 				For i=1 To 3
 					PAdd(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),P_EXPLODE,Rnd(2,5),Rnd(1,1.5))
@@ -563,7 +563,7 @@ Function ProUpdate:Void()
 				EntityBlend tcP\h,3
 				SimSoundPoint(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),sfxExplode(Rand(0,3)))
 				;Damage
-				GameExplosion(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),100,pvAttackDamage#,0)
+				GameExplosion(EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),100,pvAttackDamage,0)
 				;Intoxication State
 				;Only the regions the range touches (regions.bb)
 				Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_UNIT,EntityX(tPro\h,True),EntityZ(tPro\h,True),100)
@@ -575,7 +575,7 @@ Function ProUpdate:Void()
 				Wend
 				RegionCursorEnd(rgnCursor)
 			;Throw
-			ElseIf Left(b$,5)="throw" Then
+			ElseIf Left(b,5)="throw" Then
 				;Spawn Item
 				If pSkipevent=0 Then
 					SetItem(-1,tPro\typ,EntityX(tPro\h),EntityY(tPro\h),EntityZ(tPro\h),1)
@@ -591,7 +591,7 @@ Function ProUpdate:Void()
 					EndIf
 				EndIf
 			;Kill Throw
-			ElseIf Left(b$,9)="killthrow" Then
+			ElseIf Left(b,9)="killthrow" Then
 				;Nothing!
 			EndIf
 			
@@ -631,7 +631,7 @@ End Function
 
 
 ;### Projectile add Position
-Function ProAddScript:Int32(typ:Int32,x#,y#,z#,pitch#,yaw#,offset:Int32,weapon:Int32=0,speed#=1,damage#=1,drag#=1)
+Function ProAddScript:Int32(typ:Int32,x:Float32,y:Float32,z:Float32,pitch:Float32,yaw:Float32,offset:Int32,weapon:Int32=0,speed:Float32=1,damage:Float32=1,drag:Float32=1)
 	If ProAdd(0,typ,0,0) Then
 		
 		;Disable Collisions
@@ -639,12 +639,12 @@ Function ProAddScript:Int32(typ:Int32,x#,y#,z#,pitch#,yaw#,offset:Int32,weapon:I
 		
 		;Positioning/Rotating
 		EntityParent tcPro\mh,sceneRoot
-		PositionEntity tcPro\mh,x#,y#,z#
-		RotateEntity tcPro\mh,pitch#,yaw#,0
-		PositionEntity tcPro\h,x#,y#,z#
-		RotateEntity tcPro\h,pitch#,yaw#,0
+		PositionEntity tcPro\mh,x,y,z
+		RotateEntity tcPro\mh,pitch,yaw,0
+		PositionEntity tcPro\h,x,y,z
+		RotateEntity tcPro\h,pitch,yaw,0
 		EntityParent tcPro\mh,tcPro\h
-		tcPro\spitch#=pitch#
+		tcPro\spitch=pitch
 		
 		;Offset
 		MoveEntity tcPro\h,0,0,offset
@@ -654,9 +654,9 @@ Function ProAddScript:Int32(typ:Int32,x#,y#,z#,pitch#,yaw#,offset:Int32,weapon:I
 		
 		;Set Values
 		tcPro\weapon=weapon
-		tcPro\speed#=speed#
-		tcPro\damage#=damage#
-		tcPro\drag#=drag#
+		tcPro\speed=speed
+		tcPro\damage=damage
+		tcPro\drag=drag
 		
 		ProIni()
 		

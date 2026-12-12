@@ -6,7 +6,7 @@
 
 
 ;### Set item
-Function SetItem:Int32(id:Int32=-1,typ:Int32,x#=0,y#=0,z#=0,count:Int32=1,silent:Int32=0)
+Function SetItem:Int32(id:Int32=-1,typ:Int32,x:Float32=0,y:Float32=0,z:Float32=0,count:Int32=1,silent:Int32=0)
 	Local tItem.TItem
 	tcItem.TItem=Null
 
@@ -51,11 +51,11 @@ Function SetItem:Int32(id:Int32=-1,typ:Int32,x#=0,y#=0,z#=0,count:Int32=1,silent
 	If itemDefs\def[typ]\blend<>0 Then EntityBlend h,itemDefs\def[typ]\blend
 	
 	;Values
-	tItem\health#=itemDefs\def[typ]\health
+	tItem\health=itemDefs\def[typ]\health
 	tItem\phyFall=gt
 	
 	;Position
-	PositionEntity h,x#,y#,z#
+	PositionEntity h,x,y,z
 	
 	;Pick
 	If itemDefs\def[typ]\radius=0. Then
@@ -96,7 +96,7 @@ End Function
 
 ;### Store Item
 ;stores (sets the parent of) an item
-Function StoreItem:Int32(id:Int32,parentClass:Int32,parentID:Int32,parentMode:Int32=PM_IN,x#=0,y#=0,z#=0)
+Function StoreItem:Int32(id:Int32,parentClass:Int32,parentID:Int32,parentMode:Int32=PM_IN,x:Float32=0,y:Float32=0,z:Float32=0)
 	Local tItem.TItem, storemode:Int32, storecount:Int32, free:Int32, needed:Int32, i:Int32, createnew:Int32
 	Local tExists.TItem
 	For tItem.TItem=Each TItem
@@ -222,7 +222,7 @@ Function StoreItem:Int32(id:Int32,parentClass:Int32,parentID:Int32,parentMode:In
 			FreeChilds(CLASS_ITEM,tItem\id)
 			
 			;Position and Mode based Stuff
-			PositionEntity tItem\h,x#,y#,z#
+			PositionEntity tItem\h,x,y,z
 			If parentMode=PM_IN Then
 				HideEntity tItem\h
 			Else
@@ -247,7 +247,7 @@ End Function
 ;unstores an specified amount of an stored (item with parent) item
 ;and splits the item to 2 items if the amount is lower than the
 ;total amount of the item
-Function UnstoreItem:Int32(id:Int32,count:Int32=1,atparent:Int32=0,x#=0,y#=0,z#=0)
+Function UnstoreItem:Int32(id:Int32,count:Int32=1,atparent:Int32=0,x:Float32=0,y:Float32=0,z:Float32=0)
 	Local tItem.TItem
 	For tItem.TItem=Each TItem
 		If tItem\id=id Then
@@ -255,16 +255,16 @@ Function UnstoreItem:Int32(id:Int32,count:Int32=1,atparent:Int32=0,x#=0,y#=0,z#=
 			;Get Parent Position
 			If atparent Then
 				Local parenth:Int32=ParentH(tItem\parentClass,tItem\parentID)
-				x#=EntityX(parenth)
-				y#=EntityY(parenth)
-				z#=EntityZ(parenth)
+				x=EntityX(parenth)
+				y=EntityY(parenth)
+				z=EntityZ(parenth)
 			EndIf
 			
 			;Count Stuff
 			If count<tItem\count Then
 				;Decrease Count of stored Item and create new, unstored Item
 				tItem\count=tItem\count-count
-				SetItem(-1,tItem\typ,x#,y#,z#,count)
+				SetItem(-1,tItem\typ,x,y,z,count)
 			Else
 				;Just unstore the Item completely
 				tItem\parentClass=0
@@ -273,7 +273,7 @@ Function UnstoreItem:Int32(id:Int32,count:Int32=1,atparent:Int32=0,x#=0,y#=0,z#=
 				tItem\ifSel=0
 				tItem\phyFall=gt
 				tItem\phyPause=0
-				PositionEntity tItem\h,x#,y#,z#
+				PositionEntity tItem\h,x,y,z
 				ShowEntity tItem\h
 				RegionRefreshItem(tItem)
 				tcItem.TItem=tItem
@@ -313,7 +313,7 @@ End Function
 ;in order to reduce the global model and item amount.
 ;all surrounding items will be added to the item
 ;specified by the id parameter.
-Function MergeItem:Int32(id:Int32,mergerange#=30.)
+Function MergeItem:Int32(id:Int32,mergerange:Float32=30.)
 	Local tItem.TItem, tMerge.TItem
 	Local mergecount:Int32=0
 	For tItem.TItem=Each TItem
@@ -324,7 +324,7 @@ Function MergeItem:Int32(id:Int32,mergerange#=30.)
 				If tMerge\id<>tItem\id Then
 					If tMerge\typ=tItem\typ Then
 						If tMerge\parentID=tItem\parentID Then
-							If EntityDistance(tMerge\h,tItem\h)<=mergerange# Then
+							If EntityDistance(tMerge\h,tItem\h)<=mergerange Then
 								;Add Count from merged Item to Item
 								tItem\count=tItem\count+tMerge\count
 								;Delete merged Item
@@ -441,7 +441,7 @@ Function CombineItem:Int32(parentClass:Int32,parentID:Int32,forceid:Int32=-1)
 						locked=0
 						For tx.TX=Each TX
 							If tx\mode=50 Then
-								If tx\key$=tRcom\aid$ Then
+								If tx\key=tRcom\aid Then
 									locked=1
 									Exit
 								EndIf
@@ -449,8 +449,8 @@ Function CombineItem:Int32(parentClass:Int32,parentID:Int32,forceid:Int32=-1)
 						Next
 						If locked=0 Then
 							pSkipevent=0
-							If tRcom\script$<>"" Then
-								ParseTask(0,0,"combine","(combinations.inf-script)",tRcom\script$)
+							If tRcom\script<>"" Then
+								ParseTask(0,0,"combine","(combinations.inf-script)",tRcom\script)
 								ParseSel(0,0,"combine")
 							EndIf
 							If pSkipevent=0 Then
@@ -475,7 +475,7 @@ Function CombineItem:Int32(parentClass:Int32,parentID:Int32,forceid:Int32=-1)
 										ElseIf tPcom\mode=1 Then
 											id=SetItem(-1,tPcom\typ,EntityX(cam),EntityY(cam),EntityZ(cam),tPcom\count)
 											If StoreItem(id,parentClass,parentID)=0 Then
-												IfMsg(sm$(181),BMPF_RED)
+												IfMsg(sm(181),BMPF_RED)
 												sfx sfxFail
 											EndIf
 										EndIf
@@ -672,14 +672,14 @@ Function UseItem:Int32(id:Int32)
 						Case "watch"
 							action=1
 							If worldTime\hour=13 And worldTime\minute=37 Then
-								IfMsg("13:37 "+sm$(36)+" - Y4y! t3h 3l!te!")
+								IfMsg("13:37 "+sm(36)+" - Y4y! t3h 3l!te!")
 								ParseGlobalevent("leet")
 								Parse()
 								PAdd(0,0,0,P_FLASH,0.06,0.75)
 								EntityColor tcP\h,0,255,0
 								
 							Else
-								IfMsg(worldTime\hour+":"+worldTime\minute+" "+sm$(36))
+								IfMsg(worldTime\hour+":"+worldTime\minute+" "+sm(36))
 							EndIf
 						Case "map"
 							action=1
@@ -689,7 +689,7 @@ Function UseItem:Int32(id:Int32)
 			EndIf
 			
 			If action=0 Then
-				IfMsg(sm$(196),BMPF_RED)
+				IfMsg(sm(196),BMPF_RED)
 				Speech("negative")
 			EndIf
 			Return 1
@@ -713,7 +713,7 @@ Function EatItem:Int32(id:Int32)
 			EndIf
 			
 			If action=0 Then
-				IfMsg(sm$(195),BMPF_RED)
+				IfMsg(sm(195),BMPF_RED)
 				Speech("negative")
 			EndIf
 			Return 1
@@ -776,7 +776,7 @@ Function DrawItem:Void()
 			inFraph=tItem\h
 		EndIf
 		;Info
-		inEdoverinfo$=Ss$(se$(198),itemDefs\def[tItem\typ]\name)
+		inEdoverinfo=Ss(se(198),itemDefs\def[tItem\typ]\name)
 		If KeyHit(211) Then FreeItem(tItem\id)
 	EndIf
 End Function
@@ -818,12 +818,12 @@ End Function
 
 
 ;### Damage Item
-Function DamageItem:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:Int32=0)
+Function DamageItem:Int32(damage:Float32,kill:Int32=0,pickcords:Int32=0,Out killed:Int32=0)
 	killed=0
 	Local tKill.TItem
 	;FX
 	If pickcords=1 Then
-		MaterialFX(inPx#,inPy#,inPz#,itemDefs\def[tcItem\typ]\material)
+		MaterialFX(inPx,inPy,inPz,itemDefs\def[tcItem\typ]\material)
 	ElseIf pickcords=0
 		MaterialFX(EntityX(tcItem\h),EntityY(tcItem\h),EntityZ(tcItem\h),itemDefs\def[tcItem\typ]\material)
 	EndIf
@@ -850,16 +850,16 @@ Function DamageItem:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:Int3
 	EndIf
 	;Decrease Health
 	If GetState(STATE_INVULNERABILITY,CLASS_ITEM,tcItem\id)=0 Then
-		tcItem\health#=tcItem\health#-damage#
-		If tcItem\health#<=0. Then
+		tcItem\health=tcItem\health-damage
+		If tcItem\health<=0. Then
 			If tcItem\count>1 Then
 				tcItem\count=tcItem\count-1
-				tcItem\health#=itemDefs\def[tcItem\typ]\health
+				tcItem\health=itemDefs\def[tcItem\typ]\health
 			EndIf
 		EndIf
 	EndIf
 	;Kill?
-	If tcItem\health#<=0. Or kill=1 Then
+	If tcItem\health<=0. Or kill=1 Then
 		;Event: on:kill
 		tKill.TItem=tcItem
 		SetParsecache(CLASS_ITEM,tcItem\id,"kill")
@@ -882,8 +882,8 @@ End Function
 
 
 ;### Is Tool?
-Function ItemIstool:Int32(behaviour$)
-	Select behaviour$
+Function ItemIstool:Int32(behaviour:String)
+	Select behaviour
 		Case "tool" Return 1
 		Case "weapon" Return 1
 		Case "hammer" Return 1
@@ -949,19 +949,19 @@ Function FrapItem:Void()
 	
 	;Setup
 	Local h:Int32=tItem\h
-	Local size#=20.
+	Local size:Float32=20.
 	Local piv:Int32=CreatePivot()
-	Local rx#=EntityX(h)
-	Local ry#=EntityY(h)
-	Local rz#=EntityZ(h)
-	CameraProject(cam,rx#,ry#,rz#)
+	Local rx:Float32=EntityX(h)
+	Local ry:Float32=EntityY(h)
+	Local rz:Float32=EntityZ(h)
+	CameraProject(cam,rx,ry,rz)
 	Local rx2D:Int32=UIProjectedX()
 	Local ry2D:Int32=UIProjectedY()
 	Local px:Int32
 	Local py:Int32
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
 	
-	Local s#=0.25
+	Local s:Float32=0.25
 	Local shift:Int32=KeyDown(42)+KeyDown(54)
 	
 	If EntityInView(tItem\h,cam) Then
@@ -971,8 +971,8 @@ Function FrapItem:Void()
 				
 				;(1) Red Pitch
 				UIColor 255,0,0
-				PositionEntity piv,rx#,ry#,rz#
-				MoveEntity piv,size#,0,0
+				PositionEntity piv,rx,ry,rz
+				MoveEntity piv,size,0,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
 				px=UIProjectedX()
 				py=UIProjectedY()
@@ -995,7 +995,7 @@ Function FrapItem:Void()
 												inMyo=inMy
 												inFrapdown=1											
 												inCursorf=2
-												MoveEntity h,Float(Float(inMxs#+inMys#)*s#),0,0
+												MoveEntity h,Float32(Float32(inMxs+inMys)*s),0,0
 											EndIf
 										EndIf
 									EndIf
@@ -1010,7 +1010,7 @@ Function FrapItem:Void()
 								inMyo=inMy
 								inFrapdown=1
 								inCursorf=2
-								MoveEntity h,Float(Float(inMxs#+inMys#)*s#),0,0
+								MoveEntity h,Float32(Float32(inMxs+inMys)*s),0,0
 							EndIf
 						EndIf
 						
@@ -1019,8 +1019,8 @@ Function FrapItem:Void()
 					
 				;(2) Green Yaw
 				UIColor 0,255,0
-				PositionEntity piv,rx#,ry#,rz#
-				MoveEntity piv,0,size#,0
+				PositionEntity piv,rx,ry,rz
+				MoveEntity piv,0,size,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
 				px=UIProjectedX()
 				py=UIProjectedY()
@@ -1043,7 +1043,7 @@ Function FrapItem:Void()
 												inMyo=inMy
 												inFrapdown=2
 												inCursorf=2
-												MoveEntity h,0,Float(Float(inMxs#+inMys#)*s#),0
+												MoveEntity h,0,Float32(Float32(inMxs+inMys)*s),0
 											EndIf
 										EndIf
 									EndIf
@@ -1058,7 +1058,7 @@ Function FrapItem:Void()
 								inMyo=inMy
 								inFrapdown=2
 								inCursorf=2
-								MoveEntity h,0,Float(Float(inMxs#+inMys#)*s#),0
+								MoveEntity h,0,Float32(Float32(inMxs+inMys)*s),0
 							EndIf
 						EndIf
 						
@@ -1067,8 +1067,8 @@ Function FrapItem:Void()
 				
 				;(3) Blue Roll
 				UIColor 0,0,255
-				PositionEntity piv,rx#,ry#,rz#
-				MoveEntity piv,0,0,size#
+				PositionEntity piv,rx,ry,rz
+				MoveEntity piv,0,0,size
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
 				px=UIProjectedX()
 				py=UIProjectedY()
@@ -1091,7 +1091,7 @@ Function FrapItem:Void()
 												inMyo=inMy
 												inFrapdown=3
 												inCursorf=2
-												MoveEntity h,0,0,Float(Float(inMxs#+inMys#)*s#)
+												MoveEntity h,0,0,Float32(Float32(inMxs+inMys)*s)
 											EndIf
 										EndIf
 									EndIf
@@ -1106,7 +1106,7 @@ Function FrapItem:Void()
 								inMyo=inMy
 								inFrapdown=3
 								inCursorf=2
-								MoveEntity h,0,0,Float(Float(inMxs#+inMys#)*s#)
+								MoveEntity h,0,0,Float32(Float32(inMxs+inMys)*s)
 							EndIf	
 						EndIf
 						
@@ -1131,11 +1131,11 @@ Function FrapItem:Void()
 										inMyo=inMy
 										inFrapdown=4
 										inCursorf=2
-										TranslateEntity h,0,-inMys#*s#,0
+										TranslateEntity h,0,-inMys*s,0
 										mhp=CreatePivot()
 										PositionEntity mhp,EntityX(h),0,EntityZ(h)
 										RotateEntity mhp,0,EntityYaw(cam),0
-										MoveEntity mhp,-inMxs#*s#,0,inMzs#*s#
+										MoveEntity mhp,-inMxs*s,0,inMzs*s
 										PositionEntity h,EntityX(mhp),EntityY(h),EntityZ(mhp)
 										FreeEntity mhp
 									EndIf
@@ -1152,11 +1152,11 @@ Function FrapItem:Void()
 						inMyo=inMy
 						inFrapdown=4
 						inCursorf=2
-						TranslateEntity h,0,-inMys#*s#,0
+						TranslateEntity h,0,-inMys*s,0
 						mhp=CreatePivot()
 						PositionEntity mhp,EntityX(h),0,EntityZ(h)
 						RotateEntity mhp,0,EntityYaw(cam),0
-						MoveEntity mhp,-inMxs#*s#,0,inMzs#*s#
+						MoveEntity mhp,-inMxs*s,0,inMzs*s
 						PositionEntity h,EntityX(mhp),EntityY(h),EntityZ(mhp)
 						FreeEntity mhp
 					EndIf
@@ -1169,7 +1169,7 @@ Function FrapItem:Void()
 				EndIf
 				
 				;Info
-				inEdoverinfo$=Ss$(se$(197),itemDefs\def[tItem\typ]\name)
+				inEdoverinfo=Ss(se(197),itemDefs\def[tItem\typ]\name)
 				
 			EndIf
 		EndIf			

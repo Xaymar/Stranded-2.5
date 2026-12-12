@@ -6,30 +6,30 @@
 
 
 ;### Particle Add (3D)
-Function PAdd:Void(x#,y#,z#,typ:Int32,size#=1.,a#=1.,h:Int32=0)
+Function PAdd:Void(x:Float32,y:Float32,z:Float32,typ:Int32,size:Float32=1.,a:Float32=1.,h:Int32=0)
 	Local tp.TP, r:Int32, m:Int32, surf:Int32, tx:Float32, tz:Float32, v1:Int32, v2:Int32, v3:Int32, v4:Int32
 	tp.TP=New TP
 	If typ<101 Then
 		tp\h=CreateSprite(sceneRoot)
-		PositionEntity tp\h,x#,y#,z#
+		PositionEntity tp\h,x,y,z
 	EndIf
 	tp\typ=typ
-	tp\size#=size#
+	tp\size=size
 	Select typ
 		
 		;4 Attack
 		Case P_ATTACK
-			If x#>0. Then
+			If x>0. Then
 				EntityTexture tp\h,gfxPAttack(0)
-				tp\r#=1
-				tp\rot#=20 ;-70
+				tp\r=1
+				tp\rot=20 ;-70
 			Else
 				EntityTexture tp\h,gfxPAttack(1)
-				tp\r#=0
-				tp\rot#=-20 ;70
+				tp\r=0
+				tp\rot=-20 ;70
 			EndIf
-			RotateSprite tp\h,tp\rot#
-			ScaleSprite tp\h,size#,size#
+			RotateSprite tp\h,tp\rot
+			ScaleSprite tp\h,size,size
 			Local p:Int32=CreatePivot()
 			RotateEntity p,EntityPitch(cam),EntityYaw(cam),EntityRoll(cam)
 			PositionEntity p,EntityX(cam),EntityY(cam),EntityZ(cam)
@@ -38,74 +38,74 @@ Function PAdd:Void(x#,y#,z#,typ:Int32,size#=1.,a#=1.,h:Int32=0)
 			PositionEntity tp\h,EntityX(p),EntityY(p),EntityZ(p)
 			FreeEntity p
 			EntityBlend tp\h,3
-			EntityAlpha tp\h,a#
-			tp\a#=a#
+			EntityAlpha tp\h,a
+			tp\a=a
 			EntityOrder tp\h,-5
 			EntityParent tp\h,cam
 		
 		;5 Debug
 		Case P_DEBUG
-			tp\a#=a#
+			tp\a=a
 		
 		;10 Bubbles
 		Case P_BUBBLES
 			EntityTexture tp\h,gfxPBubbles(Rand(0,1))
-			ScaleSprite tp\h,size#,size#
+			ScaleSprite tp\h,size,size
 			EntityBlend tp\h,3
-			tp\fy#=Rnd(0.3,1)
-			tp\a#=a#
+			tp\fy=Rnd(0.3,1)
+			tp\a=a
 		
 		;11 Roundwave
 		Case P_RWAVE
 			EntityTexture tp\h,gfxPRoundwave(0)
-			ScaleSprite tp\h,size#,size#
+			ScaleSprite tp\h,size,size
 			EntityBlend tp\h,3
 			SpriteViewMode tp\h,2
 			RotateSprite tp\h,Rand(360)
-			tp\fy#=Rnd(0.05,0.1)
-			tp\a#=a#
+			tp\fy=Rnd(0.05,0.1)
+			tp\a=a
 			If EntityY(cam)<=0 Then
-				PositionEntity tp\h,x#,-1,z#
+				PositionEntity tp\h,x,-1,z
 				RotateEntity tp\h,-90,0,-90
 			Else
-				PositionEntity tp\h,x#,2,z#
+				PositionEntity tp\h,x,2,z
 				RotateEntity tp\h,90,0,90
 			EndIf
 		
 		;12 Splash
 		Case P_SPLASH
 			EntityTexture tp\h,gfxPSplash(0)
-			ScaleSprite tp\h,size#,size#
+			ScaleSprite tp\h,size,size
 			EntityBlend tp\h,3
 			SpriteViewMode tp\h,4
-			PositionEntity tp\h,x#,y#+1,z#
-			EntityAlpha tp\h,a#
-			tp\x#=size#
-			tp\y#=size#
-			tp\a#=a#
-			tp\fx#=size#/15.
+			PositionEntity tp\h,x,y+1,z
+			EntityAlpha tp\h,a
+			tp\x=size
+			tp\y=size
+			tp\a=a
+			tp\fx=size/15.
 		
 		;15 Wave
 		Case P_WAVE
-			PositionEntity tp\h,x#,1,z#
+			PositionEntity tp\h,x,1,z
 			EntityTexture tp\h,gfxPWave(0)
-			ScaleSprite tp\h,size#,size#
+			ScaleSprite tp\h,size,size
 			EntityBlend tp\h,3
 			RotateEntity tp\h,90,0,90
 			SpriteViewMode tp\h,2
-			RotateSprite tp\h,a#-90.
-			tp\fy#=a#+Rnd(-5,5)
-			tp\a#=Rnd(-0.1,0.01)
-			EntityAlpha tp\h,tp\a#
-			TranslateEntity tp\h,Sin(tp\fy#)*Rnd(40,50),0,-Cos(tp\fy#)*Rnd(40,50)
+			RotateSprite tp\h,a-90.
+			tp\fy=a+Rnd(-5,5)
+			tp\a=Rnd(-0.1,0.01)
+			EntityAlpha tp\h,tp\a
+			TranslateEntity tp\h,Sin(tp\fy)*Rnd(40,50),0,-Cos(tp\fy)*Rnd(40,50)
 			If Rand(10)=1 Then
-				TranslateEntity tp\h,Sin(tp\fy#)*Rnd(20,30),0,-Cos(tp\fy#)*Rnd(20,30)
+				TranslateEntity tp\h,Sin(tp\fy)*Rnd(20,30),0,-Cos(tp\fy)*Rnd(20,30)
 				If Rand(3)=1 Then
-					TranslateEntity tp\h,Sin(tp\fy#)*Rnd(20,30),0,-Cos(tp\fy#)*Rnd(20,30)
+					TranslateEntity tp\h,Sin(tp\fy)*Rnd(20,30),0,-Cos(tp\fy)*Rnd(20,30)
 				EndIf
 			EndIf
 			EntityAutoFade tp\h,1000,1500
-			tp\fadeIn#=Rnd(0.7,1.)
+			tp\fadeIn=Rnd(0.7,1.)
 		
 		;19	Hover
 		Case P_HOVER
@@ -117,44 +117,44 @@ Function PAdd:Void(x#,y#,z#,typ:Int32,size#=1.,a#=1.,h:Int32=0)
 				Case 9
 					EntityTexture tp\h,gfxPWoodfrag(Rand(0,4))
 			End Select
-			ScaleSprite tp\h,size#,size#
+			ScaleSprite tp\h,size,size
 			EntityBlend tp\h,3
 			EntityColor tp\h,Rand(200,255),Rand(240,255),Rand(220,255)
-			tp\a#=0
+			tp\a=0
 			EntityAlpha tp\h,0
-			tp\fadeIn#=Rnd(0.2,0.45)
-			tp\r#=Rnd(-5,5)
-			tp\fx#=Rnd(-0.5,0.5)
-			tp\fy#=Rnd(-0.5,0.5)
-			tp\fz#=Rnd(-0.5,0.5)
+			tp\fadeIn=Rnd(0.2,0.45)
+			tp\r=Rnd(-5,5)
+			tp\fx=Rnd(-0.5,0.5)
+			tp\fy=Rnd(-0.5,0.5)
+			tp\fz=Rnd(-0.5,0.5)
 			
 		;20 Smoke
 		Case P_SMOKE
 			EntityTexture tp\h,gfxPSmoke(Rand(0,1))
-			ScaleSprite tp\h,size#,size#
+			ScaleSprite tp\h,size,size
 			Local c:Int32=Rand(100,150)
 			EntityColor tp\h,c,c,c
-			tp\rot#=Rand(360)
-			RotateSprite tp\h,tp\rot#
-			tp\fx#=Rnd(0.05,0.1)
-			tp\fy#=Rnd(0.15,0.35)
-			tp\fz#=Rnd(-1.5,1.5)
-			tp\r#=0.007
-			tp\a#=0.
-			tp\fadeIn#=a#
+			tp\rot=Rand(360)
+			RotateSprite tp\h,tp\rot
+			tp\fx=Rnd(0.05,0.1)
+			tp\fy=Rnd(0.15,0.35)
+			tp\fz=Rnd(-1.5,1.5)
+			tp\r=0.007
+			tp\a=0.
+			tp\fadeIn=a
 			EntityAlpha tp\h,0.
 			
 		;21 Spark
 		Case P_SPARK
 			EntityTexture tp\h,gfxPSpark(0)
-			ScaleSprite tp\h,size#,size#
+			ScaleSprite tp\h,size,size
 			EntityColor tp\h,255,Rand(50,255),0
-			tp\rot#=Rand(360)
-			RotateSprite tp\h,tp\rot#
-			tp\fx#=Rnd(-2,2)
-			tp\fy#=Rnd(-2,2)
-			tp\fz#=Rnd(-2,2)
-			tp\a#=a#
+			tp\rot=Rand(360)
+			RotateSprite tp\h,tp\rot
+			tp\fx=Rnd(-2,2)
+			tp\fy=Rnd(-2,2)
+			tp\fz=Rnd(-2,2)
+			tp\a=a
 			EntityBlend tp\h,3
 			EntityRadius tp\h,2
 			EntityType tp\h,WORLD_UNIT_COL
@@ -162,37 +162,37 @@ Function PAdd:Void(x#,y#,z#,typ:Int32,size#=1.,a#=1.,h:Int32=0)
 		;22 Splatter
 		Case P_SPLATTER
 			EntityTexture tp\h,gfxPSplatter(Rand(0,2))
-			ScaleSprite tp\h,size#,size#
+			ScaleSprite tp\h,size,size
 			EntityColor tp\h,Rand(150,200),0,0
-			tp\rot#=Rand(360)
-			RotateSprite tp\h,tp\rot#
-			tp\fx#=Rnd(-2,2)
-			tp\fy#=Rnd(-2,2)
-			tp\fz#=Rnd(-2,2)
-			tp\a#=a#
+			tp\rot=Rand(360)
+			RotateSprite tp\h,tp\rot
+			tp\fx=Rnd(-2,2)
+			tp\fy=Rnd(-2,2)
+			tp\fz=Rnd(-2,2)
+			tp\a=a
 			
 		;23 Subplatter
 		Case P_SUBSPLATTER
 			EntityTexture tp\h,gfxPSplatter(Rand(0,2))
-			ScaleSprite tp\h,size#,size#
+			ScaleSprite tp\h,size,size
 			EntityColor tp\h,Rand(150,200),0,0
 			RotateSprite tp\h,Rand(360)
-			tp\a#=a#
+			tp\a=a
 			
 		;24 Wood
 		Case P_WOOD
 			EntityTexture tp\h,gfxPWoodfrag(Rand(0,4))
-			ScaleSprite tp\h,size#,size#
+			ScaleSprite tp\h,size,size
 			EntityColor tp\h,Rand(65,100),40,0
-			tp\rot#=Rand(360)
-			RotateSprite tp\h,tp\rot#
-			tp\fx#=Rnd(-2,2)
-			tp\fy#=Rnd(-2,1)
-			tp\fz#=Rnd(-2,2)
-			tp\a#=a#
+			tp\rot=Rand(360)
+			RotateSprite tp\h,tp\rot
+			tp\fx=Rnd(-2,2)
+			tp\fy=Rnd(-2,1)
+			tp\fz=Rnd(-2,2)
+			tp\a=a
 			EntityRadius tp\h,2
 			EntityType tp\h,WORLD_UNIT_COL
-			tp\fadeIn#=Rnd(-35,35)
+			tp\fadeIn=Rnd(-35,35)
 			
 		;25 Puddle
 		Case P_PUDDLE
@@ -203,17 +203,17 @@ Function PAdd:Void(x#,y#,z#,typ:Int32,size#=1.,a#=1.,h:Int32=0)
 			PositionEntity m,x,0,z
 			surf=CreateSurface(m)
 
-			tx#=Sin(r Mod 360)*size
-			tz#=Cos(r Mod 360)*size
+			tx=Sin(r Mod 360)*size
+			tz=Cos(r Mod 360)*size
 			v1=AddVertex(surf,tx,ETery(x+tx,z+tz)+1.5,tz,0,1)
-			tx#=Sin((r+90) Mod 360)*size
-			tz#=Cos((r+90) Mod 360)*size
+			tx=Sin((r+90) Mod 360)*size
+			tz=Cos((r+90) Mod 360)*size
 			v2=AddVertex(surf,tx,ETery(x+tx,z+tz)+1.5,tz,0,0)
-			tx#=Sin((r+180) Mod 360)*size
-			tz#=Cos((r+180) Mod 360)*size
+			tx=Sin((r+180) Mod 360)*size
+			tz=Cos((r+180) Mod 360)*size
 			v3=AddVertex(surf,tx,ETery(x+tx,z+tz)+1.5,tz,1,0)
-			tx#=Sin((r+270) Mod 360)*size
-			tz#=Cos((r+270) Mod 360)*size
+			tx=Sin((r+270) Mod 360)*size
+			tz=Cos((r+270) Mod 360)*size
 			v4=AddVertex(surf,tx,ETery(x+tx,z+tz)+1.5,tz,1,1)
 					
 			AddTriangle(surf,v3,v2,v1)
@@ -229,116 +229,116 @@ Function PAdd:Void(x#,y#,z#,typ:Int32,size#=1.,a#=1.,h:Int32=0)
 			EndIf
 			EntityColor tp\h,Rand(100,160),0,0
 			EntityFX tp\h,16		
-			tp\a#=a#
-			EntityAlpha tp\h,a#
+			tp\a=a
+			EntityAlpha tp\h,a
 			
 			
 		;30 Flames
 		Case P_FLAMES
 			TranslateEntity tp\h,Rnd(-1.8,1.8),Rnd(-1.8,1.8),Rnd(-1.8,1.8)
 			EntityTexture tp\h,gfxPFlames(0),0
-			ScaleSprite tp\h,size#,size#*1.7
+			ScaleSprite tp\h,size,size*1.7
 			;SpriteViewMode Tp\h,4
 			EntityBlend tp\h,3
-			tp\fy#=size#*1.7
-			tp\a#=a#
+			tp\fy=size*1.7
+			tp\a=a
 			;Underwaterspawn
-			If y#<0 Then
+			If y<0 Then
 				FreeEntity tp\h
 				Delete tp
-				If Rand(3)=1 Then PAdd(x#,y#,z#,P_SMOKE,Rnd(3,5),Rnd(0.3,0.5))
-				If Rand(20)=1 Then PAdd(x#,y#,z#,P_BUBBLES,Rnd(1,3))
+				If Rand(3)=1 Then PAdd(x,y,z,P_SMOKE,Rnd(3,5),Rnd(0.3,0.5))
+				If Rand(20)=1 Then PAdd(x,y,z,P_BUBBLES,Rnd(1,3))
 			EndIf
 			
 		;35 Firespark
 		Case P_FIRESPARK
 			TranslateEntity tp\h,Rnd(-2,2),Rnd(-2,2),Rnd(-2,2)
 			EntityTexture tp\h,gfxPSpark(0)
-			ScaleSprite tp\h,size#,size#
+			ScaleSprite tp\h,size,size
 			EntityColor tp\h,255,Rand(50,255),0
 			RotateSprite tp\h,Rand(360)
-			tp\a#=a#
-			tp\fy#=Rnd(0.5,2)
-			tp\fx#=Rand(360)
-			tp\fz#=Rand(360)
+			tp\a=a
+			tp\fy=Rnd(0.5,2)
+			tp\fx=Rand(360)
+			tp\fz=Rand(360)
 			EntityBlend tp\h,3
 			
 		;40 Risingflare
 		Case P_RISINGFLARE
 			EntityTexture tp\h,gfxPFlare(1)
-			ScaleSprite tp\h,size#,size#
+			ScaleSprite tp\h,size,size
 			EntityColor tp\h,255,0,0
-			tp\rot#=Rand(360)
-			RotateSprite tp\h,tp\rot#
+			tp\rot=Rand(360)
+			RotateSprite tp\h,tp\rot
 			EntityBlend tp\h,3
-			tp\fx#=Rnd(0.05,0.1)
-			tp\fy#=Rnd(0.3,0.5)
-			tp\fz#=Rnd(-5,5)
-			tp\a#=a#
+			tp\fx=Rnd(0.05,0.1)
+			tp\fy=Rnd(0.3,0.5)
+			tp\fz=Rnd(-5,5)
+			tp\a=a
 			
 		;45 - Explode
 		Case P_EXPLODE
 			FreeEntity tp\h
 			tp\h=CreateSphere(8,sceneRoot)
-			PositionEntity tp\h,x#,y#,z#
+			PositionEntity tp\h,x,y,z
 			EntityTexture tp\h,gfxPSmoke(Rand(0,1))
 			;ScaleSprite Tp\h,size#,size#
-			ScaleEntity tp\h,size#,size#,size#
+			ScaleEntity tp\h,size,size,size
 			EntityColor tp\h,255,Rand(50,255),0
-			tp\rot#=Rand(360)
+			tp\rot=Rand(360)
 			;RotateSprite Tp\h,Tp\rot#
 			RotateEntity tp\h,Rnd(360),Rnd(360),Rnd(360)
 			EntityBlend tp\h,3
-			EntityAlpha tp\h,a#
-			tp\a#=a#
+			EntityAlpha tp\h,a
+			tp\a=a
 			
 		;46 - Shockwave
 		Case P_SHOCKWAVE
 			EntityTexture tp\h,gfxPShockwave
-			ScaleSprite tp\h,size#,size#
+			ScaleSprite tp\h,size,size
 			EntityBlend tp\h,3
 			SpriteViewMode tp\h,2
 			RotateSprite tp\h,Rand(360)
-			tp\fy#=Rnd(0.5,0.7)
-			tp\a#=a#
+			tp\fy=Rnd(0.5,0.7)
+			tp\a=a
 			RotateEntity tp\h,90,0,90
 			EntityColor tp\h,255,Rand(50,200),0
 			
 		;50 - Starflare
 		Case P_STARFLARE
 			EntityTexture tp\h,gfxPStarflare
-			ScaleSprite tp\h,size#,size#
+			ScaleSprite tp\h,size,size
 			EntityColor tp\h,Rand(50,150),150,0
 			EntityBlend tp\h,3
-			tp\rot#=Rand(360)
-			RotateSprite tp\h,tp\rot#
-			tp\fx#=Rnd(0.02,0.06)
-			tp\fy#=Rnd(0.10,0.20)
-			tp\fz#=Rnd(-5,5)
-			tp\r#=Rnd(0.007,0.01)
-			tp\a#=a#
+			tp\rot=Rand(360)
+			RotateSprite tp\h,tp\rot
+			tp\fx=Rnd(0.02,0.06)
+			tp\fy=Rnd(0.10,0.20)
+			tp\fz=Rnd(-5,5)
+			tp\r=Rnd(0.007,0.01)
+			tp\a=a
 			
 		;51 - Spawn
 		Case P_SPAWN
 			EntityTexture tp\h,gfxPStarflare
-			ScaleSprite tp\h,size#,size#*2.5
+			ScaleSprite tp\h,size,size*2.5
 			EntityColor tp\h,Rand(50,150),150,0
 			EntityBlend tp\h,3
 			SpriteViewMode tp\h,4
-			tp\fy#=size#*2.5
-			tp\a#=a#
-			tp\fz#=1.
-			tp\fx#=1.
+			tp\fy=size*2.5
+			tp\a=a
+			tp\fz=1.
+			tp\fx=1.
 			
 		;60 - Impact
 		Case P_IMPACT
 			EntityTexture tp\h,gfxPFlare(0)	
-			ScaleSprite tp\h,size#,size#
+			ScaleSprite tp\h,size,size
 			EntityColor tp\h,255,Rand(150,255),150
 			EntityBlend tp\h,3
 			RotateSprite tp\h,Rand(360)
-			EntityAlpha tp\h,a#
-			tp\a#=a#
+			EntityAlpha tp\h,a
+			tp\a=a
 						
 		;98 - Fade
 		Case P_FADE
@@ -347,9 +347,9 @@ Function PAdd:Void(x#,y#,z#,typ:Int32,size#=1.,a#=1.,h:Int32=0)
 			MoveEntity tp\h,0,0,5
 			EntityFX tp\h,1
 			EntityOrder tp\h,-5
-			tp\fx#=size#
-			tp\a#=0.
-			tp\fadeIn#=a#
+			tp\fx=size
+			tp\a=0.
+			tp\fadeIn=a
 			EntityAlpha tp\h,0.
 				
 		;99 - Sequence Fade
@@ -367,34 +367,34 @@ Function PAdd:Void(x#,y#,z#,typ:Int32,size#=1.,a#=1.,h:Int32=0)
 			MoveEntity tp\h,0,0,5
 			EntityFX tp\h,1
 			EntityOrder tp\h,-5
-			tp\a#=a#
-			tp\fx#=size#
+			tp\a=a
+			tp\fx=size
 			
 		;101 - Fadeout
 		Case P_FADEOUT
 			tp\h=h
-			tp\a#=y#
-			tp\fx#=z#
+			tp\a=y
+			tp\fx=z
 			
 		;102 - Fall
 		Case P_FALL
 			tp\h=h
 			;Fall Directon
-			tp\fx#=1
+			tp\fx=1
 			If Rand(0,1) Then tp\fx=-1
-			tp\fz#=1
+			tp\fz=1
 			If Rand(0,1) Then tp\fz=-1
 			
 		;103 - Resfade
 		Case P_RESFADE
 			tp\h=h
-			tp\r#=y#
-			tp\g#=z#
+			tp\r=y
+			tp\g=z
 			
 		;104 - Stuck
 		Case P_STUCK
 			tp\h=h
-			tp\a#=a#
+			tp\a=a
 			
 	End Select
 	
@@ -404,7 +404,7 @@ Function PAdd:Void(x#,y#,z#,typ:Int32,size#=1.,a#=1.,h:Int32=0)
 		Select typ
 			Case P_ATTACK,P_DEBUG,P_PUDDLE,P_FADE,P_SEQFADE,P_FLASH
 			Default
-				If typ<101 Then SoftEdgeSprite(tp\h,size#)
+				If typ<101 Then SoftEdgeSprite(tp\h,size)
 		End Select
 	EndIf
 	
@@ -412,31 +412,31 @@ Function PAdd:Void(x#,y#,z#,typ:Int32,size#=1.,a#=1.,h:Int32=0)
 End Function
 
 ;### Particle Add (2D)
-Function PAdd2D:Int32(x:Int32,y:Int32,typ:Int32,size#=0)
+Function PAdd2D:Int32(x:Int32,y:Int32,typ:Int32,size:Float32=0)
 	Local tp.TP
 	;If set_2dfx=0 Then Return
 	tp.TP=New TP
 	tp\typ=typ
-	tp\x#=x
-	tp\y#=y
+	tp\x=x
+	tp\y=y
 	Select typ
 		;-1 Black Rect
 		Case P2_D_BLACKRECT
-			tp\fx#=Rnd(-5,5)
-			tp\fy#=Rnd(5,-5)
-			tp\a#=50
+			tp\fx=Rnd(-5,5)
+			tp\fy=Rnd(5,-5)
+			tp\a=50
 		;-2 Item
 		Case P2_D_ITEM
-			tp\x#=tp\x#-20
-			tp\y#=tp\y#-20
-			tp\fx#=Rnd(-10,10)
-			tp\fy#=Rnd(-5,-10)
-			tp\a#=Int(size#)
+			tp\x=tp\x-20
+			tp\y=tp\y-20
+			tp\fx=Rnd(-10,10)
+			tp\fy=Rnd(-5,-10)
+			tp\a=Int32(size)
 		;-3 Dot
 		Case P2_D_DOT
-			tp\age=Int(size#)
-			tp\fx#=Rnd(-0.8,0.8)
-			tp\fy#=-Rnd(3.5,7)
+			tp\age=Int32(size)
+			tp\fx=Rnd(-0.8,0.8)
+			tp\fy=-Rnd(3.5,7)
 			tp\frame=Rand(0,1)
 		;-4 Controlled Dot
 		Case P2_D_CDOT
@@ -451,7 +451,7 @@ End Function
 Function PUpdate:Void()
 	Local c:Int32, ct:Int32, tp.TP, time:Int32, t1:Int32, t2:Int32, t3:Int32, p:Float32, angle:Int32
 	;Damping of 0.96 per 20 ms, for a frame of any length
-	Local damping#=0.96^f#
+	Local damping:Float32=0.96^f
 	c=0
 	ct=MilliSecs()
 	For tp.TP=Each TP
@@ -462,36 +462,36 @@ Function PUpdate:Void()
 			
 			;Attack
 			Case P_ATTACK
-				If tp\r#=1 Then
-					tp\rot#=tp\rot#-(30.*f#)
+				If tp\r=1 Then
+					tp\rot=tp\rot-(30.*f)
 				Else
-					tp\rot#=tp\rot#+(30.*f#)
+					tp\rot=tp\rot+(30.*f)
 				EndIf
-				RotateSprite tp\h,tp\rot#
-				tp\a#=tp\a#-(0.075*f#)
-				EntityAlpha tp\h,tp\a#
-				If tp\a#<0.0 Then
+				RotateSprite tp\h,tp\rot
+				tp\a=tp\a-(0.075*f)
+				EntityAlpha tp\h,tp\a
+				If tp\a<0.0 Then
 					FreeEntity tp\h
 					Delete tp
 				EndIf
 			
 			;5 Debug
 			Case P_DEBUG
-				tp\a#=tp\a#-(0.03*f#)
-				EntityAlpha tp\h,tp\a#
-				If tp\a#<0.0 Then
+				tp\a=tp\a-(0.03*f)
+				EntityAlpha tp\h,tp\a
+				If tp\a<0.0 Then
 					FreeEntity tp\h
 					Delete tp
 				EndIf
 				
 			;10 Bubbles
 			Case P_BUBBLES
-				TranslateEntity tp\h,0,(tp\fy#*f#),0
-				tp\a#=tp\a#-(0.01*f#)
-				EntityAlpha tp\h,tp\a#
-				If EntityY(tp\h)>(-3) Or tp\a#<0.0 Then
+				TranslateEntity tp\h,0,(tp\fy*f),0
+				tp\a=tp\a-(0.01*f)
+				EntityAlpha tp\h,tp\a
+				If EntityY(tp\h)>(-3) Or tp\a<0.0 Then
 					If EntityY(tp\h)>(-3) Then
-						PAdd(EntityX(tp\h),1,EntityZ(tp\h),P_RWAVE,tp\size#*Rnd(1,2),0.4)
+						PAdd(EntityX(tp\h),1,EntityZ(tp\h),P_RWAVE,tp\size*Rnd(1,2),0.4)
 					EndIf
 					FreeEntity tp\h
 					Delete tp
@@ -499,49 +499,49 @@ Function PUpdate:Void()
 				
 			;11 Roundwave
 			Case P_RWAVE
-				tp\size#=tp\size#+(tp\fy#*f#)
-				ScaleSprite tp\h,tp\size#,tp\size#
-				tp\a#=tp\a#-(0.02*f#) 
-				EntityAlpha tp\h,tp\a#
-				If tp\a#<0.0 Then
+				tp\size=tp\size+(tp\fy*f)
+				ScaleSprite tp\h,tp\size,tp\size
+				tp\a=tp\a-(0.02*f) 
+				EntityAlpha tp\h,tp\a
+				If tp\a<0.0 Then
 					FreeEntity tp\h
 					Delete tp
 				EndIf
 				
 			;12 Splash
 			Case P_SPLASH
-				tp\a#=tp\a#-(0.05*f#) 
-				If tp\a#>0.6 Then
-					tp\x#=tp\x#+((tp\fx#)*f#)
-					tp\y#=tp\y#+((tp\fx#*2.)*f#)
+				tp\a=tp\a-(0.05*f) 
+				If tp\a>0.6 Then
+					tp\x=tp\x+((tp\fx)*f)
+					tp\y=tp\y+((tp\fx*2.)*f)
 				Else
-					tp\x#=tp\x#+((tp\fx#*2.)*f#)
-					tp\y#=tp\y#-((tp\fx#*2.)*f#)
+					tp\x=tp\x+((tp\fx*2.)*f)
+					tp\y=tp\y-((tp\fx*2.)*f)
 				EndIf
-				ScaleSprite tp\h,tp\x#,tp\y#
-				EntityAlpha tp\h,tp\a#
-				If tp\a#<0.0 Then
+				ScaleSprite tp\h,tp\x,tp\y
+				EntityAlpha tp\h,tp\a
+				If tp\a<0.0 Then
 					FreeEntity tp\h
 					Delete tp
 				EndIf
 				
 			;15 Wave
 			Case P_WAVE
-				tp\size#=tp\size#+(0.1*f#)
-				ScaleSprite tp\h,tp\size#,tp\size#
-				If tp\fx#=0 Then
-					tp\a#=tp\a#+(0.01*f#) 
-					If tp\a#>tp\fadeIn# Then 
-						tp\a#=tp\fadeIn#
-						tp\fx#=1
+				tp\size=tp\size+(0.1*f)
+				ScaleSprite tp\h,tp\size,tp\size
+				If tp\fx=0 Then
+					tp\a=tp\a+(0.01*f) 
+					If tp\a>tp\fadeIn Then 
+						tp\a=tp\fadeIn
+						tp\fx=1
 					EndIf
 				Else
-					tp\a#=tp\a#-(0.04*f#)
+					tp\a=tp\a-(0.04*f)
 				EndIf
-				EntityAlpha tp\h,tp\a#
-				TranslateEntity tp\h,-Sin(tp\fy#)*f#*0.4,0,Cos(tp\fy#)*f#*0.4
-				If tp\fx#=1 Then
-					If tp\a#<0.0 Then
+				EntityAlpha tp\h,tp\a
+				TranslateEntity tp\h,-Sin(tp\fy)*f*0.4,0,Cos(tp\fy)*f*0.4
+				If tp\fx=1 Then
+					If tp\a<0.0 Then
 						FreeEntity tp\h
 						Delete tp
 					EndIf
@@ -549,55 +549,55 @@ Function PUpdate:Void()
 			
 			;19	Hover
 			Case P_HOVER
-				TranslateEntity tp\h,(tp\fx#*f#),(tp\fy#*f#),(tp\fz#*f#)
-				tp\rot#=tp\rot#+(tp\r#*f#)
-				RotateSprite tp\h,tp\rot#
-				If tp\fadeIn#>0. Then
-					tp\a#=tp\a#+(0.01*f#)
-					EntityAlpha tp\h,tp\a#
-					If tp\a#>=tp\fadeIn# Then
-						tp\a#=tp\fadeIn#
-						tp\fadeIn#=0.
+				TranslateEntity tp\h,(tp\fx*f),(tp\fy*f),(tp\fz*f)
+				tp\rot=tp\rot+(tp\r*f)
+				RotateSprite tp\h,tp\rot
+				If tp\fadeIn>0. Then
+					tp\a=tp\a+(0.01*f)
+					EntityAlpha tp\h,tp\a
+					If tp\a>=tp\fadeIn Then
+						tp\a=tp\fadeIn
+						tp\fadeIn=0.
 					EndIf
 					If EntityY(tp\h)>-10 Then
 						PositionEntity tp\h,EntityX(tp\h),-10,EntityZ(tp\h)
-						tp\fy#=0
+						tp\fy=0
 					EndIf
 				Else
-					tp\a#=tp\a#-(0.002*f#)
-					EntityAlpha tp\h,tp\a#
-					If tp\a#<0.0 Then
+					tp\a=tp\a-(0.002*f)
+					EntityAlpha tp\h,tp\a
+					If tp\a<0.0 Then
 						FreeEntity tp\h
 						Delete tp
 					ElseIf EntityY(tp\h)>-10 Then
 						PositionEntity tp\h,EntityX(tp\h),-10,EntityZ(tp\h)
-						tp\fy#=0
+						tp\fy=0
 					EndIf
 				EndIf
 				
 			;20 Smoke
 			Case P_SMOKE
-				If tp\fadeIn#>0. Then
-					tp\a#=tp\a#+(0.034*f#)
-					If tp\a#>=tp\fadeIn# Then
-						tp\a#=tp\fadeIn#
-						tp\fadeIn#=0.
+				If tp\fadeIn>0. Then
+					tp\a=tp\a+(0.034*f)
+					If tp\a>=tp\fadeIn Then
+						tp\a=tp\fadeIn
+						tp\fadeIn=0.
 					EndIf
-					EntityAlpha tp\h,tp\a#
-					tp\size#=tp\size#+(tp\fx#*f#)
-					ScaleSprite tp\h,tp\size#,tp\size#
-					TranslateEntity tp\h,0,(tp\fy#*f#),0
-					tp\rot#=tp\rot#+(tp\fz#*f#)
-					RotateSprite tp\h,tp\rot#
+					EntityAlpha tp\h,tp\a
+					tp\size=tp\size+(tp\fx*f)
+					ScaleSprite tp\h,tp\size,tp\size
+					TranslateEntity tp\h,0,(tp\fy*f),0
+					tp\rot=tp\rot+(tp\fz*f)
+					RotateSprite tp\h,tp\rot
 				Else
-					tp\size#=tp\size#+(tp\fx#*f#)
-					ScaleSprite tp\h,tp\size#,tp\size#
-					TranslateEntity tp\h,0,(tp\fy#*f#),0
-					tp\a#=tp\a#-(tp\r#*f#)
-					EntityAlpha tp\h,tp\a#
-					tp\rot#=tp\rot#+(tp\fz#*f#)
-					RotateSprite tp\h,tp\rot#
-					If tp\a#<0.0 Then
+					tp\size=tp\size+(tp\fx*f)
+					ScaleSprite tp\h,tp\size,tp\size
+					TranslateEntity tp\h,0,(tp\fy*f),0
+					tp\a=tp\a-(tp\r*f)
+					EntityAlpha tp\h,tp\a
+					tp\rot=tp\rot+(tp\fz*f)
+					RotateSprite tp\h,tp\rot
+					If tp\a<0.0 Then
 						FreeEntity tp\h
 						Delete tp
 					EndIf
@@ -606,52 +606,52 @@ Function PUpdate:Void()
 			;21 Spark / 24 Wood
 			Case P_SPARK,P_WOOD
 				;Rotate
-				tp\rot=tp\rot#+(tp\fadeIn#*f#)
-				RotateSprite tp\h,tp\rot#
+				tp\rot=tp\rot+(tp\fadeIn*f)
+				RotateSprite tp\h,tp\rot
 				;Move
-				tp\fx#=tp\fx#*damping#
-				tp\fz#=tp\fz#*damping#
-				TranslateEntity tp\h,Float(tp\fx#*(2.5*f#)),Float(tp\fy#*(2.5*f#)),Float(tp\fz#*(2.5*f#))
+				tp\fx=tp\fx*damping
+				tp\fz=tp\fz*damping
+				TranslateEntity tp\h,Float32(tp\fx*(2.5*f)),Float32(tp\fy*(2.5*f)),Float32(tp\fz*(2.5*f))
 				;Fade
-				tp\a#=tp\a#-(0.025*f#)
-				EntityAlpha tp\h,tp\a#
+				tp\a=tp\a-(0.025*f)
+				EntityAlpha tp\h,tp\a
 				;Fall
 				If CountCollisions(tp\h)>0 Then
-					tp\fx#=0
-					tp\fy#=0
-					tp\fz#=0
-					tp\fadeIn#=0
+					tp\fx=0
+					tp\fy=0
+					tp\fz=0
+					tp\fadeIn=0
 				Else
 					If ETery(EntityX(tp\h),EntityZ(tp\h))>EntityY(tp\h) Then
 						PositionEntity tp\h,EntityX(tp\h),ETery(EntityX(tp\h),EntityZ(tp\h)),EntityZ(tp\h)
-						tp\fx#=0
-						tp\fy#=0
-						tp\fz#=0
-						tp\fadeIn#=0
+						tp\fx=0
+						tp\fy=0
+						tp\fz=0
+						tp\fadeIn=0
 					Else
-						tp\fy#=tp\fy#-(0.3*f#)
+						tp\fy=tp\fy-(0.3*f)
 					EndIf
 				EndIf
 				;Water / Free
 				If EntityY(tp\h)<0 Then
 					PAdd(EntityX(tp\h),EntityY(tp\h),EntityZ(tp\h),20,Rnd(1,3),Rnd(0.5,0.9))
 					PAdd(EntityX(tp\h),EntityY(tp\h),EntityZ(tp\h),10,Rnd(1,3),Rnd(0.5,0.9))
-					tp\a#=-1.
+					tp\a=-1.
 				EndIf
-				If tp\a#<0.0 Then
+				If tp\a<0.0 Then
 					FreeEntity tp\h
 					Delete tp
 				EndIf
 				
 			;22 Splatter
 			Case P_SPLATTER
-				tp\fx#=tp\fx#*damping#
-				tp\fy#=tp\fy#-(0.3*f#)
-				tp\fz#=tp\fz#*damping#
+				tp\fx=tp\fx*damping
+				tp\fy=tp\fy-(0.3*f)
+				tp\fz=tp\fz*damping
 				;Surface
 				If EntityY(tp\h)>-2 Then
-					tp\a#=tp\a#-(0.05*f#)
-					TranslateEntity tp\h,Float(tp\fx#*(1.5*f#)),Float(tp\fy#*(2.5*f#)),Float(tp\fz#*(1.5*f#))
+					tp\a=tp\a-(0.05*f)
+					TranslateEntity tp\h,Float32(tp\fx*(1.5*f)),Float32(tp\fy*(2.5*f)),Float32(tp\fz*(1.5*f))
 					;Spawn Subsplatter
 					PAdd(EntityX(tp\h),EntityY(tp\h),EntityZ(tp\h),P_SUBSPLATTER,Rnd(2,3),Rnd(0.5,1))
 					;Terrain
@@ -660,20 +660,20 @@ Function PUpdate:Void()
 						FreeEntity tp\h
 						Delete tp
 					Else
-						EntityAlpha tp\h,tp\a#
-						If tp\a#<0.0 Then
+						EntityAlpha tp\h,tp\a
+						If tp\a<0.0 Then
 							FreeEntity tp\h
 							Delete tp
 						EndIf		
 					EndIf				
 				;Water
 				Else
-					tp\size#=tp\size#+(0.6*f#)
-					ScaleSprite tp\h,tp\size#,tp\size#
-					tp\a#=tp\a#-(0.01*f#)
-					If tp\a#>0.5 Then tp\a#=0.5
-					EntityAlpha tp\h,tp\a#
-					If tp\a#<0.0 Then
+					tp\size=tp\size+(0.6*f)
+					ScaleSprite tp\h,tp\size,tp\size
+					tp\a=tp\a-(0.01*f)
+					If tp\a>0.5 Then tp\a=0.5
+					EntityAlpha tp\h,tp\a
+					If tp\a<0.0 Then
 						FreeEntity tp\h
 						Delete tp
 					EndIf
@@ -681,25 +681,25 @@ Function PUpdate:Void()
 				
 			;23 Subsplatter
 			Case P_SUBSPLATTER
-				tp\a#=tp\a#-(0.07*f#)
+				tp\a=tp\a-(0.07*f)
 				If ETery(EntityX(tp\h),EntityZ(tp\h)) >= EntityY(tp\h) Then
 					If tp\frame<2 Then
 						If Rand(3)=1 Then
 							PAdd(EntityX(tp\h),0,EntityZ(tp\h),P_PUDDLE,Rnd(3,5),Rnd(0.3,0.5))
 							If tp\frame<>0 Then
-								EntityColor tcP\h,tp\r#,tp\g#,tp\b#
+								EntityColor tcP\h,tp\r,tp\g,tp\b
 							EndIf
 						EndIf
 					Else
 						PAdd(EntityX(tp\h),0,EntityZ(tp\h),P_PUDDLE,Rnd(4,10),Rnd(0.5,0.8))
-						EntityColor tcP\h,tp\r#,tp\g#,tp\b#
+						EntityColor tcP\h,tp\r,tp\g,tp\b
 					EndIf
 					FreeEntity tp\h
 					Delete tp
 				Else
-					TranslateEntity tp\h,0,-2.*f#,0
-					EntityAlpha tp\h,tp\a#
-					If tp\a#<0.0 Then
+					TranslateEntity tp\h,0,-2.*f,0
+					EntityAlpha tp\h,tp\a
+					If tp\a<0.0 Then
 						FreeEntity tp\h
 						Delete tp
 					EndIf
@@ -707,26 +707,26 @@ Function PUpdate:Void()
 				
 			;25 Puddle
 			Case P_PUDDLE
-				tp\a#=tp\a#-(0.005*f#)
-				EntityAlpha tp\h,tp\a#
-				If tp\a#<0.0 Then
+				tp\a=tp\a-(0.005*f)
+				EntityAlpha tp\h,tp\a
+				If tp\a<0.0 Then
 					FreeEntity tp\h
 					Delete tp
 				EndIf
 			
 			;30 Flames
 			Case P_FLAMES
-				TranslateEntity tp\h,0,0.5*f#,0
-				tp\size#=tp\size#-(0.15*f#)
-				ScaleSprite tp\h,tp\size#,tp\fy#
-				tp\a#=tp\a#-(0.03*f#)
-				EntityAlpha tp\h,tp\a#
-				If tp\a#<0.0 Or tp\size#<0.0 Then
+				TranslateEntity tp\h,0,0.5*f,0
+				tp\size=tp\size-(0.15*f)
+				ScaleSprite tp\h,tp\size,tp\fy
+				tp\a=tp\a-(0.03*f)
+				EntityAlpha tp\h,tp\a
+				If tp\a<0.0 Or tp\size<0.0 Then
 					If Rand(3)=1 Then
 						PAdd(EntityX(tp\h),EntityY(tp\h),EntityZ(tp\h),P_SMOKE,Rnd(3,5),Rnd(0.1,0.3))
-						tcP\r#=0.002
-						tcP\fx#=Rnd(0.1,0.2)
-						tcP\fy#=Rnd(0.4,0.6)
+						tcP\r=0.002
+						tcP\fx=Rnd(0.1,0.2)
+						tcP\fy=Rnd(0.4,0.6)
 					EndIf
 					FreeEntity tp\h
 					Delete tp
@@ -734,64 +734,64 @@ Function PUpdate:Void()
 				
 			;35 Firespark
 			Case P_FIRESPARK
-				tp\fx#=(tp\fx#+10.*f#) Mod 360
-				tp\fz#=(tp\fz#+10.*f#) Mod 360
-				TranslateEntity tp\h,Sin(tp\fx#)*f#,(tp\fy#*f#),Cos(tp\fz#)*f#
-				tp\a#=tp\a#-(0.02*f#)
-				EntityAlpha tp\h,tp\a#
-				If tp\a#<0.0 Then
+				tp\fx=(tp\fx+10.*f) Mod 360
+				tp\fz=(tp\fz+10.*f) Mod 360
+				TranslateEntity tp\h,Sin(tp\fx)*f,(tp\fy*f),Cos(tp\fz)*f
+				tp\a=tp\a-(0.02*f)
+				EntityAlpha tp\h,tp\a
+				If tp\a<0.0 Then
 					FreeEntity tp\h
 					Delete tp
 				EndIf
 				
 			;40 Risingflare
 			Case P_RISINGFLARE
-				tp\size#=tp\size#+(tp\fx#*f#)
-				ScaleSprite tp\h,tp\size#,tp\size#
-				TranslateEntity tp\h,0,(tp\fy#*f#),0
-				tp\a#=tp\a#-(0.01*f#)
-				EntityAlpha tp\h,tp\a#
-				tp\rot#=tp\rot#+(tp\fz#*f#)
-				RotateSprite tp\h,tp\rot#
-				If tp\a#<0.0 Then
+				tp\size=tp\size+(tp\fx*f)
+				ScaleSprite tp\h,tp\size,tp\size
+				TranslateEntity tp\h,0,(tp\fy*f),0
+				tp\a=tp\a-(0.01*f)
+				EntityAlpha tp\h,tp\a
+				tp\rot=tp\rot+(tp\fz*f)
+				RotateSprite tp\h,tp\rot
+				If tp\a<0.0 Then
 					FreeEntity tp\h
 					Delete tp
 				EndIf
 				
 			;45 - Explode
 			Case P_EXPLODE
-				tp\size#=tp\size#+(5.*f#)
+				tp\size=tp\size+(5.*f)
 				;ScaleSprite Tp\h,Tp\size#,Tp\size#
-				ScaleEntity tp\h,tp\size#,tp\size#,tp\size#
-				tp\a#=tp\a#-(0.05*f#)
-				EntityAlpha tp\h,tp\a#
-				If tp\a#<0.0 Then
+				ScaleEntity tp\h,tp\size,tp\size,tp\size
+				tp\a=tp\a-(0.05*f)
+				EntityAlpha tp\h,tp\a
+				If tp\a<0.0 Then
 					FreeEntity tp\h
 					Delete tp
 				EndIf
 				
 			;46 - Shockwave
 			Case P_SHOCKWAVE
-				tp\size#=tp\size#+(tp\fy#*f#)
-				ScaleSprite tp\h,tp\size#,tp\size#
-				tp\a#=tp\a#-(0.04*f#) 
-				EntityAlpha tp\h,tp\a#
-				If tp\a#<0.0 Then
+				tp\size=tp\size+(tp\fy*f)
+				ScaleSprite tp\h,tp\size,tp\size
+				tp\a=tp\a-(0.04*f) 
+				EntityAlpha tp\h,tp\a
+				If tp\a<0.0 Then
 					FreeEntity tp\h
 					Delete tp
 				EndIf
 				
 			;50 - Starflare
 			Case P_STARFLARE
-				tp\size#=tp\size#-(tp\fx#*f#)
-				If tp\size#>0. Then
-					ScaleSprite tp\h,tp\size#,tp\size#
-					TranslateEntity tp\h,0,(tp\fy#*f#),0
-					tp\a#=tp\a#-(tp\r#*f#)
-					EntityAlpha tp\h,tp\a#
-					tp\rot#=tp\rot#+(tp\fz#*f#)
-					RotateSprite tp\h,tp\rot#
-					If tp\a#<0.0 Then
+				tp\size=tp\size-(tp\fx*f)
+				If tp\size>0. Then
+					ScaleSprite tp\h,tp\size,tp\size
+					TranslateEntity tp\h,0,(tp\fy*f),0
+					tp\a=tp\a-(tp\r*f)
+					EntityAlpha tp\h,tp\a
+					tp\rot=tp\rot+(tp\fz*f)
+					RotateSprite tp\h,tp\rot
+					If tp\a<0.0 Then
 						FreeEntity tp\h
 						Delete tp
 					EndIf
@@ -802,42 +802,42 @@ Function PUpdate:Void()
 				
 			;51 - Spawn
 			Case P_SPAWN
-				TranslateEntity tp\h,0,(0.1*tp\fx#)*f#*tp\fz#,0
-				tp\size#=tp\size#-((0.01*tp\fx#)*f#*tp\fz#)
-				tp\fy#=tp\fy#+((1.8*tp\fx#)*f#*tp\fz#)
-				ScaleSprite tp\h,tp\size#,tp\fy#
-				tp\a#=tp\a#-((0.02*tp\fx#)*f#*tp\fz#)
-				EntityAlpha tp\h,tp\a#
+				TranslateEntity tp\h,0,(0.1*tp\fx)*f*tp\fz,0
+				tp\size=tp\size-((0.01*tp\fx)*f*tp\fz)
+				tp\fy=tp\fy+((1.8*tp\fx)*f*tp\fz)
+				ScaleSprite tp\h,tp\size,tp\fy
+				tp\a=tp\a-((0.02*tp\fx)*f*tp\fz)
+				EntityAlpha tp\h,tp\a
 				If tp\parentID>0 Then PToparent(tp)
-				If tp\a#<0.0 Or tp\size#<0.0 Then
+				If tp\a<0.0 Or tp\size<0.0 Then
 					FreeEntity tp\h
 					Delete tp
 				EndIf
 			
 			;60 - Impact
 			Case P_IMPACT
-				tp\size#=tp\size#+(1.5*f#)
-				ScaleSprite tp\h,tp\size#,tp\size#
-				tp\a#=tp\a#-(0.05*f#)
-				EntityAlpha tp\h,tp\a#
-				If tp\a#<0.0 Then
+				tp\size=tp\size+(1.5*f)
+				ScaleSprite tp\h,tp\size,tp\size
+				tp\a=tp\a-(0.05*f)
+				EntityAlpha tp\h,tp\a
+				If tp\a<0.0 Then
 					FreeEntity tp\h
 					Delete tp
 				EndIf
 				
 			;98 - Fade
 			Case P_FADE
-				If tp\fadeIn#>0. Then
-					tp\a#=tp\a#+(tp\fx#*f#)
-					If tp\a#>tp\fadeIn# Then
-						tp\a#=tp\fadeIn#
-						tp\fadeIn#=0.
+				If tp\fadeIn>0. Then
+					tp\a=tp\a+(tp\fx*f)
+					If tp\a>tp\fadeIn Then
+						tp\a=tp\fadeIn
+						tp\fadeIn=0.
 					EndIf
-					EntityAlpha tp\h,tp\a#
+					EntityAlpha tp\h,tp\a
 				Else
-					tp\a#=tp\a#-(tp\fx#*f#)
-					EntityAlpha tp\h,tp\a#
-					If tp\a#<0.0 Then
+					tp\a=tp\a-(tp\fx*f)
+					EntityAlpha tp\h,tp\a
+					If tp\a<0.0 Then
 						FreeEntity tp\h
 						Delete tp
 					EndIf
@@ -846,32 +846,32 @@ Function PUpdate:Void()
 			;99 - Sequence Fade
 			Case P_SEQFADE
 				time=(SimClockRunMs()-seqStart)+1
-				If time>Int(tp\y#) Then
+				If time>Int32(tp\y) Then
 					FreeEntity tp\h
 					Delete tp
 				Else
 					;Mode
-					t1=time-Int(tp\x#)
-					t2=Int(tp\y#)-Int(tp\x#)
-					Select Int(tp\fx#)
+					t1=time-Int32(tp\x)
+					t2=Int32(tp\y)-Int32(tp\x)
+					Select Int32(tp\fx)
 						;0 - 1 - 0
 						Case 0
 							t3=t2/2
 							If t1<=t3 Then
-								p#=Float(Float(t1)/Float(t3))
-								EntityAlpha tp\h,p#
+								p=Float32(Float32(t1)/Float32(t3))
+								EntityAlpha tp\h,p
 							Else
-								p#=Float(Float(t1)/Float(t3))
-								EntityAlpha tp\h,1.-p#
+								p=Float32(Float32(t1)/Float32(t3))
+								EntityAlpha tp\h,1.-p
 							EndIf
 						;0 - 1
 						Case 1
-							p#=Float(Float(t1)/Float(t2))
-							EntityAlpha tp\h,p#
+							p=Float32(Float32(t1)/Float32(t2))
+							EntityAlpha tp\h,p
 						;1 - 0
 						Case 2
-							p#=Float(Float(t1)/Float(t2))
-							EntityAlpha tp\h,1.-p#
+							p=Float32(Float32(t1)/Float32(t2))
+							EntityAlpha tp\h,1.-p
 					End Select
 					;Free
 					If mMenu<>MENU_IF_MOVIE Then
@@ -885,9 +885,9 @@ Function PUpdate:Void()
 				
 			;100 - Flash
 			Case P_FLASH
-				tp\a#=tp\a#-(tp\fx#*f#)
-				EntityAlpha tp\h,tp\a#
-				If tp\a#<0.0 Then
+				tp\a=tp\a-(tp\fx*f)
+				EntityAlpha tp\h,tp\a
+				If tp\a<0.0 Then
 					FreeEntity tp\h
 					Delete tp
 				EndIf
@@ -895,9 +895,9 @@ Function PUpdate:Void()
 			;101 - Fadeout
 			Case P_FADEOUT
 				;TurnEntity Tp\h,0,0,20.*f#
-				tp\a#=tp\a#-(tp\fx#*f#)
-				EntityAlpha tp\h,tp\a#
-				If tp\a#<0.0 Then
+				tp\a=tp\a-(tp\fx*f)
+				EntityAlpha tp\h,tp\a
+				If tp\a<0.0 Then
 					FreeEntity tp\h
 					Delete tp
 				EndIf
@@ -905,7 +905,7 @@ Function PUpdate:Void()
 			;102 - Fall
 			Case P_FALL
 				TranslateEntity tp\h,0,-0.9,0
-				TurnEntity tp\h,0.55*tp\fx#,0,0.27*tp\fz#
+				TurnEntity tp\h,0.55*tp\fx,0,0.27*tp\fz
 				If (EntityY(tp\h)+300)<ETery(EntityX(tp\h),EntityZ(tp\h)) Then
 					FreeEntity tp\h
 					Delete tp
@@ -913,22 +913,22 @@ Function PUpdate:Void()
 				
 			;103 - Resfade
 			Case P_RESFADE
-				tp\a#=tp\a#-(tp\r#*f#)
-				tp\fx#=tp\fx#+(tp\g#*f#)
-				tp\fy#=tp\fy#+(tp\g#*f#)
-				tp\fz#=tp\fz#+(tp\g#*f#)
-				EntityAlpha tp\h,tp\a#
-				ScaleEntity tp\h,tp\fx#,tp\fy#,tp\fz#
-				If tp\a#<0.0 Then
+				tp\a=tp\a-(tp\r*f)
+				tp\fx=tp\fx+(tp\g*f)
+				tp\fy=tp\fy+(tp\g*f)
+				tp\fz=tp\fz+(tp\g*f)
+				EntityAlpha tp\h,tp\a
+				ScaleEntity tp\h,tp\fx,tp\fy,tp\fz
+				If tp\a<0.0 Then
 					FreeEntity tp\h
 					Delete tp
 				EndIf
 				
 			;104 - Stuck
 			Case P_STUCK
-				tp\a#=tp\a#-(0.01*f#) 
-				EntityAlpha tp\h,tp\a#
-				If tp\a#<0.0 Then
+				tp\a=tp\a-(0.01*f) 
+				EntityAlpha tp\h,tp\a
+				If tp\a<0.0 Then
 					FreeEntity tp\h
 					Delete tp
 				EndIf
@@ -940,29 +940,29 @@ Function PUpdate:Void()
 			;-1 Black Rect
 			Case P2_D_BLACKRECT
 				UIColor 0,0,0
-				UIRect tp\x#,tp\y#,tp\a#,tp\a#,1
-				tp\x#=tp\x#+1.*f#
-				tp\y#=tp\y#+1.*f#
-				tp\a#=tp\a#-2.*f#
-				If Int(tp\a#)<=0 Then
+				UIRect tp\x,tp\y,tp\a,tp\a,1
+				tp\x=tp\x+1.*f
+				tp\y=tp\y+1.*f
+				tp\a=tp\a-2.*f
+				If Int32(tp\a)<=0 Then
 					Delete tp 
 				EndIf
 				
 			;-2 Itemcollect
 			Case P2_D_ITEM
-				If itemDefs\def[Int(tp\a#)]\iconImage<>0 Then
-					UIDrawImage itemDefs\def[Int(tp\a#)]\iconImage,tp\x#,tp\y#
+				If itemDefs\def[Int32(tp\a)]\iconImage<>0 Then
+					UIDrawImage itemDefs\def[Int32(tp\a)]\iconImage,tp\x,tp\y
 				EndIf
-				tp\fy#=tp\fy#+(1.*f#)
-				tp\fx#=tp\fx#*damping#
-				tp\y#=tp\y#+Float(tp\fy#*(2.5*f#))
-				tp\x#=tp\x#+Float(tp\fx#*(2.5*f#))
+				tp\fy=tp\fy+(1.*f)
+				tp\fx=tp\fx*damping
+				tp\y=tp\y+Float32(tp\fy*(2.5*f))
+				tp\x=tp\x+Float32(tp\fx*(2.5*f))
 				If tp\y>uiHeight Then Delete tp
 				
 			;-3 Dot
 			Case P2_D_DOT
-				tp\x#=tp\x#+(tp\fx#*f#)
-				tp\y#=tp\y#+(tp\fy#*f#)
+				tp\x=tp\x+(tp\fx*f)
+				tp\y=tp\y+(tp\fy*f)
 				LockBuffer BackBuffer()
 				If tp\x>1 Then
 					If tp\y>1 Then
@@ -990,9 +990,9 @@ Function PUpdate:Void()
 				
 			;-4 Controlled Dot
 			Case P2_D_CDOT
-				angle=ATan2(tp\fx#-tp\x#,tp\y#-tp\fy#)
-				tp\x#=tp\x#+Sin(angle)*tp\fz#*f#
-				tp\y#=tp\y#-Cos(angle)*tp\fz#*f#
+				angle=ATan2(tp\fx-tp\x,tp\y-tp\fy)
+				tp\x=tp\x+Sin(angle)*tp\fz*f
+				tp\y=tp\y-Cos(angle)*tp\fz*f
 				LockBuffer BackBuffer()
 				If tp\x>1 Then
 					If tp\y>1 Then
@@ -1028,7 +1028,7 @@ Function PUpdate:Void()
 	Next
 	;Debug Times
 	If setDebugRt Then
-		setDebugRtParticles$=(MilliSecs()-ct)+" ms Particles ("+c+")"
+		setDebugRtParticles=(MilliSecs()-ct)+" ms Particles ("+c+")"
 	EndIf
 End Function
 
@@ -1115,28 +1115,28 @@ End Function
 
 
 ;### Explosion
-Function PExplosion:Void(x#,y#,z#,size#)
+Function PExplosion:Void(x:Float32,y:Float32,z:Float32,size:Float32)
 	Local i:Int32
 	;3D Explosion
 	For i=1 To 3
-		PAdd(x#,y#,z#,P_EXPLODE,size#,Rnd(1,1.5))
+		PAdd(x,y,z,P_EXPLODE,size,Rnd(1,1.5))
 	Next
 	;Shockwave
-	PAdd(x#,y#+15,z#,P_SHOCKWAVE,size#*3.)
+	PAdd(x,y+15,z,P_SHOCKWAVE,size*3.)
 	;Fire/Smoke Sprites
 	For i=1 To 10
-		PAdd(x#+Rnd(-size#*5.,size#*5.),y#+Rnd(size#*3.),z#+Rnd(-size#*3.,size#*3.),P_SMOKE,Rnd(10,30),Rnd(0.9,1.5))
+		PAdd(x+Rnd(-size*5.,size*5.),y+Rnd(size*3.),z+Rnd(-size*3.,size*3.),P_SMOKE,Rnd(10,30),Rnd(0.9,1.5))
 		EntityColor tcP\h,255,Rand(50,200),0
 		EntityBlend tcP\h,3
-		tcP\a#=tcP\fadeIn#
-		tcP\fadeIn#=0
+		tcP\a=tcP\fadeIn
+		tcP\fadeIn=0
 		If Rand(4)<>1 Then
-			EntityAlpha tcP\h,tcP\a#
-			PAdd(x#+Rnd(-size#*3.,size#*3.),y#+Rnd(size#,size#*3.),z#+Rnd(-size#*3.,size#*3.),P_SMOKE,Rnd(10,30),Rnd(0.9,1.5))
+			EntityAlpha tcP\h,tcP\a
+			PAdd(x+Rnd(-size*3.,size*3.),y+Rnd(size,size*3.),z+Rnd(-size*3.,size*3.),P_SMOKE,Rnd(10,30),Rnd(0.9,1.5))
 		EndIf
 	Next
 	;SFX
-	SimSoundPoint(x#,y#,z#,sfxExplode(Rand(0,3)))
+	SimSoundPoint(x,y,z,sfxExplode(Rand(0,3)))
 End Function
 
 
@@ -1155,12 +1155,12 @@ Function PCombine:Int32(source:Int32,target:Int32)
 			For i=0 To 15
 				tp.TP=New TP
 				tp\typ=P2_D_CDOT
-				tp\x#=sx+10+Rand(20)
-				tp\y#=sy+10+Rand(20)
-				tp\fx#=tx+10+Rand(20)
-				tp\fy#=ty+10+Rand(20)
+				tp\x=sx+10+Rand(20)
+				tp\y=sy+10+Rand(20)
+				tp\fx=tx+10+Rand(20)
+				tp\fy=ty+10+Rand(20)
 				tp\frame=Rand(0,1)
-				tp\fz#=Rnd(2,7)
+				tp\fz=Rnd(2,7)
 				tp\age=255*$1000000 + 255*$10000 + Rand(150,255)*$100 + 0
 			Next
 		EndIf
@@ -1204,24 +1204,24 @@ End Function
 
 
 ;### Lightning
-Function PLightning:Void(rx#,ry#,rz#,steps:Int32=5,size#=5.)
+Function PLightning:Void(rx:Float32,ry:Float32,rz:Float32,steps:Int32=5,size:Float32=5.)
 	Local i:Int32, x1:Float32, y1:Float32, z1:Float32, x2:Float32, y2:Float32, z2:Float32
 	Local p:Int32=CreatePivot()
-	PositionEntity p,rx#,ry#,rz#
-	Local thickness#=0.3
+	PositionEntity p,rx,ry,rz
+	Local thickness:Float32=0.3
 	Local h:Int32,nh:Int32
 	For i=1 To steps
-		x1#=EntityX(p)
-		y1#=EntityY(p)
-		z1#=EntityZ(p)
+		x1=EntityX(p)
+		y1=EntityY(p)
+		z1=EntityZ(p)
 		RotateEntity p,Rnd(360),Rnd(360),Rnd(360)
-		MoveEntity p,0,0,Rnd(1.)*size#
-		x2#=EntityX(p)
-		y2#=EntityY(p)
-		z2#=EntityZ(p)
-		nh=Meshline(x1#,y1#,z1#,x2#,y2#,z2#,thickness#)
+		MoveEntity p,0,0,Rnd(1.)*size
+		x2=EntityX(p)
+		y2=EntityY(p)
+		z2=EntityZ(p)
+		nh=Meshline(x1,y1,z1,x2,y2,z2,thickness)
 		EntityBlend nh,3
-		thickness#=thickness#*0.6
+		thickness=thickness*0.6
 		
 		;If i=1 Then
 		;	h=nh
@@ -1302,14 +1302,14 @@ End Function
 Function PParent:Void(id:Int32,tp.TP)
 	If ConUnit(id) Then
 		tp\parentID=id
-		tp\parentx#=EntityX(tp\h)-EntityX(tcUnit\h)
-		tp\parentz#=EntityZ(tp\h)-EntityZ(tcUnit\h)
+		tp\parentx=EntityX(tp\h)-EntityX(tcUnit\h)
+		tp\parentz=EntityZ(tp\h)-EntityZ(tcUnit\h)
 	EndIf
 End Function
 
 ;### Settoparent
 Function PToparent:Void(tp.TP)
 	If ConUnit(tp\parentID) Then
-		PositionEntity tp\h,EntityX(tcUnit\h)+tp\parentx#,EntityY(tp\h),EntityZ(tcUnit\h)+tp\parentz#
+		PositionEntity tp\h,EntityX(tcUnit\h)+tp\parentx,EntityY(tp\h),EntityZ(tcUnit\h)+tp\parentz
 	EndIf
 End Function

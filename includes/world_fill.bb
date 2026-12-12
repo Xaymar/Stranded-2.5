@@ -16,7 +16,7 @@
 ;
 ;No Globals inside these functions (BlitzLLVM #909) except the definitions and lists every placement needs.
 
-Const WORLD_FILL_RANGE#=3072.0				;Units around every player within which regions are filled
+Const WORLD_FILL_RANGE:Float32=3072.0				;Units around every player within which regions are filled
 Const WORLD_FILL_PER_CALL:Int32=1				;Regions WorldFillPlayers fills at most per call (one a tick)
 Const WORLD_FILL_RETRIES:Int32=100				;Places tried per thing before it is left out (as the old fill)
 Const WORLD_FILL_SALT:Int32=1802396012			;Mixed into the seed of every region (not the seeds of the generator)
@@ -74,10 +74,10 @@ Function WorldFillRegion:Void(wf.TWorldFill,f.TTerrainField,x:Int32,z:Int32)
 	wf\freshCount=wf\freshCount+1
 
 	;Its ground in units
-	Local x0:Int32=Int(TerrainFieldPointX(f,TerrainFieldChunkStart(f,x)))
-	Local x1:Int32=Int(TerrainFieldPointX(f,TerrainFieldChunkEnd(f,x)))
-	Local z0:Int32=Int(TerrainFieldPointZ(f,TerrainFieldChunkStart(f,z)))
-	Local z1:Int32=Int(TerrainFieldPointZ(f,TerrainFieldChunkEnd(f,z)))
+	Local x0:Int32=Int32(TerrainFieldPointX(f,TerrainFieldChunkStart(f,x)))
+	Local x1:Int32=Int32(TerrainFieldPointX(f,TerrainFieldChunkEnd(f,x)))
+	Local z0:Int32=Int32(TerrainFieldPointZ(f,TerrainFieldChunkStart(f,z)))
+	Local z1:Int32=Int32(TerrainFieldPointZ(f,TerrainFieldChunkEnd(f,z)))
 	If x1<=x0 Or z1<=z0 Then Return
 	Local cellsX:Int32=TerrainFieldChunkEnd(f,x)-TerrainFieldChunkStart(f,x)
 	Local cellsZ:Int32=TerrainFieldChunkEnd(f,z)-TerrainFieldChunkStart(f,z)
@@ -91,22 +91,22 @@ Function WorldFillRegion:Void(wf.TWorldFill,f.TTerrainField,x:Int32,z:Int32)
 	Next
 	If total=0 Then Return
 
-	Local rng:Int32=CreateRandom(WORLDGEN_RNG_ENGINE,Int(WorldHash(x,z,wf\seed Xor WORLD_FILL_SALT) Or 1))
+	Local rng:Int32=CreateRandom(WORLDGEN_RNG_ENGINE,Int32(WorldHash(x,z,wf\seed Xor WORLD_FILL_SALT) Or 1))
 	Local i:Int32,retry:Int32,pick:Int32
-	Local px#,py#,pz#,yaw#
+	Local px:Float32,py:Float32,pz:Float32,yaw:Float32
 	For i=1 To count
-		pick=SampleRandom%(rng,0,total-1)
+		pick=SampleRandom:Int32(rng,0,total-1)
 		For tRan=Each TRan
 			pick=pick-tRan\a
 			If pick<0 Then Exit
 		Next
 		For retry=1 To WORLD_FILL_RETRIES
-			px#=Float(SampleRandom%(rng,x0,x1-1))
-			pz#=Float(SampleRandom%(rng,z0,z1-1))
-			yaw#=Float(SampleRandom%(rng,1,360))
-			py#=ETery(px#,pz#)
-			If py#>=tRan\r1# And py#<=tRan\r2# Then
-				RandommapPlace(tRan,px#,py#,pz#,yaw#)
+			px=Float32(SampleRandom:Int32(rng,x0,x1-1))
+			pz=Float32(SampleRandom:Int32(rng,z0,z1-1))
+			yaw=Float32(SampleRandom:Int32(rng,1,360))
+			py=ETery(px,pz)
+			If py>=tRan\r1 And py<=tRan\r2 Then
+				RandommapPlace(tRan,px,py,pz,yaw)
 				Exit
 			EndIf
 		Next
@@ -115,13 +115,13 @@ Function WorldFillRegion:Void(wf.TWorldFill,f.TTerrainField,x:Int32,z:Int32)
 End Function
 
 ;Fills the regions within range of x, z that aren't yet, nearest first, at most budget of them. Returns how many.
-Function WorldFillAround:Int32(wf.TWorldFill,f.TTerrainField,x#,z#,range#,budget:Int32)
+Function WorldFillAround:Int32(wf.TWorldFill,f.TTerrainField,x:Float32,z:Float32,range:Float32,budget:Int32)
 	Local done:Int32=0
-	Local cx:Int32=TerrainFieldChunkOf(f,WorldTerrainClampI(Int(Floor((x#-f\originX#)/Float(WORLD_SIZE))),f\cells-1))
-	Local cz:Int32=TerrainFieldChunkOf(f,WorldTerrainClampI(Int(Floor((z#-f\originZ#)/Float(WORLD_SIZE))),f\cells-1))
-	Local reach:Int32=Int(Ceil(range#/Float(REGION_SIZE)))
+	Local cx:Int32=TerrainFieldChunkOf(f,WorldTerrainClampI(Int32(Floor((x-f\originX)/Float32(WORLD_SIZE))),f\cells-1))
+	Local cz:Int32=TerrainFieldChunkOf(f,WorldTerrainClampI(Int32(Floor((z-f\originZ)/Float32(WORLD_SIZE))),f\cells-1))
+	Local reach:Int32=Int32(Ceil(range/Float32(REGION_SIZE)))
 	Local ring:Int32,rx:Int32,rz:Int32
-	Local mx#,mz#
+	Local mx:Float32,mz:Float32
 	;Rings around the region of x, z: nearer rings first
 	For ring=0 To reach
 		For rz=cz-ring To cz+ring
@@ -129,9 +129,9 @@ Function WorldFillAround:Int32(wf.TWorldFill,f.TTerrainField,x#,z#,range#,budget
 				If Abs(rx-cx)=ring Or Abs(rz-cz)=ring Then
 					If WorldFillIsFilled(wf,rx,rz)=0 Then
 						;Nearest point of the region within range?
-						mx#=WorldFillClampF(x#,TerrainFieldPointX(f,TerrainFieldChunkStart(f,rx)),TerrainFieldPointX(f,TerrainFieldChunkEnd(f,rx)))
-						mz#=WorldFillClampF(z#,TerrainFieldPointZ(f,TerrainFieldChunkStart(f,rz)),TerrainFieldPointZ(f,TerrainFieldChunkEnd(f,rz)))
-						If (mx#-x#)*(mx#-x#)+(mz#-z#)*(mz#-z#)<=range#*range# Then
+						mx=WorldFillClampF(x,TerrainFieldPointX(f,TerrainFieldChunkStart(f,rx)),TerrainFieldPointX(f,TerrainFieldChunkEnd(f,rx)))
+						mz=WorldFillClampF(z,TerrainFieldPointZ(f,TerrainFieldChunkStart(f,rz)),TerrainFieldPointZ(f,TerrainFieldChunkEnd(f,rz)))
+						If (mx-x)*(mx-x)+(mz-z)*(mz-z)<=range*range Then
 							WorldFillRegion(wf,f,rx,rz)
 							done=done+1
 							If done>=budget Then Return done
@@ -144,10 +144,10 @@ Function WorldFillAround:Int32(wf.TWorldFill,f.TTerrainField,x#,z#,range#,budget
 	Return done
 End Function
 
-Function WorldFillClampF#(v#,lo#,hi#)
-	If v#<lo# Then Return lo#
-	If v#>hi# Then Return hi#
-	Return v#
+Function WorldFillClampF:Float32(v:Float32,lo:Float32,hi:Float32)
+	If v<lo Then Return lo
+	If v>hi Then Return hi
+	Return v
 End Function
 
 ;Fills around every player's unit, WORLD_FILL_PER_CALL regions at most
@@ -157,7 +157,7 @@ Function WorldFillPlayers:Int32(wf.TWorldFill,f.TTerrainField)
 	Local p.TPlayer
 	For p=Each TPlayer
 		If Handle(p\unit) Then
-			If p\unit\h<>0 Then done=done+WorldFillAround(wf,f,EntityX(p\unit\h),EntityZ(p\unit\h),WORLD_FILL_RANGE#,WORLD_FILL_PER_CALL-done)
+			If p\unit\h<>0 Then done=done+WorldFillAround(wf,f,EntityX(p\unit\h),EntityZ(p\unit\h),WORLD_FILL_RANGE,WORLD_FILL_PER_CALL-done)
 		EndIf
 		If done>=WORLD_FILL_PER_CALL Then Exit
 	Next
@@ -175,8 +175,8 @@ End Function
 ;############################################ Saves
 
 ;Header line of a save: "fill <profile> <side> <hex digits, 4 regions each>"
-Function WorldFillHeader$(wf.TWorldFill)
-	Local s$="fill "+wf\profile+" "+wf\side+" "
+Function WorldFillHeader:String(wf.TWorldFill)
+	Local s:String="fill "+wf\profile+" "+wf\side+" "
 	Local i:Int32,nibble:Int32,count:Int32=wf\side*wf\side
 	For i=0 To count-1 Step 4
 		nibble=0
@@ -184,23 +184,23 @@ Function WorldFillHeader$(wf.TWorldFill)
 		If i+1<count Then nibble=nibble Or (PeekByte(wf\filled,i+1) Shl 1)
 		If i+2<count Then nibble=nibble Or (PeekByte(wf\filled,i+2) Shl 2)
 		If i+3<count Then nibble=nibble Or (PeekByte(wf\filled,i+3) Shl 3)
-		s$=s$+Mid("0123456789ABCDEF",nibble+1,1)
+		s=s+Mid("0123456789ABCDEF",nibble+1,1)
 	Next
-	Return s$
+	Return s
 End Function
 
 ;The fill a header line names for a world of that seed; Null when the line is none
-Function WorldFillParse.TWorldFill(line$,seed:Int32)
-	If Left(line$,5)<>"fill " Then Return Null
-	Local rest$=Mid(line$,6)
-	Local profile:Int32=Int(MapWorldWord$(rest$,0))
-	Local side:Int32=Int(MapWorldWord$(rest$,1))
-	Local bits$=MapWorldWord$(rest$,2)
+Function WorldFillParse.TWorldFill(line:String,seed:Int32)
+	If Left(line,5)<>"fill " Then Return Null
+	Local rest:String=Mid(line,6)
+	Local profile:Int32=Int32(MapWorldWord(rest,0))
+	Local side:Int32=Int32(MapWorldWord(rest,1))
+	Local bits:String=MapWorldWord(rest,2)
 	If side<=0 Then Return Null
 	Local wf.TWorldFill=WorldFillCreate(seed,profile,side)
 	Local i:Int32,nibble:Int32,count:Int32=side*side
 	For i=0 To count-1
-		nibble=Instr("0123456789ABCDEF",Mid(bits$,i/4+1,1))-1
+		nibble=Instr("0123456789ABCDEF",Mid(bits,i/4+1,1))-1
 		If nibble<0 Then nibble=0
 		PokeByte(wf\filled,i,(nibble Shr (i And 3)) And 1)
 	Next

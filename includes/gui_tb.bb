@@ -14,7 +14,7 @@ Function GUITb:Void(rx:Int32,ry:Int32,w:Int32,rowsh:Int32,info:Int32=0,scripthel
 	;Text
 	Local y:Int32=ry
 	Local i:Int32
-	Local cursorline$
+	Local cursorline:String
 	Local cursorx:Int32,cursory:Int32
 	Local cursordraw:Int32=0
 	Local rows:Int32=Floor(h/15)
@@ -51,7 +51,7 @@ Function GUITb:Void(rx:Int32,ry:Int32,w:Int32,rowsh:Int32,info:Int32=0,scripthel
 	i=0
 	For tTbt.TTbt=Each TTbt
 		;Cache selected Row
-		If i=inTbRow Then cursorline$=tTbt\txt$
+		If i=inTbRow Then cursorline=tTbt\txt
 		;Is Line in visible Area?
 		If i>=inTbScry And y<=(ry+h-15) Then
 			;Darkback
@@ -62,7 +62,7 @@ Function GUITb:Void(rx:Int32,ry:Int32,w:Int32,rowsh:Int32,info:Int32=0,scripthel
 			If inMark>0 Then
 				If i>msRow And i<meRow Then
 					UIColor 84,51,0
-					markbacklen=BmpfTxtMlLen(rx+2,y,StringMid(tTbt\txt$,inTbScrx+1,-1),BMPF_TINY,rx+w-3)+2
+					markbacklen=BmpfTxtMlLen(rx+2,y,StringMid(tTbt\txt,inTbScrx+1,-1),BMPF_TINY,rx+w-3)+2
 					If markbacklen>(w-2) Then markbacklen=w-2
 					UIRect rx+1,y+1,markbacklen,14,1
 				EndIf
@@ -77,11 +77,11 @@ Function GUITb:Void(rx:Int32,ry:Int32,w:Int32,rowsh:Int32,info:Int32=0,scripthel
 					;Click
 					If inMhit(1) Then
 						;Set Cursor
-						cursorline$=tTbt\txt$
+						cursorline=tTbt\txt
 						inTbRow=i
-						inTbCol=inTbScrx+BmpfTxtPos(StringMid(tTbt\txt$,inTbScrx+1,-1),BMPF_TINY,inMx-(rx+2))
+						inTbCol=inTbScrx+BmpfTxtPos(StringMid(tTbt\txt,inTbScrx+1,-1),BMPF_TINY,inMx-(rx+2))
 						If inTbCol<0 Then inTbCol=0
-						If inTbCol>StringLength(cursorline$) Then inTbCol=StringLength(cursorline$)
+						If inTbCol>StringLength(cursorline) Then inTbCol=StringLength(cursorline)
 						;Set Mark Start
 						inMark=1
 						inMsCol=inTbCol
@@ -95,11 +95,11 @@ Function GUITb:Void(rx:Int32,ry:Int32,w:Int32,rowsh:Int32,info:Int32=0,scripthel
 					;Down
 					If inMdown(1) Then
 						If inMark=1 Then
-							cursorline$=tTbt\txt$
+							cursorline=tTbt\txt
 							inTbRow=i
-							inTbCol=inTbScrx+BmpfTxtPos(StringMid(tTbt\txt$,inTbScrx+1,-1),BMPF_TINY,inMx-(rx+2))
+							inTbCol=inTbScrx+BmpfTxtPos(StringMid(tTbt\txt,inTbScrx+1,-1),BMPF_TINY,inMx-(rx+2))
 							If inTbCol<0 Then inTbCol=0
-							If inTbCol>StringLength(cursorline$) Then inTbCol=StringLength(cursorline$)
+							If inTbCol>StringLength(cursorline) Then inTbCol=StringLength(cursorline)
 							;Set
 							inMeCol=inTbCol
 							inMeRow=inTbRow
@@ -113,11 +113,11 @@ Function GUITb:Void(rx:Int32,ry:Int32,w:Int32,rowsh:Int32,info:Int32=0,scripthel
 						inInputfocus=1337
 						If inMark=1 Then
 							;Set Cursor
-							cursorline$=tTbt\txt$
+							cursorline=tTbt\txt
 							inTbRow=i
-							inTbCol=inTbScrx+BmpfTxtPos(StringMid(tTbt\txt$,inTbScrx+1,-1),BMPF_TINY,inMx-(rx+2))
+							inTbCol=inTbScrx+BmpfTxtPos(StringMid(tTbt\txt,inTbScrx+1,-1),BMPF_TINY,inMx-(rx+2))
 							If inTbCol<0 Then inTbCol=0
-							If inTbCol>StringLength(cursorline$) Then inTbCol=StringLength(cursorline$)
+							If inTbCol>StringLength(cursorline) Then inTbCol=StringLength(cursorline)
 							;Set Mark End
 							inMark=2
 							inMeCol=inTbCol
@@ -145,24 +145,24 @@ Function GUITb:Void(rx:Int32,ry:Int32,w:Int32,rowsh:Int32,info:Int32=0,scripthel
 			If inMark>0 Then
 				If i=msRow Or i=meRow Then
 					If i=msRow And i=meRow Then
-						BmpfTxtMlMarked(rx+2,y,StringMid(tTbt\txt$,inTbScrx+1,-1),BMPF_TINY,rx+w-3,msCol,meCol)
+						BmpfTxtMlMarked(rx+2,y,StringMid(tTbt\txt,inTbScrx+1,-1),BMPF_TINY,rx+w-3,msCol,meCol)
 					ElseIf i=msRow Then
-						BmpfTxtMlMarked(rx+2,y,StringMid(tTbt\txt$,inTbScrx+1,-1),BMPF_TINY,rx+w-3,msCol,999999)
+						BmpfTxtMlMarked(rx+2,y,StringMid(tTbt\txt,inTbScrx+1,-1),BMPF_TINY,rx+w-3,msCol,999999)
 					Else
-						BmpfTxtMlMarked(rx+2,y,StringMid(tTbt\txt$,inTbScrx+1,-1),BMPF_TINY,rx+w-3,0,meCol)
+						BmpfTxtMlMarked(rx+2,y,StringMid(tTbt\txt,inTbScrx+1,-1),BMPF_TINY,rx+w-3,0,meCol)
 					EndIf
 				Else
-					BmpfTxtMl(rx+2,y,StringMid(tTbt\txt$,inTbScrx+1,-1),BMPF_TINY,rx+w-3)
+					BmpfTxtMl(rx+2,y,StringMid(tTbt\txt,inTbScrx+1,-1),BMPF_TINY,rx+w-3)
 				EndIf
 			Else
-				BmpfTxtMl(rx+2,y,StringMid(tTbt\txt$,inTbScrx+1,-1),BMPF_TINY,rx+w-3)
+				BmpfTxtMl(rx+2,y,StringMid(tTbt\txt,inTbScrx+1,-1),BMPF_TINY,rx+w-3)
 			EndIf
 			
 			;Cursor
 			If i=inTbRow Then
 				If inTbCol-inTbScrx>=0 Then
 					cursordraw=1
-					cursorx=rx+1+BmpfLen(StringMid(cursorline$,inTbScrx+1,inTbCol-inTbScrx),BMPF_TINY)
+					cursorx=rx+1+BmpfLen(StringMid(cursorline,inTbScrx+1,inTbCol-inTbScrx),BMPF_TINY)
 					cursory=y-1
 					If inInputfocus=1337 Then
 						If inCursor Then BmpfTxt(cursorx,cursory,"|",BMPF_TINY)
@@ -186,11 +186,11 @@ Function GUITb:Void(rx:Int32,ry:Int32,w:Int32,rowsh:Int32,info:Int32=0,scripthel
 		If KeyHit(203) Then inTbCol=inTbCol-1:inMark=0:shu=1			;Cursor Left
 		If KeyHit(205) Then inTbCol=inTbCol+1:inMark=0:shu=1			;Cursor Right
 		If KeyHit(199) Then inTbCol=0:inTbScrx=0:inMark=0:shu=1		;Cursor Pos 1
-		If KeyHit(207) Then inTbCol=StringLength(cursorline$):inMark=0:shu=1		;Cursor End
+		If KeyHit(207) Then inTbCol=StringLength(cursorline):inMark=0:shu=1		;Cursor End
 		If KeyHit(201) Then inTbRow=0:inMark=0:shu=1						;Cursor PgUp
 		If KeyHit(209) Then inTbRow=i-1:inMark=0:shu=1					;Cursor PgDown
-		If inMzs#<>0.0 Then												;Cursor Up/Down Wheel
-			inTbRow=inTbRow+inMzs#*(-5)
+		If inMzs<>0.0 Then												;Cursor Up/Down Wheel
+			inTbRow=inTbRow+inMzs*(-5)
 		EndIf
 	EndIf
 
@@ -198,13 +198,13 @@ Function GUITb:Void(rx:Int32,ry:Int32,w:Int32,rowsh:Int32,info:Int32=0,scripthel
 	If inTbRow<0 Then inTbRow=0
 	If inTbRow>i-1 Then inTbRow=i-1
 	If inTbCol<0 Then inTbCol=0
-	If inTbCol>StringLength(cursorline$) Then inTbCol=StringLength(cursorline$)
+	If inTbCol>StringLength(cursorline) Then inTbCol=StringLength(cursorline)
 	
 	;Get Cursorline
 	i=0
 	For gl.TTbt=Each TTbt
 		If i=inTbRow Then
-			cursorline$=gl\txt$
+			cursorline=gl\txt
 			Exit
 		EndIf
 		i=i+1
@@ -228,28 +228,28 @@ Function GUITb:Void(rx:Int32,ry:Int32,w:Int32,rowsh:Int32,info:Int32=0,scripthel
 			Local key:Int32=inKey
 			Local changed:Int32=0
 			;INS
-			If (key>31 And key<127) Or (Instr(Char(196)+Char(228)+Char(214)+Char(246)+Char(220)+Char(252)+Char(223),KeyChar$(key))>0) Then
-				cursorline$=GUITbActIns$(cursorline$,inTbCol,KeyChar$(key))
+			If (key>31 And key<127) Or (Instr(Char(196)+Char(228)+Char(214)+Char(246)+Char(220)+Char(252)+Char(223),KeyChar(key))>0) Then
+				cursorline=GUITbActIns(cursorline,inTbCol,KeyChar(key))
 				changed=1
 				shu=1
 			;TAB
 			ElseIf key=9 Then
-				cursorline$=GUITbActIns$(cursorline$,inTbCol,"   ")
+				cursorline=GUITbActIns(cursorline,inTbCol,"   ")
 				changed=1
 				shu=1
 			;DEL
 			ElseIf key=4 Then
 				shu=1
-				cache$=cursorline$
-				cursorline$=GUITbActDel$(cursorline$,inTbCol)
-				If cache=cursorline$ Then
+				cache=cursorline
+				cursorline=GUITbActDel(cursorline,inTbCol)
+				If cache=cursorline Then
 					j=0
 					For tTbt.TTbt=Each TTbt
 						If j=inTbRow+1 Then
-							cache$=tTbt\txt$
+							cache=tTbt\txt
 							Delete tTbt
 							tTbt.TTbt=Before tTbt
-							tTbt\txt$=tTbt\txt$+cache$
+							tTbt\txt=tTbt\txt+cache
 							inTbRow=inTbRow-1
 							inTbCol=StringLength(tTbt\txt)
 							Exit
@@ -262,17 +262,17 @@ Function GUITb:Void(rx:Int32,ry:Int32,w:Int32,rowsh:Int32,info:Int32=0,scripthel
 			;BS
 			ElseIf key=8 Then
 				shu=1
-				cache$=cursorline$
-				cursorline$=GUITbActBs$(cursorline$,inTbCol)
-				If cache=cursorline$ Then
+				cache=cursorline
+				cursorline=GUITbActBs(cursorline,inTbCol)
+				If cache=cursorline Then
 					If inTbRow>0 Then
 						j=0
 						For tTbt.TTbt=Each TTbt
 							If j=inTbRow Then
-								cache$=tTbt\txt$
+								cache=tTbt\txt
 								Delete tTbt
 								tTbt.TTbt=Before tTbt
-								tTbt\txt$=tTbt\txt$+cache$
+								tTbt\txt=tTbt\txt+cache
 								inTbRow=inTbRow-1
 								inTbCol=StringLength(tTbt\txt)
 								Exit
@@ -293,11 +293,11 @@ Function GUITb:Void(rx:Int32,ry:Int32,w:Int32,rowsh:Int32,info:Int32=0,scripthel
 				shu=1
 				;Paste
 				If pastekey Then
-					cursorline$=GUITbActIns$(cursorline$,inTbCol,GUITbTr2(Paste()))
+					cursorline=GUITbActIns(cursorline,inTbCol,GUITbTr2(Paste()))
 					jmod=0
 					For tModify.TTbt=Each TTbt 
 						If jmod=inTbRow Then
-							tModify\txt$=cursorline$
+							tModify\txt=cursorline
 							Exit
 						EndIf
 						jmod=jmod+1
@@ -310,7 +310,7 @@ Function GUITb:Void(rx:Int32,ry:Int32,w:Int32,rowsh:Int32,info:Int32=0,scripthel
 				jmod=0
 				For tModify.TTbt=Each TTbt 
 					If jmod=inTbRow Then
-						tModify\txt$=cursorline$
+						tModify\txt=cursorline
 						Exit
 					EndIf
 					jmod=jmod+1
@@ -325,7 +325,7 @@ Function GUITb:Void(rx:Int32,ry:Int32,w:Int32,rowsh:Int32,info:Int32=0,scripthel
 			;INS
 			If (key>31 And key<127) Then
 				shu=1
-				GUITbReplacemarked(KeyChar$(key))
+				GUITbReplacemarked(KeyChar(key))
 				inMark=0
 			;TAB
 			ElseIf key=9 Then
@@ -353,13 +353,13 @@ Function GUITb:Void(rx:Int32,ry:Int32,w:Int32,rowsh:Int32,info:Int32=0,scripthel
 			If ctrlkey Then
 				;Cut
 				If cutkey Then
-					Copy(GUITbTr1(GUITbTostrmarked$()))
+					Copy(GUITbTr1(GUITbTostrmarked()))
 					GUITbReplacemarked("")
 					inMark=0
 					shu=1
 				;Copy
 				ElseIf copykey Then
-					Copy(GUITbTr1(GUITbTostrmarked$()))
+					Copy(GUITbTr1(GUITbTostrmarked()))
 					shu=1
 				;Paste
 				ElseIf pastekey Then
@@ -377,12 +377,12 @@ Function GUITb:Void(rx:Int32,ry:Int32,w:Int32,rowsh:Int32,info:Int32=0,scripthel
 	;Scroll to Cursor X
 	While cursorx>=(rx+w-5)
 		inTbScrx=inTbScrx+1
-		cursorx=rx+BmpfLen(StringMid(cursorline$,inTbScrx+1,inTbCol-inTbScrx),BMPF_TINY)
+		cursorx=rx+BmpfLen(StringMid(cursorline,inTbScrx+1,inTbCol-inTbScrx),BMPF_TINY)
 	Wend
 	While cursorx<(rx)
 		inTbScrx=inTbScrx-1
 		If inTbScrx<=0 Then inTbScrx=0:Exit
-		cursorx=rx+BmpfLen(StringMid(cursorline$,inTbScrx+1,inTbCol-inTbScrx),BMPF_TINY)
+		cursorx=rx+BmpfLen(StringMid(cursorline,inTbScrx+1,inTbCol-inTbScrx),BMPF_TINY)
 	Wend
 	;Scroll to Cursor Y
 	If cursordraw=0 Then
@@ -397,13 +397,13 @@ Function GUITb:Void(rx:Int32,ry:Int32,w:Int32,rowsh:Int32,info:Int32=0,scripthel
 	EndIf
 	
 	;Info
-	If info Then BmpfTxt(rx,ry+h+1,sm$(37)+": "+inTbRow+" "+sm$(38)+": "+inTbCol,BMPF_TINY)
+	If info Then BmpfTxt(rx,ry+h+1,sm(37)+": "+inTbRow+" "+sm(38)+": "+inTbCol,BMPF_TINY)
 	
 	;Scripthelper
 	If inInputfocus=1337 Then
 		If scripthelper Then
 			If shu=1 Then
-				GUITbScripthelper(cursorline$,inTbCol,cursorx,cursory)
+				GUITbScripthelper(cursorline,inTbCol,cursorx,cursory)
 			ElseIf shu=-1 Then
 				inSh=0
 			EndIf
@@ -426,59 +426,59 @@ Function GUITbClear:Void(oneline:Int32=0)
 End Function
 
 ;### Textbox Add Line
-Function GUITbAddline:Void(txt$)
+Function GUITbAddline:Void(txt:String)
 	Local tTbt.TTbt
 	tTbt.TTbt=New TTbt
-	tTbt\txt$=txt$
+	tTbt\txt=txt
 End Function
 
 ;### Textbox Action: Insert
-Function GUITbActIns$(txt$,pos:Int32,ins$)
-	Local strlen:Int32=StringLength(txt$)
-	Local p1$,p2$
-	inTbCol=inTbCol+StringLength(ins$)
-	If pos=0 Then Return ins$+txt$
-	If pos>=strlen Then Return txt$+ins$
-	p1$=StringMid(txt$,1,pos)
-	p2$=StringMid(txt$,pos+1,-1)
-	Return (p1$+ins$+p2$)
+Function GUITbActIns:String(txt:String,pos:Int32,ins:String)
+	Local strlen:Int32=StringLength(txt)
+	Local p1:String,p2:String
+	inTbCol=inTbCol+StringLength(ins)
+	If pos=0 Then Return ins+txt
+	If pos>=strlen Then Return txt+ins
+	p1=StringMid(txt,1,pos)
+	p2=StringMid(txt,pos+1,-1)
+	Return (p1+ins+p2)
 End Function
 
 ;### Textbox Action: Del
-Function GUITbActDel$(txt$,pos:Int32)
-	Local strlen:Int32=StringLength(txt$)
-	Local p1$,p2$
-	If pos=0 Then Return StringMid(txt$,2,-1)
-	If pos>=strlen Then Return txt$
-	If pos=strlen-1 Then Return StringLeft(txt$,strlen-1)
-	p1$=StringMid(txt$,1,pos)
-	p2$=StringMid(txt$,pos+2,-1)
-	Return (p1$+p2$)
+Function GUITbActDel:String(txt:String,pos:Int32)
+	Local strlen:Int32=StringLength(txt)
+	Local p1:String,p2:String
+	If pos=0 Then Return StringMid(txt,2,-1)
+	If pos>=strlen Then Return txt
+	If pos=strlen-1 Then Return StringLeft(txt,strlen-1)
+	p1=StringMid(txt,1,pos)
+	p2=StringMid(txt,pos+2,-1)
+	Return (p1+p2)
 End Function
 
 ;### Textbox Action: BS
-Function GUITbActBs$(txt$,pos:Int32)
-	Local strlen:Int32=StringLength(txt$)
-	Local p1$,p2$
-	If pos=0 Then Return txt$
-	If pos>=strlen Then inTbCol=inTbCol-1:Return StringLeft(txt$,strlen-1)
-	If pos=1 Then inTbCol=inTbCol-1:Return StringMid(txt$,2,-1)
-	p1$=StringMid(txt$,1,pos-1)
-	p2$=StringMid(txt$,pos+1,-1)
+Function GUITbActBs:String(txt:String,pos:Int32)
+	Local strlen:Int32=StringLength(txt)
+	Local p1:String,p2:String
+	If pos=0 Then Return txt
+	If pos>=strlen Then inTbCol=inTbCol-1:Return StringLeft(txt,strlen-1)
+	If pos=1 Then inTbCol=inTbCol-1:Return StringMid(txt,2,-1)
+	p1=StringMid(txt,1,pos-1)
+	p2=StringMid(txt,pos+1,-1)
 	inTbCol=inTbCol-1
-	Return (p1$+p2$)
+	Return (p1+p2)
 End Function
 
 ;### Textbox Action: break
 Function GUITbActBreak:Void()
 	Local tTbt.TTbt, tTbtNEW.TTbt
 	Local j:Int32=0
-	Local p1$,p2$
+	Local p1:String,p2:String
 	Local pos:Int32=inTbCol
 	For tTbt.TTbt=Each TTbt
 		If j=inTbRow Then
 			;New empty Line after current
-			If inTbCol=StringLength(tTbt\txt$) Then
+			If inTbCol=StringLength(tTbt\txt) Then
 				tTbtNEW.TTbt=New TTbt
 				Insert tTbtNEW.TTbt After tTbt
 				inTbRow=inTbRow+1
@@ -490,11 +490,11 @@ Function GUITbActBreak:Void()
 				inTbCol=0:inTbScrx=0
 			;New Line with splittet content
 			Else
-				p1$=StringMid(tTbt\txt$,1,pos)
-				p2$=StringMid(tTbt\txt$,pos+1,-1)
-				tTbt\txt$=p1$
+				p1=StringMid(tTbt\txt,1,pos)
+				p2=StringMid(tTbt\txt,pos+1,-1)
+				tTbt\txt=p1
 				tTbtNEW.TTbt=New TTbt
-				tTbtNEW\txt$=p2$
+				tTbtNEW\txt=p2
 				Insert tTbtNEW.TTbt After tTbt
 				inTbRow=inTbRow+1
 				inTbCol=0:inTbScrx=0
@@ -506,29 +506,29 @@ Function GUITbActBreak:Void()
 End Function
 
 ;### Replace Marked
-Function GUITbReplacemarked:Int32(txt$)
+Function GUITbReplacemarked:Int32(txt:String)
 	Local tTbt.TTbt
 	Local i:Int32
-	Local s$,e$
+	Local s:String,e:String
 	For tTbt.TTbt=Each TTbt
 		;Start or End Row
 		If i=inMsRow Or i=inMeRow Then
 			
 			;One Line
 			If i=inMsRow And i=inMeRow Then
-				s$=StringLeft(tTbt\txt$,inMsCol)
-				e$=StringMid(tTbt\txt$,inMeCol+1,-1)
-				tTbt\txt$=s$+txt$+e$
+				s=StringLeft(tTbt\txt,inMsCol)
+				e=StringMid(tTbt\txt,inMeCol+1,-1)
+				tTbt\txt=s+txt+e
 				Return 1
 			;Start
 			ElseIf i=inMsRow Then
 				If inMsCol>0 Then
-					s$=StringLeft(tTbt\txt$,inMsCol+1)
+					s=StringLeft(tTbt\txt,inMsCol+1)
 				EndIf
 			;End
 			Else
-				If inMeCol<StringLength(tTbt\txt$+1) Then
-					e$=StringMid(tTbt\txt$,inMeCol+1,-1)
+				If inMeCol<StringLength(tTbt\txt+1) Then
+					e=StringMid(tTbt\txt,inMeCol+1,-1)
 				EndIf
 			EndIf
 		EndIf
@@ -539,7 +539,7 @@ Function GUITbReplacemarked:Int32(txt$)
 		;Add
 		If i=inMeRow Then
 			tTbt.TTbt=New TTbt
-			tTbt\txt$=s$+txt$+e$
+			tTbt\txt=s+txt+e
 			Return 1
 		EndIf
 		
@@ -549,10 +549,10 @@ End Function
 
 
 ;### To String Marked
-Function GUITbTostrmarked$()
+Function GUITbTostrmarked:String()
 	Local tTbt.TTbt, txt:String
 	Local i:Int32
-	Local s$,e$,full$
+	Local s:String,e:String,full:String
 	Local endingbreak:Int32=0
 	For tTbt.TTbt=Each TTbt
 		;Start or End Row
@@ -560,46 +560,46 @@ Function GUITbTostrmarked$()
 			
 			;One Line
 			If i=inMsRow And i=inMeRow Then
-				Return StringMid(tTbt\txt$,inMsCol+1,(inMeCol-inMsCol))
+				Return StringMid(tTbt\txt,inMsCol+1,(inMeCol-inMsCol))
 			;Start
 			ElseIf i=inMsRow Then
-				s$=StringMid(tTbt\txt$,inMsCol+1,-1)
+				s=StringMid(tTbt\txt,inMsCol+1,-1)
 			;End
 			Else
-				e$=StringLeft(tTbt\txt$,inMeCol+1)
-				If e$=tTbt\txt$ Then endingbreak=1
+				e=StringLeft(tTbt\txt,inMeCol+1)
+				If e=tTbt\txt Then endingbreak=1
 			EndIf
 		EndIf
 		
 		;Add Row
 		If i>inMsRow And i<inMeRow Then
-			full$=full$+Char(166)+tTbt\txt$
+			full=full+Char(166)+tTbt\txt
 		EndIf
 		
 		i=i+1
 	Next
 	
-	If full$="" Then
-		txt$=s$+Char(166)+e$
+	If full="" Then
+		txt=s+Char(166)+e
 	Else
-		txt$=s$+full$+Char(166)+e$
+		txt=s+full+Char(166)+e
 	EndIf
-	If endingbreak=1 Then txt$=txt$+Char(166)
+	If endingbreak=1 Then txt=txt+Char(166)
 	
-	Return txt$
+	Return txt
 End Function
 
 
 ;### Resplit (after Paste!)
 Function GUITbResplit:Void()
 	Local tmp:String
-	tmp$=GUITbSavestring(Char(166))
-	GUITbLoadstring(tmp$,Char(166),0)
+	tmp=GUITbSavestring(Char(166))
+	GUITbLoadstring(tmp,Char(166),0)
 End Function
 
 
 ;### Textbox Loadstring
-Function GUITbLoadstring:Void(txt$,sep$="",clearmode:Int32=1)
+Function GUITbLoadstring:Void(txt:String,sep:String="",clearmode:Int32=1)
 	Local tTbt.TTbt
 	If clearmode=1 Then
 		GUITbClear()
@@ -608,48 +608,48 @@ Function GUITbLoadstring:Void(txt$,sep$="",clearmode:Int32=1)
 			Delete tTbt
 		Next
 	EndIf
-	If sep$="" Or txt$="" Then
-		tTbt.TTbt=New TTbt:TTbt\txt$=txt$
+	If sep="" Or txt="" Then
+		tTbt.TTbt=New TTbt:TTbt\txt=txt
 	Else
-		Local substr$=txt$
+		Local substr:String=txt
 		Local pos:Int32
-		While Instr(substr$,sep$)
-			pos=Instr(substr$,sep$)
+		While Instr(substr,sep)
+			pos=Instr(substr,sep)
 			tTbt.TTbt=New TTbt
-			tTbt\txt$=Left(substr$,pos-1)
-			substr$=Mid(substr$,pos+Len(sep$),-1)
+			tTbt\txt=Left(substr,pos-1)
+			substr=Mid(substr,pos+Len(sep),-1)
 		Wend
-		If substr$<>"" Then
+		If substr<>"" Then
 			tTbt.TTbt=New TTbt
-			tTbt\txt$=substr$
+			tTbt\txt=substr
 		EndIf
 	EndIf
 End Function
 
 
 ;### Textbox Savestring
-Function GUITbSavestring$(sep$="")
+Function GUITbSavestring:String(sep:String="")
 	Local tTbt.TTbt
-	Local txt$
+	Local txt:String
 	For tTbt.TTbt=Each TTbt
-		txt$=txt$+tTbt\txt$+sep$
+		txt=txt+tTbt\txt+sep
 	Next
-	Return txt$
+	Return txt
 End Function
 
 
 ;### Textbox Loadfile
-Function GUITbLoadfile:Int32(file$)
+Function GUITbLoadfile:Int32(file:String)
 	Local stream:Int32, tTbt.TTbt
-	stream=ReadFile(file$)
+	stream=ReadFile(file)
 	If stream=0 Then Return 0
 	For tTbt.TTbt=Each TTbt
 		Delete tTbt
 	Next
 	While Not Eof(stream)
 		tTbt.TTbt=New TTbt
-		tTbt\txt$=ReadLine(stream)
-		tTbt\txt$=Replace(tTbt\txt$,Chr(9),"   ")
+		tTbt\txt=ReadLine(stream)
+		tTbt\txt=Replace(tTbt\txt,Chr(9),"   ")
 	Wend
 	CloseFile(stream)
 	Return 1
@@ -657,13 +657,13 @@ End Function
 
 
 ;### Textbox Savefile
-Function GUITbSavefile:Int32(file$)
+Function GUITbSavefile:Int32(file:String)
 	Local stream:Int32, tTbt.TTbt, txt:String
-	stream=WriteFile(file$)
+	stream=WriteFile(file)
 	If stream=0 Then Return 0
 	For tTbt.TTbt=Each TTbt
-		txt$=Replace(tTbt\txt$,"   ",Chr(9))
-		WriteLine stream,txt$
+		txt=Replace(tTbt\txt,"   ",Chr(9))
+		WriteLine stream,txt
 	Next
 	CloseFile(stream)
 	Return 1
@@ -674,29 +674,29 @@ End Function
 Function GUITbFilled:Int32()
 	Local tTbt.TTbt
 	For tTbt.TTbt=Each TTbt
-		If Len(Trim(tTbt\txt$))>0 Then Return 1
+		If Len(Trim(tTbt\txt))>0 Then Return 1
 	Next
 	Return 0
 End Function
 
 
 ;### Textbox insert
-Function GUITbInsert:Int32(txt$)
+Function GUITbInsert:Int32(txt:String)
 	Local tTbt.TTbt
 	;Replace
-	txt$=Replace(txt$,Chr(9),"   ")			;Tabs
-	txt$=Replace(txt$,Chr(13)+Chr(10),Char(166))	;Linebreaks
+	txt=Replace(txt,Chr(9),"   ")			;Tabs
+	txt=Replace(txt,Chr(13)+Chr(10),Char(166))	;Linebreaks
 	
 	;DebugLog "insert: "+txt$
 	Local row:Int32=0
-	Local p1$,p2$
+	Local p1:String,p2:String
 	For tTbt.TTbt=Each TTbt
 		;DebugLog row+" -> "+in_tb_row
 		If row=inTbRow Then
-			p1$=StringLeft(tTbt\txt$,inTbCol)
-			p2$=StringMid(tTbt\txt$,inTbCol+1,-1)
-			tTbt\txt$=p1$+txt$+p2$
-			inTbCol=inTbCol+StringLength(txt$)
+			p1=StringLeft(tTbt\txt,inTbCol)
+			p2=StringMid(tTbt\txt,inTbCol+1,-1)
+			tTbt\txt=p1+txt+p2
+			inTbCol=inTbCol+StringLength(txt)
 			Return 1
 		EndIf
 		row=row+1
@@ -707,37 +707,37 @@ End Function
 
 
 ;### Textbox Scripthelper
-Function GUITbScripthelper:Int32(txt$,col:Int32,x:Int32,y:Int32)
+Function GUITbScripthelper:Int32(txt:String,col:Int32,x:Int32,y:Int32)
 	Local i:Int32, tSc.TSc
 	;Reset
 	inSh=0
-	inShTxt$=""
-	inShCmd$=""
+	inShTxt=""
+	inShCmd=""
 	;Cancel on Empty / 1 Sign Line
 	If col<2 Then Return 0
 	;Extract possible Command
-	txt$=StringLeft(txt$,col)
-	Local cmd$
+	txt=StringLeft(txt,col)
+	Local cmd:String
 	Local s:Int32
 	For i=col To 1 Step -1
-		s=CodePoint(StringMid(txt$,i,1))
+		s=CodePoint(StringMid(txt,i,1))
 		If s<97 Then
 			If s<>95 Then Exit
 		EndIf
 		If s>122 Then Exit
 	Next
 	If i=0 Then
-		cmd$=txt$
+		cmd=txt
 	Else
-		cmd$=StringMid(txt$,i+1,-1)
+		cmd=StringMid(txt,i+1,-1)
 	EndIf
-	If StringLength(cmd$)<2 Then Return 0
-	inShCmd$=cmd$
+	If StringLength(cmd)<2 Then Return 0
+	inShCmd=cmd
 	;Find Command in Reference
 	For tSc.TSc=Each TSc
-		If tSc\cmd$=cmd$ Then
+		If tSc\cmd=cmd Then
 			inSh=1
-			inShTxt$=tSc\cmd$+tSc\params$ ;+" ("+Tsc\groups$+")"
+			inShTxt=tSc\cmd+tSc\params ;+" ("+Tsc\groups$+")"
 			inShX=x+20+uiActiveX		;Screen coordinates, endinput draws it
 			inShY=y-20+uiActiveY
 			Exit
@@ -751,24 +751,24 @@ End Function
 ;### Textbox Scripthelper List
 Function GUITbScripthelperList:Int32()
 	Local tSc.TSc
-	Local l:Int32=Len(inShCmd$)
+	Local l:Int32=Len(inShCmd)
 	If l<2 Then Return 0
 	Local ble:Int32
 	Local x:Int32=236+37+37+37+5+37+37
 	Local y:Int32=0
 	;Find Similiar Commands
 	For tSc.TSc=Each TSc
-		If Left(tSc\cmd$,l)=inShCmd$ Then
-			ble=BmpfLen(tSc\cmd$,BMPF_TINY)+3
+		If Left(tSc\cmd,l)=inShCmd Then
+			ble=BmpfLen(tSc\cmd,BMPF_TINY)+3
 			If x+ble>704 Then
 				x=236+37+37+37+5+37+37
 				y=y+1
 				If y=2 Then Return 2	
 			EndIf
-			If GUITtb(x,541+(y*19),tSc\cmd$,0,tSc\cmd$+tSc\params$) Then
-				GUITbInsert(Mid(tSc\cmd$,l+1,-1))
+			If GUITtb(x,541+(y*19),tSc\cmd,0,tSc\cmd+tSc\params) Then
+				GUITbInsert(Mid(tSc\cmd,l+1,-1))
 				inSh=0
-				inShCmd$=""
+				inShCmd=""
 				inShUpdate=1
 			EndIf
 			x=x+ble
@@ -780,21 +780,21 @@ End Function
 ;### Transform Functions
 
 ;SII -> Normal
-Function GUITbTr1$(t$)
+Function GUITbTr1:String(t:String)
 	;Tab
-	t$=Replace(t$,"   ",Chr(9))
+	t=Replace(t,"   ",Chr(9))
 	;Break
-	t$=Replace(t$,Char(166),Chr(13)+Chr(10))
+	t=Replace(t,Char(166),Chr(13)+Chr(10))
 	;Return
-	Return t$
+	Return t
 End Function
 
 ;Normal -> SII
-Function GUITbTr2$(t$)
+Function GUITbTr2:String(t:String)
 	;Tab
-	t$=Replace(t$,Chr(9),"   ")
+	t=Replace(t,Chr(9),"   ")
 	;Break
-	t$=Replace(t$,Chr(13)+Chr(10),Char(166))
+	t=Replace(t,Chr(13)+Chr(10),Char(166))
 	;Return
-	Return t$
+	Return t
 End Function
