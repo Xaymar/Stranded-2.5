@@ -196,6 +196,27 @@ LoadRandommap()
 
 
 ;Fill Map
+;Places the thing of a random map entry at x, y, z (y: the ground) turned to yaw
+Function RandommapPlace:Void(tRan.TRan,x:Float32,y:Float32,z:Float32,yaw:Float32)
+	Select tRan\class
+		;Object
+		Case CLASS_OBJECT
+			SetObject(-1,tRan\id,x,z,yaw)
+			DefvarOncreate(CLASS_OBJECT,tcObject\id,tRan\id)
+		;Unit
+		Case CLASS_UNIT
+			SetUnit(-1,tRan\id,x,z)
+			DefvarOncreate(CLASS_UNIT,tcUnit\id,tRan\id)
+			RotateEntity tcUnit\h,0,yaw,0
+			If mSection<>SECTION_EDITOR Then AIIni()
+		;Item
+		Case CLASS_ITEM
+			SetItem(-1,tRan\id,x,y,z)
+			DefvarOncreate(CLASS_ITEM,tcItem\id,tRan\id)
+			RotateEntity tcItem\h,0,yaw,0
+	End Select
+End Function
+
 Function Randommap:Int32(stuffcount:Int32,objects:Int32=1,UNITS:Int32=1,items:Int32=0)
 	Local tRan.TRan, j:Int32, rid:Int32, retry:Int32, typ:Int32
 	
@@ -277,33 +298,7 @@ Function Randommap:Int32(stuffcount:Int32,objects:Int32=1,UNITS:Int32=1,items:In
 					If y<=tRan\r2 Then
 				
 						;All Okay! Set!
-						Select tRan\class
-				
-							;Object
-							Case CLASS_OBJECT
-								SetObject(-1,tRan\id,x,z,yaw)
-								DefvarOncreate(CLASS_OBJECT,tcObject\id,tRan\id)
-								
-								
-							;Unit
-							Case CLASS_UNIT
-								SetUnit(-1,tRan\id,x,z)
-								DefvarOncreate(CLASS_UNIT,tcUnit\id,tRan\id)
-								RotateEntity tcUnit\h,0,yaw,0
-								If mSection<>SECTION_EDITOR Then AIIni()
-							
-							;Item
-							Case CLASS_ITEM
-								SetItem(-1,tRan\id,x,y,z)
-								DefvarOncreate(CLASS_ITEM,tcItem\id,tRan\id)
-								RotateEntity tcItem\h,0,yaw,0
-								
-							;Info	
-							Case CLASS_INFO
-								SetInfo(-1,typ,x,y,z)
-								DefvarOncreate(CLASS_INFO,tcInfo\id,tRan\id)
-						
-						End Select
+						RandommapPlace(tRan,x,y,z,yaw)
 						
 						Exit
 						
@@ -345,17 +340,19 @@ Function Randommapcreate:Void()
 	ParseGlobalevent("preload")
 	ParseSelEvent("preload")
 	
-	;Fill
-	BmpfLoadscreen("Filling Island")
-	tmpLoading=1
-	count=(terrainInfo\size*terrainInfo\size)/4
-	Randommap(count,1,1,1)
-	tmpLoading=0
-	
 	;Player
 	localPlayer\unitID=1
 	GamePlayerspawn(1)
 	GameSetplayer(1)
+	
+	;Fill: the regions around the player now, the others when players come near them (world_fill.bb)
+	BmpfLoadscreen("Filling Island")
+	tmpLoading=1
+	currentMap\fill=WorldFillCreate(currentMap\seed,inOpt(5),terrain\chunksPerSide)
+	If localPlayer\unit<>Null Then
+		WorldFillAround(currentMap\fill,terrain,EntityX(localPlayer\unit\h),EntityZ(localPlayer\unit\h),WORLD_FILL_RANGE,currentMap\fill\side*currentMap\fill\side)
+	EndIf
+	tmpLoading=0
 	
 	;Scripts start/load
 	ParseGlobalevent("start")

@@ -58,6 +58,8 @@ Function MapWorldFree:Void()
 	If terrain<>Null Then
 		If terrain\source=currentMap\world Then TerrainFieldFill(terrain,0.5)
 	EndIf
+	WorldFillFree(currentMap\fill)
+	currentMap\fill=Null
 	WorldBuildFree(currentMap\world)
 	currentMap\world=Null
 	currentMap\seed=0
@@ -175,6 +177,7 @@ End Function
 Type TMapWorldHeader
 	Field version:Int32							;WORLDGEN_VERSION the save was made with, 0 for a plain map
 	Field seed:Int32,cells:Int32,preset:Int32
+	Field fill:String								;The fill line (world_fill.bb), "" when the save has none
 End Type
 
 ;Reads the heightmap section of a save that keeps the seed: generates the world, then puts the changes back.
@@ -188,6 +191,14 @@ Function MapWorldReadHeights:Int32(stream:Int32,hd.TMapWorldHeader)
 	If paint Then terrainInfo\colorTexture=CreateTexture(MapWorldColormapSize(cells),MapWorldColormapSize(cells),1+4096)
 	ETerrain(terrainInfo\size,"generated")
 	MapWorldGenerate(hd\seed,hd\cells,hd\preset)
+	;Regions filled with things so far; a save without the line was filled all at once (older saves)
+	currentMap\fill=WorldFillParse(hd\fill,currentMap\seed)
+	If currentMap\fill=Null Then
+		currentMap\fill=WorldFillCreate(currentMap\seed,0,terrain\chunksPerSide)
+		WorldFillAll(currentMap\fill)
+	Else
+		LoadRandommap(currentMap\fill\profile)
+	EndIf
 	;A colour map painted in the editor came with the save: show it instead of the biomes
 	If paint=0 Then MapWorldLooks(False)
 	Local points:Int32=cells+1

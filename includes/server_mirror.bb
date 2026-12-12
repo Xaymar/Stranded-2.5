@@ -556,3 +556,18 @@ Function ServerMirrorStates:Void(sp.TServerProcess)
 		EndIf
 	Next
 End Function
+
+;############################################ FILLED REGIONS
+;Regions the server filled with things (world_fill.bb) count as filled in the game too, so that its saves know them
+;and it never fills them itself.
+Function ServerMirrorFills:Void(sp.TServerProcess)
+	Local rc.TRepClient=sp\rep
+	If rc=Null Or currentMap\fill=Null Then Return
+	Local wf.TWorldFill=currentMap\fill
+	Local index:Int32
+	While rc\fillsTaken<rc\fillCount
+		index=PeekInt(rc\fills,4*rc\fillsTaken)
+		WorldFillMark(wf,index Mod wf\side,index/wf\side)
+		rc\fillsTaken=rc\fillsTaken+1
+	Wend
+End Function

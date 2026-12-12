@@ -49,7 +49,7 @@ Function LoadMap:Int32(path:String,pw:String)
 		Return 0
 	EndIf
 	Local heightScale:Float32=MapHeightScale(ReadLine(stream))	;Terrain height range the heightmap was made for
-	ReadLine(stream)
+	world\fill=ReadLine(stream)					;Regions of a generated map filled so far (world_fill.bb)
 	ReadLine(stream)
 	ReadLine(stream)							;###
 	
