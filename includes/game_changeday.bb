@@ -52,13 +52,13 @@ Function GameCdObject:Void()
 			tcObject\daytimer=tcObject\daytimer+1
 			;Get Spawn Values
 			Split(objectDefs\def[tcObject\typ]\spawn)
-			sItem=Int(splits$(0))
-			sRate=Int(splits$(1))
-			sXzr#=Float(splits$(2))
-			sYr#=Float(splits$(3))
-			sYo#=Float(splits$(4))
-			sLimit=Int(splits$(5))
-			sCount=Int(splits$(6))
+			sItem=Int32(splits(0))
+			sRate=Int32(splits(1))
+			sXzr=Float32(splits(2))
+			sYr=Float32(splits(3))
+			sYo=Float32(splits(4))
+			sLimit=Int32(splits(5))
+			sCount=Int32(splits(6))
 			;Spawn?
 			If tcObject\daytimer>=sRate Then
 				tcObject\daytimer=0
@@ -67,9 +67,9 @@ Function GameCdObject:Void()
 					;Create Item
 					SetItem(-1,sItem, 0,0,0 , sCount)		
 					;Store Item
-					StoreItem(tcItem\id,CLASS_OBJECT,tcObject\id,PM_OUT, EntityX(tcObject\h) , EntityY(tcObject\h)+Rnd(-sYr#,sYr#)+sYo# , EntityZ(tcObject\h))
+					StoreItem(tcItem\id,CLASS_OBJECT,tcObject\id,PM_OUT, EntityX(tcObject\h) , EntityY(tcObject\h)+Rnd(-sYr,sYr)+sYo , EntityZ(tcObject\h))
 					RotateEntity tcItem\h,0,Rand(360),0
-					MoveEntity tcItem\h,0,0,Rnd((sXzr#/2.5),sXzr#)
+					MoveEntity tcItem\h,0,0,Rnd((sXzr/2.5),sXzr)
 					RotateEntity tcItem\h,-90,Rand(360),0
 				EndIf
 			EndIf
@@ -79,16 +79,16 @@ Function GameCdObject:Void()
 			If objectDefs\def[tcObject\typ]\healthChange<0 Then
 				;Decrease Health
 				If GetState(STATE_INVULNERABILITY,CLASS_OBJECT,tcObject\id)=0 Then
-					tcObject\health#=tcObject\health#+objectDefs\def[tcObject\typ]\healthChange
-					If tcObject\health#<=0. Then
+					tcObject\health=tcObject\health+objectDefs\def[tcObject\typ]\healthChange
+					If tcObject\health<=0. Then
 						DamageObject(0,1)
 					EndIf
 				EndIf
 			Else
 				;Increase Health
-				tcObject\health#=tcObject\health#+objectDefs\def[tcObject\typ]\healthChange
-				If tcObject\health#>tcObject\healthMax# Then
-					tcObject\health#=tcObject\healthMax#
+				tcObject\health=tcObject\health+objectDefs\def[tcObject\typ]\healthChange
+				If tcObject\health>tcObject\healthMax Then
+					tcObject\health=tcObject\healthMax
 				EndIf
 			EndIf
 		EndIf
@@ -99,7 +99,7 @@ End Function
 ;### Units
 Function GameCdUnit:Void()
 	;Remove dead Units
-	If tcUnit\health#<=0. Then
+	If tcUnit\health<=0. Then
 		If tcUnit\id>=100 Then
 			FreeUnit(tcUnit\id)
 		EndIf
@@ -118,16 +118,16 @@ Function GameCdItem:Void()
 			If itemDefs\def[tcItem\typ]\healthChange<0 Then
 				;Decrease Health
 				If GetState(STATE_INVULNERABILITY,CLASS_ITEM,tcItem\id)=0 Then
-					tcItem\health#=tcItem\health#+itemDefs\def[tcItem\typ]\healthChange
-					If tcItem\health#<=0. Then
+					tcItem\health=tcItem\health+itemDefs\def[tcItem\typ]\healthChange
+					If tcItem\health<=0. Then
 						FreeItem(tcItem\id)
 					EndIf
 				EndIf
 			Else
 				;Increase Health
-				tcItem\health#=tcItem\health#+itemDefs\def[tcItem\typ]\healthChange
-				If tcItem\health#>itemDefs\def[tcItem\typ]\health Then
-					tcItem\health#=itemDefs\def[tcItem\typ]\health
+				tcItem\health=tcItem\health+itemDefs\def[tcItem\typ]\healthChange
+				If tcItem\health>itemDefs\def[tcItem\typ]\health Then
+					tcItem\health=itemDefs\def[tcItem\typ]\health
 				EndIf
 			EndIf
 		EndIf

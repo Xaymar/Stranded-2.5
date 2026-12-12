@@ -7,17 +7,17 @@
 Function LoadGroups:Int32()
 	Local stream:Int32=ReadFile("sys\groups.inf")
 	If stream=0 Then Return 0
-	Local in$,var$,val$
+	Local in:String,var:String,val:String
 	Local i:Int32,equal:Int32
 	While Not Eof(stream)
-		in$=ReadLine(stream)
-		equal=Instr(in$,"=")
-		If Left(in$,1)="#" Then equal=0
+		in=ReadLine(stream)
+		equal=Instr(in,"=")
+		If Left(in,1)="#" Then equal=0
 		If equal>0 Then
-			var$=Trim(Left(in$,equal-1))
-			val$=Trimspace(Mid(in$,equal+1,-1))
-			Split(val$,",")
-			Select var$
+			var=Trim(Left(in,equal-1))
+			val=Trimspace(Mid(in,equal+1,-1))
+			Split(val,",")
+			Select var
 			
 				Case "object" GroupAdd(CLASS_OBJECT,splits(0),splits(1))
 				Case "unit" GroupAdd(CLASS_UNIT,splits(0),splits(1))
@@ -26,7 +26,7 @@ Function LoadGroups:Int32()
 				Case "building" GroupAdd(CLASS_BUILDING,splits(0),splits(1))
 				
 				Default
-					RuntimeError "Invalid GROUP Property '"+var$+"' - only object,unit,item,info and building are allowed"
+					RuntimeError "Invalid GROUP Property '"+var+"' - only object,unit,item,info and building are allowed"
 			End Select
 		EndIf
 	Wend
@@ -36,26 +36,26 @@ End Function
 LoadGroups()
 
 
-Function GroupAdd:Void(class:Int32,group$,name$)
+Function GroupAdd:Void(class:Int32,group:String,name:String)
 	Local g.TGroup
-	If name$="" Then name$=group$
-	If group$="" Then RuntimeError "Missing Group Name"
+	If name="" Then name=group
+	If group="" Then RuntimeError "Missing Group Name"
 	For g.TGroup=Each TGroup
 		If g\class=class Then
-			If g\group$=group$ Then
-				RuntimeError "Group '"+group$+"' has already been defined"
+			If g\group=group Then
+				RuntimeError "Group '"+group+"' has already been defined"
 			EndIf
 		EndIf
 	Next
 	g.TGroup=New TGroup
 	g\class=class
-	g\group$=group$
-	g\name$=name$
+	g\group=group
+	g\name=name
 	;DebugLog "add group "+group$+","+name$
 End Function
 
-Function GroupSet$(class:Int32,group$)
-	Return group$
+Function GroupSet:String(class:Int32,group:String)
+	Return group
 	;For g.Tgroup=Each Tgroup
 	;	If g\class=class Then
 	;		If g\group$=group$ Then

@@ -23,19 +23,19 @@
 Const WORLDGEN_STAGE_VOLCANOES:Int32=4
 Const WORLDGEN_VOLCANO_MAX:Int32=3
 Const WORLDGEN_VOLCANO_FAULT_EDGES:Int32=5		;Edges of fault line per volcano at most
-Const WORLDGEN_VOLCANO_SPACING#=2.5			;Least distance between two vents, in graph spacings
-Const WORLDGEN_VOLCANO_ACTIVE_CHANCE#=0.4
-Const WORLDGEN_VOLCANO_PEAK#=900.0/WORLDGEN_HEIGHT_METRES#	;Height of a vent above sea level
-Const WORLDGEN_VOLCANO_CONE#=4.0			;Radius of a cone, in graph spacings
-Const WORLDGEN_VOLCANO_HEAT_ACTIVE#=1.0		;Heat at the vent of an active volcano
-Const WORLDGEN_VOLCANO_HEAT_DORMANT#=0.2	;Heat at the vent of a dormant one
-Const WORLDGEN_VOLCANO_REACH_ACTIVE#=2.5	;Radius of the heat of an active volcano, in graph spacings (about 1 km)
-Const WORLDGEN_VOLCANO_REACH_DORMANT#=0.8
+Const WORLDGEN_VOLCANO_SPACING:Float32=2.5			;Least distance between two vents, in graph spacings
+Const WORLDGEN_VOLCANO_ACTIVE_CHANCE:Float32=0.4
+Const WORLDGEN_VOLCANO_PEAK:Float32=900.0/WORLDGEN_HEIGHT_METRES	;Height of a vent above sea level
+Const WORLDGEN_VOLCANO_CONE:Float32=4.0			;Radius of a cone, in graph spacings
+Const WORLDGEN_VOLCANO_HEAT_ACTIVE:Float32=1.0		;Heat at the vent of an active volcano
+Const WORLDGEN_VOLCANO_HEAT_DORMANT:Float32=0.2	;Heat at the vent of a dormant one
+Const WORLDGEN_VOLCANO_REACH_ACTIVE:Float32=2.5	;Radius of the heat of an active volcano, in graph spacings (about 1 km)
+Const WORLDGEN_VOLCANO_REACH_DORMANT:Float32=0.8
 
-Const WORLDGEN_LAVA_HEAT#=0.6				;Heat right at a glowing lava flow (cooled flows give none)
-Const WORLDGEN_LAVA_REACH#=0.4				;Radius of a flow's heat, in graph spacings (about 150 m)
+Const WORLDGEN_LAVA_HEAT:Float32=0.6				;Heat right at a glowing lava flow (cooled flows give none)
+Const WORLDGEN_LAVA_REACH:Float32=0.4				;Radius of a flow's heat, in graph spacings (about 150 m)
 
-Const WORLDGEN_LAVA_SPLIT#=0.3				;Chance at each corner of a flow that it splits (lava is slow: what comes behind
+Const WORLDGEN_LAVA_SPLIT:Float32=0.3				;Chance at each corner of a flow that it splits (lava is slow: what comes behind
 											;it finds a second way down)
 
 Const WORLDGEN_LAVA_NONE:Int32=0
@@ -52,13 +52,13 @@ Type TWorldVolcanoes
 	Field siteHeat:Int32							;Bank of Floats 0..1
 	Field edgeLava:Int32							;Bank of Bytes: WORLDGEN_LAVA_*
 	Field lavaEdges:Int32
-	Field genMicros:ULong
+	Field genMicros:UInt64
 End Type
 
 ;############################################ Setup
 
 Function WorldVolcanoesBuild.TWorldVolcanoes(g.TWorldGraph,sh.TWorldShape)
-	Local start:ULong=Microseconds()
+	Local start:UInt64=Microseconds()
 	Local vo.TWorldVolcanoes=New TWorldVolcanoes
 	vo\seed=WorldGenStageSeed(sh\seed,WORLDGEN_STAGE_VOLCANOES)
 	vo\cornerCount=g\cornerCount
@@ -69,48 +69,48 @@ Function WorldVolcanoesBuild.TWorldVolcanoes(g.TWorldGraph,sh.TWorldShape)
 	vo\edgeLava=CreateBank(g\edgeCount)
 
 	;How many
-	Local r#=WorldHashFloat(1,2,vo\seed)
+	Local r:Float32=WorldHashFloat(1,2,vo\seed)
 	Local want:Int32=0
-	If r#>=0.3 Then want=1
-	If r#>=0.7 Then want=2
-	If r#>=0.9 Then want=3
+	If r>=0.3 Then want=1
+	If r>=0.7 Then want=2
+	If r>=0.9 Then want=3
 	If want>sh\faultEdgeCount/WORLDGEN_VOLCANO_FAULT_EDGES Then want=sh\faultEdgeCount/WORLDGEN_VOLCANO_FAULT_EDGES
 
 	;Candidates: corners of the fault lines, inland by at least half a spacing
 	Local nc:Int32=g\cornerCount
 	Local candidate:Int32=CreateBank(nc)
 	Local k:Int32,e:Int32,c:Int32,i:Int32,best:Int32
-	Local score#,bestScore#,dx#,dz#
-	Local minCoast#=Float(g\spacing)*0.5
+	Local score:Float32,bestScore:Float32,dx:Float32,dz:Float32
+	Local minCoast:Float32=Float32(g\spacing)*0.5
 	For k=0 To sh\faultEdgeCount-1
 		e=PeekInt(sh\faultEdges,k*4)
 		c=PeekInt(g\edgeCornerA,e*4)
-		If PeekFloat(sh\cornerCoast,c*4)>=minCoast# Then PokeByte(candidate,c,1)
+		If PeekFloat(sh\cornerCoast,c*4)>=minCoast Then PokeByte(candidate,c,1)
 		c=PeekInt(g\edgeCornerB,e*4)
-		If PeekFloat(sh\cornerCoast,c*4)>=minCoast# Then PokeByte(candidate,c,1)
+		If PeekFloat(sh\cornerCoast,c*4)>=minCoast Then PokeByte(candidate,c,1)
 	Next
-	Local apart#=WORLDGEN_VOLCANO_SPACING#*Float(g\spacing)
+	Local apart:Float32=WORLDGEN_VOLCANO_SPACING*Float32(g\spacing)
 	While vo\count<want
 		best=-1
 		For c=0 To nc-1
 			If PeekByte(candidate,c)=1 Then
-				score#=WorldHashFloat(c,3,vo\seed)
-				If best<0 Or score#>bestScore# Then
+				score=WorldHashFloat(c,3,vo\seed)
+				If best<0 Or score>bestScore Then
 					best=c
-					bestScore#=score#
+					bestScore=score
 				EndIf
 			EndIf
 		Next
 		If best<0 Then Exit
 		vo\corner[vo\count]=best
-		If WorldHashFloat(best,4,vo\seed)<WORLDGEN_VOLCANO_ACTIVE_CHANCE# Then vo\active[vo\count]=1
+		If WorldHashFloat(best,4,vo\seed)<WORLDGEN_VOLCANO_ACTIVE_CHANCE Then vo\active[vo\count]=1
 		vo\count=vo\count+1
 		;No other vent close to this one
 		For c=0 To nc-1
 			If PeekByte(candidate,c)=1 Then
-				dx#=PeekFloat(g\cornerX,c*4)-PeekFloat(g\cornerX,best*4)
-				dz#=PeekFloat(g\cornerZ,c*4)-PeekFloat(g\cornerZ,best*4)
-				If dx#*dx#+dz#*dz#<apart#*apart# Then PokeByte(candidate,c,0)
+				dx=PeekFloat(g\cornerX,c*4)-PeekFloat(g\cornerX,best*4)
+				dz=PeekFloat(g\cornerZ,c*4)-PeekFloat(g\cornerZ,best*4)
+				If dx*dx+dz*dz<apart*apart Then PokeByte(candidate,c,0)
 			EndIf
 		Next
 	Wend
@@ -130,11 +130,11 @@ End Function
 
 ;############################################ Access
 
-Function WorldVolcanoesCornerHeat#(vo.TWorldVolcanoes,c:Int32)
+Function WorldVolcanoesCornerHeat:Float32(vo.TWorldVolcanoes,c:Int32)
 	Return PeekFloat(vo\cornerHeat,c*4)
 End Function
 
-Function WorldVolcanoesSiteHeat#(vo.TWorldVolcanoes,s:Int32)
+Function WorldVolcanoesSiteHeat:Float32(vo.TWorldVolcanoes,s:Int32)
 	Return PeekFloat(vo\siteHeat,s*4)
 End Function
 
@@ -147,24 +147,24 @@ End Function
 ;Raises a cone around every vent: corners within the cone rise to at least the cone's height there
 Function WorldVolcanoesCones:Void(vo.TWorldVolcanoes,g.TWorldGraph,sh.TWorldShape)
 	Local i:Int32,c:Int32,v:Int32
-	Local radius#=WORLDGEN_VOLCANO_CONE#*Float(g\spacing)
-	Local peak#,d#,h#,cone#,dx#,dz#
+	Local radius:Float32=WORLDGEN_VOLCANO_CONE*Float32(g\spacing)
+	Local peak:Float32,d:Float32,h:Float32,cone:Float32,dx:Float32,dz:Float32
 	For i=0 To vo\count-1
 		v=vo\corner[i]
 		;Peaks differ a little: 85..115% of WORLDGEN_VOLCANO_PEAK, and always stand clear above the range they are on
-		peak#=WORLDGEN_SEA#+WORLDGEN_VOLCANO_PEAK#*(0.85+0.3*WorldHashFloat(v,5,vo\seed))
-		peak#=WorldGenMaxF(peak#,PeekFloat(sh\cornerHeight,v*4)+80.0/WORLDGEN_HEIGHT_METRES#)
-		If peak#>1.0 Then peak#=1.0
+		peak=WORLDGEN_SEA+WORLDGEN_VOLCANO_PEAK*(0.85+0.3*WorldHashFloat(v,5,vo\seed))
+		peak=WorldGenMaxF(peak,PeekFloat(sh\cornerHeight,v*4)+80.0/WORLDGEN_HEIGHT_METRES)
+		If peak>1.0 Then peak=1.0
 		For c=0 To vo\cornerCount-1
-			dx#=PeekFloat(g\cornerX,c*4)-PeekFloat(g\cornerX,v*4)
-			dz#=PeekFloat(g\cornerZ,c*4)-PeekFloat(g\cornerZ,v*4)
-			d#=Sqr(dx#*dx#+dz#*dz#)/radius#
-			If d#<1.0 And PeekByte(sh\cornerKind,c)=WORLDGEN_CORNER_LAND Then
+			dx=PeekFloat(g\cornerX,c*4)-PeekFloat(g\cornerX,v*4)
+			dz=PeekFloat(g\cornerZ,c*4)-PeekFloat(g\cornerZ,v*4)
+			d=Sqr(dx*dx+dz*dz)/radius
+			If d<1.0 And PeekByte(sh\cornerKind,c)=WORLDGEN_CORNER_LAND Then
 				;Concave flanks: steep near the top, spreading out at the foot
-				cone#=WORLDGEN_SEA#+(peak#-WORLDGEN_SEA#)*(1.0-d#)^2.2
-				cone#=WorldGenMinF(cone#,WorldShapeCoastCap#(PeekFloat(sh\cornerCoast,c*4)))
-				h#=PeekFloat(sh\cornerHeight,c*4)
-				If cone#>h# Then PokeFloat(sh\cornerHeight,c*4,cone#)
+				cone=WORLDGEN_SEA+(peak-WORLDGEN_SEA)*(1.0-d)^2.2
+				cone=WorldGenMinF(cone,WorldShapeCoastCap(PeekFloat(sh\cornerCoast,c*4)))
+				h=PeekFloat(sh\cornerHeight,c*4)
+				If cone>h Then PokeFloat(sh\cornerHeight,c*4,cone)
 			EndIf
 		Next
 	Next
@@ -174,24 +174,24 @@ End Function
 ;Heat of every corner from the hottest volcano near it, and of every site from its corners
 Function WorldVolcanoesHeat:Void(vo.TWorldVolcanoes,g.TWorldGraph)
 	Local i:Int32,c:Int32,v:Int32,s:Int32,k:Int32,n:Int32
-	Local reach#,top#,d#,t#,heat#,dx#,dz#,sum#
+	Local reach:Float32,top:Float32,d:Float32,t:Float32,heat:Float32,dx:Float32,dz:Float32,sum:Float32
 	For i=0 To vo\count-1
 		v=vo\corner[i]
 		If vo\active[i]=1 Then
-			reach#=WORLDGEN_VOLCANO_REACH_ACTIVE#*Float(g\spacing)
-			top#=WORLDGEN_VOLCANO_HEAT_ACTIVE#
+			reach=WORLDGEN_VOLCANO_REACH_ACTIVE*Float32(g\spacing)
+			top=WORLDGEN_VOLCANO_HEAT_ACTIVE
 		Else
-			reach#=WORLDGEN_VOLCANO_REACH_DORMANT#*Float(g\spacing)
-			top#=WORLDGEN_VOLCANO_HEAT_DORMANT#
+			reach=WORLDGEN_VOLCANO_REACH_DORMANT*Float32(g\spacing)
+			top=WORLDGEN_VOLCANO_HEAT_DORMANT
 		EndIf
 		For c=0 To vo\cornerCount-1
-			dx#=PeekFloat(g\cornerX,c*4)-PeekFloat(g\cornerX,v*4)
-			dz#=PeekFloat(g\cornerZ,c*4)-PeekFloat(g\cornerZ,v*4)
-			d#=Sqr(dx#*dx#+dz#*dz#)/reach#
-			If d#<1.0 Then
-				t#=1.0-d#
-				heat#=top#*t#*t#
-				If heat#>PeekFloat(vo\cornerHeat,c*4) Then PokeFloat(vo\cornerHeat,c*4,heat#)
+			dx=PeekFloat(g\cornerX,c*4)-PeekFloat(g\cornerX,v*4)
+			dz=PeekFloat(g\cornerZ,c*4)-PeekFloat(g\cornerZ,v*4)
+			d=Sqr(dx*dx+dz*dz)/reach
+			If d<1.0 Then
+				t=1.0-d
+				heat=top*t*t
+				If heat>PeekFloat(vo\cornerHeat,c*4) Then PokeFloat(vo\cornerHeat,c*4,heat)
 			EndIf
 		Next
 	Next
@@ -201,14 +201,14 @@ End Function
 ;Heat of every site as the mean of its corners
 Function WorldVolcanoesSiteHeats:Void(vo.TWorldVolcanoes,g.TWorldGraph)
 	Local s:Int32,k:Int32,n:Int32
-	Local sum#
+	Local sum:Float32
 	For s=0 To vo\siteCount-1
 		n=WorldGraphSiteSides(g,s)
-		sum#=0.0
+		sum=0.0
 		For k=0 To n-1
-			sum#=sum#+PeekFloat(vo\cornerHeat,WorldGraphSiteCorner(g,s,k)*4)
+			sum=sum+PeekFloat(vo\cornerHeat,WorldGraphSiteCorner(g,s,k)*4)
 		Next
-		If n>0 Then PokeFloat(vo\siteHeat,s*4,sum#/Float(n))
+		If n>0 Then PokeFloat(vo\siteHeat,s*4,sum/Float32(n))
 	Next
 End Function
 
@@ -217,17 +217,17 @@ End Function
 ;sea. Where flows meet they run on together. Unlike water, a flow can split on the way (WorldVolcanoesLavaRun).
 Function WorldVolcanoesLava:Void(vo.TWorldVolcanoes,g.TWorldGraph,d.TWorldDrainage)
 	Local i:Int32,v:Int32,c:Int32,e:Int32,n:Int32,k:Int32,o:Int32,kind:Int32,steps:Int32,flows:Int32,f:Int32,best:Int32
-	Local key#,bestKey#,lastKey#
+	Local key:Float32,bestKey:Float32,lastKey:Float32
 	For i=0 To vo\count-1
 		v=vo\corner[i]
 		If vo\active[i]=1 Then
-			flows=2+Int(WorldHashFloat(v,7,vo\seed)*2.99)
+			flows=2+Int32(WorldHashFloat(v,7,vo\seed)*2.99)
 			kind=WORLDGEN_LAVA_ACTIVE
 		Else
-			flows=1+Int(WorldHashFloat(v,7,vo\seed)*2.99)
+			flows=1+Int32(WorldHashFloat(v,7,vo\seed)*2.99)
 			kind=WORLDGEN_LAVA_COOLED
 		EndIf
-		lastKey#=-1.0
+		lastKey=-1.0
 		For f=0 To flows-1
 			;The next lower neighbour by hashed key
 			best=-1
@@ -235,19 +235,19 @@ Function WorldVolcanoesLava:Void(vo.TWorldVolcanoes,g.TWorldGraph,d.TWorldDraina
 				e=WorldGraphCornerEdge(g,v,k)
 				o=WorldGraphEdgeOther(g,e,v)
 				If PeekFloat(d\cornerLevel,o*4)<PeekFloat(d\cornerLevel,v*4) Then
-					key#=WorldHashFloat(v,o+8,vo\seed)
-					If key#>lastKey# And (best<0 Or key#<bestKey#) Then
+					key=WorldHashFloat(v,o+8,vo\seed)
+					If key>lastKey And (best<0 Or key<bestKey) Then
 						best=e
-						bestKey#=key#
+						bestKey=key
 					EndIf
 				EndIf
 			Next
 			If best<0 Then Exit
-			lastKey#=bestKey#
+			lastKey=bestKey
 			If vo\active[i]=1 Then
-				steps=4+Int(WorldHashFloat(v,f*16+6,vo\seed)*4.99)
+				steps=4+Int32(WorldHashFloat(v,f*16+6,vo\seed)*4.99)
 			Else
-				steps=3+Int(WorldHashFloat(v,f*16+6,vo\seed)*3.99)
+				steps=3+Int32(WorldHashFloat(v,f*16+6,vo\seed)*3.99)
 			EndIf
 			WorldVolcanoesLavaEdge(vo,best,kind)
 			WorldVolcanoesLavaRun(vo,g,d,WorldGraphEdgeOther(g,best,v),steps-1,kind)
@@ -259,27 +259,27 @@ End Function
 ;line between its corners), then the site heat again
 Function WorldVolcanoesLavaHeat:Void(vo.TWorldVolcanoes,g.TWorldGraph)
 	Local e:Int32,c:Int32,a:Int32,b:Int32
-	Local reach#=WORLDGEN_LAVA_REACH#*Float(g\spacing)
-	Local ax#,az#,bx#,bz#,px#,pz#,t#,len2#,dx#,dz#,d#,heat#
+	Local reach:Float32=WORLDGEN_LAVA_REACH*Float32(g\spacing)
+	Local ax:Float32,az:Float32,bx:Float32,bz:Float32,px:Float32,pz:Float32,t:Float32,len2:Float32,dx:Float32,dz:Float32,d:Float32,heat:Float32
 	For e=0 To vo\edgeCount-1
 		If PeekByte(vo\edgeLava,e)=WORLDGEN_LAVA_ACTIVE Then
 			a=PeekInt(g\edgeCornerA,e*4)
 			b=PeekInt(g\edgeCornerB,e*4)
-			ax#=PeekFloat(g\cornerX,a*4):az#=PeekFloat(g\cornerZ,a*4)
-			bx#=PeekFloat(g\cornerX,b*4):bz#=PeekFloat(g\cornerZ,b*4)
-			len2#=(bx#-ax#)*(bx#-ax#)+(bz#-az#)*(bz#-az#)
+			ax=PeekFloat(g\cornerX,a*4):az=PeekFloat(g\cornerZ,a*4)
+			bx=PeekFloat(g\cornerX,b*4):bz=PeekFloat(g\cornerZ,b*4)
+			len2=(bx-ax)*(bx-ax)+(bz-az)*(bz-az)
 			For c=0 To vo\cornerCount-1
-				px#=PeekFloat(g\cornerX,c*4):pz#=PeekFloat(g\cornerZ,c*4)
-				t#=0.0
-				If len2#>0.0 Then t#=((px#-ax#)*(bx#-ax#)+(pz#-az#)*(bz#-az#))/len2#
-				If t#<0.0 Then t#=0.0
-				If t#>1.0 Then t#=1.0
-				dx#=px#-(ax#+(bx#-ax#)*t#)
-				dz#=pz#-(az#+(bz#-az#)*t#)
-				d#=Sqr(dx#*dx#+dz#*dz#)/reach#
-				If d#<1.0 Then
-					heat#=WORLDGEN_LAVA_HEAT#*(1.0-d#)*(1.0-d#)
-					If heat#>PeekFloat(vo\cornerHeat,c*4) Then PokeFloat(vo\cornerHeat,c*4,heat#)
+				px=PeekFloat(g\cornerX,c*4):pz=PeekFloat(g\cornerZ,c*4)
+				t=0.0
+				If len2>0.0 Then t=((px-ax)*(bx-ax)+(pz-az)*(bz-az))/len2
+				If t<0.0 Then t=0.0
+				If t>1.0 Then t=1.0
+				dx=px-(ax+(bx-ax)*t)
+				dz=pz-(az+(bz-az)*t)
+				d=Sqr(dx*dx+dz*dz)/reach
+				If d<1.0 Then
+					heat=WORLDGEN_LAVA_HEAT*(1.0-d)*(1.0-d)
+					If heat>PeekFloat(vo\cornerHeat,c*4) Then PokeFloat(vo\cornerHeat,c*4,heat)
 				EndIf
 			Next
 		EndIf
@@ -291,20 +291,20 @@ End Function
 ;down the lowest other lower neighbour, as a branch of its own with the steps left
 Function WorldVolcanoesLavaRun:Void(vo.TWorldVolcanoes,g.TWorldGraph,d.TWorldDrainage,c:Int32,steps:Int32,kind:Int32)
 	Local e:Int32,down:Int32,k:Int32,o:Int32,branch:Int32,branchEdge:Int32
-	Local level#,bestLevel#
+	Local level:Float32,bestLevel:Float32
 	While steps>0
 		e=PeekInt(d\cornerDownEdge,c*4)
 		If e<0 Then Return
 		down=PeekInt(d\cornerDown,c*4)
-		If steps>1 And WorldHashFloat(c,steps*131+kind,vo\seed)<WORLDGEN_LAVA_SPLIT# Then
+		If steps>1 And WorldHashFloat(c,steps*131+kind,vo\seed)<WORLDGEN_LAVA_SPLIT Then
 			branch=-1
 			For k=0 To WorldGraphCornerEdgeCount(g,c)-1
 				branchEdge=WorldGraphCornerEdge(g,c,k)
 				o=WorldGraphEdgeOther(g,branchEdge,c)
-				level#=PeekFloat(d\cornerLevel,o*4)
-				If o<>down And level#<PeekFloat(d\cornerLevel,c*4) And (branch<0 Or level#<bestLevel#) Then
+				level=PeekFloat(d\cornerLevel,o*4)
+				If o<>down And level<PeekFloat(d\cornerLevel,c*4) And (branch<0 Or level<bestLevel) Then
 					branch=k
-					bestLevel#=level#
+					bestLevel=level
 				EndIf
 			Next
 			If branch>=0 Then
@@ -328,18 +328,18 @@ End Function
 ;############################################ Checks and pictures
 
 ;FNV-1a over the vents, the corner heat and the lava
-Function WorldVolcanoesHash:UInt(vo.TWorldVolcanoes)
-	Local h:UInt=2166136261u
+Function WorldVolcanoesHash:UInt32(vo.TWorldVolcanoes)
+	Local h:UInt32=2166136261u
 	Local i:Int32
 	For i=0 To vo\count-1
-		h=(h Xor UInt(vo\corner[i]))*16777619u
-		h=(h Xor UInt(vo\active[i]))*16777619u
+		h=(h Xor UInt32(vo\corner[i]))*16777619u
+		h=(h Xor UInt32(vo\active[i]))*16777619u
 	Next
 	For i=0 To vo\cornerCount-1
-		h=(h Xor UInt(PeekInt(vo\cornerHeat,i*4)))*16777619u
+		h=(h Xor UInt32(PeekInt(vo\cornerHeat,i*4)))*16777619u
 	Next
 	For i=0 To vo\edgeCount-1
-		h=(h Xor UInt(PeekByte(vo\edgeLava,i)))*16777619u
+		h=(h Xor UInt32(PeekByte(vo\edgeLava,i)))*16777619u
 	Next
 	Return h
 End Function
@@ -348,19 +348,19 @@ End Function
 Function WorldVolcanoesDumpHeat:Void(vo.TWorldVolcanoes,g.TWorldGraph,pixels:Int32,scale:Int32)
 	Local size:Int32=g\cells*scale
 	Local px:Int32,pz:Int32,s:Int32,o:Int32,r:Int32,gr:Int32,b:Int32
-	Local heat#
+	Local heat:Float32
 	For pz=0 To size-1
 		For px=0 To size-1
-			s=WorldGraphSiteAt(g,(Float(px)+0.5)/Float(scale),(Float(pz)+0.5)/Float(scale))
-			heat#=PeekFloat(vo\siteHeat,s*4)
-			If heat#>0.0 Then
-				If heat#>1.0 Then heat#=1.0
-				heat#=Sqr(heat#)*0.8
+			s=WorldGraphSiteAt(g,(Float32(px)+0.5)/Float32(scale),(Float32(pz)+0.5)/Float32(scale))
+			heat=PeekFloat(vo\siteHeat,s*4)
+			If heat>0.0 Then
+				If heat>1.0 Then heat=1.0
+				heat=Sqr(heat)*0.8
 				o=(pz*size+px)*3
 				b=PeekByte(pixels,o):gr=PeekByte(pixels,o+1):r=PeekByte(pixels,o+2)
-				r=r+Int(Float(230-r)*heat#)
-				gr=gr+Int(Float(60-gr)*heat#)
-				b=b+Int(Float(30-b)*heat#)
+				r=r+Int32(Float32(230-r)*heat)
+				gr=gr+Int32(Float32(60-gr)*heat)
+				b=b+Int32(Float32(30-b)*heat)
 				PokeByte(pixels,o,b):PokeByte(pixels,o+1,gr):PokeByte(pixels,o+2,r)
 			EndIf
 		Next
@@ -383,8 +383,8 @@ Function WorldVolcanoesDump:Void(vo.TWorldVolcanoes,g.TWorldGraph,pixels:Int32,s
 	Next
 	For i=0 To vo\count-1
 		c=vo\corner[i]
-		px=Int(WorldGraphCornerX(g,c)*scale)
-		pz=Int(WorldGraphCornerZ(g,c)*scale)
+		px=Int32(WorldGraphCornerX(g,c)*scale)
+		pz=Int32(WorldGraphCornerZ(g,c)*scale)
 		For dz=-rad To rad
 			For dx=-rad To rad
 				dd=dx*dx+dz*dz
