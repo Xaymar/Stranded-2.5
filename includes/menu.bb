@@ -16,8 +16,8 @@ Global menuState.TMenuState
 Type TMenuJoin
 	Field discovery.TNetHost					;Asks the network for games while the page is open, Null otherwise
 	Field nextDiscoverUs:UInt64				;Microseconds() of the next question
-	Field address$								;address:port typed last
-	Field code$									;Join code typed last
+	Field address:String								;address:port typed last
+	Field code:String									;Join code typed last
 	Field joining:Int32							;A join of the page is under way
 End Type
 
@@ -32,11 +32,11 @@ Function MenuStart:Void()
 	If menuState=Null Then menuState=New TMenuState
 	If menuState\column=Null Then
 		menuState\column=MenuColumnCreate(gfxTitle)
-		MenuColumnAdd(menuState\column,sm$(215),MENU_ACTION_NEW)
-		MenuColumnAdd(menuState\column,sm$(216),MENU_ACTION_LOAD)
-		MenuColumnAdd(menuState\column,sm$(217),MENU_ACTION_JOIN)
-		MenuColumnAdd(menuState\column,sm$(44),MENU_ACTION_OPTIONS)
-		MenuColumnAdd(menuState\column,sm$(47),MENU_ACTION_QUIT,1)
+		MenuColumnAdd(menuState\column,sm(215),MENU_ACTION_NEW)
+		MenuColumnAdd(menuState\column,sm(216),MENU_ACTION_LOAD)
+		MenuColumnAdd(menuState\column,sm(217),MENU_ACTION_JOIN)
+		MenuColumnAdd(menuState\column,sm(44),MENU_ACTION_OPTIONS)
+		MenuColumnAdd(menuState\column,sm(47),MENU_ACTION_QUIT,1)
 	EndIf
 	If menuState\credits=Null Then menuState\credits=MenuCreditsBoxCreate()
 	If menuState\join=Null Then menuState\join=New TMenuJoin
@@ -59,7 +59,7 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 		Select mMenu
 			;Settings Controls
 			Case MENU_SET_IN
-				settings\mouseSpeed#=0.02*Float(inSlider(0))
+				settings\mouseSpeed=0.02*Float32(inSlider(0))
 				settings\mouseInvert=1
 				If inCheck(0)=1 Then settings\mouseInvert=-1
 				settings\mouseSmooth=inCheck(1)
@@ -86,7 +86,7 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 				settings\fog=inCheck(3)
 				settings\multitexture=inCheck(4)
 				settings\motionBlur=inCheck(5)
-				settings\motionBlurAlpha#=Float(inSlider(8))/100.
+				settings\motionBlurAlpha=Float32(inSlider(8))/100.
 				settings\transparencyQuality=ValidTransparencyQuality(inSlider(9))
 				settings\frameRateLimit=FrameRateLimitFromIndex(inSlider(10))
 				;Display changed? It is applied with OK
@@ -98,12 +98,12 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 				
 			;Settings SFX
 			Case MENU_SET_SFX
-				settings\musicVolume#=Float(inSlider(0))/100.
-				settings\fxVolume#=Float(inSlider(1))/100.
-				settings\playerName$=inInput(0)
+				settings\musicVolume=Float32(inSlider(0))/100.
+				settings\fxVolume=Float32(inSlider(1))/100.
+				settings\playerName=inInput(0)
 				
 				If ambience\channel<>0 Then
-					ChannelVolume ambience\channel,settings\fxVolume#
+					ChannelVolume ambience\channel,settings\fxVolume
 				EndIf
 			
 			;Credits
@@ -125,7 +125,7 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 	Select mMenu
 		;Settings Controls
 		Case MENU_SET_IN
-			inSlider(0)=settings\mouseSpeed#/0.02
+			inSlider(0)=settings\mouseSpeed/0.02
 			inCheck(0)=0
 			If settings\mouseInvert=-1 Then inCheck(0)=1
 			inCheck(1)=settings\mouseSmooth
@@ -150,14 +150,14 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 			inCheck(3)=settings\fog
 			inCheck(4)=settings\multitexture
 			inCheck(5)=settings\motionBlur
-			inSlider(8)=settings\motionBlurAlpha#*100.
+			inSlider(8)=settings\motionBlurAlpha*100.
 			inSlider(9)=settings\transparencyQuality
 			inSlider(10)=FrameRateLimitIndex(settings\frameRateLimit)
 		;Settings SFX
 		Case MENU_SET_SFX
-			inSlider(0)=settings\musicVolume#*100.
-			inSlider(1)=settings\fxVolume#*100.
-			inInput(0)=settings\playerName$
+			inSlider(0)=settings\musicVolume*100.
+			inSlider(1)=settings\fxVolume*100.
+			inInput(0)=settings\playerName
 		
 		;Singleplayer
 		Case MENU_SP
@@ -176,11 +176,11 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 		;Join Game
 		Case MENU_JOIN
 			inOpt(MENU_OPT_JOIN_GAME)=0
-			inInput$(MENU_INPUT_JOIN_ADDRESS)=menuState\join\address$
-			inInput$(MENU_INPUT_JOIN_CODE)=menuState\join\code$
+			inInput(MENU_INPUT_JOIN_ADDRESS)=menuState\join\address
+			inInput(MENU_INPUT_JOIN_CODE)=menuState\join\code
 			inInputfocus=MENU_INPUT_JOIN_ADDRESS
-			If menuState\join\address$<>"" Then inInputfocus=MENU_INPUT_JOIN_CODE
-			serverProcess\joinError$=""
+			If menuState\join\address<>"" Then inInputfocus=MENU_INPUT_JOIN_CODE
+			serverProcess\joinError=""
 			menuState\join\joining=0
 		
 		;Random Map Settings
@@ -201,7 +201,7 @@ Function MenuSet:Void(menu:Int32,save:Int32=1)
 			If stream=0 Then RuntimeError("Unable to read sys\credits.inf")
 			While Not Eof(stream)
 				tTbt.TTbt=New TTbt
-				tTbt\txt$=ReadLine(stream)
+				tTbt\txt=ReadLine(stream)
 			Wend
 			CloseFile(stream)
 	End Select
@@ -226,7 +226,7 @@ Function Menu:Void()
 	CullItems()
 	
 	;Render
-	UpdateWorld(f#)
+	UpdateWorld(f)
 	SeqUpdate()
 	
 	TerrainMeshUpdate(terrainMesh)							;Terrain chunks changed since the last frame
@@ -277,18 +277,18 @@ Function Menu:Void()
 		Case MENU_SET_IN,MENU_SET_GFX,MENU_SET_SFX,MENU_SET_INSCRIPT
 			;Buttons
 			If gameRules\hasScriptKeys>0 Then
-				If MenuPageButton(0,0,sm$(49)+" (1)") Then MenuSet(MENU_SET_IN)
-				If MenuPageButton(1,0,sm$(49)+" (2)") Then MenuSet(MENU_SET_INSCRIPT)
-				If MenuPageButton(2,0,sm$(50)) Then MenuSet(MENU_SET_GFX)
-				If MenuPageButton(3,0,sm$(51)) Then MenuSet(MENU_SET_SFX)
+				If MenuPageButton(0,0,sm(49)+" (1)") Then MenuSet(MENU_SET_IN)
+				If MenuPageButton(1,0,sm(49)+" (2)") Then MenuSet(MENU_SET_INSCRIPT)
+				If MenuPageButton(2,0,sm(50)) Then MenuSet(MENU_SET_GFX)
+				If MenuPageButton(3,0,sm(51)) Then MenuSet(MENU_SET_SFX)
 			Else
-				If MenuPageButton(0,0,sm$(49)) Then MenuSet(MENU_SET_IN)
-				If MenuPageButton(1,0,sm$(50)) Then MenuSet(MENU_SET_GFX)
-				If MenuPageButton(2,0,sm$(51)) Then MenuSet(MENU_SET_SFX)
+				If MenuPageButton(0,0,sm(49)) Then MenuSet(MENU_SET_IN)
+				If MenuPageButton(1,0,sm(50)) Then MenuSet(MENU_SET_GFX)
+				If MenuPageButton(2,0,sm(51)) Then MenuSet(MENU_SET_SFX)
 			EndIf
 			
-			If MenuPageButton(1,1,sm$(3),1,ICON_X) Then MenuLeavePage()
-			If MenuPageButton(0,1,sm$(4),1,ICON_OK) Then
+			If MenuPageButton(1,1,sm(3),1,ICON_X) Then MenuLeavePage()
+			If MenuPageButton(0,1,sm(4),1,ICON_OK) Then
 				MenuSet(MENU_MAIN)
 				;New resolution or window mode: applied now (display.bb). Fullscreen never changes the mode of the display, so
 				;there is nothing a monitor could fail to show and no need to ask whether to keep it.
@@ -308,45 +308,45 @@ Function Menu:Void()
 					UIDrawImage gfxWin,215,0
 					UIDrawImage gfxIcons,236,5,ICON_OPTIONS
 					If gameRules\hasScriptKeys>0 Then
-						BmpfTxt(236+37,10,sm$(49)+" (1)")
+						BmpfTxt(236+37,10,sm(49)+" (1)")
 					Else
-						BmpfTxt(236+37,10,sm$(49))
+						BmpfTxt(236+37,10,sm(49))
 					EndIf
 					UIDrawImage gfxWinbar,215,42
 					
-					BmpfTxt(236,63,sm$(52)+":",2)
-					BmpfTxt(506,63,sm$(53)+":",2)
+					BmpfTxt(236,63,sm(52)+":",2)
+					BmpfTxt(506,63,sm(53)+":",2)
 					
-					MenuKeysetting(0,sm$(54),KEY_FORWARD)
-					MenuKeysetting(20,sm$(55),KEY_BACKWARD)
-					MenuKeysetting(40,sm$(56),KEY_LEFT)
-					MenuKeysetting(60,sm$(57),KEY_RIGHT)
-					MenuKeysetting(80,sm$(58),KEY_JUMP)
+					MenuKeysetting(0,sm(54),KEY_FORWARD)
+					MenuKeysetting(20,sm(55),KEY_BACKWARD)
+					MenuKeysetting(40,sm(56),KEY_LEFT)
+					MenuKeysetting(60,sm(57),KEY_RIGHT)
+					MenuKeysetting(80,sm(58),KEY_JUMP)
 					;menu_keysetting(100,sm$(59),Ckey_laystay)
 					
-					MenuKeysetting(130,sm$(60),KEY_ATTACK1)
-					MenuKeysetting(150,sm$(61),KEY_ATTACK2)
-					MenuKeysetting(170,sm$(62),KEY_NEXT)
-					MenuKeysetting(190,sm$(63),KEY_PREV)
+					MenuKeysetting(130,sm(60),KEY_ATTACK1)
+					MenuKeysetting(150,sm(61),KEY_ATTACK2)
+					MenuKeysetting(170,sm(62),KEY_NEXT)
+					MenuKeysetting(190,sm(63),KEY_PREV)
 					;menu_keysetting(210,sm$(64),Ckey_drop)
 					
-					MenuKeysetting(240,sm$(65),KEY_USE)
-					MenuKeysetting(260,sm$(66),KEY_CHAT)
-					MenuKeysetting(280,sm$(67),KEY_CHAR)
-					MenuKeysetting(300,sm$(68),KEY_ITEMS)
-					MenuKeysetting(320,sm$(69),KEY_DIARY)
-					MenuKeysetting(340,sm$(59),KEY_SLEEP)
+					MenuKeysetting(240,sm(65),KEY_USE)
+					MenuKeysetting(260,sm(66),KEY_CHAT)
+					MenuKeysetting(280,sm(67),KEY_CHAR)
+					MenuKeysetting(300,sm(68),KEY_ITEMS)
+					MenuKeysetting(320,sm(69),KEY_DIARY)
+					MenuKeysetting(340,sm(59),KEY_SLEEP)
 					
 					If gameRules\menuLoadSave=1 Then
-						MenuKeysetting(360,sm$(70),KEY_QUICKLOAD)
-						MenuKeysetting(380,sm$(71),KEY_QUICKSAVE)
+						MenuKeysetting(360,sm(70),KEY_QUICKLOAD)
+						MenuKeysetting(380,sm(71),KEY_QUICKSAVE)
 					EndIf
 					
-					BmpfTxt(236,510,sm$(72)+":")
+					BmpfTxt(236,510,sm(72)+":")
 					If inSlider(0)<1 Then inSlider(0)=1
-					BmpfTxt(436,510,sm$(73)+" "+(0.02*Float(inSlider(0))))
+					BmpfTxt(436,510,sm(73)+" "+(0.02*Float32(inSlider(0))))
 					GUISlider(636,510,100,0)
-					GUICheck(436,540,sm$(74),0)	;Invert
+					GUICheck(436,540,sm(74),0)	;Invert
 					;gui_check(636,540,sm$(75),1)	;Smooth
 					
 					
@@ -354,95 +354,95 @@ Function Menu:Void()
 				Case MENU_SET_GFX
 					UIDrawImage gfxWin,215,0
 					UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-					BmpfTxt(236+37,10,sm$(50))
+					BmpfTxt(236+37,10,sm(50))
 					UIDrawImage gfxWinbar,215,42
 					
 					;Window Mode
-					BmpfTxt(236,63,StringOr$(sm$(205),"Window Mode")+":")
+					BmpfTxt(236,63,StringOr(sm(205),"Window Mode")+":")
 					GUISlider(636,63,2,1)
-					BmpfTxt(436,63,WindowModeName$(WindowModeFromIndex(inSlider(1))))
+					BmpfTxt(436,63,WindowModeName(WindowModeFromIndex(inSlider(1))))
 					
 					;Resolution (the list depends on the window mode: a window can't be larger than the display)
 					MenuDisplayModeChooser(95)
 					
-					BmpfTxt(236,123,sm$(78)+":")
+					BmpfTxt(236,123,sm(78)+":")
 					GUISlider(636,123,4,2)
 					Select inSlider(2)
-						Case 0 BmpfTxt(436,123,sm$(79))
-						Case 1 BmpfTxt(436,123,sm$(80))
-						Case 2 BmpfTxt(436,123,sm$(81))
-						Case 3 BmpfTxt(436,123,sm$(82))
-						Case 4 BmpfTxt(436,123,sm$(83))
+						Case 0 BmpfTxt(436,123,sm(79))
+						Case 1 BmpfTxt(436,123,sm(80))
+						Case 2 BmpfTxt(436,123,sm(81))
+						Case 3 BmpfTxt(436,123,sm(82))
+						Case 4 BmpfTxt(436,123,sm(83))
 					End Select
 					
 					;Frame Rate Limit (display.bb)
-					BmpfTxt(236,143,StringOr$(sm$(213),"Frame Rate")+":")
+					BmpfTxt(236,143,StringOr(sm(213),"Frame Rate")+":")
 					GUISlider(636,143,FRAME_RATE_CHOICES-1,10)
-					BmpfTxt(436,143,FrameRateLimitName$(FrameRateLimitFromIndex(inSlider(10))))
+					BmpfTxt(436,143,FrameRateLimitName(FrameRateLimitFromIndex(inSlider(10))))
 					
-					BmpfTxt(236,163,sm$(84)+":")
+					BmpfTxt(236,163,sm(84)+":")
 					GUISlider(636,163,2,3)
 					Select inSlider(3)
-						Case 0 BmpfTxt(436,163,sm$(86))
-						Case 1 BmpfTxt(436,163,sm$(87))
-						Case 2 BmpfTxt(436,163,sm$(88))
+						Case 0 BmpfTxt(436,163,sm(86))
+						Case 1 BmpfTxt(436,163,sm(87))
+						Case 2 BmpfTxt(436,163,sm(88))
 					End Select
 					
-					BmpfTxt(236,183,sm$(90)+":")
+					BmpfTxt(236,183,sm(90)+":")
 					GUISlider(636,183,6,4)
 					Select inSlider(4)
-						Case 0 BmpfTxt(436,183,sm$(91))
-						Case 1 BmpfTxt(436,183,sm$(85))
-						Case 2 BmpfTxt(436,183,sm$(86))
-						Case 3 BmpfTxt(436,183,sm$(87))
-						Case 4 BmpfTxt(436,183,sm$(88))
-						Case 5 BmpfTxt(436,183,sm$(89))
-						Case 6 BmpfTxt(436,183,sm$(92))
+						Case 0 BmpfTxt(436,183,sm(91))
+						Case 1 BmpfTxt(436,183,sm(85))
+						Case 2 BmpfTxt(436,183,sm(86))
+						Case 3 BmpfTxt(436,183,sm(87))
+						Case 4 BmpfTxt(436,183,sm(88))
+						Case 5 BmpfTxt(436,183,sm(89))
+						Case 6 BmpfTxt(436,183,sm(92))
 					End Select
 					
-					BmpfTxt(236,203,sm$(93)+":")
+					BmpfTxt(236,203,sm(93)+":")
 					GUISlider(636,203,2,5)
 					Select inSlider(5)
-						Case 0 BmpfTxt(436,203,sm$(86))
-						Case 1 BmpfTxt(436,203,sm$(87))
-						Case 2 BmpfTxt(436,203,sm$(88))
+						Case 0 BmpfTxt(436,203,sm(86))
+						Case 1 BmpfTxt(436,203,sm(87))
+						Case 2 BmpfTxt(436,203,sm(88))
 					End Select
 					
-					BmpfTxt(236,223,sm$(94)+":")
+					BmpfTxt(236,223,sm(94)+":")
 					GUISlider(636,223,2,6)
 					Select inSlider(6)
-						Case 0 BmpfTxt(436,223,sm$(86))
-						Case 1 BmpfTxt(436,223,sm$(87))
-						Case 2 BmpfTxt(436,223,sm$(88))
+						Case 0 BmpfTxt(436,223,sm(86))
+						Case 1 BmpfTxt(436,223,sm(87))
+						Case 2 BmpfTxt(436,223,sm(88))
 					End Select
 					
-					BmpfTxt(236,243,sm$(95)+":")
+					BmpfTxt(236,243,sm(95)+":")
 					GUISlider(636,243,4,7)
 					Select inSlider(7)
-						Case 0 BmpfTxt(436,243,sm$(96))
-						Case 1 BmpfTxt(436,243,sm$(97))
-						Case 2 BmpfTxt(436,243,sm$(98))
-						Case 3 BmpfTxt(436,243,sm$(99))
-						Case 4 BmpfTxt(436,243,sm$(100))
+						Case 0 BmpfTxt(436,243,sm(96))
+						Case 1 BmpfTxt(436,243,sm(97))
+						Case 2 BmpfTxt(436,243,sm(98))
+						Case 3 BmpfTxt(436,243,sm(99))
+						Case 4 BmpfTxt(436,243,sm(100))
 					End Select
 					
 					;Order Independent Transparency (transparency.bb)
-					BmpfTxt(236,263,StringOr$(sm$(210),"Transparency")+":")
+					BmpfTxt(236,263,StringOr(sm(210),"Transparency")+":")
 					GUISlider(636,263,1,9)
-					BmpfTxt(436,263,TransparencyQualityName$(inSlider(9)))
+					BmpfTxt(436,263,TransparencyQualityName(inSlider(9)))
 					
-					BmpfTxt(236,283,sm$(101)+":")
-					GUICheck(436,283,sm$(102),0)
-					GUICheck(436,303,sm$(103),1)
-					GUICheck(436,323,sm$(104),2)
-					GUICheck(436,343,sm$(105),3)
+					BmpfTxt(236,283,sm(101)+":")
+					GUICheck(436,283,sm(102),0)
+					GUICheck(436,303,sm(103),1)
+					GUICheck(436,323,sm(104),2)
+					GUICheck(436,343,sm(105),3)
 					;gui_check(436,363,sm$(106),4) Multitexturing Stuff
 					
 					;Motion Blur
-					BmpfTxt(236,383,sm$(107)+":")
+					BmpfTxt(236,383,sm(107)+":")
 					GUICheck(436,383,"",5)
-					BmpfTxt(436+20,383,se$(153))
-					BmpfTxt(436,403,sm$(108))
+					BmpfTxt(436+20,383,se(153))
+					BmpfTxt(436,403,sm(108))
 					GUISlider(636,403,100,8)
 					
 					
@@ -452,23 +452,23 @@ Function Menu:Void()
 					;Sounds
 					UIDrawImage gfxWin,215,0
 					UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-					BmpfTxt(236+37,10,sm$(110))
+					BmpfTxt(236+37,10,sm(110))
 					UIDrawImage gfxWinbar,215,42
 					
-					BmpfTxt(236,63,sm$(111)+":")
+					BmpfTxt(236,63,sm(111)+":")
 					GUISlider(636,63,100,0)
 					If inSlider(0)>0 Then
 						BmpfTxt(436,63,inSlider(0)+"%")
 					Else
-						BmpfTxt(436,63,sm$(112))
+						BmpfTxt(436,63,sm(112))
 					EndIf
 					
-					BmpfTxt(236,93,sm$(113)+":")
+					BmpfTxt(236,93,sm(113)+":")
 					GUISlider(636,93,100,1)
 					If inSlider(1)>0 Then
 						BmpfTxt(436,93,inSlider(1)+"%")
 					Else
-						BmpfTxt(436,93,sm$(112))
+						BmpfTxt(436,93,sm(112))
 					EndIf
 					
 					;Multiplayer
@@ -476,10 +476,10 @@ Function Menu:Void()
 					
 						UIDrawImage gfxWinbar,215,200
 						UIDrawImage gfxIcons,236,221,ICON_OPTIONS
-						BmpfTxt(236+37,226,sm$(43))
+						BmpfTxt(236+37,226,sm(43))
 						UIDrawImage gfxWinbar,215,258
 						
-						BmpfTxt(236,279,sm$(114)+":")
+						BmpfTxt(236,279,sm(114)+":")
 						GUIInput(436,279,256,0)
 						
 						
@@ -490,18 +490,18 @@ Function Menu:Void()
 					UIDrawImage gfxWin,215,0
 					UIDrawImage gfxIcons,236,5,ICON_OPTIONS
 					If gameRules\hasScriptKeys>0 Then
-						BmpfTxt(236+37,10,sm$(49)+" (2)")
+						BmpfTxt(236+37,10,sm(49)+" (2)")
 					Else
-						BmpfTxt(236+37,10,sm$(49))
+						BmpfTxt(236+37,10,sm(49))
 					EndIf
 					UIDrawImage gfxWinbar,215,42
 					
-					BmpfTxt(236,63,sm$(52)+":",2)
-					BmpfTxt(506,63,sm$(53)+":",2)
+					BmpfTxt(236,63,sm(52)+":",2)
+					BmpfTxt(506,63,sm(53)+":",2)
 					
 					For i=0 To 20
-						If gameRules\scriptKeyName$[i]<>"" Then
-							MenuKeysettingscript(i*20,gameRules\scriptKeyName$[i],i)
+						If gameRules\scriptKeyName[i]<>"" Then
+							MenuKeysettingscript(i*20,gameRules\scriptKeyName[i],i)
 						EndIf
 					Next
 				
@@ -517,7 +517,7 @@ Function Menu:Void()
 			UIWindowBegin()
 			UIDrawImage gfxWin,215,0
 			UIDrawImage gfxIcons,236,5,ICON_OPTIONS
-			BmpfTxt(236+37,10,sm$(42))
+			BmpfTxt(236+37,10,sm(42))
 			UIDrawImage gfxWinbar,215,42
 					
 			;List Maps
@@ -528,8 +528,8 @@ Function Menu:Void()
 			For tSg.TSg=Each TSg
 				j=j+1
 				If j>inScrScr Then
-					If GUIOpt(236+5,200+i*20,tSg\name$,j,0) Then
-						LoadMapHeader("maps\"+tSg\name$+".s2")
+					If GUIOpt(236+5,200+i*20,tSg\name,j,0) Then
+						LoadMapHeader("maps\"+tSg\name+".s2")
 					EndIf
 					i=i+1
 					If i>18 Then Exit
@@ -537,14 +537,14 @@ Function Menu:Void()
 			Next
 					
 			;Scroll
-			If GUIIbutton(742,200,ICON_UP,sm$(29),inScrScr>0) Then
+			If GUIIbutton(742,200,ICON_UP,sm(29),inScrScr>0) Then
 				inScrScr=inScrScr-1
 			EndIf
-			If GUIIbutton(742,542-32-5,ICON_DOWN,sm$(30),i>18) Then
+			If GUIIbutton(742,542-32-5,ICON_DOWN,sm(30),i>18) Then
 				inScrScr=inScrScr+1
 			EndIf
-			If inMzs#>0. And inScrScr>0 Then inScrScr=inScrScr-1
-			If inMzs#<0. And i>18 Then inScrScr=inScrScr+1
+			If inMzs>0. And inScrScr>0 Then inScrScr=inScrScr-1
+			If inMzs<0. And i>18 Then inScrScr=inScrScr+1
 			
 			c=0
 			For tSg.TSg=Each TSg
@@ -553,47 +553,47 @@ Function Menu:Void()
 			inScrScr=GUIScrollBar(742,237,500-237,c,inScrScr,19)
 					
 			;Determine & Show
-			loadtemp$=""
+			loadtemp=""
 			i=0
 			For tSg.TSg=Each TSg
 				i=i+1
 				If i=inOpt(0) Then
-					loadtemp$=tSg\name$
+					loadtemp=tSg\name
 				EndIf
 			Next
-			If loadtemp$="" Then
+			If loadtemp="" Then
 				UIColor 0,0,0
 				UIRect 236,63,96,72,1
-				BmpfTxt(336,63,sm$(156),BMPF_RED)
+				BmpfTxt(336,63,sm(156),BMPF_RED)
 			Else
 				If mapPreview\image<>0 Then UIDrawBlock mapPreview\image,236,63
-				BmpfTxt(336,63,sm$(33)+":")
-				BmpfTxt(450,63,loadtemp$)
-				BmpfTxt(336,83,sm$(158)+":")
+				BmpfTxt(336,63,sm(33)+":")
+				BmpfTxt(450,63,loadtemp)
+				BmpfTxt(336,83,sm(158)+":")
 				BmpfTxt(450,83,mapPreview\date)
-				BmpfTxt(336,103,sm$(35)+":")
-				BmpfTxt(450,103,mapPreview\time+" "+sm$(36))
+				BmpfTxt(336,103,sm(35)+":")
+				BmpfTxt(450,103,mapPreview\time+" "+sm(36))
 			EndIf
 					
 			;Load
-			If GUIIbutton(742,542,ICON_LOAD,sm$(5),loadtemp$<>"") Then
+			If GUIIbutton(742,542,ICON_LOAD,sm(5),loadtemp<>"") Then
 				mSection=SECTION_GAME_SP
 				mMenu=0
 				setDebugTestmap=0
-				LoadMap("maps\"+loadtemp$+".s2","")
+				LoadMap("maps\"+loadtemp+".s2","")
 			EndIf
 			
 			UIWindowEnd()
 			
 			;Buttons
-			If MenuPageButton(0,0,sm$(5),loadtemp$<>"") Then
+			If MenuPageButton(0,0,sm(5),loadtemp<>"") Then
 				mSection=SECTION_GAME_SP
 				mMenu=0
 				setDebugTestmap=0
-				LoadMap("maps\"+loadtemp$+".s2","")
+				LoadMap("maps\"+loadtemp+".s2","")
 			EndIf
 			
-			If MenuPageButton(0,1,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
+			If MenuPageButton(0,1,sm(131),1,ICON_X) Then MenuSet(MENU_MAIN)
 
 		;Singleplayer Load
 		Case MENU_SP_LOAD
@@ -602,7 +602,7 @@ Function Menu:Void()
 			UIWindowBegin()
 			UIDrawImage gfxWin,215,0
 			UIDrawImage gfxIcons,236,5,ICON_LOAD
-			BmpfTxt(236+37,10,sm$(154))
+			BmpfTxt(236+37,10,sm(154))
 			UIDrawImage gfxWinbar,215,42
 			
 			;List Savegames
@@ -613,8 +613,8 @@ Function Menu:Void()
 			For tSg.TSg=Each TSg
 				j=j+1
 				If j>inScrScr Then
-					If GUIOpt(236+5,200+i*20,tSg\name$,j,0) Then
-						LoadMapHeader(userFolders\saves$+tSg\name$+".sav")
+					If GUIOpt(236+5,200+i*20,tSg\name,j,0) Then
+						LoadMapHeader(userFolders\saves+tSg\name+".sav")
 					EndIf
 					i=i+1
 					If i>18 Then Exit
@@ -622,14 +622,14 @@ Function Menu:Void()
 			Next
 			
 			;Scroll
-			If GUIIbutton(742,200,ICON_UP,sm$(29),inScrScr>0) Then
+			If GUIIbutton(742,200,ICON_UP,sm(29),inScrScr>0) Then
 				inScrScr=inScrScr-1
 			EndIf
-			If GUIIbutton(742,542-37-37,ICON_DOWN,sm$(30),i>18) Then
+			If GUIIbutton(742,542-37-37,ICON_DOWN,sm(30),i>18) Then
 				inScrScr=inScrScr+1
 			EndIf
-			If inMzs#>0. And inScrScr>0 Then inScrScr=inScrScr-1
-			If inMzs#<0. And i>18 Then inScrScr=inScrScr+1
+			If inMzs>0. And inScrScr>0 Then inScrScr=inScrScr-1
+			If inMzs<0. And i>18 Then inScrScr=inScrScr+1
 			
 			c=0
 			For tSg.TSg=Each TSg
@@ -638,57 +638,57 @@ Function Menu:Void()
 			inScrScr=GUIScrollBar(742,237,500-237-37,c,inScrScr,19)
 			
 			;Determine & Show
-			loadtemp$=""
+			loadtemp=""
 			i=0
 			For tSg.TSg=Each TSg
 				i=i+1
 				If i=inOpt(0) Then
-					loadtemp$=tSg\name$
+					loadtemp=tSg\name
 					Exit
 				EndIf
 			Next
-			If loadtemp$="" Then
+			If loadtemp="" Then
 				UIColor 0,0,0
 				UIRect 236,63,96,72,1
-				BmpfTxt(336,63,sm$(156),BMPF_RED)
+				BmpfTxt(336,63,sm(156),BMPF_RED)
 			Else
 				If mapPreview\image<>0 Then UIDrawBlock mapPreview\image,236,63
-				BmpfTxt(336,63,sm$(157)+":")
-				BmpfTxt(450,63,loadtemp$)
-				BmpfTxt(336,83,sm$(158)+":")
+				BmpfTxt(336,63,sm(157)+":")
+				BmpfTxt(450,63,loadtemp)
+				BmpfTxt(336,83,sm(158)+":")
 				BmpfTxt(450,83,mapPreview\date)
-				BmpfTxt(336,103,sm$(35)+":")
-				BmpfTxt(450,103,mapPreview\time+" "+sm$(36))
+				BmpfTxt(336,103,sm(35)+":")
+				BmpfTxt(450,103,mapPreview\time+" "+sm(36))
 			EndIf
 			
 			;Delete
-			If GUIIbutton(742,542-37,ICON_X,sm$(189),loadtemp$<>"") Then
-				If GUIMsgdecide(Ss$(sm$(190),loadtemp$),BMPF_RED,sm$(2),sm$(1)) Then
-					DeleteFile(userFolders\saves$+loadtemp$+".sav")
+			If GUIIbutton(742,542-37,ICON_X,sm(189),loadtemp<>"") Then
+				If GUIMsgdecide(Ss(sm(190),loadtemp),BMPF_RED,sm(2),sm(1)) Then
+					DeleteFile(userFolders\saves+loadtemp+".sav")
 					LoadSavegames()
 					inScrScr=0
 				EndIf
 			EndIf
 						
 			;Load
-			If GUIIbutton(742,542,ICON_LOAD,sm$(154),loadtemp$<>"") Then
+			If GUIIbutton(742,542,ICON_LOAD,sm(154),loadtemp<>"") Then
 				mSection=SECTION_GAME_SP
 				mMenu=0
 				setDebugTestmap=0
-				LoadMap(userFolders\saves$+loadtemp$+".sav","")
+				LoadMap(userFolders\saves+loadtemp+".sav","")
 			EndIf
 
 			UIWindowEnd()
 			
 			;Buttons
-			If MenuPageButton(0,0,sm$(5),loadtemp$<>"") Then
+			If MenuPageButton(0,0,sm(5),loadtemp<>"") Then
 				mSection=SECTION_GAME_SP
 				mMenu=0
 				setDebugTestmap=0
-				LoadMap(userFolders\saves$+loadtemp$+".sav","")
+				LoadMap(userFolders\saves+loadtemp+".sav","")
 			EndIf
 			
-			If MenuPageButton(0,1,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
+			If MenuPageButton(0,1,sm(131),1,ICON_X) Then MenuSet(MENU_MAIN)
 		
 		;Random Map Settings
 		Case MENU_RANDOM
@@ -697,36 +697,36 @@ Function Menu:Void()
 			UIWindowBegin()
 			UIDrawImage gfxWin,215,0
 			UIDrawImage gfxIcons,236,5,ICON_ALL
-			BmpfTxt(236+37,10,sm$(41))
+			BmpfTxt(236+37,10,sm(41))
 			UIDrawImage gfxWinbar,215,42
 			
 			;Size
-			BmpfTxt(236,63,se$(30)+":")
-			GUIOpt(436,63,se$(31),1,3)
-			GUIOpt(436,63+20,se$(32),3,3)
-			GUIOpt(436,63+40,se$(33),4,3)
+			BmpfTxt(236,63,se(30)+":")
+			GUIOpt(436,63,se(31),1,3)
+			GUIOpt(436,63+20,se(32),3,3)
+			GUIOpt(436,63+40,se(33),4,3)
 			
 			;Terrain
-			BmpfTxt(236,143,se$(34)+":")
-			GUIOpt(436,143,se$(35),0,4)
-			GUIOpt(436,143+20,se$(36),1,4)
-			GUIOpt(436,143+40,se$(37),2,4)
-			GUIOpt(436,143+60,se$(38),3,4)
-			GUIOpt(436,143+80,se$(39),4,4)
-			GUIOpt(436,143+100,se$(40),5,4)
+			BmpfTxt(236,143,se(34)+":")
+			GUIOpt(436,143,se(35),0,4)
+			GUIOpt(436,143+20,se(36),1,4)
+			GUIOpt(436,143+40,se(37),2,4)
+			GUIOpt(436,143+60,se(38),3,4)
+			GUIOpt(436,143+80,se(39),4,4)
+			GUIOpt(436,143+100,se(40),5,4)
 			
 			;Profile
-			BmpfTxt(236,283,se$(129)+":")
+			BmpfTxt(236,283,se(129)+":")
 			y=0
 			UIColor 0,0,0
 			UIRect 431,278,306,298,1
 			j=0
 			y=0
 			For i=1 To cRandomC
-				If dRprofile$(i)<>"" Then
+				If dRprofile(i)<>"" Then
 					j=j+1
 					If j>inScrScr
-						GUIOpt(436,283+(y*20),dRprofile$(i),i,5)
+						GUIOpt(436,283+(y*20),dRprofile(i),i,5)
 						y=y+1
 						If y>13 Then Exit
 					EndIf
@@ -734,19 +734,19 @@ Function Menu:Void()
 			Next
 			
 			;Scroll
-			If GUIIbutton(742,283,ICON_UP,sm$(29),inScrScr>0) Then
+			If GUIIbutton(742,283,ICON_UP,sm(29),inScrScr>0) Then
 				inScrScr=inScrScr-1
 			EndIf
-			If GUIIbutton(742,542-37,ICON_DOWN,sm$(30),y>13) Then
+			If GUIIbutton(742,542-37,ICON_DOWN,sm(30),y>13) Then
 				inScrScr=inScrScr+1
 			EndIf
 			
-			If inMzs#>0. And inScrScr>0 Then inScrScr=inScrScr-1
-			If inMzs#<0. And y>13 Then inScrScr=inScrScr+1
+			If inMzs>0. And inScrScr>0 Then inScrScr=inScrScr-1
+			If inMzs<0. And y>13 Then inScrScr=inScrScr+1
 			
 			c=0
 			For i=1 To cRandomC
-				If dRprofile$(i)<>"" Then c=c+1
+				If dRprofile(i)<>"" Then c=c+1
 			Next
 			inScrScr=GUIScrollBar(742,320,180,c,inScrScr,14)
 			
@@ -755,7 +755,7 @@ Function Menu:Void()
 			MenuHostOpenCheck(236,555)
 			
 			;Load
-			If GUIIbutton(742,542,ICON_OK,sm$(5)) Then
+			If GUIIbutton(742,542,ICON_OK,sm(5)) Then
 				LoadRandommap(inOpt(5))
 				Randommapcreate()
 			EndIf
@@ -763,12 +763,12 @@ Function Menu:Void()
 			UIWindowEnd()
 			
 			;Buttons
-			If MenuPageButton(0,0,sm$(5)) Then
+			If MenuPageButton(0,0,sm(5)) Then
 				LoadRandommap(inOpt(5))
 				Randommapcreate()
 			EndIf
 			
-			If MenuPageButton(0,1,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
+			If MenuPageButton(0,1,sm(131),1,ICON_X) Then MenuSet(MENU_MAIN)
 		
 		;Join Game
 		Case MENU_JOIN
@@ -778,31 +778,31 @@ Function Menu:Void()
 			UIWindowBegin()
 			UIDrawImage gfxWin,215,0
 			UIDrawImage gfxIcons,236,5,ICON_FIGURE
-			BmpfTxt(236+37,10,sm$(217))
+			BmpfTxt(236+37,10,sm(217))
 			UIDrawImage gfxWinbar,215,42
 			
 			;Games on this network: a click copies the address
-			BmpfTxt(236,63,sm$(219)+":")
+			BmpfTxt(236,63,sm(219)+":")
 			UIColor 0,0,0
 			UIRect 231,83,506,238,1
 			MenuJoinList(menuState\join,236,88)
 			
 			;Address and join code (the code is always upper case)
-			BmpfTxt(236,343,sm$(220)+":")
+			BmpfTxt(236,343,sm(220)+":")
 			GUIInput(436,340,300,MENU_INPUT_JOIN_ADDRESS)
-			BmpfTxt(236,373,sm$(221)+":")
-			inInput$(MENU_INPUT_JOIN_CODE)=StringLeft(Upper(inInput$(MENU_INPUT_JOIN_CODE)),SERVER_TOKEN_LENGTH)
+			BmpfTxt(236,373,sm(221)+":")
+			inInput(MENU_INPUT_JOIN_CODE)=StringLeft(Upper(inInput(MENU_INPUT_JOIN_CODE)),SERVER_TOKEN_LENGTH)
 			GUIInput(436,370,120,MENU_INPUT_JOIN_CODE)
 			
 			;What the last join did
 			If serverProcess\remote Then
-				BmpfTxt(236,413,Ss$(sm$(223),serverProcess\remoteAddress$+":"+serverProcess\port))
-			ElseIf serverProcess\joinError$<>"" Then
-				BmpfTxt(236,413,Ss$(sm$(224),serverProcess\joinError$),BMPF_RED)
+				BmpfTxt(236,413,Ss(sm(223),serverProcess\remoteAddress+":"+serverProcess\port))
+			ElseIf serverProcess\joinError<>"" Then
+				BmpfTxt(236,413,Ss(sm(224),serverProcess\joinError),BMPF_RED)
 			EndIf
 			
 			;Join (also Enter in a field of the page)
-			Local joinNow:Int32=GUIIbutton(742,542,ICON_OK,sm$(217),MenuJoinReady())
+			Local joinNow:Int32=GUIIbutton(742,542,ICON_OK,sm(217),MenuJoinReady())
 			If inInputfocus=MENU_INPUT_JOIN_ADDRESS Or inInputfocus=MENU_INPUT_JOIN_CODE Then
 				If KeyHit(MENU_KEY_RETURN)>0 Or KeyHit(MENU_KEY_NUMPAD_ENTER)>0 Then joinNow=MenuJoinReady()
 			EndIf
@@ -810,25 +810,25 @@ Function Menu:Void()
 			UIWindowEnd()
 			
 			;Buttons
-			If MenuPageButton(0,0,sm$(217),MenuJoinReady()) Then joinNow=1
+			If MenuPageButton(0,0,sm(217),MenuJoinReady()) Then joinNow=1
 			If joinNow Then MenuJoinStart(menuState\join)
 			
-			If MenuPageButton(0,1,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
+			If MenuPageButton(0,1,sm(131),1,ICON_X) Then MenuSet(MENU_MAIN)
 		
 		;Credits
 		Case MENU_CREDITS	
 			
 			;Scroll
-			inInput(0)=Float(inInput(0))-Float(1.*f#)
+			inInput(0)=Float32(inInput(0))-Float32(1.*f)
 			
 			;Draw
 			y=inInput(0)
 			For tTbt.TTbt=Each TTbt
 				If (y+20)>0 And y<uiHeight Then
-					If Left(tTbt\txt$,1)="!" Then
-						BmpfTxtC(uiWidth/2,y,Mid(tTbt\txt$,4,-1),Int(Mid(tTbt\txt$,2,1)))
+					If Left(tTbt\txt,1)="!" Then
+						BmpfTxtC(uiWidth/2,y,Mid(tTbt\txt,4,-1),Int32(Mid(tTbt\txt,2,1)))
 					Else
-						BmpfTxtC(uiWidth/2,y,tTbt\txt$)
+						BmpfTxtC(uiWidth/2,y,tTbt\txt)
 					EndIf
 				EndIf
 				y=y+20
@@ -836,7 +836,7 @@ Function Menu:Void()
 			If y<0 Then inInput(0)=uiHeight
 			
 			;Quit Button
-			If MenuPageButton(0,1,sm$(131),1,ICON_X) Then MenuSet(MENU_MAIN)
+			If MenuPageButton(0,1,sm(131),1,ICON_X) Then MenuSet(MENU_MAIN)
 		
 	
 	End Select
@@ -867,7 +867,7 @@ End Function
 
 
 ;### Menu Keysetting
-Function MenuKeysetting:Void(y:Int32,name$,id:Int32)
+Function MenuKeysetting:Void(y:Int32,name:String,id:Int32)
 	Local over:Int32, i:Int32
 	If inGetkey<>id Then
 		;Input
@@ -888,12 +888,12 @@ Function MenuKeysetting:Void(y:Int32,name$,id:Int32)
 			EndIf
 		EndIf
 		;Draw
-		BmpfTxt(236,83+y,name$,over)
-		BmpfTxt(506,83+y,inKeyname$(settings\keys[id]),over)
+		BmpfTxt(236,83+y,name,over)
+		BmpfTxt(506,83+y,inKeyname(settings\keys[id]),over)
 	Else
 		;Draw
-		BmpfTxt(236,83+y,name$,1)
-		BmpfTxt(506,83+y,sm$(138),inCursor)
+		BmpfTxt(236,83+y,name,1)
+		BmpfTxt(506,83+y,sm(138),inCursor)
 		
 		;Getcode
 		Local gotkey:Int32=0
@@ -902,8 +902,8 @@ Function MenuKeysetting:Void(y:Int32,name$,id:Int32)
 		If inMhit(3) Then gotkey=258
 		If inMhit(4) Then gotkey=259
 		If inMhit(5) Then gotkey=260
-		If Int(inMzs#)<>0 Then
-			If Int(inMzs#)>0 Then
+		If Int32(inMzs)<>0 Then
+			If Int32(inMzs)>0 Then
 				gotkey=261
 			Else
 				gotkey=262
@@ -912,7 +912,7 @@ Function MenuKeysetting:Void(y:Int32,name$,id:Int32)
 		If gotkey=0 Then
 			For i=2 To 255
 				If KeyHit(i) Then
-					If inKeyname$(i)<>"" Then gotkey=i:Exit
+					If inKeyname(i)<>"" Then gotkey=i:Exit
 				EndIf
 			Next
 			If inEscape=1 Then
@@ -938,7 +938,7 @@ End Function
 
 
 ;### Menu Keysetting Script
-Function MenuKeysettingscript:Void(y:Int32,name$,id:Int32)
+Function MenuKeysettingscript:Void(y:Int32,name:String,id:Int32)
 	Local over:Int32, i:Int32
 	If inGetkey<>id Then
 		;Input
@@ -959,12 +959,12 @@ Function MenuKeysettingscript:Void(y:Int32,name$,id:Int32)
 			EndIf
 		EndIf
 		;Draw
-		BmpfTxt(236,83+y,name$,over)
-		BmpfTxt(506,83+y,inKeyname$(settings\scriptKeys[id]),over)
+		BmpfTxt(236,83+y,name,over)
+		BmpfTxt(506,83+y,inKeyname(settings\scriptKeys[id]),over)
 	Else
 		;Draw
-		BmpfTxt(236,83+y,name$,1)
-		BmpfTxt(506,83+y,sm$(138),inCursor)
+		BmpfTxt(236,83+y,name,1)
+		BmpfTxt(506,83+y,sm(138),inCursor)
 		
 		;Getcode
 		Local gotkey:Int32=0
@@ -973,8 +973,8 @@ Function MenuKeysettingscript:Void(y:Int32,name$,id:Int32)
 		If inMhit(3) Then gotkey=258
 		If inMhit(4) Then gotkey=259
 		If inMhit(5) Then gotkey=260
-		If Int(inMzs#)<>0 Then
-			If Int(inMzs#)>0 Then
+		If Int32(inMzs)<>0 Then
+			If Int32(inMzs)>0 Then
 				gotkey=261
 			Else
 				gotkey=262
@@ -983,7 +983,7 @@ Function MenuKeysettingscript:Void(y:Int32,name$,id:Int32)
 		If gotkey=0 Then
 			For i=2 To 255
 				If KeyHit(i) Then
-					If inKeyname$(i)<>"" Then gotkey=i:Exit
+					If inKeyname(i)<>"" Then gotkey=i:Exit
 				EndIf
 			Next
 			If inEscape=1 Then
@@ -1022,7 +1022,7 @@ Function MenuDisplayModeChooser:Void(y:Int32)
 		displayModeListMode=mode
 		displayModeChoiceIndex=DisplayModeIndex(width,height)
 	EndIf
-	BmpfTxt(236,y,sm$(76)+":")
+	BmpfTxt(236,y,sm(76)+":")
 	Local picked.DisplayMode=DisplayModeAt(displayModeChoiceIndex)
 	;Arrows first, the label after them: "1920x1080 (16:9, native)" is wider than the slider column
 	If GUIIbutton(436,y-8,ICON_LEFT,"",displayModeChoiceIndex>0) Then
@@ -1031,7 +1031,7 @@ Function MenuDisplayModeChooser:Void(y:Int32)
 	If GUIIbutton(436+37,y-8,ICON_RIGHT,"",displayModeChoiceIndex<displayModeCount-1) Then
 		displayModeChoiceIndex=displayModeChoiceIndex+1
 	EndIf
-	If picked<>Null Then BmpfTxt(436+37+37+5,y,DisplayModeLabel$(picked\width,picked\height))
+	If picked<>Null Then BmpfTxt(436+37+37+5,y,DisplayModeLabel(picked\width,picked\height))
 End Function
 
 
@@ -1056,7 +1056,7 @@ End Function
 
 ;### Quit the game?
 Function MenuAskQuit:Void()
-	If GUIMsgdecide( Ss$(sm$(48),launch\modDir$) ,BMPF_RED,sm$(2),sm$(1)) Then
+	If GUIMsgdecide( Ss(sm(48),launch\modDir) ,BMPF_RED,sm(2),sm(1)) Then
 		mPerformquit=1
 	EndIf
 End Function
@@ -1111,7 +1111,7 @@ End Function
 
 ;### A button of a page: index from the top (fromBottom=0) or the bottom (1). Right of the window while pages are beside the
 ;### column, at the left edge of the screen otherwise.
-Function MenuPageButton:Int32(index:Int32,fromBottom:Int32,txt$,active:Int32=1,icon:Int32=-1)
+Function MenuPageButton:Int32(index:Int32,fromBottom:Int32,txt:String,active:Int32=1,icon:Int32=-1)
 	Local x:Int32=5,y:Int32
 	If UIMenuPagesBeside() Then
 		x=UI_MENU_WINDOW_ORIGIN_X+UI_WINDOW_RIGHT+UI_MENU_PAGE_BUTTON_GAP
@@ -1119,13 +1119,13 @@ Function MenuPageButton:Int32(index:Int32,fromBottom:Int32,txt$,active:Int32=1,i
 	Else
 		If fromBottom Then y=uiHeight-50-index*50 Else y=5+index*50
 	EndIf
-	Return GUIButton(x,y,txt$,active,icon)
+	Return GUIButton(x,y,txt,active,icon)
 End Function
 
 
 ;### "Let others join" at x,y of a page window: the setting for the games this game starts, saved when it changes
 Function MenuHostOpenCheck:Void(x:Int32,y:Int32)
-	GUICheck(x,y,sm$(218),MENU_CHECK_HOST_OPEN)
+	GUICheck(x,y,sm(218),MENU_CHECK_HOST_OPEN)
 	If inCheck(MENU_CHECK_HOST_OPEN)<>settings\hostOpen Then
 		settings\hostOpen=inCheck(MENU_CHECK_HOST_OPEN)
 		SaveSettings(settings)
@@ -1170,29 +1170,29 @@ End Function
 
 ;### The games found, at x,y of the page window; a click puts the game's address:port into the address field
 Function MenuJoinList:Void(mj.TMenuJoin,x:Int32,y:Int32)
-	Local info.TNetServerInfo,row:Int32=0,txt$
+	Local info.TNetServerInfo,row:Int32=0,txt:String
 	If mj\discovery<>Null Then
 		For info=Each TNetServerInfo
 			If info\host=mj\discovery Then
 				row=row+1
-				txt$=StringLeft(info\name$,24)+" - "+StringLeft(info\map$,24)+" ("+info\players+"/"+info\maxPlayers+")"
-				If GUIOpt(x,y+(row-1)*20,txt$,row,MENU_OPT_JOIN_GAME) Then
-					inInput$(MENU_INPUT_JOIN_ADDRESS)=info\address$+":"+info\port
+				txt=StringLeft(info\name,24)+" - "+StringLeft(info\map,24)+" ("+info\players+"/"+info\maxPlayers+")"
+				If GUIOpt(x,y+(row-1)*20,txt,row,MENU_OPT_JOIN_GAME) Then
+					inInput(MENU_INPUT_JOIN_ADDRESS)=info\address+":"+info\port
 					inInputfocus=MENU_INPUT_JOIN_CODE
 				EndIf
 				If row>=MENU_JOIN_ROWS Then Exit
 			EndIf
 		Next
 	EndIf
-	If row=0 And serverProcess\remote=0 Then BmpfTxt(x,y,sm$(222),2)
+	If row=0 And serverProcess\remote=0 Then BmpfTxt(x,y,sm(222),2)
 End Function
 
 
 ;### The address field holds an address and the code field a whole code, and no join is under way
 Function MenuJoinReady:Int32()
 	If serverProcess\remote Then Return 0
-	If Trim(inInput$(MENU_INPUT_JOIN_ADDRESS))="" Then Return 0
-	Return StringLength(Trim(inInput$(MENU_INPUT_JOIN_CODE)))=SERVER_TOKEN_LENGTH
+	If Trim(inInput(MENU_INPUT_JOIN_ADDRESS))="" Then Return 0
+	Return StringLength(Trim(inInput(MENU_INPUT_JOIN_CODE)))=SERVER_TOKEN_LENGTH
 End Function
 
 
@@ -1200,29 +1200,29 @@ End Function
 ;### server's world once it got in (ServerJoinUpdate), or the page shows why it didn't.
 Function MenuJoinStart:Void(mj.TMenuJoin)
 	If MenuJoinReady()=0 Then Return
-	mj\address$=Trim(inInput$(MENU_INPUT_JOIN_ADDRESS))
-	mj\code$=Upper(Trim(inInput$(MENU_INPUT_JOIN_CODE)))
-	Local address$=mj\address$,port:Int32=NET_DEFAULT_PORT
-	Local colon:Int32=Instr(address$,":")
+	mj\address=Trim(inInput(MENU_INPUT_JOIN_ADDRESS))
+	mj\code=Upper(Trim(inInput(MENU_INPUT_JOIN_CODE)))
+	Local address:String=mj\address,port:Int32=NET_DEFAULT_PORT
+	Local colon:Int32=Instr(address,":")
 	If colon>0 Then
-		port=Int(Mid(address$,colon+1))
-		address$=Left(address$,colon-1)
+		port=Int32(Mid(address,colon+1))
+		address=Left(address,colon-1)
 	EndIf
-	If address$="" Or port<1 Or port>65535 Then
-		serverProcess\joinError$=sm$(220)+"?"
+	If address="" Or port<1 Or port>65535 Then
+		serverProcess\joinError=sm(220)+"?"
 		Return
 	EndIf
 	MenuJoinStopDiscovery(mj)
 	inInputfocus=-1
 	mj\joining=1
-	ServerJoin(serverProcess,address$,port,mj\code$,settings\playerName$)
+	ServerJoin(serverProcess,address,port,mj\code,settings\playerName)
 End Function
 
 
 ;### Leaving the page: the fields are kept for next time, a join that didn't get in yet is called off
 Function MenuJoinLeave:Void(mj.TMenuJoin)
-	mj\address$=Trim(inInput$(MENU_INPUT_JOIN_ADDRESS))
-	mj\code$=Upper(Trim(inInput$(MENU_INPUT_JOIN_CODE)))
+	mj\address=Trim(inInput(MENU_INPUT_JOIN_ADDRESS))
+	mj\code=Upper(Trim(inInput(MENU_INPUT_JOIN_CODE)))
 	MenuJoinStopDiscovery(mj)
 	mj\joining=0
 	If serverProcess\remote And serverProcess\joinedWorld<0 Then ServerLeave(serverProcess)

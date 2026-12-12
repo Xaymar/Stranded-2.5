@@ -31,7 +31,7 @@ Function PlankDraw:Void(art.TPlankArt,x:Int32,y:Int32,w:Int32,h:Int32,over:Int32
 	Local image:Int32=art\image[0]
 	If over Then image=art\image[1]
 	Local artW:Int32=ImageWidth(image),artH:Int32=ImageHeight(image)
-	Local capW:Int32=Int(Float(art\capW)*Float(h)/Float(artH))
+	Local capW:Int32=Int32(Float32(art\capW)*Float32(h)/Float32(artH))
 	If w<capW*2 Or artW<=art\capW*2 Then
 		UIDrawImageScaled(image,x,y,w,h)
 		Return
@@ -62,7 +62,7 @@ Const MENU_KEY_NUMPAD_ENTER:Int32=156
 
 ;A button of the column
 Type TMenuButton
-	Field label$
+	Field label:String
 	Field action:Int32						;MENU_ACTION_*
 	Field group:Int32						;0 the entries, 1 the group at the bottom (Quit)
 	Field enabled:Int32						;0: shown dark, can't be focused or activated
@@ -92,10 +92,10 @@ End Function
 
 
 ;### Add a button below the ones of its group
-Function MenuColumnAdd.TMenuButton(col.TMenuColumn,label$,action:Int32,group:Int32=0)
+Function MenuColumnAdd.TMenuButton(col.TMenuColumn,label:String,action:Int32,group:Int32=0)
 	If col\count>=MENU_COLUMN_MAX Then RuntimeError("MenuColumnAdd: more than "+MENU_COLUMN_MAX+" buttons")
 	Local button.TMenuButton=New TMenuButton
-	button\label$=label$
+	button\label=label
 	button\action=action
 	button\group=group
 	button\enabled=1
@@ -121,7 +121,7 @@ Function MenuColumnLayout:Void(col.TMenuColumn)
 	Local logoW:Int32=0,logoH:Int32=0
 	If col\logo<>0 Then
 		logoW=MENU_LOGO_W
-		logoH=Int(Float(MENU_LOGO_W)*Float(ImageHeight(col\logo))/Float(ImageWidth(col\logo)))
+		logoH=Int32(Float32(MENU_LOGO_W)*Float32(ImageHeight(col\logo))/Float32(ImageWidth(col\logo)))
 	EndIf
 	Local top:Int32=MENU_LOGO_Y+logoH+MENU_MARGIN
 	Local bottom:Int32=uiHeight-MENU_MARGIN
@@ -129,11 +129,11 @@ Function MenuColumnLayout:Void(col.TMenuColumn)
 	Local plankH:Int32=MENU_PLANK_H,gap:Int32=MENU_PLANK_GAP,extra:Int32=groupGap
 	Local needed:Int32=col\count*MENU_PLANK_H+gaps*MENU_PLANK_GAP+groupGap
 	If needed>bottom-top And needed>0 Then
-		Local factor#=Float(bottom-top)/Float(needed)
-		If factor<Float(MENU_PLANK_MIN_H)/Float(MENU_PLANK_H) Then factor=Float(MENU_PLANK_MIN_H)/Float(MENU_PLANK_H)
-		plankH=Int(Float(MENU_PLANK_H)*factor)
-		gap=Int(Float(MENU_PLANK_GAP)*factor)
-		extra=Int(Float(groupGap)*factor)
+		Local factor:Float32=Float32(bottom-top)/Float32(needed)
+		If factor<Float32(MENU_PLANK_MIN_H)/Float32(MENU_PLANK_H) Then factor=Float32(MENU_PLANK_MIN_H)/Float32(MENU_PLANK_H)
+		plankH=Int32(Float32(MENU_PLANK_H)*factor)
+		gap=Int32(Float32(MENU_PLANK_GAP)*factor)
+		extra=Int32(Float32(groupGap)*factor)
 		needed=col\count*plankH+gaps*gap+extra
 		;Still too much: the logo gets what is left above the planks
 		If needed>bottom-top And logoH>0 Then
@@ -141,7 +141,7 @@ Function MenuColumnLayout:Void(col.TMenuColumn)
 			If logoH<MENU_LOGO_MIN_H Then
 				logoH=0:logoW=0
 			Else
-				logoW=Int(Float(logoH)*Float(ImageWidth(col\logo))/Float(ImageHeight(col\logo)))
+				logoW=Int32(Float32(logoH)*Float32(ImageWidth(col\logo))/Float32(ImageHeight(col\logo)))
 			EndIf
 		EndIf
 	EndIf
@@ -219,7 +219,7 @@ Function MenuColumnDraw:Void(col.TMenuColumn,active:Int32=MENU_ACTION_NONE)
 	If col\layoutW<>uiWidth Or col\layoutH<>uiHeight Then MenuColumnLayout(col)
 	If col\logoW>0 Then UIDrawImageScaled(col\logo,col\logoX,col\logoY,col\logoW,col\logoH)
 	Local i:Int32,button.TMenuButton,lit:Int32,font:Int32
-	Local scale#
+	Local scale:Float32
 	For i=0 To col\count-1
 		button=col\buttons[i]
 		lit=(i=col\focus Or button\action=active)
@@ -228,8 +228,8 @@ Function MenuColumnDraw:Void(col.TMenuColumn,active:Int32=MENU_ACTION_NONE)
 		If lit Then font=1
 		If button\action=MENU_ACTION_QUIT Then font=3
 		If button\enabled=0 Then font=2
-		scale=Float(button\h)/45.0
-		BmpfTxtCScaled(button\x+button\w/2,button\y+(button\h-Int(Float(bmpfFramesy(font))*scale))/2,button\label$,font,scale)
+		scale=Float32(button\h)/45.0
+		BmpfTxtCScaled(button\x+button\w/2,button\y+(button\h-Int32(Float32(bmpfFramesy(font))*scale))/2,button\label,font,scale)
 	Next
 End Function
 
@@ -266,7 +266,7 @@ Function MenuCreditsBoxDraw:Int32(box.TMenuCreditsBox)
 	Local font:Int32=0
 	If over Then font=1
 	Local textX:Int32=x+12+MENU_CREDITS_LOGO_W+(MENU_CREDITS_W-12-MENU_CREDITS_LOGO_W)/2
-	BmpfTxtCScaled(textX,y+30,sm$(46),font,1.5)
-	BmpfTxtC(textX,y+80,GAME_VERSION$,BMPF_TINY)
+	BmpfTxtCScaled(textX,y+30,sm(46),font,1.5)
+	BmpfTxtC(textX,y+80,GAME_VERSION,BMPF_TINY)
 	Return over And inMhit(1)>0
 End Function

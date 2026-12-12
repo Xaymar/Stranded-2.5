@@ -23,7 +23,7 @@ Function Cull:Void()
 		RegionsRefreshAll()
 	EndIf
 	If setDebugRt Then
-		setDebugRtRegions$=(MilliSecs()-ct)+" ms Regions ("+regionWorld\activeCount+" active, "+regionWorld\listedCount+" visited)"
+		setDebugRtRegions=(MilliSecs()-ct)+" ms Regions ("+regionWorld\activeCount+" active, "+regionWorld\listedCount+" visited)"
 	EndIf
 	
 	;Object
@@ -54,7 +54,7 @@ Function Cull:Void()
 	EndIf
 	;Debug Times
 	If setDebugRt Then
-		setDebugRtObjects$=(MilliSecs()-ct)+" ms Objects ("+cv+"/"+c+")"
+		setDebugRtObjects=(MilliSecs()-ct)+" ms Objects ("+cv+"/"+c+")"
 	EndIf
 	
 	;Unit
@@ -99,7 +99,7 @@ Function Cull:Void()
 	EndIf
 	;Debug Times
 	If setDebugRt Then
-		setDebugRtUnits$=(MilliSecs()-ct)+" ms Units ("+cv+"/"+c+")"
+		setDebugRtUnits=(MilliSecs()-ct)+" ms Units ("+cv+"/"+c+")"
 	EndIf
 	
 	;Info
@@ -140,7 +140,7 @@ Function Cull:Void()
 	EndIf
 	;Debug Times
 	If setDebugRt Then
-		setDebugRtInfos$=(MilliSecs()-ct)+" ms Infos ("+cv+"/"+c+")"
+		setDebugRtInfos=(MilliSecs()-ct)+" ms Infos ("+cv+"/"+c+")"
 	EndIf
 	
 	;Timers
@@ -156,7 +156,7 @@ Function Cull:Void()
 	
 	;Debug Times
 	If setDebugRt Then
-		setDebugRtCull$=(MilliSecs()-ccull)+" ms Cull"
+		setDebugRtCull=(MilliSecs()-ccull)+" ms Cull"
 	EndIf
 End Function
 
@@ -173,7 +173,7 @@ Function CullObject:Int32(inView:Int32)
 	Else
 		ShowEntity tcObject\h
 		If tcObject\ch=0 Then
-			EntityAlpha tcObject\h,tcObject\alpha#
+			EntityAlpha tcObject\h,tcObject\alpha
 		Else
 			ShowEntity tcObject\ch
 		EndIf
@@ -181,11 +181,11 @@ Function CullObject:Int32(inView:Int32)
 		If objectDefs\def[tcObject\typ]\swaySpeed<>0. Then
 			If settings\windSway Then
 				Local h:Int32=tcObject\h
-				Local angle#=tcObject\windsway#
+				Local angle:Float32=tcObject\windsway
 				;Faster and further in strong wind (weather.bb)
-				angle#=(angle#+(objectDefs\def[tcObject\typ]\swaySpeed*(0.6+weather\wind)*f#)) Mod 360
-				tcObject\windsway#=angle#
-				RotateEntity h,EntityPitch(h),EntityYaw(h),Sin(angle#)*objectDefs\def[tcObject\typ]\swayPower*(0.4+1.6*weather\wind)
+				angle=(angle+(objectDefs\def[tcObject\typ]\swaySpeed*(0.6+weather\wind)*f)) Mod 360
+				tcObject\windsway=angle
+				RotateEntity h,EntityPitch(h),EntityYaw(h),Sin(angle)*objectDefs\def[tcObject\typ]\swayPower*(0.4+1.6*weather\wind)
 			EndIf
 		EndIf
 		Return 1
@@ -248,7 +248,7 @@ Function CullItems:Void()
 	EndIf
 	;Debug Times
 	If setDebugRt Then
-		setDebugRtItems$=(MilliSecs()-ct)+" ms Items ("+cv+"/"+c+")"
+		setDebugRtItems=(MilliSecs()-ct)+" ms Items ("+cv+"/"+c+")"
 	EndIf
 End Function
 
@@ -263,7 +263,7 @@ Function ItemPhysics:Void(tItem.TItem)
 		par=gt-tItem\phyFall
 		If par>WORLD_FACCT Then par=WORLD_FACCT
 		tot=WORLD_FACCT
-		perc#=Float(Float(par)/Float(tot))
+		perc=Float32(Float32(par)/Float32(tot))
 		swim=dMatSwim(itemDefs\def[tItem\typ]\material)
 		If swim<>0 Then
 			;Swim
@@ -271,40 +271,40 @@ Function ItemPhysics:Void(tItem.TItem)
 				;Position
 				If EntityY(tItem\h)>-1 Then
 					;Fall
-					TranslateEntity tItem\h,0,-(WORLD_G#*f#*(1.5*perc#)),0
+					TranslateEntity tItem\h,0,-(WORLD_G*f*(1.5*perc)),0
 				ElseIf EntityY(tItem\h)<>-1 Then
 					;Escalate
-					TranslateEntity tItem\h,0,0.45*f#,0
+					TranslateEntity tItem\h,0,0.45*f,0
 					If EntityY(tItem\h)>-1 Then
 						PositionEntity tItem\h,EntityX(tItem\h),-1,EntityZ(tItem\h)
 						tItem\phyFall=gt
 					EndIf
 				Else
 					;Wooble
-					RotateEntity tItem\h,Sin(inWa#+(tItem\id*20)),EntityYaw(tItem\h),Cos(inWa#+(tItem\id*20))
+					RotateEntity tItem\h,Sin(inWa+(tItem\id*20)),EntityYaw(tItem\h),Cos(inWa+(tItem\id*20))
 				EndIf
 			;Hover
 			ElseIf swim=2 Then
 				;Position
 				If EntityY(tItem\h)>-1 Then
 					;Fall
-					TranslateEntity tItem\h,0,-(WORLD_G#*f#*(1.5*perc#)),0
+					TranslateEntity tItem\h,0,-(WORLD_G*f*(1.5*perc)),0
 				Else
 					;Hover
 					tItem\phyFall=gt
 					;Wooble
-					RotateEntity tItem\h,Sin(inWa#+(tItem\id*20)),EntityYaw(tItem\h),Cos(inWa#+(tItem\id*20))
+					RotateEntity tItem\h,Sin(inWa+(tItem\id*20)),EntityYaw(tItem\h),Cos(inWa+(tItem\id*20))
 				EndIf
 			EndIf
 		Else
 			;Just Fall!
-			TranslateEntity tItem\h,0,-(WORLD_G#*f#*(1.5*perc#)),0
+			TranslateEntity tItem\h,0,-(WORLD_G*f*(1.5*perc)),0
 		EndIf
 		
 		;On Ground (prevent Item from falling through the earth)
-		tery#=ETery(EntityX(tItem\h),EntityZ(tItem\h))
-		If EntityY(tItem\h)<(tery#+3) Then
-			PositionEntity tItem\h,EntityX(tItem\h),tery#+1.,EntityZ(tItem\h)
+		tery=ETery(EntityX(tItem\h),EntityZ(tItem\h))
+		If EntityY(tItem\h)<(tery+3) Then
+			PositionEntity tItem\h,EntityX(tItem\h),tery+1.,EntityZ(tItem\h)
 			tItem\phyFall=gt
 			If swim=0 Then
 				tItem\phyPause=1

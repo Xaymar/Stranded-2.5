@@ -11,17 +11,17 @@
 ;(SkySunGlare). It is a big additive sprite in front of the camera in the color of the sun.
 
 Const SKY_SUN_TEXTURE:Int32 = 64					;Size of the disc picture in pixels
-Const SKY_SUN_EDGE# = 1.5					;Width of the soft edge in pixels
-Const SKY_SUN_HORIZON# = 2.					;Degrees below and above the horizon over which the disc fades in
-Const SKY_SUN_GLARE# = 0.35					;Strength of the glare when looking straight at the sun
-Const SKY_SUN_GLARE_POWER# = 12.			;How quickly the glare falls off away from the sun (cosine of the angle to this power)
-Const SKY_SUN_GLARE_FADE# = 0.05			;How fast the glare follows when the sun comes out or goes behind something, per frame
+Const SKY_SUN_EDGE:Float32 = 1.5					;Width of the soft edge in pixels
+Const SKY_SUN_HORIZON:Float32 = 2.					;Degrees below and above the horizon over which the disc fades in
+Const SKY_SUN_GLARE:Float32 = 0.35					;Strength of the glare when looking straight at the sun
+Const SKY_SUN_GLARE_POWER:Float32 = 12.			;How quickly the glare falls off away from the sun (cosine of the angle to this power)
+Const SKY_SUN_GLARE_FADE:Float32 = 0.05			;How fast the glare follows when the sun comes out or goes behind something, per frame
 
 Type SkySun
 	Field sprite:Int32
 	Field texture:Int32
 	Field glare:Int32								;Additive sprite in front of the camera
-	Field glareAlpha#						;Glare shown now (follows the target slowly)
+	Field glareAlpha:Float32						;Glare shown now (follows the target slowly)
 End Type
 
 
@@ -30,14 +30,14 @@ Function SkySunCreate.SkySun(parent:Int32, camera:Int32)
 	Local u.SkySun = New SkySun
 	u\texture = CreateTexture(SKY_SUN_TEXTURE, SKY_SUN_TEXTURE, 1 + 2 + 16 + 32)
 	Local buffer:Int32 = TextureBuffer(u\texture)
-	Local x:Int32, y:Int32, dx#, dy#, alpha#, center# = SKY_SUN_TEXTURE * 0.5, radius# = center - 1.
+	Local x:Int32, y:Int32, dx:Float32, dy:Float32, alpha:Float32, center:Float32 = SKY_SUN_TEXTURE * 0.5, radius:Float32 = center - 1.
 	LockBuffer buffer
 	For y = 0 To SKY_SUN_TEXTURE - 1
 		For x = 0 To SKY_SUN_TEXTURE - 1
 			dx = x + 0.5 - center
 			dy = y + 0.5 - center
 			alpha = SkySmooth((radius - Sqr(dx * dx + dy * dy)) / SKY_SUN_EDGE + 0.5)
-			WritePixelFast x, y, (Int(alpha * 255.) Shl 24) Or $FFFFFF, buffer
+			WritePixelFast x, y, (Int32(alpha * 255.) Shl 24) Or $FFFFFF, buffer
 		Next
 	Next
 	UnlockBuffer buffer
@@ -72,19 +72,19 @@ End Function
 
 ;### Put the sun disc where the sun stands seen from the camera, in the color of its light; visible# (0 to 1) is how much
 ;the clouds let through
-Function SkySunUpdate:Void(u.SkySun, s.SkyLight, camera:Int32, visible#)
-	Local elevation# = ASin(s\sunY)
-	Local alpha# = visible * SkySmooth((elevation + SKY_SUN_HORIZON) / (2. * SKY_SUN_HORIZON))
+Function SkySunUpdate:Void(u.SkySun, s.SkyLight, camera:Int32, visible:Float32)
+	Local elevation:Float32 = ASin(s\sunY)
+	Local alpha:Float32 = visible * SkySmooth((elevation + SKY_SUN_HORIZON) / (2. * SKY_SUN_HORIZON))
 	If alpha <= 0. Then
 		HideEntity u\sprite
 		Return
 	EndIf
 	SkyPositionBody(s, u\sprite, camera, 0)
 	;The color of the light at this elevation, brightest channel at full
-	Local degree:Int32 = Int(Floor(elevation))
+	Local degree:Int32 = Int32(Floor(elevation))
 	If degree < 0 Then degree = 0
 	If degree > 90 Then degree = 90
-	Local top# = s\sunR[degree]
+	Local top:Float32 = s\sunR[degree]
 	If s\sunG[degree] > top Then top = s\sunG[degree]
 	If s\sunB[degree] > top Then top = s\sunB[degree]
 	EntityColor u\sprite, 255. * s\sunR[degree] / top, 255. * s\sunG[degree] / top, 255. * s\sunB[degree] / top
@@ -95,10 +95,10 @@ End Function
 
 ;### Whiten the screen the closer the camera looks towards the sun; seen# (0 to 1) is how much of the sun can be seen from
 ;the camera (0 when something is in front of it), f# the frame factor
-Function SkySunGlare:Void(u.SkySun, s.SkyLight, camera:Int32, seen#, f#)
+Function SkySunGlare:Void(u.SkySun, s.SkyLight, camera:Int32, seen:Float32, f:Float32)
 	TFormNormal 0, 0, 1, camera, 0
-	Local towards# = TFormedX() * s\sunX + TFormedY() * s\sunY + TFormedZ() * s\sunZ
-	Local target# = 0.
+	Local towards:Float32 = TFormedX() * s\sunX + TFormedY() * s\sunY + TFormedZ() * s\sunZ
+	Local target:Float32 = 0.
 	If towards > 0. Then target = SKY_SUN_GLARE * seen * towards ^ SKY_SUN_GLARE_POWER
 	If u\glareAlpha < target Then
 		u\glareAlpha = u\glareAlpha + SKY_SUN_GLARE_FADE * f

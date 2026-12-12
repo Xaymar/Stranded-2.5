@@ -6,40 +6,40 @@
 
 ;One object type of the sys\objects*.inf files
 Type TObjectDef
-	Field name$								;Name
-	Field icon$								;Icon Path
+	Field name:String								;Name
+	Field icon:String								;Icon Path
 	Field iconImage:Int32						;Icon Handle
-	Field model$								;Model Path
+	Field model:String								;Model Path
 	Field modelEntity:Int32					;Model Handle
-	Field size#[2]								;Model Size (x,y,z)
+	Field size:Float32[2]								;Model Size (x,y,z)
 	Field color:Int32[2]						;Model Color (r,g,b)
 	Field fx:Int32								;Model FX
 	Field autofade:Int32						;Model Autofade
-	Field alpha#								;Model Alpha
-	Field shininess#							;Model Shininess
-	Field detailTexture$						;Detail Texture
+	Field alpha:Float32								;Model Alpha
+	Field shininess:Float32							;Model Shininess
+	Field detailTexture:String						;Detail Texture
 	Field collision:Int32						;Collision Mode
 	Field material:Int32						;Material
-	Field health#								;Health
-	Field healthChange#						;Health Change
-	Field swaySpeed#							;Swayspeed
-	Field swayPower#							;Swaypower
+	Field health:Float32								;Health
+	Field healthChange:Float32						;Health Change
+	Field swaySpeed:Float32							;Swayspeed
+	Field swayPower:Float32							;Swaypower
 	Field maxWeight:Int32						;Max Weight
 	Field timer:Int32							;Game Timer
-	Field state#[3]							;State Mode (0) + Offsets
-	Field searchRatio#							;Search Ratio
+	Field state:Float32[3]							;State Mode (0) + Offsets
+	Field searchRatio:Float32							;Search Ratio
 	Field active:Int32							;Active?
-	Field behaviour$							;Behaviour
-	Field spawn$								;Spawn (item typ, day rate, xz-range, y-range, y-offset, limit, count)
-	Field script$								;Script Stuff?
-	Field scriptKey$							;Script Key
-	Field scriptOverride$						;Script Override
+	Field behaviour:String							;Behaviour
+	Field spawn:String								;Spawn (item typ, day rate, xz-range, y-range, y-offset, limit, count)
+	Field script:String								;Script Stuff?
+	Field scriptKey:String							;Script Key
+	Field scriptOverride:String						;Script Override
 	Field align:Int32							;Align
 	Field autofadeCache:Int32					;Autofade Cache
-	Field descr$								;Description
+	Field descr:String								;Description
 	Field inEditor:Int32						;In Editor?
 	Field growTime:Int32						;Growtime
-	Field group$								;Group
+	Field group:String								;Group
 End Type
 
 ;All object types, by type id (1 to limit, from game.inf; every id up to limit has a definition, empty if no file has it)
@@ -74,30 +74,30 @@ Function LoadObjects:Void()
 		objectDefs\def[defID]\iconImage=0
 		objectDefs\def[defID]\modelEntity=0
 	Next
-	Local in$,var$,val$
+	Local in:String,var:String,val:String
 	Local i:Int32,equal:Int32
 	Local stream:Int32
-	Local file$
+	Local file:String
 
 	Local dir:Int32=ReadDir("sys")
 	If dir=0 Then RuntimeError("Unable to read sys dir")
 	Repeat
-		file$=NextFile(dir)
-		If Left(file$,7)="objects" And Lower(Right(file$,4))=".inf" Then	
+		file=NextFile(dir)
+		If Left(file,7)="objects" And Lower(Right(file,4))=".inf" Then	
 	
-			stream=ReadFile("sys\"+file$)
-			If stream=0 Then RuntimeError("Unable to read sys\"+file$)
+			stream=ReadFile("sys\"+file)
+			If stream=0 Then RuntimeError("Unable to read sys\"+file)
 			While Not Eof(stream)
-				in$=ReadLine(stream)
-				equal=Instr(in$,"=")
-				If Left(in$,1)="#" Then equal=0
+				in=ReadLine(stream)
+				equal=Instr(in,"=")
+				If Left(in,1)="#" Then equal=0
 				If equal>0 Then
-					var$=Trim(Left(in$,equal-1))
-					val$=Trimspace(Mid(in$,equal+1,-1))
-					Select var$
+					var=Trim(Left(in,equal-1))
+					val=Trimspace(Mid(in,equal+1,-1))
+					Select var
 						Case "id"
 							objectDefs\count=objectDefs\count+1
-							i=Int(val$)
+							i=Int32(val)
 							If (i<1 Or i>cObjectCount) Then RuntimeError("ID between 1 and "+cObjectCount+" expected!")
 							If objectDefs\def[i]\name<>"" Then RuntimeError("Object with ID "+i+" is already defined as '"+objectDefs\def[i]\name+"'!")
 							objectDefs\def[i]\iconImage=gfxDefaulticon
@@ -119,78 +119,78 @@ Function LoadObjects:Void()
 														
 							;Progress 20 - 60
 							If loadObjectsC>0 Then
-								perc#=Float(Float(objectDefs\count)/Float(loadObjectsC))
-								BmpfLoadscreen(s$(3),20+(40.*perc#))
+								perc=Float32(Float32(objectDefs\count)/Float32(loadObjectsC))
+								BmpfLoadscreen(s(3),20+(40.*perc))
 							EndIf
 						
-						Case "const" ConstSet(val$,i)
-						Case "name" objectDefs\def[i]\name=val$
+						Case "const" ConstSet(val,i)
+						Case "name" objectDefs\def[i]\name=val
 						
 						Case "icon"
-							objectDefs\def[i]\icon=val$
+							objectDefs\def[i]\icon=val
 							If objectDefs\def[i]\iconImage<>0 Then
 								If objectDefs\def[i]\iconImage<>gfxDefaulticon Then UIFreeImage objectDefs\def[i]\iconImage:objectDefs\def[i]\iconImage=0
 							EndIf
 							objectDefs\def[i]\iconImage=LoadRes(objectDefs\def[i]\icon,RES_IMAGE,0)
 						Case "model"
-							objectDefs\def[i]\model=val$
+							objectDefs\def[i]\model=val
 							;If Dobject_modelh(i)<>0 Then FreeEntity Dobject_modelh(i):Dobject_modelh(i)=0
 							;Dobject_modelh(i)=load_res(Dobject_model$(i),Cres_mesh)
 							;If Dobject_modelh(i)=0 Then RuntimeError("Unable to load "+Dobject_model$(i))
 							;HideEntity Dobject_modelh(i)		 
-						Case "x" objectDefs\def[i]\size[0]=Float(val$)
-						Case "y" objectDefs\def[i]\size[1]=Float(val$)
-						Case "z" objectDefs\def[i]\size[2]=Float(val$)
+						Case "x" objectDefs\def[i]\size[0]=Float32(val)
+						Case "y" objectDefs\def[i]\size[1]=Float32(val)
+						Case "z" objectDefs\def[i]\size[2]=Float32(val)
 						Case "scale"
-							objectDefs\def[i]\size[0]=Float(val$)
-							objectDefs\def[i]\size[1]=Float(val$)
-							objectDefs\def[i]\size[2]=Float(val$)
-						Case "r" objectDefs\def[i]\color[0]=Int(val$) 
-						Case "g" objectDefs\def[i]\color[1]=Int(val$)
-						Case "b" objectDefs\def[i]\color[2]=Int(val$)
+							objectDefs\def[i]\size[0]=Float32(val)
+							objectDefs\def[i]\size[1]=Float32(val)
+							objectDefs\def[i]\size[2]=Float32(val)
+						Case "r" objectDefs\def[i]\color[0]=Int32(val) 
+						Case "g" objectDefs\def[i]\color[1]=Int32(val)
+						Case "b" objectDefs\def[i]\color[2]=Int32(val)
 						Case "color"
-							Split$(val$,",",2)
-							objectDefs\def[i]\color[0]=Int(Trim(splits$(0)))
-							objectDefs\def[i]\color[1]=Int(Trim(splits$(1)))
-							objectDefs\def[i]\color[2]=Int(Trim(splits$(2)))
-						Case "fx" objectDefs\def[i]\fx=Int(val$)
-						Case "autofade" objectDefs\def[i]\autofade=Int(val$)
-						Case "alpha" objectDefs\def[i]\alpha=Float(val$)
-						Case "shine" objectDefs\def[i]\shininess=Float(val$)
+							Split(val,",",2)
+							objectDefs\def[i]\color[0]=Int32(Trim(splits(0)))
+							objectDefs\def[i]\color[1]=Int32(Trim(splits(1)))
+							objectDefs\def[i]\color[2]=Int32(Trim(splits(2)))
+						Case "fx" objectDefs\def[i]\fx=Int32(val)
+						Case "autofade" objectDefs\def[i]\autofade=Int32(val)
+						Case "alpha" objectDefs\def[i]\alpha=Float32(val)
+						Case "shine" objectDefs\def[i]\shininess=Float32(val)
 						
-						Case "detailtex" objectDefs\def[i]\detailTexture=Trim(val$)
+						Case "detailtex" objectDefs\def[i]\detailTexture=Trim(val)
 						
-						Case "col" objectDefs\def[i]\collision=Int(val$)
+						Case "col" objectDefs\def[i]\collision=Int32(val)
 									;0 - no collision
 									;1 - normal collision
 									;2 - climbable collision
 									;3 - wall collision
 							
-						Case "mat" objectDefs\def[i]\material=GetMaterial(val$)
-						Case "health"	objectDefs\def[i]\health=Float(val$)
+						Case "mat" objectDefs\def[i]\material=GetMaterial(val)
+						Case "health"	objectDefs\def[i]\health=Float32(val)
 										objectDefs\def[i]\healthChange=objectDefs\def[i]\health/10.
-						Case "healthchange" objectDefs\def[i]\healthChange=Float(val$)
-						Case "swayspeed" objectDefs\def[i]\swaySpeed=Float(val$):objectDefs\def[i]\active=1
-						Case "swaypower" objectDefs\def[i]\swayPower=Float(val$):objectDefs\def[i]\active=1
+						Case "healthchange" objectDefs\def[i]\healthChange=Float32(val)
+						Case "swayspeed" objectDefs\def[i]\swaySpeed=Float32(val):objectDefs\def[i]\active=1
+						Case "swaypower" objectDefs\def[i]\swayPower=Float32(val):objectDefs\def[i]\active=1
 						;Case "gt" Dobject_gt(i)=Int(val$)
-						Case "maxweight" objectDefs\def[i]\maxWeight=Int(val$)
+						Case "maxweight" objectDefs\def[i]\maxWeight=Int32(val)
 						
 						Case "state"
-							If val$="random" Then
+							If val="random" Then
 								objectDefs\def[i]\state[0]=0
 							Else
-								Split$(val$,",",2)
+								Split(val,",",2)
 								objectDefs\def[i]\state[0]=1
-								objectDefs\def[i]\state[1]=Float(Trim(splits$(0)))
-								objectDefs\def[i]\state[2]=Float(Trim(splits$(1)))
-								objectDefs\def[i]\state[3]=Float(Trim(splits$(2)))	
+								objectDefs\def[i]\state[1]=Float32(Trim(splits(0)))
+								objectDefs\def[i]\state[2]=Float32(Trim(splits(1)))
+								objectDefs\def[i]\state[3]=Float32(Trim(splits(2)))	
 							EndIf
 						
 						;Case "active" Dobject_active(i)=1
 						Case "behaviour"
-							objectDefs\def[i]\behaviour=val$
-							If val$<>"" Then
-								Select val$
+							objectDefs\def[i]\behaviour=val
+							If val<>"" Then
+								Select val
 									Case "buildingsite" setBuildplaceid=i
 									Case "buildingsite_water" setBuildplacewaterid=i:objectDefs\def[i]\align=1
 									Case "aligntowater" objectDefs\def[i]\align=1
@@ -203,32 +203,32 @@ Function LoadObjects:Void()
 							EndIf
 							
 						Case "script"
-							If val$="start" Then
+							If val="start" Then
 								While Not Eof(stream)
-									val$=ReadLine(stream)
-									If val$="script=end" Then
+									val=ReadLine(stream)
+									If val="script=end" Then
 										Exit
 									Else
-										objectDefs\def[i]\script=objectDefs\def[i]\script+Trim(val$)+Char(166)
+										objectDefs\def[i]\script=objectDefs\def[i]\script+Trim(val)+Char(166)
 									EndIf
 								Wend
 								objectDefs\def[i]\scriptOverride=objectDefs\def[i]\script
-								objectDefs\def[i]\scriptKey=PreparseString$(objectDefs\def[i]\script)
+								objectDefs\def[i]\scriptKey=PreparseString(objectDefs\def[i]\script)
 							EndIf
 						
-						Case "findratio" objectDefs\def[i]\searchRatio=Float(Trim(val$))
+						Case "findratio" objectDefs\def[i]\searchRatio=Float32(Trim(val))
 						
 						Case "find"
 							;Add
-							Split$(val$,",",4)
+							Split(val,",",4)
 							tFind.TFind=New TFind
 							tFind\class=CLASS_OBJECT
 							tFind\parent=i
-							tFind\typ=Int(Trim(splits$(0)))
-							tFind\ratio=Int(Trim(splits$(1)))
-							tFind\max=Int(Trim(splits$(2)))
-							tFind\min=Int(Trim(splits$(3)))
-							tFind\reqtyp=Int(Trim(splits$(4)))
+							tFind\typ=Int32(Trim(splits(0)))
+							tFind\ratio=Int32(Trim(splits(1)))
+							tFind\max=Int32(Trim(splits(2)))
+							tFind\min=Int32(Trim(splits(3)))
+							tFind\reqtyp=Int32(Trim(splits(4)))
 							
 							;Ceck
 							If tFind\ratio<=0 Then tFind\ratio=1
@@ -237,66 +237,66 @@ Function LoadObjects:Void()
 							If tFind\min>=tFind\max Then tFind\min=tFind\max
 							
 						Case "spawn"
-							Split(val$)
-							sItem=Int(splits$(0))				;Item (Def. ID)
-							sRate=Int(splits$(1))				;Rate (Days)
+							Split(val)
+							sItem=Int32(splits(0))				;Item (Def. ID)
+							sRate=Int32(splits(1))				;Rate (Days)
 							If sRate<1 Then sRate=1
-							sXzr#=Float(splits$(2))			;XZ Spawn Radius
-							sYr#=Float(splits$(3))				;Y Spawn Radius
-							sYo#=Float(splits$(4))				;Y Spawn Offset
-							sLimit=Int(splits$(5))				;Spawn Limit
+							sXzr=Float32(splits(2))			;XZ Spawn Radius
+							sYr=Float32(splits(3))				;Y Spawn Radius
+							sYo=Float32(splits(4))				;Y Spawn Offset
+							sLimit=Int32(splits(5))				;Spawn Limit
 							If sLimit<1 Then sLimit=3
-							sCount=Int(splits$(6))				;Count (per spawned Item)
+							sCount=Int32(splits(6))				;Count (per spawned Item)
 							If sCount<0 Then sCount=1
-							objectDefs\def[i]\spawn=sItem+","+sRate+","+sXzr#+","+sYr#+","+sYo#+","+sLimit+","+sCount
+							objectDefs\def[i]\spawn=sItem+","+sRate+","+sXzr+","+sYr+","+sYo+","+sLimit+","+sCount
 							
 						;Description
 						Case "description"
-							If val$="start" Then
+							If val="start" Then
 								While Not Eof(stream)
-									val$=ReadLine(stream)
-									If val$="description=end" Then
+									val=ReadLine(stream)
+									If val="description=end" Then
 										Exit
 									Else
-										objectDefs\def[i]\descr=objectDefs\def[i]\descr+Trim(val$)+Char(166)
+										objectDefs\def[i]\descr=objectDefs\def[i]\descr+Trim(val)+Char(166)
 									EndIf
 								Wend
 							EndIf
 							
 						;In Editor
 						Case "editor"
-							objectDefs\def[i]\inEditor=Int(val$)
+							objectDefs\def[i]\inEditor=Int32(val)
 							
 						;Def Param
 						Case "param"
-							Split(val$)
+							Split(val)
 							tDefparam.TDefparam=New TDefparam
 							tDefparam\class=CLASS_OBJECT
 							tDefparam\typ=i
-							tDefparam\key$=splits$(0)
-							tDefparam\value=splits$(1) ;Int(splits$(1))
+							tDefparam\key=splits(0)
+							tDefparam\value=splits(1) ;Int(splits$(1))
 							
 						;Growtime
 						Case "growtime"
-							objectDefs\def[i]\growTime=Int(val$)
+							objectDefs\def[i]\growTime=Int32(val)
 							
 						;Var
 						Case "var"
-							Split(val$)
+							Split(val)
 							DefvarSet(CLASS_OBJECT,i)
 							
 						;Group
 						Case "group"
-							objectDefs\def[i]\group=GroupSet$(CLASS_OBJECT,val$)
+							objectDefs\def[i]\group=GroupSet(CLASS_OBJECT,val)
 							
 												
-						Default RuntimeError "Invalid OBJECT Property '"+var$+"'"
+						Default RuntimeError "Invalid OBJECT Property '"+var+"'"
 					End Select
 				EndIf
 			Wend
 			CloseFile(stream)
 			
-		ElseIf file$="" Then
+		ElseIf file="" Then
 			Exit
 		EndIf
 	Forever

@@ -15,55 +15,55 @@ End Function
 
 
 ;### Add Parse Cache Line
-Function AddParsecache:Int32(txt$)
+Function AddParsecache:Int32(txt:String)
 	Local tPc.TPc
-	txt$=Trim(txt$)
-	If txt$="" Then Return 0
-	If Left(txt$="//",2) Then Return 0
+	txt=Trim(txt)
+	If txt="" Then Return 0
+	If Left(txt="//",2) Then Return 0
 	tPc.TPc=New TPc
-	tPc\txt$=txt$
+	tPc\txt=txt
 	Return 1
 End Function
 
 
 ;### String to Parse Cache
-Function LoadstringParsecache:Void(txt$,sep$="",clear:Int32=1)
+Function LoadstringParsecache:Void(txt:String,sep:String="",clear:Int32=1)
 	Local tPc.TPc
 	If clear Then
 		ClearParsecache()
-		pEnvScript$=txt$				;For the event of a script dialog (script_dialogs.bb)
-		pEnvResult$=""
+		pEnvScript=txt				;For the event of a script dialog (script_dialogs.bb)
+		pEnvResult=""
 	EndIf
-	If sep$="" Then sep$=Char(166)
-	Local substr$=txt$
-	Local pos:Int32,temp$
-	While Instr(substr$,sep$)
-		pos=Instr(substr$,sep$)
-		temp$=Left(substr$,pos-1)
-		temp$=Trim(temp$)
-		If temp$<>"" Then
+	If sep="" Then sep=Char(166)
+	Local substr:String=txt
+	Local pos:Int32,temp:String
+	While Instr(substr,sep)
+		pos=Instr(substr,sep)
+		temp=Left(substr,pos-1)
+		temp=Trim(temp)
+		If temp<>"" Then
 			tPc.TPc=New TPc
-			tPc\txt$=temp$
+			tPc\txt=temp
 		EndIf
-		substr$=Mid(substr$,pos+Len(sep$),-1)
+		substr=Mid(substr,pos+Len(sep),-1)
 	Wend
-	If substr$<>"" Then
+	If substr<>"" Then
 		tPc.TPc=New TPc
-		tPc\txt$=substr$
+		tPc\txt=substr
 	EndIf
 End Function
 
 
 ;### Set Parse Environment
-Function ParseEnv:Void(class:Int32=0,id:Int32=0,event$="",info$="")
+Function ParseEnv:Void(class:Int32=0,id:Int32=0,event:String="",info:String="")
 	pEnvClass=class
 	pEnvID=id
-	pEnvEvent$=event$
-	pEnvInfo$=info$
+	pEnvEvent=event
+	pEnvInfo=info
 End Function
 
 ;### Set Parse Cache and Environment by Script Source
-Function SetParsecache:Int32(class:Int32,id:Int32,event$="",info$="")
+Function SetParsecache:Int32(class:Int32,id:Int32,event:String="",info:String="")
 	Local tx.TX, tPt.TPt
 	;Scripts
 	For tx.TX=Each TX
@@ -71,16 +71,16 @@ Function SetParsecache:Int32(class:Int32,id:Int32,event$="",info$="")
 			If tx\parentClass=class Then
 				If tx\parentID=id Then
 					;Event Check
-					If event$<>"" Then
-						If Instr(tx\key$,Char(166)+event$)=0 Then Return 0
+					If event<>"" Then
+						If Instr(tx\key,Char(166)+event)=0 Then Return 0
 					EndIf
 					;Add Parse Task
 					tPt.TPt=New TPt
 					tPt\class=class
 					tPt\id=id
-					tPt\event$=event$
-					tPt\info$=info$
-					tPt\script$=tx\value$
+					tPt\event=event
+					tPt\info=info
+					tPt\script=tx\value
 					;K!
 					Return 1
 				EndIf
@@ -90,14 +90,14 @@ Function SetParsecache:Int32(class:Int32,id:Int32,event$="",info$="")
 	;Global Script
 	If class=0 Then
 		If id=0 Then
-			If Instr(currentMap\briefingKey,Char(166)+event$) Then
+			If Instr(currentMap\briefingKey,Char(166)+event) Then
 				;Add Parse Task
 				tPt.TPt=New TPt
 				tPt\class=0
 				tPt\id=0
-				tPt\event$=event$
-				tPt\info$=info$
-				tPt\script$=currentMap\briefing
+				tPt\event=event
+				tPt\info=info
+				tPt\script=currentMap\briefing
 			EndIf
 		EndIf
 	EndIf
@@ -106,102 +106,102 @@ Function SetParsecache:Int32(class:Int32,id:Int32,event$="",info$="")
 End Function
 
 ;### Parse an Global Event
-Function ParseGlobalevent:Void(event$,info$="")
+Function ParseGlobalevent:Void(event:String,info:String="")
 	Local tPt.TPt, tx.TX, i:Int32, tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	;Game Script
-	If Instr(gameRules\scriptEvents$,Char(166)+event$) Then
+	If Instr(gameRules\scriptEvents,Char(166)+event) Then
 		;Add Parse Task
 		tPt.TPt=New TPt
 		tPt\class=-1
 		tPt\id=0
-		tPt\event$=event$
-		tPt\info$=info$
-		tPt\script$=gameRules\script$
+		tPt\event=event
+		tPt\info=info
+		tPt\script=gameRules\script
 	EndIf
 	;Global Script
-	If Instr(currentMap\briefingKey,Char(166)+event$) Then
+	If Instr(currentMap\briefingKey,Char(166)+event) Then
 		;Add Parse Task
 		tPt.TPt=New TPt
 		tPt\class=0
 		tPt\id=0
-		tPt\event$=event$
-		tPt\info$=info$
-		tPt\script$=currentMap\briefing
+		tPt\event=event
+		tPt\info=info
+		tPt\script=currentMap\briefing
 	EndIf
 	;Scripts
 	For tx.TX=Each TX
 		If tx\mode=0
-			If Instr(tx\key$,Char(166)+event$) Then
+			If Instr(tx\key,Char(166)+event) Then
 				;Add Parse Task
 				tPt.TPt=New TPt
 				tPt\class=tx\parentClass
 				tPt\id=tx\parentID
-				tPt\event$=event$
-				tPt\info$=info$
-				tPt\script$=tx\value$
+				tPt\event=event
+				tPt\info=info
+				tPt\script=tx\value
 			EndIf
 		EndIf
 	Next
 	;Object Definitions
 	For i=1 To cObjectCount
-		If Instr(objectDefs\def[i]\scriptKey,Char(166)+event$) Then
+		If Instr(objectDefs\def[i]\scriptKey,Char(166)+event) Then
 			For tObject.TObject=Each TObject
 				If tObject\typ=i Then
 					;Add Parse Task
 					tPt.TPt=New TPt
 					tPt\class=CLASS_OBJECT
 					tPt\id=tObject\id
-					tPt\event$=event$
-					tPt\info$=info$
-					tPt\script$=objectDefs\def[i]\script
+					tPt\event=event
+					tPt\info=info
+					tPt\script=objectDefs\def[i]\script
 				EndIf
 			Next
 		EndIf
 	Next
 	;Unit Definitions
 	For i=1 To cUnitCount
-		If Instr(unitDefs\def[i]\scriptKey,Char(166)+event$) Then
+		If Instr(unitDefs\def[i]\scriptKey,Char(166)+event) Then
 			For tUnit.TUnit=Each TUnit
 				If tUnit\typ=i Then
 					;Add Parse Task
 					tPt.TPt=New TPt
 					tPt\class=CLASS_UNIT
 					tPt\id=tUnit\id
-					tPt\event$=event$
-					tPt\info$=info$
-					tPt\script$=unitDefs\def[i]\script
+					tPt\event=event
+					tPt\info=info
+					tPt\script=unitDefs\def[i]\script
 				EndIf
 			Next
 		EndIf
 	Next
 	;Item Definitions
 	For i=1 To cItemCount
-		If Instr(itemDefs\def[i]\scriptKey,Char(166)+event$) Then
+		If Instr(itemDefs\def[i]\scriptKey,Char(166)+event) Then
 			For tItem.TItem=Each TItem
 				If tItem\typ=i Then
 					;Add Parse Task
 					tPt.TPt=New TPt
 					tPt\class=CLASS_ITEM
 					tPt\id=tItem\id
-					tPt\event$=event$
-					tPt\info$=info$
-					tPt\script$=itemDefs\def[i]\script
+					tPt\event=event
+					tPt\info=info
+					tPt\script=itemDefs\def[i]\script
 				EndIf
 			Next
 		EndIf
 	Next
 	;Info Definitions
 	For i=1 To INFO_COUNT_MAX
-		If Instr(infoDefs\def[i]\scriptKey,Char(166)+event$) Then
+		If Instr(infoDefs\def[i]\scriptKey,Char(166)+event) Then
 			For tInfo.TInfo=Each TInfo
 				If tInfo\typ=i Then
 					;Add Parse Task
 					tPt.TPt=New TPt
 					tPt\class=CLASS_INFO
 					tPt\id=tInfo\id
-					tPt\event$=event$
-					tPt\info$=info$
-					tPt\script$=infoDefs\def[i]\script
+					tPt\event=event
+					tPt\info=info
+					tPt\script=infoDefs\def[i]\script
 				EndIf
 			Next
 		EndIf
@@ -210,16 +210,16 @@ End Function
 
 
 ;### Add a Parse Task
-Function ParseTask:Void(class:Int32,id:Int32,event$,info$,script$,result$="")
+Function ParseTask:Void(class:Int32,id:Int32,event:String,info:String,script:String,result:String="")
 	Local tPt.TPt
 	;Add Parse Task
 	tPt.TPt=New TPt
 	tPt\class=class
 	tPt\id=id
-	tPt\event$=event$
-	tPt\info$=info$
-	tPt\script$=script$
-	tPt\result$=result$
+	tPt\event=event
+	tPt\info=info
+	tPt\script=script
+	tPt\result=result
 	tPt\player=scriptPlayer
 End Function
 
@@ -237,13 +237,13 @@ Function ParseAll:Void()
 	Local tPt.TPt, tx.TX, tPkill.TPkill
 	;Parse All Parse Tasks
 	For tPt.TPt=Each TPt
-		If setDebug=1 Then ConAdd("PARSE: "+pEnvEvent$+ " @ "+pEnvClass+","+pEnvID+" "+pEnvInfo$,BMPF_YELLOW)
+		If setDebug=1 Then ConAdd("PARSE: "+pEnvEvent+ " @ "+pEnvClass+","+pEnvID+" "+pEnvInfo,BMPF_YELLOW)
 		pEnvClass=tPt\class
 		pEnvID=tPt\id
-		pEnvEvent$=tPt\event$
-		pEnvInfo$=tPt\info$
-		LoadstringParsecache(tPt\script$,Char(166))
-		pEnvResult$=tPt\result$
+		pEnvEvent=tPt\event
+		pEnvInfo=tPt\info
+		LoadstringParsecache(tPt\script,Char(166))
+		pEnvResult=tPt\result
 		pEnvPlayer=tPt\player
 		Parse()
 		pEnvPlayer=Null
@@ -269,20 +269,20 @@ End Function
 
 
 ;### Parse Selective
-Function ParseSel:Int32(class:Int32,id:Int32,event$)
+Function ParseSel:Int32(class:Int32,id:Int32,event:String)
 	Local tasks:Int32, tPt.TPt
 	tasks=0
 	For tPt.TPt=Each TPt
 		If tPt\class=class Then
 			If tPt\id=id Then
-				If tPt\event$=event$ Then
+				If tPt\event=event Then
 					pEnvClass=tPt\class
 					pEnvID=tPt\id
-					pEnvEvent$=tPt\event$
-					pEnvInfo$=tPt\info$
-					LoadstringParsecache(tPt\script$,Char(166))
-					pEnvResult$=tPt\result$
-					If setDebug=1 Then ConAdd("PARSE (OBJECT,EVENT): "+pEnvEvent$+ " @ "+pEnvClass+","+pEnvID+" "+pEnvInfo$,BMPF_YELLOW)
+					pEnvEvent=tPt\event
+					pEnvInfo=tPt\info
+					LoadstringParsecache(tPt\script,Char(166))
+					pEnvResult=tPt\result
+					If setDebug=1 Then ConAdd("PARSE (OBJECT,EVENT): "+pEnvEvent+ " @ "+pEnvClass+","+pEnvID+" "+pEnvInfo,BMPF_YELLOW)
 					Parse()
 					Delete tPt
 					tasks=tasks+1
@@ -295,17 +295,17 @@ End Function
 
 
 ;### Parse Selective Event
-Function ParseSelEvent:Void(event$,noskip:Int32=0)
+Function ParseSelEvent:Void(event:String,noskip:Int32=0)
 	Local tPt.TPt
 	For tPt.TPt=Each TPt
-		If tPt\event$=event$ Then
+		If tPt\event=event Then
 			pEnvClass=tPt\class
 			pEnvID=tPt\id
-			pEnvEvent$=tPt\event$
-			pEnvInfo$=tPt\info$
-			LoadstringParsecache(tPt\script$,Char(166))
-			pEnvResult$=tPt\result$
-			If setDebug=1 Then ConAdd("PARSE (EVENT): "+pEnvEvent$+ " @ "+pEnvClass+","+pEnvID+" "+pEnvInfo$,BMPF_YELLOW)
+			pEnvEvent=tPt\event
+			pEnvInfo=tPt\info
+			LoadstringParsecache(tPt\script,Char(166))
+			pEnvResult=tPt\result
+			If setDebug=1 Then ConAdd("PARSE (EVENT): "+pEnvEvent+ " @ "+pEnvClass+","+pEnvID+" "+pEnvInfo,BMPF_YELLOW)
 			Parse(noskip)
 			Delete tPt
 		EndIf
@@ -314,36 +314,36 @@ End Function
 
 
 ;### Emulate Event
-Function ParseEmuevent:Void(class:Int32,id:Int32,event$,info$="")
+Function ParseEmuevent:Void(class:Int32,id:Int32,event:String,info:String="")
 	;Definition
 	Select class
 		Case CLASS_OBJECT
 			If ConObject(id) Then
-				If Instr(objectDefs\def[tcObject\typ]\scriptKey,Char(166)+event$) Then
-					ParseTask(class,id,event$,info$,objectDefs\def[tcObject\typ]\script)
+				If Instr(objectDefs\def[tcObject\typ]\scriptKey,Char(166)+event) Then
+					ParseTask(class,id,event,info,objectDefs\def[tcObject\typ]\script)
 				EndIf
 			EndIf
 		Case CLASS_UNIT
 			If ConUnit(id) Then
-				If Instr(unitDefs\def[tcUnit\typ]\scriptKey,Char(166)+event$) Then
-					ParseTask(class,id,event$,info$,unitDefs\def[tcUnit\typ]\script)
+				If Instr(unitDefs\def[tcUnit\typ]\scriptKey,Char(166)+event) Then
+					ParseTask(class,id,event,info,unitDefs\def[tcUnit\typ]\script)
 				EndIf
 			EndIf
 		Case CLASS_ITEM
 			If ConItem(id) Then
-				If Instr(itemDefs\def[tcItem\typ]\scriptKey,Char(166)+event$) Then
-					ParseTask(class,id,event$,info$,itemDefs\def[tcItem\typ]\script)
+				If Instr(itemDefs\def[tcItem\typ]\scriptKey,Char(166)+event) Then
+					ParseTask(class,id,event,info,itemDefs\def[tcItem\typ]\script)
 				EndIf
 			EndIf
 		Case CLASS_INFO
 			If ConInfo(id) Then
-				If Instr(infoDefs\def[tcInfo\typ]\scriptKey,Char(166)+event$) Then
-					ParseTask(class,id,event$,info$,infoDefs\def[tcInfo\typ]\script)
+				If Instr(infoDefs\def[tcInfo\typ]\scriptKey,Char(166)+event) Then
+					ParseTask(class,id,event,info,infoDefs\def[tcInfo\typ]\script)
 				EndIf
 			EndIf
 	End Select
 	;Normal Scripts
-	SetParsecache(class,id,event$,info$)
+	SetParsecache(class,id,event,info)
 End Function
 
 
@@ -351,7 +351,7 @@ End Function
 
 
 ;### Extract Parameter
-Function Param$(rawvar:Int32=0)
+Function Param:String(rawvar:Int32=0)
 	Local txt:String
 	Local i:Int32,s:Int32
 	Local start:Int32
@@ -371,7 +371,7 @@ Function Param$(rawvar:Int32=0)
 		
 		;Scan
 		For i=pP To pLen
-			s=Asc(Mid(pL$,i,1))
+			s=Asc(Mid(pL,i,1))
 			
 			;Find Start
 			If start=0 Then
@@ -436,19 +436,19 @@ Function Param$(rawvar:Int32=0)
 		EndIf
 		
 		;Extract
-		txt$=Mid(pL$,start,i-start+pend)
+		txt=Mid(pL,start,i-start+pend)
 		pP=i+pend
 		
 		;Remove @
-		If Left(txt$,1)="@" Then txt$=Mid(txt$,2,-1)
+		If Left(txt,1)="@" Then txt=Mid(txt,2,-1)
 		
 		;Skip
-		If rawvar=2 Then Return txt$
+		If rawvar=2 Then Return txt
 		
 		;Vars
 		If rawvar=0 Then
-			If Instr(txt$,"$")		
-				txt$=VarRep(txt$)
+			If Instr(txt,"$")		
+				txt=VarRep(txt)
 			EndIf
 		Else
 			conStrings=1
@@ -457,32 +457,32 @@ Function Param$(rawvar:Int32=0)
 		;Math
 		If conStrings=0 Then
 			If conDot=0 Then
-				txt$=ParseMath(txt$)
+				txt=ParseMath(txt)
 			Else
-				If Len(txt$)>(conNumerics+1) Then
-					txt$=ParseMath(txt$)
+				If Len(txt)>(conNumerics+1) Then
+					txt=ParseMath(txt)
 				EndIf
 			EndIf
 		;Text?
 		Else
 			If conBraces>0 Then
-				txt$=ParseMath(txt$)
+				txt=ParseMath(txt)
 			Else
-				txt$=Trimtext$(txt$)
+				txt=Trimtext(txt)
 			EndIf
 		EndIf
 
 		;Return
 		pGotparam=1
-		Return txt$
+		Return txt
 		
 	;Internal
 	Else
 		
 		;Scan
-		Local l:Int32=Len(pInternaltxt$)
+		Local l:Int32=Len(pInternaltxt)
 		For i=1 To l
-			s=Asc(Mid(pInternaltxt$,i,1))
+			s=Asc(Mid(pInternaltxt,i,1))
 			
 			;Find Start
 			If start=0 Then
@@ -542,24 +542,24 @@ Function Param$(rawvar:Int32=0)
 		EndIf
 		
 		;Extract
-		If pInternaltxt$="" Then
-			txt$=""
+		If pInternaltxt="" Then
+			txt=""
 		Else
-			txt$=Mid(pInternaltxt$,start,i-start+pend)
+			txt=Mid(pInternaltxt,start,i-start+pend)
 		EndIf
 		
 		;Remove @
-		If Left(txt$,1)="@" Then txt$=Mid(txt$,2,-1)
+		If Left(txt,1)="@" Then txt=Mid(txt,2,-1)
 		
 		;con_add("internal param raw text: '"+txt$+"' <- "+p_internaltxt$)
 		
 		;Skip
-		If rawvar=2 Then Return txt$
+		If rawvar=2 Then Return txt
 		
 		;Vars
 		If rawvar=0 Then
-			If Instr(txt$,"$")		
-				txt$=VarRep(txt$)
+			If Instr(txt,"$")		
+				txt=VarRep(txt)
 			EndIf
 		Else
 			conStrings=1
@@ -568,33 +568,33 @@ Function Param$(rawvar:Int32=0)
 		;Math
 		If conStrings=0 Then
 			If conDot=0 Then
-				txt$=ParseMath(txt$)
+				txt=ParseMath(txt)
 			Else
-				If Len(txt$)>(conNumerics+1) Then
-					txt$=ParseMath(txt$)
+				If Len(txt)>(conNumerics+1) Then
+					txt=ParseMath(txt)
 				EndIf
 			EndIf
 		;Text?
 		Else
 			If conBraces>0 Then
-				txt$=ParseMath(txt$)
+				txt=ParseMath(txt)
 			Else
-				txt$=Trimtext$(txt$)
+				txt=Trimtext(txt)
 			EndIf
 		EndIf
 		
 		;Cut away
-		pInternaltxt$=Mid(pInternaltxt$,i+pend,-1)
+		pInternaltxt=Mid(pInternaltxt,i+pend,-1)
 		
 		;Return
-		Return txt$
+		Return txt
 		
 	EndIf
 End Function
 
 
 ;### Extract String Parameter
-Function Params$()
+Function Params:String()
 	Local txt:String
 	Local i:Int32,s:Int32
 	Local start:Int32
@@ -611,7 +611,7 @@ Function Params$()
 		
 		;Scan
 		For i=pP To pLen
-			s=Asc(Mid(pL$,i,1))
+			s=Asc(Mid(pL,i,1))
 			
 			;Find Start
 			If start=0 Then
@@ -651,28 +651,28 @@ Function Params$()
 		EndIf
 		
 		;Extract
-		txt$=Mid(pL$,start,i-start+pend)
+		txt=Mid(pL,start,i-start+pend)
 		pP=i+pend
 		
 		;Vars
-		If Instr(txt$,"$")		
-			txt$=VarRep(txt$)
+		If Instr(txt,"$")		
+			txt=VarRep(txt)
 		EndIf
 		
 		;Text
-		txt$=Trimtext$(txt$)
+		txt=Trimtext(txt)
 		
 		;Return
 		pGotparam=1
-		Return txt$
+		Return txt
 		
 	;Internal
 	Else
 		
 		;Scan
-		Local l:Int32=Len(pInternaltxt$)
+		Local l:Int32=Len(pInternaltxt)
 		For i=1 To l
-			s=Asc(Mid(pInternaltxt$,i,1))
+			s=Asc(Mid(pInternaltxt,i,1))
 			
 			;Find Start
 			If start=0 Then
@@ -711,21 +711,21 @@ Function Params$()
 		EndIf
 		
 		;Extract
-		txt$=Mid(pInternaltxt$,start,i-start+pend)
+		txt=Mid(pInternaltxt,start,i-start+pend)
 		
 		;Vars
-		If Instr(txt$,"$")		
-			txt$=VarRep(txt$)
+		If Instr(txt,"$")		
+			txt=VarRep(txt)
 		EndIf
 
 		;Text
-		txt$=Trimtext$(txt$)
+		txt=Trimtext(txt)
 
 		;Cut away
-		pInternaltxt$=Mid(pInternaltxt$,i+pend,-1)
+		pInternaltxt=Mid(pInternaltxt,i+pend,-1)
 		
 		;Return
-		Return txt$
+		Return txt
 		
 	EndIf
 End Function
@@ -750,19 +750,19 @@ Function ParseBrace:Int32(mode:Int32=0,direct:Int32=1,matching:Int32=1)
 	Local comment:Int32=0,instring:Int32=0
 	Local level:Int32=1
 	For tl=pPl To pLines-1
-		tempPLen=Len(dPc$(tl))
+		tempPLen=Len(dPc(tl))
 		For tp=tempPP To tempPLen
 		
-			s=Asc(Mid(dPc$(tl),tp,1))
+			s=Asc(Mid(dPc(tl),tp,1))
 			
 			;Strings / Comments
 			If s=34 And comment=0 Then instring=1-instring		;Ignore Strings
 			If instring=0 Then
-				If (Mid(dPc$(tl),tp,2))="//" Then Exit			;Skip everything after //
+				If (Mid(dPc(tl),tp,2))="//" Then Exit			;Skip everything after //
 				If comment=0 Then
-					If (Mid(dPc$(tl),tp,2))="/*" Then comment=1	;Start Comment
+					If (Mid(dPc(tl),tp,2))="/*" Then comment=1	;Start Comment
 				Else
-					If (Mid(dPc$(tl),tp,2))="*/" Then comment=0	;End Comment
+					If (Mid(dPc(tl),tp,2))="*/" Then comment=0	;End Comment
 				EndIf
 			EndIf
 			
@@ -819,7 +819,7 @@ End Function
 Function ParseSkipspace:Int32()
 	Local s:Int32
 	For pP=pP To pLen
-		s=Asc(Mid(pL$,pP,1))
+		s=Asc(Mid(pL,pP,1))
 		If s<>32 Then
 			If s<>9 Then
 				Return 1
@@ -834,9 +834,9 @@ Function ParseCom:Int32()
 	Local s:Int32
 	Local start:Int32=pP
 	Local endc:Int32=0
-	pCom$=""
+	pCom=""
 	For pP=pP To pLen
-		s=Asc(Mid(pL$,pP,1))
+		s=Asc(Mid(pL,pP,1))
 		
 		;End at Position that is not A-Z,a-z,0-9,_
 		If s<48 Then endc=pP
@@ -846,15 +846,15 @@ Function ParseCom:Int32()
 		If s>122 Then endc=pP
 		
 		If endc<>0 Then
-			If s=36 Then pCom$="$":Return 1
-			If s=64 Then pCom$="@":Return 1
+			If s=36 Then pCom="$":Return 1
+			If s=64 Then pCom="@":Return 1
 			Exit
 		EndIf
 	Next
 	
 	If endc=0 Then endc=pP
 	If (endc)-start>0 Then
-		pCom$=Lower(Mid(pL$,start,(endc)-start))
+		pCom=Lower(Mid(pL,start,(endc)-start))
 		Return 1
 	Else
 		Return 0
@@ -863,11 +863,11 @@ End Function
 
 
 ;### Parse Find End of Expression Part
-Function ParseEnd:Int32(txt$,pos:Int32)
+Function ParseEnd:Int32(txt:String,pos:Int32)
 	Local i:Int32,s:Int32,l:Int32
-	l=Len(txt$)
+	l=Len(txt)
 	For i=pos To l
-		s=Asc(Mid(txt$,i,1))
+		s=Asc(Mid(txt,i,1))
 		
 		;End at Position that is not A-Z,a-z,0-9,_
 		If s<48 Then Return i 
@@ -884,9 +884,9 @@ End Function
 Function ParseParam:Int32()
 	Local s:Int32,i:Int32
 	;Parameters of a command called as a function (or sent by the server): what is left of them
-	If pInternal Then Return Trim(pInternaltxt$)<>""
+	If pInternal Then Return Trim(pInternaltxt)<>""
 	For i=pP To pLen
-		s=Asc(Mid(pL$,i,1))
+		s=Asc(Mid(pL,i,1))
 		If s<>32 Then
 			;Semikolon
 			If s=59 Then Return 0
@@ -900,10 +900,10 @@ End Function
 
 ;### Find and Jump to Semikolon
 Function ParseSemi:Int32(error:Int32=1)
-	Local semitxt$=Mid(pL$,pP,-1)
+	Local semitxt:String=Mid(pL,pP,-1)
 	Local s:Int32,i:Int32
 	For i=pP To pLen
-		s=Asc(Mid(pL$,i,1))
+		s=Asc(Mid(pL,i,1))
 		If s<>32 Then
 			;Semikolon
 			If s=59 Then pP=i+1:Return 1
@@ -924,7 +924,7 @@ Function ParseComma:Int32(error:Int32=1)
 	If pInternal=0 Then
 	
 		For i=pP To pLen
-			s=Asc(Mid(pL$,i,1))
+			s=Asc(Mid(pL,i,1))
 			If s<>32 Then
 				;Comma (Return 1)
 				If s=44 Then pP=i+1:Return 1
@@ -940,14 +940,14 @@ Function ParseComma:Int32(error:Int32=1)
 		
 		;DebugLog "PARSE COMMA INTERNAL ("+error+") -> "+p_internaltxt$+" ("+p_com$+")"
 		
-		l=Len(pInternaltxt$)
+		l=Len(pInternaltxt)
 		For i=1 To l
-			s=Asc(Mid(pInternaltxt$,i,1))
+			s=Asc(Mid(pInternaltxt,i,1))
 			If s<>32 Then
 				;Comma (Return 1)
 				If s=44 Then
 					;Cut off
-					pInternaltxt$=Mid(pInternaltxt$,i+1,-1)
+					pInternaltxt=Mid(pInternaltxt,i+1,-1)
 					Return 1
 				EndIf
 				;Other
@@ -972,7 +972,7 @@ End Function
 Function ParseComsemi:Int32(error:Int32=1)
 	Local s:Int32
 	For pP=pP To pLen
-		s=Asc(Mid(pL$,pP,1))
+		s=Asc(Mid(pL,pP,1))
 		;Comma (Return 1)
 		If s=44 Then pP=pP+1:Return 1
 		;Semikolon (Return 2)
@@ -984,14 +984,14 @@ Function ParseComsemi:Int32(error:Int32=1)
 End Function
 
 ;### Parser Set Jump Point
-Function ParseSetjp:Void(l:Int32,pos:Int32,level:Int32,typ$,name$)
+Function ParseSetjp:Void(l:Int32,pos:Int32,level:Int32,typ:String,name:String)
 	Local tPj.TPj
 	tPj.TPj=New TPj
 	tPj\l=l
 	tPj\pos=pos
 	tPj\level=level
-	tPj\typ$=typ$
-	tPj\name$=name$
+	tPj\typ=typ
+	tPj\name=name
 End Function
 
 ;### Parser Free Last Jump Point
@@ -1004,8 +1004,8 @@ End Function
 ;### Parse Set Line
 Function ParseSetl:Void(l:Int32)
 	pPl=l					;Line
-	pL$=dPc$(pPl)			;Line Text
-	pLen=Len(pL$)			;Line Length
+	pL=dPc(pPl)			;Line Text
+	pLen=Len(pL)			;Line Length
 End Function
 
 
@@ -1016,8 +1016,8 @@ Function ParseGetjpbool:Int32(level:Int32)
 	For tPj.TPj=Each TPj
 		;DebugLog "* Level: "+Tpj\level+" Typ: "+Tpj\typ$+" - Scanlevel: "+level
 		If tPj\level=level Then
-			If tPj\typ$="if" Or tPj\typ$="elseif" Then
-				bool=Int(tPj\name$)
+			If tPj\typ="if" Or tPj\typ="elseif" Then
+				bool=Int32(tPj\name)
 			EndIf
 		EndIf
 	Next
@@ -1027,8 +1027,8 @@ End Function
 
 
 ;### Get Class out of String
-Function ParseGetclass:Int32(txt$,mode:Int32=1)
-	Select txt$
+Function ParseGetclass:Int32(txt:String,mode:Int32=1)
+	Select txt
 		Case "object",CLASS_OBJECT Return CLASS_OBJECT
 		Case "unit",CLASS_UNIT Return CLASS_UNIT
 		Case "item",CLASS_ITEM Return CLASS_ITEM
@@ -1036,14 +1036,14 @@ Function ParseGetclass:Int32(txt$,mode:Int32=1)
 		Case "state",CLASS_STATE Return CLASS_STATE
 	End Select
 	If mode=1 Then
-		If txt$="self" Or txt$="-1" Then Return -1
+		If txt="self" Or txt="-1" Then Return -1
 	EndIf
-	If mode=0 Then ParseError("class",txt$)
+	If mode=0 Then ParseError("class",txt)
 End Function
 
 
 ;### Get Class Text
-Function ParseGetclasstxt$(class:Int32)
+Function ParseGetclasstxt:String(class:Int32)
 	Select class
 		Case CLASS_OBJECT Return "object"
 		Case CLASS_UNIT Return "unit"
@@ -1057,8 +1057,8 @@ End Function
 
 
 ;### Get State out of String
-Function ParseGetState:Int32(txt$)
-	Select txt$
+Function ParseGetState:Int32(txt:String)
+	Select txt
 		Case "bleeding",STATE_BLEEDING Return STATE_BLEEDING
 		Case "intoxication",STATE_INTOXICATION Return STATE_INTOXICATION
 		Case "pus",STATE_PUS Return STATE_PUS
@@ -1091,29 +1091,29 @@ Function ParseGetState:Int32(txt$)
 		Case "ghost",STATE_GHOST Return STATE_GHOST
 		
 		Default
-			ParseError("state",txt$)
+			ParseError("state",txt)
 			Return 0
 	End Select
 End Function
 
 
 ;### Get AI Signal
-Function ParseGetaisignal:Int32(txt$)
-	Select txt$
+Function ParseGetaisignal:Int32(txt:String)
+	Select txt
 		Case "food","eat",AI_FOOD Return AI_FOOD
 		Case "attract","goto",AI_ATTRACT Return AI_ATTRACT
 		Case "distract","flee",AI_DISTRACT Return AI_DISTRACT
 	
 		Default
-			ParseError("signal",txt$)
+			ParseError("signal",txt)
 			Return 0
 	End Select
 End Function
 
 
 ;### Get AI Mode
-Function ParseGetaimode:Int32(txt$)
-	Select txt$
+Function ParseGetaimode:Int32(txt:String)
+	Select txt
 		Case "food","eat" Return AI_GETFOOD
 		Case "attract","goto" Return AI_MOVETARGET
 		Case "distract","flee" Return AI_FLEE
@@ -1127,19 +1127,19 @@ Function ParseGetaimode:Int32(txt$)
 		Case "sreturn",AI_RETURN Return AI_SRETURN
 		Case "hunt",AI_HUNT Return AI_HUNT
 		Default
-			ParseError("aimode",txt$)
+			ParseError("aimode",txt)
 			Return 0
 	End Select	
 End Function
 
 
 ;### Is Int?
-Function ParseIsint:Int32(txt$)
+Function ParseIsint:Int32(txt:String)
 	Local i:Int32
-	Local l:Int32=Len(txt$)
+	Local l:Int32=Len(txt)
 	Local s:Int32
 	For i=1 To l
-		s=Asc(Mid(txt$,i,1))
+		s=Asc(Mid(txt,i,1))
 		;Return 0 if it is out auf Number ASCII Range
 		If s>57 Then Return 0
 		If s<48 Then Return 0
@@ -1182,55 +1182,55 @@ End Function
 
 
 ;### Load Script
-Function ParseLoadscript$(file$,getstartl:Int32=1,startl$="")
+Function ParseLoadscript:String(file:String,getstartl:Int32=1,startl:String="")
 	Local stream:Int32
-	If Instr(file$,".")=0 Then Return file$
+	If Instr(file,".")=0 Then Return file
 	;con_add("loadscript "+file$)
-	stream=ReadFile(file$)
+	stream=ReadFile(file)
 	If stream=0 Then
-		If setDebug=1 Then ConAdd("ERROR: Unable to load external script '"+file$+"'",BMPF_RED)
+		If setDebug=1 Then ConAdd("ERROR: Unable to load external script '"+file+"'",BMPF_RED)
 		Return ""
 	EndIf
-	Local txt$=""
+	Local txt:String=""
 	;Get Startline
 	If getstartl=1 Then
 		If ParseComma(0) Then							;Startline
-			startl$=Params()
+			startl=Params()
 		EndIf
 	EndIf
 	;con_add("loadscript "+file$+" - startl: "+startl$)
 	;Normal Read
-	If startl$="" Then
+	If startl="" Then
 		While Not Eof(stream)
-			txt$=txt$+ReadLine(stream)+Char(166)
+			txt=txt+ReadLine(stream)+Char(166)
 		Wend
 	;Partial Read
 	Else
 		Local cacheit:Int32=0
-		Local in$
+		Local in:String
 		While Not Eof(stream)
-			in$=ReadLine(stream)
+			in=ReadLine(stream)
 			If cacheit=1 Then
-				If Left(in$,3)="//~" Then Exit
-				txt$=txt$+in$+Char(166)
+				If Left(in,3)="//~" Then Exit
+				txt=txt+in+Char(166)
 			Else
-				If in$="//~"+startl$ Then cacheit=1
+				If in="//~"+startl Then cacheit=1
 			EndIf
 		Wend
 	EndIf
 	;Remove End Break
-	If Right(txt$,SEPARATOR_BYTES)=Char(166) Then
-		txt$=Left(txt$,Len(txt$)-SEPARATOR_BYTES)
+	If Right(txt,SEPARATOR_BYTES)=Char(166) Then
+		txt=Left(txt,Len(txt)-SEPARATOR_BYTES)
 	EndIf
 	;Close
 	CloseFile stream
 	;con_add("loadscript txt: "+txt$)
-	Return txt$
+	Return txt
 End Function
 
 
 ;### Parse Error
-Function ParseError:Int32(id$,param$="")
+Function ParseError:Int32(id:String,param:String="")
 	Local i:Int32
 	;Error!
 	pError=1
@@ -1239,109 +1239,109 @@ Function ParseError:Int32(id$,param$="")
 	If pNoerror>0 Then Return 0
 	
 	;Reset
-	Dim pErd$(10)
+	Dim pErd(10)
 
 	;Error Message
-	Select id$
+	Select id
 		Case "uk"
-			pErd$(0)="'"+pCom$+"' is an unknown script command"
+			pErd(0)="'"+pCom+"' is an unknown script command"
 		Case "brackets"
-			pErd$(0)="Mismatched brackets"
+			pErd(0)="Mismatched brackets"
 		Case "wrongbrace"
-			pErd$(0)="Opening brace '{' is not expected"
+			pErd(0)="Opening brace '{' is not expected"
 		Case "expect"
-			pErd$(0)="Expecting "+param$
+			pErd(0)="Expecting "+param
 		Case "var_name"
-			pErd$(0)="'"+param$+"' is an invalid name for a variable!"
-			pErd$(1)="You can use 'A-Z','a-z','0-9' And '_'"
+			pErd(0)="'"+param+"' is an invalid name for a variable!"
+			pErd(1)="You can use 'A-Z','a-z','0-9' And '_'"
 		Case "zerodiv"
-			pErd$(0)="Division by zero is not allowed "+param$
+			pErd(0)="Division by zero is not allowed "+param
 		Case "operators"
-			pErd$(0)="Invalid term syntax: too many operators in '"+param$+"'"
+			pErd(0)="Invalid term syntax: too many operators in '"+param+"'"
 		Case "else"
-			pErd$(0)="'else' or 'elseif' without matching 'if'"
+			pErd(0)="'else' or 'elseif' without matching 'if'"
 		Case "class"
-			pErd$(0)="'"+param$+"' is no valid class (object,unit,item,info,state[,self])"
+			pErd(0)="'"+param+"' is no valid class (object,unit,item,info,state[,self])"
 		Case "wrongclass"
-			pErd$(0)="Class '"+param$+"' is not expected"
+			pErd(0)="Class '"+param+"' is not expected"
 		Case "model"
-			pErd$(0)="'"+param$+"' command needs to be executed at a model (object,unit,item)"
+			pErd(0)="'"+param+"' command needs to be executed at a model (object,unit,item)"
 		Case "object"
-			pErd$(0)="Object/Unit/Item/Info with ID '"+param$+"' does not exist"
+			pErd(0)="Object/Unit/Item/Info with ID '"+param+"' does not exist"
 		Case "infotype"
-			pErd$(0)="Info of type '"+infoDefs\def[Int(param$)]\name+"' expected"
+			pErd(0)="Info of type '"+infoDefs\def[Int32(param)]\name+"' expected"
 		Case "txtsource"
-			pErd$(0)="'"+param$+"' is no valid text source"
-			pErd$(1)="Use either an info id or a text file"
+			pErd(0)="'"+param+"' is no valid text source"
+			pErd(1)="Use either an info id or a text file"
 		Case "typerange"
-			pErd$(0)="Type '"+param$+"' is out of range"
+			pErd(0)="Type '"+param+"' is out of range"
 		Case "state"
-			pErd$(0)="'"+param$+"' is no valid state"
+			pErd(0)="'"+param+"' is no valid state"
 		Case "signal"
-			pErd$(0)="'"+param$+"' is no valid AI signal"
+			pErd(0)="'"+param+"' is no valid AI signal"
 		Case "aimode"
-			pErd$(0)="'"+param$+"' is no valid AI mode"
+			pErd(0)="'"+param+"' is no valid AI mode"
 		Case "bwo"
-			pErd$(0)="Expression '"+param$+"' begins with an unexpected operator!"
-			pErd$(1)="Probably it is a part of a longer expression. Please set additional"
-			pErd$(2)="brackets and/or use variables instead of functions."
+			pErd(0)="Expression '"+param+"' begins with an unexpected operator!"
+			pErd(1)="Probably it is a part of a longer expression. Please set additional"
+			pErd(2)="brackets and/or use variables instead of functions."
 		Case "alreadylooping"
-			pErd$(0)="'loop' can not be used within a loop"
+			pErd(0)="'loop' can not be used within a loop"
 		Case "looptype"
-			pErd$(0)="'"+param$+"' is no valid loop type"
+			pErd(0)="'"+param+"' is no valid loop type"
 		Case "unexpected"
-			pErd$(0)="Unexpected '"+param$+"'"
+			pErd(0)="Unexpected '"+param+"'"
 		Default
-			pErd$(0)=id$
+			pErd(0)=id
 	End Select
 	
 	;Error Script & Location Details
-	pErd$(5)="Script: "
+	pErd(5)="Script: "
 	Select pEnvClass
 		Case -2
-			pErd$(5)=pErd$(5)+"Virtual Script (for object which has already been deleted)"
+			pErd(5)=pErd(5)+"Virtual Script (for object which has already been deleted)"
 		Case -1
-			pErd$(5)=pErd$(5)+"Game Script (game.inf)"
+			pErd(5)=pErd(5)+"Game Script (game.inf)"
 		Case CLASS_GLOBAL
-			pErd$(5)=pErd$(5)+"Global Map Script"
+			pErd(5)=pErd(5)+"Global Map Script"
 		Case CLASS_OBJECT
 			If ConObject(pEnvID) Then
-				pErd$(5)=pErd$(5)+"Object "+pEnvID+" ("+objectDefs\def[tcObject\typ]\name+" type "+tcObject\typ+")"
+				pErd(5)=pErd(5)+"Object "+pEnvID+" ("+objectDefs\def[tcObject\typ]\name+" type "+tcObject\typ+")"
 			Else
-				pErd$(5)=pErd$(5)+"Object "+pEnvID+" (DOES NOT EXIST!)"
+				pErd(5)=pErd(5)+"Object "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
 		Case CLASS_UNIT
 			If ConUnit(pEnvID) Then
-				pErd$(5)=pErd$(5)+"Unit "+pEnvID+" ("+unitDefs\def[tcUnit\typ]\name+" type "+tcUnit\typ+")"
+				pErd(5)=pErd(5)+"Unit "+pEnvID+" ("+unitDefs\def[tcUnit\typ]\name+" type "+tcUnit\typ+")"
 			Else
-				pErd$(5)=pErd$(5)+"Unit "+pEnvID+" (DOES NOT EXIST!)"
+				pErd(5)=pErd(5)+"Unit "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
 		Case CLASS_ITEM
 			If ConItem(pEnvID) Then
-				pErd$(5)=pErd$(5)+"Item "+pEnvID+" ("+itemDefs\def[tcItem\typ]\name+" type "+tcItem\typ+")"
+				pErd(5)=pErd(5)+"Item "+pEnvID+" ("+itemDefs\def[tcItem\typ]\name+" type "+tcItem\typ+")"
 			Else
-				pErd$(5)=pErd$(5)+"Item "+pEnvID+" (DOES NOT EXIST!)"
+				pErd(5)=pErd(5)+"Item "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
 		Case CLASS_INFO
 			If ConInfo(pEnvID) Then
-				pErd$(5)=pErd$(5)+"Info "+pEnvID+" ("+infoDefs\def[tcInfo\typ]\name+" type "+tcInfo\typ+")"
+				pErd(5)=pErd(5)+"Info "+pEnvID+" ("+infoDefs\def[tcInfo\typ]\name+" type "+tcInfo\typ+")"
 			Else
-				pErd$(5)=pErd$(5)+"Info "+pEnvID+" (DOES NOT EXIST!)"
+				pErd(5)=pErd(5)+"Info "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
 		Case CLASS_STATE
 			If ConObject(pEnvID) Then
-				pErd$(5)=pErd$(5)+"State "+pEnvID+" ("+stateDefs\def[tcState\typ]\name+" type "+tcState\typ+")"
+				pErd(5)=pErd(5)+"State "+pEnvID+" ("+stateDefs\def[tcState\typ]\name+" type "+tcState\typ+")"
 			Else
-				pErd$(5)=pErd$(5)+"State "+pEnvID+" (DOES NOT EXIST!)"
+				pErd(5)=pErd(5)+"State "+pEnvID+" (DOES NOT EXIST!)"
 			EndIf
 		Default
-			pErd$(5)=pErd$(5)+"UNKNOWN SCRIPT ("+pEnvClass+", "+pEnvID+")"
+			pErd(5)=pErd(5)+"UNKNOWN SCRIPT ("+pEnvClass+", "+pEnvID+")"
 	End Select
-	If pEnvInfo$<>"" Then pErd$(6)="Info: "+pEnvInfo$
-	If pEnvEvent$<>"" Then pErd$(7)="Event: "+pEnvEvent$
-	pErd$(8)="Row: "+(pPl+1)
-	pErd$(9)="Col: "+pP
-	pErd$(10)="Script: "+pL$
+	If pEnvInfo<>"" Then pErd(6)="Info: "+pEnvInfo
+	If pEnvEvent<>"" Then pErd(7)="Event: "+pEnvEvent
+	pErd(8)="Row: "+(pPl+1)
+	pErd(9)="Col: "+pP
+	pErd(10)="Script: "+pL
 	
 	;Output
 	If setDebug=1 Then
@@ -1350,12 +1350,12 @@ Function ParseError:Int32(id$,param$="")
 		ConAdd()
 		ConAdd("SCRIPT ERROR:",BMPF_RED)
 		For i=0 To 10
-			If pErd$(i)<>"" Then
-				ConAdd(pErd$(i),BMPF_RED)
+			If pErd(i)<>"" Then
+				ConAdd(pErd(i),BMPF_RED)
 			EndIf
 		Next
 	Else
-		ConAdd("SCRIPT ERROR: "+pErd$(5)+" Row:"+(pPl+1)+" Col:"+pP+" ('debug' for details)",BMPF_RED)
+		ConAdd("SCRIPT ERROR: "+pErd(5)+" Row:"+(pPl+1)+" Col:"+pP+" ('debug' for details)",BMPF_RED)
 	EndIf
 	
 	;>>>>> DEBUG STOP
@@ -1364,8 +1364,8 @@ Function ParseError:Int32(id$,param$="")
 End Function
 
 
-Function ParseIsevent:Int32(txt$)
-	If Instr(txt$,";") Then Return 0
+Function ParseIsevent:Int32(txt:String)
+	If Instr(txt,";") Then Return 0
 	Return 1
 End Function
 
@@ -1374,8 +1374,8 @@ Function ParseClassid:Void(Out cls:Int32,Out id:Int32)
 	cls=0
 	id=0
 	;Class
-	Local class$=Param()
-	Select class$
+	Local class:String=Param()
+	Select class
 		Case "object",CLASS_OBJECT cls=CLASS_OBJECT
 		Case "unit",CLASS_UNIT cls=CLASS_UNIT
 		Case "item",CLASS_ITEM cls=CLASS_ITEM
@@ -1396,12 +1396,12 @@ Function ParseEditorsetscript:Void(class:Int32,id:Int32)
 	;Clear Parsecache
 	ClearParsecache()
 	;Execute SetScript
-	If edSetscript$<>"" Then
+	If edSetscript<>"" Then
 		pEnvClass=class
 		pEnvID=id
-		pEnvEvent$="edset"
-		pEnvInfo$="editor setscript"
-		LoadstringParsecache(edSetscript$,Char(166))
+		pEnvEvent="edset"
+		pEnvInfo="editor setscript"
+		LoadstringParsecache(edSetscript,Char(166))
 		Parse(1)
 	EndIf
 	;Edset-Event

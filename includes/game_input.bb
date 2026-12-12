@@ -17,20 +17,20 @@ Function GameInputNormal:Void()
 		If gameRules\hasScriptKeys>0 Then
 			For i=0 To 20
 				If settings\scriptKeys[i]<>0 Then
-					If gameRules\scriptKeyName$[i]<>0 Then
+					If gameRules\scriptKeyName[i]<>0 Then
 						If inKeyhit(i+21) Then
-							If Instr(gameRules\scriptEvents$,Char(166)+"keyhit"+Zerofill$(i,2)) Then
-								ScriptPlayerEvent("keyhit"+Zerofill$(i,2))
+							If Instr(gameRules\scriptEvents,Char(166)+"keyhit"+Zerofill(i,2)) Then
+								ScriptPlayerEvent("keyhit"+Zerofill(i,2))
 							EndIf
 						EndIf
 						If inKeydown(i+21) Then
-							If Instr(gameRules\scriptEvents$,Char(166)+"keydown"+Zerofill$(i,2)) Then
-								ScriptPlayerEvent("keydown"+Zerofill$(i,2))
+							If Instr(gameRules\scriptEvents,Char(166)+"keydown"+Zerofill(i,2)) Then
+								ScriptPlayerEvent("keydown"+Zerofill(i,2))
 							EndIf
 						EndIf
 						If inKeyrelease(i+21) Then
-							If Instr(gameRules\scriptEvents$,Char(166)+"keyrelease"+Zerofill$(i,2)) Then
-								ScriptPlayerEvent("keyrelease"+Zerofill$(i,2))
+							If Instr(gameRules\scriptEvents,Char(166)+"keyrelease"+Zerofill(i,2)) Then
+								ScriptPlayerEvent("keyrelease"+Zerofill(i,2))
 							EndIf
 						EndIf
 					EndIf
@@ -39,7 +39,7 @@ Function GameInputNormal:Void()
 		EndIf
 		
 		;Only with health.
-		If tcUnit\health#>0. Then
+		If tcUnit\health>0. Then
 			
 			;Only when Process Allows it
 			If localPlayer\procType<150 Then
@@ -77,14 +77,14 @@ Function GameInputNormal:Void()
 			;Mouselook
 			If setXinvert=1 Then
 				;Invert X-Axis
-				inMxs#=-inMxs#
+				inMxs=-inMxs
 			EndIf
 			;X-Axis
-			If inMxs<>0 Then RotateEntity cam,EntityPitch(cam),EntityYaw(cam)+(inMxs#*settings\mouseSpeed#),EntityRoll(cam)
+			If inMxs<>0 Then RotateEntity cam,EntityPitch(cam),EntityYaw(cam)+(inMxs*settings\mouseSpeed),EntityRoll(cam)
 			;Y-Axis
 			If inMys<>0 Then
 				;Invert?
-				inMys#=(inMys#*settings\mouseSpeed#)*settings\mouseInvert
+				inMys=(inMys*settings\mouseSpeed)*settings\mouseInvert
 				;Rotate
 				If inMys>0 Then
 					If EntityPitch(cam)+inMys>88
@@ -105,7 +105,7 @@ Function GameInputNormal:Void()
 			If inKeyhit(KEY_CHAT) Then
 				FlushKeys()
 				mMenu=MENU_IF_CHAT
-				inChat$=""
+				inChat=""
 			EndIf
 		
 		
@@ -114,11 +114,11 @@ Function GameInputNormal:Void()
 		
 			;Mouselook
 			;X-Axis
-			If inMxs<>0 Then RotateEntity cam,EntityPitch(cam),EntityYaw(cam)+(inMxs#*settings\mouseSpeed#),EntityRoll(cam)
+			If inMxs<>0 Then RotateEntity cam,EntityPitch(cam),EntityYaw(cam)+(inMxs*settings\mouseSpeed),EntityRoll(cam)
 			;Y-Axis
 			If inMys<>0 Then
 				;Invert?
-				inMys#=(inMys#*settings\mouseSpeed#)*settings\mouseInvert
+				inMys=(inMys*settings\mouseSpeed)*settings\mouseInvert
 				;Rotate
 				If inMys>0 Then
 					If EntityPitch(cam)+inMys>70
