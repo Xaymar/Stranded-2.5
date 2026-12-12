@@ -40,7 +40,7 @@ Type TTerrainField
 	Field blocks:Int32							;Bank of one Bank handle per block (index bz*blocksPerSide+bx), 0 = not made yet
 	Field edited:Int32							;Bank of one Byte per block: 1 when TerrainFieldSet changed a height in it
 	Field biomes:Int32							;Bank of one Bank handle per block: a Byte per point, its WORLDGEN_BIOME_* (0 = none)
-	Field fillHeight#							;Height of new blocks without a source
+	Field fillHeight:Float32							;Height of new blocks without a source
 	Field source.TWorldBuild						;Generator of the heights (Null: flat)
 	Field loadedBlocks:Int32						;Blocks made so far
 	Field genMicros:UInt64						;Time spent generating blocks from the source
