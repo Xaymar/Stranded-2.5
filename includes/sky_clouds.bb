@@ -27,38 +27,38 @@ Const SKY_CLOUD_SIZE:Int32 = 512					;Width and height of the cloud textures in 
 Const SKY_CLOUD_OCTAVES:Int32 = 5					;Layers of noise, from SKY_CLOUD_CELLS cells across the texture, doubling
 Const SKY_CLOUD_CELLS:Int32 = 16					;Cells of the coarsest noise across the texture: the size of the big cloud shapes
 Const SKY_CLOUD_SEED:Int32 = 7919					;Which pattern the noise makes
-Const SKY_CLOUD_HEIGHT# = 220.				;Height of the top bowl over the camera, inside the sky dome (radius 1000)
+Const SKY_CLOUD_HEIGHT:Float32 = 220.				;Height of the top bowl over the camera, inside the sky dome (radius 1000)
 Const SKY_CLOUD_LAYERS:Int32 = 8					;Bowls: the cloud layer and the thinning ones below it
-Const SKY_CLOUD_LAYER_GAP# = 6.			;Height between two bowls
-Const SKY_CLOUD_LAYER_THIN# = 0.0225		;Density a bowl needs more than the one above it to show a cloud
-Const SKY_CLOUD_LAYER_ALPHA# = 0.84			;Opacity of a bowl as a part of the one above it
-Const SKY_CLOUD_LAYER_DARK# = 0.04			;How much darker each bowl is than the one above it (shaded underside)
+Const SKY_CLOUD_LAYER_GAP:Float32 = 6.			;Height between two bowls
+Const SKY_CLOUD_LAYER_THIN:Float32 = 0.0225		;Density a bowl needs more than the one above it to show a cloud
+Const SKY_CLOUD_LAYER_ALPHA:Float32 = 0.84			;Opacity of a bowl as a part of the one above it
+Const SKY_CLOUD_LAYER_DARK:Float32 = 0.04			;How much darker each bowl is than the one above it (shaded underside)
 Const SKY_CLOUD_ORDER:Int32 = 9					;EntityOrder of the top bowl, the lower ones count down from it (dome: SKY_DOME_ORDER, sun and moon: SKY_BODY_ORDER, ground: 1)
-Const SKY_CLOUD_EDGE_HEIGHT# = 30.			;Height of the rim of the bowl: the clouds meet the sky just above the horizon
-Const SKY_CLOUD_RADIUS# = 950.				;Radius of the rim
-Const SKY_CLOUD_FADE# = 450.				;Distance from the rim over which the clouds fade out
+Const SKY_CLOUD_EDGE_HEIGHT:Float32 = 30.			;Height of the rim of the bowl: the clouds meet the sky just above the horizon
+Const SKY_CLOUD_RADIUS:Float32 = 950.				;Radius of the rim
+Const SKY_CLOUD_FADE:Float32 = 450.				;Distance from the rim over which the clouds fade out
 Const SKY_CLOUD_SEGMENTS:Int32 = 32				;Vertices around each ring
 Const SKY_CLOUD_RINGS:Int32 = 9					;Rings from the middle to the rim, radii in SkyCloudsRingRadius
-Const SKY_CLOUD_TILE# = 1900.				;Size of one repeat of the texture on the bowl: the whole bowl, so no repeat shows
-Const SKY_CLOUD_WORLD_HEIGHT# = 1600.		;Height of the clouds in the world: the higher, the less they move with the camera
-Const SKY_CLOUD_DRIFT# = 0.000005			;Drift of the clouds per frame step (f#) in calm air, in repeats of the texture
-Const SKY_CLOUD_DRIFT_WIND# = 0.00004		;Drift added by full wind
-Const SKY_CLOUD_SOFT# = 0.13				;Density over which the edge of a cloud goes from clear to solid
-Const SKY_CLOUD_SHADE# = 0.3				;How much darker the thick middle of a cloud is than its edge
-Const SKY_CLOUD_AMBIENT# = 0.6				;Share of the horizon (sky) color in the color of the clouds
-Const SKY_CLOUD_LIGHT# = 0.75				;Share of the sun or moon light
-Const SKY_CLOUD_GLOW# = 0.5					;Extra light of the clouds close to the sun
-Const SKY_CLOUD_OVERCAST_DARK# = 0.35		;How much darker the thickest clouds are
-Const SKY_CLOUD_OVERCAST_AMBIENT# = 0.4	;More of the sky color when the clouds hold back the sun (s\overcast): they glow grey
-Const SKY_CLOUD_OVERCAST_GREY# = 0.7		;How much of the color of the sky the thickest clouds take out (grey)
-Const SKY_CLOUD_SOLID# = 0.5				;Thickness from which the clouds are solid, with their full underside
-Const SKY_CLOUD_THIN_ALPHA# = 0.4			;Opacity of the thinnest clouds (thickness 0) as a part of solid ones
+Const SKY_CLOUD_TILE:Float32 = 1900.				;Size of one repeat of the texture on the bowl: the whole bowl, so no repeat shows
+Const SKY_CLOUD_WORLD_HEIGHT:Float32 = 1600.		;Height of the clouds in the world: the higher, the less they move with the camera
+Const SKY_CLOUD_DRIFT:Float32 = 0.000005			;Drift of the clouds per frame step (f#) in calm air, in repeats of the texture
+Const SKY_CLOUD_DRIFT_WIND:Float32 = 0.00004		;Drift added by full wind
+Const SKY_CLOUD_SOFT:Float32 = 0.13				;Density over which the edge of a cloud goes from clear to solid
+Const SKY_CLOUD_SHADE:Float32 = 0.3				;How much darker the thick middle of a cloud is than its edge
+Const SKY_CLOUD_AMBIENT:Float32 = 0.6				;Share of the horizon (sky) color in the color of the clouds
+Const SKY_CLOUD_LIGHT:Float32 = 0.75				;Share of the sun or moon light
+Const SKY_CLOUD_GLOW:Float32 = 0.5					;Extra light of the clouds close to the sun
+Const SKY_CLOUD_OVERCAST_DARK:Float32 = 0.35		;How much darker the thickest clouds are
+Const SKY_CLOUD_OVERCAST_AMBIENT:Float32 = 0.4	;More of the sky color when the clouds hold back the sun (s\overcast): they glow grey
+Const SKY_CLOUD_OVERCAST_GREY:Float32 = 0.7		;How much of the color of the sky the thickest clouds take out (grey)
+Const SKY_CLOUD_SOLID:Float32 = 0.5				;Thickness from which the clouds are solid, with their full underside
+Const SKY_CLOUD_THIN_ALPHA:Float32 = 0.4			;Opacity of the thinnest clouds (thickness 0) as a part of solid ones
 Const SKY_CLOUD_FX:Int32 = 1+2+8+16+32			;Full bright, vertex colors, no fog, both sides, alpha of the vertices
-Const SKY_CLOUD_COVER_STEP# = 0.004		;Change of the cover from which a bowl is cut again (a step of the edges too small to see)
+Const SKY_CLOUD_COVER_STEP:Float32 = 0.004		;Change of the cover from which a bowl is cut again (a step of the edges too small to see)
 Const SKY_CLOUD_DETAIL_CELLS:Int32 = 32			;Cells of the coarsest detail noise across the texture (more, or more octaves, look grainy)
 Const SKY_CLOUD_DETAIL_OCTAVES:Int32 = 2
-Const SKY_CLOUD_DETAIL_WEAR# = 0.9			;Density the lowest bowl loses or gains, from lowest to highest detail (the others less)
-Const SKY_CLOUD_SEAL# = 0.9					;Cover from which the gaps close, until at 1 the top bowl is solid everywhere
+Const SKY_CLOUD_DETAIL_WEAR:Float32 = 0.9			;Density the lowest bowl loses or gains, from lowest to highest detail (the others less)
+Const SKY_CLOUD_SEAL:Float32 = 0.9					;Cover from which the gaps close, until at 1 the top bowl is solid everywhere
 
 Type SkyClouds
 	Field mesh:Int32[SKY_CLOUD_LAYERS - 1]		;Per bowl, from the top (0) down
@@ -66,25 +66,25 @@ Type SkyClouds
 	Field texture:Int32[SKY_CLOUD_LAYERS - 1]
 	Field detail:Int32							;Bank, one byte of detail noise (0 to 255) per texel
 	Field density:Int32							;Bank, one byte of noise (0 to 255) per texel
-	Field densityMin#						;Thinnest density in the bank, 0 to 1: full cover cuts below it
+	Field densityMin:Float32						;Thinnest density in the bank, 0 to 1: full cover cuts below it
 	Field colors:Int32							;Bank, the pixel (ARGB) for each of the 256 densities, made per cut
-	Field cover#							;0 to 1: part of the sky covered now (the light of the clouds follows it at once)
-	Field thickness#						;0 to 1: how thick the clouds are (SkyCloudsSetThickness)
-	Field layerCover#[SKY_CLOUD_LAYERS - 1]	;Cover each bowl's texture was cut for (-1: not cut yet)
-	Field windU#, windV#					;Drift so far, in repeats of the texture
+	Field cover:Float32							;0 to 1: part of the sky covered now (the light of the clouds follows it at once)
+	Field thickness:Float32						;0 to 1: how thick the clouds are (SkyCloudsSetThickness)
+	Field layerCover:Float32[SKY_CLOUD_LAYERS - 1]	;Cover each bowl's texture was cut for (-1: not cut yet)
+	Field windU:Float32, windV:Float32					;Drift so far, in repeats of the texture
 End Type
 
 
 ;### Distance of a ring of the bowl from its middle, from the middle (0) to the rim (SKY_CLOUD_RINGS-1). Rings are
 ;closer towards the rim, where the bowl is seen flat and the fade happens.
-Function SkyCloudsRingRadius#(ring:Int32)
-	Local t# = Float(ring) / (SKY_CLOUD_RINGS - 1)
+Function SkyCloudsRingRadius:Float32(ring:Int32)
+	Local t:Float32 = Float32(ring) / (SKY_CLOUD_RINGS - 1)
 	Return SKY_CLOUD_RADIUS * Sqr(t)
 End Function
 
 
 ;### Make the cloud layer under the dome (parent: the dome mesh, so it moves, scales and hides with the sky)
-Function SkyCloudsCreate.SkyClouds(parent:Int32, cover#)
+Function SkyCloudsCreate.SkyClouds(parent:Int32, cover:Float32)
 	Local c.SkyClouds = New SkyClouds
 	c\density = CreateBank(SKY_CLOUD_SIZE * SKY_CLOUD_SIZE)
 	c\colors = CreateBank(256 * 4)
@@ -106,12 +106,12 @@ End Function
 ;### Make the bowl of one layer. The texture coordinates are the same at the same x and z in every bowl, so a cloud of a
 ;lower bowl hangs right under the same cloud of the top one.
 Function SkyCloudsBowl:Void(c.SkyClouds, layer:Int32, parent:Int32)
-	Local height# = SKY_CLOUD_HEIGHT - SKY_CLOUD_LAYER_GAP * layer
-	Local edge# = SKY_CLOUD_EDGE_HEIGHT * height / SKY_CLOUD_HEIGHT
-	Local bend# = (height - edge) / (SKY_CLOUD_RADIUS * SKY_CLOUD_RADIUS)
+	Local height:Float32 = SKY_CLOUD_HEIGHT - SKY_CLOUD_LAYER_GAP * layer
+	Local edge:Float32 = SKY_CLOUD_EDGE_HEIGHT * height / SKY_CLOUD_HEIGHT
+	Local bend:Float32 = (height - edge) / (SKY_CLOUD_RADIUS * SKY_CLOUD_RADIUS)
 	Local mesh:Int32 = CreateMesh(parent)
 	Local surface:Int32 = CreateSurface(mesh)
-	Local ring:Int32, seg:Int32, radius#, yaw#, x#, z#
+	Local ring:Int32, seg:Int32, radius:Float32, yaw:Float32, x:Float32, z:Float32
 	For ring = 0 To SKY_CLOUD_RINGS - 1
 		radius = SkyCloudsRingRadius(ring)
 		For seg = 0 To SKY_CLOUD_SEGMENTS
@@ -154,25 +154,25 @@ End Function
 
 
 ;### Random value 0 to 1 of a corner of the noise grid. The grid wraps at period cells, so the texture repeats seamlessly.
-Function SkyCloudsHash#(x:Int32, y:Int32, period:Int32, octave:Int32)
+Function SkyCloudsHash:Float32(x:Int32, y:Int32, period:Int32, octave:Int32)
 	x = x Mod period
 	y = y Mod period
 	Local h:Int32 = x * 374761393 + y * 668265263 + (octave + SKY_CLOUD_SEED) * 982451653
 	h = (h Xor (h Shr 13)) * 1274126177
 	h = h Xor (h Shr 16)
-	Return Float(h And $FFFF) / 65535.
+	Return Float32(h And $FFFF) / 65535.
 End Function
 
 
 ;### Layered value noise, 0 to 1, at texel px,py of a size x size texture that repeats: octaves layers, each with twice
 ;the cells and half the strength of the last, the first with cells cells across; seed picks the pattern
-Function SkyCloudsValueNoise#(px:Int32, py:Int32, size:Int32, cells:Int32, octaves:Int32, seed:Int32)
-	Local octave:Int32, period:Int32 = cells, cellX:Int32, cellY:Int32, value#, strength# = 1., total#, fx#, fy#, a#, b#
+Function SkyCloudsValueNoise:Float32(px:Int32, py:Int32, size:Int32, cells:Int32, octaves:Int32, seed:Int32)
+	Local octave:Int32, period:Int32 = cells, cellX:Int32, cellY:Int32, value:Float32, strength:Float32 = 1., total:Float32, fx:Float32, fy:Float32, a:Float32, b:Float32
 	For octave = 0 To octaves - 1
-		fx = Float(px) * period / size
-		fy = Float(py) * period / size
-		cellX = Int(Floor(fx))
-		cellY = Int(Floor(fy))
+		fx = Float32(px) * period / size
+		fy = Float32(py) * period / size
+		cellX = Int32(Floor(fx))
+		cellY = Int32(Floor(fy))
 		fx = SkySmooth(fx - cellX)
 		fy = SkySmooth(fy - cellY)
 		a = SkyCloudsHash(cellX, cellY, period, octave + seed)
@@ -193,7 +193,7 @@ Function SkyCloudsNoise:Void(c.SkyClouds)
 	Local px:Int32, py:Int32, density:Int32, thinnest:Int32 = 255
 	For py = 0 To SKY_CLOUD_SIZE - 1
 		For px = 0 To SKY_CLOUD_SIZE - 1
-			density = Int(255. * SkyCloudsValueNoise(px, py, SKY_CLOUD_SIZE, SKY_CLOUD_CELLS, SKY_CLOUD_OCTAVES, 0))
+			density = Int32(255. * SkyCloudsValueNoise(px, py, SKY_CLOUD_SIZE, SKY_CLOUD_CELLS, SKY_CLOUD_OCTAVES, 0))
 			If density < thinnest Then thinnest = density
 			PokeByte c\density, py * SKY_CLOUD_SIZE + px, density
 		Next
@@ -207,7 +207,7 @@ Function SkyCloudsDetail:Void(c.SkyClouds)
 	Local px:Int32, py:Int32
 	For py = 0 To SKY_CLOUD_SIZE - 1
 		For px = 0 To SKY_CLOUD_SIZE - 1
-			PokeByte c\detail, py * SKY_CLOUD_SIZE + px, Int(255. * SkyCloudsValueNoise(px, py, SKY_CLOUD_SIZE, SKY_CLOUD_DETAIL_CELLS, SKY_CLOUD_DETAIL_OCTAVES, 100))
+			PokeByte c\detail, py * SKY_CLOUD_SIZE + px, Int32(255. * SkyCloudsValueNoise(px, py, SKY_CLOUD_SIZE, SKY_CLOUD_DETAIL_CELLS, SKY_CLOUD_DETAIL_OCTAVES, 100))
 		Next
 	Next
 End Function
@@ -216,12 +216,12 @@ End Function
 ;### Set how much of the sky is covered (0 to 1). atOnce cuts every bowl that is behind right away (a new map, a script
 ;that changes the weather at once); otherwise at most one bowl is cut per call, so call it every frame while the cover
 ;changes. Scripts can change the weather while a map loads, before the sky is made: then SkyCloudsCreate picks up the cover.
-Function SkyCloudsSetCover:Void(c.SkyClouds, cover#, atOnce:Int32 = False)
+Function SkyCloudsSetCover:Void(c.SkyClouds, cover:Float32, atOnce:Int32 = False)
 	If c = Null Then Return
 	If cover < 0. Then cover = 0.
 	If cover > 1. Then cover = 1.
 	c\cover = cover
-	Local layer:Int32, behind#, worst:Int32 = -1, worstBehind# = SKY_CLOUD_COVER_STEP
+	Local layer:Int32, behind:Float32, worst:Int32 = -1, worstBehind:Float32 = SKY_CLOUD_COVER_STEP
 	For layer = 0 To SKY_CLOUD_LAYERS - 1
 		behind = Abs(cover - c\layerCover[layer])
 		If atOnce Then
@@ -241,19 +241,19 @@ End Function
 ;at full cover it is below the thinnest density in the bank and the top bowl covers the whole sky. Each lower bowl cuts
 ;higher. The pixel of each of the 256 densities is worked out first, then the texture is filled from that table.
 Function SkyCloudsCut:Void(c.SkyClouds, layer:Int32)
-	Local threshold# = 0.75 - 0.55 * c\cover
+	Local threshold:Float32 = 0.75 - 0.55 * c\cover
 	If c\cover > SKY_CLOUD_SEAL Then
-		Local sealed# = c\densityMin - SKY_CLOUD_SOFT - 0.01
+		Local sealed:Float32 = c\densityMin - SKY_CLOUD_SOFT - 0.01
 		If sealed < threshold Then threshold = threshold + (sealed - threshold) * SkySmooth((c\cover - SKY_CLOUD_SEAL) / (1. - SKY_CLOUD_SEAL))
 	EndIf
 	threshold = threshold + SKY_CLOUD_LAYER_THIN * layer
-	Local d:Int32, density#, alpha#, thick#, shade:Int32
+	Local d:Int32, density:Float32, alpha:Float32, thick:Float32, shade:Int32
 	For d = 0 To 255
 		density = d / 255.
 		alpha = SkySmooth((density - threshold) / SKY_CLOUD_SOFT)
 		thick = SkySmooth((density - threshold) / (3. * SKY_CLOUD_SOFT))
-		shade = Int(255. * (1. - SKY_CLOUD_SHADE * thick))
-		PokeInt c\colors, d Shl 2, (Int(alpha * 255.) Shl 24) Or (shade Shl 16) Or (shade Shl 8) Or shade
+		shade = Int32(255. * (1. - SKY_CLOUD_SHADE * thick))
+		PokeInt c\colors, d Shl 2, (Int32(alpha * 255.) Shl 24) Or (shade Shl 16) Or (shade Shl 8) Or shade
 	Next
 	Local buffer:Int32 = TextureBuffer(c\texture[layer]), px:Int32, py:Int32, row:Int32
 	LockBuffer buffer
@@ -268,7 +268,7 @@ Function SkyCloudsCut:Void(c.SkyClouds, layer:Int32)
 		;The lower bowls take the density moved up or down by the detail. Each reads the detail shifted by its own
 		;amount (wrapped, the detail repeats seamlessly), the lower ones fray more.
 		Local mask:Int32 = SKY_CLOUD_SIZE - 1
-		Local wear:Int32 = Int(256. * SKY_CLOUD_DETAIL_WEAR * layer / (SKY_CLOUD_LAYERS - 1))
+		Local wear:Int32 = Int32(256. * SKY_CLOUD_DETAIL_WEAR * layer / (SKY_CLOUD_LAYERS - 1))
 		Local shiftX:Int32 = layer * 83, shiftY:Int32 = layer * 151, detailRow:Int32, worn:Int32
 		For py = 0 To SKY_CLOUD_SIZE - 1
 			row = py * SKY_CLOUD_SIZE
@@ -286,7 +286,7 @@ End Function
 
 
 ;### Set how thick the clouds are (0 thin veils to 1 dark storm clouds); SkyCloudsUpdate shows it
-Function SkyCloudsSetThickness:Void(c.SkyClouds, thickness#)
+Function SkyCloudsSetThickness:Void(c.SkyClouds, thickness:Float32)
 	If c = Null Then Return
 	If thickness < 0. Then thickness = 0.
 	If thickness > 1. Then thickness = 1.
@@ -297,13 +297,13 @@ End Function
 ;### Drift with the wind (windX,windZ: its direction, wind: its strength 0 to 1, weather.bb) and keep the clouds in place
 ;in the world when the camera (x,z) moves. The bowl moves with the camera, so the texture moves the other way, scaled
 ;down as if the clouds were SKY_CLOUD_WORLD_HEIGHT high.
-Function SkyCloudsMove:Void(c.SkyClouds, frameStep#, cameraX#, cameraZ#, windX#, windZ#, wind#)
+Function SkyCloudsMove:Void(c.SkyClouds, frameStep:Float32, cameraX:Float32, cameraZ:Float32, windX:Float32, windZ:Float32, wind:Float32)
 	If c = Null Then Return
-	Local drift# = (SKY_CLOUD_DRIFT + SKY_CLOUD_DRIFT_WIND * wind) * frameStep
+	Local drift:Float32 = (SKY_CLOUD_DRIFT + SKY_CLOUD_DRIFT_WIND * wind) * frameStep
 	c\windU = (c\windU + windX * drift) Mod 1.
 	c\windV = (c\windV + windZ * drift) Mod 1.
-	Local parallax# = SKY_CLOUD_HEIGHT / (SKY_CLOUD_WORLD_HEIGHT * SKY_CLOUD_TILE)
-	Local u# = (c\windU - cameraX * parallax) Mod 1., v# = (c\windV - cameraZ * parallax) Mod 1., layer:Int32
+	Local parallax:Float32 = SKY_CLOUD_HEIGHT / (SKY_CLOUD_WORLD_HEIGHT * SKY_CLOUD_TILE)
+	Local u:Float32 = (c\windU - cameraX * parallax) Mod 1., v:Float32 = (c\windV - cameraZ * parallax) Mod 1., layer:Int32
 	For layer = 0 To SKY_CLOUD_LAYERS - 1
 		PositionTexture c\texture[layer], u, v
 	Next
@@ -323,18 +323,18 @@ End Function
 
 ;### Light the clouds: horizon color (hr,hg,hb, the fog color), the light of the sun or moon (SkyLight) and how thick
 ;they are (SkyCloudsSetThickness). hidden: 0 to 1, how much the fog hides them (a whiteout, e_environment.bb)
-Function SkyCloudsUpdate:Void(c.SkyClouds, s.SkyLight, hr#, hg#, hb#, hidden# = 0.)
+Function SkyCloudsUpdate:Void(c.SkyClouds, s.SkyLight, hr:Float32, hg:Float32, hb:Float32, hidden:Float32 = 0.)
 	If c = Null Then Return
-	Local layer:Int32, count:Int32, i:Int32, x#, y#, z#, length#, cosSun#, glow#, fade#, r#, g#, b#, grey#
-	Local dark# = 1. - SKY_CLOUD_OVERCAST_DARK * c\thickness * c\thickness
-	Local ambient# = SKY_CLOUD_AMBIENT + SKY_CLOUD_OVERCAST_AMBIENT * s\overcast
-	Local greyShare# = SKY_CLOUD_OVERCAST_GREY * c\thickness * c\thickness
+	Local layer:Int32, count:Int32, i:Int32, x:Float32, y:Float32, z:Float32, length:Float32, cosSun:Float32, glow:Float32, fade:Float32, r:Float32, g:Float32, b:Float32, grey:Float32
+	Local dark:Float32 = 1. - SKY_CLOUD_OVERCAST_DARK * c\thickness * c\thickness
+	Local ambient:Float32 = SKY_CLOUD_AMBIENT + SKY_CLOUD_OVERCAST_AMBIENT * s\overcast
+	Local greyShare:Float32 = SKY_CLOUD_OVERCAST_GREY * c\thickness * c\thickness
 	;Thin clouds are see-through and have no thick underside (the lower bowls fade out)
-	Local solid# = c\thickness / SKY_CLOUD_SOLID
+	Local solid:Float32 = c\thickness / SKY_CLOUD_SOLID
 	If solid > 1. Then solid = 1.
-	Local opacity# = SKY_CLOUD_THIN_ALPHA + (1. - SKY_CLOUD_THIN_ALPHA) * solid
-	Local fadeStart# = SKY_CLOUD_RADIUS - SKY_CLOUD_FADE
-	Local layerDark#, layerAlpha# = 1. - hidden
+	Local opacity:Float32 = SKY_CLOUD_THIN_ALPHA + (1. - SKY_CLOUD_THIN_ALPHA) * solid
+	Local fadeStart:Float32 = SKY_CLOUD_RADIUS - SKY_CLOUD_FADE
+	Local layerDark:Float32, layerAlpha:Float32 = 1. - hidden
 	For layer = 0 To SKY_CLOUD_LAYERS - 1
 		layerDark = dark * (1. - SKY_CLOUD_LAYER_DARK * layer)
 		count = CountVertices(c\surface[layer])

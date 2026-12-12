@@ -7,12 +7,12 @@
 ;### Timer add
 Function TimerAdd:Void()
 	Local class:String, classint:Int32, id:Int32, tTimer.TTimer, source:String, txt:String, tx.TX
-	class$=Param()									;Class
-	If class$="self" Or class$="-1" Or class="0" Then
+	class=Param()									;Class
+	If class="self" Or class="-1" Or class="0" Then
 		classint=-1
 		If class="0" Then classint=0
 	Else
-		classint=ParseGetclass(class$,0)
+		classint=ParseGetclass(class,0)
 	EndIf
 	If classint<1 Then
 		If classint=-1 Then
@@ -36,34 +36,34 @@ Function TimerAdd:Void()
 	EndIf
 	
 	If ParseComma(0) Then							;Source
-		source$=Params()								
-		txt$=0
+		source=Params()								
+		txt=0
 		;Info as Source
-		If Int(source$)<>0 Then
+		If Int32(source)<>0 Then
 			For tx.TX=Each TX
 				If tx\parentClass=CLASS_INFO Then
-					If tx\parentID=Int(source$) Then
-						txt$=tx\value$
+					If tx\parentID=Int32(source) Then
+						txt=tx\value
 						tTimer\typ=1
 						Exit
 					EndIf
 				EndIf
 			Next
 		Else
-			If Instr(txt$,".")>0 Then
-				txt$=ParseLoadscript$(source$)
+			If Instr(txt,".")>0 Then
+				txt=ParseLoadscript(source)
 				tTimer\typ=1
 			EndIf
 		EndIf
-		If txt$=0 Or txt$="" Then
-			txt$=source$
+		If txt=0 Or txt="" Then
+			txt=source
 			tTimer\typ=0
 		EndIf
 	Else
-		txt$="timer"
+		txt="timer"
 		tTimer\typ=0
 	EndIf
-	tTimer\scr$=txt$
+	tTimer\scr=txt
 	
 	;DebugLog "Timer "+Ttimer\duration+" ms @ "+Ttimer\parent_class+", "+Ttimer\parent_id+" typ: "+Ttimer\typ
 	
@@ -78,14 +78,14 @@ End Function
 
 
 ;### Free Timer
-Function TimerFree:Void(parentClass:Int32,parentID:Int32,mode$="")
+Function TimerFree:Void(parentClass:Int32,parentID:Int32,mode:String="")
 	Local tTimer.TTimer
 	For tTimer.TTimer=Each TTimer
 		If tTimer\parentClass=parentClass Then
 			If tTimer\parentID=parentID Then
-				If mode$="" Then
+				If mode="" Then
 					Delete tTimer
-				ElseIf tTimer\scr$=mode$ Then
+				ElseIf tTimer\scr=mode Then
 					Delete tTimer
 				EndIf
 			EndIf
@@ -118,14 +118,14 @@ Function TimerUpdate:Void()
 				;Event
 				If tTimer\parentClass=0 Then
 					;Global Event
-					ParseGlobalevent(tTimer\scr$,"triggerd by timer")
+					ParseGlobalevent(tTimer\scr,"triggerd by timer")
 				Else
 					;Local Event
-					ParseEmuevent(tTimer\parentClass,tTimer\parentID,tTimer\scr$,"triggered by timer")	
+					ParseEmuevent(tTimer\parentClass,tTimer\parentID,tTimer\scr,"triggered by timer")	
 				EndIf
 			Else
 				;Script
-				ParseTask(tTimer\parentClass,tTimer\parentID,"timer","timer script",tTimer\scr$)
+				ParseTask(tTimer\parentClass,tTimer\parentID,"timer","timer script",tTimer\scr)
 			EndIf
 			
 			;Mode

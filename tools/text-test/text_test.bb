@@ -17,36 +17,36 @@ Type TTextTest
 	Field failed
 End Type
 
-Function Check(t.TTextTest,name$,ok,what$="")
+Function Check(t.TTextTest,name:String,ok,what:String="")
 	If ok Then
 		t\passed=t\passed+1
-		Print "PASS "+name$
+		Print "PASS "+name
 	Else
 		t\failed=t\failed+1
-		Print "FAIL "+name$+": "+what$
+		Print "FAIL "+name+": "+what
 	EndIf
 End Function
 
 ;The bytes of a string as hex, for messages
-Function HexBytes$(txt$)
-	Local out$="",i
-	For i=1 To Len(txt$)
-		out$=out$+Right(Hex(Asc(Mid(txt$,i,1))),2)+" "
+Function HexBytes:String(txt:String)
+	Local out:String="",i
+	For i=1 To Len(txt)
+		out=out+Right(Hex(Asc(Mid(txt,i,1))),2)+" "
 	Next
-	Return out$
+	Return out
 End Function
 
 ;Bytes to a string, from "47 72 F6" (hex)
-Function FromHex$(hexText$)
-	Local out$="",i
-	For i=1 To Len(hexText$) Step 3
-		out$=out$+Chr(Int("$"+Mid(hexText$,i,2)))
+Function FromHex:String(hexText:String)
+	Local out:String="",i
+	For i=1 To Len(hexText) Step 3
+		out=out+Chr(Int32("$"+Mid(hexText,i,2)))
 	Next
-	Return out$
+	Return out
 End Function
 
 Local t.TTextTest=New TTextTest
-Local i,ok,s$,u$
+Local i,ok,s:String,u:String
 
 ;Every Windows-1252 byte maps to a code point and back
 ok=True
@@ -59,85 +59,85 @@ Check(t,"cp1252 separator",Cp1252CodePoint(166)=166 And Cp1252Byte(166)=166)
 Check(t,"cp1252 missing glyph",Cp1252Byte($5C71)=63 And Cp1252Byte(-1)=63)
 
 ;The engine: Chr gives one byte, Char the UTF-8 of a character, the classic commands count bytes
-Check(t,"Chr one byte",Len(Chr(246))=1 And Asc(Chr(246))=246,HexBytes$(Chr(246)))
-Check(t,"Char utf8",HexBytes$(Char(166))="C2 A6 ",HexBytes$(Char(166)))
-Check(t,"Char euro",HexBytes$(Char($20AC))="E2 82 AC ",HexBytes$(Char($20AC)))
-u$="Gr"+Char(246)+Char(223)+"e"
-Check(t,"Len bytes, StringLength characters",Len(u$)=7 And StringLength(u$)=5)
-Check(t,"CodePoint",CodePoint(StringMid(u$,3,1))=246)
+Check(t,"Chr one byte",Len(Chr(246))=1 And Asc(Chr(246))=246,HexBytes(Chr(246)))
+Check(t,"Char utf8",HexBytes(Char(166))="C2 A6 ",HexBytes(Char(166)))
+Check(t,"Char euro",HexBytes(Char($20AC))="E2 82 AC ",HexBytes(Char($20AC)))
+u="Gr"+Char(246)+Char(223)+"e"
+Check(t,"Len bytes, StringLength characters",Len(u)=7 And StringLength(u)=5)
+Check(t,"CodePoint",CodePoint(StringMid(u,3,1))=246)
 
 ;Keys of GetKey are Windows-1252 codes
-Check(t,"KeyChar umlaut",KeyChar$(228)=Char(228))
-Check(t,"KeyChar euro",KeyChar$(128)=Char($20AC))
-Check(t,"KeyChar ascii",KeyChar$(65)="A")
-Check(t,"KeyChar code point",KeyChar$($5C71)=Char($5C71))
+Check(t,"KeyChar umlaut",KeyChar(228)=Char(228))
+Check(t,"KeyChar euro",KeyChar(128)=Char($20AC))
+Check(t,"KeyChar ascii",KeyChar(65)="A")
+Check(t,"KeyChar code point",KeyChar($5C71)=Char($5C71))
 
 ;Bytes in Windows-1252 become characters, UTF-8 stays
-s$=TextFromCp1252$(FromHex$("47 72 F6 DF 65"))
-Check(t,"cp1252 to utf8",s$=u$,HexBytes$(s$))
-Check(t,"utf8 unchanged",TextFromCp1252$(u$)=u$)
-Check(t,"ascii unchanged",TextFromCp1252$("plain text")="plain text")
-Check(t,"empty",TextFromCp1252$("")="")
-s$=TextFromCp1252$(FromHex$("6F 6E 3A 75 73 65 A6 7B A6 7D"))
-Check(t,"separator from cp1252",Instr(s$,Char(166))=7 And StringLength(s$)=10,HexBytes$(s$))
-s$=TextFromCp1252$(FromHex$("80 20 39 39"))
-Check(t,"euro from cp1252",s$=Char($20AC)+" 99",HexBytes$(s$))
-s$=TextFromCp1252$(u$+FromHex$("A6"))
-Check(t,"utf8 and cp1252",s$=u$+Char(166),HexBytes$(s$))
-s$=TextFromCp1252$("x"+FromHex$("C3"))
-Check(t,"cut off sequence",s$="x"+Char($C3),HexBytes$(s$))
-s$=TextFromCp1252$(FromHex$("C0 AF"))
-Check(t,"overlong form",s$=Char($C0)+Char($AF),HexBytes$(s$))
-s$=TextFromCp1252$(FromHex$("ED A0 80"))
-Check(t,"surrogate",s$=Char($ED)+Char($A0)+Char($20AC),HexBytes$(s$))
-s$=TextFromCp1252$(FromHex$("F0 9F 98 80"))
-Check(t,"four bytes",s$=Char($1F600),HexBytes$(s$))
+s=TextFromCp1252(FromHex("47 72 F6 DF 65"))
+Check(t,"cp1252 to utf8",s=u,HexBytes(s))
+Check(t,"utf8 unchanged",TextFromCp1252(u)=u)
+Check(t,"ascii unchanged",TextFromCp1252("plain text")="plain text")
+Check(t,"empty",TextFromCp1252("")="")
+s=TextFromCp1252(FromHex("6F 6E 3A 75 73 65 A6 7B A6 7D"))
+Check(t,"separator from cp1252",Instr(s,Char(166))=7 And StringLength(s)=10,HexBytes(s))
+s=TextFromCp1252(FromHex("80 20 39 39"))
+Check(t,"euro from cp1252",s=Char($20AC)+" 99",HexBytes(s))
+s=TextFromCp1252(u+FromHex("A6"))
+Check(t,"utf8 and cp1252",s=u+Char(166),HexBytes(s))
+s=TextFromCp1252("x"+FromHex("C3"))
+Check(t,"cut off sequence",s="x"+Char($C3),HexBytes(s))
+s=TextFromCp1252(FromHex("C0 AF"))
+Check(t,"overlong form",s=Char($C0)+Char($AF),HexBytes(s))
+s=TextFromCp1252(FromHex("ED A0 80"))
+Check(t,"surrogate",s=Char($ED)+Char($A0)+Char($20AC),HexBytes(s))
+s=TextFromCp1252(FromHex("F0 9F 98 80"))
+Check(t,"four bytes",s=Char($1F600),HexBytes(s))
 
 ;The password obfuscation keeps the bytes Stranded II wrote: ASCII "abc" with key 200 is (c+200) And 255, reversed
-s$=Code$("abc",200,0)
-Check(t,"code bytes",HexBytes$(s$)="2B 2A 29 ",HexBytes$(s$))
-s$=Code$(u$+Char($20AC),7,0)
-Check(t,"code round trip",Code$(s$,7,1)=u$+Char($20AC))
-Check(t,"code old map",TextFromCp1252$(Code$(Code$(FromHex$("47 72 F6 DF 65"),9,0),9,1))=u$)
-Check(t,"strinv round trip",Strinv$(Strinv$("maps"+Char(228)+"/a.txt"))="maps"+Char(228)+"/a.txt")
+s=Code("abc",200,0)
+Check(t,"code bytes",HexBytes(s)="2B 2A 29 ",HexBytes(s))
+s=Code(u+Char($20AC),7,0)
+Check(t,"code round trip",Code(s,7,1)=u+Char($20AC))
+Check(t,"code old map",TextFromCp1252(Code(Code(FromHex("47 72 F6 DF 65"),9,0),9,1))=u)
+Check(t,"strinv round trip",Strinv(Strinv("maps"+Char(228)+"/a.txt"))="maps"+Char(228)+"/a.txt")
 
 ;Files: ReadLine/ReadString read Windows-1252 of Stranded II and UTF-8 of the game the same; the raw readers keep bytes
-Local path$=SystemProperty("tempdir")
-If Right(path$,1)<>"/" And Right(path$,1)<>"\" Then path$=path$+"/"
-path$=path$+"stranded_text_test.txt"
-Local stream=WriteFile(path$)
-WriteLine(stream,FromHex$("47 72 F6 DF 65 A6 78"))
-WriteLine(stream,u$+Char(166)+"x")
-WriteString(stream,FromHex$("80 A6"))
+Local path:String=SystemProperty("tempdir")
+If Right(path,1)<>"/" And Right(path,1)<>"\" Then path=path+"/"
+path=path+"stranded_text_test.txt"
+Local stream=WriteFile(path)
+WriteLine(stream,FromHex("47 72 F6 DF 65 A6 78"))
+WriteLine(stream,u+Char(166)+"x")
+WriteString(stream,FromHex("80 A6"))
 WriteString(stream,Char($20AC)+Char(166))
-WriteLine(stream,Code$("p"+Char(228)+"ss",42,0))
-WriteString(stream,Code$("v"+Char(246),7,0))
-WriteLine(stream,FromHex$("41 F6"))
+WriteLine(stream,Code("p"+Char(228)+"ss",42,0))
+WriteString(stream,Code("v"+Char(246),7,0))
+WriteLine(stream,FromHex("41 F6"))
 CloseFile(stream)
-stream=ReadFile(path$)
-Check(t,"file cp1252 line",ReadLine(stream)=u$+Char(166)+"x")
-Check(t,"file utf8 line",ReadLine(stream)=u$+Char(166)+"x")
+stream=ReadFile(path)
+Check(t,"file cp1252 line",ReadLine(stream)=u+Char(166)+"x")
+Check(t,"file utf8 line",ReadLine(stream)=u+Char(166)+"x")
 Check(t,"file cp1252 string",ReadString(stream)=Char($20AC)+Char(166))
 Check(t,"file utf8 string",ReadString(stream)=Char($20AC)+Char(166))
-s$=ReadRawLine$(stream)
-Check(t,"file raw line",TextFromCp1252$(Code$(s$,42,1))="p"+Char(228)+"ss",HexBytes$(s$))
-s$=ReadRawString$(stream)
-Check(t,"file raw string",TextFromCp1252$(Code$(s$,7,1))="v"+Char(246),HexBytes$(s$))
-s$=ReadRawLine$(stream)
-Check(t,"file raw line crlf",s$=FromHex$("41 F6"),HexBytes$(s$))
+s=ReadRawLine(stream)
+Check(t,"file raw line",TextFromCp1252(Code(s,42,1))="p"+Char(228)+"ss",HexBytes(s))
+s=ReadRawString(stream)
+Check(t,"file raw string",TextFromCp1252(Code(s,7,1))="v"+Char(246),HexBytes(s))
+s=ReadRawLine(stream)
+Check(t,"file raw line crlf",s=FromHex("41 F6"),HexBytes(s))
 CloseFile(stream)
-DeleteFile(path$)
+DeleteFile(path)
 
 ;Packets carry the UTF-8 bytes
 Local bank=CreateBank(64),nextOffset
-s$=u$+Char($20AC)+Char($5C71)
-Local afterString=NetPokeString(bank,0,s$)
-Check(t,"packet length",PeekShort(bank,0)=Len(s$) And afterString=2+Len(s$),PeekShort(bank,0)+" bytes")
-Check(t,"packet round trip",NetPeekString$(bank,0,64,nextOffset)=s$ And nextOffset=afterString)
+s=u+Char($20AC)+Char($5C71)
+Local afterString=NetPokeString(bank,0,s)
+Check(t,"packet length",PeekShort(bank,0)=Len(s) And afterString=2+Len(s),PeekShort(bank,0)+" bytes")
+Check(t,"packet round trip",NetPeekString(bank,0,64,nextOffset)=s And nextOffset=afterString)
 Local buf.TNetBuffer=NetBufferCreate()
-NetWriteString(buf,s$)
+NetWriteString(buf,s)
 buf\pos=0
-Check(t,"buffer round trip",NetReadString$(buf)=s$)
+Check(t,"buffer round trip",NetReadString(buf)=s)
 FreeBank(bank)
 
 Print t\passed+" passed, "+t\failed+" failed"

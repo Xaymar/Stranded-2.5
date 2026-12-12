@@ -7,41 +7,41 @@
 
 ;One item type of the sys\items*.inf files
 Type TItemDef
-	Field name$								;Name
-	Field icon$								;Icon Path
+	Field name:String								;Name
+	Field icon:String								;Icon Path
 	Field iconImage:Int32						;Icon Handle
 	Field iconDarkImage:Int32					;Icon Dark Handle
-	Field model$								;Model Path
+	Field model:String								;Model Path
 	Field modelEntity:Int32					;Model Handle
-	Field size#[2]								;Model Size (x,y,z)
+	Field size:Float32[2]								;Model Size (x,y,z)
 	Field color:Int32[2]						;Model Color (r,g,b)
 	Field fx:Int32								;Model FX
 	Field autofade:Int32						;Model Autofade
-	Field alpha#								;Model Alpha
-	Field shininess#							;Model Shininess
+	Field alpha:Float32								;Model Alpha
+	Field shininess:Float32							;Model Shininess
 	Field blend:Int32							;Model Blend
 	Field collision:Int32						;Collision
 	Field material:Int32						;Material
 	Field weight:Int32							;Weight (g)
-	Field health#								;Health
-	Field healthChange#						;Health Change
+	Field health:Float32								;Health
+	Field healthChange:Float32						;Health Change
 	Field timer:Int32							;Game Timer
-	Field state#[3]							;State Mode (0) + Offsets
-	Field radius#								;Radius
-	Field behaviour$							;Behaviour
-	Field damage$								;Weapon/Ammo Damage
-	Field speed#								;Weapon Speed/Weapon Range
-	Field drag#								;Weapon Drag
+	Field state:Float32[3]							;State Mode (0) + Offsets
+	Field radius:Float32								;Radius
+	Field behaviour:String							;Behaviour
+	Field damage:String								;Weapon/Ammo Damage
+	Field speed:Float32								;Weapon Speed/Weapon Range
+	Field drag:Float32								;Weapon Drag
 	Field fireRate:Int32						;Weapon Firerate
 	Field weaponState:Int32					;Weapon State
-	Field script$								;Script Stuff?
-	Field scriptKey$							;Script Key
-	Field scriptOverride$						;Script Override
-	Field info$								;Item Info
+	Field script:String								;Script Stuff?
+	Field scriptKey:String							;Script Key
+	Field scriptOverride:String						;Script Override
+	Field info:String								;Item Info
 	Field autofadeCache:Int32					;Autofade Cache
-	Field descr$								;Description
+	Field descr:String								;Description
 	Field inEditor:Int32						;In Editor?
-	Field group$								;Group
+	Field group:String								;Group
 End Type
 
 ;All item types, by type id (1 to limit, from game.inf; every id up to limit has a definition, empty if no file has it)
@@ -81,30 +81,30 @@ Function LoadItems:Void()
 		itemDefs\def[defID]\iconImage=0
 		itemDefs\def[defID]\modelEntity=0
 	Next
-	Local in$,var$,val$
+	Local in:String,var:String,val:String
 	Local i:Int32,equal:Int32
 	Local stream:Int32
-	Local file$
+	Local file:String
 
 	Local dir:Int32=ReadDir("sys")
 	If dir=0 Then RuntimeError("Unable to read sys dir")
 	Repeat
-		file$=NextFile(dir)
-		If Left(file$,5)="items" And Lower(Right(file$,4))=".inf" Then
+		file=NextFile(dir)
+		If Left(file,5)="items" And Lower(Right(file,4))=".inf" Then
 			
-			stream=ReadFile("sys\"+file$)
-			If stream=0 Then RuntimeError("Unable to read sys\"+file$)
+			stream=ReadFile("sys\"+file)
+			If stream=0 Then RuntimeError("Unable to read sys\"+file)
 			While Not Eof(stream)
-				in$=ReadLine(stream)
-				equal=Instr(in$,"=")
-				If Left(in$,1)="#" Then equal=0
+				in=ReadLine(stream)
+				equal=Instr(in,"=")
+				If Left(in,1)="#" Then equal=0
 				If equal>0 Then
-					var$=Trim(Left(in$,equal-1))
-					val$=Trimspace(Mid(in$,equal+1,-1))
-					Select var$
+					var=Trim(Left(in,equal-1))
+					val=Trimspace(Mid(in,equal+1,-1))
+					Select var
 						Case "id"
 							itemDefs\count=itemDefs\count+1
-							i=Int(val$)
+							i=Int32(val)
 							If (i<1 Or i>cItemCount) Then RuntimeError("ID between 1 and "+cItemCount+" expected!")
 							If itemDefs\def[i]\name<>"" Then RuntimeError("Item with ID "+i+" is already defined as '"+itemDefs\def[i]\name+"'!")
 							itemDefs\def[i]\iconImage=gfxDefaulticon
@@ -128,134 +128,134 @@ Function LoadItems:Void()
 							
 							;Progress 80 - 98
 							If loadItemsC>0 Then
-								perc#=Float(Float(itemDefs\count)/Float(loadItemsC))
-								BmpfLoadscreen(s$(5),80+(18.*perc#))
+								perc=Float32(Float32(itemDefs\count)/Float32(loadItemsC))
+								BmpfLoadscreen(s(5),80+(18.*perc))
 							EndIf
 						
-						Case "const" ConstSet(val$,i)	
-						Case "name" itemDefs\def[i]\name=val$
+						Case "const" ConstSet(val,i)	
+						Case "name" itemDefs\def[i]\name=val
 						Case "icon"
-							itemDefs\def[i]\icon=val$
+							itemDefs\def[i]\icon=val
 							If itemDefs\def[i]\iconImage<>0 Then
 								If itemDefs\def[i]\iconImage<>gfxDefaulticon Then UIFreeImage itemDefs\def[i]\iconImage:itemDefs\def[i]\iconImage=0
 							EndIf
 							itemDefs\def[i]\iconImage=LoadRes(itemDefs\def[i]\icon,RES_IMAGE,0)
 						Case "model"
-							itemDefs\def[i]\model=val$
+							itemDefs\def[i]\model=val
 							;If Ditem_modelh(i)<>0 Then FreeEntity Ditem_modelh(i):Ditem_modelh(i)=0
 							;Ditem_modelh(i)=load_res(Ditem_model$(i),Cres_mesh)
 							;If Ditem_modelh(i)=0 Then RuntimeError("Unable to load "+Ditem_model$(i))
 							;HideEntity Ditem_modelh(i)		 
-						Case "x" itemDefs\def[i]\size[0]=Float(val$)
-						Case "y" itemDefs\def[i]\size[1]=Float(val$)
-						Case "z" itemDefs\def[i]\size[2]=Float(val$)
-						Case "scale" itemDefs\def[i]\size[0]=Float(val$):itemDefs\def[i]\size[1]=Float(val$):itemDefs\def[i]\size[2]=Float(val$)
-						Case "r" itemDefs\def[i]\color[0]=Int(val$) 
-						Case "g" itemDefs\def[i]\color[1]=Int(val$)
-						Case "b" itemDefs\def[i]\color[2]=Int(val$)
+						Case "x" itemDefs\def[i]\size[0]=Float32(val)
+						Case "y" itemDefs\def[i]\size[1]=Float32(val)
+						Case "z" itemDefs\def[i]\size[2]=Float32(val)
+						Case "scale" itemDefs\def[i]\size[0]=Float32(val):itemDefs\def[i]\size[1]=Float32(val):itemDefs\def[i]\size[2]=Float32(val)
+						Case "r" itemDefs\def[i]\color[0]=Int32(val) 
+						Case "g" itemDefs\def[i]\color[1]=Int32(val)
+						Case "b" itemDefs\def[i]\color[2]=Int32(val)
 						Case "color"
-							Split$(val$,",",2)
-							itemDefs\def[i]\color[0]=Int(Trim(splits$(0)))
-							itemDefs\def[i]\color[1]=Int(Trim(splits$(1)))
-							itemDefs\def[i]\color[2]=Int(Trim(splits$(2)))
-						Case "fx" itemDefs\def[i]\fx=Int(val$)
-						Case "autofade" itemDefs\def[i]\autofade=Int(val$)
-						Case "alpha" itemDefs\def[i]\alpha=Float(val$)
-						Case "shine" itemDefs\def[i]\shininess=Float(val$)
-						Case "blend" itemDefs\def[i]\blend=Int(val$)
+							Split(val,",",2)
+							itemDefs\def[i]\color[0]=Int32(Trim(splits(0)))
+							itemDefs\def[i]\color[1]=Int32(Trim(splits(1)))
+							itemDefs\def[i]\color[2]=Int32(Trim(splits(2)))
+						Case "fx" itemDefs\def[i]\fx=Int32(val)
+						Case "autofade" itemDefs\def[i]\autofade=Int32(val)
+						Case "alpha" itemDefs\def[i]\alpha=Float32(val)
+						Case "shine" itemDefs\def[i]\shininess=Float32(val)
+						Case "blend" itemDefs\def[i]\blend=Int32(val)
 						
-						Case "col" itemDefs\def[i]\collision=Int(val$)
-						Case "mat" itemDefs\def[i]\material=GetMaterial(val$)
-						Case "weight","w" itemDefs\def[i]\weight=Int(val$)
-						Case "health" 	itemDefs\def[i]\health=Float(val$)
+						Case "col" itemDefs\def[i]\collision=Int32(val)
+						Case "mat" itemDefs\def[i]\material=GetMaterial(val)
+						Case "weight","w" itemDefs\def[i]\weight=Int32(val)
+						Case "health" 	itemDefs\def[i]\health=Float32(val)
 										itemDefs\def[i]\healthChange=-(itemDefs\def[i]\health/2.)
-						Case "healthchange" itemDefs\def[i]\healthChange=Float(val$)
+						Case "healthchange" itemDefs\def[i]\healthChange=Float32(val)
 						;Case "gt" Ditem_gt(i)=Int(val$)
 						
 						Case "state"
-							If val$="random" Then
+							If val="random" Then
 								itemDefs\def[i]\state[0]=0
 							Else
-								Split$(val$,",",2)
+								Split(val,",",2)
 								itemDefs\def[i]\state[0]=1
-								itemDefs\def[i]\state[1]=Float(Trim(splits$(0)))
-								itemDefs\def[i]\state[2]=Float(Trim(splits$(1)))
-								itemDefs\def[i]\state[3]=Float(Trim(splits$(2)))	
+								itemDefs\def[i]\state[1]=Float32(Trim(splits(0)))
+								itemDefs\def[i]\state[2]=Float32(Trim(splits(1)))
+								itemDefs\def[i]\state[3]=Float32(Trim(splits(2)))	
 							EndIf
 						
-						Case "radius" itemDefs\def[i]\radius=Float(val$)
+						Case "radius" itemDefs\def[i]\radius=Float32(val)
 						
-						Case "behaviour" itemDefs\def[i]\behaviour=val$
-						Case "damage" itemDefs\def[i]\damage=val$
-						Case "speed","range" itemDefs\def[i]\speed=Float(val$)
-						Case "drag" itemDefs\def[i]\drag=Float(val$)
-						Case "rate" itemDefs\def[i]\fireRate=Int(val$)
+						Case "behaviour" itemDefs\def[i]\behaviour=val
+						Case "damage" itemDefs\def[i]\damage=val
+						Case "speed","range" itemDefs\def[i]\speed=Float32(val)
+						Case "drag" itemDefs\def[i]\drag=Float32(val)
+						Case "rate" itemDefs\def[i]\fireRate=Int32(val)
 						Case "weaponstate"
-							If Int(val$)=0 Then
-								itemDefs\def[i]\weaponState=ParseGetState(val$)
+							If Int32(val)=0 Then
+								itemDefs\def[i]\weaponState=ParseGetState(val)
 							Else
-								itemDefs\def[i]\weaponState=Int(val$)
+								itemDefs\def[i]\weaponState=Int32(val)
 							EndIf
 						
 						Case "script"
-							If val$="start" Then
+							If val="start" Then
 								While Not Eof(stream)
-									val$=ReadLine(stream)
-									If val$="script=end" Then
+									val=ReadLine(stream)
+									If val="script=end" Then
 										Exit
 									Else
-										itemDefs\def[i]\script=itemDefs\def[i]\script+Trim(val$)+Char(166)
+										itemDefs\def[i]\script=itemDefs\def[i]\script+Trim(val)+Char(166)
 									EndIf
 								Wend
 								itemDefs\def[i]\scriptOverride=itemDefs\def[i]\script
-								itemDefs\def[i]\scriptKey=PreparseString$(itemDefs\def[i]\script)
+								itemDefs\def[i]\scriptKey=PreparseString(itemDefs\def[i]\script)
 							EndIf
 							
 						;Case "rm" Ditem_ed$(i)=val$
 						
-						Case "info" itemDefs\def[i]\info=val$
+						Case "info" itemDefs\def[i]\info=val
 						
 						Case "description"
-							If val$="start" Then
+							If val="start" Then
 								While Not Eof(stream)
-									val$=ReadLine(stream)
-									If val$="description=end" Then
+									val=ReadLine(stream)
+									If val="description=end" Then
 										Exit
 									Else
-										itemDefs\def[i]\descr=itemDefs\def[i]\descr+Trim(val$)+Char(166)
+										itemDefs\def[i]\descr=itemDefs\def[i]\descr+Trim(val)+Char(166)
 									EndIf
 								Wend
 							EndIf
 							
 						;In Editor
 						Case "editor"
-							itemDefs\def[i]\inEditor=Int(val$)
+							itemDefs\def[i]\inEditor=Int32(val)
 							
 						;Def Param
 						Case "param"
-							Split(val$)
+							Split(val)
 							tDefparam.TDefparam=New TDefparam
 							tDefparam\class=CLASS_ITEM
 							tDefparam\typ=i
-							tDefparam\key$=splits$(0)
-							tDefparam\value=splits$(1) ;Int(splits$(1))
+							tDefparam\key=splits(0)
+							tDefparam\value=splits(1) ;Int(splits$(1))
 							
 						;Var
 						Case "var"
-							Split(val$)
+							Split(val)
 							DefvarSet(CLASS_ITEM,i)
 							
 						;Group
 						Case "group"
-							itemDefs\def[i]\group=GroupSet$(CLASS_ITEM,val$)
+							itemDefs\def[i]\group=GroupSet(CLASS_ITEM,val)
 						
-						Default RuntimeError "Invalid ITEM Property '"+var$+"'"
+						Default RuntimeError "Invalid ITEM Property '"+var+"'"
 					End Select
 				EndIf
 			Wend
 			CloseFile(stream)
 			
-		ElseIf file$="" Then
+		ElseIf file="" Then
 			Exit
 		EndIf
 	Forever

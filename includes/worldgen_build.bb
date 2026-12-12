@@ -19,7 +19,7 @@ Type TWorldBuild
 	Field cl.TWorldClimate
 	Field tr.TWorldTerrain
 	Field bi.TWorldBiomes
-	Field genMicros:ULong					;All stages together
+	Field genMicros:UInt64					;All stages together
 End Type
 
 ;Polygon size for a map: 16 polygons across, 16 to 64 cells each (64 cells, 410 m, on the full 1024-cell map)
@@ -32,7 +32,7 @@ End Function
 
 ;Generates a world. seed 0 picks one from the clock.
 Function WorldBuildCreate.TWorldBuild(seed:Int32,cells:Int32,preset:Int32=WORLDGEN_PRESET_NORMAL)
-	Local start:ULong=Microseconds()
+	Local start:UInt64=Microseconds()
 	Local b.TWorldBuild=New TWorldBuild
 	b\wg=WorldGenCreate(seed,cells,preset)
 	WorldGenIsland(b\wg)

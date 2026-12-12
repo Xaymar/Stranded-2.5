@@ -11,16 +11,16 @@ Function ParseOpenbrace:Int32()
 	;Rows
 	For row=pPl To pLines-1
 		;Cols
-		l=Len(dPc$(row))
+		l=Len(dPc(row))
 		For col=ps To l
 			
 			;Get Char
-			txt$=Mid(dPc$(row),col,1)
+			txt=Mid(dPc(row),col,1)
 			
 			;Ignore Space
-			If txt$<>" " Then
+			If txt<>" " Then
 				;Brace? -> ok!
-				If txt$="{" Then
+				If txt="{" Then
 					ParseSetl(row)
 					pP=col
 					;DebugLog "OPENBRACE: "+Dpc$(row)
@@ -55,24 +55,24 @@ Function ParseClosebrace:Int32(equalcount:Int32=1)
 	;Rows
 	For row=pPl To pLines-1
 		;Cols
-		l=Len(dPc$(row))
+		l=Len(dPc(row))
 		;DebugLog "BRACE: scanline "+Dpc$(row)
 		For col=ps To l
 			
 			;Get Char
-			txt$=Mid(dPc$(row),col,1)
+			txt=Mid(dPc(row),col,1)
 			
 			;Comment
-			If txt$="/" Or txt$="*" Then
-				If Mid(dPc$(row),col,2)="//" Then Exit
+			If txt="/" Or txt="*" Then
+				If Mid(dPc(row),col,2)="//" Then Exit
 				If comment=1 Then
-					If Mid(dPc$(row),col,2)="*/" Then comment=0
+					If Mid(dPc(row),col,2)="*/" Then comment=0
 				Else
-					If Mid(dPc$(row),col,2)="/*" Then comment=1
+					If Mid(dPc(row),col,2)="/*" Then comment=1
 				EndIf
 			
 			;InString
-			ElseIf txt$=Chr(34) Then
+			ElseIf txt=Chr(34) Then
 				instring=1-instring
 			EndIf
 			
@@ -80,11 +80,11 @@ Function ParseClosebrace:Int32(equalcount:Int32=1)
 			If comment=0 Then
 				If instring=0 Then
 					;{ Brace
-					If txt$="{" Then
+					If txt="{" Then
 						;DebugLog "BRACE: {"
 						brace=brace+1
 					;} Brace
-					ElseIf txt$="}" Then
+					ElseIf txt="}" Then
 						;DebugLog "BRACE: }"
 						brace=brace-1
 						If brace<=0 Then

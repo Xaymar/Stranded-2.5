@@ -173,9 +173,9 @@ End Function
 
 ;### How far the clock is into the current game minute, 0 to 1 (0 while the time stands still and in the editor). The
 ;light of the day goes on smoothly with it between two game minutes (e_environment_update).
-Function EClockPart#()
+Function EClockPart:Float32()
 	If mSection=SECTION_EDITOR Or worldTime\frozen Then Return 0.
-	Local part#=Float(gt-inTgametime)/Float(WORLD_MINUTE_MS)
+	Local part:Float32=Float32(gt-inTgametime)/Float32(WORLD_MINUTE_MS)
 	If part<0. Then Return 0.
 	If part>1. Then Return 1.
 	Return part
@@ -191,16 +191,16 @@ Function EEnvironmentUpdate:Void()
 	
 	;Sky
 	PositionEntity env\sky,EntityX(cam),EntityY(cam),EntityZ(cam)
-	SkyCloudsMove(skyClouds,f#,EntityX(cam,True),EntityZ(cam,True),weather\windX,weather\windZ,weather\wind)
+	SkyCloudsMove(skyClouds,f,EntityX(cam,True),EntityZ(cam,True),weather\windX,weather\windZ,weather\wind)
 	
 	;Weather (weather.bb): rain, hail and snow around the camera, the sound of the rain and thunder
 	;Over Water (the camera)
-	lensaf#=1.0-0.7*EWeatherCloudBlock()
+	lensaf=1.0-0.7*EWeatherCloudBlock()
 	If EntityY(cam)>0 Then
 		EWeatherFall()
 	;Under Water	
 	Else
-		lensaf#=0.3
+		lensaf=0.3
 		WeatherFallShow(weatherFall,0)
 	
 		If env\weatherChannel<>0 Then
@@ -222,7 +222,7 @@ Function EEnvironmentUpdate:Void()
 	If settings\lightEffects=1 And setFlarefx=1 Then
 	
 		;Lensflares fade with the sun near the horizon and are off at night (sky_light.bb)
-		lensaf#=lensaf#*skyLight\sunFactor
+		lensaf=lensaf*skyLight\sunFactor
 		
 		;Show?
 		showf=0
@@ -249,27 +249,27 @@ Function EEnvironmentUpdate:Void()
 				vx=cx-lx
 				vy=cy-ly
 				If vx=0 And vy=0
-					distance#=1.0 ;to fix sqr(0) fail
+					distance=1.0 ;to fix sqr(0) fail
 				Else
-					distance#=Sqr( (vx*vx)+(vy*vy) )	;determine length of vector (pythagoras)
+					distance=Sqr( (vx*vx)+(vy*vy) )	;determine length of vector (pythagoras)
 				EndIf
 				;normalise vector (determine 1 unit size in x and y coordinates)
-				nx# = vx / distance#
-				ny# = vy / distance#
+				nx = vx / distance
+				ny = vy / distance
 				
 				;Setup each Flare
 				For fl.TLensf=Each TLensf
 					;Calc Position
-					fx = cx - (nx#*(distance/fl\offset))
-					fy = cy - (ny#*(distance/fl\offset))
+					fx = cx - (nx*(distance/fl\offset))
+					fy = cy - (ny*(distance/fl\offset))
 					;Set Position
 					PositionEntity fl\h,fx,fy,1
 					;Alpha Fadein
-					If fl\ca#<fl\ra# Then
-						fl\ca#=fl\ca#+(0.02*f#)
-						If fl\ca#>fl\ra# Then fl\ca#=fl\ra#
+					If fl\ca<fl\ra Then
+						fl\ca=fl\ca+(0.02*f)
+						If fl\ca>fl\ra Then fl\ca=fl\ra
 					EndIf
-					EntityAlpha fl\h,fl\ca#*lensaf#
+					EntityAlpha fl\h,fl\ca*lensaf
 					;Show
 					ShowEntity fl\h
 				Next
@@ -280,11 +280,11 @@ Function EEnvironmentUpdate:Void()
 		If showf=0 Then
 			;Alpha Fadeout
 			For fl.TLensf=Each TLensf
-				If fl\ca#>0.0 Then
+				If fl\ca>0.0 Then
 					ShowEntity fl\h
-					fl\ca#=fl\ca#-(0.03*f#)
-					If fl\ca#<0.0 Then fl\ca#=0.
-					EntityAlpha fl\h,fl\ca#*lensaf#
+					fl\ca=fl\ca-(0.03*f)
+					If fl\ca<0.0 Then fl\ca=0.
+					EntityAlpha fl\h,fl\ca*lensaf
 				Else
 					HideEntity fl\h
 				EndIf
@@ -300,11 +300,11 @@ Function EEnvironmentUpdate:Void()
 	
 	;Glare and eye adaptation: looking towards the sun while it can be seen, with the lens flares (sky_sun.bb, sky_eye.bb)
 	If settings\lightEffects=1 And setFlarefx=1 Then
-		SkySunGlare(skySun,skyLight,cam,showf*lensaf#,f#)
-		If postFX<>Null Then SkyEyeUpdate(postFX\eye,skyLight,cam,showf*lensaf#,f#)
+		SkySunGlare(skySun,skyLight,cam,showf*lensaf,f)
+		If postFX<>Null Then SkyEyeUpdate(postFX\eye,skyLight,cam,showf*lensaf,f)
 	Else
-		SkySunGlare(skySun,skyLight,cam,0.,f#)
-		If postFX<>Null Then SkyEyeUpdate(postFX\eye,skyLight,cam,0.,f#)
+		SkySunGlare(skySun,skyLight,cam,0.,f)
+		If postFX<>Null Then SkyEyeUpdate(postFX\eye,skyLight,cam,0.,f)
 	EndIf
 
 End Function
@@ -316,17 +316,17 @@ Function EEnvironmentUpdateLight:Void()
 	Local h1:Int32,h2:Int32			;Hour 1/Hour 2
 	Local rf:Int32,gf:Int32,bf:Int32		;RGB Final
 	Local ra:Int32,ga:Int32,ba:Int32		;RGB Ambient
-	Local percent#		;Percent
+	Local percent:Float32		;Percent
 	;Determine Hours
 	h1=worldTime\hour
 	h2=worldTime\hour+1
 	If h2>=24 Then h2=0
 	;Determine Final Color by Mixing the Colors of both Hours in Relation to Minutes (and the part of the minute)
-	Local minute#=worldTime\minute+EClockPart()
-	percent#=minute/60.
-	rf=(dLightcycle(h1,0)*(1.-percent#)) + (dLightcycle(h2,0)*(percent#))
-	gf=(dLightcycle(h1,1)*(1.-percent#)) + (dLightcycle(h2,1)*(percent#))
-	bf=(dLightcycle(h1,2)*(1.-percent#)) + (dLightcycle(h2,2)*(percent#))
+	Local minute:Float32=worldTime\minute+EClockPart()
+	percent=minute/60.
+	rf=(dLightcycle(h1,0)*(1.-percent)) + (dLightcycle(h2,0)*(percent))
+	gf=(dLightcycle(h1,1)*(1.-percent)) + (dLightcycle(h2,1)*(percent))
+	bf=(dLightcycle(h1,2)*(1.-percent)) + (dLightcycle(h2,2)*(percent))
 	;Sky Override?
 	If inSkyoverride(0)=1 Then
 		;Unmixed
@@ -336,13 +336,13 @@ Function EEnvironmentUpdateLight:Void()
 			bf=inSkyoverride(3)
 		;Mixed
 		Else
-			p1#=Float(inSkyoverride(4))/100.0
-			If p1#<0.0 Then p1#=0.0
-			If p1#>1.0 Then p1#=1.0
-			p2#=1.-p1#
-			rf=Float(inSkyoverride(1))*p2#+Float(rf)*p1#
-			gf=Float(inSkyoverride(2))*p2#+Float(gf)*p1#
-			bf=Float(inSkyoverride(3))*p2#+Float(bf)*p1#		
+			p1=Float32(inSkyoverride(4))/100.0
+			If p1<0.0 Then p1=0.0
+			If p1>1.0 Then p1=1.0
+			p2=1.-p1
+			rf=Float32(inSkyoverride(1))*p2+Float32(rf)*p1
+			gf=Float32(inSkyoverride(2))*p2+Float32(gf)*p1
+			bf=Float32(inSkyoverride(3))*p2+Float32(bf)*p1		
 		EndIf
 	EndIf
 	;Cache the colors in env\color
@@ -364,11 +364,11 @@ End Function
 Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 	Local size:Int32, isin:Int32, x:Int32, y:Int32, tWave.TWave, dist:Int32, wr:Int32, wg:Int32, wb:Int32
 	;Scroll Water Textures
-	env\seaScroll=(env\seaScroll+0.0003*f#) Mod 128
+	env\seaScroll=(env\seaScroll+0.0003*f) Mod 128
 	PositionTexture gfxWater,env\seaScroll,env\seaScroll
 	
 	;Water Sinus
-	env\seaSine=(env\seaSine+2.*f#) Mod 360
+	env\seaSine=(env\seaSine+2.*f) Mod 360
 	
 	;Water Textur
 	size=TextureHeight(gfxWater)
@@ -382,24 +382,24 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 	Select settings\waterDetail
 		Case 1
 			For x=0 To size Step 4
-				CopyRect x,0,4,size,x,Sin(isin+Float(Float(x)*2.8125))*3.
+				CopyRect x,0,4,size,x,Sin(isin+Float32(Float32(x)*2.8125))*3.
 			Next
 			For y=0 To size Step 4
-				CopyRect 0,y,size,4,Sin(isin+Float(Float(y)*2.8125))*3.,y
+				CopyRect 0,y,size,4,Sin(isin+Float32(Float32(y)*2.8125))*3.,y
 			Next
 		Case 2
 			For x=0 To size Step 2
-				CopyRect x,0,2,size,x,Sin(isin+Float(Float(x)*2.8125))*3.
+				CopyRect x,0,2,size,x,Sin(isin+Float32(Float32(x)*2.8125))*3.
 			Next
 			For y=0 To size Step 2
-				CopyRect 0,y,size,2,Sin(isin+Float(Float(y)*2.8125))*3.,y
+				CopyRect 0,y,size,2,Sin(isin+Float32(Float32(y)*2.8125))*3.,y
 			Next
 		Case 3,4,5,6
 			For x=0 To size
-				CopyRect x,0,1,size,x,Sin(isin+Float(Float(x)*2.8125))*3.
+				CopyRect x,0,1,size,x,Sin(isin+Float32(Float32(x)*2.8125))*3.
 			Next
 			For y=0 To size
-				CopyRect 0,y,size,1,Sin(isin+Float(Float(y)*2.8125))*3.,y
+				CopyRect 0,y,size,1,Sin(isin+Float32(Float32(y)*2.8125))*3.,y
 			Next
 	End Select	
 	UISetBuffer BackBuffer()
@@ -414,7 +414,7 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 		
 		;Fog: the color of the horizon (e_sky_colors: black at night, grey under clouds), closer in bad weather
 		If settings\fog=1 Or currentMap\fog[3]>0 Then
-			Local fogFar#=((500.*setViewfac#)+350)*EWeatherFogScale()
+			Local fogFar:Float32=((500.*setViewfac)+350)*EWeatherFogScale()
 			CameraFogMode cam,FOG_MODE_RAY
 			CameraFogRange cam,fogFar*WEATHER_FOG_NEAR*EWeatherFogNearScale(),fogFar
 			CameraFogColor cam,weather\fogR,weather\fogG,weather\fogB
@@ -428,7 +428,7 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 			If gt-inWaverate>gameRules\waveRate Then
 				inWaverate=gt
 				;Nearest wave within 300 units, which the wave sound comes from
-				Local waveDistance#=300.
+				Local waveDistance:Float32=300.
 				Local waveEntity:Int32=0
 				;Waves?
 				If settings\effects>0 Then
@@ -439,7 +439,7 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 								dist=EntityDistance(cam,tWave\h)
 								If dist<1000
 									If dist<300 Then
-										If dist<waveDistance# Then waveDistance#=dist:waveEntity=tWave\h
+										If dist<waveDistance Then waveDistance=dist:waveEntity=tWave\h
 										PAdd(tWave\x,0,tWave\z,P_WAVE,Rand(20,30),tWave\dir)
 									ElseIf EntityInView(tWave\h,cam) Then
 										PAdd(tWave\x,0,tWave\z,P_WAVE,Rand(20,30),tWave\dir)
@@ -453,7 +453,7 @@ Function EEnvironmentUpdateWater:Void(forced:Int32=0)
 							dist=EntityDistance(cam,tWave\h)
 							If dist<1500
 								If dist<300 Then
-									If dist<waveDistance# Then waveDistance#=dist:waveEntity=tWave\h
+									If dist<waveDistance Then waveDistance=dist:waveEntity=tWave\h
 									PAdd(tWave\x,0,tWave\z,P_WAVE,Rand(20,30),tWave\dir)
 								ElseIf EntityInView(tWave\h,cam) Then
 									PAdd(tWave\x,0,tWave\z,P_WAVE,Rand(20,30),tWave\dir)
@@ -559,12 +559,12 @@ Function WaveGridSetMark:Void(grid.TWaveGrid,x:Int32,z:Int32,mark:Int32)
 	PokeByte grid\marks,x*(grid\size+1)+z,mark
 End Function
 
-Function WaveGridHeight#(grid.TWaveGrid,x:Int32,z:Int32)
+Function WaveGridHeight:Float32(grid.TWaveGrid,x:Int32,z:Int32)
 	Return PeekFloat(grid\heights,(x*(grid\size+1)+z)*4)
 End Function
 
-Function WaveGridSetHeight:Void(grid.TWaveGrid,x:Int32,z:Int32,h#)
-	PokeFloat grid\heights,(x*(grid\size+1)+z)*4,h#
+Function WaveGridSetHeight:Void(grid.TWaveGrid,x:Int32,z:Int32,h:Float32)
+	PokeFloat grid\heights,(x*(grid\size+1)+z)*4,h
 End Function
 
 
@@ -583,19 +583,19 @@ Function EEnvironmentSetupWater:Void()
 	size=(terrainInfo\size*WORLD_SIZE)/sizef
 	Local grid.TWaveGrid=WaveGridCreate(size)
 	Local os:Int32=(terrainInfo\size/2)*WORLD_SIZE
-	Local h#
-	Local hxp#,hxm#
-	Local hzp#,hzm#
+	Local h:Float32
+	Local hxp:Float32,hxm:Float32
+	Local hzp:Float32,hzm:Float32
 	Local x:Int32,z:Int32
 	Local cnt:Int32
 	;Basic Scan
 	For x=-(terrainInfo\size/2)*WORLD_SIZE To (terrainInfo\size/2)*WORLD_SIZE Step 8
 		For z=-(terrainInfo\size/2)*WORLD_SIZE To (terrainInfo\size/2)*WORLD_SIZE Step 8
 			;Scan Height
-			h#=TerrainFieldY(terrain,x,z)
-			WaveGridSetHeight(grid,(x+os)/sizef,(z+os)/sizef,h#)
+			h=TerrainFieldY(terrain,x,z)
+			WaveGridSetHeight(grid,(x+os)/sizef,(z+os)/sizef,h)
 			;Shore?
-			If Abs(h#)<5 Then
+			If Abs(h)<5 Then
 				WaveGridSetMark(grid,(x+os)/sizef,(z+os)/sizef,1)
 				cnt=cnt+1
 			EndIf
@@ -603,49 +603,49 @@ Function EEnvironmentSetupWater:Void()
 	Next
 	If setDebug=1 Then ConAdd("Wave Spawns (PreCleanup): "+cnt)
 	;Matrix Cleanup
-	Local rabs# ;Root Abs
+	Local rabs:Float32 ;Root Abs
 	For x=1 To size-1
 		For z=1 To size-1
 			If WaveGridMark(grid,x,z)=1 Then
-				rabs#=WaveGridHeight(grid,x,z)
+				rabs=WaveGridHeight(grid,x,z)
 				
 				;X-1,Z
-				If Abs(WaveGridHeight(grid,x-1,z))>rabs# Then
+				If Abs(WaveGridHeight(grid,x-1,z))>rabs Then
 					WaveGridSetMark(grid,x-1,z,0)
 				EndIf
 				
 				;X+1,Z
-				If Abs(WaveGridHeight(grid,x+1,z))>rabs# Then
+				If Abs(WaveGridHeight(grid,x+1,z))>rabs Then
 					WaveGridSetMark(grid,x+1,z,0)
 				EndIf
 				
 				;X,Z-1
-				If Abs(WaveGridHeight(grid,x,z-1))>rabs# Then
+				If Abs(WaveGridHeight(grid,x,z-1))>rabs Then
 					WaveGridSetMark(grid,x,z-1,0)
 				EndIf
 				
 				;X,Z+1
-				If Abs(WaveGridHeight(grid,x,z+1))>rabs# Then
+				If Abs(WaveGridHeight(grid,x,z+1))>rabs Then
 					WaveGridSetMark(grid,x,z+1,0)
 				EndIf
 				
 				;X-1,Z-1
-				If Abs(WaveGridHeight(grid,x-1,z-1))>rabs# Then
+				If Abs(WaveGridHeight(grid,x-1,z-1))>rabs Then
 					WaveGridSetMark(grid,x-1,z-1,0)
 				EndIf
 				
 				;X+1,Z+1
-				If Abs(WaveGridHeight(grid,x+1,z+1))>rabs# Then
+				If Abs(WaveGridHeight(grid,x+1,z+1))>rabs Then
 					WaveGridSetMark(grid,x+1,z+1,0)
 				EndIf
 				
 				;X+1,Z-1
-				If Abs(WaveGridHeight(grid,x+1,z-1))>rabs# Then
+				If Abs(WaveGridHeight(grid,x+1,z-1))>rabs Then
 					WaveGridSetMark(grid,x+1,z-1,0)
 				EndIf
 				
 				;X-1,Z+1
-				If Abs(WaveGridHeight(grid,x-1,z+1))>rabs# Then
+				If Abs(WaveGridHeight(grid,x-1,z+1))>rabs Then
 					WaveGridSetMark(grid,x-1,z+1,0)
 				EndIf
 			
@@ -655,9 +655,9 @@ Function EEnvironmentSetupWater:Void()
 	;Create + Direction Detection
 	Local a:Int32
 	Local hdifa:Int32
-	Local hdifv#
-	Local h1#
-	Local h2#
+	Local hdifv:Float32
+	Local h1:Float32
+	Local h2:Float32
 	cnt=0
 	For x=0 To size
 		For z=0 To size
@@ -665,8 +665,8 @@ Function EEnvironmentSetupWater:Void()
 				
 				;Create
 				tWave.TWave=New TWave
-				tWave\x#=-os+(x*sizef)+(sizef/2)
-				tWave\z#=-os+(z*sizef)+(sizef/2)
+				tWave\x=-os+(x*sizef)+(sizef/2)
+				tWave\z=-os+(z*sizef)+(sizef/2)
 				
 				;c=CreateCube()
 				c=CreatePivot(sceneRoot)
@@ -678,23 +678,23 @@ Function EEnvironmentSetupWater:Void()
 				
 				;Direction
 				hdifa=0
-				hdifv#=0
+				hdifv=0
 				For a=0 To 360 Step 30
 					RotateEntity c,0,a,0
-					PositionEntity c,tWave\x#,0,tWave\z#
+					PositionEntity c,tWave\x,0,tWave\z
 					MoveEntity c,0,0,8
-					h1#=TerrainFieldY(terrain,EntityX(c),EntityZ(c))
+					h1=TerrainFieldY(terrain,EntityX(c),EntityZ(c))
 					MoveEntity c,0,0,-(8*2)
-					h2#=TerrainFieldY(terrain,EntityX(c),EntityZ(c))
-					If Abs(h1#-h2#)>Abs(hdifv#) Then
+					h2=TerrainFieldY(terrain,EntityX(c),EntityZ(c))
+					If Abs(h1-h2)>Abs(hdifv) Then
 						hdifa=a
-						hdifv#=h1#-h2#
+						hdifv=h1-h2
 					EndIf
 				Next
-				If hdifv#<0. Then 
+				If hdifv<0. Then 
 					hdifa=hdifa+180
 				EndIf
-				PositionEntity c,tWave\x#,0,tWave\z#
+				PositionEntity c,tWave\x,0,tWave\z
 				RotateEntity c,0,hdifa,0
 				tWave\dir=hdifa
 				
@@ -746,15 +746,15 @@ End Function
 
 
 ;### Change to a kind of weather over some game minutes, from the weather as it is now (console, weather.bb)
-Function EWeatherChange:Void(kind:Int32,minutes#)
+Function EWeatherChange:Void(kind:Int32,minutes:Float32)
 	WeatherSet(weather,kind,minutes)
 	EWeatherChanged()
 End Function
 
 
 ;### Set one value of the weather on its own (0 to 1) or let it go again (below 0) (scripts, weather.bb)
-Function EWeatherPart:Void(part:Int32,value#)
-	WeatherSetPart(weather,part,value#)
+Function EWeatherPart:Void(part:Int32,value:Float32)
+	WeatherSetPart(weather,part,value)
 	EWeatherChanged()
 	SkyCloudsSetCover(skyClouds,weather\cover,True)
 End Function
@@ -767,7 +767,7 @@ Function EWeatherTick:Void()
 	Local elapsed:Int32=gt-weather\gameTime
 	weather\gameTime=gt
 	If elapsed<=0 Or mSection=SECTION_EDITOR Or worldTime\frozen Then Return
-	WeatherTick(weather,currentMap\climate,Float(elapsed)/Float(WORLD_MINUTE_MS))
+	WeatherTick(weather,currentMap\climate,Float32(elapsed)/Float32(WORLD_MINUTE_MS))
 	EWeatherChanged()
 End Function
 
@@ -817,7 +817,7 @@ End Function
 ;### Rain, hail and snow around the camera (weather_fall.bb), the sound of rain and hail and thunder (every frame, over water)
 Function EWeatherFall:Void()
 	;Rain and hail sound as loud as they fall
-	Local wet#=weather\rain+weather\hail
+	Local wet:Float32=weather\rain+weather\hail
 	If wet>0.05 Then
 		If env\weatherChannel=0 Then
 			env\weatherChannel=SFXEmit(sfxRain,cam)
@@ -825,7 +825,7 @@ Function EWeatherFall:Void()
 			env\weatherChannel=SFX(sfxRain)
 		EndIf
 		If wet>1. Then wet=1.
-		If env\weatherChannel<>0 Then ChannelVolume env\weatherChannel,settings\fxVolume#*(0.3+0.7*wet)
+		If env\weatherChannel<>0 Then ChannelVolume env\weatherChannel,settings\fxVolume*(0.3+0.7*wet)
 	ElseIf env\weatherChannel<>0 Then
 		If ChannelPlaying(env\weatherChannel) Then StopChannel env\weatherChannel
 		env\weatherChannel=0
@@ -833,7 +833,7 @@ Function EWeatherFall:Void()
 	;Rain, hail and snow: one sprite per drop around the camera (weather_fall.bb), as many as the effects setting allows.
 	;The world goes on while a menu like the inventory is open (the server runs on its own), so the weather does too.
 	WeatherFallShow(weatherFall,1)
-	WeatherFallUpdate(weatherFall,f#,1,cam,weather\rain,weather\hail,weather\snow,(settings\effects+1)/3.,weather\windX,weather\windZ,weather\wind,weather\fogR,weather\fogG,weather\fogB,skyLight\daylight)
+	WeatherFallUpdate(weatherFall,f,1,cam,weather\rain,weather\hail,weather\snow,(settings\effects+1)/3.,weather\windX,weather\windZ,weather\wind,weather\fogR,weather\fogG,weather\fogB,skyLight\daylight)
 
 	;Thunder: a chance every second, some with a flash
 	If inT1000Go=1 And weather\thunder>0. Then
@@ -847,20 +847,20 @@ Function EWeatherFall:Void()
 		EndIf
 	EndIf
 End Function
-Const WEATHER_THUNDER_CHANCE#=0.25			;Thunder per second at full thunder
+Const WEATHER_THUNDER_CHANCE:Float32=0.25			;Thunder per second at full thunder
 
 
 ;############################################ Engine Terrain
 ;Build Terrain
-Function ETerrain:Void(size:Int32,texColor$)
+Function ETerrain:Void(size:Int32,texColor:String)
 	Local x:Int32, z:Int32
 
 	;Size Check
 	Local texsize:Int32
-	Local scalefac#
-	Local sizecheck#
-	sizecheck#=Log(size)/Log(2)
-	If Int(sizecheck#)<>sizecheck# Or size<16 Then RuntimeError("'"+size+"' is an invalid Terrainsize! ")
+	Local scalefac:Float32
+	Local sizecheck:Float32
+	sizecheck=Log(size)/Log(2)
+	If Int32(sizecheck)<>sizecheck Or size<16 Then RuntimeError("'"+size+"' is an invalid Terrainsize! ")
 	terrainInfo\size=size
 	RegionsFitMap(size)							;The region grid covers the whole terrain (regions.bb)
 
@@ -871,18 +871,18 @@ Function ETerrain:Void(size:Int32,texColor$)
 	terrainMesh=TerrainMeshCreate(terrain,sceneRoot)
 	For x=0 To terrainInfo\size
 	For z=0 To terrainInfo\size
-		TerrainFieldSet(terrain,x,z,0.5+Rnd(0.0,0.02)*WORLD_HEIGHT_STEP#)
-		If Rand(50)=1 TerrainFieldSet(terrain,x,z,0.5+0.5*WORLD_HEIGHT_STEP#)
+		TerrainFieldSet(terrain,x,z,0.5+Rnd(0.0,0.02)*WORLD_HEIGHT_STEP)
+		If Rand(50)=1 TerrainFieldSet(terrain,x,z,0.5+0.5*WORLD_HEIGHT_STEP)
 	Next
 	Next
 	
 	;Colortexture (Load from File or use already generated Texture)
-	If texColor$<>"generated" Then
+	If texColor<>"generated" Then
 		;Load
 		If terrainInfo\colorTexture<>0 Then FreeTexture terrainInfo\colorTexture
-		texColor$=ImagePath$(texColor$)
-		If (FileType(texColor$)=1) Then
-			terrainInfo\colorTexture=LoadTexture(texColor$,1+4096)
+		texColor=ImagePath(texColor)
+		If (FileType(texColor)=1) Then
+			terrainInfo\colorTexture=LoadTexture(texColor,1+4096)
 			TerrainMeshTexture(terrainMesh,terrainInfo\colorTexture,0)
 		Else
 			terrainInfo\colorTexture=CreateTexture(64,64,1+4096)
@@ -893,8 +893,8 @@ Function ETerrain:Void(size:Int32,texColor$)
 		TerrainMeshTexture(terrainMesh,terrainInfo\colorTexture,0)
 	EndIf
 	texsize=TextureHeight(terrainInfo\colorTexture)
-	scalefac#=Float(Float(Float(terrainInfo\size)/Float(texsize))*Float(WORLD_SIZE))*(Float(texsize)/Float(WORLD_SIZE))
-	ScaleTexture terrainInfo\colorTexture,scalefac#,-scalefac#
+	scalefac=Float32(Float32(Float32(terrainInfo\size)/Float32(texsize))*Float32(WORLD_SIZE))*(Float32(texsize)/Float32(WORLD_SIZE))
+	ScaleTexture terrainInfo\colorTexture,scalefac,-scalefac
 		
 	;Texture Stuff
 	Select settings\terrainDetail
@@ -919,35 +919,35 @@ End Function
 ;### Smooth Terrain
 Function ETerrainsmooth:Void()
 	Local x:Int32, z:Int32
-	Local h#
+	Local h:Float32
 	For x=1 To terrainInfo\size-1
 		For z=1 To terrainInfo\size-1
-			h#=TerrainFieldGet(terrain,x,z)*8.
-			h#=h#+TerrainFieldGet(terrain,x-1,z-1)
-			h#=h#+TerrainFieldGet(terrain,x-1,z)*2.
-			h#=h#+TerrainFieldGet(terrain,x-1,z+1)
-			h#=h#+TerrainFieldGet(terrain,x+1,z-1)
-			h#=h#+TerrainFieldGet(terrain,x+1,z)*2.
-			h#=h#+TerrainFieldGet(terrain,x+1,z+1)
-			h#=h#+TerrainFieldGet(terrain,x,z-1)*2.
-			h#=h#+TerrainFieldGet(terrain,x,z+1)*2.
-			h#=h#/20.
-			TerrainFieldSet(terrain,x,z,h#)
+			h=TerrainFieldGet(terrain,x,z)*8.
+			h=h+TerrainFieldGet(terrain,x-1,z-1)
+			h=h+TerrainFieldGet(terrain,x-1,z)*2.
+			h=h+TerrainFieldGet(terrain,x-1,z+1)
+			h=h+TerrainFieldGet(terrain,x+1,z-1)
+			h=h+TerrainFieldGet(terrain,x+1,z)*2.
+			h=h+TerrainFieldGet(terrain,x+1,z+1)
+			h=h+TerrainFieldGet(terrain,x,z-1)*2.
+			h=h+TerrainFieldGet(terrain,x,z+1)*2.
+			h=h/20.
+			TerrainFieldSet(terrain,x,z,h)
 		Next
 	Next
 End Function
 
 
 ;### Distort Terrain
-Function ETerraindistort:Void(power#)
+Function ETerraindistort:Void(power:Float32)
 	Local x:Int32, z:Int32
-	Local h#
+	Local h:Float32
 	For x=1 To terrainInfo\size-1
 		For z=1 To terrainInfo\size-1
 			If Rand(3)=1 Then
-				h#=TerrainFieldGet(terrain,x,z)
-				h#=h#+Rnd(-power#,power#)
-				TerrainFieldSet(terrain,x,z,h#)
+				h=TerrainFieldGet(terrain,x,z)
+				h=h+Rnd(-power,power)
+				TerrainFieldSet(terrain,x,z,h)
 			EndIf
 		Next
 	Next
@@ -955,23 +955,23 @@ End Function
 
 
 ;### Chance Height Randomly
-Function ETerrainrandom:Void(x:Int32,z:Int32,max#=0.3,mode:Int32=0)
-	Local h#=TerrainFieldGet(terrain,x,z)
+Function ETerrainrandom:Void(x:Int32,z:Int32,max:Float32=0.3,mode:Int32=0)
+	Local h:Float32=TerrainFieldGet(terrain,x,z)
 	Select mode
-		Case -1 TerrainFieldSet(terrain,x,z,h#-Rnd(0,max#))
-		Case 0 TerrainFieldSet(terrain,x,z,h#+Rnd(-max#,max#))
-		Case 1 TerrainFieldSet(terrain,x,z,h#+Rnd(0,max#))
+		Case -1 TerrainFieldSet(terrain,x,z,h-Rnd(0,max))
+		Case 0 TerrainFieldSet(terrain,x,z,h+Rnd(-max,max))
+		Case 1 TerrainFieldSet(terrain,x,z,h+Rnd(0,max))
 	End Select
 End Function
 
 
 ;### Load Heightmap
-Function ETerrainhm:Int32(file$,scale#)
+Function ETerrainhm:Int32(file:String,scale:Float32)
 	Local x:Int32, y:Int32, rgb:Int32, r:Int32
-	If scale#<-1. Then scale#=-1.
-	If scale>1. Then scale#=1.
+	If scale<-1. Then scale=-1.
+	If scale>1. Then scale=1.
 	BmpfLoadscreen("Loading Heightmap Image")
-	Local temp:Int32=LoadImage(ImagePath$(file$))
+	Local temp:Int32=LoadImage(ImagePath(file))
 	If temp=0 Then Return 0
 	BmpfLoadscreen("Preparing Heightmap Image")
 	ResizeImage temp,terrainInfo\size,terrainInfo\size
@@ -982,7 +982,7 @@ Function ETerrainhm:Int32(file$,scale#)
 		For y=0 To terrainInfo\size-1
 			rgb=ReadPixelFast(x,y)
 			r=(rgb And $FF0000)/$10000
-			TerrainFieldSet(terrain,x,y,scale#*Float(Float(r)/255.))
+			TerrainFieldSet(terrain,x,y,scale*Float32(Float32(r)/255.))
 		Next
 	Next
 	UnlockBuffer ImageBuffer(temp)
@@ -993,21 +993,21 @@ End Function
 
 
 ;### Load Colormap
-Function ETerraincm:Int32(file$,loadscreen:Int32=1)
+Function ETerraincm:Int32(file:String,loadscreen:Int32=1)
 	Local texsize:Int32, scalefac:Float32
 	If loadscreen=1 Then BmpfLoadscreen("Loading Colormap")
-	file$=ImagePath$(file$)
-	If (FileType(file$)=1) Then
+	file=ImagePath(file)
+	If (FileType(file)=1) Then
 		If terrainInfo\colorTexture<>0 Then FreeTexture terrainInfo\colorTexture
-		terrainInfo\colorTexture=LoadTexture(file$,1+4096)
+		terrainInfo\colorTexture=LoadTexture(file,1+4096)
 		TerrainMeshTexture(terrainMesh,terrainInfo\colorTexture,0)
 	Else
 		Return 0
 	EndIf
 	;Scale
 	texsize=TextureHeight(terrainInfo\colorTexture)
-	scalefac#=Float(Float(Float(terrainInfo\size)/Float(texsize))*Float(WORLD_SIZE))*(Float(texsize)/Float(WORLD_SIZE))
-	ScaleTexture terrainInfo\colorTexture,scalefac#,-scalefac#
+	scalefac=Float32(Float32(Float32(terrainInfo\size)/Float32(texsize))*Float32(WORLD_SIZE))*(Float32(texsize)/Float32(WORLD_SIZE))
+	ScaleTexture terrainInfo\colorTexture,scalefac,-scalefac
 	;Okay
 	Return 1
 End Function
@@ -1047,8 +1047,8 @@ Function ETerraincmscale:Int32(newscale:Int32)
 	PKill2D()
 	;Scale
 	texsize=TextureHeight(terrainInfo\colorTexture)
-	scalefac#=Float(Float(Float(terrainInfo\size)/Float(texsize))*Float(WORLD_SIZE))*(Float(texsize)/Float(WORLD_SIZE))
-	ScaleTexture terrainInfo\colorTexture,scalefac#,-scalefac#
+	scalefac=Float32(Float32(Float32(terrainInfo\size)/Float32(texsize))*Float32(WORLD_SIZE))*(Float32(texsize)/Float32(WORLD_SIZE))
+	ScaleTexture terrainInfo\colorTexture,scalefac,-scalefac
 	TerrainMeshTexture(terrainMesh,terrainInfo\colorTexture,0)
 	;Okay
 	Return newscale
@@ -1056,64 +1056,64 @@ End Function
 
 
 ;### Terrain Complete Height Change
-Function ETerraincompleteh:Void(change#)
+Function ETerraincompleteh:Void(change:Float32)
 	Local x:Int32, z:Int32, h:Float32
 	For x=1 To terrainInfo\size-1
 		For z=1 To terrainInfo\size-1
-			h#=TerrainFieldGet(terrain,x,z)
-			h#=h#+change#
-			If h#>1. Then h#=1.
-			If h#<0. Then h#=0.
-			TerrainFieldSet(terrain,x,z,h#)
+			h=TerrainFieldGet(terrain,x,z)
+			h=h+change
+			If h>1. Then h=1.
+			If h<0. Then h=0.
+			TerrainFieldSet(terrain,x,z,h)
 		Next
 	Next
 End Function
 
 
 ;### Terrain Border
-Function ETerrainborder:Void(absh#,change#=0)
+Function ETerrainborder:Void(absh:Float32,change:Float32=0)
 	Local x:Int32, h:Float32
 	;Set Absolute
-	If absh#<>-1. Then
+	If absh<>-1. Then
 		For x=0 To terrainInfo\size		
-			TerrainFieldSet(terrain,x,0,absh#)
-			TerrainFieldSet(terrain,x,terrainInfo\size,absh#)
-			TerrainFieldSet(terrain,0,x,absh#)
-			TerrainFieldSet(terrain,terrainInfo\size,x,absh#)
+			TerrainFieldSet(terrain,x,0,absh)
+			TerrainFieldSet(terrain,x,terrainInfo\size,absh)
+			TerrainFieldSet(terrain,0,x,absh)
+			TerrainFieldSet(terrain,terrainInfo\size,x,absh)
 		Next
 	;Change
 	Else
-		h#=TerrainFieldGet(terrain,0,0)
-		h#=h#+change#
-		If h#>1. Then h#=1.
-		If h#<0. Then h#=0.
+		h=TerrainFieldGet(terrain,0,0)
+		h=h+change
+		If h>1. Then h=1.
+		If h<0. Then h=0.
 		For x=0 To terrainInfo\size		
-			TerrainFieldSet(terrain,x,0,h#)
-			TerrainFieldSet(terrain,x,terrainInfo\size,h#)
-			TerrainFieldSet(terrain,0,x,h#)
-			TerrainFieldSet(terrain,terrainInfo\size,x,h#)
+			TerrainFieldSet(terrain,x,0,h)
+			TerrainFieldSet(terrain,x,terrainInfo\size,h)
+			TerrainFieldSet(terrain,0,x,h)
+			TerrainFieldSet(terrain,terrainInfo\size,x,h)
 		Next
 	EndIf
 End Function
 
 
 ;### Terrain Transform (with round brush)
-Function ETerraintrans:Void(rx:Int32,rz:Int32,change#,r:Int32=1)
+Function ETerraintrans:Void(rx:Int32,rz:Int32,change:Float32,r:Int32=1)
 	Local x:Int32, z:Int32
-	Local h#,perc#,dist#
+	Local h:Float32,perc:Float32,dist:Float32
 	For x=(rx-r) To (rx+r)
 		For z=(rz-r) To (rz+r)
-			dist#=Sqr((x-rx)^2+(z-rz)^2)
-			If dist#<r Then
+			dist=Sqr((x-rx)^2+(z-rz)^2)
+			If dist<r Then
 				If x>0 And x<terrainInfo\size Then
 					If z>0 And z<terrainInfo\size Then
-						perc#=(dist#/Float(r))
-						perc#=1.-perc#
-						h#=TerrainFieldGet(terrain,x,z)
-						h#=h#+(change#*perc#)
-						If h#>1. Then h#=1.
-						If h#<0. Then h#=0.
-						TerrainFieldSet(terrain,x,z,h#)
+						perc=(dist/Float32(r))
+						perc=1.-perc
+						h=TerrainFieldGet(terrain,x,z)
+						h=h+(change*perc)
+						If h>1. Then h=1.
+						If h<0. Then h=0.
+						TerrainFieldSet(terrain,x,z,h)
 					EndIf
 				EndIf
 			EndIf
@@ -1125,25 +1125,25 @@ End Function
 ;### Terrain Flatten (with round brush)
 Function ETerrainflatten:Void(rx:Int32,rz:Int32,r:Int32=1)
 	Local x:Int32, z:Int32
-	Local h#,perc#,dist#
-	Local c#=TerrainFieldGet(terrain,rx,rz)
+	Local h:Float32,perc:Float32,dist:Float32
+	Local c:Float32=TerrainFieldGet(terrain,rx,rz)
 	For x=(rx-r) To (rx+r)
 		For z=(rz-r) To (rz+r)
-			dist#=Sqr((x-rx)^2+(z-rz)^2)
-			If dist#<r Then
+			dist=Sqr((x-rx)^2+(z-rz)^2)
+			If dist<r Then
 				If x>0 And x<terrainInfo\size Then
 					If z>0 And z<terrainInfo\size Then
-						perc#=(dist#/Float(r))
-						If perc#>1.0 Then perc#=1.0
+						perc=(dist/Float32(r))
+						If perc>1.0 Then perc=1.0
 						;perc#=1.-perc#
-						h#=(TerrainFieldGet(terrain,x,z))*perc#
-						h#=h#+(c#*(1.-perc#))
-						If h#>1. Then h#=1.
-						If h#<0. Then h#=0.
-						If Abs(h#-c#)<0.002 Then
-							h#=c#
+						h=(TerrainFieldGet(terrain,x,z))*perc
+						h=h+(c*(1.-perc))
+						If h>1. Then h=1.
+						If h<0. Then h=0.
+						If Abs(h-c)<0.002 Then
+							h=c
 						EndIf
-						TerrainFieldSet(terrain,x,z,h#)
+						TerrainFieldSet(terrain,x,z,h)
 					EndIf
 				EndIf
 			EndIf
@@ -1155,24 +1155,24 @@ End Function
 ;### Terrain Smooth (with round brush)
 Function ETerrainsmoothp:Void(rx:Int32,rz:Int32,r:Int32=1)
 	Local x:Int32, z:Int32
-	Local h#,perc#,dist#
+	Local h:Float32,perc:Float32,dist:Float32
 	For x=(rx-r) To (rx+r)
 		For z=(rz-r) To (rz+r)
-			dist#=Sqr((x-rx)^2+(z-rz)^2)
-			If dist#<r Then
+			dist=Sqr((x-rx)^2+(z-rz)^2)
+			If dist<r Then
 				If x>1 And x<terrainInfo\size-1 Then
 					If z>1 And z<terrainInfo\size-1 Then
-						h#=TerrainFieldGet(terrain,x,z)*8.
-						h#=h#+TerrainFieldGet(terrain,x-1,z-1)
-						h#=h#+TerrainFieldGet(terrain,x-1,z)*2.
-						h#=h#+TerrainFieldGet(terrain,x-1,z+1)
-						h#=h#+TerrainFieldGet(terrain,x+1,z-1)
-						h#=h#+TerrainFieldGet(terrain,x+1,z)*2.
-						h#=h#+TerrainFieldGet(terrain,x+1,z+1)
-						h#=h#+TerrainFieldGet(terrain,x,z-1)*2.
-						h#=h#+TerrainFieldGet(terrain,x,z+1)*2.
-						h#=h#/20.
-						TerrainFieldSet(terrain,x,z,h#)
+						h=TerrainFieldGet(terrain,x,z)*8.
+						h=h+TerrainFieldGet(terrain,x-1,z-1)
+						h=h+TerrainFieldGet(terrain,x-1,z)*2.
+						h=h+TerrainFieldGet(terrain,x-1,z+1)
+						h=h+TerrainFieldGet(terrain,x+1,z-1)
+						h=h+TerrainFieldGet(terrain,x+1,z)*2.
+						h=h+TerrainFieldGet(terrain,x+1,z+1)
+						h=h+TerrainFieldGet(terrain,x,z-1)*2.
+						h=h+TerrainFieldGet(terrain,x,z+1)*2.
+						h=h/20.
+						TerrainFieldSet(terrain,x,z,h)
 					EndIf
 				EndIf
 			EndIf
@@ -1182,22 +1182,22 @@ End Function
 
 
 ;### Terrain Distort (with round brush)
-Function ETerraindistortp:Void(rx:Int32,rz:Int32,change#,r:Int32=1)
+Function ETerraindistortp:Void(rx:Int32,rz:Int32,change:Float32,r:Int32=1)
 	Local x:Int32, z:Int32
-	Local h#,perc#,dist#
+	Local h:Float32,perc:Float32,dist:Float32
 	For x=(rx-r) To (rx+r)
 		For z=(rz-r) To (rz+r)
-			dist#=Sqr((x-rx)^2+(z-rz)^2)
-			If dist#<r Then
+			dist=Sqr((x-rx)^2+(z-rz)^2)
+			If dist<r Then
 				If x>0 And x<terrainInfo\size Then
 					If z>0 And z<terrainInfo\size Then
-						perc#=(dist#/Float(r))
-						perc#=1.-perc#
-						h#=TerrainFieldGet(terrain,x,z)
-						h#=h#+(Rnd(0,1)*(change#*perc#))
-						If h#>1. Then h#=1.
-						If h#<0. Then h#=0.
-						TerrainFieldSet(terrain,x,z,h#)
+						perc=(dist/Float32(r))
+						perc=1.-perc
+						h=TerrainFieldGet(terrain,x,z)
+						h=h+(Rnd(0,1)*(change*perc))
+						If h>1. Then h=1.
+						If h<0. Then h=0.
+						TerrainFieldSet(terrain,x,z,h)
 					EndIf
 				EndIf
 			EndIf
@@ -1219,7 +1219,7 @@ Function ETerrainground:Void(fx:Int32=1)
 		Local r:Int32=(rgb And $FF0000)/$10000
 		Local g:Int32=(rgb And $FF00)/$100
 		Local b:Int32=rgb And $FF
-		EntityColor env\ground,Float(r)*0.85,Float(g)*0.85,Float(b)*0.85
+		EntityColor env\ground,Float32(r)*0.85,Float32(g)*0.85,Float32(b)*0.85
 		EntityType env\ground,WORLD_COL
 		EntityPickMode env\ground,2,1
 		If terrainInfo\groundY<=0 Then
@@ -1255,17 +1255,17 @@ End Function
 ;### Sky colors from the light cycle color (env\color) and the sun: the horizon has the color of the fog above water
 ;(e_environment_update_water), the glow around the sun that of the light
 Function ESkyColors:Void()
-	Local hr#=env\color[0]-(255-currentMap\fog[0]):If hr<0 Then hr=0
-	Local hg#=env\color[1]-(255-currentMap\fog[1]):If hg<0 Then hg=0
-	Local hb#=env\color[2]-(255-currentMap\fog[2]):If hb<0 Then hb=0
+	Local hr:Float32=env\color[0]-(255-currentMap\fog[0]):If hr<0 Then hr=0
+	Local hg:Float32=env\color[1]-(255-currentMap\fog[1]):If hg<0 Then hg=0
+	Local hb:Float32=env\color[2]-(255-currentMap\fog[2]):If hb<0 Then hb=0
 	hr=hr*skyLight\daylight : hg=hg*skyLight\daylight : hb=hb*skyLight\daylight
 	;Under thick clouds the horizon and the fog are grey and darker (weather.bb)
-	Local grey#=(hr+hg+hb)/3., overcast#=skyLight\overcast
+	Local grey:Float32=(hr+hg+hb)/3., overcast:Float32=skyLight\overcast
 	hr=(hr+(grey-hr)*overcast*WEATHER_FOG_GREY)*(1.-WEATHER_FOG_DARK*overcast)
 	hg=(hg+(grey-hg)*overcast*WEATHER_FOG_GREY)*(1.-WEATHER_FOG_DARK*overcast)
 	hb=(hb+(grey-hb)*overcast*WEATHER_FOG_GREY)*(1.-WEATHER_FOG_DARK*overcast)
 	weather\fogR=hr : Weather\fogG=hg : Weather\fogB=hb
-	Local whiteout#=EWeatherWhiteout()
+	Local whiteout:Float32=EWeatherWhiteout()
 	SkyDomeUpdate(skyDome,skyLight,hr,hg,hb,env\color[0],env\color[1],env\color[2],whiteout)
 	SkyCloudsUpdate(skyClouds,skyLight,hr,hg,hb,whiteout)
 End Function
@@ -1273,8 +1273,8 @@ End Function
 
 ;### How much the clouds hide the sun and moon (0 to 1): more cover and thicker clouds hide more, a thin veil lets
 ;them shine through
-Function EWeatherCloudBlock#()
-	Local thick#=weather\thickness/SKY_CLOUD_SOLID
+Function EWeatherCloudBlock:Float32()
+	Local thick:Float32=weather\thickness/SKY_CLOUD_SOLID
 	If thick>1. Then thick=1.
 	Return weather\cover*weather\cover*thick
 End Function
@@ -1283,14 +1283,14 @@ End Function
 ;### How far the fog reaches in this weather, as a part of the clear view. Up to WEATHER_FOG_THICK the fog comes closer
 ;evenly; above it, it closes in on WEATHER_FOG_WHITEOUT units from the camera whatever the view setting, so the thickest
 ;fog (a snowstorm) leaves practically nothing to see.
-Function EWeatherFogScale#()
-	Local fog#=weather\fog
+Function EWeatherFogScale:Float32()
+	Local fog:Float32=weather\fog
 	If fog<0. Then fog=0.
 	If fog>1. Then fog=1.
 	If fog<=WEATHER_FOG_THICK Then Return 1.-WEATHER_FOG_CLOSER*fog
-	Local clear#=(500.*setViewfac#)+350
-	Local thick#=clear*(1.-WEATHER_FOG_CLOSER*WEATHER_FOG_THICK)
-	Local whiteout#=WEATHER_FOG_WHITEOUT
+	Local clear:Float32=(500.*setViewfac)+350
+	Local thick:Float32=clear*(1.-WEATHER_FOG_CLOSER*WEATHER_FOG_THICK)
+	Local whiteout:Float32=WEATHER_FOG_WHITEOUT
 	If whiteout>thick Then whiteout=thick
 	Return (thick+(whiteout-thick)*EWeatherWhiteout())/clear
 End Function
@@ -1298,8 +1298,8 @@ End Function
 
 ;### How far the fog has closed in on WEATHER_FOG_WHITEOUT: 0 up to weather fog WEATHER_FOG_THICK, 1 at weather fog 1.
 ;The clouds fade out with it and the sky dome takes the fog color, so in a whiteout the sky is the color of the fog too.
-Function EWeatherWhiteout#()
-	Local t#=(weather\fog-WEATHER_FOG_THICK)/(1.-WEATHER_FOG_THICK)
+Function EWeatherWhiteout:Float32()
+	Local t:Float32=(weather\fog-WEATHER_FOG_THICK)/(1.-WEATHER_FOG_THICK)
 	If t<0. Then Return 0.
 	If t>1. Then Return 1.
 	Return t
@@ -1308,119 +1308,119 @@ End Function
 
 ;### Where the fog starts in this weather, as a part of WEATHER_FOG_NEAR: heavy fog, rain, hail or snow bring it close
 ;to the camera, so the air between is grey with them
-Function EWeatherFogNearScale#()
-	Local strength#=weather\fog
+Function EWeatherFogNearScale:Float32()
+	Local strength:Float32=weather\fog
 	If weather\rain>strength Then strength=weather\rain
 	If weather\hail>strength Then strength=weather\hail
 	If weather\snow>strength Then strength=weather\snow
 	If strength>1. Then strength=1.
 	Return 1.-WEATHER_FOG_NEAR_CLOSER*strength
 End Function
-Const WEATHER_FOG_GREY#=0.8					;How grey the horizon and fog get under full cover
-Const WEATHER_FOG_DARK#=0.35				;How much darker they get
-Const WEATHER_FOG_CLOSER#=0.75				;How much closer the fog comes per weather fog, up to WEATHER_FOG_THICK
-Const WEATHER_FOG_THICK#=0.8					;Weather fog from which the fog closes in on WEATHER_FOG_WHITEOUT
-Const WEATHER_FOG_WHITEOUT#=90.				;Where the fog is full at weather fog 1, in units from the camera
-Const WEATHER_FOG_NEAR#=0.3					;Where the fog starts, as a part of where it is full
-Const WEATHER_FOG_NEAR_CLOSER#=0.95			;How much closer the start of the fog comes in the strongest weather
+Const WEATHER_FOG_GREY:Float32=0.8					;How grey the horizon and fog get under full cover
+Const WEATHER_FOG_DARK:Float32=0.35				;How much darker they get
+Const WEATHER_FOG_CLOSER:Float32=0.75				;How much closer the fog comes per weather fog, up to WEATHER_FOG_THICK
+Const WEATHER_FOG_THICK:Float32=0.8					;Weather fog from which the fog closes in on WEATHER_FOG_WHITEOUT
+Const WEATHER_FOG_WHITEOUT:Float32=90.				;Where the fog is full at weather fog 1, in units from the camera
+Const WEATHER_FOG_NEAR:Float32=0.3					;Where the fog starts, as a part of where it is full
+Const WEATHER_FOG_NEAR_CLOSER:Float32=0.95			;How much closer the start of the fog comes in the strongest weather
 
 
 ;### Terrain Y
-Function ETery#(x#,z#)
-	Local y#=TerrainFieldY(terrain,x#,z#)
-	If y#<terrainInfo\groundY Then Return terrainInfo\groundY
-	Return y#
+Function ETery:Float32(x:Float32,z:Float32)
+	Local y:Float32=TerrainFieldY(terrain,x,z)
+	If y<terrainInfo\groundY Then Return terrainInfo\groundY
+	Return y
 End Function
 
 ;### Ground Collision
-Function EGc:Void(h:Int32,add#)
+Function EGc:Void(h:Int32,add:Float32)
 	Local hy:Float32
 	;DEBUG
 	Return
 	;DEBUG
-	Local y#=TerrainFieldY(terrain,EntityX#(h),EntityZ#(h))
-	If y#<terrainInfo\groundY+add# Then y#=terrainInfo\groundY
-	hy#=EntityY#(h)
-	If hy#<y#+add# Then
-		PositionEntity h,EntityX#(h),y#+add#,EntityZ#(h),0
+	Local y:Float32=TerrainFieldY(terrain,EntityX(h),EntityZ(h))
+	If y<terrainInfo\groundY+add Then y=terrainInfo\groundY
+	hy=EntityY(h)
+	If hy<y+add Then
+		PositionEntity h,EntityX(h),y+add,EntityZ(h),0
 	EndIf
 End Function
 
 
 ;### Terrain Pitch
-Function ETerpitch#(x#,z#,s#=1.)
+Function ETerpitch:Float32(x:Float32,z:Float32,s:Float32=1.)
 	Local p1:Int32, p2:Int32, angle:Float32
 	p1=CreatePivot()
 	p2=CreatePivot()
 	PositionEntity p1,x,ETery(x,z-s),z-s
 	PositionEntity p2,x,ETery(x,z+s),z+s	
 	PointEntity p1,p2
-	angle#=EntityPitch(p1)
+	angle=EntityPitch(p1)
 	FreeEntity p1
 	FreeEntity p2
-	Return angle#
+	Return angle
 End Function
 
 
 ;### Terrain Roll
-Function ETerroll#(x#,z#,s#=1.)
+Function ETerroll:Float32(x:Float32,z:Float32,s:Float32=1.)
 	Local p1:Int32, p2:Int32, angle:Float32
 	p1=CreatePivot()
 	p2=CreatePivot()
 	PositionEntity p1,x+s,ETery(x+s,z),z
 	PositionEntity p2,x-s,ETery(x-s,z),z
 	PointEntity p1,p2
-	angle#=EntityPitch(p1)
+	angle=EntityPitch(p1)
 	FreeEntity p1
 	FreeEntity p2
-	Return angle#
+	Return angle
 End Function
 
 
 ;### Terrain Align
-Function ETeralign:Void(h:Int32,s#=1.)
+Function ETeralign:Void(h:Int32,s:Float32=1.)
 	Local pitch:Float32, roll:Float32
-	Local x#=EntityX(h)
-	Local z#=EntityZ(h)
+	Local x:Float32=EntityX(h)
+	Local z:Float32=EntityZ(h)
 	Local p1:Int32=CreatePivot()
 	Local p2:Int32=CreatePivot()
 	PositionEntity p1,x,ETery(x,z-s),z-s
 	PositionEntity p2,x,ETery(x,z+s),z+s
 	PointEntity p1,p2
-	pitch#=EntityPitch(p1)
+	pitch=EntityPitch(p1)
 	PositionEntity p1,x+s,ETery(x+s,z),z
 	PositionEntity p2,x-s,ETery(x-s,z),z
 	PointEntity p1,p2
-	roll#=EntityPitch(p1)
+	roll=EntityPitch(p1)
 	FreeEntity p1
 	FreeEntity p2
-	RotateEntity h,pitch#,0,roll#
+	RotateEntity h,pitch,0,roll
 End Function
 
 
 ;### Addflare
-Const LENSFLARE_SCALE#=0.33					;All flares at a third of their listed size: at full size they stack into a blob about 4 times the sun disc
-Function EAddflare:Void(sprite:Int32,scale#,alpha#,order:Int32,offset#)
+Const LENSFLARE_SCALE:Float32=0.33					;All flares at a third of their listed size: at full size they stack into a blob about 4 times the sun disc
+Function EAddflare:Void(sprite:Int32,scale:Float32,alpha:Float32,order:Int32,offset:Float32)
 	Local fl.TLensf
 	fl.TLensf=New TLensf
 	fl\h=CreateSprite(env\lensPivot)
 	EntityTexture fl\h,gfxPFlare(sprite)
-	ScaleSprite fl\h,scale#*LENSFLARE_SCALE,scale#*LENSFLARE_SCALE
+	ScaleSprite fl\h,scale*LENSFLARE_SCALE,scale*LENSFLARE_SCALE
 	EntityAlpha fl\h,0.0
 	EntityOrder fl\h,order
 	EntityBlend fl\h,3
 	HideEntity fl\h
-	fl\ra#=alpha#
-	fl\ca#=0
-	fl\offset#=offset#
+	fl\ra=alpha
+	fl\ca=0
+	fl\offset=offset
 End Function
 
 
 ;### Lens flares: the pivot maps screen pixels to the camera, so it follows the resolution
 Function LayoutLensflares:Void()
 	If env\lensPivot=0 Then Return
-	Local quot#=Float(setScry)/Float(setScrx)
+	Local quot:Float32=Float32(setScry)/Float32(setScrx)
 	PositionEntity env\lensPivot,-1,quot,1
-	Local scale#=2.0/Float(setScrx)
+	Local scale:Float32=2.0/Float32(setScrx)
 	ScaleEntity env\lensPivot,scale,-scale,scale
 End Function

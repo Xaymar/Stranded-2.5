@@ -17,27 +17,27 @@ pitch=0
 Select tcUnit\aiMode
 	Case AI_MOVE
 		AIMovesound()
-		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
+		MoveEntity tcUnit\h,0,0,UnitSpeed()*f
 	Case AI_MOVEL
 		AIMovesound()
-		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
-		TurnEntity tcUnit\h,0,unitDefs\def[tcUnit\typ]\turnSpeed*f#,0
+		MoveEntity tcUnit\h,0,0,UnitSpeed()*f
+		TurnEntity tcUnit\h,0,unitDefs\def[tcUnit\typ]\turnSpeed*f,0
 	Case AI_MOVER
 		AIMovesound()
-		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
-		TurnEntity tcUnit\h,0,-unitDefs\def[tcUnit\typ]\turnSpeed*f#,0
+		MoveEntity tcUnit\h,0,0,UnitSpeed()*f
+		TurnEntity tcUnit\h,0,-unitDefs\def[tcUnit\typ]\turnSpeed*f,0
 	Case AI_RISE
 		AIMovesound()
 		pitch=-35
 		RotateEntity tcUnit\h,pitch,EntityYaw(tcUnit\h),0
-		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
-		TurnEntity tcUnit\h,0,unitDefs\def[tcUnit\typ]\turnSpeed*f#,0
+		MoveEntity tcUnit\h,0,0,UnitSpeed()*f
+		TurnEntity tcUnit\h,0,unitDefs\def[tcUnit\typ]\turnSpeed*f,0
 	Case AI_FALL
 		AIMovesound()
 		pitch=35
 		RotateEntity tcUnit\h,pitch,EntityYaw(tcUnit\h),0
-		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
-		TurnEntity tcUnit\h,0,-unitDefs\def[tcUnit\typ]\turnSpeed*f#,0
+		MoveEntity tcUnit\h,0,0,UnitSpeed()*f
+		TurnEntity tcUnit\h,0,-unitDefs\def[tcUnit\typ]\turnSpeed*f,0
 	Case AI_RETURN
 		AIMovesound()
 		AIReturn(1)
@@ -50,9 +50,9 @@ Select tcUnit\aiMode
 		If aiPrey=Null Then
 			AIMode(AI_RISE)
 		Else
-			pitch=EntityPitch(tcUnit\h)+(DeltaPitch(tcUnit\h,aiPrey\unit\h)/(6.*f#))
-			RotateEntity tcUnit\h,pitch,EntityYaw(tcUnit\h)+(DeltaYaw(tcUnit\h,aiPrey\unit\h)/(9.*f#)),0
-			MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
+			pitch=EntityPitch(tcUnit\h)+(DeltaPitch(tcUnit\h,aiPrey\unit\h)/(6.*f))
+			RotateEntity tcUnit\h,pitch,EntityYaw(tcUnit\h)+(DeltaYaw(tcUnit\h,aiPrey\unit\h)/(9.*f)),0
+			MoveEntity tcUnit\h,0,0,UnitSpeed()*f
 			If EntityY(tcUnit\h)<ETery(EntityX(tcUnit\h)+30,EntityZ(tcUnit\h)) Then
 				PositionEntity tcUnit\h,EntityX(tcUnit\h),ETery(EntityX(tcUnit\h),EntityZ(tcUnit\h))+30,EntityZ(tcUnit\h)
 			EndIf

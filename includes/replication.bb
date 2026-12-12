@@ -47,24 +47,24 @@ Const REP_MSG_STATES:Int32=5
 Const REP_SNAPSHOT_TICKS:Int32=3				;Every 3rd tick: 20 snapshots per second at the 60 Hz tick
 Const REP_POSE_SIZE:Int32=35					;Bytes of a pose
 Const REP_SNAPSHOT_MAX:Int32=1000				;Bytes of a snapshot message, so that it fits in one fragment (NET_FRAGMENT_SIZE)
-Const REP_MOVE_EPSILON#=0.01			;Units an entity has to move to be sent again
-Const REP_TURN_EPSILON#=0.1				;Degrees it has to turn
+Const REP_MOVE_EPSILON:Float32=0.01			;Units an entity has to move to be sent again
+Const REP_TURN_EPSILON:Float32=0.1				;Degrees it has to turn
 Const REP_CLASSES:Int32=4						;CLASS_OBJECT to CLASS_INFO
-Const REP_INTERP_TICKS#=6				;The game shows the mirror 6 ticks (100 ms) behind the newest snapshot: two snapshots
-Const REP_CLOCK_SNAP#=30				;Its clock jumps when it is more than 30 ticks off, else it follows slowly
-Const REP_CLOCK_FOLLOW#=0.05			;Share of the difference it follows per frame
+Const REP_INTERP_TICKS:Float32=6				;The game shows the mirror 6 ticks (100 ms) behind the newest snapshot: two snapshots
+Const REP_CLOCK_SNAP:Float32=30				;Its clock jumps when it is more than 30 ticks off, else it follows slowly
+Const REP_CLOCK_FOLLOW:Float32=0.05			;Share of the difference it follows per frame
 
 ;What one side knows about an entity
 Type TRepEntity
 	Field class:Int32,id:Int32,typ:Int32
 	Field chunkX:Int32,chunkY:Int32,chunkZ:Int32
-	Field relX#,relY#,relZ#
-	Field pitch#,yaw#,roll#
-	Field health#
+	Field relX:Float32,relY:Float32,relZ:Float32
+	Field pitch:Float32,yaw:Float32,roll:Float32
+	Field health:Float32
 	Field parentClass:Int32,parentID:Int32,count:Int32	;Items
 	Field parentMode:Int32					;Items: PM_IN or PM_OUT when they have a parent
-	Field ani:Int32,aniMode:Int32,aniSpeed#			;Units: animation sequence, Animate mode and speed
-	Field hunger#,thirst#,exhaustion#	;Units
+	Field ani:Int32,aniMode:Int32,aniSpeed:Float32			;Units: animation sequence, Animate mode and speed
+	Field hunger:Float32,thirst:Float32,exhaustion:Float32	;Units
 	Field timer:Int32							;Objects: day timer (growth, spawning items)
 	Field statsChanged:Int32					;Game: health, hunger, thirst or exhaustion changed since the game took them
 	Field changed:Int32						;Game: came or changed since the game took it (server_mirror.bb)
@@ -74,19 +74,19 @@ Type TRepEntity
 	Field moved:Int32							;Server: pose changed since the last snapshot
 	Field tick:Int32							;Game: server tick of the pose
 	Field prevTick:Int32						;Game: server tick of the pose before (moves from there to the pose)
-	Field prevX#,prevY#,prevZ#			;Game: the pose before, in world floats
-	Field prevPitch#,prevYaw#,prevRoll#
+	Field prevX:Float32,prevY:Float32,prevZ:Float32			;Game: the pose before, in world floats
+	Field prevPitch:Float32,prevYaw:Float32,prevRoll:Float32
 	Field olderTick:Int32						;Game: server tick of the pose before the one before
-	Field olderX#,olderY#,olderZ#		;Game: the pose before the one before, in world floats
-	Field olderPitch#,olderYaw#,olderRoll#
+	Field olderX:Float32,olderY:Float32,olderZ:Float32		;Game: the pose before the one before, in world floats
+	Field olderPitch:Float32,olderYaw:Float32,olderRoll:Float32
 End Type
 
 ;A state (TState) as the server sent it. States have no id: parent and type tell them apart. Either side has one list
 ;of them, as the server and the game are separate processes.
 Type TRepState
 	Field typ:Int32,parentClass:Int32,parentID:Int32
-	Field value:Int32,valueF#
-	Field x#,y#,z#
+	Field value:Int32,valueF:Float32
+	Field x:Float32,y:Float32,z:Float32
 	Field seen:Int32							;Server: still there in the last scan. Game: the game has it (server_mirror.bb)
 	Field fresh:Int32							;Game: came or changed since the game took it
 	Field missSince:Int32						;Game: SimClockRunMs() since the game lacks it, 0 when it has it
@@ -102,7 +102,7 @@ End Type
 Type TRepServer
 	Field index.TRepIndex
 	Field world:Int32							;Serial number of the world, counts the worlds loaded
-	Field file$
+	Field file:String
 	Field active:Int32						;There is a world to send
 	Field announced:Int32						;REP_MSG_WORLD went out for this world
 	Field buf.TNetBuffer				;Message being built
@@ -120,8 +120,8 @@ Type TRepSound
 	Field kind:Int32							;SIM_SOUND_*
 	Field unitID:Int32						;Unit whose AI made it
 	Field sound:Int32							;The game's sound of that file
-	Field volume#
-	Field x#,y#,z#
+	Field volume:Float32
+	Field x:Float32,y:Float32,z:Float32
 	Field slot:Int32
 End Type
 
@@ -129,10 +129,10 @@ End Type
 Type TRepClient
 	Field index.TRepIndex
 	Field world:Int32							;Serial number of the world of the mirror, -1 before the first
-	Field file$
+	Field file:String
 	Field lastTick:Int32						;Tick of the newest snapshot taken
 	Field lastTickUs:UInt64				;Microseconds() when it came
-	Field clock#						;Server tick the game shows (RepClientClock), -1 before the first snapshot
+	Field clock:Float32						;Server tick the game shows (RepClientClock), -1 before the first snapshot
 	Field clockUs:UInt64				;Microseconds() of the last RepClientClock
 	Field spawns:Int32,despawns:Int32,poses:Int32			;Received since the last call of RepClientStats
 	Field broken:Int32						;Messages that could not be read
@@ -225,34 +225,34 @@ End Function
 
 ;Takes the pose of an entity handle into e. Returns 1 when it differs from what e held.
 Function RepTakePose:Int32(e.TRepEntity,h:Int32)
-	Local x#=EntityX(h,True),y#=EntityY(h,True),z#=EntityZ(h,True)
-	Local cx:Int32=ChunkOf(x#),cy:Int32=ChunkOf(y#),cz:Int32=ChunkOf(z#)
-	Local rx#=ChunkRelative(x#,cx),ry#=ChunkRelative(y#,cy),rz#=ChunkRelative(z#,cz)
-	Local pitch#=EntityPitch(h,True),yaw#=EntityYaw(h,True),roll#=EntityRoll(h,True)
+	Local x:Float32=EntityX(h,True),y:Float32=EntityY(h,True),z:Float32=EntityZ(h,True)
+	Local cx:Int32=ChunkOf(x),cy:Int32=ChunkOf(y),cz:Int32=ChunkOf(z)
+	Local rx:Float32=ChunkRelative(x,cx),ry:Float32=ChunkRelative(y,cy),rz:Float32=ChunkRelative(z,cz)
+	Local pitch:Float32=EntityPitch(h,True),yaw:Float32=EntityYaw(h,True),roll:Float32=EntityRoll(h,True)
 	Local changed:Int32=0
 	If cx<>e\chunkX Or cy<>e\chunkY Or cz<>e\chunkZ Then
 		changed=1
-	ElseIf Abs(rx#-e\relX#)>REP_MOVE_EPSILON# Or Abs(ry#-e\relY#)>REP_MOVE_EPSILON# Or Abs(rz#-e\relZ#)>REP_MOVE_EPSILON# Then
+	ElseIf Abs(rx-e\relX)>REP_MOVE_EPSILON Or Abs(ry-e\relY)>REP_MOVE_EPSILON Or Abs(rz-e\relZ)>REP_MOVE_EPSILON Then
 		changed=1
-	ElseIf RepAngleDiff#(pitch#,e\pitch#)>REP_TURN_EPSILON# Or RepAngleDiff#(yaw#,e\yaw#)>REP_TURN_EPSILON# Or RepAngleDiff#(roll#,e\roll#)>REP_TURN_EPSILON# Then
+	ElseIf RepAngleDiff(pitch,e\pitch)>REP_TURN_EPSILON Or RepAngleDiff(yaw,e\yaw)>REP_TURN_EPSILON Or RepAngleDiff(roll,e\roll)>REP_TURN_EPSILON Then
 		changed=1
 	EndIf
 	If changed Then
 		e\chunkX=cx:e\chunkY=cy:e\chunkZ=cz
-		e\relX#=rx#:e\relY#=ry#:e\relZ#=rz#
-		e\pitch#=pitch#:e\yaw#=yaw#:e\roll#=roll#
+		e\relX=rx:e\relY=ry:e\relZ=rz
+		e\pitch=pitch:e\yaw=yaw:e\roll=roll
 	EndIf
 	Return changed
 End Function
 
 ;How far apart two angles are, in degrees (0 to 180)
-Function RepAngleDiff#(a#,b#)
-	Local d#=Abs(a#-b#)
-	While d#>=360
-		d#=d#-360
+Function RepAngleDiff:Float32(a:Float32,b:Float32)
+	Local d:Float32=Abs(a-b)
+	While d>=360
+		d=d-360
 	Wend
-	If d#>180 Then d#=360-d#
-	Return d#
+	If d>180 Then d=360-d
+	Return d
 End Function
 
 Function RepWritePose:Void(buf.TNetBuffer,e.TRepEntity)
@@ -261,23 +261,23 @@ Function RepWritePose:Void(buf.TNetBuffer,e.TRepEntity)
 	NetWriteShort(buf,e\chunkX)
 	NetWriteShort(buf,e\chunkY)
 	NetWriteShort(buf,e\chunkZ)
-	NetWriteFloat(buf,e\relX#)
-	NetWriteFloat(buf,e\relY#)
-	NetWriteFloat(buf,e\relZ#)
-	NetWriteFloat(buf,e\pitch#)
-	NetWriteFloat(buf,e\yaw#)
-	NetWriteFloat(buf,e\roll#)
+	NetWriteFloat(buf,e\relX)
+	NetWriteFloat(buf,e\relY)
+	NetWriteFloat(buf,e\relZ)
+	NetWriteFloat(buf,e\pitch)
+	NetWriteFloat(buf,e\yaw)
+	NetWriteFloat(buf,e\roll)
 End Function
 
 ;Reads a pose into e (Null: reads it and drops it)
 Function RepReadPose:Void(buf.TNetBuffer,e.TRepEntity)
 	Local cx:Int32=RepShortSigned(NetReadShort(buf)),cy:Int32=RepShortSigned(NetReadShort(buf)),cz:Int32=RepShortSigned(NetReadShort(buf))
-	Local rx#=NetReadFloat(buf),ry#=NetReadFloat(buf),rz#=NetReadFloat(buf)
-	Local pitch#=NetReadFloat(buf),yaw#=NetReadFloat(buf),roll#=NetReadFloat(buf)
+	Local rx:Float32=NetReadFloat(buf),ry:Float32=NetReadFloat(buf),rz:Float32=NetReadFloat(buf)
+	Local pitch:Float32=NetReadFloat(buf),yaw:Float32=NetReadFloat(buf),roll:Float32=NetReadFloat(buf)
 	If e=Null Then Return
 	e\chunkX=cx:e\chunkY=cy:e\chunkZ=cz
-	e\relX#=rx#:e\relY#=ry#:e\relZ#=rz#
-	e\pitch#=pitch#:e\yaw#=yaw#:e\roll#=roll#
+	e\relX=rx:e\relY=ry:e\relZ=rz
+	e\pitch=pitch:e\yaw=yaw:e\roll=roll
 End Function
 
 ;A Short read back as a signed number (chunks are negative west and south of the origin)
@@ -292,17 +292,17 @@ Function RepWriteEntity:Void(buf.TNetBuffer,e.TRepEntity)
 	NetWriteInt(buf,e\id)
 	NetWriteShort(buf,e\typ)
 	RepWritePose(buf,e)
-	NetWriteFloat(buf,e\health#)
+	NetWriteFloat(buf,e\health)
 	NetWriteByte(buf,e\parentClass)
 	NetWriteInt(buf,e\parentID)
 	NetWriteByte(buf,e\parentMode)
 	NetWriteInt(buf,e\count)
 	NetWriteShort(buf,e\ani)
 	NetWriteByte(buf,e\aniMode)
-	NetWriteFloat(buf,e\aniSpeed#)
-	NetWriteFloat(buf,e\hunger#)
-	NetWriteFloat(buf,e\thirst#)
-	NetWriteFloat(buf,e\exhaustion#)
+	NetWriteFloat(buf,e\aniSpeed)
+	NetWriteFloat(buf,e\hunger)
+	NetWriteFloat(buf,e\thirst)
+	NetWriteFloat(buf,e\exhaustion)
 	NetWriteInt(buf,e\timer)
 End Function
 
@@ -321,7 +321,7 @@ End Function
 
 ;A new world was loaded (file$ "": there is no world). Everyone gets it from the next scan on. serial is its serial
 ;number (the game's session\worldSerial), -1 to count on from the world before.
-Function RepServerSetWorld:Void(rs.TRepServer,file$,serial:Int32=-1)
+Function RepServerSetWorld:Void(rs.TRepServer,file:String,serial:Int32=-1)
 	RepIndexClear(rs\index)
 	RepStatesClear()
 	If serial>=0 Then
@@ -329,8 +329,8 @@ Function RepServerSetWorld:Void(rs.TRepServer,file$,serial:Int32=-1)
 	Else
 		rs\world=rs\world+1
 	EndIf
-	rs\file$=file$
-	rs\active=(file$<>"")
+	rs\file=file
+	rs\active=(file<>"")
 	rs\announced=0
 End Function
 
@@ -338,7 +338,7 @@ Function RepServerWriteWorld:Void(rs.TRepServer)
 	NetBufferClear(rs\buf)
 	NetWriteByte(rs\buf,REP_MSG_WORLD)
 	NetWriteInt(rs\buf,rs\world)
-	NetWriteString(rs\buf,rs\file$)
+	NetWriteString(rs\buf,rs\file)
 End Function
 
 ;Sends a player that just joined the whole world as the server knows it
@@ -393,24 +393,24 @@ Function RepServerWriteChanges:Void(rs.TRepServer,tick:Int32)
 End Function
 
 ;Notes one entity of the world in the scan: a spawn when it is new or became something else, else a move
-Function RepServerScanEntity:Void(rs.TRepServer,class:Int32,id:Int32,typ:Int32,h:Int32,health#,parentClass:Int32=0,parentID:Int32=0,parentMode:Int32=0,count:Int32=0,ani:Int32=0,aniMode:Int32=0,aniSpeed#=0,hunger#=0,thirst#=0,exhaustion#=0,timer:Int32=0)
+Function RepServerScanEntity:Void(rs.TRepServer,class:Int32,id:Int32,typ:Int32,h:Int32,health:Float32,parentClass:Int32=0,parentID:Int32=0,parentMode:Int32=0,count:Int32=0,ani:Int32=0,aniMode:Int32=0,aniSpeed:Float32=0,hunger:Float32=0,thirst:Float32=0,exhaustion:Float32=0,timer:Int32=0)
 	Local created:Int32
 	Local e.TRepEntity=RepIndexAdd(rs\index,class,id,created)
 	If e=Null Then Return
 	e\seen=1
 	Local posed:Int32=0
 	If h<>0 Then posed=RepTakePose(e,h)
-	If ani=0 Then aniMode=0:aniSpeed#=0
-	If created Or e\typ<>typ Or e\parentClass<>parentClass Or e\parentID<>parentID Or e\parentMode<>parentMode Or e\count<>count Or Abs(e\health#-health#)>=1 Or e\ani<>ani Or e\aniMode<>aniMode Or Abs(e\aniSpeed#-aniSpeed#)>0.001 Or Abs(e\hunger#-hunger#)>=1 Or Abs(e\thirst#-thirst#)>=1 Or Abs(e\exhaustion#-exhaustion#)>=1 Or e\timer<>timer Then
-		e\hunger#=hunger#
-		e\thirst#=thirst#
-		e\exhaustion#=exhaustion#
+	If ani=0 Then aniMode=0:aniSpeed=0
+	If created Or e\typ<>typ Or e\parentClass<>parentClass Or e\parentID<>parentID Or e\parentMode<>parentMode Or e\count<>count Or Abs(e\health-health)>=1 Or e\ani<>ani Or e\aniMode<>aniMode Or Abs(e\aniSpeed-aniSpeed)>0.001 Or Abs(e\hunger-hunger)>=1 Or Abs(e\thirst-thirst)>=1 Or Abs(e\exhaustion-exhaustion)>=1 Or e\timer<>timer Then
+		e\hunger=hunger
+		e\thirst=thirst
+		e\exhaustion=exhaustion
 		e\timer=timer
 		e\ani=ani
 		e\aniMode=aniMode
-		e\aniSpeed#=aniSpeed#
+		e\aniSpeed=aniSpeed
 		e\typ=typ
-		e\health#=health#
+		e\health=health
 		e\parentClass=parentClass
 		e\parentID=parentID
 		e\parentMode=parentMode
@@ -451,17 +451,17 @@ Function RepServerUpdate:Void(rs.TRepServer,host.TNetHost,tick:Int32)
 	Next
 	Local tObject.TObject,tUnit.TUnit,tItem.TItem,tInfo.TInfo
 	For tObject=Each TObject
-		RepServerScanEntity(rs,CLASS_OBJECT,tObject\id,tObject\typ,tObject\h,tObject\health#,0,0,0,0,0,0,0,0,0,0,tObject\daytimer)
+		RepServerScanEntity(rs,CLASS_OBJECT,tObject\id,tObject\typ,tObject\h,tObject\health,0,0,0,0,0,0,0,0,0,0,tObject\daytimer)
 	Next
 	For tUnit=Each TUnit
-		RepServerScanEntity(rs,CLASS_UNIT,tUnit\id,tUnit\typ,tUnit\h,tUnit\health#,0,0,0,0,tUnit\ani,tUnit\aniMode,tUnit\aniSpeed#,tUnit\hunger#,tUnit\thirst#,tUnit\exhaustion#)
+		RepServerScanEntity(rs,CLASS_UNIT,tUnit\id,tUnit\typ,tUnit\h,tUnit\health,0,0,0,0,tUnit\ani,tUnit\aniMode,tUnit\aniSpeed,tUnit\hunger,tUnit\thirst,tUnit\exhaustion)
 	Next
 	For tItem=Each TItem
 		;Items stored inside of something have no place in the world
 		If tItem\parentClass=0 Or tItem\parentMode=PM_OUT Then
-			RepServerScanEntity(rs,CLASS_ITEM,tItem\id,tItem\typ,tItem\h,tItem\health#,tItem\parentClass,tItem\parentID,tItem\parentMode,tItem\count)
+			RepServerScanEntity(rs,CLASS_ITEM,tItem\id,tItem\typ,tItem\h,tItem\health,tItem\parentClass,tItem\parentID,tItem\parentMode,tItem\count)
 		Else
-			RepServerScanEntity(rs,CLASS_ITEM,tItem\id,tItem\typ,0,tItem\health#,tItem\parentClass,tItem\parentID,tItem\parentMode,tItem\count)
+			RepServerScanEntity(rs,CLASS_ITEM,tItem\id,tItem\typ,0,tItem\health,tItem\parentClass,tItem\parentID,tItem\parentMode,tItem\count)
 		EndIf
 	Next
 	For tInfo=Each TInfo
@@ -532,25 +532,25 @@ End Function
 
 ;After every tick: the sounds the AI of units made in it go to everyone, and the queue is emptied
 Function RepServerSendSounds:Void(rs.TRepServer,host.TNetHost)
-	Local s.TSimSound,count:Int32=0,path$
+	Local s.TSimSound,count:Int32=0,path:String
 	For s=Each TSimSound
-		path$=SoundNameOf(s\sound)
-		If rs\active And path$<>"" Then
+		path=SoundNameOf(s\sound)
+		If rs\active And path<>"" Then
 			If count=0 Then
 				NetBufferClear(rs\spawns)
-			ElseIf rs\spawns\length+Len(path$)+30>REP_SNAPSHOT_MAX Then
+			ElseIf rs\spawns\length+Len(path)+30>REP_SNAPSHOT_MAX Then
 				RepServerWriteSounds(rs,host,count)
 				count=0
 				NetBufferClear(rs\spawns)
 			EndIf
 			NetWriteByte(rs\spawns,s\kind)
 			NetWriteInt(rs\spawns,s\unitID)
-			NetWriteString(rs\spawns,path$)
-			NetWriteFloat(rs\spawns,s\volume#)
+			NetWriteString(rs\spawns,path)
+			NetWriteFloat(rs\spawns,s\volume)
 			If s\kind=SIM_SOUND_POINT Then
-				NetWriteFloat(rs\spawns,s\x#)
-				NetWriteFloat(rs\spawns,s\y#)
-				NetWriteFloat(rs\spawns,s\z#)
+				NetWriteFloat(rs\spawns,s\x)
+				NetWriteFloat(rs\spawns,s\y)
+				NetWriteFloat(rs\spawns,s\z)
 			Else
 				NetWriteByte(rs\spawns,s\slot)
 			EndIf
@@ -572,10 +572,10 @@ Function RepServerWriteSounds:Void(rs.TRepServer,host.TNetHost,count:Int32)
 End Function
 
 ;"n entities, x KiB/s" since the last call, seconds is how long that was
-Function RepServerStats$(rs.TRepServer,seconds#)
-	Local text$=rs\index\count+" entities, "+Int(rs\bytesSent/1024.0/seconds#)+" KiB/s to the players"
+Function RepServerStats:String(rs.TRepServer,seconds:Float32)
+	Local text:String=rs\index\count+" entities, "+Int32(rs\bytesSent/1024.0/seconds)+" KiB/s to the players"
 	rs\bytesSent=0
-	Return text$
+	Return text
 End Function
 
 ;############################################ CLIENT
@@ -584,7 +584,7 @@ Function RepClientCreate.TRepClient()
 	Local rc.TRepClient=New TRepClient
 	rc\index=RepIndexCreate()
 	rc\world=-1
-	rc\clock#=-1
+	rc\clock=-1
 	rc\newUnits=CreateBank(4*64)
 	rc\gone=CreateBank(8*64)
 	rc\statesGone=CreateBank(12*16)
@@ -606,16 +606,16 @@ Function RepClientReceive:Int32(rc.TRepClient,buf.TNetBuffer)
 	Local kind:Int32=NetReadByte(buf)
 	Local world:Int32=NetReadInt(buf)
 	Local i:Int32,count:Int32,class:Int32,id:Int32,created:Int32,e.TRepEntity
-	Local health#,hunger#,thirst#,exhaustion#
+	Local health:Float32,hunger:Float32,thirst:Float32,exhaustion:Float32
 	Select kind
 		Case REP_MSG_WORLD
-			Local file$=NetReadString(buf)
+			Local file:String=NetReadString(buf)
 			If buf\overflow Then rc\broken=rc\broken+1:Return 0
 			RepIndexClear(rc\index)
 			rc\world=world
-			rc\file$=file$
+			rc\file=file
 			rc\lastTick=0
-			rc\clock#=-1
+			rc\clock=-1
 			rc\filled=0
 			rc\newUnitCount=0
 			rc\goneCount=0
@@ -634,7 +634,7 @@ Function RepClientReceive:Int32(rc.TRepClient,buf.TNetBuffer)
 				NetReadByte(buf):NetReadInt(buf)		;Class and id again, as the pose has them
 				RepClientReadPose(buf,e,changesTick,created)
 				If created And class=CLASS_UNIT Then RepClientNoteNewUnit(rc,id)
-				health#=NetReadFloat(buf)
+				health=NetReadFloat(buf)
 				e\parentClass=NetReadByte(buf)
 				e\parentID=NetReadInt(buf)
 				e\parentMode=NetReadByte(buf)
@@ -643,16 +643,16 @@ Function RepClientReceive:Int32(rc.TRepClient,buf.TNetBuffer)
 				If created Then e\fresh=1
 				e\ani=NetReadShort(buf)
 				e\aniMode=NetReadByte(buf)
-				e\aniSpeed#=NetReadFloat(buf)
-				hunger#=NetReadFloat(buf)
-				thirst#=NetReadFloat(buf)
-				exhaustion#=NetReadFloat(buf)
+				e\aniSpeed=NetReadFloat(buf)
+				hunger=NetReadFloat(buf)
+				thirst=NetReadFloat(buf)
+				exhaustion=NetReadFloat(buf)
 				e\timer=NetReadInt(buf)
-				If created=0 And (health#<>e\health# Or hunger#<>e\hunger# Or thirst#<>e\thirst# Or exhaustion#<>e\exhaustion#) Then e\statsChanged=1
-				e\health#=health#
-				e\hunger#=hunger#
-				e\thirst#=thirst#
-				e\exhaustion#=exhaustion#
+				If created=0 And (health<>e\health Or hunger<>e\hunger Or thirst<>e\thirst Or exhaustion<>e\exhaustion) Then e\statsChanged=1
+				e\health=health
+				e\hunger=hunger
+				e\thirst=thirst
+				e\exhaustion=exhaustion
 				rc\spawns=rc\spawns+1
 			Next
 			count=NetReadShort(buf)
@@ -688,22 +688,22 @@ Function RepClientReceive:Int32(rc.TRepClient,buf.TNetBuffer)
 		Case REP_MSG_SOUNDS
 			If world<>rc\world Then Return 1
 			count=NetReadShort(buf)
-			Local rs.TRepSound,soundKind:Int32,unitID:Int32,path$,volume#
+			Local rs.TRepSound,soundKind:Int32,unitID:Int32,path:String,volume:Float32
 			For i=1 To count
 				soundKind=NetReadByte(buf)
 				unitID=NetReadInt(buf)
-				path$=NetReadString(buf)
-				volume#=NetReadFloat(buf)
+				path=NetReadString(buf)
+				volume=NetReadFloat(buf)
 				If buf\overflow Then rc\broken=rc\broken+1:Return 0
 				rs=New TRepSound
 				rs\kind=soundKind
 				rs\unitID=unitID
-				rs\sound=SoundByName(path$)
-				rs\volume#=volume#
+				rs\sound=SoundByName(path)
+				rs\volume=volume
 				If soundKind=SIM_SOUND_POINT Then
-					rs\x#=NetReadFloat(buf)
-					rs\y#=NetReadFloat(buf)
-					rs\z#=NetReadFloat(buf)
+					rs\x=NetReadFloat(buf)
+					rs\y=NetReadFloat(buf)
+					rs\z=NetReadFloat(buf)
 				Else
 					rs\slot=NetReadByte(buf)
 				EndIf
@@ -743,22 +743,22 @@ End Function
 ;has none before, it stands there).
 Function RepClientReadPose:Void(buf.TNetBuffer,e.TRepEntity,tick:Int32,spawned:Int32)
 	If e<>Null And spawned=0 Then
-		e\olderX#=e\prevX#:e\olderY#=e\prevY#:e\olderZ#=e\prevZ#
-		e\olderPitch#=e\prevPitch#:e\olderYaw#=e\prevYaw#:e\olderRoll#=e\prevRoll#
+		e\olderX=e\prevX:e\olderY=e\prevY:e\olderZ=e\prevZ
+		e\olderPitch=e\prevPitch:e\olderYaw=e\prevYaw:e\olderRoll=e\prevRoll
 		e\olderTick=e\prevTick
-		e\prevX#=ChunkToWorld(e\chunkX,e\relX#)
-		e\prevY#=ChunkToWorld(e\chunkY,e\relY#)
-		e\prevZ#=ChunkToWorld(e\chunkZ,e\relZ#)
-		e\prevPitch#=e\pitch#
-		e\prevYaw#=e\yaw#
-		e\prevRoll#=e\roll#
+		e\prevX=ChunkToWorld(e\chunkX,e\relX)
+		e\prevY=ChunkToWorld(e\chunkY,e\relY)
+		e\prevZ=ChunkToWorld(e\chunkZ,e\relZ)
+		e\prevPitch=e\pitch
+		e\prevYaw=e\yaw
+		e\prevRoll=e\roll
 		;Poses only come when an entity moved: until a snapshot before this one it stood at the pose before
 		e\prevTick=e\tick
 		If e\prevTick<tick-REP_SNAPSHOT_TICKS Then
 			e\prevTick=tick-REP_SNAPSHOT_TICKS
 			;It stood: the pose before the one before is the same one, a snapshot earlier
-			e\olderX#=e\prevX#:e\olderY#=e\prevY#:e\olderZ#=e\prevZ#
-			e\olderPitch#=e\prevPitch#:e\olderYaw#=e\prevYaw#:e\olderRoll#=e\prevRoll#
+			e\olderX=e\prevX:e\olderY=e\prevY:e\olderZ=e\prevZ
+			e\olderPitch=e\prevPitch:e\olderYaw=e\prevYaw:e\olderRoll=e\prevRoll
 			e\olderTick=e\prevTick-REP_SNAPSHOT_TICKS
 		ElseIf e\olderTick<e\prevTick-REP_SNAPSHOT_TICKS Then
 			e\olderTick=e\prevTick-REP_SNAPSHOT_TICKS
@@ -768,15 +768,15 @@ Function RepClientReadPose:Void(buf.TNetBuffer,e.TRepEntity,tick:Int32,spawned:I
 	If e=Null Then Return
 	e\tick=tick
 	If spawned Then
-		e\prevX#=ChunkToWorld(e\chunkX,e\relX#)
-		e\prevY#=ChunkToWorld(e\chunkY,e\relY#)
-		e\prevZ#=ChunkToWorld(e\chunkZ,e\relZ#)
-		e\prevPitch#=e\pitch#
-		e\prevYaw#=e\yaw#
-		e\prevRoll#=e\roll#
+		e\prevX=ChunkToWorld(e\chunkX,e\relX)
+		e\prevY=ChunkToWorld(e\chunkY,e\relY)
+		e\prevZ=ChunkToWorld(e\chunkZ,e\relZ)
+		e\prevPitch=e\pitch
+		e\prevYaw=e\yaw
+		e\prevRoll=e\roll
 		e\prevTick=tick
-		e\olderX#=e\prevX#:e\olderY#=e\prevY#:e\olderZ#=e\prevZ#
-		e\olderPitch#=e\pitch#:e\olderYaw#=e\yaw#:e\olderRoll#=e\roll#
+		e\olderX=e\prevX:e\olderY=e\prevY:e\olderZ=e\prevZ
+		e\olderPitch=e\pitch:e\olderYaw=e\yaw:e\olderRoll=e\roll
 		e\olderTick=tick
 	EndIf
 End Function
@@ -786,145 +786,145 @@ End Function
 Function RepClientClock:Void(rc.TRepClient)
 	If rc\lastTick<=0 Then Return
 	Local now:UInt64=Microseconds()
-	Local usPerTick#=1000000.0/SIM_TICK_RATE
-	Local target#=rc\lastTick+(now-rc\lastTickUs)/usPerTick#-REP_INTERP_TICKS#
-	If rc\clock#<0 Or Abs(target#-rc\clock#)>REP_CLOCK_SNAP# Then
-		rc\clock#=target#
+	Local usPerTick:Float32=1000000.0/SIM_TICK_RATE
+	Local target:Float32=rc\lastTick+(now-rc\lastTickUs)/usPerTick-REP_INTERP_TICKS
+	If rc\clock<0 Or Abs(target-rc\clock)>REP_CLOCK_SNAP Then
+		rc\clock=target
 	Else
-		rc\clock#=rc\clock#+(now-rc\clockUs)/usPerTick#
-		rc\clock#=rc\clock#+(target#-rc\clock#)*REP_CLOCK_FOLLOW#
+		rc\clock=rc\clock+(now-rc\clockUs)/usPerTick
+		rc\clock=rc\clock+(target-rc\clock)*REP_CLOCK_FOLLOW
 	EndIf
 	rc\clockUs=now
 End Function
 
 ;Where the game shows an entity of the mirror at its clock: between the two of its last three poses that the clock is
 ;between. False when the mirror doesn't have it.
-Function RepClientPose:Int32(rc.TRepClient,class:Int32,id:Int32,Out x#,Out y#,Out z#,Out pitch#,Out yaw#,Out roll#)
+Function RepClientPose:Int32(rc.TRepClient,class:Int32,id:Int32,Out x:Float32,Out y:Float32,Out z:Float32,Out pitch:Float32,Out yaw:Float32,Out roll:Float32)
 	Local e.TRepEntity=RepIndexGet(rc\index,class,id)
 	If e=Null Then
-		x#=0:y#=0:z#=0:pitch#=0:yaw#=0:roll#=0
+		x=0:y=0:z=0:pitch=0:yaw=0:roll=0
 		Return False
 	EndIf
-	x#=ChunkToWorld(e\chunkX,e\relX#)
-	y#=ChunkToWorld(e\chunkY,e\relY#)
-	z#=ChunkToWorld(e\chunkZ,e\relZ#)
-	pitch#=e\pitch#:yaw#=e\yaw#:roll#=e\roll#
-	If e\tick<=e\prevTick Or rc\clock#>=e\tick Then Return True
-	Local t#
-	If rc\clock#<e\prevTick Then
+	x=ChunkToWorld(e\chunkX,e\relX)
+	y=ChunkToWorld(e\chunkY,e\relY)
+	z=ChunkToWorld(e\chunkZ,e\relZ)
+	pitch=e\pitch:yaw=e\yaw:roll=e\roll
+	If e\tick<=e\prevTick Or rc\clock>=e\tick Then Return True
+	Local t:Float32
+	If rc\clock<e\prevTick Then
 		;Between the pose before the one before and the pose before
-		x#=e\prevX#:y#=e\prevY#:z#=e\prevZ#
-		pitch#=e\prevPitch#:yaw#=e\prevYaw#:roll#=e\prevRoll#
+		x=e\prevX:y=e\prevY:z=e\prevZ
+		pitch=e\prevPitch:yaw=e\prevYaw:roll=e\prevRoll
 		If e\prevTick<=e\olderTick Then Return True
-		t#=(rc\clock#-e\olderTick)/Float(e\prevTick-e\olderTick)
-		If t#<0 Then t#=0
-		x#=e\olderX#+(x#-e\olderX#)*t#
-		y#=e\olderY#+(y#-e\olderY#)*t#
-		z#=e\olderZ#+(z#-e\olderZ#)*t#
-		pitch#=RepAngleLerp#(e\olderPitch#,pitch#,t#)
-		yaw#=RepAngleLerp#(e\olderYaw#,yaw#,t#)
-		roll#=RepAngleLerp#(e\olderRoll#,roll#,t#)
+		t=(rc\clock-e\olderTick)/Float32(e\prevTick-e\olderTick)
+		If t<0 Then t=0
+		x=e\olderX+(x-e\olderX)*t
+		y=e\olderY+(y-e\olderY)*t
+		z=e\olderZ+(z-e\olderZ)*t
+		pitch=RepAngleLerp(e\olderPitch,pitch,t)
+		yaw=RepAngleLerp(e\olderYaw,yaw,t)
+		roll=RepAngleLerp(e\olderRoll,roll,t)
 		Return True
 	EndIf
-	t#=(rc\clock#-e\prevTick)/Float(e\tick-e\prevTick)
-	x#=e\prevX#+(x#-e\prevX#)*t#
-	y#=e\prevY#+(y#-e\prevY#)*t#
-	z#=e\prevZ#+(z#-e\prevZ#)*t#
-	pitch#=RepAngleLerp#(e\prevPitch#,pitch#,t#)
-	yaw#=RepAngleLerp#(e\prevYaw#,yaw#,t#)
-	roll#=RepAngleLerp#(e\prevRoll#,roll#,t#)
+	t=(rc\clock-e\prevTick)/Float32(e\tick-e\prevTick)
+	x=e\prevX+(x-e\prevX)*t
+	y=e\prevY+(y-e\prevY)*t
+	z=e\prevZ+(z-e\prevZ)*t
+	pitch=RepAngleLerp(e\prevPitch,pitch,t)
+	yaw=RepAngleLerp(e\prevYaw,yaw,t)
+	roll=RepAngleLerp(e\prevRoll,roll,t)
 	Return True
 End Function
 
 ;From angle a to b by t (0 to 1), the short way round
-Function RepAngleLerp#(a#,b#,t#)
-	Local d#=b#-a#
-	While d#>180
-		d#=d#-360
+Function RepAngleLerp:Float32(a:Float32,b:Float32,t:Float32)
+	Local d:Float32=b-a
+	While d>180
+		d=d-360
 	Wend
-	While d#<-180
-		d#=d#+360
+	While d<-180
+		d=d+360
 	Wend
-	Return a#+d#*t#
+	Return a+d*t
 End Function
 
 ;Where the mirror has an entity, in world floats. False when it doesn't have it.
-Function RepClientPosition:Int32(rc.TRepClient,class:Int32,id:Int32,Out x#,Out y#,Out z#)
+Function RepClientPosition:Int32(rc.TRepClient,class:Int32,id:Int32,Out x:Float32,Out y:Float32,Out z:Float32)
 	Local e.TRepEntity=RepIndexGet(rc\index,class,id)
 	If e=Null Then
-		x#=0:y#=0:z#=0
+		x=0:y=0:z=0
 		Return False
 	EndIf
-	x#=ChunkToWorld(e\chunkX,e\relX#)
-	y#=ChunkToWorld(e\chunkY,e\relY#)
-	z#=ChunkToWorld(e\chunkZ,e\relZ#)
+	x=ChunkToWorld(e\chunkX,e\relX)
+	y=ChunkToWorld(e\chunkY,e\relY)
+	z=ChunkToWorld(e\chunkZ,e\relZ)
 	Return True
 End Function
 
 ;"n entities, spawns, despawns, poses" since the last call
-Function RepClientStats$(rc.TRepClient)
-	Local text$=rc\index\count+" entities ("+rc\spawns+" spawns, "+rc\despawns+" despawns, "+rc\poses+" poses)"
-	If rc\broken>0 Then text$=text$+", "+rc\broken+" broken messages"
+Function RepClientStats:String(rc.TRepClient)
+	Local text:String=rc\index\count+" entities ("+rc\spawns+" spawns, "+rc\despawns+" despawns, "+rc\poses+" poses)"
+	If rc\broken>0 Then text=text+", "+rc\broken+" broken messages"
 	rc\spawns=0
 	rc\despawns=0
 	rc\poses=0
-	Return text$
+	Return text
 End Function
 
 ;Compares the mirror with the game's own world (-debug, while the game still simulates its copy): how many entities of
 ;the game the mirror has, and how far apart they are on average. Units move on their own in each copy, so they drift.
-Function RepClientCompare$(rc.TRepClient)
-	Local found:Int32[REP_CLASSES],total:Int32[REP_CLASSES],distance#[REP_CLASSES]
-	Local x#,y#,z#
+Function RepClientCompare:String(rc.TRepClient)
+	Local found:Int32[REP_CLASSES],total:Int32[REP_CLASSES],distance:Float32[REP_CLASSES]
+	Local x:Float32,y:Float32,z:Float32
 	Local tObject.TObject,tUnit.TUnit,tItem.TItem,tInfo.TInfo
 	For tObject=Each TObject
 		total[0]=total[0]+1
-		If RepClientPosition(rc,CLASS_OBJECT,tObject\id,x#,y#,z#) Then
+		If RepClientPosition(rc,CLASS_OBJECT,tObject\id,x,y,z) Then
 			found[0]=found[0]+1
-			distance#[0]=distance#[0]+RepDistance#(tObject\h,x#,y#,z#)
+			distance[0]=distance[0]+RepDistance(tObject\h,x,y,z)
 		EndIf
 	Next
 	For tUnit=Each TUnit
 		total[1]=total[1]+1
-		If RepClientPosition(rc,CLASS_UNIT,tUnit\id,x#,y#,z#) Then
+		If RepClientPosition(rc,CLASS_UNIT,tUnit\id,x,y,z) Then
 			found[1]=found[1]+1
-			distance#[1]=distance#[1]+RepDistance#(tUnit\h,x#,y#,z#)
+			distance[1]=distance[1]+RepDistance(tUnit\h,x,y,z)
 		EndIf
 	Next
 	For tItem=Each TItem
 		total[2]=total[2]+1
-		If RepClientPosition(rc,CLASS_ITEM,tItem\id,x#,y#,z#) Then
+		If RepClientPosition(rc,CLASS_ITEM,tItem\id,x,y,z) Then
 			found[2]=found[2]+1
-			If tItem\parentClass=0 Or tItem\parentMode=PM_OUT Then distance#[2]=distance#[2]+RepDistance#(tItem\h,x#,y#,z#)
+			If tItem\parentClass=0 Or tItem\parentMode=PM_OUT Then distance[2]=distance[2]+RepDistance(tItem\h,x,y,z)
 		EndIf
 	Next
 	For tInfo=Each TInfo
 		total[3]=total[3]+1
-		If RepClientPosition(rc,CLASS_INFO,tInfo\id,x#,y#,z#) Then
+		If RepClientPosition(rc,CLASS_INFO,tInfo\id,x,y,z) Then
 			found[3]=found[3]+1
-			distance#[3]=distance#[3]+RepDistance#(tInfo\h,x#,y#,z#)
+			distance[3]=distance[3]+RepDistance(tInfo\h,x,y,z)
 		EndIf
 	Next
-	Local text$="",c:Int32,name$
+	Local text:String="",c:Int32,name:String
 	For c=0 To REP_CLASSES-1
 		Select c
-			Case 0 name$="objects"
-			Case 1 name$="units"
-			Case 2 name$="items"
-			Case 3 name$="infos"
+			Case 0 name="objects"
+			Case 1 name="units"
+			Case 2 name="items"
+			Case 3 name="infos"
 		End Select
-		If c>0 Then text$=text$+", "
-		text$=text$+name$+" "+found[c]+"/"+total[c]
-		If found[c]>0 Then text$=text$+" ("+Int(distance#[c]/found[c])+" apart)"
+		If c>0 Then text=text+", "
+		text=text+name+" "+found[c]+"/"+total[c]
+		If found[c]>0 Then text=text+" ("+Int32(distance[c]/found[c])+" apart)"
 	Next
-	Return text$
+	Return text
 End Function
 
 ;Distance from an entity to a point
-Function RepDistance#(h:Int32,x#,y#,z#)
+Function RepDistance:Float32(h:Int32,x:Float32,y:Float32,z:Float32)
 	If h=0 Then Return 0
-	Local dx#=EntityX(h,True)-x#,dy#=EntityY(h,True)-y#,dz#=EntityZ(h,True)-z#
-	Return Sqr(dx#*dx#+dy#*dy#+dz#*dz#)
+	Local dx:Float32=EntityX(h,True)-x,dy:Float32=EntityY(h,True)-y,dz:Float32=EntityZ(h,True)-z
+	Return Sqr(dx*dx+dy*dy+dz*dz)
 End Function
 
 ;############################################ STATES
@@ -958,10 +958,10 @@ Function RepWriteState:Void(rs.TRepServer,st.TRepState)
 	NetWriteByte(rs\states,st\parentClass)
 	NetWriteInt(rs\states,st\parentID)
 	NetWriteInt(rs\states,st\value)
-	NetWriteFloat(rs\states,st\valueF#)
-	NetWriteFloat(rs\states,st\x#)
-	NetWriteFloat(rs\states,st\y#)
-	NetWriteFloat(rs\states,st\z#)
+	NetWriteFloat(rs\states,st\valueF)
+	NetWriteFloat(rs\states,st\x)
+	NetWriteFloat(rs\states,st\y)
+	NetWriteFloat(rs\states,st\z)
 	rs\stateCount=rs\stateCount+1
 End Function
 
@@ -985,18 +985,18 @@ Function RepServerScanStates:Void(rs.TRepServer)
 				st\parentClass=tState\parentClass
 				st\parentID=tState\parentID
 				changed=1
-			ElseIf st\value<>tState\value Or Abs(st\valueF#-tState\valueF#)>=0.5 Then
+			ElseIf st\value<>tState\value Or Abs(st\valueF-tState\valueF)>=0.5 Then
 				changed=1
-			ElseIf Abs(st\x#-tState\x#)>=0.5 Or Abs(st\y#-tState\y#)>=0.5 Or Abs(st\z#-tState\z#)>=0.5 Then
+			ElseIf Abs(st\x-tState\x)>=0.5 Or Abs(st\y-tState\y)>=0.5 Or Abs(st\z-tState\z)>=0.5 Then
 				changed=1
 			EndIf
 			st\seen=1
 			If changed Then
 				st\value=tState\value
-				st\valueF#=tState\valueF#
-				st\x#=tState\x#
-				st\y#=tState\y#
-				st\z#=tState\z#
+				st\valueF=tState\valueF
+				st\x=tState\x
+				st\y=tState\y
+				st\z=tState\z
 				RepWriteState(rs,st)
 			EndIf
 		EndIf
@@ -1042,10 +1042,10 @@ Function RepClientReceiveStates:Void(rc.TRepClient,buf.TNetBuffer)
 			st\parentID=parentID
 		EndIf
 		st\value=NetReadInt(buf)
-		st\valueF#=NetReadFloat(buf)
-		st\x#=NetReadFloat(buf)
-		st\y#=NetReadFloat(buf)
-		st\z#=NetReadFloat(buf)
+		st\valueF=NetReadFloat(buf)
+		st\x=NetReadFloat(buf)
+		st\y=NetReadFloat(buf)
+		st\z=NetReadFloat(buf)
 		st\fresh=1
 	Next
 	count=NetReadShort(buf)

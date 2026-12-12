@@ -16,7 +16,7 @@ Function GameWpnNone:Int32(player:Int32)
 			tcUnit\playerLastattack=gt
 			
 			;Exhaust
-			GameExhaust(gameRules\exhaustAttack#[0],gameRules\exhaustAttack#[1],gameRules\exhaustAttack#[2])
+			GameExhaust(gameRules\exhaustAttack[0],gameRules\exhaustAttack[1],gameRules\exhaustAttack[2])
 			
 			;Pick
 			GameWpnfuncPick(unitDefs\def[1]\attackRange,unitDefs\def[1]\damage,player)
@@ -33,19 +33,19 @@ End Function
 
 
 ;Blade
-Function GameWpnBlade:Int32(player:Int32,range#=50)
+Function GameWpnBlade:Int32(player:Int32,range:Float32=50)
 	Local speed:Int32, damage:Float32
 	If ConUnit(player) Then
 		speed=itemDefs\def[tcUnit\playerWeapon]\fireRate
-		damage#=itemDefs\def[tcUnit\playerWeapon]\damage
+		damage=itemDefs\def[tcUnit\playerWeapon]\damage
 		If gt-tcUnit\playerLastattack<speed Then Return 0
 		tcUnit\playerLastattack=gt
 		
 		;Exhaust
-		GameExhaust(gameRules\exhaustAttack#[0],gameRules\exhaustAttack#[1],gameRules\exhaustAttack#[2])
+		GameExhaust(gameRules\exhaustAttack[0],gameRules\exhaustAttack[1],gameRules\exhaustAttack[2])
 		
 		;Pick
-		GameWpnfuncPick(range#,damage#,player)
+		GameWpnfuncPick(range,damage,player)
 		If inPe<>0 Then
 			If GetObject(inPe)<>-1 Then FindObject(tcObject\id)
 		EndIf
@@ -126,7 +126,7 @@ Function GameWpnDistancef:Int32(player:Int32)
 		;Fire
 		If gotammo Then
 			;Script Vars
-			pvAttackDamage#=Float(itemDefs\def[shooter\playerWeapon]\damage)*Float(itemDefs\def[shooter\playerAmmo]\damage)
+			pvAttackDamage=Float32(itemDefs\def[shooter\playerWeapon]\damage)*Float32(itemDefs\def[shooter\playerAmmo]\damage)
 			pvAttackWeapon=shooter\playerWeapon
 			pvAttackAmmo=shooter\playerAmmo
 		
@@ -141,9 +141,9 @@ Function GameWpnDistancef:Int32(player:Int32)
 			EntityPickMode shooter\h,0
 			inPe=EntityPick(h,itemDefs\def[tcUnit\playerWeapon]\speed)
 			EntityPickMode shooter\h,2,1
-			inPx#=PickedX()
-			inPy#=PickedY()
-			inPz#=PickedZ()
+			inPx=PickedX()
+			inPy=PickedY()
+			inPz=PickedZ()
 			
 			;Muzzle Smoke
 			If settings\effects>0 Then
@@ -153,15 +153,15 @@ Function GameWpnDistancef:Int32(player:Int32)
 			EndIf
 			
 			;Water
-			If (EntityY(h)<0)Or(inPy#<0) Then
+			If (EntityY(h)<0)Or(inPy<0) Then
 				Local water:Int32=0
 				Local target:Int32=CreatePivot()
-				Local sx#,sy#,sz#
-				sx#=EntityX(h)
-				sy#=EntityY(h)
-				sz#=EntityZ(h)
-				Local cx#,cy#,cz#
-				PositionEntity target,inPx#,inPy#,inPz#
+				Local sx:Float32,sy:Float32,sz:Float32
+				sx=EntityX(h)
+				sy=EntityY(h)
+				sz=EntityZ(h)
+				Local cx:Float32,cy:Float32,cz:Float32
+				PositionEntity target,inPx,inPy,inPz
 				If EntityY(h)<0 Then water=1
 				For i=1 To 10000
 					MoveEntity h,0,0,10
@@ -171,9 +171,9 @@ Function GameWpnDistancef:Int32(player:Int32)
 							water=1
 							PAdd(EntityX(h),1,EntityZ(h),P_RWAVE,Rnd(5,10),Rnd(0.9,1.5))
 							PAdd(EntityX(h),1,EntityZ(h),P_SPLASH,Rnd(15,20),1.)
-							cx#=EntityX(h)
-							cy#=EntityY(h)
-							cz#=EntityZ(h)
+							cx=EntityX(h)
+							cy=EntityY(h)
+							cz=EntityZ(h)
 						EndIf
 					;Under Water
 					Else
@@ -183,9 +183,9 @@ Function GameWpnDistancef:Int32(player:Int32)
 						If EntityY(h)>0 Then
 							water=0
 							PAdd(EntityX(h),1,EntityZ(h),P_RWAVE,Rnd(5,10),Rnd(0.9,1.5))
-							cx#=EntityX(h)
-							cy#=EntityY(h)
-							cz#=EntityZ(h)
+							cx=EntityX(h)
+							cy=EntityY(h)
+							cz=EntityZ(h)
 							Exit
 						EndIf
 					EndIf
@@ -193,13 +193,13 @@ Function GameWpnDistancef:Int32(player:Int32)
 					If EntityDistance(h,target)<10 Then Exit
 				Next
 				;Line
-				If sy#>0 Then
-					lineh=Meshline(cx#,cy#,cz#,inPx#,inPy#,inPz#,0.4)
+				If sy>0 Then
+					lineh=Meshline(cx,cy,cz,inPx,inPy,inPz,0.4)
 				Else
 					If water=0 Then
-						lineh=Meshline(sx#,sy#,sz#,cx#,cy#,cz#,0.4)
+						lineh=Meshline(sx,sy,sz,cx,cy,cz,0.4)
 					Else
-						lineh=Meshline(sx#,sy#,sz#,inPx#,inPy#,inPz#,0.4)
+						lineh=Meshline(sx,sy,sz,inPx,inPy,inPz,0.4)
 					EndIf
 				EndIf
 				If lineh<>0 Then
@@ -217,15 +217,15 @@ Function GameWpnDistancef:Int32(player:Int32)
 			If inPe<>0 Then
 				;Terrain
 				If inPe=eTer Then
-					PAdd(inPx#,inPy#,inPz#,P_SMOKE,Rnd(5,10),Rnd(0.3,1.5))
+					PAdd(inPx,inPy,inPz,P_SMOKE,Rnd(5,10),Rnd(0.3,1.5))
 					pvImpactClass=0
 					pvImpactID=0
 					pvImpactKill=0
 					pvImpactNum=1
 					pvImpactAmount=1
-					pvImpactX#=inPx#
-					pvImpactY#=inPy#
-					pvImpactZ#=inPz#
+					pvImpactX=inPx
+					pvImpactY=inPy
+					pvImpactZ=inPz
 					pvImpactGround=1
 					If GetStoredItem(shooter\playerWeapon,CLASS_UNIT,player) Then
 						SetParsecache(CLASS_ITEM,tcItem\id,"impact")
@@ -255,11 +255,11 @@ Function GameWpnDistancef:Int32(player:Int32)
 					pvImpactKill=0
 					pvImpactNum=1
 					pvImpactAmount=1
-					pvImpactX#=inPx#
-					pvImpactY#=inPy#
-					pvImpactZ#=inPz#
+					pvImpactX=inPx
+					pvImpactY=inPy
+					pvImpactZ=inPz
 					pvImpactGround=0
-					If GameDamage(inPe,pvAttackDamage#,player,1,0,hitClass,hitID,hitKilled) Then
+					If GameDamage(inPe,pvAttackDamage,player,1,0,hitClass,hitID,hitKilled) Then
 						pvImpactClass=hitClass
 						pvImpactID=hitID
 						pvImpactKill=hitKilled
@@ -306,12 +306,12 @@ Function GameWpnSelfthrow:Int32(player:Int32)
 					
 						;Stuff
 						speed=itemDefs\def[tcUnit\playerWeapon]\fireRate
-						damage#=itemDefs\def[tcUnit\playerWeapon]\damage
+						damage=itemDefs\def[tcUnit\playerWeapon]\damage
 						If gt-tcUnit\playerLastattack<speed Then Return 0
 						tcUnit\playerLastattack=gt
 						
 						;Exhaust
-						GameExhaust(gameRules\exhaustAttack#[0],gameRules\exhaustAttack#[1],gameRules\exhaustAttack#[2])
+						GameExhaust(gameRules\exhaustAttack[0],gameRules\exhaustAttack[1],gameRules\exhaustAttack[2])
 						
 						;Dcrease
 						FreeItem(tItem\id,1)
@@ -332,13 +332,13 @@ End Function
 
 
 ;Weapon Function: Pick
-Function GameWpnfuncPick:Void(range#,damage#,player:Int32)
+Function GameWpnfuncPick:Void(range:Float32,damage:Float32,player:Int32)
 	Local hitClass:Int32,hitID:Int32,hitKilled:Int32
 	Local who.TPlayer=PlayerByUnit(player)
 	If who=Null Then Return
 	Local shooter.TUnit=who\unit
 	;Pick
-	PlayerPick(who,range#)
+	PlayerPick(who,range)
 	
 	;Attack FX
 	PAdd(Rand(-1,2),0,0,P_ATTACK,12,0.5)
@@ -346,7 +346,7 @@ Function GameWpnfuncPick:Void(range#,damage#,player:Int32)
 	If inPe<>0 Then
 	
 		;Script Vars
-		pvAttackDamage#=damage#
+		pvAttackDamage=damage
 		pvAttackWeapon=shooter\playerWeapon
 		pvAttackAmmo=0
 		
@@ -361,15 +361,15 @@ Function GameWpnfuncPick:Void(range#,damage#,player:Int32)
 		pvImpactKill=0
 		pvImpactNum=1
 		pvImpactAmount=1
-		pvImpactX#=inPx#
-		pvImpactY#=inPy#
-		pvImpactZ#=inPz#
+		pvImpactX=inPx
+		pvImpactY=inPy
+		pvImpactZ=inPz
 		If TerrainMeshOwns(terrainMesh,inPe) Then
 			pvImpactGround=1
 		Else
 			pvImpactGround=0
 		EndIf
-		If GameDamage(inPe,damage#,player,1,0,hitClass,hitID,hitKilled) Then
+		If GameDamage(inPe,damage,player,1,0,hitClass,hitID,hitKilled) Then
 			;Impact FX
 			PAdd(inPx,inPy,inPz,P_IMPACT,Rnd(4.,12.),Rnd(0.4,0.6))
 			EntityOrder tcP\h,-1
