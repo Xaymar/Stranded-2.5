@@ -306,7 +306,7 @@ Function Genmap:Void(size:Int32=256)
 	For x=0 To size-1
 		For y=0 To size-1
 			;Color
-			h=Float32(TerrainFieldY(terrain,rx+(x*fac),ry+(y*fac))/Float32(WORLD_HEIGHT))
+			h=Float32(TerrainFieldY(terrain,rx+(x*fac),ry+(y*fac),True)/Float32(WORLD_HEIGHT))
 			r=118.+(137.*h)
 			g=105.+(137.*h)
 			b=52.+(137.*h)

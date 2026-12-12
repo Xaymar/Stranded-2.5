@@ -589,10 +589,11 @@ Function EEnvironmentSetupWater:Void()
 	Local x:Int32,z:Int32
 	Local cnt:Int32
 	;Basic Scan
-	For x=-(terrainInfo\size/2)*WORLD_SIZE To (terrainInfo\size/2)*WORLD_SIZE Step 8
-		For z=-(terrainInfo\size/2)*WORLD_SIZE To (terrainInfo\size/2)*WORLD_SIZE Step 8
+	;One look in the middle of every grid square (sizef 16), at the far-view heights: the whole map is never generated for it
+	For x=-os+8 To os Step 16
+		For z=-os+8 To os Step 16
 			;Scan Height
-			h=TerrainFieldY(terrain,x,z)
+			h=TerrainFieldY(terrain,x,z,True)
 			WaveGridSetHeight(grid,(x+os)/sizef,(z+os)/sizef,h)
 			;Shore?
 			If Abs(h)<5 Then
@@ -683,9 +684,9 @@ Function EEnvironmentSetupWater:Void()
 					RotateEntity c,0,a,0
 					PositionEntity c,tWave\x,0,tWave\z
 					MoveEntity c,0,0,8
-					h1=TerrainFieldY(terrain,EntityX(c),EntityZ(c))
+					h1=TerrainFieldY(terrain,EntityX(c),EntityZ(c),True)
 					MoveEntity c,0,0,-(8*2)
-					h2=TerrainFieldY(terrain,EntityX(c),EntityZ(c))
+					h2=TerrainFieldY(terrain,EntityX(c),EntityZ(c),True)
 					If Abs(h1-h2)>Abs(hdifv) Then
 						hdifa=a
 						hdifv=h1-h2
@@ -711,7 +712,7 @@ Function EEnvironmentSetupWater:Void()
 		RotateEntity tWave\h,0,tWave\dir,0
 		For i=0 To gameRules\minWaveSpace Step 10
 			MoveEntity tWave\h,0,0,-10
-			If ETery(EntityX(tWave\h),EntityZ(tWave\h))>0.0 Then
+			If TerrainFieldY(terrain,EntityX(tWave\h),EntityZ(tWave\h),True)>0.0 Then
 				free=1
 				Exit
 			EndIf
