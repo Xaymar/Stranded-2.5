@@ -189,7 +189,7 @@ End Function
 ;Cells between two coarse points: the smoothing is wide (WORLDGEN_TERRAIN_BLUR graph spacings, two passes), so the base
 ;keeps its shape on a grid of about a third of its radius. A power of 2, so that regions (16 cells) hold whole steps.
 Function WorldTerrainCoarseStep:Int32(g.TWorldGraph)
-	Local r:Int32=Int(WORLDGEN_TERRAIN_BLUR#*Float(g\spacing)+0.5)
+	Local r:Int32=Int32(WORLDGEN_TERRAIN_BLUR*Float32(g\spacing)+0.5)
 	Local stp:Int32=1
 	While stp*2*3<=r And stp<16
 		stp=stp*2
@@ -204,37 +204,37 @@ Function WorldTerrainCoarse:Void(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,sh.T
 	t\coarsePoints=wg\cells/t\coarseStep+1
 	Local cp:Int32=t\coarsePoints
 	t\coarse=CreateBank(cp*cp*4)
-	Local cells#=Float(wg\cells)
-	Local stp#=Float(t\coarseStep)
-	Local warp#=WORLDGEN_TERRAIN_WARP#*Float(g\spacing)*2.0
-	Local fWarp#=1.0/(Float(g\spacing)*1.5)
+	Local cells:Float32=Float32(wg\cells)
+	Local stp:Float32=Float32(t\coarseStep)
+	Local warp:Float32=WORLDGEN_TERRAIN_WARP*Float32(g\spacing)*2.0
+	Local fWarp:Float32=1.0/(Float32(g\spacing)*1.5)
 	Local loc.TWorldLocate=New TWorldLocate
 	Local x:Int32,z:Int32
-	Local fx#,fz#,px#,pz#
+	Local fx:Float32,fz:Float32,px:Float32,pz:Float32
 	For z=0 To cp-1
 		For x=0 To cp-1
-			fx#=Float(x)*stp#
-			fz#=Float(z)*stp#
-			px#=fx#+(WorldFbm(fx#*fWarp#,fz#*fWarp#,t\seedWarpX,3)-0.5)*warp#
-			pz#=fz#+(WorldFbm(fx#*fWarp#,fz#*fWarp#,t\seedWarpZ,3)-0.5)*warp#
-			If px#<0.0 Then px#=0.0
-			If pz#<0.0 Then pz#=0.0
-			If px#>cells# Then px#=cells#
-			If pz#>cells# Then pz#=cells#
-			WorldTerrainLocate(loc,g,px#,pz#)
+			fx=Float32(x)*stp
+			fz=Float32(z)*stp
+			px=fx+(WorldFbm(fx*fWarp,fz*fWarp,t\seedWarpX,3)-0.5)*warp
+			pz=fz+(WorldFbm(fx*fWarp,fz*fWarp,t\seedWarpZ,3)-0.5)*warp
+			If px<0.0 Then px=0.0
+			If pz<0.0 Then pz=0.0
+			If px>cells Then px=cells
+			If pz>cells Then pz=cells
+			WorldTerrainLocate(loc,g,px,pz)
 			WorldGenSet(t\coarse,cp,x,z,WorldTerrainLocated(loc,sh\siteHeight,sh\cornerHeight))
 		Next
 	Next
 	Delete loc
-	Local r:Int32=Int(WORLDGEN_TERRAIN_BLUR#*Float(g\spacing)/stp#+0.5)
+	Local r:Int32=Int32(WORLDGEN_TERRAIN_BLUR*Float32(g\spacing)/stp+0.5)
 	WorldTerrainBlurBank(t\coarse,cp,r)
 	WorldTerrainBlurBank(t\coarse,cp,r)
 End Function
 
 ;Height of the coarse field at a point of the map (in cells), bilinear
-Function WorldTerrainCoarseHeight#(t.TWorldTerrain,x#,z#)
-	Local inv#=1.0/Float(t\coarseStep)
-	Return WorldGenSample(t\coarse,t\coarsePoints,x#*inv#,z#*inv#)
+Function WorldTerrainCoarseHeight:Float32(t.TWorldTerrain,x:Float32,z:Float32)
+	Local inv:Float32=1.0/Float32(t\coarseStep)
+	Return WorldGenSample(t\coarse,t\coarsePoints,x*inv,z*inv)
 End Function
 
 ;Every point of the height layer from the coarse field
@@ -243,7 +243,7 @@ Function WorldTerrainFromCoarse:Void(t.TWorldTerrain,wg.TWorldGen)
 	Local x:Int32,z:Int32
 	For z=0 To points-1
 		For x=0 To points-1
-			WorldGenSet(wg\height,points,x,z,WorldTerrainCoarseHeight(t,Float(x),Float(z)))
+			WorldGenSet(wg\height,points,x,z,WorldTerrainCoarseHeight(t,Float32(x),Float32(z)))
 		Next
 	Next
 End Function
