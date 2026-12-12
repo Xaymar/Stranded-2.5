@@ -7,10 +7,12 @@
 ;the water above sea level (rivers, lakes, ponds) a layer of its own. Everything before this stage works on a few
 ;hundred polygons; this is where the land gets its detail at metre scale.
 ;
-; 1. Base: every point takes its height from the polygon it lies in, split into triangles from the site to each side
+; 1. Base, on the coarse field (every coarseStep-th point of the whole map): every point takes its height from the polygon it lies in, split into triangles from the site to each side
 ;    (site height in the middle, corner heights at the corners; WorldTerrainLocate, which later stages use too). Neighbouring polygons share the corners, so the land
 ;    has no steps. The lookup position is bent a little by noise, so polygon sides don't show as straight lines.
-; 2. Smoothing: a blur over a few cells rounds off the creases of the triangles.
+; 2. Smoothing: a blur over a few cells rounds off the creases of the triangles. It runs on the coarse field too, and
+;    the points of the map take their height from it (bilinear). Everything after works on single points and their
+;    near neighbours, so it can later run per region.
 ; 3. Detail: rolling hills everywhere on land, ridged noise on high ground (ranges, cones), a little noise on the
 ;    sea floor. It fades out towards the coast, so beaches stay flat and the coast stays where the graph put it.
 ; 4. Volcanoes: a crater with a rim at every vent.
@@ -77,6 +79,10 @@ Const WORLDGEN_LAKE_DEPTH:Float32=4.0				;Depth of that bowl in metres
 Type TWorldTerrain
 	Field seed:Int32
 	Field seedWarpX:Int32,seedWarpZ:Int32,seedHills:Int32,seedRidges:Int32,seedSea:Int32,seedLava:Int32,seedGully:Int32,seedRiver:Int32
+	;Coarse field: the smoothed base heights on every coarseStep-th point, for the whole map (WorldTerrainCoarse)
+	Field coarse:Int32							;Bank of coarsePoints*coarsePoints Floats, 0..1
+	Field coarseStep:Int32						;Cells between two coarse points (a power of 2)
+	Field coarsePoints:Int32						;Coarse points per side (cells/coarseStep+1)
 	Field riverPoints:Int32						;Points of the layer under river water
 	Field lakePoints:Int32						;Points of the layer under lake or pond water
 	Field raisedPoints:Int32						;Points raised to hold water in (lake lips) or out (dips below the sea)
@@ -103,9 +109,8 @@ Function WorldTerrainBuild.TWorldTerrain(wg.TWorldGen,g.TWorldGraph,sh.TWorldSha
 	t\seedRiver=SampleRandom:Int32(rng,1,2147483647)
 	FreeRandom(rng)
 
-	WorldTerrainBase(t,wg,g,sh)
-	WorldTerrainBlur(wg,wg\height,Int32(WORLDGEN_TERRAIN_BLUR*Float32(g\spacing)+0.5))
-	WorldTerrainBlur(wg,wg\height,Int32(WORLDGEN_TERRAIN_BLUR*Float32(g\spacing)+0.5))
+	WorldTerrainCoarse(t,wg,g,sh)
+	WorldTerrainFromCoarse(t,wg)
 	WorldTerrainDetail(t,wg,g)
 	WorldTerrainGullies(t,wg)
 	WorldTerrainCraters(t,wg,g,vo)
@@ -122,6 +127,7 @@ End Function
 
 Function WorldTerrainFree:Void(t.TWorldTerrain)
 	If t=Null Then Return
+	If t\coarse<>0 Then FreeBank(t\coarse)
 	Delete t
 End Function
 
@@ -180,35 +186,73 @@ Function WorldTerrainLocated:Float32(loc.TWorldLocate,siteBank:Int32,cornerBank:
 	Return (PeekFloat(siteBank,loc\site*4)*loc\ws+PeekFloat(cornerBank,loc\cornerA*4)*loc\wa+PeekFloat(cornerBank,loc\cornerB*4)*loc\wb)/loc\sum
 End Function
 
-Function WorldTerrainBase:Void(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,sh.TWorldShape)
-	Local points:Int32=wg\points
+;Cells between two coarse points: the smoothing is wide (WORLDGEN_TERRAIN_BLUR graph spacings, two passes), so the base
+;keeps its shape on a grid of about a third of its radius. A power of 2, so that regions (16 cells) hold whole steps.
+Function WorldTerrainCoarseStep:Int32(g.TWorldGraph)
+	Local r:Int32=Int32(WORLDGEN_TERRAIN_BLUR*Float32(g\spacing)+0.5)
+	Local stp:Int32=1
+	While stp*2*3<=r And stp<16
+		stp=stp*2
+	Wend
+	Return stp
+End Function
+
+;The base heights of the graph, bent by noise, on the coarse grid, then smoothed there. Only this coarse field covers
+;the whole map at once; the detail stages work on single points (and their near neighbours).
+Function WorldTerrainCoarse:Void(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,sh.TWorldShape)
+	t\coarseStep=WorldTerrainCoarseStep(g)
+	t\coarsePoints=wg\cells/t\coarseStep+1
+	Local cp:Int32=t\coarsePoints
+	t\coarse=CreateBank(cp*cp*4)
 	Local cells:Float32=Float32(wg\cells)
+	Local stp:Float32=Float32(t\coarseStep)
 	Local warp:Float32=WORLDGEN_TERRAIN_WARP*Float32(g\spacing)*2.0
 	Local fWarp:Float32=1.0/(Float32(g\spacing)*1.5)
 	Local loc.TWorldLocate=New TWorldLocate
 	Local x:Int32,z:Int32
-	Local px:Float32,pz:Float32
-	For z=0 To points-1
-		For x=0 To points-1
-			px=Float32(x)+(WorldFbm(Float32(x)*fWarp,Float32(z)*fWarp,t\seedWarpX,3)-0.5)*warp
-			pz=Float32(z)+(WorldFbm(Float32(x)*fWarp,Float32(z)*fWarp,t\seedWarpZ,3)-0.5)*warp
+	Local fx:Float32,fz:Float32,px:Float32,pz:Float32
+	For z=0 To cp-1
+		For x=0 To cp-1
+			fx=Float32(x)*stp
+			fz=Float32(z)*stp
+			px=fx+(WorldFbm(fx*fWarp,fz*fWarp,t\seedWarpX,3)-0.5)*warp
+			pz=fz+(WorldFbm(fx*fWarp,fz*fWarp,t\seedWarpZ,3)-0.5)*warp
 			If px<0.0 Then px=0.0
 			If pz<0.0 Then pz=0.0
 			If px>cells Then px=cells
 			If pz>cells Then pz=cells
 			WorldTerrainLocate(loc,g,px,pz)
-			WorldGenSet(wg\height,points,x,z,WorldTerrainLocated(loc,sh\siteHeight,sh\cornerHeight))
+			WorldGenSet(t\coarse,cp,x,z,WorldTerrainLocated(loc,sh\siteHeight,sh\cornerHeight))
 		Next
 	Next
 	Delete loc
+	Local r:Int32=Int32(WORLDGEN_TERRAIN_BLUR*Float32(g\spacing)/stp+0.5)
+	WorldTerrainBlurBank(t\coarse,cp,r)
+	WorldTerrainBlurBank(t\coarse,cp,r)
+End Function
+
+;Height of the coarse field at a point of the map (in cells), bilinear
+Function WorldTerrainCoarseHeight:Float32(t.TWorldTerrain,x:Float32,z:Float32)
+	Local inv:Float32=1.0/Float32(t\coarseStep)
+	Return WorldGenSample(t\coarse,t\coarsePoints,x*inv,z*inv)
+End Function
+
+;Every point of the height layer from the coarse field
+Function WorldTerrainFromCoarse:Void(t.TWorldTerrain,wg.TWorldGen)
+	Local points:Int32=wg\points
+	Local x:Int32,z:Int32
+	For z=0 To points-1
+		For x=0 To points-1
+			WorldGenSet(wg\height,points,x,z,WorldTerrainCoarseHeight(t,Float32(x),Float32(z)))
+		Next
+	Next
 End Function
 
 ;############################################ 2. Smoothing
 
-;Box blur of radius r along x, then along z. The map edge repeats its last point.
-Function WorldTerrainBlur:Void(wg.TWorldGen,bank:Int32,r:Int32)
+;Box blur of radius r along x, then along z, on a square layer of points*points Floats. The edge repeats its last point.
+Function WorldTerrainBlurBank:Void(bank:Int32,points:Int32,r:Int32)
 	If r<1 Then Return
-	Local points:Int32=wg\points
 	Local line:Int32=CreateBank(points*4)
 	Local x:Int32,z:Int32,i:Int32,k:Int32
 	Local sum:Float32
