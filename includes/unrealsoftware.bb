@@ -8,7 +8,7 @@ Function Unrealsoftware:Void()
 	Local logotex:Int32=LoadTextureChecked("sys\gfx\logo.webp",256)
 	Local logo:Int32=CreateSprite()
 	EntityTexture logo,logotex
-	Local a#=-0.3
+	Local a:Float32=-0.3
 	ScaleSprite logo,350,150
 	PositionEntity logo,((setScrx/2)*2)-setScrx,-((setScry/2)*2)+setScry,setScrx
 	EntityBlend logo,3
@@ -22,20 +22,20 @@ Function Unrealsoftware:Void()
 	Repeat
 		
 		If fade=0 Then
-			a#=a#+(0.025*f#)
-			If a#>2.5 Then fade=1
+			a=a+(0.025*f)
+			If a>2.5 Then fade=1
 		Else
-			a#=a#-(0.025*f#)
-			If a#<-0.5 Then Exit
+			a=a-(0.025*f)
+			If a<-0.5 Then Exit
 		EndIf
-		EntityAlpha logo,a#
+		EntityAlpha logo,a
 		RenderWorld()
 		
 		SimClockWaitFrame()				;Sets f# for the next frame
 		UIFlip
 		
 		If KeyDown(31) Then
-			a#=1.5 fade=0
+			a=1.5 fade=0
 			FlushKeys()
 		ElseIf GetKey()<>0 Or GetMouse()<>0 Or GetJoy()<>0 Then
 			Exit

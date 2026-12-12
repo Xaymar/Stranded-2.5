@@ -35,9 +35,9 @@ dMatHard(MAT_GLASS)=2
 
 
 ;### Get Material by Name
-Function GetMaterial:Int32(name$)
-	name$=Lower(name$)
-	Select name$
+Function GetMaterial:Int32(name:String)
+	name=Lower(name)
+	Select name
 		Case "none":Return MAT_NONE
 		Case "wood":Return MAT_WOOD
 		Case "stone":Return MAT_STONE
@@ -50,33 +50,33 @@ Function GetMaterial:Int32(name$)
 		Case "lava":Return MAT_LAVA
 		Case "fruit":Return MAT_FRUIT
 		Case "glass":Return MAT_GLASS
-		Default Return Int(name$)
+		Default Return Int32(name)
 	End Select
 End Function
 
 
 ;### Spawn Material FX
-Function MaterialFX:Void(x#,y#,z#,material:Int32,sfx:Int32=1)
+Function MaterialFX:Void(x:Float32,y:Float32,z:Float32,material:Int32,sfx:Int32=1)
 	Local i:Int32
 	Select material
 		;None
 		Case MAT_NONE
-			If settings\effects>0 Then PAdd(x#+Rnd(-5,5),y#+Rnd(-3,3),z#+Rnd(-5,5),P_SMOKE,Rnd(5,10),Rnd(0.3,1.5))
+			If settings\effects>0 Then PAdd(x+Rnd(-5,5),y+Rnd(-3,3),z+Rnd(-5,5),P_SMOKE,Rnd(5,10),Rnd(0.3,1.5))
 		;Wood
 		Case MAT_WOOD
 			If settings\effects>0 Then 
-				PAdd(x#+Rnd(-3,3),y#+Rnd(-3,3),z#+Rnd(-3,3),P_SMOKE,Rnd(3,5),Rnd(0.3,0.7))
+				PAdd(x+Rnd(-3,3),y+Rnd(-3,3),z+Rnd(-3,3),P_SMOKE,Rnd(3,5),Rnd(0.3,0.7))
 				EntityColor tcP\h,Rand(65,100),50,0
 				For i=1 To (settings\effects*3)
-					PAdd(x#,y#,z#,P_WOOD,Rand(1,3),3)
+					PAdd(x,y,z,P_WOOD,Rand(1,3),3)
 				Next
 			EndIf
 			If sfx Then SimSoundPoint(x,y,z,sfxMatWood(Rand(0,1)))
 		;Stone
 		Case MAT_STONE
 			If settings\effects>0 Then 
-				PAdd(x#+Rnd(-3,3),y#+Rnd(-3,3),z#+Rnd(-3,3),P_SMOKE,Rnd(3,5),Rnd(0.3,0.7))
-				If Rand(2)=1 Then PAdd(x#,y#,z#,P_SPARK,Rand(1,5),3)
+				PAdd(x+Rnd(-3,3),y+Rnd(-3,3),z+Rnd(-3,3),P_SMOKE,Rnd(3,5),Rnd(0.3,0.7))
+				If Rand(2)=1 Then PAdd(x,y,z,P_SPARK,Rand(1,5),3)
 			EndIf
 			If sfx Then SimSoundPoint(x,y,z,sfxMatStone(0))
 		;Dirt
@@ -96,7 +96,7 @@ Function MaterialFX:Void(x#,y#,z#,material:Int32,sfx:Int32=1)
 		;Metal
 		Case MAT_METAL
 			If settings\effects>0 Then 
-				If Rand(2)=1 Then PAdd(x#,y#,z#,P_SPARK,Rand(1,5),3)
+				If Rand(2)=1 Then PAdd(x,y,z,P_SPARK,Rand(1,5),3)
 			EndIf
 			If sfx Then SimSoundPoint(x,y,z,sfxMatMetal(0))
 		;Flesh
@@ -104,7 +104,7 @@ Function MaterialFX:Void(x#,y#,z#,material:Int32,sfx:Int32=1)
 			If settings\effects>0 Then 
 				If settings\gore=1 Then
 					For i=1 To (settings\effects*3)
-						PAdd(x#+Rnd(-5,5),y#+Rnd(-3,3),z#+Rnd(-5,5),P_SPLATTER,Rnd(1,5),Rnd(0.9,1.5))
+						PAdd(x+Rnd(-5,5),y+Rnd(-3,3),z+Rnd(-5,5),P_SPLATTER,Rnd(1,5),Rnd(0.9,1.5))
 					Next
 				EndIf
 			EndIf
@@ -128,7 +128,7 @@ Function MaterialFX:Void(x#,y#,z#,material:Int32,sfx:Int32=1)
 		Case MAT_LAVA
 			If settings\effects>0 Then
 				For i=1 To (settings\effects*3)
-					PAdd(x#,y#,z#,P_SPARK,Rand(1,5),3)
+					PAdd(x,y,z,P_SPARK,Rand(1,5),3)
 				Next
 			EndIf
 			If sfx Then SimSoundPoint(x,y,z,sfxExplode(4)) 

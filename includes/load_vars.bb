@@ -6,11 +6,11 @@
 
 Global ms:Int32,lastms:Int32							;Millisecs
 Global gt:Int32									;Gametimer
-Global fps:Int32,fpsms:Int32,fpsf:Int32,fo1#,fo2#,f#			;FPS Stuff
-Global tmod#=1.								;Time Modification
+Global fps:Int32,fpsms:Int32,fpsf:Int32,fo1:Float32,fo2:Float32,f:Float32			;FPS Stuff
+Global tmod:Float32=1.								;Time Modification
 Global gframe:Int32								;Frame
 
-Dim splits$(0)								;Split Cache (Split Function)
+Dim splits:String(0)								;Split Cache (Split Function)
 
 Type TCache									;Cache Type
 	Field id:Int32
@@ -24,10 +24,10 @@ Global tmpKillspawntimer:Int32					;Temp Spawntimer
 Global tmpDumpvars:Int32							;Temp Dumpvars
 Global tmpSkipevent:Int32						;Temp Skipevent
 Global tmpLoading:Int32							;Temp Loading Map?
-Global tmpLoadmapcmdmap$					;Temp loadmap command map
+Global tmpLoadmapcmdmap:String					;Temp loadmap command map
 Global tmpTarclass:Int32							;Temp Target Class
 Global tmpTarid:Int32							;Temp Target ID
-Global tmpTarx#,tmpTary#,tmpTarz#		;Temp Target Position
+Global tmpTarx:Float32,tmpTary:Float32,tmpTarz:Float32		;Temp Target Position
 Global tmpSlideend:Int32							;Temp Slideend?
 
 ;Blackframe draws black frames to avoid
@@ -58,18 +58,18 @@ Global unitsFollowServer:Int32=0				;This frame units follow the server (server_
 Global setDebugMenu:Int32
 Global setDebugWireframe:Int32=0				;Wireframe Mode
 Global setDebugTestmap:Int32=0					;Test Map Mode?
-Global setDebugTestmapfile$				;Test Map File
+Global setDebugTestmapfile:String				;Test Map File
 Global setDebugRt:Int32							;Debug Rendertime?
-Global setDebugRtRegions$				;Rendertime Regions
-Global setDebugRtObjects$				;Rendertime Objects
-Global setDebugRtUnits$					;Rendertime Units
-Global setDebugRtItems$					;Rendertime Items
-Global setDebugRtInfos$					;Rendertime Infos
-Global setDebugRtStates$					;Rendertime States
-Global setDebugRtParticles$				;Rendertime Particles
-Global setDebugRtCull$					;Rendertime Cull
-Global setDebugRtUpdateworld$			;Rendertime Update
-Global setDebugRtPoststuff$				;Rendertime Poststuff
+Global setDebugRtRegions:String				;Rendertime Regions
+Global setDebugRtObjects:String				;Rendertime Objects
+Global setDebugRtUnits:String					;Rendertime Units
+Global setDebugRtItems:String					;Rendertime Items
+Global setDebugRtInfos:String					;Rendertime Infos
+Global setDebugRtStates:String					;Rendertime States
+Global setDebugRtParticles:String				;Rendertime Particles
+Global setDebugRtCull:String					;Rendertime Cull
+Global setDebugRtUpdateworld:String			;Rendertime Update
+Global setDebugRtPoststuff:String				;Rendertime Poststuff
 Global setDebugRtRender:Int32
 Global setDebugRtUpdate:Int32
 Global setDebugSeq:Int32						;Debug Sequences
@@ -82,10 +82,10 @@ Global setScrbit:Int32								;Screen Color Depth Bit in use
 Global setReboot:Int32							;Reboot?
 
 
-Global setViewfac#							;Viewrange Factor of settings\viewRange
+Global setViewfac:Float32							;Viewrange Factor of settings\viewRange
 
 
-Global setMbAlphaOverride#				;Motionblur Override
+Global setMbAlphaOverride:Float32				;Motionblur Override
 
 
 
@@ -139,20 +139,20 @@ Dim inMdown:Int32(5)								;Mouse Down
 Dim inMrelease:Int32(5)							;Mouse Release
 Global inMx:Int32,inMy:Int32							;Mouse Position
 Global inMxo:Int32,inMyo:Int32,inMpt:Int32,inMpts:Int32			;Mouse Position Old + Timer
-Global inMxs#,inMys#,inMzs#				;Mouse Speed (in_mzs=Scrollspeed)
+Global inMxs:Float32,inMys:Float32,inMzs:Float32				;Mouse Speed (in_mzs=Scrollspeed)
 Global inKey:Int32								;Key
 Global inEscape:Int32							;Escape Hit?
-Global inTtx:Int32,inTty:Int32,inTtt$				;Tool Tip
+Global inTtx:Int32,inTty:Int32,inTtt:String				;Tool Tip
 Dim inCheck:Int32(10)							;Checkbox GUI Object
 Dim inOpt:Int32(10)								;Option GUI Object
-Dim inInput$(30)							;Input GUI Object
+Dim inInput:String(30)							;Input GUI Object
 Global inInputfocus:Int32						;Focused Input GUI Object
 Dim inSlider:Int32(10)							;Slider GUI Object
 Global inSlidefocus:Int32						;Focused Slider GUI Object
 Global inCursor:Int32,inCursorms:Int32,inCursorf:Int32		;Cursor
-Global inPx#,inPy#,inPz#,inPe:Int32			;Picking
-Global inCa#								;"Color Angle" (0-360) for Color with sin/cos/tan
-Global inWa#								;Water Angle for Water Wobble
+Global inPx:Float32,inPy:Float32,inPz:Float32,inPe:Int32			;Picking
+Global inCa:Float32								;"Color Angle" (0-360) for Color with sin/cos/tan
+Global inWa:Float32								;Water Angle for Water Wobble
 
 Global inT50Go:Int32								;Timer 50 ms (ticks, sim_clock.bb)
 Global inT100Go:Int32							;Timer 100 ms (ticks, sim_clock.bb)
@@ -195,7 +195,7 @@ Global inExSel:Int32							;Exchange selected Item
 Global inExClass:Int32							;Exchange Class
 Global inExID:Int32								;Exchange ID
 Global inExAllowstore:Int32						;Exchange Allowstore
-Global inExOnly$							;Exchange only the following
+Global inExOnly:String							;Exchange only the following
 
 Global inDnd:Int32								;Drag and Drop? 0/1
 Global inDndPivotx:Int32						;Drag Pivot X
@@ -206,10 +206,10 @@ Global inDndX:Int32								;Drag and Drop X
 Global inDndY:Int32								;Drag and Drop Y
 Global inDndShow:Int32							;Drag and Drop Show
 
-Global inAccelerate#						;Acceleration (Editor)
+Global inAccelerate:Float32						;Acceleration (Editor)
 
 Global inGetkey:Int32=-1							;Get Keycode for Action
-Dim inKeyname$(262)						;Keynames
+Dim inKeyname:String(262)						;Keynames
 Dim inKeyhit:Int32(41)							;Key Hit
 Dim inKeydown:Int32(41)							;Key Down
 Dim inKeyrelease:Int32(41)						;Key Release
@@ -223,12 +223,12 @@ Global inEdbrush:Int32							;Editor Brush (Mapediting Brush Size)
 Global inEdtool:Int32							;Editor Tool
 Global inEdgrassmode:Int32						;Editor Grassmode
 Global inEdzoom:Int32=1							;Editor Zoom
-Global inEdmap$							;Editor currently loaded map
+Global inEdmap:String							;Editor currently loaded map
 Global inEdrandrot:Int32							;Editor Random rotation
-Global inEdrot#							;Editor Rotation
+Global inEdrot:Float32							;Editor Rotation
 Global inEdtertool:Int32							;Editor Terrain Tool
-Global inEdbrushangle#						;Editor Brush Angle
-Global inEdoverinfo$						;Editor Over Info
+Global inEdbrushangle:Float32						;Editor Brush Angle
+Global inEdoverinfo:String						;Editor Over Info
 Global inEdterbtool:Int32						;Editor Terrain Brush Tool Mode
 Global inEdselgroup:Int32						;Editor Select Group
 
@@ -261,51 +261,51 @@ Global inBuildsetupID:Int32						;Buildsetup ID
 Global inCombiGid:Int32							;Combination Group ID
 
 Global inConsole:Int32							;Console On/Off
-Global inConin$							;Console Input
-Global inConlastloadmsg$					;Console Lastloadmsg
+Global inConin:String							;Console Input
+Global inConlastloadmsg:String					;Console Lastloadmsg
 Global inConscroll:Int32							;Console Scroll
 
-Global inMxsmooth#,inMysmooth#			;Smooth Movement
+Global inMxsmooth:Float32,inMysmooth:Float32			;Smooth Movement
 
 
 Global inFocus:Int32								;Focus Type (0=Off)
 Global inFoX:Int32,inFoY:Int32						;Focus Position
-Global inFocusTxt$							;Focus Text
+Global inFocusTxt:String							;Focus Text
 Global inFoPerc:Int32							;Focus Percent
 Global inFoID:Int32								;Focus ID
 Global inFoTimer:Int32							;Focus Rescan Timer
 
-Global inMsgtitle$							;Messagebox Title
-Global inMsgText$							;Messagebox Text
+Global inMsgtitle:String							;Messagebox Title
+Global inMsgText:String							;Messagebox Text
 
 Dim inWinColor:Int32(2)							;Win Color
-Global inWinPath$							;Win Path
-Global inWinFile$							;Win File
-Global inWinMap$							;Win Map
+Global inWinPath:String							;Win Path
+Global inWinFile:String							;Win File
+Global inWinMap:String							;Win Map
 
-Global inUsgnVersion$						;USGN Version
-Global inUsgnMsg$							;USGN Message
-Global inUsgnMsgscr#						;USGN Message Scroll
+Global inUsgnVersion:String						;USGN Version
+Global inUsgnMsg:String							;USGN Message
+Global inUsgnMsgscr:Float32						;USGN Message Scroll
 
-Global inChat$								;Chat Message
-Global inLastchat$
+Global inChat:String								;Chat Message
+Global inLastchat:String
 
 Global inSh:Int32								;Script Helper
 Global inShX:Int32,inShY:Int32						;Script Helper Position
-Global inShTxt$							;Script Helper Text
-Global inShCmd$							;Script Helper Command
+Global inShTxt:String							;Script Helper Text
+Global inShCmd:String							;Script Helper Command
 Global inShUpdate:Int32							;Script Helper Update? (Force)
 
 
 Dim inSb:Int32(9)								;Script Button Exists
 Dim inSbIcon:Int32(9)							;Script Button Icon
-Dim inSbTxt$(9)							;Script Button Text
-Dim inSbScr$(9)							;Script Button Script
+Dim inSbTxt:String(9)							;Script Button Text
+Dim inSbScr:String(9)							;Script Button Script
 Dim inSbHandle:Int32(9)							;Script Button Icon Handle
 Dim inSbServer:Int32(9)							;Script Button of the server: its handle there (script_show.bb)
 
 Dim inSitxt:Int32(19)							;Script Hud
-Dim inSitxtTxt$(19)						;Script Hud Text
+Dim inSitxtTxt:String(19)						;Script Hud Text
 Dim inSitxtFont:Int32(19)						;Script Hud Font
 Dim inSitxtAlign:Int32(19)						;Script Hud Alignment
 Dim inSitxtX:Int32(19)							;Script Hud X
@@ -324,7 +324,7 @@ Global inSticktoslidey:Int32						;Move to Y
 Global inQuicksave:Int32							;Perform Quicksave/-load, Autosave/-load, load/save map
 Type TInQuicksave
 	Field mode:Int32
-	Field map$
+	Field map:String
 	Field skills:Int32
 	Field items:Int32
 	Field vars:Int32
@@ -333,23 +333,23 @@ Type TInQuicksave
 	Field locks:Int32
 End Type
 
-Global inPcCustom$						;Custom Process Text
+Global inPcCustom:String						;Custom Process Text
 Global inPcMenu:Int32							;Custom Process Menu Return
 Global inPcMenuX:Int32							;Custom Process Menu Return Mouse X
 Global inPcMenuY:Int32							;Custom Process Menu Return Mouse Y
 
-Global inDlg$								;Dialogue Text/Script
-Global inDlgPage$							;Dialogue Current Page
+Global inDlg:String								;Dialogue Text/Script
+Global inDlgPage:String							;Dialogue Current Page
 
-Global inScriptblur#						;Scriptblur
+Global inScriptblur:Float32						;Scriptblur
 
 Global inTut:Int32								;Tut?
-Global inTutY#							;Tut Y-Offset
-Global inTutTxt$							;Tut Txt
+Global inTutY:Float32							;Tut Y-Offset
+Global inTutTxt:String							;Tut Txt
 ;in_tut_txt$="Hallo, Willkommen zu Stranded II! Ich werde dir erklaeren wie das Spiel funktioniert. Bringe mich einfach um, wenn du keine Lust hast, dass ich dir helfe :)"
 
 Global inWpnrdy:Int32							;Weapon Ready?
-Global inWpnrdyg#							;Weapon Ready Green
+Global inWpnrdyg:Float32							;Weapon Ready Green
 
 Global inBlockclose:Int32						;Block Menu-Closing-Attempts with Space
 Global inJumprehit:Int32							;Jump Rehit Needed
@@ -363,7 +363,7 @@ Dim inSkyoverride:Int32(4)						;Sky Override
 Global inClickscreenimage:Int32					;Clickscreenimage
 Global inClickscreenx:Int32						;Clickscreenclose
 
-Global inBuildg$							;Selected Building Group
+Global inBuildg:String							;Selected Building Group
 
 Global inStatefxf:Int32							;State FX Frame
 Global inStatefxt:Int32							;State FX Timer
@@ -374,50 +374,50 @@ Global inBuildcamh:Int32							;Build Cam Height
 ;############################################ PROCESS
 
 Global pcValue:Int32								;Process Value
-Global pcTxt$								;Process Text
+Global pcTxt:String								;Process Text
 
 
 ;############################################ VEHICLE
 
 ;What a player drives: its state and the data of the vehicle (player_drive.bb)
 Type TVehicleControl
-	Field speed#							;Vehicle current Speed
+	Field speed:Float32							;Vehicle current Speed
 	Field steer:Int32								;Steerposition
-	Field top#								;Vehicle Topspeed
-	Field turn#								;Vehicle Turnspeed
-	Field acceleration#						;Vehicle Acceleration
-	Field friction#							;Vehicle Friction
+	Field top:Float32								;Vehicle Topspeed
+	Field turn:Float32								;Vehicle Turnspeed
+	Field acceleration:Float32						;Vehicle Acceleration
+	Field friction:Float32							;Vehicle Friction
 	Field steering:Int32							;Vehicle Steering
 											;0 - normal, not speed based
 											;1 - based on speed (no speed, no steering)
 											;2 - relativ to speed (no speed, slow steering)
 	Field maxDepth:Int32							;Vehicle Max. Depth
-	Field flySpeed#							;Vehicle Speed req. for inc. height
+	Field flySpeed:Float32							;Vehicle Speed req. for inc. height
 End Type
 
 
 
 ;############################################ PARSER (p_ / pv_ / pc_ )
 
-Global pL$									;Parse Line
+Global pL:String									;Parse Line
 Global pLen:Int32								;Parse Line Length
 Global pLines:Int32								;Parse Lines
 Global pPl:Int32									;Parse Position (Line)
 Global pP:Int32									;Parse Position (Col)
 Global pGotparam:Int32							;Parse Got Parameter?
-Global pCom$								;Parse Command
+Global pCom:String								;Parse Command
 Global pBracelevel:Int32							;Parse Bracelevel
 Global pBracemode:Int32							;Parse Bracemode (0=don't expect open,1=expect open)
-Global pBracetype$							;Parse current bracetype
-Global pBracepar$							;Parse current brace parameter (0/1)
+Global pBracetype:String							;Parse current bracetype
+Global pBracepar:String							;Parse current brace parameter (0/1)
 Global pElseif:Int32								;Parse ElseIF Root Bool
-Global pVarName$							;Parse Varname
+Global pVarName:String							;Parse Varname
 
 Global pLoopmode:Int32							;Loop? 0 no / 1 yes
 Global pLooprow:Int32							;Loop Script Start Row
 Global pLoopcol:Int32							;Loop Script Start Col
-Global pLooptype$							;Loop Type
-Global pLoopargs$	 						;Loop Arguments
+Global pLooptype:String							;Loop Type
+Global pLoopargs:String	 						;Loop Arguments
 Global pLooplevel:Int32							;Loop Level
 Global pLoopi:Int32								;Loop Index
 Global pLoopObject.TObject				;Object Loop Handle
@@ -430,28 +430,28 @@ Global pParseinprogress:Int32					;Parsing?
 
 Global pEnvClass:Int32							;Parse Environment Class
 Global pEnvID:Int32								;Parse Environment ID
-Global pEnvEvent$							;Parse Environment Event
-Global pEnvInfo$							;Parse Environment Info
-Global pEnvResult$						;Parse Environment Answer of a Script Dialog (dialogresult())
-Global pEnvScript$						;Parse Environment Script (for the event of a script dialog)
+Global pEnvEvent:String							;Parse Environment Event
+Global pEnvInfo:String							;Parse Environment Info
+Global pEnvResult:String						;Parse Environment Answer of a Script Dialog (dialogresult())
+Global pEnvScript:String						;Parse Environment Script (for the event of a script dialog)
 Global pEnvPlayer.TPlayer					;Parse Environment Player: the player the script means (ParsePlayer)
 Global scriptPlayer.TPlayer				;Player whose action runs now (its tick, its request), Null: the local player
 
 Global pSkipevent:Int32							;Parse Skip Event Action
 
 Global pMOl:Int32,pMOr:Int32						;Parse Math Offset
-Global pMBase$,pMValue$,pMBasec:Int32		;Parse Math Base/Value
-Global pMO$								;Parse Math Operator
+Global pMBase:String,pMValue:String,pMBasec:Int32		;Parse Math Base/Value
+Global pMO:String								;Parse Math Operator
 
 Global pError:Int32								;Parse Error?
-Dim pErd$(10)								;Parse Error Details
+Dim pErd:String(10)								;Parse Error Details
 Global pNoerror:Int32							;Parse Without Error Output
 
 ;Parse Vars
 
-Global pvX#,pvY#,pvZ#					;Parse Var X,Y,Z
-Global pvBuffer$							;Parse Var Buffer
-Global pvAttackDamage#					;Parse Var Attack Damage
+Global pvX:Float32,pvY:Float32,pvZ:Float32					;Parse Var X,Y,Z
+Global pvBuffer:String							;Parse Var Buffer
+Global pvAttackDamage:Float32					;Parse Var Attack Damage
 Global pvAttackWeapon:Int32						;Parse Var Attack Weapon (Item Type)
 Global pvAttackAmmo:Int32						;Parse Var Attack Ammo (Item Type)
 
@@ -460,19 +460,19 @@ Global pvImpactID:Int32							;Parse Var Impact ID (of attacked Object)
 Global pvImpactKill:Int32						;Parse Var Impact Kill (attacked Object)
 Global pvImpactNum:Int32						;Parse Var Impact Number
 Global pvImpactAmount:Int32						;Parse Var Impact Amount
-Global pvImpactX#							;Parse Var Impact X
-Global pvImpactY#							;Parse Var Impact Y
-Global pvImpactZ#							;Parse Var Impact Z
+Global pvImpactX:Float32							;Parse Var Impact X
+Global pvImpactY:Float32							;Parse Var Impact Y
+Global pvImpactZ:Float32							;Parse Var Impact Z
 Global pvImpactGround:Int32						;Parse Var Impact Ground
 
 Global pvAIEater:Int32							;Parse Var AI Eater
 
 Global pvState:Int32								;Parse Var  
 
-Global pReturn$							;Parse Return Value
+Global pReturn:String							;Parse Return Value
 
 Global pInternal:Int32							;Parse Internal
-Global pInternaltxt$						;Parse Internal Text
+Global pInternaltxt:String						;Parse Internal Text
 
 Global pvLastbuilding:Int32						;Last Buildingsite ID
 
@@ -480,17 +480,17 @@ Global pvLoadmaploaded:Int32						;Loaded with Loadmap? For loadmaptakeover
 
 ;Parse Command Vars
 
-Global pcSpTxt$							;Parse Command - Select Place - Text
-Global pcSpHeight#						;Parse Command - Select Place - Height
-Global pcSpX#,pcSpY#,pcSpZ#			;Parse Command - Select Place - X,Y,Z
+Global pcSpTxt:String							;Parse Command - Select Place - Text
+Global pcSpHeight:Float32						;Parse Command - Select Place - Height
+Global pcSpX:Float32,pcSpY:Float32,pcSpZ:Float32			;Parse Command - Select Place - X,Y,Z
 Global pcSpClass:Int32							;Parse Command - Select Place - Class
 Global pcSpID:Int32								;Parse Command - Select Place - ID
 
-Global pcUseX#,pcUseY#,pcUseZ#		;Parse Command - Use - X,Y,Z
+Global pcUseX:Float32,pcUseY:Float32,pcUseZ:Float32		;Parse Command - Use - X,Y,Z
 
-Global plClTitle$							;Parse Command - Crack Lock - Title
+Global plClTitle:String							;Parse Command - Crack Lock - Title
 Global pcClMode:Int32							;Parse Command - Crack Lock - Mode
-Global pcClCode$							;Parse Command - Crack Lock - Code
+Global pcClCode:String							;Parse Command - Crack Lock - Code
 Global pcClClass:Int32							;Parse Command - Crack Lock - Class
 Global pcClID:Int32								;Parse Command - Crack Lock - ID
 Global pcClPos:Int32							;Parse Command - Crack Lock - Position
@@ -499,14 +499,14 @@ Global pcClPos:Int32							;Parse Command - Crack Lock - Position
 ;############################################ SEQUENCE (seq_)
 
 Global seqBlend:Int32							;Sequence Blend Mode (0=closed,1=opened)
-Global seqBlendp#							;Sequence Blend Position
+Global seqBlendp:Float32							;Sequence Blend Position
 
 Global seqStart:Int32							;Sequence Start (SimClockRunMs)
 Global seqPlayer.TPlayer					;Server: the player the sequence's events and scripts mean (Null: none)
 
 Global seqSkipable:Int32							;Sequence Skipable
 
-Dim seqMsg$(2,1)							;Sequence Message
+Dim seqMsg:String(2,1)							;Sequence Message
 
 Global seqCstart:Int32							;Sequence Cam Start Point (Pivot)
 Global seqCend:Int32								;Sequence Cam End Point (Pivot)
@@ -536,9 +536,9 @@ Global seqHideplayer:Int32						;Sequence Hideplayer
 
 Global seqFlwClass:Int32						;Follow? (0=no, ClassID=yes)
 Global seqFlwID:Int32							;Follow ID
-Global seqFlwX#							;Follow X-Offset
-Global seqFlwY#							;Follow Y-Offset
-Global seqFlwZ#							;Follow Z-Offset
+Global seqFlwX:Float32							;Follow X-Offset
+Global seqFlwY:Float32							;Follow Y-Offset
+Global seqFlwZ:Float32							;Follow Z-Offset
 
 
 ;############################################ MUSIC
@@ -547,9 +547,9 @@ Global seqFlwZ#							;Follow Z-Offset
 Type TMusic
 	Field channel:Int32						;Channel playing it, 0 if none
 	Field sound:Int32						;Loaded music, 0 if none
-	Field fileName$							;File of the loaded music, "" if none
-	Field peakVolume#						;Volume once faded in (times the music volume setting)
-	Field volume#							;Volume now
+	Field fileName:String							;File of the loaded music, "" if none
+	Field peakVolume:Float32						;Volume once faded in (times the music volume setting)
+	Field volume:Float32							;Volume now
 	Field fade:Int32						;Fade: 0 none, 1 in, -1 out
 	Field fadeStart:Int32					;gt the fade started at
 	Field fadeDuration:Int32				;Length of the fade in ms of gt
@@ -566,7 +566,7 @@ Global terrainMesh.TTerrainMesh				;Terrain Chunk Meshes (terrain_mesh.bb)
 Type TTerrainInfo
 	Field size:Int32						;Cells per side of the terrain
 	Field colorTexture:Int32				;Color texture (colormap) of the terrain
-	Field groundY#							;Height of the terrain's corner: the ground plane lies there, nothing goes below
+	Field groundY:Float32							;Height of the terrain's corner: the ground plane lies there, nothing goes below
 End Type
 Global terrainInfo.TTerrainInfo=New TTerrainInfo
 
@@ -578,8 +578,8 @@ Global terrainInfo.TTerrainInfo=New TTerrainInfo
 Type TEnvironment
 	Field sea:Int32							;Sea surface with the reflection: disc around the camera (water_reflection.bb)
 	Field seaPlane:Int32					;Water plane under it: water color texture, picked for water
-	Field seaScroll#						;Texture scroll of the water plane
-	Field seaSine#							;Phase of the sea's up and down movement in degrees
+	Field seaScroll:Float32						;Texture scroll of the water plane
+	Field seaSine:Float32							;Phase of the sea's up and down movement in degrees
 	Field sky:Int32							;Sky mesh (of skyDome)
 	Field ground:Int32						;Ground plane under the terrain
 	Field weatherNumber:Int32				;Weather as old maps and scripts know it: 0 sun, 1 rain, 2 snow, 3 thunder (WeatherOldNumber)
@@ -610,11 +610,11 @@ Type TGrass
 	Field count:Int32						;Meshes per side minus 1 (settings\grass)
 	Field distance:Int32					;Distance between two meshes
 	Field mapSize:Int32						;Cells per side of the map minus 1 (height of the terrain color texture)
-	Field cellSize#							;World units per cell
+	Field cellSize:Float32							;World units per cell
 	Field x:Int32							;Corner of the square the meshes were placed at, MIN_INT32 to place them again
 	Field y:Int32
 	Field yaw:Int32							;Camera yaw the meshes were shown for
-	Field windPhase#						;Phase of the wind sway of the grass texture in degrees
+	Field windPhase:Float32						;Phase of the wind sway of the grass texture in degrees
 	Field meshes:Int32						;Bank, an Int32 per mesh: entity (GrassMesh)
 	Field cells:Int32						;Bank, 4 bytes per cell: red, green, blue, 1 if grass grows (GrassCell)
 End Type
@@ -636,11 +636,11 @@ Type TPlayer
 	Field swim:Int32								;Swimming
 	Field drive:Int32								;ID of the unit (vehicle) it drives, 0 when it drives nothing
 	Field tpForce:Int32							;Ticks its unit is still put at the teleport target (teleport bug fix)
-	Field tpX#,tpY#,tpZ#					;Teleport target
+	Field tpX:Float32,tpY:Float32,tpZ:Float32					;Teleport target
 	Field lastJump:Int32							;Game time of the last jump (exhaustion once per jump)
 	Field cmdKeys:Int32							;Movement command: PLAYER_CMD_* keys held down (player_move.bb)
 	Field cmdLook:Int32							;Movement command: 1 when it says where the player looks
-	Field cmdPitch#,cmdYaw#					;Movement command: where the player looks
+	Field cmdPitch:Float32,cmdYaw:Float32					;Movement command: where the player looks
 	Field cmdHits:Int32							;Action command: PLAYER_ACT_* keys hit since the last tick (player_actions.bb)
 	Field cmdWeapon:Int32							;Action command: item type to take in hand with PLAYER_ACT_WEAPON, -1 hands
 	Field eye:Int32								;Pivot at the eyes of its unit, turned where it looks: actions aim from it
@@ -649,14 +649,14 @@ Type TPlayer
 	Field procStart:Int32							;Game time the process started
 	Field procChild:Int32							;Process Child (the object of a build place)
 	Field procTime:Int32							;Custom process (process script command): how long it takes
-	Field procEvent$						;Custom process: event when it's done
+	Field procEvent:String						;Custom process: event when it's done
 	Field quickslot:Int32[9]						;Item types in the quickslots 1-9 (0 unused), what the weapon keys select
 	Field sleeping:Int32							;Went to sleep, waits for the other players (game_functions.bb)
 	Field netInput.TPlayerNetInput			;Server: commands that came over its connection (player_net.bb), Null when none
 	Field viewValid:Int32							;Game: the view below follows its unit (players.bb, PlayerViewRecord)
-	Field viewPrevX#,viewPrevY#,viewPrevZ#	;Game: where its unit was after the tick before the last one
-	Field viewX#,viewY#,viewZ#				;Game: where its unit was after the last tick
-	Field viewOffX#,viewOffY#,viewOffZ#		;Game: what a correction of the server moved it by, still to be shown (fades out)
+	Field viewPrevX:Float32,viewPrevY:Float32,viewPrevZ:Float32	;Game: where its unit was after the tick before the last one
+	Field viewX:Float32,viewY:Float32,viewZ:Float32				;Game: where its unit was after the last tick
+	Field viewOffX:Float32,viewOffY:Float32,viewOffZ:Float32		;Game: what a correction of the server moved it by, still to be shown (fades out)
 End Type
 
 ;The player of this game. Code of the screen, input and sound uses it; the simulation will take a player as a parameter
@@ -685,7 +685,7 @@ Global worldTime.TWorldTime=New TWorldTime
 
 ;The game's session with its server (server_process.bb): which world the server should run.
 Type TSession
-	Field worldFile$						;File the server loads its world from (map, save, or the saved random map)
+	Field worldFile:String						;File the server loads its world from (map, save, or the saved random map)
 	Field worldSerial:Int32					;Counts the worlds the game loaded: the server loads worldFile$ again when it changes
 End Type
 Global session.TSession=New TSession
@@ -693,12 +693,12 @@ Global session.TSession=New TSession
 
 ;The loaded map: what its file says about the world (LoadMap in e_load_map.bb, written by SaveMap in e_save_map.bb).
 Type TMap
-	Field name$								;File name of the map
-	Field path$								;Full path of the map file
-	Field id$								;Identifies the map file (size, date and time): saves know which map they belong to
-	Field mode$								;"map" or "sav"
-	Field password$							;Editing password
-	Field skybox$							;Skybox
+	Field name:String								;File name of the map
+	Field path:String								;Full path of the map file
+	Field id:String								;Identifies the map file (size, date and time): saves know which map they belong to
+	Field mode:String								;"map" or "sav"
+	Field password:String							;Editing password
+	Field skybox:String							;Skybox
 	Field multiplayer:Int32					;Multiplayer map
 	Field climate:Int32						;Climate (weather.bb picks the weather of it)
 	Field seed:Int32						;Seed the map was generated from (worldgen.bb), 0 if it was not
@@ -717,9 +717,9 @@ Global currentMap.TMap=New TMap
 ;The header of the map or save selected in a menu (LoadMapHeader in e_load_map.bb), shown next to the list. SaveMap
 ;draws the preview image of the map it saves into image as well.
 Type TMapPreview
-	Field date$								;Date the file was saved
-	Field time$								;Time the file was saved
-	Field mode$								;"map" or "sav"
+	Field date:String								;Date the file was saved
+	Field time:String								;Time the file was saved
+	Field mode:String								;"map" or "sav"
 	Field multiplayer:Int32					;Multiplayer map
 	Field image:Int32						;Preview image (96x72), 0 if none is loaded
 End Type
@@ -744,14 +744,14 @@ Type TObject
 	Field typ:Int32								;Typ
 	Field h:Int32									;Handle
 	Field ch:Int32								;Collision Handle (for swaying objects)
-	Field health#,healthMax#				;Health
-	Field windsway#							;Windsway
+	Field health:Float32,healthMax:Float32				;Health
+	Field windsway:Float32							;Windsway
 	Field daytimer:Int32							;Daytimer
-	Field alpha#
+	Field alpha:Float32
 	Field chan:Int32
 	Field rgn.TRegion,rgnPrev.TObject,rgnNext.TObject	;Region it is filed in (regions.bb)
 	Field chunkX:Int32,chunkY:Int32,chunkZ:Int32			;Chunk of the position
-	Field relX#,relY#,relZ#				;Position inside the chunk
+	Field relX:Float32,relY:Float32,relZ:Float32				;Position inside the chunk
 	Field mirrorMiss:Int32					;SimClockRunMs() since it differs from the server's object, 0 when it agrees (server_mirror.bb)
 	Field mirrorTick:Int32					;Server tick of the last pose of the server it took
 End Type
@@ -768,12 +768,12 @@ Type TUnit
 	Field h:Int32,mh:Int32								;Handle (Collision Pivot) / (Model)
 	Field vh:Int32								;Vehicle Handle
 	Field hPivot:Int32							;Is Handle a Pivot (1) or a Model (0)
-	Field health#,healthMax#				;Health
-	Field hunger#							;Hunger
-	Field thirst#							;Thirst
-	Field exhaustion#						;Exhaustion
+	Field health:Float32,healthMax:Float32				;Health
+	Field hunger:Float32							;Hunger
+	Field thirst:Float32							;Thirst
+	Field exhaustion:Float32						;Exhaustion
 	
-	Field playerName$
+	Field playerName:String
 	Field playerIP:Int32							;IP
 	Field playerPort:Int32						;Port
 	Field playerPing:Int32						;Ping
@@ -783,14 +783,14 @@ Type TUnit
 	Field playerScore:Int32						;Score
 	Field playerDeads:Int32						;Deads
 	
-	Field phyJump#							;Jump
+	Field phyJump:Float32							;Jump
 	Field phyFt:Int32							;Fly Time (time of last collision)
 	Field phyFall:Int32							;Fall Time
-	Field phyFally#						;Fall Y
+	Field phyFally:Float32						;Fall Y
 	
 	Field ani:Int32								;Current Animation
 	Field aniMode:Int32							;Its Animate mode (0 stopped)
-	Field aniSpeed#							;Its speed
+	Field aniSpeed:Float32							;Its speed
 	
 	Field states:Int32							;Unit got states influencing its behaviour? (0/1)
 	
@@ -800,7 +800,7 @@ Type TUnit
 	Field aiTargetID:Int32						;AI Target ID
 	Field aiTimer:Int32							;AI Timer
 	Field aiDuration:Int32						;AI Duration
-	Field aiCx#,aiCz#,aiCh:Int32				;AI Center Position & Center Pivot Handle
+	Field aiCx:Float32,aiCz:Float32,aiCh:Int32				;AI Center Position & Center Pivot Handle
 	
 	Field chan:Int32								;(Move) Sound Channel
 	
@@ -809,7 +809,7 @@ Type TUnit
 	Field lastspot:Int32							;Last Spot/Hunt Start for Spot Sound
 	Field rgn.TRegion,rgnPrev.TUnit,rgnNext.TUnit	;Region it is filed in (regions.bb)
 	Field chunkX:Int32,chunkY:Int32,chunkZ:Int32			;Chunk of the position
-	Field relX#,relY#,relZ#				;Position inside the chunk
+	Field relX:Float32,relY:Float32,relZ:Float32				;Position inside the chunk
 End Type
 
 
@@ -822,7 +822,7 @@ Type TItem
 	Field id:Int32								;Serial number
 	Field typ:Int32								;Typ
 	Field h:Int32									;Handle
-	Field health#							;Health
+	Field health:Float32							;Health
 	Field count:Int32								;Amount
 	
 	Field phyPause:Int32							;Pause Physiks
@@ -835,7 +835,7 @@ Type TItem
 	Field ifSel:Int32							;Interface Selected?
 	Field rgn.TRegion,rgnPrev.TItem,rgnNext.TItem	;Region it is filed in (regions.bb)
 	Field chunkX:Int32,chunkY:Int32,chunkZ:Int32			;Chunk of the position
-	Field relX#,relY#,relZ#				;Position inside the chunk
+	Field relX:Float32,relY:Float32,relZ:Float32				;Position inside the chunk
 	Field mirrorMiss:Int32					;SimClockRunMs() since it differs from the server's item, 0 when it agrees (server_mirror.bb)
 	Field mirrorTick:Int32					;Server tick of the last pose of the server it took
 End Type
@@ -853,13 +853,13 @@ Type TInfo
 	
 	Field timer:Int32								;MS Timer
 	
-	Field vars$
+	Field vars:String
 	Field ints:Int32[2]							;Ints
-	Field floats#[2]						;Floats
-	Field strings$[2]						;Strings
+	Field floats:Float32[2]						;Floats
+	Field strings:String[2]						;Strings
 	Field rgn.TRegion,rgnPrev.TInfo,rgnNext.TInfo	;Region it is filed in (regions.bb)
 	Field chunkX:Int32,chunkY:Int32,chunkZ:Int32			;Chunk of the position
-	Field relX#,relY#,relZ#				;Position inside the chunk
+	Field relX:Float32,relY:Float32,relZ:Float32				;Position inside the chunk
 End Type
 
 
@@ -873,11 +873,11 @@ Type TState
 	Field parentClass:Int32						;Parent Class (0=FREE,1=OBJECT,2=UNIT,3=ITEM)
 	Field parentID:Int32							;Parent ID
 	
-	Field x#,y#,z#							;Position / Modification
-	Field fx#,fy#,fz#						;Force
+	Field x:Float32,y:Float32,z:Float32							;Position / Modification
+	Field fx:Float32,fy:Float32,fz:Float32						;Force
 	Field value:Int32								;Value
-	Field valueF#							;Value Float
-	Field valueS$							;Value String
+	Field valueF:Float32							;Value Float
+	Field valueS:String							;Value String
 	
 	Field r:Int32,g:Int32,b:Int32								;Color
 	
@@ -911,9 +911,9 @@ Type TX
 											;7=Item (only Txc)
 											;8=Interface Stuff (only Txc)
 											;50=MAPLOCK
-	Field key$								;Key
-	Field value$							;Value
-	Field stuff$							;Stuff
+	Field key:String								;Key
+	Field value:String							;Value
+	Field stuff:String							;Stuff
 End Type
 
 Type TXc
@@ -921,9 +921,9 @@ Type TXc
 	Field parentClass:Int32
 	Field parentID:Int32
 	Field mode:Int32
-	Field key$
-	Field value$
-	Field stuff$
+	Field key:String
+	Field value:String
+	Field stuff:String
 End Type
 
 
@@ -935,21 +935,21 @@ Type TP
 	Field h:Int32									;Handle
 	Field typ:Int32								;Typ
 	
-	Field x#,y#								;X/Y (2D only)
-	Field fx#,fy#,fz#						;Speed
-	Field r#,g#,b#							;Color
-	Field a#								;Alpha
-	Field size#								;Size
-	Field rot#								;Rotation
-	Field fadeIn#							;Fadein
+	Field x:Float32,y:Float32								;X/Y (2D only)
+	Field fx:Float32,fy:Float32,fz:Float32						;Speed
+	Field r:Float32,g:Float32,b:Float32							;Color
+	Field a:Float32								;Alpha
+	Field size:Float32								;Size
+	Field rot:Float32								;Rotation
+	Field fadeIn:Float32							;Fadein
 	
 	Field age:Int32								;Age
 	Field timer:Int32								;Timer
 	Field frame:Int32								;Frame
 	
 	Field parentID:Int32							;ID
-	Field parentx#							;X
-	Field parentz#							;Z
+	Field parentx:Float32							;X
+	Field parentz:Float32							;Z
 End Type
 
 
@@ -964,7 +964,7 @@ Type TPro
 	Field spawner:Int32							;Spawner
 	Field weapon:Int32							;Weapon
 	
-	Field fx#,fy#,fz#						;Speed
+	Field fx:Float32,fy:Float32,fz:Float32						;Speed
 	Field age:Int32								;Age
 	Field water:Int32								;0 = Over / 1 = Under
 	Field wc:Int32								;Had Water Contact? 0 = no / 1 = yes
@@ -972,22 +972,22 @@ Type TPro
 	
 	Field tcol:Int32[2]							;Tail Color
 	Field tfx:Int32								;Tail Special FX
-	Field tset#[1]							;Tail Additional Settings
+	Field tset:Float32[1]							;Tail Additional Settings
 	
-	Field speed#							;Speed
-	Field damage#							;Damage
-	Field drag#								;Drag
+	Field speed:Float32							;Speed
+	Field damage:Float32							;Damage
+	Field drag:Float32								;Drag
 	
-	Field sx#
-	Field sy#
-	Field spitch#
+	Field sx:Float32
+	Field sy:Float32
+	Field spitch:Float32
 End Type
 
 
 ;############################################ RESSOURCE
 
 Type TRes
-	Field file$								;File Path
+	Field file:String								;File Path
 	Field h:Int32									;Handle
 	Field typ:Int32								;Typ
 End Type
@@ -997,7 +997,7 @@ End Type
 
 ;Soundset
 Type TSoundset
-	Field name$								;Name of Soundset for Access
+	Field name:String								;Name of Soundset for Access
 	
 	Field spot:Int32								;Spotsound
 	Field attack:Int32							;Attacksound
@@ -1019,10 +1019,10 @@ Type TCom
 	Field typ:Int32								;Item Type
 	Field count:Int32								;Item Count (Required/Generated)
 	Field del:Int32								;Delete? (only in Required Mode)
-	Field script$							;Script
-	Field genname$							;Alternative Genname
+	Field script:String							;Script
+	Field genname:String							;Alternative Genname
 	Field gid:Int32								;Groupid
-	Field aid$								;Internal serial number
+	Field aid:String								;Internal serial number
 End Type
 
 Global comsSerial:Int32							;Same
@@ -1040,8 +1040,8 @@ Type TBui
 											;4=Buildplace Object ID
 	Field typ:Int32								;Item Type / Building Type
 	Field count:Int32								;Item Count (Required)
-	Field script$							;Script
-	Field group$							;Group
+	Field script:String							;Script
+	Field group:String							;Group
 End Type
 
 
@@ -1061,32 +1061,32 @@ End Type
 ;############################################ MESSAGE (interface)
 
 Type TMsg
-	Field msg$								;Message Text
+	Field msg:String								;Message Text
 	Field col:Int32								;Message Color
 	Field age:Int32								;Message Age (MS)
-	Field scroll#							;Message Scroll
+	Field scroll:Float32							;Message Scroll
 End Type
 
 
 ;############################################ TEXTBOX Text
 
 Type TTbt
-	Field txt$								;Text Row
+	Field txt:String								;Text Row
 End Type
 
 
 ;############################################ CONSOLE Text
 
 Type TCon
-	Field txt$								;Console Row
+	Field txt:String								;Console Row
 End Type
 
 
 ;############################################ PARSE STUFF
 
-Dim dPc$(0)									;Array
+Dim dPc:String(0)									;Array
 Type TPc
-	Field txt$								;Script Row
+	Field txt:String								;Script Row
 End Type
 
 ;Parse Jump Point
@@ -1094,26 +1094,26 @@ Type TPj
 	Field l:Int32									;Line
 	Field pos:Int32								;Position
 	Field level:Int32								;Jump Level
-	Field typ$								;Typ
-	Field name$								;Name
+	Field typ:String								;Typ
+	Field name:String								;Name
 End Type
 
 ;Parse Math
 Type TPm
 	Field typ:Int32								;Type (Int/Float/String)
 	Field pos:Int32								;Position
-	Field txt$								;Text
-	Field value$							;Value
+	Field txt:String								;Text
+	Field value:String							;Value
 End Type
 
 ;Parse Task
 Type TPt
 	Field class:Int32								;Class where Task is executed
 	Field id:Int32								;Unit where Task is executed
-	Field event$							;Event which has been triggered
-	Field info$								;Info
-	Field script$							;Script which has to be parsed
-	Field result$							;Answer of a script dialog (dialogresult())
+	Field event:String							;Event which has been triggered
+	Field info:String								;Info
+	Field script:String							;Script which has to be parsed
+	Field result:String							;Answer of a script dialog (dialogresult())
 	Field player.TPlayer					;Player whose action set it off (scriptPlayer), Null: the local player
 End Type
 
@@ -1122,7 +1122,7 @@ Type TPlj
 	Field l:Int32									;Line
 	Field pos:Int32								;Position
 	Field level:Int32								;Jump Level
-	Field typ$								;(Loop) Typ
+	Field typ:String								;(Loop) Typ
 	Field start:Int32								;Loop Start
 End Type
 
@@ -1139,7 +1139,7 @@ End Type
 
 ;Savegame
 Type TSg
-	Field name$
+	Field name:String
 End Type
 
 ;############################################ SEQUENCE
@@ -1147,10 +1147,10 @@ End Type
 ;Sequence
 Type TSeq
 	Field t:Int32									;Trigger Time
-	Field event$							;Event
+	Field event:String							;Event
 	Field in:Int32[5]								;Ints
-	Field fl#[5]							;Floats
-	Field txt$[5]							;Texts
+	Field fl:Float32[5]							;Floats
+	Field txt:String[5]							;Texts
 End Type
 
 
@@ -1167,8 +1167,8 @@ End Type
 
 ;Filestuff
 Type TFile
-	Field name$								;Filename
-	Field path$								;Filepath
+	Field name:String								;Filename
+	Field path:String								;Filepath
 	Field typ:Int32								;Filetype (1=File, 2=Dir/Drive)
 	Field icon:Int32								;Icon Frame
 End Type
@@ -1187,14 +1187,14 @@ End Type
 
 ;Script Command
 Type TSc
-	Field cmd$
-	Field groups$
-	Field params$
+	Field cmd:String
+	Field groups:String
+	Field params:String
 End Type
 
 ;Script Group
 Type TSgr
-	Field group$
+	Field group:String
 End Type
 
 
@@ -1202,7 +1202,7 @@ End Type
 
 ;Attachment
 Type TAt
-	Field path$								;Pfad
+	Field path:String								;Pfad
 End Type
 
 
@@ -1220,7 +1220,7 @@ Type TTimer
 	Field mode:Int32								;Mode
 											;-1 - Infinitive
 											;>0 - Mode - Times
-	Field scr$								;Script/Event
+	Field scr:String								;Script/Event
 End Type
 
 
@@ -1230,9 +1230,9 @@ End Type
 Type TFrap
 	Field parentClass:Int32						;Parent Class
 	Field parentID:Int32							;Parent ID
-	Field y#								;Y
-	Field pitch#							;Pitch
-	Field roll#								;Yaw
+	Field y:Float32								;Y
+	Field pitch:Float32							;Pitch
+	Field roll:Float32								;Yaw
 End Type
 
 
@@ -1263,7 +1263,7 @@ End Type
 Global speechChan:Int32							;Speech Channel
 
 Type TSpeech
-	Field file$								;Speech File
+	Field file:String								;Speech File
 	Field limit:Int32								;Speech File Count
 	Field lastplayed:Int32						;Speech File Last Played
 End Type
@@ -1273,8 +1273,8 @@ End Type
 
 ;Type
 Type TRan
-	Field r1#								;Y-Range Min.
-	Field r2#								;Y-Range Max.
+	Field r1:Float32								;Y-Range Min.
+	Field r2:Float32								;Y-Range Max.
 	Field a:Int32									;Amount (Ratio)
 	Field class:Int32								;Class
 	Field id:Int32								;ID
@@ -1282,20 +1282,20 @@ End Type
 
 ;Random Profiles
 Global cRandomC:Int32=50							;Random Profile Count Limit
-Dim dRprofile$(cRandomC)					;Random Profile Array
+Dim dRprofile:String(cRandomC)					;Random Profile Array
 Global randomC:Int32=0							;Random Profile Count
 
 ;Random Pool
 Dim dRpool:Int32(0)								;Random Pool Array
 
 ;Random Map Script
-Global randomScript$						;Random Map Script
+Global randomScript:String						;Random Map Script
 
 
 ;############################################ Recent
 
 Type TRecent
-	Field file$
+	Field file:String
 End Type
 
 
@@ -1304,9 +1304,9 @@ End Type
 Type TDefparam
 	Field class:Int32
 	Field typ:Int32
-	Field key$
+	Field key:String
 	;Field value
-	Field value$
+	Field value:String
 End Type
 
 ;############################################ Def Var
@@ -1314,9 +1314,9 @@ End Type
 Type TDefvar
 	Field class:Int32
 	Field typ:Int32
-	Field key$
-	Field descr$
-	Field defaultval$
+	Field key:String
+	Field descr:String
+	Field defaultval:String
 	Field isglobal:Int32
 End Type
 
@@ -1335,9 +1335,9 @@ End Type
 
 Type TLensf
 	Field h:Int32									;Handle
-	Field offset#							;Offset
-	Field ra#								;Real Alpha
-	Field ca#								;Current Alpha
+	Field offset:Float32							;Offset
+	Field ra:Float32								;Real Alpha
+	Field ca:Float32								;Current Alpha
 End Type
 
 
@@ -1346,7 +1346,7 @@ End Type
 Type T3D
 	Field class:Int32
 	Field id:Int32
-	Field txt$
+	Field txt:String
 	Field typ:Int32
 	Field offset:Int32
 	Field range:Int32
@@ -1356,7 +1356,7 @@ End Type
 ;############################################ Constants
 
 Type TConst
-	Field name$
+	Field name:String
 	Field value:Int32
 End Type
 
@@ -1367,32 +1367,32 @@ Type TCscr
 	Field typ:Int32						;1 Text, 2 Image
 	Field x:Int32
 	Field y:Int32
-	Field txt$
+	Field txt:String
 	Field col:Int32
 	Field image:Int32
-	Field event$
+	Field event:String
 	Field align:Int32
-	Field tooltip$
+	Field tooltip:String
 	Field serverHandle:Int32				;Its script is on the server: its handle there (script_show.bb)
 End Type
 
 
 ;############################################ Group
 
-Dim edGroupg$(4)
-Dim edGroupn$(4)
+Dim edGroupg:String(4)
+Dim edGroupn:String(4)
 Dim edGroupc:Int32(4)
 
-Global edSetscript$
+Global edSetscript:String
 
 Global edCurrentClass:Int32=-5
-Global edCurrentGroup$
+Global edCurrentGroup:String
 Global edCurrentC:Int32
 
 Type TGroup
 	Field class:Int32
-	Field group$
-	Field name$
+	Field group:String
+	Field name:String
 	Field count:Int32
 End Type
 
@@ -1405,12 +1405,12 @@ End Type
 Type TCopy
 	Field typ:Int32					;0 Script, 1 Local, 2 Item, 3 State
 	Field id:Int32
-	Field key$
+	Field key:String
 	Field value:Int32
-	Field valueF#
-	Field valueS$
-	Field x#,y#,z#
-	Field fx#,fy#,fz#
+	Field valueF:Float32
+	Field valueS:String
+	Field x:Float32,y:Float32,z:Float32
+	Field fx:Float32,fy:Float32,fz:Float32
 	Field r:Int32,g:Int32,b:Int32
 End Type
 

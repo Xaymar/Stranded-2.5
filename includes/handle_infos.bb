@@ -6,7 +6,7 @@
 
 
 ;### Set Info
-Function SetInfo:Int32(id:Int32=-1,typ:Int32,x#,y#,z#)
+Function SetInfo:Int32(id:Int32=-1,typ:Int32,x:Float32,y:Float32,z:Float32)
 	Local tInfo.TInfo
 	;Invalid typ? Cancel
 	If Len(infoDefs\def[typ]\name)=0 Then Return -1
@@ -48,7 +48,7 @@ Function SetInfo:Int32(id:Int32=-1,typ:Int32,x#,y#,z#)
 	EndIf
 		
 	;Position
-	PositionEntity tInfo\h,x#,y#,z#
+	PositionEntity tInfo\h,x,y,z
 	RegionRefreshInfo(tInfo)
 	
 	;Defvars
@@ -130,7 +130,7 @@ Function DrawInfo:Void()
 						Select tInfo\typ
 							;Trigger Range
 							Case 10
-								EditorRange(EntityX(tInfo\h),EntityY(tInfo\h),EntityZ(tInfo\h),tInfo\floats#[0])
+								EditorRange(EntityX(tInfo\h),EntityY(tInfo\h),EntityZ(tInfo\h),tInfo\floats[0])
 							;Map Indication
 							Case 36
 								If tInfo\ints[1]=1 Or inCursor=1
@@ -138,7 +138,7 @@ Function DrawInfo:Void()
 								EndIf
 							;Areas
 							Case 41,42,43,44,45,46,47
-								EditorRange(EntityX(tInfo\h),EntityY(tInfo\h),EntityZ(tInfo\h),tInfo\floats#[0])
+								EditorRange(EntityX(tInfo\h),EntityY(tInfo\h),EntityZ(tInfo\h),tInfo\floats[0])
 						End Select
 					EndIf
 				EndIf
@@ -150,8 +150,8 @@ End Function
 
 ;### Item Count Trigger (info 12): does count meet the condition of info?
 Function InfoItemCountMet:Int32(info.TInfo,count:Int32)
-	Local need:Int32=Int(info\floats[0])
-	Select Int(info\floats[2])
+	Local need:Int32=Int32(info\floats[0])
+	Select Int32(info\floats[2])
 		Case 0 Return count=need
 		Case 1 Return count>need
 		Case 2 Return count<need
@@ -171,10 +171,10 @@ Function UpdateInfo:Void()
 		;Trigger Range
 		Case 10
 			;Check Range Condition
-			If Int(tcInfo\floats[1])=1 Then
-				c=HaInrange(tcInfo\h,tcInfo\floats#[0],tcInfo\ints[0],tcInfo\ints[1])
+			If Int32(tcInfo\floats[1])=1 Then
+				c=HaInrange(tcInfo\h,tcInfo\floats[0],tcInfo\ints[0],tcInfo\ints[1])
 				t=0
-				Select Int(tcInfo\floats[2])
+				Select Int32(tcInfo\floats[2])
 					Case 0 If c=tcInfo\ints[2] Then t=1			;=
 					Case 1 If c>tcInfo\ints[2] Then t=1			;>
 					Case 2 If c<tcInfo\ints[2] Then t=1			;<
@@ -189,7 +189,7 @@ Function UpdateInfo:Void()
 		;Trigger Time
 		Case 11
 			;Check Time Condition
-			If Int(tcInfo\floats[1])=1 Then
+			If Int32(tcInfo\floats[1])=1 Then
 				Select tcInfo\ints[0]
 					;Every X Seconds
 					Case 0
@@ -212,7 +212,7 @@ Function UpdateInfo:Void()
 					;At Special Gametime
 					Case 2
 						If worldTime\updatePending Then
-							If Intime(tcInfo\ints[1],tcInfo\ints[2],Int(tcInfo\floats[0])) Then
+							If Intime(tcInfo\ints[1],tcInfo\ints[2],Int32(tcInfo\floats[0])) Then
 								;Only triggered once - so deactivate!
 								tcInfo\floats[1]=0
 								InfoVts()
@@ -235,7 +235,7 @@ Function UpdateInfo:Void()
 		;Trigger Item Count
 		Case 12
 			;Check Count
-			If Int(tcInfo\floats[1])=1 Then
+			If Int32(tcInfo\floats[1])=1 Then
 				t=0
 				If tcInfo\ints[0]=0 Then
 					;Player: any player's count will do
@@ -258,18 +258,18 @@ Function UpdateInfo:Void()
 		;Fishing Area
 		Case 43
 			;Spawn Bubbles
-			If (Dist#(EntityX(tcInfo\h),EntityZ(tcInfo\h),EntityX(cam),EntityZ(cam))-tcInfo\floats[0])<500 Then
+			If (Dist(EntityX(tcInfo\h),EntityZ(tcInfo\h),EntityX(cam),EntityZ(cam))-tcInfo\floats[0])<500 Then
 				dir=Rand(360)
-				dist#=Rnd(tcInfo\floats[0])
-				nx#=EntityX(tcInfo\h)+(Sin(dir)*dist#)
-				nz#=EntityZ(tcInfo\h)-(Cos(dir)*dist#)
-				PAdd(nx#,1,nz#,P_RWAVE,Rnd(5,10),Rnd(0.9,1.5))
+				dist=Rnd(tcInfo\floats[0])
+				nx=EntityX(tcInfo\h)+(Sin(dir)*dist)
+				nz=EntityZ(tcInfo\h)-(Cos(dir)*dist)
+				PAdd(nx,1,nz,P_RWAVE,Rnd(5,10),Rnd(0.9,1.5))
 				For x=0 To Rand(5,10)
 					dir=Rand(360)
-					dist#=Rnd(tcInfo\floats[0])
-					nx#=EntityX(tcInfo\h)+(Sin(dir)*dist#)
-					nz#=EntityZ(tcInfo\h)-(Cos(dir)*dist#)
-					PAdd(nx#,-Rnd(5,50),nz#,10,Rnd(1,3))
+					dist=Rnd(tcInfo\floats[0])
+					nx=EntityX(tcInfo\h)+(Sin(dir)*dist)
+					nz=EntityZ(tcInfo\h)-(Cos(dir)*dist)
+					PAdd(nx,-Rnd(5,50),nz,10,Rnd(1,3))
 				Next
 			EndIf
 		;AI Area
@@ -285,12 +285,12 @@ Function UpdateInfo:Void()
 		Case 47
 			If tcInfo\ints[0]<>0 Then
 				;Play Everywhere
-				If Int(tcInfo\floats[0])=0.0 Then
+				If Int32(tcInfo\floats[0])=0.0 Then
 					If tcInfo\ints[1]=0 Then tcInfo\ints[1]=SFX(tcInfo\ints[0])
 				;Play Local (3D from the info, silent from the range on, see SfxEmitRanged)
 				Else
-					dist#=EntityDistance(cam,tcInfo\h)
-					If dist#<=tcInfo\floats[0] Then
+					dist=EntityDistance(cam,tcInfo\h)
+					If dist<=tcInfo\floats[0] Then
 						If tcInfo\ints[1]=0 Then tcInfo\ints[1]=SFXEmitRanged(tcInfo\ints[0],tcInfo\h,tcInfo\floats[0])
 					Else
 						If tcInfo\ints[1]<>0 Then
@@ -317,32 +317,32 @@ End Function
 
 ;### Vars to String
 Function InfoVts:Void()
-	tcInfo\vars$=tcInfo\ints[0]+Char(166)+tcInfo\ints[1]+Char(166)+tcInfo\ints[2]+Char(166)
-	tcInfo\vars$=tcInfo\vars$+tcInfo\floats#[0]+Char(166)+tcInfo\floats#[1]+Char(166)+tcInfo\floats#[2]+Char(166)
-	tcInfo\vars$=tcInfo\vars$+tcInfo\strings$[0]+Char(166)+tcInfo\strings$[1]+Char(166)+tcInfo\strings$[2]+Char(166)
+	tcInfo\vars=tcInfo\ints[0]+Char(166)+tcInfo\ints[1]+Char(166)+tcInfo\ints[2]+Char(166)
+	tcInfo\vars=tcInfo\vars+tcInfo\floats[0]+Char(166)+tcInfo\floats[1]+Char(166)+tcInfo\floats[2]+Char(166)
+	tcInfo\vars=tcInfo\vars+tcInfo\strings[0]+Char(166)+tcInfo\strings[1]+Char(166)+tcInfo\strings[2]+Char(166)
 End Function
 
 ;### String to Vars
 Function InfoStv:Void()
-	Split$(tcInfo\vars$, Char(166),8)
-	tcInfo\ints[0]=splits$(0)
-	tcInfo\ints[1]=splits$(1)
-	tcInfo\ints[2]=splits$(2)
-	tcInfo\floats#[0]=Float(splits$(3))
-	tcInfo\floats#[1]=Float(splits$(4))
-	tcInfo\floats#[2]=Float(splits$(5))
-	tcInfo\strings$[0]=splits$(6)
-	tcInfo\strings$[1]=splits$(7)
-	tcInfo\strings$[2]=splits$(8)
+	Split(tcInfo\vars, Char(166),8)
+	tcInfo\ints[0]=splits(0)
+	tcInfo\ints[1]=splits(1)
+	tcInfo\ints[2]=splits(2)
+	tcInfo\floats[0]=Float32(splits(3))
+	tcInfo\floats[1]=Float32(splits(4))
+	tcInfo\floats[2]=Float32(splits(5))
+	tcInfo\strings[0]=splits(6)
+	tcInfo\strings[1]=splits(7)
+	tcInfo\strings[2]=splits(8)
 End Function
 
 ;### Info Object in area of info typ
-Function InfoArea:Int32(typ:Int32,x#,z#)
+Function InfoArea:Int32(typ:Int32,x:Float32,z:Float32)
 	Local tInfo.TInfo
 	For tInfo.TInfo=Each TInfo
 		If tInfo\typ=typ Then
 			;Check
-			If (Dist#(EntityX(tInfo\h),EntityZ(tInfo\h),x#,z#)-tInfo\floats[0])<=0. Then
+			If (Dist(EntityX(tInfo\h),EntityZ(tInfo\h),x,z)-tInfo\floats[0])<=0. Then
 				;Is in!
 				Return 1
 			EndIf
@@ -360,21 +360,21 @@ Function InfoSpawncontrol:Void(tInfo.TInfo,force:Int32=0)
 	Local pc:Int32=0
 	If tInfo\typ=45 Then
 		;Daytimer Stuff
-		tInfo\strings[2]=Int(tInfo\strings[2])+1
-		If Int(tInfo\strings[2])>=Int(tInfo\strings[1]) Or force=1 Then
+		tInfo\strings[2]=Int32(tInfo\strings[2])+1
+		If Int32(tInfo\strings[2])>=Int32(tInfo\strings[1]) Or force=1 Then
 			;Reset
 			tInfo\strings[2]=0
 			;Partial Count
-			pc=Int(tInfo\strings[0])
+			pc=Int32(tInfo\strings[0])
 			;Active?
-			If Int(tInfo\floats[1])=1 Or force=1 Then
+			If Int32(tInfo\floats[1])=1 Or force=1 Then
 				c=0
 				Select tInfo\ints[0]
 					;Spawn Objects
 					Case CLASS_OBJECT
 						For tObject.TObject=Each TObject
 							If tObject\typ=tInfo\ints[1] Then
-								If Dist#(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(tObject\h),EntityZ(tObject\h))<=tInfo\floats[0] Then
+								If Dist(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(tObject\h),EntityZ(tObject\h))<=tInfo\floats[0] Then
 									c=c+1
 								EndIf
 							EndIf
@@ -384,10 +384,10 @@ Function InfoSpawncontrol:Void(tInfo.TInfo,force:Int32=0)
 						If c>0 Then
 							For i=1 To c
 							 	a=Rand(360)
-								dist#=Rnd(tInfo\floats[0])
-								xos#=Sin(a)*dist#
-								zos#=Cos(a)*dist#
-								SetObject(-1,tInfo\ints[1],EntityX(tInfo\h)+xos#,EntityZ(tInfo\h)+zos#)
+								dist=Rnd(tInfo\floats[0])
+								xos=Sin(a)*dist
+								zos=Cos(a)*dist
+								SetObject(-1,tInfo\ints[1],EntityX(tInfo\h)+xos,EntityZ(tInfo\h)+zos)
 								If tcObject<>Null Then
 									;Rotate
 									RotateEntity tcObject\h,0,Rnd(360),0
@@ -411,7 +411,7 @@ Function InfoSpawncontrol:Void(tInfo.TInfo,force:Int32=0)
 					Case CLASS_UNIT
 						For tUnit.TUnit=Each TUnit
 							If tUnit\typ=tInfo\ints[1] Then
-								If Dist#(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(tUnit\h),EntityZ(tUnit\h))<=tInfo\floats[0] Then
+								If Dist(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(tUnit\h),EntityZ(tUnit\h))<=tInfo\floats[0] Then
 									c=c+1
 								EndIf
 							EndIf
@@ -421,10 +421,10 @@ Function InfoSpawncontrol:Void(tInfo.TInfo,force:Int32=0)
 						If c>0 Then
 							For i=1 To c
 								a=Rand(360)
-								dist#=Rnd(tInfo\floats[0])
-								xos#=Sin(a)*dist#
-								zos#=Cos(a)*dist#
-								SetUnit(-1,tInfo\ints[1],EntityX(tInfo\h)+xos#,EntityZ(tInfo\h)+zos#)
+								dist=Rnd(tInfo\floats[0])
+								xos=Sin(a)*dist
+								zos=Cos(a)*dist
+								SetUnit(-1,tInfo\ints[1],EntityX(tInfo\h)+xos,EntityZ(tInfo\h)+zos)
 								If tcUnit<>Null Then
 									;Rotate
 									RotateEntity tcUnit\h,0,Rnd(360),0
@@ -449,7 +449,7 @@ Function InfoSpawncontrol:Void(tInfo.TInfo,force:Int32=0)
 					Case CLASS_ITEM
 						For tItem.TItem=Each TItem
 							If tItem\typ=tInfo\ints[1] Then
-								If Dist#(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(tItem\h),EntityZ(tItem\h))<=tInfo\floats[0] Then
+								If Dist(EntityX(tInfo\h),EntityZ(tInfo\h),EntityX(tItem\h),EntityZ(tItem\h))<=tInfo\floats[0] Then
 									c=c+1
 								EndIf
 							EndIf
@@ -459,11 +459,11 @@ Function InfoSpawncontrol:Void(tInfo.TInfo,force:Int32=0)
 						If c>0 Then
 							For i=1 To c
 								a=Rand(360)
-								dist#=Rnd(tInfo\floats[0])
-								xos#=Sin(a)*dist#
-								zos#=Cos#(a)*dist#
-								ypos#=ETery(EntityX(tInfo\h)+xos#,EntityZ(tInfo\h)+zos#)
-								SetItem(-1,tInfo\ints[1],EntityX(tInfo\h)+xos#,ypos#,EntityZ(tInfo\h)+zos#)
+								dist=Rnd(tInfo\floats[0])
+								xos=Sin(a)*dist
+								zos=Cos(a)*dist
+								ypos=ETery(EntityX(tInfo\h)+xos,EntityZ(tInfo\h)+zos)
+								SetItem(-1,tInfo\ints[1],EntityX(tInfo\h)+xos,ypos,EntityZ(tInfo\h)+zos)
 								If tcItem<>Null Then
 									;Rotate
 									RotateEntity tcItem\h,0,Rnd(360),0
@@ -492,9 +492,9 @@ End Function
 ;### Setup Info Sprite
 Function InfoSetupsprite:Void(i.TInfo)
 	Local usesprite:Int32
-	Local x#=EntityX(i\h)
-	Local y#=EntityY(i\h)
-	Local z#=EntityZ(i\h)
+	Local x:Float32=EntityX(i\h)
+	Local y:Float32=EntityY(i\h)
+	Local z:Float32=EntityZ(i\h)
 	usesprite=0
 	FreeEntity i\h
 	If i\strings[0]<>"" Then
@@ -506,10 +506,10 @@ Function InfoSetupsprite:Void(i.TInfo)
 			ScaleSprite i\h,i\floats[0],i\floats[1]
 			EntityColor i\h,i\ints[0],i\ints[1],i\ints[2]
 			EntityAlpha i\h,i\floats[2]
-			If Int(i\strings[1])=1 Then
+			If Int32(i\strings[1])=1 Then
 				EntityBlend i\h,3
 			EndIf
-			If Int(i\strings[2])=1 Then
+			If Int32(i\strings[2])=1 Then
 				SpriteViewMode i\h,4
 			EndIf
 			;Soft edges (transparency.bb)
@@ -540,7 +540,7 @@ Function InfoSetupsprite:Void(i.TInfo)
 			HideEntity i\h
 		EndIf
 	EndIf
-	PositionEntity i\h,x#,y#,z#
+	PositionEntity i\h,x,y,z
 End Function
 
 
@@ -586,19 +586,19 @@ Function FrapInfo:Void()
 	
 	;Setup
 	Local h:Int32=tInfo\h
-	Local size#=20.
+	Local size:Float32=20.
 	Local piv:Int32=CreatePivot()
-	Local rx#=EntityX(h)
-	Local ry#=EntityY(h)
-	Local rz#=EntityZ(h)
-	CameraProject(cam,rx#,ry#,rz#)
+	Local rx:Float32=EntityX(h)
+	Local ry:Float32=EntityY(h)
+	Local rz:Float32=EntityZ(h)
+	CameraProject(cam,rx,ry,rz)
 	Local rx2D:Int32=UIProjectedX()
 	Local ry2D:Int32=UIProjectedY()
 	Local px:Int32
 	Local py:Int32
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
 	
-	Local s#=0.25
+	Local s:Float32=0.25
 	Local shift:Int32=KeyDown(42)+KeyDown(54)
 	
 	If EntityInView(tInfo\h,cam) Then
@@ -608,8 +608,8 @@ Function FrapInfo:Void()
 				
 				;(1) Red Pitch
 				UIColor 255,0,0
-				PositionEntity piv,rx#,ry#,rz#
-				MoveEntity piv,size#,0,0
+				PositionEntity piv,rx,ry,rz
+				MoveEntity piv,size,0,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
 				px=UIProjectedX()
 				py=UIProjectedY()
@@ -633,10 +633,10 @@ Function FrapInfo:Void()
 												inFrapdown=1											
 												If shift=0 Then
 													inCursorf=4
-													RotateEntity h,EntityPitch(h)+Float(Float(inMxs#+inMys#)*s#),EntityYaw(h),EntityRoll(h)
+													RotateEntity h,EntityPitch(h)+Float32(Float32(inMxs+inMys)*s),EntityYaw(h),EntityRoll(h)
 												Else
 													inCursorf=2
-													MoveEntity h,Float(Float(inMxs#+inMys#)*s#),0,0
+													MoveEntity h,Float32(Float32(inMxs+inMys)*s),0,0
 												EndIf
 											EndIf
 										EndIf
@@ -653,10 +653,10 @@ Function FrapInfo:Void()
 								inFrapdown=1
 								If shift=0 Then
 									inCursorf=4
-									RotateEntity h,EntityPitch(h)+Float(Float(inMxs#+inMys#)*s#),EntityYaw(h),EntityRoll(h)
+									RotateEntity h,EntityPitch(h)+Float32(Float32(inMxs+inMys)*s),EntityYaw(h),EntityRoll(h)
 								Else
 									inCursorf=2
-									MoveEntity h,Float(Float(inMxs#+inMys#)*s#),0,0
+									MoveEntity h,Float32(Float32(inMxs+inMys)*s),0,0
 								EndIf
 							EndIf
 						EndIf
@@ -666,8 +666,8 @@ Function FrapInfo:Void()
 					
 				;(2) Green Yaw
 				UIColor 0,255,0
-				PositionEntity piv,rx#,ry#,rz#
-				MoveEntity piv,0,size#,0
+				PositionEntity piv,rx,ry,rz
+				MoveEntity piv,0,size,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
 				px=UIProjectedX()
 				py=UIProjectedY()
@@ -691,10 +691,10 @@ Function FrapInfo:Void()
 												inFrapdown=2
 												If shift=0 Then
 													inCursorf=4
-													RotateEntity h,EntityPitch(h),EntityYaw(h)+Float(Float(inMxs#+inMys#)*s#),EntityRoll(h)
+													RotateEntity h,EntityPitch(h),EntityYaw(h)+Float32(Float32(inMxs+inMys)*s),EntityRoll(h)
 												Else
 													inCursorf=2
-													MoveEntity h,0,Float(Float(inMxs#+inMys#)*s#),0
+													MoveEntity h,0,Float32(Float32(inMxs+inMys)*s),0
 												EndIf
 											EndIf
 										EndIf
@@ -711,10 +711,10 @@ Function FrapInfo:Void()
 								inFrapdown=2
 								If shift=0 Then
 									inCursorf=4
-									RotateEntity h,EntityPitch(h),EntityYaw(h)+Float(Float(inMxs#+inMys#)*s#),EntityRoll(h)
+									RotateEntity h,EntityPitch(h),EntityYaw(h)+Float32(Float32(inMxs+inMys)*s),EntityRoll(h)
 								Else
 									inCursorf=2
-									MoveEntity h,0,Float(Float(inMxs#+inMys#)*s#),0
+									MoveEntity h,0,Float32(Float32(inMxs+inMys)*s),0
 								EndIf
 							EndIf
 						EndIf
@@ -724,8 +724,8 @@ Function FrapInfo:Void()
 				
 				;(3) Blue Roll
 				UIColor 0,0,255
-				PositionEntity piv,rx#,ry#,rz#
-				MoveEntity piv,0,0,size#
+				PositionEntity piv,rx,ry,rz
+				MoveEntity piv,0,0,size
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
 				px=UIProjectedX()
 				py=UIProjectedY()
@@ -751,10 +751,10 @@ Function FrapInfo:Void()
 												inFrapdown=3
 												If shift=0 Then
 													inCursorf=4
-													RotateEntity h,EntityPitch(h),EntityYaw(h),EntityRoll(h)+Float(Float(inMxs#+inMys#)*s#) 
+													RotateEntity h,EntityPitch(h),EntityYaw(h),EntityRoll(h)+Float32(Float32(inMxs+inMys)*s) 
 												Else
 													inCursorf=2
-													MoveEntity h,0,0,Float(Float(inMxs#+inMys#)*s#)
+													MoveEntity h,0,0,Float32(Float32(inMxs+inMys)*s)
 												EndIf
 											EndIf
 										EndIf
@@ -771,10 +771,10 @@ Function FrapInfo:Void()
 								inFrapdown=3
 								If shift=0 Then
 									inCursorf=4
-									RotateEntity h,EntityPitch(h),EntityYaw(h),EntityRoll(h)+Float(Float(inMxs#+inMys#)*s#) 
+									RotateEntity h,EntityPitch(h),EntityYaw(h),EntityRoll(h)+Float32(Float32(inMxs+inMys)*s) 
 								Else
 									inCursorf=2
-									MoveEntity h,0,0,Float(Float(inMxs#+inMys#)*s#)
+									MoveEntity h,0,0,Float32(Float32(inMxs+inMys)*s)
 								EndIf
 							EndIf	
 						EndIf
@@ -800,11 +800,11 @@ Function FrapInfo:Void()
 										inMyo=inMy
 										inFrapdown=4
 										inCursorf=2
-										TranslateEntity h,0,-inMys#*s#,0
+										TranslateEntity h,0,-inMys*s,0
 										mhp=CreatePivot()
 										PositionEntity mhp,EntityX(h),0,EntityZ(h)
 										RotateEntity mhp,0,EntityYaw(cam),0
-										MoveEntity mhp,-inMxs#*s#,0,inMzs#*s#
+										MoveEntity mhp,-inMxs*s,0,inMzs*s
 										PositionEntity h,EntityX(mhp),EntityY(h),EntityZ(mhp)
 										FreeEntity mhp
 									EndIf
@@ -821,11 +821,11 @@ Function FrapInfo:Void()
 						inMyo=inMy
 						inFrapdown=4
 						inCursorf=2
-						TranslateEntity h,0,-inMys#*s#,0
+						TranslateEntity h,0,-inMys*s,0
 						mhp=CreatePivot()
 						PositionEntity mhp,EntityX(h),0,EntityZ(h)
 						RotateEntity mhp,0,EntityYaw(cam),0
-						MoveEntity mhp,-inMxs#*s#,0,inMzs#*s#
+						MoveEntity mhp,-inMxs*s,0,inMzs*s
 						PositionEntity h,EntityX(mhp),EntityY(h),EntityZ(mhp)
 						FreeEntity mhp
 					EndIf
@@ -838,7 +838,7 @@ Function FrapInfo:Void()
 				EndIf
 				
 				;Info
-				inEdoverinfo$=Ss$(se$(197),infoDefs\def[tInfo\typ]\name)
+				inEdoverinfo=Ss(se(197),infoDefs\def[tInfo\typ]\name)
 				
 			EndIf
 		EndIf			

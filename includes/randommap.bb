@@ -14,34 +14,34 @@ Function LoadRandommap:Void(loadid:Int32=0)
 	Next
 	;Load
 	Local stream:Int32
-	Local in$,var$,val$
+	Local in:String,var:String,val:String
 	Local i:Int32,equal:Int32
-	Local r1#=-1000000
-	Local r2#=1000000
+	Local r1:Float32=-1000000
+	Local r2:Float32=1000000
 	Local a:Int32=100
-	Local cp$=""
+	Local cp:String=""
 	Local profilec:Int32=0
 	Local readok:Int32=0
 	Local id:Int32=0
 	Local dir:Int32=ReadDir("sys")
-	randomScript$=""
+	randomScript=""
 	If dir=0 Then RuntimeError("Unable to read sys dir")
 	Repeat
-		file$=NextFile(dir)
-		If Left(file$,6)="random" Then	
-			stream=ReadFile("sys\"+file$)
-			If stream=0 Then RuntimeError("Unable to read sys\"+file$)
+		file=NextFile(dir)
+		If Left(file,6)="random" Then	
+			stream=ReadFile("sys\"+file)
+			If stream=0 Then RuntimeError("Unable to read sys\"+file)
 	
 			While Not Eof(stream)
-				in$=ReadLine(stream)
-				equal=Instr(in$,"=")
-				If Left(in$,1)="#" Then equal=0
+				in=ReadLine(stream)
+				equal=Instr(in,"=")
+				If Left(in,1)="#" Then equal=0
 				If equal>0 Then
-					var$=Trim(Left(in$,equal-1))
-					val$=Trim(Mid(in$,equal+1,-1))
-					Select var$
+					var=Trim(Left(in,equal-1))
+					val=Trim(Mid(in,equal+1,-1))
+					Select var
 						Case "id"
-							id=Int(val)
+							id=Int32(val)
 							If (id<1 Or id>cRandomC) Then RuntimeError("ID between 1 and "+cRandomC+" expected!")
 							If id=loadid Then
 								readok=1
@@ -49,46 +49,46 @@ Function LoadRandommap:Void(loadid:Int32=0)
 								readok=0
 							EndIf
 							randomC=randomC+1
-							dRprofile$(id)="Unnamed Profile (#"+id+")"
+							dRprofile(id)="Unnamed Profile (#"+id+")"
 							
 						Case "name"
-							dRprofile$(id)=val
+							dRprofile(id)=val
 					
 						Case "amount","ratio"
 							If readok=1 Then
-								a=Int(val)
-								If a<1 Then RuntimeError("Invalid AMOUNT Value '"+val$+"' - has to be at least 1 (sys\"+file$+")") 
-								If a>100 Then RuntimeError("Invalid AMOUNT Value '"+val$+"' - has to be maximally 100 (sys\"+file$+")")
+								a=Int32(val)
+								If a<1 Then RuntimeError("Invalid AMOUNT Value '"+val+"' - has to be at least 1 (sys\"+file+")") 
+								If a>100 Then RuntimeError("Invalid AMOUNT Value '"+val+"' - has to be maximally 100 (sys\"+file+")")
 							EndIf
 					
 						Case "range"
 							If readok=1 Then
-								If Instr (val$,",") Then
-									Split$(val$,",",2)
-									r1#=Float(splits(0))
-									r2#=Float(splits(1))
-									If r1#>r2# Then RuntimeError("Invalid RANGE Value '"+val$+"' - first value has to be smaller than the second one (sys\"+file$+")")
+								If Instr (val,",") Then
+									Split(val,",",2)
+									r1=Float32(splits(0))
+									r2=Float32(splits(1))
+									If r1>r2 Then RuntimeError("Invalid RANGE Value '"+val+"' - first value has to be smaller than the second one (sys\"+file+")")
 								Else
-									Select val$
+									Select val
 										Case "land"
-											r1#=0
-											r2#=1000000
+											r1=0
+											r2=1000000
 										Case "land and water"
-											r1#=-1000000
-											r2#=1000000
+											r1=-1000000
+											r2=1000000
 										Case "water"
-											r1#=-10000000
-											r2#=0
+											r1=-10000000
+											r2=0
 										Case "shore"
-											r1#=-3
-											r2#=3
+											r1=-3
+											r2=3
 										Case "hill"
-											r1#=100
-											r2#=1000000
+											r1=100
+											r2=1000000
 										Case "shallow water"
-											r1#=-3
-											r2#=-0.1
-										Default RuntimeError("Invalid RANGE Value '"+val$+"' (sys\"+file$+")")
+											r1=-3
+											r2=-0.1
+										Default RuntimeError("Invalid RANGE Value '"+val+"' (sys\"+file+")")
 									End Select
 								EndIf
 							EndIf
@@ -96,20 +96,20 @@ Function LoadRandommap:Void(loadid:Int32=0)
 						Case "object","objects"
 							If readok=1 Then
 								If Instr(val,",") Then
-									c=Split$(val$,",",0)
+									c=Split(val,",",0)
 								Else
 									c=0
-									Dim splits$(0)
-									splits$(0)=Int(val)
+									Dim splits(0)
+									splits(0)=Int32(val)
 								EndIf
 								For i=0 To c
-									If Int(splits$(i))>0 Then
+									If Int32(splits(i))>0 Then
 										tRan.TRan=New TRan
-										tRan\r1#=r1#
-										tRan\r2#=r2#
+										tRan\r1=r1
+										tRan\r2=r2
 										tRan\a=a
 										tRan\class=CLASS_OBJECT
-										tRan\id=Int(splits$(i))
+										tRan\id=Int32(splits(i))
 									EndIf
 								Next
 							EndIf
@@ -117,20 +117,20 @@ Function LoadRandommap:Void(loadid:Int32=0)
 						Case "unit","units"
 							If readok=1 Then
 								If Instr(val,",") Then
-									c=Split$(val$,",",0)
+									c=Split(val,",",0)
 								Else
 									c=0
-									Dim splits$(0)
-									splits$(0)=Int(val)
+									Dim splits(0)
+									splits(0)=Int32(val)
 								EndIf
 								For i=0 To c
-									If Int(splits$(i))>0 Then
+									If Int32(splits(i))>0 Then
 										tRan.TRan=New TRan
-										tRan\r1#=r1#
-										tRan\r2#=r2#
+										tRan\r1=r1
+										tRan\r2=r2
 										tRan\a=a
 										tRan\class=CLASS_UNIT
-										tRan\id=Int(splits$(i))
+										tRan\id=Int32(splits(i))
 									EndIf
 								Next
 							EndIf
@@ -138,54 +138,54 @@ Function LoadRandommap:Void(loadid:Int32=0)
 						Case "item","items"
 							If readok=1 Then
 								If Instr(val,",") Then
-									c=Split$(val$,",",0)
+									c=Split(val,",",0)
 								Else
 									c=0
-									Dim splits$(0)
-									splits$(0)=Int(val)
+									Dim splits(0)
+									splits(0)=Int32(val)
 								EndIf
 								For i=0 To c
-									If Int(splits$(i))>0 Then
+									If Int32(splits(i))>0 Then
 										tRan.TRan=New TRan
-										tRan\r1#=r1#
-										tRan\r2#=r2#
+										tRan\r1=r1
+										tRan\r2=r2
 										tRan\a=a
 										tRan\class=CLASS_ITEM
-										tRan\id=Int(splits$(i))
+										tRan\id=Int32(splits(i))
 									EndIf
 								Next
 							EndIf
 							
 						Case "script"
 							If readok=1 Then
-								If val$="start" Then
+								If val="start" Then
 									While Not Eof(stream)
-										val$=ReadLine(stream)
-										If val$="script=end" Then
+										val=ReadLine(stream)
+										If val="script=end" Then
 											Exit
 										Else
-											randomScript$=randomScript$+Trim(val$)+Char(166)
+											randomScript=randomScript+Trim(val)+Char(166)
 										EndIf
 									Wend
 								EndIf
 							Else
-								If val$="start" Then
+								If val="start" Then
 									While Not Eof(stream)
-										val$=ReadLine(stream)
-										If val$="script=end" Then
+										val=ReadLine(stream)
+										If val="script=end" Then
 											Exit
 										EndIf
 									Wend
 								EndIf
 							EndIf
 						
-						Default RuntimeError "Invalid RANDOM Property '"+var$+"' (sys\"+file$+")"
+						Default RuntimeError "Invalid RANDOM Property '"+var+"' (sys\"+file+")"
 					End Select
 				EndIf
 			Wend
 			CloseFile(stream)
 			
-		ElseIf file$="" Then
+		ElseIf file="" Then
 			Exit
 		EndIf
 	Forever
@@ -275,7 +275,7 @@ Function Randommap:Int32(stuffcount:Int32,objects:Int32=1,UNITS:Int32=1,items:In
 	Next
 		
 	;Create Stuff
-	Local x#,y#,z#,yaw#
+	Local x:Float32,y:Float32,z:Float32,yaw:Float32
 	Local size:Int32=(terrainInfo\size*WORLD_SIZE)/2
 	For i=1 To stuffcount
 		
@@ -288,14 +288,14 @@ Function Randommap:Int32(stuffcount:Int32,objects:Int32=1,UNITS:Int32=1,items:In
 			For retry=0 To 99
 				
 				;Position
-				x#=Rand(-size,size)
-				z#=Rand(-size,size)
-				yaw#=Rand(360)
+				x=Rand(-size,size)
+				z=Rand(-size,size)
+				yaw=Rand(360)
 				
 				;Can be Set here?
-				y#=ETery(x#,z#)
-				If y#>=tRan\r1# Then
-					If y#<=tRan\r2# Then
+				y=ETery(x,z)
+				If y>=tRan\r1 Then
+					If y<=tRan\r2 Then
 				
 						;All Okay! Set!
 						RandommapPlace(tRan,x#,y#,z#,yaw#)
@@ -333,7 +333,7 @@ Function Randommapcreate:Void()
 	EEnvironment()
 	
 	;Map Script
-	currentMap\briefing=randomScript$
+	currentMap\briefing=randomScript
 	Preparse()
 	
 	;Scripts preload
@@ -362,11 +362,11 @@ Function Randommapcreate:Void()
 	
 	;The server of the session loads the same world as a save in the cache folder (server_process.bb): the terrain
 	;comes from the seed in it, but the things on the island were placed with the random numbers of the game
-	Local worldFile$=userFolders\cache$+"randommap.sav"
-	If SaveMap(worldFile$,"sav","") Then
-		session\worldFile=worldFile$
+	Local worldFile:String=userFolders\cache+"randommap.sav"
+	If SaveMap(worldFile,"sav","") Then
+		session\worldFile=worldFile
 	Else
-		ConAdd("Unable to save the random map for the server to "+worldFile$,BMPF_RED)
+		ConAdd("Unable to save the random map for the server to "+worldFile,BMPF_RED)
 		session\worldFile=""
 	EndIf
 	session\worldSerial=session\worldSerial+1
@@ -393,22 +393,22 @@ End Function
 
 
 ;Create Random Objects (Scriptcommand)
-Function Randomcreate:Int32(class:Int32,typ:Int32,minY#,maxY#,count:Int32=0)
+Function Randomcreate:Int32(class:Int32,typ:Int32,minY:Float32,maxY:Float32,count:Int32=0)
 	Local retry:Int32
 	Local size:Int32=(terrainInfo\size*WORLD_SIZE)/2
-	Local x#,y#,z#,yaw#
+	Local x:Float32,y:Float32,z:Float32,yaw:Float32
 	Local id:Int32=0
 	For retry=0 To 9999
 				
 		;Position
-		x#=Rand(-size,size)
-		z#=Rand(-size,size)
-		yaw#=Rand(360)
+		x=Rand(-size,size)
+		z=Rand(-size,size)
+		yaw=Rand(360)
 			
 		;Can be Set here?
-		y#=ETery(x#,z#)
-		If y#>=minY# Then
-			If y#<=maxY# Then
+		y=ETery(x,z)
+		If y>=minY Then
+			If y<=maxY Then
 			
 				;Set
 				Select class
@@ -416,7 +416,7 @@ Function Randomcreate:Int32(class:Int32,typ:Int32,minY#,maxY#,count:Int32=0)
 					;Object
 					Case CLASS_OBJECT
 						tcObject=Null
-						SetObject(-1,typ,x#,z#,yaw#)
+						SetObject(-1,typ,x,z,yaw)
 						If  tcObject<>Null Then
 							id=tcObject\id
 						EndIf
@@ -424,26 +424,26 @@ Function Randomcreate:Int32(class:Int32,typ:Int32,minY#,maxY#,count:Int32=0)
 					;Unit
 					Case CLASS_UNIT
 						tcUnit=Null
-						SetUnit(-1,typ,x#,z#)
+						SetUnit(-1,typ,x,z)
 						If tcUnit<>Null Then
 							id=tcUnit\id
-							RotateEntity tcUnit\h,0,yaw#,0
+							RotateEntity tcUnit\h,0,yaw,0
 							If mSection<>SECTION_EDITOR Then AIIni()
 						EndIf
 					
 					;Item
 					Case CLASS_ITEM
 						tcItem=Null
-						SetItem(-1,typ,x#,y#,z#,count)
+						SetItem(-1,typ,x,y,z,count)
 						If tcItem<>Null Then
 							id=tcItem\id
-							RotateEntity tcItem\h,0,yaw#,0
+							RotateEntity tcItem\h,0,yaw,0
 						EndIf
 					
 					;Info	
 					Case CLASS_INFO
 						tcInfo=Null
-						SetInfo(-1,typ,x#,y#,z#)
+						SetInfo(-1,typ,x,y,z)
 						If tcInfo<>Null Then
 							id=tcInfo\id
 						EndIf

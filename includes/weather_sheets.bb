@@ -14,24 +14,24 @@ Const WEATHER_SHEETS:Int32 = 3						;Sheets around the camera; Type fields below
 Const WEATHER_SHEET_SEGMENTS:Int32 = 32			;Pieces of the ring of a sheet
 Const WEATHER_SHEET_ROWS:Int32 = 4					;Rows of vertices of a sheet (heights and fade below)
 Const WEATHER_SHEET_TEXTURE:Int32 = 256			;Size of the pictures of streaks
-Const WEATHER_SHEET_ALPHA# = 1.				;How much a sheet shows in full rain (less rain: by rain^1.75)
+Const WEATHER_SHEET_ALPHA:Float32 = 1.				;How much a sheet shows in full rain (less rain: by rain^1.75)
 
 
 Type WeatherSheet
 	Field mesh:Int32
 	Field surface:Int32
-	Field radius#							;Of the ring around the camera
-	Field tileU#, tileV#					;Size of the picture on the sheet: across (fit to the ring) and up
+	Field radius:Float32							;Of the ring around the camera
+	Field tileU:Float32, tileV:Float32					;Size of the picture on the sheet: across (fit to the ring) and up
 	Field repeats:Int32							;Times the picture goes around the ring
-	Field speed#							;How fast its streaks fall, units per frame step
-	Field scroll#							;How far the picture has moved down (0 to 1)
+	Field speed:Float32							;How fast its streaks fall, units per frame step
+	Field scroll:Float32							;How far the picture has moved down (0 to 1)
 End Type
 
 Type WeatherSheets
 	Field sheet.WeatherSheet[2]				;By sheet, nearest first
 	Field texture:Int32[1]						;The two pictures of streaks
-	Field rowY#[3]							;Height of each row over the camera
-	Field rowAlpha#[3]						;How much each row shows: the top and bottom fade out
+	Field rowY:Float32[3]							;Height of each row over the camera
+	Field rowAlpha:Float32[3]						;How much each row shows: the top and bottom fade out
 	Field shown:Int32								;1 while the sheets are shown
 End Type
 
@@ -56,18 +56,18 @@ End Function
 
 
 ;### One sheet: an open cylinder that faces inwards, with its vertices placed once (only colors and UVs change)
-Function WeatherSheetNew.WeatherSheet(s.WeatherSheets, parent:Int32, radius#, tileU#, tileV#, speed#, texture:Int32)
+Function WeatherSheetNew.WeatherSheet(s.WeatherSheets, parent:Int32, radius:Float32, tileU:Float32, tileV:Float32, speed:Float32, texture:Int32)
 	Local sheet.WeatherSheet = New WeatherSheet
 	sheet\radius = radius
 	sheet\speed = speed
 	sheet\tileV = tileV
 	;The picture goes around the ring a whole number of times, so it meets itself without a seam
-	sheet\repeats = Int(2. * Pi * radius / tileU + 0.5)
+	sheet\repeats = Int32(2. * Pi * radius / tileU + 0.5)
 	If sheet\repeats < 1 Then sheet\repeats = 1
 	sheet\tileU = 2. * Pi * radius / sheet\repeats
 	sheet\mesh = CreateMesh(parent)
 	sheet\surface = CreateSurface(sheet\mesh)
-	Local i:Int32, row:Int32, angle#
+	Local i:Int32, row:Int32, angle:Float32
 	For i = 0 To WEATHER_SHEET_SEGMENTS
 		angle = 360. * i / WEATHER_SHEET_SEGMENTS
 		For row = 0 To WEATHER_SHEET_ROWS - 1
@@ -97,14 +97,14 @@ End Function
 Function WeatherSheetsTexture:Int32(count:Int32, lengthMin:Int32, lengthMax:Int32)
 	Local size:Int32 = WEATHER_SHEET_TEXTURE
 	Local bank:Int32 = CreateBank(size * size * 4)
-	Local n:Int32, x:Int32, y:Int32, py:Int32, px:Int32, length:Int32, ox:Int32, a#, v#, across#, strength#
+	Local n:Int32, x:Int32, y:Int32, py:Int32, px:Int32, length:Int32, ox:Int32, a:Float32, v:Float32, across:Float32, strength:Float32
 	For n = 1 To count
 		x = Rand(0, size - 1)
 		y = Rand(0, size - 1)
 		length = Rand(lengthMin, lengthMax)
 		strength = Rnd(0.45, 1.)
 		For py = 0 To length - 1
-			v = Float(py) / length
+			v = Float32(py) / length
 			a = strength * WeatherFallSmooth(0., 0.8, v) * (1. - WeatherFallSmooth(0.92, 1., v))
 			For ox = -1 To 1
 				If ox = 0 Then across = 1. Else across = 0.3
@@ -120,7 +120,7 @@ Function WeatherSheetsTexture:Int32(count:Int32, lengthMin:Int32, lengthMax:Int3
 		For px = 0 To size - 1
 			a = PeekFloat(bank, (px + py * size) * 4)
 			If a > 1. Then a = 1.
-			WritePixelFast px, py, (Int(a * 255.) Shl 24) Or $FFFFFF, buffer
+			WritePixelFast px, py, (Int32(a * 255.) Shl 24) Or $FFFFFF, buffer
 		Next
 	Next
 	UnlockBuffer buffer
@@ -130,7 +130,7 @@ End Function
 
 
 ;### Add to the alpha of one pixel of a picture being made
-Function WeatherSheetsAdd:Void(bank:Int32, offset:Int32, a#)
+Function WeatherSheetsAdd:Void(bank:Int32, offset:Int32, a:Float32)
 	PokeFloat bank, offset, PeekFloat(bank, offset) + a
 End Function
 
@@ -149,7 +149,7 @@ End Function
 
 ;### Move the sheets with the camera and the rain for a frame of f# steps. rain: 0 to 1. driftX/Z: how far the wind
 ;moves a drop per frame step. r, g, b: color of the rain (weather_fall.bb). moving: 0 while the streaks stand still.
-Function WeatherSheetsUpdate:Void(s.WeatherSheets, f#, moving:Int32, camX#, camY#, camZ#, rain#, driftX#, driftZ#, r#, g#, b#)
+Function WeatherSheetsUpdate:Void(s.WeatherSheets, f:Float32, moving:Int32, camX:Float32, camY:Float32, camZ:Float32, rain:Float32, driftX:Float32, driftZ:Float32, r:Float32, g:Float32, b:Float32)
 	If s = Null Then Return
 	If rain < 0.01 Then
 		WeatherSheetsShow(s, 0)
@@ -157,8 +157,8 @@ Function WeatherSheetsUpdate:Void(s.WeatherSheets, f#, moving:Int32, camX#, camY
 	EndIf
 	If rain > 1. Then rain = 1.
 	WeatherSheetsShow(s, 1)
-	Local alpha# = WEATHER_SHEET_ALPHA * rain ^ 1.75
-	Local sheet.WeatherSheet, i:Int32, n:Int32, row:Int32, vertex:Int32, angle#, along#, lean#, u#
+	Local alpha:Float32 = WEATHER_SHEET_ALPHA * rain ^ 1.75
+	Local sheet.WeatherSheet, i:Int32, n:Int32, row:Int32, vertex:Int32, angle:Float32, along:Float32, lean:Float32, u:Float32
 	For i = 0 To WEATHER_SHEETS - 1
 		sheet = s\sheet[i]
 		PositionEntity sheet\mesh, camX, camY, camZ, True
@@ -170,7 +170,7 @@ Function WeatherSheetsUpdate:Void(s.WeatherSheets, f#, moving:Int32, camX#, camY
 			angle = 360. * n / WEATHER_SHEET_SEGMENTS
 			;How far the wind moves a drop along the ring here, per unit it falls: a streak leans that way
 			lean = (driftX * Cos(angle) - driftZ * Sin(angle)) / sheet\speed
-			along = Float(sheet\repeats) * n / WEATHER_SHEET_SEGMENTS
+			along = Float32(sheet\repeats) * n / WEATHER_SHEET_SEGMENTS
 			For row = 0 To WEATHER_SHEET_ROWS - 1
 				vertex = n * WEATHER_SHEET_ROWS + row
 				u = along + s\rowY[row] * lean / sheet\tileU

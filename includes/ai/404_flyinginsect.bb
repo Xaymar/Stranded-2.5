@@ -15,15 +15,15 @@ EndIf
 Select tcUnit\aiMode
 	Case AI_MOVE
 		AIMovesound()
-		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
+		MoveEntity tcUnit\h,0,0,UnitSpeed()*f
 	Case AI_MOVEL
 		AIMovesound()
-		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
-		TurnEntity tcUnit\h,0,unitDefs\def[tcUnit\typ]\turnSpeed*f#,0
+		MoveEntity tcUnit\h,0,0,UnitSpeed()*f
+		TurnEntity tcUnit\h,0,unitDefs\def[tcUnit\typ]\turnSpeed*f,0
 	Case AI_MOVER
 		AIMovesound()
-		MoveEntity tcUnit\h,0,0,UnitSpeed#()*f#
-		TurnEntity tcUnit\h,0,-unitDefs\def[tcUnit\typ]\turnSpeed*f#,0
+		MoveEntity tcUnit\h,0,0,UnitSpeed()*f
+		TurnEntity tcUnit\h,0,-unitDefs\def[tcUnit\typ]\turnSpeed*f,0
 	Case AI_RETURN,AI_SRETURN
 		AIMovesound()
 		AIReturn(1)
