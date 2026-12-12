@@ -8,7 +8,7 @@
 ;cache folder, prints one line per world to std:out and ends. For tuning the generator without starting a game, and
 ;for checking that a seed gives the same world everywhere: the hashes cover every bit of the height and water layers.
 ;
-;seed 0 (or none) picks one, size is in terrain cells (a power of 2 from 16 to 1024, default 256), preset is one of
+;seed 0 (or none) picks one, size is in terrain cells (a power of 2 from 16 to WORLDGEN_CELLS_MAX, default 256), preset is one of
 ;WORLDGEN_PRESET_* (default 0, normal).
 ;
 ;Prints: worldgen version=<n> seed=<seed> size=<cells> preset=<preset> height=<8 hex digits> water=<8 hex digits>
@@ -30,8 +30,8 @@ Function WorldGenMain:Void(seed:Int32,cells:Int32,preset:Int32,cacheFolder:Strin
 	While check>1 And (check Mod 2)=0
 		check=check/2
 	Wend
-	If check<>1 Or cells<16 Or cells>1024 Then
-		WriteLine out,"worldgen error: size "+cells+" is not a power of 2 from 16 to 1024"
+	If check<>1 Or cells<16 Or cells>WORLDGEN_CELLS_MAX Then
+		WriteLine out,"worldgen error: size "+cells+" is not a power of 2 from 16 to "+WORLDGEN_CELLS_MAX
 		End
 	EndIf
 	If preset<WORLDGEN_PRESET_NORMAL Or preset>WORLDGEN_PRESET_SWAMP Then
