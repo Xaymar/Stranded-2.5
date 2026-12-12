@@ -197,23 +197,23 @@ LoadRandommap()
 
 ;Fill Map
 ;Places the thing of a random map entry at x, y, z (y: the ground) turned to yaw
-Function RandommapPlace:Void(tRan.TRan,x#,y#,z#,yaw#)
+Function RandommapPlace:Void(tRan.TRan,x:Float32,y:Float32,z:Float32,yaw:Float32)
 	Select tRan\class
 		;Object
 		Case CLASS_OBJECT
-			SetObject(-1,tRan\id,x#,z#,yaw#)
+			SetObject(-1,tRan\id,x,z,yaw)
 			DefvarOncreate(CLASS_OBJECT,tcObject\id,tRan\id)
 		;Unit
 		Case CLASS_UNIT
-			SetUnit(-1,tRan\id,x#,z#)
+			SetUnit(-1,tRan\id,x,z)
 			DefvarOncreate(CLASS_UNIT,tcUnit\id,tRan\id)
-			RotateEntity tcUnit\h,0,yaw#,0
+			RotateEntity tcUnit\h,0,yaw,0
 			If mSection<>SECTION_EDITOR Then AIIni()
 		;Item
 		Case CLASS_ITEM
-			SetItem(-1,tRan\id,x#,y#,z#)
+			SetItem(-1,tRan\id,x,y,z)
 			DefvarOncreate(CLASS_ITEM,tcItem\id,tRan\id)
-			RotateEntity tcItem\h,0,yaw#,0
+			RotateEntity tcItem\h,0,yaw,0
 	End Select
 End Function
 
@@ -298,7 +298,7 @@ Function Randommap:Int32(stuffcount:Int32,objects:Int32=1,UNITS:Int32=1,items:In
 					If y<=tRan\r2 Then
 				
 						;All Okay! Set!
-						RandommapPlace(tRan,x#,y#,z#,yaw#)
+						RandommapPlace(tRan,x,y,z,yaw)
 						
 						Exit
 						
@@ -350,7 +350,7 @@ Function Randommapcreate:Void()
 	tmpLoading=1
 	currentMap\fill=WorldFillCreate(currentMap\seed,inOpt(5),terrain\chunksPerSide)
 	If localPlayer\unit<>Null Then
-		WorldFillAround(currentMap\fill,terrain,EntityX(localPlayer\unit\h),EntityZ(localPlayer\unit\h),WORLD_FILL_RANGE#,currentMap\fill\side*currentMap\fill\side)
+		WorldFillAround(currentMap\fill,terrain,EntityX(localPlayer\unit\h),EntityZ(localPlayer\unit\h),WORLD_FILL_RANGE,currentMap\fill\side*currentMap\fill\side)
 	EndIf
 	tmpLoading=0
 	

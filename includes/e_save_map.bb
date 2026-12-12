@@ -53,9 +53,9 @@ Function SaveMap:Int32(path:String,mode:String,pw:String,sSkills:Int32=1,sItems:
 	Else
 		WriteLine(stream,"")
 	EndIf
-	WriteLine(stream,MapHeightHeader$())			;Terrain height range the heightmap was made for
+	WriteLine(stream,MapHeightHeader())			;Terrain height range the heightmap was made for
 	If keepSeed And currentMap\fill<>Null Then
-		WriteLine(stream,WorldFillHeader$(currentMap\fill))	;Regions filled with things so far (world_fill.bb)
+		WriteLine(stream,WorldFillHeader(currentMap\fill))	;Regions filled with things so far (world_fill.bb)
 	Else
 		WriteLine(stream,"")
 	EndIf

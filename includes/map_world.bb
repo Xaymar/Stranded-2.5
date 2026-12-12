@@ -177,7 +177,7 @@ End Function
 Type TMapWorldHeader
 	Field version:Int32							;WORLDGEN_VERSION the save was made with, 0 for a plain map
 	Field seed:Int32,cells:Int32,preset:Int32
-	Field fill$								;The fill line (world_fill.bb), "" when the save has none
+	Field fill:String								;The fill line (world_fill.bb), "" when the save has none
 End Type
 
 ;Reads the heightmap section of a save that keeps the seed: generates the world, then puts the changes back.
@@ -192,7 +192,7 @@ Function MapWorldReadHeights:Int32(stream:Int32,hd.TMapWorldHeader)
 	ETerrain(terrainInfo\size,"generated")
 	MapWorldGenerate(hd\seed,hd\cells,hd\preset)
 	;Regions filled with things so far; a save without the line was filled all at once (older saves)
-	currentMap\fill=WorldFillParse(hd\fill$,currentMap\seed)
+	currentMap\fill=WorldFillParse(hd\fill,currentMap\seed)
 	If currentMap\fill=Null Then
 		currentMap\fill=WorldFillCreate(currentMap\seed,0,terrain\chunksPerSide)
 		WorldFillAll(currentMap\fill)
