@@ -25,11 +25,11 @@
 ;
 ;Deterministic: ranks break ties by mouth number, everything else follows the drainage links.
 
-Const WORLDGEN_RIVER_MIN_FLOW#=8.0			;Rain that must drain through a corner before it counts as river (see worldgen_drainage.bb)
+Const WORLDGEN_RIVER_MIN_FLOW:Float32=8.0			;Rain that must drain through a corner before it counts as river (see worldgen_drainage.bb)
 Const WORLDGEN_RIVER_SITES_PER:Int32=30			;Land polygons per river an island keeps
-Const WORLDGEN_RIVER_BRANCH_WIDTH#=3.0		;Width of a river fed by one source, in metres
-Const WORLDGEN_RIVER_BRANCH_POWER#=0.8		;Width grows with (sources above)^this: 2 sources 1.7x, 4 sources 3x
-Const WORLDGEN_RIVER_RAIN_WIDTH#=0.25		;Metres of width per square root of the flow (rain gathered along the way)
+Const WORLDGEN_RIVER_BRANCH_WIDTH:Float32=3.0		;Width of a river fed by one source, in metres
+Const WORLDGEN_RIVER_BRANCH_POWER:Float32=0.8		;Width grows with (sources above)^this: 2 sources 1.7x, 4 sources 3x
+Const WORLDGEN_RIVER_RAIN_WIDTH:Float32=0.25		;Metres of width per square root of the flow (rain gathered along the way)
 
 Type TWorldRivers
 	Field cornerCount:Int32,edgeCount:Int32
@@ -43,13 +43,13 @@ Type TWorldRivers
 	Field mouths:Int32							;Bank of Ints: the mouths of the kept rivers, biggest first
 	Field rivers:Int32							;Kept rivers (= mouths)
 	Field riverEdges:Int32,riverLakes:Int32
-	Field genMicros:ULong
+	Field genMicros:UInt64
 End Type
 
 ;############################################ Setup
 
 Function WorldRiversBuild.TWorldRivers(g.TWorldGraph,sh.TWorldShape,d.TWorldDrainage)
-	Local start:ULong=Microseconds()
+	Local start:UInt64=Microseconds()
 	Local rv.TWorldRivers=New TWorldRivers
 	Local nc:Int32=g\cornerCount
 	rv\cornerCount=nc
@@ -87,16 +87,16 @@ Function WorldRiversBuild.TWorldRivers(g.TWorldGraph,sh.TWorldShape,d.TWorldDrai
 	If want<1 Then want=1
 	Local keep:Int32=CreateBank(nc)
 	Local k:Int32,best:Int32
-	Local f#,bestFlow#
+	Local f:Float32,bestFlow:Float32
 	For k=0 To want-1
 		best=-1
 		For c=0 To nc-1
 			If PeekByte(d\cornerKind,c)=WORLDGEN_DRAIN_MOUTH And PeekByte(keep,c)=0 Then
-				f#=PeekFloat(d\cornerFlow,c*4)
+				f=PeekFloat(d\cornerFlow,c*4)
 				;Flow counts the mouth itself, so a river needs MIN_FLOW corners above it
-				If f#>WORLDGEN_RIVER_MIN_FLOW# And (best<0 Or f#>bestFlow#) Then
+				If f>WORLDGEN_RIVER_MIN_FLOW And (best<0 Or f>bestFlow) Then
 					best=c
-					bestFlow#=f#
+					bestFlow=f
 				EndIf
 			EndIf
 		Next
@@ -112,7 +112,7 @@ Function WorldRiversBuild.TWorldRivers(g.TWorldGraph,sh.TWorldShape,d.TWorldDrai
 	For c=0 To nc-1
 		basin=PeekInt(rv\cornerBasin,c*4)
 		If basin>=0 Then
-			If PeekByte(keep,basin)=1 And PeekFloat(d\cornerFlow,c*4)>=WORLDGEN_RIVER_MIN_FLOW# Then
+			If PeekByte(keep,basin)=1 And PeekFloat(d\cornerFlow,c*4)>=WORLDGEN_RIVER_MIN_FLOW Then
 				PokeByte(rv\cornerRiver,c,1)
 				e=PeekInt(d\cornerDownEdge,c*4)
 				If e>=0 Then
@@ -125,7 +125,7 @@ Function WorldRiversBuild.TWorldRivers(g.TWorldGraph,sh.TWorldShape,d.TWorldDrai
 	;4. Heads climb up to their sources
 	Local heads:Int32=CreateBank(64*4)
 	Local headCount:Int32,o:Int32,up:Int32,upEdge:Int32
-	Local upFlow#
+	Local upFlow:Float32
 	For c=0 To nc-1
 		If PeekByte(rv\cornerRiver,c)=1 And WorldRiversUpstream(rv,g,d,c)=0 Then
 			If headCount*4>=BankSize(heads) Then ResizeBank(heads,BankSize(heads)*2)
@@ -142,17 +142,17 @@ Function WorldRiversBuild.TWorldRivers(g.TWorldGraph,sh.TWorldShape,d.TWorldDrai
 				e=WorldGraphCornerEdge(g,c,k)
 				o=WorldGraphEdgeOther(g,e,c)
 				If PeekInt(d\cornerDown,o*4)=c Then
-					f#=PeekFloat(d\cornerFlow,o*4)
-					If up<0 Or f#>upFlow# Or (f#=upFlow# And o<up) Then
+					f=PeekFloat(d\cornerFlow,o*4)
+					If up<0 Or f>upFlow Or (f=upFlow And o<up) Then
 						up=o
 						upEdge=e
-						upFlow#=f#
+						upFlow=f
 					EndIf
 				EndIf
 			Next
 			If up<0 Then Exit
 			PokeByte(rv\cornerRiver,up,1)
-			PokeFloat(rv\edgeFlow,upEdge*4,upFlow#)
+			PokeFloat(rv\edgeFlow,upEdge*4,upFlow)
 			rv\riverEdges=rv\riverEdges+1
 			c=up
 		Forever
@@ -243,17 +243,17 @@ End Function
 
 ;############################################ Access
 
-Function WorldRiversEdgeFlow#(rv.TWorldRivers,e:Int32)
+Function WorldRiversEdgeFlow:Float32(rv.TWorldRivers,e:Int32)
 	Return PeekFloat(rv\edgeFlow,e*4)
 End Function
 
 ;Width of the river along edge e in metres (0: no river)
-Function WorldRiversEdgeWidth#(rv.TWorldRivers,e:Int32)
-	Local f#=PeekFloat(rv\edgeFlow,e*4)
-	If f#<=0.0 Then Return 0.0
-	Local b#=Float(PeekInt(rv\edgeBranches,e*4))
-	If b#<1.0 Then b#=1.0
-	Return WORLDGEN_RIVER_BRANCH_WIDTH#*(b#^WORLDGEN_RIVER_BRANCH_POWER#)+WORLDGEN_RIVER_RAIN_WIDTH#*Sqr(f#)
+Function WorldRiversEdgeWidth:Float32(rv.TWorldRivers,e:Int32)
+	Local f:Float32=PeekFloat(rv\edgeFlow,e*4)
+	If f<=0.0 Then Return 0.0
+	Local b:Float32=Float32(PeekInt(rv\edgeBranches,e*4))
+	If b<1.0 Then b=1.0
+	Return WORLDGEN_RIVER_BRANCH_WIDTH*(b^WORLDGEN_RIVER_BRANCH_POWER)+WORLDGEN_RIVER_RAIN_WIDTH*Sqr(f)
 End Function
 
 ;Sources above edge e (0: no river)
@@ -277,16 +277,16 @@ End Function
 ;############################################ Checks and pictures
 
 ;FNV-1a over the river flow of every edge and the lake corners
-Function WorldRiversHash:UInt(rv.TWorldRivers)
-	Local h:UInt=2166136261u
+Function WorldRiversHash:UInt32(rv.TWorldRivers)
+	Local h:UInt32=2166136261u
 	Local i:Int32
 	For i=0 To rv\edgeCount-1
-		h=(h Xor UInt(PeekInt(rv\edgeFlow,i*4)))*16777619u
-		h=(h Xor UInt(PeekInt(rv\edgeBranches,i*4)))*16777619u
-		h=(h Xor UInt(PeekByte(rv\edgeDry,i)))*16777619u
+		h=(h Xor UInt32(PeekInt(rv\edgeFlow,i*4)))*16777619u
+		h=(h Xor UInt32(PeekInt(rv\edgeBranches,i*4)))*16777619u
+		h=(h Xor UInt32(PeekByte(rv\edgeDry,i)))*16777619u
 	Next
 	For i=0 To rv\cornerCount-1
-		h=(h Xor UInt(PeekByte(rv\cornerLake,i)))*16777619u
+		h=(h Xor UInt32(PeekByte(rv\cornerLake,i)))*16777619u
 	Next
 	Return h
 End Function
@@ -294,17 +294,17 @@ End Function
 ;Draws the polygons by height (tinted red by volcanic heat), the fault lines dark red, the rivers blue (1 pixel per
 ;3.2 m of width, at least 1; dry beds brown), their lakes as blue discs, and the volcanoes with their lava. scale pixels
 ;per cell.
-Function WorldRiversDump:Int32(rv.TWorldRivers,sh.TWorldShape,vo.TWorldVolcanoes,g.TWorldGraph,path$,scale:Int32)
+Function WorldRiversDump:Int32(rv.TWorldRivers,sh.TWorldShape,vo.TWorldVolcanoes,g.TWorldGraph,path:String,scale:Int32)
 	Local size:Int32=g\cells*scale
 	Local pixels:Int32=WorldShapeDumpBase(sh,g,scale)
 	If vo<>Null Then WorldVolcanoesDumpHeat(vo,g,pixels,scale)
 	WorldShapeDumpFaults(sh,g,pixels,scale)
 	Local depth:Int32=WorldGraphDumpDepth(g,scale)
 	Local e:Int32,c:Int32,px:Int32,pz:Int32,dx:Int32,dz:Int32,o:Int32,w:Int32
-	Local metresPerPixel#=Float(WORLD_SIZE)*0.1/Float(scale)
+	Local metresPerPixel:Float32=Float32(WORLD_SIZE)*0.1/Float32(scale)
 	For e=0 To rv\edgeCount-1
 		If PeekFloat(rv\edgeFlow,e*4)>0.0 Then
-			w=Int(WorldRiversEdgeWidth(rv,e)/metresPerPixel#)
+			w=Int32(WorldRiversEdgeWidth(rv,e)/metresPerPixel)
 			If w<1 Then w=1
 			If PeekByte(rv\edgeDry,e)=1 Then
 				WorldGraphDumpEdge(g,pixels,scale,e,depth,w-1,150,110,60)
@@ -315,8 +315,8 @@ Function WorldRiversDump:Int32(rv.TWorldRivers,sh.TWorldShape,vo.TWorldVolcanoes
 	Next
 	For c=0 To rv\cornerCount-1
 		If PeekByte(rv\cornerLake,c)=1 Then
-			px=Int(WorldGraphCornerX(g,c)*scale)
-			pz=Int(WorldGraphCornerZ(g,c)*scale)
+			px=Int32(WorldGraphCornerX(g,c)*scale)
+			pz=Int32(WorldGraphCornerZ(g,c)*scale)
 			For dz=-6 To 6
 				For dx=-6 To 6
 					If px+dx>=0 And pz+dz>=0 And px+dx<size And pz+dz<size And dx*dx+dz*dz<=36 Then
@@ -328,7 +328,7 @@ Function WorldRiversDump:Int32(rv.TWorldRivers,sh.TWorldShape,vo.TWorldVolcanoes
 		EndIf
 	Next
 	If vo<>Null Then WorldVolcanoesDump(vo,g,pixels,scale)
-	Local ok:Int32=WorldGenWriteBMP(path$,size,size,pixels)
+	Local ok:Int32=WorldGenWriteBMP(path,size,size,pixels)
 	FreeBank(pixels)
 	Return ok
 End Function

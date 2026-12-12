@@ -17,7 +17,7 @@ Function Debug:Void()
 		;FPS
 		BmpfTxtR(uiWidth-3,0,fps+" FPS",5)
 		;FPS Factor
-		BmpfTxtR(uiWidth-3,12,Left(f#,5)+" Factor ("+simClock\frameTicks+" ticks)",5)
+		BmpfTxtR(uiWidth-3,12,Left(f,5)+" Factor ("+simClock\frameTicks+" ticks)",5)
 		
 		
 		;Pitch	
@@ -34,16 +34,16 @@ Function Debug:Void()
 		
 		;Debug Times
 		If setDebugRt Then
-			BmpfTxtR(uiWidth-3,y,setDebugRtRegions$,5):y=y+12
-			BmpfTxtR(uiWidth-3,y,setDebugRtObjects$,5):y=y+12
-			BmpfTxtR(uiWidth-3,y,setDebugRtUnits$,5):y=y+12
-			BmpfTxtR(uiWidth-3,y,setDebugRtItems$,5):y=y+12
-			BmpfTxtR(uiWidth-3,y,setDebugRtInfos$,5):y=y+12
-			BmpfTxtR(uiWidth-3,y,setDebugRtStates$,5):y=y+12
-			BmpfTxtR(uiWidth-3,y,setDebugRtParticles$,5):y=y+12
-			BmpfTxtR(uiWidth-3,y,setDebugRtCull$,5):y=y+12
-			BmpfTxtR(uiWidth-3,y,setDebugRtPoststuff$,5):y=y+12
-			BmpfTxtR(uiWidth-3,y,setDebugRtUpdateworld$,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtRegions,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtObjects,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtUnits,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtItems,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtInfos,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtStates,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtParticles,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtCull,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtPoststuff,5):y=y+12
+			BmpfTxtR(uiWidth-3,y,setDebugRtUpdateworld,5):y=y+12
 			BmpfTxtR(uiWidth-3,y,setDebugRtRender+" ms Rendertime",5):y=y+12
 			BmpfTxtR(uiWidth-3,y,(MilliSecs()-debugtime)+" ms Debug",5):y=y+12
 		EndIf
@@ -54,7 +54,7 @@ Function Debug:Void()
 			BmpfTxtR(uiWidth-3,y,"SEQ T: "+(SimClockRunMs()-seqStart)+" CAM: "+seqCpoint,5):y=y+12
 			i=0
 			For tSeq.TSeq=Each TSeq
-				BmpfTxtR(uiWidth-3,y,tSeq\t+" "+tSeq\event$,5)
+				BmpfTxtR(uiWidth-3,y,tSeq\t+" "+tSeq\event,5)
 				y=y+12
 				i=i+1
 				If i>10 Then Exit
@@ -62,9 +62,9 @@ Function Debug:Void()
 		EndIf
 		
 		;Cam Position
-		BmpfTxtR(uiWidth-3,y,"cam: "+Int(EntityX(cam))+"|"+Int(EntityY(cam))+"|"+Int(EntityZ(cam)),5):y=y+12
+		BmpfTxtR(uiWidth-3,y,"cam: "+Int32(EntityX(cam))+"|"+Int32(EntityY(cam))+"|"+Int32(EntityZ(cam)),5):y=y+12
 		;Cam Rotation
-		BmpfTxtR(uiWidth-3,y,"pitch: "+Int(EntityPitch(cam))+" yaw: "+Int(EntityYaw(cam)),5):y=y+12
+		BmpfTxtR(uiWidth-3,y,"pitch: "+Int32(EntityPitch(cam))+" yaw: "+Int32(EntityYaw(cam)),5):y=y+12
 		;Times the server moved the local player's unit to where it has it (PlayerNetReconcile)
 		If serverProcess\connected And serverProcess\commands<>Null Then
 			BmpfTxtR(uiWidth-3,y,"server corrections: "+serverProcess\commands\corrections,5):y=y+12
@@ -76,21 +76,21 @@ Function Debug:Void()
 	If setDebugTestmap=1 Then
 		If mSection=SECTION_GAME_SP Then
 			If setDrawinterface=1 Then
-				BmpfTxtC(uiWidth/2,uiHeight-20,se$(204),inCursor)
+				BmpfTxtC(uiWidth/2,uiHeight-20,se(204),inCursor)
 			EndIf
 			;F12 -> Testmap
 			If KeyHit(88) Then
 				EditorIni()
 				mSection=SECTION_EDITOR
-				If Instr(setDebugTestmapfile$,":") Then
-					LoadMap(setDebugTestmapfile$+".s2","")
+				If Instr(setDebugTestmapfile,":") Then
+					LoadMap(setDebugTestmapfile+".s2","")
 				Else
-					LoadMap("maps\"+setDebugTestmapfile$+".s2","")
+					LoadMap("maps\"+setDebugTestmapfile+".s2","")
 				EndIf
-				If setDebugTestmapfile$="editor\checkmap" Then
-					inEdmap$=""
+				If setDebugTestmapfile="editor\checkmap" Then
+					inEdmap=""
 				Else
-					inEdmap$=setDebugTestmapfile$
+					inEdmap=setDebugTestmapfile
 				EndIf
 				setDebug=0
 			EndIf
@@ -103,7 +103,7 @@ End Function
 Function DebugMap:Void()
 	Local sc:Float32, tUnit.TUnit
 	;Scale Factor
-	sc#=0.3
+	sc=0.3
 	;Back
 	;Color 0,0,0
 	;Rect 236,63,537,509,1
@@ -115,16 +115,16 @@ Function DebugMap:Void()
 	Local cz:Int32=63+bz
 	;Calc Center Pos
 	Local x:Int32,z:Int32
-	Local camX#=EntityX(cam)
-	Local camZ#=EntityZ(cam)
+	Local camX:Float32=EntityX(cam)
+	Local camZ:Float32=EntityZ(cam)
 	;Units
 	For tUnit.TUnit=Each TUnit
-		x=(camX#-EntityX(tUnit\h))*sc#
-		z=(camZ#-EntityZ(tUnit\h))*sc#
+		x=(camX-EntityX(tUnit\h))*sc
+		z=(camZ-EntityZ(tUnit\h))*sc
 		If Abs(x)<bx Then
 			If Abs(z)<bz Then
 				UIColor 150,150,150
-				UILine cx+x,cz+z,cx+((camX#-tUnit\aiCx#)*sc#),cz+((camZ#-tUnit\aiCz#)*sc#)
+				UILine cx+x,cz+z,cx+((camX-tUnit\aiCx)*sc),cz+((camZ-tUnit\aiCz)*sc)
 				UIColor 0,0,0
 				UIRect cx+x-2,cz+z-2,4,4,1
 				UIColor 255,255,0
@@ -139,92 +139,92 @@ End Function
 
 
 ;### Debug Log
-Function Dlog:Void(txt$)
+Function Dlog:Void(txt:String)
 	Local stream:Int32
-	If FileType(userFolders\cache$+"debug.txt")<>1 Then
-		stream=WriteFile(userFolders\cache$+"debug.txt")
+	If FileType(userFolders\cache+"debug.txt")<>1 Then
+		stream=WriteFile(userFolders\cache+"debug.txt")
 	Else
-		stream=OpenFile(userFolders\cache$+"debug.txt")
+		stream=OpenFile(userFolders\cache+"debug.txt")
 	EndIf
 	If stream<>0 Then
-		WriteLine stream,txt$
+		WriteLine stream,txt
 		CloseFile stream
 	EndIf
 End Function
 
 
 ;### Debug Command
-Function Dbugcmd:Void(p1$,p2$="")
+Function Dbugcmd:Void(p1:String,p2:String="")
 	Local p1C:Int32, tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	ConAdd()
-	ConAdd("*** Debug: "+p1$+" "+p2$+" ***",BMPF_RED)
-	p1C=ParseGetclass(p1$)
+	ConAdd("*** Debug: "+p1+" "+p2+" ***",BMPF_RED)
+	p1C=ParseGetclass(p1)
 	If p1C=-1 Then
-		p1$=pEnvClass
-		p2$=pEnvID
+		p1=pEnvClass
+		p2=pEnvID
 	EndIf
-	Select p1$
+	Select p1
 		Case "map"
-			inConin$="debugmap":ConEnter()
+			inConin="debugmap":ConEnter()
 		
 		Case "vars"
-			inConin$="vars":ConEnter()
+			inConin="vars":ConEnter()
 			
 		Case "scripts"
-			inConin$="scripts":ConEnter()		
+			inConin="scripts":ConEnter()		
 		
 		Case "object",CLASS_OBJECT
-			ConAdd("object #"+Int(p2$))
+			ConAdd("object #"+Int32(p2))
 			For tObject.TObject=Each TObject
-				If tObject\id=Int(p2$) Then
+				If tObject\id=Int32(p2) Then
 					ConAdd("type: "+tObject\typ+" ("+objectDefs\def[tObject\typ]\name+")")
-					ConAdd("health: "+tObject\health#+"/"+tObject\healthMax#)
-					ConAdd("position: "+Int(EntityX(tObject\h))+","+Int(EntityY(tObject\h))+","+Int(EntityZ(tObject\h)))
-					ConAdd("rotation: "+Int(EntityPitch(tObject\h))+","+Int(EntityYaw(tObject\h))+","+Int(EntityRoll(tObject\h)))
-					Dbugcmdchilds(p1C,Int(p2$))
+					ConAdd("health: "+tObject\health+"/"+tObject\healthMax)
+					ConAdd("position: "+Int32(EntityX(tObject\h))+","+Int32(EntityY(tObject\h))+","+Int32(EntityZ(tObject\h)))
+					ConAdd("rotation: "+Int32(EntityPitch(tObject\h))+","+Int32(EntityYaw(tObject\h))+","+Int32(EntityRoll(tObject\h)))
+					Dbugcmdchilds(p1C,Int32(p2))
 					Return
 				EndIf
 			Next
 			ConAdd("does not exist")
 		
 		Case "unit",CLASS_UNIT
-			ConAdd("unit #"+Int(p2$))
+			ConAdd("unit #"+Int32(p2))
 			For tUnit.TUnit=Each TUnit
-				If tUnit\id=Int(p2$) Then
+				If tUnit\id=Int32(p2) Then
 					ConAdd("type: "+tUnit\typ+" ("+unitDefs\def[tUnit\typ]\name+")")
-					ConAdd("health: "+tUnit\health#+"/"+tUnit\healthMax#)
-					ConAdd("position: "+Int(EntityX(tUnit\h))+","+Int(EntityY(tUnit\h))+","+Int(EntityZ(tUnit\h)))
-					ConAdd("rotation: "+Int(EntityPitch(tUnit\h))+","+Int(EntityYaw(tUnit\h))+","+Int(EntityRoll(tUnit\h)))
-					Dbugcmdchilds(p1C,Int(p2$))
+					ConAdd("health: "+tUnit\health+"/"+tUnit\healthMax)
+					ConAdd("position: "+Int32(EntityX(tUnit\h))+","+Int32(EntityY(tUnit\h))+","+Int32(EntityZ(tUnit\h)))
+					ConAdd("rotation: "+Int32(EntityPitch(tUnit\h))+","+Int32(EntityYaw(tUnit\h))+","+Int32(EntityRoll(tUnit\h)))
+					Dbugcmdchilds(p1C,Int32(p2))
 					Return
 				EndIf
 			Next
 			ConAdd("does not exist")
 		
 		Case "item",CLASS_ITEM
-			ConAdd("unit #"+Int(p2$))
+			ConAdd("unit #"+Int32(p2))
 			For tItem.TItem=Each TItem
-				If tItem\id=Int(p2$) Then
+				If tItem\id=Int32(p2) Then
 					ConAdd("type: "+tItem\typ+" ("+itemDefs\def[tItem\typ]\name+")")
 					ConAdd("count: "+tItem\count)
 					ConAdd("parent: "+tItem\parentClass+","+tItem\parentID+" (Mode "+tItem\parentMode+")")
-					ConAdd("health: "+tItem\health#+"/"+itemDefs\def[tItem\typ]\health)
-					ConAdd("position: "+Int(EntityX(tItem\h))+","+Int(EntityY(tItem\h))+","+Int(EntityZ(tItem\h)))
-					ConAdd("rotation: "+Int(EntityPitch(tItem\h))+","+Int(EntityYaw(tItem\h))+","+Int(EntityRoll(tItem\h)))
-					Dbugcmdchilds(p1C,Int(p2$))
+					ConAdd("health: "+tItem\health+"/"+itemDefs\def[tItem\typ]\health)
+					ConAdd("position: "+Int32(EntityX(tItem\h))+","+Int32(EntityY(tItem\h))+","+Int32(EntityZ(tItem\h)))
+					ConAdd("rotation: "+Int32(EntityPitch(tItem\h))+","+Int32(EntityYaw(tItem\h))+","+Int32(EntityRoll(tItem\h)))
+					Dbugcmdchilds(p1C,Int32(p2))
 					Return
 				EndIf
 			Next
 			ConAdd("does not exist")
 		
 		Case "info",CLASS_INFO
-			ConAdd("info #"+Int(p2$))
+			ConAdd("info #"+Int32(p2))
 			For tInfo.TInfo=Each TInfo
-				If tInfo\id=Int(p2$) Then
+				If tInfo\id=Int32(p2) Then
 					ConAdd("type: "+tInfo\typ+" ("+infoDefs\def[tInfo\typ]\name+")")
-					ConAdd("position: "+Int(EntityX(tInfo\h))+","+Int(EntityY(tInfo\h))+","+Int(EntityZ(tInfo\h)))
-					ConAdd("rotation: "+Int(EntityPitch(tInfo\h))+","+Int(EntityYaw(tInfo\h))+","+Int(EntityRoll(tInfo\h)))
-					Dbugcmdchilds(p1C,Int(p2$))
+					ConAdd("position: "+Int32(EntityX(tInfo\h))+","+Int32(EntityY(tInfo\h))+","+Int32(EntityZ(tInfo\h)))
+					ConAdd("rotation: "+Int32(EntityPitch(tInfo\h))+","+Int32(EntityYaw(tInfo\h))+","+Int32(EntityRoll(tInfo\h)))
+					Dbugcmdchilds(p1C,Int32(p2))
 					Return
 				EndIf
 			Next
@@ -242,10 +242,10 @@ Function Dbugcmdchilds:Void(class:Int32,id:Int32)
 		If tx\mode=4 Then
 			If tx\parentClass=class Then
 				If tx\parentID=id Then
-					If tx\stuff$="" Then
-						ConAdd("$"+tx\key$+" = "+tx\value$)
+					If tx\stuff="" Then
+						ConAdd("$"+tx\key+" = "+tx\value)
 					Else
-						ConAdd("$"+tx\key$+" = "+tx\value$+" ("+tx\stuff$+")")
+						ConAdd("$"+tx\key+" = "+tx\value+" ("+tx\stuff+")")
 					EndIf
 				EndIf
 			EndIf
@@ -295,14 +295,14 @@ Function Dbugcmdchilds:Void(class:Int32,id:Int32)
 		If tx\mode=0 Then
 			If tx\parentClass=class Then
 				If tx\parentID=id Then
-					txt$=tx\value$
+					txt=tx\value
 					Repeat
-						x=Instr(txt$,Char(166))
+						x=Instr(txt,Char(166))
 						If x<>0 Then
-							ConAdd(Left(txt$,x-1))
-							txt$=Mid(txt$,x+SEPARATOR_BYTES)
+							ConAdd(Left(txt,x-1))
+							txt=Mid(txt,x+SEPARATOR_BYTES)
 						Else
-							ConAdd(txt$)
+							ConAdd(txt)
 							Exit
 						EndIf
 					Forever

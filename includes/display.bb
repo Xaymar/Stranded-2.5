@@ -71,26 +71,26 @@ End Function
 
 
 ;### Name of a window mode, from the strings of the mod (English when the mod has none)
-Function WindowModeName$(mode:Int32)
+Function WindowModeName:String(mode:Int32)
 	Select mode
-		Case WINDOW_MODE_WINDOW Return StringOr$(sm$(206),"Window")
-		Case WINDOW_MODE_BORDERLESS Return StringOr$(sm$(207),"Borderless Window")
+		Case WINDOW_MODE_WINDOW Return StringOr(sm(206),"Window")
+		Case WINDOW_MODE_BORDERLESS Return StringOr(sm(207),"Borderless Window")
 	End Select
-	Return StringOr$(sm$(208),"Fullscreen")
+	Return StringOr(sm(208),"Fullscreen")
 End Function
 
 
 ;### A string of the mod, or the fallback when the mod doesn't have it
-Function StringOr$(text$,fallback$)
-	If text$="" Then Return fallback$
-	Return text$
+Function StringOr:String(text:String,fallback:String)
+	If text="" Then Return fallback
+	Return text
 End Function
 
 
 ;### Aspect ratio of a resolution as people know it (16:9, 21:9, ...)
-Function DisplayAspect$(width:Int32,height:Int32)
+Function DisplayAspect:String(width:Int32,height:Int32)
 	If width<=0 Or height<=0 Then Return ""
-	Local ratio#=Float(width)/Float(height)
+	Local ratio:Float32=Float32(width)/Float32(height)
 	If Abs(ratio-4.0/3.0)<0.02 Then Return "4:3"
 	If Abs(ratio-5.0/4.0)<0.02 Then Return "5:4"
 	If Abs(ratio-16.0/10.0)<0.02 Then Return "16:10"
@@ -109,12 +109,12 @@ End Function
 
 
 ;### Text for a resolution in the settings: "2560x1440 (16:9, native)"
-Function DisplayModeLabel$(width:Int32,height:Int32)
-	Local label$=width+"x"+height+" ("+DisplayAspect$(width,height)
+Function DisplayModeLabel:String(width:Int32,height:Int32)
+	Local label:String=width+"x"+height+" ("+DisplayAspect(width,height)
 	If width=DisplayWidth(PrimaryDisplay()) And height=DisplayHeight(PrimaryDisplay()) Then
-		label$=label$+", "+StringOr$(sm$(209),"native")
+		label=label+", "+StringOr(sm(209),"native")
 	EndIf
-	Return label$+")"
+	Return label+")"
 End Function
 
 
@@ -277,7 +277,7 @@ Function ApplyFrameRateLimit:Void()
 	If launch\server Then
 		SetGraphicsRefreshRate 0.0
 	Else
-		SetGraphicsRefreshRate Float(ValidFrameRateLimit(settings\frameRateLimit))
+		SetGraphicsRefreshRate Float32(ValidFrameRateLimit(settings\frameRateLimit))
 	EndIf
 End Function
 
@@ -308,8 +308,8 @@ End Function
 
 
 ;### Name of a limit, from the strings of the mod (English when the mod has none)
-Function FrameRateLimitName$(limit:Int32)
-	If limit=FRAME_RATE_UNLIMITED Then Return StringOr$(sm$(214),"Unlimited")
+Function FrameRateLimitName:String(limit:Int32)
+	If limit=FRAME_RATE_UNLIMITED Then Return StringOr(sm(214),"Unlimited")
 	Return limit+" FPS"
 End Function
 

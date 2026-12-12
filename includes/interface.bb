@@ -23,7 +23,7 @@ Function Interface:Void()
 	EndIf
 	If alive=0 Then
 		;Dead Message
-		BmpfTxtC(uiWidth/2,uiHeight/2-50,sm$(140),BMPF_RED)
+		BmpfTxtC(uiWidth/2,uiHeight/2-50,sm(140),BMPF_RED)
 		
 		;Dead Blur
 		MbOverride(0.96)
@@ -39,7 +39,7 @@ Function Interface:Void()
 					If EntityDistance(t3Dh,cam)<t3D\range Then
 						If EntityInView(t3Dh,cam) Then
 							CameraProject cam,EntityX(t3Dh),EntityY(t3Dh)+t3D\offset,EntityZ(t3Dh)
-							BmpfTxtC(UIProjectedX()-10,UIProjectedY(),t3D\txt$,t3D\typ)
+							BmpfTxtC(UIProjectedX()-10,UIProjectedY(),t3D\txt,t3D\typ)
 						EndIf
 					EndIf
 				Else
@@ -58,11 +58,11 @@ Function Interface:Void()
 				Delete tMsg
 			Else
 				;Scroll
-				If ms-tMsg\age>0 Then tMsg\scroll#=tMsg\scroll#*(1.+f#)
+				If ms-tMsg\age>0 Then tMsg\scroll=tMsg\scroll*(1.+f)
 				;Show
-				BmpfTxt(5-tMsg\scroll#,y,tMsg\msg$,tMsg\col)
+				BmpfTxt(5-tMsg\scroll,y,tMsg\msg,tMsg\col)
 				;Delete
-				If tMsg\scroll#>400 Then Delete tMsg
+				If tMsg\scroll>400 Then Delete tMsg
 			EndIf
 			y=y-20
 		Next
@@ -93,7 +93,7 @@ Function Interface:Void()
 			UIDrawImage gfxIfValues,0,0
 			
 			;Health
-			perc=(tcUnit\health#/tcUnit\healthMax#)*100.
+			perc=(tcUnit\health/tcUnit\healthMax)*100.
 			If perc<=30 Then
 				UIDrawBlockRect gfxBars,5,4,0,0,perc,5,inCursor
 			Else
@@ -102,7 +102,7 @@ Function Interface:Void()
 		
 			;Hunger
 			If gameRules\healthSystem>=2 Then
-				perc=(tcUnit\hunger#/unitDefs\def[typ]\store)*100.
+				perc=(tcUnit\hunger/unitDefs\def[typ]\store)*100.
 				If perc>=70 Then
 					UIDrawBlockRect gfxBarHunger,5,12,0,0,perc,5,inCursor
 				Else
@@ -111,7 +111,7 @@ Function Interface:Void()
 		
 				;Thirst
 				If gameRules\healthSystem>=3 Then
-					perc=(tcUnit\thirst#/unitDefs\def[typ]\store)*100.
+					perc=(tcUnit\thirst/unitDefs\def[typ]\store)*100.
 					If perc>=70 Then
 						UIDrawBlockRect gfxBarThirst,5,20,0,0,perc,5,inCursor
 					Else
@@ -120,7 +120,7 @@ Function Interface:Void()
 			
 					;Exhaustion
 					If gameRules\healthSystem>=4 Then
-						perc=(tcUnit\exhaustion#/unitDefs\def[typ]\store)*100.
+						perc=(tcUnit\exhaustion/unitDefs\def[typ]\store)*100.
 						If perc>=70 Then
 							UIDrawBlockRect gfxBarExhaustion,5,28,0,0,perc,5,inCursor
 						Else
@@ -158,22 +158,22 @@ Function Interface:Void()
 					total=itemDefs\def[tcUnit\playerWeapon]\fireRate
 					current=(gt-tcUnit\playerLastattack)
 					If current>total Then current=total
-					tperc#=Float(Float(total-current)/Float(total))
+					tperc=Float32(Float32(total-current)/Float32(total))
 					;Weapon Cooldown
-					If tperc#>0. Then
+					If tperc>0. Then
 						inWpnrdy=0
-						inWpnrdyg#=0.
-						UIColor 255.*tperc#,0,0
+						inWpnrdyg=0.
+						UIColor 255.*tperc,0,0
 						UIRect uiWidth-5-45-40,uiHeight-5-40,39,39,0
 					ElseIf inWpnrdy=0 Then
 						inWpnrdy=1
-						inWpnrdyg#=255
+						inWpnrdyg=255
 					EndIf
 					;Cooldown finished
-					If inWpnrdyg#>0. Then
-						UIColor 0,inWpnrdyg#,0
+					If inWpnrdyg>0. Then
+						UIColor 0,inWpnrdyg,0
 						UIRect uiWidth-5-45-40,uiHeight-5-40,39,39,0
-						inWpnrdyg#=inWpnrdyg#-(15.*f#)
+						inWpnrdyg=inWpnrdyg-(15.*f)
 					EndIf
 					
 					;Weapon Icon
@@ -210,7 +210,7 @@ Function Interface:Void()
 					UIDrawImage itemDefs\def[tcUnit\playerAmmo]\iconImage,uiWidth-5-40,uiHeight-5-40
 					GUIIconboxc(uiWidth-5-40,uiHeight-5-40,ammo,1)
 					If ammo=0 Then
-						UIColor Abs(255.*Sin(inCa#)),0,0
+						UIColor Abs(255.*Sin(inCa)),0,0
 						UIRect uiWidth-5-40,uiHeight-5-40,40,40,0
 					EndIf
 				EndIf
@@ -225,11 +225,11 @@ Function Interface:Void()
 							cox=uiWidth-46
 							coy=20
 							UIDrawImage gfxIfCompass,cox,coy
-							a#=EntityYaw(cam)
-							BmpfTxtC(cox+2-Sin(a)*34,coy+14+Cos(a)*34,s$(40),BMPF_RED)
-							BmpfTxtC(cox+2-Sin(a+90)*34,coy+14+Cos(a+90)*34,s$(41),0)
-							BmpfTxtC(cox+2-Sin(a+180)*34,coy+14+Cos(a+180)*34,s$(42),BMPF_GREEN)
-							BmpfTxtC(cox+2-Sin(a+270)*34,coy+14+Cos(a+270)*34,s$(43),0)
+							a=EntityYaw(cam)
+							BmpfTxtC(cox+2-Sin(a)*34,coy+14+Cos(a)*34,s(40),BMPF_RED)
+							BmpfTxtC(cox+2-Sin(a+90)*34,coy+14+Cos(a+90)*34,s(41),0)
+							BmpfTxtC(cox+2-Sin(a+180)*34,coy+14+Cos(a+180)*34,s(42),BMPF_GREEN)
+							BmpfTxtC(cox+2-Sin(a+270)*34,coy+14+Cos(a+270)*34,s(43),0)
 						EndIf
 					EndIf
 				EndIf
@@ -252,14 +252,14 @@ Function Interface:Void()
 				If gameRules\diveTime<>-1 Then
 					;No more Air
 					If (gt-localPlayer\airTimer)>=gameRules\diveTime Then
-						BmpfTxtC(uiWidth/2,35,sm$(168),BMPF_RED)
+						BmpfTxtC(uiWidth/2,35,sm(168),BMPF_RED)
 						If inCursor Then
-							GUIHealthbar#(uiWidth/2-51,55,0,1,1,gfxBarThirst)
+							GUIHealthbar(uiWidth/2-51,55,0,1,1,gfxBarThirst)
 						EndIf
 					;Air
 					Else
-						BmpfTxtC(uiWidth/2,35,sm$(168))
-						GUIHealthbar#(uiWidth/2-51,55,gameRules\diveTime-(gt-localPlayer\airTimer),gameRules\diveTime,1,gfxBarThirst)
+						BmpfTxtC(uiWidth/2,35,sm(168))
+						GUIHealthbar(uiWidth/2-51,55,gameRules\diveTime-(gt-localPlayer\airTimer),gameRules\diveTime,1,gfxBarThirst)
 					EndIf
 				EndIf
 			EndIf
@@ -288,18 +288,18 @@ Function Interface:Void()
 			If inSitxt(i)=1 Then
 				;Texts
 				If inSitxtAlign(i)=-1 Then
-					BmpfTxtR(uiWidth-3,y,inSitxtTxt$(i),inSitxtFont(i))
+					BmpfTxtR(uiWidth-3,y,inSitxtTxt(i),inSitxtFont(i))
 					y=y+16
 				Else
 					Select inSitxtAlign(i)
 						;Left
-						Case 1 BmpfTxt(inSitxtX(i),inSitxtY(i),inSitxtTxt$(i),inSitxtFont(i))
+						Case 1 BmpfTxt(inSitxtX(i),inSitxtY(i),inSitxtTxt(i),inSitxtFont(i))
 						;Center
-						Case 2 BmpfTxtC(inSitxtX(i),inSitxtY(i),inSitxtTxt$(i),inSitxtFont(i))
+						Case 2 BmpfTxtC(inSitxtX(i),inSitxtY(i),inSitxtTxt(i),inSitxtFont(i))
 						;Right
-						Case 3 BmpfTxtR(inSitxtX(i),inSitxtY(i),inSitxtTxt$(i),inSitxtFont(i))
+						Case 3 BmpfTxtR(inSitxtX(i),inSitxtY(i),inSitxtTxt(i),inSitxtFont(i))
 						;Default
-						Default BmpfTxt(inSitxtX(i),inSitxtY(i),inSitxtTxt$(i),inSitxtFont(i))
+						Default BmpfTxt(inSitxtX(i),inSitxtY(i),inSitxtTxt(i),inSitxtFont(i))
 					End Select
 				EndIf
 			EndIf
@@ -311,19 +311,19 @@ Function Interface:Void()
 		If mMenu<=MENU_IF_QUIT Then
 			
 			;Char
-			If GUIButton(5,60,sm$(141),alive,ICON_FIGURE) Then
+			If GUIButton(5,60,sm(141),alive,ICON_FIGURE) Then
 				mMenu=MENU_IF_CHAR
 			EndIf
 			
 			;Items
-			If GUIButton(5,60+50,sm$(142),alive,ICON_BAG) Then
+			If GUIButton(5,60+50,sm(142),alive,ICON_BAG) Then
 				mMenu=MENU_IF_ITEMS
 				IfUnselectitems()
 				inScrScr=0
 			EndIf
 			
 			;Diary
-			If GUIButton(5,60+100,sm$(143),alive,ICON_DIALOG) Then
+			If GUIButton(5,60+100,sm(143),alive,ICON_DIALOG) Then
 				mMenu=MENU_IF_DIARY
 				inScrScr=0
 				inScrScr2=0
@@ -333,19 +333,19 @@ Function Interface:Void()
 			
 			If gameRules\menuLoadSave=1 Then
 				;Load
-				If GUIButton(5,(uiHeight/2),sm$(144),1,ICON_LOAD) Then
+				If GUIButton(5,(uiHeight/2),sm(144),1,ICON_LOAD) Then
 					If mMenu=MENU_IF_LOAD_GAME Then
-						loadtemp$=""
+						loadtemp=""
 						i=0
 						For tSg.TSg=Each TSg
 							i=i+1
 							If i=inOpt(0) Then
-								loadtemp$=tSg\name$
+								loadtemp=tSg\name
 								Exit
 							EndIf
 						Next
-						If loadtemp$<>"" Then
-							LoadMap(userFolders\saves$+loadtemp$+".sav","")
+						If loadtemp<>"" Then
+							LoadMap(userFolders\saves+loadtemp+".sav","")
 							mMenu=0
 							setDebugTestmap=0
 						EndIf
@@ -357,11 +357,11 @@ Function Interface:Void()
 				EndIf
 				
 				;Save
-				If GUIButton(5,(uiHeight/2)+50,sm$(145),alive,ICON_SAVE) Then
+				If GUIButton(5,(uiHeight/2)+50,sm(145),alive,ICON_SAVE) Then
 					If mMenu=MENU_IF_SAVEGAME Then
-						loadtemp$=inInput$(0)
-						If loadtemp$<>"" Then
-							SaveMap(userFolders\saves$+loadtemp$+".sav","sav","")
+						loadtemp=inInput(0)
+						If loadtemp<>"" Then
+							SaveMap(userFolders\saves+loadtemp+".sav","sav","")
 							mMenu=0
 						EndIf
 					Else
@@ -374,24 +374,24 @@ Function Interface:Void()
 			
 			;How others join this game while it lets them (server_process.bb)
 			If serverProcess\open And serverProcess\remote=0 And serverProcess\state=SERVER_STATE_RUNNING Then
-				BmpfTxt(5,uiHeight-125,Ss$(sm$(225),serverProcess\token$,serverProcess\port))
+				BmpfTxt(5,uiHeight-125,Ss(sm(225),serverProcess\token,serverProcess\port))
 			EndIf
 			
 			;Return to Main Menu
-			If GUIButton(5,(uiHeight)-100,sm$(47),1,ICON_X) Then
-				If GUIMsgdecide(sm$(191),BMPF_RED,sm$(2),sm$(1)) Then
+			If GUIButton(5,(uiHeight)-100,sm(47),1,ICON_X) Then
+				If GUIMsgdecide(sm(191),BMPF_RED,sm(2),sm(1)) Then
 					MenuStart()
 				EndIf
 			EndIf
 			
 			;Close
-			If GUIButton(5,(uiHeight)-50,sm$(15),1,ICON_X) Then mMenu=0
+			If GUIButton(5,(uiHeight)-50,sm(15),1,ICON_X) Then mMenu=0
 			
 			;Draw Window (everything up to the end of this Select is in window coordinates, ui_layout.bb)
 			UIWindowBegin()
 			UIDrawImage gfxWin,215,0
 			UIDrawImage gfxWinbar,215,42
-			If GUIIbutton(742,5,ICON_X,sm$(15)) Then mMenu=0
+			If GUIIbutton(742,5,ICON_X,sm(15)) Then mMenu=0
 					
 			;Switch to Loadgame Menu if Menu is not available for dead players ;)
 			If alive=0 Then
@@ -410,34 +410,34 @@ Function Interface:Void()
 				Case MENU_IF_CHAR
 				
 					UIDrawImage gfxIcons,236,5,ICON_FIGURE
-					BmpfTxt(236+37,10,sm$(141))
+					BmpfTxt(236+37,10,sm(141))
 					
-					BmpfTxt(236,63,sm$(146)+":")
-					perc=(tcUnit\health#/tcUnit\healthMax#)*100.
+					BmpfTxt(236,63,sm(146)+":")
+					perc=(tcUnit\health/tcUnit\healthMax)*100.
 					UIDrawBlock gfxIfBarback,435,69
 					UIDrawBlockRect gfxBars,436,70,0,0,perc,5
-					BmpfTxt(546,63,Int(perc)+"% ("+Int(tcUnit\health#)+"/"+Int(tcUnit\healthMax#)+")")
+					BmpfTxt(546,63,Int32(perc)+"% ("+Int32(tcUnit\health)+"/"+Int32(tcUnit\healthMax)+")")
 					
 					If gameRules\healthSystem>=2 Then
-						BmpfTxt(236,83,sm$(147)+":")
-						perc=(tcUnit\hunger#/unitDefs\def[typ]\store)*100.
+						BmpfTxt(236,83,sm(147)+":")
+						perc=(tcUnit\hunger/unitDefs\def[typ]\store)*100.
 						UIDrawBlock gfxIfBarback,435,89
 						UIDrawBlockRect gfxBarHunger,436,90,0,0,perc,5
-						BmpfTxt(546,83,Int(perc)+"%")
+						BmpfTxt(546,83,Int32(perc)+"%")
 					
 						If gameRules\healthSystem>=3 Then
-							BmpfTxt(236,103,sm$(148)+":")
-							perc=(tcUnit\thirst#/unitDefs\def[typ]\store)*100.
+							BmpfTxt(236,103,sm(148)+":")
+							perc=(tcUnit\thirst/unitDefs\def[typ]\store)*100.
 							UIDrawBlock gfxIfBarback,435,109
 							UIDrawBlockRect gfxBarThirst,436,110,0,0,perc,5
-							BmpfTxt(546,103,Int(perc)+"%")
+							BmpfTxt(546,103,Int32(perc)+"%")
 							
 							If gameRules\healthSystem>=4 Then
-								BmpfTxt(236,123,sm$(149)+":")
-								perc=(tcUnit\exhaustion#/unitDefs\def[typ]\store)*100.
+								BmpfTxt(236,123,sm(149)+":")
+								perc=(tcUnit\exhaustion/unitDefs\def[typ]\store)*100.
 								UIDrawBlock gfxIfBarback,435,129
 								UIDrawBlockRect gfxBarExhaustion,436,130,0,0,perc,5
-								BmpfTxt(546,123,Int(perc)+"%")
+								BmpfTxt(546,123,Int32(perc)+"%")
 							EndIf
 						EndIf
 					EndIf
@@ -474,15 +474,15 @@ Function Interface:Void()
 					y=0
 					For tx.TX=Each TX
 						If tx\mode=5 Then
-							If tx\stuff$<>"" Then
+							If tx\stuff<>"" Then
 								UIDrawImage gfxCheck(2),236,191+y
-								If tx\value$<>0 Then
-									If GUITxtb(255,190+y,tx\stuff$+" ("+tx\value$+")") Then
-										ScriptPlayerEvent("skill_"+Replace(tx\key$," ","_"))
+								If tx\value<>0 Then
+									If GUITxtb(255,190+y,tx\stuff+" ("+tx\value+")") Then
+										ScriptPlayerEvent("skill_"+Replace(tx\key," ","_"))
 									EndIf
 								Else
-									If GUITxtb(255,190+y,tx\stuff$) Then
-										ScriptPlayerEvent("skill_"+Replace(tx\key$," ","_"))
+									If GUITxtb(255,190+y,tx\stuff) Then
+										ScriptPlayerEvent("skill_"+Replace(tx\key," ","_"))
 									EndIf
 								EndIf
 								y=y+20
@@ -492,15 +492,15 @@ Function Interface:Void()
 					
 					
 					;Day
-					BmpfTxt(236,535,se$(162)+ ":")
+					BmpfTxt(236,535,se(162)+ ":")
 					BmpfTxt(346,535,worldTime\day)
 					
 					;Time (Hour only)
-					BmpfTxt(236,555,sm$(163)+":")
-					BmpfTxt(346,555,worldTime\hour+" "+sm$(36))
+					BmpfTxt(236,555,sm(163)+":")
+					BmpfTxt(346,555,worldTime\hour+" "+sm(36))
 					
 					;Sleep
-					If GUIIbutton(742,542,ICON_SLEEP,sm$(164)) Then
+					If GUIIbutton(742,542,ICON_SLEEP,sm(164)) Then
 						localPlayer\cmdHits=localPlayer\cmdHits Or PLAYER_ACT_SLEEP
 						mMenu=0
 					EndIf
@@ -509,7 +509,7 @@ Function Interface:Void()
 				;Inventory (Items)
 				Case MENU_IF_ITEMS			
 					UIDrawImage gfxIcons,236,5,ICON_BAG
-					BmpfTxt(236+37,10,sm$(142))
+					BmpfTxt(236+37,10,sm(142))
 					
 					;List
 					For x=0 To 10
@@ -587,18 +587,18 @@ Function Interface:Void()
 					Next				
 				
 					;Scroll
-					If GUIIbutton(742,63,ICON_UP,sm$(29),inScrScr>0) Then
+					If GUIIbutton(742,63,ICON_UP,sm(29),inScrScr>0) Then
 						inScrScr=inScrScr-11
 						If inScrScr<0 Then inScrScr=0
 					EndIf
-					If GUIIbutton(742,63+180+10,ICON_DOWN,sm$(30),y>=225) Then
+					If GUIIbutton(742,63+180+10,ICON_DOWN,sm(30),y>=225) Then
 						inScrScr=inScrScr+11
 					EndIf
-					If inMzs#>0. And inScrScr>0 Then
+					If inMzs>0. And inScrScr>0 Then
 						inScrScr=inScrScr-11
 						If inScrScr<0 Then inScrScr=0
 					EndIf
-					If inMzs#<0. And y>225 Then inScrScr=inScrScr+11
+					If inMzs<0. And y>225 Then inScrScr=inScrScr+11
 					
 						
 					;Inventory Capacy State
@@ -611,9 +611,9 @@ Function Interface:Void()
 						EndIf
 					Next
 					total=unitDefs\def[1]\maxWeight
-					BmpfTxt(236,285,Ss$(sm$(150),Numsep$(x),Numsep$(total),Numsep$(total-x)),BMPF_TINY)
+					BmpfTxt(236,285,Ss(sm(150),Numsep(x),Numsep(total),Numsep(total-x)),BMPF_TINY)
 					
-					perc=(Float(x)/Float(total))*100.
+					perc=(Float32(x)/Float32(total))*100.
 					UIDrawBlock gfxIfBarback,500,289
 					UIDrawBlockRect gfxBars,501,290,0,0,100-perc,5
 					
@@ -621,9 +621,9 @@ Function Interface:Void()
 					;Weight Infos				
 					If selcount=1 Then
 						If tcItem\count=1 Then
-							BmpfTxt(236,305,itemDefs\def[tcItem\typ]\name+" ("+tcItem\count+" x "+Numsep$(itemDefs\def[tcItem\typ]\weight)+"g)")
+							BmpfTxt(236,305,itemDefs\def[tcItem\typ]\name+" ("+tcItem\count+" x "+Numsep(itemDefs\def[tcItem\typ]\weight)+"g)")
 						Else
-							BmpfTxt(236,305,itemDefs\def[tcItem\typ]\name+" ("+tcItem\count+" x "+Numsep$(itemDefs\def[tcItem\typ]\weight)+"g = "+Numsep$(itemDefs\def[tcItem\typ]\weight*tcItem\count)+"g)")
+							BmpfTxt(236,305,itemDefs\def[tcItem\typ]\name+" ("+tcItem\count+" x "+Numsep(itemDefs\def[tcItem\typ]\weight)+"g = "+Numsep(itemDefs\def[tcItem\typ]\weight*tcItem\count)+"g)")
 						EndIf
 					EndIf
 					
@@ -640,7 +640,7 @@ Function Interface:Void()
 						If ms-tMsg\age>0 Then
 							Delete tMsg
 						Else
-							BmpfTxt(236,msgy,tMsg\msg$,tMsg\col)
+							BmpfTxt(236,msgy,tMsg\msg,tMsg\col)
 							msgy=msgy-20
 							If msgy<440 Then Exit
 						EndIf
@@ -658,21 +658,21 @@ Function Interface:Void()
 					ix=236
 					
 					;Use
-					If GUIIbutton(ix,542,ICON_CHECK,sm$(151),selcount=1 And actv=1,0,18) Then
+					If GUIIbutton(ix,542,ICON_CHECK,sm(151),selcount=1 And actv=1,0,18) Then
 						PlayerRequest(PLAYER_REQ_USE,tcItem\id)
 						UseItem(tcItem\id)
 					EndIf
 					
 					;Eat
 					ix=ix+37
-					If GUIIbutton(ix,542,ICON_EAT,sm$(194),selcount=1 And actv=1,0,19) Then
+					If GUIIbutton(ix,542,ICON_EAT,sm(194),selcount=1 And actv=1,0,19) Then
 						PlayerRequest(PLAYER_REQ_EAT,tcItem\id)
 						EatItem(tcItem\id)
 					EndIf
 					
 					;Take in Hand
 					ix=ix+37+37
-					If GUIIbutton(ix,542,ICON_HAND,sm$(188),selcount=1 And actv=1,0,20) Then
+					If GUIIbutton(ix,542,ICON_HAND,sm(188),selcount=1 And actv=1,0,20) Then
 						If Handle(localPlayer\unit) Then
 							PlayerInputWeapon(localPlayer,tcItem\typ)
 							mMenu=0
@@ -681,14 +681,14 @@ Function Interface:Void()
 					
 					;Combine
 					ix=ix+37+37
-					If GUIIbutton(ix,542,ICON_INC,sm$(152),selcount>1 And actv=1,0,31) Then
+					If GUIIbutton(ix,542,ICON_INC,sm(152),selcount>1 And actv=1,0,31) Then
 						PlayerRequestCombine(-1)
 						CombineItem(CLASS_UNIT,localPlayer\unitID)
 					EndIf
 					
 					;Drop
 					ix=ix+37+37
-					If GUIIbutton(ix,542,ICON_X,sm$(153)+" (1x)",selcount=1 And actv=1,0,32) Then
+					If GUIIbutton(ix,542,ICON_X,sm(153)+" (1x)",selcount=1 And actv=1,0,32) Then
 						;Drop (player_requests.bb)
 						dropTyp=tcItem\typ
 						PlayerRequest(PLAYER_REQ_DROP,tcItem\id,1,2)
@@ -702,7 +702,7 @@ Function Interface:Void()
 								;Drop Half
 								half=tcItem\count/2
 								ix=ix+37
-								If GUIIbutton(ix,542,ICON_X,sm$(153)+" ("+half+"x)",selcount=1 And actv=1) Then
+								If GUIIbutton(ix,542,ICON_X,sm(153)+" ("+half+"x)",selcount=1 And actv=1) Then
 									;Drop half (player_requests.bb)
 									dropTyp=tcItem\typ
 									PlayerRequest(PLAYER_REQ_DROP,tcItem\id,half,2)
@@ -717,7 +717,7 @@ Function Interface:Void()
 								;Drop All
 								ix=ix+37
 								half=tcItem\count
-								If GUIIbutton(ix,542,ICON_X,sm$(153)+" ("+tcItem\count+"x)",selcount=1 And actv=1) Then
+								If GUIIbutton(ix,542,ICON_X,sm(153)+" ("+tcItem\count+"x)",selcount=1 And actv=1) Then
 									;Drop all (player_requests.bb)
 									dropTyp=tcItem\typ
 									PlayerRequest(PLAYER_REQ_DROP,tcItem\id,half,2)
@@ -750,7 +750,7 @@ Function Interface:Void()
 				;Diary
 				Case MENU_IF_DIARY
 					UIDrawImage gfxIcons,236,5,ICON_DIALOG
-					BmpfTxt(236+37,10,sm$(143))
+					BmpfTxt(236+37,10,sm(143))
 								
 					;List Quests/Entries
 					i=0:j=0
@@ -759,7 +759,7 @@ Function Interface:Void()
 						If tx\mode=2 Then
 							j=j+1
 							If j>inScrScr Then
-								If GUIOpt(236,63+i*20,tx\key$,j,0) Then
+								If GUIOpt(236,63+i*20,tx\key,j,0) Then
 									inScrScr2=0
 								EndIf
 								i=i+1
@@ -769,10 +769,10 @@ Function Interface:Void()
 					Next
 					
 					;Scroll
-					If GUIIbutton(742,63,ICON_UP,sm$(29),inScrScr>0) Then
+					If GUIIbutton(742,63,ICON_UP,sm(29),inScrScr>0) Then
 						inScrScr=inScrScr-1
 					EndIf
-					If GUIIbutton(742,163-32-5,ICON_DOWN,sm$(30),i>4) Then
+					If GUIIbutton(742,163-32-5,ICON_DOWN,sm(30),i>4) Then
 						inScrScr=inScrScr+1
 					EndIf
 					
@@ -788,7 +788,7 @@ Function Interface:Void()
 						If tx\mode=2 Then
 							j=j+1
 							If inOpt(0)=j Then
-								i=BmpfTxtRect(236,163+16+5,480,390,tx\value$,BMPF_HANDWRITING,inScrScr2,txtLines,txtLinesVisible)
+								i=BmpfTxtRect(236,163+16+5,480,390,tx\value,BMPF_HANDWRITING,inScrScr2,txtLines,txtLinesVisible)
 								y=1
 								Exit
 							EndIf
@@ -797,25 +797,25 @@ Function Interface:Void()
 					If y=0 Then i=1
 					
 					;Scroll
-					If GUIIbutton(742,163+16+5,ICON_UP,sm$(29),inScrScr2>0) Then
+					If GUIIbutton(742,163+16+5,ICON_UP,sm(29),inScrScr2>0) Then
 						inScrScr2=inScrScr2-1
 					EndIf
-					If GUIIbutton(742,542-37,ICON_DOWN,sm$(30),i=0) Then
+					If GUIIbutton(742,542-37,ICON_DOWN,sm(30),i=0) Then
 						inScrScr2=inScrScr2+1
 					EndIf
-					If inMzs#>0. And inScrScr2>0 Then inScrScr2=inScrScr2-1
-					If inMzs#<0. And i=0 Then inScrScr2=inScrScr2+1
+					If inMzs>0. And inScrScr2>0 Then inScrScr2=inScrScr2-1
+					If inMzs<0. And i=0 Then inScrScr2=inScrScr2+1
 					
 					inScrScr2=GUIScrollBar(742,221,537-221-37,txtLines,inScrScr2,19)
 					
 					;Close
-					If GUIIbutton(742,542,ICON_X,sm$(15)) Then mMenu=0
+					If GUIIbutton(742,542,ICON_X,sm(15)) Then mMenu=0
 				
 				
 				;Loadgame
 				Case MENU_IF_LOAD_GAME
 					UIDrawImage gfxIcons,236,5,ICON_LOAD
-					BmpfTxt(236+37,10,sm$(154))
+					BmpfTxt(236+37,10,sm(154))
 					
 					;List Savegames
 					UIColor 0,0,0
@@ -825,8 +825,8 @@ Function Interface:Void()
 					For tSg.TSg=Each TSg
 						j=j+1
 						If j>inScrScr Then
-							If GUIOpt(236+5,200+i*20,tSg\name$,j,0) Then
-								LoadMapHeader(userFolders\saves$+tSg\name$+".sav")
+							If GUIOpt(236+5,200+i*20,tSg\name,j,0) Then
+								LoadMapHeader(userFolders\saves+tSg\name+".sav")
 							EndIf
 							i=i+1
 							If i>18 Then Exit
@@ -834,14 +834,14 @@ Function Interface:Void()
 					Next
 					
 					;Scroll
-					If GUIIbutton(742,200,ICON_UP,sm$(29),inScrScr>0) Then
+					If GUIIbutton(742,200,ICON_UP,sm(29),inScrScr>0) Then
 						inScrScr=inScrScr-1
 					EndIf
-					If GUIIbutton(742,542-37-37,ICON_DOWN,sm$(30),i>18) Then
+					If GUIIbutton(742,542-37-37,ICON_DOWN,sm(30),i>18) Then
 						inScrScr=inScrScr+1
 					EndIf
-					If inMzs#>0. And inScrScr>0 Then inScrScr=inScrScr-1
-					If inMzs#<0. And i>18 Then inScrScr=inScrScr+1
+					If inMzs>0. And inScrScr>0 Then inScrScr=inScrScr-1
+					If inMzs<0. And i>18 Then inScrScr=inScrScr+1
 					
 					c=0
 					For tSg.TSg=Each TSg
@@ -850,41 +850,41 @@ Function Interface:Void()
 					inScrScr=GUIScrollBar(742,237,500-237-37,c,inScrScr,19)
 					
 					;Determine & Show
-					loadtemp$=""
+					loadtemp=""
 					i=0
 					For tSg.TSg=Each TSg
 						i=i+1
 						If i=inOpt(0) Then
-							loadtemp$=tSg\name$
+							loadtemp=tSg\name
 							Exit
 						EndIf
 					Next
-					If loadtemp$="" Then
+					If loadtemp="" Then
 						UIColor 0,0,0
 						UIRect 236,63,96,72,1
-						BmpfTxt(336,63,sm$(156),BMPF_RED)
+						BmpfTxt(336,63,sm(156),BMPF_RED)
 					Else
 						UIDrawBlock mapPreview\image,236,63
-						BmpfTxt(336,63,sm$(157)+":")
-						BmpfTxt(450,63,loadtemp$)
-						BmpfTxt(336,83,sm$(158)+":")
+						BmpfTxt(336,63,sm(157)+":")
+						BmpfTxt(450,63,loadtemp)
+						BmpfTxt(336,83,sm(158)+":")
 						BmpfTxt(450,83,mapPreview\date)
-						BmpfTxt(336,103,sm$(35)+":")
-						BmpfTxt(450,103,mapPreview\time+" "+sm$(36))
+						BmpfTxt(336,103,sm(35)+":")
+						BmpfTxt(450,103,mapPreview\time+" "+sm(36))
 					EndIf
 					
 					;Delete
-					If GUIIbutton(742,542-37,ICON_X,sm$(189),loadtemp$<>"") Then
-						If GUIMsgdecide(Ss$(sm$(190),loadtemp$),BMPF_RED,sm$(2),sm$(1)) Then
-							DeleteFile(userFolders\saves$+loadtemp$+".sav")
+					If GUIIbutton(742,542-37,ICON_X,sm(189),loadtemp<>"") Then
+						If GUIMsgdecide(Ss(sm(190),loadtemp),BMPF_RED,sm(2),sm(1)) Then
+							DeleteFile(userFolders\saves+loadtemp+".sav")
 							LoadSavegames()
 							inScrScr=0
 						EndIf
 					EndIf
 					
 					;Load
-					If GUIIbutton(742,542,ICON_LOAD,sm$(154),loadtemp$<>"") Then
-						LoadMap(userFolders\saves$+loadtemp$+".sav","")
+					If GUIIbutton(742,542,ICON_LOAD,sm(154),loadtemp<>"") Then
+						LoadMap(userFolders\saves+loadtemp+".sav","")
 						mMenu=0
 						setDebugTestmap=0
 					EndIf
@@ -893,10 +893,10 @@ Function Interface:Void()
 				;Savegame
 				Case MENU_IF_SAVEGAME
 					UIDrawImage gfxIcons,236,5,ICON_SAVE
-					BmpfTxt(236+37,10,sm$(155))
+					BmpfTxt(236+37,10,sm(155))
 					
 					;Input
-					BmpfTxt(236,150,sm$(157)+":")
+					BmpfTxt(236,150,sm(157)+":")
 					GUIInput(236,170,320,0)
 					
 					;Scan by Input
@@ -904,11 +904,11 @@ Function Interface:Void()
 					Local matched:Int32=0
 					For tSg.TSg=Each TSg
 						i=i+1
-						If tSg\name$=inInput$(0) Then
+						If tSg\name=inInput(0) Then
 							matched=1
 							If inOpt(0)<>i Then
 								inOpt(0)=i
-								LoadMapHeader(userFolders\saves$+tSg\name$+".sav")
+								LoadMapHeader(userFolders\saves+tSg\name+".sav")
 							EndIf
 						EndIf
 					Next
@@ -924,9 +924,9 @@ Function Interface:Void()
 					For tSg.TSg=Each TSg
 						j=j+1
 						If j>inScrScr Then
-							If GUIOpt(236+5,200+i*20,tSg\name$,j,0) Then
-								LoadMapHeader(userFolders\saves$+tSg\name$+".sav")
-								inInput$(0)=tSg\name$
+							If GUIOpt(236+5,200+i*20,tSg\name,j,0) Then
+								LoadMapHeader(userFolders\saves+tSg\name+".sav")
+								inInput(0)=tSg\name
 							EndIf
 							i=i+1
 							If i>18 Then Exit
@@ -934,14 +934,14 @@ Function Interface:Void()
 					Next
 					
 					;Scroll
-					If GUIIbutton(742,200,ICON_UP,sm$(29),inScrScr>0) Then
+					If GUIIbutton(742,200,ICON_UP,sm(29),inScrScr>0) Then
 						inScrScr=inScrScr-1
 					EndIf
-					If GUIIbutton(742,542-37-37,ICON_DOWN,sm$(30),i>18) Then
+					If GUIIbutton(742,542-37-37,ICON_DOWN,sm(30),i>18) Then
 						inScrScr=inScrScr+1
 					EndIf
-					If inMzs#>0. And inScrScr>0 Then inScrScr=inScrScr-1
-					If inMzs#<0. And i>18 Then inScrScr=inScrScr+1
+					If inMzs>0. And inScrScr>0 Then inScrScr=inScrScr-1
+					If inMzs<0. And i>18 Then inScrScr=inScrScr+1
 					
 					c=0
 					For tSg.TSg=Each TSg
@@ -950,47 +950,47 @@ Function Interface:Void()
 					inScrScr=GUIScrollBar(742,237,500-237-37,c,inScrScr,19)
 					
 					;Determine & Show
-					loadtemp$=""
+					loadtemp=""
 					i=0
 					For tSg.TSg=Each TSg
 						i=i+1
 						If i=inOpt(0) Then
-							loadtemp$=tSg\name$
+							loadtemp=tSg\name
 							Exit
 						EndIf
 					Next
-					If loadtemp$="" Then
-						loadtemp$=inInput$(0)
+					If loadtemp="" Then
+						loadtemp=inInput(0)
 						UIColor 0,0,0
 						UIRect 236,63,96,72,1
-						BmpfTxt(336,63,sm$(157)+":")
-						BmpfTxt(450,63,loadtemp$,BMPF_OVER)
-						BmpfTxt(336,83,sm$(158)+":")
+						BmpfTxt(336,63,sm(157)+":")
+						BmpfTxt(450,63,loadtemp,BMPF_OVER)
+						BmpfTxt(336,83,sm(158)+":")
 						BmpfTxt(450,83,CurrentDate())
-						BmpfTxt(336,103,sm$(35)+":")
-						BmpfTxt(450,103,CurrentTime()+" "+sm$(36))
+						BmpfTxt(336,103,sm(35)+":")
+						BmpfTxt(450,103,CurrentTime()+" "+sm(36))
 					Else
 						UIDrawBlock mapPreview\image,236,63
-						BmpfTxt(336,63,sm$(157)+":")
-						BmpfTxt(450,63,loadtemp$)
-						BmpfTxt(336,83,sm$(158)+":")
+						BmpfTxt(336,63,sm(157)+":")
+						BmpfTxt(450,63,loadtemp)
+						BmpfTxt(336,83,sm(158)+":")
 						BmpfTxt(450,83,mapPreview\date)
-						BmpfTxt(336,103,sm$(35)+":")
-						BmpfTxt(450,103,mapPreview\time+" "+sm$(36))
+						BmpfTxt(336,103,sm(35)+":")
+						BmpfTxt(450,103,mapPreview\time+" "+sm(36))
 					EndIf
 					
 					;Delete
-					If GUIIbutton(742,542-37,ICON_X,sm$(189),inOpt(0)<>0) Then
-						If GUIMsgdecide(Ss$(sm$(190),loadtemp$),BMPF_RED,sm$(2),sm$(1)) Then
-							DeleteFile(userFolders\saves$+loadtemp$+".sav")
+					If GUIIbutton(742,542-37,ICON_X,sm(189),inOpt(0)<>0) Then
+						If GUIMsgdecide(Ss(sm(190),loadtemp),BMPF_RED,sm(2),sm(1)) Then
+							DeleteFile(userFolders\saves+loadtemp+".sav")
 							LoadSavegames()
 							inScrScr=0
 						EndIf
 					EndIf
 					
 					;Save
-					If GUIIbutton(742,542,ICON_SAVE,sm$(155),loadtemp$<>"") Then
-						SaveMap(userFolders\saves$+loadtemp$+".sav","sav","")
+					If GUIIbutton(742,542,ICON_SAVE,sm(155),loadtemp<>"") Then
+						SaveMap(userFolders\saves+loadtemp+".sav","sav","")
 						mMenu=0
 					EndIf
 					
@@ -998,7 +998,7 @@ Function Interface:Void()
 				;Messagebox
 				Case MENU_IF_MSG
 					UIDrawImage gfxIcons,236,5,ICON_DIALOG
-					BmpfTxt(236+37,10,inMsgtitle$)
+					BmpfTxt(236+37,10,inMsgtitle)
 					
 					;Script Buttons
 					btc=0
@@ -1007,19 +1007,19 @@ Function Interface:Void()
 					Next
 					
 					;Text
-					i=BmpfTxtRect(236,63,480,500-(btc*37),inMsgText$,BMPF_NORM,inScrScr,txtLines,txtLinesVisible)
+					i=BmpfTxtRect(236,63,480,500-(btc*37),inMsgText,BMPF_NORM,inScrScr,txtLines,txtLinesVisible)
 					If btc>0 Then btc=btc-1
 					
 					;Scroll
-					If GUIIbutton(742,63,ICON_UP,sm$(29),inScrScr>0) Then
+					If GUIIbutton(742,63,ICON_UP,sm(29),inScrScr>0) Then
 						inScrScr=inScrScr-1
 					EndIf
-					If GUIIbutton(742,542-(btc*37),ICON_DOWN,sm$(30),i=0) Then
+					If GUIIbutton(742,542-(btc*37),ICON_DOWN,sm(30),i=0) Then
 						inScrScr=inScrScr+1
 					EndIf
 					
-					If inMzs#>0. And inScrScr>0 Then inScrScr=inScrScr-1
-					If inMzs#<0. And i=0 Then inScrScr=inScrScr+1
+					If inMzs>0. And inScrScr>0 Then inScrScr=inScrScr-1
+					If inMzs<0. And i=0 Then inScrScr=inScrScr+1
 					inScrScr=GUIScrollBar(742,63+37,542-(btc*37)-63-42,txtLines,inScrScr,txtLinesVisible)
 		
 					;Buttons
@@ -1028,16 +1028,16 @@ Function Interface:Void()
 						If inSb(i)=1 Then
 							;Frame Button
 							If inSbIcon(i)>-1 Then
-								If GUIIbutton(236,y,inSbIcon(i),inSbTxt$(i)) Then
+								If GUIIbutton(236,y,inSbIcon(i),inSbTxt(i)) Then
 									ScriptButtonClick(i)
 								EndIf
 							;Image Button
 							Else
-								If GUIIbuttona(236,y,inSbHandle(i),inSbTxt$(i)) Then
+								If GUIIbuttona(236,y,inSbHandle(i),inSbTxt(i)) Then
 									ScriptButtonClick(i)
 								EndIf
 							EndIf
-							BmpfTxt(236+40,y+7,inSbTxt$(i),0)
+							BmpfTxt(236+40,y+7,inSbTxt(i),0)
 							y=y+37
 						EndIf
 					Next
@@ -1046,7 +1046,7 @@ Function Interface:Void()
 				;Dialogue
 				Case MENU_IF_DLG
 					UIDrawImage gfxIcons,236,5,ICON_DIALOG
-					BmpfTxt(236+37,10,inMsgtitle$)
+					BmpfTxt(236+37,10,inMsgtitle)
 					
 					;Dialogue Buttons
 					btc=0
@@ -1061,7 +1061,7 @@ Function Interface:Void()
 					Next
 					If tradec=0 Then
 						;Text
-						i=BmpfTxtRect(236,63,480,500-(btc*37),inMsgText$,BMPF_NORM,inScrScr)
+						i=BmpfTxtRect(236,63,480,500-(btc*37),inMsgText,BMPF_NORM,inScrScr)
 					Else
 						;Trade
 						i=1
@@ -1092,7 +1092,7 @@ Function Interface:Void()
 												;Tooltip
 												If inMx>=x And inMx<=x+40 Then
 													If inMy>=y And inMy<=y+40 Then
-														GUITt(inMx,inMy,Ss$(sm$(203),tRd2\count,itemDefs\def[tRd2\typ]\name,exc))
+														GUITt(inMx,inMy,Ss(sm(203),tRd2\count,itemDefs\def[tRd2\typ]\name,exc))
 													EndIf
 												EndIf
 												
@@ -1117,7 +1117,7 @@ Function Interface:Void()
 												If inMx>=x And inMx<=x+40 Then
 													If inMy>=y And inMy<=y+40 Then
 														exc=CountstoredItems(CLASS_UNIT,localPlayer\unitID,tRd2\typ)
-														GUITt(inMx,inMy,Ss$(sm$(204),tRd2\count,itemDefs\def[tRd2\typ]\name,exc))
+														GUITt(inMx,inMy,Ss(sm(204),tRd2\count,itemDefs\def[tRd2\typ]\name,exc))
 													EndIf
 												EndIf
 												
@@ -1164,15 +1164,15 @@ Function Interface:Void()
 					If btc>0 Then btc=btc-1
 					
 					;Scroll
-					If GUIIbutton(742,63,ICON_UP,sm$(29),inScrScr>0) Then
+					If GUIIbutton(742,63,ICON_UP,sm(29),inScrScr>0) Then
 						inScrScr=inScrScr-1
 					EndIf
-					If GUIIbutton(742,542-(btc*37),ICON_DOWN,sm$(30),i=0) Then
+					If GUIIbutton(742,542-(btc*37),ICON_DOWN,sm(30),i=0) Then
 						inScrScr=inScrScr+1
 					EndIf
 					
-					If inMzs#>0. And inScrScr>0 Then inScrScr=inScrScr-1
-					If inMzs#<0. And i=0 Then inScrScr=inScrScr+1
+					If inMzs>0. And inScrScr>0 Then inScrScr=inScrScr-1
+					If inMzs<0. And i=0 Then inScrScr=inScrScr+1
 					i=0
 					y=63
 					Repeat
@@ -1188,16 +1188,16 @@ Function Interface:Void()
 						If inSb(i)=1 Then
 							;Frame Button
 							If inSbIcon(i)>-1 Then
-								If GUIIbutton(236,y,inSbIcon(i),inSbTxt$(i)) Then
-									ParseDialogue(inSbScr$(i))
+								If GUIIbutton(236,y,inSbIcon(i),inSbTxt(i)) Then
+									ParseDialogue(inSbScr(i))
 								EndIf
 							;Image Button
 							Else
-								If GUIIbuttona(236,y,inSbHandle(i),inSbTxt$(i)) Then
-									ParseDialogue(inSbScr$(i))
+								If GUIIbuttona(236,y,inSbHandle(i),inSbTxt(i)) Then
+									ParseDialogue(inSbScr(i))
 								EndIf
 							EndIf
-							BmpfTxt(236+40,y+7,inSbTxt$(i),0)
+							BmpfTxt(236+40,y+7,inSbTxt(i),0)
 							y=y+37
 						EndIf
 					Next
@@ -1206,7 +1206,7 @@ Function Interface:Void()
 				;Build
 				Case MENU_IF_BUILD
 					UIDrawImage gfxIcons,236,5,ICON_BUILD
-					BmpfTxt(236+37,10,sm$(159))
+					BmpfTxt(236+37,10,sm(159))
 					
 					x=0:y=0:j=0:selcount=0
 					
@@ -1226,7 +1226,7 @@ Function Interface:Void()
 					If groups>0 Then
 					
 						;Group Selection
-						If inBuildg$="" Then
+						If inBuildg="" Then
 							
 							;List Groups
 							y=63
@@ -1237,12 +1237,12 @@ Function Interface:Void()
 									buildings=0
 									For tBui.TBui=Each TBui
 										If tBui\mode=2 Then
-											If tBui\group$=grp\group$ Then
+											If tBui\group=grp\group Then
 												;Locked?
 												locked=0
 												For tx.TX=Each TX
 													If tx\mode=3 Then
-														If tx\key$=tBui\id Then locked=1:Exit
+														If tx\key=tBui\id Then locked=1:Exit
 													EndIf
 												Next
 												;Only Show when unlocked!
@@ -1254,22 +1254,22 @@ Function Interface:Void()
 									Next
 									;Display
 									If gameRules\showEmptyBuildingGroups=1 Then
-										If GUIIbutton(236,y,ICON_RIGHT,grp\name$,buildings>0) Then
-											inBuildg$=grp\group$
+										If GUIIbutton(236,y,ICON_RIGHT,grp\name,buildings>0) Then
+											inBuildg=grp\group
 										EndIf
 										If buildings>0 Then
-											BmpfTxt(236+40,y+7,grp\name$+" ("+buildings+")",0)
+											BmpfTxt(236+40,y+7,grp\name+" ("+buildings+")",0)
 										Else
-											BmpfTxt(236+40,y+7,grp\name$+" (0)",BMPF_DARK)
+											BmpfTxt(236+40,y+7,grp\name+" (0)",BMPF_DARK)
 										EndIf
 										y=y+37
 										totalbuildings=totalbuildings+buildings
 									Else
 										If buildings>0 Then
-											If GUIIbutton(236,y,ICON_RIGHT,grp\name$,buildings>0) Then
-												inBuildg$=grp\group$
+											If GUIIbutton(236,y,ICON_RIGHT,grp\name,buildings>0) Then
+												inBuildg=grp\group
 											EndIf
-											BmpfTxt(236+40,y+7,grp\name$+" ("+buildings+")",0)
+											BmpfTxt(236+40,y+7,grp\name+" ("+buildings+")",0)
 											y=y+37
 											totalbuildings=totalbuildings+buildings
 										EndIf
@@ -1279,7 +1279,7 @@ Function Interface:Void()
 							
 							;No Buildings?
 							If totalbuildings=0 Then
-								BmpfTxt(236,y+20,sm$(160),BMPF_RED)
+								BmpfTxt(236,y+20,sm(160),BMPF_RED)
 							EndIf
 							
 						;List
@@ -1288,12 +1288,12 @@ Function Interface:Void()
 							;Count Buildings
 							For tBui.TBui=Each TBui
 								If tBui\mode=2 Then
-									If tBui\group$=inBuildg$
+									If tBui\group=inBuildg
 										;Locked?
 										locked=0
 										For tx.TX=Each TX
 											If tx\mode=3 Then
-												If tx\key$=tBui\id Then locked=1:Exit
+												If tx\key=tBui\id Then locked=1:Exit
 											EndIf
 										Next
 										;Only Show when unlocked!
@@ -1307,12 +1307,12 @@ Function Interface:Void()
 							;List Buildings
 							For tBui.TBui=Each TBui
 								If tBui\mode=2 Then
-									If tBui\group$=inBuildg$
+									If tBui\group=inBuildg
 										;Locked?
 										locked=0
 										For tx.TX=Each TX
 											If tx\mode=3 Then
-												If tx\key$=tBui\id Then locked=1:Exit
+												If tx\key=tBui\id Then locked=1:Exit
 											EndIf
 										Next
 										;Only Show when unlocked!
@@ -1350,12 +1350,12 @@ Function Interface:Void()
 															If inMy<=y+45+63 Then
 																over=1
 																If typ>0 Then
-																	GUITt(inMx,inMy,Ss$(sm$(161),objectDefs\def[typ]\name))
+																	GUITt(inMx,inMy,Ss(sm(161),objectDefs\def[typ]\name))
 																Else
-																	GUITt(inMx,inMy,Ss$(sm$(161),unitDefs\def[Abs(typ)]\name))
+																	GUITt(inMx,inMy,Ss(sm(161),unitDefs\def[Abs(typ)]\name))
 																EndIf
 																If inMrelease(1) Then
-																	inBuildg$=""
+																	inBuildg=""
 																	GameBuildsetupStart(typ)
 																EndIf
 															EndIf
@@ -1368,12 +1368,12 @@ Function Interface:Void()
 												EndIf
 												;Object (Positive Type)
 												If typ>0 Then
-													GUIIconbox(236,63+starty,objectDefs\def[typ]\iconImage,Ss$(sm$(161),objectDefs\def[typ]\name),0)
+													GUIIconbox(236,63+starty,objectDefs\def[typ]\iconImage,Ss(sm(161),objectDefs\def[typ]\name),0)
 													;bmpf_txt(236+45,63+5+starty,Dobject_name$(typ),over)
 													BmpfTxtRect(236+45,63+starty,150,50,objectDefs\def[typ]\name,over)
 												;Unit (Negative Type)
 												Else
-													GUIIconbox(236,63+starty,unitDefs\def[Abs(typ)]\iconImage,Ss$(sm$(161),unitDefs\def[Abs(typ)]\name),0)
+													GUIIconbox(236,63+starty,unitDefs\def[Abs(typ)]\iconImage,Ss(sm(161),unitDefs\def[Abs(typ)]\name),0)
 													;bmpf_txt(236+45,63+5+starty,Dunit_name$(Abs(typ)),over)
 													BmpfTxtRect(236+45,63+starty,150,50,unitDefs\def[Abs(typ)]\name,over)
 												EndIf
@@ -1387,21 +1387,21 @@ Function Interface:Void()
 							Next
 							
 							;Return Button
-							If GUIIbutton(236,63+y,ICON_LEFT,sm$(131)) Then
-								inBuildg$=""
+							If GUIIbutton(236,63+y,ICON_LEFT,sm(131)) Then
+								inBuildg=""
 							EndIf
 							
 							;Scroll
-							If GUIIbutton(742,63,ICON_UP,sm$(29),inScrScr>0) Then
+							If GUIIbutton(742,63,ICON_UP,sm(29),inScrScr>0) Then
 								inScrScr=inScrScr-1
 								If inScrScr<0 Then inScrScr=0
 							EndIf
-							If GUIIbutton(742,542,ICON_DOWN,sm$(30),inScrScr<=buildings-9) Then
+							If GUIIbutton(742,542,ICON_DOWN,sm(30),inScrScr<=buildings-9) Then
 								inScrScr=inScrScr+1
 							EndIf
 							
-							If inMzs#>0. And inScrScr>0 Then inScrScr=inScrScr-1
-							If inMzs#<0. And inScrScr<=buildings-9 Then inScrScr=inScrScr+1
+							If inMzs>0. And inScrScr>0 Then inScrScr=inScrScr-1
+							If inMzs<0. And inScrScr<=buildings-9 Then inScrScr=inScrScr+1
 							inScrScr=GUIScrollBar(742,63+37,542-63-42,buildings,inScrScr,9)
 						
 						EndIf
@@ -1417,7 +1417,7 @@ Function Interface:Void()
 								locked=0
 								For tx.TX=Each TX
 									If tx\mode=3 Then
-										If tx\key$=tBui\id Then locked=1:Exit
+										If tx\key=tBui\id Then locked=1:Exit
 									EndIf
 								Next
 								;Only Show when unlocked!
@@ -1434,7 +1434,7 @@ Function Interface:Void()
 								locked=0
 								For tx.TX=Each TX
 									If tx\mode=3 Then
-										If tx\key$=tBui\id Then locked=1:Exit
+										If tx\key=tBui\id Then locked=1:Exit
 									EndIf
 								Next
 								;Only Show when unlocked!
@@ -1472,9 +1472,9 @@ Function Interface:Void()
 													If inMy<=y+45+63 Then
 														over=1
 														If typ>0 Then
-															GUITt(inMx,inMy,Ss$(sm$(161),objectDefs\def[typ]\name))
+															GUITt(inMx,inMy,Ss(sm(161),objectDefs\def[typ]\name))
 														Else
-															GUITt(inMx,inMy,Ss$(sm$(161),unitDefs\def[Abs(typ)]\name))
+															GUITt(inMx,inMy,Ss(sm(161),unitDefs\def[Abs(typ)]\name))
 														EndIf
 														If inMrelease(1) Then
 															GameBuildsetupStart(typ)
@@ -1489,12 +1489,12 @@ Function Interface:Void()
 										EndIf
 										;Object (Positive Type)
 										If typ>0 Then
-											GUIIconbox(236,63+starty,objectDefs\def[typ]\iconImage,Ss$(sm$(161),objectDefs\def[typ]\name),0)
+											GUIIconbox(236,63+starty,objectDefs\def[typ]\iconImage,Ss(sm(161),objectDefs\def[typ]\name),0)
 											;bmpf_txt(236+45,63+5+starty,Dobject_name$(typ),over)
 											BmpfTxtRect(236+45,63+starty,150,50,objectDefs\def[typ]\name,over)
 										;Unit (Negative Type)
 										Else
-											GUIIconbox(236,63+starty,unitDefs\def[Abs(typ)]\iconImage,Ss$(sm$(161),unitDefs\def[Abs(typ)]\name),0)
+											GUIIconbox(236,63+starty,unitDefs\def[Abs(typ)]\iconImage,Ss(sm(161),unitDefs\def[Abs(typ)]\name),0)
 											;bmpf_txt(236+45,63+5+starty,Dunit_name$(Abs(typ)),over)
 											BmpfTxtRect(236+45,63+starty,150,50,unitDefs\def[Abs(typ)]\name,over)
 										EndIf
@@ -1507,21 +1507,21 @@ Function Interface:Void()
 						Next
 						
 						;Scroll
-						If GUIIbutton(742,63,ICON_UP,sm$(29),inScrScr>0) Then
+						If GUIIbutton(742,63,ICON_UP,sm(29),inScrScr>0) Then
 							inScrScr=inScrScr-1
 							If inScrScr<0 Then inScrScr=0
 						EndIf
-						If GUIIbutton(742,542,ICON_DOWN,sm$(30),inScrScr<=buildings-9) Then
+						If GUIIbutton(742,542,ICON_DOWN,sm(30),inScrScr<=buildings-9) Then
 							inScrScr=inScrScr+1
 						EndIf
 						
-						If inMzs#>0. And inScrScr>0 Then inScrScr=inScrScr-1
-						If inMzs#<0. And inScrScr<=buildings-9 Then inScrScr=inScrScr+1
+						If inMzs>0. And inScrScr>0 Then inScrScr=inScrScr-1
+						If inMzs<0. And inScrScr<=buildings-9 Then inScrScr=inScrScr+1
 						inScrScr=GUIScrollBar(742,63+37,542-63-42,buildings,inScrScr,9)
 						
 						;No Buildings?
 						If j=0 Then
-							BmpfTxt(236,63,sm$(160),BMPF_RED)
+							BmpfTxt(236,63,sm(160),BMPF_RED)
 						EndIf
 						
 					EndIf
@@ -1530,7 +1530,7 @@ Function Interface:Void()
 				;Combine
 				Case MENU_IF_COMBINE
 					UIDrawImage gfxIcons,236,5,ICON_INC
-					BmpfTxt(236+37,10,sm$(152))
+					BmpfTxt(236+37,10,sm(152))
 					
 					x=0:y=0:j=0
 					gentyp=0
@@ -1544,7 +1544,7 @@ Function Interface:Void()
 								locked=0
 								For tx.TX=Each TX
 									If tx\mode=50 Then
-										If tx\key$=tCom\aid$ Then
+										If tx\key=tCom\aid Then
 											locked=1
 											Exit
 										EndIf
@@ -1554,7 +1554,7 @@ Function Interface:Void()
 								;Gen
 								x=0
 								c=0
-								If tCom\genname$="" Then
+								If tCom\genname="" Then
 									For tGen.TCom=Each TCom
 										If tGen\id=tCom\id Then
 											If tGen\mode=1 Then
@@ -1568,20 +1568,20 @@ Function Interface:Void()
 											EndIf
 										EndIf
 									Next
-									txt$=""
+									txt=""
 									For tGen.TCom=Each TCom
 										If tGen\id=tCom\id Then
 											If tGen\mode=1 Then
-												If txt$="" Then
-													txt$=itemDefs\def[tGen\typ]\name
+												If txt="" Then
+													txt=itemDefs\def[tGen\typ]\name
 												Else
-													txt$=txt$+", "+itemDefs\def[tGen\typ]\name
+													txt=txt+", "+itemDefs\def[tGen\typ]\name
 												EndIf
 											EndIf
 										EndIf
 									Next
 								Else
-									txt$=tCom\genname$
+									txt=tCom\genname
 									UIDrawBlock gfxIfItemback,236+x,83+y
 									UIDrawImage gfxIcons,236+x+4,83+y+4,ICON_OPTIONS
 									x=x+45
@@ -1596,9 +1596,9 @@ Function Interface:Void()
 											If inMy<=83+y+55 Then
 												over=1
 												If c=999 Then
-													GUITt(inMx,inMy,txt$)
+													GUITt(inMx,inMy,txt)
 												Else
-													GUITt(inMx,inMy,Ss$(sm$(199),txt$))
+													GUITt(inMx,inMy,Ss(sm(199),txt))
 												EndIf
 												If inMrelease(1) Then
 													PlayerRequestCombine(tCom\id)
@@ -1612,9 +1612,9 @@ Function Interface:Void()
 								;Text
 								If c>0 Then
 									If locked=0 Then
-										BmpfTxtRect(236+x,83+y,150,50,txt$,over)
+										BmpfTxtRect(236+x,83+y,150,50,txt,over)
 									Else
-										BmpfTxtRect(236+x,83+y,150,50,txt$,BMPF_RED)
+										BmpfTxtRect(236+x,83+y,150,50,txt,BMPF_RED)
 									EndIf
 								EndIf
 								
@@ -1662,7 +1662,7 @@ Function Interface:Void()
 								
 								;Locked
 								If locked=1 Then
-									If inCursor Then BmpfTxt(438,83+y,sm$(200),BMPF_RED)
+									If inCursor Then BmpfTxt(438,83+y,sm(200),BMPF_RED)
 								EndIf
 								
 								;Position Stuff
@@ -1674,7 +1674,7 @@ Function Interface:Void()
 					Next
 					
 					;Return Button
-					If GUIIbutton(236,83+y,ICON_LEFT,sm$(142)) Then
+					If GUIIbutton(236,83+y,ICON_LEFT,sm(142)) Then
 						mMenu=MENU_IF_ITEMS
 						IfUnselectitems()
 						inScrScr=0
@@ -1686,7 +1686,7 @@ Function Interface:Void()
 						If ms-tMsg\age>0 Then
 							Delete tMsg
 						Else
-							BmpfTxt(236,msgy,tMsg\msg$,tMsg\col)
+							BmpfTxt(236,msgy,tMsg\msg,tMsg\col)
 							msgy=msgy-20
 							If msgy<63 Then Exit
 						EndIf
@@ -1694,11 +1694,11 @@ Function Interface:Void()
 					
 					
 					;Scroll
-					If GUIIbutton(742,63,ICON_UP,sm$(29),inScrScr>0) Then
+					If GUIIbutton(742,63,ICON_UP,sm(29),inScrScr>0) Then
 						inScrScr=inScrScr-1
 						If inScrScr<0 Then inScrScr=0
 					EndIf
-					If GUIIbutton(742,542,ICON_DOWN,sm$(30),y>=225) Then
+					If GUIIbutton(742,542,ICON_DOWN,sm(30),y>=225) Then
 						inScrScr=inScrScr+1
 					EndIf
 					
@@ -1708,7 +1708,7 @@ Function Interface:Void()
 					UIDrawImage gfxIcons,236,5,ICON_MAGNIFIER
 					BmpfTxt(236+37,10,"Suchen")
 					
-					typ=inInput$(0)
+					typ=inInput(0)
 					
 					
 					;Icon
@@ -1717,8 +1717,8 @@ Function Interface:Void()
 					;Name
 					BmpfTxt(236+45,63,objectDefs\def[typ]\name,BMPF_NORM)
 					;Health
-					If ConObject(Int(inInput$(1))) Then
-						GUIHealthbar#(236+45,63+20,tcObject\health#,tcObject\healthMax#)
+					If ConObject(Int32(inInput(1))) Then
+						GUIHealthbar(236+45,63+20,tcObject\health,tcObject\healthMax)
 					EndIf
 					
 					UIDrawImage gfxWinbar,215,108
@@ -1731,7 +1731,7 @@ Function Interface:Void()
 							;Icon
 							UIDrawBlock gfxIfItemback,236,63+y
 							If GUIIconbox(236,63+y,itemDefs\def[tFind\typ]\iconImage,"Nach "+itemDefs\def[tFind\typ]\name+" suchen",0) Then
-								SearchObject(Int(inInput$(1)),tFind\typ)
+								SearchObject(Int32(inInput(1)),tFind\typ)
 							EndIf
 							;Name
 							BmpfTxt(236+45,63+5+y,itemDefs\def[tFind\typ]\name,BMPF_NORM)
@@ -1763,14 +1763,14 @@ Function Interface:Void()
 					Select inExClass
 						Case CLASS_OBJECT
 							If ConObject(inExID) Then
-								BmpfTxt(236+37,10,Ss(sm$(202),objectDefs\def[tcObject\typ]\name) )
+								BmpfTxt(236+37,10,Ss(sm(202),objectDefs\def[tcObject\typ]\name) )
 							EndIf
 						Case CLASS_UNIT
 							If ConUnit(inExID) Then
-								BmpfTxt(236+37,10,Ss(sm$(202),unitDefs\def[tcUnit\typ]\name) )
+								BmpfTxt(236+37,10,Ss(sm(202),unitDefs\def[tcUnit\typ]\name) )
 							EndIf
 						Default
-							BmpfTxt(236+37,10,sm$(201))
+							BmpfTxt(236+37,10,sm(201))
 					End Select
 					
 					;List PLAYER Items
@@ -1810,7 +1810,7 @@ Function Interface:Void()
 											UIDrawBlock gfxIfItemback,236+x,63+y
 											If itemDefs\def[typ]\iconDarkImage=0 Then itemDefs\def[typ]\iconDarkImage=Makedark(itemDefs\def[typ]\iconImage)
 											UIDrawImage itemDefs\def[typ]\iconDarkImage,236+x,63+y
-											If id=inExSel Then UIColor Abs(255.*Sin(inCa#)),0,0:UIRect 236+x,63+y,40,40,0
+											If id=inExSel Then UIColor Abs(255.*Sin(inCa)),0,0:UIRect 236+x,63+y,40,40,0
 										EndIf
 									EndIf
 									;Iconcount
@@ -1831,11 +1831,11 @@ Function Interface:Void()
 					Next				
 				
 					;Player Scroll
-					If GUIIbutton(742,63,ICON_UP,sm$(29),inScrScr>0) Then
+					If GUIIbutton(742,63,ICON_UP,sm(29),inScrScr>0) Then
 						inScrScr=inScrScr-11
 						If inScrScr<0 Then inScrScr=0
 					EndIf
-					If GUIIbutton(742,63+180+10,ICON_DOWN,sm$(30),y>=225) Then
+					If GUIIbutton(742,63+180+10,ICON_DOWN,sm(30),y>=225) Then
 						inScrScr=inScrScr+11
 					EndIf
 					
@@ -1849,9 +1849,9 @@ Function Interface:Void()
 						EndIf
 					Next
 					total=unitDefs\def[1]\maxWeight
-					BmpfTxt(236,285,Ss$(sm$(150),Numsep$(x),Numsep$(total),Numsep$(total-x)),BMPF_TINY)
+					BmpfTxt(236,285,Ss(sm(150),Numsep(x),Numsep(total),Numsep(total-x)),BMPF_TINY)
 					
-					perc=(Float(x)/Float(total))*100.
+					perc=(Float32(x)/Float32(total))*100.
 					UIDrawBlock gfxIfBarback,500,289
 					UIDrawBlockRect gfxBars,501,290,0,0,100-perc,5
 					
@@ -1891,7 +1891,7 @@ Function Interface:Void()
 											UIDrawBlock gfxIfItemback,236+x,347+y
 											If itemDefs\def[typ]\iconDarkImage=0 Then itemDefs\def[typ]\iconDarkImage=Makedark(itemDefs\def[typ]\iconImage)
 											UIDrawImage itemDefs\def[typ]\iconDarkImage,236+x,347+y
-											If id=inExSel Then UIColor Abs(255.*Sin(inCa#)),0,0:UIRect 236+x,347+y,40,40,0
+											If id=inExSel Then UIColor Abs(255.*Sin(inCa)),0,0:UIRect 236+x,347+y,40,40,0
 										EndIf
 									EndIf
 									;Iconcount
@@ -1927,11 +1927,11 @@ Function Interface:Void()
 					EndIf
 					
 					;Object Scroll
-					If GUIIbutton(742,347,ICON_UP,sm$(29),inScrScr2>0) Then
+					If GUIIbutton(742,347,ICON_UP,sm(29),inScrScr2>0) Then
 						inScrScr2=inScrScr2-11
 						If inScrScr2<0 Then inScrScr2=0
 					EndIf
-					If GUIIbutton(742,347+135+10,ICON_DOWN,sm$(30),y>=135) Then
+					If GUIIbutton(742,347+135+10,ICON_DOWN,sm(30),y>=135) Then
 						inScrScr2=inScrScr2+11
 					EndIf
 					
@@ -1948,23 +1948,23 @@ Function Interface:Void()
 						Case CLASS_OBJECT
 							ConObject(inExID)
 							total=objectDefs\def[tcObject\typ]\maxWeight
-							BmpfTxt(236,524,Ss$(sm$(150),Numsep$(x),Numsep$(total),Numsep$(total-x)),BMPF_TINY)
+							BmpfTxt(236,524,Ss(sm(150),Numsep(x),Numsep(total),Numsep(total-x)),BMPF_TINY)
 						Case CLASS_UNIT
 							ConUnit(inExID)
 							total=unitDefs\def[tcUnit\typ]\maxWeight
-							BmpfTxt(236,524,Ss$(sm$(150),Numsep$(x),Numsep$(total),Numsep$(total-x)),BMPF_TINY)
+							BmpfTxt(236,524,Ss(sm(150),Numsep(x),Numsep(total),Numsep(total-x)),BMPF_TINY)
 					End Select
 					
-					perc=(Float(x)/Float(total))*100.
+					perc=(Float32(x)/Float32(total))*100.
 					UIDrawBlock gfxIfBarback,500,528
 					UIDrawBlockRect gfxBars,501,529,0,0,100-perc,5
 					
 									
 					;EXCHANGE!
 					x=0
-					If GUIIbutton(410+37,305,ICON_EX1,sm$(165),inExSel>0) Then x=1
-					If GUIIbutton(410+37+37,305,ICON_EX5,sm$(166),inExSel>0) Then x=2
-					If GUIIbutton(410+37+37+37,305,ICON_EXALL,sm$(167),inExSel>0) Then x=3
+					If GUIIbutton(410+37,305,ICON_EX1,sm(165),inExSel>0) Then x=1
+					If GUIIbutton(410+37+37,305,ICON_EX5,sm(166),inExSel>0) Then x=2
+					If GUIIbutton(410+37+37+37,305,ICON_EXALL,sm(167),inExSel>0) Then x=3
 					If x>0 Then
 						Select x
 							Case 1 c=1
@@ -1978,10 +1978,10 @@ Function Interface:Void()
 									PlayerRequestExchange(tcItem\id,inExClass,inExID,c)
 									exreturn=ExchangeItem(inExClass,inExID,c)
 									If exreturn=0 Then
-										IfMsg(sm$(181),BMPF_RED)
+										IfMsg(sm(181),BMPF_RED)
 										sfx sfxFail
 									ElseIf exreturn=-1 Then
-										IfMsg(sm$(181),BMPF_RED)
+										IfMsg(sm(181),BMPF_RED)
 										sfx sfxFail
 										Speech("nospace")
 									EndIf
@@ -2004,11 +2004,11 @@ Function Interface:Void()
 								PlayerRequestExchange(tcItem\id,CLASS_UNIT,localPlayer\unitID,c)
 								exreturn=ExchangeItem(CLASS_UNIT,localPlayer\unitID,c)
 								If exreturn=0 Then
-									IfMsg(sm$(181),BMPF_RED)
+									IfMsg(sm(181),BMPF_RED)
 									sfx sfxFail
 									Speech("nospace")
 								ElseIf exreturn=-1 Then
-									IfMsg(sm$(181),BMPF_RED)
+									IfMsg(sm(181),BMPF_RED)
 									sfx sfxFail
 								EndIf
 								If exreturn<>2 Then
@@ -2029,7 +2029,7 @@ Function Interface:Void()
 					EndIf
 					
 					;Okay
-					If GUIIbutton(742,542,ICON_OK,sm$(5)) Then mMenu=0					
+					If GUIIbutton(742,542,ICON_OK,sm(5)) Then mMenu=0					
 				
 				;Map
 				Case MENU_IF_MAP
@@ -2039,9 +2039,9 @@ Function Interface:Void()
 				;Crack Lock
 				Case MENU_IF_CRACKLOCK
 					UIDrawImage gfxIcons,236,5,ICON_BAG
-					BmpfTxt(236+37,10,plClTitle$)
+					BmpfTxt(236+37,10,plClTitle)
 					
-					keyin$=""
+					keyin=""
 					
 					;Position
 					BmpfTxtC(489+16,306,pcClPos,BMPF_DARK)
@@ -2050,7 +2050,7 @@ Function Interface:Void()
 					i=0
 					If pcClMode>0 Then i=1
 					If GUIIbutton(489-37,300,ICON_LEFT,"",i,0,203) Then
-						keyin$="l"
+						keyin="l"
 						SFX(sfxCrack(0))
 					EndIf
 					
@@ -2058,7 +2058,7 @@ Function Interface:Void()
 					i=0
 					If pcClMode>1 Then i=1
 					If GUIIbutton(489+37,300,ICON_RIGHT,"",i,0,205) Then
-						keyin$="r"
+						keyin="r"
 						SFX(sfxCrack(1))
 					EndIf
 					
@@ -2066,7 +2066,7 @@ Function Interface:Void()
 					i=0
 					If pcClMode>2 Then i=1
 					If GUIIbutton(489,300-37,ICON_UP,"",i,0,200) Then
-						keyin$="u"
+						keyin="u"
 						SFX(sfxCrack(2))
 					EndIf
 					
@@ -2074,17 +2074,17 @@ Function Interface:Void()
 					i=0
 					If pcClMode>3 Then i=1
 					If GUIIbutton(489,300+37,ICON_DOWN,"",i,0,208) Then
-						keyin$="d"
+						keyin="d"
 						SFX(sfxCrack(3))
 					EndIf
 					
 					;Perform Check?
-					If keyin$<>"" Then
+					If keyin<>"" Then
 						;Success
-						If Mid(pcClCode$,pcClPos,1)=keyin$ Then
+						If Mid(pcClCode,pcClPos,1)=keyin Then
 							pcClPos=pcClPos+1
 							;Cracked!
-							If pcClPos>Len(pcClCode$) Then
+							If pcClPos>Len(pcClCode) Then
 								;Event
 								ScriptLockTried(1)
 								;Close Menu
@@ -2241,18 +2241,18 @@ Function Interface:Void()
 					Next
 							
 					;Scroll
-					If GUIIbutton(742,63,ICON_UP,sm$(29),inItemScr>0) Then
+					If GUIIbutton(742,63,ICON_UP,sm(29),inItemScr>0) Then
 						inItemScr=inItemScr-11
 						If inItemScr<0 Then inItemScr=0
 					EndIf
-					If GUIIbutton(742,542,ICON_DOWN,sm$(30),y>=540) Then
+					If GUIIbutton(742,542,ICON_DOWN,sm(30),y>=540) Then
 						inItemScr=inItemScr+11
 					EndIf
-					If inMzs#>0. And inItemScr>0 Then
+					If inMzs>0. And inItemScr>0 Then
 						inItemScr=inItemScr-11
 						If inScrScr<0 Then inScrScr=0
 					EndIf
-					If inMzs#<0. And y>540 Then inItemScr=inItemScr+11
+					If inMzs<0. And y>540 Then inItemScr=inItemScr+11
 				
 				;Debugmenu Script
 				Case MENU_IF_DEBUG_MENU_SCRIPT
@@ -2266,42 +2266,42 @@ Function Interface:Void()
 					GUITb(236,85,538,29,1,1)
 					
 					;Okay
-					If GUIIbutton(742,542,ICON_OK, sm$(5)) Then
-						cheatscript$=GUITbSavestring$(Char(166))
+					If GUIIbutton(742,542,ICON_OK, sm(5)) Then
+						cheatscript=GUITbSavestring(Char(166))
 						;The world runs on the server: the script does too while the game follows it
 						If unitsFollowServer Then
-							PlayerRequestSend(serverProcess,PLAYER_REQ_SCRIPT,0,cheatscript$)
+							PlayerRequestSend(serverProcess,PLAYER_REQ_SCRIPT,0,cheatscript)
 						Else
-							ParseTask(0,0,"cheat","Cheat Script Execution",cheatscript$)
+							ParseTask(0,0,"cheat","Cheat Script Execution",cheatscript)
 						EndIf
 						mMenu=0
 					EndIf
 					;Cancel
-					If GUIIbutton(742-37,542,ICON_X,sm$(3)) Then
+					If GUIIbutton(742-37,542,ICON_X,sm(3)) Then
 						mMenu=0
 					EndIf
 					
 					;Delete
-					If GUIIbutton(236,542,ICON_X,se$(141)) Then
+					If GUIIbutton(236,542,ICON_X,se(141)) Then
 						GUITbLoadstring("","")
 					EndIf
 					
 					;Load
-					If GUIIbutton(236+37+37,542,ICON_LOAD,se$(177)) Then
-						If GUIWinFile(se$(177),launch\rootDir$,"",0,0) Then
-							GUITbLoadfile(inWinPath$+inWinFile$)
+					If GUIIbutton(236+37+37,542,ICON_LOAD,se(177)) Then
+						If GUIWinFile(se(177),launch\rootDir,"",0,0) Then
+							GUITbLoadfile(inWinPath+inWinFile)
 						EndIf
 					EndIf
 					;Export
-					If GUIIbutton(236+37+37+37,542,ICON_SAVE,se$(178)) Then
-						If GUIWinFile(se$(178),launch\rootDir$,"",0,1) Then
-							GUITbSavefile(inWinPath$+inWinFile$)
+					If GUIIbutton(236+37+37+37,542,ICON_SAVE,se(178)) Then
+						If GUIWinFile(se(178),launch\rootDir,"",0,1) Then
+							GUITbSavefile(inWinPath+inWinFile)
 						EndIf
 					EndIf
 					
 					;Add Command
 					GUITbScripthelperList()
-					If GUIIbutton(236+37+37+37+5+37,542,ICON_INC,se$(179)) Then
+					If GUIIbutton(236+37+37+37+5+37,542,ICON_INC,se(179)) Then
 						GUIWinCommand()
 					EndIf 
 					
@@ -2333,11 +2333,11 @@ Function Interface:Void()
 							Case 1
 								Select tCscr\align
 									Case 0,1 x=tCscr\x
-									Case 2 x=tCscr\x-(BmpfLen(tCscr\txt$,tCscr\col)/2)
-									Case 3 x=tCscr\x-BmpfLen(tCscr\txt$,tCscr\col)
+									Case 2 x=tCscr\x-(BmpfLen(tCscr\txt,tCscr\col)/2)
+									Case 3 x=tCscr\x-BmpfLen(tCscr\txt,tCscr\col)
 									Default x=tCscr\x
 								End Select
-								If GUITxtb(x,tCscr\y,tCscr\txt$,1,tCscr\col,tCscr\tooltip$) Then
+								If GUITxtb(x,tCscr\y,tCscr\txt,1,tCscr\col,tCscr\tooltip) Then
 									ScriptClickscreenClick(tCscr,"Script Text Click")
 								EndIf
 							;Image
@@ -2348,8 +2348,8 @@ Function Interface:Void()
 										If inMy>=tCscr\y Then 
 											If inMx<=tCscr\x+ImageWidth(tCscr\image) Then
 												If inMy<=tCscr\y+ImageHeight(tCscr\image) Then
-													If tCscr\tooltip$<>"" Then
-														GUITt(inMx,inMy,tCscr\tooltip$)
+													If tCscr\tooltip<>"" Then
+														GUITt(inMx,inMy,tCscr\tooltip)
 													EndIf
 													If inMrelease(1) Then
 														Play(sfxClick)
@@ -2366,7 +2366,7 @@ Function Interface:Void()
 					
 					;Close
 					If inClickscreenx Then
-						If GUIIbutton(uiWidth-37,5,ICON_X,sm$(3),1,0,1) Then
+						If GUIIbutton(uiWidth-37,5,ICON_X,sm(3),1,0,1) Then
 							mMenu=0
 						EndIf
 					EndIf
@@ -2375,14 +2375,14 @@ Function Interface:Void()
 				Case MENU_IF_BUILDSETUP
 					UIWindowBegin(0)
 					UIDrawImage gfxWin,215,-537
-					Local buildsetupClose:Int32=GUIIbutton(742,5,ICON_X,sm$(3))
+					Local buildsetupClose:Int32=GUIIbutton(742,5,ICON_X,sm(3))
 					UIDrawImage gfxIcons,236,5,ICON_BUILD
 					;Object (Positive Type)
 					If inBuildsetupTyp>0 Then
-						BmpfTxt(236+37,10, Ss$(sm$(161),objectDefs\def[inBuildsetupTyp]\name))
+						BmpfTxt(236+37,10, Ss(sm(161),objectDefs\def[inBuildsetupTyp]\name))
 					;Unit (Negative Type)
 					Else
-						BmpfTxt(236+37,10, Ss$(sm$(161),unitDefs\def[Abs(inBuildsetupTyp)]\name))
+						BmpfTxt(236+37,10, Ss(sm(161),unitDefs\def[Abs(inBuildsetupTyp)]\name))
 					EndIf
 					UIWindowEnd()
 					If buildsetupClose Then GameBuildsetupEnd()
@@ -2395,8 +2395,8 @@ Function Interface:Void()
 					UIWindowBegin(0)
 					UIDrawImage gfxWin,215,-537
 					UIDrawImage gfxIcons,236,5,ICON_SELECT
-					BmpfTxt(236+37,10,pcSpTxt$)
-					Local selplaceClose:Int32=GUIIbutton(742,5,ICON_X,sm$(3))
+					BmpfTxt(236+37,10,pcSpTxt)
+					Local selplaceClose:Int32=GUIIbutton(742,5,ICON_X,sm(3))
 					UIWindowEnd()
 					If selplaceClose Then
 						mMenu=0
@@ -2404,9 +2404,9 @@ Function Interface:Void()
 						If inMhit(1) Then
 							UICameraPick(cam,inMx,inMy)
 							;Vars
-							pcSpX#=PickedX()
-							pcSpY#=PickedY()
-							pcSpZ#=PickedZ()
+							pcSpX=PickedX()
+							pcSpY=PickedY()
+							pcSpZ=PickedZ()
 							;Event
 							ScriptPlaceClicked()
 						EndIf
@@ -2417,7 +2417,7 @@ Function Interface:Void()
 				Case MENU_IF_DEBUG
 					UIWindowBegin(0)
 					UIDrawImage gfxWin,215,-537
-					If GUIIbutton(742,5,ICON_X,sm$(3)) Then mMenu=0
+					If GUIIbutton(742,5,ICON_X,sm(3)) Then mMenu=0
 					UIDrawImage gfxIcons,236,5,ICON_MAGNIFIER
 					BmpfTxt(236+37,10,"Debug")
 					UIWindowEnd()
@@ -2432,13 +2432,13 @@ Function Interface:Void()
 				;Chat
 				Case MENU_IF_CHAT
 					;Input
-					BmpfTxt(5,(uiHeight/2)+25,sm$(162)+": "+inChat$,BMPF_YELLOW)
-					inChat$=GUIInputstr$(inChat$,350)
+					BmpfTxt(5,(uiHeight/2)+25,sm(162)+": "+inChat,BMPF_YELLOW)
+					inChat=GUIInputstr(inChat,350)
 					
 					;Chat
 					If inKeyhit(KEY_CHAT) Then
-						inChat$=Ntrim$(inChat$)
-						inLastchat$=inChat$
+						inChat=Ntrim(inChat)
+						inLastchat=inChat
 						FlushKeys()
 						mMenu=0
 						inKeyhit(KEY_CHAT)=0
@@ -2468,13 +2468,13 @@ End Function
 
 
 ;### Interface Message
-Function IfMsg:Void(msg$,col:Int32=0,showtime:Int32=3000)
+Function IfMsg:Void(msg:String,col:Int32=0,showtime:Int32=3000)
 	Local tMsg.TMsg
 	tMsg.TMsg=New TMsg
-	tMsg\msg$=msg$
+	tMsg\msg=msg
 	tMsg\col=col
 	tMsg\age=ms+showtime
-	tMsg\scroll#=0.1
+	tMsg\scroll=0.1
 	Insert tMsg before First TMsg
 End Function
 
@@ -2513,12 +2513,12 @@ Function IfQuickslot:Int32(forceslot:Int32=0,msg:Int32=0)
 				If localPlayer\quickslot[forceslot]=tItem\typ Then
 					localPlayer\quickslot[forceslot]=0
 					If msg=1 Then
-						IfMsg(Ss$(sm$(198),itemDefs\def[tItem\typ]\name))
+						IfMsg(Ss(sm(198),itemDefs\def[tItem\typ]\name))
 					EndIf
 				Else
 					localPlayer\quickslot[forceslot]=tItem\typ
 					If msg=1 Then
-						IfMsg(Ss$(sm$(197),itemDefs\def[tItem\typ]\name,forceslot))
+						IfMsg(Ss(sm(197),itemDefs\def[tItem\typ]\name,forceslot))
 					EndIf
 				EndIf
 				For i=1 To 9
@@ -2534,7 +2534,7 @@ Function IfQuickslot:Int32(forceslot:Int32=0,msg:Int32=0)
 						localPlayer\quickslot[i]=0
 						found=1
 						If msg=1 Then
-							IfMsg(Ss$(sm$(198),itemDefs\def[tItem\typ]\name))
+							IfMsg(Ss(sm(198),itemDefs\def[tItem\typ]\name))
 						EndIf
 					EndIf
 				Next
@@ -2544,7 +2544,7 @@ Function IfQuickslot:Int32(forceslot:Int32=0,msg:Int32=0)
 							localPlayer\quickslot[i]=tItem\typ
 							found=1
 							If msg=1 Then
-								IfMsg(Ss$(sm$(197),itemDefs\def[tItem\typ]\name,i))
+								IfMsg(Ss(sm(197),itemDefs\def[tItem\typ]\name,i))
 							EndIf
 							Exit
 						EndIf
@@ -2565,14 +2565,14 @@ End Function
 
 
 ;### Exchange
-Function IfExchange:Int32(class:Int32,id:Int32,allowstore:Int32=0,only$="")
+Function IfExchange:Int32(class:Int32,id:Int32,allowstore:Int32=0,only:String="")
 	Local inExMode:Int32, tItem.TItem
 	;Set Exchange
 	inExClass=class
 	inExID=id
 	inExMode=0
 	inExAllowstore=allowstore
-	inExOnly$=only$
+	inExOnly=only
 	;Set Menu
 	mMenu=MENU_IF_EXCHANGE
 	;Reset Scrolling
@@ -2630,7 +2630,7 @@ End Function
 Function IfMap:Void()
 	Local fac:Float32, tInfo.TInfo, px:Int32, py:Int32, sx:Int32, sy:Int32, frame:Int32
 	UIDrawImage gfxIcons,236,5,ICON_MAP
-		BmpfTxt(236+37,10,sm$(169))
+		BmpfTxt(236+37,10,sm(169))
 		
 		;Map
 		If currentMap\overviewImage=0 Then
@@ -2646,7 +2646,7 @@ Function IfMap:Void()
 		UIDrawBlock currentMap\overviewImage,cx-128,cy-128
 		
 		;Factor
-		fac#=Float(Float(terrainInfo\size*WORLD_SIZE)/Float(256))
+		fac=Float32(Float32(terrainInfo\size*WORLD_SIZE)/Float32(256))
 		
 		;Map Indications
 		For tInfo.TInfo=Each TInfo
@@ -2654,8 +2654,8 @@ Function IfMap:Void()
 				;Active?
 				If tInfo\ints[1]=1 Or (mSection=SECTION_EDITOR And inCursor=1) Then
 					;Position
-					px=Float(EntityX(tInfo\h)/-fac#)
-					py=Float(EntityZ(tInfo\h)/fac#)
+					px=Float32(EntityX(tInfo\h)/-fac)
+					py=Float32(EntityZ(tInfo\h)/fac)
 					;Draw
 					UIDrawImage gfxArrows,cx+px,cy+py,tInfo\ints[0]
 				EndIf
@@ -2663,8 +2663,8 @@ Function IfMap:Void()
 		Next
 		
 		;Player Position
-		px=Float(EntityX(cam)/-fac#)
-		py=Float(EntityZ(cam)/fac#)
+		px=Float32(EntityX(cam)/-fac)
+		py=Float32(EntityZ(cam)/fac)
 		
 		If Abs(px)>127 Or Abs(py)>127 Then
 			If px>127 Then
@@ -2717,7 +2717,7 @@ Function IfMap:Void()
 		;Player Info Text
 		If Abs(inMx-(cx+px))<8 Then
 			If Abs(inMy-(cy+py))<8 Then
-				BmpfTxtC(cx+px,cy+py-20,sm$(170),BMPF_TINY)
+				BmpfTxtC(cx+px,cy+py-20,sm(170),BMPF_TINY)
 			EndIf
 		EndIf
 		
@@ -2727,8 +2727,8 @@ Function IfMap:Void()
 				;Active?
 				If tInfo\ints[1]=1 Or mSection=SECTION_EDITOR Then
 					;Position
-					px=Float(EntityX(tInfo\h)/-fac#)
-					py=Float(EntityZ(tInfo\h)/fac#)
+					px=Float32(EntityX(tInfo\h)/-fac)
+					py=Float32(EntityZ(tInfo\h)/fac)
 					;Info Text
 					If Abs(inMx-(cx+px))<8 Then
 						If Abs(inMy-(cy+py))<8 Then
@@ -2749,7 +2749,7 @@ Function IfMap:Void()
 						If inMy<=cy+(128+64) Then
 							inCursorf=2
 							If inMdown(1) Then
-								PositionEntity cam,Float(cx-inMx)*fac#,0,Float(inMy-cy)*fac#
+								PositionEntity cam,Float32(cx-inMx)*fac,0,Float32(inMy-cy)*fac
 								PositionEntity cam,EntityX(cam),ETery(EntityX(cam),EntityZ(cam))+50,EntityZ(cam)
 							EndIf
 						EndIf
@@ -2759,7 +2759,7 @@ Function IfMap:Void()
 		EndIf
 		
 		;Okay
-		If GUIIbutton(742,542,ICON_OK,sm$(5)) Then mMenu=0
+		If GUIIbutton(742,542,ICON_OK,sm(5)) Then mMenu=0
 End Function
 
 
@@ -2773,16 +2773,16 @@ Function IfTutorial:Void()
 		If inMy>=uiHeight-150 Then hide=1
 	EndIf
 	If hide=1 Then
-		inTutY#=inTutY#+(10.*f#)
-		If inTutY#>150. Then inTutY#=150.
+		inTutY=inTutY+(10.*f)
+		If inTutY>150. Then inTutY=150.
 	Else
-		inTutY#=inTutY#-(10.*f#)
-		If inTutY<0. Then inTutY#=0.
+		inTutY=inTutY-(10.*f)
+		If inTutY<0. Then inTutY=0.
 	EndIf
 	;Draw Tutor
-	UIDrawImage gfxTutor,0,uiHeight+inTutY#
+	UIDrawImage gfxTutor,0,uiHeight+inTutY
 	;Tutorial Text
-	BmpfTxtRect(200,uiHeight-120+inTutY#,uiWidth-200-140,120,inTutTxt$,1,0)
+	BmpfTxtRect(200,uiHeight-120+inTutY,uiWidth-200-140,120,inTutTxt,1,0)
 End Function
 
 
@@ -2816,8 +2816,8 @@ Function IfDrop:Void()
 				PlayerRequest(PLAYER_REQ_DROP,tcItem\id,dropCount,2)
 				If PlayerDropItem(localPlayer,tcItem\id,dropCount) Then
 					If PAdd2D(inMx-inDndPivotx,inMy-inDndPivoty,-2,dropTyp) Then
-						tcP\fx#=0
-						tcP\fy#=0
+						tcP\fx=0
+						tcP\fy=0
 					EndIf
 				EndIf
 				
@@ -2836,11 +2836,11 @@ Function IfDrop:Void()
 						PlayerRequestExchange(tcItem\id,CLASS_UNIT,localPlayer\unitID,tcItem\count)
 						exreturn=ExchangeItem(CLASS_UNIT,localPlayer\unitID,tcItem\count)
 						If exreturn=0 Then
-							IfMsg(sm$(181),BMPF_RED)
+							IfMsg(sm(181),BMPF_RED)
 							sfx sfxFail
 							Speech("nospace")
 						ElseIf exreturn=-1 Then
-							IfMsg(sm$(181),BMPF_RED)
+							IfMsg(sm(181),BMPF_RED)
 							sfx sfxFail
 						EndIf
 						If exreturn<>2 Then
@@ -2870,10 +2870,10 @@ Function IfDrop:Void()
 							PlayerRequestExchange(tcItem\id,inExClass,inExID,tcItem\count)
 							exreturn=ExchangeItem(inExClass,inExID,tcItem\count)
 							If exreturn=0 Then
-								IfMsg(sm$(181),BMPF_RED)
+								IfMsg(sm(181),BMPF_RED)
 								sfx sfxFail
 							ElseIf exreturn=-1 Then
-								IfMsg(sm$(181),BMPF_RED)
+								IfMsg(sm(181),BMPF_RED)
 								sfx sfxFail
 								Speech("nospace")
 							EndIf

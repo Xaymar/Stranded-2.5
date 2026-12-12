@@ -11,11 +11,11 @@
 ;always draws into the buffer of SetBuffer, so other RenderWorld calls (map preview, splash) work as before.
 
 Const POSTFX_ROWS:Int32=48						;Rows of the grid mesh; the wobble bends the picture at each
-Const POSTFX_HEIGHT#=-20000.				;Height of the post camera and its mesh, far away from the world and the icon studio
-Const POSTFX_WOBBLE_PIXELS#=6.				;Wobble amplitude in pixels at a screen height of 600
-Const POSTFX_WOBBLE_STEP#=1.5				;Degrees of the wobble wave per pixel of screen height
+Const POSTFX_HEIGHT:Float32=-20000.				;Height of the post camera and its mesh, far away from the world and the icon studio
+Const POSTFX_WOBBLE_PIXELS:Float32=6.				;Wobble amplitude in pixels at a screen height of 600
+Const POSTFX_WOBBLE_STEP:Float32=1.5				;Degrees of the wobble wave per pixel of screen height
 Const POSTFX_TARGET_FLAGS:Int32=1+16+32+4096		;Color, clamped U/V, render target
-Const POSTFX_BLUR_KEEP#=0.7					;Share of the blur strength that the last picture keeps (see PostFxBegin)
+Const POSTFX_BLUR_KEEP:Float32=0.7					;Share of the blur strength that the last picture keeps (see PostFxBegin)
 
 Type PostFXState
 	Field camera:Int32							;Draws the picture onto the BackBuffer (hidden, only RenderCamera draws it)
@@ -28,7 +28,7 @@ Type PostFXState
 	Field blur:Int32								;Motion blur is used this frame
 	Field bent:Int32								;The mesh rows are bent by the wobble
 	Field blurSprite:Int32							;Motion blur: sprite in front of the main camera with the picture of the last frame
-	Field wobblePhase#								;Phase of the dive wobble in degrees, grows with time
+	Field wobblePhase:Float32								;Phase of the dive wobble in degrees, grows with time
 	Field eye.SkyEye						;Afterimages of looking at the sun (sky_eye.bb)
 End Type
 
@@ -55,27 +55,27 @@ Function PostFXSetup:Void()
 	Next
 	;A target can be bigger than the screen (power of two sizes on some drivers): show only the screen sized part of it
 	For i=0 To 1
-		ScaleTexture postFX\target[i],Float(TextureWidth(postFX\target[i]))/Float(setScrx),Float(TextureHeight(postFX\target[i]))/Float(setScry)
+		ScaleTexture postFX\target[i],Float32(TextureWidth(postFX\target[i]))/Float32(setScrx),Float32(TextureHeight(postFX\target[i]))/Float32(setScry)
 	Next
 	;Post Camera (not part of the scene)
 	postFX\camera=CreateCamera()
 	HideEntity postFX\camera
-	PositionEntity postFX\camera,0,POSTFX_HEIGHT#,0
+	PositionEntity postFX\camera,0,POSTFX_HEIGHT,0
 	CameraRange postFX\camera,0.5,2.
 	CameraClsMode postFX\camera,False,True
 	CameraFogMode postFX\camera,0
 	CameraViewport postFX\camera,0,0,setScrx,setScry
 	postFX\eye=SkyEyeCreate(setScrx,setScry)
 	;Grid Mesh: at zoom 1 the screen is 2 units wide and 2*height/width units high at a distance of 1
-	Local ratio#=Float(setScry)/Float(setScrx)
-	Local row:Int32,t#,y#
+	Local ratio:Float32=Float32(setScry)/Float32(setScrx)
+	Local row:Int32,t:Float32,y:Float32
 	postFX\mesh=CreateMesh()
 	postFX\surface=CreateSurface(postFX\mesh)
 	For row=0 To POSTFX_ROWS
-		t#=Float(row)/Float(POSTFX_ROWS)
-		y#=ratio#*(1.-2.*t#)
-		AddVertex postFX\surface,-1.,y#,1.,0.,t#
-		AddVertex postFX\surface,1.,y#,1.,1.,t#
+		t=Float32(row)/Float32(POSTFX_ROWS)
+		y=ratio*(1.-2.*t)
+		AddVertex postFX\surface,-1.,y,1.,0.,t
+		AddVertex postFX\surface,1.,y,1.,1.,t
 		If row>0 Then
 			AddTriangle postFX\surface,row*2-2,row*2-1,row*2
 			AddTriangle postFX\surface,row*2-1,row*2+1,row*2
@@ -83,7 +83,7 @@ Function PostFXSetup:Void()
 	Next
 	EntityFX postFX\mesh,1+8+16
 	EntityTexture postFX\mesh,postFX\target[0]
-	PositionEntity postFX\mesh,0,POSTFX_HEIGHT#,0
+	PositionEntity postFX\mesh,0,POSTFX_HEIGHT,0
 	EntityPickMode postFX\mesh,0
 	HideEntity postFX\mesh
 	;Motion Blur Sprite (in front of the main camera, shows the picture of the last frame)
@@ -91,18 +91,18 @@ Function PostFXSetup:Void()
 	SpriteViewMode postFX\blurSprite,2
 	PositionEntity postFX\blurSprite,0,0,10
 	EntityOrder postFX\blurSprite,-200
-	ScaleSprite postFX\blurSprite,10.,ratio#*10.
+	ScaleSprite postFX\blurSprite,10.,ratio*10.
 	EntityFX postFX\blurSprite,1+8
-	PostFXBlurAlpha(settings\motionBlurAlpha#)
+	PostFXBlurAlpha(settings\motionBlurAlpha)
 	HideEntity postFX\blurSprite
 End Function
 
 
 ;############################################ Motion blur strength (settings\motionBlurAlpha), at most PEAKBLUR
-Function PostFXBlurAlpha:Void(alpha#)
+Function PostFXBlurAlpha:Void(alpha:Float32)
 	If postFX=Null Then Return
-	If alpha#>PEAKBLUR# Then alpha#=PEAKBLUR#
-	EntityAlpha postFX\blurSprite,alpha#
+	If alpha>PEAKBLUR Then alpha=PEAKBLUR
+	EntityAlpha postFX\blurSprite,alpha
 End Function
 
 
@@ -137,11 +137,11 @@ Function PostFXBegin:Void()
 	ApplyTransparencyQuality()
 	If postFX=Null Then Return
 	;Script Motionblur?
-	If inScriptblur#>0. Then MbOverride(inScriptblur#)
+	If inScriptblur>0. Then MbOverride(inScriptblur)
 	;Which Effects?
-	Local alpha#=settings\motionBlurAlpha#
-	If setMbAlphaOverride#>alpha# Then alpha#=setMbAlphaOverride#
-	postFX\blur=(settings\motionBlur<>0) And (alpha#>0.)
+	Local alpha:Float32=settings\motionBlurAlpha
+	If setMbAlphaOverride>alpha Then alpha=setMbAlphaOverride
+	postFX\blur=(settings\motionBlur<>0) And (alpha>0.)
 	postFX\active=postFX\blur Or PostFXWobbleOn() Or SkyEyeActive(postFX\eye)
 	If postFX\active=False Then
 		postFX\historyValid=False
@@ -156,7 +156,7 @@ Function PostFXBegin:Void()
 		;Stranded II lit the blur sprite by the scene (no EntityFX), which by accident faded the last picture every frame and kept
 		;the trail to a few frames, but also darkened the picture depending on the time of day. Blending in less of the last picture
 		;gives the same short trail without the darkening: 0.7 was picked by comparing with Stranded II (0.6 too weak, 0.8 too strong).
-		EntityAlpha postFX\blurSprite,alpha#*POSTFX_BLUR_KEEP#
+		EntityAlpha postFX\blurSprite,alpha*POSTFX_BLUR_KEEP
 		ShowEntity postFX\blurSprite
 	Else
 		HideEntity postFX\blurSprite
@@ -171,8 +171,8 @@ Function PostFXEnd:Void()
 	SetCameraBuffer cam,0
 	;Dive Wobble
 	If PostFXWobbleOn() Then
-		postFX\wobblePhase#=postFX\wobblePhase#+(6.*f#)
-		PostFXBend(POSTFX_WOBBLE_PIXELS#*Float(setScry)/600.)
+		postFX\wobblePhase=postFX\wobblePhase+(6.*f)
+		PostFXBend(POSTFX_WOBBLE_PIXELS*Float32(setScry)/600.)
 	ElseIf postFX\bent Then
 		PostFXBend(0.)
 	EndIf
@@ -202,16 +202,16 @@ End Function
 
 
 ;############################################ Shift each Row of the Mesh sideways by a Sine Wave of amplitude Pixels
-Function PostFXBend:Void(amplitude#)
-	Local row:Int32,y#,shift#
-	Local pixelU#=1./Float(setScrx)
+Function PostFXBend:Void(amplitude:Float32)
+	Local row:Int32,y:Float32,shift:Float32
+	Local pixelU:Float32=1./Float32(setScrx)
 	For row=0 To POSTFX_ROWS
-		y#=Float(row)*Float(setScry)/Float(POSTFX_ROWS)
-		shift#=Sin(postFX\wobblePhase#+y#*POSTFX_WOBBLE_STEP#)*amplitude#*pixelU#
-		VertexTexCoords postFX\surface,row*2,-shift#,VertexV(postFX\surface,row*2)
-		VertexTexCoords postFX\surface,row*2+1,1.-shift#,VertexV(postFX\surface,row*2+1)
+		y=Float32(row)*Float32(setScry)/Float32(POSTFX_ROWS)
+		shift=Sin(postFX\wobblePhase+y*POSTFX_WOBBLE_STEP)*amplitude*pixelU
+		VertexTexCoords postFX\surface,row*2,-shift,VertexV(postFX\surface,row*2)
+		VertexTexCoords postFX\surface,row*2+1,1.-shift,VertexV(postFX\surface,row*2+1)
 	Next
-	postFX\bent=(amplitude#<>0.)
+	postFX\bent=(amplitude<>0.)
 End Function
 
 
@@ -230,8 +230,8 @@ End Function
 
 
 ;############################################ Motionblur Alpha Override
-Function MbOverride:Void(a#)
-	If a#>setMbAlphaOverride# Then
-		setMbAlphaOverride#=a#
+Function MbOverride:Void(a:Float32)
+	If a>setMbAlphaOverride Then
+		setMbAlphaOverride=a
 	EndIf
 End Function

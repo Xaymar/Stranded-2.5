@@ -23,14 +23,14 @@ Function Parse:Int32(noskip:Int32=0)
 	
 	;Error at Crossparsing!
 	If pParseinprogress=1 Then
-		m$="Crossparsing Error"+Chr(13)
-		m$=m$+"Crossparsing Event Data (triggerd by a Script)"+Chr(13)
-		m$=m$+"Event: "+pEnvEvent$+" "+pEnvInfo$+Chr(13)
-		m$=m$+"Class: "+pEnvClass+Chr(13)
-		m$=m$+"ID: "+pEnvID+Chr(13)
-		m$=m$+"Avoid scripts which trigger events which need"+Chr(13)
-		m$=m$+"to be parsed instantly."
-		RuntimeError(m$)
+		m="Crossparsing Error"+Chr(13)
+		m=m+"Crossparsing Event Data (triggerd by a Script)"+Chr(13)
+		m=m+"Event: "+pEnvEvent+" "+pEnvInfo+Chr(13)
+		m=m+"Class: "+pEnvClass+Chr(13)
+		m=m+"ID: "+pEnvID+Chr(13)
+		m=m+"Avoid scripts which trigger events which need"+Chr(13)
+		m=m+"to be parsed instantly."
+		RuntimeError(m)
 	EndIf
 	pParseinprogress=1
 	
@@ -44,8 +44,8 @@ Function Parse:Int32(noskip:Int32=0)
 	;Brace
 	pBracelevel=0				;{} - Brace Depth
 	pBracemode=0				;1 if expecting opening { Brace, 0 if not
-	pBracetype$=""				;Type of Brace
-	pBracepar$=""				;Brace Param. (Condition)
+	pBracetype=""				;Type of Brace
+	pBracepar=""				;Brace Param. (Condition)
 	
 	;Loop
 	pLoopmode=0				;Loop? 0 no / 1 yes
@@ -62,11 +62,11 @@ Function Parse:Int32(noskip:Int32=0)
 	pMBase=0
 	pMValue=0
 	pMBasec=0
-	pMO$=""
+	pMO=""
 	
 	;Stuff
 	pElseif=0
-	pVarName$=""
+	pVarName=""
 	
 	
 	;Free Jump Points
@@ -84,9 +84,9 @@ Function Parse:Int32(noskip:Int32=0)
 	For tPc.TPc=Each TPc
 		pLines=pLines+1
 	Next
-	Dim dPc$(pLines-1)
+	Dim dPc(pLines-1)
 	For tPc.TPc=Each TPc
-		dPc$(i)=tPc\txt$
+		dPc(i)=tPc\txt
 		;DebugLog zerofill$((i+1),3)+": "+Tpc\txt$
 		i=i+1
 		Delete tPc
@@ -97,8 +97,8 @@ Function Parse:Int32(noskip:Int32=0)
 	While pPl<(pLines)
 	
 		;### Cache Line
-		pL$=dPc$(pPl)			;Line Text
-		pLen=Len(pL$)			;Line Length
+		pL=dPc(pPl)			;Line Text
+		pLen=Len(pL)			;Line Length
 		pP=1					;Line Position (1=Start)
 		
 		;DebugLog "Parseline: "+p_l$
@@ -111,16 +111,16 @@ Function Parse:Int32(noskip:Int32=0)
 			If ParseSkipspace() Then
 			
 				;### Comment?
-				twof$=Mid(pL$,pP,2)
+				twof=Mid(pL,pP,2)
 				If comment=1 Then
 					;Comment End?
-					If twof$="*/" Then
+					If twof="*/" Then
 						comment=0
 						pP=pP+2
 						ParseSkipspace()
 					Else
 						;Skip Line if there is no "*/" in it.
-						If Instr(pL$,"*/") Then
+						If Instr(pL,"*/") Then
 							pP=pP+1
 						Else
 							pP=pLen+1
@@ -128,8 +128,8 @@ Function Parse:Int32(noskip:Int32=0)
 					EndIf
 				Else
 					;No Comment? Check for Comments
-					If twof$="//" Then pP=pLen+1	;Skip Line @ //-Comments
-					If twof$="/*" Then comment=1	;Comment Start!
+					If twof="//" Then pP=pLen+1	;Skip Line @ //-Comments
+					If twof="/*" Then comment=1	;Comment Start!
 				EndIf
 				
 				;### PARSE
@@ -146,22 +146,22 @@ Function Parse:Int32(noskip:Int32=0)
 							
 								;Basic Stuff
 								Local ps:Int32,pe:Int32				;Param Start/End
-								Select pCom$
+								Select pCom
 									
 									
 									;Variable Assignment
 									Case "$"
-										Select VarParse$()
+										Select VarParse()
 											Case "="
-												VarSet(pVarName$,Param$())
+												VarSet(pVarName,Param())
 											Case "+="
-												VarModify$(pVarName$,Param$())
+												VarModify(pVarName,Param())
 											Case "++"
-												VarModify$(pVarName$,1)
+												VarModify(pVarName,1)
 											Case "-="
-												VarModify$(pVarName$,("-"+Param$()))
+												VarModify(pVarName,("-"+Param()))
 											Case "--"
-												VarModify$(pVarName$,-1)
+												VarModify(pVarName,-1)
 										End Select
 										ParseSemi()
 										
@@ -179,15 +179,15 @@ Function Parse:Int32(noskip:Int32=0)
 									;ON Events
 									Case "on"
 										;Scan ':'
-										If Mid(pL$,pP,1)<>":" Then
+										If Mid(pL,pP,1)<>":" Then
 											ParseError("expect","':'")
 										Else
 											;Extract Event and set Brace Stuff
 											ps=pP+1
-											pe=ParseEnd(pL$,ps)
-											pBracepar$=Mid(pL$,ps,pe-ps)
+											pe=ParseEnd(pL,ps)
+											pBracepar=Mid(pL,ps,pe-ps)
 											pBracemode=1
-											pBracetype$="on"
+											pBracetype="on"
 											pP=pe
 											;Jump to opening Brace
 											;DebugLog "EVENT: "+p_env_event$+" <-> "+p_bracepar$
@@ -202,11 +202,11 @@ Function Parse:Int32(noskip:Int32=0)
 									Case "if"
 										;DebugLog "GOT IF @ "+p_l$
 										;Extract Condition and set Brace Stuff
-										pBracepar$=Param$()
+										pBracepar=Param()
 										;con_add("IF BRACEPAR: "+p_bracepar$)
 										;DebugLog "IF bracepar "+p_bracepar$
 										pBracemode=1
-										pBracetype$="if"
+										pBracetype="if"
 										;Jump to opening Brace
 										ParseOpenbrace()
 										
@@ -217,19 +217,19 @@ Function Parse:Int32(noskip:Int32=0)
 										;Condition
 										If pRootif=1 Then
 											;Skip Condition and jump to Brace 
-											Param$()
-											pBracepar$=0
+											Param()
+											pBracepar=0
 											;con_add("elseif skip: "+param$(2))
 											;DebugLog "elseif skip"
 										Else
 											;Check Condition and jump to Brace 
-											pBracepar$=Param$()
+											pBracepar=Param()
 											;DebugLog "elseif bracepar: "+p_bracepar
 											;con_add("elseif bracepar: "+p_bracepar)
 										EndIf
 										;Set Brace Stuff
 										pBracemode=1
-										pBracetype$="elseif"
+										pBracetype="elseif"
 										;Jump to opening Brace
 										ParseOpenbrace()
 										
@@ -237,10 +237,10 @@ Function Parse:Int32(noskip:Int32=0)
 									Case "else"
 										;DebugLog "GOT ELSE"
 										;Get Bool of last If
-										pBracepar$=ParseGetjpbool(pBracelevel+1)
+										pBracepar=ParseGetjpbool(pBracelevel+1)
 										;Set Brace Stuff
 										pBracemode=1
-										pBracetype$="else"
+										pBracetype="else"
 										;Jump to opening Brace
 										ParseOpenbrace()
 									
@@ -255,7 +255,7 @@ Function Parse:Int32(noskip:Int32=0)
 										ParseLoop()
 										;Set Brace Stuff
 										pBracemode=1
-										pBracetype$="loop"
+										pBracetype="loop"
 										;Jump to opening Brace
 										ParseOpenbrace()
 										pLooprow=pPl
@@ -280,31 +280,31 @@ Function Parse:Int32(noskip:Int32=0)
 						Else
 						
 							;Determine Sign
-							sign=Asc(Mid(pL$,pP,1))
+							sign=Asc(Mid(pL,pP,1))
 							
 							;### Opening Brace {
 							If sign=123
 								If pBracemode=1 Then
 									pBracemode=0
 									pBracelevel=pBracelevel+1
-									ParseSetjp(pPl,pP,pBracelevel,pBracetype$,pBracepar$)
+									ParseSetjp(pPl,pP,pBracelevel,pBracetype,pBracepar)
 									pP=pP+1
 									;Skip brace content?
-									Select pBracetype$
+									Select pBracetype
 										Case "on"
-											If pEnvEvent$<>pBracepar$ Then
+											If pEnvEvent<>pBracepar Then
 												;DebugLog "EVENT: "+p_env_event$+" <-> "+p_bracepar$
 												ParseClosebrace()
 											EndIf
 										Case "if"
-											If Int(pBracepar$)=0 Then ParseClosebrace()
+											If Int32(pBracepar)=0 Then ParseClosebrace()
 											;DebugLog "IF: "+Int(p_bracepar$)
 										Case "elseif"
-											If Int(pBracepar$)=0 Then ParseClosebrace()
+											If Int32(pBracepar)=0 Then ParseClosebrace()
 											If pRootif=1 Then ParseFreelastjp()
 											;DebugLog "ELSEIF: "+Int(p_bracepar$)
 										Case "else"
-											If Int(pBracepar$)=1 Then ParseClosebrace()
+											If Int32(pBracepar)=1 Then ParseClosebrace()
 											;DebugLog "ELSE: "+Int(p_bracepar$)
 										Case "loop"
 											ParseLoopCheck()
@@ -326,7 +326,7 @@ Function Parse:Int32(noskip:Int32=0)
 										ParseSetl(pLooprow)
 										pP=pLoopcol
 										pBracemode=1
-										pBracetype$="loop"
+										pBracetype="loop"
 									EndIf
 								EndIf
 							

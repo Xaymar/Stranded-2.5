@@ -8,13 +8,13 @@ Const INFO_COUNT_MAX:Int32=100
 
 ;An info type of sys\infos.inf
 Type TInfoDef
-	Field name$								;Name
+	Field name:String								;Name
 	Field frame:Int32						;Frame of the icon
-	Field script$							;Script
-	Field scriptKey$						;Script keys (script preparsing)
-	Field scriptOverride$					;Script override
-	Field group$							;Group
-	Field descr$							;Description
+	Field script:String							;Script
+	Field scriptKey:String						;Script keys (script preparsing)
+	Field scriptOverride:String					;Script override
+	Field group:String							;Group
+	Field descr:String							;Description
 End Type
 
 ;All info types, by type id (every id up to INFO_COUNT_MAX has a definition, empty if infos.inf has none)
@@ -39,83 +39,83 @@ Global infoDefs.TInfoDefs=InfoDefsCreate()
 ;### Load Infos
 
 Function LoadInfos:Void()
-	Local in$,var$,val$
+	Local in:String,var:String,val:String
 	Local i:Int32,equal:Int32
 	Local stream:Int32
 	Local stateCount:Int32=0
-	Local file$
+	Local file:String
 
 	Local dir:Int32=ReadDir("sys")
 	If dir=0 Then RuntimeError("Unable to read sys dir")
 	Repeat
-		file$=NextFile(dir)
-		If Left(file$,5)="infos" And Lower(Right(file$,4))=".inf" Then
+		file=NextFile(dir)
+		If Left(file,5)="infos" And Lower(Right(file,4))=".inf" Then
 			
-			stream=ReadFile("sys\"+file$)
-			If stream=0 Then RuntimeError("Unable to read sys\"+file$)
+			stream=ReadFile("sys\"+file)
+			If stream=0 Then RuntimeError("Unable to read sys\"+file)
 
 			While Not Eof(stream)
-				in$=ReadLine(stream)
-				equal=Instr(in$,"=")
-				If Left(in$,1)="#" Then equal=0
+				in=ReadLine(stream)
+				equal=Instr(in,"=")
+				If Left(in,1)="#" Then equal=0
 				If equal>0 Then
-					var$=Trim(Left(in$,equal-1))
-					val$=Trimspace(Mid(in$,equal+1,-1))
-					Select var$
+					var=Trim(Left(in,equal-1))
+					val=Trimspace(Mid(in,equal+1,-1))
+					Select var
 						Case "id"
 							infoDefs\count=infoDefs\count+1
-							i=Int(val$)
+							i=Int32(val)
 							If (i<1 Or i>INFO_COUNT_MAX) Then RuntimeError("ID between 1 and "+INFO_COUNT_MAX+" expected!")
 						
-						Case "const" ConstSet(val$,i)
-						Case "name" infoDefs\def[i]\name=val$
+						Case "const" ConstSet(val,i)
+						Case "name" infoDefs\def[i]\name=val
 						Case "frame"
-							infoDefs\def[i]\frame=Int(val$)
+							infoDefs\def[i]\frame=Int32(val)
 							If (infoDefs\def[i]\frame<0 Or infoDefs\def[i]\frame>99) Then RuntimeError("Frame between 0 and 99 expected!")
 							
 						Case "var"
-							Split(val$)
+							Split(val)
 							DefvarSet(CLASS_INFO,i)
 							
 						Case "script"
-							If val$="start" Then
+							If val="start" Then
 								While Not Eof(stream)
-									val$=ReadLine(stream)
-									If val$="script=end" Then
+									val=ReadLine(stream)
+									If val="script=end" Then
 										Exit
 									Else
-										infoDefs\def[i]\script=infoDefs\def[i]\script+Trim(val$)+Char(166)
+										infoDefs\def[i]\script=infoDefs\def[i]\script+Trim(val)+Char(166)
 									EndIf
 								Wend
 								infoDefs\def[i]\scriptOverride=infoDefs\def[i]\script
-								infoDefs\def[i]\scriptKey=PreparseString$(infoDefs\def[i]\script)
+								infoDefs\def[i]\scriptKey=PreparseString(infoDefs\def[i]\script)
 							EndIf
 							
 						
 						;Group
 						Case "group"
-							infoDefs\def[i]\group=GroupSet$(CLASS_INFO,val$)						
+							infoDefs\def[i]\group=GroupSet(CLASS_INFO,val)						
 						
 						;Description
 						Case "description"
-							If val$="start" Then
+							If val="start" Then
 								While Not Eof(stream)
-									val$=ReadLine(stream)
-									If val$="description=end" Then
+									val=ReadLine(stream)
+									If val="description=end" Then
 										Exit
 									Else
-										infoDefs\def[i]\descr=infoDefs\def[i]\descr+Trim(val$)+Char(166)
+										infoDefs\def[i]\descr=infoDefs\def[i]\descr+Trim(val)+Char(166)
 									EndIf
 								Wend
 							EndIf
 						
-						Default RuntimeError "Invalid INFO Property '"+var$+"'"
+						Default RuntimeError "Invalid INFO Property '"+var+"'"
 					End Select
 				EndIf
 			Wend
 			CloseFile(stream)
 			
-		ElseIf file$="" Then
+		ElseIf file="" Then
 			Exit
 		EndIf
 	Forever

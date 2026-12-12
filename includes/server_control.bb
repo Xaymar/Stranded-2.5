@@ -31,34 +31,34 @@
 ;holds only control messages. The log prefix on std:err tells the server's own lines from errors of the runtime or the
 ;system, which the game always shows.
 
-Const SERVER_MSG_TOKEN$="token"
-Const SERVER_MSG_PING$="ping"
-Const SERVER_MSG_QUIT$="quit"
-Const SERVER_MSG_OPEN$="open"
-Const SERVER_MSG_LOAD$="load"
-Const SERVER_MSG_SERIAL$="serial"
-Const SERVER_MSG_READY$="ready"
-Const SERVER_MSG_LOG$="log"
-Const SERVER_MSG_PONG$="pong"
-Const SERVER_MSG_BYE$="bye"
-Const SERVER_MSG_LOADED$="loaded"
-Const SERVER_MSG_UNLOADED$="unloaded"
+Const SERVER_MSG_TOKEN:String="token"
+Const SERVER_MSG_PING:String="ping"
+Const SERVER_MSG_QUIT:String="quit"
+Const SERVER_MSG_OPEN:String="open"
+Const SERVER_MSG_LOAD:String="load"
+Const SERVER_MSG_SERIAL:String="serial"
+Const SERVER_MSG_READY:String="ready"
+Const SERVER_MSG_LOG:String="log"
+Const SERVER_MSG_PONG:String="pong"
+Const SERVER_MSG_BYE:String="bye"
+Const SERVER_MSG_LOADED:String="loaded"
+Const SERVER_MSG_UNLOADED:String="unloaded"
 
 ;The kind of a control line (the first word)
-Function ServerMsgKind$(line$)
-	Local space:Int32=Instr(line$," ")
-	If space=0 Then Return Lower(line$)
-	Return Lower(Left(line$,space-1))
+Function ServerMsgKind:String(line:String)
+	Local space:Int32=Instr(line," ")
+	If space=0 Then Return Lower(line)
+	Return Lower(Left(line,space-1))
 End Function
 
 ;The text of a control line (after the first space)
-Function ServerMsgText$(line$)
-	Local space:Int32=Instr(line$," ")
+Function ServerMsgText:String(line:String)
+	Local space:Int32=Instr(line," ")
 	If space=0 Then Return ""
-	Return Mid(line$,space+1)
+	Return Mid(line,space+1)
 End Function
 
 ;Puts a string in double quotes for a command line (CreateProcess runs it through /bin/sh on Linux and macOS)
-Function QuoteArgument$(arg$)
-	Return Chr(34)+arg$+Chr(34)
+Function QuoteArgument:String(arg:String)
+	Return Chr(34)+arg+Chr(34)
 End Function

@@ -6,7 +6,7 @@
 
 
 ;### Set Object
-Function SetObject:Int32(id:Int32=-1,typ:Int32,x#,z#,yaw#=0)
+Function SetObject:Int32(id:Int32=-1,typ:Int32,x:Float32,z:Float32,yaw:Float32=0)
 	Local tObject.TObject
 	tcObject.TObject=Null
 
@@ -37,9 +37,9 @@ Function SetObject:Int32(id:Int32=-1,typ:Int32,x#,z#,yaw#=0)
 	If objectDefs\def[typ]\fx<>0 Then EntityFX h,objectDefs\def[typ]\fx
 	EntityAlpha h,objectDefs\def[typ]\alpha
 	EntityDepthFade h,DEPTH_FADE_MODEL	;Soft edges for see-through objects (transparency.bb)
-	tObject\alpha#=objectDefs\def[typ]\alpha
+	tObject\alpha=objectDefs\def[typ]\alpha
 	If objectDefs\def[typ]\shininess>0.0 EntityShininess h,objectDefs\def[typ]\shininess
-	tObject\windsway#=Rand(0,360)
+	tObject\windsway=Rand(0,360)
 	
 	;Detail Texture
 	If settings\terrainDetail>1 Then
@@ -57,18 +57,18 @@ Function SetObject:Int32(id:Int32=-1,typ:Int32,x#,z#,yaw#=0)
 	EndIf
 	
 	;Values
-	tObject\health#=objectDefs\def[typ]\health
-	tObject\healthMax#=objectDefs\def[typ]\health
+	tObject\health=objectDefs\def[typ]\health
+	tObject\healthMax=objectDefs\def[typ]\health
 	
 	;Rotate
-	RotateEntity h,0,yaw#,0
+	RotateEntity h,0,yaw,0
 	
 	;Position
-	PositionEntity h,x#,ETery(x#,z#),z#
+	PositionEntity h,x,ETery(x,z),z
 	Select objectDefs\def[typ]\align
 		Case 0 ;-
-		Case 1 If EntityY(h)<1 Then PositionEntity h,x#,1,z#
-		Case 2 RotateEntity h,Groundpitch#(h,60),yaw#,0
+		Case 1 If EntityY(h)<1 Then PositionEntity h,x,1,z
+		Case 2 RotateEntity h,Groundpitch(h,60),yaw,0
 	End Select
 	
 	;Pick
@@ -155,10 +155,10 @@ End Function
 
 
 ;### Alpha Object
-Function AlphaObject:Int32(id:Int32,alpha#)
+Function AlphaObject:Int32(id:Int32,alpha:Float32)
 	Local tObject.TObject
 	For tObject.TObject=Each TObject
-		If tObject\id=id Then tObject\alpha#=alpha#:Return 1
+		If tObject\id=id Then tObject\alpha=alpha:Return 1
 	Next
 	Return 0	
 End Function
@@ -188,9 +188,9 @@ Function DrawObject:Void()
 				tFrap.TFrap=New TFrap
 				tFrap\parentClass=CLASS_OBJECT
 				tFrap\parentID=tObject\id
-				tFrap\y#=EntityY(tObject\h)
-				tFrap\pitch#=0.
-				tFrap\roll#=0.
+				tFrap\y=EntityY(tObject\h)
+				tFrap\pitch=0.
+				tFrap\roll=0.
 				inFraph=tObject\h
 			;Existing FRAP
 			Else
@@ -198,7 +198,7 @@ Function DrawObject:Void()
 			EndIf
 		EndIf
 		;Info
-		inEdoverinfo$=Ss$(se$(197),objectDefs\def[tObject\typ]\name)
+		inEdoverinfo=Ss(se(197),objectDefs\def[tObject\typ]\name)
 		If KeyHit(211) Then FreeObject(tObject\id)
 	EndIf
 End Function
@@ -288,7 +288,7 @@ Function FindObject:Int32(id:Int32)
 	Next
 	If total=0 Then Return 0 ;Nothing to find here
 	;Ratio
-	If Rand(1,100)<=Int(objectDefs\def[tcObject\typ]\searchRatio) Then
+	If Rand(1,100)<=Int32(objectDefs\def[tcObject\typ]\searchRatio) Then
 		;Random
 		Local totalR:Int32=Rand(0,total)
 		Local totalT:Int32=0
@@ -306,10 +306,10 @@ Function FindObject:Int32(id:Int32)
 								oldcount=CountstoredItems(CLASS_UNIT,localPlayer\unitID,itemtyp,0)
 								If StoreItem(tcItem\id,CLASS_UNIT,localPlayer\unitID,PM_IN)<>0 Then
 									count=CountstoredItems(CLASS_UNIT,localPlayer\unitID,itemtyp,0)
-									IfMsg(Ss$(sm$(180),itemDefs\def[itemtyp]\name,(count-oldcount)),BMPF_GREEN)
+									IfMsg(Ss(sm(180),itemDefs\def[itemtyp]\name,(count-oldcount)),BMPF_GREEN)
 									sfx sfxCollect
 								Else
-									IfMsg(sm$(181),BMPF_RED)
+									IfMsg(sm(181),BMPF_RED)
 									sfx sfxFail
 									Speech("nospace")
 								EndIf
@@ -361,10 +361,10 @@ Function UpdateObject:Void()
 	;Windsway
 	If settings\windSway Then
 		h=tcObject\h
-		angle#=tcObject\windsway#
-		angle#=(angle#+(objectDefs\def[tcObject\typ]\swaySpeed*f#)) Mod 360
-		tcObject\windsway#=angle#
-		RotateEntity h,EntityPitch(h),EntityYaw(h),Sin(angle#)*objectDefs\def[tcObject\typ]\swayPower
+		angle=tcObject\windsway
+		angle=(angle+(objectDefs\def[tcObject\typ]\swaySpeed*f)) Mod 360
+		tcObject\windsway=angle
+		RotateEntity h,EntityPitch(h),EntityYaw(h),Sin(angle)*objectDefs\def[tcObject\typ]\swayPower
 	EndIf
 End Function
 
@@ -419,21 +419,21 @@ Function SerialpeakObject:Void()
 End Function
 
 ;### Damage Object
-Function DamageObject:Int32(damage#,kill:Int32=0,pickcords:Int32=0,Out killed:Int32=0)
+Function DamageObject:Int32(damage:Float32,kill:Int32=0,pickcords:Int32=0,Out killed:Int32=0)
 	Local fallH:Int32
 	killed=0
 	Local tKill.TObject
 	;Decrease Health
 	If GetState(STATE_INVULNERABILITY,CLASS_OBJECT,tcObject\id)=0 Then
-		tcObject\health#=tcObject\health#-damage#
+		tcObject\health=tcObject\health-damage
 	EndIf
 	If pickcords=1 Then
-		MaterialFX(inPx#,inPy#,inPz#,objectDefs\def[tcObject\typ]\material)
+		MaterialFX(inPx,inPy,inPz,objectDefs\def[tcObject\typ]\material)
 	ElseIf pickcords=0
 		MaterialFX(EntityX(tcObject\h),EntityY(tcObject\h),EntityZ(tcObject\h),objectDefs\def[tcObject\typ]\material)
 	EndIf
 	;Kill?
-	If tcObject\health#<=0. Or kill=1 Then
+	If tcObject\health<=0. Or kill=1 Then
 		tKill.TObject=tcObject
 		;Event: on:kill
 		SetParsecache(CLASS_OBJECT,tcObject\id,"kill")
@@ -476,32 +476,32 @@ End Function
 ;### Grow Style
 Function GrowObject:Void(o.TObject)
 	Local part:Int32, r:Int32
-	Local perc#=1.0
+	Local perc:Float32=1.0
 	If o\daytimer<0 Then
 		If objectDefs\def[o\typ]\growTime>0 Then
 			;Determine Growth Percentage
 			part=objectDefs\def[o\typ]\growTime+o\daytimer
 			If part<1 Then part=1
-			perc#=Float( Float(part) / Float(objectDefs\def[o\typ]\growTime) )
-			If perc#>1.0 Then perc#=1.0
+			perc=Float32( Float32(part) / Float32(objectDefs\def[o\typ]\growTime) )
+			If perc>1.0 Then perc=1.0
 		EndIf
 	EndIf
 
 	;Setup Size
-	ScaleEntity o\h,objectDefs\def[o\typ]\size[0]*perc#,objectDefs\def[o\typ]\size[1]*perc#,objectDefs\def[o\typ]\size[2]*perc#
+	ScaleEntity o\h,objectDefs\def[o\typ]\size[0]*perc,objectDefs\def[o\typ]\size[1]*perc,objectDefs\def[o\typ]\size[2]*perc
 	If o\ch<>0 Then
-		ScaleEntity o\ch,objectDefs\def[o\typ]\size[0]*perc#,objectDefs\def[o\typ]\size[1]*perc#,objectDefs\def[o\typ]\size[2]*perc#
+		ScaleEntity o\ch,objectDefs\def[o\typ]\size[0]*perc,objectDefs\def[o\typ]\size[1]*perc,objectDefs\def[o\typ]\size[2]*perc
 	EndIf
 	
 	;Setup Color
 	r=objectDefs\def[o\typ]\color[1]
-	r=r+(255.0*(1.0-perc#))
+	r=r+(255.0*(1.0-perc))
 	EntityColor o\h,objectDefs\def[o\typ]\color[0],r,objectDefs\def[o\typ]\color[2]
 	
 	;Setup Health
-	If o\healthMax#<>Ceil(objectDefs\def[o\typ]\health*perc#)
-		o\healthMax#=Ceil(objectDefs\def[o\typ]\health*perc#)
-		o\health#=o\healthMax#
+	If o\healthMax<>Ceil(objectDefs\def[o\typ]\health*perc)
+		o\healthMax=Ceil(objectDefs\def[o\typ]\health*perc)
+		o\health=o\healthMax
 	EndIf
 End Function
 
@@ -513,19 +513,19 @@ Function FrapObject:Void()
 	
 	;Setup
 	Local h:Int32=tObject\h
-	Local size#=20.
+	Local size:Float32=20.
 	Local piv:Int32=CreatePivot()
-	Local rx#=EntityX(h)
-	Local ry#=EntityY(h)
-	Local rz#=EntityZ(h)
-	CameraProject(cam,rx#,ry#,rz#)
+	Local rx:Float32=EntityX(h)
+	Local ry:Float32=EntityY(h)
+	Local rz:Float32=EntityZ(h)
+	CameraProject(cam,rx,ry,rz)
 	Local rx2D:Int32=UIProjectedX()
 	Local ry2D:Int32=UIProjectedY()
 	Local px:Int32
 	Local py:Int32
 	RotateEntity piv,EntityPitch(h,1),EntityYaw(h,1),EntityRoll(h,1)
 	
-	Local s#=0.25
+	Local s:Float32=0.25
 	Local shift:Int32=KeyDown(42)+KeyDown(54)
 	
 	If EntityInView(tObject\h,cam) Then
@@ -535,8 +535,8 @@ Function FrapObject:Void()
 				
 				;(1) Red Pitch
 				UIColor 255,0,0
-				PositionEntity piv,rx#,ry#,rz#
-				MoveEntity piv,size#,0,0
+				PositionEntity piv,rx,ry,rz
+				MoveEntity piv,size,0,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
 				px=UIProjectedX()
 				py=UIProjectedY()
@@ -560,10 +560,10 @@ Function FrapObject:Void()
 												inFrapdown=1											
 												If shift=0 Then
 													inCursorf=4
-													RotateEntity h,EntityPitch(h)+Float(Float(inMxs#+inMys#)*s#),EntityYaw(h),EntityRoll(h)
+													RotateEntity h,EntityPitch(h)+Float32(Float32(inMxs+inMys)*s),EntityYaw(h),EntityRoll(h)
 												Else
 													inCursorf=2
-													MoveEntity h,Float(Float(inMxs#+inMys#)*s#),0,0
+													MoveEntity h,Float32(Float32(inMxs+inMys)*s),0,0
 												EndIf
 											EndIf
 										EndIf
@@ -580,10 +580,10 @@ Function FrapObject:Void()
 								inFrapdown=1
 								If shift=0 Then
 									inCursorf=4
-									RotateEntity h,EntityPitch(h)+Float(Float(inMxs#+inMys#)*s#),EntityYaw(h),EntityRoll(h)
+									RotateEntity h,EntityPitch(h)+Float32(Float32(inMxs+inMys)*s),EntityYaw(h),EntityRoll(h)
 								Else
 									inCursorf=2
-									MoveEntity h,Float(Float(inMxs#+inMys#)*s#),0,0
+									MoveEntity h,Float32(Float32(inMxs+inMys)*s),0,0
 								EndIf
 							EndIf
 						EndIf
@@ -593,8 +593,8 @@ Function FrapObject:Void()
 					
 				;(2) Green Yaw
 				UIColor 0,255,0
-				PositionEntity piv,rx#,ry#,rz#
-				MoveEntity piv,0,size#,0
+				PositionEntity piv,rx,ry,rz
+				MoveEntity piv,0,size,0
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
 				px=UIProjectedX()
 				py=UIProjectedY()
@@ -618,10 +618,10 @@ Function FrapObject:Void()
 												inFrapdown=2
 												If shift=0 Then
 													inCursorf=4
-													RotateEntity h,EntityPitch(h),EntityYaw(h)+Float(Float(inMxs#+inMys#)*s#),EntityRoll(h)
+													RotateEntity h,EntityPitch(h),EntityYaw(h)+Float32(Float32(inMxs+inMys)*s),EntityRoll(h)
 												Else
 													inCursorf=2
-													MoveEntity h,0,Float(Float(inMxs#+inMys#)*s#),0
+													MoveEntity h,0,Float32(Float32(inMxs+inMys)*s),0
 												EndIf
 											EndIf
 										EndIf
@@ -638,10 +638,10 @@ Function FrapObject:Void()
 								inFrapdown=2
 								If shift=0 Then
 									inCursorf=4
-									RotateEntity h,EntityPitch(h),EntityYaw(h)+Float(Float(inMxs#+inMys#)*s#),EntityRoll(h)
+									RotateEntity h,EntityPitch(h),EntityYaw(h)+Float32(Float32(inMxs+inMys)*s),EntityRoll(h)
 								Else
 									inCursorf=2
-									MoveEntity h,0,Float(Float(inMxs#+inMys#)*s#),0
+									MoveEntity h,0,Float32(Float32(inMxs+inMys)*s),0
 								EndIf
 							EndIf
 						EndIf
@@ -651,8 +651,8 @@ Function FrapObject:Void()
 				
 				;(3) Blue Roll
 				UIColor 0,0,255
-				PositionEntity piv,rx#,ry#,rz#
-				MoveEntity piv,0,0,size#
+				PositionEntity piv,rx,ry,rz
+				MoveEntity piv,0,0,size
 				CameraProject(cam,EntityX(piv),EntityY(piv),EntityZ(piv))
 				px=UIProjectedX()
 				py=UIProjectedY()
@@ -679,10 +679,10 @@ Function FrapObject:Void()
 													inFrapdown=3
 													If shift=0 Then
 														inCursorf=4
-														RotateEntity h,EntityPitch(h),EntityYaw(h),EntityRoll(h)+Float(Float(inMxs#+inMys#)*s#) 
+														RotateEntity h,EntityPitch(h),EntityYaw(h),EntityRoll(h)+Float32(Float32(inMxs+inMys)*s) 
 													Else
 														inCursorf=2
-														MoveEntity h,0,0,Float(Float(inMxs#+inMys#)*s#)
+														MoveEntity h,0,0,Float32(Float32(inMxs+inMys)*s)
 													EndIf
 												EndIf
 											EndIf
@@ -699,10 +699,10 @@ Function FrapObject:Void()
 									inFrapdown=3
 									If shift=0 Then
 										inCursorf=4
-										RotateEntity h,EntityPitch(h),EntityYaw(h),EntityRoll(h)+Float(Float(inMxs#+inMys#)*s#) 
+										RotateEntity h,EntityPitch(h),EntityYaw(h),EntityRoll(h)+Float32(Float32(inMxs+inMys)*s) 
 									Else
 										inCursorf=2
-										MoveEntity h,0,0,Float(Float(inMxs#+inMys#)*s#)
+										MoveEntity h,0,0,Float32(Float32(inMxs+inMys)*s)
 									EndIf
 								EndIf	
 							EndIf
@@ -730,11 +730,11 @@ Function FrapObject:Void()
 										inMyo=inMy
 										inFrapdown=4
 										inCursorf=2
-										TranslateEntity h,0,-inMys#*s#,0
+										TranslateEntity h,0,-inMys*s,0
 										mhp=CreatePivot()
 										PositionEntity mhp,EntityX(h),0,EntityZ(h)
 										RotateEntity mhp,0,EntityYaw(cam),0
-										MoveEntity mhp,-inMxs#*s#,0,inMzs#*s#
+										MoveEntity mhp,-inMxs*s,0,inMzs*s
 										PositionEntity h,EntityX(mhp),EntityY(h),EntityZ(mhp)
 										FreeEntity mhp
 									EndIf
@@ -751,11 +751,11 @@ Function FrapObject:Void()
 						inMyo=inMy
 						inFrapdown=4
 						inCursorf=2
-						TranslateEntity h,0,-inMys#*s#,0
+						TranslateEntity h,0,-inMys*s,0
 						mhp=CreatePivot()
 						PositionEntity mhp,EntityX(h),0,EntityZ(h)
 						RotateEntity mhp,0,EntityYaw(cam),0
-						MoveEntity mhp,-inMxs#*s#,0,inMzs#*s#
+						MoveEntity mhp,-inMxs*s,0,inMzs*s
 						PositionEntity h,EntityX(mhp),EntityY(h),EntityZ(mhp)
 						FreeEntity mhp
 					EndIf
@@ -768,7 +768,7 @@ Function FrapObject:Void()
 				EndIf
 				
 				;Info
-				inEdoverinfo$=Ss$(se$(197),objectDefs\def[tObject\typ]\name)
+				inEdoverinfo=Ss(se(197),objectDefs\def[tObject\typ]\name)
 				
 			EndIf
 		EndIf			
@@ -778,9 +778,9 @@ Function FrapObject:Void()
 	For tFrap.TFrap=Each TFrap
 		If tFrap\parentClass=CLASS_OBJECT Then
 			If tFrap\parentID=tObject\id Then
-				tFrap\y#=EntityY(tObject\h)
-				tFrap\pitch#=EntityPitch(tObject\h)
-				tFrap\roll#=EntityRoll(tObject\h)
+				tFrap\y=EntityY(tObject\h)
+				tFrap\pitch=EntityPitch(tObject\h)
+				tFrap\roll=EntityRoll(tObject\h)
 				Exit
 			EndIf
 		EndIf
@@ -796,8 +796,8 @@ End Function
 
 
 ;Get Spawn Position of Object
-Function ObjectSpawnpos:Int32(id:Int32,Out x#,Out y#,Out z#)
-	x#=0:y#=0:z#=0
+Function ObjectSpawnpos:Int32(id:Int32,Out x:Float32,Out y:Float32,Out z:Float32)
+	x=0:y=0:z=0
 	Local tObject.TObject, sItem:Int32, sRate:Int32, sXzr:Float32, sYr:Float32, sYo:Float32, sLimit:Int32, sCount:Int32
 	;Find
 	For tObject.TObject=Each TObject
@@ -805,21 +805,21 @@ Function ObjectSpawnpos:Int32(id:Int32,Out x#,Out y#,Out z#)
 			If objectDefs\def[tObject\typ]\spawn<>"" Then
 				;Split
 				Split(objectDefs\def[tcObject\typ]\spawn)
-				sItem=Int(splits$(0))
-				sRate=Int(splits$(1))
-				sXzr#=Float(splits$(2))
-				sYr#=Float(splits$(3))
-				sYo#=Float(splits$(4))
-				sLimit=Int(splits$(5))
-				sCount=Int(splits$(6))
+				sItem=Int32(splits(0))
+				sRate=Int32(splits(1))
+				sXzr=Float32(splits(2))
+				sYr=Float32(splits(3))
+				sYo=Float32(splits(4))
+				sLimit=Int32(splits(5))
+				sCount=Int32(splits(6))
 				;Position
 				Local p:Int32=CreatePivot()
-				PositionEntity p,EntityX(tObject\h),EntityY(tObject\h)+Rnd(-sYr#,sYr#)+sYo#,EntityZ(tObject\h)
+				PositionEntity p,EntityX(tObject\h),EntityY(tObject\h)+Rnd(-sYr,sYr)+sYo,EntityZ(tObject\h)
 				RotateEntity p,0,Rand(360),0
-				MoveEntity p,0,0,Rnd((sXzr#/2.5),sXzr#)
-				x#=EntityX(p)
-				y#=EntityY(p)
-				z#=EntityZ(p)
+				MoveEntity p,0,0,Rnd((sXzr/2.5),sXzr)
+				x=EntityX(p)
+				y=EntityY(p)
+				z=EntityZ(p)
 				FreeEntity p
 				Return 1
 			EndIf

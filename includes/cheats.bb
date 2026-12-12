@@ -13,7 +13,7 @@ Const CHEAT_REMOVE_STATES:Int32=3				;Remove all states of the player
 Const CHEAT_GIVE_ITEM:Int32=4					;a: item type, b: count
 Const CHEAT_BUILDPLACE_ITEMS:Int32=5			;Store the items the nearest building site needs in it
 
-Const CHEAT_BUILDPLACE_RANGE#=75.		;How near a building site has to be
+Const CHEAT_BUILDPLACE_RANGE:Float32=75.		;How near a building site has to be
 
 ;Game: a cheat of the local player, on the server while the game follows it
 Function Cheat:Void(kind:Int32,a:Int32=0,b:Int32=0)
@@ -43,9 +43,9 @@ Function CheatRun:Void(player.TPlayer,kind:Int32,a:Int32=0,b:Int32=0)
 			CheatRevive(player)
 		Case CHEAT_RESET_VALUES
 			If ConUnit(unitID) Then
-				tcUnit\hunger#=0
-				tcUnit\thirst#=0
-				tcUnit\exhaustion#=0
+				tcUnit\hunger=0
+				tcUnit\thirst=0
+				tcUnit\exhaustion=0
 				UnitValues()
 			EndIf
 		Case CHEAT_REMOVE_STATES
@@ -71,8 +71,8 @@ Function CheatRevive:Void(player.TPlayer)
 	If player=Null Then Return
 	If ConUnit(player\unitID)=0 Then Return
 	player\dead=0
-	tcUnit\healthMax#=unitDefs\def[tcUnit\typ]\health
-	tcUnit\health#=unitDefs\def[tcUnit\typ]\health
+	tcUnit\healthMax=unitDefs\def[tcUnit\typ]\health
+	tcUnit\health=unitDefs\def[tcUnit\typ]\health
 	EntityType tcUnit\h,unitDefs\def[tcUnit\typ]\collision
 	EntityPickMode tcUnit\mh,2,1
 End Function

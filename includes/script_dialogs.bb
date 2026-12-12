@@ -21,17 +21,17 @@ Const SCRIPT_DIALOG_INPUT_SLOT:Int32=9		;in_input$ slot of the text field of inp
 
 Type ScriptDialog
 	Field kind:Int32							;SCRIPT_DIALOG_*
-	Field text$							;Text (exec: the file to run)
+	Field text:String							;Text (exec: the file to run)
 	Field font:Int32							;Bitmap font of the text
-	Field cancel$						;Text of the cancel button
-	Field okay$							;Text of the okay button
-	Field imagePath$					;Image to show behind the text
+	Field cancel:String						;Text of the cancel button
+	Field okay:String							;Text of the okay button
+	Field imagePath:String					;Image to show behind the text
 	Field image:Int32							;The image, loaded when the dialog is shown
 	Field shown:Int32							;The dialog has been on the screen (image loaded, input cleared)
-	Field event$						;Event for the script that opened the dialog ("" for none)
+	Field event:String						;Event for the script that opened the dialog ("" for none)
 	Field ownerClass:Int32					;Where the script that opened the dialog runs
 	Field ownerID:Int32
-	Field ownerScript$
+	Field ownerScript:String
 	Field serverHandle:Int32					;Game: the dialog came from the server, its handle there (script_show.bb)
 	Field slot:Int32							;Server: the player it went to, -1: every player
 End Type
@@ -40,20 +40,20 @@ Global scriptDialogMenuBefore:Int32			;m_menu of the game before the dialogs too
 
 
 ;### Queue a dialog for the script that runs right now
-Function ScriptDialogOpen.ScriptDialog(kind:Int32,text$,font:Int32=0,cancel$="",okay$="",imagePath$="",event$="")
+Function ScriptDialogOpen.ScriptDialog(kind:Int32,text:String,font:Int32=0,cancel:String="",okay:String="",imagePath:String="",event:String="")
 	Local dialog.ScriptDialog=New ScriptDialog
 	dialog\kind=kind
-	dialog\text$=text$
+	dialog\text=text
 	dialog\font=font
-	If cancel$="" Then cancel$=sm$(3)
-	If okay$="" Then okay$=sm$(5)
-	dialog\cancel$=cancel$
-	dialog\okay$=okay$
-	dialog\imagePath$=imagePath$
-	dialog\event$=event$
+	If cancel="" Then cancel=sm(3)
+	If okay="" Then okay=sm(5)
+	dialog\cancel=cancel
+	dialog\okay=okay
+	dialog\imagePath=imagePath
+	dialog\event=event
 	dialog\ownerClass=pEnvClass
 	dialog\ownerID=pEnvID
-	dialog\ownerScript$=pEnvScript$
+	dialog\ownerScript=pEnvScript
 	;Server: no screen, the dialog goes to the player (the answer comes back as a request)
 	If launch\server Then
 		If ScriptShowDialog(dialog)=0 Then
@@ -97,14 +97,14 @@ Function ScriptDialogDraw:Void()
 	;Show
 	If dialog\shown=0 Then
 		dialog\shown=1
-		If dialog\imagePath$<>"" Then dialog\image=LoadImageChecked(dialog\imagePath$,0)
+		If dialog\imagePath<>"" Then dialog\image=LoadImageChecked(dialog\imagePath,0)
 		If dialog\image<>0 Then MidHandle dialog\image
-		inInput$(SCRIPT_DIALOG_INPUT_SLOT)=""
+		inInput(SCRIPT_DIALOG_INPUT_SLOT)=""
 		Flushinput()
 		If dialog\kind=SCRIPT_DIALOG_MESSAGE Then
-			If inConlastloadmsg$<>dialog\text$ Then
-				inConlastloadmsg$=dialog\text$
-				ConAdd(dialog\text$,dialog\font)
+			If inConlastloadmsg<>dialog\text Then
+				inConlastloadmsg=dialog\text
+				ConAdd(dialog\text,dialog\font)
 			EndIf
 		EndIf
 	EndIf
@@ -126,35 +126,35 @@ Function ScriptDialogDraw:Void()
 
 		;Message: any key or mouse button
 		Case SCRIPT_DIALOG_MESSAGE
-			BmpfTxtC(centerX,centerY-10,dialog\text$,dialog\font)
-			BmpfTxtC(centerX,centerY+15,sm$(14),BMPF_TINY)
+			BmpfTxtC(centerX,centerY-10,dialog\text,dialog\font)
+			BmpfTxtC(centerX,centerY+15,sm(14),BMPF_TINY)
 			If ScriptDialogAnyInput() Then ScriptDialogAnswer(dialog,"1")
 
 		;Image: okay button
 		Case SCRIPT_DIALOG_IMAGE
-			If GUIIbutton(centerX-16,uiHeight-37,ICON_OK,sm$(5),1,0,28) Then ScriptDialogAnswer(dialog,"1")
+			If GUIIbutton(centerX-16,uiHeight-37,ICON_OK,sm(5),1,0,28) Then ScriptDialogAnswer(dialog,"1")
 
 		;Decision and exec: cancel or okay
 		Case SCRIPT_DIALOG_DECISION,SCRIPT_DIALOG_EXEC
 			If dialog\kind=SCRIPT_DIALOG_EXEC Then
-				BmpfTxtC(centerX,centerY-20,"Execute '"+dialog\text$+"'?",BMPF_YELLOW)
+				BmpfTxtC(centerX,centerY-20,"Execute '"+dialog\text+"'?",BMPF_YELLOW)
 			Else
-				BmpfTxtC(centerX,centerY-20,dialog\text$,dialog\font)
+				BmpfTxtC(centerX,centerY-20,dialog\text,dialog\font)
 			EndIf
-			If GUIIbutton(centerX-32-3,centerY+5,ICON_X,dialog\cancel$,1,0,1) Then
+			If GUIIbutton(centerX-32-3,centerY+5,ICON_X,dialog\cancel,1,0,1) Then
 				ScriptDialogAnswer(dialog,"0")
-			ElseIf GUIIbutton(centerX+3,centerY+5,ICON_OK,dialog\okay$,1,0,28) Then
+			ElseIf GUIIbutton(centerX+3,centerY+5,ICON_OK,dialog\okay,1,0,28) Then
 				ScriptDialogAnswer(dialog,"1")
 			EndIf
 
 		;Input: text field, cancel or okay
 		Case SCRIPT_DIALOG_INPUT
-			BmpfTxtC(centerX,centerY-45,dialog\text$,dialog\font)
+			BmpfTxtC(centerX,centerY-45,dialog\text,dialog\font)
 			GUIInput(centerX-128,centerY-22,256,SCRIPT_DIALOG_INPUT_SLOT)
-			If GUIIbutton(centerX-32-3,centerY+5,ICON_X,dialog\cancel$,1,0,1) Then
+			If GUIIbutton(centerX-32-3,centerY+5,ICON_X,dialog\cancel,1,0,1) Then
 				ScriptDialogAnswer(dialog,"")
-			ElseIf GUIIbutton(centerX+3,centerY+5,ICON_OK,dialog\okay$,1,0,28) Then
-				ScriptDialogAnswer(dialog,inInput$(SCRIPT_DIALOG_INPUT_SLOT))
+			ElseIf GUIIbutton(centerX+3,centerY+5,ICON_OK,dialog\okay,1,0,28) Then
+				ScriptDialogAnswer(dialog,inInput(SCRIPT_DIALOG_INPUT_SLOT))
 			EndIf
 
 	End Select
@@ -174,21 +174,21 @@ End Function
 
 
 ;### The player answered: send the event and show the next dialog
-Function ScriptDialogAnswer:Void(dialog.ScriptDialog,result$)
+Function ScriptDialogAnswer:Void(dialog.ScriptDialog,result:String)
 	If Not launch\server Then Flushinput()
 
 	If dialog\serverHandle<>0 Then
 		;The event runs on the server
-		ScriptShowDialogAnswer(dialog,result$)
+		ScriptShowDialogAnswer(dialog,result)
 	ElseIf dialog\kind=SCRIPT_DIALOG_EXEC Then
-		If result$="1" Then
-			ConAdd("Executing '"+dialog\text$+"' ...",BMPF_YELLOW)
-			ExecFile(dialog\text$)
+		If result="1" Then
+			ConAdd("Executing '"+dialog\text+"' ...",BMPF_YELLOW)
+			ExecFile(dialog\text)
 		Else
-			ConAdd("Permission denied to execute '"+dialog\text$+"'.",BMPF_RED)
+			ConAdd("Permission denied to execute '"+dialog\text+"'.",BMPF_RED)
 		EndIf
-	ElseIf dialog\event$<>"" Then
-		ScriptDialogSendEvent(dialog,result$)
+	ElseIf dialog\event<>"" Then
+		ScriptDialogSendEvent(dialog,result)
 	EndIf
 	If launch\server Then ScriptShowDialogClose(dialog)
 
@@ -213,14 +213,14 @@ End Function
 
 ;### The event goes to the script that opened the dialog if it has it, else to every script (like the event command with "global")
 ;A script without the event can be a few commands of a button or a clickscreen text; those would run again, not the event.
-Function ScriptDialogSendEvent:Void(dialog.ScriptDialog,result$)
-	Local keys$=PreparseString$(dialog\ownerScript$)+Char(166)
-	If Instr(keys$,Char(166)+dialog\event$+Char(166))>0 Then
-		ParseTask(dialog\ownerClass,dialog\ownerID,dialog\event$,"Script Dialog",dialog\ownerScript$,result$)
+Function ScriptDialogSendEvent:Void(dialog.ScriptDialog,result:String)
+	Local keys:String=PreparseString(dialog\ownerScript)+Char(166)
+	If Instr(keys,Char(166)+dialog\event+Char(166))>0 Then
+		ParseTask(dialog\ownerClass,dialog\ownerID,dialog\event,"Script Dialog",dialog\ownerScript,result)
 		Return
 	EndIf
 	Local lastTask.TPt=Last TPt
-	ParseGlobalevent(dialog\event$,"Script Dialog")
+	ParseGlobalevent(dialog\event,"Script Dialog")
 	Local task.TPt
 	If lastTask=Null Then
 		task=First TPt
@@ -228,7 +228,7 @@ Function ScriptDialogSendEvent:Void(dialog.ScriptDialog,result$)
 		task=After lastTask
 	EndIf
 	While task<>Null
-		task\result$=result$
+		task\result=result
 		task=After task
 	Wend
 End Function
