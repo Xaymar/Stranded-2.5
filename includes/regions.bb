@@ -205,8 +205,8 @@ Function ChunkToWorld:Float32(chunk:Int32,relative:Float32)
 End Function
 
 ;### Grid column/row of a world coordinate (clamped to the grid)
-Function RegionGridCoord:Int32(v#)
-	Local g:Int32=Int(Floor(v#/Float(REGION_SIZE)))+regionWorld\gridHalf
+Function RegionGridCoord:Int32(v:Float32)
+	Local g:Int32=Int32(Floor(v/Float32(REGION_SIZE)))+regionWorld\gridHalf
 	If g<0 Then Return 0
 	If g>=regionWorld\gridWidth Then Return regionWorld\gridWidth-1
 	Return g
@@ -224,8 +224,8 @@ Function RegionOfChunk.TRegion(chunkX:Int32,chunkZ:Int32)
 End Function
 
 ;### Region of a world position
-Function RegionAt.TRegion(x#,z#)
-	Return RegionGrid(RegionGridCoord(z#)*regionWorld\gridWidth+RegionGridCoord(x#))
+Function RegionAt.TRegion(x:Float32,z:Float32)
+	Return RegionGrid(RegionGridCoord(z)*regionWorld\gridWidth+RegionGridCoord(x))
 End Function
 
 

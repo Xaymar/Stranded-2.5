@@ -598,10 +598,10 @@ Function EEnvironmentSetupWater:Void()
 			x=-os+gx*sizef+sizef/2
 			z=-os+gz*sizef+sizef/2
 			;Scan Height
-			h#=TerrainFieldY(terrain,x,z,True)
-			WaveGridSetHeight(grid,gx,gz,h#)
+			h=TerrainFieldY(terrain,x,z,True)
+			WaveGridSetHeight(grid,gx,gz,h)
 			;Shore?
-			If Abs(h#)<5 Then
+			If Abs(h)<5 Then
 				WaveGridSetMark(grid,gx,gz,1)
 				cnt=cnt+1
 			EndIf

@@ -314,15 +314,15 @@ Function WorldShapeHeights:Void(sh.TWorldShape,g.TWorldGraph)
 			h=WORLDGEN_SEA+WORLDGEN_SHAPE_COAST
 		Else
 			;Lowland: rises towards the middle, with some rolling noise that fades in away from the coast
-			t#=coast#/WorldGenMaxF(sh\maxCoast#,1.0)
-			h#=WORLDGEN_SEA#+WORLDGEN_SHAPE_COAST#+WORLDGEN_SHAPE_LOWLAND#*WorldSmoothstep(0.0,1.0,t#)
-			h#=h#+(WorldFbm(x#/(614.4/WORLDGEN_CELL_METRES#),z#/(614.4/WORLDGEN_CELL_METRES#),sh\seed+23,3)-0.5)*60.0/WORLDGEN_HEIGHT_METRES#*WorldSmoothstep(0.0,Float(g\spacing),coast#)
+			t=coast/WorldGenMaxF(sh\maxCoast,1.0)
+			h=WORLDGEN_SEA+WORLDGEN_SHAPE_COAST+WORLDGEN_SHAPE_LOWLAND*WorldSmoothstep(0.0,1.0,t)
+			h=h+(WorldFbm(x/(614.4/WORLDGEN_CELL_METRES),z/(614.4/WORLDGEN_CELL_METRES),sh\seed+23,3)-0.5)*60.0/WORLDGEN_HEIGHT_METRES*WorldSmoothstep(0.0,Float32(g\spacing),coast)
 			;Mountain range: a sharp crest on the fault, steep near the top and spreading out at the foot, peaks and saddles along it, lower towards the coast
-			fault#=PeekFloat(sh\cornerFault,c*4)
-			If fault#>=0.0 And fault#<width# Then
-				t#=1.0-fault#/width#
-				peak#=0.45+0.75*WorldFbm(x#/(1024.0/WORLDGEN_CELL_METRES#),z#/(1024.0/WORLDGEN_CELL_METRES#),sh\seed+37,2)
-				h#=h#+WORLDGEN_SHAPE_RANGE#*peak#*t#^2.5*WorldSmoothstep(0.0,Float(g\spacing)*3.0,coast#)
+			fault=PeekFloat(sh\cornerFault,c*4)
+			If fault>=0.0 And fault<width Then
+				t=1.0-fault/width
+				peak=0.45+0.75*WorldFbm(x/(1024.0/WORLDGEN_CELL_METRES),z/(1024.0/WORLDGEN_CELL_METRES),sh\seed+37,2)
+				h=h+WORLDGEN_SHAPE_RANGE*peak*t^2.5*WorldSmoothstep(0.0,Float32(g\spacing)*3.0,coast)
 			EndIf
 			h=WorldGenMinF(h,WorldShapeCoastCap(coast))
 			If h>1.0 Then h=1.0

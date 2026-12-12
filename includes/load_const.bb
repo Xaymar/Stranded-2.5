@@ -8,7 +8,7 @@ Const WORLD_UNITS_PER_METRE:Float32=20.0				;Units of the world in one metre. Th
 											;tall, about 1.85 m. Write distances as metres * WORLD_UNITS_PER_METRE; it goes to 1 once
 											;every system and model uses it (thread "Move world units to metres").
 Const WORLD_SIZE:Int32=25						;Terrain X/Z size of a cell: 1.25 m
-Const WORLD_HEIGHT:Int32=Int(2560.0*WORLD_UNITS_PER_METRE#)	;Terrain Height: heights 0..1 span 2560 m, the sea is at 0.5 (peaks up to 1280 m)
+Const WORLD_HEIGHT:Int32=Int32(2560.0*WORLD_UNITS_PER_METRE)	;Terrain Height: heights 0..1 span 2560 m, the sea is at 0.5 (peaks up to 1280 m)
 Const WORLD_HEIGHT_CLASSIC:Int32=3200			;Terrain Height of Stranded II: plain maps without a height line were made for it
 Const WORLD_HEIGHT_STEP:Float32=1.0*WORLD_HEIGHT_CLASSIC/WORLD_HEIGHT	;Editor height steps keep their size in units (Float32() isn't constant yet, BlitzLLVM #1252)
 Const WORLD_MSCALE:Float32=2						;Mesh Scale

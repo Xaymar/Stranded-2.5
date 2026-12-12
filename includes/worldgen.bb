@@ -34,10 +34,10 @@ Const WORLDGEN_PRESET_DESERT:Int32=3
 Const WORLDGEN_PRESET_SNOW:Int32=4
 Const WORLDGEN_PRESET_SWAMP:Int32=5
 
-Const WORLDGEN_SEA#=0.5						;Sea level as terrain height
+Const WORLDGEN_SEA:Float32=0.5						;Sea level as terrain height
 Const WORLDGEN_CELLS_MAX:Int32=4096				;Most terrain cells per side of a map (5.12 km at 1.25 m)
-Const WORLDGEN_CELL_METRES#=Float(WORLD_SIZE)/WORLD_UNITS_PER_METRE#	;Size of one terrain cell in metres
-Const WORLDGEN_HEIGHT_METRES#=Float(WORLD_HEIGHT)/WORLD_UNITS_PER_METRE#	;Terrain height 0..1 in metres: heights below are given in metres over this
+Const WORLDGEN_CELL_METRES:Float32=Float32(WORLD_SIZE)/WORLD_UNITS_PER_METRE	;Size of one terrain cell in metres
+Const WORLDGEN_HEIGHT_METRES:Float32=Float32(WORLD_HEIGHT)/WORLD_UNITS_PER_METRE	;Terrain height 0..1 in metres: heights below are given in metres over this
 Const WORLDGEN_RNG_ENGINE:Int32=1					;BB_RANDOM_PCG32 of <random.bb>
 
 Type TWorldGen

@@ -19,7 +19,7 @@
 Const WORLD_FILL_RANGE:Float32=3072.0				;Units around every player within which regions are filled
 Const WORLD_FILL_PER_CALL:Int32=1				;Regions WorldFillPlayers fills at most per call (one a tick)
 Const WORLD_FILL_RETRIES:Int32=100				;Places tried per thing before it is left out (as the old fill)
-Const WORLD_FILL_AREA#=16384.0				;Ground (square units) per thing placed: one per 4 cells of Stranded II (64 units)
+Const WORLD_FILL_AREA:Float32=16384.0				;Ground (square units) per thing placed: one per 4 cells of Stranded II (64 units)
 Const WORLD_FILL_SALT:Int32=1802396012			;Mixed into the seed of every region (not the seeds of the generator)
 
 Type TWorldFill
@@ -82,7 +82,7 @@ Function WorldFillRegion:Void(wf.TWorldFill,f.TTerrainField,x:Int32,z:Int32)
 	If x1<=x0 Or z1<=z0 Then Return
 	Local cellsX:Int32=TerrainFieldChunkEnd(f,x)-TerrainFieldChunkStart(f,x)
 	Local cellsZ:Int32=TerrainFieldChunkEnd(f,z)-TerrainFieldChunkStart(f,z)
-	Local count:Int32=Int(Float(cellsX*cellsZ)*Float(WORLD_SIZE*WORLD_SIZE)/WORLD_FILL_AREA#)
+	Local count:Int32=Int32(Float32(cellsX*cellsZ)*Float32(WORLD_SIZE*WORLD_SIZE)/WORLD_FILL_AREA)
 
 	;The pool: every entry of the profile as often as its amount
 	Local total:Int32=0
