@@ -267,7 +267,7 @@ End Function
 
 ;World Y of the ground below/above the world position x, z: on the triangles of the cell, the edges outside the grid.
 ;far: the far-view height (TerrainFieldGetFar), which generates nothing: for looks over the whole map, not for gameplay.
-Function TerrainFieldY#(f.TTerrainField,x#,z#,far:Int32=False)
+Function TerrainFieldY:Float32(f.TTerrainField,x:Float32,z:Float32,far:Int32=False)
 	If f=Null Then Return 0.
 	Local lx:Float32=(x-f\originX)/Float32(WORLD_SIZE)
 	Local lz:Float32=(z-f\originZ)/Float32(WORLD_SIZE)
@@ -278,20 +278,20 @@ Function TerrainFieldY#(f.TTerrainField,x#,z#,far:Int32=False)
 	Local cx:Int32=Floor(lx), cz:Int32=Floor(lz)
 	If cx>=f\cells Then cx=f\cells-1
 	If cz>=f\cells Then cz=f\cells-1
-	Local fx#=lx#-Float(cx), fz#=lz#-Float(cz)
-	Local h00#,h10#,h01#,h11#
+	Local fx:Float32=lx-Float32(cx), fz:Float32=lz-Float32(cz)
+	Local h00:Float32,h10:Float32,h01:Float32,h11:Float32
 	If far Then
-		h00#=TerrainFieldGetFar(f,cx,cz)
-		h10#=TerrainFieldGetFar(f,cx+1,cz)
-		h01#=TerrainFieldGetFar(f,cx,cz+1)
-		h11#=TerrainFieldGetFar(f,cx+1,cz+1)
+		h00=TerrainFieldGetFar(f,cx,cz)
+		h10=TerrainFieldGetFar(f,cx+1,cz)
+		h01=TerrainFieldGetFar(f,cx,cz+1)
+		h11=TerrainFieldGetFar(f,cx+1,cz+1)
 	Else
-		h00#=TerrainFieldGet(f,cx,cz)
-		h10#=TerrainFieldGet(f,cx+1,cz)
-		h01#=TerrainFieldGet(f,cx,cz+1)
-		h11#=TerrainFieldGet(f,cx+1,cz+1)
+		h00=TerrainFieldGet(f,cx,cz)
+		h10=TerrainFieldGet(f,cx+1,cz)
+		h01=TerrainFieldGet(f,cx,cz+1)
+		h11=TerrainFieldGet(f,cx+1,cz+1)
 	EndIf
-	Local h#
+	Local h:Float32
 	If ((cx+cz) And 1)=0 Then
 		;Diagonal from x, z to x+1, z+1
 		If fx>=fz Then

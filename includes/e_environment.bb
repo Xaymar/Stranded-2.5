@@ -593,8 +593,8 @@ Function EEnvironmentSetupWater:Void()
 	For x=-os+8 To os Step 16
 		For z=-os+8 To os Step 16
 			;Scan Height
-			h#=TerrainFieldY(terrain,x,z,True)
-			WaveGridSetHeight(grid,(x+os)/sizef,(z+os)/sizef,h#)
+			h=TerrainFieldY(terrain,x,z,True)
+			WaveGridSetHeight(grid,(x+os)/sizef,(z+os)/sizef,h)
 			;Shore?
 			If Abs(h)<5 Then
 				WaveGridSetMark(grid,(x+os)/sizef,(z+os)/sizef,1)
@@ -684,10 +684,10 @@ Function EEnvironmentSetupWater:Void()
 					RotateEntity c,0,a,0
 					PositionEntity c,tWave\x,0,tWave\z
 					MoveEntity c,0,0,8
-					h1#=TerrainFieldY(terrain,EntityX(c),EntityZ(c),True)
+					h1=TerrainFieldY(terrain,EntityX(c),EntityZ(c),True)
 					MoveEntity c,0,0,-(8*2)
-					h2#=TerrainFieldY(terrain,EntityX(c),EntityZ(c),True)
-					If Abs(h1#-h2#)>Abs(hdifv#) Then
+					h2=TerrainFieldY(terrain,EntityX(c),EntityZ(c),True)
+					If Abs(h1-h2)>Abs(hdifv) Then
 						hdifa=a
 						hdifv=h1-h2
 					EndIf

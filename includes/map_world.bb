@@ -247,7 +247,7 @@ Function MapWorldColormapRGB:Int32(px:Int32,py:Int32,size:Int32)
 			n=n+1
 		Next
 	Next
-	Local noise:Int32=Int(WorldHashFloat(px,py,b\wg\seed)*9.0)-4
+	Local noise:Int32=Int32(WorldHashFloat(px,py,b\wg\seed)*9.0)-4
 	r=WorldTerrainClampI(r/n+noise,255)
 	g=WorldTerrainClampI(g/n+noise,255)
 	bl=WorldTerrainClampI(bl/n+noise,255)
