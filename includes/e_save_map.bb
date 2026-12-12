@@ -5,10 +5,10 @@
 ;############################################ Engine Save Map
 
 ;### SAVE MAP
-Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int32=1,sDiary:Int32=1,sStates:Int32=1,sLocks:Int32=1)
+Function SaveMap:Int32(path:String,mode:String,pw:String,sSkills:Int32=1,sItems:Int32=1,sVars:Int32=1,sDiary:Int32=1,sStates:Int32=1,sLocks:Int32=1)
 	Local x:Int32, y:Int32, rgb:Int32, encodedpw:String, i:Int32, h:Int32, c:Int32, tObject.TObject, tUnit.TUnit
 	Local tItem.TItem, tInfo.TInfo, tState.TState, tx.TX, ds:Int32, tAt.TAt, atstream:Int32, byte:Int32
-	Local stream:Int32=WriteFile(path$)
+	Local stream:Int32=WriteFile(path)
 	If stream=0 Then Return 0
 	
 	;Event: Presave
@@ -23,13 +23,13 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 	Local keepSeed:Int32=MapWorldSavesSeed()
 	
 	;Main Header
-	BmpfLoadscreen(s$(10),10)
+	BmpfLoadscreen(s(10),10)
 	WriteLine(stream,"### Stranded II Mapfile "+Char(169)+"by Unreal Software 2004-2007")
-	WriteLine(stream,GAME_VERSION$)					;Version
+	WriteLine(stream,GAME_VERSION)					;Version
 	WriteLine(stream,CurrentDate())				;Date
 	WriteLine(stream,CurrentTime())				;Time
 	WriteLine(stream,"default")					;Format
-	WriteLine(stream,mode$)						;Mode
+	WriteLine(stream,mode)						;Mode
 	
 	;Type Format
 	Local tfobject:Int32=0
@@ -39,27 +39,27 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 	If cUnitCount>255 Then tfunit=1
 	If cItemCount>255 Then tfitem=1
 	If (tfobject+tfunit+tfitem)>0 Then
-		Local tfstring$=""
-		tfstring$=tfstring$+Str(tfobject)
-		tfstring$=tfstring$+Str(tfunit)
-		tfstring$=tfstring$+Str(tfitem)
-		WriteLine(stream,tfstring$)
+		Local tfstring:String=""
+		tfstring=tfstring+Str(tfobject)
+		tfstring=tfstring+Str(tfunit)
+		tfstring=tfstring+Str(tfitem)
+		WriteLine(stream,tfstring)
 	Else
 		WriteLine(stream,"")
 	EndIf
 	
 	If keepSeed Then
-		WriteLine(stream,MapWorldHeader$())		;World generator, seed, size and preset
+		WriteLine(stream,MapWorldHeader())		;World generator, seed, size and preset
 	Else
 		WriteLine(stream,"")
 	EndIf
-	WriteLine(stream,MapHeightHeader$())			;Terrain height range the heightmap was made for
+	WriteLine(stream,MapHeightHeader())			;Terrain height range the heightmap was made for
 	WriteLine(stream,"")
 	WriteLine(stream,"")
 	WriteLine(stream,"###")						;###
 	
 	;Image
-	SaveMapImage(mode$)
+	SaveMapImage(mode)
 	UISetBuffer ImageBuffer(mapPreview\image)
 	LockBuffer ImageBuffer(mapPreview\image)
 	For x=0 To 96-1
@@ -76,9 +76,9 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 	;Password Header
 	Local pwkey:Int32=Rand(5,250)
 	WriteByte(stream,pwkey)						;Code Key
-	encodedpw$=Code(pw$,pwkey,0)
-	WriteLine(stream,encodedpw$)				;Password
-	currentMap\password=pw$
+	encodedpw=Code(pw,pwkey,0)
+	WriteLine(stream,encodedpw)				;Password
+	currentMap\password=pw
 	
 	;Map Vars
 	WriteInt(stream,worldTime\day)							;Map Time Day
@@ -105,7 +105,7 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 	;### Maps
 	
 	;Colormap: a generated map leaves it out (size 0) unless it was painted, and gets it from its biomes on load
-	BmpfLoadscreen(s$(11),20)
+	BmpfLoadscreen(s(11),20)
 	Local keepPaint:Int32=0
 	If keepSeed Then keepPaint=(MapWorldPaintChanged()=0)
 	h=TextureHeight(terrainInfo\colorTexture)						;Colortexture Size
@@ -125,7 +125,7 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 	UISetBuffer BackBuffer()
 	
 	;Heightmap
-	BmpfLoadscreen(s$(12),30)
+	BmpfLoadscreen(s(12),30)
 	If keepSeed Then
 		MapWorldWriteHeights(stream)						;Size and the changed points only
 	Else
@@ -138,7 +138,7 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 	EndIf
 	
 	;Grassmap (left out with the colormap)
-	BmpfLoadscreen(s$(13),35)
+	BmpfLoadscreen(s(13),35)
 	If keepPaint=0 Then
 		For x=0 To h
 			For y=0 To h
@@ -151,7 +151,7 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 	;### Stuff
 	
 	;Object
-	BmpfLoadscreen(s$(14),40)
+	BmpfLoadscreen(s(14),40)
 	c=0
 	For tObject.TObject=Each TObject:c=c+1:Next
 	WriteInt(stream,c)													;Count
@@ -165,15 +165,15 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 		WriteFloat(stream,EntityX(tObject\h))							;X
 		WriteFloat(stream,EntityZ(tObject\h))							;Z
 		WriteFloat(stream,EntityYaw(tObject\h))							;Yaw
-		WriteFloat(stream,tObject\health#)								;Health
-		WriteFloat(stream,tObject\healthMax#)							;Health Max
+		WriteFloat(stream,tObject\health)								;Health
+		WriteFloat(stream,tObject\healthMax)							;Health Max
 		WriteInt(stream,tObject\daytimer)								;Daytimer
 	Next
 
 	;Unit
 	Local peak:Int32=100
-	If mode$="sav" Then peak=0
-	BmpfLoadscreen(s$(15),70)
+	If mode="sav" Then peak=0
+	BmpfLoadscreen(s(15),70)
 	c=0
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id>=peak Then c=c+1
@@ -181,9 +181,9 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 	WriteInt(stream,c)													;Count
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id>=peak Then
-			If mode$="map" Then											;Cache AI Center
-				tUnit\aiCx#=EntityX(tUnit\h)
-				tUnit\aiCz#=EntityZ(tUnit\h)
+			If mode="map" Then											;Cache AI Center
+				tUnit\aiCx=EntityX(tUnit\h)
+				tUnit\aiCz=EntityZ(tUnit\h)
 			EndIf
 			WriteInt(stream,tUnit\id)									;ID
 			If tfunit Then												;Typ
@@ -195,18 +195,18 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 			WriteFloat(stream,EntityY(tUnit\h))							;Y
 			WriteFloat(stream,EntityZ(tUnit\h))							;Z
 			WriteFloat(stream,EntityYaw(tUnit\h))						;Yaw
-			WriteFloat(stream,tUnit\health#)							;Health
-			WriteFloat(stream,tUnit\healthMax#)						;Health Max
-			WriteFloat(stream,tUnit\hunger#)							;Hunger
-			WriteFloat(stream,tUnit\thirst#)							;Thirst
-			WriteFloat(stream,tUnit\exhaustion#)						;Exhaustion
-			WriteFloat(stream,tUnit\aiCx#)								;AI Center X
-			WriteFloat(stream,tUnit\aiCz#)								;AI Center Z
+			WriteFloat(stream,tUnit\health)							;Health
+			WriteFloat(stream,tUnit\healthMax)						;Health Max
+			WriteFloat(stream,tUnit\hunger)							;Hunger
+			WriteFloat(stream,tUnit\thirst)							;Thirst
+			WriteFloat(stream,tUnit\exhaustion)						;Exhaustion
+			WriteFloat(stream,tUnit\aiCx)								;AI Center X
+			WriteFloat(stream,tUnit\aiCz)								;AI Center Z
 		EndIf
 	Next
 	
 	;Item
-	BmpfLoadscreen(s$(16),80)
+	BmpfLoadscreen(s(16),80)
 	If sItems=1 Then
 		c=0
 		For tItem.TItem=Each TItem:c=c+1:Next
@@ -222,7 +222,7 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 			WriteFloat(stream,EntityY(tItem\h))								;Y
 			WriteFloat(stream,EntityZ(tItem\h))								;Z
 			WriteFloat(stream,EntityYaw(tItem\h))							;Yaw
-			WriteFloat(stream,tItem\health#)								;Health
+			WriteFloat(stream,tItem\health)								;Health
 			WriteInt(stream,tItem\count)									;Count
 			WriteByte(stream,tItem\parentClass)							;Parent Class
 			WriteByte(stream,tItem\parentMode)								;Parent Mode
@@ -248,7 +248,7 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 				WriteFloat(stream,EntityY(tItem\h))							;Y
 				WriteFloat(stream,EntityZ(tItem\h))							;Z
 				WriteFloat(stream,EntityYaw(tItem\h))						;Yaw
-				WriteFloat(stream,tItem\health#)							;Health
+				WriteFloat(stream,tItem\health)							;Health
 				WriteInt(stream,tItem\count)								;Count
 				WriteByte(stream,tItem\parentClass)						;Parent Class
 				WriteByte(stream,tItem\parentMode)							;Parent Mode
@@ -258,7 +258,7 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 	EndIf
 		
 	;Info
-	BmpfLoadscreen(s$(17),90)
+	BmpfLoadscreen(s(17),90)
 	c=0
 	For tInfo.TInfo=Each TInfo:c=c+1:Next								
 	WriteInt(stream,c)														;Count
@@ -270,11 +270,11 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 		WriteFloat(stream,EntityZ(tInfo\h))									;Z
 		WriteFloat(stream,EntityPitch(tInfo\h))								;Pitch
 		WriteFloat(stream,EntityYaw(tInfo\h))								;Yaw
-		WriteString(stream,tInfo\vars$)										;Vars
+		WriteString(stream,tInfo\vars)										;Vars
 	Next
 	
 	;State
-	BmpfLoadscreen(s$(18),92)
+	BmpfLoadscreen(s(18),92)
 	If sStates=1 Then
 		c=0
 		For tState.TState=Each TState:c=c+1:Next							
@@ -283,15 +283,15 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 			WriteByte(stream,tState\typ)									;Typ
 			WriteByte(stream,tState\parentClass)							;Parent Class
 			WriteInt(stream,tState\parentID)								;Parent ID
-			WriteFloat(stream,tState\x#)									;X
-			WriteFloat(stream,tState\y#)									;Y
-			WriteFloat(stream,tState\z#)									;Z
-			WriteFloat(stream,tState\fx#)									;FX
-			WriteFloat(stream,tState\fy#)									;FY
-			WriteFloat(stream,tState\fz#)									;FZ
+			WriteFloat(stream,tState\x)									;X
+			WriteFloat(stream,tState\y)									;Y
+			WriteFloat(stream,tState\z)									;Z
+			WriteFloat(stream,tState\fx)									;FX
+			WriteFloat(stream,tState\fy)									;FY
+			WriteFloat(stream,tState\fz)									;FZ
 			WriteInt(stream,tState\value)									;Value
-			WriteFloat(stream,tState\valueF#)								;Value Float
-			WriteString(stream,tState\valueS$)								;Value String
+			WriteFloat(stream,tState\valueF)								;Value Float
+			WriteString(stream,tState\valueS)								;Value String
 		Next
 	Else
 		c=0
@@ -306,27 +306,27 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 				WriteByte(stream,tState\typ)								;Typ
 				WriteByte(stream,tState\parentClass)						;Parent Class
 				WriteInt(stream,tState\parentID)							;Parent ID
-				WriteFloat(stream,tState\x#)								;X
-				WriteFloat(stream,tState\y#)								;Y
-				WriteFloat(stream,tState\z#)								;Z
-				WriteFloat(stream,tState\fx#)								;FX
-				WriteFloat(stream,tState\fy#)								;FY
-				WriteFloat(stream,tState\fz#)								;FZ
+				WriteFloat(stream,tState\x)								;X
+				WriteFloat(stream,tState\y)								;Y
+				WriteFloat(stream,tState\z)								;Z
+				WriteFloat(stream,tState\fx)								;FX
+				WriteFloat(stream,tState\fy)								;FY
+				WriteFloat(stream,tState\fz)								;FZ
 				WriteInt(stream,tState\value)								;Value
-				WriteFloat(stream,tState\valueF#)							;Value Float
-				WriteString(stream,tState\valueS$)							;Value String
+				WriteFloat(stream,tState\valueF)							;Value Float
+				WriteString(stream,tState\valueS)							;Value String
 			EndIf
 		Next		
 	EndIf
 	
 	;Extensions
-	BmpfLoadscreen(s$(19),95)
+	BmpfLoadscreen(s(19),95)
 	c=0
-	SaveMapExtensions(mode$,sItems)
+	SaveMapExtensions(mode,sItems)
 	;free temp vars - dont save them
 	For tx.TX=Each TX
 		If tx\mode=1 Then
-			If tx\stuff$="temp" Then Delete tx
+			If tx\stuff="temp" Then Delete tx
 		EndIf
 	Next
 	;Save
@@ -341,10 +341,10 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 			If tx\mode=0 Then												;Key (dont save script keys)
 				WriteString(stream,"")
 			Else
-				WriteString(stream,tx\key$)
+				WriteString(stream,tx\key)
 			EndIf
-			WriteString(stream,tx\value$)									;Value
-			WriteString(stream,tx\stuff$)									;Stuff
+			WriteString(stream,tx\value)									;Value
+			WriteString(stream,tx\stuff)									;Stuff
 			If tx\mode=6 Then Delete tx
 		Next
 	Else
@@ -371,37 +371,37 @@ Function SaveMap:Int32(path$,mode$,pw$,sSkills:Int32=1,sItems:Int32=1,sVars:Int3
 				If tx\mode=0 Then											;Key (dont save script keys)
 					WriteString(stream,"")
 				Else
-					WriteString(stream,tx\key$)
+					WriteString(stream,tx\key)
 				EndIf
-				WriteString(stream,tx\value$)								;Value
-				WriteString(stream,tx\stuff$)								;Stuff
+				WriteString(stream,tx\value)								;Value
+				WriteString(stream,tx\stuff)								;Stuff
 				If tx\mode=6 Then Delete tx
 			EndIf
 		Next		
 	EndIf
 	
 	;Save Cam Angels (sav) + Player Position
-	If mode$="sav" Then
+	If mode="sav" Then
 		WriteFloat(stream,EntityPitch(cam))
 		WriteFloat(stream,EntityYaw(cam))
 	EndIf
 	
 	
 	;### End
-	BmpfLoadscreen(s$(20),100)
+	BmpfLoadscreen(s(20),100)
 	ConAdd("")
 	WriteLine(stream,"")
 	WriteLine(stream,"### EOF Map File")
 	WriteLine(stream,"www.unrealsoftware.de")
 	
 	;Attachments
-	If mode$="map" Then
+	If mode="map" Then
 		For tAt.TAt=Each TAt
-			If FileType(launch\rootDir$+"mods\"+launch\modDir$+"\"+tAt\path$)=1 Then
-				atstream=ReadFile(launch\rootDir$+"mods\"+launch\modDir$+"\"+tAt\path$)
+			If FileType(launch\rootDir+"mods\"+launch\modDir+"\"+tAt\path)=1 Then
+				atstream=ReadFile(launch\rootDir+"mods\"+launch\modDir+"\"+tAt\path)
 				If atstream<>0 Then
-					WriteLine(stream,Strinv$(tAt\path$))
-					WriteInt(stream,FileSize(launch\rootDir$+"mods\"+launch\modDir$+"\"+tAt\path$))
+					WriteLine(stream,Strinv(tAt\path))
+					WriteInt(stream,FileSize(launch\rootDir+"mods\"+launch\modDir+"\"+tAt\path))
 					While Not Eof(atstream)
 						byte=ReadByte(atstream)
 						byte=255-byte
@@ -424,25 +424,25 @@ End Function
 
 
 ;### SAVE MAP IMAGE
-Function SaveMapImage:Void(mode$)
+Function SaveMapImage:Void(mode:String)
 	Local tInfo.TInfo
 	Local pvimg:Int32=0
-	Local ox#,oy#,oz#,o1#,o2#
-	ox#=EntityX(cam)
-	oy#=EntityY(cam)
-	oz#=EntityZ(cam)
-	o1#=EntityPitch(cam)
-	o2#=EntityYaw(cam)
+	Local ox:Float32,oy:Float32,oz:Float32,o1:Float32,o2:Float32
+	ox=EntityX(cam)
+	oy=EntityY(cam)
+	oz=EntityZ(cam)
+	o1=EntityPitch(cam)
+	o2=EntityYaw(cam)
 	;Create Image
 	If mapPreview\image<>0 Then UIFreeImage(mapPreview\image)
 	mapPreview\image=CreateImage(setScrx,setScry)
 	;Get Previewimage Info
-	If mode$="map" Then
+	If mode="map" Then
 		For tInfo.TInfo=Each TInfo
 			If tInfo\typ=48 Then
 				;Load Image
 				If tInfo\strings[0]<>"" Then
-					pvimg=LoadImage(ImagePath$(tInfo\strings[0]))
+					pvimg=LoadImage(ImagePath(tInfo\strings[0]))
 				EndIf
 				;Set Cam Position and Rotation
 				PositionEntity cam,EntityX(tInfo\h),EntityY(tInfo\h),EntityZ(tInfo\h)
@@ -475,48 +475,48 @@ Function SaveMapImage:Void(mode$)
 		UISetBuffer BackBuffer()
 		UIFreeImage pvimg
 	EndIf
-	PositionEntity cam,ox#,oy#,oz#
-	RotateEntity cam,o1#,o2#,0
+	PositionEntity cam,ox,oy,oz
+	RotateEntity cam,o1,o2,0
 End Function
 
 
 ;### SAVE MAP EXTENSIONS (PREPARE EXTENSIONS!)
-Function SaveMapExtensions:Void(mode$="",sItems:Int32=1)
+Function SaveMapExtensions:Void(mode:String="",sItems:Int32=1)
 	Local tx.TX, tTimer.TTimer, start:Int32, tFrap.TFrap, c.TFrap, tUp.TUp, tUnit.TUnit, t3D.T3D
 	For tx.TX=Each TX
 		If tx\mode=6 Then Delete tx
 	Next
-	If mode$<>"map"
+	If mode<>"map"
 		;Drive/Ride
 		tx.TX=New TX
 		tx\mode=6
-		tx\key$="g_drive"
-		tx\value$=localPlayer\drive
+		tx\key="g_drive"
+		tx\value=localPlayer\drive
 		;Weather (weather.bb)
 		tx.TX=New TX
 		tx\mode=6
-		tx\key$="weather"
-		tx\value$=WeatherSave(weather)
+		tx\key="weather"
+		tx\value=WeatherSave(weather)
 	EndIf
 	;Timer 
 	For tTimer.TTimer=Each TTimer
 		tx.TX=New TX
 		tx\mode=6
-		tx\key$="t"
+		tx\key="t"
 		tx\parentClass=tTimer\parentClass
 		tx\parentID=tTimer\parentID
 		start=gt-tTimer\start
 		If start<0 Then start=0
-		tx\value$=tTimer\typ+","+tTimer\duration+","+start+","+tTimer\mode
-		tx\stuff$=tTimer\scr$	
+		tx\value=tTimer\typ+","+tTimer\duration+","+start+","+tTimer\mode
+		tx\stuff=tTimer\scr	
 	Next
 	;Current Weapon/Ammo
 	If sItems=1 Then
 		If ConUnit(1) Then
 			tx.TX=New TX
 			tx\mode=6
-			tx\key$="w/a"
-			tx\value$=tcUnit\playerWeapon
+			tx\key="w/a"
+			tx\value=tcUnit\playerWeapon
 			tx\parentClass=tcUnit\playerWeapon
 			tx\parentID=tcUnit\playerAmmo
 		EndIf
@@ -536,26 +536,26 @@ Function SaveMapExtensions:Void(mode$="",sItems:Int32=1)
 	For tFrap.TFrap=Each TFrap
 		tx.TX=New TX
 		tx\mode=6
-		tx\key$="f"
+		tx\key="f"
 		tx\parentClass=tFrap\parentClass
 		tx\parentID=tFrap\parentID
-		tx\value$=tFrap\y#+","+tFrap\pitch#+","+tFrap\roll#
+		tx\value=tFrap\y+","+tFrap\pitch+","+tFrap\roll
 	Next
 	;Unit Path
 	For tUp.TUp=Each TUp
 		tx.TX=New TX
 		tx\mode=6
-		tx\key$="u"
+		tx\key="u"
 		tx\parentClass=tUp\mode
 		tx\parentID=tUp\info
-		tx\value$=tUp\unit
+		tx\value=tUp\unit
 	Next
 	;Freezes (i for ice)
 	For tUnit.TUnit=Each TUnit
 		If tUnit\freeze=1 Then
 			tx.TX=New TX
 			tx\mode=6
-			tx\key$="i"
+			tx\key="i"
 			tx\parentClass=CLASS_UNIT
 			tx\parentID=tUnit\id
 		EndIf
@@ -564,15 +564,15 @@ Function SaveMapExtensions:Void(mode$="",sItems:Int32=1)
 	For t3D.T3D=Each T3D
 		tx.TX=New TX
 		tx\mode=6
-		tx\key$="t3d"
-		tx\value$=t3D\txt$
-		tx\stuff$=t3D\typ+","+t3D\offset+","+t3D\range
+		tx\key="t3d"
+		tx\value=t3D\txt
+		tx\stuff=t3D\typ+","+t3D\offset+","+t3D\range
 		tx\parentClass=t3D\class
 		tx\parentID=t3D\id
 	Next
 	;Last Time
 	tx.TX=New TX
 	tx\mode=6
-	tx\key$="lasttime"
-	tx\stuff$=worldTime\lastDay+","+worldTime\lastHour+","+worldTime\lastMinute
+	tx\key="lasttime"
+	tx\stuff=worldTime\lastDay+","+worldTime\lastHour+","+worldTime\lastMinute
 End Function

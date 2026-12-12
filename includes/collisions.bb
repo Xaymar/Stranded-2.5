@@ -17,13 +17,13 @@ End Function
 
 
 ;### Collision Center = Bottom?
-Function ColBottom:Void(h:Int32,radius#)
+Function ColBottom:Void(h:Int32,radius:Float32)
 	Local i:Int32
 	Local c:Int32=CountCollisions(h)
-	Local x#,y#,z#
-	x#=EntityX(h)
-	y#=EntityY(h)
-	z#=EntityZ(h)
+	Local x:Float32,y:Float32,z:Float32
+	x=EntityX(h)
+	y=EntityY(h)
+	z=EntityZ(h)
 	If c>0 Then
 		For i=1 To c
 		Next

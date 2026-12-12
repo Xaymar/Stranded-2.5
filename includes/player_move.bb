@@ -30,8 +30,8 @@ End Function
 ;### Where the local player looks, from the camera
 Function PlayerInputLook:Void(player.TPlayer)
 	player\cmdLook=1
-	player\cmdPitch#=EntityPitch(cam)
-	player\cmdYaw#=EntityYaw(cam)
+	player\cmdPitch=EntityPitch(cam)
+	player\cmdYaw=EntityYaw(cam)
 End Function
 
 
@@ -41,24 +41,24 @@ Function PlayerSimMove:Void(player.TPlayer)
 	tcUnit.TUnit=player\unit
 	If Handle(tcUnit)=0 Then Return
 	Local h:Int32=tcUnit\h
-	Local speed#,mLr:Int32,mFb:Int32,moved:Int32,divey#,i:Int32
+	Local speed:Float32,mLr:Int32,mFb:Int32,moved:Int32,divey:Float32,i:Int32
 	Local tState.TState
 	
 	;Hurt
 	If inGt5000Go Then
 		If tcUnit\health>0. Then
-			Local damage#=0
-			If tcUnit\hunger#>=unitDefs\def[tcUnit\typ]\store Then
-				damage#=damage#+gameRules\exhaustedDamage#[0]
+			Local damage:Float32=0
+			If tcUnit\hunger>=unitDefs\def[tcUnit\typ]\store Then
+				damage=damage+gameRules\exhaustedDamage[0]
 			EndIf	
-			If tcUnit\thirst#>=unitDefs\def[tcUnit\typ]\store Then
-				damage#=damage#+gameRules\exhaustedDamage#[1]
+			If tcUnit\thirst>=unitDefs\def[tcUnit\typ]\store Then
+				damage=damage+gameRules\exhaustedDamage[1]
 			EndIf
-			If tcUnit\exhaustion#>=unitDefs\def[tcUnit\typ]\store Then
-				damage#=damage#+gameRules\exhaustedDamage#[2]
+			If tcUnit\exhaustion>=unitDefs\def[tcUnit\typ]\store Then
+				damage=damage+gameRules\exhaustedDamage[2]
 			EndIf
-			If damage#>0. Then
-				HurtUnit(damage#)
+			If damage>0. Then
+				HurtUnit(damage)
 				If Handle(tcUnit)=0 Then Return
 			EndIf
 		EndIf
@@ -66,7 +66,7 @@ Function PlayerSimMove:Void(player.TPlayer)
 	
 	;Look
 	If player\cmdLook Then
-		RotateEntity h,player\cmdPitch#,player\cmdYaw#,0
+		RotateEntity h,player\cmdPitch,player\cmdYaw,0
 	EndIf
 	
 	;Dive: the eyes of the unit under water, air runs out
@@ -87,23 +87,23 @@ Function PlayerSimMove:Void(player.TPlayer)
 	EndIf
 	
 	;Walk, swim, dive and jump: only alive, not frozen and not driving
-	If tcUnit\health#<=0. Then Return
+	If tcUnit\health<=0. Then Return
 	If tcUnit\freeze<>0 Then Return
 	If player\drive>0 Then Return
 	
 	;Move Speed Influence by States
-	speed#=unitDefs\def[tcUnit\typ]\speed
+	speed=unitDefs\def[tcUnit\typ]\speed
 	If tcUnit\states=1 Then
 		For tState.TState=Each TState
 			If stateDefs\def[tState\typ]\active Then
 				If tState\parentClass=CLASS_UNIT Then
 					If tState\parentID=tcUnit\id Then
 						Select tState\typ
-							Case STATE_FROSTBITE speed#=speed#*0.5
-							Case STATE_FRACTURE speed#=speed#*0.5
-							Case STATE_ELECTROSHOCK speed#=speed#*0.5
-							Case STATE_BLOODRUSH speed#=speed#*tState\valueF#
-							Case STATE_SPEEDMOD speed#=tState\valueF#
+							Case STATE_FROSTBITE speed=speed*0.5
+							Case STATE_FRACTURE speed=speed*0.5
+							Case STATE_ELECTROSHOCK speed=speed*0.5
+							Case STATE_BLOODRUSH speed=speed*tState\valueF
+							Case STATE_SPEEDMOD speed=tState\valueF
 						End Select
 					EndIf
 				EndIf
@@ -126,7 +126,7 @@ Function PlayerSimMove:Void(player.TPlayer)
 	EndIf
 	If mFb=1 Then
 		If mLr=1 Then
-			speed#=speed#*0.75
+			speed=speed*0.75
 		EndIf
 	EndIf
 	
@@ -135,40 +135,40 @@ Function PlayerSimMove:Void(player.TPlayer)
 	If EntityY(tcUnit\h)>0.-(unitDefs\def[tcUnit\typ]\collisionRadiusY/2.) Then
 		player\swim=0
 		;Jumpmove
-		If (gt-tcUnit\phyJump#)<0. Then
+		If (gt-tcUnit\phyJump)<0. Then
 			If (player\cmdKeys And PLAYER_CMD_FORWARD)<>0 Then
-				GameMove(speed#*gameRules\jumpFactor#,90)
+				GameMove(speed*gameRules\jumpFactor,90)
 			EndIf
 			If (player\cmdKeys And PLAYER_CMD_BACKWARD)<>0 Then
-				GameMove(speed#*gameRules\jumpFactor#,270)
+				GameMove(speed*gameRules\jumpFactor,270)
 			EndIf
 			If (player\cmdKeys And PLAYER_CMD_LEFT)<>0 Then
-				GameMove(speed#*gameRules\jumpFactor#,180)
+				GameMove(speed*gameRules\jumpFactor,180)
 			EndIf
 			If (player\cmdKeys And PLAYER_CMD_RIGHT)<>0 Then
-				GameMove(speed#*gameRules\jumpFactor#,0)
+				GameMove(speed*gameRules\jumpFactor,0)
 			EndIf					
 		;Move
 		Else
 			If (player\cmdKeys And PLAYER_CMD_FORWARD)<>0 Then
-				GameMove(speed#,90)
+				GameMove(speed,90)
 				moved=1
 			EndIf
 			If (player\cmdKeys And PLAYER_CMD_BACKWARD)<>0 Then
-				GameMove(speed#,270)
+				GameMove(speed,270)
 				moved=1
 			EndIf
 			If (player\cmdKeys And PLAYER_CMD_LEFT)<>0 Then
-				GameMove(speed#,180)
+				GameMove(speed,180)
 				moved=1
 			EndIf
 			If (player\cmdKeys And PLAYER_CMD_RIGHT)<>0 Then
-				GameMove(speed#,0)
+				GameMove(speed,0)
 				moved=1
 			EndIf
 			If moved=1 Then
 				;Exhaust
-				If inGt100Go Then GameExhaust(gameRules\exhaustMove#[0],gameRules\exhaustMove#[1],gameRules\exhaustMove#[2])
+				If inGt100Go Then GameExhaust(gameRules\exhaustMove[0],gameRules\exhaustMove[1],gameRules\exhaustMove[2])
 				;Move Sound
 				If ms-player\stepMs>500 Then
 					If gt-tcUnit\phyFall<20 Then
@@ -212,21 +212,21 @@ Function PlayerSimMove:Void(player.TPlayer)
 			EndIf
 		EndIf
 		;Move
-		divey#=EntityY(tcUnit\h)
+		divey=EntityY(tcUnit\h)
 		If (player\cmdKeys And PLAYER_CMD_FORWARD)<>0 Then
-			MoveEntity tcUnit\h,0,0,(speed#*f#*0.8)
+			MoveEntity tcUnit\h,0,0,(speed*f*0.8)
 			moved=1
 		EndIf
 		If (player\cmdKeys And PLAYER_CMD_BACKWARD)<>0 Then
-			MoveEntity tcUnit\h,0,0,-(speed#*f#*0.8)
+			MoveEntity tcUnit\h,0,0,-(speed*f*0.8)
 			moved=1
 		EndIf
 		If (player\cmdKeys And PLAYER_CMD_LEFT)<>0 Then
-			MoveEntity tcUnit\h,-(speed#*f#*0.8),0,0
+			MoveEntity tcUnit\h,-(speed*f*0.8),0,0
 			moved=1
 		EndIf
 		If (player\cmdKeys And PLAYER_CMD_RIGHT)<>0 Then
-			MoveEntity tcUnit\h,(speed#*f#*0.8),0,0
+			MoveEntity tcUnit\h,(speed*f*0.8),0,0
 			moved=1
 		EndIf
 		;Keep on Water Surface (avoids jerks)
@@ -241,7 +241,7 @@ Function PlayerSimMove:Void(player.TPlayer)
 		EndIf
 		;Sound + Exhaust
 		If moved=1 Then
-			If inGt100Go Then GameExhaust(gameRules\exhaustSwim#[0],gameRules\exhaustSwim#[1],gameRules\exhaustSwim#[2])
+			If inGt100Go Then GameExhaust(gameRules\exhaustSwim[0],gameRules\exhaustSwim[1],gameRules\exhaustSwim[2])
 			If ms-player\stepMs>1000 Then
 				PlayerSound(player,sfxSwim)
 				player\stepMs=ms
@@ -259,7 +259,7 @@ Function PlayerSimMove:Void(player.TPlayer)
 						PAdd(EntityX(tcUnit\h)+Rnd(-5,5),EntityY(tcUnit\h)+unitDefs\def[tcUnit\typ]\eyes-10,EntityZ(tcUnit\h)+Rnd(-5,5),10,Rnd(1,3))
 					Next
 					;Damage
-					HurtUnit(gameRules\diveDamage#,0,-1)
+					HurtUnit(gameRules\diveDamage,0,-1)
 				EndIf
 			EndIf
 		EndIf
@@ -270,11 +270,11 @@ Function PlayerSimMove:Void(player.TPlayer)
 		If (gt-tcUnit\phyFt)<10 Then
 			If player\dive=0 Then
 				If ColJump() Then
-					tcUnit\phyJump#=gt+gameRules\jumpTime
+					tcUnit\phyJump=gt+gameRules\jumpTime
 					;Exhaust
 					If (gt-player\lastJump)>100 Then
 						If EntityY(tcUnit\h)>0 Then
-							GameExhaust(gameRules\exhaustJump#[0],gameRules\exhaustJump#[1],gameRules\exhaustJump#[2])
+							GameExhaust(gameRules\exhaustJump[0],gameRules\exhaustJump[1],gameRules\exhaustJump[2])
 						EndIf
 						player\lastJump=gt
 					EndIf

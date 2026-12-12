@@ -17,39 +17,39 @@ Function ParseLoop:Int32()
 		;Spaces
 		ParseSkipspace()
 		;(
-		If Mid(pL$,pP,1)<>"(" Then
+		If Mid(pL,pP,1)<>"(" Then
 			ParseError("expect","'('")
 			Return 0
 		Else
 			pP=pP+1
-			pLooptype$=Param()
-			Select pLooptype$
+			pLooptype=Param()
+			Select pLooptype
 				Case "count"
 					ParseComma(1)
-					pLoopargs$=Abs(Int(Param()))
+					pLoopargs=Abs(Int32(Param()))
 				Case "objects","object",CLASS_OBJECT
-					pLooptype$="objects"
-					If ParseComma(0) Then pLoopargs$=Int(Param())
+					pLooptype="objects"
+					If ParseComma(0) Then pLoopargs=Int32(Param())
 				Case "units","unit",CLASS_UNIT
-					pLooptype$="units"
-					If ParseComma(0) Then pLoopargs$=Int(Param())
+					pLooptype="units"
+					If ParseComma(0) Then pLoopargs=Int32(Param())
 				Case "items","item",CLASS_ITEM
-					pLooptype$="items"
-					If ParseComma(0) Then pLoopargs$=Int(Param())
+					pLooptype="items"
+					If ParseComma(0) Then pLoopargs=Int32(Param())
 				Case "infos","info",CLASS_INFO
-					pLooptype$="infos"
-					If ParseComma(0) Then pLoopargs$=Int(Param())
+					pLooptype="infos"
+					If ParseComma(0) Then pLoopargs=Int32(Param())
 				Case "states","state",CLASS_STATE
-					pLooptype$="states"
+					pLooptype="states"
 				Default
-					ParseError("looptype",pLooptype$)
+					ParseError("looptype",pLooptype)
 					Return 0
 			End Select
 		EndIf
 		;Spaces
 		ParseSkipspace()
 		;)
-		If Mid(pL$,pP,1)=")" Then
+		If Mid(pL,pP,1)=")" Then
 			pP=pP+1
 		Else
 			ParseError("expecting","')'")
@@ -64,12 +64,12 @@ End Function
 
 ;### Loop End
 Function ParseLoopCheck:Void()
-	Select pLooptype$
+	Select pLooptype
 		Case "count"
 			;Increase
 			pLoopi=pLoopi+1
 			;Quit Loop
-			If pLoopi>Int(pLoopargs$) Then
+			If pLoopi>Int32(pLoopargs) Then
 				pLoopmode=0
 				ParseClosebrace()
 			EndIf
@@ -98,14 +98,14 @@ Function ParseLoopCheck:Void()
 				pLoopi=pLoopState\typ
 			EndIf
 		Default
-			ParseError("Internal error. Unknown loop type '"+pLooptype$+"'")
+			ParseError("Internal error. Unknown loop type '"+pLooptype+"'")
 	End Select
 End Function
 
 
 Function ParseLoopObjects:Void()
 	Local x.TObject
-	Local args:Int32=Int(pLoopargs$)
+	Local args:Int32=Int32(pLoopargs)
 	Local f:Int32=0
 	;All
 	If args=0 Then
@@ -148,7 +148,7 @@ End Function
 
 Function ParseLoopUnits:Void()
 	Local x.TUnit
-	Local args:Int32=Int(pLoopargs$)
+	Local args:Int32=Int32(pLoopargs)
 	Local f:Int32=0
 	;All
 	If args=0 Then
@@ -191,7 +191,7 @@ End Function
 
 Function ParseLoopItems:Void()
 	Local x.TItem
-	Local args:Int32=Int(pLoopargs$)
+	Local args:Int32=Int32(pLoopargs)
 	Local f:Int32=0
 	;All
 	If args=0 Then
@@ -234,7 +234,7 @@ End Function
 
 Function ParseLoopInfos:Void()
 	Local x.TInfo
-	Local args:Int32=Int(pLoopargs$)
+	Local args:Int32=Int32(pLoopargs)
 	Local f:Int32=0
 	;All
 	If args=0 Then

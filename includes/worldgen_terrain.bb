@@ -33,46 +33,46 @@
 
 Const WORLDGEN_STAGE_TERRAIN:Int32=6
 
-Const WORLDGEN_TERRAIN_WARP#=0.12			;Most the base lookup is bent, in graph spacings
-Const WORLDGEN_TERRAIN_BLUR#=0.2			;Radius of the smoothing, in graph spacings (box blur, two passes)
-Const WORLDGEN_TERRAIN_HILLS#=12.0/WORLDGEN_HEIGHT_METRES#	;Height of the rolling hills on land
-Const WORLDGEN_TERRAIN_RIDGES#=45.0/WORLDGEN_HEIGHT_METRES#	;Height of the ridges on high ground
-Const WORLDGEN_TERRAIN_BEACH#=3.84/WORLDGEN_HEIGHT_METRES#	;Above the sea by this, detail fades in (beaches stay flat below it)
+Const WORLDGEN_TERRAIN_WARP:Float32=0.12			;Most the base lookup is bent, in graph spacings
+Const WORLDGEN_TERRAIN_BLUR:Float32=0.2			;Radius of the smoothing, in graph spacings (box blur, two passes)
+Const WORLDGEN_TERRAIN_HILLS:Float32=12.0/WORLDGEN_HEIGHT_METRES	;Height of the rolling hills on land
+Const WORLDGEN_TERRAIN_RIDGES:Float32=45.0/WORLDGEN_HEIGHT_METRES	;Height of the ridges on high ground
+Const WORLDGEN_TERRAIN_BEACH:Float32=3.84/WORLDGEN_HEIGHT_METRES	;Above the sea by this, detail fades in (beaches stay flat below it)
 
 Const WORLDGEN_GULLY_OCTAVES:Int32=5				;Octaves of the erosion filter (worldgen_terrain.bb, 5b)
-Const WORLDGEN_GULLY_WAVE#=64.0				;Width of a gully and its ridge in the first octave, in cells (about 410 m); halves per octave
-Const WORLDGEN_GULLY_HEIGHT#=20.0			;Height of the first octave's gullies in metres; halves per octave
-Const WORLDGEN_GULLY_WEIGHT#=0.5			;Gullies weighted down against the fade towards peaks and valleys...
-Const WORLDGEN_GULLY_STRENGTH#=2.0			;...and the whole effect up by the inverse: pointy peaks
-Const WORLDGEN_GULLY_DETAIL#=1.5			;How far small gullies reach onto gentle ground (WorldGullyDetail hard-codes this power)
-Const WORLDGEN_GULLY_PRETEND#=0.5			;Steepness the input slope is taken to have, in metres per metre
-Const WORLDGEN_GULLY_STEEP#=0.7				;Slope (metres per metre) from which the first octave is at full strength
-Const WORLDGEN_GULLY_PEAK#=700.0				;Height in metres that counts as a peak (fade target 1); the sea is 0, so flat lowland keeps its height
-Const WORLDGEN_GULLY_SHORE#=3.0				;No erosion below this many metres above the sea...
-Const WORLDGEN_GULLY_LAND#=150.0				;...full erosion from this many metres up
-Const WORLDGEN_CRATER_RADIUS#=0.3			;Crater radius, in graph spacings (about 120 m on 64-cell polygons)
-Const WORLDGEN_CRATER_DEPTH#=80.0/WORLDGEN_HEIGHT_METRES#	;Crater depth below the rim
-Const WORLDGEN_LAVA_CHANNEL_HALF#=1.2		;Half width of a glowing lava channel, in cells (about 15 m wide)
-Const WORLDGEN_LAVA_CHANNEL_SINK#=1.5		;Its lava stands this many metres below the ground line it follows
-Const WORLDGEN_LAVA_LEVEE#=3.5				;The levees on both sides stand this many metres above the lava
-Const WORLDGEN_LAVA_LEVEE_WIDTH#=2.5			;and fall away over this many cells
-Const WORLDGEN_LAVA_TONGUE_HALF#=5.0			;Half width of a cooled flow, in cells (about 65 m wide)
-Const WORLDGEN_LAVA_TONGUE_THICK#=5.0		;A cooled flow stands this many metres above the ground it ran over
-Const WORLDGEN_LAVA_TONGUE_ROUGH#=1.5		;Most its blocky top goes up or down, in metres
-Const WORLDGEN_LAVA_POOL_DEPTH#=25.0		;Lava in an active crater stands this many metres above the crater floor
-Const WORLDGEN_LAVA_POOL_FREEBOARD#=8.0	;The crater rim stands at least this many metres above the lava all the way round
-Const WORLDGEN_LAVA_RIM_REACH#=2.0		;How far out the rim may be built up, in crater radii
-Const WORLDGEN_LAVA_RIM_SLOPE#=1.0		;and how steeply it falls away outside, per metre (45 degrees)
+Const WORLDGEN_GULLY_WAVE:Float32=64.0				;Width of a gully and its ridge in the first octave, in cells (about 410 m); halves per octave
+Const WORLDGEN_GULLY_HEIGHT:Float32=20.0			;Height of the first octave's gullies in metres; halves per octave
+Const WORLDGEN_GULLY_WEIGHT:Float32=0.5			;Gullies weighted down against the fade towards peaks and valleys...
+Const WORLDGEN_GULLY_STRENGTH:Float32=2.0			;...and the whole effect up by the inverse: pointy peaks
+Const WORLDGEN_GULLY_DETAIL:Float32=1.5			;How far small gullies reach onto gentle ground (WorldGullyDetail hard-codes this power)
+Const WORLDGEN_GULLY_PRETEND:Float32=0.5			;Steepness the input slope is taken to have, in metres per metre
+Const WORLDGEN_GULLY_STEEP:Float32=0.7				;Slope (metres per metre) from which the first octave is at full strength
+Const WORLDGEN_GULLY_PEAK:Float32=700.0				;Height in metres that counts as a peak (fade target 1); the sea is 0, so flat lowland keeps its height
+Const WORLDGEN_GULLY_SHORE:Float32=3.0				;No erosion below this many metres above the sea...
+Const WORLDGEN_GULLY_LAND:Float32=150.0				;...full erosion from this many metres up
+Const WORLDGEN_CRATER_RADIUS:Float32=0.3			;Crater radius, in graph spacings (about 120 m on 64-cell polygons)
+Const WORLDGEN_CRATER_DEPTH:Float32=80.0/WORLDGEN_HEIGHT_METRES	;Crater depth below the rim
+Const WORLDGEN_LAVA_CHANNEL_HALF:Float32=1.2		;Half width of a glowing lava channel, in cells (about 15 m wide)
+Const WORLDGEN_LAVA_CHANNEL_SINK:Float32=1.5		;Its lava stands this many metres below the ground line it follows
+Const WORLDGEN_LAVA_LEVEE:Float32=3.5				;The levees on both sides stand this many metres above the lava
+Const WORLDGEN_LAVA_LEVEE_WIDTH:Float32=2.5			;and fall away over this many cells
+Const WORLDGEN_LAVA_TONGUE_HALF:Float32=5.0			;Half width of a cooled flow, in cells (about 65 m wide)
+Const WORLDGEN_LAVA_TONGUE_THICK:Float32=5.0		;A cooled flow stands this many metres above the ground it ran over
+Const WORLDGEN_LAVA_TONGUE_ROUGH:Float32=1.5		;Most its blocky top goes up or down, in metres
+Const WORLDGEN_LAVA_POOL_DEPTH:Float32=25.0		;Lava in an active crater stands this many metres above the crater floor
+Const WORLDGEN_LAVA_POOL_FREEBOARD:Float32=8.0	;The crater rim stands at least this many metres above the lava all the way round
+Const WORLDGEN_LAVA_RIM_REACH:Float32=2.0		;How far out the rim may be built up, in crater radii
+Const WORLDGEN_LAVA_RIM_SLOPE:Float32=1.0		;and how steeply it falls away outside, per metre (45 degrees)
 
-Const WORLDGEN_RIVER_MIN_HALF#=0.6			;Least half width of a carved channel, in cells
-Const WORLDGEN_RIVER_BANK#=1.5				;Width of the banks beside a channel, in cells
-Const WORLDGEN_RIVER_VALLEY#=1.1			;Where a river cuts through higher ground, the valley sides rise at most this much per metre (on average)
-Const WORLDGEN_RIVER_VALLEY_MAX#=24.0		;Widest a valley side may reach out from the channel, in cells
-Const WORLDGEN_RIVER_WIDTH_VARY#=0.35		;Channel and bank width change along a river by up to this share either way
-Const WORLDGEN_RIVER_ROUGH#=2.5				;Roughness of valley sides, in metres either way
-Const WORLDGEN_LAKE_REACH#=1.2				;How far a lake fills from its corner, in graph spacings
-Const WORLDGEN_LAKE_BOWL#=0.35				;Radius of the bowl dug under a lake corner, in graph spacings (0.55..1.45 of it)
-Const WORLDGEN_LAKE_DEPTH#=4.0				;Depth of that bowl in metres
+Const WORLDGEN_RIVER_MIN_HALF:Float32=0.6			;Least half width of a carved channel, in cells
+Const WORLDGEN_RIVER_BANK:Float32=1.5				;Width of the banks beside a channel, in cells
+Const WORLDGEN_RIVER_VALLEY:Float32=1.1			;Where a river cuts through higher ground, the valley sides rise at most this much per metre (on average)
+Const WORLDGEN_RIVER_VALLEY_MAX:Float32=24.0		;Widest a valley side may reach out from the channel, in cells
+Const WORLDGEN_RIVER_WIDTH_VARY:Float32=0.35		;Channel and bank width change along a river by up to this share either way
+Const WORLDGEN_RIVER_ROUGH:Float32=2.5				;Roughness of valley sides, in metres either way
+Const WORLDGEN_LAKE_REACH:Float32=1.2				;How far a lake fills from its corner, in graph spacings
+Const WORLDGEN_LAKE_BOWL:Float32=0.35				;Radius of the bowl dug under a lake corner, in graph spacings (0.55..1.45 of it)
+Const WORLDGEN_LAKE_DEPTH:Float32=4.0				;Depth of that bowl in metres
 
 Type TWorldTerrain
 	Field seed:Int32
@@ -82,34 +82,34 @@ Type TWorldTerrain
 	Field raisedPoints:Int32						;Points raised to hold water in (lake lips) or out (dips below the sea)
 	Field lavaPoints:Int32						;Points of the layer under the lava pools of active craters
 	Field flowPoints:Int32						;Points of the layer under glowing lava channels
-	Field genMicros:ULong
+	Field genMicros:UInt64
 End Type
 
 ;############################################ Setup
 
 ;Turns the graph stages into wg's height and water layers
 Function WorldTerrainBuild.TWorldTerrain(wg.TWorldGen,g.TWorldGraph,sh.TWorldShape,vo.TWorldVolcanoes,dr.TWorldDrainage,rv.TWorldRivers,cl.TWorldClimate)
-	Local start:ULong=Microseconds()
+	Local start:UInt64=Microseconds()
 	Local t.TWorldTerrain=New TWorldTerrain
 	t\seed=WorldGenStageSeed(wg\seed,WORLDGEN_STAGE_TERRAIN)
 	Local rng:Int32=CreateRandom(WORLDGEN_RNG_ENGINE,t\seed)
-	t\seedWarpX=SampleRandom%(rng,1,2147483647)
-	t\seedWarpZ=SampleRandom%(rng,1,2147483647)
-	t\seedHills=SampleRandom%(rng,1,2147483647)
-	t\seedRidges=SampleRandom%(rng,1,2147483647)
-	t\seedSea=SampleRandom%(rng,1,2147483647)
-	t\seedLava=SampleRandom%(rng,1,2147483647)
-	t\seedGully=SampleRandom%(rng,1,2147483647)
-	t\seedRiver=SampleRandom%(rng,1,2147483647)
+	t\seedWarpX=SampleRandom:Int32(rng,1,2147483647)
+	t\seedWarpZ=SampleRandom:Int32(rng,1,2147483647)
+	t\seedHills=SampleRandom:Int32(rng,1,2147483647)
+	t\seedRidges=SampleRandom:Int32(rng,1,2147483647)
+	t\seedSea=SampleRandom:Int32(rng,1,2147483647)
+	t\seedLava=SampleRandom:Int32(rng,1,2147483647)
+	t\seedGully=SampleRandom:Int32(rng,1,2147483647)
+	t\seedRiver=SampleRandom:Int32(rng,1,2147483647)
 	FreeRandom(rng)
 
 	WorldTerrainBase(t,wg,g,sh)
-	WorldTerrainBlur(wg,wg\height,Int(WORLDGEN_TERRAIN_BLUR#*Float(g\spacing)+0.5))
-	WorldTerrainBlur(wg,wg\height,Int(WORLDGEN_TERRAIN_BLUR#*Float(g\spacing)+0.5))
+	WorldTerrainBlur(wg,wg\height,Int32(WORLDGEN_TERRAIN_BLUR*Float32(g\spacing)+0.5))
+	WorldTerrainBlur(wg,wg\height,Int32(WORLDGEN_TERRAIN_BLUR*Float32(g\spacing)+0.5))
 	WorldTerrainDetail(t,wg,g)
 	WorldTerrainGullies(t,wg)
 	WorldTerrainCraters(t,wg,g,vo)
-	WorldGenThermalErosion(wg,4,4.48/WORLDGEN_HEIGHT_METRES#,0.25)
+	WorldGenThermalErosion(wg,4,4.48/WORLDGEN_HEIGHT_METRES,0.25)
 	WorldTerrainRivers(t,wg,g,dr,rv)
 	WorldTerrainLavaFlows(t,wg,g,dr,vo)
 	WorldTerrainLakes(t,wg,g,dr,rv,cl)
@@ -131,72 +131,72 @@ End Function
 ;site to one of its sides, with the weight of each (barycentric, none below 0, adding up to sum)
 Type TWorldLocate
 	Field site:Int32,cornerA:Int32,cornerB:Int32
-	Field ws#,wa#,wb#,sum#
+	Field ws:Float32,wa:Float32,wb:Float32,sum:Float32
 End Type
 
 ;Finds the triangle of the polygon that holds a point (in cells) and writes it into loc
-Function WorldTerrainLocate:Void(loc.TWorldLocate,g.TWorldGraph,x#,z#)
-	Local s:Int32=WorldGraphSiteAt(g,x#,z#)
+Function WorldTerrainLocate:Void(loc.TWorldLocate,g.TWorldGraph,x:Float32,z:Float32)
+	Local s:Int32=WorldGraphSiteAt(g,x,z)
 	Local n:Int32=WorldGraphSiteSides(g,s)
-	Local sx#=PeekFloat(g\siteX,s*4)
-	Local sz#=PeekFloat(g\siteZ,s*4)
+	Local sx:Float32=PeekFloat(g\siteX,s*4)
+	Local sz:Float32=PeekFloat(g\siteZ,s*4)
 	loc\site=s
 	loc\cornerA=-1:loc\cornerB=-1
-	loc\ws#=1.0:loc\wa#=0.0:loc\wb#=0.0:loc\sum#=1.0
+	loc\ws=1.0:loc\wa=0.0:loc\wb=0.0:loc\sum=1.0
 	If n<3 Then Return
 	Local k:Int32,ca:Int32,cb:Int32
-	Local ax#,az#,bx#,bz#,area#,wa#,wb#,ws#,worst#
-	Local best#=-1000000.0
+	Local ax:Float32,az:Float32,bx:Float32,bz:Float32,area:Float32,wa:Float32,wb:Float32,ws:Float32,worst:Float32
+	Local best:Float32=-1000000.0
 	For k=0 To n-1
 		ca=WorldGraphSiteCorner(g,s,k)
 		cb=WorldGraphSiteCorner(g,s,(k+1) Mod n)
-		ax#=PeekFloat(g\cornerX,ca*4):az#=PeekFloat(g\cornerZ,ca*4)
-		bx#=PeekFloat(g\cornerX,cb*4):bz#=PeekFloat(g\cornerZ,cb*4)
+		ax=PeekFloat(g\cornerX,ca*4):az=PeekFloat(g\cornerZ,ca*4)
+		bx=PeekFloat(g\cornerX,cb*4):bz=PeekFloat(g\cornerZ,cb*4)
 		;Barycentric weights from signed areas, so either winding works
-		area#=(ax#-sx#)*(bz#-sz#)-(az#-sz#)*(bx#-sx#)
-		If Abs(area#)>0.000001 Then
-			wa#=((x#-sx#)*(bz#-sz#)-(z#-sz#)*(bx#-sx#))/area#
-			wb#=((ax#-sx#)*(z#-sz#)-(az#-sz#)*(x#-sx#))/area#
-			ws#=1.0-wa#-wb#
-			worst#=WorldGenMinF(ws#,WorldGenMinF(wa#,wb#))
+		area=(ax-sx)*(bz-sz)-(az-sz)*(bx-sx)
+		If Abs(area)>0.000001 Then
+			wa=((x-sx)*(bz-sz)-(z-sz)*(bx-sx))/area
+			wb=((ax-sx)*(z-sz)-(az-sz)*(x-sx))/area
+			ws=1.0-wa-wb
+			worst=WorldGenMinF(ws,WorldGenMinF(wa,wb))
 			;The triangle that holds the point has no weight below 0; near a side rounding can put it just outside
 			;all of them, so the one it is least outside of wins
-			If worst#>best# Then
-				best#=worst#
-				If wa#<0.0 Then wa#=0.0
-				If wb#<0.0 Then wb#=0.0
-				If ws#<0.0 Then ws#=0.0
+			If worst>best Then
+				best=worst
+				If wa<0.0 Then wa=0.0
+				If wb<0.0 Then wb=0.0
+				If ws<0.0 Then ws=0.0
 				loc\cornerA=ca:loc\cornerB=cb
-				loc\ws#=ws#:loc\wa#=wa#:loc\wb#=wb#:loc\sum#=ws#+wa#+wb#
-				If worst#>=0.0 Then Return
+				loc\ws=ws:loc\wa=wa:loc\wb=wb:loc\sum=ws+wa+wb
+				If worst>=0.0 Then Return
 			EndIf
 		EndIf
 	Next
 End Function
 
 ;A value of the graph at a located point: siteBank and cornerBank hold a Float per site and per corner
-Function WorldTerrainLocated#(loc.TWorldLocate,siteBank:Int32,cornerBank:Int32)
+Function WorldTerrainLocated:Float32(loc.TWorldLocate,siteBank:Int32,cornerBank:Int32)
 	If loc\cornerA<0 Then Return PeekFloat(siteBank,loc\site*4)
-	Return (PeekFloat(siteBank,loc\site*4)*loc\ws#+PeekFloat(cornerBank,loc\cornerA*4)*loc\wa#+PeekFloat(cornerBank,loc\cornerB*4)*loc\wb#)/loc\sum#
+	Return (PeekFloat(siteBank,loc\site*4)*loc\ws+PeekFloat(cornerBank,loc\cornerA*4)*loc\wa+PeekFloat(cornerBank,loc\cornerB*4)*loc\wb)/loc\sum
 End Function
 
 Function WorldTerrainBase:Void(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,sh.TWorldShape)
 	Local points:Int32=wg\points
-	Local cells#=Float(wg\cells)
-	Local warp#=WORLDGEN_TERRAIN_WARP#*Float(g\spacing)*2.0
-	Local fWarp#=1.0/(Float(g\spacing)*1.5)
+	Local cells:Float32=Float32(wg\cells)
+	Local warp:Float32=WORLDGEN_TERRAIN_WARP*Float32(g\spacing)*2.0
+	Local fWarp:Float32=1.0/(Float32(g\spacing)*1.5)
 	Local loc.TWorldLocate=New TWorldLocate
 	Local x:Int32,z:Int32
-	Local px#,pz#
+	Local px:Float32,pz:Float32
 	For z=0 To points-1
 		For x=0 To points-1
-			px#=Float(x)+(WorldFbm(Float(x)*fWarp#,Float(z)*fWarp#,t\seedWarpX,3)-0.5)*warp#
-			pz#=Float(z)+(WorldFbm(Float(x)*fWarp#,Float(z)*fWarp#,t\seedWarpZ,3)-0.5)*warp#
-			If px#<0.0 Then px#=0.0
-			If pz#<0.0 Then pz#=0.0
-			If px#>cells# Then px#=cells#
-			If pz#>cells# Then pz#=cells#
-			WorldTerrainLocate(loc,g,px#,pz#)
+			px=Float32(x)+(WorldFbm(Float32(x)*fWarp,Float32(z)*fWarp,t\seedWarpX,3)-0.5)*warp
+			pz=Float32(z)+(WorldFbm(Float32(x)*fWarp,Float32(z)*fWarp,t\seedWarpZ,3)-0.5)*warp
+			If px<0.0 Then px=0.0
+			If pz<0.0 Then pz=0.0
+			If px>cells Then px=cells
+			If pz>cells Then pz=cells
+			WorldTerrainLocate(loc,g,px,pz)
 			WorldGenSet(wg\height,points,x,z,WorldTerrainLocated(loc,sh\siteHeight,sh\cornerHeight))
 		Next
 	Next
@@ -211,20 +211,20 @@ Function WorldTerrainBlur:Void(wg.TWorldGen,bank:Int32,r:Int32)
 	Local points:Int32=wg\points
 	Local line:Int32=CreateBank(points*4)
 	Local x:Int32,z:Int32,i:Int32,k:Int32
-	Local sum#
-	Local inv#=1.0/Float(2*r+1)
+	Local sum:Float32
+	Local inv:Float32=1.0/Float32(2*r+1)
 	;Along x
 	For z=0 To points-1
 		For x=0 To points-1
 			PokeFloat(line,x*4,WorldGenGet(bank,points,x,z))
 		Next
-		sum#=0.0
+		sum=0.0
 		For k=-r To r
-			sum#=sum#+PeekFloat(line,WorldTerrainClampI(k,points-1)*4)
+			sum=sum+PeekFloat(line,WorldTerrainClampI(k,points-1)*4)
 		Next
 		For x=0 To points-1
-			WorldGenSet(bank,points,x,z,sum#*inv#)
-			sum#=sum#+PeekFloat(line,WorldTerrainClampI(x+r+1,points-1)*4)-PeekFloat(line,WorldTerrainClampI(x-r,points-1)*4)
+			WorldGenSet(bank,points,x,z,sum*inv)
+			sum=sum+PeekFloat(line,WorldTerrainClampI(x+r+1,points-1)*4)-PeekFloat(line,WorldTerrainClampI(x-r,points-1)*4)
 		Next
 	Next
 	;Along z
@@ -232,13 +232,13 @@ Function WorldTerrainBlur:Void(wg.TWorldGen,bank:Int32,r:Int32)
 		For z=0 To points-1
 			PokeFloat(line,z*4,WorldGenGet(bank,points,x,z))
 		Next
-		sum#=0.0
+		sum=0.0
 		For k=-r To r
-			sum#=sum#+PeekFloat(line,WorldTerrainClampI(k,points-1)*4)
+			sum=sum+PeekFloat(line,WorldTerrainClampI(k,points-1)*4)
 		Next
 		For z=0 To points-1
-			WorldGenSet(bank,points,x,z,sum#*inv#)
-			sum#=sum#+PeekFloat(line,WorldTerrainClampI(z+r+1,points-1)*4)-PeekFloat(line,WorldTerrainClampI(z-r,points-1)*4)
+			WorldGenSet(bank,points,x,z,sum*inv)
+			sum=sum+PeekFloat(line,WorldTerrainClampI(z+r+1,points-1)*4)-PeekFloat(line,WorldTerrainClampI(z-r,points-1)*4)
 		Next
 	Next
 	FreeBank(line)
@@ -254,30 +254,30 @@ End Function
 
 Function WorldTerrainDetail:Void(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph)
 	Local points:Int32=wg\points
-	Local fHills#=1.0/40.0						;Wavelengths in cells, the same on every map size: 256 m hills
-	Local fRidges#=1.0/90.0
-	Local fSea#=1.0/90.0
+	Local fHills:Float32=1.0/40.0						;Wavelengths in cells, the same on every map size: 256 m hills
+	Local fRidges:Float32=1.0/90.0
+	Local fSea:Float32=1.0/90.0
 	Local x:Int32,z:Int32
-	Local h#,above#,land#,high#,hills#,ridges#
+	Local h:Float32,above:Float32,land:Float32,high:Float32,hills:Float32,ridges:Float32
 	For z=0 To points-1
 		For x=0 To points-1
-			h#=WorldGenGet(wg\height,points,x,z)
-			above#=h#-WORLDGEN_SEA#
-			If above#>0.0 Then
-				land#=WorldSmoothstep(0.96/WORLDGEN_HEIGHT_METRES#,WORLDGEN_TERRAIN_BEACH#,above#)
-				high#=WorldSmoothstep(60.0/WORLDGEN_HEIGHT_METRES#,300.0/WORLDGEN_HEIGHT_METRES#,above#)
-				hills#=(WorldFbm(Float(x)*fHills#,Float(z)*fHills#,t\seedHills,5)-0.5)*2.0*WORLDGEN_TERRAIN_HILLS#
+			h=WorldGenGet(wg\height,points,x,z)
+			above=h-WORLDGEN_SEA
+			If above>0.0 Then
+				land=WorldSmoothstep(0.96/WORLDGEN_HEIGHT_METRES,WORLDGEN_TERRAIN_BEACH,above)
+				high=WorldSmoothstep(60.0/WORLDGEN_HEIGHT_METRES,300.0/WORLDGEN_HEIGHT_METRES,above)
+				hills=(WorldFbm(Float32(x)*fHills,Float32(z)*fHills,t\seedHills,5)-0.5)*2.0*WORLDGEN_TERRAIN_HILLS
 				;Hills only rise near the coast: a dip there would run below the sea
-				If hills#<0.0 Then hills#=hills#*WorldSmoothstep(WORLDGEN_TERRAIN_BEACH#,WORLDGEN_TERRAIN_BEACH#*3.0,above#)
-				ridges#=WorldRidged(Float(x)*fRidges#,Float(z)*fRidges#,t\seedRidges,5)*WORLDGEN_TERRAIN_RIDGES#
-				h#=h#+hills#*land#+ridges#*high#
+				If hills<0.0 Then hills=hills*WorldSmoothstep(WORLDGEN_TERRAIN_BEACH,WORLDGEN_TERRAIN_BEACH*3.0,above)
+				ridges=WorldRidged(Float32(x)*fRidges,Float32(z)*fRidges,t\seedRidges,5)*WORLDGEN_TERRAIN_RIDGES
+				h=h+hills*land+ridges*high
 			Else
 				;Sea floor: small swells, none right at the coast
-				h#=h#+(WorldFbm(Float(x)*fSea#,Float(z)*fSea#,t\seedSea,3)-0.5)*6.4/WORLDGEN_HEIGHT_METRES#*WorldSmoothstep(0.0,6.4/WORLDGEN_HEIGHT_METRES#,-above#)
+				h=h+(WorldFbm(Float32(x)*fSea,Float32(z)*fSea,t\seedSea,3)-0.5)*6.4/WORLDGEN_HEIGHT_METRES*WorldSmoothstep(0.0,6.4/WORLDGEN_HEIGHT_METRES,-above)
 			EndIf
-			If h#<0.0 Then h#=0.0
-			If h#>1.0 Then h#=1.0
-			WorldGenSet(wg\height,points,x,z,h#)
+			If h<0.0 Then h=0.0
+			If h>1.0 Then h=1.0
+			WorldGenSet(wg\height,points,x,z,h)
 		Next
 	Next
 End Function
@@ -288,29 +288,29 @@ End Function
 Function WorldTerrainCraters:Void(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,vo.TWorldVolcanoes)
 	If vo=Null Then Return
 	Local points:Int32=wg\points
-	Local radius#=WORLDGEN_CRATER_RADIUS#*Float(g\spacing)
+	Local radius:Float32=WORLDGEN_CRATER_RADIUS*Float32(g\spacing)
 	Local i:Int32,v:Int32,x:Int32,z:Int32,x0:Int32,x1:Int32,z0:Int32,z1:Int32
-	Local cx#,cz#,d#,h#,rim#
+	Local cx:Float32,cz:Float32,d:Float32,h:Float32,rim:Float32
 	For i=0 To vo\count-1
 		v=vo\corner[i]
-		cx#=PeekFloat(g\cornerX,v*4)
-		cz#=PeekFloat(g\cornerZ,v*4)
-		x0=WorldTerrainClampI(Int(Floor(cx#-radius#*2.0)),points-1)
-		x1=WorldTerrainClampI(Int(Ceil(cx#+radius#*2.0)),points-1)
-		z0=WorldTerrainClampI(Int(Floor(cz#-radius#*2.0)),points-1)
-		z1=WorldTerrainClampI(Int(Ceil(cz#+radius#*2.0)),points-1)
+		cx=PeekFloat(g\cornerX,v*4)
+		cz=PeekFloat(g\cornerZ,v*4)
+		x0=WorldTerrainClampI(Int32(Floor(cx-radius*2.0)),points-1)
+		x1=WorldTerrainClampI(Int32(Ceil(cx+radius*2.0)),points-1)
+		z0=WorldTerrainClampI(Int32(Floor(cz-radius*2.0)),points-1)
+		z1=WorldTerrainClampI(Int32(Ceil(cz+radius*2.0)),points-1)
 		For z=z0 To z1
 			For x=x0 To x1
-				d#=Sqr((Float(x)-cx#)*(Float(x)-cx#)+(Float(z)-cz#)*(Float(z)-cz#))/radius#
-				If d#<2.0 Then
-					h#=WorldGenGet(wg\height,points,x,z)
+				d=Sqr((Float32(x)-cx)*(Float32(x)-cx)+(Float32(z)-cz)*(Float32(z)-cz))/radius
+				If d<2.0 Then
+					h=WorldGenGet(wg\height,points,x,z)
 					;Rim: a ring of raised ground at the crater's edge
-					rim#=1.0-Abs(d#-1.0)/0.6
-					If rim#>0.0 Then h#=h#+WORLDGEN_CRATER_DEPTH#*0.3*rim#*rim#
+					rim=1.0-Abs(d-1.0)/0.6
+					If rim>0.0 Then h=h+WORLDGEN_CRATER_DEPTH*0.3*rim*rim
 					;Bowl: round below the rim
-					If d#<1.0 Then h#=h#-WORLDGEN_CRATER_DEPTH#*(1.0-d#*d#)
-					If h#>1.0 Then h#=1.0
-					WorldGenSet(wg\height,points,x,z,h#)
+					If d<1.0 Then h=h-WORLDGEN_CRATER_DEPTH*(1.0-d*d)
+					If h>1.0 Then h=1.0
+					WorldGenSet(wg\height,points,x,z,h)
 				EndIf
 			Next
 		Next
@@ -336,98 +336,98 @@ End Function
 ;No Sin/Cos/Exp of the C library: the waves are plain arithmetic, so every platform gets the same bits.
 Function WorldTerrainGullies:Void(t.TWorldTerrain,wg.TWorldGen)
 	Local points:Int32=wg\points
-	Local m#=1.0/WORLDGEN_HEIGHT_METRES#
-	Local cellM#=WORLDGEN_CELL_METRES#
+	Local m:Float32=1.0/WORLDGEN_HEIGHT_METRES
+	Local cellM:Float32=WORLDGEN_CELL_METRES
 	Local source:Int32=CreateBank(points*points*4)
 	CopyBank(wg\height,0,source,0,points*points*4)
 	Local x:Int32,z:Int32,o:Int32,i:Int32,j:Int32,cx:Int32,cz:Int32,seed:Int32
-	Local h#,above#,land#,gx#,gz#,slope#,sx#,sz#,len#,nx#,nz#
-	Local fade#,mask#,offset#,wave#,amp#,px#,pz#,fx#,fz#,qx#,qz#,dx#,dz#,d2#,w#,ph#
-	Local sumC#,sumS#,wsum#,c#,s#,l#,scale#,raw#,faded#,turn#
+	Local h:Float32,above:Float32,land:Float32,gx:Float32,gz:Float32,slope:Float32,sx:Float32,sz:Float32,len:Float32,nx:Float32,nz:Float32
+	Local fade:Float32,mask:Float32,offset:Float32,wave:Float32,amp:Float32,px:Float32,pz:Float32,fx:Float32,fz:Float32,qx:Float32,qz:Float32,dx:Float32,dz:Float32,d2:Float32,w:Float32,ph:Float32
+	Local sumC:Float32,sumS:Float32,wsum:Float32,c:Float32,s:Float32,l:Float32,scale:Float32,raw:Float32,faded:Float32,turn:Float32
 	For z=0 To points-1
 		For x=0 To points-1
-			h#=PeekFloat(source,(z*points+x)*4)
-			above#=(h#-WORLDGEN_SEA#)*WORLDGEN_HEIGHT_METRES#
-			land#=WorldSmoothstep(WORLDGEN_GULLY_SHORE#,WORLDGEN_GULLY_LAND#,above#)
-			If land#>0.0 Then
+			h=PeekFloat(source,(z*points+x)*4)
+			above=(h-WORLDGEN_SEA)*WORLDGEN_HEIGHT_METRES
+			land=WorldSmoothstep(WORLDGEN_GULLY_SHORE,WORLDGEN_GULLY_LAND,above)
+			If land>0.0 Then
 				;Slope of the ground before erosion, in metres per metre, downhill as -gradient
-				gx#=(PeekFloat(source,(z*points+WorldTerrainClampI(x+2,points-1))*4)-PeekFloat(source,(z*points+WorldTerrainClampI(x-2,points-1))*4))*WORLDGEN_HEIGHT_METRES#/(4.0*cellM#)
-				gz#=(PeekFloat(source,(WorldTerrainClampI(z+2,points-1)*points+x)*4)-PeekFloat(source,(WorldTerrainClampI(z-2,points-1)*points+x)*4))*WORLDGEN_HEIGHT_METRES#/(4.0*cellM#)
-				slope#=Sqr(gx#*gx#+gz#*gz#)
+				gx=(PeekFloat(source,(z*points+WorldTerrainClampI(x+2,points-1))*4)-PeekFloat(source,(z*points+WorldTerrainClampI(x-2,points-1))*4))*WORLDGEN_HEIGHT_METRES/(4.0*cellM)
+				gz=(PeekFloat(source,(WorldTerrainClampI(z+2,points-1)*points+x)*4)-PeekFloat(source,(WorldTerrainClampI(z-2,points-1)*points+x)*4))*WORLDGEN_HEIGHT_METRES/(4.0*cellM)
+				slope=Sqr(gx*gx+gz*gz)
 				;The slope the stripes follow: the ground's direction with a pretended steepness (the input is rounder than
 				;the eroded result will be), plus what every octave adds
-				If slope#>0.000001 Then
-					sx#=gx#/slope#*WORLDGEN_GULLY_PRETEND#
-					sz#=gz#/slope#*WORLDGEN_GULLY_PRETEND#
+				If slope>0.000001 Then
+					sx=gx/slope*WORLDGEN_GULLY_PRETEND
+					sz=gz/slope*WORLDGEN_GULLY_PRETEND
 				Else
-					sx#=WORLDGEN_GULLY_PRETEND#
-					sz#=0.0
+					sx=WORLDGEN_GULLY_PRETEND
+					sz=0.0
 				EndIf
-				fade#=WorldGenMinF(WorldGenMaxF(above#/WORLDGEN_GULLY_PEAK#,0.0),1.0)
-				mask#=WorldGullyEaseOut(slope#/WORLDGEN_GULLY_STEEP#)
-				offset#=0.0
-				wave#=WORLDGEN_GULLY_WAVE#
-				amp#=WORLDGEN_GULLY_HEIGHT#
+				fade=WorldGenMinF(WorldGenMaxF(above/WORLDGEN_GULLY_PEAK,0.0),1.0)
+				mask=WorldGullyEaseOut(slope/WORLDGEN_GULLY_STEEP)
+				offset=0.0
+				wave=WORLDGEN_GULLY_WAVE
+				amp=WORLDGEN_GULLY_HEIGHT
 				For o=0 To WORLDGEN_GULLY_OCTAVES-1
 					seed=t\seedGully+o*7919
 					;Across the slope: the cosine changes along this direction, so its stripes run downhill
-					len#=Sqr(sx#*sx#+sz#*sz#)
-					nx#=-sz#/len#
-					nz#=sx#/len#
-					px#=Float(x)/wave#
-					pz#=Float(z)/wave#
-					fx#=Floor(px#)
-					fz#=Floor(pz#)
-					cx=Int(fx#)
-					cz=Int(fz#)
-					sumC#=0.0
-					sumS#=0.0
-					wsum#=0.0
+					len=Sqr(sx*sx+sz*sz)
+					nx=-sz/len
+					nz=sx/len
+					px=Float32(x)/wave
+					pz=Float32(z)/wave
+					fx=Floor(px)
+					fz=Floor(pz)
+					cx=Int32(fx)
+					cz=Int32(fz)
+					sumC=0.0
+					sumS=0.0
+					wsum=0.0
 					For j=-1 To 1
 						For i=-1 To 1
-							qx#=fx#+Float(i)+WorldHashFloat(cx+i,cz+j,seed)
-							qz#=fz#+Float(j)+WorldHashFloat(cx+i,cz+j,seed+1)
-							dx#=px#-qx#
-							dz#=pz#-qz#
-							d2#=dx#*dx#+dz#*dz#
-							If d2#<2.25 Then
-								w#=1.0-d2#/2.25
-								w#=w#*w#
-								ph#=dx#*nx#+dz#*nz#
-								sumC#=sumC#+WorldGullyCos(ph#)*w#
-								sumS#=sumS#+WorldGullyCos(ph#-0.25)*w#
-								wsum#=wsum#+w#
+							qx=fx+Float32(i)+WorldHashFloat(cx+i,cz+j,seed)
+							qz=fz+Float32(j)+WorldHashFloat(cx+i,cz+j,seed+1)
+							dx=px-qx
+							dz=pz-qz
+							d2=dx*dx+dz*dz
+							If d2<2.25 Then
+								w=1.0-d2/2.25
+								w=w*w
+								ph=dx*nx+dz*nz
+								sumC=sumC+WorldGullyCos(ph)*w
+								sumS=sumS+WorldGullyCos(ph-0.25)*w
+								wsum=wsum+w
 							EndIf
 						Next
 					Next
-					c#=0.0
-					s#=0.0
-					If wsum#>0.0 Then
-						c#=sumC#/wsum#
-						s#=sumS#/wsum#
-						l#=Sqr(c#*c#+s#*s#)
-						If l#>0.000001 Then
-							scale#=WorldGenMinF(l#*2.0,1.0)/l#
-							c#=c#*scale#
-							s#=s#*scale#
+					c=0.0
+					s=0.0
+					If wsum>0.0 Then
+						c=sumC/wsum
+						s=sumS/wsum
+						l=Sqr(c*c+s*s)
+						If l>0.000001 Then
+							scale=WorldGenMinF(l*2.0,1.0)/l
+							c=c*scale
+							s=s*scale
 						EndIf
 					EndIf
 					;Gully weighted down, the whole effect up: sharper peaks
-					raw#=c#*WORLDGEN_GULLY_WEIGHT#
-					faded#=fade#+(raw#-fade#)*mask#
-					offset#=offset#+faded#*amp#
+					raw=c*WORLDGEN_GULLY_WEIGHT
+					faded=fade+(raw-fade)*mask
+					offset=offset+faded*amp
 					;What the next octave sees: faded gullies are its target, crests and creases (sine near 0) mask it
-					fade#=faded#
-					mask#=WorldGullyDetail(mask#)*WorldGullyEaseOut(Abs(s#))
+					fade=faded
+					mask=WorldGullyDetail(mask)*WorldGullyEaseOut(Abs(s))
 					;Straight gullies: the slope of a triangle wave of this octave, by the sign of the sine
-					turn#=4.0*amp#*WORLDGEN_GULLY_WEIGHT#/(wave#*cellM#)
-					If s#<0.0 Then turn#=-turn#
-					sx#=sx#+nx#*turn#
-					sz#=sz#+nz#*turn#
-					wave#=wave#*0.5
-					amp#=amp#*0.5
+					turn=4.0*amp*WORLDGEN_GULLY_WEIGHT/(wave*cellM)
+					If s<0.0 Then turn=-turn
+					sx=sx+nx*turn
+					sz=sz+nz*turn
+					wave=wave*0.5
+					amp=amp*0.5
 				Next
-				WorldGenSet(wg\height,points,x,z,h#+offset#*WORLDGEN_GULLY_STRENGTH#*land#*m#)
+				WorldGenSet(wg\height,points,x,z,h+offset*WORLDGEN_GULLY_STRENGTH*land*m)
 			EndIf
 		Next
 	Next
@@ -435,32 +435,32 @@ Function WorldTerrainGullies:Void(t.TWorldTerrain,wg.TWorldGen)
 End Function
 
 ;Cos(2 Pi t) from plain arithmetic: t folded to 0..0.25 of a turn, then the series up to t^8 (error below 3e-5)
-Function WorldGullyCos#(t#)
-	t#=t#-Floor(t#+0.5)
-	If t#<0.0 Then t#=-t#
-	Local sign#=1.0
-	If t#>0.25 Then
-		t#=0.5-t#
-		sign#=-1.0
+Function WorldGullyCos:Float32(t:Float32)
+	t=t-Floor(t+0.5)
+	If t<0.0 Then t=-t
+	Local sign:Float32=1.0
+	If t>0.25 Then
+		t=0.5-t
+		sign=-1.0
 	EndIf
-	Local u#=t#*t#
-	Return sign#*(1.0+u#*(-19.7392088+u#*(64.9393940+u#*(-85.4568172+u#*60.2446010))))
+	Local u:Float32=t*t
+	Return sign*(1.0+u*(-19.7392088+u*(64.9393940+u*(-85.4568172+u*60.2446010))))
 End Function
 
 ;0..1 rising fast, then levelling off: 1-(1-t)^2
-Function WorldGullyEaseOut#(t#)
-	If t#<0.0 Then t#=0.0
-	If t#>1.0 Then t#=1.0
-	Local v#=1.0-t#
-	Return 1.0-v#*v#
+Function WorldGullyEaseOut:Float32(t:Float32)
+	If t<0.0 Then t=0.0
+	If t>1.0 Then t=1.0
+	Local v:Float32=1.0-t
+	Return 1.0-v*v
 End Function
 
 ;1-(1-t)^1.5: the complement raised to the power WORLDGEN_GULLY_DETAIL stands for (v*Sqr(v), no C library pow)
-Function WorldGullyDetail#(t#)
-	If t#<0.0 Then t#=0.0
-	If t#>1.0 Then t#=1.0
-	Local v#=1.0-t#
-	Return 1.0-v#*Sqr(v#)
+Function WorldGullyDetail:Float32(t:Float32)
+	If t<0.0 Then t=0.0
+	If t>1.0 Then t=1.0
+	Local v:Float32=1.0-t
+	Return 1.0-v*Sqr(v)
 End Function
 
 
@@ -476,8 +476,8 @@ Function WorldTerrainRivers:Void(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,dr.T
 		PokeFloat(level,c*4,PeekFloat(dr\cornerLevel,c*4))
 	Next
 	Local points:Int32=wg\points
-	Local la#,lb#,lv#,ground#,width#,half#,deep#,len#
-	Local ax#,az#,bx#,bz#
+	Local la:Float32,lb:Float32,lv:Float32,ground:Float32,width:Float32,half:Float32,deep:Float32,len:Float32
+	Local ax:Float32,az:Float32,bx:Float32,bz:Float32
 	;Highest corners first: the reverse of the drainage flood order, so all water above a corner is carved first
 	For i=nc-1 To 0 Step -1
 		c=PeekInt(dr\order,i*4)
@@ -485,20 +485,20 @@ Function WorldTerrainRivers:Void(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,dr.T
 		If e>=0 And PeekInt(dr\cornerDown,c*4)>=0 Then
 			If WorldRiversEdgeFlow(rv,e)>0.0 Then
 				dn=PeekInt(dr\cornerDown,c*4)
-				width#=WorldRiversEdgeWidth(rv,e)
-				half#=WorldGenMaxF(width#*0.5/WORLDGEN_CELL_METRES#,WORLDGEN_RIVER_MIN_HALF#)
+				width=WorldRiversEdgeWidth(rv,e)
+				half=WorldGenMaxF(width*0.5/WORLDGEN_CELL_METRES,WORLDGEN_RIVER_MIN_HALF)
 				;Deeper the wider it is: 0.6 m for a stream, about 2 m for a big river
-				deep#=(0.4+width#*0.06)/WORLDGEN_HEIGHT_METRES#
-				la#=PeekFloat(level,c*4)
-				lb#=PeekFloat(dr\cornerLevel,dn*4)
-				If PeekByte(dr\cornerKind,dn)=WORLDGEN_DRAIN_MOUTH Or PeekByte(dr\cornerKind,dn)=WORLDGEN_DRAIN_SEA Then lb#=WORLDGEN_SEA#
-				If lb#>la# Then lb#=la#
+				deep=(0.4+width*0.06)/WORLDGEN_HEIGHT_METRES
+				la=PeekFloat(level,c*4)
+				lb=PeekFloat(dr\cornerLevel,dn*4)
+				If PeekByte(dr\cornerKind,dn)=WORLDGEN_DRAIN_MOUTH Or PeekByte(dr\cornerKind,dn)=WORLDGEN_DRAIN_SEA Then lb=WORLDGEN_SEA
+				If lb>la Then lb=la
 				;The noisy line, about one point per cell, turned to run downstream
-				ax#=PeekFloat(g\cornerX,c*4):az#=PeekFloat(g\cornerZ,c*4)
-				bx#=PeekFloat(g\cornerX,dn*4):bz#=PeekFloat(g\cornerZ,dn*4)
-				len#=Sqr((bx#-ax#)*(bx#-ax#)+(bz#-az#)*(bz#-az#))
+				ax=PeekFloat(g\cornerX,c*4):az=PeekFloat(g\cornerZ,c*4)
+				bx=PeekFloat(g\cornerX,dn*4):bz=PeekFloat(g\cornerZ,dn*4)
+				len=Sqr((bx-ax)*(bx-ax)+(bz-az)*(bz-az))
 				depth=1
-				While depth<7 And Float(1 Shl depth)<len#
+				While depth<7 And Float32(1 Shl depth)<len
 					depth=depth+1
 				Wend
 				n=WorldGraphEdgePath(g,e,depth,0.7)
@@ -514,17 +514,17 @@ Function WorldTerrainRivers:Void(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,dr.T
 					EndIf
 				Next
 				;Water level along it: from the corner levels, never above the ground of the line, never rising
-				lv#=la#
+				lv=la
 				For k=0 To n-1
-					ground#=WorldGenSample(wg\height,points,PeekFloat(path,k*12),PeekFloat(path,k*12+4))
-					lv#=WorldGenMinF(lv#,la#+(lb#-la#)*Float(k)/Float(n-1))
-					lv#=WorldGenMinF(lv#,ground#)
-					If lv#<WORLDGEN_SEA# Then lv#=WORLDGEN_SEA#
-					PokeFloat(path,k*12+8,lv#)
+					ground=WorldGenSample(wg\height,points,PeekFloat(path,k*12),PeekFloat(path,k*12+4))
+					lv=WorldGenMinF(lv,la+(lb-la)*Float32(k)/Float32(n-1))
+					lv=WorldGenMinF(lv,ground)
+					If lv<WORLDGEN_SEA Then lv=WORLDGEN_SEA
+					PokeFloat(path,k*12+8,lv)
 				Next
-				If PeekFloat(level,dn*4)>lv# Then PokeFloat(level,dn*4,lv#)
+				If PeekFloat(level,dn*4)>lv Then PokeFloat(level,dn*4,lv)
 				For k=0 To n-2
-					WorldTerrainCarve(t,wg,PeekFloat(path,k*12),PeekFloat(path,k*12+4),PeekFloat(path,k*12+8),PeekFloat(path,k*12+12),PeekFloat(path,k*12+16),PeekFloat(path,k*12+20),half#,deep#,WorldRiversEdgeDry(rv,e))
+					WorldTerrainCarve(t,wg,PeekFloat(path,k*12),PeekFloat(path,k*12+4),PeekFloat(path,k*12+8),PeekFloat(path,k*12+12),PeekFloat(path,k*12+16),PeekFloat(path,k*12+20),half,deep,WorldRiversEdgeDry(rv,e))
 				Next
 				FreeBank(path)
 			EndIf
@@ -545,74 +545,74 @@ End Function
 ;high above the water the banks become valley sides of about WORLDGEN_RIVER_VALLEY rise per metre, so a river cuts a V
 ;shaped valley through a ridge instead of a slot with walls. Channel width, bank width and valley steepness wander
 ;along the river with noise, and the valley sides keep a rough surface, so no stretch looks like the next.
-Function WorldTerrainCarve:Void(t.TWorldTerrain,wg.TWorldGen,ax#,az#,la#,bx#,bz#,lb#,half#,deep#,dry:Int32)
+Function WorldTerrainCarve:Void(t.TWorldTerrain,wg.TWorldGen,ax:Float32,az:Float32,la:Float32,bx:Float32,bz:Float32,lb:Float32,half:Float32,deep:Float32,dry:Int32)
 	Local points:Int32=wg\points
-	Local side#=WORLDGEN_CELL_METRES#*WORLDGEN_RIVER_VALLEY#/WORLDGEN_HEIGHT_METRES#
-	Local vary#=1.0+WORLDGEN_RIVER_WIDTH_VARY#
-	Local inner#=(half#+WORLDGEN_RIVER_BANK#)*vary#
+	Local side:Float32=WORLDGEN_CELL_METRES*WORLDGEN_RIVER_VALLEY/WORLDGEN_HEIGHT_METRES
+	Local vary:Float32=1.0+WORLDGEN_RIVER_WIDTH_VARY
+	Local inner:Float32=(half+WORLDGEN_RIVER_BANK)*vary
 	;Widest the noise can make it. How deep the valley gets can't be told from the line itself, which the segments
 	;upstream have carved already, so the ground is sampled out to the sides, where they haven't reached yet.
-	Local mx#=(ax#+bx#)*0.5, mz#=(az#+bz#)*0.5, ml#=(la#+lb#)*0.5
-	Local nl#=Sqr((bx#-ax#)*(bx#-ax#)+(bz#-az#)*(bz#-az#))
-	Local nx#=0.0, nz#=1.0, o#, cut#=0.0
-	If nl#>0.0 Then nx#=-(bz#-az#)/nl#:nz#=(bx#-ax#)/nl#
-	o#=inner#+2.0
-	While o#<inner#+WORLDGEN_RIVER_VALLEY_MAX#
-		cut#=WorldGenMaxF(cut#,(WorldGenSample(wg\height,points,mx#+nx#*o#,mz#+nz#*o#)-ml#)/o#)
-		cut#=WorldGenMaxF(cut#,(WorldGenSample(wg\height,points,mx#-nx#*o#,mz#-nz#*o#)-ml#)/o#)
-		o#=o#*1.5
+	Local mx:Float32=(ax+bx)*0.5, mz:Float32=(az+bz)*0.5, ml:Float32=(la+lb)*0.5
+	Local nl:Float32=Sqr((bx-ax)*(bx-ax)+(bz-az)*(bz-az))
+	Local nx:Float32=0.0, nz:Float32=1.0, o:Float32, cut:Float32=0.0
+	If nl>0.0 Then nx=-(bz-az)/nl:nz=(bx-ax)/nl
+	o=inner+2.0
+	While o<inner+WORLDGEN_RIVER_VALLEY_MAX
+		cut=WorldGenMaxF(cut,(WorldGenSample(wg\height,points,mx+nx*o,mz+nz*o)-ml)/o)
+		cut=WorldGenMaxF(cut,(WorldGenSample(wg\height,points,mx-nx*o,mz-nz*o)-ml)/o)
+		o=o*1.5
 	Wend
 	;cut is the steepest rise per cell seen from the line. The shallowest, roughest wall (rise side*0.6 from inner
 	;on) meets ground rising like that at d=(inner*s+rough)/(s-cut); past that point nothing gets carved.
-	Local low#=side#*0.6
-	Local reach#=inner#+WORLDGEN_RIVER_VALLEY_MAX#
-	If cut#<low# Then reach#=WorldGenMinF(reach#,(inner#*low#+WORLDGEN_RIVER_ROUGH#/WORLDGEN_HEIGHT_METRES#)/(low#-cut#)+2.0)
-	Local x0:Int32=WorldTerrainClampI(Int(Floor(WorldGenMinF(ax#,bx#)-reach#)),points-1)
-	Local x1:Int32=WorldTerrainClampI(Int(Ceil(WorldGenMaxF(ax#,bx#)+reach#)),points-1)
-	Local z0:Int32=WorldTerrainClampI(Int(Floor(WorldGenMinF(az#,bz#)-reach#)),points-1)
-	Local z1:Int32=WorldTerrainClampI(Int(Ceil(WorldGenMaxF(az#,bz#)+reach#)),points-1)
-	Local dx#=bx#-ax#
-	Local dz#=bz#-az#
-	Local len2#=dx#*dx#+dz#*dz#
-	Local rough#=WORLDGEN_RIVER_ROUGH#/WORLDGEN_HEIGHT_METRES#
+	Local low:Float32=side*0.6
+	Local reach:Float32=inner+WORLDGEN_RIVER_VALLEY_MAX
+	If cut<low Then reach=WorldGenMinF(reach,(inner*low+WORLDGEN_RIVER_ROUGH/WORLDGEN_HEIGHT_METRES)/(low-cut)+2.0)
+	Local x0:Int32=WorldTerrainClampI(Int32(Floor(WorldGenMinF(ax,bx)-reach)),points-1)
+	Local x1:Int32=WorldTerrainClampI(Int32(Ceil(WorldGenMaxF(ax,bx)+reach)),points-1)
+	Local z0:Int32=WorldTerrainClampI(Int32(Floor(WorldGenMinF(az,bz)-reach)),points-1)
+	Local z1:Int32=WorldTerrainClampI(Int32(Ceil(WorldGenMaxF(az,bz)+reach)),points-1)
+	Local dx:Float32=bx-ax
+	Local dz:Float32=bz-az
+	Local len2:Float32=dx*dx+dz*dz
+	Local rough:Float32=WORLDGEN_RIVER_ROUGH/WORLDGEN_HEIGHT_METRES
 	;Width and steepness wander slowly along the river: taken once at the middle of the segment, which is about a cell
 	;long, so neighbouring segments hardly differ
-	Local w#=(WorldFbm(mx#/24.0,mz#/24.0,t\seedRiver,2)-0.5)*2.0
-	Local hw#=half#*(1.0+w#*WORLDGEN_RIVER_WIDTH_VARY#)
-	Local bw#=WORLDGEN_RIVER_BANK#*(1.0-w#*WORLDGEN_RIVER_WIDTH_VARY#)
-	Local sw#=side#*(0.6+0.8*WorldFbm(mx#/16.0,mz#/16.0,t\seedRiver+1,3))
+	Local w:Float32=(WorldFbm(mx/24.0,mz/24.0,t\seedRiver,2)-0.5)*2.0
+	Local hw:Float32=half*(1.0+w*WORLDGEN_RIVER_WIDTH_VARY)
+	Local bw:Float32=WORLDGEN_RIVER_BANK*(1.0-w*WORLDGEN_RIVER_WIDTH_VARY)
+	Local sw:Float32=side*(0.6+0.8*WorldFbm(mx/16.0,mz/16.0,t\seedRiver+1,3))
 	Local x:Int32,z:Int32
-	Local u#,px#,pz#,d#,lv#,h#,target#,q#,bank#,wall#
+	Local u:Float32,px:Float32,pz:Float32,d:Float32,lv:Float32,h:Float32,target:Float32,q:Float32,bank:Float32,wall:Float32
 	For z=z0 To z1
 		For x=x0 To x1
-			u#=0.0
-			If len2#>0.0 Then u#=((Float(x)-ax#)*dx#+(Float(z)-az#)*dz#)/len2#
-			If u#<0.0 Then u#=0.0
-			If u#>1.0 Then u#=1.0
-			px#=ax#+dx#*u#-Float(x)
-			pz#=az#+dz#*u#-Float(z)
-			d#=Sqr(px#*px#+pz#*pz#)
-			If d#<reach# And d#>inner# Then
+			u=0.0
+			If len2>0.0 Then u=((Float32(x)-ax)*dx+(Float32(z)-az)*dz)/len2
+			If u<0.0 Then u=0.0
+			If u>1.0 Then u=1.0
+			px=ax+dx*u-Float32(x)
+			pz=az+dz*u-Float32(z)
+			d=Sqr(px*px+pz*pz)
+			If d<reach And d>inner Then
 				;Out past the widest bank: skip it when even the shallowest, roughest wall would stay above the ground
-				If la#+(lb#-la#)*u#+(d#-inner#)*low#-rough#>=WorldGenGet(wg\height,points,x,z) Then d#=reach#
+				If la+(lb-la)*u+(d-inner)*low-rough>=WorldGenGet(wg\height,points,x,z) Then d=reach
 			EndIf
-			If d#<reach# Then
-				lv#=la#+(lb#-la#)*u#
-				h#=WorldGenGet(wg\height,points,x,z)
-				If d#<hw# Then
+			If d<reach Then
+				lv=la+(lb-la)*u
+				h=WorldGenGet(wg\height,points,x,z)
+				If d<hw Then
 					;Channel: round across, deepest in the middle
-					q#=d#/hw#
-					target#=lv#-deep#*(1.0-q#*q#*0.7)
-					If dry=0 And WorldGenGet(wg\water,points,x,z)<lv# Then WorldGenSet(wg\water,points,x,z,lv#)
+					q=d/hw
+					target=lv-deep*(1.0-q*q*0.7)
+					If dry=0 And WorldGenGet(wg\water,points,x,z)<lv Then WorldGenSet(wg\water,points,x,z,lv)
 				Else
 					;Bank: from just above the water up to the land around it, then a rough valley side
-					bank#=lv#+0.3/WORLDGEN_HEIGHT_METRES#
-					target#=bank#+(h#-bank#)*WorldSmoothstep(hw#,hw#+bw#,d#)
-					wall#=bank#+(d#-hw#)*sw#
-					wall#=wall#+(WorldFbm(Float(x)/3.0,Float(z)/3.0,t\seedRiver+2,2)-0.5)*2.0*rough#*WorldSmoothstep(hw#,hw#+bw#*2.0,d#)
-					target#=WorldGenMinF(target#,wall#)
+					bank=lv+0.3/WORLDGEN_HEIGHT_METRES
+					target=bank+(h-bank)*WorldSmoothstep(hw,hw+bw,d)
+					wall=bank+(d-hw)*sw
+					wall=wall+(WorldFbm(Float32(x)/3.0,Float32(z)/3.0,t\seedRiver+2,2)-0.5)*2.0*rough*WorldSmoothstep(hw,hw+bw*2.0,d)
+					target=WorldGenMinF(target,wall)
 				EndIf
-				If target#<h# Then WorldGenSet(wg\height,points,x,z,target#)
+				If target<h Then WorldGenSet(wg\height,points,x,z,target)
 			EndIf
 		Next
 	Next
@@ -627,19 +627,19 @@ Function WorldTerrainLavaFlows:Void(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,d
 	If vo=Null Then Return
 	Local points:Int32=wg\points
 	Local e:Int32,kind:Int32,a:Int32,b:Int32,n:Int32,k:Int32,depth:Int32,forward:Int32,vent:Int32,i:Int32,start:Int32
-	Local ax#,az#,bx#,bz#,len#,line#,ground#,vx#,vz#,px#,pz#
-	Local crater#=WORLDGEN_CRATER_RADIUS#*Float(g\spacing)*1.2
+	Local ax:Float32,az:Float32,bx:Float32,bz:Float32,len:Float32,line:Float32,ground:Float32,vx:Float32,vz:Float32,px:Float32,pz:Float32
+	Local crater:Float32=WORLDGEN_CRATER_RADIUS*Float32(g\spacing)*1.2
 	For e=0 To g\edgeCount-1
 		kind=WorldVolcanoesEdgeLava(vo,e)
 		If kind<>WORLDGEN_LAVA_NONE Then
 			a=PeekInt(g\edgeCornerA,e*4)
 			b=PeekInt(g\edgeCornerB,e*4)
 			forward=(PeekFloat(dr\cornerLevel,a*4)>=PeekFloat(dr\cornerLevel,b*4))
-			ax#=PeekFloat(g\cornerX,a*4):az#=PeekFloat(g\cornerZ,a*4)
-			bx#=PeekFloat(g\cornerX,b*4):bz#=PeekFloat(g\cornerZ,b*4)
-			len#=Sqr((bx#-ax#)*(bx#-ax#)+(bz#-az#)*(bz#-az#))
+			ax=PeekFloat(g\cornerX,a*4):az=PeekFloat(g\cornerZ,a*4)
+			bx=PeekFloat(g\cornerX,b*4):bz=PeekFloat(g\cornerZ,b*4)
+			len=Sqr((bx-ax)*(bx-ax)+(bz-az)*(bz-az))
 			depth=1
-			While depth<7 And Float(1 Shl depth)<len#
+			While depth<7 And Float32(1 Shl depth)<len
 				depth=depth+1
 			Wend
 			n=WorldGraphEdgePath(g,e,depth,0.7)
@@ -659,19 +659,19 @@ Function WorldTerrainLavaFlows:Void(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,d
 			If forward Then vent=a Else vent=b
 			For i=0 To vo\count-1
 				If vo\corner[i]=vent Then
-					vx#=PeekFloat(g\cornerX,vent*4):vz#=PeekFloat(g\cornerZ,vent*4)
+					vx=PeekFloat(g\cornerX,vent*4):vz=PeekFloat(g\cornerZ,vent*4)
 					For k=0 To n-1
-						px#=PeekFloat(path,k*12)-vx#:pz#=PeekFloat(path,k*12+4)-vz#
-						If px#*px#+pz#*pz#<crater#*crater# Then start=k+1
+						px=PeekFloat(path,k*12)-vx:pz=PeekFloat(path,k*12+4)-vz
+						If px*px+pz*pz<crater*crater Then start=k+1
 					Next
 				EndIf
 			Next
 			;Ground line under the flow: lava runs down, so it never rises along the edge
-			line#=1.0
+			line=1.0
 			For k=start To n-1
-				ground#=WorldGenSample(wg\height,points,PeekFloat(path,k*12),PeekFloat(path,k*12+4))
-				line#=WorldGenMinF(line#,ground#)
-				PokeFloat(path,k*12+8,line#)
+				ground=WorldGenSample(wg\height,points,PeekFloat(path,k*12),PeekFloat(path,k*12+4))
+				line=WorldGenMinF(line,ground)
+				PokeFloat(path,k*12+8,line)
 			Next
 			For k=start To n-2
 				WorldTerrainLavaSegment(t,wg,PeekFloat(path,k*12),PeekFloat(path,k*12+4),PeekFloat(path,k*12+8),PeekFloat(path,k*12+12),PeekFloat(path,k*12+16),PeekFloat(path,k*12+20),kind)
@@ -689,55 +689,55 @@ Function WorldTerrainLavaFlows:Void(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,d
 End Function
 
 ;One segment of a lava flow, a to b over the ground line la to lb
-Function WorldTerrainLavaSegment:Void(t.TWorldTerrain,wg.TWorldGen,ax#,az#,la#,bx#,bz#,lb#,kind:Int32)
+Function WorldTerrainLavaSegment:Void(t.TWorldTerrain,wg.TWorldGen,ax:Float32,az:Float32,la:Float32,bx:Float32,bz:Float32,lb:Float32,kind:Int32)
 	Local points:Int32=wg\points
-	Local m#=1.0/WORLDGEN_HEIGHT_METRES#
-	Local half#,reach#
+	Local m:Float32=1.0/WORLDGEN_HEIGHT_METRES
+	Local half:Float32,reach:Float32
 	If kind=WORLDGEN_LAVA_ACTIVE Then
-		half#=WORLDGEN_LAVA_CHANNEL_HALF#
-		reach#=half#+WORLDGEN_LAVA_LEVEE_WIDTH#
+		half=WORLDGEN_LAVA_CHANNEL_HALF
+		reach=half+WORLDGEN_LAVA_LEVEE_WIDTH
 	Else
-		half#=WORLDGEN_LAVA_TONGUE_HALF#
-		reach#=half#+1.5
+		half=WORLDGEN_LAVA_TONGUE_HALF
+		reach=half+1.5
 	EndIf
-	Local x0:Int32=WorldTerrainClampI(Int(Floor(WorldGenMinF(ax#,bx#)-reach#)),points-1)
-	Local x1:Int32=WorldTerrainClampI(Int(Ceil(WorldGenMaxF(ax#,bx#)+reach#)),points-1)
-	Local z0:Int32=WorldTerrainClampI(Int(Floor(WorldGenMinF(az#,bz#)-reach#)),points-1)
-	Local z1:Int32=WorldTerrainClampI(Int(Ceil(WorldGenMaxF(az#,bz#)+reach#)),points-1)
-	Local dx#=bx#-ax#
-	Local dz#=bz#-az#
-	Local len2#=dx#*dx#+dz#*dz#
+	Local x0:Int32=WorldTerrainClampI(Int32(Floor(WorldGenMinF(ax,bx)-reach)),points-1)
+	Local x1:Int32=WorldTerrainClampI(Int32(Ceil(WorldGenMaxF(ax,bx)+reach)),points-1)
+	Local z0:Int32=WorldTerrainClampI(Int32(Floor(WorldGenMinF(az,bz)-reach)),points-1)
+	Local z1:Int32=WorldTerrainClampI(Int32(Ceil(WorldGenMaxF(az,bz)+reach)),points-1)
+	Local dx:Float32=bx-ax
+	Local dz:Float32=bz-az
+	Local len2:Float32=dx*dx+dz*dz
 	Local x:Int32,z:Int32
-	Local u#,px#,pz#,d#,line#,lv#,h#,q#,shape#,rough#
+	Local u:Float32,px:Float32,pz:Float32,d:Float32,line:Float32,lv:Float32,h:Float32,q:Float32,shape:Float32,rough:Float32
 	For z=z0 To z1
 		For x=x0 To x1
-			u#=0.0
-			If len2#>0.0 Then u#=((Float(x)-ax#)*dx#+(Float(z)-az#)*dz#)/len2#
-			If u#<0.0 Then u#=0.0
-			If u#>1.0 Then u#=1.0
-			px#=ax#+dx#*u#-Float(x)
-			pz#=az#+dz#*u#-Float(z)
-			d#=Sqr(px#*px#+pz#*pz#)
-			If d#<reach# Then
-				line#=la#+(lb#-la#)*u#
-				h#=WorldGenGet(wg\height,points,x,z)
+			u=0.0
+			If len2>0.0 Then u=((Float32(x)-ax)*dx+(Float32(z)-az)*dz)/len2
+			If u<0.0 Then u=0.0
+			If u>1.0 Then u=1.0
+			px=ax+dx*u-Float32(x)
+			pz=az+dz*u-Float32(z)
+			d=Sqr(px*px+pz*pz)
+			If d<reach Then
+				line=la+(lb-la)*u
+				h=WorldGenGet(wg\height,points,x,z)
 				If kind=WORLDGEN_LAVA_ACTIVE Then
-					lv#=line#-WORLDGEN_LAVA_CHANNEL_SINK#*m#
-					If d#<half# Then
+					lv=line-WORLDGEN_LAVA_CHANNEL_SINK*m
+					If d<half Then
 						;Channel: lava on a round floor up to a metre below it
-						q#=d#/half#
-						WorldGenSet(wg\height,points,x,z,WorldGenMinF(h#,lv#-(1.0-q#*q#)*m#))
-						If WorldGenGet(wg\lava,points,x,z)<lv# Then WorldGenSet(wg\lava,points,x,z,lv#)
+						q=d/half
+						WorldGenSet(wg\height,points,x,z,WorldGenMinF(h,lv-(1.0-q*q)*m))
+						If WorldGenGet(wg\lava,points,x,z)<lv Then WorldGenSet(wg\lava,points,x,z,lv)
 					Else
 						;Levee: highest right at the channel, falling away outside
-						q#=(d#-half#)/WORLDGEN_LAVA_LEVEE_WIDTH#
-						WorldGenSet(wg\height,points,x,z,WorldGenMaxF(h#,lv#+WORLDGEN_LAVA_LEVEE#*m#*(1.0-q#)*(1.0-q#)))
+						q=(d-half)/WORLDGEN_LAVA_LEVEE_WIDTH
+						WorldGenSet(wg\height,points,x,z,WorldGenMaxF(h,lv+WORLDGEN_LAVA_LEVEE*m*(1.0-q)*(1.0-q)))
 					EndIf
 				Else
 					;Tongue: flat-topped with blocky noise, steep edges
-					shape#=1.0-WorldSmoothstep(half#-1.0,reach#,d#)
-					rough#=(WorldFbm(Float(x)/5.0,Float(z)/5.0,t\seedLava,2)-0.5)*2.0*WORLDGEN_LAVA_TONGUE_ROUGH#
-					If shape#>0.0 Then WorldGenSet(wg\height,points,x,z,WorldGenMaxF(h#,line#+(WORLDGEN_LAVA_TONGUE_THICK#+rough#)*shape#*m#))
+					shape=1.0-WorldSmoothstep(half-1.0,reach,d)
+					rough=(WorldFbm(Float32(x)/5.0,Float32(z)/5.0,t\seedLava,2)-0.5)*2.0*WORLDGEN_LAVA_TONGUE_ROUGH
+					If shape>0.0 Then WorldGenSet(wg\height,points,x,z,WorldGenMaxF(h,line+(WORLDGEN_LAVA_TONGUE_THICK+rough)*shape*m))
 				EndIf
 			EndIf
 		Next
@@ -752,28 +752,28 @@ Function WorldTerrainLakes:Void(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,dr.TW
 	Local seen:Int32=CreateBank(points*points)
 	Local taken:Int32=CreateBank(4096*4)
 	Local heap.TWorldHeap=WorldHeapCreate(1024)
-	Local reach#=WORLDGEN_LAKE_REACH#*Float(g\spacing)
-	Local bowl#=WORLDGEN_LAKE_BOWL#*Float(g\spacing)
+	Local reach:Float32=WORLDGEN_LAKE_REACH*Float32(g\spacing)
+	Local bowl:Float32=WORLDGEN_LAKE_BOWL*Float32(g\spacing)
 	Local c:Int32,x:Int32,z:Int32,cx:Int32,cz:Int32,p:Int32,k:Int32,nx:Int32,nz:Int32,np:Int32,i:Int32,count:Int32
-	Local cap#,lv#,h#,fx#,fz#,d#,floor#,target#
+	Local cap:Float32,lv:Float32,h:Float32,fx:Float32,fz:Float32,d:Float32,floor:Float32,target:Float32
 	For c=0 To g\cornerCount-1
 		If WorldRiversCornerLake(rv,c)=1 Or (cl<>Null And WorldClimateCornerPond(cl,c)<>WORLDGEN_POND_NONE) Then
-			cap#=PeekFloat(dr\cornerLevel,c*4)
-			fx#=PeekFloat(g\cornerX,c*4)
-			fz#=PeekFloat(g\cornerZ,c*4)
-			cx=WorldGraphCell(g,fx#)
-			cz=WorldGraphCell(g,fz#)
+			cap=PeekFloat(dr\cornerLevel,c*4)
+			fx=PeekFloat(g\cornerX,c*4)
+			fz=PeekFloat(g\cornerZ,c*4)
+			cx=WorldGraphCell(g,fx)
+			cz=WorldGraphCell(g,fz)
 			;A bowl under the corner, so that the lake has a basin on the cells too
-			floor#=WorldGenMinF(WorldGenGet(wg\height,points,cx,cz),cap#)-WORLDGEN_LAKE_DEPTH#/WORLDGEN_HEIGHT_METRES#
-			For z=WorldTerrainClampI(Int(Floor(fz#-bowl#)),points-1) To WorldTerrainClampI(Int(Ceil(fz#+bowl#)),points-1)
-				For x=WorldTerrainClampI(Int(Floor(fx#-bowl#)),points-1) To WorldTerrainClampI(Int(Ceil(fx#+bowl#)),points-1)
+			floor=WorldGenMinF(WorldGenGet(wg\height,points,cx,cz),cap)-WORLDGEN_LAKE_DEPTH/WORLDGEN_HEIGHT_METRES
+			For z=WorldTerrainClampI(Int32(Floor(fz-bowl)),points-1) To WorldTerrainClampI(Int32(Ceil(fz+bowl)),points-1)
+				For x=WorldTerrainClampI(Int32(Floor(fx-bowl)),points-1) To WorldTerrainClampI(Int32(Ceil(fx+bowl)),points-1)
 					;Shore bent by noise, so that lakes are not round
-					d#=Sqr((Float(x)-fx#)*(Float(x)-fx#)+(Float(z)-fz#)*(Float(z)-fz#))/bowl#
-					d#=d#/(0.55+0.9*WorldFbm(Float(x)/(bowl#*0.6),Float(z)/(bowl#*0.6),t\seedHills+c,3))
-					If d#<1.0 Then
-						h#=WorldGenGet(wg\height,points,x,z)
-						target#=floor#+(h#-floor#)*d#*d#
-						If target#<h# Then WorldGenSet(wg\height,points,x,z,target#)
+					d=Sqr((Float32(x)-fx)*(Float32(x)-fx)+(Float32(z)-fz)*(Float32(z)-fz))/bowl
+					d=d/(0.55+0.9*WorldFbm(Float32(x)/(bowl*0.6),Float32(z)/(bowl*0.6),t\seedHills+c,3))
+					If d<1.0 Then
+						h=WorldGenGet(wg\height,points,x,z)
+						target=floor+(h-floor)*d*d
+						If target<h Then WorldGenSet(wg\height,points,x,z,target)
 					EndIf
 				Next
 			Next
@@ -781,19 +781,19 @@ Function WorldTerrainLakes:Void(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,dr.TW
 			;where the flood starts to go down again (the water would spill there), at the level of the corner
 			;(drainage), or at the edge of its reach.
 			count=0
-			lv#=0.0
+			lv=0.0
 			heap\count=0
 			p=cz*points+cx
 			PokeByte(seen,p,1)
 			WorldHeapPush(heap,p,WorldGenGet(wg\height,points,cx,cz))
 			While heap\count>0
-				h#=WorldHeapTopKey(heap)
-				If h#<lv# Or h#>=cap# Then Exit
+				h=WorldHeapTopKey(heap)
+				If h<lv Or h>=cap Then Exit
 				p=WorldHeapPop(heap)
 				x=p Mod points
 				z=p/points
-				If (Float(x)-fx#)*(Float(x)-fx#)+(Float(z)-fz#)*(Float(z)-fz#)>reach#*reach# Then Exit
-				lv#=h#
+				If (Float32(x)-fx)*(Float32(x)-fx)+(Float32(z)-fz)*(Float32(z)-fz)>reach*reach Then Exit
+				lv=h
 				If count*4>=BankSize(taken) Then ResizeBank(taken,BankSize(taken)*2)
 				PokeInt(taken,count*4,p)
 				count=count+1
@@ -816,14 +816,14 @@ Function WorldTerrainLakes:Void(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,dr.TW
 			Wend
 			;The water stands at the rim it reached; when it stopped at the cap, at the cap
 			If heap\count>0 Then
-				If WorldHeapTopKey(heap)>=cap# Then lv#=cap#
+				If WorldHeapTopKey(heap)>=cap Then lv=cap
 			EndIf
 			;Clear what the flood saw: the cells it took and the ones still waiting in the heap
 			For i=0 To count-1
 				p=PeekInt(taken,i*4)
 				PokeByte(seen,p,0)
-				If lv#>WORLDGEN_SEA# And WorldGenGet(wg\height,points,p Mod points,p/points)<lv# Then
-					If WorldGenGet(wg\water,points,p Mod points,p/points)<lv# Then WorldGenSet(wg\water,points,p Mod points,p/points,lv#)
+				If lv>WORLDGEN_SEA And WorldGenGet(wg\height,points,p Mod points,p/points)<lv Then
+					If WorldGenGet(wg\water,points,p Mod points,p/points)<lv Then WorldGenSet(wg\water,points,p Mod points,p/points,lv)
 				EndIf
 			Next
 			While heap\count>0
@@ -836,29 +836,29 @@ Function WorldTerrainLakes:Void(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,dr.TW
 	WorldHeapFree(heap)
 
 	;Lips: dry ground next to lake water and lower than it rises to just above it
-	Local wl#,lip#
+	Local wl:Float32,lip:Float32
 	t\lakePoints=0
 	t\raisedPoints=0
 	For z=0 To points-1
 		For x=0 To points-1
-			wl#=WorldGenGet(wg\water,points,x,z)
-			If wl#>0.0 Then t\lakePoints=t\lakePoints+1
+			wl=WorldGenGet(wg\water,points,x,z)
+			If wl>0.0 Then t\lakePoints=t\lakePoints+1
 		Next
 	Next
 	t\lakePoints=t\lakePoints-t\riverPoints
 	For z=1 To points-2
 		For x=1 To points-2
 			If WorldGenGet(wg\water,points,x,z)=0.0 Then
-				lip#=0.0
-				lip#=WorldGenMaxF(lip#,WorldGenGet(wg\water,points,x+1,z))
-				lip#=WorldGenMaxF(lip#,WorldGenGet(wg\water,points,x-1,z))
-				lip#=WorldGenMaxF(lip#,WorldGenGet(wg\water,points,x,z+1))
-				lip#=WorldGenMaxF(lip#,WorldGenGet(wg\water,points,x,z-1))
-				If lip#>0.0 Then
-					lip#=lip#+0.2/WORLDGEN_HEIGHT_METRES#
-					h#=WorldGenGet(wg\height,points,x,z)
-					If h#<lip# Then
-						WorldGenSet(wg\height,points,x,z,lip#)
+				lip=0.0
+				lip=WorldGenMaxF(lip,WorldGenGet(wg\water,points,x+1,z))
+				lip=WorldGenMaxF(lip,WorldGenGet(wg\water,points,x-1,z))
+				lip=WorldGenMaxF(lip,WorldGenGet(wg\water,points,x,z+1))
+				lip=WorldGenMaxF(lip,WorldGenGet(wg\water,points,x,z-1))
+				If lip>0.0 Then
+					lip=lip+0.2/WORLDGEN_HEIGHT_METRES
+					h=WorldGenGet(wg\height,points,x,z)
+					If h<lip Then
+						WorldGenSet(wg\height,points,x,z,lip)
 						t\raisedPoints=t\raisedPoints+1
 					EndIf
 				EndIf
@@ -879,7 +879,7 @@ Function WorldTerrainSea:Void(t.TWorldTerrain,wg.TWorldGen)
 	For z=0 To points-1
 		For x=0 To points-1
 			If x=0 Or z=0 Or x=points-1 Or z=points-1 Then
-				If WorldGenGet(wg\height,points,x,z)<WORLDGEN_SEA# Then
+				If WorldGenGet(wg\height,points,x,z)<WORLDGEN_SEA Then
 					p=z*points+x
 					PokeByte(seen,p,1)
 					PokeInt(queue,tail*4,p):tail=tail+1
@@ -902,7 +902,7 @@ Function WorldTerrainSea:Void(t.TWorldTerrain,wg.TWorldGen)
 			If nx>=0 And nz>=0 And nx<points And nz<points Then
 				np=nz*points+nx
 				If PeekByte(seen,np)=0 Then
-					If WorldGenGet(wg\height,points,nx,nz)<WORLDGEN_SEA# Then
+					If WorldGenGet(wg\height,points,nx,nz)<WORLDGEN_SEA Then
 						PokeByte(seen,np,1)
 						PokeInt(queue,tail*4,np):tail=tail+1
 					EndIf
@@ -910,13 +910,13 @@ Function WorldTerrainSea:Void(t.TWorldTerrain,wg.TWorldGen)
 			EndIf
 		Next
 	Wend
-	Local raise#=WORLDGEN_SEA#+0.2/WORLDGEN_HEIGHT_METRES#
+	Local raise:Float32=WORLDGEN_SEA+0.2/WORLDGEN_HEIGHT_METRES
 	For p=0 To points*points-1
 		If PeekByte(seen,p)=0 Then
 			x=p Mod points
 			z=p/points
-			If WorldGenGet(wg\height,points,x,z)<WORLDGEN_SEA# And WorldGenGet(wg\water,points,x,z)=0.0 Then
-				WorldGenSet(wg\height,points,x,z,raise#)
+			If WorldGenGet(wg\height,points,x,z)<WORLDGEN_SEA And WorldGenGet(wg\water,points,x,z)=0.0 Then
+				WorldGenSet(wg\height,points,x,z,raise)
 				t\raisedPoints=t\raisedPoints+1
 			EndIf
 		EndIf
@@ -933,45 +933,45 @@ Function WorldTerrainLavaPools:Void(t.TWorldTerrain,wg.TWorldGen,g.TWorldGraph,v
 	t\lavaPoints=0
 	If vo=Null Then Return
 	Local points:Int32=wg\points
-	Local radius#=WORLDGEN_CRATER_RADIUS#*Float(g\spacing)
-	Local reach#=radius#*WORLDGEN_LAVA_RIM_REACH#
-	Local fall#=radius#*WORLDGEN_CELL_METRES#*WORLDGEN_LAVA_RIM_SLOPE#/WORLDGEN_HEIGHT_METRES#
+	Local radius:Float32=WORLDGEN_CRATER_RADIUS*Float32(g\spacing)
+	Local reach:Float32=radius*WORLDGEN_LAVA_RIM_REACH
+	Local fall:Float32=radius*WORLDGEN_CELL_METRES*WORLDGEN_LAVA_RIM_SLOPE/WORLDGEN_HEIGHT_METRES
 	Local i:Int32,v:Int32,x:Int32,z:Int32,x0:Int32,x1:Int32,z0:Int32,z1:Int32
-	Local cx#,cz#,d#,h#,bottom#,level#,lip#,need#
+	Local cx:Float32,cz:Float32,d:Float32,h:Float32,bottom:Float32,level:Float32,lip:Float32,need:Float32
 	For i=0 To vo\count-1
 		If vo\active[i] Then
 			v=vo\corner[i]
-			cx#=PeekFloat(g\cornerX,v*4)
-			cz#=PeekFloat(g\cornerZ,v*4)
-			x0=WorldTerrainClampI(Int(Floor(cx#-reach#)),points-1)
-			x1=WorldTerrainClampI(Int(Ceil(cx#+reach#)),points-1)
-			z0=WorldTerrainClampI(Int(Floor(cz#-reach#)),points-1)
-			z1=WorldTerrainClampI(Int(Ceil(cz#+reach#)),points-1)
+			cx=PeekFloat(g\cornerX,v*4)
+			cz=PeekFloat(g\cornerZ,v*4)
+			x0=WorldTerrainClampI(Int32(Floor(cx-reach)),points-1)
+			x1=WorldTerrainClampI(Int32(Ceil(cx+reach)),points-1)
+			z0=WorldTerrainClampI(Int32(Floor(cz-reach)),points-1)
+			z1=WorldTerrainClampI(Int32(Ceil(cz+reach)),points-1)
 			;Floor: the lowest point in the middle of the bowl
-			bottom#=1.0
+			bottom=1.0
 			For z=z0 To z1
 				For x=x0 To x1
-					d#=Sqr((Float(x)-cx#)*(Float(x)-cx#)+(Float(z)-cz#)*(Float(z)-cz#))/radius#
-					If d#<0.5 Then bottom#=WorldGenMinF(bottom#,WorldGenGet(wg\height,points,x,z))
+					d=Sqr((Float32(x)-cx)*(Float32(x)-cx)+(Float32(z)-cz)*(Float32(z)-cz))/radius
+					If d<0.5 Then bottom=WorldGenMinF(bottom,WorldGenGet(wg\height,points,x,z))
 				Next
 			Next
-			level#=bottom#+WORLDGEN_LAVA_POOL_DEPTH#/WORLDGEN_HEIGHT_METRES#
-			lip#=level#+WORLDGEN_LAVA_POOL_FREEBOARD#/WORLDGEN_HEIGHT_METRES#
+			level=bottom+WORLDGEN_LAVA_POOL_DEPTH/WORLDGEN_HEIGHT_METRES
+			lip=level+WORLDGEN_LAVA_POOL_FREEBOARD/WORLDGEN_HEIGHT_METRES
 			For z=z0 To z1
 				For x=x0 To x1
-					d#=Sqr((Float(x)-cx#)*(Float(x)-cx#)+(Float(z)-cz#)*(Float(z)-cz#))/radius#
-					h#=WorldGenGet(wg\height,points,x,z)
-					If d#<0.9 Then
+					d=Sqr((Float32(x)-cx)*(Float32(x)-cx)+(Float32(z)-cz)*(Float32(z)-cz))/radius
+					h=WorldGenGet(wg\height,points,x,z)
+					If d<0.9 Then
 						;The pool, wherever the bowl is below its surface
-						If h#<level# Then
-							WorldGenSet(wg\lava,points,x,z,level#)
+						If h<level Then
+							WorldGenSet(wg\lava,points,x,z,level)
 							t\lavaPoints=t\lavaPoints+1
 						EndIf
-					ElseIf d#<WORLDGEN_LAVA_RIM_REACH# Then
+					ElseIf d<WORLDGEN_LAVA_RIM_REACH Then
 						;A closed rim at least lip# high, falling away outside like the flanks of the cone, so the pool can't
 						;spill where the crater sits on a slope
-						need#=lip#-WorldGenMaxF(d#-1.0,0.0)*fall#
-						If h#<need# Then WorldGenSet(wg\height,points,x,z,need#)
+						need=lip-WorldGenMaxF(d-1.0,0.0)*fall
+						If h<need Then WorldGenSet(wg\height,points,x,z,need)
 					EndIf
 				Next
 			Next
@@ -983,46 +983,46 @@ End Function
 ;############################################ Pictures
 
 ;Shaded relief of the height layer with the water layer on top, light from the north west, 1 pixel per point
-Function WorldTerrainDump:Int32(wg.TWorldGen,path$)
+Function WorldTerrainDump:Int32(wg.TWorldGen,path:String)
 	Local points:Int32=wg\points
 	Local pixels:Int32=CreateBank(points*points*3)
 	Local x:Int32,z:Int32,o:Int32,r:Int32,gr:Int32,b:Int32
-	Local h#,w#,tt#,shade#,dhx#,dhz#,above#
+	Local h:Float32,w:Float32,tt:Float32,shade:Float32,dhx:Float32,dhz:Float32,above:Float32
 	For z=0 To points-1
 		For x=0 To points-1
-			h#=WorldGenGet(wg\height,points,x,z)
-			w#=WorldGenGet(wg\water,points,x,z)
-			above#=(h#-WORLDGEN_SEA#)*WORLDGEN_HEIGHT_METRES#
-			If WorldGenGet(wg\lava,points,x,z)>h# Then
+			h=WorldGenGet(wg\height,points,x,z)
+			w=WorldGenGet(wg\water,points,x,z)
+			above=(h-WORLDGEN_SEA)*WORLDGEN_HEIGHT_METRES
+			If WorldGenGet(wg\lava,points,x,z)>h Then
 				;Lava pool
 				r=255:gr=110:b=30
-			ElseIf w#>0.0 And w#>h# Then
+			ElseIf w>0.0 And w>h Then
 				;River or lake: darker where it is deeper
-				tt#=WorldGenMinF((w#-h#)*WORLDGEN_HEIGHT_METRES#/4.0,1.0)
-				r=60-Int(tt#*30.0):gr=140-Int(tt#*50.0):b=200-Int(tt#*40.0)
-			ElseIf h#<WORLDGEN_SEA# Then
-				tt#=WorldSmoothstep(-40.0,0.0,above#)
-				r=20+Int(tt#*60.0):gr=60+Int(tt#*110.0):b=120+Int(tt#*90.0)
-			ElseIf above#<2.0 Then
+				tt=WorldGenMinF((w-h)*WORLDGEN_HEIGHT_METRES/4.0,1.0)
+				r=60-Int32(tt*30.0):gr=140-Int32(tt*50.0):b=200-Int32(tt*40.0)
+			ElseIf h<WORLDGEN_SEA Then
+				tt=WorldSmoothstep(-40.0,0.0,above)
+				r=20+Int32(tt*60.0):gr=60+Int32(tt*110.0):b=120+Int32(tt*90.0)
+			ElseIf above<2.0 Then
 				r=220:gr=205:b=150
-			ElseIf above#<100.0 Then
-				tt#=(above#-2.0)/98.0
-				r=80+Int(tt#*20.0):gr=150-Int(tt#*10.0):b=60
-			ElseIf above#<350.0 Then
-				tt#=(above#-100.0)/250.0
-				r=100+Int(tt#*40.0):gr=140-Int(tt#*25.0):b=60+Int(tt#*50.0)
-			ElseIf above#<550.0 Then
+			ElseIf above<100.0 Then
+				tt=(above-2.0)/98.0
+				r=80+Int32(tt*20.0):gr=150-Int32(tt*10.0):b=60
+			ElseIf above<350.0 Then
+				tt=(above-100.0)/250.0
+				r=100+Int32(tt*40.0):gr=140-Int32(tt*25.0):b=60+Int32(tt*50.0)
+			ElseIf above<550.0 Then
 				r=140:gr=135:b=130
 			Else
 				r=240:gr=240:b=245
 			EndIf
-			If h#>=WORLDGEN_SEA# And x>0 And z>0 And x<points-1 And z<points-1 Then
-				dhx#=(WorldGenGet(wg\height,points,x+1,z)-WorldGenGet(wg\height,points,x-1,z))*WORLDGEN_HEIGHT_METRES#
-				dhz#=(WorldGenGet(wg\height,points,x,z+1)-WorldGenGet(wg\height,points,x,z-1))*WORLDGEN_HEIGHT_METRES#
-				shade#=1.0+(-dhx#+dhz#)*0.02
-				If shade#<0.45 Then shade#=0.45
-				If shade#>1.5 Then shade#=1.5
-				r=Int(Float(r)*shade#):gr=Int(Float(gr)*shade#):b=Int(Float(b)*shade#)
+			If h>=WORLDGEN_SEA And x>0 And z>0 And x<points-1 And z<points-1 Then
+				dhx=(WorldGenGet(wg\height,points,x+1,z)-WorldGenGet(wg\height,points,x-1,z))*WORLDGEN_HEIGHT_METRES
+				dhz=(WorldGenGet(wg\height,points,x,z+1)-WorldGenGet(wg\height,points,x,z-1))*WORLDGEN_HEIGHT_METRES
+				shade=1.0+(-dhx+dhz)*0.02
+				If shade<0.45 Then shade=0.45
+				If shade>1.5 Then shade=1.5
+				r=Int32(Float32(r)*shade):gr=Int32(Float32(gr)*shade):b=Int32(Float32(b)*shade)
 				If r>255 Then r=255
 				If gr>255 Then gr=255
 				If b>255 Then b=255
@@ -1033,7 +1033,7 @@ Function WorldTerrainDump:Int32(wg.TWorldGen,path$)
 			PokeByte(pixels,o+2,r)
 		Next
 	Next
-	Local ok:Int32=WorldGenWriteBMP(path$,points,points,pixels)
+	Local ok:Int32=WorldGenWriteBMP(path,points,points,pixels)
 	FreeBank(pixels)
 	Return ok
 End Function

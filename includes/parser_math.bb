@@ -6,24 +6,24 @@
 
 
 ;### Parse Math String
-Function ParseMath$(txt$)
+Function ParseMath:String(txt:String)
 	Local combracket:Int32, comstart:Int32, txtleft:String, txtright:String
 	;con_add("math: "+txt$,Cbmpf_red)
 	;Kill Whitespaces
-	Local otxt$=txt$
-	If Instr(txt$,Chr(34))=0 Then
-		txt$=Replace(txt$," ","")
+	Local otxt:String=txt
+	If Instr(txt,Chr(34))=0 Then
+		txt=Replace(txt," ","")
 	Else
-		txt$=Trimexquote$(txt$)
+		txt=Trimexquote(txt)
 	EndIf
 	;Scan (scans brackets and presence of math operators)
 	Local bro:Int32							;Brackets Open
 	Local brc:Int32							;Brackets Closed
 	Local req:Int32=0							;Math Stuff required?
 	Local s:Int32,i:Int32,l:Int32
-	l=Len(txt$)
+	l=Len(txt)
 	For i=1 To l
-		s=Asc(Mid(txt$,i,1))
+		s=Asc(Mid(txt,i,1))
 		If (s<48 Or s>57) Then			;No Number?
 			If s<>46 Then				;No .
 				req=1
@@ -35,34 +35,34 @@ Function ParseMath$(txt$)
 		EndIf
 	Next
 	;No Math Scan required!
-	If req=0 Then Return txt$
+	If req=0 Then Return txt
 	;DebugLog ""
 	;DebugLog "Parse Math: "+txt$
 	If bro<>brc Then ParseError("brackets"):Return 0
 	;No Brackets -> Simple Term Function
 	If bro=0 Then
 		;Calc
-		Return ParseMathSt(txt$)
+		Return ParseMathSt(txt)
 	;Brackets -> Split
 	Else
-		l=Len(txt$)
+		l=Len(txt)
 		;Extract, Parse and Replace Return Commands with their Return Values
 		combracket=0
 		comstart=0
 		For i=1 To l
-			s=Asc(Mid(txt$,i,1))
+			s=Asc(Mid(txt,i,1))
 			;(
 			If s=40 Then
 				If i>1 Then
 					;Command Bracket
-					If ParseMathOp(Mid(txt$,1,i-1),2)=0 Then
+					If ParseMathOp(Mid(txt,1,i-1),2)=0 Then
 						;Command Bracket!
 						combracket=1
 						;Parse Command
-						ParseMathGetcom(Mid(txt$,1,i-1))
-						If pCom$<>"" Then
-							comstart=i-Len(pCom$)
-							pInternaltxt$=Mid(txt$,i+1,-1)
+						ParseMathGetcom(Mid(txt,1,i-1))
+						If pCom<>"" Then
+							comstart=i-Len(pCom)
+							pInternaltxt=Mid(txt,i+1,-1)
 							;DebugLog "<REPLACE START>"
 							;DebugLog "COMMAND: "+p_com$
 							;con_add("INTERNAL STUFF "+p_com$+" -> "+p_internaltxt$)
@@ -80,37 +80,37 @@ Function ParseMath$(txt$)
 				If combracket=1 Then
 					combracket=0
 					If comstart>1 Then
-						txtleft$=Left(txt$,comstart-1)
+						txtleft=Left(txt,comstart-1)
 					Else
-						txtleft$=""
+						txtleft=""
 					EndIf
 					If i<l Then
-						txtright$=Mid(txt$,i+1,-1)
+						txtright=Mid(txt,i+1,-1)
 					Else
-						txtright$=""
+						txtright=""
 					EndIf
 					;DebugLog "<REPLACE END>"
 					;DebugLog "OLD: "+txt$
 					;DebugLog "NEW: "+(txtleft$+p_return$+txtright$)
 					;DebugLog "COM: "+p_com$
 					;DebugLog "RETURN: "+p_return$
-					txt$=txtleft$+pReturn$+txtright$
-					l=Len(txt$)
+					txt=txtleft+pReturn+txtright
+					l=Len(txt)
 					i=0
 				EndIf
 			EndIf
 		Next
 		Local depth:Int32,maxDepth:Int32
 		;Dissolve all brackets
-		While Instr(txt$,"(")>0 
+		While Instr(txt,"(")>0 
 			;DebugLog ""
 			;DebugLog "Dissolving: "+txt$
-			l=Len(txt$)
+			l=Len(txt)
 			;Find "deepest" bracket
 			depth=0
 			maxDepth=0
 			For i=1 To l
-				s=Asc(Mid(txt$,i,1))
+				s=Asc(Mid(txt,i,1))
 				If s=40 Or s=41 Then
 					If s=40 Then
 						depth=depth+1
@@ -126,7 +126,7 @@ Function ParseMath$(txt$)
 			Local brs:Int32	;Bracket start
 			Local bre:Int32	;Bracket end
 			For i=1 To l
-				s=Asc(Mid(txt$,i,1))
+				s=Asc(Mid(txt,i,1))
 				If s=40 Or s=41 Then
 					If s=40 Then
 						depth=depth+1
@@ -137,21 +137,21 @@ Function ParseMath$(txt$)
 					EndIf
 				EndIf
 			Next
-			Local deepc$=Mid(txt$,brs,(bre+1)-brs)
+			Local deepc:String=Mid(txt,brs,(bre+1)-brs)
 			;Replace
 			;DebugLog "Bracket cont.: "+deepc$
-			Local deepv$=ParseMathSt(deepc$)
+			Local deepv:String=ParseMathSt(deepc)
 			;Beginning - just replace
 			If brs-1=1 Then
-				txt$=Mid(txt$,Len(deepc$)+3,-1)
-				txt$=Str(deepv)+txt$
+				txt=Mid(txt,Len(deepc)+3,-1)
+				txt=Str(deepv)+txt
 			;Replace
 			Else
-				txt$=Replace(txt$,Mid(txt$,brs-2,1)+"("+deepc$+")",Mid(txt$,brs-2,1)+Str(deepv$))
+				txt=Replace(txt,Mid(txt,brs-2,1)+"("+deepc+")",Mid(txt,brs-2,1)+Str(deepv))
 			EndIf
 		Wend
 		;Calc
-		Return ParseMathSt(txt$)
+		Return ParseMathSt(txt)
 	EndIf
 End Function
 
@@ -161,28 +161,28 @@ End Function
 
 
 ;### Final "Simple Term" Calculation (Used for Terms without brackets)
-Function ParseMathSt$(txt$)
+Function ParseMathSt:String(txt:String)
 	Local tPm.TPm, mot:String, ovaluetype:Int32
 	;DebugLog ""
 	;DebugLog "Calc -> Term: "+txt$
-	Local l:Int32=Len(txt$)
+	Local l:Int32=Len(txt)
 	Local i:Int32
 	
 	;Get Base (Number before Operator)
 	For i=1 To l
 		;Ignore starting minus for negative numbers
 		If i=1 Then
-			If Mid(txt$,1,1)="-" Then i=2
+			If Mid(txt,1,1)="-" Then i=2
 		EndIf
 		;Operator/End of String? -> End of Base Number
-		If ParseMathOp(Mid(txt$,i,3))>0 Or i=l Then
+		If ParseMathOp(Mid(txt,i,3))>0 Or i=l Then
 			If i=l Then
 				;Base-End = String-End? -> Skip Calculation and return Base Number
-				pMBase=Mid(txt$,1,i)
+				pMBase=Mid(txt,1,i)
 				Return pMBase
 			Else
 				;Extract Base
-				pMBase=Mid(txt$,1,i-1)
+				pMBase=Mid(txt,1,i-1)
 				Exit
 			EndIf
 		EndIf
@@ -191,9 +191,9 @@ Function ParseMathSt$(txt$)
 	;i = 1 Error
 	;unable to find base
 	If i=1 Then
-		If txt$<>"" Then
+		If txt<>"" Then
 			;Error: Begins with unexpected operator
-			ParseError("bwo",txt$)
+			ParseError("bwo",txt)
 			Return 0
 		Else
 			;Empty Term = 0
@@ -210,27 +210,27 @@ Function ParseMathSt$(txt$)
 	Local pos:Int32
 	Local op:Int32			;Operators
 	Local ns:Int32,ne:Int32			;Number Start/Number End
-	Local number$		;Number
-	Local pmt$			;Math Operator Temp.
+	Local number:String		;Number
+	Local pmt:String			;Math Operator Temp.
 	;Check whole Term
 	For i=(i-1) To l
 		;Reached Operator or End?
-		op=ParseMathOp(Mid(txt$,i,3))
+		op=ParseMathOp(Mid(txt,i,3))
 		If op>0 Or i=l Then
 			;Determine Start
 			If ns=0 Then
 				;Set Start
 				ns=i
 				;If not at End
-				If i+Len(pMO$)<l Then
+				If i+Len(pMO)<l Then
 					;Following Operator? Has to be a minus, otherwise -> Error!
-					mot$=pMO$
-					If ParseMathOp(Mid(txt$,i+Len(pMO$),3))>0 Then
+					mot=pMO
+					If ParseMathOp(Mid(txt,i+Len(pMO),3))>0 Then
 						;Skip Operator/Minus
-						i=i+Len(mot$)
+						i=i+Len(mot)
 						;Operator is no Minus? Error!
-						If pMO$<>"-" Then
-							ParseError("operators",txt$)
+						If pMO<>"-" Then
+							ParseError("operators",txt)
 						EndIf
 					EndIf
 				EndIf
@@ -240,17 +240,17 @@ Function ParseMathSt$(txt$)
 				ne=i-1
 				If i=l Then ne=l
 				;Get Operator (and change Start in relation to its length)
-				ParseMathOp(Mid(txt$,ns,3))
-				ns=ns+Len(pMO$)
+				ParseMathOp(Mid(txt,ns,3))
+				ns=ns+Len(pMO)
 				;Extract Value
-				number$=Mid(txt$,ns,(ne+1)-(ns))
+				number=Mid(txt,ns,(ne+1)-(ns))
 				;Create Type
 				pos=pos+1
 				tPm.TPm=New TPm
-				tPm\typ=VarType(number$)
+				tPm\typ=VarType(number)
 				tPm\pos=pos
-				tPm\txt$=pMO$ ;Mid(txt$,ns,1)
-				tPm\value$=number$
+				tPm\txt=pMO ;Mid(txt$,ns,1)
+				tPm\value=number
 				ns=0
 				;DebugLog "math part: "+p_m_o$+"  "+number$
 				;Exit on End
@@ -263,12 +263,12 @@ Function ParseMathSt$(txt$)
 	;Calc
 	pMValue=pMBase
 	Local valuetype:Int32
-	Local prev$
+	Local prev:String
 	Local prevtype:Int32
 	
 	;Calc for * and / Operators
 	For tPm.TPm=Each TPm
-		Select tPm\txt$
+		Select tPm\txt
 			Case "*"
 				prev=ParseMathPrev(tPm\pos)
 				prevtype=VarType(prev)
@@ -277,16 +277,16 @@ Function ParseMathSt$(txt$)
 				If pMBasec=0 Then
 					;DebugLog "Calc -> Operation: "+p_m_value#+"+"+prev#+"*"+Tpm\value#
 					If prevtype+valuetype+ovaluetype=0 Then
-						pMValue=Int(pMValue)+(Int(prev)*Int(tPm\value))
+						pMValue=Int32(pMValue)+(Int32(prev)*Int32(tPm\value))
 					Else
-						pMValue=Float(pMValue)+(Float(prev)*Float(tPm\value))
+						pMValue=Float32(pMValue)+(Float32(prev)*Float32(tPm\value))
 					EndIf
 				Else
 					;DebugLog "Calc -> Operation: "+p_m_value#+"*"+Tpm\value#
 					If prevtype+valuetype+ovaluetype=0 Then
-						pMValue=(Int(prev)*Int(tPm\value))
+						pMValue=(Int32(prev)*Int32(tPm\value))
 					Else
-						pMValue=(Float(prev)*Float(tPm\value))
+						pMValue=(Float32(prev)*Float32(tPm\value))
 					EndIf
 				EndIf
 				Delete tPm
@@ -299,16 +299,16 @@ Function ParseMathSt$(txt$)
 				If pMBasec=0 Then
 					;DebugLog "Calc -> Operation: "+p_m_value#+"+"+prev#+"/"+Tpm\value#
 					If prevtype+valuetype+ovaluetype=0 Then
-						pMValue=Int(pMValue)+(Int(prev)/Int(tPm\value))
+						pMValue=Int32(pMValue)+(Int32(prev)/Int32(tPm\value))
 					Else
-						pMValue=Float(pMValue)+(Float(prev)/Float(tPm\value))
+						pMValue=Float32(pMValue)+(Float32(prev)/Float32(tPm\value))
 					EndIf
 				Else
 					;DebugLog "Calc -> Operation: "+prev#+"/"+Tpm\value#
 					If prevtype+valuetype+ovaluetype=0 Then
-						pMValue=(Int(prev)/Int(tPm\value))
+						pMValue=(Int32(prev)/Int32(tPm\value))
 					Else
-						pMValue=(Float(prev)/Float(tPm\value))
+						pMValue=(Float32(prev)/Float32(tPm\value))
 					EndIf
 				EndIf
 				Delete tPm
@@ -317,21 +317,21 @@ Function ParseMathSt$(txt$)
 	
 	;Calc for + and - Operators
 	For tPm.TPm=Each TPm
-		Select tPm\txt$
+		Select tPm\txt
 			Case "+"
 				valuetype=VarType(tPm\value)
 				ovaluetype=VarType(pMValue)
 				;DebugLog "Calc -> Operation: "+p_m_value#+"+"+Tpm\value#
 				If valuetype+ovaluetype=0 Then
 					;DebugLog "Calc -> INT Operation: "+p_m_value+"+"+Tpm\value
-					pMValue=Int(pMValue)+Int(tPm\value)
+					pMValue=Int32(pMValue)+Int32(tPm\value)
 				Else
 					If valuetype=2 Or ovaluetype=2 Then
 						;DebugLog "Calc -> STRING Operation: "+p_m_value+"+"+Tpm\value
 						pMValue=pMValue+tPm\value
 					Else
 						;DebugLog "Calc -> FLOAT Operation: "+p_m_value+"+"+Tpm\value
-						pMValue=Float(pMValue)+Float(tPm\value)
+						pMValue=Float32(pMValue)+Float32(tPm\value)
 					EndIf
 				EndIf
 				Delete tPm
@@ -340,9 +340,9 @@ Function ParseMathSt$(txt$)
 				ovaluetype=VarType(pMValue)
 				;DebugLog "Calc -> Operation: "+p_m_value#+"-"+Tpm\value#
 				If valuetype+ovaluetype=0 Then
-					pMValue=Int(pMValue)-Int(tPm\value)
+					pMValue=Int32(pMValue)-Int32(tPm\value)
 				Else
-					pMValue=Float(pMValue)-Float(tPm\value)
+					pMValue=Float32(pMValue)-Float32(tPm\value)
 				EndIf
 				Delete tPm
 		End Select
@@ -350,7 +350,7 @@ Function ParseMathSt$(txt$)
 	
 	;Calc for logical Operators
 	For tPm.TPm=Each TPm
-		Select tPm\txt$
+		Select tPm\txt
 			Case "=="
 				;con_add "Calc -> Operation: "+p_m_value+" == "+Tpm\value
 				If pMValue=tPm\value Then
@@ -359,7 +359,7 @@ Function ParseMathSt$(txt$)
 					valuetype=VarType(tPm\value)
 					ovaluetype=VarType(pMValue)
 					If valuetype=1 Or ovaluetype=1 Then
-						If Float(pMValue)=Float(tPm\value) Then
+						If Float32(pMValue)=Float32(tPm\value) Then
 							pMValue=1
 						Else
 							pMValue=0
@@ -374,13 +374,13 @@ Function ParseMathSt$(txt$)
 				valuetype=VarType(tPm\value)
 				ovaluetype=VarType(pMValue)
 				If valuetype+ovaluetype=0 Then
-					If Int(pMValue)<>Int(tPm\value) Then
+					If Int32(pMValue)<>Int32(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
 					EndIf					
 				ElseIf valuetype=1 Or ovaluetype=1 Then
-					If Float(pMValue)<>Float(tPm\value) Then
+					If Float32(pMValue)<>Float32(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
@@ -398,13 +398,13 @@ Function ParseMathSt$(txt$)
 				ovaluetype=VarType(pMValue)
 				;con_add "Calc -> Operation: "+p_m_value+" > "+Tpm\value
 				If valuetype+ovaluetype=0 Then
-					If Int(pMValue)>Int(tPm\value) Then
+					If Int32(pMValue)>Int32(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
 					EndIf
 				Else
-					If Float(pMValue)>Float(tPm\value) Then
+					If Float32(pMValue)>Float32(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
@@ -416,13 +416,13 @@ Function ParseMathSt$(txt$)
 				ovaluetype=VarType(pMValue)
 				;con_add "Calc -> Operation: "+p_m_value+" < "+Tpm\value
 				If valuetype+ovaluetype=0 Then
-					If Int(pMValue)<Int(tPm\value) Then
+					If Int32(pMValue)<Int32(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
 					EndIf
 				Else
-					If Float(pMValue)<Float(tPm\value) Then
+					If Float32(pMValue)<Float32(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
@@ -435,13 +435,13 @@ Function ParseMathSt$(txt$)
 				;con_add "Calc -> Operation: "+p_m_value+" >= "+Tpm\value
 				;dlog("Calc -> Operation: "+p_m_value+" >= "+Tpm\value)
 				If valuetype+ovaluetype=0 Then
-					If Int(pMValue)>=Int(tPm\value) Then
+					If Int32(pMValue)>=Int32(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
 					EndIf
 				Else
-					If Float(pMValue)>=Float(tPm\value) Then
+					If Float32(pMValue)>=Float32(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
@@ -454,13 +454,13 @@ Function ParseMathSt$(txt$)
 				;con_add "Calc -> Operation: "+p_m_value+" <= "+Tpm\value
 				;dlog("Calc -> Operation: "+p_m_value+" >= "+Tpm\value)
 				If valuetype+ovaluetype=0 Then
-					If Int(pMValue)<=Int(tPm\value) Then
+					If Int32(pMValue)<=Int32(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
 					EndIf
 				Else
-					If Float(pMValue)<=Float(tPm\value) Then
+					If Float32(pMValue)<=Float32(tPm\value) Then
 						pMValue=1
 					Else
 						pMValue=0
@@ -469,7 +469,7 @@ Function ParseMathSt$(txt$)
 				Delete tPm
 			Case "&&","and"
 				;con_add "Calc -> Operation: "+p_m_value+" and "+Tpm\value
-				If (Int(pMValue)<>0) And (Int(tPm\value)<>0) Then
+				If (Int32(pMValue)<>0) And (Int32(tPm\value)<>0) Then
 					pMValue=1
 				Else
 					pMValue=0
@@ -477,7 +477,7 @@ Function ParseMathSt$(txt$)
 				Delete tPm
 			Case "||","or"
 				;con_add "Calc -> Operation: "+p_m_value+" or "+Tpm\value
-				If (Int(pMValue)<>0) Or (Int(tPm\value)<>0) Then
+				If (Int32(pMValue)<>0) Or (Int32(tPm\value)<>0) Then
 					pMValue=1
 				Else
 					pMValue=0
@@ -485,7 +485,7 @@ Function ParseMathSt$(txt$)
 				Delete tPm
 			Case "xor"
 				;con_add "Calc -> Operation: "+p_m_value+" xor "+Tpm\value
-				If (Int(pMValue)<>0) Xor (Int(tPm\value)<>0) Then
+				If (Int32(pMValue)<>0) Xor (Int32(tPm\value)<>0) Then
 					pMValue=1
 				Else
 					pMValue=0
@@ -493,7 +493,7 @@ Function ParseMathSt$(txt$)
 				Delete tPm	
 			Default
 				;DebugLog "Calc -> Operation: UNKNOWN! '"+Tpm\txt$+"'"
-				ParseError("'"+tPm\txt$+"' is no allowed mathematical or logical operator of SII script")
+				ParseError("'"+tPm\txt+"' is no allowed mathematical or logical operator of SII script")
 		End Select
 	Next
 	
@@ -504,20 +504,20 @@ End Function
 
 
 ;### Is String an Operator?
-Function ParseMathOp:Int32(txt$,dir:Int32=1)
+Function ParseMathOp:Int32(txt:String,dir:Int32=1)
 	;Returns:
 	;0 - No Operator
 	;1,2,3,4 - Mathematical Operator
 	;5 - Logical Operator
-	Local sub$
+	Local sub:String
 	;Check Length 2
 	If dir=1 Then
-		sub$=Left(txt$,2)
+		sub=Left(txt,2)
 	Else
-		sub$=Right(txt$,2)
+		sub=Right(txt,2)
 	EndIf
-	pMO$=sub$
-	Select sub$
+	pMO=sub
+	Select sub
 		Case "==" Return 5
 		Case ">=" Return 5
 		Case "<=" Return 5
@@ -530,12 +530,12 @@ Function ParseMathOp:Int32(txt$,dir:Int32=1)
 	End Select
 	;Check Length 1
 	If dir=1 Then
-		sub$=Left(txt$,1)
+		sub=Left(txt,1)
 	Else
-		sub$=Right(txt$,1)
+		sub=Right(txt,1)
 	EndIf
-	pMO$=sub$
-	Select sub$
+	pMO=sub
+	Select sub
 		Case "+" Return 1
 		Case "-" Return 2
 		Case "*" Return 3
@@ -545,24 +545,24 @@ Function ParseMathOp:Int32(txt$,dir:Int32=1)
 	End Select
 	;Check Length 3
 	If dir=1 Then
-		sub$=Left(txt$,3)
+		sub=Left(txt,3)
 	Else
-		sub$=Right(txt$,3)
+		sub=Right(txt,3)
 	EndIf
-	pMO$=sub$
-	Select sub$
+	pMO=sub
+	Select sub
 		Case "and" Return 5
 		Case "xor" Return 5
 	End Select
 	;None
-	pMO$=""
+	pMO=""
 	Return 0
 End Function
 
 ;### Prev. Tpm (Get previous part of a term for * or / and delete it)
-Function ParseMathPrev$(pos:Int32)
+Function ParseMathPrev:String(pos:Int32)
 	Local tPm.TPm
-	Local temp$
+	Local temp:String
 	Local tpos:Int32=pos-1
 	;Use Sub Value 
 	For tPm.TPm=Each TPm
@@ -581,20 +581,20 @@ Function ParseMathPrev$(pos:Int32)
 End Function
 
 ;### Get Command
-Function ParseMathGetcom:Int32(txt$)
+Function ParseMathGetcom:Int32(txt:String)
 	Local i:Int32
 	;DebugLog "GET COMMAND OUT OF "+txt$
-	If txt$="(" Then pCom$="":Return 0
-	Local l:Int32=Len(txt$)
+	If txt="(" Then pCom="":Return 0
+	Local l:Int32=Len(txt)
 	Local s:Int32
-	pCom$=""
+	pCom=""
 	For i=l To 1 Step -1
-		s=Asc(Mid(txt$,i,1))
+		s=Asc(Mid(txt,i,1))
 		If (s<97 Or s>122) And s<>95 Then
-			pCom$=Mid(txt$,i+1,-1)
+			pCom=Mid(txt,i+1,-1)
 			Return 1
 		EndIf
 	Next
-	pCom$=txt$
+	pCom=txt
 	Return 0
 End Function

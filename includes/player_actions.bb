@@ -60,7 +60,7 @@ Function PlayerEyeUpdate:Int32(player.TPlayer)
 	If u<>Null Then
 		PositionEntity player\eye,EntityX(u\h),EntityY(u\h)+unitDefs\def[u\typ]\eyes,EntityZ(u\h)
 	EndIf
-	RotateEntity player\eye,player\cmdPitch#,player\cmdYaw#,0
+	RotateEntity player\eye,player\cmdPitch,player\cmdYaw,0
 	Return player\eye
 End Function
 
@@ -75,17 +75,17 @@ End Function
 
 
 ;### Pick range# ahead of the eyes of player, past its own unit, the sea only with sea=1. Sets inPe and inPx/y/z#.
-Function PlayerPick:Int32(player.TPlayer,range#,sea:Int32=0)
+Function PlayerPick:Int32(player.TPlayer,range:Float32,sea:Int32=0)
 	Local eye:Int32=player\eye
 	If eye=0 Then eye=PlayerEyeUpdate(player)
-	TFormVector 0,0,range#,eye,0
-	Local dx#=TFormedX(),dy#=TFormedY(),dz#=TFormedZ()
+	TFormVector 0,0,range,eye,0
+	Local dx:Float32=TFormedX(),dy:Float32=TFormedY(),dz:Float32=TFormedZ()
 	If Handle(player\unit)<>0 Then EntityPickMode player\unit\h,0
 	If sea Then EntityPickMode env\seaPlane,2,1
-	inPe=LinePick(EntityX(eye,True),EntityY(eye,True),EntityZ(eye,True),dx#,dy#,dz#,WORLD_USERADIUS)
-	inPx#=PickedX()
-	inPy#=PickedY()
-	inPz#=PickedZ()
+	inPe=LinePick(EntityX(eye,True),EntityY(eye,True),EntityZ(eye,True),dx,dy,dz,WORLD_USERADIUS)
+	inPx=PickedX()
+	inPy=PickedY()
+	inPz=PickedZ()
 	If sea Then EntityPickMode env\seaPlane,0
 	If Handle(player\unit)<>0 Then EntityPickMode player\unit\h,2,1
 	Return inPe
@@ -93,8 +93,8 @@ End Function
 
 
 ;### A message for player on its screen (only the local player's for now; the network sends them with slice 3)
-Function PlayerMessage:Void(player.TPlayer,msg$,col:Int32=0)
-	If player=localPlayer Then IfMsg(msg$,col)
+Function PlayerMessage:Void(player.TPlayer,msg:String,col:Int32=0)
+	If player=localPlayer Then IfMsg(msg,col)
 End Function
 
 
@@ -103,7 +103,7 @@ Function PlayerSimActions:Void(player.TPlayer)
 	Local hits:Int32=player\cmdHits
 	player\cmdHits=0
 	If Handle(player\unit)=0 Then Return
-	If player\unit\health#<=0. Then Return
+	If player\unit\health<=0. Then Return
 	If player\unit\freeze<>0 Then Return
 	PlayerEyeUpdate(player)
 	;Use
@@ -130,7 +130,7 @@ End Function
 Function PlayerSimProcess:Void(player.TPlayer)
 	If player\procType=0 Then Return
 	If Handle(player\unit)=0 Then Return
-	If player\unit\health#<=0. Then Return
+	If player\unit\health<=0. Then Return
 	Local elapsed:Int32=gt-player\procStart
 	Select player\procType
 		;Build: shows the build place for a while
@@ -160,8 +160,8 @@ Function PlayerSimProcess:Void(player.TPlayer)
 					inPcMenu=0
 				EndIf
 				;Event
-				If player\procEvent$<>"" Then
-					ParseGlobalevent(player\procEvent$)
+				If player\procEvent<>"" Then
+					ParseGlobalevent(player\procEvent)
 				EndIf
 			EndIf
 	End Select
