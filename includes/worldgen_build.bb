@@ -58,7 +58,7 @@ End Function
 ;Fills the height, water, lava and biome layers of wg for the whole map, if WorldBuildCreate left them empty
 Function WorldBuildWhole:Void(b.TWorldBuild)
 	If b\whole Then Return
-	Local start:ULong=Microseconds()
+	Local start:UInt64=Microseconds()
 	WorldGenLayers(b\wg)
 	WorldTerrainRun(b\tr,b\wg,WORLDGEN_TERRAIN_UPTO_ALL,True)
 	WorldBiomesFill(b\bi,b\wg,True)

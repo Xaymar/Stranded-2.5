@@ -652,10 +652,10 @@ Function WorldGraphDump:Int32(g.TWorldGraph,wg.TWorldGen,path:String,scale:Int32
 	Local land:Float32
 	For pz=0 To size-1
 		For px=0 To size-1
-			s=WorldGraphSiteAt(g,(Float(px)+0.5)/Float(scale),(Float(pz)+0.5)/Float(scale))
-			land#=WorldGenIslandAt#(wg,WorldGraphCell(g,PeekFloat(g\siteX,s*4)),WorldGraphCell(g,PeekFloat(g\siteZ,s*4)))
-			shade=Int(WorldHash(s,0,77) And 31)-16
-			If land#>0.5 Then
+			s=WorldGraphSiteAt(g,(Float32(px)+0.5)/Float32(scale),(Float32(pz)+0.5)/Float32(scale))
+			land=WorldGenIslandAt(wg,WorldGraphCell(g,PeekFloat(g\siteX,s*4)),WorldGraphCell(g,PeekFloat(g\siteZ,s*4)))
+			shade=Int32(WorldHash(s,0,77) And 31)-16
+			If land>0.5 Then
 				r=90+shade:gr=150+shade:b=70+shade
 			Else
 				r=40+shade:gr=80+shade:b=150+shade
