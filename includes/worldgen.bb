@@ -6,7 +6,7 @@
 ;Seeded world generator (world generation plan): the island mask, noise, layers and pictures that the other worldgen
 ;stages build on (worldgen_build.bb runs them all). It works on plain data grids ("layers") at terrain
 ;resolution, (cells+1)^2 points, so that it runs the same in the game and in a headless process: nothing here needs a
-;window, a texture or an entity; WorldGenApplyTerrain writes into a terrain field, which has none either.
+;window, a texture or an entity. A terrain field (terrain_field.bb) generates its heights from a world build.
 ;
 ;Reproducible: the same seed, size, preset and WORLDGEN_VERSION give the same layers on the same build.
 ; - Every stage draws from a generator of its own (CreateRandom, PCG32), seeded from the world seed and the stage,
@@ -384,17 +384,6 @@ Function WorldGenMaxF:Float32(a:Float32,b:Float32)
 End Function
 
 ;############################################ Output
-
-;Writes the height layer into a terrain field (terrain_field.bb) of the same size
-Function WorldGenApplyTerrain:Void(wg.TWorldGen,f.TTerrainField)
-	Local points:Int32=wg\points
-	Local x:Int32,z:Int32
-	For z=0 To points-1
-		For x=0 To points-1
-			TerrainFieldSet(f,x,z,WorldGenGet(wg\height,points,x,z))
-		Next
-	Next
-End Function
 
 ;Writes a layer as a greyscale BMP, lo..hi mapped to black..white. North (+z) is up.
 Function WorldGenDumpGray:Int32(wg.TWorldGen,bank:Int32,path:String,lo:Float32,hi:Float32)

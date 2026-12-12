@@ -26,13 +26,18 @@
 ;  node draws are kept (alpha 0 skips their draw, but not their picks), and the coarser nodes are never picked.
 ;- Coarser nodes are made when they are first drawn, and made again when a chunk below them changed.
 ;
+;Generated ground (a field with a source, terrain_field.bb): a chunk is only made when TerrainMeshView first draws it,
+;which generates its heights; coarser nodes take the heights that are there and a preview for the rest
+;(TerrainFieldGetFar), so drawing the far ground generates nothing. Picks find only the chunks made so far, which are
+;those around wherever the camera has been. A field without a source makes every chunk in TerrainMeshUpdate.
+;
 ;Heights change only in the field; TerrainMeshUpdate (once a frame before RenderWorld, and after loading or generating a
 ;map) rebuilds the chunks the field marked. Picks see a change once that has run. TerrainMeshView (once a frame, with
 ;the camera position) picks the levels.
 ;
 ;No Globals and no Dim arrays inside these functions (BlitzLLVM #909): all state is in the TTerrainMesh that is passed in.
 
-Const TERRAIN_LOD_LEVELS:Int32=8					;Most levels a mesh can have (64 chunks per side need 7)
+Const TERRAIN_LOD_LEVELS:Int32=9					;Most levels a mesh can have (256 chunks per side need 9)
 Const TERRAIN_LOD_SPLIT:Float32=1.5				;Split a node while the camera is closer than this times its size
 Const TERRAIN_SKIRT_MIN:Float32=16.				;Least depth of a skirt per step of its level (units)
 
@@ -51,7 +56,7 @@ Type TTerrainMesh
 	Field nodeDirty:Int32[TERRAIN_LOD_LEVELS]		;Bank of one Byte per node: a chunk below it changed since it was made
 	Field nodeShown:Int32[TERRAIN_LOD_LEVELS]		;Bank of one Byte per node: drawn now
 	Field nodeStamp:Int32[TERRAIN_LOD_LEVELS]		;Bank of one Int per node: frame in which TerrainMeshView chose it
-	Field shownList:Int32,nextList:Int32				;Banks of drawn nodes (level Shl 16 Or z Shl 8 Or x), last frame and this one
+	Field shownList:Int32,nextList:Int32				;Banks of drawn nodes (level Shl 24 Or z Shl 12 Or x), last frame and this one
 	Field shownCount:Int32,nextCount:Int32
 	Field frame:Int32								;Counts TerrainMeshView calls
 	Field viewX:Float32,viewZ:Float32						;Camera of the last TerrainMeshView
@@ -193,14 +198,14 @@ Function TerrainMeshView:Void(tm.TTerrainMesh,x:Float32,z:Float32)
 	Local i:Int32,id:Int32,level:Int32,nx:Int32,nz:Int32,index:Int32
 	For i=0 To tm\shownCount-1
 		id=PeekInt(tm\shownList,i*4)
-		level=id Shr 16 : nz=(id Shr 8) And 255 : nx=id And 255
+		level=id Shr 24 : nz=(id Shr 12) And 4095 : nx=id And 4095
 		index=nz*tm\nodeSide[level]+nx
 		If PeekInt(tm\nodeStamp[level],index*4)<>tm\frame Then TerrainMeshShowNode(tm,level,index,0)
 	Next
 	;Show what is drawn now
 	For i=0 To tm\nextCount-1
 		id=PeekInt(tm\nextList,i*4)
-		level=id Shr 16 : nz=(id Shr 8) And 255 : nx=id And 255
+		level=id Shr 24 : nz=(id Shr 12) And 4095 : nx=id And 4095
 		index=nz*tm\nodeSide[level]+nx
 		If PeekByte(tm\nodeShown[level],index)=0 Then TerrainMeshShowNode(tm,level,index,1)
 	Next
@@ -256,10 +261,12 @@ Function TerrainMeshViewNode:Void(tm.TTerrainMesh,level:Int32,nx:Int32,nz:Int32)
 		If PeekInt(tm\nodes[level],index*4)=0 Or PeekByte(tm\nodeDirty[level],index)<>0 Then
 			TerrainMeshBuildNode(tm,level,nx,nz)
 		EndIf
+	ElseIf PeekInt(tm\nodes[0],index*4)=0 Then
+		TerrainMeshBuildNode(tm,0,nx,nz)
 	EndIf
 	If PeekInt(tm\nodes[level],index*4)=0 Then Return
 	PokeInt(tm\nodeStamp[level],index*4,tm\frame)
-	PokeInt(tm\nextList,tm\nextCount*4,(level Shl 16) Or (nz Shl 8) Or nx)
+	PokeInt(tm\nextList,tm\nextCount*4,(level Shl 24) Or (nz Shl 12) Or nx)
 	tm\nextCount=tm\nextCount+1
 End Function
 
@@ -295,7 +302,8 @@ End Function
 
 ;############################################ Building
 
-;Builds or rebuilds the chunks the field marked, and marks the coarser nodes above them
+;Builds or rebuilds the chunks the field marked (of generated ground: only those made already), and marks the coarser
+;nodes above them
 Function TerrainMeshUpdate:Void(tm.TTerrainMesh)
 	If tm=Null Then Return
 	Local f.TTerrainField=tm\field
@@ -304,7 +312,8 @@ Function TerrainMeshUpdate:Void(tm.TTerrainMesh)
 	For cz=0 To f\chunksPerSide-1
 		For cx=0 To f\chunksPerSide-1
 			If TerrainFieldChunkDirty(f,cx,cz) Then
-				TerrainMeshBuildNode(tm,0,cx,cz)
+				;Chunks of generated ground that were never drawn stay unmade (TerrainMeshView makes them)
+				If f\source=Null Or PeekInt(tm\chunks,(cz*f\chunksPerSide+cx)*4)<>0 Then TerrainMeshBuildNode(tm,0,cx,cz)
 				TerrainFieldChunkClean(f,cx,cz)
 				For level=1 To tm\levels-1
 					PokeByte(tm\nodeDirty[level],(cz Shr level)*tm\nodeSide[level]+(cx Shr level),1)
@@ -395,11 +404,20 @@ Function TerrainMeshBuildNode:Void(tm.TTerrainMesh,level:Int32,nx:Int32,nz:Int32
 	For z=0 To d-1
 		For x=0 To w-1
 			gx=x0+x*stp : gz=z0+z*stp
-			hy=TerrainFieldGet(f,gx,gz)
-			hl=TerrainFieldGet(f,gx-stp,gz)
-			hr=TerrainFieldGet(f,gx+stp,gz)
-			hu=TerrainFieldGet(f,gx,gz-stp)
-			hd=TerrainFieldGet(f,gx,gz+stp)
+			If level=0 Then
+				hy=TerrainFieldGet(f,gx,gz)
+				hl=TerrainFieldGet(f,gx-stp,gz)
+				hr=TerrainFieldGet(f,gx+stp,gz)
+				hu=TerrainFieldGet(f,gx,gz-stp)
+				hd=TerrainFieldGet(f,gx,gz+stp)
+			Else
+				;Coarser nodes generate nothing: where the ground isn't there yet, they show a preview of it
+				hy=TerrainFieldGetFar(f,gx,gz)
+				hl=TerrainFieldGetFar(f,gx-stp,gz)
+				hr=TerrainFieldGetFar(f,gx+stp,gz)
+				hu=TerrainFieldGetFar(f,gx,gz-stp)
+				hd=TerrainFieldGetFar(f,gx,gz+stp)
+			EndIf
 			normX=(hl-hr)*slope
 			normZ=(hu-hd)*slope
 			inv=1./Sqr(normX*normX+1.+normZ*normZ)
