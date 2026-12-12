@@ -95,11 +95,11 @@ Function WorldGenWindow.TWorldGen(wg.TWorldGen,ox:Int32,oz:Int32,n:Int32)
 	w\ox=ox
 	w\oz=oz
 	w\preset=wg\preset
-	w\seaRatio#=wg\seaRatio#
+	w\seaRatio=wg\seaRatio
 	w\seedWarpX=wg\seedWarpX
 	w\seedWarpZ=wg\seedWarpZ
-	w\centerX#=wg\centerX#
-	w\centerZ#=wg\centerZ#
+	w\centerX=wg\centerX
+	w\centerZ=wg\centerZ
 	w\height=CreateBank(n*n*4)
 	w\water=CreateBank(n*n*4)
 	w\lava=CreateBank(n*n*4)

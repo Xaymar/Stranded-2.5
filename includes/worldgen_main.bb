@@ -70,14 +70,14 @@ Function WorldGenMain:Void(seed:Int32,cells:Int32,preset:Int32,cacheFolder:Strin
 	Next
 
 	;Regions on their own must give the same points as the whole map
-	Local tileStart:ULong=Microseconds()
+	Local tileStart:UInt64=Microseconds()
 	Local tileSize:Int32=128
 	If tileSize>wg\points Then tileSize=wg\points
 	Local tileBad:Int32=WorldBuildTileCheck(b,tileSize)
-	Local tileMs:Int32=Int((Microseconds()-tileStart)/1000)
+	Local tileMs:Int32=Int32((Microseconds()-tileStart)/1000)
 
-	WriteLine out,"worldgen version="+WORLDGEN_VERSION+" seed="+wg\seed+" size="+cells+" preset="+preset+" height="+Hex(Int(WorldGenLayerHash(wg\height)))+" water="+Hex(Int(WorldGenLayerHash(wg\water)))+" graph="+Hex(Int(WorldGraphHash(g)))+" sites="+g\siteCount+" corners="+g\cornerCount+" edges="+g\edgeCount+" slivers="+g\slivers+" shape="+Hex(Int(WorldShapeHash(sh)))+" faults="+sh\faults+" drainage="+Hex(Int(WorldDrainageHash(dr)))+" lakes="+dr\lakeCorners+" rivers="+Hex(Int(WorldRiversHash(rv)))+" riverCount="+rv\rivers+" riverEdges="+rv\riverEdges+" dryEdges="+rv\dryEdges+" volcanoes="+Hex(Int(WorldVolcanoesHash(vo)))+" volcanoCount="+vo\count+" lavaEdges="+vo\lavaEdges+" climate="+Hex(Int(WorldClimateHash(cl)))+" ponds="+cl\ponds+" lagoons="+cl\lagoons+" springs="+cl\springs+" riverPoints="+tr\riverPoints+" lakePoints="+tr\lakePoints+" raisedPoints="+tr\raisedPoints+" lava="+Hex(Int(WorldGenLayerHash(wg\lava)))+" lavaPoints="+tr\lavaPoints+" flowPoints="+tr\flowPoints+" biome="+Hex(Int(WorldGenBankHash(wg\biome)))+" tileMismatches="+tileBad+" ms="+(b\genMicros/1000)+" terrainMs="+(tr\genMicros/1000)+" biomeMs="+(bi\genMicros/1000)+" tileMs="+tileMs+" dir="+folder$
-	WriteLine out,"worldgen biomes"+biomes$
+	WriteLine out,"worldgen version="+WORLDGEN_VERSION+" seed="+wg\seed+" size="+cells+" preset="+preset+" height="+Hex(Int32(WorldGenLayerHash(wg\height)))+" water="+Hex(Int32(WorldGenLayerHash(wg\water)))+" graph="+Hex(Int32(WorldGraphHash(g)))+" sites="+g\siteCount+" corners="+g\cornerCount+" edges="+g\edgeCount+" slivers="+g\slivers+" shape="+Hex(Int32(WorldShapeHash(sh)))+" faults="+sh\faults+" drainage="+Hex(Int32(WorldDrainageHash(dr)))+" lakes="+dr\lakeCorners+" rivers="+Hex(Int32(WorldRiversHash(rv)))+" riverCount="+rv\rivers+" riverEdges="+rv\riverEdges+" dryEdges="+rv\dryEdges+" volcanoes="+Hex(Int32(WorldVolcanoesHash(vo)))+" volcanoCount="+vo\count+" lavaEdges="+vo\lavaEdges+" climate="+Hex(Int32(WorldClimateHash(cl)))+" ponds="+cl\ponds+" lagoons="+cl\lagoons+" springs="+cl\springs+" riverPoints="+tr\riverPoints+" lakePoints="+tr\lakePoints+" raisedPoints="+tr\raisedPoints+" lava="+Hex(Int32(WorldGenLayerHash(wg\lava)))+" lavaPoints="+tr\lavaPoints+" flowPoints="+tr\flowPoints+" biome="+Hex(Int32(WorldGenBankHash(wg\biome)))+" tileMismatches="+tileBad+" ms="+(b\genMicros/1000)+" terrainMs="+(tr\genMicros/1000)+" biomeMs="+(bi\genMicros/1000)+" tileMs="+tileMs+" dir="+folder
+	WriteLine out,"worldgen biomes"+biomes
 	WorldBuildFree(b)
 	CloseFile(out)
 	End

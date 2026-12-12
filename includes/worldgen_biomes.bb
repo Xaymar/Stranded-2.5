@@ -52,20 +52,20 @@ Const WORLDGEN_BIOME_SAVANNA:Int32=15
 Const WORLDGEN_BIOME_SCRUB:Int32=16
 Const WORLDGEN_BIOME_COUNT:Int32=17
 
-Const WORLDGEN_BIOME_BEACH_HEIGHT#=2.5		;Beach up to this many metres above the sea
-Const WORLDGEN_BIOME_CLIFF_SLOPE#=0.9		;Cliff from this rise per metre (about 42 degrees)
-Const WORLDGEN_BIOME_ROCKY_SLOPE#=0.45		;Rocky from this rise per metre (about 24 degrees)
-Const WORLDGEN_BIOME_BANK_REACH#=3.0		;Riverbank this many cells from fresh water
-Const WORLDGEN_BIOME_LAVA_REACH#=1.5		;Half width of a lava flow, in cells (about 10 m)
+Const WORLDGEN_BIOME_BEACH_HEIGHT:Float32=2.5		;Beach up to this many metres above the sea
+Const WORLDGEN_BIOME_CLIFF_SLOPE:Float32=0.9		;Cliff from this rise per metre (about 42 degrees)
+Const WORLDGEN_BIOME_ROCKY_SLOPE:Float32=0.45		;Rocky from this rise per metre (about 24 degrees)
+Const WORLDGEN_BIOME_BANK_REACH:Float32=3.0		;Riverbank this many cells from fresh water
+Const WORLDGEN_BIOME_LAVA_REACH:Float32=1.5		;Half width of a lava flow, in cells (about 10 m)
 Const WORLDGEN_BIOME_MARGIN:Int32=5			;Points around a window that a biome depends on: water reach (bank reach + 1) and slope
-Const WORLDGEN_BIOME_ASH_HEAT#=0.6			;Heat from which the ground around a vent is ash
+Const WORLDGEN_BIOME_ASH_HEAT:Float32=0.6			;Heat from which the ground around a vent is ash
 
 Type TWorldBiomes
 	Field seed:Int32
 	Field seedTemp:Int32,seedWet:Int32
 	Field counts:Int32							;Bank of Ints: points per biome
 	Field g.TWorldGraph,sh.TWorldShape,vo.TWorldVolcanoes,cl.TWorldClimate	;The stages before, which windows are filled from
-	Field genMicros:ULong
+	Field genMicros:UInt64
 End Type
 
 ;############################################ Setup
@@ -101,17 +101,17 @@ Function WorldBiomesFill:Void(bi.TWorldBiomes,wg.TWorldGen,count:Int32=False)
 
 	Local loc.TWorldLocate=New TWorldLocate
 	Local x:Int32,z:Int32,biome:Int32,o:Int32,need:Int32
-	Local h#,w#,above#,slope#,dhx#,dhz#,temp#,wet#,heat#,gx#,gz#
-	Local cellM#=WORLDGEN_CELL_METRES#
+	Local h:Float32,w:Float32,above:Float32,slope:Float32,dhx:Float32,dhz:Float32,temp:Float32,wet:Float32,heat:Float32,gx:Float32,gz:Float32
+	Local cellM:Float32=WORLDGEN_CELL_METRES
 	For z=0 To points-1
 		For x=0 To points-1
 			h=WorldGenGet(wg\height,points,x,z)
 			w=WorldGenGet(wg\water,points,x,z)
 			above=(h-WORLDGEN_SEA)*WORLDGEN_HEIGHT_METRES
 			o=z*points+x
-			gx#=Float(x+wg\ox)
-			gz#=Float(z+wg\oz)
-			If w#>h# Then
+			gx=Float32(x+wg\ox)
+			gz=Float32(z+wg\oz)
+			If w>h Then
 				biome=WORLDGEN_BIOME_WATER
 			ElseIf WorldGenGet(wg\lava,points,x,z)>h Then
 				biome=WORLDGEN_BIOME_LAVA
@@ -127,23 +127,23 @@ Function WorldBiomesFill:Void(bi.TWorldBiomes,wg.TWorldGen,count:Int32=False)
 				dhz=(WorldGenGet(wg\height,points,x,WorldTerrainClampI(z+1,points-1))-WorldGenGet(wg\height,points,x,WorldTerrainClampI(z-1,points-1)))*WORLDGEN_HEIGHT_METRES/(2.0*cellM)
 				slope=Sqr(dhx*dhx+dhz*dhz)
 				;Climate of the graph at this point
-				WorldTerrainLocate(loc,g,gx#,gz#)
-				heat#=0.0
-				If vo<>Null Then heat#=WorldTerrainLocated(loc,vo\siteHeat,vo\cornerHeat)
+				WorldTerrainLocate(loc,g,gx,gz)
+				heat=0.0
+				If vo<>Null Then heat=WorldTerrainLocated(loc,vo\siteHeat,vo\cornerHeat)
 				;Noise on the heat too, so that the ash field doesn't end along polygon sides
-				If heat#>0.3 Then heat#=heat#+(WorldFbm(gx#/24.0,gz#/24.0,bi\seedTemp+7,3)-0.5)*0.5
+				If heat>0.3 Then heat=heat+(WorldFbm(gx/24.0,gz/24.0,bi\seedTemp+7,3)-0.5)*0.5
 				;The climate of the graph, half as much colder again as the cells rise above the graph (ridges of the detail)
-				temp#=WorldTerrainLocated(loc,cl\siteTemp,cl\cornerTemp)
-				temp#=temp#+WORLDGEN_CLIMATE_LAPSE#*0.5*(WorldTerrainLocated(loc,sh\siteHeight,sh\cornerHeight)-h#)
-				temp#=temp#+(WorldFbm(gx#/48.0,gz#/48.0,bi\seedTemp,3)-0.5)*4.0
-				wet#=WorldTerrainLocated(loc,cl\siteWet,cl\cornerWet)
-				wet#=wet#+(WorldFbm(gx#/40.0,gz#/40.0,bi\seedWet,3)-0.5)*0.25
-				If PeekByte(bank,o)>0 Then wet#=wet#+0.3*Float(PeekByte(bank,o))/WORLDGEN_BIOME_BANK_REACH#
+				temp=WorldTerrainLocated(loc,cl\siteTemp,cl\cornerTemp)
+				temp=temp+WORLDGEN_CLIMATE_LAPSE*0.5*(WorldTerrainLocated(loc,sh\siteHeight,sh\cornerHeight)-h)
+				temp=temp+(WorldFbm(gx/48.0,gz/48.0,bi\seedTemp,3)-0.5)*4.0
+				wet=WorldTerrainLocated(loc,cl\siteWet,cl\cornerWet)
+				wet=wet+(WorldFbm(gx/40.0,gz/40.0,bi\seedWet,3)-0.5)*0.25
+				If PeekByte(bank,o)>0 Then wet=wet+0.3*Float32(PeekByte(bank,o))/WORLDGEN_BIOME_BANK_REACH
 				;How close to the water the riverbank reaches wanders along the river: wide on flat ground, narrow where
 				;it is steep, and now and then gone so the land around runs down to the water
 				need=2
 				If PeekByte(bank,o)>0 Then
-					need=2+Int((WorldFbm(gx#/10.0,gz#/10.0,bi\seedWet+11,2)-0.5)*6.0+slope#*3.0)
+					need=2+Int32((WorldFbm(gx/10.0,gz/10.0,bi\seedWet+11,2)-0.5)*6.0+slope*3.0)
 					If need<1 Then need=1
 				EndIf
 				biome=WorldBiomesPick(above,slope,temp,wet,heat,PeekByte(bank,o),need)
@@ -207,24 +207,24 @@ Function WorldBiomesLava:Void(wg.TWorldGen,g.TWorldGraph,vo.TWorldVolcanoes,lava
 			Wend
 			n=WorldGraphEdgePath(g,e,depth,0.7)
 			For k=0 To n-2
-				ax#=WorldGraphPathX(g,k):az#=WorldGraphPathZ(g,k)
-				bx#=WorldGraphPathX(g,k+1):bz#=WorldGraphPathZ(g,k+1)
-				dx#=bx#-ax#:dz#=bz#-az#
-				len2#=dx#*dx#+dz#*dz#
-				If WorldTerrainTouches(wg,WorldGenMinF(ax#,bx#)-reach#,WorldGenMinF(az#,bz#)-reach#,WorldGenMaxF(ax#,bx#)+reach#,WorldGenMaxF(az#,bz#)+reach#) Then
-					x0=WorldTerrainLo(WorldGenMinF(ax#,bx#)-reach#,wg\ox,points)
-					x1=WorldTerrainHi(WorldGenMaxF(ax#,bx#)+reach#,wg\ox,points)
-					z0=WorldTerrainLo(WorldGenMinF(az#,bz#)-reach#,wg\oz,points)
-					z1=WorldTerrainHi(WorldGenMaxF(az#,bz#)+reach#,wg\oz,points)
+				ax=WorldGraphPathX(g,k):az=WorldGraphPathZ(g,k)
+				bx=WorldGraphPathX(g,k+1):bz=WorldGraphPathZ(g,k+1)
+				dx=bx-ax:dz=bz-az
+				len2=dx*dx+dz*dz
+				If WorldTerrainTouches(wg,WorldGenMinF(ax,bx)-reach,WorldGenMinF(az,bz)-reach,WorldGenMaxF(ax,bx)+reach,WorldGenMaxF(az,bz)+reach) Then
+					x0=WorldTerrainLo(WorldGenMinF(ax,bx)-reach,wg\ox,points)
+					x1=WorldTerrainHi(WorldGenMaxF(ax,bx)+reach,wg\ox,points)
+					z0=WorldTerrainLo(WorldGenMinF(az,bz)-reach,wg\oz,points)
+					z1=WorldTerrainHi(WorldGenMaxF(az,bz)+reach,wg\oz,points)
 					For z=z0 To z1
 						For x=x0 To x1
-							u#=0.0
-							If len2#>0.0 Then u#=((Float(x+wg\ox)-ax#)*dx#+(Float(z+wg\oz)-az#)*dz#)/len2#
-							If u#<0.0 Then u#=0.0
-							If u#>1.0 Then u#=1.0
-							px#=ax#+dx#*u#-Float(x+wg\ox)
-							pz#=az#+dz#*u#-Float(z+wg\oz)
-							If px#*px#+pz#*pz#<reach#*reach# Then
+							u=0.0
+							If len2>0.0 Then u=((Float32(x+wg\ox)-ax)*dx+(Float32(z+wg\oz)-az)*dz)/len2
+							If u<0.0 Then u=0.0
+							If u>1.0 Then u=1.0
+							px=ax+dx*u-Float32(x+wg\ox)
+							pz=az+dz*u-Float32(z+wg\oz)
+							If px*px+pz*pz<reach*reach Then
 								If PeekByte(lava,z*points+x)<kind Then PokeByte(lava,z*points+x,kind)
 							EndIf
 						Next
