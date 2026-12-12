@@ -64,7 +64,7 @@ Function FocusDraw:Void()
 		Select inFocus	
 			;1 - Text
 			Case 1
-				BmpfTxtC(inFoX,inFoY,inFocusTxt$)
+				BmpfTxtC(inFoX,inFoY,inFocusTxt)
 				If inPerc>-1 Then
 					x=uiWidth/2-51
 					y=55
@@ -78,25 +78,25 @@ Function FocusDraw:Void()
 				
 			;Process Dig
 			Case STATE_PC_DIG
-				BmpfTxtC(uiWidth/2,35,sm$(178))
+				BmpfTxtC(uiWidth/2,35,sm(178))
 				x=uiWidth/2-51:y=55
-				perc=Float(Float(gt-started)/Float(gameRules\digTime))*100.
+				perc=Float32(Float32(gt-started)/Float32(gameRules\digTime))*100.
 				UIDrawBlock gfxIfBarback,x,y
 				UIDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
 			
 			;Process Fish
 			Case STATE_PC_FISH
-				BmpfTxtC(uiWidth/2,35,sm$(179))
+				BmpfTxtC(uiWidth/2,35,sm(179))
 				x=uiWidth/2-51:y=55
-				perc=Float(Float(gt-started)/Float(gameRules\fishTime))*100.
+				perc=Float32(Float32(gt-started)/Float32(gameRules\fishTime))*100.
 				UIDrawBlock gfxIfBarback,x,y
 				UIDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
 				
 			;Process Custom
 			Case STATE_PC_CUSTOM
-				BmpfTxtC(uiWidth/2,35,inPcCustom$)
+				BmpfTxtC(uiWidth/2,35,inPcCustom)
 				x=uiWidth/2-51:y=55
-				perc=Float(Float(gt-started)/Float(localPlayer\procTime))*100.
+				perc=Float32(Float32(gt-started)/Float32(localPlayer\procTime))*100.
 				UIDrawBlock gfxIfBarback,x,y
 				UIDrawBlockRect gfxBars,x+1,y+1,0,0,perc,5
 				

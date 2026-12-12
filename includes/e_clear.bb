@@ -26,9 +26,9 @@ Function EClear:Void()
 	tmpLoading=0
 	tmpTarclass=0
 	tmpTarid=0
-	tmpTarx#=0
-	tmpTary#=0
-	tmpTarz#=0
+	tmpTarx=0
+	tmpTary=0
+	tmpTarz=0
 	
 	;### Menu
 	ScriptDialogClear()
@@ -187,7 +187,7 @@ Function EClear:Void()
 	
 	;SEQUENCES
 	seqBlend=0
-	seqBlendp#=0
+	seqBlendp=0
 	seqStart=0
 	For tSeq.TSeq=Each TSeq
 		Delete tSeq
@@ -195,7 +195,7 @@ Function EClear:Void()
 	If seqCpointP=0 Then 
 		seqCpointP=CreatePivot()
 	EndIf
-	Dim seqMsg$(2,1)
+	Dim seqMsg(2,1)
 	If seqImg<>0 Then
 		UIFreeImage seqImg
 		seqImg=0
@@ -238,18 +238,18 @@ Function EClear:Void()
 	inFocus=0
 	inFoX=0
 	inFoY=0
-	inFocusTxt$=0
+	inFocusTxt=0
 	inFoPerc=0
 	inFoID=0
 	inFoTimer=0
 	localPlayer\procType=0
 	pcValue=0
 	localPlayer\procChild=0
-	pcTxt$=""
+	pcTxt=""
 	localPlayer\procStart=0
-	inPcCustom$=""
+	inPcCustom=""
 	localPlayer\procTime=0
-	localPlayer\procEvent$=""
+	localPlayer\procEvent=""
 	inPcMenu=0
 	inPcMenuX=0
 	inPcMenuY=0
@@ -290,18 +290,18 @@ Function EClear:Void()
 	inExSel=0
 	inExClass=0
 	inExID=0
-	inAccelerate#=0
+	inAccelerate=0
 	inGetkey=-1
-	inMsgtitle$=""
-	inMsgText$=""
-	inChat$=""
+	inMsgtitle=""
+	inMsgText=""
+	inChat=""
 	inSticktoslide=0
 	inQuicksave=0
 	For tInQuicksave.TInQuicksave=Each TInQuicksave
 		Delete tInQuicksave
 	Next
 	inWpnrdy=1
-	inWpnrdyg#=0
+	inWpnrdyg=0
 	inBlockclose=0
 	inJumprehit=0
 	If inClickscreenimage<>0 Then
@@ -370,19 +370,19 @@ Function EClear:Void()
 	;Reset Definition Scripts
 	For i=1 To cObjectCount
 		objectDefs\def[i]\script=objectDefs\def[i]\scriptOverride
-		objectDefs\def[i]\scriptKey=PreparseString$(objectDefs\def[i]\script)
+		objectDefs\def[i]\scriptKey=PreparseString(objectDefs\def[i]\script)
 	Next
 	For i=1 To cUnitCount
 		unitDefs\def[i]\script=unitDefs\def[i]\scriptOverride
-		unitDefs\def[i]\scriptKey=PreparseString$(unitDefs\def[i]\script)
+		unitDefs\def[i]\scriptKey=PreparseString(unitDefs\def[i]\script)
 	Next
 	For i=1 To cItemCount
 		itemDefs\def[i]\script=itemDefs\def[i]\scriptOverride
-		itemDefs\def[i]\scriptKey=PreparseString$(itemDefs\def[i]\script)
+		itemDefs\def[i]\scriptKey=PreparseString(itemDefs\def[i]\script)
 	Next
 	For i=1 To INFO_COUNT_MAX
 		infoDefs\def[i]\script=infoDefs\def[i]\scriptOverride
-		infoDefs\def[i]\scriptKey=PreparseString$(infoDefs\def[i]\script)
+		infoDefs\def[i]\scriptKey=PreparseString(infoDefs\def[i]\script)
 	Next
 		
 	;Reset Player Stuff
@@ -394,14 +394,14 @@ Function EClear:Void()
 	
 	;Reset Game Inf Stuff
 	gameRules\jumpTime=gameRules\baseJumpTime
-	gameRules\jumpFactor#=gameRules\baseJumpFactor#
+	gameRules\jumpFactor=gameRules\baseJumpFactor
 	
 	;Reset Parse Stuff
 	pParseinprogress=0
 	
 	;Reset Motion Blur Override
-	setMbAlphaOverride#=0.
-	inScriptblur#=0
+	setMbAlphaOverride=0.
+	inScriptblur=0
 	
 	;Flare
 	setFlarefx=1
@@ -428,11 +428,11 @@ Function EClear:Void()
 	Next
 	
 	;Parse Vars
-	pvX#=0
-	pvY#=0
-	pvZ#=0
-	pvBuffer$=""
-	pvAttackDamage#=0
+	pvX=0
+	pvY=0
+	pvZ=0
+	pvBuffer=""
+	pvAttackDamage=0
 	pvAttackWeapon=0
 	pvAttackAmmo=0
 	pvImpactClass=0
@@ -440,18 +440,18 @@ Function EClear:Void()
 	pvImpactKill=0
 	pvImpactNum=0
 	pvImpactAmount=0
-	pvImpactX#=0
-	pvImpactY#=0
-	pvImpactZ#=0
+	pvImpactX=0
+	pvImpactY=0
+	pvImpactZ=0
 	pvImpactGround=0
 	pvAIEater=0
-	pReturn$=""
+	pReturn=""
 	pInternal=0
-	pInternaltxt$=""
+	pInternaltxt=""
 	pvLastbuilding=0
 	
 	;Editor Setscript
-	edSetscript$=""
+	edSetscript=""
 	
 	;Clear Blur Buffer
 	PostFXClearHistory()
@@ -462,6 +462,6 @@ Function EClear:Void()
 	Next
 	
 	;FPS Factor
-	f#=1.
+	f=1.
 	
 End Function

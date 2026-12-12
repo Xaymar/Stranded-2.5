@@ -18,13 +18,13 @@
 ;afterimage shows once the view moves on.
 
 Const SKY_EYE_SCALE:Int32 = 8						;The eye is this many times smaller than the screen (the blur of the afterimage)
-Const SKY_EYE_HEIGHT# = -20100.				;Height of the eye camera and its quad, away from the world and the post camera
+Const SKY_EYE_HEIGHT:Float32 = -20100.				;Height of the eye camera and its quad, away from the world and the post camera
 Const SKY_EYE_CUT:Int32 = 128						;Vertex color of the mask quad: the cubed picture burns from 0.33 / 0.5 (87% brightness) on
 Const SKY_EYE_FLOOR:Int32 = 170					;Added to the eye when shown: a fully burnt part keeps two thirds of the picture
-Const SKY_EYE_BURN# = 0.015				;How fast the eye follows the mask while looking at the sun, per f# (half in about a second)
-Const SKY_EYE_HEAL# = 0.4					;Color steps (of 255) the eye heals per f# (20 a second: a full burn fades in about 13 seconds)
+Const SKY_EYE_BURN:Float32 = 0.015				;How fast the eye follows the mask while looking at the sun, per f# (half in about a second)
+Const SKY_EYE_HEAL:Float32 = 0.4					;Color steps (of 255) the eye heals per f# (20 a second: a full burn fades in about 13 seconds)
 Const SKY_EYE_FLOORS:Int32 = 8					;Steps between SKY_EYE_FLOOR and white for the floor while looking at the sun
-Const SKY_EYE_SPOT_POWER# = 40.				;How much looking at the sun counts (cosine of the angle to this power: half at 11 degrees)
+Const SKY_EYE_SPOT_POWER:Float32 = 40.				;How much looking at the sun counts (cosine of the angle to this power: half at 11 degrees)
 
 Type SkyEye
 	Field target:Int32							;The eye: render target, white = nothing burnt
@@ -35,12 +35,12 @@ Type SkyEye
 	Field heal:Int32								;Quad in front of the eye camera that adds a little white
 	Field black:Int32								;Black texture for the Dot3 layer
 	Field floor:Int32[SKY_EYE_FLOORS]				;Grey textures added to the eye when shown, from SKY_EYE_FLOOR up to white
-	Field look#								;0 to 1: how much the camera looks at the sun
+	Field look:Float32								;0 to 1: how much the camera looks at the sun
 	Field layer:Int32								;Quad for the post camera, multiplies the eye over the screen
-	Field burnt#							;0 to 1: estimate of how much is burnt in, 0 when the eye is white again
-	Field rate#								;Alpha the mask is drawn with this frame (0: not looking at the sun)
+	Field burnt:Float32							;0 to 1: estimate of how much is burnt in, 0 when the eye is white again
+	Field rate:Float32								;Alpha the mask is drawn with this frame (0: not looking at the sun)
 	Field healStep:Int32							;Color added to heal this frame (whole steps, the rest is kept for the next frames)
-	Field healPart#
+	Field healPart:Float32
 	Field clean:Int32								;The eye is white (nothing to draw)
 End Type
 
@@ -48,7 +48,7 @@ End Type
 ;### Make the eye for a screen of width x height; the layer lies over the picture of the post camera (postfx.bb)
 Function SkyEyeCreate.SkyEye(width:Int32, height:Int32)
 	Local e.SkyEye = New SkyEye
-	Local w:Int32 = width / SKY_EYE_SCALE, h:Int32 = height / SKY_EYE_SCALE, ratio# = Float(height) / Float(width)
+	Local w:Int32 = width / SKY_EYE_SCALE, h:Int32 = height / SKY_EYE_SCALE, ratio:Float32 = Float32(height) / Float32(width)
 	If w < 16 Then w = 16
 	If h < 16 Then h = 16
 	e\target = CreateTexture(w, h, 1 + 16 + 32 + 4096)
@@ -56,14 +56,14 @@ Function SkyEyeCreate.SkyEye(width:Int32, height:Int32)
 		Delete e
 		Return Null
 	EndIf
-	ScaleTexture e\target, Float(TextureWidth(e\target)) / Float(w), Float(TextureHeight(e\target)) / Float(h)
+	ScaleTexture e\target, Float32(TextureWidth(e\target)) / Float32(w), Float32(TextureHeight(e\target)) / Float32(h)
 	e\maskTarget = CreateTexture(w, h, 1 + 16 + 32 + 4096)
 	If e\maskTarget = 0 Then
 		FreeTexture e\target
 		Delete e
 		Return Null
 	EndIf
-	ScaleTexture e\maskTarget, Float(TextureWidth(e\maskTarget)) / Float(w), Float(TextureHeight(e\maskTarget)) / Float(h)
+	ScaleTexture e\maskTarget, Float32(TextureWidth(e\maskTarget)) / Float32(w), Float32(TextureHeight(e\maskTarget)) / Float32(h)
 	e\black = CreateTexture(4, 4, 1)
 	Local buffer:Int32 = TextureBuffer(e\black), x:Int32, y:Int32
 	LockBuffer buffer
@@ -130,7 +130,7 @@ End Function
 
 
 ;### A screen sized quad at a distance of 1 (z 1), u/v 0 to 1
-Function SkyEyeQuad:Int32(parent:Int32, ratio#)
+Function SkyEyeQuad:Int32(parent:Int32, ratio:Float32)
 	Local mesh:Int32 = CreateMesh(parent), surface:Int32 = CreateSurface(mesh), i:Int32
 	AddVertex surface, -1., ratio, 1., 0., 0.
 	AddVertex surface, 1., ratio, 1., 1., 0.
@@ -179,16 +179,16 @@ End Function
 
 
 ;### How much the camera looks at the sun this frame; seen# (0 to 1) is how much of the sun can be seen, f# the frame factor
-Function SkyEyeUpdate:Void(e.SkyEye, s.SkyLight, camera:Int32, seen#, f#)
+Function SkyEyeUpdate:Void(e.SkyEye, s.SkyLight, camera:Int32, seen:Float32, f:Float32)
 	If e = Null Then Return
 	TFormNormal s\sunX, s\sunY, s\sunZ, 0, camera
-	Local z# = TFormedZ(), look# = 0.
+	Local z:Float32 = TFormedZ(), look:Float32 = 0.
 	If z > 0. And seen > 0. Then look = seen * z ^ SKY_EYE_SPOT_POWER
 	e\look = look
 	e\rate = SKY_EYE_BURN * look * f
 	If e\rate > 1. Then e\rate = 1.
 	e\healPart = e\healPart + SKY_EYE_HEAL * f
-	e\healStep = Int(Floor(e\healPart))
+	e\healStep = Int32(Floor(e\healPart))
 	e\healPart = e\healPart - e\healStep
 	;Estimate of the darkest burn: grows while looking, heals by the steps
 	If look > e\burnt Then e\burnt = e\burnt + (look - e\burnt) * e\rate
@@ -235,7 +235,7 @@ Function SkyEyeDraw:Void(e.SkyEye, picture:Int32)
 	HideEntity e\blend
 	HideEntity e\heal
 	e\clean = False
-	Local floor:Int32 = Int(e\look * SKY_EYE_FLOORS + 0.5), surface:Int32 = GetSurface(e\layer, 1), i:Int32
+	Local floor:Int32 = Int32(e\look * SKY_EYE_FLOORS + 0.5), surface:Int32 = GetSurface(e\layer, 1), i:Int32
 	Local keep:Int32 = 255 - SKY_EYE_FLOOR - (255 - SKY_EYE_FLOOR) * floor / SKY_EYE_FLOORS
 	For i = 0 To 3
 		VertexColor surface, i, keep, keep, keep

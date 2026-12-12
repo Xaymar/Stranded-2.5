@@ -55,14 +55,14 @@ gfxScrollBar(1)=LoadImageChecked("sys\gfx\scroll_bar_middle.webp")
 gfxScrollBar(2)=LoadImageChecked("sys\gfx\scroll_bar_bottom.webp")
 Global gfxScrollspace:Int32=LoadImageChecked("sys\gfx\edscrollspace.webp")
 
-BmpfLoadscreen(s$(1),8)
+BmpfLoadscreen(s(1),8)
 
 ;### Icons
 Global gfxIcons:Int32=LoadAnimImageChecked("sys\gfx\icons.webp",32,32,100)
 Global gfxIconsPassive:Int32
 ;Mods without their own grayed out icons get them made once and kept in the cache
-Local iconsPassiveFile$=UserFile$(ImagePath$("sys\gfx\icons_passive.webp"),userFolders\cache$+"icons_passive.webp")
-If FileType(iconsPassiveFile$)<>1 Then
+Local iconsPassiveFile:String=UserFile(ImagePath("sys\gfx\icons_passive.webp"),userFolders\cache+"icons_passive.webp")
+If FileType(iconsPassiveFile)<>1 Then
 	gfxIconsPassive=CreateImage(32,32,100)
 	tempimg=CreateImage(32*100,32)
 	For i=0 To 99
@@ -88,7 +88,7 @@ If FileType(iconsPassiveFile$)<>1 Then
 					rr=(rr+40)/2.5
 					rg=(rg+20)/2.5
 					rb=(rb+0)/2.5
-					rgb=Int(rr)*$10000 + Int(rg)*$100 + Int(rb)
+					rgb=Int32(rr)*$10000 + Int32(rg)*$100 + Int32(rb)
 					WritePixelFast(x,y,rgb)
 				EndIf
 			Next
@@ -97,10 +97,10 @@ If FileType(iconsPassiveFile$)<>1 Then
 		UISetBuffer ImageBuffer(tempimg)
 		UIDrawBlock gfxIconsPassive,i*32,0,i
 	Next
-	SaveImage(tempimg,userFolders\cache$+"icons_passive.webp",0,"lossless")
+	SaveImage(tempimg,userFolders\cache+"icons_passive.webp",0,"lossless")
 	UIFreeImage tempimg
 Else
-	gfxIconsPassive=LoadAnimImageChecked(iconsPassiveFile$,32,32,100)
+	gfxIconsPassive=LoadAnimImageChecked(iconsPassiveFile,32,32,100)
 EndIf
 UIMaskImage gfxIconsPassive,255,0,255
 Global gfxDefaulticon:Int32=LoadImageChecked("sys\gfx\defaulticon.webp",0)
@@ -150,7 +150,7 @@ UIDrawImage gfxBorder(0),0,0
 UIDrawImage gfxBorder(0),564,0
 UIMaskImage gfxWinbar,255,0,255
 
-BmpfLoadscreen(s$(1),10)
+BmpfLoadscreen(s(1),10)
 
 ;### Bars
 Global gfxBars:Int32=LoadAnimImageChecked("sys\gfx\progress_small.webp",100,5,2)
@@ -215,7 +215,7 @@ Global gfxWaterimg:Int32=LoadImageChecked("gfx\water.jxl")
 Global gfxWaterimgCustom:Int32=0
 
 
-BmpfLoadscreen(s$(1),12)
+BmpfLoadscreen(s(1),12)
 
 
 ;### Particles / Sprites
@@ -276,7 +276,7 @@ Global gfxMoon:Int32=LoadTextureChecked("sprites\moon_a.png")
 
 
 
-BmpfLoadscreen(s$(1),16)
+BmpfLoadscreen(s(1),16)
 
 
 
@@ -402,7 +402,7 @@ sfxMatLeaf(3)=LoadRes("sfx\mat_leaf4.wav",RES_SOUND)
 
 ;######################################################################################################
 
-Function Makedark:Int32(image:Int32,darkf#=4.5)
+Function Makedark:Int32(image:Int32,darkf:Float32=4.5)
 	Local img:Int32, x:Int32, y:Int32, rgb:Int32, rr:Int32, rg:Int32, rb:Int32
 	If image=0 Then Return 0
 	Local w:Int32=ImageHeight(image)
@@ -421,13 +421,13 @@ Function Makedark:Int32(image:Int32,darkf#=4.5)
 			rg=(rgb And $FF00)/$100
 			rb=rgb And $FF
 			If Not((rr=255 And rg=0 And rb=255)Or(rr=248 And rg=0 And rb=248)) Then
-				rr=Float(rr)/darkf#
-				rg=Float(rg)/darkf#
-				rb=Float(rb)/darkf#
-				rgb=Int(rr)*$10000 + Int(rg)*$100 + Int(rb)
+				rr=Float32(rr)/darkf
+				rg=Float32(rg)/darkf
+				rb=Float32(rb)/darkf
+				rgb=Int32(rr)*$10000 + Int32(rg)*$100 + Int32(rb)
 				WritePixelFast(x,y,rgb)
 			Else
-				rgb=Int(255)*$1000000 + Int(255)*$10000 + Int(0)*$100 + Int(255)
+				rgb=Int32(255)*$1000000 + Int32(255)*$10000 + Int32(0)*$100 + Int32(255)
 				WritePixelFast(x,y,rgb)
 			EndIf
 		Next

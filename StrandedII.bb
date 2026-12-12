@@ -26,7 +26,7 @@
 
 ;############################################ BASIC CONSTS
 
-Const GAME_VERSION$="1.0.0.1"
+Const GAME_VERSION:String="1.0.0.1"
 
 ;############################################ INCLUDES
 
@@ -73,11 +73,11 @@ Include "includes\weather_cover.bb"			;Where rain, hail and snow land: a grid of
 Include "includes\weather_sheets.bb"			;Far rain: scrolling sheets of streaks around the camera
 Include "includes\load_setup.bb"			;Load & Setup Graphics, Title, Camera, Random
 Include "includes\load_bmpf.bb"				;Load Bitmapfonts
-BmpfLoadscreen(s$(1),6)
+BmpfLoadscreen(s(1),6)
 Include "includes\load_media.bb"			;Load Media
 BmpfLoadscreen("Loading Materials",18)
 Include "includes\load_materials.bb"		;Load Materials
-BmpfLoadscreen(s$(2),19)
+BmpfLoadscreen(s(2),19)
 Include "includes\load_keynames.bb"			;Load Keynames
 Include "includes\load_states.bb"			;Load States
 Include "includes\load_lightcycle.bb"		;Load Lightcycle
@@ -86,13 +86,13 @@ Include "includes\load_groups.bb"			;Load Groups
 Include "includes\load_icons.bb"			;Render missing Icons
 
 LoadProgressGet()
-BmpfLoadscreen(s$(3),20)
+BmpfLoadscreen(s(3),20)
 Include "includes\load_objects.bb"
-BmpfLoadscreen(s$(4),60)
+BmpfLoadscreen(s(4),60)
 Include "includes\load_units.bb"
-BmpfLoadscreen(s$(5),80)
+BmpfLoadscreen(s(5),80)
 Include "includes\load_items.bb"
-BmpfLoadscreen(s$(6),98)
+BmpfLoadscreen(s(6),98)
 Include "includes\load_infos.bb"
 LoadProgressSet()
 
@@ -203,7 +203,7 @@ Include "includes\prepare.bb"
 
 PrepareCacheViewRanges()
 
-Global br#=1.0
+Global br:Float32=1.0
 If 1=0
 
 For i=0 To cItemCount
@@ -225,7 +225,7 @@ EndIf
 ;############################################ SERVER
 
 ;-server: the mod is loaded, the server runs its world from here on and never comes back (server_main.bb)
-If launch\server Then ServerMain(launch\modDir$,launch\serverListenPort,userFolders\cache$)
+If launch\server Then ServerMain(launch\modDir,launch\serverListenPort,userFolders\cache)
 
 
 ;############################################ START
@@ -245,11 +245,11 @@ Unrealsoftware()
 MenuStart()
 
 ;Game folder the server process starts in when it is the current folder (server_process.bb)
-Global serverRootDir$=""
-If launch\rootIsCurrentDir Then serverRootDir$=launch\rootDir$
+Global serverRootDir:String=""
+If launch\rootIsCurrentDir Then serverRootDir=launch\rootDir
 
 ;-join: the server of another game, instead of a game of our own
-If launch\joinAddress$<>"" Then ServerJoin(serverProcess,launch\joinAddress$,launch\joinPort,launch\joinToken$,settings\playerName$)
+If launch\joinAddress<>"" Then ServerJoin(serverProcess,launch\joinAddress,launch\joinPort,launch\joinToken,settings\playerName)
 
 While Not mPerformquit
 	
@@ -283,7 +283,7 @@ While Not mPerformquit
 
 	;Everywhere
 	SimSoundsPlay(cam)
-	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,session\worldFile,session\worldSerial,launch\modDir$,setDebug,serverRootDir$,settings\playerName$,settings\hostOpen)
+	ServerSessionUpdate(serverProcess,mSection=SECTION_GAME_SP,session\worldFile,session\worldSerial,launch\modDir,setDebug,serverRootDir,settings\playerName,settings\hostOpen)
 	gframe=gframe+1
 	Console()
 	UIFlip

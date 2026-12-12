@@ -10,19 +10,19 @@
 Type TGameRules
 	;Health and exhaustion
 	Field healthSystem:Int32
-	Field exhaustMove#[2]						;Hunger, thirst and exhaustion per step of moving
-	Field exhaustSwim#[2]						;... of swimming
-	Field exhaustJump#[2]						;... of a jump
-	Field exhaustAttack#[2]						;... of an attack
-	Field exhaustedDamage#[2]					;Damage while starving, dying of thirst, exhausted
+	Field exhaustMove:Float32[2]						;Hunger, thirst and exhaustion per step of moving
+	Field exhaustSwim:Float32[2]						;... of swimming
+	Field exhaustJump:Float32[2]						;... of a jump
+	Field exhaustAttack:Float32[2]						;... of an attack
+	Field exhaustedDamage:Float32[2]					;Damage while starving, dying of thirst, exhausted
 	Field diveTime:Int32							;Air under water (ms)
-	Field diveDamage#							;Damage without air
+	Field diveDamage:Float32							;Damage without air
 	Field fallTime:Int32							;Unused (falltime)
-	Field fallDamage#,fallMinY#,fallMaxY#		;Fall damage and the heights it starts and is full at
+	Field fallDamage:Float32,fallMinY:Float32,fallMaxY:Float32		;Fall damage and the heights it starts and is full at
 
 	;Jumping: jumpTime and jumpFactor# can be changed by scripts, a new map restores the base values
-	Field jumpTime:Int32,jumpFactor#
-	Field baseJumpTime:Int32,baseJumpFactor#
+	Field jumpTime:Int32,jumpFactor:Float32
+	Field baseJumpTime:Int32,baseJumpFactor:Float32
 
 	;Actions
 	Field projectileTimeout:Int32					;Lifetime of projectiles (ms)
@@ -41,11 +41,11 @@ Type TGameRules
 	Field gore:Int32								;Gore forced on (1) or off (0) by the mod, -1 leaves it to the setting
 
 	;Scripts
-	Field script$								;Global script of the game (script=start ... script=end)
-	Field scriptEvents$							;Its preparsed events
+	Field script:String								;Global script of the game (script=start ... script=end)
+	Field scriptEvents:String							;Its preparsed events
 	Field scriptLoopTimeout:Int32					;Unused (scriptlooptimeout)
 	Field hasScriptKeys:Int32						;The mod has script keys
-	Field scriptKeyName$[20]					;Names of the script keys 0-20
+	Field scriptKeyName:String[20]					;Names of the script keys 0-20
 
 	;Main menu entries
 	Field menuAdventure:Int32,menuRandom:Int32,menuLoadSave:Int32,menuSingleplayer:Int32
@@ -56,19 +56,19 @@ End Type
 Function GameRulesDefaults.TGameRules()
 	Local rules.TGameRules=New TGameRules
 	rules\diveTime=8000
-	rules\diveDamage#=1
+	rules\diveDamage=1
 	rules\projectileTimeout=15*1000
 	rules\fireRange=50
 	rules\digTime=2500
 	rules\fishTime=2500
 	rules\baseJumpTime=450
-	rules\baseJumpFactor#=1.7
+	rules\baseJumpFactor=1.7
 	rules\jumpTime=rules\baseJumpTime
-	rules\jumpFactor#=rules\baseJumpFactor#
+	rules\jumpFactor=rules\baseJumpFactor
 	rules\fallTime=850
-	rules\fallDamage#=1000
-	rules\fallMinY#=100
-	rules\fallMaxY#=3000
+	rules\fallDamage=1000
+	rules\fallMinY=100
+	rules\fallMaxY=3000
 	rules\rainRatio=15
 	rules\snowRatio=45
 	rules\waveRate=5000
@@ -98,213 +98,213 @@ Const ITEM_COUNT_LIMIT:Int32=10000
 ;### Load Game
 
 Function LoadGame:Void()
-	Local in$,var$,val$
+	Local in:String,var:String,val:String
 	Local i:Int32,equal:Int32
 	Local stream:Int32
-	Local file$
+	Local file:String
 
 	Local dir:Int32=ReadDir("sys")
 	If dir=0 Then RuntimeError("Unable to read sys dir")
 	Repeat
-		file$=NextFile(dir)
-		If Left(file$,4)="game" And Lower(Right(file$,4))=".inf" Then
+		file=NextFile(dir)
+		If Left(file,4)="game" And Lower(Right(file,4))=".inf" Then
 		
-			stream=ReadFile("sys\"+file$)
-			If stream=0 Then RuntimeError("Unable to read sys\"+file$)
+			stream=ReadFile("sys\"+file)
+			If stream=0 Then RuntimeError("Unable to read sys\"+file)
 			While Not Eof(stream)
-				in$=ReadLine(stream)
-				equal=Instr(in$,"=")
-				If Left(in$,1)="#" Then equal=0
+				in=ReadLine(stream)
+				equal=Instr(in,"=")
+				If Left(in,1)="#" Then equal=0
 				If equal>0 Then
-					var$=Trim(Left(in$,equal-1))
-					val$=Trim(Mid(in$,equal+1,-1))
-					Select var$
+					var=Trim(Left(in,equal-1))
+					val=Trim(Mid(in,equal+1,-1))
+					Select var
 					
-						Case "healthsystem" gameRules\healthSystem=Int(val$)
+						Case "healthsystem" gameRules\healthSystem=Int32(val)
 						
 						Case "exhaust_move"
-							Split(val$)
-							gameRules\exhaustMove#[0]=Float(splits$(0))
-							gameRules\exhaustMove#[1]=Float(splits$(1))
-							gameRules\exhaustMove#[2]=Float(splits$(2))
+							Split(val)
+							gameRules\exhaustMove[0]=Float32(splits(0))
+							gameRules\exhaustMove[1]=Float32(splits(1))
+							gameRules\exhaustMove[2]=Float32(splits(2))
 							
 						Case "exhaust_swim"
-							Split(val$)
-							gameRules\exhaustSwim#[0]=Float(splits$(0))
-							gameRules\exhaustSwim#[1]=Float(splits$(1))
-							gameRules\exhaustSwim#[2]=Float(splits$(2))
+							Split(val)
+							gameRules\exhaustSwim[0]=Float32(splits(0))
+							gameRules\exhaustSwim[1]=Float32(splits(1))
+							gameRules\exhaustSwim[2]=Float32(splits(2))
 							
 						Case "exhaust_jump"
-							Split(val$)
-							gameRules\exhaustJump#[0]=Float(splits$(0))
-							gameRules\exhaustJump#[1]=Float(splits$(1))
-							gameRules\exhaustJump#[2]=Float(splits$(2))
+							Split(val)
+							gameRules\exhaustJump[0]=Float32(splits(0))
+							gameRules\exhaustJump[1]=Float32(splits(1))
+							gameRules\exhaustJump[2]=Float32(splits(2))
 							
 						Case "exhaust_attack"
-							Split(val$)
-							gameRules\exhaustAttack#[0]=Float(splits$(0))
-							gameRules\exhaustAttack#[1]=Float(splits$(1))
-							gameRules\exhaustAttack#[2]=Float(splits$(2))
+							Split(val)
+							gameRules\exhaustAttack[0]=Float32(splits(0))
+							gameRules\exhaustAttack[1]=Float32(splits(1))
+							gameRules\exhaustAttack[2]=Float32(splits(2))
 							
 						Case "exhausted_damage"
-							Split(val$)
-							gameRules\exhaustedDamage#[0]=Float(splits$(0))
-							gameRules\exhaustedDamage#[1]=Float(splits$(1))
-							gameRules\exhaustedDamage#[2]=Float(splits$(2))
+							Split(val)
+							gameRules\exhaustedDamage[0]=Float32(splits(0))
+							gameRules\exhaustedDamage[1]=Float32(splits(1))
+							gameRules\exhaustedDamage[2]=Float32(splits(2))
 							
-						Case "dive_time" gameRules\diveTime=Int(val$)
+						Case "dive_time" gameRules\diveTime=Int32(val)
 						
-						Case "dive_damage" gameRules\diveDamage#=Float(val$)
+						Case "dive_damage" gameRules\diveDamage=Float32(val)
 						
 						Case "default_itemmodel"
-							gameRules\defaultItemModel=LoadRes(val$,RES_MESH)
-							If gameRules\defaultItemModel=0 Then RuntimeError("Unable to load "+val$+" (default_itemmodel in sys\"+file$+")")
+							gameRules\defaultItemModel=LoadRes(val,RES_MESH)
+							If gameRules\defaultItemModel=0 Then RuntimeError("Unable to load "+val+" (default_itemmodel in sys\"+file+")")
 							HideEntity gameRules\defaultItemModel
 						
 						Case "projectile_lifetime"
-							gameRules\projectileTimeout=Int(val$)
+							gameRules\projectileTimeout=Int32(val)
 							
 						Case "firerange"
-							gameRules\fireRange=Int(val$)
+							gameRules\fireRange=Int32(val)
 						
 						Case "dig_time"
-							gameRules\digTime=Int(val$)
+							gameRules\digTime=Int32(val)
 						Case "fish_time"
-							gameRules\fishTime=Int(val$)
+							gameRules\fishTime=Int32(val)
 						
 						Case "jumptime"
-							gameRules\jumpTime=Int(val$)
-							gameRules\baseJumpTime=Int(val$)
+							gameRules\jumpTime=Int32(val)
+							gameRules\baseJumpTime=Int32(val)
 						Case "jumpfactor"
-							gameRules\jumpFactor#=Float(val$)
-							gameRules\baseJumpFactor#=Float(val$)
+							gameRules\jumpFactor=Float32(val)
+							gameRules\baseJumpFactor=Float32(val)
 						Case "falltime"							;Unused
-							gameRules\fallTime=Int(val$)
+							gameRules\fallTime=Int32(val)
 						Case "falldamage"						;Unused
-							gameRules\fallDamage#=Float(val$)
+							gameRules\fallDamage=Float32(val)
 						Case "falldamageminy"					;Unused
-							gameRules\fallMinY#=Float(val$)
+							gameRules\fallMinY=Float32(val)
 						Case "falldamagemaxy"					;Unused
-							gameRules\fallMaxY#=Float(val$)
+							gameRules\fallMaxY=Float32(val)
 
 						
 						Case "rainratio"
-							gameRules\rainRatio=Int(val$)
+							gameRules\rainRatio=Int32(val)
 						Case "snowratio"
-							gameRules\snowRatio=Int(val$)
+							gameRules\snowRatio=Int32(val)
 						
 						Case "gore"
-							gameRules\gore=Int(val$)
+							gameRules\gore=Int32(val)
 						
 						Case "waverate"
-							gameRules\waveRate=Int(val$)
+							gameRules\waveRate=Int32(val)
 						Case "minwavespace"
-							gameRules\minWaveSpace=Int(val$)
+							gameRules\minWaveSpace=Int32(val)
 						
 						Case "combiscreen"
-							gameRules\combiScreen=Int(val)
+							gameRules\combiScreen=Int32(val)
 						
 						Case "scriptlooptimeout"
-							gameRules\scriptLoopTimeout=Int(val$)
+							gameRules\scriptLoopTimeout=Int32(val)
 						
 						Case "script"
-							If val$="start" Then
+							If val="start" Then
 								While Not Eof(stream)
-									val$=ReadLine(stream)
-									If val$="script=end" Then
+									val=ReadLine(stream)
+									If val="script=end" Then
 										Exit
 									Else
-										gameRules\script$=gameRules\script$+Trim(val$)+Char(166)
+										gameRules\script=gameRules\script+Trim(val)+Char(166)
 									EndIf
 								Wend
-								gameRules\scriptEvents$=PreparseString$(gameRules\script$)
+								gameRules\scriptEvents=PreparseString(gameRules\script)
 							EndIf
 													
 						Case "scriptkey"
-							Split$(val$,",",1)
-							If Int(splits$(0))>=0 And Int(splits$(0))<=20 Then
+							Split(val,",",1)
+							If Int32(splits(0))>=0 And Int32(splits(0))<=20 Then
 								gameRules\hasScriptKeys=1
-								gameRules\scriptKeyName$[Int(splits$(0))]=splits$(1)
+								gameRules\scriptKeyName[Int32(splits(0))]=splits(1)
 							Else
 								RuntimeError("'scriptkey' id between 0 and 20 expected!")
 							EndIf
 						
 						Case "limit_objects"
-							If Int(val$)<0 Then val$=1
-							If Int(val$)>OBJECT_COUNT_LIMIT Then
+							If Int32(val)<0 Then val=1
+							If Int32(val)>OBJECT_COUNT_LIMIT Then
 								RuntimeError("'limit_objects' is limited to a maximum of "+OBJECT_COUNT_LIMIT+"")
 							EndIf
-							cObjectCount=Int(val$)
+							cObjectCount=Int32(val)
 						
 						Case "limit_units"
-							If Int(val$)<0 Then val$=1
-							If Int(val$)>UNIT_COUNT_LIMIT Then
+							If Int32(val)<0 Then val=1
+							If Int32(val)>UNIT_COUNT_LIMIT Then
 								RuntimeError("'limit_units' is limited to a maximum of "+UNIT_COUNT_LIMIT+"")
 							EndIf
-							cUnitCount=Int(val$)
+							cUnitCount=Int32(val)
 						
 						Case "limit_items"
-							If Int(val$)<0 Then val$=1
-							If Int(val$)>ITEM_COUNT_LIMIT Then
+							If Int32(val)<0 Then val=1
+							If Int32(val)>ITEM_COUNT_LIMIT Then
 								RuntimeError("'limit_items' is limited to a maximum of "+ITEM_COUNT_LIMIT+"")
 							EndIf
-							cItemCount=Int(val$)
+							cItemCount=Int32(val)
 												
 						Case "menu_adventure"
-							gameRules\menuAdventure=Int(val$)
+							gameRules\menuAdventure=Int32(val)
 						Case "menu_random"
-							gameRules\menuRandom=Int(val$)
+							gameRules\menuRandom=Int32(val)
 						Case "menu_loadsave"
-							gameRules\menuLoadSave=Int(val$)
+							gameRules\menuLoadSave=Int32(val)
 						Case "menu_singleplayer"
-							gameRules\menuSingleplayer=Int(val$)
+							gameRules\menuSingleplayer=Int32(val)
 						Case "menu_multiplayer"
-							gameRules\menuMultiplayer=Int(val$)
+							gameRules\menuMultiplayer=Int32(val)
 						Case "menu_editor"
-							gameRules\menuEditor=Int(val$)
+							gameRules\menuEditor=Int32(val)
 						Case "menu_credits"
-							gameRules\menuCredits=Int(val$)
+							gameRules\menuCredits=Int32(val)
 							
 						Case "firelightsize"
-							gameRules\fireLightSize=Int(val$)
+							gameRules\fireLightSize=Int32(val)
 							
 						Case "firelightbrightness"
-							gameRules\fireLightBrightness=Int(val$)
+							gameRules\fireLightBrightness=Int32(val)
 							If gameRules\fireLightBrightness<0 Then gameRules\fireLightBrightness=0
 							If gameRules\fireLightBrightness>255 Then gameRules\fireLightBrightness=255
 							
 						Case "terrain_color_normal"
-							Split(val$)
+							Split(val)
 							For i=0 To 8
-								gameRules\terrainColor[i]=Int(splits$(i))
+								gameRules\terrainColor[i]=Int32(splits(i))
 							Next
 						Case "terrain_color_desert"
-							Split(val$)
+							Split(val)
 							For i=0 To 8
-								gameRules\terrainColor[9+i]=Int(splits$(i))
+								gameRules\terrainColor[9+i]=Int32(splits(i))
 							Next
 						Case "terrain_color_snow"
-							Split(val$)
+							Split(val)
 							For i=0 To 8
-								gameRules\terrainColor[18+i]=Int(splits$(i))
+								gameRules\terrainColor[18+i]=Int32(splits(i))
 							Next
 						Case "terrain_color_swamp"
-							Split(val$)
+							Split(val)
 							For i=0 To 8
-								gameRules\terrainColor[27+i]=Int(splits$(i))
+								gameRules\terrainColor[27+i]=Int32(splits(i))
 							Next
 						
 						Case "showemptybuildinggroups"
-							gameRules\showEmptyBuildingGroups=Int(val$)
+							gameRules\showEmptyBuildingGroups=Int32(val)
 						
 						
-						Default RuntimeError "Invalid GAME Property '"+var$+"'"
+						Default RuntimeError "Invalid GAME Property '"+var+"'"
 					End Select
 				EndIf
 			Wend
 			CloseFile(stream)
 			
-		ElseIf file$="" Then
+		ElseIf file="" Then
 			Exit
 		EndIf
 	Forever

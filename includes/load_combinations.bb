@@ -10,38 +10,38 @@ Function LoadCombinations:Void()
 	;Delete Old
 	For tCom.TCom=Each TCom:Delete tCom:Next
 	
-	Local in$,var$,val$
+	Local in:String,var:String,val:String
 	Local i:Int32,equal:Int32
 	Local head:Int32=0,req:Int32=0,gen:Int32=0
 	Local stream:Int32
-	Local file$
+	Local file:String
 
 	Local dir:Int32=ReadDir("sys")
 	If dir=0 Then RuntimeError("Unable to read sys dir")
 	Repeat
-		file$=NextFile(dir)
-		If Left(file$,12)="combinations" And Lower(Right(file$,4))=".inf" Then
+		file=NextFile(dir)
+		If Left(file,12)="combinations" And Lower(Right(file,4))=".inf" Then
 	
 			;Read
-			stream=ReadFile("sys\"+file$)
-			If stream=0 Then RuntimeError("Unable to read sys\"+file$)
+			stream=ReadFile("sys\"+file)
+			If stream=0 Then RuntimeError("Unable to read sys\"+file)
 		
 			While Not Eof(stream)
-				in$=ReadLine(stream)
-				equal=Instr(in$,"=")
-				If Left(in$,1)="#" Then equal=0
+				in=ReadLine(stream)
+				equal=Instr(in,"=")
+				If Left(in,1)="#" Then equal=0
 				If equal>0 Then
-					var$=Trim(Left(in$,equal-1))
-					val$=Trimspace(Mid(in$,equal+1,-1))
-					Select var$
+					var=Trim(Left(in,equal-1))
+					val=Trimspace(Mid(in,equal+1,-1))
+					Select var
 						Case "name" ;Skip (for Editor)
 						Case "combi"
-							If val$="start" Then
+							If val="start" Then
 								tComSerial=tComSerial+1
 								tCom.TCom=New TCom
 								tCom\id=tComSerial
 								tCom\mode=2
-							ElseIf val$="end"
+							ElseIf val="end"
 								head=0
 								req=0
 								gen=0
@@ -60,24 +60,24 @@ Function LoadCombinations:Void()
 							Else
 								RuntimeError "Invalid COMBINATION Value for 'combi'-Property. Use either 'start' or 'end' as value!"
 							EndIf
-						Case "const" ConstSet(val$,tComSerial)
+						Case "const" ConstSet(val,tComSerial)
 							
 						Case "req"
 							tCom.TCom=New TCom
 							tCom\id=tComSerial
 							tCom\mode=0
-							Split$(val$,",",2)
+							Split(val,",",2)
 							;Typ
-							tCom\typ=Int(Trim(splits$(0)))
+							tCom\typ=Int32(Trim(splits(0)))
 							If HaTypeexists(CLASS_ITEM,tCom\typ)=0 Then
 								RuntimeError("Invalid ITEM ID for COMBINATION ("+tCom\typ+")")
 							EndIf
 							;Count
-							splits$(1)=Trim(splits$(1))
-							If Int(splits$(1))<=0 Then splits$(1)=1
-							tCom\count=Int(splits$(1))
+							splits(1)=Trim(splits(1))
+							If Int32(splits(1))<=0 Then splits(1)=1
+							tCom\count=Int32(splits(1))
 							;Del?
-							If Trim(splits$(2))="stay" Then
+							If Trim(splits(2))="stay" Then
 								tCom\del=0
 							Else
 								tCom\del=1
@@ -87,22 +87,22 @@ Function LoadCombinations:Void()
 							tCom.TCom=New TCom
 							tCom\id=tComSerial
 							tCom\mode=1
-							Split$(val$,",",1)
+							Split(val,",",1)
 							;Typ
-							tCom\typ=Int(Trim(splits$(0)))
+							tCom\typ=Int32(Trim(splits(0)))
 							If HaTypeexists(CLASS_ITEM,tCom\typ)=0 Then
 								RuntimeError("Invalid ITEM ID for COMBINATION ("+tCom\typ+")")
 							EndIf
 							;Count
-							splits$(1)=Trim(splits$(1))
-							If Int(splits$(1))<=0 Then splits$(1)=1
-							tCom\count=Int(splits$(1))
+							splits(1)=Trim(splits(1))
+							If Int32(splits(1))<=0 Then splits(1)=1
+							tCom\count=Int32(splits(1))
 							
 						Case "genname"
 							For tCom.TCom=Each TCom
 								If tCom\id=tComSerial Then
 									If tCom\mode=2 Then
-										tCom\genname$=val$
+										tCom\genname=val
 										Exit
 									EndIf
 								EndIf
@@ -113,11 +113,11 @@ Function LoadCombinations:Void()
 								If tCom\id=tComSerial Then
 									If tCom\mode=2 Then
 										While Not Eof(stream)
-											val$=ReadLine(stream)
-											If val$="script=end" Then
+											val=ReadLine(stream)
+											If val="script=end" Then
 												Exit
 											Else
-												tCom\script$=tCom\script$+Trim(val$)+Char(166)
+												tCom\script=tCom\script+Trim(val)+Char(166)
 											EndIf
 										Wend
 									EndIf
@@ -129,19 +129,19 @@ Function LoadCombinations:Void()
 							For tCom.TCom=Each TCom
 								If tCom\id=tComSerial Then
 									If tCom\mode=2 Then
-										tCom\aid$=val$
+										tCom\aid=val
 										Exit
 									EndIf
 								EndIf
 							Next
 												
-						Default RuntimeError "Invalid COMBINATION Property '"+var$+"'"
+						Default RuntimeError "Invalid COMBINATION Property '"+var+"'"
 					End Select
 				EndIf
 			Wend
 			CloseFile(stream)
 			
-		ElseIf file$="" Then
+		ElseIf file="" Then
 			Exit
 		EndIf
 	Forever

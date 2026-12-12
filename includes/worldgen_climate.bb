@@ -35,21 +35,21 @@ Const WORLDGEN_STAGE_CLIMATE:Int32=5
 Const WORLDGEN_POND_NONE:Int32=0
 Const WORLDGEN_POND_POND:Int32=1					;Rain-fed water in a dip inland
 Const WORLDGEN_POND_LAGOON:Int32=2				;Rain-fed water in a dip near the coast
-Const WORLDGEN_CLIMATE_SEA_TEMP#=28.0		;Degrees at sea level (tropical island)
-Const WORLDGEN_CLIMATE_LAPSE#=0.065*WORLDGEN_HEIGHT_METRES#	;Degrees colder per unit of height above the sea (0.065 a metre: freezing from about 430 m)
-Const WORLDGEN_CLIMATE_HEAT_TEMP#=900.0		;Degrees added at full volcanic heat
-Const WORLDGEN_CLIMATE_COAST_REACH#=1.5		;Reach of sea air inland, in graph spacings
-Const WORLDGEN_CLIMATE_RIVER_REACH#=0.5		;Reach of a 3 m river's water, in graph spacings (wider rivers reach further)
-Const WORLDGEN_CLIMATE_WIND_REACH#=4.0		;How far upwind the rain shadow looks, in graph spacings
-Const WORLDGEN_CLIMATE_POND_WET#=0.35		;Mean wetness a dip needs to hold a pond
-Const WORLDGEN_CLIMATE_LAGOON#=1.0			;A pond closer to the coast than this (graph spacings) is a lagoon
-Const WORLDGEN_CLIMATE_SPRING_HEAT#=0.04	;Least heat at a hot spring (the edge of a volcano's hot area)
-Const WORLDGEN_CLIMATE_SHADOW#=0.0016*WORLDGEN_HEIGHT_METRES#	;Wetness lost per unit of height the wind crossed above the corner (0.0016 a metre)
+Const WORLDGEN_CLIMATE_SEA_TEMP:Float32=28.0		;Degrees at sea level (tropical island)
+Const WORLDGEN_CLIMATE_LAPSE:Float32=0.065*WORLDGEN_HEIGHT_METRES	;Degrees colder per unit of height above the sea (0.065 a metre: freezing from about 430 m)
+Const WORLDGEN_CLIMATE_HEAT_TEMP:Float32=900.0		;Degrees added at full volcanic heat
+Const WORLDGEN_CLIMATE_COAST_REACH:Float32=1.5		;Reach of sea air inland, in graph spacings
+Const WORLDGEN_CLIMATE_RIVER_REACH:Float32=0.5		;Reach of a 3 m river's water, in graph spacings (wider rivers reach further)
+Const WORLDGEN_CLIMATE_WIND_REACH:Float32=4.0		;How far upwind the rain shadow looks, in graph spacings
+Const WORLDGEN_CLIMATE_POND_WET:Float32=0.35		;Mean wetness a dip needs to hold a pond
+Const WORLDGEN_CLIMATE_LAGOON:Float32=1.0			;A pond closer to the coast than this (graph spacings) is a lagoon
+Const WORLDGEN_CLIMATE_SPRING_HEAT:Float32=0.04	;Least heat at a hot spring (the edge of a volcano's hot area)
+Const WORLDGEN_CLIMATE_SHADOW:Float32=0.0016*WORLDGEN_HEIGHT_METRES	;Wetness lost per unit of height the wind crossed above the corner (0.0016 a metre)
 
 Type TWorldClimate
 	Field seed:Int32
 	Field cornerCount:Int32,siteCount:Int32
-	Field windX#,windZ#						;Direction the prevailing wind blows to (unit vector)
+	Field windX:Float32,windZ:Float32						;Direction the prevailing wind blows to (unit vector)
 	Field cornerTemp:Int32						;Bank of Floats: degrees Celsius
 	Field cornerWet:Int32							;Bank of Floats: 0..1
 	Field siteTemp:Int32							;Bank of Floats
@@ -58,13 +58,13 @@ Type TWorldClimate
 	Field ponds:Int32,lagoons:Int32						;Kept dips of each kind
 	Field cornerSpring:Int32						;Bank of Bytes: 1 at a hot spring
 	Field springs:Int32
-	Field genMicros:ULong
+	Field genMicros:UInt64
 End Type
 
 ;############################################ Setup
 
 Function WorldClimateBuild.TWorldClimate(g.TWorldGraph,sh.TWorldShape,vo.TWorldVolcanoes,dr.TWorldDrainage,rv.TWorldRivers)
-	Local start:ULong=Microseconds()
+	Local start:UInt64=Microseconds()
 	Local cl.TWorldClimate=New TWorldClimate
 	cl\seed=WorldGenStageSeed(sh\seed,WORLDGEN_STAGE_CLIMATE)
 	cl\cornerCount=g\cornerCount
@@ -73,9 +73,9 @@ Function WorldClimateBuild.TWorldClimate(g.TWorldGraph,sh.TWorldShape,vo.TWorldV
 	cl\cornerWet=CreateBank(g\cornerCount*4)
 	cl\siteTemp=CreateBank(g\siteCount*4)
 	cl\siteWet=CreateBank(g\siteCount*4)
-	Local angle#=WorldHashFloat(1,1,cl\seed)*360.0
-	cl\windX#=Cos(angle#)
-	cl\windZ#=Sin(angle#)
+	Local angle:Float32=WorldHashFloat(1,1,cl\seed)*360.0
+	cl\windX=Cos(angle)
+	cl\windZ=Sin(angle)
 
 	WorldClimateTemperature(cl,g,sh,vo)
 	cl\cornerPond=CreateBank(g\cornerCount)
@@ -86,18 +86,18 @@ Function WorldClimateBuild.TWorldClimate(g.TWorldGraph,sh.TWorldShape,vo.TWorldV
 
 	;Sites: the mean of their corners
 	Local s:Int32,k:Int32,n:Int32,c:Int32
-	Local t#,w#
+	Local t:Float32,w:Float32
 	For s=0 To cl\siteCount-1
 		n=WorldGraphSiteSides(g,s)
-		t#=0.0:w#=0.0
+		t=0.0:w=0.0
 		For k=0 To n-1
 			c=WorldGraphSiteCorner(g,s,k)
-			t#=t#+PeekFloat(cl\cornerTemp,c*4)
-			w#=w#+PeekFloat(cl\cornerWet,c*4)
+			t=t+PeekFloat(cl\cornerTemp,c*4)
+			w=w+PeekFloat(cl\cornerWet,c*4)
 		Next
 		If n>0 Then
-			PokeFloat(cl\siteTemp,s*4,t#/Float(n))
-			PokeFloat(cl\siteWet,s*4,w#/Float(n))
+			PokeFloat(cl\siteTemp,s*4,t/Float32(n))
+			PokeFloat(cl\siteWet,s*4,w/Float32(n))
 		EndIf
 	Next
 	cl\genMicros=Microseconds()-start
@@ -117,19 +117,19 @@ Function WorldClimateCornerPond:Int32(cl.TWorldClimate,c:Int32)
 	Return PeekByte(cl\cornerPond,c)
 End Function
 
-Function WorldClimateCornerTemp#(cl.TWorldClimate,c:Int32)
+Function WorldClimateCornerTemp:Float32(cl.TWorldClimate,c:Int32)
 	Return PeekFloat(cl\cornerTemp,c*4)
 End Function
 
-Function WorldClimateCornerWet#(cl.TWorldClimate,c:Int32)
+Function WorldClimateCornerWet:Float32(cl.TWorldClimate,c:Int32)
 	Return PeekFloat(cl\cornerWet,c*4)
 End Function
 
-Function WorldClimateSiteTemp#(cl.TWorldClimate,s:Int32)
+Function WorldClimateSiteTemp:Float32(cl.TWorldClimate,s:Int32)
 	Return PeekFloat(cl\siteTemp,s*4)
 End Function
 
-Function WorldClimateSiteWet#(cl.TWorldClimate,s:Int32)
+Function WorldClimateSiteWet:Float32(cl.TWorldClimate,s:Int32)
 	Return PeekFloat(cl\siteWet,s*4)
 End Function
 
@@ -137,53 +137,53 @@ End Function
 
 Function WorldClimateTemperature:Void(cl.TWorldClimate,g.TWorldGraph,sh.TWorldShape,vo.TWorldVolcanoes)
 	Local c:Int32
-	Local h#,above#,coast#,t#,x#,z#
+	Local h:Float32,above:Float32,coast:Float32,t:Float32,x:Float32,z:Float32
 	For c=0 To cl\cornerCount-1
-		h#=PeekFloat(sh\cornerHeight,c*4)
-		x#=PeekFloat(g\cornerX,c*4)
-		z#=PeekFloat(g\cornerZ,c*4)
-		above#=WorldGenMaxF(h#-WORLDGEN_SEA#,0.0)
-		t#=WORLDGEN_CLIMATE_SEA_TEMP#-WORLDGEN_CLIMATE_LAPSE#*above#
+		h=PeekFloat(sh\cornerHeight,c*4)
+		x=PeekFloat(g\cornerX,c*4)
+		z=PeekFloat(g\cornerZ,c*4)
+		above=WorldGenMaxF(h-WORLDGEN_SEA,0.0)
+		t=WORLDGEN_CLIMATE_SEA_TEMP-WORLDGEN_CLIMATE_LAPSE*above
 		;The sea keeps the coast mild: up to 1.5 degrees cooler right at it
-		coast#=PeekFloat(sh\cornerCoast,c*4)
-		If coast#>=0.0 Then t#=t#-1.5*(1.0-WorldSmoothstep(0.0,Float(g\spacing),coast#))
-		t#=t#+(WorldFbm(x#/128.0,z#/128.0,cl\seed+3,2)-0.5)*3.0
+		coast=PeekFloat(sh\cornerCoast,c*4)
+		If coast>=0.0 Then t=t-1.5*(1.0-WorldSmoothstep(0.0,Float32(g\spacing),coast))
+		t=t+(WorldFbm(x/128.0,z/128.0,cl\seed+3,2)-0.5)*3.0
 		;Heat to degrees: steep, so that only the land right at a vent or a flow is scorching and the edge of the hot
 		;area is just warm (heat 0.1: +3 degrees, 0.3: +46, 0.6 next to glowing lava: +250, 1 at a vent: +900)
-		If vo<>Null Then t#=t#+WORLDGEN_CLIMATE_HEAT_TEMP#*(PeekFloat(vo\cornerHeat,c*4)^2.5)
-		PokeFloat(cl\cornerTemp,c*4,t#)
+		If vo<>Null Then t=t+WORLDGEN_CLIMATE_HEAT_TEMP*(PeekFloat(vo\cornerHeat,c*4)^2.5)
+		PokeFloat(cl\cornerTemp,c*4,t)
 	Next
 End Function
 
 Function WorldClimateWetness:Void(cl.TWorldClimate,g.TWorldGraph,sh.TWorldShape,vo.TWorldVolcanoes,rv.TWorldRivers)
 	Local nc:Int32=cl\cornerCount
-	Local sp#=Float(g\spacing)
+	Local sp:Float32=Float32(g\spacing)
 	Local c:Int32,e:Int32,a:Int32,b:Int32,k:Int32,s:Int32
-	Local coast#,sea#,water#,w#,h#,x#,z#
+	Local coast:Float32,sea:Float32,water:Float32,w:Float32,h:Float32,x:Float32,z:Float32
 	;Water from rivers and lakes: the strongest of all of them at each corner
 	Local river:Int32=CreateBank(nc*4)
-	Local ax#,az#,bx#,bz#,len2#,t#,dx#,dz#,d#,reach#,v#
+	Local ax:Float32,az:Float32,bx:Float32,bz:Float32,len2:Float32,t:Float32,dx:Float32,dz:Float32,d:Float32,reach:Float32,v:Float32
 	If rv<>Null Then
 		For e=0 To g\edgeCount-1
 			If PeekFloat(rv\edgeFlow,e*4)>0.0 And PeekByte(rv\edgeDry,e)=0 Then
 				a=PeekInt(g\edgeCornerA,e*4)
 				b=PeekInt(g\edgeCornerB,e*4)
-				ax#=PeekFloat(g\cornerX,a*4):az#=PeekFloat(g\cornerZ,a*4)
-				bx#=PeekFloat(g\cornerX,b*4):bz#=PeekFloat(g\cornerZ,b*4)
-				len2#=(bx#-ax#)*(bx#-ax#)+(bz#-az#)*(bz#-az#)
-				reach#=WORLDGEN_CLIMATE_RIVER_REACH#*sp#*Sqr(WorldRiversEdgeWidth(rv,e)/3.0)
+				ax=PeekFloat(g\cornerX,a*4):az=PeekFloat(g\cornerZ,a*4)
+				bx=PeekFloat(g\cornerX,b*4):bz=PeekFloat(g\cornerZ,b*4)
+				len2=(bx-ax)*(bx-ax)+(bz-az)*(bz-az)
+				reach=WORLDGEN_CLIMATE_RIVER_REACH*sp*Sqr(WorldRiversEdgeWidth(rv,e)/3.0)
 				For c=0 To nc-1
-					x#=PeekFloat(g\cornerX,c*4):z#=PeekFloat(g\cornerZ,c*4)
-					t#=0.0
-					If len2#>0.0 Then t#=((x#-ax#)*(bx#-ax#)+(z#-az#)*(bz#-az#))/len2#
-					If t#<0.0 Then t#=0.0
-					If t#>1.0 Then t#=1.0
-					dx#=x#-(ax#+(bx#-ax#)*t#)
-					dz#=z#-(az#+(bz#-az#)*t#)
-					d#=Sqr(dx#*dx#+dz#*dz#)/reach#
-					If d#<1.0 Then
-						v#=(1.0-d#)*(1.0-d#)
-						If v#>PeekFloat(river,c*4) Then PokeFloat(river,c*4,v#)
+					x=PeekFloat(g\cornerX,c*4):z=PeekFloat(g\cornerZ,c*4)
+					t=0.0
+					If len2>0.0 Then t=((x-ax)*(bx-ax)+(z-az)*(bz-az))/len2
+					If t<0.0 Then t=0.0
+					If t>1.0 Then t=1.0
+					dx=x-(ax+(bx-ax)*t)
+					dz=z-(az+(bz-az)*t)
+					d=Sqr(dx*dx+dz*dz)/reach
+					If d<1.0 Then
+						v=(1.0-d)*(1.0-d)
+						If v>PeekFloat(river,c*4) Then PokeFloat(river,c*4,v)
 					EndIf
 				Next
 			EndIf
@@ -191,58 +191,58 @@ Function WorldClimateWetness:Void(cl.TWorldClimate,g.TWorldGraph,sh.TWorldShape,
 		;Lakes: like a wide river around the lake corner
 		For a=0 To nc-1
 			If PeekByte(rv\cornerLake,a)=1 Then
-				ax#=PeekFloat(g\cornerX,a*4):az#=PeekFloat(g\cornerZ,a*4)
-				reach#=WORLDGEN_CLIMATE_RIVER_REACH#*sp#*2.0
+				ax=PeekFloat(g\cornerX,a*4):az=PeekFloat(g\cornerZ,a*4)
+				reach=WORLDGEN_CLIMATE_RIVER_REACH*sp*2.0
 				For c=0 To nc-1
-					dx#=PeekFloat(g\cornerX,c*4)-ax#
-					dz#=PeekFloat(g\cornerZ,c*4)-az#
-					d#=Sqr(dx#*dx#+dz#*dz#)/reach#
-					If d#<1.0 Then
-						v#=(1.0-d#)*(1.0-d#)
-						If v#>PeekFloat(river,c*4) Then PokeFloat(river,c*4,v#)
+					dx=PeekFloat(g\cornerX,c*4)-ax
+					dz=PeekFloat(g\cornerZ,c*4)-az
+					d=Sqr(dx*dx+dz*dz)/reach
+					If d<1.0 Then
+						v=(1.0-d)*(1.0-d)
+						If v>PeekFloat(river,c*4) Then PokeFloat(river,c*4,v)
 					EndIf
 				Next
 			EndIf
 		Next
 	EndIf
 
-	Local upwind#,climb#,stride#,shadow#,face#,heat#,sx#,sz#
+	Local upwind:Float32,climb:Float32,stride:Float32,shadow:Float32,face:Float32,heat:Float32,sx:Float32,sz:Float32
 	For c=0 To nc-1
-		x#=PeekFloat(g\cornerX,c*4)
-		z#=PeekFloat(g\cornerZ,c*4)
-		h#=PeekFloat(sh\cornerHeight,c*4)
+		x=PeekFloat(g\cornerX,c*4)
+		z=PeekFloat(g\cornerZ,c*4)
+		h=PeekFloat(sh\cornerHeight,c*4)
 		If PeekByte(sh\cornerKind,c)=WORLDGEN_CORNER_SEA Then
-			w#=1.0
+			w=1.0
 		Else
-			coast#=WorldGenMaxF(PeekFloat(sh\cornerCoast,c*4),0.0)
-			sea#=Exp(-coast#/(WORLDGEN_CLIMATE_COAST_REACH#*sp#))
-			water#=PeekFloat(river,c*4)
+			coast=WorldGenMaxF(PeekFloat(sh\cornerCoast,c*4),0.0)
+			sea=Exp(-coast/(WORLDGEN_CLIMATE_COAST_REACH*sp))
+			water=PeekFloat(river,c*4)
 			;Rain shadow: the highest ground upwind, sampled every half spacing
-			upwind#=h#
-			stride#=0.5
-			While stride#<=WORLDGEN_CLIMATE_WIND_REACH#
-				sx#=x#-cl\windX#*stride#*sp#
-				sz#=z#-cl\windZ#*stride#*sp#
-				If sx#>=0.0 And sz#>=0.0 And sx#<=Float(g\cells) And sz#<=Float(g\cells) Then
-					s=WorldGraphSiteAt(g,sx#,sz#)
-					upwind#=WorldGenMaxF(upwind#,PeekFloat(sh\siteHeight,s*4))
+			upwind=h
+			stride=0.5
+			While stride<=WORLDGEN_CLIMATE_WIND_REACH
+				sx=x-cl\windX*stride*sp
+				sz=z-cl\windZ*stride*sp
+				If sx>=0.0 And sz>=0.0 And sx<=Float32(g\cells) And sz<=Float32(g\cells) Then
+					s=WorldGraphSiteAt(g,sx,sz)
+					upwind=WorldGenMaxF(upwind,PeekFloat(sh\siteHeight,s*4))
 				EndIf
-				stride#=stride#+0.5
+				stride=stride+0.5
 			Wend
-			shadow#=(upwind#-h#)*WORLDGEN_CLIMATE_SHADOW#
+			shadow=(upwind-h)*WORLDGEN_CLIMATE_SHADOW
 			;The side facing the wind: ground rising towards the wind gets rain as the air climbs
-			s=WorldGraphSiteAt(g,WorldGenMaxF(WorldGenMinF(x#+cl\windX#*sp#*0.5,Float(g\cells)),0.0),WorldGenMaxF(WorldGenMinF(z#+cl\windZ#*sp#*0.5,Float(g\cells)),0.0))
-			face#=WorldGenMaxF(PeekFloat(sh\siteHeight,s*4)-h#,0.0)*0.0012*WORLDGEN_HEIGHT_METRES#
-			w#=0.2+0.45*sea#+0.4*water#+face#-shadow#
-			w#=w#+(WorldFbm(x#/96.0,z#/96.0,cl\seed+7,2)-0.5)*0.1
+			s=WorldGraphSiteAt(g,WorldGenMaxF(WorldGenMinF(x+cl\windX*sp*0.5,Float32(g\cells)),0.0),WorldGenMaxF(WorldGenMinF(z+cl\windZ*sp*0.5,Float32(g\cells)),0.0))
+			face=WorldGenMaxF(PeekFloat(sh\siteHeight,s*4)-h,0.0)*0.0012*WORLDGEN_HEIGHT_METRES
+			w=0.2+0.45*sea+0.4*water+face-shadow
+			w=w+(WorldFbm(x/96.0,z/96.0,cl\seed+7,2)-0.5)*0.1
 		EndIf
 		If vo<>Null Then
-			heat#=WorldGenMinF(PeekFloat(vo\cornerHeat,c*4)*3.0,1.0)
-			w#=w#*(1.0-heat#)
+			heat=WorldGenMinF(PeekFloat(vo\cornerHeat,c*4)*3.0,1.0)
+			w=w*(1.0-heat)
 		EndIf
-		If w#<0.0 Then w#=0.0
-		If w#>1.0 Then w#=1.0
-		PokeFloat(cl\cornerWet,c*4,w#)
+		If w<0.0 Then w=0.0
+		If w>1.0 Then w=1.0
+		PokeFloat(cl\cornerWet,c*4,w)
 	Next
 	FreeBank(river)
 End Function
@@ -251,27 +251,27 @@ End Function
 ;lava, the one furthest from the vent, wetness adding up to half a spacing of distance
 Function WorldClimateSprings:Void(cl.TWorldClimate,g.TWorldGraph,sh.TWorldShape,vo.TWorldVolcanoes)
 	Local i:Int32,v:Int32,c:Int32,k:Int32,best:Int32,lava:Int32
-	Local reach#=WORLDGEN_VOLCANO_REACH_ACTIVE#*Float(g\spacing)
-	Local dx#,dz#,d#,score#,bestScore#
+	Local reach:Float32=WORLDGEN_VOLCANO_REACH_ACTIVE*Float32(g\spacing)
+	Local dx:Float32,dz:Float32,d:Float32,score:Float32,bestScore:Float32
 	For i=0 To vo\count-1
 		If vo\active[i]=1 Then
 			v=vo\corner[i]
 			best=-1
 			For c=0 To cl\cornerCount-1
-				If PeekByte(sh\cornerKind,c)=WORLDGEN_CORNER_LAND And PeekFloat(vo\cornerHeat,c*4)>=WORLDGEN_CLIMATE_SPRING_HEAT# And PeekByte(cl\cornerSpring,c)=0 Then
-					dx#=PeekFloat(g\cornerX,c*4)-PeekFloat(g\cornerX,v*4)
-					dz#=PeekFloat(g\cornerZ,c*4)-PeekFloat(g\cornerZ,v*4)
-					d#=Sqr(dx#*dx#+dz#*dz#)
-					If d#<reach# Then
+				If PeekByte(sh\cornerKind,c)=WORLDGEN_CORNER_LAND And PeekFloat(vo\cornerHeat,c*4)>=WORLDGEN_CLIMATE_SPRING_HEAT And PeekByte(cl\cornerSpring,c)=0 Then
+					dx=PeekFloat(g\cornerX,c*4)-PeekFloat(g\cornerX,v*4)
+					dz=PeekFloat(g\cornerZ,c*4)-PeekFloat(g\cornerZ,v*4)
+					d=Sqr(dx*dx+dz*dz)
+					If d<reach Then
 						lava=0
 						For k=0 To WorldGraphCornerEdgeCount(g,c)-1
 							If PeekByte(vo\edgeLava,WorldGraphCornerEdge(g,c,k))<>WORLDGEN_LAVA_NONE Then lava=1
 						Next
 						If lava=0 Then
-							score#=d#+PeekFloat(cl\cornerWet,c*4)*Float(g\spacing)*0.5
-							If best<0 Or score#>bestScore# Then
+							score=d+PeekFloat(cl\cornerWet,c*4)*Float32(g\spacing)*0.5
+							If best<0 Or score>bestScore Then
 								best=c
-								bestScore#=score#
+								bestScore=score
 							EndIf
 						EndIf
 					EndIf
@@ -298,7 +298,7 @@ Function WorldClimatePonds:Void(cl.TWorldClimate,g.TWorldGraph,sh.TWorldShape,vo
 	Local stack:Int32=CreateBank(64*4)
 	Local group:Int32=CreateBank(64*4)
 	Local c:Int32,top:Int32,n:Int32,i:Int32,k:Int32,o:Int32,kind:Int32,onRiver:Int32
-	Local wet#,heat#,coast#
+	Local wet:Float32,heat:Float32,coast:Float32
 	For c=0 To nc-1
 		If PeekByte(dr\cornerKind,c)=WORLDGEN_DRAIN_LAKE And PeekByte(seen,c)=0 Then
 			;The whole dip: filled corners joined to c
@@ -325,17 +325,17 @@ Function WorldClimatePonds:Void(cl.TWorldClimate,g.TWorldGraph,sh.TWorldShape,vo
 				Next
 			Wend
 			If onRiver=0 Then
-				wet#=0.0:heat#=0.0:coast#=-1.0
+				wet=0.0:heat=0.0:coast=-1.0
 				For k=0 To n-1
 					i=PeekInt(group,k*4)
-					wet#=wet#+PeekFloat(cl\cornerWet,i*4)
-					If vo<>Null Then heat#=WorldGenMaxF(heat#,PeekFloat(vo\cornerHeat,i*4))
-					If coast#<0.0 Or PeekFloat(sh\cornerCoast,i*4)<coast# Then coast#=PeekFloat(sh\cornerCoast,i*4)
+					wet=wet+PeekFloat(cl\cornerWet,i*4)
+					If vo<>Null Then heat=WorldGenMaxF(heat,PeekFloat(vo\cornerHeat,i*4))
+					If coast<0.0 Or PeekFloat(sh\cornerCoast,i*4)<coast Then coast=PeekFloat(sh\cornerCoast,i*4)
 				Next
-				wet#=wet#/Float(n)
-				If wet#>=WORLDGEN_CLIMATE_POND_WET# And heat#<0.1 Then
+				wet=wet/Float32(n)
+				If wet>=WORLDGEN_CLIMATE_POND_WET And heat<0.1 Then
 					kind=WORLDGEN_POND_POND
-					If coast#<WORLDGEN_CLIMATE_LAGOON#*Float(g\spacing) Then kind=WORLDGEN_POND_LAGOON
+					If coast<WORLDGEN_CLIMATE_LAGOON*Float32(g\spacing) Then kind=WORLDGEN_POND_LAGOON
 					If kind=WORLDGEN_POND_LAGOON Then
 						cl\lagoons=cl\lagoons+1
 					Else
@@ -353,20 +353,20 @@ Function WorldClimatePonds:Void(cl.TWorldClimate,g.TWorldGraph,sh.TWorldShape,vo
 	FreeBank(seen)
 
 	;Water from the ponds: like a lake (a third of a spacing), never drier than before
-	Local reach#=WORLDGEN_CLIMATE_RIVER_REACH#*Float(g\spacing)*1.5
-	Local ax#,az#,dx#,dz#,d#,v#,w#
+	Local reach:Float32=WORLDGEN_CLIMATE_RIVER_REACH*Float32(g\spacing)*1.5
+	Local ax:Float32,az:Float32,dx:Float32,dz:Float32,d:Float32,v:Float32,w:Float32
 	For i=0 To nc-1
 		If PeekByte(cl\cornerPond,i)<>WORLDGEN_POND_NONE Then
-			ax#=PeekFloat(g\cornerX,i*4):az#=PeekFloat(g\cornerZ,i*4)
+			ax=PeekFloat(g\cornerX,i*4):az=PeekFloat(g\cornerZ,i*4)
 			For c=0 To nc-1
 				If PeekByte(sh\cornerKind,c)<>WORLDGEN_CORNER_SEA Then
-					dx#=PeekFloat(g\cornerX,c*4)-ax#
-					dz#=PeekFloat(g\cornerZ,c*4)-az#
-					d#=Sqr(dx#*dx#+dz#*dz#)/reach#
-					If d#<1.0 Then
-						v#=(1.0-d#)*(1.0-d#)*0.4
-						w#=WorldGenMinF(PeekFloat(cl\cornerWet,c*4)+v#,1.0)
-						PokeFloat(cl\cornerWet,c*4,w#)
+					dx=PeekFloat(g\cornerX,c*4)-ax
+					dz=PeekFloat(g\cornerZ,c*4)-az
+					d=Sqr(dx*dx+dz*dz)/reach
+					If d<1.0 Then
+						v=(1.0-d)*(1.0-d)*0.4
+						w=WorldGenMinF(PeekFloat(cl\cornerWet,c*4)+v,1.0)
+						PokeFloat(cl\cornerWet,c*4,w)
 					EndIf
 				EndIf
 			Next
@@ -377,14 +377,14 @@ End Function
 ;############################################ Checks and pictures
 
 ;FNV-1a over the temperature and wetness of every corner
-Function WorldClimateHash:UInt(cl.TWorldClimate)
-	Local h:UInt=2166136261u
+Function WorldClimateHash:UInt32(cl.TWorldClimate)
+	Local h:UInt32=2166136261u
 	Local i:Int32
 	For i=0 To cl\cornerCount-1
-		h=(h Xor UInt(PeekInt(cl\cornerTemp,i*4)))*16777619u
-		h=(h Xor UInt(PeekInt(cl\cornerWet,i*4)))*16777619u
-		h=(h Xor UInt(PeekByte(cl\cornerPond,i)))*16777619u
-		h=(h Xor UInt(PeekByte(cl\cornerSpring,i)))*16777619u
+		h=(h Xor UInt32(PeekInt(cl\cornerTemp,i*4)))*16777619u
+		h=(h Xor UInt32(PeekInt(cl\cornerWet,i*4)))*16777619u
+		h=(h Xor UInt32(PeekByte(cl\cornerPond,i)))*16777619u
+		h=(h Xor UInt32(PeekByte(cl\cornerSpring,i)))*16777619u
 	Next
 	Return h
 End Function
@@ -392,58 +392,58 @@ End Function
 ;Draws the land coloured by temperature (white below 0, blue cold, green mild, yellow to red hot, glowing above 60
 ;degrees) or by wetness (brown dry to green to blue wet), sea dark, rivers and lakes on top. kind 0 temperature, 1
 ;wetness. Values are blended across each polygon from its corners (inverse distance), so the picture shows gradients.
-Function WorldClimateDump:Int32(cl.TWorldClimate,sh.TWorldShape,rv.TWorldRivers,vo.TWorldVolcanoes,g.TWorldGraph,path$,scale:Int32,kind:Int32)
+Function WorldClimateDump:Int32(cl.TWorldClimate,sh.TWorldShape,rv.TWorldRivers,vo.TWorldVolcanoes,g.TWorldGraph,path:String,scale:Int32,kind:Int32)
 	Local size:Int32=g\cells*scale
 	Local pixels:Int32=CreateBank(size*size*3)
 	Local px:Int32,pz:Int32,s:Int32,o:Int32,k:Int32,n:Int32,c:Int32,r:Int32,gr:Int32,b:Int32
-	Local x#,z#,v#,wsum#,dx#,dz#,wt#,t#
+	Local x:Float32,z:Float32,v:Float32,wsum:Float32,dx:Float32,dz:Float32,wt:Float32,t:Float32
 	For pz=0 To size-1
 		For px=0 To size-1
-			x#=(Float(px)+0.5)/Float(scale)
-			z#=(Float(pz)+0.5)/Float(scale)
-			s=WorldGraphSiteAt(g,x#,z#)
+			x=(Float32(px)+0.5)/Float32(scale)
+			z=(Float32(pz)+0.5)/Float32(scale)
+			s=WorldGraphSiteAt(g,x,z)
 			o=(pz*size+px)*3
 			If PeekByte(sh\siteLand,s)=0 Then
 				r=25:gr=40:b=80
 			Else
 				n=WorldGraphSiteSides(g,s)
-				v#=0.0:wsum#=0.0
+				v=0.0:wsum=0.0
 				For k=0 To n-1
 					c=WorldGraphSiteCorner(g,s,k)
-					dx#=PeekFloat(g\cornerX,c*4)-x#
-					dz#=PeekFloat(g\cornerZ,c*4)-z#
-					wt#=1.0/(dx#*dx#+dz#*dz#+1.0)
+					dx=PeekFloat(g\cornerX,c*4)-x
+					dz=PeekFloat(g\cornerZ,c*4)-z
+					wt=1.0/(dx*dx+dz*dz+1.0)
 					If kind=0 Then
-						v#=v#+PeekFloat(cl\cornerTemp,c*4)*wt#
+						v=v+PeekFloat(cl\cornerTemp,c*4)*wt
 					Else
-						v#=v#+PeekFloat(cl\cornerWet,c*4)*wt#
+						v=v+PeekFloat(cl\cornerWet,c*4)*wt
 					EndIf
-					wsum#=wsum#+wt#
+					wsum=wsum+wt
 				Next
-				v#=v#/wsum#
+				v=v/wsum
 				If kind=0 Then
-					If v#<0.0 Then
+					If v<0.0 Then
 						r=240:gr=245:b=255
-					ElseIf v#<12.0 Then
-						t#=v#/12.0
-						r=60+Int(t#*20.0):gr=110+Int(t#*70.0):b=200-Int(t#*80.0)
-					ElseIf v#<26.0 Then
-						t#=(v#-12.0)/14.0
-						r=80+Int(t#*140.0):gr=180+Int(t#*30.0):b=120-Int(t#*70.0)
-					ElseIf v#<60.0 Then
-						t#=(v#-26.0)/34.0
-						r=220+Int(t#*35.0):gr=210-Int(t#*170.0):b=50-Int(t#*30.0)
+					ElseIf v<12.0 Then
+						t=v/12.0
+						r=60+Int32(t*20.0):gr=110+Int32(t*70.0):b=200-Int32(t*80.0)
+					ElseIf v<26.0 Then
+						t=(v-12.0)/14.0
+						r=80+Int32(t*140.0):gr=180+Int32(t*30.0):b=120-Int32(t*70.0)
+					ElseIf v<60.0 Then
+						t=(v-26.0)/34.0
+						r=220+Int32(t*35.0):gr=210-Int32(t*170.0):b=50-Int32(t*30.0)
 					Else
-						t#=WorldGenMinF((v#-60.0)/400.0,1.0)
-						r=255:gr=40+Int(t#*200.0):b=20+Int(t#*180.0)
+						t=WorldGenMinF((v-60.0)/400.0,1.0)
+						r=255:gr=40+Int32(t*200.0):b=20+Int32(t*180.0)
 					EndIf
 				Else
-					If v#<0.5 Then
-						t#=v#/0.5
-						r=190-Int(t#*120.0):gr=150+Int(t#*20.0):b=80-Int(t#*20.0)
+					If v<0.5 Then
+						t=v/0.5
+						r=190-Int32(t*120.0):gr=150+Int32(t*20.0):b=80-Int32(t*20.0)
 					Else
-						t#=(v#-0.5)/0.5
-						r=70-Int(t#*40.0):gr=170-Int(t#*60.0):b=60+Int(t#*150.0)
+						t=(v-0.5)/0.5
+						r=70-Int32(t*40.0):gr=170-Int32(t*60.0):b=60+Int32(t*150.0)
 					EndIf
 				EndIf
 			EndIf
@@ -452,11 +452,11 @@ Function WorldClimateDump:Int32(cl.TWorldClimate,sh.TWorldShape,rv.TWorldRivers,
 	Next
 	Local depth:Int32=WorldGraphDumpDepth(g,scale)
 	Local e:Int32,w:Int32
-	Local metresPerPixel#=Float(WORLD_SIZE)*0.1/Float(scale)
+	Local metresPerPixel:Float32=Float32(WORLD_SIZE)*0.1/Float32(scale)
 	If rv<>Null Then
 		For e=0 To rv\edgeCount-1
 			If PeekFloat(rv\edgeFlow,e*4)>0.0 And PeekByte(rv\edgeDry,e)=0 Then
-				w=Int(WorldRiversEdgeWidth(rv,e)/metresPerPixel#)
+				w=Int32(WorldRiversEdgeWidth(rv,e)/metresPerPixel)
 				If w<1 Then w=1
 				WorldGraphDumpEdge(g,pixels,scale,e,depth,w-1,30,60,200)
 			EndIf
@@ -466,8 +466,8 @@ Function WorldClimateDump:Int32(cl.TWorldClimate,sh.TWorldShape,rv.TWorldRivers,
 	Local dx2:Int32,dz2:Int32,rad:Int32=scale*5
 	For c=0 To cl\cornerCount-1
 		If PeekByte(cl\cornerPond,c)<>WORLDGEN_POND_NONE Then
-			px=Int(WorldGraphCornerX(g,c)*scale)
-			pz=Int(WorldGraphCornerZ(g,c)*scale)
+			px=Int32(WorldGraphCornerX(g,c)*scale)
+			pz=Int32(WorldGraphCornerZ(g,c)*scale)
 			For dz2=-rad To rad
 				For dx2=-rad To rad
 					If px+dx2>=0 And pz+dz2>=0 And px+dx2<size And pz+dz2<size And dx2*dx2+dz2*dz2<=rad*rad Then
@@ -486,8 +486,8 @@ Function WorldClimateDump:Int32(cl.TWorldClimate,sh.TWorldShape,rv.TWorldRivers,
 	rad=scale*7
 	For c=0 To cl\cornerCount-1
 		If PeekByte(cl\cornerSpring,c)=1 Then
-			px=Int(WorldGraphCornerX(g,c)*scale)
-			pz=Int(WorldGraphCornerZ(g,c)*scale)
+			px=Int32(WorldGraphCornerX(g,c)*scale)
+			pz=Int32(WorldGraphCornerZ(g,c)*scale)
 			For dz2=-rad To rad
 				For dx2=-rad To rad
 					If px+dx2>=0 And pz+dz2>=0 And px+dx2<size And pz+dz2<size And dx2*dx2+dz2*dz2<=rad*rad Then
@@ -503,7 +503,7 @@ Function WorldClimateDump:Int32(cl.TWorldClimate,sh.TWorldShape,rv.TWorldRivers,
 		EndIf
 	Next
 	If vo<>Null Then WorldVolcanoesDump(vo,g,pixels,scale)
-	Local ok:Int32=WorldGenWriteBMP(path$,size,size,pixels)
+	Local ok:Int32=WorldGenWriteBMP(path,size,size,pixels)
 	FreeBank(pixels)
 	Return ok
 End Function

@@ -34,15 +34,15 @@ End Function
 ;else the nearest player with a unit, Null if no player has a unit
 Function AITarget.TPlayer(unit.TUnit)
 	Local player.TPlayer,best.TPlayer
-	Local bestAlive:Int32=-1,bestDist#,alive:Int32,dist#
+	Local bestAlive:Int32=-1,bestDist:Float32,alive:Int32,dist:Float32
 	For player=Each TPlayer
 		If Handle(player\unit)<>0 Then
-			alive=(player\unit\health#>0.)
-			dist#=EntityDistance(unit\h,player\unit\h)
-			If alive>bestAlive Or (alive=bestAlive And dist#<bestDist#) Then
+			alive=(player\unit\health>0.)
+			dist=EntityDistance(unit\h,player\unit\h)
+			If alive>bestAlive Or (alive=bestAlive And dist<bestDist) Then
 				best=player
 				bestAlive=alive
-				bestDist#=dist#
+				bestDist=dist
 			EndIf
 		EndIf
 	Next
@@ -51,11 +51,11 @@ End Function
 
 
 ;### Is any player's unit within range of entity h?
-Function PlayerNear:Int32(h:Int32,range#)
+Function PlayerNear:Int32(h:Int32,range:Float32)
 	Local player.TPlayer
 	For player=Each TPlayer
 		If Handle(player\unit)<>0 Then
-			If EntityDistance(player\unit\h,h)<range# Then Return 1
+			If EntityDistance(player\unit\h,h)<range Then Return 1
 		EndIf
 	Next
 	Return 0
@@ -64,11 +64,11 @@ End Function
 
 ;### A sound player makes (steps, swimming, breath): its own player hears it as its own,
 ;everybody else hears it from its unit (sim_sounds.bb)
-Function PlayerSound:Void(player.TPlayer,sound:Int32,volume#=1.)
+Function PlayerSound:Void(player.TPlayer,sound:Int32,volume:Float32=1.)
 	If player=localPlayer Then
-		SimSoundPlayer(sound,volume#,player\slot)
+		SimSoundPlayer(sound,volume,player\slot)
 	ElseIf Handle(player\unit)<>0 Then
-		SimSoundAt(sound,player\unit\h,volume#)
+		SimSoundAt(sound,player\unit\h,volume)
 	EndIf
 End Function
 
@@ -103,8 +103,8 @@ End Function
 ;between where the unit was after the last two ticks (SimClockAlpha), and a correction of the server (PlayerNetReconcile)
 ;fades in over a few frames instead of jumping.
 
-Const PLAYER_VIEW_SNAP#=64.0				;Moved farther in one tick (teleport, respawn, map load): the view jumps along
-Const PLAYER_VIEW_CORRECT_RATE#=0.14		;How fast a correction fades in, per f#: half of it in about 5 (100 ms)
+Const PLAYER_VIEW_SNAP:Float32=64.0				;Moved farther in one tick (teleport, respawn, map load): the view jumps along
+Const PLAYER_VIEW_CORRECT_RATE:Float32=0.14		;How fast a correction fades in, per f#: half of it in about 5 (100 ms)
 
 ;### After every tick: where player's unit is now
 Function PlayerViewRecord:Void(player.TPlayer)
@@ -114,72 +114,72 @@ Function PlayerViewRecord:Void(player.TPlayer)
 		Return
 	EndIf
 	Local h:Int32=player\unit\h
-	Local x#=EntityX(h),y#=EntityY(h),z#=EntityZ(h)
-	Local dx#=x#-player\viewX#,dy#=y#-player\viewY#,dz#=z#-player\viewZ#
-	If player\viewValid=0 Or dx#*dx#+dy#*dy#+dz#*dz#>PLAYER_VIEW_SNAP#*PLAYER_VIEW_SNAP# Then
-		player\viewPrevX#=x#:player\viewPrevY#=y#:player\viewPrevZ#=z#
-		player\viewOffX#=0.:player\viewOffY#=0.:player\viewOffZ#=0.
+	Local x:Float32=EntityX(h),y:Float32=EntityY(h),z:Float32=EntityZ(h)
+	Local dx:Float32=x-player\viewX,dy:Float32=y-player\viewY,dz:Float32=z-player\viewZ
+	If player\viewValid=0 Or dx*dx+dy*dy+dz*dz>PLAYER_VIEW_SNAP*PLAYER_VIEW_SNAP Then
+		player\viewPrevX=x:player\viewPrevY=y:player\viewPrevZ=z
+		player\viewOffX=0.:player\viewOffY=0.:player\viewOffZ=0.
 		player\viewValid=1
 	Else
-		player\viewPrevX#=player\viewX#:player\viewPrevY#=player\viewY#:player\viewPrevZ#=player\viewZ#
+		player\viewPrevX=player\viewX:player\viewPrevY=player\viewY:player\viewPrevZ=player\viewZ
 	EndIf
-	player\viewX#=x#:player\viewY#=y#:player\viewZ#=z#
+	player\viewX=x:player\viewY=y:player\viewZ=z
 End Function
 
 ;### The server moved player's unit by dx,dy,dz (PlayerNetReconcile): the view keeps where it was and catches up
-Function PlayerViewCorrect:Void(player.TPlayer,dx#,dy#,dz#)
+Function PlayerViewCorrect:Void(player.TPlayer,dx:Float32,dy:Float32,dz:Float32)
 	If player=Null Then Return
 	If player\viewValid=0 Then Return
-	player\viewPrevX#=player\viewPrevX#+dx#:player\viewPrevY#=player\viewPrevY#+dy#:player\viewPrevZ#=player\viewPrevZ#+dz#
-	player\viewX#=player\viewX#+dx#:player\viewY#=player\viewY#+dy#:player\viewZ#=player\viewZ#+dz#
-	player\viewOffX#=player\viewOffX#-dx#:player\viewOffY#=player\viewOffY#-dy#:player\viewOffZ#=player\viewOffZ#-dz#
-	If player\viewOffX#*player\viewOffX#+player\viewOffY#*player\viewOffY#+player\viewOffZ#*player\viewOffZ#>PLAYER_VIEW_SNAP#*PLAYER_VIEW_SNAP# Then
-		player\viewOffX#=0.:player\viewOffY#=0.:player\viewOffZ#=0.
+	player\viewPrevX=player\viewPrevX+dx:player\viewPrevY=player\viewPrevY+dy:player\viewPrevZ=player\viewPrevZ+dz
+	player\viewX=player\viewX+dx:player\viewY=player\viewY+dy:player\viewZ=player\viewZ+dz
+	player\viewOffX=player\viewOffX-dx:player\viewOffY=player\viewOffY-dy:player\viewOffZ=player\viewOffZ-dz
+	If player\viewOffX*player\viewOffX+player\viewOffY*player\viewOffY+player\viewOffZ*player\viewOffZ>PLAYER_VIEW_SNAP*PLAYER_VIEW_SNAP Then
+		player\viewOffX=0.:player\viewOffY=0.:player\viewOffZ=0.
 	EndIf
 End Function
 
 ;### Once per frame: where the view of player is drawn. False when it has no unit to follow (then use the unit).
-Function PlayerViewPosition:Int32(player.TPlayer,Out x#,Out y#,Out z#)
-	x#=0.:y#=0.:z#=0.
+Function PlayerViewPosition:Int32(player.TPlayer,Out x:Float32,Out y:Float32,Out z:Float32)
+	x=0.:y=0.:z=0.
 	If player=Null Then Return False
 	If player\viewValid=0 Then Return False
 	;The correction fades out with the time the frame took (f# outside of the ticks)
-	Local keep#=Exp(-PLAYER_VIEW_CORRECT_RATE#*f#)
-	player\viewOffX#=player\viewOffX#*keep#:player\viewOffY#=player\viewOffY#*keep#:player\viewOffZ#=player\viewOffZ#*keep#
-	Local alpha#=SimClockAlpha()
-	x#=player\viewPrevX#+(player\viewX#-player\viewPrevX#)*alpha#+player\viewOffX#
-	y#=player\viewPrevY#+(player\viewY#-player\viewPrevY#)*alpha#+player\viewOffY#
-	z#=player\viewPrevZ#+(player\viewZ#-player\viewPrevZ#)*alpha#+player\viewOffZ#
+	Local keep:Float32=Exp(-PLAYER_VIEW_CORRECT_RATE*f)
+	player\viewOffX=player\viewOffX*keep:player\viewOffY=player\viewOffY*keep:player\viewOffZ=player\viewOffZ*keep
+	Local alpha:Float32=SimClockAlpha()
+	x=player\viewPrevX+(player\viewX-player\viewPrevX)*alpha+player\viewOffX
+	y=player\viewPrevY+(player\viewY-player\viewPrevY)*alpha+player\viewOffY
+	z=player\viewPrevZ+(player\viewZ-player\viewPrevZ)*alpha+player\viewOffZ
 	Return True
 End Function
 
 
 ;### A player name that is safe to show and send: at most 15 characters, letters, digits, space and ()-._[]
-Function PlayerNameClean$(name$)
+Function PlayerNameClean:String(name:String)
 	Local s:Int32,i:Int32
-	name$=Trim(name$)
-	If Len(name$)>15 Then
-		name$=Left(name$,15)
+	name=Trim(name)
+	If Len(name)>15 Then
+		name=Left(name,15)
 	EndIf
-	For i=1 To Len(name$)
-		s=Asc(Mid(name$,i,1))
+	For i=1 To Len(name)
+		s=Asc(Mid(name,i,1))
 		If s<48 Then
 			Select s
 				Case 32,40,41,45,46
-				Default name$=Replace(name$,Chr(s),"_")
+				Default name=Replace(name,Chr(s),"_")
 			End Select
 		ElseIf s>57 And s<65
-			name$=Replace(name$,Chr(s),"_")
+			name=Replace(name,Chr(s),"_")
 		ElseIf s>90 And s<97 Then
 			Select s
 				Case 91,93,95
-				Default name$=Replace(name$,Chr(s),"_")
+				Default name=Replace(name,Chr(s),"_")
 			End Select
 		ElseIf s>122 Then
-			name$=Replace(name$,Chr(s),"_")
+			name=Replace(name,Chr(s),"_")
 		EndIf
 	Next
-	name$=Replace(name$,"__","_")
-	If name$="" Then name$="Mr. Stranded"
-	Return name$
+	name=Replace(name,"__","_")
+	If name="" Then name="Mr. Stranded"
+	Return name
 End Function

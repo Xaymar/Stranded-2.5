@@ -18,23 +18,23 @@ Const WEATHER_MARK_SPLASH:Int32 = 1
 Const WEATHER_MARK_PUDDLE:Int32 = 2
 Const WEATHER_MARK_KINDS:Int32 = 3				;Type fields below hold WEATHER_MARK_KINDS values ([2])
 
-Const WEATHER_MARK_RATE# = 10.				;Marks per frame step (f#) at full rain and the best effects setting (500/s)
-Const WEATHER_MARK_SEA# = 1.05				;Height of the rings on the sea (the sea surface is at 1)
-Const WEATHER_MARK_FLAT# = 0.6				;Splashes only where the surface faces up at least this much (normal y)
-Const WEATHER_MARK_PUDDLE_FLAT# = 0.9		;Puddles only on ground this flat
-Const WEATHER_MARK_PUDDLE_CHANCE# = 0.03	;Share of the picks on flat ground that make a puddle
-Const WEATHER_MARK_PUDDLE_MIN# = 0.35		;Rain from which puddles come
+Const WEATHER_MARK_RATE:Float32 = 10.				;Marks per frame step (f#) at full rain and the best effects setting (500/s)
+Const WEATHER_MARK_SEA:Float32 = 1.05				;Height of the rings on the sea (the sea surface is at 1)
+Const WEATHER_MARK_FLAT:Float32 = 0.6				;Splashes only where the surface faces up at least this much (normal y)
+Const WEATHER_MARK_PUDDLE_FLAT:Float32 = 0.9		;Puddles only on ground this flat
+Const WEATHER_MARK_PUDDLE_CHANCE:Float32 = 0.03	;Share of the picks on flat ground that make a puddle
+Const WEATHER_MARK_PUDDLE_MIN:Float32 = 0.35		;Rain from which puddles come
 Const WEATHER_MARK_PUDDLE_MAX:Int32 = 40			;Puddles at once
-Const WEATHER_MARK_PUDDLE_ALPHA# = 0.45	;How much a puddle darkens the ground in its middle
+Const WEATHER_MARK_PUDDLE_ALPHA:Float32 = 0.45	;How much a puddle darkens the ground in its middle
 Const WEATHER_MARK_POOL:Int32 = 800				;Marks at most
 
 ;### One kind of mark: how it looks and how long it lasts
 Type WeatherMarkKind
 	Field template:Int32							;Hidden sprite all marks of this kind are copies of
 	Field texture:Int32
-	Field lifeMin#, lifeMax#				;Frame steps (f#) it lasts
-	Field sizeFrom#, sizeTo#				;Half its width when it starts and when it ends (randomized a little)
-	Field fadeIn#							;Frame steps it comes in over (puddles)
+	Field lifeMin:Float32, lifeMax:Float32				;Frame steps (f#) it lasts
+	Field sizeFrom:Float32, sizeTo:Float32				;Half its width when it starts and when it ends (randomized a little)
+	Field fadeIn:Float32							;Frame steps it comes in over (puddles)
 	Field count:Int32								;Marks of this kind now
 End Type
 
@@ -42,9 +42,9 @@ End Type
 Type WeatherMarks
 	Field root:Int32								;Parent of the marks: the root of the drops, so they hide with them
 	Field kind.WeatherMarkKind[2]			;By WEATHER_MARK_*
-	Field credit#							;Marks due this frame (a fraction carries over)
+	Field credit:Float32							;Marks due this frame (a fraction carries over)
 	;This frame (WeatherMarksBegin): how much it rains, color of the rain and of the air
-	Field rain#, r#, g#, b#, fogR#, fogG#, fogB#
+	Field rain:Float32, r:Float32, g:Float32, b:Float32, fogR:Float32, fogG:Float32, fogB:Float32
 	Field made:Int32								;Marks in the pool
 End Type
 
@@ -53,9 +53,9 @@ Type WeatherMark
 	Field kind:Int32								;WEATHER_MARK_*, -1 while it is free
 	Field shape:Int32								;WEATHER_MARK_* the sprite is a copy of
 	Field sprite:Int32
-	Field age#, life#
-	Field sizeFrom#, sizeTo#
-	Field alpha#							;Strength of this mark, 0 to 1
+	Field age:Float32, life:Float32
+	Field sizeFrom:Float32, sizeTo:Float32
+	Field alpha:Float32							;Strength of this mark, 0 to 1
 End Type
 
 
@@ -72,7 +72,7 @@ End Function
 
 
 ;### One kind of mark with its picture and template
-Function WeatherMarkKindNew.WeatherMarkKind(m.WeatherMarks, kind:Int32, lifeMin#, lifeMax#, sizeFrom#, sizeTo#, fadeIn#)
+Function WeatherMarkKindNew.WeatherMarkKind(m.WeatherMarks, kind:Int32, lifeMin:Float32, lifeMax:Float32, sizeFrom:Float32, sizeTo:Float32, fadeIn:Float32)
 	Local k.WeatherMarkKind = New WeatherMarkKind
 	k\lifeMin = lifeMin
 	k\lifeMax = lifeMax
@@ -112,7 +112,7 @@ Function WeatherMarkTexture:Int32(kind:Int32, size:Int32)
 	Local texture:Int32 = CreateTexture(size, size, 1+2+8)
 	Local buffer:Int32 = TextureBuffer(texture)
 	LockBuffer buffer
-	Local px:Int32, py:Int32, u#, v#, d#, a#
+	Local px:Int32, py:Int32, u:Float32, v:Float32, d:Float32, a:Float32
 	For py = 0 To size - 1
 		For px = 0 To size - 1
 			u = (px + 0.5) / size * 2. - 1.
@@ -142,10 +142,10 @@ End Function
 
 
 ;### 0 to 1 as 0 to 255
-Function WeatherMarkByte:Int32(value#)
+Function WeatherMarkByte:Int32(value:Float32)
 	If value < 0. Then Return 0
 	If value > 1. Then Return 255
-	Return Int(value * 255.)
+	Return Int32(value * 255.)
 End Function
 
 
@@ -166,7 +166,7 @@ End Function
 
 ;### Start a frame of f# steps. rain: 0 to 1. quality: 0 to 1 (effects setting). moving: 0 while paused. r, g, b:
 ;color of the rain (rings and splashes), fogR/G/B: color of the air (puddles).
-Function WeatherMarksBegin:Void(m.WeatherMarks, f#, moving:Int32, rain#, quality#, r#, g#, b#, fogR#, fogG#, fogB#)
+Function WeatherMarksBegin:Void(m.WeatherMarks, f:Float32, moving:Int32, rain:Float32, quality:Float32, r:Float32, g:Float32, b:Float32, fogR:Float32, fogG:Float32, fogB:Float32)
 	If m = Null Then Return
 	If moving Then m\credit = m\credit + WEATHER_MARK_RATE * rain * quality * f Else m\credit = 0.
 	If m\credit > WEATHER_MARK_RATE + 1. Then m\credit = WEATHER_MARK_RATE + 1.
@@ -177,7 +177,7 @@ End Function
 
 
 ;### A rain drop landed at x, y, z on a surface with normal nx, ny, nz, or on the sea (water): a mark if one is due
-Function WeatherMarksLand:Void(m.WeatherMarks, x#, y#, z#, nx#, ny#, nz#, water:Int32)
+Function WeatherMarksLand:Void(m.WeatherMarks, x:Float32, y:Float32, z:Float32, nx:Float32, ny:Float32, nz:Float32, water:Int32)
 	If m\credit < 1. Then Return
 	m\credit = m\credit - 1.
 	If water Then
@@ -192,12 +192,12 @@ End Function
 
 
 ;### Age the marks for a frame of f# steps (moving: 0 while paused)
-Function WeatherMarksUpdate:Void(m.WeatherMarks, f#, moving:Int32)
+Function WeatherMarksUpdate:Void(m.WeatherMarks, f:Float32, moving:Int32)
 	If m = Null Or moving = 0 Then Return
 	If m\credit > 1. Then m\credit = 1.
 
 	;Old marks grow and fade
-	Local mark.WeatherMark, k.WeatherMarkKind, t#, size#, a#
+	Local mark.WeatherMark, k.WeatherMarkKind, t:Float32, size:Float32, a:Float32
 	For mark = Each WeatherMark
 		If mark\kind >= 0 Then
 			k = m\kind[mark\kind]
@@ -232,7 +232,7 @@ End Function
 
 
 ;### Start a mark from the pool at x, y, z, lying on a surface with normal nx, ny, nz (splashes stand up)
-Function WeatherMarkAdd:Void(m.WeatherMarks, kind:Int32, x#, y#, z#, nx#, ny#, nz#, r#, g#, b#)
+Function WeatherMarkAdd:Void(m.WeatherMarks, kind:Int32, x:Float32, y:Float32, z:Float32, nx:Float32, ny:Float32, nz:Float32, r:Float32, g:Float32, b:Float32)
 	;A free mark, best one that has the shape of this kind already
 	Local mark.WeatherMark, found.WeatherMark, other.WeatherMark
 	For mark = Each WeatherMark

@@ -32,23 +32,23 @@ BmpfLoadFont("sys\gfx\font_handwriting.webp","sys\gfx\font_norm.bmpf",6)
 
 ;### Rect Scroll Type
 Type TBmpfS
-	Field s$
+	Field s:String
 End Type
 
 ;### Rect Image Type
 Type TBmpfImg
-	Field file$
+	Field file:String
 	Field h:Int32
 End Type
 
 
 ;############################################ Load Font
-Function BmpfLoadFont:Int32(bmp$,bmpf$,id:Int32)
+Function BmpfLoadFont:Int32(bmp:String,bmpf:String,id:Int32)
 	Local def:Int32,i:Int32,sign:Int32
-	If setDebug Then ConAdd("Loading Font: "+bmp$+" (Inf: "+bmpf+")")
+	If setDebug Then ConAdd("Loading Font: "+bmp+" (Inf: "+bmpf+")")
 	;Definition laden
-	def=ReadFile(bmpf$)
-	If Not def Then RuntimeError("Unable to load Bitmapfont "+bmp$)
+	def=ReadFile(bmpf)
+	If Not def Then RuntimeError("Unable to load Bitmapfont "+bmp)
 	ReadLine(def)
 	bmpfFrames(id)=ReadShort(def)
 	bmpfFramesx(id)=ReadShort(def)
@@ -59,7 +59,7 @@ Function BmpfLoadFont:Int32(bmp$,bmpf$,id:Int32)
 		bmpfFramesw(sign,id)=ReadShort(def)
 	Next
 	;Image laden
-	bmpfImage(id)=LoadAnimImage(ImagePath$(bmp$),bmpfFramesx(id),bmpfFramesy(id),0,bmpfFrames(id))
+	bmpfImage(id)=LoadAnimImage(ImagePath(bmp),bmpfFramesx(id),bmpfFramesy(id),0,bmpfFrames(id))
 	UIMaskImage bmpfImage(id),255,0,255
 	;Ok
 	Return 1
@@ -67,11 +67,11 @@ End Function
 
 
 ;############################################ Draw Font (left)
-Function BmpfTxt:Void(x:Int32,y:Int32,txt$,id:Int32=0)
-	Local strlen:Int32=StringLength(txt$)
+Function BmpfTxt:Void(x:Int32,y:Int32,txt:String,id:Int32=0)
+	Local strlen:Int32=StringLength(txt)
 	Local i:Int32,sign:Int32
 	For i=1 To strlen
-		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt,i,1)))
 		If sign<>32 Then
 			UIDrawImage bmpfImage(id),x,y,bmpfFramesc(sign,id)
 			x=x+bmpfFramesw(sign,id)
@@ -83,11 +83,11 @@ End Function
 
 
 ;############################################ Draw Font (center)
-Function BmpfTxtC:Void(x:Int32,y:Int32,txt$,id:Int32=0)
-	Local strlen:Int32=StringLength(txt$)
+Function BmpfTxtC:Void(x:Int32,y:Int32,txt:String,id:Int32=0)
+	Local strlen:Int32=StringLength(txt)
 	Local i:Int32,sign:Int32,offset:Int32
 	For i=1 To strlen
-		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt,i,1)))
 		If sign<>32 Then
 			offset=offset+bmpfFramesw(sign,id)
 		Else
@@ -96,7 +96,7 @@ Function BmpfTxtC:Void(x:Int32,y:Int32,txt$,id:Int32=0)
 	Next
 	x=x-(offset/2)
 	For i=1 To strlen
-		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt,i,1)))
 		If sign<>32 Then
 			UIDrawImage bmpfImage(id),x,y,bmpfFramesc(sign,id)
 			x=x+bmpfFramesw(sign,id)
@@ -108,11 +108,11 @@ End Function
 
 
 ;############################################ Draw Font (right)
-Function BmpfTxtR:Void(x:Int32,y:Int32,txt$,id:Int32=0)
-	Local strlen:Int32=StringLength(txt$)
+Function BmpfTxtR:Void(x:Int32,y:Int32,txt:String,id:Int32=0)
+	Local strlen:Int32=StringLength(txt)
 	Local i:Int32,sign:Int32
 	For i=strlen To 1 Step -1
-		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt,i,1)))
 		If sign<>32 Then
 			x=x-bmpfFramesw(sign,id)
 			UIDrawImage bmpfImage(id),x,y,bmpfFramesc(sign,id)
@@ -125,36 +125,36 @@ End Function
 
 ;############################################ Draw Font (center, scaled)
 ;Every character drawn scale times as big, centered on x
-Function BmpfTxtCScaled:Void(x:Int32,y:Int32,txt$,id:Int32,scale#)
-	Local strlen:Int32=StringLength(txt$)
+Function BmpfTxtCScaled:Void(x:Int32,y:Int32,txt:String,id:Int32,scale:Float32)
+	Local strlen:Int32=StringLength(txt)
 	Local i:Int32,sign:Int32
-	Local cellW:Int32=Int(Float(bmpfFramesx(id))*scale)
-	Local cellH:Int32=Int(Float(bmpfFramesy(id))*scale)
-	Local left#=Float(x)-Float(BmpfLenScaled(txt$,id,scale))/2.0
+	Local cellW:Int32=Int32(Float32(bmpfFramesx(id))*scale)
+	Local cellH:Int32=Int32(Float32(bmpfFramesy(id))*scale)
+	Local left:Float32=Float32(x)-Float32(BmpfLenScaled(txt,id,scale))/2.0
 	For i=1 To strlen
-		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt,i,1)))
 		If sign<>32 Then
-			UIDrawImageScaled(bmpfImage(id),Int(left),y,cellW,cellH,bmpfFramesc(sign,id))
-			left=left+Float(bmpfFramesw(sign,id))*scale
+			UIDrawImageScaled(bmpfImage(id),Int32(left),y,cellW,cellH,bmpfFramesc(sign,id))
+			left=left+Float32(bmpfFramesw(sign,id))*scale
 		Else
-			left=left+Float(bmpfFramesx(id)/2)*scale
+			left=left+Float32(bmpfFramesx(id)/2)*scale
 		EndIf
 	Next
 End Function
 
 
 ;############################################ Font len (scaled)
-Function BmpfLenScaled:Int32(txt$,id:Int32,scale#)
-	Return Int(Float(BmpfLen(txt$,id))*scale)
+Function BmpfLenScaled:Int32(txt:String,id:Int32,scale:Float32)
+	Return Int32(Float32(BmpfLen(txt,id))*scale)
 End Function
 
 
 ;############################################ Font len
-Function BmpfLen:Int32(txt$,id:Int32=0)
-	Local strlen:Int32=StringLength(txt$)
+Function BmpfLen:Int32(txt:String,id:Int32=0)
+	Local strlen:Int32=StringLength(txt)
 	Local x:Int32,i:Int32,sign:Int32
 	For i=1 To strlen
-		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt,i,1)))
 		If sign<>32 Then
 			x=x+bmpfFramesw(sign,id)
 		Else
@@ -165,13 +165,13 @@ Function BmpfLen:Int32(txt$,id:Int32=0)
 End Function
 
 ;############################################ Trimlen
-Function BmpfTrim$(txt$,id:Int32,maxlen:Int32)
-	Local strlen:Int32=StringLength(txt$)
+Function BmpfTrim:String(txt:String,id:Int32,maxlen:Int32)
+	Local strlen:Int32=StringLength(txt)
 	Local x:Int32,i:Int32,sign:Int32
 	
 	;Länge ermitteln
 	For i=1 To strlen
-		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt,i,1)))
 		If sign<>32 Then
 			x=x+bmpfFramesw(sign,id)
 		Else
@@ -181,26 +181,26 @@ Function BmpfTrim$(txt$,id:Int32,maxlen:Int32)
 	
 	;Letztes Zeichen weg, bis maxlen erreicht
 	While x>maxlen
-		If StringLength(txt$)=0 Then Return ""
-		sign=Cp1252Byte(CodePoint(StringRight(txt$,1)))
+		If StringLength(txt)=0 Then Return ""
+		sign=Cp1252Byte(CodePoint(StringRight(txt,1)))
 		If sign<>32 Then
 			x=x-bmpfFramesw(sign,id)
 		Else
 			x=x+bmpfFramesx(id)/2
 		EndIf
-		txt$=StringLeft(txt$,StringLength(txt$)-1)
+		txt=StringLeft(txt,StringLength(txt)-1)
 	Wend
 	
-	Return txt$
+	Return txt
 End Function
 
 
 ;############################################ Draw Font in Rect
-Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scroll:Int32=0,Out lines:Int32=0,Out linesVisible:Int32=0)
+Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt:String,id:Int32=0,scroll:Int32=0,Out lines:Int32=0,Out linesVisible:Int32=0)
 	lines=0:linesVisible=0
 	Local tBmpfS.TBmpfS, nomorecheck:Int32, pend:Int32, path:String, found:Int32, tBmpfImg.TBmpfImg, imgh:Int32
 	Local addstr:String, tid:Int32, rh:Int32
-	Local strlen:Int32=StringLength(txt$)
+	Local strlen:Int32=StringLength(txt)
 	Local rx:Int32=x
 	Local ry:Int32=y
 	Local i:Int32,lastspace:Int32,sign:Int32,add:Int32
@@ -212,37 +212,37 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 	Next
 	
 	;String Keyvars Replacen
-	If Instr(txt$,"$key_") Then
-		txt$=Replace(txt$,"$key_forward",inKeyname$(settings\keys[KEY_FORWARD]))
-		txt$=Replace(txt$,"$key_backward",inKeyname$(settings\keys[KEY_BACKWARD]))
-		txt$=Replace(txt$,"$key_left",inKeyname$(settings\keys[KEY_LEFT]))
-		txt$=Replace(txt$,"$key_right",inKeyname$(settings\keys[KEY_RIGHT]))
+	If Instr(txt,"$key_") Then
+		txt=Replace(txt,"$key_forward",inKeyname(settings\keys[KEY_FORWARD]))
+		txt=Replace(txt,"$key_backward",inKeyname(settings\keys[KEY_BACKWARD]))
+		txt=Replace(txt,"$key_left",inKeyname(settings\keys[KEY_LEFT]))
+		txt=Replace(txt,"$key_right",inKeyname(settings\keys[KEY_RIGHT]))
 		
-		txt$=Replace(txt$,"$key_jump",inKeyname$(settings\keys[KEY_JUMP]))
-		txt$=Replace(txt$,"$key_sleep",inKeyname$(settings\keys[KEY_SLEEP]))
+		txt=Replace(txt,"$key_jump",inKeyname(settings\keys[KEY_JUMP]))
+		txt=Replace(txt,"$key_sleep",inKeyname(settings\keys[KEY_SLEEP]))
 		
-		txt$=Replace(txt$,"$key_attack1",inKeyname$(settings\keys[KEY_ATTACK1]))
-		txt$=Replace(txt$,"$key_attack2",inKeyname$(settings\keys[KEY_ATTACK2]))
-		txt$=Replace(txt$,"$key_next",inKeyname$(settings\keys[KEY_NEXT]))
-		txt$=Replace(txt$,"$key_prev",inKeyname$(settings\keys[KEY_PREV]))
-		txt$=Replace(txt$,"$key_drop",inKeyname$(settings\keys[KEY_DROP]))
+		txt=Replace(txt,"$key_attack1",inKeyname(settings\keys[KEY_ATTACK1]))
+		txt=Replace(txt,"$key_attack2",inKeyname(settings\keys[KEY_ATTACK2]))
+		txt=Replace(txt,"$key_next",inKeyname(settings\keys[KEY_NEXT]))
+		txt=Replace(txt,"$key_prev",inKeyname(settings\keys[KEY_PREV]))
+		txt=Replace(txt,"$key_drop",inKeyname(settings\keys[KEY_DROP]))
 		
-		txt$=Replace(txt$,"$key_use",inKeyname$(settings\keys[KEY_USE]))
-		txt$=Replace(txt$,"$key_chat",inKeyname$(settings\keys[KEY_CHAT]))
-		txt$=Replace(txt$,"$key_char",inKeyname$(settings\keys[KEY_CHAR]))
-		txt$=Replace(txt$,"$key_items",inKeyname$(settings\keys[KEY_ITEMS]))
-		txt$=Replace(txt$,"$key_diary",inKeyname$(settings\keys[KEY_DIARY]))
-		txt$=Replace(txt$,"$key_quicksave",inKeyname$(settings\keys[KEY_QUICKSAVE]))
-		txt$=Replace(txt$,"$key_quickload",inKeyname$(settings\keys[KEY_QUICKLOAD]))
+		txt=Replace(txt,"$key_use",inKeyname(settings\keys[KEY_USE]))
+		txt=Replace(txt,"$key_chat",inKeyname(settings\keys[KEY_CHAT]))
+		txt=Replace(txt,"$key_char",inKeyname(settings\keys[KEY_CHAR]))
+		txt=Replace(txt,"$key_items",inKeyname(settings\keys[KEY_ITEMS]))
+		txt=Replace(txt,"$key_diary",inKeyname(settings\keys[KEY_DIARY]))
+		txt=Replace(txt,"$key_quicksave",inKeyname(settings\keys[KEY_QUICKSAVE]))
+		txt=Replace(txt,"$key_quickload",inKeyname(settings\keys[KEY_QUICKLOAD]))
 	EndIf
 	
 	;String nach anderen Vars durchgehen
 	Local offset:Int32
 	Repeat
 		If offset>0 Then
-			i=Instr(txt$,"$",offset)
+			i=Instr(txt,"$",offset)
 		Else
-			i=Instr(txt$,"$")
+			i=Instr(txt,"$")
 		EndIf
 		If i=0 Then
 			Exit
@@ -250,13 +250,13 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 			offset=i+1
 			nomorecheck=0
 			;Image
-			If Mid(txt$,i,5)="$img=" Then
+			If Mid(txt,i,5)="$img=" Then
 				nomorecheck=1
-				pend=Instr(txt$,Char(166),i+1)
-				path$=Trim(Mid(txt$,i+5,pend-(i+5)))
+				pend=Instr(txt,Char(166),i+1)
+				path=Trim(Mid(txt,i+5,pend-(i+5)))
 				found=0
 				For tBmpfImg.TBmpfImg=Each TBmpfImg
-					If tBmpfImg\file$=path$ Then
+					If tBmpfImg\file=path Then
 						found=1
 						imgh=ImageHeight(tBmpfImg\h)
 						Exit
@@ -264,8 +264,8 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 				Next
 				If found=0 Then
 					tBmpfImg.TBmpfImg=New TBmpfImg
-					tBmpfImg\file$=path$
-					tBmpfImg\h=LoadImageChecked(path$,1)
+					tBmpfImg\file=path
+					tBmpfImg\h=LoadImageChecked(path,1)
 					If tBmpfImg\h<>0 Then
 						imgh=ImageHeight(tBmpfImg\h)
 					Else
@@ -273,29 +273,29 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 					EndIf
 				EndIf
 				If imgh>20 Then
-					imgh=Ceil(Float(imgh)/20.)-1
-					addstr$=""
+					imgh=Ceil(Float32(imgh)/20.)-1
+					addstr=""
 					For i=1 To imgh
-						addstr$=addstr$+Char(166)
+						addstr=addstr+Char(166)
 					Next
 				EndIf
-				txt$=Left(txt$,pend-1)+Char(166)+addstr$+Mid(txt$,pend,-1)
+				txt=Left(txt,pend-1)+Char(166)+addstr+Mid(txt,pend,-1)
 			EndIf
 			;Normal Vars (per Line)
 			If nomorecheck=0 Then
-				pend=Instr(txt$,Char(166),i+1)
+				pend=Instr(txt,Char(166),i+1)
 				If pend>0 Then
-					path$=Mid(txt$,i,pend-i)
-					path$=VarRep$(path$)
+					path=Mid(txt,i,pend-i)
+					path=VarRep(path)
 					If i=1 Then
-						txt$=path$+Mid(txt$,pend,-1)
+						txt=path+Mid(txt,pend,-1)
 					Else
-						txt$=Left(txt$,i-1)+path$+Mid(txt$,pend,-1)
+						txt=Left(txt,i-1)+path+Mid(txt,pend,-1)
 					EndIf
 				Else
-					path$=Mid(txt$,i,-1)
-					path$=VarRep$(path$)
-					txt$=Left(txt$,i-1)+path$
+					path=Mid(txt,i,-1)
+					path=VarRep(path)
+					txt=Left(txt,i-1)+path
 				EndIf
 			EndIf
 		EndIf
@@ -306,10 +306,10 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 	x=0
 	lines=0
 	linesVisible=0
-	strlen=StringLength(txt$)
+	strlen=StringLength(txt)
 	For i=1 To strlen
 		;Zeichenlänge
-		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt,i,1)))
 		If sign<>32 Then
 			x=x+bmpfFramesw(sign,id)
 		Else
@@ -322,7 +322,7 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 			If lastspace=0 Then lastspace=i-1
 			x=0
 			tBmpfS.TBmpfS=New TBmpfS
-			tBmpfS\s$=Trimspace(StringMid(txt$,lastbreak,lastspace-lastbreak))
+			tBmpfS\s=Trimspace(StringMid(txt,lastbreak,lastspace-lastbreak))
 			i=lastspace
 			lastbreak=lastspace+add
 			lastspace=0
@@ -343,7 +343,7 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 	Next
 	;Lastline
 	tBmpfS.TBmpfS=New TBmpfS
-	tBmpfS\s$=Trimspace(StringMid(txt$,lastbreak,-1))
+	tBmpfS\s=Trimspace(StringMid(txt,lastbreak,-1))
 	lines=lines+1
 		
 	;Ausgeben unter Berücksichtigung des Scrolls
@@ -354,10 +354,10 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 		If i>=scroll Then
 			linesVisible=linesVisible+1
 			;Image
-			If Left(tBmpfS\s$,5)="$img=" Then
-				path$=Trim(Mid(tBmpfS\s$,6,-1))
+			If Left(tBmpfS\s,5)="$img=" Then
+				path=Trim(Mid(tBmpfS\s,6,-1))
 				For tBmpfImg.TBmpfImg=Each TBmpfImg
-					If tBmpfImg\file$=path$ Then
+					If tBmpfImg\file=path Then
 						UIDrawImageRect tBmpfImg\h,x,y,0,0,w,(ry+h)-y
 						Exit
 					EndIf
@@ -366,13 +366,13 @@ Function BmpfTxtRect:Int32(x:Int32,y:Int32,w:Int32,h:Int32,txt$,id:Int32=0,scrol
 				If y+18>ry+h Then Return 0
 			;Text
 			Else
-				If Left(tBmpfS\s$,1)="!" Then
-					tid=Int(Mid(tBmpfS\s$,2,1))
+				If Left(tBmpfS\s,1)="!" Then
+					tid=Int32(Mid(tBmpfS\s,2,1))
 					If tid<0 Then tid=id
 					If tid>6 Then tid=id
-					BmpfTxt(x,y,Mid(tBmpfS\s$,3,-1),tid)
+					BmpfTxt(x,y,Mid(tBmpfS\s,3,-1),tid)
 				Else
-					BmpfTxt(x,y,tBmpfS\s$,id)
+					BmpfTxt(x,y,tBmpfS\s,id)
 				EndIf
 				y=y+20
 				If y+18>ry+h Then Return 0
@@ -391,31 +391,31 @@ End Function
 
 
 ;############################################ Draw Font (scroll)
-Function BmpfTxtScroll:Void(x#,y:Int32,txt$,id:Int32=0,ml:Int32,scroll#)
-	Local sx#=x#
-	Local strlen:Int32=StringLength(txt$)
+Function BmpfTxtScroll:Void(x:Float32,y:Int32,txt:String,id:Int32=0,ml:Int32,scroll:Float32)
+	Local sx:Float32=x
+	Local strlen:Int32=StringLength(txt)
 	Local i:Int32,sign:Int32
-	x#=x#+scroll#
+	x=x+scroll
 	For i=1 To strlen
-		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt,i,1)))
 		If sign<>32 Then
-			If x#>=sx# And x#+20<ml Then
+			If x>=sx And x+20<ml Then
 				UIDrawImage bmpfImage(id),x,y,bmpfFramesc(sign,id)
 			EndIf
-			x#=x#+bmpfFramesw(sign,id)
+			x=x+bmpfFramesw(sign,id)
 		Else
-			x#=x#+bmpfFramesx(id)/2
+			x=x+bmpfFramesx(id)/2
 		EndIf
 	Next
 End Function
 
 
 ;############################################ Loadscreen
-Function BmpfLoadscreen:Void(txt$,percent:Int32=-1)
+Function BmpfLoadscreen:Void(txt:String,percent:Int32=-1)
 	UISetBuffer BackBuffer()
 	ClsColor 0,0,0
 	UICls
-	BmpfTxtC(uiWidth/2,uiHeight/2-20,txt$,5)
+	BmpfTxtC(uiWidth/2,uiHeight/2-20,txt,5)
 	;Local stripes$=""
 	;For i=1 To percent
 	;	stripes$=stripes$+"|"
@@ -432,20 +432,20 @@ Function BmpfLoadscreen:Void(txt$,percent:Int32=-1)
 	EndIf	
 	
 	UIFlip
-	If inConlastloadmsg$<>txt$ Then
-		inConlastloadmsg$=txt$
-		ConAdd(txt$)
+	If inConlastloadmsg<>txt Then
+		inConlastloadmsg=txt
+		ConAdd(txt)
 	EndIf
 	PRectscreen()
 End Function
 
 
 ;############################################ Draw Font (left, maxlength)
-Function BmpfTxtMl:Int32(x:Int32,y:Int32,txt$,id:Int32,maxlen:Int32)
-	Local strlen:Int32=StringLength(txt$)
+Function BmpfTxtMl:Int32(x:Int32,y:Int32,txt:String,id:Int32,maxlen:Int32)
+	Local strlen:Int32=StringLength(txt)
 	Local i:Int32,sign:Int32
 	For i=1 To strlen
-		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt,i,1)))
 		If (sign<>32)
 			If (x+bmpfFramesw(sign,id))>maxlen Then Return 0
 			UIDrawImage bmpfImage(id),x,y,bmpfFramesc(sign,id)
@@ -459,12 +459,12 @@ End Function
 
 
 ;############################################ Maxlength Text lenght
-Function BmpfTxtMlLen:Int32(x:Int32,y:Int32,txt$,id:Int32,maxlen:Int32)
-	Local strlen:Int32=StringLength(txt$)
+Function BmpfTxtMlLen:Int32(x:Int32,y:Int32,txt:String,id:Int32,maxlen:Int32)
+	Local strlen:Int32=StringLength(txt)
 	Local i:Int32,sign:Int32
 	Local sx:Int32=x
 	For i=1 To strlen
-		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt,i,1)))
 		If (sign<>32)
 			If (x+bmpfFramesw(sign,id))>maxlen Then Return (x-sx)
 			x=x+bmpfFramesw(sign,id)
@@ -477,12 +477,12 @@ End Function
 
 
 ;############################################ Draw Font Marked (left, maxlength)
-Function BmpfTxtMlMarked:Int32(x:Int32,y:Int32,txt$,id:Int32,maxlen:Int32,ms:Int32,me:Int32)
+Function BmpfTxtMlMarked:Int32(x:Int32,y:Int32,txt:String,id:Int32,maxlen:Int32,ms:Int32,me:Int32)
 	UIColor 84,51,0
-	Local strlen:Int32=StringLength(txt$)
+	Local strlen:Int32=StringLength(txt)
 	Local i:Int32,sign:Int32
 	For i=1 To strlen
-		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt,i,1)))
 		If (sign<>32)
 			If (x+bmpfFramesw(sign,id))>maxlen Then Return 0
 			If i>ms And i<=me Then
@@ -502,13 +502,13 @@ End Function
 
 
 ;############################################ Position
-Function BmpfTxtPos:Int32(txt$,id:Int32,pos:Int32)
+Function BmpfTxtPos:Int32(txt:String,id:Int32,pos:Int32)
 	Local x:Int32
-	Local strlen:Int32=StringLength(txt$)
+	Local strlen:Int32=StringLength(txt)
 	Local i:Int32,sign:Int32,os:Int32
 	If pos<=3 Then Return 0
 	For i=1 To strlen
-		sign=Cp1252Byte(CodePoint(StringMid(txt$,i,1)))
+		sign=Cp1252Byte(CodePoint(StringMid(txt,i,1)))
 		If sign<>32 Then
 			os=bmpfFramesw(sign,id)
 		Else

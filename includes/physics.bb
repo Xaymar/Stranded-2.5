@@ -5,7 +5,7 @@
 ;############################################ Physics
 
 ;Set Physics
-Function PhySet:Void(class:Int32,id:Int32,x#,y#,z#,mx#=1.,my#=1.,mz#=1.)
+Function PhySet:Void(class:Int32,id:Int32,x:Float32,y:Float32,z:Float32,mx:Float32=1.,my:Float32=1.,mz:Float32=1.)
 	Local tState.TState
 	Local found:Int32=0
 	For tState.TState=Each TState
@@ -24,10 +24,10 @@ Function PhySet:Void(class:Int32,id:Int32,x#,y#,z#,mx#=1.,my#=1.,mz#=1.)
 		tState\parentID=id
 		tState\typ=STATE_PHY
 	EndIf
-	tState\fx#=x#
-	tState\fy#=y#
-	tState\fz#=z#
-	tState\x#=x#
-	tState\y#=y#
-	tState\z#=z#
+	tState\fx=x
+	tState\fy=y
+	tState\fz=z
+	tState\x=x
+	tState\y=y
+	tState\z=z
 End Function
