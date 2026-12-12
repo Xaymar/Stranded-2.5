@@ -13,23 +13,23 @@ Function LoadLightcycle:Void()
 	Dim dLightcycle(24,2)
 	Local stream:Int32=ReadFile("sys\lightcycle.inf")
 	If stream=0 Then RuntimeError("Unable to read sys\lightcycle.inf")
-	Local in$,var$,val$,varint:Int32
+	Local in:String,var:String,val:String,varint:Int32
 	Local i:Int32,equal:Int32
 	While Not Eof(stream)
-		in$=ReadLine(stream)
-		equal=Instr(in$,"=")
-		If Left(in$,1)="#" Then equal=0
+		in=ReadLine(stream)
+		equal=Instr(in,"=")
+		If Left(in,1)="#" Then equal=0
 		If equal>0 Then
-			var$=Trim(Left(in$,equal-1))
-			val$=Trim(Mid(in$,equal+1,-1))
-			varint=Int(var)
+			var=Trim(Left(in,equal-1))
+			val=Trim(Mid(in,equal+1,-1))
+			varint=Int32(var)
 			If varint>=0 And varint<=23 Then
-				Split$(val$,",",2)
-				dLightcycle(varint,0)=Int(Trim(splits$(0)))
-				dLightcycle(varint,1)=Int(Trim(splits$(1)))
-				dLightcycle(varint,2)=Int(Trim(splits$(2)))
+				Split(val,",",2)
+				dLightcycle(varint,0)=Int32(Trim(splits(0)))
+				dLightcycle(varint,1)=Int32(Trim(splits(1)))
+				dLightcycle(varint,2)=Int32(Trim(splits(2)))
 			Else	
-				RuntimeError "Invalid lighcycle Property '"+var$+"' - Use a number between 0 and 23"
+				RuntimeError "Invalid lighcycle Property '"+var+"' - Use a number between 0 and 23"
 			EndIf
 		EndIf
 	Wend

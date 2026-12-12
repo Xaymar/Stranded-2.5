@@ -8,24 +8,24 @@ Include "<audio.bb>"
 ;### 3D Sound Falloff
 ;The size of a unit of the world in meters (WORLD_UNITS_PER_METRE), which sets the distances that 3D sounds fade over and how strong
 ;the doppler shift is.
-Const SFX_METERS_PER_UNIT#=1.0/WORLD_UNITS_PER_METRE#
+Const SFX_METERS_PER_UNIT:Float32=1.0/WORLD_UNITS_PER_METRE
 ;The falloff curve of BlitzLLVM for 3D sounds: 0 is its own curve, 1 / (1 + rolloff * meters * 0.05).
 Const SFX_FALLOFF_CURVE:Int32=0
 ;How fast 3D sounds fade between their near and far distance.
-Const SFX_ROLLOFF#=2.0
-Const SFX_DOPPLER#=1.0
+Const SFX_ROLLOFF:Float32=2.0
+Const SFX_DOPPLER:Float32=1.0
 ;The range of every 3D sound (SoundRange), in units of the world: full volume up to SFX_RANGE_NEAR, then the falloff curve, scaled
 ;by BlitzLLVM so that it reaches silence at SFX_RANGE_FAR. Sounds that the game only starts near the player start within the far
 ;distance, where they are silent, so they fade in.
-Const SFX_RANGE_NEAR#=1.0*WORLD_UNITS_PER_METRE#		;1 m
-Const SFX_RANGE_FAR#=100.0*WORLD_UNITS_PER_METRE#	;100 m
+Const SFX_RANGE_NEAR:Float32=1.0*WORLD_UNITS_PER_METRE		;1 m
+Const SFX_RANGE_FAR:Float32=100.0*WORLD_UNITS_PER_METRE	;100 m
 ;Distant sounds lose their high frequencies: the cutoff is 2,000,000 Hz / (amount * meters), so at 10 it is 20 kHz at 10 m,
 ;4 kHz at 50 m and 2 kHz at 100 m (the far distance).
-Const SFX_AIR_ABSORPTION#=10.0
+Const SFX_AIR_ABSORPTION:Float32=10.0
 ;Under water the world is muffled by a low-pass at this cutoff, faded in and out over SFX_WATER_FADE_MS.
-Const SFX_WATER_CUTOFF#=600.0
+Const SFX_WATER_CUTOFF:Float32=600.0
 Const SFX_WATER_FADE_MS:Int32=250
-Const SFX_DRY_CUTOFF#=20000.0
+Const SFX_DRY_CUTOFF:Float32=20000.0
 
 
 ;### Create the Listener
@@ -34,11 +34,11 @@ Const SFX_DRY_CUTOFF#=20000.0
 Function SFXCreateListener.TListener(parent:Int32)
 	SetFalloff SFX_FALLOFF_CURVE
 	Local l.TListener=New TListener
-	l\entity=CreateListener(parent,SFX_ROLLOFF#,SFX_DOPPLER#,SFX_METERS_PER_UNIT#)
-	ListenerAirAbsorption SFX_AIR_ABSORPTION#
+	l\entity=CreateListener(parent,SFX_ROLLOFF,SFX_DOPPLER,SFX_METERS_PER_UNIT)
+	ListenerAirAbsorption SFX_AIR_ABSORPTION
 	l\worldBus=CreateAudioBus()
 	l\waterFilter=AddAudioEffect(l\worldBus,BB_EFFECT_LOWPASS)
-	AudioEffectParam l\waterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_DRY_CUTOFF#
+	AudioEffectParam l\waterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_DRY_CUTOFF
 	Return l
 End Function
 
@@ -49,19 +49,19 @@ Function SFXUnderwater:Void(underwater:Int32)
 	If listener=Null Then Return
 	If listener\waterFilter=0 Then Return
 	If underwater Then
-		AudioEffectParam listener\waterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_WATER_CUTOFF#,SFX_WATER_FADE_MS
+		AudioEffectParam listener\waterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_WATER_CUTOFF,SFX_WATER_FADE_MS
 	Else
-		AudioEffectParam listener\waterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_DRY_CUTOFF#,SFX_WATER_FADE_MS
+		AudioEffectParam listener\waterFilter,BB_EFFECTPARAM_FREQUENCY,SFX_DRY_CUTOFF,SFX_WATER_FADE_MS
 	EndIf
 End Function
 
 
 ;### Load 3D Sound
 ;Loads a 3D sound with the range that every 3D sound of the game has. Returns the sound, 0 when it failed to load.
-Function SFXLoad3D:Int32(path$)
-	Local sound:Int32=Load3DSound(path$)
-	If sound<>0 Then SoundRange sound,SFX_RANGE_NEAR#,SFX_RANGE_FAR#
-	SoundNameAdd(sound,path$)
+Function SFXLoad3D:Int32(path:String)
+	Local sound:Int32=Load3DSound(path)
+	If sound<>0 Then SoundRange sound,SFX_RANGE_NEAR,SFX_RANGE_FAR
+	SoundNameAdd(sound,path)
 	Return sound
 End Function
 
@@ -70,18 +70,18 @@ End Function
 ;Whether a sound that the game only plays near the player (fire, fountains) should start for this entity: past the far distance
 ;it would be silent.
 Function SFXInRange:Int32(entity:Int32)
-	Return EntityDistance(cam,entity)<SFX_RANGE_FAR#
+	Return EntityDistance(cam,entity)<SFX_RANGE_FAR
 End Function
 
 
 ;### Emit with a Range
 ;Plays a 3D sound from an entity with its own far distance (loudspeaker infos), silent from there on. Returns the channel.
-Function SFXEmitRanged:Int32(sound:Int32,entity:Int32,far#,volume#=1.)
-	Local chan:Int32=SFXEmit(sound,entity,volume#)
-	If chan<>0 And far#>0. Then
-		Local near#=SFX_RANGE_NEAR#
-		If near#>=far# Then near#=0.
-		ChannelRange chan,near#,far#
+Function SFXEmitRanged:Int32(sound:Int32,entity:Int32,far:Float32,volume:Float32=1.)
+	Local chan:Int32=SFXEmit(sound,entity,volume)
+	If chan<>0 And far>0. Then
+		Local near:Float32=SFX_RANGE_NEAR
+		If near>=far Then near=0.
+		ChannelRange chan,near,far
 	EndIf
 	Return chan
 End Function
@@ -100,19 +100,19 @@ Function SFXUpdate:Void()
 		EndIf
 		;Fading
 		If music\fade<>0 Then
-			Local perc#
+			Local perc:Float32
 			If music\fade=1 Then
 				;In
-				perc#=Float(gt-music\fadeStart)/Float(music\fadeDuration)
+				perc=Float32(gt-music\fadeStart)/Float32(music\fadeDuration)
 				If (gt-music\fadeStart)>=music\fadeDuration Then
-					music\volume=music\peakVolume*settings\musicVolume#
+					music\volume=music\peakVolume*settings\musicVolume
 					music\fade=0
 				Else
-					music\volume=Float(music\peakVolume*perc#)*settings\musicVolume#
+					music\volume=Float32(music\peakVolume*perc)*settings\musicVolume
 				EndIf
 			Else
 				;Out
-				perc#=1.-Float(gt-music\fadeStart)/Float(music\fadeDuration)
+				perc=1.-Float32(gt-music\fadeStart)/Float32(music\fadeDuration)
 				If (gt-music\fadeStart)>=music\fadeDuration Then
 					music\fade=0
 					FreeSound(music\sound)
@@ -120,15 +120,15 @@ Function SFXUpdate:Void()
 					music\fileName=""
 					music\channel=0
 				Else
-					music\volume=Float(music\peakVolume*perc#)*settings\musicVolume#
+					music\volume=Float32(music\peakVolume*perc)*settings\musicVolume
 				EndIf
 			EndIf
 		Else
 			;Use Peak-Volume @ no Fading
-			music\volume=music\peakVolume*settings\musicVolume#
+			music\volume=music\peakVolume*settings\musicVolume
 		EndIf
 		;Set Volume
-		ChannelVolume music\channel,music\volume*settings\musicVolume#
+		ChannelVolume music\channel,music\volume*settings\musicVolume
 	EndIf
 	
 	;SFXs (free played sfx)
@@ -176,18 +176,18 @@ End Function
 
 
 ;### Play
-Function SFXPlay:Int32(file$,vol#=1.,pan#=1.,pitch:Int32=0)
+Function SFXPlay:Int32(file:String,vol:Float32=1.,pan:Float32=1.,pitch:Int32=0)
 	Local tSFX.TSFX
 	;con_add("play "+file$+" vol:"+vol+" pan:"+pan+" pitch:"+pitch)
 	tSFX.TSFX=New TSFX
-	tSFX\file=LoadSound("sfx\"+file$)
+	tSFX\file=LoadSound("sfx\"+file)
 	If tSFX\file=0 Then
 		Delete tSFX
 		Return 0
 	EndIf
 	tSFX\chan=PlaySound(tSFX\file)
-	ChannelVolume tSFX\chan,vol#*settings\fxVolume#
-	ChannelPan tSFX\chan,pan#
+	ChannelVolume tSFX\chan,vol*settings\fxVolume
+	ChannelPan tSFX\chan,pan
 	If pitch<>0 Then
 		ChannelPitch tSFX\chan,pitch
 	EndIf
@@ -195,17 +195,17 @@ End Function
 
 
 ;### Music
-Function SFXMusic:Int32(file$,vol#=1.)
+Function SFXMusic:Int32(file:String,vol:Float32=1.)
 	If music\sound<>0 Then FreeSound(music\sound)
-	music\sound=LoadSound("sfx\"+file$)
+	music\sound=LoadSound("sfx\"+file)
 	If music\sound=0 Then
 		Return 0
 	EndIf
-	music\fileName=file$
+	music\fileName=file
 	music\channel=PlaySound(music\sound)
 	music\fade=0
-	music\peakVolume=vol#
-	ChannelVolume music\channel,music\peakVolume*settings\musicVolume#
+	music\peakVolume=vol
+	ChannelVolume music\channel,music\peakVolume*settings\musicVolume
 End Function
 
 
@@ -221,19 +221,19 @@ End Function
 
 ;### SFX
 ;Alternative Function: play (functions.bb, no volume control)
-Function SFX:Int32(sound:Int32,volume#=1.)
+Function SFX:Int32(sound:Int32,volume:Float32=1.)
 	Local chan:Int32=PlaySound(sound)
 	If chan<>0 Then
-		ChannelVolume chan,settings\fxVolume#*volume#
+		ChannelVolume chan,settings\fxVolume*volume
 	EndIf
 	Return chan
 End Function
 
 ;### SFX Emit
-Function SFXEmit:Int32(sound:Int32,emitter:Int32,volume#=1.)
+Function SFXEmit:Int32(sound:Int32,emitter:Int32,volume:Float32=1.)
 	Local chan:Int32=EmitSound(sound,emitter)
 	If chan<>0 Then
-		ChannelVolume chan,settings\fxVolume#*volume#
+		ChannelVolume chan,settings\fxVolume*volume
 		If listener<>Null Then ChannelBus chan,listener\worldBus
 	EndIf
 	Return chan

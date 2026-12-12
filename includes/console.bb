@@ -28,11 +28,11 @@ Function ConsoleDraw:Void()
 	EndIf
 	For y=(uiHeight-40) To 0 Step -15
 		If Handle(tCon)=0 Then Exit
-		If Left(tCon\txt$,1)="!" Then
-			BmpfTxt(2,y-2,">",Int(Mid(tCon\txt$,2,1)))
-			BmpfTxt(14,y,Mid(tCon\txt$,4,-1),BMPF_TINY)
+		If Left(tCon\txt,1)="!" Then
+			BmpfTxt(2,y-2,">",Int32(Mid(tCon\txt,2,1)))
+			BmpfTxt(14,y,Mid(tCon\txt,4,-1),BMPF_TINY)
 		Else
-			BmpfTxt(2,y,tCon\txt$,BMPF_TINY)
+			BmpfTxt(2,y,tCon\txt,BMPF_TINY)
 		EndIf
 		tCon.TCon=Before tCon
 	Next
@@ -46,34 +46,34 @@ Function ConsoleDraw:Void()
 	inInputfocus=-1
 	Local key:Int32=inKey
 	If (key>31 And key<127) Then
-		inConin$=inConin$+Chr(key)
+		inConin=inConin+Chr(key)
 	ElseIf key=4 Then
-		inConin$=""
+		inConin=""
 	ElseIf key=8 Then
-		If StringLength(inConin$)>0 Then inConin$=StringLeft(inConin$,StringLength(inConin$)-1)
+		If StringLength(inConin)>0 Then inConin=StringLeft(inConin,StringLength(inConin)-1)
 	ElseIf key=13 Then
 		ConEnter()
 	EndIf
 	inKey=0
 	;Remove ^
-	If Left(inConin$,1)="^" Then inConin$=Mid(inConin$,2,-1)
+	If Left(inConin,1)="^" Then inConin=Mid(inConin,2,-1)
 	;Draw Input
 	If inCursor Then
-		BmpfTxt(2,uiHeight-15,inConin$+"|",BMPF_TINY)
+		BmpfTxt(2,uiHeight-15,inConin+"|",BMPF_TINY)
 	Else
-		BmpfTxt(2,uiHeight-15,inConin$,BMPF_TINY)
+		BmpfTxt(2,uiHeight-15,inConin,BMPF_TINY)
 	EndIf
 End Function
 
 
 ;### Console Add Message
-Function ConAdd:Void(txt$="",special:Int32=-1)
+Function ConAdd:Void(txt:String="",special:Int32=-1)
 	Local tCon.TCon
 	tCon.TCon=New TCon
 	If special=-1 Then
-		tCon\txt$=txt$
+		tCon\txt=txt
 	Else
-		tCon\txt$="!"+special+" "+txt$
+		tCon\txt="!"+special+" "+txt
 	EndIf
 End Function
 
@@ -207,7 +207,7 @@ Function ConDebugscript:Void()
 	ConAdd()
 	ConAdd("*** Debug Script ***",0)
 	For i=0 To (pLines-1)
-		ConAdd(Zerofill$((i+1),3)+": "+dPc$(i))
+		ConAdd(Zerofill((i+1),3)+": "+dPc(i))
 	Next
 End Function
 
@@ -227,21 +227,21 @@ End Function
 
 ;### Console Online
 Function ConOnline:Void()
-	Local stream:Int32,online:Int32,ip$,ping:Int32
+	Local stream:Int32,online:Int32,ip:String,ping:Int32
 	stream=OpenTCPStream("www.usgn.unrealsoftware.de",80)
 	If stream<>0 Then
 		ping=MilliSecs()
 		WriteLine stream,"GET http://www.usgn.unrealsoftware.de/getip.php"
-		ip$=ReadLine(stream)
+		ip=ReadLine(stream)
 		ping=MilliSecs()-ping
-		If ip$<>"" Then online=1
+		If ip<>"" Then online=1
 		CloseTCPStream(stream)
 	EndIf
 	ConAdd()
 	ConAdd("*** Online ***",0)
 	If online=1 Then
 		ConAdd("You are ONLINE",BMPF_GREEN)
-		ConAdd("IP: "+ip$,BMPF_OVER)
+		ConAdd("IP: "+ip,BMPF_OVER)
 		ConAdd("Ping: "+ping+" ms (usgn.unrealsoftware.de)",BMPF_OVER)
 	Else
 		ConAdd("You are OFFLINE",BMPF_RED)
@@ -253,20 +253,20 @@ End Function
 ;### Console Save
 Function ConSave:Void()
 	Local tCon.TCon
-	Local name$,stream:Int32
-	name$="CON_D_"+CurrentDate()+"_T_"+CurrentTime()+".txt"
-	name$=Replace(name$," ","_")
-	name$=Replace(name$,":","_")
-	name$=userFolders\cache$+name$
-	stream=WriteFile(name$)
+	Local name:String,stream:Int32
+	name="CON_D_"+CurrentDate()+"_T_"+CurrentTime()+".txt"
+	name=Replace(name," ","_")
+	name=Replace(name,":","_")
+	name=userFolders\cache+name
+	stream=WriteFile(name)
 	If stream<>0 Then
 		For tCon.TCon=Each TCon
-			WriteLine(stream,tCon\txt$)
+			WriteLine(stream,tCon\txt)
 		Next
 		CloseFile(stream)
-		ConAdd("Console output saved to '"+name$+"'",BMPF_GREEN)
+		ConAdd("Console output saved to '"+name+"'",BMPF_GREEN)
 	Else
-		ConAdd("ERROR: Unable to save console output to '"+name$+"'",BMPF_RED)
+		ConAdd("ERROR: Unable to save console output to '"+name+"'",BMPF_RED)
 	EndIf
 End Function
 
@@ -279,9 +279,9 @@ Function ConListplayers:Void()
 	For tUnit.TUnit=Each TUnit
 		If tUnit\id<100 Then
 			If tUnit\id=localPlayer\unitID Then
-				ConAdd("#"+tUnit\id+" "+tUnit\playerName$+" ("+DottedIP(tUnit\playerIP)+":"+tUnit\playerPort+")", BMPF_GREEN)
+				ConAdd("#"+tUnit\id+" "+tUnit\playerName+" ("+DottedIP(tUnit\playerIP)+":"+tUnit\playerPort+")", BMPF_GREEN)
 			Else
-				ConAdd("#"+tUnit\id+" "+tUnit\playerName$+" ("+DottedIP(tUnit\playerIP)+":"+tUnit\playerPort+")", BMPF_YELLOW)
+				ConAdd("#"+tUnit\id+" "+tUnit\playerName+" ("+DottedIP(tUnit\playerIP)+":"+tUnit\playerPort+")", BMPF_YELLOW)
 			EndIf
 		EndIf
 	Next
@@ -295,12 +295,12 @@ Function ConListvars:Void()
 	ConAdd("*** Variables List ***",0)
 	For tScr.TX=Each TX
 		If tScr\mode=1 Then
-			ConAdd("GLOBAL $"+tScr\key$+" = "+tScr\value$)
+			ConAdd("GLOBAL $"+tScr\key+" = "+tScr\value)
 		EndIf
 	Next
 	For tScr.TX=Each TX
 		If tScr\mode=4 Then
-			ConAdd("LOCAL $"+tScr\key$+" = "+tScr\value$+" @ "+tScr\parentClass+","+tScr\parentID)
+			ConAdd("LOCAL $"+tScr\key+" = "+tScr\value+" @ "+tScr\parentClass+","+tScr\parentID)
 		EndIf
 	Next
 End Function
@@ -311,7 +311,7 @@ Function ConListconst:Void()
 	ConAdd()
 	ConAdd("*** Constants List ***",0)
 	For tConst.TConst=Each TConst
-		ConAdd("CONST #"+tConst\name$+" = "+tConst\value)
+		ConAdd("CONST #"+tConst\name+" = "+tConst\value)
 	Next
 End Function
 
@@ -338,14 +338,14 @@ Function ConListscripts:Void()
 	ConAdd("*** Scripts List ***",0)
 	If currentMap\briefing<>"" Then
 		ConAdd("Script @ 0,0 (Map Script)")
-		txt$=currentMap\briefing
+		txt=currentMap\briefing
 		Repeat
-			x=Instr(txt$,Char(166))
+			x=Instr(txt,Char(166))
 			If x<>0 Then
-				ConAdd(Left(txt$,x-1))
-				txt$=Mid(txt$,x+SEPARATOR_BYTES)
+				ConAdd(Left(txt,x-1))
+				txt=Mid(txt,x+SEPARATOR_BYTES)
 			Else
-				ConAdd(txt$)
+				ConAdd(txt)
 				Exit
 			EndIf
 		Forever
@@ -354,27 +354,27 @@ Function ConListscripts:Void()
 		If tScr\mode=0 Then
 			If ParentH(tScr\parentClass,tScr\parentID)<>0 Then
 				ConAdd("Script @ "+tScr\parentClass+","+tScr\parentID,BMPF_YELLOW)
-				txt$=tScr\value$
+				txt=tScr\value
 				Repeat
-					x=Instr(txt$,Char(166))
+					x=Instr(txt,Char(166))
 					If x<>0 Then
-						ConAdd(Left(txt$,x-1))
-						txt$=Mid(txt$,x+SEPARATOR_BYTES)
+						ConAdd(Left(txt,x-1))
+						txt=Mid(txt,x+SEPARATOR_BYTES)
 					Else
-						ConAdd(txt$)
+						ConAdd(txt)
 						Exit
 					EndIf
 				Forever
 			Else
 				ConAdd("Script @ "+tScr\parentClass+","+tScr\parentID+" - PARENT DOES NOT EXIST! -> DELETED",BMPF_RED)
-				txt$=tScr\value$
+				txt=tScr\value
 				Repeat
-					x=Instr(txt$,Char(166))
+					x=Instr(txt,Char(166))
 					If x<>0 Then
-						ConAdd(Left(txt$,x-1))
-						txt$=Mid(txt$,x+SEPARATOR_BYTES)
+						ConAdd(Left(txt,x-1))
+						txt=Mid(txt,x+SEPARATOR_BYTES)
 					Else
-						ConAdd(txt$)
+						ConAdd(txt)
 						Exit
 					EndIf
 				Forever
@@ -416,7 +416,7 @@ Function ConModinfo:Void()
 	Local tBui.TBui, tCom.TCom
 	ConAdd()
 	ConAdd("*** Mod Info ***",0)
-	ConAdd("Name/Dir: "+launch\modDir$,1)
+	ConAdd("Name/Dir: "+launch\modDir,1)
 	ConAdd("---------------",0)	
 	ConAdd("Objects: "+objectDefs\count,1)
 	ConAdd("Units: "+unitDefs\count,1)
@@ -441,23 +441,23 @@ End Function
 Function ConEnter:Void()
 	Local tUnit.TUnit
 	;Commands with parameters
-	Local line$=Trim(inConin$)
-	Local command$=Lower(ConWord(line$,0))
-	Select command$
+	Local line:String=Trim(inConin)
+	Local command:String=Lower(ConWord(line,0))
+	Select command
 		Case "weather"
-			ConWeather(Trim(Mid(line$,Len(command$)+1)))
-			inConin$=""
+			ConWeather(Trim(Mid(line,Len(command)+1)))
+			inConin=""
 			Return
 		Case "weatherpart"
-			ConWeatherPart(Trim(Mid(line$,Len(command$)+1)))
-			inConin$=""
+			ConWeatherPart(Trim(Mid(line,Len(command)+1)))
+			inConin=""
 			Return
 		Case "time"
-			ConTime(Trim(Mid(line$,Len(command$)+1)))
-			inConin$=""
+			ConTime(Trim(Mid(line,Len(command)+1)))
+			inConin=""
 			Return
 	End Select
-	Select line$
+	Select line
 		Case "clear","cls"
 			ConClear()
 		Case "close"
@@ -517,9 +517,9 @@ Function ConEnter:Void()
 		Case ""
 			ConAdd("")
 		Default
-			ConAdd("ERROR: Unknown Command '"+Trim(inConin$)+"'",BMPF_RED)
+			ConAdd("ERROR: Unknown Command '"+Trim(inConin)+"'",BMPF_RED)
 	End Select
-	inConin$=""
+	inConin=""
 End Function
 
 
@@ -528,7 +528,7 @@ Function ConToggle:Void(set:Int32=-1)
 	inConsole=1-inConsole
 	If set<>-1 Then inConsole=set
 	FlushKeys()
-	inConin$=""
+	inConin=""
 	inConscroll=0
 End Function
 
@@ -545,7 +545,7 @@ Function ConOpen:Void()
 End Function
 
 ;### Word number index (from 0) of a line, words split by spaces
-Function ConWord$(line$, index:Int32)
+Function ConWord:String(line:String, index:Int32)
 	Local i:Int32, start:Int32=1, count:Int32
 	line=Trim(line)
 	For i=1 To Len(line)+1
@@ -566,28 +566,28 @@ End Function
 ;weather <kind> [minutes]     a kind right away, or changing to it over that many game minutes
 ;weather hold                 keep the kind until the next weather command
 ;weather next                 let the weather pick the next kind now
-Function ConWeather:Void(args$)
+Function ConWeather:Void(args:String)
 	If weather=Null Then ConAdd("ERROR: No weather",BMPF_RED):Return
-	Local word1$=Lower(ConWord(args$,0))
-	Local word2$=ConWord(args$,1)
-	Local kind:Int32=WeatherFind(weather,word1$)
-	If word1$="" Then
+	Local word1:String=Lower(ConWord(args,0))
+	Local word2:String=ConWord(args,1)
+	Local kind:Int32=WeatherFind(weather,word1)
+	If word1="" Then
 		;Only show it
 	ElseIf kind>=0 Then
-		If word2$<>"" Then
-			EWeatherChange(kind,Float(word2$))
+		If word2<>"" Then
+			EWeatherChange(kind,Float32(word2))
 		Else
 			EWeatherSet(kind)
 		EndIf
-	ElseIf word1$="hold" Then
+	ElseIf word1="hold" Then
 		weather\holdMinutes=WEATHER_CONSOLE_HOLD
-		ConAdd("Weather holds "+weather\kind[weather\toKind]\name$+" until the next weather command",BMPF_GREEN)
+		ConAdd("Weather holds "+weather\kind[weather\toKind]\name+" until the next weather command",BMPF_GREEN)
 		Return
-	ElseIf word1$="next" Then
+	ElseIf word1="next" Then
 		If weather\mix<1. Then WeatherSettle(weather)
 		EWeatherNext()
 	Else
-		ConAdd("ERROR: Unknown weather '"+word1$+"'",BMPF_RED)
+		ConAdd("ERROR: Unknown weather '"+word1+"'",BMPF_RED)
 		ConWeatherHelp()
 		Return
 	EndIf
@@ -599,22 +599,22 @@ End Function
 ;weatherpart                          show the weather now
 ;weatherpart <value> <0 to 1|auto>    set cover thickness rain hail snow fog light thunder or wind on its own, auto hands it back
 ;weatherpart auto                     hand all values back to the kinds
-Function ConWeatherPart:Void(args$)
+Function ConWeatherPart:Void(args:String)
 	If weather=Null Then ConAdd("ERROR: No weather",BMPF_RED):Return
-	Local word1$=Lower(ConWord(args$,0))
-	Local word2$=Lower(ConWord(args$,1))
-	Local i:Int32, part:Int32=WeatherPartFind(word1$)
-	If word1$="" Then
+	Local word1:String=Lower(ConWord(args,0))
+	Local word2:String=Lower(ConWord(args,1))
+	Local i:Int32, part:Int32=WeatherPartFind(word1)
+	If word1="" Then
 		;Only show it
-	ElseIf word1$="auto" Then
+	ElseIf word1="auto" Then
 		For i=0 To WEATHER_PART_COUNT-1
 			weather\part[i]=-1.
 		Next
 		EWeatherPart(0,-1.)
-	ElseIf part>=0 And word2$="auto" Then
+	ElseIf part>=0 And word2="auto" Then
 		EWeatherPart(part,-1.)
-	ElseIf part>=0 And word2$<>"" Then
-		EWeatherPart(part,Float(word2$))
+	ElseIf part>=0 And word2<>"" Then
+		EWeatherPart(part,Float32(word2))
 	Else
 		ConAdd("ERROR: weatherpart needs a value and 0 to 1 or auto, e.g. weatherpart rain 0.5",BMPF_RED)
 		ConWeatherHelp()
@@ -626,11 +626,11 @@ End Function
 
 ;### Weather commands of the console
 Function ConWeatherHelp:Void()
-	Local i:Int32, kinds$
+	Local i:Int32, kinds:String
 	For i=0 To WEATHER_COUNT-1
-		kinds$=kinds$+" "+weather\kind[i]\name$
+		kinds=kinds+" "+weather\kind[i]\name
 	Next
-	ConAdd("weather <kind> [minutes], kinds:"+kinds$)
+	ConAdd("weather <kind> [minutes], kinds:"+kinds)
 	ConAdd("weather hold, weather next")
 	ConAdd("weatherpart <value> <0 to 1|auto>, values: cover thickness rain hail snow fog light thunder wind; weatherpart auto")
 End Function
@@ -638,36 +638,36 @@ End Function
 
 ;### The weather now: the kinds and every value, * where it is set on its own
 Function ConWeatherShow:Void()
-	Local i:Int32, valueS$
-	Local now$=weather\kind[weather\toKind]\name$
-	If weather\mix<1. Then now$=weather\kind[weather\from]\name$+" -> "+now$+" ("+Int(weather\mix*100.)+"%)"
-	ConAdd("Weather: "+now$,BMPF_OVER)
+	Local i:Int32, valueS:String
+	Local now:String=weather\kind[weather\toKind]\name
+	If weather\mix<1. Then now=weather\kind[weather\from]\name+" -> "+now+" ("+Int32(weather\mix*100.)+"%)"
+	ConAdd("Weather: "+now,BMPF_OVER)
 	For i=0 To WEATHER_PART_COUNT-1
-		valueS$=valueS$+WeatherPartName(i)+" "+ConFloat(WeatherGetPart(weather,i))
-		If weather\part[i]>=0. Then valueS$=valueS$+"*"
-		valueS$=valueS$+"  "
+		valueS=valueS+WeatherPartName(i)+" "+ConFloat(WeatherGetPart(weather,i))
+		If weather\part[i]>=0. Then valueS=valueS+"*"
+		valueS=valueS+"  "
 	Next
-	ConAdd(valueS$+"(* set on its own)")
+	ConAdd(valueS+"(* set on its own)")
 End Function
 Const WEATHER_CONSOLE_HOLD:Int32=1000000			;Game minutes 'weather hold' keeps a kind (about two years)
 
 
 ;### A value with two decimals
-Function ConFloat$(value#)
-	Local hundredths:Int32=Int(value*100.)	;Int rounds
+Function ConFloat:String(value:Float32)
+	Local hundredths:Int32=Int32(value*100.)	;Int rounds
 	Return (hundredths/100)+"."+Right("0"+(hundredths Mod 100),2)
 End Function
 
 
 ;### Time of day: time shows it, time <hh>[:mm] sets it
-Function ConTime:Void(args$)
-	If args$<>"" Then
-		Local colon:Int32=Instr(args$,":")
+Function ConTime:Void(args:String)
+	If args<>"" Then
+		Local colon:Int32=Instr(args,":")
 		If colon>0 Then
-			worldTime\hour=Int(Left(args$,colon-1))
-			worldTime\minute=Int(Mid(args$,colon+1))
+			worldTime\hour=Int32(Left(args,colon-1))
+			worldTime\minute=Int32(Mid(args,colon+1))
 		Else
-			worldTime\hour=Int(args$)
+			worldTime\hour=Int32(args)
 			worldTime\minute=0
 		EndIf
 		If worldTime\hour<0 Or worldTime\hour>23 Then worldTime\hour=0

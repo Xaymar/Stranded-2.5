@@ -7,24 +7,24 @@
 ;############################################ FUNCTIONS
 
 ;### Load Ressource
-Function LoadRes:Int32(path$,typ:Int32,mode:Int32=1)
+Function LoadRes:Int32(path:String,typ:Int32,mode:Int32=1)
 	Local tRes.TRes, debug:Int32
 	;Pictures that are named by their old extension
-	If typ=RES_IMAGE Or typ=RES_TEXTURE Then path$=ImagePath$(path$)
+	If typ=RES_IMAGE Or typ=RES_TEXTURE Then path=ImagePath(path)
 	;Link
-	If FileType(path$)=0 Then
-		Local dot:Int32=Instr(path$,".")
+	If FileType(path)=0 Then
+		Local dot:Int32=Instr(path,".")
 		If dot=0 Then Return 0
-		path$=Left(path$,dot-1)+".inf"
-		If FileType(path$)=1 Then
-			Local stream:Int32=ReadFile(path$)
-			Local in$
+		path=Left(path,dot-1)+".inf"
+		If FileType(path)=1 Then
+			Local stream:Int32=ReadFile(path)
+			Local in:String
 			If stream<>0 Then
-				in$=ReadLine(stream)
-				path$=Path$(path$)+Trim(in$)
+				in=ReadLine(stream)
+				path=Path(path)+Trim(in)
 				CloseFile(stream)
 			Else
-				ConAdd("ERROR: Unable to read Resource Link from "+path$,BMPF_RED)
+				ConAdd("ERROR: Unable to read Resource Link from "+path,BMPF_RED)
 				Return 0
 			EndIf
 		Else
@@ -34,30 +34,30 @@ Function LoadRes:Int32(path$,typ:Int32,mode:Int32=1)
 	;Exists
 	For tRes.TRes=Each TRes
 		If tRes\typ=typ Then
-			If tRes\file$=path$ Then
+			If tRes\file=path Then
 				Return tRes\h
 			EndIf
 		EndIf
 	Next
 	;Load
-	If setDebug Then ConAdd("Loading Res.: "+path$+" (Type: "+typ+", Mode: "+mode+")")
+	If setDebug Then ConAdd("Loading Res.: "+path+" (Type: "+typ+", Mode: "+mode+")")
 	tRes.TRes=New TRes
-	tRes\file$=path$
+	tRes\file=path
 	tRes\typ=typ
 	debug=setDebug:setDebug=0
 	Select typ
-		Case RES_IMAGE tRes\h=LoadImageChecked(path$,mode)
-		Case RES_TEXTURE tRes\h=LoadTextureChecked(path$)
-		Case RES_SOUND tRes\h=SFXLoad3D(path$)
-		Case RES_MESH tRes\h=LoadMeshChecked(path$)
-		Case RES_ANIMMESH tRes\h=LoadAnimMeshChecked(path$)
-		Case RES_MUSIC tRes\h=LoadSound(path$)
+		Case RES_IMAGE tRes\h=LoadImageChecked(path,mode)
+		Case RES_TEXTURE tRes\h=LoadTextureChecked(path)
+		Case RES_SOUND tRes\h=SFXLoad3D(path)
+		Case RES_MESH tRes\h=LoadMeshChecked(path)
+		Case RES_ANIMMESH tRes\h=LoadAnimMeshChecked(path)
+		Case RES_MUSIC tRes\h=LoadSound(path)
 	End Select
 	setDebug=debug
 	;Return
 	If tRes\h=0 Then
-		If Left(path$,11)<>"sfx\speech\" Then
-			ConAdd("ERROR: Unable to load "+path$,BMPF_RED)
+		If Left(path,11)<>"sfx\speech\" Then
+			ConAdd("ERROR: Unable to load "+path,BMPF_RED)
 		EndIf
 		Delete tRes
 		Return 0
@@ -68,36 +68,36 @@ End Function
 
 
 ;### Load Soundset
-Function LoadSoundset:Int32(name$)
+Function LoadSoundset:Int32(name:String)
 	Local tSoundset.TSoundset
 	;Exists?
 	For tSoundset.TSoundset=Each TSoundset
-		If tSoundset\name$=name$ Then
+		If tSoundset\name=name Then
 			Return 1
 		EndIf
 	Next
 	;Load
 	tSoundset.TSoundset=New TSoundset
-	tSoundset\name$=name$
-	tSoundset\spot=LoadRes("sfx\"+name$+"_spot.wav",RES_SOUND)
-	tSoundset\attack=LoadRes("sfx\"+name$+"_attack.wav",RES_SOUND)
-	tSoundset\idle1=LoadRes("sfx\"+name$+"_idle1.wav",RES_SOUND)
-	tSoundset\idle2=LoadRes("sfx\"+name$+"_idle2.wav",RES_SOUND)
-	tSoundset\idle3=LoadRes("sfx\"+name$+"_idle3.wav",RES_SOUND)
-	tSoundset\die=LoadRes("sfx\"+name$+"_die.wav",RES_SOUND)
-	tSoundset\flee=LoadRes("sfx\"+name$+"_flee.wav",RES_SOUND)
-	tSoundset\move=LoadRes("sfx\"+name$+"_move.wav",RES_SOUND)
+	tSoundset\name=name
+	tSoundset\spot=LoadRes("sfx\"+name+"_spot.wav",RES_SOUND)
+	tSoundset\attack=LoadRes("sfx\"+name+"_attack.wav",RES_SOUND)
+	tSoundset\idle1=LoadRes("sfx\"+name+"_idle1.wav",RES_SOUND)
+	tSoundset\idle2=LoadRes("sfx\"+name+"_idle2.wav",RES_SOUND)
+	tSoundset\idle3=LoadRes("sfx\"+name+"_idle3.wav",RES_SOUND)
+	tSoundset\die=LoadRes("sfx\"+name+"_die.wav",RES_SOUND)
+	tSoundset\flee=LoadRes("sfx\"+name+"_flee.wav",RES_SOUND)
+	tSoundset\move=LoadRes("sfx\"+name+"_move.wav",RES_SOUND)
 	;DebugLog "loadsoundset "+name$
 	Return 1
 End Function
 
 
 ;### Play Soundset Sound
-Function PlaySoundset:Int32(name$,sound:Int32,entity:Int32)
+Function PlaySoundset:Int32(name:String,sound:Int32,entity:Int32)
 	Local tSoundset.TSoundset
 	;Find
 	For tSoundset.TSoundset=Each TSoundset
-		If tSoundset\name$=name$ Then
+		If tSoundset\name=name Then
 			;DebugLog "playsoundset "+name$+" sound: "+sound
 			Select sound
 				Case SND_SPOT Return SFXEmit(tSoundset\spot,entity)

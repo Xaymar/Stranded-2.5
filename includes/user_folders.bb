@@ -11,89 +11,89 @@
 ; The files of the mod folder are the defaults: a setting that the user has not saved yet is read from there.
 ; Maps stay in the mod folder, since the editor, scripts and multiplayer address them as "maps\<name>".
 
-Const USER_FOLDER_PUBLISHER$="Xaymar"
-Const USER_FOLDER_GAME$="Stranded 2.5"
+Const USER_FOLDER_PUBLISHER:String="Xaymar"
+Const USER_FOLDER_GAME:String="Stranded 2.5"
 
 Type UserFolders
-	Field config$		;Settings
-	Field data$			;Roaming data
-	Field cache$		;Can be made again
-	Field saves$		;Saved games, below data$
-	Field screenshots$	;Below data$
-	Field icons$		;Rendered icons, below cache$
+	Field config:String		;Settings
+	Field data:String			;Roaming data
+	Field cache:String		;Can be made again
+	Field saves:String		;Saved games, below data$
+	Field screenshots:String	;Below data$
+	Field icons:String		;Rendered icons, below cache$
 End Type
 
 Global userFolders.UserFolders=New UserFolders
 
 ;### Create a folder and the folders above it. 1 if it is there afterwards.
-Function MakeFolders:Int32(path$)
-	If Right(path$,1)="\" Or Right(path$,1)="/" Then path$=Left(path$,Len(path$)-1)
-	If FileType(path$)<>2 Then CreateDir(path$,True)
-	Return FileType(path$)=2
+Function MakeFolders:Int32(path:String)
+	If Right(path,1)="\" Or Right(path,1)="/" Then path=Left(path,Len(path)-1)
+	If FileType(path)<>2 Then CreateDir(path,True)
+	Return FileType(path)=2
 End Function
 
 ;### The folder of the game below a folder of the user (configdir, datadir or cachedir), created if needed.
 ;Falls back to the mod folder (an empty path, as the current folder is the mod folder) if there is none.
-Function UserFolder$(property$,sub$="")
-	Local base$=SystemProperty(property$)
-	If base$="" Then
-		ConAdd("WARNING: The system names no "+property$+", writing to the mod folder",BMPF_RED)
-		If sub$<>"" Then MakeFolders(sub$)
-		Return sub$
+Function UserFolder:String(property:String,sub:String="")
+	Local base:String=SystemProperty(property)
+	If base="" Then
+		ConAdd("WARNING: The system names no "+property+", writing to the mod folder",BMPF_RED)
+		If sub<>"" Then MakeFolders(sub)
+		Return sub
 	EndIf
-	Local path$=base$+USER_FOLDER_PUBLISHER$+"\"+USER_FOLDER_GAME$+"\"+launch\modDir$+"\"+sub$
-	If MakeFolders(path$)=0 Then
-		ConAdd("WARNING: Unable to create '"+path$+"', writing to the mod folder",BMPF_RED)
-		If sub$<>"" Then MakeFolders(sub$)
-		Return sub$
+	Local path:String=base+USER_FOLDER_PUBLISHER+"\"+USER_FOLDER_GAME+"\"+launch\modDir+"\"+sub
+	If MakeFolders(path)=0 Then
+		ConAdd("WARNING: Unable to create '"+path+"', writing to the mod folder",BMPF_RED)
+		If sub<>"" Then MakeFolders(sub)
+		Return sub
 	EndIf
-	Return path$
+	Return path
 End Function
 
 ;### The file of the user if it is there, otherwise the default of the mod folder.
-Function UserFile$(path$,fallback$)
-	If FileType(path$)=1 Then Return path$
-	Return fallback$
+Function UserFile:String(path:String,fallback:String)
+	If FileType(path)=1 Then Return path
+	Return fallback
 End Function
 
 ;### Move the saved games of older versions from the mod folder into the folder of the user.
 ;A saved game that is already there is kept and the old one is left in place.
 Function MoveOldSaves:Void()
-	If userFolders\saves$="" Or userFolders\saves$="saves\" Then Return
+	If userFolders\saves="" Or userFolders\saves="saves\" Then Return
 	Local dir:Int32=ReadDir("saves")
 	If dir=0 Then Return
-	Local file$,moved:Int32=0
+	Local file:String,moved:Int32=0
 	Repeat
-		file$=NextFile(dir)
-		If file$="" Then Exit
-		If Lower(Right(file$,4))=".sav" And FileType("saves\"+file$)=1 Then
-			If FileType(userFolders\saves$+file$)=0 Then
-				CopyFile("saves\"+file$,userFolders\saves$+file$)
-				If FileSize(userFolders\saves$+file$)=FileSize("saves\"+file$) Then
-					DeleteFile("saves\"+file$)
+		file=NextFile(dir)
+		If file="" Then Exit
+		If Lower(Right(file,4))=".sav" And FileType("saves\"+file)=1 Then
+			If FileType(userFolders\saves+file)=0 Then
+				CopyFile("saves\"+file,userFolders\saves+file)
+				If FileSize(userFolders\saves+file)=FileSize("saves\"+file) Then
+					DeleteFile("saves\"+file)
 					moved=moved+1
 				Else
-					ConAdd("ERROR: Unable to move saved game '"+file$+"' to "+userFolders\saves$,BMPF_RED)
+					ConAdd("ERROR: Unable to move saved game '"+file+"' to "+userFolders\saves,BMPF_RED)
 				EndIf
 			EndIf
 		EndIf
 	Forever
 	CloseDir(dir)
-	If moved>0 Then ConAdd("Moved "+moved+" saved games to "+userFolders\saves$,BMPF_GREEN)
+	If moved>0 Then ConAdd("Moved "+moved+" saved games to "+userFolders\saves,BMPF_GREEN)
 End Function
 
 ;### Find and create the folders, after the command line has chosen the mod
 Function SetupUserFolders:Void()
-	userFolders\config$=UserFolder$("configdir")
-	userFolders\data$=UserFolder$("datadir")
-	userFolders\cache$=UserFolder$("cachedir")
-	userFolders\saves$=UserFolder$("datadir","saves\")
-	userFolders\screenshots$=UserFolder$("datadir","screenshots\")
-	userFolders\icons$=UserFolder$("cachedir","iconcache\")
+	userFolders\config=UserFolder("configdir")
+	userFolders\data=UserFolder("datadir")
+	userFolders\cache=UserFolder("cachedir")
+	userFolders\saves=UserFolder("datadir","saves\")
+	userFolders\screenshots=UserFolder("datadir","screenshots\")
+	userFolders\icons=UserFolder("cachedir","iconcache\")
 	If setDebug Then
-		ConAdd("Settings: "+userFolders\config$)
-		ConAdd("Saved games: "+userFolders\saves$)
-		ConAdd("Cache: "+userFolders\cache$)
+		ConAdd("Settings: "+userFolders\config)
+		ConAdd("Saved games: "+userFolders\saves)
+		ConAdd("Cache: "+userFolders\cache)
 	EndIf
 	MoveOldSaves()
 End Function

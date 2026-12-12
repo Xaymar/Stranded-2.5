@@ -6,14 +6,14 @@
 
 Function Editor:Void()
 	Local hitClass:Int32,hitID:Int32
-	Local posX#,posY#,posZ#
+	Local posX:Float32,posY:Float32,posZ:Float32
 	Local ct:Int32, x:Int32, size:Int32, over:Int32, z:Int32, i:Int32, visx1:Float32, visz1:Float32, visy1:Float32
 	Local visx2:Float32, visz2:Float32, visy2:Float32, lx1:Int32, ly1:Int32, lx2:Int32, ly2:Int32, pbvf:Int32
 	Local tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo, y:Int32, j:Int32, tGroupl.TGroupl, shift:Int32
 	
 	;Input
 	Getinput()
-	inEdoverinfo$=""
+	inEdoverinfo=""
 	
 	;Terrain Ground
 	HideEntity env\ground
@@ -23,10 +23,10 @@ Function Editor:Void()
 	If mMenu=0 Then
 		;Renderstuff
 		ct=MilliSecs()
-		UpdateWorld(f#)
+		UpdateWorld(f)
 		;Debug Times
 		If setDebugRt Then
-			setDebugRtUpdateworld$=(MilliSecs()-ct)+" ms Update"
+			setDebugRtUpdateworld=(MilliSecs()-ct)+" ms Update"
 		EndIf
 		
 		;Update
@@ -56,17 +56,17 @@ Function Editor:Void()
 	
 	;### Move Cam
 	If mMenu=0 Then
-		Local camspeed#=(2.+inAccelerate#)*f#
+		Local camspeed:Float32=(2.+inAccelerate)*f
 		x=0
-		If KeyDown(31) Then MoveEntity cam,0,0,-camspeed#:x=1	;Backwards
-		If KeyDown(17) Then MoveEntity cam,0,0,camspeed#:x=1	;Forwards
-		If KeyDown(30) Then MoveEntity cam,-camspeed#,0,0:x=1	;Left
-		If KeyDown(32) Then MoveEntity cam,camspeed#,0,0:x=1	;Right
+		If KeyDown(31) Then MoveEntity cam,0,0,-camspeed:x=1	;Backwards
+		If KeyDown(17) Then MoveEntity cam,0,0,camspeed:x=1	;Forwards
+		If KeyDown(30) Then MoveEntity cam,-camspeed,0,0:x=1	;Left
+		If KeyDown(32) Then MoveEntity cam,camspeed,0,0:x=1	;Right
 		If x Then
-			inAccelerate#=inAccelerate#+(f#/0.5)
-			If inAccelerate#>30. Then inAccelerate#=30
+			inAccelerate=inAccelerate+(f/0.5)
+			If inAccelerate>30. Then inAccelerate=30
 		Else
-			inAccelerate#=0
+			inAccelerate=0
 		EndIf
 	EndIf
 	
@@ -97,7 +97,7 @@ Function Editor:Void()
 			;Rotate Turn Handle Entity
 			If inTurnh<>0 Then
 				inCursorf=4
-				RotateEntity inTurnh,EntityPitch(inTurnh),EntityYaw(inTurnh)-(inMxs#*f#),EntityRoll(inTurnh)
+				RotateEntity inTurnh,EntityPitch(inTurnh),EntityYaw(inTurnh)-(inMxs*f),EntityRoll(inTurnh)
 				CameraProject cam,EntityX(inTurnh),EntityY(inTurnh),EntityZ(inTurnh)
 				MoveMouse ProjectedX(),ProjectedY()
 				inMx=UIFromScreen(MouseX())-uiActiveX:inMy=UIFromScreen(MouseY())-uiActiveY
@@ -117,15 +117,15 @@ Function Editor:Void()
 			x=1
 			;Pick on -> Mousewheel @ in Terrain Menu
 			If inOpt(0)=0 Then
-				If inMzs#<>0 Then x=1
+				If inMzs<>0 Then x=1
 			EndIf
 			;Perform Pick!
 			If x=1 Then
 				inPe=0
 				UICameraPick(cam,inMx,inMy)
-				inPx#=PickedX()
-				inPy#=PickedY()
-				inPz#=PickedZ()
+				inPx=PickedX()
+				inPy=PickedY()
+				inPz=PickedZ()
 				inPe=PickedEntity()
 			EndIf
 			
@@ -141,24 +141,24 @@ Function Editor:Void()
 		UIDrawImage gfxSidebar,0,0
 		
 		;Main Options (New,Load,Save,Settings,Quit)
-		If GUIIbutton(5,5,ICON_NEW,se$(1)+"...") Then EditorSetmenu(MENU_ED_NEW)
-		If GUIIbutton(5+37,5,ICON_LOAD,se$(2)+"...") Then EditorSetmenu(MENU_ED_LOAD)
-		If GUIIbutton(5+37+37,5,ICON_SAVE,se$(3)+"...") Then EditorSetmenu(MENU_ED_SAVE)
-		If GUIIbutton(5+37+37+37,5,ICON_OPTIONS,se$(4)+"...") Then EditorSetmenu(MENU_ED_SETTINGS)
-		If GUIIbutton(5+37+37+37+37,5,ICON_X,se$(5)+"...") Then EditorSetmenu(MENU_ED_QUIT)
+		If GUIIbutton(5,5,ICON_NEW,se(1)+"...") Then EditorSetmenu(MENU_ED_NEW)
+		If GUIIbutton(5+37,5,ICON_LOAD,se(2)+"...") Then EditorSetmenu(MENU_ED_LOAD)
+		If GUIIbutton(5+37+37,5,ICON_SAVE,se(3)+"...") Then EditorSetmenu(MENU_ED_SAVE)
+		If GUIIbutton(5+37+37+37,5,ICON_OPTIONS,se(4)+"...") Then EditorSetmenu(MENU_ED_SETTINGS)
+		If GUIIbutton(5+37+37+37+37,5,ICON_X,se(5)+"...") Then EditorSetmenu(MENU_ED_QUIT)
 		
 		UIDrawImage gfxBorder(1),-40,32+5+5
 		UIDrawImage gfxBorder(0),194,32+5+5
 		
 		;Sections (Terrain,Objects,Units,Items,Infos)
-		If GUIOpt(5,63,se$(6),0,0) Then EditorSetmode(0)
-		If GUIOpt(5,63+20,se$(7),1,0) Then EditorSetmode(CLASS_OBJECT)
-		If GUIOpt(5,63+20+20,se$(8),2,0) Then EditorSetmode(CLASS_UNIT)
-		If GUIOpt(5,63+20+20+20,se$(9),3,0) Then EditorSetmode(CLASS_ITEM) 
-		If GUIOpt(5,63+20+20+20+20,se$(10),4,0) Then EditorSetmode(CLASS_INFO)
+		If GUIOpt(5,63,se(6),0,0) Then EditorSetmode(0)
+		If GUIOpt(5,63+20,se(7),1,0) Then EditorSetmode(CLASS_OBJECT)
+		If GUIOpt(5,63+20+20,se(8),2,0) Then EditorSetmode(CLASS_UNIT)
+		If GUIOpt(5,63+20+20+20,se(9),3,0) Then EditorSetmode(CLASS_ITEM) 
+		If GUIOpt(5,63+20+20+20+20,se(10),4,0) Then EditorSetmode(CLASS_INFO)
 		
 		;List
-		If GUIIbutton(5+37+37+37+37,63,ICON_LIST,se$(201)) Then
+		If GUIIbutton(5+37+37+37+37,63,ICON_LIST,se(201)) Then
 			Select inOpt(0)
 				Case 1 EditorSetmenu(MENU_ED_LIST):inOpt(3)=1
 				Case 2 EditorSetmenu(MENU_ED_LIST):inOpt(3)=2
@@ -170,7 +170,7 @@ Function Editor:Void()
 		EndIf
 		
 		;Map
-		If GUIIbutton(5+37+37+37+37,63+37,ICON_MAP,sm$(169)) Then
+		If GUIIbutton(5+37+37+37+37,63+37,ICON_MAP,sm(169)) Then
 			EditorSetmenu(MENU_ED_MAP)
 		EndIf
 		
@@ -188,24 +188,24 @@ Function Editor:Void()
 			If inEditorSidebar=1 Then
 			
 				;Terrain Maps Options
-				If GUIIbutton(5,186,ICON_HEIGHTMAP,se$(11)+"...") Then EditorSetmenu(MENU_ED_HEIGHTMAP)
-				If GUIIbutton(5+37,186,ICON_COLORMAP,se$(12)+"...") Then EditorSetmenu(MENU_ED_COLORMAP)
+				If GUIIbutton(5,186,ICON_HEIGHTMAP,se(11)+"...") Then EditorSetmenu(MENU_ED_HEIGHTMAP)
+				If GUIIbutton(5+37,186,ICON_COLORMAP,se(12)+"...") Then EditorSetmenu(MENU_ED_COLORMAP)
 				;gui_ibutton(5+37+37,186,Cicon_stuffmap,"Objectmap bearbeiten...")
-				If GUIIbutton(5+37+37,186,ICON_GRASS_MAP,se$(13)+"...") Then EditorSetmenu(MENU_ED_GRASS_MAP) 
-				If GUIIbutton(5+37+37+37,186,ICON_ALL,se$(216)+"...") Then EditorSetmenu(MENU_ED_RANDOM)
+				If GUIIbutton(5+37+37,186,ICON_GRASS_MAP,se(13)+"...") Then EditorSetmenu(MENU_ED_GRASS_MAP) 
+				If GUIIbutton(5+37+37+37,186,ICON_ALL,se(216)+"...") Then EditorSetmenu(MENU_ED_RANDOM)
 				
 				
 				;Terrain Options
-				If GUIIbutton(5,186+37,ICON_UP,se$(14),mMenu=0) Then ETerraincompleteh(0.01*WORLD_HEIGHT_STEP#)
-				If GUIIbutton(5+37,186+37,ICON_DOWN,se$(15),mMenu=0) Then ETerraincompleteh(-0.01*WORLD_HEIGHT_STEP#)
-				If GUIIbutton(5+37+37,186+37,ICON_SMOOTH,se$(16),mMenu=0) Then ETerrainsmooth()
-				If GUIIbutton(5+37+37+37,186+37,ICON_DISTORT,se$(17),mMenu=0) Then ETerraindistort(0.05*WORLD_HEIGHT_STEP#)
-				If GUIIbutton(5+37+37+37+37,186+37,ICON_SETTOTERRAIN,se$(18),mMenu=0) Then EditorSettoterrain()
+				If GUIIbutton(5,186+37,ICON_UP,se(14),mMenu=0) Then ETerraincompleteh(0.01*WORLD_HEIGHT_STEP)
+				If GUIIbutton(5+37,186+37,ICON_DOWN,se(15),mMenu=0) Then ETerraincompleteh(-0.01*WORLD_HEIGHT_STEP)
+				If GUIIbutton(5+37+37,186+37,ICON_SMOOTH,se(16),mMenu=0) Then ETerrainsmooth()
+				If GUIIbutton(5+37+37+37,186+37,ICON_DISTORT,se(17),mMenu=0) Then ETerraindistort(0.05*WORLD_HEIGHT_STEP)
+				If GUIIbutton(5+37+37+37+37,186+37,ICON_SETTOTERRAIN,se(18),mMenu=0) Then EditorSettoterrain()
 				
 				;Terrain Border Options
-				If GUIIbutton(5,186+37+37,ICON_BORDERUP,se$(19),mMenu=0) Then ETerrainborder(-1,0.01*WORLD_HEIGHT_STEP#)
-				If GUIIbutton(5+37,186+37+37,ICON_BORDERDOWN,se$(20),mMenu=0) Then ETerrainborder(-1,-0.01*WORLD_HEIGHT_STEP#)
-				If GUIIbutton(5+37+37,186+37+37,ICON_BORDER,se$(21),mMenu=0) Then ETerrainborder(TerrainFieldGet(terrain,0,0))
+				If GUIIbutton(5,186+37+37,ICON_BORDERUP,se(19),mMenu=0) Then ETerrainborder(-1,0.01*WORLD_HEIGHT_STEP)
+				If GUIIbutton(5+37,186+37+37,ICON_BORDERDOWN,se(20),mMenu=0) Then ETerrainborder(-1,-0.01*WORLD_HEIGHT_STEP)
+				If GUIIbutton(5+37+37,186+37+37,ICON_BORDER,se(21),mMenu=0) Then ETerrainborder(TerrainFieldGet(terrain,0,0))
 				
 				;Terrain Instant Editing Brush
 				UIColor 56,34,0
@@ -226,30 +226,30 @@ Function Editor:Void()
 									inEdbrush=inEdbrush-1
 									If inEdbrush<0 Then inEdbrush=0
 								EndIf
-								If inMzs#<>0 Then
-									inEdbrush=inEdbrush+inMzs#
+								If inMzs<>0 Then
+									inEdbrush=inEdbrush+inMzs
 									If inEdbrush>99 Then inEdbrush=99
 									If inEdbrush<0 Then inEdbrush=0
-									inMzs#=0
+									inMzs=0
 								EndIf
-								GUITt(inMx,inMy,se$(22))
+								GUITt(inMx,inMy,se(22))
 							EndIf
 						EndIf
 					EndIf
 				EndIf
-				BmpfTxt(5,300,se$(23)+": "+(inEdbrush+1),over)
+				BmpfTxt(5,300,se(23)+": "+(inEdbrush+1),over)
 				
 				;Terrain Tool
-				If GUIIbutton(5,450,ICON_UPDOWN,se$(24),1,inEdtertool=0) Then inEdtertool=0
-				If GUIIbutton(5+37,450,ICON_FLATTEN,se$(25),1,inEdtertool=1) Then inEdtertool=1
-				If GUIIbutton(5+37+37,450,ICON_SMOOTH,se$(26),1,inEdtertool=2) Then inEdtertool=2
-				If GUIIbutton(5+37+37+37,450,ICON_DISTORT,se$(27),1,inEdtertool=3) Then inEdtertool=3
+				If GUIIbutton(5,450,ICON_UPDOWN,se(24),1,inEdtertool=0) Then inEdtertool=0
+				If GUIIbutton(5+37,450,ICON_FLATTEN,se(25),1,inEdtertool=1) Then inEdtertool=1
+				If GUIIbutton(5+37+37,450,ICON_SMOOTH,se(26),1,inEdtertool=2) Then inEdtertool=2
+				If GUIIbutton(5+37+37+37,450,ICON_DISTORT,se(27),1,inEdtertool=3) Then inEdtertool=3
 				
 				;Terrain Color
-				If GUIColorbox(inCol(0),inCol(1),inCol(2),5,500,90,32,se$(124)) Then
-					inSlider(0)=Float(inCol(0))/2.55
-					inSlider(1)=Float(inCol(1))/2.55
-					inSlider(2)=Float(inCol(2))/2.55
+				If GUIColorbox(inCol(0),inCol(1),inCol(2),5,500,90,32,se(124)) Then
+					inSlider(0)=Float32(inCol(0))/2.55
+					inSlider(1)=Float32(inCol(1))/2.55
+					inSlider(2)=Float32(inCol(2))/2.55
 					If GUIWinColor() Then
 						inCol(0)=inWinColor(0):inCol(1)=inWinColor(1):inCol(2)=inWinColor(2)
 					EndIf
@@ -257,11 +257,11 @@ Function Editor:Void()
 				
 				;Terrain Coloring Mode
 				If inEdterbtool=0 Then
-					If GUIIbutton(100,500,ICON_PLOTBRUSH,se$(199)) Then
+					If GUIIbutton(100,500,ICON_PLOTBRUSH,se(199)) Then
 						inEdterbtool=1
 					EndIf
 				Else
-					If GUIIbutton(100,500,ICON_LINEBRUSH,se$(200)) Then
+					If GUIIbutton(100,500,ICON_LINEBRUSH,se(200)) Then
 						inEdterbtool=0
 					EndIf
 				EndIf
@@ -272,8 +272,8 @@ Function Editor:Void()
 			;Transform
 			If TerrainMeshOwns(terrainMesh,inPe) Then
 				;Calc
-				x=(inPx#+(terrainInfo\size/2*WORLD_SIZE))/WORLD_SIZE
-				z=(inPz#+(terrainInfo\size/2*WORLD_SIZE))/WORLD_SIZE
+				x=(inPx+(terrainInfo\size/2*WORLD_SIZE))/WORLD_SIZE
+				z=(inPz+(terrainInfo\size/2*WORLD_SIZE))/WORLD_SIZE
 				;Brush 3D Visualization
 				;in_edbrushangle#=(in_edbrushangle#+5.*f) Mod 360
 				;visx#=in_px#+(Sin(in_edbrushangle#)*(Cworld_size*(in_edbrush+1)))
@@ -283,19 +283,19 @@ Function Editor:Void()
 				;EntityColor TCp\h,0,255,0
 				;EntityOrder TCp\h,-1
 				;Brush 2D Visualization
-				UIColor 0,Abs(255.*Cos(inCa#)),0
-				For i=Int(10.*(inCa#/360.)) To 360 Step 10
-					visx1#=inPx#+(Sin(i)*(WORLD_SIZE*(inEdbrush+1)))
-					visz1#=inPz#+(Cos(i)*(WORLD_SIZE*(inEdbrush+1)))
-					visy1#=ETery(visx1#,visz1#)
-					visx2#=inPx#+(Sin(i+5)*(WORLD_SIZE*(inEdbrush+1)))
-					visz2#=inPz#+(Cos(i+5)*(WORLD_SIZE*(inEdbrush+1)))
-					visy2#=ETery(visx2#,visz2#)
-					CameraProject(cam,visx1#,visy1#,visz1#)
+				UIColor 0,Abs(255.*Cos(inCa)),0
+				For i=Int32(10.*(inCa/360.)) To 360 Step 10
+					visx1=inPx+(Sin(i)*(WORLD_SIZE*(inEdbrush+1)))
+					visz1=inPz+(Cos(i)*(WORLD_SIZE*(inEdbrush+1)))
+					visy1=ETery(visx1,visz1)
+					visx2=inPx+(Sin(i+5)*(WORLD_SIZE*(inEdbrush+1)))
+					visz2=inPz+(Cos(i+5)*(WORLD_SIZE*(inEdbrush+1)))
+					visy2=ETery(visx2,visz2)
+					CameraProject(cam,visx1,visy1,visz1)
 					lx1=UIProjectedX()
 					If lx1>210 Or inEditorSidebar=0 Then
 						ly1=UIProjectedY()
-						CameraProject(cam,visx2#,visy2#,visz2#)
+						CameraProject(cam,visx2,visy2,visz2)
 						lx2=UIProjectedX()
 						If lx2>210 Or inEditorSidebar=0 Then
 							ly2=UIProjectedY()
@@ -306,33 +306,33 @@ Function Editor:Void()
 				
 				;2D Paint Brush Visualization
 				pbvf=(WORLD_SIZE*terrainInfo\size)/TextureHeight(terrainInfo\colorTexture)
-				EditorRange(inPx#,inPy#,inPz#,(inEdbrush)*pbvf)
+				EditorRange(inPx,inPy,inPz,(inEdbrush)*pbvf)
 				
 				
 				;Action HEIGHT
-				If inMzs#<>0 Then
+				If inMzs<>0 Then
 					Select inEdtertool
-						Case 0 ETerraintrans(x,z,0.01*WORLD_HEIGHT_STEP#*inMzs#,inEdbrush+1)
+						Case 0 ETerraintrans(x,z,0.01*WORLD_HEIGHT_STEP*inMzs,inEdbrush+1)
 						Case 1 ETerrainflatten(x,z,inEdbrush+1)
 						Case 2 ETerrainsmoothp(x,z,inEdbrush+1)
-						Case 3 ETerraindistortp(x,z,0.01*WORLD_HEIGHT_STEP#*inMzs#,inEdbrush+1)
+						Case 3 ETerraindistortp(x,z,0.01*WORLD_HEIGHT_STEP*inMzs,inEdbrush+1)
 					End Select
 				EndIf
 				If KeyDown(27) Or KeyDown(78) Then
-					If inT50Go Then ETerraintrans(x,z,0.01*WORLD_HEIGHT_STEP#*f#,inEdbrush+1)
+					If inT50Go Then ETerraintrans(x,z,0.01*WORLD_HEIGHT_STEP*f,inEdbrush+1)
 				EndIf
 				If KeyDown(53) Or KeyDown(74) Then
-					If inT50Go Then ETerraintrans(x,z,-0.01*WORLD_HEIGHT_STEP#*f#,inEdbrush+1)
+					If inT50Go Then ETerraintrans(x,z,-0.01*WORLD_HEIGHT_STEP*f,inEdbrush+1)
 				EndIf
 				
 				;Action Paint
 				If inEdterbtool=0 Then
 					If inMhit(1) Then
-						EditorPaintcm(inPx#,inPz#,inEdbrush+2,inCol(0),inCol(1),inCol(2))
+						EditorPaintcm(inPx,inPz,inEdbrush+2,inCol(0),inCol(1),inCol(2))
 					EndIf
 				Else
 					If inMdown(1) Then
-						EditorPaintcm(inPx#,inPz#,inEdbrush+2,inCol(0),inCol(1),inCol(2))
+						EditorPaintcm(inPx,inPz,inEdbrush+2,inCol(0),inCol(1),inCol(2))
 					EndIf
 				EndIf
 				
@@ -340,27 +340,27 @@ Function Editor:Void()
 				If KeyHit(211) Then
 					;Delete Objects
 					For tObject.TObject=Each TObject
-						If Dist(inPx#,inPz#,EntityX(tObject\h),EntityZ(tObject\h))<(WORLD_SIZE*(inEdbrush+1)) Then
+						If Dist(inPx,inPz,EntityX(tObject\h),EntityZ(tObject\h))<(WORLD_SIZE*(inEdbrush+1)) Then
 							FreeObject(tObject\id)
 						EndIf
 					Next
 					;Delete Units
 					For tUnit.TUnit=Each TUnit
-						If Dist(inPx#,inPz#,EntityX(tUnit\h),EntityZ(tUnit\h))<(WORLD_SIZE*(inEdbrush+1)) Then
+						If Dist(inPx,inPz,EntityX(tUnit\h),EntityZ(tUnit\h))<(WORLD_SIZE*(inEdbrush+1)) Then
 							FreeUnit(tUnit\id)
 						EndIf
 					Next
 					;Delete Items
 					For tItem.TItem=Each TItem
 						If tItem\parentClass=0 Then
-							If Dist(inPx#,inPz#,EntityX(tItem\h),EntityZ(tItem\h))<(WORLD_SIZE*(inEdbrush+1)) Then
+							If Dist(inPx,inPz,EntityX(tItem\h),EntityZ(tItem\h))<(WORLD_SIZE*(inEdbrush+1)) Then
 								FreeItem(tItem\id)
 							EndIf
 						EndIf
 					Next
 					;Delete Infos
 					For tInfo.TInfo=Each TInfo
-						If Dist(inPx#,inPz#,EntityX(tInfo\h),EntityZ(tInfo\h))<(WORLD_SIZE*(inEdbrush+1)) Then
+						If Dist(inPx,inPz,EntityX(tInfo\h),EntityZ(tInfo\h))<(WORLD_SIZE*(inEdbrush+1)) Then
 							FreeInfo(tInfo\id)
 						EndIf
 					Next
@@ -406,24 +406,24 @@ Function Editor:Void()
 				If inEditorSidebar=1 Then
 				
 					;Scroll
-					If GUIIbutton(5+37+37+37+37,186,ICON_UP,sm$(29),inObjectScr>0) Then
+					If GUIIbutton(5+37+37+37+37,186,ICON_UP,sm(29),inObjectScr>0) Then
 						inObjectScr=inObjectScr-4
 						If inObjectScr<0 Then inObjectScr=0
 					EndIf
 					UIDrawBlock gfxScrollspace,194,223
 					inObjectScr=GUIScrollBar(158+16,228,528-228,Ceil(edCurrentC/4.),inObjectScr/4,28/4)*4
-					If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),tmpSlideend) Then
+					If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm(30),tmpSlideend) Then
 						inObjectScr=inObjectScr+4
 					EndIf
 					
 					;Random Rotation
-					If GUIIbutton(5,538,ICON_UPDATE,se$(28),1,inEdrandrot) Then
+					If GUIIbutton(5,538,ICON_UPDATE,se(28),1,inEdrandrot) Then
 						inEdrandrot=1-inEdrandrot
 					EndIf
 					
 					;Setscript
-					If GUIIbutton(5+37,538,ICON_SCRIPT,se$(226)) Then
-						GUITbLoadstring(edSetscript$,Char(166))
+					If GUIIbutton(5+37,538,ICON_SCRIPT,se(226)) Then
+						GUITbLoadstring(edSetscript,Char(166))
 						inInput(3)=-1
 						EditorSetmenu(MENU_ED_SCRIPTS)
 					EndIf					
@@ -442,20 +442,20 @@ Function Editor:Void()
 						SerialpeakObject()
 						If shift Then
 							If HaGetclass(inPe,hitClass,hitID,0) Then
-								If ParentPos(hitClass,hitID,posX#,posY#,posZ#) Then
-									SetObject(-1,inObjectSel,posX#,posZ#,inEdrot)	
-									If EntityY(tcObject\h)<>posY# Then
-										HaSetpos(tcObject\h,CLASS_OBJECT,tcObject\id,posX#,posY#,posZ#)
+								If ParentPos(hitClass,hitID,posX,posY,posZ) Then
+									SetObject(-1,inObjectSel,posX,posZ,inEdrot)	
+									If EntityY(tcObject\h)<>posY Then
+										HaSetpos(tcObject\h,CLASS_OBJECT,tcObject\id,posX,posY,posZ)
 									EndIf
 								EndIf
 							Else
-								SetObject(-1,inObjectSel,inPx#,inPz#,inEdrot)	
+								SetObject(-1,inObjectSel,inPx,inPz,inEdrot)	
 							EndIf
 						Else
-							SetObject(-1,inObjectSel,inPx#,inPz#,inEdrot)
+							SetObject(-1,inObjectSel,inPx,inPz,inEdrot)
 						EndIf
 						inTurnh=tcObject\h
-						If inEdrandrot Then inEdrot#=Rand(15)*22.5
+						If inEdrandrot Then inEdrot=Rand(15)*22.5
 						EditorSetfx(inTurnh)
 						ParseEditorsetscript(CLASS_OBJECT,tcObject\id)
 					Else
@@ -526,24 +526,24 @@ Function Editor:Void()
 				If inEditorSidebar=1 Then
 				
 					;Scroll
-					If GUIIbutton(5+37+37+37+37,186,ICON_UP,sm$(29),inUnitScr>0) Then
+					If GUIIbutton(5+37+37+37+37,186,ICON_UP,sm(29),inUnitScr>0) Then
 						inUnitScr=inUnitScr-4
 						If inUnitScr<0 Then inUnitScr=0
 					EndIf
 					UIDrawBlock gfxScrollspace,194,223
 					inUnitScr=GUIScrollBar(158+16,228,528-228,edCurrentC/4,inUnitScr/4,28/4)*4
-					If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),tmpSlideend) Then
+					If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm(30),tmpSlideend) Then
 						inUnitScr=inUnitScr+4
 					EndIf
 					
 					;Random Rotation
-					If GUIIbutton(5,538,ICON_UPDATE,se$(28),1,inEdrandrot) Then
+					If GUIIbutton(5,538,ICON_UPDATE,se(28),1,inEdrandrot) Then
 						inEdrandrot=1-inEdrandrot
 					EndIf
 					
 					;Setscript
-					If GUIIbutton(5+37,538,ICON_SCRIPT,se$(226)) Then
-						GUITbLoadstring(edSetscript$,Char(166))
+					If GUIIbutton(5+37,538,ICON_SCRIPT,se(226)) Then
+						GUITbLoadstring(edSetscript,Char(166))
 						inInput(3)=-1
 						EditorSetmenu(MENU_ED_SCRIPTS)
 					EndIf	
@@ -560,10 +560,10 @@ Function Editor:Void()
 					shift=KeyDown(42)+KeyDown(54)
 					If TerrainMeshOwns(terrainMesh,inPe) Or shift>0 Then
 						SerialpeakUnit()
-						SetUnit(-1,inUnitSel,inPx#,inPz#)
+						SetUnit(-1,inUnitSel,inPx,inPz)
 						RotateEntity tcUnit\h,0,inEdrot,0
 						inTurnh=tcUnit\h
-						If inEdrandrot Then inEdrot#=Rand(15)*22.5
+						If inEdrandrot Then inEdrot=Rand(15)*22.5
 						EditorSetfx(inTurnh)
 						ParseEditorsetscript(CLASS_UNIT,tcUnit\id)
 					Else
@@ -633,24 +633,24 @@ Function Editor:Void()
 				If inEditorSidebar=1 Then
 				
 					;Scroll
-					If GUIIbutton(5+37+37+37+37,186,ICON_UP,sm$(29),inItemScr>0) Then
+					If GUIIbutton(5+37+37+37+37,186,ICON_UP,sm(29),inItemScr>0) Then
 						inItemScr=inItemScr-4
 						If inItemScr<0 Then inItemScr=0
 					EndIf
 					UIDrawBlock gfxScrollspace,194,223
 					inItemScr=GUIScrollBar(158+16,228,528-228,edCurrentC/4,inItemScr/4,28/4)*4
-					If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),tmpSlideend) Then
+					If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm(30),tmpSlideend) Then
 						inItemScr=inItemScr+4
 					EndIf
 					
 					;Random Rotation
-					If GUIIbutton(5,538,ICON_UPDATE,se$(28),1,inEdrandrot) Then
+					If GUIIbutton(5,538,ICON_UPDATE,se(28),1,inEdrandrot) Then
 						inEdrandrot=1-inEdrandrot
 					EndIf
 					
 					;Setscript
-					If GUIIbutton(5+37,538,ICON_SCRIPT,se$(226)) Then
-						GUITbLoadstring(edSetscript$,Char(166))
+					If GUIIbutton(5+37,538,ICON_SCRIPT,se(226)) Then
+						GUITbLoadstring(edSetscript,Char(166))
 						inInput(3)=-1
 						EditorSetmenu(MENU_ED_SCRIPTS)
 					EndIf	
@@ -667,10 +667,10 @@ Function Editor:Void()
 					shift=KeyDown(42)+KeyDown(54)
 					If TerrainMeshOwns(terrainMesh,inPe) Or shift>0 Then
 						SerialpeakItem()
-						SetItem(-1,inItemSel,inPx#,inPy#,inPz#)
+						SetItem(-1,inItemSel,inPx,inPy,inPz)
 						RotateEntity tcItem\h,0,inEdrot,0
 						inTurnh=tcItem\h
-						If inEdrandrot Then inEdrot#=Rand(15)*22.5
+						If inEdrandrot Then inEdrot=Rand(15)*22.5
 						EditorSetfx(inTurnh)
 						ParseEditorsetscript(CLASS_ITEM,tcItem\id)
 					Else
@@ -737,18 +737,18 @@ Function Editor:Void()
 				If inEditorSidebar=1 Then
 				
 					;Scroll
-					If GUIIbutton(5+37+37+37+37,186,ICON_UP,sm$(29),inInfoScr>0) Then
+					If GUIIbutton(5+37+37+37+37,186,ICON_UP,sm(29),inInfoScr>0) Then
 						inInfoScr=inInfoScr-4
 						If inInfoScr<0 Then inInfoScr=0
 					EndIf
 					UIDrawBlock gfxScrollspace,194,223
 					inInfoScr=GUIScrollBar(158+16,228,528-228,edCurrentC/4,inInfoScr/4,28/4)*4
-					If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),tmpSlideend) Then
+					If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm(30),tmpSlideend) Then
 						inInfoScr=inInfoScr+4
 					EndIf
 					
 					;Set at Cam
-					If GUIIbutton(5,538,ICON_CAM,se$(29),1) Then
+					If GUIIbutton(5,538,ICON_CAM,se(29),1) Then
 						SerialpeakInfo()
 						SetInfo(-1,inInfoSel,EntityX(cam),EntityY(cam),EntityZ(cam))
 						RotateEntity tcInfo\h,EntityPitch(cam),EntityYaw(cam),0
@@ -756,8 +756,8 @@ Function Editor:Void()
 					EndIf
 					
 					;Setscript
-					If GUIIbutton(5+37,538,ICON_SCRIPT,se$(226)) Then
-						GUITbLoadstring(edSetscript$,Char(166))
+					If GUIIbutton(5+37,538,ICON_SCRIPT,se(226)) Then
+						GUITbLoadstring(edSetscript,Char(166))
 						inInput(3)=-1
 						EditorSetmenu(MENU_ED_SCRIPTS)
 					EndIf	
@@ -775,7 +775,7 @@ Function Editor:Void()
 					shift=KeyDown(42)+KeyDown(54)
 					If TerrainMeshOwns(terrainMesh,inPe) Or shift>0 Then
 						SerialpeakInfo()
-						SetInfo(-1,inInfoSel,inPx#,inPy#,inPz#)
+						SetInfo(-1,inInfoSel,inPx,inPy,inPz)
 						inTurnh=tcInfo\h
 						EditorSetfx(inTurnh)
 						ParseEditorsetscript(CLASS_INFO,tcInfo\id)
@@ -790,7 +790,7 @@ Function Editor:Void()
 				;Info
 				If TerrainMeshOwns(terrainMesh,inPe)=0 And inTurnh=0 Then
 					If GetInfo(inPe)>-1 Then
-						inEdoverinfo$=Ss$(se$(197),infoDefs\def[tcInfo\typ]\name)
+						inEdoverinfo=Ss(se(197),infoDefs\def[tcInfo\typ]\name)
 						If KeyHit(57) Then inFraph=tcInfo\h
 						If KeyHit(211) Then FreeInfo(tcInfo\id)
 					EndIf
@@ -843,11 +843,11 @@ Function Editor:Void()
 			If inEditorSidebar=1 Then
 			
 				;Scroll
-				If GUIIbutton(5+37+37+37+37,186,ICON_UP,sm$(29),inStateScr>0) Then
+				If GUIIbutton(5+37+37+37+37,186,ICON_UP,sm(29),inStateScr>0) Then
 					inStateScr=inStateScr-4
 					If inStateScr<0 Then inStateScr=0
 				EndIf
-				If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm$(30),y>=315) Then
+				If GUIIbutton(5+37+37+37+37,538,ICON_DOWN,sm(30),y>=315) Then
 					inStateScr=inStateScr+4
 				EndIf
 				UIDrawBlock gfxScrollspace,194,223
@@ -865,12 +865,12 @@ Function Editor:Void()
 	If inEditorSidebar=1 Then	
 		;Hide Sidebar
 		;If gui_ibutton(5+73,set_scry-37,Cicon_dec,se$(217)) Then
-		If GUITxtb(5,uiHeight-18,se$(217)) Then
+		If GUITxtb(5,uiHeight-18,se(217)) Then
 			inEditorSidebar=0
 		EndIf
 	Else
 		;Show Sidebar
-		If GUIIbutton(5,uiHeight-37,ICON_INC,se$(218)) Then
+		If GUIIbutton(5,uiHeight-37,ICON_INC,se(218)) Then
 			inEditorSidebar=1
 		EndIf
 	EndIf
@@ -881,31 +881,31 @@ Function Editor:Void()
 		If inOpt(0)>0 And inOpt(0)<5 Then
 			If inEditorDummy<>0 Then
 				RotateEntity inEditorDummy,0,inEdrot,0
-				If inMzs#<>0 Then
-					If inMzs#>0 Then
-						inEdrot#=(inEdrot#+22.5) Mod 360
+				If inMzs<>0 Then
+					If inMzs>0 Then
+						inEdrot=(inEdrot+22.5) Mod 360
 					Else
-						inEdrot#=(inEdrot#-22.5) Mod 360
+						inEdrot=(inEdrot-22.5) Mod 360
 					EndIf
 				EndIf
 				;If in_t100go Then
 					If TerrainMeshOwns(terrainMesh,inPe) And inTurnh=0 Then
 						ShowEntity inEditorDummy
-						PositionEntity inEditorDummy,inPx#,ETery(inPx#,inPz#),inPz#
+						PositionEntity inEditorDummy,inPx,ETery(inPx,inPz),inPz
 						;Special Positioning / Hide in FRAP Mode
 						;Objects
 						If inOpt(0)=1 Then
 							Select objectDefs\def[inObjectSel]\align
 								Case 0 ;-
-								Case 1 If EntityY(inEditorDummy)<1 Then PositionEntity inEditorDummy,inPx#,1,inPz#
-								Case 2 RotateEntity inEditorDummy,Groundpitch#(inEditorDummy,60),inEdrot,0
+								Case 1 If EntityY(inEditorDummy)<1 Then PositionEntity inEditorDummy,inPx,1,inPz
+								Case 2 RotateEntity inEditorDummy,Groundpitch(inEditorDummy,60),inEdrot,0
 							End Select
 							If inFraph<>0 Then HideEntity inEditorDummy
 						;Units
 						ElseIf inOpt(0)=2 Then
 							Select unitDefs\def[inUnitSel]\align
 								Case 0 ;-
-								Case 1 If EntityY(inEditorDummy)<1 PositionEntity inEditorDummy,inPx#,1,inPz#
+								Case 1 If EntityY(inEditorDummy)<1 PositionEntity inEditorDummy,inPx,1,inPz
 							End Select
 							If inFraph<>0 Then HideEntity inEditorDummy
 						;Items
@@ -927,12 +927,12 @@ Function Editor:Void()
 	;Cam Infos
 	If mMenu=0 Then
 		;Over Info
-		If inEdoverinfo$<>"" Then
-			BmpfTxt(212,uiHeight-17-12,inEdoverinfo$,BMPF_TINY)
+		If inEdoverinfo<>"" Then
+			BmpfTxt(212,uiHeight-17-12,inEdoverinfo,BMPF_TINY)
 		EndIf
 	
 		;Cam Info
-		BmpfTxt(212,uiHeight-17,"Camera Position (X: "+Int(EntityX(cam))+" | Y: "+Int(EntityY(cam))+" | Z: "+Int(EntityZ(cam))+" ) Angle (Yaw: "+Int(EntityYaw(cam))+" )",BMPF_TINY)
+		BmpfTxt(212,uiHeight-17,"Camera Position (X: "+Int32(EntityX(cam))+" | Y: "+Int32(EntityY(cam))+" | Z: "+Int32(EntityZ(cam))+" ) Angle (Yaw: "+Int32(EntityYaw(cam))+" )",BMPF_TINY)
 	EndIf
 	
 			

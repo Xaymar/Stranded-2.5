@@ -23,7 +23,7 @@
 ;line "worldgen error: ..." when the polygon graph came out broken. Everything from ms= on is timing or a path, which
 ;differ between runs.
 
-Function WorldGenMain:Void(seed:Int32,cells:Int32,preset:Int32,cacheFolder$)
+Function WorldGenMain:Void(seed:Int32,cells:Int32,preset:Int32,cacheFolder:String)
 	SetEnv("BLITZLLVM_HEADLESS","1")
 	Local out:Int32=WriteFile("std:out")
 	Local check:Int32=cells
@@ -50,23 +50,23 @@ Function WorldGenMain:Void(seed:Int32,cells:Int32,preset:Int32,cacheFolder$)
 	Local cl.TWorldClimate=b\cl
 	Local tr.TWorldTerrain=b\tr
 
-	Local folder$=cacheFolder$+"worldgen\"
-	MakeFolders(folder$)
-	Local name$=folder$+wg\seed+"_"+cells+"_"+preset+"_"
-	WorldTerrainDump(wg,name$+"relief.bmp")
-	WorldGenDumpGray(wg,wg\height,name$+"height.bmp",0.4,0.8)
-	WorldGenDumpGray(wg,wg\island,name$+"island.bmp",0.0,1.0)
-	WorldGraphDump(g,wg,name$+"graph.bmp",2)
-	WorldDrainageDump(dr,sh,g,name$+"drainage.bmp",2)
-	WorldRiversDump(rv,sh,vo,g,name$+"rivers.bmp",2)
-	WorldClimateDump(cl,sh,rv,vo,g,name$+"temperature.bmp",2,0)
-	WorldClimateDump(cl,sh,rv,vo,g,name$+"wetness.bmp",2,1)
-	WorldBiomesDump(wg,name$+"biomes.bmp")
+	Local folder:String=cacheFolder+"worldgen\"
+	MakeFolders(folder)
+	Local name:String=folder+wg\seed+"_"+cells+"_"+preset+"_"
+	WorldTerrainDump(wg,name+"relief.bmp")
+	WorldGenDumpGray(wg,wg\height,name+"height.bmp",0.4,0.8)
+	WorldGenDumpGray(wg,wg\island,name+"island.bmp",0.0,1.0)
+	WorldGraphDump(g,wg,name+"graph.bmp",2)
+	WorldDrainageDump(dr,sh,g,name+"drainage.bmp",2)
+	WorldRiversDump(rv,sh,vo,g,name+"rivers.bmp",2)
+	WorldClimateDump(cl,sh,rv,vo,g,name+"temperature.bmp",2,0)
+	WorldClimateDump(cl,sh,rv,vo,g,name+"wetness.bmp",2,1)
+	WorldBiomesDump(wg,name+"biomes.bmp")
 	Local bi.TWorldBiomes=b\bi
-	Local biomes$=""
+	Local biomes:String=""
 	Local i:Int32
 	For i=0 To WORLDGEN_BIOME_COUNT-1
-		If WorldBiomesCount(bi,i)>0 Then biomes$=biomes$+" "+WorldBiomeName$(i)+"="+WorldBiomesCount(bi,i)
+		If WorldBiomesCount(bi,i)>0 Then biomes=biomes+" "+WorldBiomeName(i)+"="+WorldBiomesCount(bi,i)
 	Next
 
 	;Regions on their own must give the same points as the whole map
@@ -83,4 +83,4 @@ Function WorldGenMain:Void(seed:Int32,cells:Int32,preset:Int32,cacheFolder$)
 	End
 End Function
 
-If launch\worldGen Then WorldGenMain(launch\worldGenSeed,launch\worldGenSize,launch\worldGenPreset,userFolders\cache$)
+If launch\worldGen Then WorldGenMain(launch\worldGenSeed,launch\worldGenSize,launch\worldGenPreset,userFolders\cache)

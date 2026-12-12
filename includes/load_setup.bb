@@ -19,10 +19,10 @@ UIRenderInit()
 UpdateUILayout()
 
 ;Title + Pointer
-If launch\modDir$="Stranded II" Then
+If launch\modDir="Stranded II" Then
 	AppTitle("Stranded II")
 Else
-	AppTitle(launch\modDir$+" - Stranded II Mod")
+	AppTitle(launch\modDir+" - Stranded II Mod")
 EndIf
 HidePointer()
 
