@@ -18,12 +18,12 @@
 
 Const WORLDGEN_STAGE_SHAPE:Int32=3				;Stage seed of the shape
 Const WORLDGEN_SHAPE_MAX_FAULTS:Int32=2
-Const WORLDGEN_SHAPE_COAST#=1.28/WORLDGEN_HEIGHT_METRES#	;Height of the coast line above the sea (a beach)
-Const WORLDGEN_SHAPE_LOWLAND#=110.0/WORLDGEN_HEIGHT_METRES#	;Rise from the coast to the middle of the island
-Const WORLDGEN_SHAPE_RANGE#=700.0/WORLDGEN_HEIGHT_METRES#	;Height of a mountain range above the land around it (at full strength)
-Const WORLDGEN_SHAPE_RANGE_WIDTH#=3.2		;Half the width of a range, in graph spacings
-Const WORLDGEN_SHAPE_COAST_SLOPE#=0.7		;Most the land rises per metre away from the coast, on average (about 35 degrees)
-Const WORLDGEN_SHAPE_SEA_DEPTH#=38.4/WORLDGEN_HEIGHT_METRES#	;Depth of the open sea below sea level
+Const WORLDGEN_SHAPE_COAST:Float32=1.28/WORLDGEN_HEIGHT_METRES	;Height of the coast line above the sea (a beach)
+Const WORLDGEN_SHAPE_LOWLAND:Float32=110.0/WORLDGEN_HEIGHT_METRES	;Rise from the coast to the middle of the island
+Const WORLDGEN_SHAPE_RANGE:Float32=700.0/WORLDGEN_HEIGHT_METRES	;Height of a mountain range above the land around it (at full strength)
+Const WORLDGEN_SHAPE_RANGE_WIDTH:Float32=3.2		;Half the width of a range, in graph spacings
+Const WORLDGEN_SHAPE_COAST_SLOPE:Float32=0.7		;Most the land rises per metre away from the coast, on average (about 35 degrees)
+Const WORLDGEN_SHAPE_SEA_DEPTH:Float32=38.4/WORLDGEN_HEIGHT_METRES	;Depth of the open sea below sea level
 
 Const WORLDGEN_CORNER_SEA:Int32=0					;All polygons around the corner are sea (or the map edge)
 Const WORLDGEN_CORNER_COAST:Int32=1				;Land and sea polygons meet here
@@ -46,15 +46,15 @@ Type TWorldShape
 	Field faultStart:Int32[WORLDGEN_SHAPE_MAX_FAULTS]	;First of each line's edges in faultEdges
 	Field faultLength:Int32[WORLDGEN_SHAPE_MAX_FAULTS]	;Edges in each line
 
-	Field landSites:Int32,maxCoast#
-	Field centreX#,centreZ#,radius#			;Middle of the land and the radius of a disc of its area, in cells
-	Field genMicros:ULong
+	Field landSites:Int32,maxCoast:Float32
+	Field centreX:Float32,centreZ:Float32,radius:Float32			;Middle of the land and the radius of a disc of its area, in cells
+	Field genMicros:UInt64
 End Type
 
 ;############################################ Setup
 
 Function WorldShapeBuild.TWorldShape(g.TWorldGraph,wg.TWorldGen)
-	Local start:ULong=Microseconds()
+	Local start:UInt64=Microseconds()
 	Local sh.TWorldShape=New TWorldShape
 	Local ns:Int32=g\siteCount
 	Local nc:Int32=g\cornerCount
@@ -92,7 +92,7 @@ Function WorldShapeSiteLand:Int32(sh.TWorldShape,s:Int32)
 	Return PeekByte(sh\siteLand,s)
 End Function
 
-Function WorldShapeSiteHeight#(sh.TWorldShape,s:Int32)
+Function WorldShapeSiteHeight:Float32(sh.TWorldShape,s:Int32)
 	Return PeekFloat(sh\siteHeight,s*4)
 End Function
 
@@ -100,11 +100,11 @@ Function WorldShapeCornerKind:Int32(sh.TWorldShape,c:Int32)
 	Return PeekByte(sh\cornerKind,c)
 End Function
 
-Function WorldShapeCornerCoast#(sh.TWorldShape,c:Int32)
+Function WorldShapeCornerCoast:Float32(sh.TWorldShape,c:Int32)
 	Return PeekFloat(sh\cornerCoast,c*4)
 End Function
 
-Function WorldShapeCornerHeight#(sh.TWorldShape,c:Int32)
+Function WorldShapeCornerHeight:Float32(sh.TWorldShape,c:Int32)
 	Return PeekFloat(sh\cornerHeight,c*4)
 End Function
 
@@ -147,7 +147,7 @@ End Function
 ;Distance to the coast along edges, from the coast corners: above 0 on land, below 0 at sea
 Function WorldShapeCoast:Void(sh.TWorldShape,g.TWorldGraph)
 	Local c:Int32
-	Local d#
+	Local d:Float32
 	For c=0 To sh\cornerCount-1
 		If PeekByte(sh\cornerKind,c)=WORLDGEN_CORNER_COAST Then
 			PokeFloat(sh\cornerCoast,c*4,0.0)
@@ -156,17 +156,17 @@ Function WorldShapeCoast:Void(sh.TWorldShape,g.TWorldGraph)
 		EndIf
 	Next
 	WorldGraphCornerDistances(g,sh\cornerCoast,0,0,0)
-	sh\maxCoast#=0.0
+	sh\maxCoast=0.0
 	For c=0 To sh\cornerCount-1
-		d#=PeekFloat(sh\cornerCoast,c*4)
+		d=PeekFloat(sh\cornerCoast,c*4)
 		;No coast at all (an empty map): everything is far out at sea
-		If d#<0.0 Then d#=Float(g\cells)
+		If d<0.0 Then d=Float32(g\cells)
 		If PeekByte(sh\cornerKind,c)=WORLDGEN_CORNER_SEA Then
-			d#=-d#
-		ElseIf d#>sh\maxCoast# Then
-			sh\maxCoast#=d#
+			d=-d
+		ElseIf d>sh\maxCoast Then
+			sh\maxCoast=d
 		EndIf
-		PokeFloat(sh\cornerCoast,c*4,d#)
+		PokeFloat(sh\cornerCoast,c*4,d)
 	Next
 End Function
 
@@ -175,15 +175,15 @@ Function WorldShapeFaults:Void(sh.TWorldShape,g.TWorldGraph)
 	Local nc:Int32=sh\cornerCount
 	Local want:Int32=0
 	If sh\landSites>=8 Then want=1
-	If sh\landSites>=40 Then want=1+Int(WorldHash(sh\landSites,7,sh\seed) And 1)
+	If sh\landSites>=40 Then want=1+Int32(WorldHash(sh\landSites,7,sh\seed) And 1)
 	If sh\landSites>=100 Then want=2
 
 	;Corners a fault may use: on land, at least a third of a spacing from the coast
 	Local allowed:Int32=CreateBank(nc)
 	Local c:Int32,k:Int32,n:Int32,e:Int32,f:Int32
-	Local minCoast#=Float(g\spacing)/3.0
+	Local minCoast:Float32=Float32(g\spacing)/3.0
 	For c=0 To nc-1
-		If PeekFloat(sh\cornerCoast,c*4)>=minCoast# Then
+		If PeekFloat(sh\cornerCoast,c*4)>=minCoast Then
 			PokeByte(allowed,c,1)
 			n=n+1
 		EndIf
@@ -191,48 +191,48 @@ Function WorldShapeFaults:Void(sh.TWorldShape,g.TWorldGraph)
 	If n<4 Then want=0
 
 	;Middle of the land
-	Local cn#
+	Local cn:Float32
 	For c=0 To nc-1
 		If PeekByte(allowed,c)=1 Then
-			sh\centreX#=sh\centreX#+PeekFloat(g\cornerX,c*4)
-			sh\centreZ#=sh\centreZ#+PeekFloat(g\cornerZ,c*4)
-			cn#=cn#+1.0
+			sh\centreX=sh\centreX+PeekFloat(g\cornerX,c*4)
+			sh\centreZ=sh\centreZ+PeekFloat(g\cornerZ,c*4)
+			cn=cn+1.0
 		EndIf
 	Next
-	If cn#>0.0 Then
-		sh\centreX#=sh\centreX#/cn#
-		sh\centreZ#=sh\centreZ#/cn#
+	If cn>0.0 Then
+		sh\centreX=sh\centreX/cn
+		sh\centreZ=sh\centreZ/cn
 	EndIf
-	sh\radius#=Sqr(Float(sh\landSites)/Pi)*Float(g\spacing)
+	sh\radius=Sqr(Float32(sh\landSites)/Pi)*Float32(g\spacing)
 
 	;Edge costs: length times 0.6..1.4 from noise, so the shortest path bends, and up to 3 times that near the
 	;middle of the island, so that the path goes around it
 	Local cost:Int32=CreateBank(g\edgeCount*4)
-	Local mx#,mz#,centre#
+	Local mx:Float32,mz:Float32,centre:Float32
 	For e=0 To g\edgeCount-1
-		mx#=(PeekFloat(g\cornerX,PeekInt(g\edgeCornerA,e*4)*4)+PeekFloat(g\cornerX,PeekInt(g\edgeCornerB,e*4)*4))*0.5
-		mz#=(PeekFloat(g\cornerZ,PeekInt(g\edgeCornerA,e*4)*4)+PeekFloat(g\cornerZ,PeekInt(g\edgeCornerB,e*4)*4))*0.5
-		centre#=1.0-Sqr((mx#-sh\centreX#)*(mx#-sh\centreX#)+(mz#-sh\centreZ#)*(mz#-sh\centreZ#))/(sh\radius#*0.35+1.0)
-		If centre#<0.0 Then centre#=0.0
-		PokeFloat(cost,e*4,(0.6+0.8*WorldFbm(mx#/Float(g\spacing*2),mz#/Float(g\spacing*2),sh\seed+11,2))*(1.0+2.0*centre#))
+		mx=(PeekFloat(g\cornerX,PeekInt(g\edgeCornerA,e*4)*4)+PeekFloat(g\cornerX,PeekInt(g\edgeCornerB,e*4)*4))*0.5
+		mz=(PeekFloat(g\cornerZ,PeekInt(g\edgeCornerA,e*4)*4)+PeekFloat(g\cornerZ,PeekInt(g\edgeCornerB,e*4)*4))*0.5
+		centre=1.0-Sqr((mx-sh\centreX)*(mx-sh\centreX)+(mz-sh\centreZ)*(mz-sh\centreZ))/(sh\radius*0.35+1.0)
+		If centre<0.0 Then centre=0.0
+		PokeFloat(cost,e*4,(0.6+0.8*WorldFbm(mx/Float32(g\spacing*2),mz/Float32(g\spacing*2),sh\seed+11,2))*(1.0+2.0*centre))
 	Next
 
 	Local dist:Int32=CreateBank(nc*4)
 	Local via:Int32=CreateBank(nc*4)
-	Local angle#,firstAngle#,dirX#,dirZ#
+	Local angle:Float32,firstAngle:Float32,dirX:Float32,dirZ:Float32
 	Local a:Int32,b:Int32
 	For f=0 To want-1
 		If f=0 Then
-			angle#=WorldHashFloat(f,1,sh\seed)*180.0
-			firstAngle#=angle#
+			angle=WorldHashFloat(f,1,sh\seed)*180.0
+			firstAngle=angle
 		Else
 			;A second range crosses or branches off the first at 45..135 degrees
-			angle#=firstAngle#+45.0+WorldHashFloat(f,1,sh\seed)*90.0
+			angle=firstAngle+45.0+WorldHashFloat(f,1,sh\seed)*90.0
 		EndIf
-		dirX#=Cos(angle#)
-		dirZ#=Sin(angle#)
-		a=WorldShapeFaultEnd(sh,g,allowed,-dirX#,-dirZ#,f*2)
-		b=WorldShapeFaultEnd(sh,g,allowed,dirX#,dirZ#,f*2+1)
+		dirX=Cos(angle)
+		dirZ=Sin(angle)
+		a=WorldShapeFaultEnd(sh,g,allowed,-dirX,-dirZ,f*2)
+		b=WorldShapeFaultEnd(sh,g,allowed,dirX,dirZ,f*2+1)
 		If a>=0 And b>=0 And a<>b Then
 			For c=0 To nc-1
 				PokeFloat(dist,c*4,-1.0)
@@ -274,23 +274,23 @@ End Function
 
 ;One end of a fault: the allowed corner furthest along dir from a line beside the middle of the island, shifted to
 ;one side by 30..55% of the island's radius (both ends of a line use the same shift)
-Function WorldShapeFaultEnd:Int32(sh.TWorldShape,g.TWorldGraph,allowed:Int32,dirX#,dirZ#,salt:Int32)
+Function WorldShapeFaultEnd:Int32(sh.TWorldShape,g.TWorldGraph,allowed:Int32,dirX:Float32,dirZ:Float32,salt:Int32)
 	Local c:Int32,best:Int32=-1
-	Local offset#=(0.3+0.25*WorldHashFloat(salt/2,2,sh\seed))*sh\radius#
-	If (WorldHash(salt/2,3,sh\seed) And 1)=1 Then offset#=-offset#
+	Local offset:Float32=(0.3+0.25*WorldHashFloat(salt/2,2,sh\seed))*sh\radius
+	If (WorldHash(salt/2,3,sh\seed) And 1)=1 Then offset=-offset
 	;dir is flipped for the other end, so the side follows it to stay the same
-	If dirX#<0.0 Or (dirX#=0.0 And dirZ#<0.0) Then offset#=-offset#
-	Local cx#=sh\centreX#-dirZ#*offset#
-	Local cz#=sh\centreZ#+dirX#*offset#
-	Local along#,side#,score#,bestScore#
+	If dirX<0.0 Or (dirX=0.0 And dirZ<0.0) Then offset=-offset
+	Local cx:Float32=sh\centreX-dirZ*offset
+	Local cz:Float32=sh\centreZ+dirX*offset
+	Local along:Float32,side:Float32,score:Float32,bestScore:Float32
 	For c=0 To sh\cornerCount-1
 		If PeekByte(allowed,c)=1 Then
-			along#=(PeekFloat(g\cornerX,c*4)-cx#)*dirX#+(PeekFloat(g\cornerZ,c*4)-cz#)*dirZ#
-			side#=Abs(-(PeekFloat(g\cornerX,c*4)-cx#)*dirZ#+(PeekFloat(g\cornerZ,c*4)-cz#)*dirX#)
-			score#=along#-side#*1.5
-			If best<0 Or score#>bestScore# Then
+			along=(PeekFloat(g\cornerX,c*4)-cx)*dirX+(PeekFloat(g\cornerZ,c*4)-cz)*dirZ
+			side=Abs(-(PeekFloat(g\cornerX,c*4)-cx)*dirZ+(PeekFloat(g\cornerZ,c*4)-cz)*dirX)
+			score=along-side*1.5
+			If best<0 Or score>bestScore Then
 				best=c
-				bestScore#=score#
+				bestScore=score
 			EndIf
 		EndIf
 	Next
@@ -300,18 +300,18 @@ End Function
 ;Corner heights from the distances to the coast and to the fault lines
 Function WorldShapeHeights:Void(sh.TWorldShape,g.TWorldGraph)
 	Local c:Int32,s:Int32,k:Int32,n:Int32
-	Local coast#,fault#,h#,t#,width#,peak#,x#,z#,sum#
-	width#=WORLDGEN_SHAPE_RANGE_WIDTH#*Float(g\spacing)
+	Local coast:Float32,fault:Float32,h:Float32,t:Float32,width:Float32,peak:Float32,x:Float32,z:Float32,sum:Float32
+	width=WORLDGEN_SHAPE_RANGE_WIDTH*Float32(g\spacing)
 	For c=0 To sh\cornerCount-1
-		coast#=PeekFloat(sh\cornerCoast,c*4)
-		x#=PeekFloat(g\cornerX,c*4)
-		z#=PeekFloat(g\cornerZ,c*4)
+		coast=PeekFloat(sh\cornerCoast,c*4)
+		x=PeekFloat(g\cornerX,c*4)
+		z=PeekFloat(g\cornerZ,c*4)
 		If PeekByte(sh\cornerKind,c)=WORLDGEN_CORNER_SEA Then
 			;Shelf near the coast, then down to the open sea
-			t#=WorldSmoothstep(0.0,Float(g\spacing)*2.0,-coast#)
-			h#=WORLDGEN_SEA#-3.2/WORLDGEN_HEIGHT_METRES#-WORLDGEN_SHAPE_SEA_DEPTH#*t#
+			t=WorldSmoothstep(0.0,Float32(g\spacing)*2.0,-coast)
+			h=WORLDGEN_SEA-3.2/WORLDGEN_HEIGHT_METRES-WORLDGEN_SHAPE_SEA_DEPTH*t
 		ElseIf PeekByte(sh\cornerKind,c)=WORLDGEN_CORNER_COAST Then
-			h#=WORLDGEN_SEA#+WORLDGEN_SHAPE_COAST#
+			h=WORLDGEN_SEA+WORLDGEN_SHAPE_COAST
 		Else
 			;Lowland: rises towards the middle, with some rolling noise that fades in away from the coast
 			t#=coast#/WorldGenMaxF(sh\maxCoast#,1.0)
@@ -324,47 +324,47 @@ Function WorldShapeHeights:Void(sh.TWorldShape,g.TWorldGraph)
 				peak#=0.45+0.75*WorldFbm(x#/(1024.0/WORLDGEN_CELL_METRES#),z#/(1024.0/WORLDGEN_CELL_METRES#),sh\seed+37,2)
 				h#=h#+WORLDGEN_SHAPE_RANGE#*peak#*t#^2.5*WorldSmoothstep(0.0,Float(g\spacing)*3.0,coast#)
 			EndIf
-			h#=WorldGenMinF(h#,WorldShapeCoastCap#(coast#))
-			If h#>1.0 Then h#=1.0
+			h=WorldGenMinF(h,WorldShapeCoastCap(coast))
+			If h>1.0 Then h=1.0
 		EndIf
-		PokeFloat(sh\cornerHeight,c*4,h#)
+		PokeFloat(sh\cornerHeight,c*4,h)
 	Next
 	WorldShapeSiteHeights(sh,g)
 End Function
 
 ;Highest a land corner may be at a distance (cells) from the coast: no wall of rock rises straight out of the sea
-Function WorldShapeCoastCap#(coast#)
-	Return WORLDGEN_SEA#+WORLDGEN_SHAPE_COAST#+WorldGenMaxF(coast#,0.0)*WORLDGEN_CELL_METRES#*WORLDGEN_SHAPE_COAST_SLOPE#/WORLDGEN_HEIGHT_METRES#
+Function WorldShapeCoastCap:Float32(coast:Float32)
+	Return WORLDGEN_SEA+WORLDGEN_SHAPE_COAST+WorldGenMaxF(coast,0.0)*WORLDGEN_CELL_METRES*WORLDGEN_SHAPE_COAST_SLOPE/WORLDGEN_HEIGHT_METRES
 End Function
 
 ;Site heights as the mean of their corners (again after a later stage changed corner heights)
 Function WorldShapeSiteHeights:Void(sh.TWorldShape,g.TWorldGraph)
 	Local s:Int32,k:Int32,n:Int32
-	Local sum#
+	Local sum:Float32
 	For s=0 To sh\siteCount-1
 		n=WorldGraphSiteSides(g,s)
-		sum#=0.0
+		sum=0.0
 		For k=0 To n-1
-			sum#=sum#+PeekFloat(sh\cornerHeight,WorldGraphSiteCorner(g,s,k)*4)
+			sum=sum+PeekFloat(sh\cornerHeight,WorldGraphSiteCorner(g,s,k)*4)
 		Next
-		If n>0 Then PokeFloat(sh\siteHeight,s*4,sum#/Float(n))
+		If n>0 Then PokeFloat(sh\siteHeight,s*4,sum/Float32(n))
 	Next
 End Function
 
 ;############################################ Checks
 
 ;FNV-1a over the land, the corner heights and the fault edges
-Function WorldShapeHash:UInt(sh.TWorldShape)
-	Local h:UInt=2166136261u
+Function WorldShapeHash:UInt32(sh.TWorldShape)
+	Local h:UInt32=2166136261u
 	Local i:Int32
 	For i=0 To sh\siteCount-1
-		h=(h Xor UInt(PeekByte(sh\siteLand,i)))*16777619u
+		h=(h Xor UInt32(PeekByte(sh\siteLand,i)))*16777619u
 	Next
 	For i=0 To sh\cornerCount-1
-		h=(h Xor UInt(PeekInt(sh\cornerHeight,i*4)))*16777619u
+		h=(h Xor UInt32(PeekInt(sh\cornerHeight,i*4)))*16777619u
 	Next
 	For i=0 To sh\faultEdgeCount-1
-		h=(h Xor UInt(PeekInt(sh\faultEdges,i*4)))*16777619u
+		h=(h Xor UInt32(PeekInt(sh\faultEdges,i*4)))*16777619u
 	Next
 	Return h
 End Function
@@ -377,23 +377,23 @@ Function WorldShapeDumpBase:Int32(sh.TWorldShape,g.TWorldGraph,scale:Int32)
 	Local size:Int32=g\cells*scale
 	Local pixels:Int32=CreateBank(size*size*3)
 	Local px:Int32,pz:Int32,s:Int32,o:Int32,r:Int32,gr:Int32,b:Int32
-	Local h#,t#
+	Local h:Float32,t:Float32
 	For pz=0 To size-1
 		For px=0 To size-1
-			s=WorldGraphSiteAt(g,(Float(px)+0.5)/Float(scale),(Float(pz)+0.5)/Float(scale))
-			h#=PeekFloat(sh\siteHeight,s*4)
-			If h#<WORLDGEN_SEA# Then
-				t#=WorldSmoothstep(WORLDGEN_SEA#-32.0/WORLDGEN_HEIGHT_METRES#,WORLDGEN_SEA#,h#)
-				r=20+Int(t#*40.0):gr=50+Int(t#*80.0):b=110+Int(t#*80.0)
+			s=WorldGraphSiteAt(g,(Float32(px)+0.5)/Float32(scale),(Float32(pz)+0.5)/Float32(scale))
+			h=PeekFloat(sh\siteHeight,s*4)
+			If h<WORLDGEN_SEA Then
+				t=WorldSmoothstep(WORLDGEN_SEA-32.0/WORLDGEN_HEIGHT_METRES,WORLDGEN_SEA,h)
+				r=20+Int32(t*40.0):gr=50+Int32(t*80.0):b=110+Int32(t*80.0)
 			Else
-				t#=(h#-WORLDGEN_SEA#)*WORLDGEN_HEIGHT_METRES#/800.0
-				If t#>1.0 Then t#=1.0
-				If t#<0.4 Then
-					r=90+Int(t#*150.0):gr=160-Int(t#*40.0):b=70
-				ElseIf t#<0.8 Then
-					r=150-Int((t#-0.4)*50.0):gr=140-Int((t#-0.4)*50.0):b=110+Int((t#-0.4)*50.0)
+				t=(h-WORLDGEN_SEA)*WORLDGEN_HEIGHT_METRES/800.0
+				If t>1.0 Then t=1.0
+				If t<0.4 Then
+					r=90+Int32(t*150.0):gr=160-Int32(t*40.0):b=70
+				ElseIf t<0.8 Then
+					r=150-Int32((t-0.4)*50.0):gr=140-Int32((t-0.4)*50.0):b=110+Int32((t-0.4)*50.0)
 				Else
-					r=180+Int((t#-0.8)*350.0):gr=180+Int((t#-0.8)*350.0):b=180+Int((t#-0.8)*350.0)
+					r=180+Int32((t-0.8)*350.0):gr=180+Int32((t-0.8)*350.0):b=180+Int32((t-0.8)*350.0)
 				EndIf
 			EndIf
 			o=(pz*size+px)*3

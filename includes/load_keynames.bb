@@ -7,36 +7,36 @@
 Function LoadKeynames:Void()
 	Local stream:Int32=ReadFile("sys\keys.inf")
 	If stream=0 Then RuntimeError("Unable to read sys\keys.inf")
-	Local in$,var$,val$
+	Local in:String,var:String,val:String
 	Local i:Int32,equal:Int32
 	While Not Eof(stream)
-		in$=ReadLine(stream)
-		equal=Instr(in$,"=")
-		If Left(in$,1)="#" Then equal=0
+		in=ReadLine(stream)
+		equal=Instr(in,"=")
+		If Left(in,1)="#" Then equal=0
 		If equal>0 Then
-			var$=Trim(Left(in$,equal-1))
-			val$=Trimspace(Mid(in$,equal+1,-1))
-			If Len(var$)<4 Then
-				If Int(var$)<0 Or Int(var$)>262 Then
-					RuntimeError "Invalid KEY ID '"+var$+"' - value between 0 and 262 expected"
+			var=Trim(Left(in,equal-1))
+			val=Trimspace(Mid(in,equal+1,-1))
+			If Len(var)<4 Then
+				If Int32(var)<0 Or Int32(var)>262 Then
+					RuntimeError "Invalid KEY ID '"+var+"' - value between 0 and 262 expected"
 				EndIf
-				inKeyname$(Int(var$))=val$
+				inKeyname(Int32(var))=val
 			Else
-				Select var$
-					Case "mouse1" inKeyname$(256)=val$
-					Case "mouse2" inKeyname$(257)=val$
-					Case "mouse3" inKeyname$(258)=val$
-					Case "mouse4" inKeyname$(259)=val$
-					Case "mouse5" inKeyname$(260)=val$
-					Case "mwheelup" inKeyname$(261)=val$
-					Case "mwheeldown" inKeyname$(262)=val$
-					Default RuntimeError "Invalid KEY '"+var$+"'"
+				Select var
+					Case "mouse1" inKeyname(256)=val
+					Case "mouse2" inKeyname(257)=val
+					Case "mouse3" inKeyname(258)=val
+					Case "mouse4" inKeyname(259)=val
+					Case "mouse5" inKeyname(260)=val
+					Case "mwheelup" inKeyname(261)=val
+					Case "mwheeldown" inKeyname(262)=val
+					Default RuntimeError "Invalid KEY '"+var+"'"
 				End Select
 			EndIf
 		EndIf
 	Wend
 	CloseFile(stream)
-	inKeyname$(0)="-"
+	inKeyname(0)="-"
 End Function
 
 LoadKeynames()

@@ -79,7 +79,7 @@ Type TRegionWorld
 	Field ready:Int32								;Visible flags were worked out since the map was loaded
 	Field firstListed.TRegion				;Regions cull() visits this frame
 	Field listedCount:Int32,activeCount:Int32
-	Field viewObjects#,viewUnits#,viewItems#	;Largest view range of each class (units)
+	Field viewObjects:Float32,viewUnits:Float32,viewItems:Float32	;Largest view range of each class (units)
 	Field topCursor.TRegionCursor			;Open cursors, newest first
 	Field sweepObject.TObject				;Next entity the sweep checks
 	Field sweepUnit.TUnit
@@ -180,28 +180,28 @@ End Function
 
 
 ;### View ranges of the classes (largest fade distance, see prepare_cache_viewranges)
-Function RegionsSetViewRanges:Void(objects#,UNITS#,items#)
-	regionWorld\viewObjects#=objects#
-	regionWorld\viewUnits#=UNITS#
-	regionWorld\viewItems#=items#
+Function RegionsSetViewRanges:Void(objects:Float32,UNITS:Float32,items:Float32)
+	regionWorld\viewObjects=objects
+	regionWorld\viewUnits=UNITS
+	regionWorld\viewItems=items
 End Function
 
 
 ;############################################ Chunk coordinates
 
 ;### Chunk of a world coordinate
-Function ChunkOf:Int32(v#)
-	Return Int(Floor(v#/Float(REGION_SIZE)))
+Function ChunkOf:Int32(v:Float32)
+	Return Int32(Floor(v/Float32(REGION_SIZE)))
 End Function
 
 ;### Position of a world coordinate inside its chunk (0 To REGION_SIZE)
-Function ChunkRelative#(v#,chunk:Int32)
-	Return v#-Float(chunk*REGION_SIZE)
+Function ChunkRelative:Float32(v:Float32,chunk:Int32)
+	Return v-Float32(chunk*REGION_SIZE)
 End Function
 
 ;### World coordinate of a chunk and a position inside it
-Function ChunkToWorld#(chunk:Int32,relative#)
-	Return Float(chunk*REGION_SIZE)+relative#
+Function ChunkToWorld:Float32(chunk:Int32,relative:Float32)
+	Return Float32(chunk*REGION_SIZE)+relative
 End Function
 
 ;### Grid column/row of a world coordinate (clamped to the grid)
@@ -235,9 +235,9 @@ End Function
 Function RegionRefreshObject:Void(o.TObject)
 	If o=Null Then Return
 	If o\h=0 Then Return
-	Local x#=EntityX(o\h,True),y#=EntityY(o\h,True),z#=EntityZ(o\h,True)
-	o\chunkX=ChunkOf(x#):o\chunkY=ChunkOf(y#):o\chunkZ=ChunkOf(z#)
-	o\relX#=ChunkRelative(x#,o\chunkX):o\relY#=ChunkRelative(y#,o\chunkY):o\relZ#=ChunkRelative(z#,o\chunkZ)
+	Local x:Float32=EntityX(o\h,True),y:Float32=EntityY(o\h,True),z:Float32=EntityZ(o\h,True)
+	o\chunkX=ChunkOf(x):o\chunkY=ChunkOf(y):o\chunkZ=ChunkOf(z)
+	o\relX=ChunkRelative(x,o\chunkX):o\relY=ChunkRelative(y,o\chunkY):o\relZ=ChunkRelative(z,o\chunkZ)
 	Local r.TRegion=RegionOfChunk(o\chunkX,o\chunkZ)
 	If r=o\rgn Then Return
 	RegionDetachObject(o,0)
@@ -291,9 +291,9 @@ End Function
 Function RegionRefreshUnit:Void(u.TUnit)
 	If u=Null Then Return
 	If u\h=0 Then Return
-	Local x#=EntityX(u\h,True),y#=EntityY(u\h,True),z#=EntityZ(u\h,True)
-	u\chunkX=ChunkOf(x#):u\chunkY=ChunkOf(y#):u\chunkZ=ChunkOf(z#)
-	u\relX#=ChunkRelative(x#,u\chunkX):u\relY#=ChunkRelative(y#,u\chunkY):u\relZ#=ChunkRelative(z#,u\chunkZ)
+	Local x:Float32=EntityX(u\h,True),y:Float32=EntityY(u\h,True),z:Float32=EntityZ(u\h,True)
+	u\chunkX=ChunkOf(x):u\chunkY=ChunkOf(y):u\chunkZ=ChunkOf(z)
+	u\relX=ChunkRelative(x,u\chunkX):u\relY=ChunkRelative(y,u\chunkY):u\relZ=ChunkRelative(z,u\chunkZ)
 	Local r.TRegion=RegionOfChunk(u\chunkX,u\chunkZ)
 	If r=u\rgn Then Return
 	RegionDetachUnit(u,0)
@@ -361,9 +361,9 @@ Function RegionRefreshItem:Void(i.TItem)
 		EndIf
 		Return
 	EndIf
-	Local x#=EntityX(i\h,True),y#=EntityY(i\h,True),z#=EntityZ(i\h,True)
-	i\chunkX=ChunkOf(x#):i\chunkY=ChunkOf(y#):i\chunkZ=ChunkOf(z#)
-	i\relX#=ChunkRelative(x#,i\chunkX):i\relY#=ChunkRelative(y#,i\chunkY):i\relZ#=ChunkRelative(z#,i\chunkZ)
+	Local x:Float32=EntityX(i\h,True),y:Float32=EntityY(i\h,True),z:Float32=EntityZ(i\h,True)
+	i\chunkX=ChunkOf(x):i\chunkY=ChunkOf(y):i\chunkZ=ChunkOf(z)
+	i\relX=ChunkRelative(x,i\chunkX):i\relY=ChunkRelative(y,i\chunkY):i\relZ=ChunkRelative(z,i\chunkZ)
 	Local r.TRegion=RegionOfChunk(i\chunkX,i\chunkZ)
 	If r=i\rgn Then Return
 	RegionDetachItem(i,0)
@@ -414,9 +414,9 @@ End Function
 Function RegionRefreshInfo:Void(n.TInfo)
 	If n=Null Then Return
 	If n\h=0 Then Return
-	Local x#=EntityX(n\h,True),y#=EntityY(n\h,True),z#=EntityZ(n\h,True)
-	n\chunkX=ChunkOf(x#):n\chunkY=ChunkOf(y#):n\chunkZ=ChunkOf(z#)
-	n\relX#=ChunkRelative(x#,n\chunkX):n\relY#=ChunkRelative(y#,n\chunkY):n\relZ#=ChunkRelative(z#,n\chunkZ)
+	Local x:Float32=EntityX(n\h,True),y:Float32=EntityY(n\h,True),z:Float32=EntityZ(n\h,True)
+	n\chunkX=ChunkOf(x):n\chunkY=ChunkOf(y):n\chunkZ=ChunkOf(z)
+	n\relX=ChunkRelative(x,n\chunkX):n\relY=ChunkRelative(y,n\chunkY):n\relZ=ChunkRelative(z,n\chunkZ)
 	Local r.TRegion=RegionOfChunk(n\chunkX,n\chunkZ)
 	If r=n\rgn Then Return
 	RegionDetachInfo(n,0)
@@ -533,10 +533,10 @@ End Function
 ;############################################ Active and visible regions
 
 ;### Mark the regions in a square around a position
-Function RegionsMark:Void(x#,z#,range#,active:Int32,objects:Int32,UNITS:Int32,items:Int32)
+Function RegionsMark:Void(x:Float32,z:Float32,range:Float32,active:Int32,objects:Int32,UNITS:Int32,items:Int32)
 	Local gridX:Int32,gridZ:Int32,r.TRegion
-	Local x0:Int32=RegionGridCoord(x#-range#),x1:Int32=RegionGridCoord(x#+range#)
-	Local z0:Int32=RegionGridCoord(z#-range#),z1:Int32=RegionGridCoord(z#+range#)
+	Local x0:Int32=RegionGridCoord(x-range),x1:Int32=RegionGridCoord(x+range)
+	Local z0:Int32=RegionGridCoord(z-range),z1:Int32=RegionGridCoord(z+range)
 	For gridZ=z0 To z1
 		For gridX=x0 To x1
 			r=RegionGrid(gridZ*regionWorld\gridWidth+gridX)
@@ -561,7 +561,7 @@ End Function
 ;Simulation follows the players, presentation follows the camera.
 Function RegionsUpdate:Void()
 	Local r.TRegion,nextR.TRegion,oldFirst.TRegion,u.TUnit
-	Local camX#=EntityX(cam,True),camZ#=EntityZ(cam,True)
+	Local camX:Float32=EntityX(cam,True),camZ:Float32=EntityZ(cam,True)
 
 	RegionCursorsReset()
 	RegionSweep()
@@ -586,13 +586,13 @@ Function RegionsUpdate:Void()
 		Next
 	EndIf
 	;No player (the menu's background map): the world around the camera lives
-	If centers=0 Then RegionsMark(camX#,camZ#,REGION_SIM_RANGE,1,0,0,0)
+	If centers=0 Then RegionsMark(camX,camZ,REGION_SIM_RANGE,1,0,0,0)
 
 	;Camera
 	If launch\server=0 Then
-		RegionsMark(camX#,camZ#,regionWorld\viewObjects#,0,1,0,0)
-		RegionsMark(camX#,camZ#,regionWorld\viewUnits#,0,0,1,0)
-		RegionsMark(camX#,camZ#,regionWorld\viewItems#,0,0,0,1)
+		RegionsMark(camX,camZ,regionWorld\viewObjects,0,1,0,0)
+		RegionsMark(camX,camZ,regionWorld\viewUnits,0,0,1,0)
+		RegionsMark(camX,camZ,regionWorld\viewItems,0,0,0,1)
 	EndIf
 
 	;Regions that dropped out of the list entirely
@@ -686,8 +686,8 @@ Function RegionWake:Void(r.TRegion)
 End Function
 
 ;### Is the region of a position simulated?
-Function RegionActiveAt:Int32(x#,z#)
-	Return RegionAt(x#,z#)\active
+Function RegionActiveAt:Int32(x:Float32,z:Float32)
+	Return RegionAt(x,z)\active
 End Function
 
 
@@ -702,12 +702,12 @@ End Function
 ;	RegionCursorEnd(c)
 
 ;### Open a cursor on the regions that a square around a position touches
-Function RegionCursorBox.TRegionCursor(class:Int32,x#,z#,range#)
+Function RegionCursorBox.TRegionCursor(class:Int32,x:Float32,z:Float32,range:Float32)
 	Local c.TRegionCursor=RegionCursorOpen(class,REGION_CURSOR_BOX)
-	c\x0=RegionGridCoord(x#-range#)
-	c\x1=RegionGridCoord(x#+range#)
-	c\z0=RegionGridCoord(z#-range#)
-	c\z1=RegionGridCoord(z#+range#)
+	c\x0=RegionGridCoord(x-range)
+	c\x1=RegionGridCoord(x+range)
+	c\z0=RegionGridCoord(z-range)
+	c\z1=RegionGridCoord(z+range)
 	c\gridX=c\x0
 	c\gridZ=c\z0
 	Return c
@@ -824,7 +824,7 @@ End Function
 ;############################################ Range queries
 
 ;### Is an entity within range of a point? (3D, like EntityDistance)
-Function RegionInRange:Int32(h:Int32,x#,y#,z#,range#)
-	Local dx#=EntityX(h,True)-x#,dy#=EntityY(h,True)-y#,dz#=EntityZ(h,True)-z#
-	Return (dx#*dx#+dy#*dy#+dz#*dz#)<=(range#*range#)
+Function RegionInRange:Int32(h:Int32,x:Float32,y:Float32,z:Float32,range:Float32)
+	Local dx:Float32=EntityX(h,True)-x,dy:Float32=EntityY(h,True)-y,dz:Float32=EntityZ(h,True)-z
+	Return (dx*dx+dy*dy+dz*dz)<=(range*range)
 End Function

@@ -10,12 +10,12 @@
 
 Const ICON_SIZE:Int32=40						;Size of an icon in pixels
 Const ICON_RENDER_SIZE:Int32=320				;Rendered larger, then cropped to the model and scaled down
-Const ICON_ZOOM#=2.5					;Camera zoom, a narrow view keeps the perspective calm
-Const ICON_PITCH#=30.0					;Model pose: tilted towards the camera...
-Const ICON_YAW#=145.0					;...and turned to face the camera at an angle, so the front, a side and the top show
-Const ICON_MARGIN#=1.08				;Space around the model in the icon
-Const ICON_LONG#=1.8					;Models this many times wider than high are turned diagonally...
-Const ICON_DIAGONAL_ROLL#=-45.0			;...by rolling the camera, like the hand-made icons of tools
+Const ICON_ZOOM:Float32=2.5					;Camera zoom, a narrow view keeps the perspective calm
+Const ICON_PITCH:Float32=30.0					;Model pose: tilted towards the camera...
+Const ICON_YAW:Float32=145.0					;...and turned to face the camera at an angle, so the front, a side and the top show
+Const ICON_MARGIN:Float32=1.08				;Space around the model in the icon
+Const ICON_LONG:Float32=1.8					;Models this many times wider than high are turned diagonally...
+Const ICON_DIAGONAL_ROLL:Float32=-45.0			;...by rolling the camera, like the hand-made icons of tools
 Const ICON_AMBIENT:Int32=255					;Lighting of the old preview image capturer: full ambient light
 Const ICON_AMBIENT_DEFAULT:Int32=127			;Ambient light before the environment sets its own
 Const ICON_CACHE_VERSION:Int32=1				;Raise when the rendering changes, so all cached icons are made again
@@ -39,8 +39,8 @@ End Type
 ;Bounds of a posed model in the space of the pivot
 Type IconBounds
 	Field count:Int32		;Vertices seen so far
-	Field minX#,minY#,minZ#
-	Field maxX#,maxY#,maxZ#
+	Field minX:Float32,minY:Float32,minZ:Float32
+	Field maxX:Float32,maxY:Float32,maxZ:Float32
 End Type
 
 Global iconRenderer.IconRenderer=Null
@@ -93,7 +93,7 @@ Function IconSet:Void(kind:Int32,id:Int32,image:Int32)
 End Function
 
 ;### Name of a kind, used in cache file names
-Function IconKindName$(kind:Int32)
+Function IconKindName:String(kind:Int32)
 	Select kind
 		Case ICON_KIND_OBJECT Return "object"
 		Case ICON_KIND_UNIT Return "unit"
@@ -103,68 +103,68 @@ Function IconKindName$(kind:Int32)
 End Function
 
 ;### Everything that changes how the icon looks, as text
-Function IconSignature$(kind:Int32,id:Int32)
-	Local model$,look$
+Function IconSignature:String(kind:Int32,id:Int32)
+	Local model:String,look:String
 	Select kind
 		Case ICON_KIND_OBJECT
-			model$=objectDefs\def[id]\model
-			look$=objectDefs\def[id]\size[0]+","+objectDefs\def[id]\size[1]+","+objectDefs\def[id]\size[2]
-			look$=look$+","+objectDefs\def[id]\color[0]+","+objectDefs\def[id]\color[1]+","+objectDefs\def[id]\color[2]
-			look$=look$+","+objectDefs\def[id]\fx+","+objectDefs\def[id]\alpha+","+objectDefs\def[id]\shininess+",0"
+			model=objectDefs\def[id]\model
+			look=objectDefs\def[id]\size[0]+","+objectDefs\def[id]\size[1]+","+objectDefs\def[id]\size[2]
+			look=look+","+objectDefs\def[id]\color[0]+","+objectDefs\def[id]\color[1]+","+objectDefs\def[id]\color[2]
+			look=look+","+objectDefs\def[id]\fx+","+objectDefs\def[id]\alpha+","+objectDefs\def[id]\shininess+",0"
 		Case ICON_KIND_UNIT
-			model$=unitDefs\def[id]\model
-			look$=unitDefs\def[id]\size[0]+","+unitDefs\def[id]\size[1]+","+unitDefs\def[id]\size[2]
-			look$=look$+","+unitDefs\def[id]\color[0]+","+unitDefs\def[id]\color[1]+","+unitDefs\def[id]\color[2]
-			look$=look$+","+unitDefs\def[id]\fx+","+unitDefs\def[id]\alpha+","+unitDefs\def[id]\shininess+",0"
+			model=unitDefs\def[id]\model
+			look=unitDefs\def[id]\size[0]+","+unitDefs\def[id]\size[1]+","+unitDefs\def[id]\size[2]
+			look=look+","+unitDefs\def[id]\color[0]+","+unitDefs\def[id]\color[1]+","+unitDefs\def[id]\color[2]
+			look=look+","+unitDefs\def[id]\fx+","+unitDefs\def[id]\alpha+","+unitDefs\def[id]\shininess+",0"
 		Case ICON_KIND_ITEM
-			model$=itemDefs\def[id]\model
-			look$=itemDefs\def[id]\size[0]+","+itemDefs\def[id]\size[1]+","+itemDefs\def[id]\size[2]
-			look$=look$+","+itemDefs\def[id]\color[0]+","+itemDefs\def[id]\color[1]+","+itemDefs\def[id]\color[2]
-			look$=look$+","+itemDefs\def[id]\fx+","+itemDefs\def[id]\alpha+","+itemDefs\def[id]\shininess+","+itemDefs\def[id]\blend
+			model=itemDefs\def[id]\model
+			look=itemDefs\def[id]\size[0]+","+itemDefs\def[id]\size[1]+","+itemDefs\def[id]\size[2]
+			look=look+","+itemDefs\def[id]\color[0]+","+itemDefs\def[id]\color[1]+","+itemDefs\def[id]\color[2]
+			look=look+","+itemDefs\def[id]\fx+","+itemDefs\def[id]\alpha+","+itemDefs\def[id]\shininess+","+itemDefs\def[id]\blend
 	End Select
-	Return ICON_CACHE_VERSION+"|"+ICON_RENDER_SIZE+"|"+ICON_SIZE+"|"+Lower(model$)+"|"+FileSize(model$)+"|"+look$
+	Return ICON_CACHE_VERSION+"|"+ICON_RENDER_SIZE+"|"+ICON_SIZE+"|"+Lower(model)+"|"+FileSize(model)+"|"+look
 End Function
 
 ;### 32 bit FNV-1a hash of a text
-Function IconHash:Int32(text$)
+Function IconHash:Int32(text:String)
 	Local hash:Int32=-2128831035	;2166136261
 	Local i:Int32
-	For i=1 To Len(text$)
-		hash=(hash Xor Asc(Mid(text$,i,1)))*16777619
+	For i=1 To Len(text)
+		hash=(hash Xor Asc(Mid(text,i,1)))*16777619
 	Next
 	Return hash
 End Function
 
 ;### Load the cached icon, or render and cache it
 Function IconLoadOrRender:Int32(kind:Int32,id:Int32)
-	Local prefix$=IconKindName$(kind)+id+"_"
-	Local file$=userFolders\icons$+prefix$+Hex$(IconHash(IconSignature$(kind,id)))+".webp"
+	Local prefix:String=IconKindName(kind)+id+"_"
+	Local file:String=userFolders\icons+prefix+Hex(IconHash(IconSignature(kind,id)))+".webp"
 	Local image:Int32
-	If FileType(file$)=1 Then
-		image=LoadImage(file$)
+	If FileType(file)=1 Then
+		image=LoadImage(file)
 		If image<>0 Then Return image
 	EndIf
 	image=IconRenderDefinition(kind,id)
 	If image=0 Then Return 0
-	IconCacheStore(image,prefix$,file$)
+	IconCacheStore(image,prefix,file)
 	Return image
 End Function
 
 ;### Save an icon to the cache, replacing older icons of the same definition
-Function IconCacheStore:Void(image:Int32,prefix$,file$)
-	Local dir:Int32,name$
-	If FileType(userFolders\icons$)<>2 Then CreateDir(userFolders\icons$)
-	If FileType(userFolders\icons$)<>2 Then Return
-	dir=ReadDir(userFolders\icons$)
+Function IconCacheStore:Void(image:Int32,prefix:String,file:String)
+	Local dir:Int32,name:String
+	If FileType(userFolders\icons)<>2 Then CreateDir(userFolders\icons)
+	If FileType(userFolders\icons)<>2 Then Return
+	dir=ReadDir(userFolders\icons)
 	If dir<>0 Then
 		Repeat
-			name$=NextFile(dir)
-			If name$="" Then Exit
-			If Left(name$,Len(prefix$))=prefix$ Then DeleteFile(userFolders\icons$+name$)
+			name=NextFile(dir)
+			If name="" Then Exit
+			If Left(name,Len(prefix))=prefix Then DeleteFile(userFolders\icons+name)
 		Forever
 		CloseDir(dir)
 	EndIf
-	If SaveImage(image,file$,0,"lossless")=0 Then ConAdd("ERROR: Unable to cache icon "+file$,BMPF_RED)
+	If SaveImage(image,file,0,"lossless")=0 Then ConAdd("ERROR: Unable to cache icon "+file,BMPF_RED)
 End Function
 
 ;### Load the model of a definition and render its icon
@@ -188,10 +188,10 @@ Function IconRenderDefinition:Int32(kind:Int32,id:Int32)
 End Function
 
 ;### Load a model through the resource list, so that the game later gets the same handle
-Function IconLoadModel:Int32(path$,typ:Int32)
-	Local model:Int32=LoadRes(path$,typ)
+Function IconLoadModel:Int32(path:String,typ:Int32)
+	Local model:Int32=LoadRes(path,typ)
 	If model=0 Then
-		ConAdd("ERROR: Unable to load "+path$+" to render its icon",BMPF_RED)
+		ConAdd("ERROR: Unable to load "+path+" to render its icon",BMPF_RED)
 		Return 0
 	EndIf
 	HideEntity model
@@ -227,24 +227,24 @@ End Function
 
 ;### Grow the bounds by every vertex of an entity and its children, in the space of the entity space
 Function IconGrowBounds:Void(bounds.IconBounds,entity:Int32,space:Int32)
-	Local s:Int32,v:Int32,surface:Int32,c:Int32,x#,y#,z#
-	If EntityClass$(entity)="Mesh" Then
+	Local s:Int32,v:Int32,surface:Int32,c:Int32,x:Float32,y:Float32,z:Float32
+	If EntityClass(entity)="Mesh" Then
 		For s=1 To CountSurfaces(entity)
 			surface=GetSurface(entity,s)
 			For v=0 To CountVertices(surface)-1
 				TFormPoint VertexX(surface,v),VertexY(surface,v),VertexZ(surface,v),entity,space
-				x#=TFormedX():y#=TFormedY():z#=TFormedZ()
+				x=TFormedX():y=TFormedY():z=TFormedZ()
 				If bounds\count=0 Then
-					bounds\minX#=x#:bounds\maxX#=x#
-					bounds\minY#=y#:bounds\maxY#=y#
-					bounds\minZ#=z#:bounds\maxZ#=z#
+					bounds\minX=x:bounds\maxX=x
+					bounds\minY=y:bounds\maxY=y
+					bounds\minZ=z:bounds\maxZ=z
 				Else
-					If x#<bounds\minX# Then bounds\minX#=x#
-					If x#>bounds\maxX# Then bounds\maxX#=x#
-					If y#<bounds\minY# Then bounds\minY#=y#
-					If y#>bounds\maxY# Then bounds\maxY#=y#
-					If z#<bounds\minZ# Then bounds\minZ#=z#
-					If z#>bounds\maxZ# Then bounds\maxZ#=z#
+					If x<bounds\minX Then bounds\minX=x
+					If x>bounds\maxX Then bounds\maxX=x
+					If y<bounds\minY Then bounds\minY=y
+					If y>bounds\maxY Then bounds\maxY=y
+					If z<bounds\minZ Then bounds\minZ=z
+					If z>bounds\maxZ Then bounds\maxZ=z
 				EndIf
 				bounds\count=bounds\count+1
 			Next
@@ -256,22 +256,22 @@ Function IconGrowBounds:Void(bounds.IconBounds,entity:Int32,space:Int32)
 End Function
 
 ;### Render a model as an icon image, posed and framed automatically
-Function IconRender:Int32(model:Int32,sizeX#,sizeY#,sizeZ#,red:Int32,green:Int32,blue:Int32,fx:Int32,alpha#,shininess#,blend:Int32)
+Function IconRender:Int32(model:Int32,sizeX:Float32,sizeY:Float32,sizeZ:Float32,red:Int32,green:Int32,blue:Int32,fx:Int32,alpha:Float32,shininess:Float32,blend:Int32)
 	Local renderer.IconRenderer=IconSetup()
 	Local bounds.IconBounds
 	Local rect.IconRect
 	Local copy:Int32,image:Int32,found:Int32
-	Local centerX#,centerY#,centerZ#
-	Local halfWidth#,halfHeight#,halfDepth#,extent#,distance#,near#
+	Local centerX:Float32,centerY:Float32,centerZ:Float32
+	Local halfWidth:Float32,halfHeight:Float32,halfDepth:Float32,extent:Float32,distance:Float32,near:Float32
 	;Pose the model like the game shows it
 	copy=CopyEntity(model,renderer\pivot)
 	ShowEntity copy
-	ScaleEntity copy,sizeX#,sizeY#,sizeZ#
-	RotateEntity copy,ICON_PITCH#,ICON_YAW#,0
-	EntityColor copy,Float(red),Float(green),Float(blue)
+	ScaleEntity copy,sizeX,sizeY,sizeZ
+	RotateEntity copy,ICON_PITCH,ICON_YAW,0
+	EntityColor copy,Float32(red),Float32(green),Float32(blue)
 	If fx<>0 Then EntityFX copy,fx
-	EntityAlpha copy,alpha#
-	If shininess#>0.0 Then EntityShininess copy,shininess#
+	EntityAlpha copy,alpha
+	If shininess>0.0 Then EntityShininess copy,shininess
 	If blend<>0 Then EntityBlend copy,blend
 	;Frame it
 	bounds=New IconBounds
@@ -281,33 +281,33 @@ Function IconRender:Int32(model:Int32,sizeX#,sizeY#,sizeZ#,red:Int32,green:Int32
 		FreeEntity copy
 		Return 0
 	EndIf
-	centerX#=(bounds\minX#+bounds\maxX#)/2.0
-	centerY#=(bounds\minY#+bounds\maxY#)/2.0
-	centerZ#=(bounds\minZ#+bounds\maxZ#)/2.0
-	halfWidth#=(bounds\maxX#-bounds\minX#)/2.0
-	halfHeight#=(bounds\maxY#-bounds\minY#)/2.0
-	halfDepth#=(bounds\maxZ#-bounds\minZ#)/2.0
+	centerX=(bounds\minX+bounds\maxX)/2.0
+	centerY=(bounds\minY+bounds\maxY)/2.0
+	centerZ=(bounds\minZ+bounds\maxZ)/2.0
+	halfWidth=(bounds\maxX-bounds\minX)/2.0
+	halfHeight=(bounds\maxY-bounds\minY)/2.0
+	halfDepth=(bounds\maxZ-bounds\minZ)/2.0
 	Delete bounds
-	extent#=halfWidth#
-	If halfHeight#>extent# Then extent#=halfHeight#
-	If extent#<0.001 Then extent#=0.001
+	extent=halfWidth
+	If halfHeight>extent Then extent=halfHeight
+	If extent<0.001 Then extent=0.001
 	;The front of the bounds fills the view, the camera looks along +z. The bounds include
 	;see-through parts of textures (leaves), so the picture is cropped to what is visible afterwards.
-	distance#=halfDepth#+(extent#*ICON_ZOOM#)
-	near#=(distance#-halfDepth#)*0.5
-	If near#<0.001 Then near#=0.001
-	PositionEntity renderer\camera,centerX#,centerY#,centerZ#-distance#
+	distance=halfDepth+(extent*ICON_ZOOM)
+	near=(distance-halfDepth)*0.5
+	If near<0.001 Then near=0.001
+	PositionEntity renderer\camera,centerX,centerY,centerZ-distance
 	RotateEntity renderer\camera,0,0,0
-	CameraRange renderer\camera,near#,distance#+(halfDepth#*2.0)+1.0
+	CameraRange renderer\camera,near,distance+(halfDepth*2.0)+1.0
 	rect=New IconRect
 	found=IconRenderPass(renderer,rect)
 	If found Then
 		;Long and flat (tools, weapons): show it diagonally, from further away so that it still fits
-		If (rect\maxX-rect\minX+1)>(rect\maxY-rect\minY+1)*ICON_LONG# Then
-			distance#=halfDepth#+(extent#*ICON_ZOOM#*Sqr(2.0))
-			PositionEntity renderer\camera,centerX#,centerY#,centerZ#-distance#
-			RotateEntity renderer\camera,0,0,ICON_DIAGONAL_ROLL#
-			CameraRange renderer\camera,near#,distance#+(halfDepth#*2.0)+1.0
+		If (rect\maxX-rect\minX+1)>(rect\maxY-rect\minY+1)*ICON_LONG Then
+			distance=halfDepth+(extent*ICON_ZOOM*Sqr(2.0))
+			PositionEntity renderer\camera,centerX,centerY,centerZ-distance
+			RotateEntity renderer\camera,0,0,ICON_DIAGONAL_ROLL
+			CameraRange renderer\camera,near,distance+(halfDepth*2.0)+1.0
 			found=IconRenderPass(renderer,rect)
 		EndIf
 	EndIf
@@ -349,7 +349,7 @@ Function IconCrop:Int32(texture:Int32,rect.IconRect)
 	Local image:Int32,side:Int32,left:Int32,top:Int32
 	side=rect\maxX-rect\minX+1
 	If rect\maxY-rect\minY+1>side Then side=rect\maxY-rect\minY+1
-	side=Int(Float(side)*ICON_MARGIN#)
+	side=Int32(Float32(side)*ICON_MARGIN)
 	If side<ICON_SIZE Then side=ICON_SIZE
 	If side>ICON_RENDER_SIZE Then side=ICON_RENDER_SIZE
 	;Centered on the model, but kept inside the render target

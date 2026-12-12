@@ -50,7 +50,7 @@ Const PLAYER_REQ_MAX_ARGS:Int32=64			;Arguments of a request (items in a combina
 
 Global playerRequestBuf.TNetBuffer=NetBufferCreate(64)
 Global playerRequestArgs:Int32=CreateBank(4*PLAYER_REQ_MAX_ARGS)
-Global playerRequestText$				;Text of the request (dialog answers, scripts)
+Global playerRequestText:String				;Text of the request (dialog answers, scripts)
 
 ;############################################ GAME
 
@@ -81,10 +81,10 @@ Function PlayerRequestQuickslots:Void()
 End Function
 
 ;Sends PLAYER_REQ_BUILD: a building site of typ at x, z, turned by yaw
-Function PlayerRequestBuild:Void(x#,z#,yaw#,typ:Int32)
-	PokeFloat playerRequestArgs,0,x#
-	PokeFloat playerRequestArgs,4,z#
-	PokeFloat playerRequestArgs,8,yaw#
+Function PlayerRequestBuild:Void(x:Float32,z:Float32,yaw:Float32,typ:Int32)
+	PokeFloat playerRequestArgs,0,x
+	PokeFloat playerRequestArgs,4,z
+	PokeFloat playerRequestArgs,8,yaw
 	PokeInt playerRequestArgs,12,typ
 	PlayerRequestSend(serverProcess,PLAYER_REQ_BUILD,4)
 End Function
@@ -122,7 +122,7 @@ Function PlayerRequestCombine:Void(forceid:Int32)
 End Function
 
 ;The request with the first count arguments of playerRequestArgs and a text
-Function PlayerRequestSend:Void(sp.TServerProcess,request:Int32,count:Int32,text$="")
+Function PlayerRequestSend:Void(sp.TServerProcess,request:Int32,count:Int32,text:String="")
 	If sp\connected=0 Then Return
 	If sp\rep=Null Then Return
 	Local buf.TNetBuffer=playerRequestBuf
@@ -135,7 +135,7 @@ Function PlayerRequestSend:Void(sp.TServerProcess,request:Int32,count:Int32,text
 	For i=0 To count-1
 		NetWriteInt(buf,PeekInt(playerRequestArgs,4*i))
 	Next
-	NetWriteString(buf,text$)
+	NetWriteString(buf,text)
 	NetSend(sp\connection,NET_CHANNEL_RELIABLE,buf)
 End Function
 
@@ -216,7 +216,7 @@ Function PlayerRequestReceive:Int32(slot:Int32,buf.TNetBuffer,world:Int32)
 	For i=0 To count-1
 		PokeInt playerRequestArgs,4*i,NetReadInt(buf)
 	Next
-	playerRequestText$=NetReadString(buf)
+	playerRequestText=NetReadString(buf)
 	If buf\overflow Then Return 0
 	If msgWorld<>world Then Return 1
 	Local player.TPlayer=PlayerBySlot(slot)
@@ -270,13 +270,13 @@ Function PlayerRunRequest:Void(player.TPlayer,request:Int32,count:Int32)
 			If count<4 Then Return
 			GameBuildplace(PeekFloat(playerRequestArgs,0),PeekFloat(playerRequestArgs,4),PeekFloat(playerRequestArgs,8),PeekInt(playerRequestArgs,12))
 		Case PLAYER_REQ_DIALOG
-			ScriptShowDialogAnswered(player,count,playerRequestText$)
+			ScriptShowDialogAnswered(player,count,playerRequestText)
 		Case PLAYER_REQ_UI
-			ScriptShowUIRequested(player,count,playerRequestText$)
+			ScriptShowUIRequested(player,count,playerRequestText)
 		Case PLAYER_REQ_SEQSKIP
 			If seqSkipable=1 Then SeqSkip()
 		Case PLAYER_REQ_EVENT
-			ScriptPlayerEventRun(playerRequestText$)
+			ScriptPlayerEventRun(playerRequestText)
 		Case PLAYER_REQ_QUICKSLOTS
 			If count<9 Then Return
 			For i=1 To 9
@@ -284,7 +284,7 @@ Function PlayerRunRequest:Void(player.TPlayer,request:Int32,count:Int32)
 			Next
 		Case PLAYER_REQ_SCRIPT
 			;Cheats are for the game that started the server, not for players who joined it
-			If player\slot=0 Then ParseTask(0,0,"cheat","Cheat Script Execution",playerRequestText$)
+			If player\slot=0 Then ParseTask(0,0,"cheat","Cheat Script Execution",playerRequestText)
 		Case PLAYER_REQ_CHEAT
 			If count<3 Then Return
 			If player\slot=0 Then CheatRun(player,a,b,PeekInt(playerRequestArgs,8))

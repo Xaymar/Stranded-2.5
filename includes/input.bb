@@ -37,9 +37,9 @@ Function Getinput:Void(gametimer:Int32=1)
 	Else
 		inMpt=-1
 	EndIf
-	inMxs#=-MouseXSpeed()
-	inMys#=MouseYSpeed()
-	inMzs#=MouseZSpeed()
+	inMxs=-MouseXSpeed()
+	inMys=MouseYSpeed()
+	inMzs=MouseZSpeed()
 	
 	;FRAP (Editor only!)
 	If mSection=SECTION_EDITOR Then
@@ -164,7 +164,7 @@ Function Getinput:Void(gametimer:Int32=1)
 	EndIf
 	
 	;Free Tool Tip Text
-	inTtt$=""
+	inTtt=""
 	
 	;Key
 	inKey=GetKey()
@@ -177,10 +177,10 @@ Function Getinput:Void(gametimer:Int32=1)
 	EndIf
 	
 	;Color Angle
-	inCa#=(inCa#+5.*f#) Mod 360
+	inCa=(inCa+5.*f) Mod 360
 	
 	;Water Angle
-	inWa#=(inWa#+3.*f#) Mod 360
+	inWa=(inWa+3.*f) Mod 360
 	
 	;Timers (in_t*go every n ms) and game time (gt, in_gt*go), counted in ticks of the simulation clock (sim_clock.bb).
 	;The game advances them in its ticks instead (GameSimTick), so it passes 0 here.
@@ -211,10 +211,10 @@ Function Endinput:Void(tooltip:Int32=1,cursor:Int32=1,scripthelper:Int32=1)
 	If tooltip=1 Then
 		If inMpt>-1 Then
 			If ms-inMpt>500 Then
-				If inTtt$<>"" Then
+				If inTtt<>"" Then
 					UIColor 0,0,0
-					UIRect inTtx,inTty,BmpfLen(inTtt$,BMPF_TINY)+2,18,1
-					BmpfTxt(inTtx+1,inTty,inTtt$,BMPF_TINY)
+					UIRect inTtx,inTty,BmpfLen(inTtt,BMPF_TINY)+2,18,1
+					BmpfTxt(inTtx+1,inTty,inTtt,BMPF_TINY)
 				EndIf
 			EndIf
 		EndIf
@@ -226,8 +226,8 @@ Function Endinput:Void(tooltip:Int32=1,cursor:Int32=1,scripthelper:Int32=1)
 			If mMenu=MENU_ED_SCRIPTS Then
 				If inSh=1 Then					
 					UIColor 100,60,10
-					UIRect inShX,inShY,BmpfLen(inShTxt$,BMPF_TINY)+4,18,1
-					BmpfTxt(inShX+3,inShY,inShTxt$,BMPF_TINY)
+					UIRect inShX,inShY,BmpfLen(inShTxt,BMPF_TINY)+4,18,1
+					BmpfTxt(inShX+3,inShY,inShTxt,BMPF_TINY)
 				EndIf
 			EndIf
 		EndIf

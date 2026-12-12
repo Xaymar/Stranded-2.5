@@ -29,7 +29,7 @@ End Function
 Function ServerMirrorUnits:Void(sp.TServerProcess)
 	Local rc.TRepClient=sp\rep
 	Local u.TUnit=First TUnit,nextU.TUnit,e.TRepEntity
-	Local x#,y#,z#,pitch#,yaw#,roll#
+	Local x:Float32,y:Float32,z:Float32,pitch:Float32,yaw:Float32,roll:Float32
 	While u<>Null
 		nextU=After u
 		If UnitFollowsServer(u) Then
@@ -38,9 +38,9 @@ Function ServerMirrorUnits:Void(sp.TServerProcess)
 				;Gone on the server
 				FreeUnit(u\id)
 			Else
-				RepClientPose(rc,CLASS_UNIT,u\id,x#,y#,z#,pitch#,yaw#,roll#)
-				PositionEntity u\h,x#,y#,z#,True
-				RotateEntity u\h,pitch#,yaw#,roll#,True
+				RepClientPose(rc,CLASS_UNIT,u\id,x,y,z,pitch,yaw,roll)
+				PositionEntity u\h,x,y,z,True
+				RotateEntity u\h,pitch,yaw,roll,True
 				;The collision model of a vehicle goes along, as the vehicle's AI puts it (ai_units.bb)
 				If u\vh<>0 Then
 					PositionEntity u\vh,EntityX(u\mh,True),EntityY(u\mh,True),EntityZ(u\mh,True)
@@ -50,11 +50,11 @@ Function ServerMirrorUnits:Void(sp.TServerProcess)
 				If e\ani<>u\ani Or e\aniMode<>u\aniMode Then
 					u\ani=e\ani
 					u\aniMode=e\aniMode
-					u\aniSpeed#=e\aniSpeed#
+					u\aniSpeed=e\aniSpeed
 					If e\ani=0 Or e\aniMode=0 Then
 						Animate u\mh,0
 					Else
-						Animate u\mh,e\aniMode,e\aniSpeed#,e\ani,1.
+						Animate u\mh,e\aniMode,e\aniSpeed,e\ani,1.
 					EndIf
 				EndIf
 			EndIf
@@ -73,9 +73,9 @@ Function ServerMirrorSounds:Void(sp.TServerProcess)
 		If u<>Null Then
 			If UnitFollowsServer(u) Then
 				If rs\kind=SIM_SOUND_POINT Then
-					SimSoundPoint(rs\x#,rs\y#,rs\z#,rs\sound,rs\volume#)
+					SimSoundPoint(rs\x,rs\y,rs\z,rs\sound,rs\volume)
 				ElseIf rs\slot=mySlot Then
-					SimSoundPlayer(rs\sound,rs\volume#,rs\slot)
+					SimSoundPlayer(rs\sound,rs\volume,rs\slot)
 				EndIf
 			EndIf
 		EndIf
@@ -96,30 +96,30 @@ End Function
 ;four, and gets the blood and red screen of HurtUnit when it lost health; units that follow the server take their health.
 Function ServerMirrorStats:Void(sp.TServerProcess)
 	Local rc.TRepClient=sp\rep
-	Local u.TUnit,e.TRepEntity,lost#
+	Local u.TUnit,e.TRepEntity,lost:Float32
 	For u=Each TUnit
 		e=RepIndexGet(rc\index,CLASS_UNIT,u\id)
 		If e<>Null Then
 			If e\statsChanged Then
 				e\statsChanged=0
 				If u\id=localPlayer\unitID Then
-					lost#=u\health#-e\health#
-					u\hunger#=e\hunger#
-					u\thirst#=e\thirst#
-					u\exhaustion#=e\exhaustion#
-					If lost#>=1 And u\health#>0 Then
+					lost=u\health-e\health
+					u\hunger=e\hunger
+					u\thirst=e\thirst
+					u\exhaustion=e\exhaustion
+					If lost>=1 And u\health>0 Then
 						tcUnit=u
-						u\health#=e\health#
+						u\health=e\health
 						MaterialFX(EntityX(u\h),EntityY(u\h)+unitDefs\def[u\typ]\eyes,EntityZ(u\h),unitDefs\def[u\typ]\material)
 						PAdd(0,0,0,P_FLASH,0.06,0.75)
 						EntityColor tcP\h,255,0,0
-						If u\health#<=0 Then KillUnit()
-					ElseIf u\health#>0 Then
-						u\health#=e\health#
+						If u\health<=0 Then KillUnit()
+					ElseIf u\health>0 Then
+						u\health=e\health
 					EndIf
 				ElseIf UnitFollowsServer(u) Then
-					u\health#=e\health#
-					If e\health#<=0 And u\healthMax#>0 Then UnitDiedOnServer(u)
+					u\health=e\health
+					If e\health<=0 And u\healthMax>0 Then UnitDiedOnServer(u)
 				EndIf
 			EndIf
 		EndIf
@@ -129,8 +129,8 @@ End Function
 ;A unit that follows the server died there: it dies in the game like in KillUnit, but without its items and kill events,
 ;which came and ran on the server. Its death animation comes from the server.
 Function UnitDiedOnServer:Void(u.TUnit)
-	u\health#=0
-	u\healthMax#=0
+	u\health=0
+	u\healthMax=0
 	u\freeze=0
 	SimSoundset(unitDefs\def[u\typ]\sfx,SND_DIE,u\h)
 	EntityType u\h,0
@@ -148,21 +148,21 @@ Function ServerMirrorSpawnUnits:Void(sp.TServerProcess)
 	Local rc.TRepClient=sp\rep
 	If rc\newUnitCount=0 Then Return
 	Local i:Int32,id:Int32,e.TRepEntity,loading:Int32
-	Local x#,y#,z#,pitch#,yaw#,roll#
+	Local x:Float32,y:Float32,z:Float32,pitch:Float32,yaw:Float32,roll:Float32
 	For i=0 To rc\newUnitCount-1
 		id=PeekInt(rc\newUnits,4*i)
 		e=RepIndexGet(rc\index,CLASS_UNIT,id)
 		If e<>Null Then
-			If e\health#>0 And UnitByID(id)=Null Then
-				RepClientPose(rc,CLASS_UNIT,id,x#,y#,z#,pitch#,yaw#,roll#)
+			If e\health>0 And UnitByID(id)=Null Then
+				RepClientPose(rc,CLASS_UNIT,id,x,y,z,pitch,yaw,roll)
 				loading=tmpLoading
 				tmpLoading=1
-				SetUnit(id,e\typ,x#,z#)
+				SetUnit(id,e\typ,x,z)
 				tmpLoading=loading
 				If tcUnit<>Null Then
-					tcUnit\health#=e\health#
-					PositionEntity tcUnit\h,x#,y#,z#,True
-					RotateEntity tcUnit\h,pitch#,yaw#,roll#,True
+					tcUnit\health=e\health
+					PositionEntity tcUnit\h,x,y,z,True
+					RotateEntity tcUnit\h,pitch,yaw,roll,True
 					RegionRefreshUnit(tcUnit)
 					If id>unitSerial Then unitSerial=id
 				EndIf
@@ -199,7 +199,7 @@ End Function
 ;The item takes count, health and parent of the server's (same type)
 Function ItemTakeServer:Void(i.TItem,e.TRepEntity)
 	i\count=e\count
-	i\health#=e\health#
+	i\health=e\health
 	If i\parentClass<>e\parentClass Or i\parentID<>e\parentID Or i\parentMode<>e\parentMode Then
 		i\parentClass=e\parentClass
 		i\parentID=e\parentID
@@ -221,11 +221,11 @@ End Function
 
 ;Makes the server's item in the game, without its create events, which ran on the server
 Function ItemFromServer:Void(rc.TRepClient,e.TRepEntity)
-	Local x#,y#,z#,pitch#,yaw#,roll#
-	RepClientPose(rc,CLASS_ITEM,e\id,x#,y#,z#,pitch#,yaw#,roll#)
-	If SetItem(e\id,e\typ,x#,y#,z#,e\count,1)=-1 Then Return
+	Local x:Float32,y:Float32,z:Float32,pitch:Float32,yaw:Float32,roll:Float32
+	RepClientPose(rc,CLASS_ITEM,e\id,x,y,z,pitch,yaw,roll)
+	If SetItem(e\id,e\typ,x,y,z,e\count,1)=-1 Then Return
 	Local i.TItem=tcItem
-	RotateEntity i\h,pitch#,yaw#,roll#,True
+	RotateEntity i\h,pitch,yaw,roll,True
 	i\mirrorTick=-1
 	ItemTakeServer(i,e)
 	RegionRefreshItem(i)
@@ -254,7 +254,7 @@ Function ServerMirrorItems:Void(sp.TServerProcess)
 
 	;Items of the game
 	Local i.TItem=First TItem,nextI.TItem
-	Local x#,y#,z#,pitch#,yaw#,roll#
+	Local x:Float32,y:Float32,z:Float32,pitch:Float32,yaw:Float32,roll:Float32
 	While i<>Null
 		nextI=After i
 		e=RepIndexGet(rc\index,CLASS_ITEM,i\id)
@@ -284,12 +284,12 @@ Function ServerMirrorItems:Void(sp.TServerProcess)
 			EndIf
 			;Where the server has it, until the pose of its last snapshot is reached
 			If i\mirrorMiss=0 And RegionItemInWorld(i) Then
-				If i\mirrorTick<>e\tick Or rc\clock#<e\tick Then
-					RepClientPose(rc,CLASS_ITEM,i\id,x#,y#,z#,pitch#,yaw#,roll#)
-					PositionEntity i\h,x#,y#,z#,True
-					RotateEntity i\h,pitch#,yaw#,roll#,True
+				If i\mirrorTick<>e\tick Or rc\clock<e\tick Then
+					RepClientPose(rc,CLASS_ITEM,i\id,x,y,z,pitch,yaw,roll)
+					PositionEntity i\h,x,y,z,True
+					RotateEntity i\h,pitch,yaw,roll,True
 					RegionRefreshItem(i)
-					If rc\clock#>=e\tick Then i\mirrorTick=e\tick
+					If rc\clock>=e\tick Then i\mirrorTick=e\tick
 				EndIf
 			EndIf
 		EndIf
@@ -353,30 +353,30 @@ End Function
 
 ;Puts the object where the server has it
 Function ObjectTakeServerPose:Void(rc.TRepClient,o.TObject)
-	Local x#,y#,z#,pitch#,yaw#,roll#
-	RepClientPose(rc,CLASS_OBJECT,o\id,x#,y#,z#,pitch#,yaw#,roll#)
-	PositionEntity o\h,x#,y#,z#,True
-	RotateEntity o\h,pitch#,yaw#,roll#,True
+	Local x:Float32,y:Float32,z:Float32,pitch:Float32,yaw:Float32,roll:Float32
+	RepClientPose(rc,CLASS_OBJECT,o\id,x,y,z,pitch,yaw,roll)
+	PositionEntity o\h,x,y,z,True
+	RotateEntity o\h,pitch,yaw,roll,True
 	If o\ch<>0 Then
-		PositionEntity o\ch,x#,y#,z#,True
-		RotateEntity o\ch,pitch#,yaw#,roll#,True
+		PositionEntity o\ch,x,y,z,True
+		RotateEntity o\ch,pitch,yaw,roll,True
 	EndIf
 	RegionRefreshObject(o)
 End Function
 
 ;Makes the server's object in the game, without its create events, which ran on the server
 Function ObjectFromServer:Void(rc.TRepClient,e.TRepEntity)
-	Local x#,y#,z#
-	RepClientPosition(rc,CLASS_OBJECT,e\id,x#,y#,z#)
+	Local x:Float32,y:Float32,z:Float32
+	RepClientPosition(rc,CLASS_OBJECT,e\id,x,y,z)
 	Local loading:Int32=tmpLoading
 	tmpLoading=1
-	SetObject(e\id,e\typ,x#,z#)
+	SetObject(e\id,e\typ,x,z)
 	tmpLoading=loading
 	Local o.TObject=tcObject
 	If o=Null Then Return
 	o\daytimer=e\timer
 	GrowObject(o)
-	o\health#=e\health#
+	o\health=e\health
 	ObjectTakeServerPose(rc,o)
 	o\mirrorTick=e\tick
 	If e\id>objectSerial Then objectSerial=e\id
@@ -426,7 +426,7 @@ Function ServerMirrorObjects:Void(sp.TServerProcess)
 			EndIf
 		Else
 			e\seen=1
-			If Abs(o\health#-e\health#)<1 And o\daytimer=e\timer Then
+			If Abs(o\health-e\health)<1 And o\daytimer=e\timer Then
 				o\mirrorMiss=0
 				e\changed=0
 			ElseIf e\changed Or (o\mirrorMiss<>0 And now-o\mirrorMiss>=MIRROR_OBJECT_GRACE) Then
@@ -434,16 +434,16 @@ Function ServerMirrorObjects:Void(sp.TServerProcess)
 					o\daytimer=e\timer
 					GrowObject(o)
 				EndIf
-				o\health#=e\health#
+				o\health=e\health
 				o\mirrorMiss=0
 				e\changed=0
 			ElseIf o\mirrorMiss=0 Then
 				o\mirrorMiss=now
 			EndIf
 			;Where the server has it, until the pose of its last snapshot is reached
-			If o\mirrorTick<>e\tick Or rc\clock#<e\tick Then
+			If o\mirrorTick<>e\tick Or rc\clock<e\tick Then
 				ObjectTakeServerPose(rc,o)
-				If rc\clock#>=e\tick Then o\mirrorTick=e\tick
+				If rc\clock>=e\tick Then o\mirrorTick=e\tick
 			EndIf
 		EndIf
 		o=nextO
@@ -483,10 +483,10 @@ Const MIRROR_STATE_GRACE:Int32=1000			;Milliseconds the game's states may differ
 ;The state takes the values of the server's
 Function StateTakeServer:Void(tState.TState,st.TRepState)
 	tState\value=st\value
-	tState\valueF#=st\valueF#
-	tState\x#=st\x#
-	tState\y#=st\y#
-	tState\z#=st\z#
+	tState\valueF=st\valueF
+	tState\x=st\x
+	tState\y=st\y
+	tState\z=st\z
 	tcState=tState
 	LookState()
 End Function

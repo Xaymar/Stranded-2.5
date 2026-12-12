@@ -47,7 +47,7 @@ Function HaInrange:Int32(h:Int32,range:Int32,class:Int32,typ:Int32=0)
 			While RegionCursorNext(rgnCursor)
 				tUnit.TUnit=rgnCursor\unit
 				If tUnit\typ=typ Then
-					If tUnit\health#>0. Then
+					If tUnit\health>0. Then
 						If EntityDistance(h,tUnit\h)<=range Then
 							c=c+1
 						EndIf
@@ -223,19 +223,19 @@ End Function
 
 
 ;### Damage
-Function HaDamage:Int32(class:Int32,id:Int32,damage#,causer:Int32=0,pickcords:Int32=0)
+Function HaDamage:Int32(class:Int32,id:Int32,damage:Float32,causer:Int32=0,pickcords:Int32=0)
 	Select class
 		Case CLASS_OBJECT
 			If ConObject(id) Then
-				Return DamageObject(damage#,0,pickcords)
+				Return DamageObject(damage,0,pickcords)
 			EndIf
 		Case CLASS_UNIT
 			If ConUnit(id) Then
-				Return HurtUnit(damage#,0,pickcords)
+				Return HurtUnit(damage,0,pickcords)
 			EndIf
 		Case CLASS_ITEM
 			If ConItem(id) Then
-				Return DamageItem(damage#,0,pickcords)
+				Return DamageItem(damage,0,pickcords)
 			EndIf
 	End Select
 	Return 0
@@ -243,26 +243,26 @@ End Function
 
 
 ;### Heal
-Function HaHeal:Int32(class:Int32,id:Int32,damage#)
-	damage#=Abs(damage#)
+Function HaHeal:Int32(class:Int32,id:Int32,damage:Float32)
+	damage=Abs(damage)
 	Select class
 		Case CLASS_OBJECT
 			If ConObject(id)
-				tcObject\health=tcObject\health+damage#
+				tcObject\health=tcObject\health+damage
 				If tcObject\health>objectDefs\def[tcObject\typ]\health Then
 					tcObject\health=objectDefs\def[tcObject\typ]\health
 				EndIf
 			EndIf
 		Case CLASS_UNIT
 			If ConUnit(id) Then
-				tcUnit\health=tcUnit\health+damage#
+				tcUnit\health=tcUnit\health+damage
 				If tcUnit\health>tcUnit\healthMax Then
 					tcUnit\health=tcUnit\healthMax
 				EndIf
 			EndIf
 		Case CLASS_ITEM
 			If ConItem(id) Then
-				tcItem\health=tcItem\health+damage#
+				tcItem\health=tcItem\health+damage
 				If tcItem\health>itemDefs\def[tcItem\typ]\health Then
 					tcItem\health=itemDefs\def[tcItem\typ]\health
 				EndIf
@@ -288,7 +288,7 @@ Function HaKilled:Int32(class:Int32,id:Int32)
 		Case CLASS_UNIT
 			For tUnit.TUnit=Each TUnit
 				If tUnit\id=id Then
-					If tUnit\healthMax#=0. Then
+					If tUnit\healthMax=0. Then
 						Return 1
 					Else
 						Return 0
@@ -317,14 +317,14 @@ End Function
 
 
 ;### Free Spaace
-Function HaFreespace:Int32(x#,y#,z#,range:Int32=300,objects:Int32=1,UNITS:Int32=1,items:Int32=1,infos:Int32=0)
+Function HaFreespace:Int32(x:Float32,y:Float32,z:Float32,range:Int32=300,objects:Int32=1,UNITS:Int32=1,items:Int32=1,infos:Int32=0)
 	Local tObject.TObject, tUnit.TUnit, tItem.TItem, tInfo.TInfo
 	Local h:Int32=CreatePivot()
-	PositionEntity h,x#,y#,z#
+	PositionEntity h,x,y,z
 	;Objects
 	If objects=1 Then
 		;Only the regions the range touches (regions.bb)
-		Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,x#,z#,range)
+		Local rgnCursor.TRegionCursor=RegionCursorBox(REGION_CLASS_OBJECT,x,z,range)
 		While RegionCursorNext(rgnCursor)
 			tObject.TObject=rgnCursor\object
 			If EntityDistance(h,tObject\h)<range Then
@@ -338,7 +338,7 @@ Function HaFreespace:Int32(x#,y#,z#,range:Int32=300,objects:Int32=1,UNITS:Int32=
 	;Units
 	If UNITS=1 Then
 		;Only the regions the range touches (regions.bb)
-		rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,x#,z#,range)
+		rgnCursor=RegionCursorBox(REGION_CLASS_UNIT,x,z,range)
 		While RegionCursorNext(rgnCursor)
 			tUnit.TUnit=rgnCursor\unit
 			If EntityDistance(h,tUnit\h)<range Then
@@ -352,7 +352,7 @@ Function HaFreespace:Int32(x#,y#,z#,range:Int32=300,objects:Int32=1,UNITS:Int32=
 	;Items
 	If items=1 Then
 		;Only the regions the range touches (regions.bb)
-		rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,x#,z#,range)
+		rgnCursor=RegionCursorBox(REGION_CLASS_ITEM,x,z,range)
 		While RegionCursorNext(rgnCursor)
 			tItem.TItem=rgnCursor\item
 			If tItem\parentMode=0 Then
@@ -368,7 +368,7 @@ Function HaFreespace:Int32(x#,y#,z#,range:Int32=300,objects:Int32=1,UNITS:Int32=
 	;Infos
 	If infos=1 Then
 		;Only the regions the range touches (regions.bb)
-		rgnCursor=RegionCursorBox(REGION_CLASS_INFO,x#,z#,range)
+		rgnCursor=RegionCursorBox(REGION_CLASS_INFO,x,z,range)
 		While RegionCursorNext(rgnCursor)
 			tInfo.TInfo=rgnCursor\info
 			If EntityDistance(h,tInfo\h)<range Then
@@ -385,28 +385,28 @@ End Function
 
 
 ;### Health
-Function HaHealth#(class:Int32,id:Int32)
+Function HaHealth:Float32(class:Int32,id:Int32)
 	Local tObject.TObject, tUnit.TUnit, tItem.TItem
 	Select class
 		;Object
 		Case CLASS_OBJECT
 			For tObject.TObject=Each TObject
 				If tObject\id=id Then
-					Return tObject\health#
+					Return tObject\health
 				EndIf
 			Next
 		;Unit
 		Case CLASS_UNIT
 			For tUnit.TUnit=Each TUnit
 				If tUnit\id=id Then
-					Return tUnit\health#
+					Return tUnit\health
 				EndIf
 			Next
 		;Item
 		Case CLASS_ITEM
 			For tItem.TItem=Each TItem
 				If tItem\id=id Then
-					Return tItem\health#
+					Return tItem\health
 				EndIf
 			Next
 	End Select
@@ -507,20 +507,20 @@ End Function
 
 
 ;### Setpos
-Function HaSetpos:Void(setph:Int32,classint:Int32,id:Int32,setpx$,setpy$,setpz$)
+Function HaSetpos:Void(setph:Int32,classint:Int32,id:Int32,setpx:String,setpy:String,setpz:String)
 	Local tUnit.TUnit, tObject.TObject, update:Int32, tFrap.TFrap
 	;Setpos
 	HideEntity setph
-	PositionEntity setph,Float(setpx$),Float(setpy$),Float(setpz$)
+	PositionEntity setph,Float32(setpx),Float32(setpy),Float32(setpz)
 	ShowEntity setph
 	;Unit with VH
 	If classint=CLASS_UNIT Then
 		For tUnit.TUnit=Each TUnit
 			If tUnit\id=id Then
 				If tUnit\vh<>0 Then HideEntity tUnit\vh
-				PositionEntity tUnit\h,Float(setpx$),Float(setpy$),Float(setpz$)
+				PositionEntity tUnit\h,Float32(setpx),Float32(setpy),Float32(setpz)
 				If tUnit\vh<>0 Then
-					PositionEntity tUnit\vh,Float(setpx$),Float(setpy$),Float(setpz$)
+					PositionEntity tUnit\vh,Float32(setpx),Float32(setpy),Float32(setpz)
 					ShowEntity tUnit\vh
 				EndIf
 			EndIf
@@ -530,7 +530,7 @@ Function HaSetpos:Void(setph:Int32,classint:Int32,id:Int32,setpx$,setpy$,setpz$)
 		For tObject.TObject=Each TObject
 			If tObject\id=id Then
 				If tObject\ch<>0 Then
-					PositionEntity tObject\ch,Float(setpx$),Float(setpy$),Float(setpz$)
+					PositionEntity tObject\ch,Float32(setpx),Float32(setpy),Float32(setpz)
 				EndIf
 				Exit
 			EndIf
@@ -539,9 +539,9 @@ Function HaSetpos:Void(setph:Int32,classint:Int32,id:Int32,setpx$,setpy$,setpz$)
 		For tFrap.TFrap=Each TFrap
 			If tFrap\parentClass=CLASS_OBJECT Then
 				If tFrap\parentID=id Then
-					tFrap\y#=EntityY(setph)
-					tFrap\pitch#=EntityPitch(setph)
-					tFrap\roll#=EntityRoll(setph)
+					tFrap\y=EntityY(setph)
+					tFrap\pitch=EntityPitch(setph)
+					tFrap\roll=EntityRoll(setph)
 					update=1
 					Exit
 				EndIf
@@ -551,9 +551,9 @@ Function HaSetpos:Void(setph:Int32,classint:Int32,id:Int32,setpx$,setpy$,setpz$)
 			tFrap.TFrap=New TFrap
 			tFrap\parentClass=CLASS_OBJECT
 			tFrap\parentID=id
-			tFrap\y#=EntityY(setph)
-			tFrap\pitch#=EntityPitch(setph)
-			tFrap\roll#=EntityRoll(setph)
+			tFrap\y=EntityY(setph)
+			tFrap\pitch=EntityPitch(setph)
+			tFrap\roll=EntityRoll(setph)
 		EndIf
 		ItemPhyreset()
 	;Update Item Freeze
@@ -569,9 +569,9 @@ Function HaSetpos:Void(setph:Int32,classint:Int32,id:Int32,setpx$,setpy$,setpz$)
 		Local player.TPlayer=PlayerByUnit(id)
 		If player<>Null Then
 			player\tpForce=3
-			player\tpX#=Float(setpx$)
-			player\tpY#=Float(setpy$)
-			player\tpZ#=Float(setpz$)
+			player\tpX=Float32(setpx)
+			player\tpY=Float32(setpy)
+			player\tpZ=Float32(setpz)
 		EndIf
 	EndIf
 End Function
@@ -595,15 +595,15 @@ Function HaCopychilds:Void(class:Int32,id:Int32,vars:Int32=1,items:Int32=1,state
 					If script=1 Then
 						tCopy.TCopy=New TCopy
 						tCopy\typ=0
-						tCopy\valueS$=tx\value$
+						tCopy\valueS=tx\value
 					EndIf
 				;Local Var
 				ElseIf tx\mode=4 Then
 					If vars=1 Then
 						tCopy.TCopy=New TCopy
 						tCopy\typ=1
-						tCopy\key$=tx\key$
-						tCopy\valueS$=tx\value$
+						tCopy\key=tx\key
+						tCopy\valueS=tx\value
 					EndIf
 				EndIf
 			EndIf
@@ -631,15 +631,15 @@ Function HaCopychilds:Void(class:Int32,id:Int32,vars:Int32=1,items:Int32=1,state
 				tCopy.TCopy=New TCopy
 				tCopy\typ=3
 				tCopy\id=tState\typ
-				tCopy\x#=tState\x#
-				tCopy\y#=tState\y#
-				tCopy\z#=tState\z#
-				tCopy\fx#=tState\fx#
-				tCopy\fy#=tState\fy#
-				tCopy\fz#=tState\fz#
+				tCopy\x=tState\x
+				tCopy\y=tState\y
+				tCopy\z=tState\z
+				tCopy\fx=tState\fx
+				tCopy\fy=tState\fy
+				tCopy\fz=tState\fz
 				tCopy\value=tState\value
-				tCopy\valueF#=tState\valueF#
-				tCopy\valueS$=tState\valueS$
+				tCopy\valueF=tState\valueF
+				tCopy\valueS=tState\valueS
 				tCopy\r=tState\r
 				tCopy\g=tState\g
 				tCopy\b=tState\b
@@ -663,8 +663,8 @@ Function HaPastechilds:Int32(class:Int32,id:Int32,vars:Int32=1,items:Int32=1,sta
 						For tx.TX=Each TX
 							If tx\parentClass=class Then
 								If tx\parentID=id Then
-									tx\value$=tx\value+Char(166)+tCopy\valueS$
-									tx\key$=PreparseString$(tx\value$)
+									tx\value=tx\value+Char(166)+tCopy\valueS
+									tx\key=PreparseString(tx\value)
 									found=1
 									Exit
 								EndIf
@@ -674,8 +674,8 @@ Function HaPastechilds:Int32(class:Int32,id:Int32,vars:Int32=1,items:Int32=1,sta
 							tx.TX=New TX
 							tx\parentClass=class
 							tx\parentID=id
-							tx\value$=tCopy\valueS$
-							tx\key$=PreparseString$(tx\value$)
+							tx\value=tCopy\valueS
+							tx\key=PreparseString(tx\value)
 						EndIf
 					EndIf
 				;1 Local Vars
@@ -686,8 +686,8 @@ Function HaPastechilds:Int32(class:Int32,id:Int32,vars:Int32=1,items:Int32=1,sta
 							If tx\mode=4 Then
 								If tx\parentClass=class Then
 									If tx\parentID=id Then
-										If tx\key$=tCopy\key$ Then
-											tx\value$=tCopy\valueS$
+										If tx\key=tCopy\key Then
+											tx\value=tCopy\valueS
 											found=1
 											Exit
 										EndIf
@@ -698,8 +698,8 @@ Function HaPastechilds:Int32(class:Int32,id:Int32,vars:Int32=1,items:Int32=1,sta
 						If found=0 Then
 							tx.TX=New TX
 							tx\mode=4
-							tx\key$=tCopy\key$
-							tx\value$=tCopy\valueS$
+							tx\key=tCopy\key
+							tx\value=tCopy\valueS
 							tx\parentClass=class
 							tx\parentID=id
 						EndIf
@@ -719,8 +719,8 @@ Function HaPastechilds:Int32(class:Int32,id:Int32,vars:Int32=1,items:Int32=1,sta
 								If tState\parentID=id Then
 									If tState\typ=tCopy\id Then
 										tState\value=tCopy\value
-										tState\valueF#=tCopy\valueF#
-										tState\valueS$=tCopy\valueS$
+										tState\valueF=tCopy\valueF
+										tState\valueS=tCopy\valueS
 										tState\r=tCopy\r
 										tState\g=tCopy\g
 										tState\b=tCopy\b

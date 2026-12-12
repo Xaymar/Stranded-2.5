@@ -20,7 +20,7 @@ Type TWorldBuild
 	Field tr.TWorldTerrain
 	Field bi.TWorldBiomes
 	Field whole:Int32								;The layers of wg hold the whole map (else regions are made as asked for)
-	Field genMicros:ULong					;All stages together
+	Field genMicros:UInt64					;All stages together
 End Type
 
 ;Polygon size for a map, in cells: 16 polygons across, but 102.4 to 409.6 m each (WORLDGEN_GRAPH_SPACING_MIN/MAX)
@@ -37,7 +37,7 @@ End Function
 ;layers of wg; else only the island-wide stages, and the points come region by region (WorldBuildTile) or all at once
 ;later (WorldBuildWhole).
 Function WorldBuildCreate.TWorldBuild(seed:Int32,cells:Int32,preset:Int32=WORLDGEN_PRESET_NORMAL,whole:Int32=True)
-	Local start:ULong=Microseconds()
+	Local start:UInt64=Microseconds()
 	Local b.TWorldBuild=New TWorldBuild
 	b\wg=WorldGenCreate(seed,cells,preset,whole)
 	WorldGenIsland(b\wg)
@@ -60,7 +60,7 @@ End Function
 ;Fills the height, water, lava and biome layers of wg for the whole map, if WorldBuildCreate left them empty
 Function WorldBuildWhole:Void(b.TWorldBuild)
 	If b\whole Then Return
-	Local start:ULong=Microseconds()
+	Local start:UInt64=Microseconds()
 	WorldGenLayers(b\wg)
 	WorldTerrainRun(b\tr,b\wg,WORLDGEN_TERRAIN_UPTO_ALL,True)
 	WorldBiomesFill(b\bi,b\wg,True)
@@ -70,9 +70,9 @@ End Function
 
 ;Height 0..1 of map point x, z, as far as it can be had without generating its region: the real height when the
 ;whole map is there, else the preview of the terrain stage (no erosion, rivers or lakes)
-Function WorldBuildFarHeight#(b.TWorldBuild,x:Int32,z:Int32)
+Function WorldBuildFarHeight:Float32(b.TWorldBuild,x:Int32,z:Int32)
 	If b\whole Then Return WorldGenGet(b\wg\height,b\wg\points,x,z)
-	Return WorldTerrainPreviewHeight(b\tr,Float(x),Float(z))
+	Return WorldTerrainPreviewHeight(b\tr,Float32(x),Float32(z))
 End Function
 
 ;Biome (WORLDGEN_BIOME_*) of map point x, z, as far as it can be had without generating its region: the real one when
