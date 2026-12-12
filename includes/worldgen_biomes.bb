@@ -72,7 +72,7 @@ End Type
 
 ;Fills the biome layer of wg (whole), or only gets ready to fill windows of it (WorldBiomesFill)
 Function WorldBiomesBuild.TWorldBiomes(wg.TWorldGen,g.TWorldGraph,sh.TWorldShape,vo.TWorldVolcanoes,cl.TWorldClimate,whole:Int32=True)
-	Local start:ULong=Microseconds()
+	Local start:UInt64=Microseconds()
 	Local bi.TWorldBiomes=New TWorldBiomes
 	bi\seed=WorldGenStageSeed(wg\seed,WORLDGEN_STAGE_BIOMES)
 	Local rng:Int32=CreateRandom(WORLDGEN_RNG_ENGINE,bi\seed)

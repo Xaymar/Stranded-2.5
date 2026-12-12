@@ -131,7 +131,7 @@ End Type
 ;then (whole) every point of the map (the same as filling it window by window, see WorldTerrainRun). Without whole the
 ;layers stay empty and windows are filled as they are asked for.
 Function WorldTerrainBuild.TWorldTerrain(wg.TWorldGen,g.TWorldGraph,sh.TWorldShape,vo.TWorldVolcanoes,dr.TWorldDrainage,rv.TWorldRivers,cl.TWorldClimate,whole:Int32=True)
-	Local start:ULong=Microseconds()
+	Local start:UInt64=Microseconds()
 	Local t.TWorldTerrain=New TWorldTerrain
 	t\wg=wg:t\g=g:t\sh=sh:t\vo=vo:t\dr=dr:t\rv=rv:t\cl=cl
 	t\seed=WorldGenStageSeed(wg\seed,WORLDGEN_STAGE_TERRAIN)
@@ -374,10 +374,10 @@ End Function
 ;Height 0..1 near map point x, z without erosion, rivers, lakes and pools: the coarse field with the detail, craters
 ;and gullies on it, from the preview (made the first time). Close to the real height,
 ;for ground too far away to have been generated.
-Function WorldTerrainPreviewHeight#(t.TWorldTerrain,x#,z#)
+Function WorldTerrainPreviewHeight:Float32(t.TWorldTerrain,x:Float32,z:Float32)
 	If t\preview=0 Then WorldTerrainPreview(t)
-	Local inv#=1.0/Float(t\previewStep)
-	Return WorldGenSample(t\preview,t\previewPoints,x#*inv#,z#*inv#)
+	Local inv:Float32=1.0/Float32(t\previewStep)
+	Return WorldGenSample(t\preview,t\previewPoints,x*inv,z*inv)
 End Function
 
 ;Makes the preview: 512 cells across at most
@@ -391,37 +391,37 @@ Function WorldTerrainPreview:Void(t.TWorldTerrain)
 	t\preview=CreateBank(t\previewPoints*t\previewPoints*4)
 	Local g.TWorldGraph=t\g
 	Local vo.TWorldVolcanoes=t\vo
-	Local radius#=WORLDGEN_CRATER_RADIUS#*Float(g\spacing)
+	Local radius:Float32=WORLDGEN_CRATER_RADIUS*Float32(g\spacing)
 	Local x:Int32,z:Int32,i:Int32,v:Int32
-	Local gx#,gz#,h#,d#
+	Local gx:Float32,gz:Float32,h:Float32,d:Float32
 	For z=0 To t\previewPoints-1
 		For x=0 To t\previewPoints-1
-			gx#=Float(x*t\previewStep)
-			gz#=Float(z*t\previewStep)
-			h#=WorldTerrainDetailAt#(t,WorldTerrainCoarseHeight(t,gx#,gz#),gx#,gz#)
+			gx=Float32(x*t\previewStep)
+			gz=Float32(z*t\previewStep)
+			h=WorldTerrainDetailAt(t,WorldTerrainCoarseHeight(t,gx,gz),gx,gz)
 			If vo<>Null Then
 				For i=0 To vo\count-1
 					v=vo\corner[i]
-					d#=Sqr((gx#-PeekFloat(g\cornerX,v*4))*(gx#-PeekFloat(g\cornerX,v*4))+(gz#-PeekFloat(g\cornerZ,v*4))*(gz#-PeekFloat(g\cornerZ,v*4)))/radius#
-					If d#<2.0 Then h#=WorldTerrainCraterAt#(h#,d#)
+					d=Sqr((gx-PeekFloat(g\cornerX,v*4))*(gx-PeekFloat(g\cornerX,v*4))+(gz-PeekFloat(g\cornerZ,v*4))*(gz-PeekFloat(g\cornerZ,v*4)))/radius
+					If d<2.0 Then h=WorldTerrainCraterAt(h,d)
 				Next
 			EndIf
-			WorldGenSet(t\preview,t\previewPoints,x,z,h#)
+			WorldGenSet(t\preview,t\previewPoints,x,z,h)
 		Next
 	Next
 	;Gullies, from the slope over (about) the same distance as on the map
 	Local n:Int32=t\previewPoints
 	Local k:Int32=2/t\previewStep
 	If k<1 Then k=1
-	Local dist#=2.0*Float(k*t\previewStep)*WORLDGEN_CELL_METRES#
+	Local dist:Float32=2.0*Float32(k*t\previewStep)*WORLDGEN_CELL_METRES
 	Local source:Int32=CreateBank(n*n*4)
 	CopyBank(t\preview,0,source,0,n*n*4)
-	Local sx#,sz#
+	Local sx:Float32,sz:Float32
 	For z=0 To n-1
 		For x=0 To n-1
-			sx#=(WorldGenGet(source,n,WorldTerrainClampI(x+k,n-1),z)-WorldGenGet(source,n,WorldTerrainClampI(x-k,n-1),z))*WORLDGEN_HEIGHT_METRES#/dist#
-			sz#=(WorldGenGet(source,n,x,WorldTerrainClampI(z+k,n-1))-WorldGenGet(source,n,x,WorldTerrainClampI(z-k,n-1)))*WORLDGEN_HEIGHT_METRES#/dist#
-			WorldGenSet(t\preview,n,x,z,WorldTerrainGullyAt#(t,WorldGenGet(source,n,x,z),sx#,sz#,Float(x*t\previewStep),Float(z*t\previewStep)))
+			sx=(WorldGenGet(source,n,WorldTerrainClampI(x+k,n-1),z)-WorldGenGet(source,n,WorldTerrainClampI(x-k,n-1),z))*WORLDGEN_HEIGHT_METRES/dist
+			sz=(WorldGenGet(source,n,x,WorldTerrainClampI(z+k,n-1))-WorldGenGet(source,n,x,WorldTerrainClampI(z-k,n-1)))*WORLDGEN_HEIGHT_METRES/dist
+			WorldGenSet(t\preview,n,x,z,WorldTerrainGullyAt(t,WorldGenGet(source,n,x,z),sx,sz,Float32(x*t\previewStep),Float32(z*t\previewStep)))
 		Next
 	Next
 	FreeBank(source)
@@ -550,33 +550,33 @@ Function WorldTerrainDetail:Void(t.TWorldTerrain,wg.TWorldGen)
 	Local x:Int32,z:Int32
 	For z=0 To points-1
 		For x=0 To points-1
-			WorldGenSet(wg\height,points,x,z,WorldTerrainDetailAt#(t,WorldGenGet(wg\height,points,x,z),Float(x+wg\ox),Float(z+wg\oz)))
+			WorldGenSet(wg\height,points,x,z,WorldTerrainDetailAt(t,WorldGenGet(wg\height,points,x,z),Float32(x+wg\ox),Float32(z+wg\oz)))
 		Next
 	Next
 End Function
 
 ;Height h of map point gx, gz with the detail on it
-Function WorldTerrainDetailAt#(t.TWorldTerrain,h#,gx#,gz#)
-	Local fHills#=1.0/40.0						;Wavelengths in cells, the same on every map size: 256 m hills
-	Local fRidges#=1.0/90.0
-	Local fSea#=1.0/90.0
-	Local above#=h#-WORLDGEN_SEA#
-	Local land#,high#,hills#,ridges#
-	If above#>0.0 Then
-		land#=WorldSmoothstep(0.96/WORLDGEN_HEIGHT_METRES#,WORLDGEN_TERRAIN_BEACH#,above#)
-		high#=WorldSmoothstep(60.0/WORLDGEN_HEIGHT_METRES#,300.0/WORLDGEN_HEIGHT_METRES#,above#)
-		hills#=(WorldFbm(gx#*fHills#,gz#*fHills#,t\seedHills,5)-0.5)*2.0*WORLDGEN_TERRAIN_HILLS#
+Function WorldTerrainDetailAt:Float32(t.TWorldTerrain,h:Float32,gx:Float32,gz:Float32)
+	Local fHills:Float32=1.0/40.0						;Wavelengths in cells, the same on every map size: 256 m hills
+	Local fRidges:Float32=1.0/90.0
+	Local fSea:Float32=1.0/90.0
+	Local above:Float32=h-WORLDGEN_SEA
+	Local land:Float32,high:Float32,hills:Float32,ridges:Float32
+	If above>0.0 Then
+		land=WorldSmoothstep(0.96/WORLDGEN_HEIGHT_METRES,WORLDGEN_TERRAIN_BEACH,above)
+		high=WorldSmoothstep(60.0/WORLDGEN_HEIGHT_METRES,300.0/WORLDGEN_HEIGHT_METRES,above)
+		hills=(WorldFbm(gx*fHills,gz*fHills,t\seedHills,5)-0.5)*2.0*WORLDGEN_TERRAIN_HILLS
 		;Hills only rise near the coast: a dip there would run below the sea
-		If hills#<0.0 Then hills#=hills#*WorldSmoothstep(WORLDGEN_TERRAIN_BEACH#,WORLDGEN_TERRAIN_BEACH#*3.0,above#)
-		ridges#=WorldRidged(gx#*fRidges#,gz#*fRidges#,t\seedRidges,5)*WORLDGEN_TERRAIN_RIDGES#
-		h#=h#+hills#*land#+ridges#*high#
+		If hills<0.0 Then hills=hills*WorldSmoothstep(WORLDGEN_TERRAIN_BEACH,WORLDGEN_TERRAIN_BEACH*3.0,above)
+		ridges=WorldRidged(gx*fRidges,gz*fRidges,t\seedRidges,5)*WORLDGEN_TERRAIN_RIDGES
+		h=h+hills*land+ridges*high
 	Else
 		;Sea floor: small swells, none right at the coast
-		h#=h#+(WorldFbm(gx#*fSea#,gz#*fSea#,t\seedSea,3)-0.5)*6.4/WORLDGEN_HEIGHT_METRES#*WorldSmoothstep(0.0,6.4/WORLDGEN_HEIGHT_METRES#,-above#)
+		h=h+(WorldFbm(gx*fSea,gz*fSea,t\seedSea,3)-0.5)*6.4/WORLDGEN_HEIGHT_METRES*WorldSmoothstep(0.0,6.4/WORLDGEN_HEIGHT_METRES,-above)
 	EndIf
-	If h#<0.0 Then h#=0.0
-	If h#>1.0 Then h#=1.0
-	Return h#
+	If h<0.0 Then h=0.0
+	If h>1.0 Then h=1.0
+	Return h
 End Function
 
 ;############################################ 4. Volcanoes
@@ -589,7 +589,7 @@ Function WorldTerrainCraters:Void(t.TWorldTerrain,wg.TWorldGen)
 	Local points:Int32=wg\points
 	Local radius:Float32=WORLDGEN_CRATER_RADIUS*Float32(g\spacing)
 	Local i:Int32,v:Int32,x:Int32,z:Int32,x0:Int32,x1:Int32,z0:Int32,z1:Int32
-	Local cx#,cz#,d#
+	Local cx:Float32,cz:Float32,d:Float32
 	For i=0 To vo\count-1
 		v=vo\corner[i]
 		cx=PeekFloat(g\cornerX,v*4)
@@ -601,8 +601,8 @@ Function WorldTerrainCraters:Void(t.TWorldTerrain,wg.TWorldGen)
 			z1=WorldTerrainHi(cz+radius*2.0,wg\oz,points)
 			For z=z0 To z1
 				For x=x0 To x1
-					d#=Sqr((Float(x+wg\ox)-cx#)*(Float(x+wg\ox)-cx#)+(Float(z+wg\oz)-cz#)*(Float(z+wg\oz)-cz#))/radius#
-					If d#<2.0 Then WorldGenSet(wg\height,points,x,z,WorldTerrainCraterAt#(WorldGenGet(wg\height,points,x,z),d#))
+					d=Sqr((Float32(x+wg\ox)-cx)*(Float32(x+wg\ox)-cx)+(Float32(z+wg\oz)-cz)*(Float32(z+wg\oz)-cz))/radius
+					If d<2.0 Then WorldGenSet(wg\height,points,x,z,WorldTerrainCraterAt(WorldGenGet(wg\height,points,x,z),d))
 				Next
 			Next
 		EndIf
@@ -610,14 +610,14 @@ Function WorldTerrainCraters:Void(t.TWorldTerrain,wg.TWorldGen)
 End Function
 
 ;Height h with a crater on it, d crater radii from its vent (under 2)
-Function WorldTerrainCraterAt#(h#,d#)
+Function WorldTerrainCraterAt:Float32(h:Float32,d:Float32)
 	;Rim: a ring of raised ground at the crater's edge
-	Local rim#=1.0-Abs(d#-1.0)/0.6
-	If rim#>0.0 Then h#=h#+WORLDGEN_CRATER_DEPTH#*0.3*rim#*rim#
+	Local rim:Float32=1.0-Abs(d-1.0)/0.6
+	If rim>0.0 Then h=h+WORLDGEN_CRATER_DEPTH*0.3*rim*rim
 	;Bowl: round below the rim
-	If d#<1.0 Then h#=h#-WORLDGEN_CRATER_DEPTH#*(1.0-d#*d#)
-	If h#>1.0 Then h#=1.0
-	Return h#
+	If d<1.0 Then h=h-WORLDGEN_CRATER_DEPTH*(1.0-d*d)
+	If h>1.0 Then h=1.0
+	Return h
 End Function
 
 ;############################################ 5b. Erosion filter
@@ -639,108 +639,108 @@ End Function
 ;No Sin/Cos/Exp of the C library: the waves are plain arithmetic, so every platform gets the same bits.
 Function WorldTerrainGullies:Void(t.TWorldTerrain,wg.TWorldGen)
 	Local points:Int32=wg\points
-	Local cellM#=WORLDGEN_CELL_METRES#
+	Local cellM:Float32=WORLDGEN_CELL_METRES
 	Local source:Int32=CreateBank(points*points*4)
 	CopyBank(wg\height,0,source,0,points*points*4)
 	Local x:Int32,z:Int32
-	Local gx#,gz#
+	Local gx:Float32,gz:Float32
 	For z=0 To points-1
 		For x=0 To points-1
 			;Slope of the ground before erosion, in metres per metre
-			gx#=(PeekFloat(source,(z*points+WorldTerrainClampI(x+2,points-1))*4)-PeekFloat(source,(z*points+WorldTerrainClampI(x-2,points-1))*4))*WORLDGEN_HEIGHT_METRES#/(4.0*cellM#)
-			gz#=(PeekFloat(source,(WorldTerrainClampI(z+2,points-1)*points+x)*4)-PeekFloat(source,(WorldTerrainClampI(z-2,points-1)*points+x)*4))*WORLDGEN_HEIGHT_METRES#/(4.0*cellM#)
-			WorldGenSet(wg\height,points,x,z,WorldTerrainGullyAt#(t,PeekFloat(source,(z*points+x)*4),gx#,gz#,Float(x+wg\ox),Float(z+wg\oz)))
+			gx=(PeekFloat(source,(z*points+WorldTerrainClampI(x+2,points-1))*4)-PeekFloat(source,(z*points+WorldTerrainClampI(x-2,points-1))*4))*WORLDGEN_HEIGHT_METRES/(4.0*cellM)
+			gz=(PeekFloat(source,(WorldTerrainClampI(z+2,points-1)*points+x)*4)-PeekFloat(source,(WorldTerrainClampI(z-2,points-1)*points+x)*4))*WORLDGEN_HEIGHT_METRES/(4.0*cellM)
+			WorldGenSet(wg\height,points,x,z,WorldTerrainGullyAt(t,PeekFloat(source,(z*points+x)*4),gx,gz,Float32(x+wg\ox),Float32(z+wg\oz)))
 		Next
 	Next
 	FreeBank(source)
 End Function
 
 ;Height h of map point mx, mz with the gullies on it; gx, gz: slope of the ground before erosion (metres per metre)
-Function WorldTerrainGullyAt#(t.TWorldTerrain,h#,gx#,gz#,mx#,mz#)
-	Local m#=1.0/WORLDGEN_HEIGHT_METRES#
-	Local cellM#=WORLDGEN_CELL_METRES#
+Function WorldTerrainGullyAt:Float32(t.TWorldTerrain,h:Float32,gx:Float32,gz:Float32,mx:Float32,mz:Float32)
+	Local m:Float32=1.0/WORLDGEN_HEIGHT_METRES
+	Local cellM:Float32=WORLDGEN_CELL_METRES
 	Local o:Int32,i:Int32,j:Int32,cx:Int32,cz:Int32,seed:Int32
-	Local above#,land#,slope#,sx#,sz#,len#,nx#,nz#
-	Local fade#,mask#,offset#,wave#,amp#,px#,pz#,fx#,fz#,qx#,qz#,dx#,dz#,d2#,w#,ph#
-	Local sumC#,sumS#,wsum#,c#,s#,l#,scale#,raw#,faded#,turn#
-	above#=(h#-WORLDGEN_SEA#)*WORLDGEN_HEIGHT_METRES#
-	land#=WorldSmoothstep(WORLDGEN_GULLY_SHORE#,WORLDGEN_GULLY_LAND#,above#)
-	If land#<=0.0 Then Return h#
-	slope#=Sqr(gx#*gx#+gz#*gz#)
+	Local above:Float32,land:Float32,slope:Float32,sx:Float32,sz:Float32,len:Float32,nx:Float32,nz:Float32
+	Local fade:Float32,mask:Float32,offset:Float32,wave:Float32,amp:Float32,px:Float32,pz:Float32,fx:Float32,fz:Float32,qx:Float32,qz:Float32,dx:Float32,dz:Float32,d2:Float32,w:Float32,ph:Float32
+	Local sumC:Float32,sumS:Float32,wsum:Float32,c:Float32,s:Float32,l:Float32,scale:Float32,raw:Float32,faded:Float32,turn:Float32
+	above=(h-WORLDGEN_SEA)*WORLDGEN_HEIGHT_METRES
+	land=WorldSmoothstep(WORLDGEN_GULLY_SHORE,WORLDGEN_GULLY_LAND,above)
+	If land<=0.0 Then Return h
+	slope=Sqr(gx*gx+gz*gz)
 		;The slope the stripes follow: the ground's direction with a pretended steepness (the input is rounder than
 		;the eroded result will be), plus what every octave adds
-		If slope#>0.000001 Then
-			sx#=gx#/slope#*WORLDGEN_GULLY_PRETEND#
-			sz#=gz#/slope#*WORLDGEN_GULLY_PRETEND#
+		If slope>0.000001 Then
+			sx=gx/slope*WORLDGEN_GULLY_PRETEND
+			sz=gz/slope*WORLDGEN_GULLY_PRETEND
 		Else
-			sx#=WORLDGEN_GULLY_PRETEND#
-			sz#=0.0
+			sx=WORLDGEN_GULLY_PRETEND
+			sz=0.0
 		EndIf
-		fade#=WorldGenMinF(WorldGenMaxF(above#/WORLDGEN_GULLY_PEAK#,0.0),1.0)
-		mask#=WorldGullyEaseOut(slope#/WORLDGEN_GULLY_STEEP#)
-		offset#=0.0
-		wave#=WORLDGEN_GULLY_WAVE#
-		amp#=WORLDGEN_GULLY_HEIGHT#
+		fade=WorldGenMinF(WorldGenMaxF(above/WORLDGEN_GULLY_PEAK,0.0),1.0)
+		mask=WorldGullyEaseOut(slope/WORLDGEN_GULLY_STEEP)
+		offset=0.0
+		wave=WORLDGEN_GULLY_WAVE
+		amp=WORLDGEN_GULLY_HEIGHT
 		For o=0 To WORLDGEN_GULLY_OCTAVES-1
 			seed=t\seedGully+o*7919
 			;Across the slope: the cosine changes along this direction, so its stripes run downhill
-			len#=Sqr(sx#*sx#+sz#*sz#)
-			nx#=-sz#/len#
-			nz#=sx#/len#
-			px#=mx#/wave#
-			pz#=mz#/wave#
-			fx#=Floor(px#)
-			fz#=Floor(pz#)
-			cx=Int(fx#)
-			cz=Int(fz#)
-			sumC#=0.0
-			sumS#=0.0
-			wsum#=0.0
+			len=Sqr(sx*sx+sz*sz)
+			nx=-sz/len
+			nz=sx/len
+			px=mx/wave
+			pz=mz/wave
+			fx=Floor(px)
+			fz=Floor(pz)
+			cx=Int32(fx)
+			cz=Int32(fz)
+			sumC=0.0
+			sumS=0.0
+			wsum=0.0
 			For j=-1 To 1
 				For i=-1 To 1
-					qx#=fx#+Float(i)+WorldHashFloat(cx+i,cz+j,seed)
-					qz#=fz#+Float(j)+WorldHashFloat(cx+i,cz+j,seed+1)
-					dx#=px#-qx#
-					dz#=pz#-qz#
-					d2#=dx#*dx#+dz#*dz#
-					If d2#<2.25 Then
-						w#=1.0-d2#/2.25
-						w#=w#*w#
-						ph#=dx#*nx#+dz#*nz#
-						sumC#=sumC#+WorldGullyCos(ph#)*w#
-						sumS#=sumS#+WorldGullyCos(ph#-0.25)*w#
-						wsum#=wsum#+w#
+					qx=fx+Float32(i)+WorldHashFloat(cx+i,cz+j,seed)
+					qz=fz+Float32(j)+WorldHashFloat(cx+i,cz+j,seed+1)
+					dx=px-qx
+					dz=pz-qz
+					d2=dx*dx+dz*dz
+					If d2<2.25 Then
+						w=1.0-d2/2.25
+						w=w*w
+						ph=dx*nx+dz*nz
+						sumC=sumC+WorldGullyCos(ph)*w
+						sumS=sumS+WorldGullyCos(ph-0.25)*w
+						wsum=wsum+w
 					EndIf
 				Next
 			Next
-			c#=0.0
-			s#=0.0
-			If wsum#>0.0 Then
-				c#=sumC#/wsum#
-				s#=sumS#/wsum#
-				l#=Sqr(c#*c#+s#*s#)
-				If l#>0.000001 Then
-					scale#=WorldGenMinF(l#*2.0,1.0)/l#
-					c#=c#*scale#
-					s#=s#*scale#
+			c=0.0
+			s=0.0
+			If wsum>0.0 Then
+				c=sumC/wsum
+				s=sumS/wsum
+				l=Sqr(c*c+s*s)
+				If l>0.000001 Then
+					scale=WorldGenMinF(l*2.0,1.0)/l
+					c=c*scale
+					s=s*scale
 				EndIf
 			EndIf
 			;Gully weighted down, the whole effect up: sharper peaks
-			raw#=c#*WORLDGEN_GULLY_WEIGHT#
-			faded#=fade#+(raw#-fade#)*mask#
-			offset#=offset#+faded#*amp#
+			raw=c*WORLDGEN_GULLY_WEIGHT
+			faded=fade+(raw-fade)*mask
+			offset=offset+faded*amp
 			;What the next octave sees: faded gullies are its target, crests and creases (sine near 0) mask it
-			fade#=faded#
-			mask#=WorldGullyDetail(mask#)*WorldGullyEaseOut(Abs(s#))
+			fade=faded
+			mask=WorldGullyDetail(mask)*WorldGullyEaseOut(Abs(s))
 			;Straight gullies: the slope of a triangle wave of this octave, by the sign of the sine
-			turn#=4.0*amp#*WORLDGEN_GULLY_WEIGHT#/(wave#*cellM#)
-			If s#<0.0 Then turn#=-turn#
-			sx#=sx#+nx#*turn#
-			sz#=sz#+nz#*turn#
-			wave#=wave#*0.5
-			amp#=amp#*0.5
+			turn=4.0*amp*WORLDGEN_GULLY_WEIGHT/(wave*cellM)
+			If s<0.0 Then turn=-turn
+			sx=sx+nx*turn
+			sz=sz+nz*turn
+			wave=wave*0.5
+			amp=amp*0.5
 		Next
-	Return h#+offset#*WORLDGEN_GULLY_STRENGTH#*land#*m#
+	Return h+offset*WORLDGEN_GULLY_STRENGTH*land*m
 End Function
 
 ;Cos(2 Pi t) from plain arithmetic: t folded to 0..0.25 of a turn, then the series up to t^8 (error below 3e-5)

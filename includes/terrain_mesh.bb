@@ -38,8 +38,8 @@
 ;No Globals and no Dim arrays inside these functions (BlitzLLVM #909): all state is in the TTerrainMesh that is passed in.
 
 Const TERRAIN_LOD_LEVELS:Int32=9					;Most levels a mesh can have (256 chunks per side need 9)
-Const TERRAIN_LOD_SPLIT#=1.5				;Split a node while the camera is closer than this times its size
-Const TERRAIN_SKIRT_MIN#=16.				;Least depth of a skirt per step of its level (units)
+Const TERRAIN_LOD_SPLIT:Float32=1.5				;Split a node while the camera is closer than this times its size
+Const TERRAIN_SKIRT_MIN:Float32=16.				;Least depth of a skirt per step of its level (units)
 
 Type TTerrainMesh
 	Field field.TTerrainField				;Heights it draws
@@ -405,26 +405,26 @@ Function TerrainMeshBuildNode:Void(tm.TTerrainMesh,level:Int32,nx:Int32,nz:Int32
 		For x=0 To w-1
 			gx=x0+x*stp : gz=z0+z*stp
 			If level=0 Then
-				hy#=TerrainFieldGet(f,gx,gz)
-				hl#=TerrainFieldGet(f,gx-stp,gz)
-				hr#=TerrainFieldGet(f,gx+stp,gz)
-				hu#=TerrainFieldGet(f,gx,gz-stp)
-				hd#=TerrainFieldGet(f,gx,gz+stp)
+				hy=TerrainFieldGet(f,gx,gz)
+				hl=TerrainFieldGet(f,gx-stp,gz)
+				hr=TerrainFieldGet(f,gx+stp,gz)
+				hu=TerrainFieldGet(f,gx,gz-stp)
+				hd=TerrainFieldGet(f,gx,gz+stp)
 			Else
 				;Coarser nodes generate nothing: where the ground isn't there yet, they show a preview of it
-				hy#=TerrainFieldGetFar(f,gx,gz)
-				hl#=TerrainFieldGetFar(f,gx-stp,gz)
-				hr#=TerrainFieldGetFar(f,gx+stp,gz)
-				hu#=TerrainFieldGetFar(f,gx,gz-stp)
-				hd#=TerrainFieldGetFar(f,gx,gz+stp)
+				hy=TerrainFieldGetFar(f,gx,gz)
+				hl=TerrainFieldGetFar(f,gx-stp,gz)
+				hr=TerrainFieldGetFar(f,gx+stp,gz)
+				hu=TerrainFieldGetFar(f,gx,gz-stp)
+				hd=TerrainFieldGetFar(f,gx,gz+stp)
 			EndIf
-			normX#=(hl#-hr#)*slope#
-			normZ#=(hu#-hd#)*slope#
-			inv#=1./Sqr(normX#*normX#+1.+normZ#*normZ#)
-			VertexCoords(surf,v,Float((gx-x0)*WORLD_SIZE),(hy#-0.5)*Float(WORLD_HEIGHT),Float((gz-z0)*WORLD_SIZE))
-			VertexNormal(surf,v,normX#*inv#,inv#,normZ#*inv#)
-			If hy#<lo# Then lo#=hy#
-			If hy#>hi# Then hi#=hy#
+			normX=(hl-hr)*slope
+			normZ=(hu-hd)*slope
+			inv=1./Sqr(normX*normX+1.+normZ*normZ)
+			VertexCoords(surf,v,Float32((gx-x0)*WORLD_SIZE),(hy-0.5)*Float32(WORLD_HEIGHT),Float32((gz-z0)*WORLD_SIZE))
+			VertexNormal(surf,v,normX*inv,inv,normZ*inv)
+			If hy<lo Then lo=hy
+			If hy>hi Then hi=hy
 			v=v+1
 		Next
 	Next

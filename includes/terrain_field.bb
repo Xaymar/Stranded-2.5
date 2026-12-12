@@ -34,14 +34,14 @@ Const TERRAIN_GEN_BLOCKS:Int32=4				;Blocks per side that a source generates at 
 Type TTerrainField
 	Field cells:Int32								;Cells per side (a power of 2)
 	Field points:Int32							;Heights per side (cells+1)
-	Field originX#,originZ#					;World position of height 0,0 (the -X/-Z corner)
+	Field originX:Float32,originZ:Float32					;World position of height 0,0 (the -X/-Z corner)
 	Field blocksPerSide:Int32						;Blocks per side: points / TERRAIN_BLOCK_POINTS, rounded up
 	Field blocks:Int32							;Bank of one Bank handle per block (index bz*blocksPerSide+bx), 0 = not made yet
 	Field edited:Int32							;Bank of one Byte per block: 1 when TerrainFieldSet changed a height in it
-	Field fillHeight#							;Height of new blocks without a source
+	Field fillHeight:Float32							;Height of new blocks without a source
 	Field source.TWorldBuild						;Generator of the heights (Null: flat)
 	Field loadedBlocks:Int32						;Blocks made so far
-	Field genMicros:ULong						;Time spent generating blocks from the source
+	Field genMicros:UInt64						;Time spent generating blocks from the source
 
 	;Chunks, along the region grid
 	Field originCell:Int32						;Cell of the world grid that cell 0 of the field is (negative)
@@ -58,8 +58,8 @@ Function TerrainFieldCreate.TTerrainField(cells:Int32,h:Float32=0.5)
 	Local f.TTerrainField=New TTerrainField
 	f\cells=cells
 	f\points=cells+1
-	f\originX#=-Float(cells*WORLD_SIZE)/2.
-	f\originZ#=f\originX#
+	f\originX=-Float32(cells*WORLD_SIZE)/2.
+	f\originZ=f\originX
 	f\blocksPerSide=(f\points+TERRAIN_BLOCK_POINTS-1)/TERRAIN_BLOCK_POINTS
 	f\blocks=CreateBank(f\blocksPerSide*f\blocksPerSide*4)
 	f\edited=CreateBank(f\blocksPerSide*f\blocksPerSide)
@@ -82,12 +82,12 @@ Function TerrainFieldFree:Void(f.TTerrainField)
 End Function
 
 ;Sets every height to h and marks every chunk: drops every block and the source, new blocks are made flat
-Function TerrainFieldFill:Void(f.TTerrainField,h#)
-	If h#<0. Then h#=0.
-	If h#>1. Then h#=1.
+Function TerrainFieldFill:Void(f.TTerrainField,h:Float32)
+	If h<0. Then h=0.
+	If h>1. Then h=1.
 	TerrainFieldDrop(f)
 	f\source=Null
-	f\fillHeight#=h#
+	f\fillHeight=h
 	TerrainFieldMarkAll(f)
 End Function
 
@@ -133,11 +133,11 @@ End Function
 ;Sets the height 0..1 of a grid point (clamped to 0..1); points outside the grid are ignored
 Function TerrainFieldSet:Void(f.TTerrainField,x:Int32,z:Int32,h:Float32)
 	If x<0 Or z<0 Or x>f\cells Or z>f\cells Then Return
-	If h#<0. Then h#=0.
-	If h#>1. Then h#=1.
+	If h<0. Then h=0.
+	If h>1. Then h=1.
 	Local bx:Int32=x Shr TERRAIN_BLOCK_SHIFT, bz:Int32=z Shr TERRAIN_BLOCK_SHIFT
 	Local bank:Int32=TerrainFieldBlock(f,bx,bz)
-	PokeFloat(bank,(((z And (TERRAIN_BLOCK_POINTS-1)) Shl TERRAIN_BLOCK_SHIFT)+(x And (TERRAIN_BLOCK_POINTS-1)))*4,h#)
+	PokeFloat(bank,(((z And (TERRAIN_BLOCK_POINTS-1)) Shl TERRAIN_BLOCK_SHIFT)+(x And (TERRAIN_BLOCK_POINTS-1)))*4,h)
 	PokeByte(f\edited,bz*f\blocksPerSide+bx,1)
 	;The point is a corner of the cells x-1..x; the normals of the points x-1 and x+1 lean on it too, and they are
 	;corners of the cells x-2..x+1
@@ -146,7 +146,7 @@ End Function
 
 ;Height 0..1 of a grid point for the far view: the height when its block is there, else (with a source) a preview of
 ;it that needs nothing generated (WorldBuildFarHeight)
-Function TerrainFieldGetFar#(f.TTerrainField,x:Int32,z:Int32)
+Function TerrainFieldGetFar:Float32(f.TTerrainField,x:Int32,z:Int32)
 	If f\source=Null Or TerrainFieldLoaded(f,x,z) Then Return TerrainFieldGet(f,x,z)
 	If x<0 Then x=0
 	If x>f\cells Then x=f\cells
@@ -180,7 +180,7 @@ Function TerrainFieldBlock:Int32(f.TTerrainField,bx:Int32,bz:Int32)
 	bank=TerrainFieldNewBlock(f,bx,bz)
 	Local i:Int32
 	For i=0 To TERRAIN_BLOCK_POINTS*TERRAIN_BLOCK_POINTS-1
-		PokeFloat(bank,i*4,f\fillHeight#)
+		PokeFloat(bank,i*4,f\fillHeight)
 	Next
 	Return bank
 End Function
@@ -196,7 +196,7 @@ End Function
 ;Generates the group of TERRAIN_GEN_BLOCKS x TERRAIN_GEN_BLOCKS blocks around block bx, bz from the source and makes
 ;those of them that aren't there yet
 Function TerrainFieldGenerate:Void(f.TTerrainField,bx:Int32,bz:Int32)
-	Local start:ULong=Microseconds()
+	Local start:UInt64=Microseconds()
 	Local gx0:Int32=(bx/TERRAIN_GEN_BLOCKS)*TERRAIN_GEN_BLOCKS, gz0:Int32=(bz/TERRAIN_GEN_BLOCKS)*TERRAIN_GEN_BLOCKS
 	Local gx1:Int32=gx0+TERRAIN_GEN_BLOCKS-1, gz1:Int32=gz0+TERRAIN_GEN_BLOCKS-1
 	If gx1>=f\blocksPerSide Then gx1=f\blocksPerSide-1
@@ -242,12 +242,12 @@ Function TerrainFieldY:Float32(f.TTerrainField,x:Float32,z:Float32)
 	Local cx:Int32=Floor(lx), cz:Int32=Floor(lz)
 	If cx>=f\cells Then cx=f\cells-1
 	If cz>=f\cells Then cz=f\cells-1
-	Local fx#=lx#-Float(cx), fz#=lz#-Float(cz)
-	Local h00#=TerrainFieldGet(f,cx,cz)
-	Local h10#=TerrainFieldGet(f,cx+1,cz)
-	Local h01#=TerrainFieldGet(f,cx,cz+1)
-	Local h11#=TerrainFieldGet(f,cx+1,cz+1)
-	Local h#
+	Local fx:Float32=lx-Float32(cx), fz:Float32=lz-Float32(cz)
+	Local h00:Float32=TerrainFieldGet(f,cx,cz)
+	Local h10:Float32=TerrainFieldGet(f,cx+1,cz)
+	Local h01:Float32=TerrainFieldGet(f,cx,cz+1)
+	Local h11:Float32=TerrainFieldGet(f,cx+1,cz+1)
+	Local h:Float32
 	If ((cx+cz) And 1)=0 Then
 		;Diagonal from x, z to x+1, z+1
 		If fx>=fz Then

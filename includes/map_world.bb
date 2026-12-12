@@ -73,15 +73,15 @@ Function MapWorldBlockChanges:Int32(bx:Int32,bz:Int32,stream:Int32)
 	If z0+n>points Then z0=points-n
 	Local tile.TWorldGen=WorldBuildTileHeights(currentMap\world,x0,z0,n)
 	Local x:Int32,z:Int32,count:Int32
-	Local h#
+	Local h:Float32
 	For z=pz0 To WorldTerrainClampI(pz0+TERRAIN_BLOCK_POINTS-1,points-1)
 		For x=px0 To WorldTerrainClampI(px0+TERRAIN_BLOCK_POINTS-1,points-1)
-			h#=TerrainFieldGet(terrain,x,z)
-			If h#<>WorldGenGet(tile\height,n,x-x0,z-z0) Then
+			h=TerrainFieldGet(terrain,x,z)
+			If h<>WorldGenGet(tile\height,n,x-x0,z-z0) Then
 				count=count+1
 				If stream<>0 Then
 					WriteInt(stream,z*points+x)
-					WriteFloat(stream,h#)
+					WriteFloat(stream,h)
 				EndIf
 			EndIf
 		Next
