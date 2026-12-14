@@ -1247,7 +1247,9 @@ Function ESkyCreate:Void()
 	env\sky=skyDome\mesh
 	EntityOrder env\sky,SKY_DOME_ORDER		;Behind the sun, the moon and the clouds (sky_clouds.bb, 9 to 2)
 	PositionEntity env\sky,0,500,0
-	skyClouds=SkyCloudsCreate(env\sky,weather\cover)
+	;Headless (the server, BLITZLLVM_HEADLESS=1) nothing is drawn: the cover is weather\cover, the clouds are only its
+	;picture, so they are not made (no shader, no noise texture). Everything that uses skyClouds skips Null.
+	If GetEnv("BLITZLLVM_HEADLESS")<>"1" Then skyClouds=SkyCloudsCreate(env\sky,weather\cover)
 	ESkyColors()
 End Function
 
