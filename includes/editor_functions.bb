@@ -205,17 +205,15 @@ Function EditorGenmap:Void(ctexsize:Int32=128)
 	EClear()
 	;Get Size
 	Local size:Int32
+	;Small, medium and big of the menu (1, 3, 4) are 1.28, 2.56 and 5.12 km across at 1.25 m cells
 	Select inOpt(3)
 		Case 0 size=16
-		Case 1 size=32
-		Case 3 size=64 ;Case 2 size=64
-		Case 4 size=128 ;Case 3 size=128
-		Case 6 size=256 ;Case 4 size=256
-		Case 7 size=512 ;Case 5 size=512
-		;Case 6 size=1024
-		;Case 7 size=2048
-		;Case 8 size=4096
-		Default size=32
+		Case 1 size=1024
+		Case 3 size=2048
+		Case 4 size=4096
+		Case 6 size=256
+		Case 7 size=512
+		Default size=1024
 	End Select
 	;Create Terrain Color Texture
 	BmpfLoadscreen("Initialing")

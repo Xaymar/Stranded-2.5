@@ -20,7 +20,7 @@
 ;No Globals and no Dim arrays inside these functions (BlitzLLVM #909): all state is in a TWorldGen that is passed in,
 ;and the layers are Banks.
 
-Const WORLDGEN_VERSION:Int32=7					;Bump when the same seed would give a different world
+Const WORLDGEN_VERSION:Int32=10					;Bump when the same seed would give a different world
 
 ;Stages, each with its own random generator
 Const WORLDGEN_STAGE_HEIGHT:Int32=1				;The island mask (named for the noise height it made up to version 1)
@@ -35,14 +35,15 @@ Const WORLDGEN_PRESET_SNOW:Int32=4
 Const WORLDGEN_PRESET_SWAMP:Int32=5
 
 Const WORLDGEN_SEA:Float32=0.5						;Sea level as terrain height
-Const WORLDGEN_CELL_METRES:Float32=WORLD_SIZE/10.0		;Size of one terrain cell in metres (10 units a metre) (Float32() isn't constant yet, BlitzLLVM #1252)
-Const WORLDGEN_HEIGHT_METRES:Float32=WORLD_HEIGHT/10.0	;Terrain height 0..1 in metres: heights below are given in metres over this (Float32() isn't constant yet, BlitzLLVM #1252)
+Const WORLDGEN_CELLS_MAX:Int32=4096				;Most terrain cells per side of a map (5.12 km at 1.25 m)
+Const WORLDGEN_CELL_METRES:Float32=Float32(WORLD_SIZE)/WORLD_UNITS_PER_METRE	;Size of one terrain cell in metres
+Const WORLDGEN_HEIGHT_METRES:Float32=Float32(WORLD_HEIGHT)/WORLD_UNITS_PER_METRE	;Terrain height 0..1 in metres: heights below are given in metres over this
 Const WORLDGEN_RNG_ENGINE:Int32=1					;BB_RANDOM_PCG32 of <random.bb>
 
 Type TWorldGen
 	;Parameters
 	Field seed:Int32								;World seed, never 0
-	Field cells:Int32								;Terrain cells per side (a power of 2, 16 to 1024)
+	Field cells:Int32								;Terrain cells per side (a power of 2, 16 to WORLDGEN_CELLS_MAX)
 	Field points:Int32							;Grid points per side (cells+1); of a window, its own size
 	Field ox:Int32,oz:Int32						;A window (WorldGenWindow): the map point its point 0,0 is (0,0 for the whole map)
 	Field preset:Int32							;WORLDGEN_PRESET_*

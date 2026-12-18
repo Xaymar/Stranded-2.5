@@ -27,7 +27,7 @@
 ;
 ;No Globals and no Dim arrays inside these functions (BlitzLLVM #909): all state is in the TTerrainField that is passed in.
 
-Const TERRAIN_CHUNK_CELLS:Int32=16				;Cells per chunk side: REGION_SIZE / Cworld_size
+Const TERRAIN_CHUNK_CELLS:Int32=REGION_SIZE/WORLD_SIZE	;Cells per chunk side: a chunk is a region
 Const TERRAIN_BLOCK_POINTS:Int32=16			;Points per block side (storage)
 Const TERRAIN_BLOCK_SHIFT:Int32=4				;Log2 of TERRAIN_BLOCK_POINTS
 Const TERRAIN_GEN_BLOCKS:Int32=4				;Blocks per side that a source generates at a time
