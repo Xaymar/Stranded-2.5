@@ -19,6 +19,7 @@ Type TWorldBuild
 	Field cl.TWorldClimate
 	Field tr.TWorldTerrain
 	Field bi.TWorldBiomes
+	Field whole:Int32								;The layers of wg hold the whole map (else regions are made as asked for)
 	Field genMicros:UInt64					;All stages together
 End Type
 
@@ -30,8 +31,10 @@ Function WorldBuildSpacing:Int32(cells:Int32)
 	Return spacing
 End Function
 
-;Generates a world. seed 0 picks one from the clock.
-Function WorldBuildCreate.TWorldBuild(seed:Int32,cells:Int32,preset:Int32=WORLDGEN_PRESET_NORMAL)
+;Generates a world. seed 0 picks one from the clock. whole: also every point of the height, water, lava and biome
+;layers of wg; else only the island-wide stages, and the points come region by region (WorldBuildTile) or all at once
+;later (WorldBuildWhole).
+Function WorldBuildCreate.TWorldBuild(seed:Int32,cells:Int32,preset:Int32=WORLDGEN_PRESET_NORMAL,whole:Int32=True)
 	Local start:UInt64=Microseconds()
 	Local b.TWorldBuild=New TWorldBuild
 	b\wg=WorldGenCreate(seed,cells,preset)
@@ -45,10 +48,28 @@ Function WorldBuildCreate.TWorldBuild(seed:Int32,cells:Int32,preset:Int32=WORLDG
 	WorldDrainageWet(b\dr,b\vo)
 	b\rv=WorldRiversBuild(b\g,b\sh,b\dr)
 	b\cl=WorldClimateBuild(b\g,b\sh,b\vo,b\dr,b\rv)
-	b\tr=WorldTerrainBuild(b\wg,b\g,b\sh,b\vo,b\dr,b\rv,b\cl)
-	b\bi=WorldBiomesBuild(b\wg,b\g,b\sh,b\vo,b\cl)
+	b\tr=WorldTerrainBuild(b\wg,b\g,b\sh,b\vo,b\dr,b\rv,b\cl,whole)
+	b\bi=WorldBiomesBuild(b\wg,b\g,b\sh,b\vo,b\cl,whole)
+	b\whole=whole
 	b\genMicros=Microseconds()-start
 	Return b
+End Function
+
+;Fills the height, water, lava and biome layers of wg for the whole map, if WorldBuildCreate left them empty
+Function WorldBuildWhole:Void(b.TWorldBuild)
+	If b\whole Then Return
+	Local start:UInt64=Microseconds()
+	WorldTerrainRun(b\tr,b\wg,WORLDGEN_TERRAIN_UPTO_ALL,True)
+	WorldBiomesFill(b\bi,b\wg,True)
+	b\whole=True
+	b\genMicros=b\genMicros+(Microseconds()-start)
+End Function
+
+;Height 0..1 of map point x, z, as far as it can be had without generating its region: the real height when the
+;whole map is there, else the preview of the terrain stage (no erosion, rivers or lakes)
+Function WorldBuildFarHeight:Float32(b.TWorldBuild,x:Int32,z:Int32)
+	If b\whole Then Return WorldGenGet(b\wg\height,b\wg\points,x,z)
+	Return WorldTerrainPreviewHeight(b\tr,Float32(x),Float32(z))
 End Function
 
 ;Generates the n*n points of the map from x0,z0 on (inside the map) on their own: height, water, lava and biome
@@ -56,7 +77,23 @@ End Function
 ;bit, wherever the window lies: it is worked out on a window with the margins of the terrain and biome stages around
 ;it, from the coarse field and the plans of the island-wide stages.
 Function WorldBuildTile.TWorldGen(b.TWorldBuild,x0:Int32,z0:Int32,n:Int32)
-	Local margin:Int32=WORLDGEN_TERRAIN_MARGIN+WORLDGEN_BIOME_MARGIN
+	Return WorldBuildTileLayers(b,x0,z0,n,True)
+End Function
+
+;The same, without the biome layer (it stays 0): less margin and work
+Function WorldBuildTileHeights.TWorldGen(b.TWorldBuild,x0:Int32,z0:Int32,n:Int32)
+	Return WorldBuildTileLayers(b,x0,z0,n,False)
+End Function
+
+Function WorldBuildTileLayers.TWorldGen(b.TWorldBuild,x0:Int32,z0:Int32,n:Int32,biomes:Int32)
+	Local tile.TWorldGen=WorldGenWindow(b\wg,x0,z0,n)
+	If b\whole Then
+		;The whole map is there: copy it
+		WorldBuildCopyRows(b\wg,0,0,b\wg\points,tile,x0,z0,n,biomes)
+		Return tile
+	EndIf
+	Local margin:Int32=WORLDGEN_TERRAIN_MARGIN
+	If biomes Then margin=margin+WORLDGEN_BIOME_MARGIN
 	Local points:Int32=b\wg\points
 	Local m:Int32=n+margin*2
 	If m>points Then m=points
@@ -64,8 +101,14 @@ Function WorldBuildTile.TWorldGen(b.TWorldBuild,x0:Int32,z0:Int32,n:Int32)
 	Local oz:Int32=WorldTerrainClampI(z0-margin,points-m)
 	Local w.TWorldGen=WorldGenWindow(b\wg,ox,oz,m)
 	WorldTerrainRun(b\tr,w,WORLDGEN_TERRAIN_UPTO_ALL)
-	WorldBiomesFill(b\bi,w)
-	Local tile.TWorldGen=WorldGenWindow(b\wg,x0,z0,n)
+	If biomes Then WorldBiomesFill(b\bi,w)
+	WorldBuildCopyRows(w,ox,oz,m,tile,x0,z0,n,biomes)
+	WorldGenFree(w)
+	Return tile
+End Function
+
+;Copies the n*n points from x0,z0 on of a window w (its point 0,0 is map point ox,oz; m points a side) into tile
+Function WorldBuildCopyRows:Void(w.TWorldGen,ox:Int32,oz:Int32,m:Int32,tile.TWorldGen,x0:Int32,z0:Int32,n:Int32,biomes:Int32)
 	Local z:Int32,src:Int32,dst:Int32
 	For z=0 To n-1
 		src=((z+z0-oz)*m+(x0-ox))
@@ -73,10 +116,8 @@ Function WorldBuildTile.TWorldGen(b.TWorldBuild,x0:Int32,z0:Int32,n:Int32)
 		CopyBank(w\height,src*4,tile\height,dst*4,n*4)
 		CopyBank(w\water,src*4,tile\water,dst*4,n*4)
 		CopyBank(w\lava,src*4,tile\lava,dst*4,n*4)
-		CopyBank(w\biome,src,tile\biome,dst,n)
+		If biomes Then CopyBank(w\biome,src,tile\biome,dst,n)
 	Next
-	WorldGenFree(w)
-	Return tile
 End Function
 
 ;Builds the whole map tile by tile and counts the points that differ from the whole-map layers (0: regions come out
@@ -86,6 +127,9 @@ Function WorldBuildTileCheck:Int32(b.TWorldBuild,n:Int32)
 	Local bad:Int32=0
 	Local tx:Int32,tz:Int32,x:Int32,z:Int32,x0:Int32,z0:Int32,size:Int32,o:Int32,p:Int32
 	Local tile.TWorldGen
+	;Work the tiles out on their own instead of copying them from the whole map
+	Local whole:Int32=b\whole
+	b\whole=False
 	For tz=0 To points-1 Step n
 		For tx=0 To points-1 Step n
 			size=n
@@ -103,6 +147,7 @@ Function WorldBuildTileCheck:Int32(b.TWorldBuild,n:Int32)
 			WorldGenFree(tile)
 		Next
 	Next
+	b\whole=whole
 	Return bad
 End Function
 
