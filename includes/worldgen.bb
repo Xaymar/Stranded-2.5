@@ -66,8 +66,8 @@ End Type
 
 ;############################################ Setup
 
-;Makes a generator for a world. seed 0 picks one from the clock.
-Function WorldGenCreate.TWorldGen(seed:Int32,cells:Int32,preset:Int32=WORLDGEN_PRESET_NORMAL)
+;Makes a generator for a world. seed 0 picks one from the clock. layers: with the whole-map layers (WorldGenLayers).
+Function WorldGenCreate.TWorldGen(seed:Int32,cells:Int32,preset:Int32=WORLDGEN_PRESET_NORMAL,layers:Int32=True)
 	Local wg.TWorldGen=New TWorldGen
 	If seed=0 Then seed=WorldGenNewSeed()
 	wg\seed=seed
@@ -76,13 +76,21 @@ Function WorldGenCreate.TWorldGen(seed:Int32,cells:Int32,preset:Int32=WORLDGEN_P
 	wg\preset=preset
 	wg\seaRatio=0.74
 	If preset=WORLDGEN_PRESET_MOUNTAINS Or preset=WORLDGEN_PRESET_SWAMP Then wg\seaRatio=0.78
+	If layers Then WorldGenLayers(wg)
+	Return wg
+End Function
+
+;Makes the whole-map layers of a generator made without them (WorldGenCreate with layers False: a map generated region
+;by region never needs them; 4097^2 points would be over 250 MB)
+Function WorldGenLayers:Void(wg.TWorldGen)
+	If wg\height<>0 Then Return
 	Local bytes:Int32=wg\points*wg\points*4
 	wg\height=CreateBank(bytes)
 	wg\water=CreateBank(bytes)
 	wg\lava=CreateBank(bytes)
 	wg\island=CreateBank(bytes)
 	wg\biome=CreateBank(wg\points*wg\points)
-	Return wg
+	If wg\seedWarpX<>0 Then WorldGenIslandFill(wg)
 End Function
 
 ;A square window of n*n points of the map, from map point ox,oz on, with layers of its own (no island layer). The
@@ -303,29 +311,58 @@ Function WorldGenIsland:Void(wg.TWorldGen)
 	wg\centerZ=SampleRandom:Float32(rng,-0.08,0.08)
 	FreeRandom(rng)
 
-	Local points:Int32=wg\points
+	If wg\island<>0 Then WorldGenIslandFill(wg)
+	wg\genMicros=Microseconds()-start
+End Function
+
+;Fills the island layer from WorldGenIslandAt
+Function WorldGenIslandFill:Void(wg.TWorldGen)
+	Local x:Int32,z:Int32
+	For z=0 To wg\points-1
+		For x=0 To wg\points-1
+			WorldGenSet(wg\island,wg\points,x,z,WorldGenIslandAt(wg,x,z))
+		Next
+	Next
+End Function
+
+;Island mask 0..1 (0 open sea, 1 land) of map point x, z: a circle whose edge is bent by noise, open sea at the edges
+Function WorldGenIslandAt:Float32(wg.TWorldGen,x:Int32,z:Int32)
 	Local cells:Float32=Float32(wg\cells)
 	Local half:Float32=cells*0.5
 	Local fWarp:Float32=1.0/(cells*0.3)
-	Local x:Int32,z:Int32
 	Local u:Float32,v:Float32,wu:Float32,wv:Float32,r:Float32,edge:Float32,island:Float32
-	For z=0 To points-1
-		For x=0 To points-1
-			;Position in half map sizes, -1..1, relative to the island centre
-			u=(Float32(x)-half)/half
-			v=(Float32(z)-half)/half
-			;A circle whose edge is bent by noise, which makes bays and headlands
-			wu=u-wg\centerX+(WorldFbm(Float32(x)*fWarp,Float32(z)*fWarp,wg\seedWarpX,3)-0.5)*0.8
-			wv=v-wg\centerZ+(WorldFbm(Float32(x)*fWarp,Float32(z)*fWarp,wg\seedWarpZ,3)-0.5)*0.8
-			r=Sqr(wu*wu+wv*wv)
-			island=1.0-WorldSmoothstep(wg\seaRatio-0.12,wg\seaRatio+0.04,r)
-			;Always open sea at the edges of the map
-			edge=WorldGenMaxF(Abs(u),Abs(v))
-			island=island*(1.0-WorldSmoothstep(0.84,0.95,edge))
-			WorldGenSet(wg\island,points,x,z,island)
-		Next
-	Next
-	wg\genMicros=Microseconds()-start
+	;Position in half map sizes, -1..1, relative to the island centre
+	u=(Float32(x)-half)/half
+	v=(Float32(z)-half)/half
+	;A circle whose edge is bent by noise, which makes bays and headlands
+	wu=u-wg\centerX+(WorldFbm(Float32(x)*fWarp,Float32(z)*fWarp,wg\seedWarpX,3)-0.5)*0.8
+	wv=v-wg\centerZ+(WorldFbm(Float32(x)*fWarp,Float32(z)*fWarp,wg\seedWarpZ,3)-0.5)*0.8
+	r=Sqr(wu*wu+wv*wv)
+	island=1.0-WorldSmoothstep(wg\seaRatio-0.12,wg\seaRatio+0.04,r)
+	;Always open sea at the edges of the map
+	edge=WorldGenMaxF(Abs(u),Abs(v))
+	Return island*(1.0-WorldSmoothstep(0.84,0.95,edge))
+End Function
+
+;The island mask between the map points, as WorldGenSample would read the island layer
+Function WorldGenIslandSample:Float32(wg.TWorldGen,x:Float32,z:Float32)
+	Local points:Int32=wg\points
+	Local cells:Float32=Float32(points-1)
+	If x<0.0 Then x=0.0
+	If z<0.0 Then z=0.0
+	If x>cells Then x=cells
+	If z>cells Then z=cells
+	Local xi:Int32=Int32(Floor(x))
+	Local zi:Int32=Int32(Floor(z))
+	If xi>points-2 Then xi=points-2
+	If zi>points-2 Then zi=points-2
+	Local fx:Float32=x-Float32(xi)
+	Local fz:Float32=z-Float32(zi)
+	Local a:Float32=WorldGenIslandAt(wg,xi,zi)
+	Local b:Float32=WorldGenIslandAt(wg,xi+1,zi)
+	Local c:Float32=WorldGenIslandAt(wg,xi,zi+1)
+	Local d:Float32=WorldGenIslandAt(wg,xi+1,zi+1)
+	Return (a+(b-a)*fx)+((c+(d-c)*fx)-(a+(b-a)*fx))*fz
 End Function
 
 ;Thermal erosion: where ground is steeper than the talus height difference to a neighbour, a share of the difference
