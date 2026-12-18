@@ -13,7 +13,9 @@
 ;- Texture coordinates are those of CreateTerrain: set 0 counts cells (u = x, v = cells - z), so textures are scaled
 ;  per cell with ScaleTexture as before. Normals are smooth (TerrainShading 1), from the heights around each point, also
 ;  across chunk edges.
-;All chunks wear the same brush; TerrainMeshTexture and TerrainMeshColor change it on all of them.
+;All chunks wear the same brush; TerrainMeshTexture and TerrainMeshColor change it on all of them. Generated ground can
+;be coloured by its biomes instead of a colour map texture (TerrainMeshVertexColors): every vertex then takes the
+;colour of the biome at its point (coarser nodes: of the preview), times the brush colour.
 ;
 ;Level of detail (quadtree): level 0 are the chunks. A node of level L covers 2^L x 2^L chunks with the same 16 x 16
 ;quads, every 2^Lth height of the field, so every node costs the same however much ground it covers. TerrainMeshView
@@ -48,6 +50,8 @@ Type TTerrainMesh
 	Field skirts:Int32							;Bank of the skirt mesh of each chunk (a child of the chunk, never picked)
 	Field brush:Int32								;Brush of every chunk
 	Field pickMode:Int32,pickObscurer:Int32				;EntityPickMode of every chunk
+	Field vertexColors:Int32						;Colour vertices by the biomes of the field (TerrainMeshVertexColors)
+	Field tintR:Float32,tintG:Float32,tintB:Float32				;Brush colour (0..255) that vertex colours are multiplied with
 
 	;Level of detail
 	Field levels:Int32							;Levels of the tree (level levels-1 is a single node)
@@ -76,6 +80,7 @@ Function TerrainMeshCreate.TTerrainMesh(f.TTerrainField,parent:Int32=0)
 	tm\brush=CreateBrush()
 	tm\pickMode=2
 	tm\pickObscurer=1
+	tm\tintR=255.0:tm\tintG=255.0:tm\tintB=255.0
 
 	;Levels: halve the nodes per side until one is left
 	Local side:Int32=f\chunksPerSide, level:Int32=0, total:Int32=0
@@ -137,7 +142,44 @@ End Function
 ;Color of every chunk
 Function TerrainMeshColor:Void(tm.TTerrainMesh,r:Float32,g:Float32,b:Float32)
 	BrushColor tm\brush,r,g,b
+	Local changed:Int32=(r<>tm\tintR Or g<>tm\tintG Or b<>tm\tintB)
+	tm\tintR=r:tm\tintG=g:tm\tintB=b
+	If tm\vertexColors And changed Then TerrainMeshRemake(tm)
 	TerrainMeshRepaint(tm)
+End Function
+
+;Colours the ground by the biomes of the field (on) or by the brush and its textures only (off)
+Function TerrainMeshVertexColors:Void(tm.TTerrainMesh,on:Int32)
+	If on Then on=1
+	If tm\vertexColors=on Then Return
+	tm\vertexColors=on
+	BrushFX tm\brush,2*on
+	TerrainMeshRemake(tm)
+	TerrainMeshRepaint(tm)
+End Function
+
+;Builds every made node again (TerrainMeshUpdate, TerrainMeshView)
+Function TerrainMeshRemake:Void(tm.TTerrainMesh)
+	TerrainFieldMarkAll(tm\field)
+End Function
+
+;Colour ($RRGGBB) of grid point x, z: its biome with a little hashed noise, times the brush colour. far: a preview
+;where the ground isn't generated.
+Function TerrainMeshPointColor:Int32(tm.TTerrainMesh,x:Int32,z:Int32,far:Int32)
+	Local f.TTerrainField=tm\field
+	If f\source=Null Then Return $FFFFFF
+	Local biome:Int32
+	If far Then
+		biome=TerrainFieldBiomeFar(f,x,z)
+	Else
+		biome=TerrainFieldBiome(f,x,z)
+	EndIf
+	Local rgb:Int32=WorldBiomeColor(biome)
+	Local noise:Int32=Int32(WorldHashFloat(x,z,f\source\wg\seed)*9.0)-4
+	Local r:Int32=WorldTerrainClampI(Int32(Float32(((rgb Shr 16) And 255)+noise)*tm\tintR/255.0),255)
+	Local g:Int32=WorldTerrainClampI(Int32(Float32(((rgb Shr 8) And 255)+noise)*tm\tintG/255.0),255)
+	Local b:Int32=WorldTerrainClampI(Int32(Float32((rgb And 255)+noise)*tm\tintB/255.0),255)
+	Return (r Shl 16) Or (g Shl 8) Or b
 End Function
 
 ;EntityPickMode of every chunk
@@ -399,6 +441,7 @@ Function TerrainMeshBuildNode:Void(tm.TTerrainMesh,level:Int32,nx:Int32,nz:Int32
 
 	;Heights and smooth normals (central differences over one step, one-sided at the edges of the field)
 	Local hy:Float32,hl:Float32,hr:Float32,hu:Float32,hd:Float32,normX:Float32,normZ:Float32,inv:Float32,lo:Float32=1.,hi:Float32=0.
+	Local rgb:Int32
 	Local slope:Float32=Float32(WORLD_HEIGHT)/Float32(2*WORLD_SIZE*stp)
 	v=0
 	For z=0 To d-1
@@ -423,6 +466,10 @@ Function TerrainMeshBuildNode:Void(tm.TTerrainMesh,level:Int32,nx:Int32,nz:Int32
 			inv=1./Sqr(normX*normX+1.+normZ*normZ)
 			VertexCoords(surf,v,Float32((gx-x0)*WORLD_SIZE),(hy-0.5)*Float32(WORLD_HEIGHT),Float32((gz-z0)*WORLD_SIZE))
 			VertexNormal(surf,v,normX*inv,inv,normZ*inv)
+			If tm\vertexColors Then
+				rgb=TerrainMeshPointColor(tm,gx,gz,level>0)
+				VertexColor(surf,v,(rgb Shr 16) And 255,(rgb Shr 8) And 255,rgb And 255)
+			EndIf
 			If hy<lo Then lo=hy
 			If hy>hi Then hi=hy
 			v=v+1
@@ -475,7 +522,7 @@ End Function
 ;Puts the skirt vertices from base on under the edge points of the grid in gridSurf, depth units deep
 Function TerrainMeshSetSkirt:Void(gridSurf:Int32,surf:Int32,w:Int32,d:Int32,base:Int32,depth:Float32)
 	Local edge:Int32,i:Int32,count:Int32,g:Int32,v:Int32=base
-	Local px:Float32,py:Float32,pz:Float32,nx:Float32,ny:Float32,nz:Float32,u:Float32,t:Float32
+	Local px:Float32,py:Float32,pz:Float32,nx:Float32,ny:Float32,nz:Float32,u:Float32,t:Float32,cr:Float32,cg:Float32,cb:Float32
 	For edge=0 To 3
 		If edge<2 Then count=w Else count=d
 		For i=0 To count-1
@@ -483,12 +530,15 @@ Function TerrainMeshSetSkirt:Void(gridSurf:Int32,surf:Int32,w:Int32,d:Int32,base
 			px=VertexX(gridSurf,g) : py=VertexY(gridSurf,g) : pz=VertexZ(gridSurf,g)
 			nx=VertexNX(gridSurf,g) : ny=VertexNY(gridSurf,g) : nz=VertexNZ(gridSurf,g)
 			u=VertexU(gridSurf,g) : t=VertexV(gridSurf,g)
+			cr=VertexRed(gridSurf,g) : cg=VertexGreen(gridSurf,g) : cb=VertexBlue(gridSurf,g)
 			VertexCoords(surf,v,px,py,pz)
 			VertexNormal(surf,v,nx,ny,nz)
 			VertexTexCoords(surf,v,u,t)
+			VertexColor(surf,v,cr,cg,cb)
 			VertexCoords(surf,v+1,px,py-depth,pz)
 			VertexNormal(surf,v+1,nx,ny,nz)
 			VertexTexCoords(surf,v+1,u,t)
+			VertexColor(surf,v+1,cr,cg,cb)
 			v=v+2
 		Next
 	Next

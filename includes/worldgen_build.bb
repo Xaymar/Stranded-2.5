@@ -72,6 +72,13 @@ Function WorldBuildFarHeight:Float32(b.TWorldBuild,x:Int32,z:Int32)
 	Return WorldTerrainPreviewHeight(b\tr,Float32(x),Float32(z))
 End Function
 
+;Biome (WORLDGEN_BIOME_*) of map point x, z, as far as it can be had without generating its region: the real one when
+;the whole map is there, else the biome of the terrain preview (WorldBiomesPreviewAt)
+Function WorldBuildFarBiome:Int32(b.TWorldBuild,x:Int32,z:Int32)
+	If b\whole Then Return PeekByte(b\wg\biome,z*b\wg\points+x)
+	Return WorldBiomesPreviewAt(b\bi,b\tr,x,z)
+End Function
+
 ;Generates the n*n points of the map from x0,z0 on (inside the map) on their own: height, water, lava and biome
 ;layers of a window (WorldGenWindow; free it with WorldGenFree). The same as those points of the whole map, bit for
 ;bit, wherever the window lies: it is worked out on a window with the margins of the terrain and biome stages around
