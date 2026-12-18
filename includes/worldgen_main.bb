@@ -15,8 +15,10 @@
 ;        graph=<8 hex digits> sites=<n> corners=<n> edges=<n> slivers=<n> shape=<8 hex digits> faults=<n> drainage=<8 hex digits>
 ;        lakes=<n> rivers=<8 hex digits> riverCount=<n> riverEdges=<n> dryEdges=<n> volcanoes=<8 hex digits>
 ;        volcanoCount=<n> lavaEdges=<n> climate=<8 hex digits> ponds=<n> lagoons=<n> springs=<n>
-;        riverPoints=<n> lakePoints=<n> raisedPoints=<n> lava=<8 hex digits> lavaPoints=<n> flowPoints=<n> biome=<8 hex digits> ms=<time> terrainMs=<time>
-;        biomeMs=<time> dir=<folder>
+;        riverPoints=<n> lakePoints=<n> raisedPoints=<n> lava=<8 hex digits> lavaPoints=<n> flowPoints=<n> biome=<8 hex digits>
+;        tileMismatches=<n> ms=<time> terrainMs=<time> biomeMs=<time> tileMs=<time> dir=<folder>
+;tileMismatches counts the points that differ when the map is built again region by region (WorldBuildTileCheck, 128
+;points a side); it must be 0.
 ;then a line "worldgen biomes <name>=<points> ..." with the points of every biome there is, and, before both, a
 ;line "worldgen error: ..." when the polygon graph came out broken. Everything from ms= on is timing or a path, which
 ;differ between runs.
@@ -67,7 +69,14 @@ Function WorldGenMain:Void(seed:Int32,cells:Int32,preset:Int32,cacheFolder:Strin
 		If WorldBiomesCount(bi,i)>0 Then biomes=biomes+" "+WorldBiomeName(i)+"="+WorldBiomesCount(bi,i)
 	Next
 
-	WriteLine out,"worldgen version="+WORLDGEN_VERSION+" seed="+wg\seed+" size="+cells+" preset="+preset+" height="+Hex(Int32(WorldGenLayerHash(wg\height)))+" water="+Hex(Int32(WorldGenLayerHash(wg\water)))+" graph="+Hex(Int32(WorldGraphHash(g)))+" sites="+g\siteCount+" corners="+g\cornerCount+" edges="+g\edgeCount+" slivers="+g\slivers+" shape="+Hex(Int32(WorldShapeHash(sh)))+" faults="+sh\faults+" drainage="+Hex(Int32(WorldDrainageHash(dr)))+" lakes="+dr\lakeCorners+" rivers="+Hex(Int32(WorldRiversHash(rv)))+" riverCount="+rv\rivers+" riverEdges="+rv\riverEdges+" dryEdges="+rv\dryEdges+" volcanoes="+Hex(Int32(WorldVolcanoesHash(vo)))+" volcanoCount="+vo\count+" lavaEdges="+vo\lavaEdges+" climate="+Hex(Int32(WorldClimateHash(cl)))+" ponds="+cl\ponds+" lagoons="+cl\lagoons+" springs="+cl\springs+" riverPoints="+tr\riverPoints+" lakePoints="+tr\lakePoints+" raisedPoints="+tr\raisedPoints+" lava="+Hex(Int32(WorldGenLayerHash(wg\lava)))+" lavaPoints="+tr\lavaPoints+" flowPoints="+tr\flowPoints+" biome="+Hex(Int32(WorldGenBankHash(wg\biome)))+" ms="+(b\genMicros/1000)+" terrainMs="+(tr\genMicros/1000)+" biomeMs="+(bi\genMicros/1000)+" dir="+folder
+	;Regions on their own must give the same points as the whole map
+	Local tileStart:UInt64=Microseconds()
+	Local tileSize:Int32=128
+	If tileSize>wg\points Then tileSize=wg\points
+	Local tileBad:Int32=WorldBuildTileCheck(b,tileSize)
+	Local tileMs:Int32=Int32((Microseconds()-tileStart)/1000)
+
+	WriteLine out,"worldgen version="+WORLDGEN_VERSION+" seed="+wg\seed+" size="+cells+" preset="+preset+" height="+Hex(Int32(WorldGenLayerHash(wg\height)))+" water="+Hex(Int32(WorldGenLayerHash(wg\water)))+" graph="+Hex(Int32(WorldGraphHash(g)))+" sites="+g\siteCount+" corners="+g\cornerCount+" edges="+g\edgeCount+" slivers="+g\slivers+" shape="+Hex(Int32(WorldShapeHash(sh)))+" faults="+sh\faults+" drainage="+Hex(Int32(WorldDrainageHash(dr)))+" lakes="+dr\lakeCorners+" rivers="+Hex(Int32(WorldRiversHash(rv)))+" riverCount="+rv\rivers+" riverEdges="+rv\riverEdges+" dryEdges="+rv\dryEdges+" volcanoes="+Hex(Int32(WorldVolcanoesHash(vo)))+" volcanoCount="+vo\count+" lavaEdges="+vo\lavaEdges+" climate="+Hex(Int32(WorldClimateHash(cl)))+" ponds="+cl\ponds+" lagoons="+cl\lagoons+" springs="+cl\springs+" riverPoints="+tr\riverPoints+" lakePoints="+tr\lakePoints+" raisedPoints="+tr\raisedPoints+" lava="+Hex(Int32(WorldGenLayerHash(wg\lava)))+" lavaPoints="+tr\lavaPoints+" flowPoints="+tr\flowPoints+" biome="+Hex(Int32(WorldGenBankHash(wg\biome)))+" tileMismatches="+tileBad+" ms="+(b\genMicros/1000)+" terrainMs="+(tr\genMicros/1000)+" biomeMs="+(bi\genMicros/1000)+" tileMs="+tileMs+" dir="+folder
 	WriteLine out,"worldgen biomes"+biomes
 	WorldBuildFree(b)
 	CloseFile(out)
